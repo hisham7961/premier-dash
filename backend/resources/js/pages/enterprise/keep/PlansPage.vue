@@ -7,6 +7,7 @@
 import { computed, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import ApprovalsLink from '../../../components/enterprise/ApprovalsLink.vue';
+import PlanSoFar from '../../../components/enterprise/keep/PlanSoFar.vue';
 import BackInTime from '../../../components/enterprise/keep/BackInTime.vue';
 import DueDay from '../../../components/legal/DueDay.vue';
 import EnterprisePage from '../../../components/enterprise/EnterprisePage.vue';
@@ -44,6 +45,8 @@ const route = useRoute();
 const router = useRouter();
 const told = useEnterpriseResource((ask) => ask('/continuity/plans'));
 const things = useEnterpriseResource((ask) => ask('/continuity/things'));
+/** What a plan is measured against comes with the things. Until it has, or has failed, the drawing would be drawn twice. */
+const isHalf = computed(() => things.data.value === null && ['idle', 'loading'].includes(things.state.value));
 const plans = computed(() => told.data.value?.data ?? []);
 const mayKeep = computed(() => told.data.value?.meta.may_keep === true);
 const choices = computed(() => (things.data.value?.data.things ?? []).filter(({ state }) => state === 'stands').map((one) => ({ value: one.id, label: say(one.name) })));
@@ -112,7 +115,8 @@ const stop = watch([choices, mayKeep], () => {
     <template v-if="mayKeep && choices.length > 0" #actions><UiButton :variant="next || bare ? 'secondary' : 'primary'" :loading="dialog.opening.value !== null" @click="write()">{{ word('writePlan') }}</UiButton></template>
     <ResourceState :resource="told" page>
       <template #coming="{ state, again }"><PageComing :state="state" form="step" :wide="8" :rows="[430]" @retry="again" /></template>
-      <NothingYet v-if="rows.length === 0" :text="word(choices.length > 0 ? 'noPlans' : 'noPlansNoThings')">
+      <PageComing v-if="isHalf" state="loading" form="step" :wide="8" :rows="[430]" />
+      <NothingYet v-else-if="rows.length === 0" :text="word(choices.length > 0 ? 'noPlans' : 'noPlansNoThings')">
         <UiButton v-if="choices.length > 0 && mayKeep" variant="primary" :loading="dialog.opening.value !== null" @click="write()">{{ word('writePlan') }}</UiButton>
         <OpenableLink v-else-if="choices.length === 0" :to="{ path: '/enterprise/excellence/hangs-on', query: { entity: scope?.id } }">{{ t('enterprise.keep.pages.hangsOn') }}</OpenableLink>
       </NothingYet>
@@ -134,8 +138,9 @@ const stop = watch([choices, mayKeep], () => {
             <Tile v-else v-bind="onSignal(isAsked ? way !== null : mayKeep)" class="waits" :title="say(next.state_title)" :wide="12" :grips="grips">
               <p class="waits__name"><OpenableLink :to="pageOf(next.id)"><bdi>{{ next.name }}</bdi></OpenableLink></p>
               <p class="waits__why">{{ wants(next) }}</p>
+              <PlanSoFar :plan="next" named />
               <p>{{ word('forWhat', { what: named(say(next.for)) }) }}</p>
-              <ul v-if="after.length > 0" class="waits__after"><li v-for="one in after" :key="one.id"><OpenableLink :to="pageOf(one.id)"><bdi>{{ one.name }}</bdi></OpenableLink><p>{{ wants(one) }}</p></li></ul>
+              <ul v-if="after.length > 0" class="waits__after"><li v-for="one in after" :key="one.id"><OpenableLink :to="pageOf(one.id)"><bdi>{{ one.name }}</bdi></OpenableLink><p class="sr-only">{{ wants(one) }}</p><PlanSoFar :plan="one" /></li></ul>
               <div class="acts"><ApprovalsLink v-if="isAsked" act /><UiButton v-else variant="primary" :to="pageOf(next.id)">{{ word('openPlan') }}</UiButton></div>
             </Tile>
           </template>
@@ -182,8 +187,8 @@ const stop = watch([choices, mayKeep], () => {
 .heads { margin: 0; font-size: var(--type-1); color: var(--text-2); }
 .heads span:first-child { grid-column: 2; }
 .plans, .bare { margin: 0; padding: 0; list-style: none; }
-.plans li { padding-block: var(--space-4); border-block-start: 1px solid var(--border); border-radius: var(--corner-mark); transition: background var(--time-quick); }
-.plans li.is-near { background: var(--up); }
+.plans li { padding-block: var(--space-4); border-radius: var(--corner-mark); transition: background var(--time-quick); }
+.plans li.is-near { margin-inline: calc(-1 * var(--space-3)); padding-inline: var(--space-3); background: var(--up); }
 .plans p, .bare p { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); overflow-wrap: anywhere; }
 .plans .plans__name { font-size: var(--type-2); font-weight: var(--weight-name); color: var(--text); }
 .plans__state { margin-block-start: var(--space-2); }
@@ -191,8 +196,8 @@ const stop = watch([choices, mayKeep], () => {
 .plans__review { grid-column: 3; color: var(--text); }
 /* In a wide window the names of the columns stand once over all of them. */
 .plans__head { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); }
-.bare li { display: grid; gap: var(--space-1); justify-items: start; padding-block: var(--space-4); border-block-start: 1px solid var(--border); }
-.bare li:first-child { padding-block-start: var(--space-2); border: 0; }
+.bare li { display: grid; gap: var(--space-1); justify-items: start; padding-block: var(--space-4); }
+.bare li:first-child { padding-block-start: var(--space-2); }
 .bare .btn { margin-block-start: var(--space-2); }
 @media (max-width: 1080px) { .under__two { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 640px) {

@@ -24,11 +24,12 @@ import UiButton from '../../../components/UiButton.vue';
 import UiIcon from '../../../components/UiIcon.vue';
 import WorthSaid from '../../../components/enterprise/assure/WorthSaid.vue';
 import WorthTable from '../../../components/enterprise/assure/WorthTable.vue';
-import { OUTCOME_TONES, besideNext, nextOf, roadOf } from '../../../lib/enterprise/improvements.js';
+import { OUTCOME_TONES, besideNext, broughtBy, nextOf, roadOf } from '../../../lib/enterprise/improvements.js';
 import { amidLine, asWritten, calledBy, inOneLine } from '../../../lib/bilingual.js';
 import { formatDate, formatDateTime } from '../../../lib/format.js';
 import { sentenceOf } from '../../../lib/strategy/words.js';
 import { useEnterpriseResource, useEnterpriseView } from '../../../composables/useEnterpriseView.js';
+import { useNarrow } from '../../../composables/useNarrow.js';
 import { useI18n } from '../../../i18n/index.js';
 import { useImprovementActs } from '../../../components/enterprise/assure/useImprovementActs.js';
 import { written } from '../../../lib/enterprise/figures.js';
@@ -38,6 +39,9 @@ const word = (key, values) => t(`enterprise.assure.${key}`, values);
 const say = (one) => sentenceOf(one, locale.value);
 const day = (on) => (on ? formatDate(on, locale.value) : null);
 const line = (parts) => inOneLine(parts.filter(Boolean), locale.value);
+/** What it brings and why it is there. On a phone it stands under what it is worth, for a long name has pushed the figure down already. */
+const isPhone = useNarrow('row');
+const brought = computed(() => (one.value ? line(broughtBy(one.value, word)) : null));
 const route = useRoute();
 const { scope } = useEnterpriseView();
 const page = (id) => `/enterprise/excellence/improvements/${id}?entity=${scope.value.id}`;
@@ -81,7 +85,7 @@ const hasFound = computed(() => Boolean(one.value.found || one.value.done_note |
 </script>
 
 <template>
-  <EnterprisePage :title="title" :whose="one ? title : null" :subtitle="one ? line([...new Set([word(`kinds.${one.kind}`), amidLine(word(`causes.${one.cause}`))])]) : null">
+  <EnterprisePage :title="title" :whose="one ? title : null" :subtitle="one && !isPhone ? brought : null">
     <template v-if="one && more.length > 0" #actions>
       <DropMenu :label="calledBy(word('moreActs'), title)">
         <template #opener>{{ word('moreActs') }}<UiIcon name="down" :size="14" /></template>
@@ -94,6 +98,7 @@ const hasFound = computed(() => Boolean(one.value.found || one.value.done_note |
         <template #lead="{ grips }">
           <Tile rank="lead" :title="word('worth')" :wide="12" :grips="grips">
             <WorthSaid :values="one.values" />
+            <p v-if="isPhone" class="brought">{{ brought }}</p>
           </Tile>
         </template>
         <template #beside="{ grips }"><NextStep :one="one" :page="page" :grips="grips" @act="act" /></template>
@@ -121,12 +126,12 @@ const hasFound = computed(() => Boolean(one.value.found || one.value.done_note |
           <p class="quiet">{{ word('overlapsSay') }}</p>
           <RowList :rows="overlaps" bare />
         </Tile>
-        <Tile :title="word('hangsOn')" :wide="overlaps.length > 0 && links.length > 0 ? 5 : 12">
+        <!-- Where nothing hangs on it the heading says so itself, and the piece is one line. -->
+        <Tile :title="word('hangsOn')" :period="links.length > 0 ? null : word('hangsNothing')" :wide="overlaps.length > 0 && links.length > 0 ? 5 : 12">
           <template v-if="some('link', ...(overlaps.length > 0 ? [] : ['say_overlap'])).length > 0" #acts>
             <UiButton v-for="name in some('link', ...(overlaps.length > 0 ? [] : ['say_overlap']))" :key="name" size="sm" variant="secondary" @click="act(name)">{{ word(`acts.${name}`) }}</UiButton>
           </template>
           <RowList v-if="links.length > 0" :rows="links" bare />
-          <p v-else class="quiet">{{ word('hangsNothing') }}</p>
         </Tile>
       </TileGrid>
       <FoldedPart class="under" :label="word('history')" :says="tn('enterprise.assure.stepsOf', steps.length, { day: day(one.steps.at(-1)?.at) })"><RowList :rows="steps" bare /></FoldedPart>
@@ -140,5 +145,6 @@ const hasFound = computed(() => Boolean(one.value.found || one.value.done_note |
 .hands { margin-block-start: var(--space-3); }
 .under { margin-block-start: var(--space-2); }
 .lesson { max-inline-size: 60ch; margin: var(--space-3) 0 var(--space-2); font-size: var(--type-3); line-height: var(--leading-body); }
+.brought { margin: var(--space-4) 0 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
 .quiet { margin: var(--space-1) 0 var(--space-2); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
 </style>

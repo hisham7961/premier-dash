@@ -134,6 +134,27 @@
       "page": "^workforce\\.approvals$",
       "what": "\"(المكتب|Office)\" \\(choice\\)",
       "why": "The office is chosen in the bar at the top of every page of the center. By hand at 1440 in Arabic the field stands there with the same office chosen."
+    },
+    {
+      "page": "^frame$",
+      "what": "^\"(المقر الافتراضي ?المقر الافتراضي|الملاحظات الأكاديمية)\" (\\(option\\)|to /workforce/office\\?office=1&view=office)",
+      "after": "البحث في هذا المكتب",
+      "why": "The search of the office was asked the same two letters by hand in both releases: the same sixteen finds in the same order, these two pages second and fourth. The round presses only the first ones of a list."
+    },
+    {
+      "page": "^workforce\\.performance$",
+      "what": "^the link to /workforce/employees/\\d+\\?office=1 was called \"[^\" ]+\" and is \"[^\"]+(، |, )(متاح|Available|ينتظر جواباً)\"$",
+      "why": "The name opens what was counted of this employee, and from there the details, where a link leads to the page of the employee. The other name, with the state in it, is the one on the building of the virtual headquarters."
+    },
+    {
+      "page": "^workforce\\.quality\\.reviews$",
+      "what": "^the link to /workforce/employees/(8|25)\\?office=1 was called \"(Ghada|Wafa)\" and is ",
+      "why": "A row opens the review itself, and there the name of who did the work leads to this address, as pressed by hand for Ghada. The name with a state in it is the one on the building of the virtual headquarters."
+    },
+    {
+      "page": "^workforce\\.schedules\\.item$",
+      "what": "^the link to /workforce/employees/(8|15)\\?office=1 was called \"(Ghada|Saad)\" and is ",
+      "why": "The sentence names who does it, and the post under it is the link to the page of the employee. The name with a state in it is the one on the building of the virtual headquarters."
     }
   ]
 }

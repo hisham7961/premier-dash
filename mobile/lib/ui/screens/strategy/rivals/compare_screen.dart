@@ -139,7 +139,9 @@ class _Matches extends StatelessWidget {
                 child: MatchTile(asked, reader: reader, isAsked: true),
               ),
             if (rest.isNotEmpty)
-              RowPanel(children: [for (final one in rest) MatchTile(one, reader: reader)]),
+              RowPanel(
+                children: [for (final one in rest) MatchTile(one, reader: reader, isInPanel: true)],
+              ),
           ]);
         },
         row: (one) => MatchTile(one, reader: reader),
@@ -188,6 +190,8 @@ class _PricesState extends State<_Prices> {
       rows: 6,
       panel: true,
       load: () => widget.reader.repository.beside(offers: offers, rivals: _rivals, price: _price),
+      // The other price, and the way back to every offer, are not lost with one answer.
+      over: (context) => _scope(context, const {}, const [], mayChoose: false),
       builder: (context, answer) => PartsBelow(_answered(context, answer)),
     );
   }
@@ -344,7 +348,7 @@ class _PricesState extends State<_Prices> {
             notes,
           ]),
         ),
-      if (rivals.isNotEmpty) ...[
+      if (isBeside) ...[
         RowPanel(
           title: rivalSays(context, 'phone.ours'),
           children: [

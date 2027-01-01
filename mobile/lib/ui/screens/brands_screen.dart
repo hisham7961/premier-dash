@@ -30,11 +30,14 @@ import '../../core/formats.dart';
 import '../../core/money.dart' show Decimal;
 import '../../l10n/strings.dart';
 import '../../models/brands.dart';
+import '../../models/papers.dart' show amidLine, amidLines;
 import '../../models/sources.dart' show plainNumber;
 import '../../state/app_state.dart';
 import '../kit/kit.dart';
 import '../widgets/primitives.dart';
 import '../widgets/states.dart';
+import 'legal/act_sheet.dart' show PressField;
+import 'legal/choosing.dart' show chooseOne;
 import 'settings_pieces.dart' show isSure;
 
 class BrandsScreen extends StatefulWidget {
@@ -148,14 +151,14 @@ class _BrandsScreenState extends State<BrandsScreen> {
                 name: brand.label(strings.locale.languageCode),
                 about: brand.rules.isEmpty
                     ? strings('brands.noRule')
-                    : [for (final rule in brand.rules) _said(strings, rule)]
+                    : amidLines([for (final rule in brand.rules) _said(strings, rule)])
                           .join(strings.isArabic ? '، ' : ', '),
                 isAboutKept: brand.rules.isEmpty,
                 // The word, and never the colour alone.
                 state: brand.isActive ? null : NewsMark(strings('brands.inactive')),
                 lead: _BrandMark(brand.label(strings.locale.languageCode), brand.colour),
                 figure: Digits(Decimal.tryParse(brand.productCount)),
-                within: (context) => _opened(context, brand, book.matchTypes),
+                within: (context) => _opened(context, brand, book),
               ),
             const SizedBox(height: Space.three),
             ProseText(strings('brands.lead'), style: context.type.bodySmall),
@@ -166,7 +169,7 @@ class _BrandsScreenState extends State<BrandsScreen> {
   }
 
   /// What brings the products of [brand] in, and what can be done with it.
-  Widget _opened(BuildContext context, Brand brand, List<String> matchTypes) {
+  Widget _opened(BuildContext context, Brand brand, BrandBook book) {
     final strings = Strings.of(context);
 
     return Column(
@@ -183,7 +186,7 @@ class _BrandsScreenState extends State<BrandsScreen> {
               Act(
                 strings('brands.addRule'),
                 sign: Signs.rules,
-                onPressed: () => _addRule(brand, matchTypes),
+                onPressed: () => _addRule(brand, book),
               ),
               Act(strings('app.edit'), sign: Signs.pencil, onPressed: () => _edit(brand)),
               Act(
@@ -296,16 +299,20 @@ class _BrandsScreenState extends State<BrandsScreen> {
     await _submit(() => widget.auth.brands.remove(brand.id), done: strings('brands.deleted'));
   }
 
-  Future<void> _addRule(Brand brand, List<String> matchTypes) async {
+  Future<void> _addRule(Brand brand, BrandBook book) async {
     final isKept = await openBareSheet<bool>(
       context: context,
       isScrollControlled: true,
       useSafeArea: true,
       builder: (_) => _RuleSheet(
         brand: brand,
-        matchTypes: matchTypes,
-        send: (type, value) =>
-            widget.auth.brands.addRule(brand.id, matchType: type, matchValue: value),
+        book: book,
+        send: (type, value, accountId) => widget.auth.brands.addRule(
+          brand.id,
+          matchType: type,
+          matchValue: value,
+          accountId: accountId,
+        ),
       ),
     );
     if (isKept != true || !mounted) return;
@@ -318,7 +325,7 @@ class _BrandsScreenState extends State<BrandsScreen> {
       context,
       title: strings('brands.removeRuleTitle'),
       about: isolated(brand.label(strings.locale.languageCode)),
-      follows: strings('brands.removeRuleBody', {'value': rule.matchValue}),
+      follows: strings('brands.removeRuleBody', {'value': _wanted(strings, rule)}),
       act: strings('brands.removeRule'),
     );
     if (!sure || !mounted) return;
@@ -330,10 +337,27 @@ class _BrandsScreenState extends State<BrandsScreen> {
   }
 }
 
+/// Whether the server cannot say which category a rule names, and has its number alone.
+bool _isNumberAlone(BrandRule rule) =>
+    rule.matchType == 'category' && rule.category == null && int.tryParse(rule.matchValue) != null;
+
+/// What a rule does with what it looks for. The number of a category says that it is one by itself.
+String _does(Strings strings, BrandRule rule) =>
+    _isNumberAlone(rule) ? '' : '${strings.or('brands.match.${rule.matchType}', rule.matchType)} ';
+
+/// What a rule looks for. A category is said by its name and its account: its number is another category in the next one, and
+/// stands only where nobody can say which it is.
+String _wanted(Strings strings, BrandRule rule) => switch (rule.category) {
+  final category? => '${category.name} (${category.account})',
+  null when _isNumberAlone(rule) => strings('brands.categoryNumber', {'number': rule.matchValue}),
+  null => rule.matchValue,
+};
+
 /// A rule as the sentence it is. What it looks for is set apart: `PCP-` in an Arabic line reads as `-PCP` without it, which
-/// is another prefix.
+/// is another prefix. One that is off brings nothing in, and says so here too: the row above it is read shut.
 String _said(Strings strings, BrandRule rule) =>
-    '${strings.or('brands.match.${rule.matchType}', rule.matchType)} ${isolated(rule.matchValue)}';
+    '${_does(strings, rule)}${isolated(_wanted(strings, rule))}'
+    '${rule.isActive ? '' : ' (${amidLine(strings('brands.inactive'))})'}';
 
 /// How many products have no brand, over every product as a dot in the colour of its own.
 class _Lead extends StatelessWidget {
@@ -375,8 +399,9 @@ class _Lead extends StatelessWidget {
   }
 }
 
-/// Every product as a dot: first the open ones of no brand, which the figure over them counts, then brand by brand. A finger on it reads out whose the dot
-/// under it is; the rows beneath say the same of each brand, so the field itself is heard as one sentence.
+/// Every product as a dot: first the open ones of no brand, which the figure over them counts, then brand by brand. A finger
+/// on it reads out whose the dot under it is; the rows beneath say the same of each brand, so the field itself is heard as one
+/// sentence.
 class _ProductField extends StatefulWidget {
   const _ProductField(this.book);
 
@@ -548,22 +573,30 @@ class _RuleRow extends StatelessWidget {
       child: Row(
         children: [
           Expanded(
-            child: Text.rich(
-              TextSpan(
-                children: [
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text.rich(
                   TextSpan(
-                    text: '${strings.or('brands.match.${rule.matchType}', rule.matchType)} ',
-                    style: context.type.bodySmall,
+                    children: [
+                      TextSpan(text: _does(strings, rule), style: context.type.bodySmall),
+                      TextSpan(
+                        text: isolated(_wanted(strings, rule)),
+                        style: context.type.titleSmall,
+                      ),
+                    ],
                   ),
-                  TextSpan(text: isolated(rule.matchValue), style: context.type.titleSmall),
-                ],
-              ),
+                ),
+                if (!rule.isActive) NewsMark(strings('brands.inactive'), news: News.watch),
+                if (rule.needsAccount)
+                  ProseText(strings('brands.needsAccount'), style: context.type.bodySmall),
+              ],
             ),
           ),
           if (onRemove case final remove?)
             RoundAct(
               Signs.close,
-              says: '${strings('brands.removeRule')}: ${isolated(rule.matchValue)}',
+              says: '${strings('brands.removeRule')}: ${isolated(_wanted(strings, rule))}',
               onPressed: remove,
             ),
         ],
@@ -623,7 +656,16 @@ mixin _Sends<T extends StatefulWidget> on State<T> {
           for (final MapEntry(:key, :value) in error.errors.entries)
             if (fields.contains(key) && value.isNotEmpty) key: value.first,
         };
-        refused = wrong.isEmpty ? error.message : null;
+        // What was wrong with something this sheet has no field for is said under them, and not dropped.
+        final others = [
+          for (final MapEntry(:key, :value) in error.errors.entries)
+            if (!fields.contains(key) && value.isNotEmpty) value.first,
+        ];
+        refused = wrong.isEmpty
+            ? error.message
+            : others.isEmpty
+            ? null
+            : others.join(' ');
       });
     }
   }
@@ -904,11 +946,11 @@ class _ColourChoice extends StatelessWidget {
 }
 
 class _RuleSheet extends StatefulWidget {
-  const _RuleSheet({required this.brand, required this.matchTypes, required this.send});
+  const _RuleSheet({required this.brand, required this.book, required this.send});
 
   final Brand brand;
-  final List<String> matchTypes;
-  final Future<void> Function(String type, String value) send;
+  final BrandBook book;
+  final Future<void> Function(String type, String value, int? accountId) send;
 
   @override
   State<_RuleSheet> createState() => _RuleSheetState();
@@ -917,14 +959,17 @@ class _RuleSheet extends StatefulWidget {
 class _RuleSheetState extends State<_RuleSheet> with _Sends {
   final _value = TextEditingController();
   late String _matchType = _offered.firstOrNull ?? 'sku_prefix';
+  BrandCategory? _category;
+
+  bool get _isByCategory => _matchType == 'category';
 
   /// `explicit` is not offered. It names one product at a time, which is the long two-pane
   /// search the web form is for; a phone offers the three rules that claim a set in one line.
   List<String> get _offered =>
-      widget.matchTypes.where((type) => type != 'explicit').toList(growable: false);
+      widget.book.matchTypes.where((type) => type != 'explicit').toList(growable: false);
 
   @override
-  Set<String> get fields => const {'match_value'};
+  Set<String> get fields => {'match_value', if (_isByCategory) 'odoo_connection_id'};
 
   @override
   void dispose() {
@@ -953,20 +998,38 @@ class _RuleSheetState extends State<_RuleSheet> with _Sends {
                   about: strings.or('brands.matchHelp.$type', ''),
                   isRinged: true,
                   isChosen: type == _matchType,
-                  onTap: () => setState(() => _matchType = type),
+                  onTap: () => setState(() {
+                    _matchType = type;
+                    wrong = const {};
+                    refused = null;
+                  }),
                 ),
             ],
           ),
           // The field is called by the choice, so that the two read as the rule they make.
-          NamedField(
-            strings.or('brands.match.$_matchType', _matchType),
-            wrong: wrong['match_value'],
-            child: TextField(
-              controller: _value,
-              textInputAction: TextInputAction.done,
-              onSubmitted: (_) => _submit(),
+          if (_isByCategory)
+            PressField(
+              key: const ValueKey('rule-category'),
+              label: strings('brands.match.category'),
+              isNamedOver: true,
+              value: switch (_category) {
+                final category? => isolated('${category.name} (${category.account})'),
+                null => null,
+              },
+              hint: widget.book.categories.isEmpty ? strings('brands.noCategories') : null,
+              error: wrong.isEmpty ? null : wrong.values.join(' '),
+              onTap: widget.book.categories.isEmpty ? null : _choose,
+            )
+          else
+            NamedField(
+              strings.or('brands.match.$_matchType', _matchType),
+              wrong: wrong['match_value'],
+              child: TextField(
+                controller: _value,
+                textInputAction: TextInputAction.done,
+                onSubmitted: (_) => _submit(),
+              ),
             ),
-          ),
           ?refusal(context),
           ProseText(
             strings('brands.addRuleLead', {'name': isolated(name)}),
@@ -977,8 +1040,33 @@ class _RuleSheetState extends State<_RuleSheet> with _Sends {
     );
   }
 
+  /// By the name and the account together: the same number is another category in the next account.
+  Future<void> _choose() async {
+    final all = widget.book.categories;
+    final strings = Strings.of(context);
+    String sent(BrandCategory one) => '${one.accountId}:${one.number}';
+    // One account behind all of them is said once over the list.
+    final isOneAccount = {for (final one in all) one.accountId}.length == 1;
+    final picked = await chooseOne(
+      context,
+      title: strings('brands.match.category'),
+      about: isOneAccount ? '${strings('odoo.which')}: ${isolated(all.first.account)}' : null,
+      choices: [for (final one in all) (sent(one), one.name, isOneAccount ? null : one.account)],
+      chosen: switch (_category) {
+        final category? => sent(category),
+        null => null,
+      },
+    );
+    if (picked == null || !mounted) return;
+    setState(() {
+      _category = all.firstWhere((one) => sent(one) == picked.$1);
+      wrong = const {};
+    });
+  }
+
   void _submit() {
-    final value = _value.text.trim();
+    final category = _isByCategory ? _category : null;
+    final value = _isByCategory ? category?.number ?? '' : _value.text.trim();
     if (value.isEmpty) {
       Feel.refuse();
       setState(() => wrong = {'match_value': Strings.of(context)('brands.matchValueRequired')});
@@ -986,6 +1074,6 @@ class _RuleSheetState extends State<_RuleSheet> with _Sends {
       return;
     }
 
-    sendIt(() => widget.send(_matchType, value));
+    sendIt(() => widget.send(_matchType, value, category?.accountId));
   }
 }

@@ -178,11 +178,12 @@ Future<LegalScreen> _open(
   WidgetTester tester,
   Map<String, Object> answers, {
   List<String> permissions = const ['legal.view', 'finance.view'],
+  bool hasEntries = false,
 }) => openCompany(
   tester,
   recordOf(sections: [sectionOf('money', 'Bank accounts and books', 'unknown')], more: answers),
-  company: const {
-    'own_books': {'are_read': true, 'have_entries': false},
+  company: {
+    'own_books': {'are_read': true, 'have_entries': hasEntries},
   },
   permissions: permissions,
   then: const ['Bank accounts and books'],
@@ -258,15 +259,22 @@ void main() {
 
     await page.tap('Partial');
     page.inOrder([
+      'How complete the books are',
+      'Partial',
       'Rent is expected here and is not there.',
-      'Expected in this month',
-      '1000 Bank',
-      'What the papers show',
-      'Differs',
-      'Debit balance at the end of 31 Mar 2026',
-      'Noted as missing',
+      'What this month lacks',
       'One invoice has not come.',
       'Noted by First Clerk',
+      '1000 Bank',
+      'Differs',
+    ]);
+    // What the paper says of the account lies in its row.
+    await page.tap('1000 Bank');
+    page.inOrder([
+      '1000 Bank',
+      'Differs',
+      'Debit balance at the end of 31 Mar 2026',
+      'Expected in this month',
     ]);
     for (final act in const ['Settle', 'Accept as missing', 'Approve as complete']) {
       expect(page.lines, isNot(contains(act)));
@@ -336,7 +344,14 @@ void main() {
       permissions: const ['legal.view', 'finance.view', 'admin.manage_users'],
     );
     await giver.tap('Who does what in these books');
-    giver.inOrder(['First Clerk', 'Prepare entries', 'The Owner', 'Owner, may do everything']);
+    giver.inOrder([
+      'Prepare entries',
+      'Approve',
+      'First Clerk',
+      'The Owner',
+      'Owner, may do everything',
+    ]);
+    expect(find.bySemanticsLabel(RegExp('First Clerk.*Prepare entries')), findsOneWidget);
     expect(giver.says('Two different people'), isTrue);
     expect(giver.lines, isNot(contains('Change')));
 
@@ -354,5 +369,144 @@ void main() {
       'permission': 'books.prepare',
       'purpose': 'Keeps the ledger.',
     });
+  });
+
+  testWidgets('what was given for the company stands with its end, and is taken back by name', (
+    tester,
+  ) async {
+    Json grant(int id, String who, {required bool stands, String? until}) => {
+      'id': id,
+      'user': {'id': id, 'name': who},
+      'permission': 'books.prepare',
+      'purpose': 'Keeps the ledger.',
+      'stands': stands,
+      'given_by': 'The Owner',
+      'given_at': '2026-02-01T09:00:00+03:00',
+      'until': until,
+      'ended_at': stands ? null : '2026-03-01T09:00:00+03:00',
+      'ended_by': stands ? null : 'The Owner',
+      'ended_because': stands ? null : 'The work is done.',
+    };
+    final page = await _open(
+      tester,
+      {
+        ..._answers(),
+        '$_books/rights': {
+          'data': {
+            'people': [
+              {
+                'id': 3,
+                'name': 'First Clerk',
+                'is_owner': false,
+                'holds': ['books.prepare', 'books.view_sensitive'],
+              },
+              {'id': 5, 'name': 'Nobody Yet', 'is_owner': false, 'holds': <String>[]},
+            ],
+            'grants': [
+              grant(3, 'Given Now', stands: true, until: '2027-03-31'),
+              grant(5, 'Given Before', stands: false),
+            ],
+            'rule': {
+              'one_person_reviews_and_approves': true,
+              'because': 'There are only two of us.',
+              'said_by': 'The Owner',
+              'said_at': '2026-02-01T09:00:00+03:00',
+            },
+            'closed_accounts': [
+              {'code': '5100', 'name': 'Salaries', 'marked_by': 'The Owner', 'marked_at': null},
+            ],
+          },
+          'meta': {
+            'permissions': const <Json>[],
+            'may_give': const <String>[],
+            'may_say_who_answers': true,
+            'accounts': const <Json>[],
+          },
+        },
+        'POST $_books/rights/3/revocation': {'data': <String, dynamic>{}},
+        'POST $_books/closed-accounts': {'data': <String, dynamic>{}},
+      },
+      permissions: const ['legal.view', 'finance.view', 'admin.manage_users'],
+    );
+    expect(page.says('Reviewing and approving: One person may do both'), isTrue);
+    await page.tap('Who does what in these books');
+    expect(page.says('Nothing in these books: Nobody Yet'), isTrue);
+    expect(page.says('Read the sensitive accounts: First Clerk'), isTrue);
+    expect(page.says('There are only two of us.'), isTrue);
+
+    expect(page.says('Given Before'), isFalse);
+    await page.tap('1 that no longer counts');
+    await page.tap('Given Before');
+    expect(page.says('Taken back by The Owner'), isTrue);
+    expect(page.says('The work is done.'), isTrue);
+    expect(page.lines, isNot(contains('Take back')));
+
+    expect(page.says('Until'), isTrue);
+    await page.tap('Given Now');
+    await page.tap('Take back');
+    expect(page.says('Given Now: Prepare entries'), isTrue, reason: 'the window names it');
+    await page.enter('Why', 'They left.');
+    await page.tap('Take back');
+    expect(page.sent('$_books/rights/3/revocation'), {'reason': 'They left.'});
+
+    await page.tap('Remove the mark');
+    await page.tap('Remove the mark');
+    expect(page.sent('$_books/closed-accounts'), containsPair('sensitive', false));
+  });
+
+  testWidgets('a statement is written in the places of its currency and says once what it lacks', (
+    tester,
+  ) async {
+    Json column(String id, String label, String type) => {
+      'id': id,
+      'label': label,
+      'label_ar': label,
+      'type': type,
+      'localised': id == 'line',
+    };
+    Json line(String level, String name, Object? amount) => {
+      'id': '$level-$name',
+      'level': level,
+      'line': name,
+      'line_ar': name,
+      'amount': amount,
+      'prior': null,
+      'currency': 'KWD',
+    };
+    final page = await _open(tester, hasEntries: true, {
+      ..._answers(),
+      '$_books/statements/profit_and_loss': {
+        'data': {
+          'statement': 'profit_and_loss',
+          'from': '2026-01-01',
+          'to': '2026-01-31',
+          'columns': [
+            column('line', 'Line', 'text'),
+            column('amount', 'This period', 'money'),
+            column('prior', 'Period before', 'money'),
+          ],
+          'rows': [
+            line('account', 'Management fees', '12500.0000'),
+            line('total', 'Total expenses', '0'),
+            line('total', 'Net profit', '12499.9995'),
+          ],
+        },
+        'meta': {
+          'statements': [
+            {'key': 'profit_and_loss', 'en': 'Profit and loss', 'ar': 'قائمة الأرباح والخسائر'},
+          ],
+        },
+      },
+    });
+
+    expect(page.says('12,500.000'), isTrue);
+    expect(page.says('12,500.0000'), isFalse);
+    expect(page.says('0.000'), isTrue);
+    expect(
+      page.says('12,499.9995'),
+      isTrue,
+      reason: 'a place that holds something is never left out',
+    );
+    expect(page.lines.where((one) => one.contains('Period before')), hasLength(1));
   });
 }

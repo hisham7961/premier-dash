@@ -159,8 +159,12 @@ class KnownLead extends StatelessWidget {
     required this.chosen,
     required this.onChoose,
     required this.onRead,
+    this.isSettled = false,
     this.grip,
   });
+
+  /// Nothing waits for anybody, and no piece under this one says so.
+  final bool isSettled;
 
   final Json profile;
   final KnowDesk desk;
@@ -196,6 +200,7 @@ class KnownLead extends StatelessWidget {
           : strings.plural('strategy.know.standing.books', books),
       if ((shareOf(since['hidden']) ?? 0) > 0) t('hidden'),
       if (old > 0) strings.plural('strategy.know.standing.old', old),
+      if (isSettled && version != null) t('nothingWaits'),
     ];
 
     return Tile(

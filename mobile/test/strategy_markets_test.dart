@@ -3,13 +3,15 @@ import 'dart:async';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:premier_dashboard/l10n/strings.dart';
-import 'package:premier_dashboard/ui/kit/kit.dart' show Balance, Finger;
+import 'package:premier_dashboard/ui/kit/kit.dart' show Balance, ChoiceRow, Finger, ScopePick;
+import 'package:premier_dashboard/ui/screens/legal/form_asks.dart' show PickSheet;
 import 'package:premier_dashboard/ui/screens/strategy/markets/expansion_drawn.dart' show PartsLead;
 import 'package:premier_dashboard/ui/screens/strategy/markets/gaps_drawn.dart'
     show FirstGap, GapRow;
 import 'package:premier_dashboard/ui/screens/strategy/parts/charts.dart' show WayThreads;
 import 'package:premier_dashboard/ui/screens/strategy/parts/project.dart' show amountSaid;
 import 'package:premier_dashboard/ui/screens/strategy/strategy_modules.dart';
+import 'package:premier_dashboard/ui/widgets/primitives.dart' show isolated;
 
 import 'legal_screen.dart';
 import 'strategy_screen.dart';
@@ -100,6 +102,10 @@ const _everyPage = <(String, Map<String, String>)>[
   ('strategy.partners', {}),
   ('strategy.partner', {'party': '2'}),
 ];
+
+/// A sentence of the pages of markets.
+String _said(String key) =>
+    Strings(const Locale('en'))('strategy.markets.$key').replaceAll('\u00A0', ' ');
 
 /// The first offer of the market: what is known of it opens under its name.
 String _offer(String locale) {
@@ -641,6 +647,48 @@ void main() {
       expect(lines, contains('The money does not come back within the months of this plan.'));
     });
 
+    testWidgets('says that its money is lowest at the start, where no month is named', (
+      tester,
+    ) async {
+      final answer = centerAnswer('market-entries-one');
+      final base = answer['data']['newest']['figures']['cases']['base'] as Map;
+      final start = (base['months'] as List).first as Map;
+      expect(start['month'], isNull);
+      (base['figures'] as Map)['lowest_cash'] = {
+        'value': start['cash_so_far'],
+        'state': 'estimated',
+        'currency': 'KWD',
+        'meta': {'month': null, 'number': 0},
+      };
+      final screen = await _open(
+        tester,
+        'strategy.entry',
+        at: at,
+        answers: {'$_at/market-entries/1': answer},
+      );
+      expect(screen.lines, contains('Lowest cash, at the start'));
+    });
+
+    testWidgets('that was set aside still says all that stood in its way', (tester) async {
+      final answer = centerAnswer('market-entries-one');
+      final data = answer['data'] as Map<String, dynamic>;
+      data['state'] = {
+        'value': 'set_aside',
+        'label': {'key': 'x', 'text': 'Set aside', 'text_ar': 'مستبعدة'},
+      };
+      final screen = await _open(
+        tester,
+        'strategy.entry',
+        at: at,
+        answers: {'$_at/market-entries/1': answer},
+      );
+      expect(screen.lines, contains('What holds it back'));
+      if (find.textContaining('Show all').evaluate().isNotEmpty) await screen.tap('Show all');
+      for (final one in (data['holds_back'] as List).cast<Map<String, dynamic>>()) {
+        expect(screen.says('${(one['said'] as Map)['text']}'), isTrue);
+      }
+    });
+
     for (final cash in ['-1500000', '-15000', '0', '3', '1500000']) {
       testWidgets('draws a handful of lines when its cash goes from -1500000 to $cash', (
         tester,
@@ -974,6 +1022,31 @@ void main() {
       expect(_sent(screen).single.body, containsPair('evidence_id', 42));
     });
 
+    testWidgets('the countries partners are narrowed to are found by a word', (tester) async {
+      final screen = await _open(tester, 'strategy.partners');
+      final worksIn = find.byWidgetPredicate((one) => one is ScopePick && one.label == 'Works in');
+      await tester.ensureVisible(worksIn);
+      await tester.tap(worksIn);
+      await screen.settle();
+      await tester.enterText(find.byType(TextField).last, 'oman');
+      await screen.settle();
+      expect(find.widgetWithText(ChoiceRow, 'Iceland'), findsNothing);
+      await tester.tap(find.widgetWithText(ChoiceRow, 'Oman'));
+      await screen.settle();
+      expect(screen.asked.last.query, containsPair('country', 'OM'));
+    });
+
+    testWidgets('a country is found in Arabic as it is typed, without its vowels', (tester) async {
+      final screen = await _open(tester, 'strategy.partners', locale: 'ar');
+      final worksIn = find.byWidgetPredicate((one) => one is ScopePick && one.label == 'تعمل في');
+      await tester.ensureVisible(worksIn);
+      await tester.tap(worksIn);
+      await screen.settle();
+      await tester.enterText(find.byType(TextField).last, 'عمان');
+      await screen.settle();
+      expect(find.widgetWithText(ChoiceRow, 'عُمان'), findsOneWidget);
+    });
+
     testWidgets('a day the sentence of a paper names is not said under it again', (tester) async {
       final papers = centerAnswer('market-papers');
       final first = (papers['data'] as List).first as Map<String, dynamic>;
@@ -1003,6 +1076,209 @@ void main() {
         screen.lines.skip(screen.lines.indexOf('A paper of the company')),
         isNot(contains('20 Dec 2026')),
       );
+    });
+
+    testWidgets(
+      'a chosen paper keeps an address in its sentence apart, and no longer says what to look for',
+      (tester) async {
+        final papers = centerAnswer('market-papers');
+        final first = (papers['data'] as List).first as Map<String, dynamic>;
+        const said = 'Read on https://old.example.test/. The site did not answer.';
+        (first['said'] as Map<String, dynamic>).addAll({'text': said, 'text_ar': said});
+        final screen = await _open(
+          tester,
+          'strategy.partner',
+          at: const {'party': '2'},
+          answers: {
+            '$_at/market-papers': {
+              ...papers,
+              'data': [first],
+            },
+          },
+        );
+        await tester.tap(find.text('Answer').at(2));
+        await screen.settle();
+        await tester.tap(find.text('Not known').last);
+        await screen.settle();
+        await tester.tap(find.text('Yes').last);
+        await screen.settle();
+        expect(screen.says('Type a word of it'), isTrue);
+        await tester.tap(find.text('Paper it rests on').last);
+        await screen.settle();
+        await tester.tap(find.textContaining('The site did not answer.'));
+        await screen.settle();
+        expect(find.textContaining(isolated('https://old.example.test/')), findsOneWidget);
+        expect(screen.says('Type a word of it'), isFalse);
+      },
+    );
+  });
+
+  group('what stays in sight', () {
+    Map<String, dynamic> listed(String name, List<Map<String, Object?>> rows) => {
+      ...centerAnswer(name),
+      'data': rows,
+      'meta': {...centerAnswer(name)['meta'] as Map, 'total': rows.length},
+    };
+    Map<String, Object?> first(String name, [int at = 0]) =>
+        Map<String, Object?>.of((centerAnswer(name)['data'] as List)[at] as Map<String, dynamic>);
+    Map<String, String> state(String value, String text) => {'value': value, 'text': text};
+
+    testWidgets('markets set aside and those nothing speaks for stand each under their own name', (
+      tester,
+    ) async {
+      Map<String, Object?> market(int id, String name, String is_) => {
+        ...first('markets', 7),
+        'id': id,
+        'name': name,
+        'name_ar': null,
+        'state': {'value': is_, 'label': state(is_, is_)},
+      };
+      final screen = await _open(
+        tester,
+        'strategy.markets',
+        answers: {
+          '$_at/markets': listed('markets', [
+            market(8, 'Lowland', 'set_aside'),
+            market(9, 'Highland', 'gone'),
+          ]),
+        },
+      );
+      expect(
+        screen.lines,
+        containsAllInOrder([
+          'Set aside',
+          'Lowland',
+          'Suggestions nothing speaks for any more',
+          'Highland',
+        ]),
+      );
+    });
+
+    testWidgets('a market whose place has no region says so', (tester) async {
+      final one = first('markets', 4);
+      final screen = await _open(
+        tester,
+        'strategy.markets',
+        answers: {
+          '$_at/markets': listed('markets', [
+            {
+              ...one,
+              'place': {...one['place']! as Map, 'region': null},
+            },
+          ]),
+        },
+      );
+      expect(screen.times('o region on record'), 1);
+      // Beside others whose region is on record, each that lacks it says so on its own row.
+      final among = await _open(
+        tester,
+        'strategy.markets',
+        answers: {
+          '$_at/markets': listed('markets', [
+            first('markets'),
+            for (final id in [7, 9])
+              {
+                ...one,
+                'id': id,
+                'place': {...one['place']! as Map, 'region': null},
+              },
+          ]),
+        },
+      );
+      expect(among.lines, contains('Gulf region'));
+      expect(among.times('o region on record'), 2);
+    });
+
+    testWidgets('the way to others is there where no partner came, and where none is meant', (
+      tester,
+    ) async {
+      final aside = {
+        ...first('partners', 1),
+        'state': {'value': 'excluded', 'label': state('excluded', 'Excluded')},
+      };
+      for (final (what, at, answer) in <(String, Map<String, String>, Object)>[
+        ('failed', const {}, 500),
+        ('narrowed to none', const {'state': 'excluded'}, listed('partners', const [])),
+        ('all put aside', const {}, listed('partners', [aside])),
+      ]) {
+        final screen = await openStrategy(
+          tester,
+          page: (auth, filters) => strategyModule('strategy.partners')!.opens(auth, filters, at),
+          pages: {..._pages, 'strategy.research': 'open'},
+          answers: {..._answers(), '$_at/partners': answer},
+          permissions: _all,
+          size: const Size(390, 9000),
+        );
+        expect(screen.times(_said('partners.toResearch')), 1, reason: what);
+        expect(screen.times(_said('phone.partnersOnTheWeb')), 1, reason: what);
+        if (what == 'all put aside') expect(screen.says(_said('ranking.noScore')), isTrue);
+      }
+    });
+
+    testWidgets('a gap is entered also while the others could not be read', (tester) async {
+      final screen = await _open(tester, 'strategy.gaps', answers: {'$_at/market-gaps': 500});
+      expect(screen.lines, contains('Try again'));
+      expect(screen.times(_said('gaps.enter')), 1);
+      final reads = await _open(
+        tester,
+        'strategy.gaps',
+        answers: {'$_at/market-gaps': 500},
+        permissions: const ['strategy.view'],
+      );
+      expect(reads.says(_said('gaps.enter')), isFalse);
+      // Once they are there it stands with them, and not twice.
+      final whole = await _open(tester, 'strategy.gaps');
+      expect(whole.times(_said('gaps.enter')), 1);
+    });
+
+    testWidgets('choosing what stands beside each other opens with all that were chosen', (
+      tester,
+    ) async {
+      final came = centerAnswer('market-comparison');
+      final data = came['data'] as Map<String, dynamic>;
+      data['markets'] = [
+        for (final one in data['markets'] as List)
+          if (((one as Map)['market'] as Map)['id'] == 3) one,
+      ];
+      final screen = await _open(
+        tester,
+        'strategy.expansion',
+        at: const {'among': '1,3', 'relation': 'planned'},
+        answers: {'$_at/market-comparison': came},
+      );
+      await tester.ensureVisible(find.byKey(const ValueKey('beside')));
+      await tester.tap(find.byKey(const ValueKey('beside')));
+      await screen.settle();
+      // Kuwait is not among what is narrowed to, and is still one of the two.
+      expect(tester.widget<PickSheet>(find.byType(PickSheet)).chosen, ['1', '3']);
+    });
+
+    testWidgets('a source with one year stands beside one that has a course', (tester) async {
+      final series = centerAnswer('markets-one-series');
+      final lines = (series['data'] as Map)['lines'] as List;
+      lines.add({
+        ...lines.first as Map<String, dynamic>,
+        'source_name': 'Harbour almanac',
+        'definition': 'Households only',
+        'outlook': {
+          'grain': 'year',
+          'history': [
+            {'bucket': '2023-01-01', 'value': '910000'},
+          ],
+          'points': <Object>[],
+          'projection': null,
+        },
+      });
+      final screen = await _open(
+        tester,
+        'strategy.market',
+        at: const {'market': '3'},
+        answers: {'$_at/markets/3/series': series},
+      );
+      expect(screen.lines, contains('Harbour almanac'));
+      expect(screen.says('910,000'), isTrue);
+      expect(screen.says('Households only'), isTrue);
+      expect(screen.says(_said('phone.oneYear')), isTrue);
     });
   });
 }

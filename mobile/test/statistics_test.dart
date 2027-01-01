@@ -60,10 +60,14 @@ class _FakeStore extends SecureStore {
 class _IntelligenceClient extends http.BaseClient {
   final List<Uri> asked = [];
 
+  /// What `/statistics` gives in place of the recorded answer.
+  Map<String, dynamic>? instead;
+
   @override
   Future<http.StreamedResponse> send(http.BaseRequest request) async {
     asked.add(request.url);
     final path = request.url.path.replaceFirst('/api/v1', '');
+    if (instead case final answer? when path == '/statistics') return _json(answer, request);
 
     final name = switch (path) {
       '/auth/me' => 'me',
@@ -456,6 +460,26 @@ void main() {
         expect(call.queryParameters['tax'], 'excluding');
         expect(call.queryParameters['range'], 'last_30_days');
       }
+    });
+
+    testWidgets('a single section still says what it holds', (tester) async {
+      final answer = jsonDecode(
+        File('../tools/screens/fixtures/statistics.json').readAsStringSync(),
+      ) as Map<String, dynamic>;
+      final only = (answer['data'] as List).first as Map<String, dynamic>;
+      client.instead = {
+        ...answer,
+        'data': [only],
+      };
+      await open(tester, StatisticsScreen(auth: auth, filters: filters));
+      final about = StatisticsSection.from(only).about(false);
+      expect(find.text(about), findsNothing);
+
+      await tester.tap(find.text(StatisticsSection.from(only).name(false)).first);
+      for (var at = 0; at < 8; at++) {
+        await tester.pump(const Duration(milliseconds: 120));
+      }
+      expect(find.text(about), findsOneWidget);
     });
 
     /// A panel opened on its own. The parity matrix claimed this screen was photographed and

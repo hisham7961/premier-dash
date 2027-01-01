@@ -136,3 +136,42 @@ Fifty-four parts, dialogs and drawings were looked at by somebody who had not bu
 - `Figures::inSentence` keeps a mark of letters and digits whole (BNK1 was drawn 1BNK before an Arabic semicolon).
 - Not to be had in the invented world: a statement of own books (`legal/entities/1`, nothing to write for the days asked), so its paper was not seen again. The open findings are over a hundred sheets, as they were.
 - In the app: a form of the law with words typed in it, at 390 and at 360 with large letters, and the settings of the centre on a tablet. Not seen: the foot of those settings after something was changed in them, and `EntityFileScreen` once taken in.
+
+**The judge of the last papers** (1 January, 06:00).
+
+- Drawn in both languages and read: the controls and registers of compliance, a VAT working, the adviser's pack, the package of a closing, a feasibility paper, the workbook of a saved report, the diagnosis, the longest and shortest notices by mail; three drafts of contracts; four papers of the connected companies (the report for whoever leads, missing money, lots, the companies together).
+- **A feasibility paper** on paper is one table for each part (`FeasibilityTables`): the outcome leads, the three cases of a figure stand beside each other, five upright sheets instead of nine lying ones. csv and Excel are as they were.
+- `PaperTable`: a first column that says the same in every row goes over the table as well; the heading of a statement without accounts stands over its lines; a view that begins with nought leads with the first figure that is none. `PageWidth::shares`: a text of a word or two keeps its line, the long ones give way.
+- Left: the registers across companies are 1018 to 1076 points wide, the VAT working 942 to 971 (its codes): both say so at their head. In the head of a contract being written an open place without an Arabic name stands in both languages.
+
+**The judge of the long papers** (1 January, 06:30).
+
+- Drawn and looked at: the budget of marketing and the money that is there (both languages), the orders in Arabic (sheets 1, 2, 45, 60, 61 and the last two), the Arabic adviser's pack and closing package whole, contract drafts 3, 4, 5, 6 and 8, the form of a risk and of a case in the app with words typed (390, 360 with large letters, a tablet) and the question before they are lost.
+- `PaperTable`: a reason at least four of the first forty rows give for a missing figure stands once over the table, and the cell says only "Not known" (`usual`); another reason keeps its row. The orders are 136 sheets instead of 173. One figure among reasons makes the column one of figures. Times, hours, days and estimated shares are read to two places; a rate keeps all of its own. A statement in the currency its head names has no column for it.
+- `paper/letters`: all digits are tabular, for the commas of 5,547,107.168 were drawn into its digits. `BundledTable::$words` reads a code in its words on paper alone.
+- To press after typing in the app: a copy of `test/live_pages.dart` with a `type:` among the presses, run by `phone.sh dp0 tests`; nothing of it is committed.
+- Proof 53077104740: finance whole. Read but without reasons: `RedactedCopyScreen` 7, `OnboardingStepsScreen` 4, `GuardrailsScreen` 2 and `DocumentsScreen` of the app, and 3 in the frame of the workforce. First to be asked of `DocumentsScreen`: whether its search over all companies still sends `q`, for the walk no longer pressed it.
+
+**The judge of the reasons left** (1 January, 04:30).
+
+- The reasons of proof 53077104740 are written: `DocumentsScreen`, `OnboardingStepsScreen`, `GuardrailsScreen`, `CenterSettingsScreen` and the frame of the workforce have nothing left. The search of the papers was sent by hand in the app, for one company and for all of them: it still asks with the words and answers.
+- `RedactedCopyScreen` says again, in its lead and until something is taken out, that a copy is a new document and the original stays as it is; each sheet of the paper is heard with its name. Its English phone was not opened by that walk, so the page is asked for once more.
+- The foot of the settings of the centre was seen after a change, on a phone and on a tablet: the count, Save and Undo, as wide as the page.
+- The three old lists are empty: `workforce.approvals`, `enterprise.commerce`, `legal.risks` and the guardrail policy want nothing any more, and the whole of the web's workforce is whole (466 of 466). The searches of the office and of the law bring the same finds in both releases, counted by hand.
+- Left in the answers of other pieces, fetched on 31 December and mended or proven since by them or not: `legal.filing.form`, `legal.letter`, `legal.controls.requirement`, `legal.technology.requirement` (the day of the next look stands in the forms, seen for `legal.controls.requirement`), `enterprise.case`, `enterprise.money.way`, `enterprise.project_plans`.
+
+**The mender of what came back** (1 January, 07:30).
+
+- First day, second house: `strategy.tower` (the days of the books that are not there are a line; more than four unknown matters stand in columns across the page, `office/UnknownMatters`), the control tower of the law (records and amounts right under the lead; what is nought once in one piece, `owesNothing` of `lib/controlTower.js`), `/enterprise/excellence` (`opening/IdeasOpening`: up to four things noticed lead with the act that begins each, over the way they would go, `FEW_IDEAS` of `composition.js`).
+- `PaperTable`: a code stands quiet under its name (`UNDER_THE_NAME`: `key` under `label`, `reference` under `label` or `title`), an area heads its rows within a company where they follow each other (`AREA`), and how a row stands keeps its two words on one line (`HOW_IT_STANDS`). The registers across companies and the VAT working are A4 in both languages now, the financial summary says "غير متوفر" on one line. csv and Excel are untouched.
+- To draw the papers again: `papers/take.php` of the scratchpad is fed `[[locale, name, address, body]]`; a tax working comes as a zip, its `reading-copy.pdf` is the paper. `legal/entities/1/books-audit/export` still answers 422 "the company is required" with `company=1` in the body and in the address: ask `BooksAuditController::chosen` what it reads first.
+- Not come to: the open findings of the books (count for each check, a sentence once), the place named twice in a contract draft and in `ContractWritingScreen`, everything else of the app, the comma between companies in papers in Arabic.
+
+**The mender after him** (1 January, 08:00).
+
+- The open findings of the books (`FoundByCheck`): the first sheet counts what each check found, the most first; under each check the findings of one sentence stand together and the sentence heads them, on every sheet again. 87 and 83 sheets in place of 118 and 120. The address wants `company_id` in the body. csv and Excel are untouched.
+- A remark that says the same of one day after another says it once with all its days (`SameButForTheDay`, from three on): the reason of an estimate in the budget. The server's sentence, csv and Excel stay as they were. Seen on the sentences themselves in both languages, not on a drawn budget: the world has no such estimate for those days any more, see below.
+- The statements of own books were drawn from a copy of `TaxAndStatementsOfOwnBooksTest` that asks for the pdf (not committed): all three, both languages. No account there has a number, and every line was ruled as a total; now only totals are (`isWithoutNumbers`, `A_TOTAL`). That last change is held by a test and was not drawn again.
+- Names of companies on Arabic paper are parted by the Arabic comma, in the paper alone (`ReportWriter::pdf`).
+- An open place of a contract stands once, in the language that is read (`placesRead`, web and app; `_openIn` while it is written). Where one language leaves more open than the other all are named. The printed draft did so already (`standingIn`), and the form of a policy says "What it does" once already.
+- **`t.sh` empties the database it is given.** Use `pd_dp0_t`, never `pd_dp0`. It was run on `pd_dp0` once this morning: the database was made anew from `pd_dcover`, as `machine.sh` makes it. What earlier hands had added to it alone is gone, at least the rate of exchange under which the advertising of November and December 2026 could be read.

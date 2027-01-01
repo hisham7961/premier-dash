@@ -23,6 +23,7 @@ import SaysAgainst from '../../../components/enterprise/keep/SaysAgainst.vue';
 import Tile from '../../../components/layout/Tile.vue';
 import UiButton from '../../../components/UiButton.vue';
 import UiIcon from '../../../components/UiIcon.vue';
+import { useNarrow } from '../../../composables/useNarrow.js';
 import WhatItSays from '../../../components/enterprise/keep/WhatItSays.vue';
 import WhenItHeld from '../../../components/enterprise/keep/WhenItHeld.vue';
 import { asWritten as named, calledBy, inOneLine } from '../../../lib/bilingual.js';
@@ -35,7 +36,7 @@ import { useDialog } from '../../../composables/useDialog.js';
 import { useEnterpriseApi, useEnterpriseResource, useEnterpriseView } from '../../../composables/useEnterpriseView.js';
 import { useI18n } from '../../../i18n/index.js';
 import { useProcedureForm } from '../../../components/enterprise/keep/useProcedureForm.js';
-import { wayOf } from '../../../lib/enterprise/written.js';
+import { stepSaid, wayOf } from '../../../lib/enterprise/written.js';
 
 const { t, locale } = useI18n();
 const word = (key, values) => t(`enterprise.keep.${key}`, values);
@@ -67,14 +68,14 @@ const leads = computed(() => {
     if (held.value) return word(isOtherDay.value ? 'heldOn' : 'holds', { n: held.value.version, day: day(one.value.on_day) });
     if (one.value.is_withheld) return word('withheldTitle', { day: day(one.value.on_day) });
     if (isOtherDay.value) return word('noneHeldOn', { day: day(one.value.on_day) });
-    if (waiting.value) return word('versionWaits', { n: waiting.value.version });
+    if (waiting.value) return word('notYet', { n: waiting.value.version });
 
     return draft.value ? word('draftOf', { n: draft.value.version }) : coming.value ? word('comesOn', { n: coming.value.version, day: day(coming.value.from) }) : word('noneHolds');
 });
 const rights = (its) => inOneLine(its.map(({ title }) => title[locale.value]), locale.value);
 const facts = computed(() => [
     ['owner', word('owner'), one.value.owner], ['needs', word('needsRights'), rights(one.value.needs) || word('needsNothingMore')], ...(one.value.needs_then ? [['then', word('needsThen'), rights(one.value.needs_then) || word('needsNothingMore')]] : []),
-    ['process', word('process'), one.value.process], ...(held.value ? [['by', word('approvedBy'), held.value.decided_by]] : []), ...(shown.value ? [['written', word('whyWritten'), shown.value.because], ['with', word('writtenWith'), writer(shown.value)]] : []),
+    ['process', word('process'), one.value.process], ...(held.value ? [['by', word('approvedBy'), held.value.decided_by]] : []), ...(shown.value && !held.value ? [['author', word('author'), shown.value.written_by]] : []), ...(shown.value ? [['written', word('whyWritten'), shown.value.because], ['with', word('writtenWith'), writer(shown.value)]] : []),
 ]);
 const others = computed(() => one.value.versions.filter((its) => ![held.value, coming.value].includes(its)).map((its) => ({
     key: its.id, its, name: word('versionNamed', { n: its.version, title: its.title }), quote: its.because, state: say(its.standing_title), tone: { waiting: 'warning', to_come: 'info', refused: 'danger', in_force: 'positive' }[its.standing] ?? 'neutral',
@@ -84,6 +85,9 @@ const others = computed(() => one.value.versions.filter((its) => ![held.value, c
 /* What it wants next: the yes that is waited for, then the day to look again, then a draft nobody was asked about, then the steps that are left out. */
 const approvals = useApprovalsWay();
 const mayKeep = computed(() => one.value.may_keep === true);
+const mayRenew = computed(() => !waiting.value && !draft.value && !['due', 'left'].includes(wants.value?.key));
+/* On a phone nothing waits and the steps are what is read: a new version stands with the other acts, on the row of the way back. */
+const isPhone = useNarrow('row');
 const isLeft = computed(() => one.value.followed.is_known && one.value.followed.otherwise.length > 0);
 const asWritten = computed(() => (one.value.followed.is_known ? one.value.followed.counts.find(({ key }) => key === 'as_written') ?? null : null));
 const wants = computed(() => {
@@ -122,9 +126,10 @@ const see = (value) => { onDay.value = value === one.value.today ? '' : value; r
 <template>
   <EnterprisePage :title="one ? one.title : word('pages.procedure')" :whose="one ? one.title : null" :subtitle="one ? inOneLine([`${say(one.kind_title)} ${number(one.number)}`, say(one.area_title)], locale) : null">
     <template v-if="one && mayKeep" #actions>
-      <UiButton v-if="!waiting && !draft && !['due', 'left'].includes(wants?.key)" :to="writing">{{ word('newVersion') }}</UiButton>
+      <UiButton v-if="mayRenew && !isPhone" :to="writing">{{ word('newVersion') }}</UiButton>
       <DropMenu :label="calledBy(word('moreActs'), one.title)">
         <template #opener>{{ word('moreActs') }}<UiIcon name="down" :size="14" /></template>
+        <RouterLink v-if="mayRenew && isPhone" :to="writing">{{ word('newVersion') }}</RouterLink>
         <button type="button" @click="change">{{ word('changeAbout') }}</button>
         <button v-if="now && now.to === null" type="button" @click="end">{{ word('endDo') }}</button>
       </DropMenu>
@@ -164,7 +169,7 @@ const see = (value) => { onDay.value = value === one.value.today ? '' : value; r
         <SaysAgainst :version="coming" :now="now" />
         <FoldedPart class="whole" :label="word('readIt')"><WhatItSays :version="coming" small /></FoldedPart>
       </Tile>
-      <Tile v-if="one.followed.is_known" class="under" :title="word('followedTitle')" :period="word('casesOf', { n: number(one.followed.cases), from: day(one.followed.from), to: day(one.followed.to) })" :wide="12"><HowFollowed :followed="one.followed" :way="way" /></Tile>
+      <Tile v-if="one.followed.is_known" class="under" :title="word('followedTitle')" :period="word('casesOf', { n: number(one.followed.cases), from: day(one.followed.from), to: day(one.followed.to) })" :wide="12"><HowFollowed :followed="one.followed" :way="way" :said="stepSaid(one.versions)" /></Tile>
       <Tile v-if="!isBeside" class="under" :title="word('whoKeepsIt')" :wide="12"><FactsOf class="facts" :facts="facts" /></Tile>
       <FoldedPart v-if="others.length > 0" class="under" :label="word('otherVersions')">
         <RowList :rows="others" bare><template #within="{ row }"><FoldedPart :label="word('readIt')"><WhatItSays :version="row.its" small /></FoldedPart></template></RowList>

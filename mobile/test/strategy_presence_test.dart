@@ -1,8 +1,11 @@
 import 'dart:async';
 
 import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart' show Locale;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:premier_dashboard/l10n/strings.dart';
 import 'package:premier_dashboard/ui/kit/kit.dart' show Act, ActKind, Bullet, Columns;
+import 'package:premier_dashboard/ui/screens/strategy/parts/charts.dart' show Rose;
 import 'package:premier_dashboard/ui/screens/strategy/presence/mentions_drawn.dart'
     show FoundMonths, LookFirst;
 import 'package:premier_dashboard/ui/screens/strategy/presence/site_drawn.dart' show VisitDays;
@@ -102,6 +105,10 @@ Future<LegalScreen> _open(
   textScale: textScale,
   brightness: brightness,
 );
+
+/// A sentence of the pages of the public presence.
+String _words(String key) =>
+    Strings(const Locale('en'))('strategy.presence.$key').replaceAll('\u00A0', ' ');
 
 Iterable<Asked> _sent(LegalScreen screen) => screen.asked.where((one) => one.method != 'GET');
 
@@ -537,6 +544,31 @@ void main() {
       expect(usual.says('A channel nobody can open'), isFalse);
     });
 
+    testWidgets(
+      'one that cannot be opened but has posts out of a table does not say that none is known',
+      (tester) async {
+        Future<LegalScreen> gone({required int posts}) => _open(
+          tester,
+          'strategy.channels',
+          at: const {'channel': '2'},
+          answers: {
+            '$_at/channels/2': _changed('presence-channels-one', (data) {
+              data
+                ..['state'] = 'gone'
+                ..['rhythm'] = null;
+              for (final one in data['reactions'] as List) {
+                (one as Map)['of'] = posts;
+              }
+            }),
+          },
+        );
+        final some = await gone(posts: 6);
+        expect(some.says('Posts a week: not known'), isTrue);
+        expect(some.says('No post of it is known.'), isFalse);
+        expect((await gone(posts: 0)).says('No post of it is known.'), isTrue);
+      },
+    );
+
     testWidgets('a link to what people write opens beside the figures that were brought', (
       tester,
     ) async {
@@ -716,6 +748,32 @@ void main() {
       expect(screen.lines, contains('This is one of our own pages.'));
     });
 
+    testWidgets('why a mention was answered has the whole width over what grips in', (
+      tester,
+    ) async {
+      const why =
+          'They buy from our dealer in the north and have sold it with our consent since spring.';
+      final screen = await _open(
+        tester,
+        'strategy.reputation',
+        at: const {'mention': '1'},
+        answers: {
+          '$_at/mentions/1': _changed('presence-mentions-one', (one) {
+            one['state'] = {
+              'value': 'set_aside',
+              'label': {'key': 'state', 'text': 'Set aside', 'text_ar': 'Set aside'},
+            };
+            one['decided_by'] = 'Mariam';
+            one['decided_at'] = '2026-12-14T09:00:00Z';
+            one['because'] = why;
+          }),
+        },
+      );
+
+      expect(screen.says('Mariam'), isTrue);
+      expect(tester.getSize(find.textContaining(why)).width, greaterThan(250));
+    });
+
     testWidgets('a mention is dealt with', (tester) async {
       final screen = await _open(
         tester,
@@ -838,6 +896,28 @@ void main() {
       // Its name and what it was worked out from stand there and in its row.
       expect(screen.times('The middle of 45 ratings that were seen'), 2);
       expect(screen.says('What stands in the way'), isFalse);
+    });
+
+    testWidgets('the finger reads one petal of a brand alone, and lets it go again', (
+      tester,
+    ) async {
+      final screen = await _open(
+        tester,
+        'strategy.brandScore',
+        answers: {'$_at/score': _changed('presence-score', (data) => data['brand'] = 'brand:1')},
+      );
+      expect(screen.lines, contains('Rosalie'));
+      expect(screen.says('Worked out now for one brand.'), isTrue);
+      final drawn = find.byType(Rose);
+      // The second part begins after a fifth of the way round and weighs a quarter of it.
+      final petal = tester.getCenter(drawn) + Offset(tester.getSize(drawn).width * 0.35, 8);
+      final rows = screen.times('Sound pages');
+      await tester.tapAt(petal);
+      await tester.pump();
+      expect(screen.times('Sound pages'), rows + 1);
+      await tester.tapAt(petal);
+      await tester.pump();
+      expect(screen.times('Sound pages'), rows);
     });
 
     testWidgets(
@@ -1008,6 +1088,115 @@ void main() {
       await screen.tap('Noura Invented');
       await screen.tap('Open a task');
       expect(_sent(screen).single.body, {'assigned_to': 3});
+    });
+  });
+
+  group('what stays in sight', () {
+    const shut = {
+      'text': 'Not read: the page turns visitors away.',
+      'text_ar': 'لم تُقرأ: لا تفتح الصفحة للزوار.',
+    };
+
+    testWidgets('a channel read once and shut since says why, in the list and on its page', (
+      tester,
+    ) async {
+      final channels = centerAnswer('presence-channels');
+      for (final one in channels['data'] as List) {
+        final rhythm = (centerAnswer('presence-channels-one')['data'] as Map)['rhythm'];
+        (one as Map<String, dynamic>).addAll({'rhythm': rhythm, 'why_not_read': shut});
+      }
+      final list = await _open(tester, 'strategy.channels', answers: {'$_at/channels': channels});
+      expect(list.says('the page turns visitors away'), isTrue);
+
+      final one = await _open(
+        tester,
+        'strategy.channels',
+        at: const {'channel': '2'},
+        answers: {
+          '$_at/channels/2': _changed(
+            'presence-channels-one',
+            (data) => data['why_not_read'] = shut,
+          ),
+        },
+      );
+      expect(one.times('the page turns visitors away'), 1);
+    });
+
+    testWidgets('a competitor read once and shut since says the day and why', (tester) async {
+      final screen = await _open(
+        tester,
+        'strategy.channels',
+        at: const {'channel': '2', 'tab': 'beside'},
+        answers: {
+          '$_at/channels/2': _changed('presence-channels-one', (data) {
+            final peer = (data['beside_peers'] as List).single as Map<String, dynamic>;
+            peer.addAll({'rhythm': null, 'why_not_read': shut});
+          }),
+        },
+      );
+      expect(screen.says('As of 14 Jun 2027\nNot read: the page turns visitors away.'), isTrue);
+    });
+
+    testWidgets('reactions hidden for different reasons say each its own, with its day', (
+      tester,
+    ) async {
+      final screen = await _open(
+        tester,
+        'strategy.channels',
+        at: const {'channel': '2'},
+        answers: {
+          '$_at/channels/2': _changed('presence-channels-one', (data) {
+            final hidden = (data['reactions'] as List).last as Map<String, dynamic>;
+            hidden.addAll({
+              'said': {'text': 'Shown on 2 of 6 posts. Too few to say.', 'text_ar': 'قليلة.'},
+              'read_on': '2027-06-11',
+            });
+          }),
+        },
+      );
+      expect(screen.says('Shown on 2 of 6 posts. Too few to say.\n'), isTrue);
+      expect(screen.says('11 Jun 2027'), isTrue);
+      expect(screen.says('Shown on none of 6 posts.'), isTrue);
+    });
+
+    testWidgets('what the presence rests on is said also where nothing is named as missing', (
+      tester,
+    ) async {
+      final screen = await openStrategy(
+        tester,
+        page: (auth, filters) => strategyModule('strategy.presence')!.opens(auth, filters, {}),
+        pages: {..._pages, 'strategy.onboarding': 'open'},
+        answers: {
+          ..._answers(),
+          _at: _changed('presence', (data) => (data['readiness'] as Map)['gaps'] = <Object>[]),
+        },
+        permissions: _mayAll,
+        size: const Size(390, 9000),
+      );
+      expect(screen.times(_words('home.exploratory')), 1);
+      expect(screen.times(_words('home.toProfile')), 1);
+    });
+
+    testWidgets('each part of the score says what it adds, and how parts are counted', (
+      tester,
+    ) async {
+      final screen = await _open(tester, 'strategy.brandScore');
+      expect(screen.says('Weight 20%, adds 20'), isTrue);
+      expect(screen.says('Weight 15%, adds 10'), isTrue);
+      expect(screen.times('A part that is not known is left out with its weight'), 1);
+    });
+
+    testWidgets('a page of others is named also while the list could not be read', (tester) async {
+      final screen = await _open(tester, 'strategy.reputation', answers: {'$_at/mentions': 500});
+      expect(screen.lines, contains('Try again'));
+      expect(screen.times(_words('mentions.add')), 1);
+      final reads = await _open(
+        tester,
+        'strategy.reputation',
+        answers: {'$_at/mentions': 500},
+        permissions: const ['strategy.view'],
+      );
+      expect(reads.says(_words('mentions.add')), isFalse);
     });
   });
 }

@@ -83,6 +83,7 @@ class ViewOpening extends StatelessWidget {
             spacing: Space.three,
             children: [
               ...parts(context),
+              if (opening.lead != null) ...whyEstimated(context, opening),
               for (final one in says.take(math.max(0, says.length - 1)))
                 ProseText(one, style: context.type.bodySmall),
               // The last words alone stand beside what grips in: what is over them keeps the whole width.
@@ -113,6 +114,7 @@ class ViewOpening extends StatelessWidget {
       // Where a column of it leads, what is said of the register stands at its own head.
       if (opening.by == null) opening.register?.says,
       opening.said?.says,
+      opening.saysOf(opening.beside?.$1),
     ])
       if (one?.of(strings) case final says? when says.isNotEmpty) says,
   ];
@@ -122,11 +124,14 @@ class ViewOpening extends StatelessWidget {
   bool get _isSaidAtOnce =>
       opening.lead != null && (opening.course != null || opening.alike.isNotEmpty);
 
-  /// Whether the figures are only called what every page calls them: then the piece has the name of its figure.
-  bool get _isPlain => switch (opening.figures?.title) {
-    Told(en: 'At a glance') => true,
-    _ => false,
-  };
+  /// Whether the figures are only called what every page calls them, or the one that leads is none of them: then the piece
+  /// has the name of its figure.
+  bool get _isPlain =>
+      opening.isEnd ||
+      switch (opening.figures?.title) {
+        Told(en: 'At a glance') => true,
+        _ => false,
+      };
 
   List<Widget> _figure(BuildContext context, TileOf lead) {
     final strings = Strings.of(context);
@@ -140,7 +145,13 @@ class ViewOpening extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           if (!_isPlain) Text(lead.title.of(strings), style: context.type.bodyMedium),
-          _Large(lead.value),
+          if (isTold(lead.value))
+            _Large(lead.value)
+          else ...[
+            Text(groundSay(strings, 'notKnown'), style: context.type.headlineMedium),
+            const SizedBox(height: Space.one),
+            ...whyMissing(context, [(lead.title.of(strings), lead.value)]),
+          ],
         ],
       ),
       if (around.isNotEmpty || _isSaidAtOnce && (lead.says?.of(strings) ?? '').isNotEmpty)
@@ -170,7 +181,7 @@ class ViewOpening extends StatelessWidget {
         _OnOneScale([lead, ...opening.alike])
       else if (share != null && share >= 0 && share <= 100)
         InHue(
-          hueOfFigure(lead.key),
+          hueOfTile(lead),
           child: ShareDots(
             share,
             says: '${lead.title.of(strings)}: ${figureSaid(strings, lead.value)}',
@@ -254,6 +265,11 @@ class ViewOpening extends StatelessWidget {
   List<Widget> _unknown(BuildContext context) {
     final strings = Strings.of(context);
     final tiles = opening.figures!.tiles;
+    final meanings = [
+      for (final tile in tiles)
+        if (tile.says?.of(strings) case final says? when says.isNotEmpty)
+          '${tile.title.of(strings)}: $says',
+    ];
 
     return [
       Text(groundSay(strings, 'notKnown'), style: context.type.headlineMedium),
@@ -290,9 +306,18 @@ class ViewOpening extends StatelessWidget {
         spacing: Space.one,
         children: [
           ...whyMissing(context, [for (final tile in tiles) (tile.title.of(strings), tile.value)]),
-          for (final tile in tiles)
-            if (tile.says?.of(strings) case final says? when says.isNotEmpty)
-              ProseText('${tile.title.of(strings)}: $says', style: context.type.bodySmall),
+          // More than two are a page of their own, and the step that brings the figures would stand under it.
+          if (meanings.length > 2)
+            StateLine([
+              Caution(
+                title: phoneSay(strings, 'meanings'),
+                points: meanings,
+                news: News.calm,
+                sign: Signs.help,
+              ),
+            ], isInPiece: true)
+          else
+            for (final one in meanings) ProseText(one, style: context.type.bodySmall),
           if (opening.figures?.says?.of(strings) case final says? when says.isNotEmpty)
             ProseText(says, style: context.type.bodySmall),
         ],
@@ -301,6 +326,16 @@ class ViewOpening extends StatelessWidget {
   }
 
   // ─── What waits ───
+
+  /// What is said of the part the matter was taken from, where nothing of that part is left beneath. Of a register that
+  /// leads with its count it stands there.
+  Told? get _saysOfIt => opening.saysOf(switch (opening) {
+    Opening(:final matter?) =>
+      opening.by == null && matter.$1.key == opening.register?.key ? null : matter.$1,
+    Opening(:final sentence?) => sentence.$1,
+    Opening(:final way?) => way.$1,
+    _ => null,
+  });
 
   Widget _waiting(BuildContext context, Cuts? grip) {
     final strings = Strings.of(context);
@@ -377,6 +412,8 @@ class ViewOpening extends StatelessWidget {
               Text(one.title.of(strings), style: context.type.titleLarge),
               if (one.says?.of(strings) case final says?) ProseText(says),
             ],
+            if (_saysOfIt?.of(strings) case final says? when says.isNotEmpty)
+              ProseText(says, style: context.type.bodySmall),
             if (opens != null)
               Align(
                 alignment: AlignmentDirectional.centerStart,
@@ -585,7 +622,7 @@ class _OnOneScale extends StatelessWidget {
                       ViewFigure(one.value),
                     ],
                   ),
-                LengthBar.of(one.value, longest, color: hueOfFigure(one.key)(context.hues).hue),
+                LengthBar.of(one.value, longest, color: hueOfTile(one)(context.hues).hue),
                 if (at > 0) ...aroundTile(context, one),
               ],
             ),
@@ -627,6 +664,11 @@ class _BesideEachOther extends StatelessWidget {
               ],
             ),
           ),
+        // What lies beneath is without this question, and so are its reasons.
+        ...whyLine(context, [
+          for (final one in block.things)
+            (one.title.of(Strings.of(context)), question.values[one.key]),
+        ]),
       ],
     );
   }
@@ -680,6 +722,12 @@ class _Matter extends StatelessWidget {
         for (final said in long) ProseText(said),
         if (short.isNotEmpty)
           ProseText(short.join(groundSay(strings, 'apart')), style: context.type.bodySmall),
+        // The register beneath is without this row, and its foot without the reasons of it.
+        ...whyLine(context, [
+          for (final column in table.columns.skip(1))
+            if (column.type == 'figure')
+              (column.title.of(strings), figureOf(row.cells[column.key])),
+        ]),
       ],
     );
   }
@@ -721,6 +769,14 @@ class _Told extends StatelessWidget {
         );
 }
 
+/// What the figures of an answer rest on that are estimates, and what a range is, in one line that opens. It stands on the piece of the
+/// figure that leads and speaks for all of them by name; where no figure leads it stands under the figures themselves.
+/// Why one is not known lies with its name.
+List<Widget> whyEstimated(BuildContext context, Opening opening) => whyLine(context, [
+  for (final one in [?opening.lead, ...opening.alike, ?opening.signal, ...opening.others])
+    if (one.value.isEstimate || one.value.isRange) (one.title.of(Strings.of(context)), one.value),
+]);
+
 /// The figures that do not lead: those that are known in the colour of their matter, two to a line, and folded by
 /// name what is not known, with why.
 class OtherFigures extends StatelessWidget {
@@ -729,7 +785,7 @@ class OtherFigures extends StatelessWidget {
   final Opening opening;
 
   static bool isFor(Opening opening) =>
-      opening.others.isNotEmpty || (opening.unknown.isNotEmpty && opening.lead != null);
+      opening.others.isNotEmpty || (opening.unknown.isNotEmpty && !opening.isOfUnknown);
 
   @override
   Widget build(BuildContext context) {
@@ -748,6 +804,16 @@ class OtherFigures extends StatelessWidget {
     ];
     final hues = huesOf(blocks);
     final names = [for (final one in opening.unknown) one.title.of(strings)];
+    final isFolded = names.isNotEmpty && !opening.isOfUnknown;
+    // Where a figure leads, its piece says both for all of them.
+    final foot = [
+      if (opening.lead == null) ...[
+        ...whyEstimated(context, opening),
+        if (!opening.isOfUnknown)
+          if (opening.figures?.says?.of(strings) case final says? when says.isNotEmpty)
+            ProseText(says, style: context.type.bodySmall),
+      ],
+    ];
 
     final figures = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -758,11 +824,18 @@ class OtherFigures extends StatelessWidget {
             for (final (at, one) in blocks.indexed)
               Span(Wide.pair, child: _block(context, one, hues[at])),
           ]),
-        if (rows.isNotEmpty || (names.isNotEmpty && opening.lead != null))
+        if (rows.isNotEmpty || foot.isNotEmpty || isFolded)
           RowPanel(
+            foot: foot.isEmpty
+                ? null
+                : Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    spacing: Space.two,
+                    children: foot,
+                  ),
             children: [
               ...figureRows(context, rows),
-              if (names.isNotEmpty && opening.lead != null)
+              if (isFolded)
                 FoldRow(
                   name: strings('metric.unavailable'),
                   about: names.join(strings.isArabic ? '، ' : ', '),

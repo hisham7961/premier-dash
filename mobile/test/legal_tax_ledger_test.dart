@@ -955,6 +955,15 @@ void main() {
       expect(page.lines, containsAllInOrder(['No provision is recorded.', basis]));
     });
 
+    testWidgets('of closed entries alone does not say that nothing was recorded', (tester) async {
+      final page = await _provisions(tester, [
+        _provision(1, {'is_carried': false, 'status': 'released'}),
+      ], total: estimate('0.000'));
+
+      expect(page.says('No provision is recorded.'), isFalse, reason: '${page.lines}');
+      expect(page.says('No provision is in force.'), isTrue, reason: '${page.lines}');
+    });
+
     testWidgets('that waits for its approvers offers the way to them and nothing to press', (
       tester,
     ) async {

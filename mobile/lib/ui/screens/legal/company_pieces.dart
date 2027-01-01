@@ -327,8 +327,7 @@ class RecordFold extends StatelessWidget {
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
     final aside = row.aside;
-    // A share, a day or a number stands at the end. A word that tells what somebody is stands with the rest that is told.
-    final isFigure = aside != null && aside.length < 16 && aside.contains(RegExp('[0-9]'));
+    final isFigure = aside != null && standsAtTheEnd(aside);
     final about = [
       if (aside != null && !isFigure) isolated(aside),
       ?row.about?.ifAny,
@@ -392,7 +391,7 @@ class LackLines extends StatelessWidget {
             spacing: 2,
             children: [
               Text(
-                formatsOf(context).list([for (final name in lack.names) isolated(name)]),
+                formatsOf(context).list([for (final name in amidLines(lack.names)) isolated(name)]),
                 style: context.type.titleSmall,
               ),
               ProseText(lack.why, style: context.type.bodyMedium),

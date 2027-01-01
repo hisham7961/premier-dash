@@ -15,6 +15,7 @@ import 'package:premier_dashboard/models/dashboards.dart';
 import 'package:premier_dashboard/state/app_state.dart';
 import 'package:premier_dashboard/ui/screens/enterprise/views/dashboard_part.dart';
 import 'package:premier_dashboard/ui/kit/kit.dart' show Signs;
+import 'package:premier_dashboard/ui/screens/enterprise/views/opening.dart' show ViewOpening;
 import 'package:premier_dashboard/ui/screens/enterprise/views/table.dart' show TableRowTile;
 import 'package:premier_dashboard/ui/screens/legal/act_sheet.dart' show PressField;
 import 'package:premier_dashboard/ui/screens/legal/legal_links.dart' show legalLink;
@@ -100,8 +101,11 @@ void main() {
       for (final words in ['Days', 'Compare', 'Source', 'Channel', 'Currency', 'Tax']) {
         expect(screen.says(words), isTrue, reason: words);
       }
+      final open = find.text('All').evaluate().length;
       await screen.tap('Source');
       await screen.tap('Example Shop');
+      // "All" stands under a field that is empty, and under none that is filled.
+      expect(find.text('All').evaluate().length, open - 1);
       // Nothing is asked until the whole of it is chosen.
       expect(timesAsked(screen), before);
       await screen.tap('Show these figures');
@@ -155,6 +159,25 @@ void main() {
       expect(screen.lines.length, greaterThan(before));
       expect(folds.evaluate().length, closed - 1);
       expect(find.byIcon(Signs.up), findsOneWidget);
+    });
+
+    testWidgets('keep a whole paragraph for whoever opens one of them', (tester) async {
+      final answer = viewTold('table');
+      final column = (partOf(answer)['columns'] as List)[1] as Map<String, dynamic>;
+      column['type'] = 'words';
+      final rows = (partOf(answer)['rows'] as List).cast<Map<String, dynamic>>();
+      for (final row in rows) {
+        (row['cells'] as Map<String, dynamic>)['placed_on'] =
+            'Meaning of ${row['key']}. ${'It is said at length. ' * 10}';
+      }
+      final screen = await openView(tester, answer);
+
+      expect(screen.says('Meaning of o3'), isFalse);
+      await tester.tap(
+        find.descendant(of: find.byType(TableRowTile).last, matching: find.byIcon(Signs.down)),
+      );
+      await tester.pumpAndSettle();
+      expect(screen.says('Meaning of o3'), isTrue);
     });
   });
 
@@ -211,6 +234,175 @@ void main() {
       expect(screen.says('Ordered'), isTrue);
     });
 
+    testWidgets('an estimate that leads says what it rests on, and so does one beside it', (
+      tester,
+    ) async {
+      final answer = viewTold('figures');
+      Map<String, dynamic> tile(String key) => (partOf(answer)['tiles'] as List)
+          .cast<Map<String, dynamic>>()
+          .firstWhere((one) => one['key'] == key);
+      (tile('ordered')['value'] as Map<String, dynamic>).addAll({
+        'state': 'estimated',
+        'basis': 'One shop told only half of its days.',
+      });
+      (tile('return_rate')['value'] as Map<String, dynamic>).addAll({
+        'state': 'estimated',
+        'basis': 'At least this much.',
+      });
+      final screen = await openView(tester, answer);
+
+      // The word of it stands beside the figure and on the line that opens.
+      await screen.tap('Estimate, range');
+      expect(screen.says('One shop told only half of its days.'), isTrue);
+      expect(screen.says('At least this much.'), isTrue);
+    });
+
+    testWidgets('what advertising brought is what is left of the way the money falls', (
+      tester,
+    ) async {
+      final answer = viewTold('figures');
+      ((answer['data'] as Map)['view'] as Map)['key'] = 'marketing.overview';
+      // As the server tells it: sentences first, what was spent, the way, and a register by account.
+      partsOf(answer)
+        ..insert(0, {
+          'kind': 'said',
+          'key': 'look',
+          'title': {'text': 'What to look at first', 'text_ar': 'ما يستحق النظر أولاً'},
+          'sentences': [
+            for (final one in ['The budget was moved.', 'Nobody matched its campaigns.'])
+              {
+                'said': {'text': one, 'text_ar': one},
+                'tone': 'watch',
+                'link': null,
+              },
+          ],
+        })
+        ..add({...partOf(viewTold('steps')), 'key': 'left'})
+        ..add(partOf(viewTold('table')));
+      final screen = await openView(tester, answer);
+
+      final lead = find.byType(ViewOpening);
+      final said = screen.lines.join('\n');
+      Finder inLead(String words) =>
+          find.descendant(of: lead, matching: find.textContaining(words, findRichText: true));
+      expect(inLead('Contribution'), findsWidgets, reason: said);
+      expect(inLead('Net sales'), findsWidgets, reason: said);
+    });
+
+    testWidgets('figures nobody knows are named under a register that leads, with why', (
+      tester,
+    ) async {
+      final answer = viewTold('table');
+      partsOf(answer).add({
+        'kind': 'figures',
+        'key': 'of_them',
+        'title': {'text': 'Of all of them', 'text_ar': 'منها كلها'},
+        'says': {'text': 'Counted once a night.', 'text_ar': 'تُعد كل ليلة.'},
+        'tiles': [
+          {
+            'key': 'held_back',
+            'title': {'text': 'Held back', 'text_ar': 'محتجز'},
+            'value': {
+              'state': 'unavailable',
+              'value': null,
+              'reason': 'no_cost_basis',
+              'detail': 'No store told it.',
+            },
+          },
+        ],
+      });
+      final screen = await openView(tester, answer);
+
+      expect(screen.says('Held back'), isTrue, reason: screen.lines.join('\n'));
+      expect(screen.says('Counted once a night.'), isTrue);
+      await screen.tap('Held back');
+      expect(screen.says('No store told it.'), isTrue, reason: screen.lines.join('\n'));
+    });
+
+    testWidgets('never connected, with what it would say by name and the first step', (
+      tester,
+    ) async {
+      final answer = viewTold('figures');
+      (answer['data'] as Map)['state'] = 'unavailable';
+      for (final one in (partOf(answer)['tiles'] as List).cast<Map<String, dynamic>>()) {
+        one['value'] = {
+          'state': 'unavailable',
+          'value': null,
+          'reason': 'no_source_tells_it',
+          'detail': 'No source tells it.',
+        };
+      }
+      final screen = await openView(tester, answer);
+
+      expect(screen.says('Not known'), isTrue, reason: screen.lines.join('\n'));
+      expect(screen.says('Ordered'), isTrue);
+      expect(screen.says('No source tells it.'), isTrue);
+      // A row for each of them would say the same once more.
+      expect(screen.lines.where((one) => one.contains('Not available')), isEmpty);
+    });
+
+    testWidgets('a sum nobody knows leads with its days, and no nought beside it does', (
+      tester,
+    ) async {
+      final answer = viewTold('figures');
+      ((answer['data'] as Map)['view'] as Map)['key'] = 'technology.clouds';
+      partOf(answer)['tiles'] = [
+        {
+          'key': 'credits',
+          'title': {'text': 'Credits', 'text_ar': 'أرصدة'},
+          'value': {'state': 'ok', 'value': '0.000', 'currency': 'KWD', 'decimals': 3},
+        },
+        {
+          'key': 'cost',
+          'title': {'text': 'Cost of services', 'text_ar': 'تكلفة الخدمات'},
+          'value': {
+            'state': 'unavailable',
+            'value': null,
+            'reason': 'missing_exchange_rate',
+            'detail': 'No rate was written down.',
+          },
+        },
+      ];
+      partsOf(answer).add(partOf(viewTold('course')));
+      final screen = await openView(tester, answer);
+
+      int at(String words) => screen.lines.indexWhere((one) => one.contains(words));
+      expect(at('Cost of services'), isNonNegative, reason: screen.lines.join('\n'));
+      expect(at('No rate was written down.'), lessThan(at('Credits')));
+      expect(at('Cost of services'), lessThan(at('Credits')));
+    });
+
+    testWidgets('the only row of a register keeps what is said of the register', (tester) async {
+      final answer = viewTold('figures');
+      final table = partOf(viewTold('table'));
+      final row = ((table['rows'] as List).first as Map<String, dynamic>)..['tone'] = 'act';
+      final figure = (table['columns'] as List).cast<Map<String, dynamic>>().firstWhere(
+        (one) => one['type'] == 'figure',
+      );
+      (row['cells'] as Map<String, dynamic>)[figure['key'] as String] = {
+        'state': 'unavailable',
+        'value': null,
+        'reason': 'no_cost_basis',
+        'detail': 'Its bill has not come.',
+      };
+      // The treasury names the register that waits.
+      ((answer['data'] as Map)['view'] as Map)['key'] = 'treasury.position';
+      partsOf(answer).add({
+        ...table,
+        'key': 'companies',
+        'says': {'text': 'Only what the banks told.', 'text_ar': 'ما قالته البنوك فقط.'},
+        'rows': [row],
+        'page': 1,
+        'pages': 1,
+        'all': 1,
+      });
+      final screen = await openView(tester, answer);
+
+      expect(screen.says('Only what the banks told.'), isTrue, reason: screen.lines.join('\n'));
+      await screen.tap('Not available');
+      expect(screen.says('Its bill has not come.'), isTrue, reason: screen.lines.join('\n'));
+    });
+
     testWidgets('partly there: which parts are closed, what is missing and whose', (tester) async {
       final screen = await openView(tester, viewTold('state_partial'));
 
@@ -218,7 +410,8 @@ void main() {
       await screen.tap('Partly there');
       expect(screen.says('The center is off for this company.'), isTrue);
       expect(screen.says('22 Nov 2026'), isTrue);
-      expect(screen.says('Without tax'), isTrue);
+      // In the middle of a line it begins small.
+      expect(screen.says('without tax'), isTrue);
     });
   });
 

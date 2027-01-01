@@ -81,7 +81,7 @@
     {
       "page": "^workforce/ops/TowerScreen$",
       "what": "^(بانتظار القرار|فشل|مخطط له|بانتظار الاعتماد|مفعّل|مقترح|متعثر|ينتظر المراجعة|Waits for a look|Failed|Blocked|Proposed|Planned|Active|Waits for a decision)$",
-      "why": "The state of each row was written beside the sentence that says why it needs somebody; the sentence stayed, for it says the state and its cause (a review refused it, a permission is missing, an employee proposed it)."
+      "why": "The state of each row was written beside the sentence that says why it needs somebody; the sentence stayed, for it says the state and its cause (a review refused it, a permission is missing, an employee proposed it). Where the server gives no cause, the row says the state itself."
     },
     {
       "page": "^workforce/ops/TowerScreen$",
@@ -346,7 +346,7 @@
     {
       "page": "^OfficeApprovalScreen$",
       "what": "^(مقدّم الطلب|تاريخ الطلب|Asked by|Asked on)$|^\\S+ \"(تاريخ الطلب|Asked on)\" stands under another name",
-      "why": "Who asked and when stand as a face with the moment under it on the piece that says whose word it waits for."
+      "why": "Who asked and when stand as a face with the moment under it on the piece that says whose word it waits for; once it is decided they are the first of what happened with the request, and the piece names who decided."
     },
     {
       "page": "^OfficeApprovalScreen$",
@@ -1714,6 +1714,11 @@
       "page": "^OrderScreen$",
       "what": "^(GET|POST) /workforce/offices/1/(tasks\\?companies\\[\\]=1&part=all&per_page=8|meetings\\?companies\\[\\]=1&per_page=8|orders/44/feedback|messages\\?companies\\[\\]=1 with .*\"about\":\\{\"id\":43,\"kind\":\"order\"\\})|^(2026-12-25|09:00|4|5) \"(نتج عنها .*|في|ريم أُنجزت خطوة الخطوة من)\"",
       "why": "What the page of the part asked and said once it was open: the records a message may point to, the verdict on the result of the part, a message about it. This walk did not go into that page a second time; the sheet of the message and the four answers are sent from other pages of the same walk as before."
+    },
+    {
+      "page": "^workforce/talk/MessagesScreen$",
+      "what": "^\"الرسائل\" is \"(مركز العمليات الرسائل\" now$|الرسائل ما يكتبه الزملاء وموظفو الذكاء الاصطناعي بعضهم لبعض)",
+      "why": "The strip of pages is one pill that names the group, the operations center, and the page in it; the list it opens has Messages as the page that is open, with what it is for under its name."
     }
   ],
   "renamed": [

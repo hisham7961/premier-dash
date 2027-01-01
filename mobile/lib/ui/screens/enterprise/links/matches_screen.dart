@@ -13,6 +13,7 @@ import '../../../../models/metric.dart';
 import '../../../../models/papers.dart';
 import '../../../../state/app_state.dart';
 import '../../../kit/kit.dart';
+import '../../center/told_of_one.dart';
 import '../../legal/act_sheet.dart' show FormAsk;
 import '../../legal/compliance_pieces.dart';
 import '../../strategy/parts/asked_acts.dart';
@@ -41,9 +42,15 @@ class MatchesScreen extends StatefulWidget {
   State<MatchesScreen> createState() => _MatchesScreenState();
 }
 
-class _MatchesScreenState extends State<MatchesScreen> {
+class _MatchesScreenState extends State<MatchesScreen> with ToldOfOne {
   Json _meta = const {};
   final _chosen = <int, Json>{};
+
+  @override
+  void letGo() {
+    _meta = const {};
+    _chosen.clear();
+  }
 
   void _tick(Json match, bool on) =>
       setState(() => on ? _chosen[idOf(match['id'])] = match : _chosen.remove(idOf(match['id'])));
@@ -55,6 +62,7 @@ class _MatchesScreenState extends State<MatchesScreen> {
     filters: widget.filters,
     hasSides: true,
     regions: (context, subject) {
+      nowOf(subject.desk);
       final strings = Strings.of(context);
       final things = ThingsRepository(subject.desk);
       final acts = ThingActs(strings, things);
@@ -78,7 +86,7 @@ class _MatchesScreenState extends State<MatchesScreen> {
           ],
           ask: (narrowed, page) async {
             final answer = await things.matches(narrowed, page);
-            if (mounted) {
+            if (isStillOf(subject.desk)) {
               setState(() {
                 _meta = mapOf(answer['meta']);
                 if (page == 1) _chosen.clear();
@@ -91,6 +99,8 @@ class _MatchesScreenState extends State<MatchesScreen> {
           notes: (_) => [t('order')],
           act: ActBar(others: [again], firm: false),
           firstStep: (_) => ActBar(others: [again]),
+          // That the questions did not come takes no act away.
+          stays: ({required isMissing}) => isMissing ? ActBar(others: [again], firm: false) : null,
           leads: (context, rows, about) => _Register(
             rows,
             meta: about.meta,
@@ -206,11 +216,15 @@ class _Register extends StatelessWidget {
   }
 }
 
-/// How sure, and what speaks for it.
-String _why(Strings strings, Json match) => together(strings, [
-  saidBy(strings, mapOf(match['sureness'])['title']) ?? '',
-  for (final one in rowsOf(match['for'])) saidBy(strings, one['title']) ?? '',
-]);
+/// How sure, and what speaks for it, but for what is [held] and written out.
+String _why(Strings strings, Json match, {List<Json> held = const []}) => together(
+  strings,
+  amidLines([
+    saidBy(strings, mapOf(match['sureness'])['title']) ?? '',
+    for (final one in rowsOf(match['for']))
+      if (!held.contains(one)) saidBy(strings, one['title']) ?? '',
+  ]),
+);
 
 /// How many are asked: a lane for each kind, two circles for each question, larger the more money lies on it. A press
 /// on a lane leaves the rest out.
@@ -408,7 +422,15 @@ class MatchRow extends StatelessWidget {
     final strings = Strings.of(context);
     final names = namesOf(strings, match);
     final against = rowsOf(match['against']);
-    final why = _why(strings, match);
+    // What both sides say of a reason, where their names do not say it already: an amount, a day, a number. What is said
+    // over all rows is why they are asked, and never that.
+    final named = names.join(' / ').toLowerCase();
+    final held = [
+      for (final one in rowsOf(match['for']))
+        if ([?one['ours'], ?one['theirs']] case final said when said.isNotEmpty)
+          if (!isTold(one, match) && !said.every((its) => named.contains('$its'.toLowerCase())))
+            one,
+    ];
 
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -417,7 +439,11 @@ class MatchRow extends StatelessWidget {
         Expanded(
           child: EntryRow(
             name: names.map(isolated).join(' / '),
-            about: [originsOf(strings, match), if (why != usual) why].join('\n'),
+            about: [
+              originsOf(strings, match),
+              if (_why(strings, match) != usual) _why(strings, match, held: held),
+              for (final one in held) reasonOf(context, one),
+            ].join('\n'),
             figure: match['worth'] == null ? null : Figure(Metric.from(match['worth'])),
             beneath: against.isEmpty ? null : Reasons(against, against: true),
             goesOn: true,

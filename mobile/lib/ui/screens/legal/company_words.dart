@@ -53,6 +53,9 @@ class RecordRow {
   int get id => idOf(record['id']);
 }
 
+/// A share, a day or a number stands at the end of its row. A word that tells what somebody is stands first in the line under the name.
+bool standsAtTheEnd(String aside) => aside.length < 16 && aside.contains(RegExp('[0-9]'));
+
 String todayHere() => Formats.apiDate(DateTime.now());
 
 Formats _formats(Strings strings) => Formats(strings.locale.languageCode);
@@ -336,6 +339,10 @@ RecordRow factRow(Strings strings, Json fact, Json kind, {String? today, String?
   ].firstOrNull;
   final ends = mapOf(fact['expiry'])['on'];
   final withheld = saidOf(strings, fact['withheld_because']);
+  final aside = isWithheld(beside) ? null : beside;
+  final held = ends != null && (day != null || fact['state'] == 'in_force')
+      ? strings('legal.record.goodUntil', {'on': dayIn(strings, ends)})
+      : heldFor(strings, fact);
 
   return RecordRow(
     record: fact,
@@ -344,10 +351,8 @@ RecordRow factRow(Strings strings, Json fact, Json kind, {String? today, String?
     standing: _knownToBeListed(fact, day)
         ? (label: strings('legal.compliance.listed.is'), mark: Mark.bad)
         : standingOf(strings, fact, today: today, day: day),
-    about: ends != null && (day != null || fact['state'] == 'in_force')
-        ? strings('legal.record.goodUntil', {'on': dayIn(strings, ends)})
-        : heldFor(strings, fact),
-    aside: isWithheld(beside) ? null : beside,
+    about: held != null && aside != null && !standsAtTheEnd(aside) ? amidLine(held) : held,
+    aside: aside,
     lines: [
       if (withheld != null)
         (label: strings('legal.shared.withheld'), value: withheld)

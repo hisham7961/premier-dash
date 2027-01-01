@@ -53,8 +53,9 @@ class _EmployeesScreenState extends State<EmployeesScreen> {
   /// The office as it stands, by the desk it was asked at. What leads asks for it, and the rows read the same answer.
   final _now = <Object, Future<Json?>>{};
 
-  /// What leads, to ask for it again from the one piece of it that did not come.
-  final _team = GlobalKey<AsyncSectionState<_Team>>();
+  /// What leads, to ask for it again from the one piece of it that did not come. It belongs to the office it was asked of:
+  /// one key for all of them would carry the people of the office before under the name of the next.
+  final _teams = <String, GlobalKey<AsyncSectionState<_Team>>>{};
 
   @override
   Widget build(BuildContext context) => WorkforcePage(
@@ -64,13 +65,14 @@ class _EmployeesScreenState extends State<EmployeesScreen> {
     hasSides: true,
     regions: (context, subject) {
       final desk = subject.desk;
+      final asked = _teams.putIfAbsent('$desk', GlobalKey.new);
       Future<Json?> now() => ifMay(OfficeRepository(desk).now);
       VoidCallback? open(String? link) =>
           workforceLink(context, link, auth: widget.auth, filters: widget.filters);
 
       return [
         AsyncSection<_Team>(
-          key: _team,
+          key: asked,
           called: peopleSay(Strings.of(context), 'employees.inOffice'),
           load: () async {
             // What was measured is asked for beside the office, and holds nobody back where it does not come.
@@ -118,7 +120,7 @@ class _EmployeesScreenState extends State<EmployeesScreen> {
                                     peopleSay(Strings.of(context), 'employees.fellShort'),
                                   ),
                                 ),
-                                Missed(onAgain: () => _team.currentState?.refresh()),
+                                Missed(onAgain: () => asked.currentState?.refresh()),
                               ],
                             ),
                           )
@@ -221,13 +223,13 @@ class EmployeesList extends StatelessWidget {
                         doing: row['_doing'] as String?,
                         isOfDepartment: department != null,
                       ),
-                    if (usual.level != null)
+                    if (usual.level != null || usual.state == 'active')
                       Padding(
                         padding: const EdgeInsets.fromLTRB(18, Space.two, 18, Space.three),
                         child: UsualLine([
                           if (usual.state == 'active')
                             stateWord(strings, StateOf.deployment, usual.state),
-                          levelTold(strings, usual.level, isShort: true),
+                          if (usual.level != null) levelTold(strings, usual.level, isShort: true),
                         ]),
                       ),
                   ],

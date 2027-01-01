@@ -177,12 +177,18 @@ class _GroupsScreenState extends State<GroupsScreen> {
 
     return EntryRow(
       name: nameOf(strings, group) ?? '',
-      about: _companiesOf(context, group),
+      about: [?_headOf(strings, group), _companiesOf(context, group)].join('\n'),
       goesOn: true,
       onTap: () => _open(group),
     );
   }
 }
+
+/// Which company is at the head of a group.
+String? _headOf(Strings strings, Json group) => switch (mapOrNull(group['head'])) {
+  final head? => strings('consolidation.groups.head', {'company': named(head['name'])}),
+  null => null,
+};
 
 /// Whose books are in a group, and that some of it is not this reader's.
 String _companiesOf(BuildContext context, Json group) => [
@@ -205,10 +211,7 @@ class _LeadingGroup extends StatelessWidget {
 
     return GroupLead(
       name: nameOf(strings, group) ?? '',
-      about: switch (mapOrNull(group['head'])) {
-        final head? => strings('consolidation.groups.head', {'company': named(head['name'])}),
-        null => null,
-      },
+      about: _headOf(strings, group),
       onOpen: onOpen,
       under: [
         // What is known of it comes after its name, and holds nothing up.

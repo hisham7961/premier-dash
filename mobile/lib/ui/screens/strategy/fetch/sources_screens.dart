@@ -723,7 +723,11 @@ class _Lists extends StatelessWidget {
         ? Text(_t(context, 'lists.found.official'), style: context.type.bodySmall)
         : null;
     String about(Json list) => together(strings, [
-      if (list['is_on'] == false) _t(context, 'lists.off'),
+      if (list['is_on'] == false)
+        _t(context, 'lists.off')
+      // The day it was read says that it is looked through. Before that day only the word does.
+      else if (list['is_on'] == true && list['read_at'] == null)
+        _t(context, 'lists.on'),
       list['is_on'] == false
           ? amidLine(_t(context, 'lists.kinds.${list['kind']}'))
           : _t(context, 'lists.kinds.${list['kind']}'),

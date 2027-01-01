@@ -128,4 +128,64 @@
 - `QuestionScreen`: a box of the levers says its unit once to whoever hears the page; a closed account stands level with its figure.
 - On a tablet `QuestionsScreen` has the other contradictions under the one to decide, and the register of the changes under both; `EnterpriseSettingsScreen` has what is set elsewhere under the switch, beside the companies (`CenterSwitch(only:)`; the settings of the strategy still leave that place empty).
 - `RowPanel` with words and no name over its rows (kit): the words stand as far from the edge as a name does.
-- **Left:** `AreaScreen` of that proof is not read (some 7,700 lines over ten areas: the walk opens the views of an area by another way; `still.mjs enterprise '^AreaScreen$' --phone --words`), nor what it says of `ViewPage`. Of its saves `writes.mjs` names `POST views/…/file` of three views and `POST matches/several`; `enterprise_views_test` and `enterprise_links_test` hold both addresses.
+- **Left:** `AreaScreen` of that proof is not read (some 7,700 lines over ten areas: the walk opens the views of an area by another way; `still.mjs enterprise '^AreaScreen$' --phone --words`), nor what it says of `ViewPage` (done since, see below). Of its saves `writes.mjs` names `POST views/…/file` of three views and `POST matches/several`; `enterprise_views_test` and `enterprise_links_test` hold both addresses.
+
+**Judged again and closed 1 January 2027, 06:30** (proofs 53070074046, 53074705648 and 53076899636 read, no fault in them):
+
+- `whyEstimated` (`views/opening.dart`): what an estimate or a range rests on stands at the foot of the lead, and of the piece beneath where no figure leads. Since the opening of a view was made, the figures that lead and those beside them said it nowhere. **Expect in a proof:** one more press "Estimate" on some thirty views.
+- `RegisterLook`: where the rows open, a column whose cells are paragraphs (more than 140 letters on average) lies in the row (`data.figures`). `DaysAround(isAlone:)` puts the name of a single day under its own bead. A sum and its currency stay together in the reasons of a match; later words of a joined line begin small.
+- `AreaScreen` has its reasons: nearly all of its lines were the other eight areas, which the old walk went into from every area. What no page after has was held against the answers of the views: further pages of a register, days that moved on, and the estimates above.
+- `ViewPage`, `KeptScenarioScreen`, `RequestScreen` and `ConflictScreen` have no address in the walk; no proof has words of them, they were looked at by hand.
+- `POST views/commerce.leaks/file` and `POST matches/several` were sent by hand in both releases, see the last part.
+- **For the lead:** the sentence `demand_is_assumed` (PHP, Arabic) has a space before its percent sign and reads "% 6". `enterprise_keep.minutes` still has no Arabic words.
+
+**Mended 1 January 2027, 03:50 UTC (the second judge's points and the lead's words of 03:20 and 03:22):**
+
+- **Both saves were sent by hand in both releases**, over two copies of `pd_mn0`, in copies of the two apps outside the trees (the drawing app answers no `POST`). `matches/several`: the same address, the same body, 200 in both, "Your answer is kept" and two questions fewer. `views/commerce.leaks/file`: the same body in both; the release before is refused (422, "Name at least one company"), for it names the companies in the body alone; this one names them in the address as well. For company 1 a policy of the invented house then holds the file (409) and the sheet says so in both languages; for company 5 the file is made (201) and handed on to be shared.
+- `view_filters.dart`: "All" stands under an empty field alone; under a chosen state it said the opposite. `enterprise_views_test` holds it.
+- **The reasons of `AreaScreen`**, over the proofs 53070074046, 53074705648 and 53076899636: of the 253 lines the reason "another area" hid without a trace, 236 have reasons of their own now (prices by page, the month day by day, the parts of the road), each held against the page; the one for "any button" is five that name theirs. 17 lines without a reason are as before, of another day's world. Proof 53081049110 was still queued: read `still.mjs` and `hides.mjs` over it, and narrow `"what": "."` further there. It holds some 2,200 lines that have their trace on another area.
+- **Code of both releases beside each other:** only begun. The file sheet of `ViewPage` was read in both; of `MatchesScreen`, the filters, `WeightsScreen` and `QuestionsScreen` the old file and parts of the new one. No page is read through. For all pages the keys of their words were compared (none is lost that is not said another way). Their states by condition are still to be read.
+- **On the owner's list (PHP, not touched):** `AboutWhatIsWritten.php:34` asks for `enterprise_keep.minutes` in Arabic and for `enterprise_keep.lasts.minutes` in English. The Arabic words exist under `lasts`; it is the key that is wrong, not the words. `demand_is_assumed` has its space before the percent sign in both languages.
+
+**Mended 1 January 2027, 03:46 UTC (`RequestScreen` and `KeptScenarioScreen`, the code of both releases read through beside each other):**
+
+- `RequestScreen`: a budget or a connector named large had lost the way to its record, which the release before had on the name. "Open the record" stands under the name now, where the server gives an address and the reader may open it. Several answers under one label ("What is new", five times for a connector) are one answer. `enterprise_tower_test` holds both. Looked at: 427 (`?entity=5`) and 435 (`?entity=1`) under `/enterprise/tower/requests/`, Arabic and English, 360 at 1.5, 1024.
+- `KeptScenarioScreen`: nothing is lost. Of a closed one the server sends no blocks, no decisions and nothing that came, and the page says why it is closed, as before. The three forms of what came (waits, cannot, soon) stand under "What it is for".
+- Not touched, on the owner's list (PHP): the two sentences named above. `:demand %` is the one place in `lang/ar` with a space before its percent sign.
+
+**Mended 1 January 2027, after 04:00 UTC (`ViewPage`, `MatchesScreen`, `KeptScenarioScreen`: the code of both releases read beside each other):**
+
+- `ViewPage`: where a register or a comparison leads, the figures beside it lost what is said of them (`marketing.overview`, `marketing.funnel`), and those nobody knows lost their names and the reason; `OtherFigures` says both. A register whose one row was told above lost what is said of it, and the reason of a figure missing in that row: both stand on that piece (`Opening.saysOf`). The first step is one this reader may open (`openingOf(mayOpen:)`). In a comparison what is missing is in sight with why and whose, and what estimates rest on opens (`whyMissing(isOfEstimates: false)`). Three tests hold these (`enterprise_views_test`, `enterprise_blocks_test`).
+- `MatchesScreen`: a row says what both sides hold for a reason where their names do not say it (amount, day, number). `enterprise_links_test` holds it.
+- `KeptScenarioScreen`: read, nothing is lost.
+- `sayable.py phone mn0`: what it names on `QuestionsScreen` ("I have looked") and `WeightsScreen` ("at least") is false, the words stand in `trust/changes.dart` and by their whole key in `weights_screen.dart`. Its other lines were only looked at from the end of the list, not gone through.
+- Proof 53081049110 has ended; it began before this change. See `told.sh 53081049110`, then `still.mjs enterprise … --phone --words`.
+- Of proof 53081049110 `still.mjs` still names two lines of `MatchesScreen` (`POST matches/several`, sent by hand in both releases, see above) and the lines of `AreaScreen`, whose last ones are choices of the page sheet (comparison, currency, tax); those are not read, nor `hides.mjs` over it. The kept proof is asked: 53085890405 (`AreaScreen`, `ViewPage`, `RequestScreen`, `MatchesScreen`).
+
+**1 January 2027, after 04:30 UTC (the two points on the server's words, and the words of proof 53081049110 read to the end):**
+
+- `KeptScenarioScreen`: the sentence of the assumed demand reads "6 %" in Arabic, its figure on the left and the sign on the right as in every other share of the page (`ProseText` sets it apart; looked at enlarged, scenario 20). What the server puts in is a gap, in both languages. Nothing to mend in the app.
+- `RequestScreen`, 447: the key is printed twice (back within, loses at most). It is the server's (`AboutWhatIsWritten.php:34` asks for `enterprise_keep.minutes`, the words lie under `enterprise_keep.lasts.minutes`), on the owner's list; not touched. The app shows what was sent and does not guess a time for a plan somebody is to approve. What `FOR_THE_REPORT.md` says of its cause is not right: the dictionary has the words, one line asks for the wrong key.
+- `NameText` of the kit: on an Arabic page Arabic words that go on into a long Latin name begin at the right edge ("قرار ينتظر جوابك: Do we begin …" began with "Do we"). `kit_test` holds it.
+- Proof 53081049110: every gone line of `AreaScreen` and `MatchesScreen` has a reason by its own words, each held against the page (the filters opened to their last choice, the list of areas in the view `tower.areas`). `hides.mjs` over `AreaScreen` was read: nothing of it is lost; the way to another budget stands on `marketing.budget`. 13 lines "less" remain: the same thing said fewer times, for the areas are walked once and not nine times.
+- **Left:** read proof 53085890405.
+
+**1 January 2027, after 04:30 UTC, `ViewPage`** (every view of the tower, of technology and `treasury.outlook` looked at one by one, which was still left; `bash /tmp/premier-v4/tmp/shots/mn0/z/d.sh NAME CORNERS VIEW…` lays views on a sheet; those of the tower lie at `/enterprise?view=…`, not at `/enterprise/tower`):
+
+- `technology.recurring`: a page no source tells anything yet opens on its unknown figures with the first step on lime, as `technology.staying` does; it was the state and nine rows of "Not available". With a choice made, or with no figures to name, the state says it as before.
+- `technology.clouds`: where the sum that is asked for is not known and the others are noughts, it leads as "Not known" with why and its days; before, "Credits and refunds 0.000" stood over the days of another figure.
+- More than two meanings of unknown figures lie in "What each figure means" (`ground_phone.dart`).
+- Colours (`hueOfTile`): "Not known" is graphite, "Budgets over a limit" coral; both were teal.
+- Of sentences joined in a row the earlier ones give up their full stop ("than usual., Next step").
+- Two tests hold the first two. **Expect in a proof:** "Nothing is connected for this yet" on `technology.recurring` is "Not known" with "Connect a service"; the sentence of each figure there is in the fold.
+- `RequestScreen` was looked at once more (447, 442, 427 in both languages): nothing to mend in the app.
+- Proof 53085890405 was still running; it was asked before this and before `NameText`.
+
+**Judged again 1 January 2027, 05:00 UTC:**
+
+- `marketing.overview` was the one view of 102 that led with the count of a register though its figures are known ("By account 2"). It leads with what is left after advertising now, the end of the steps, over what was ordered and what was spent on one scale (`Hint.lead` may name a block of steps; `Opening.isEnd`). **Expect in a proof:** "What was spent" is no heading there any more, the piece is called "Left after advertising"; "Spent on advertising" stands in that piece.
+- `QuestionInHand` says how sure it is ("Likely") over its reasons; the release before had it as a badge on the first row too.
+- `MatchesScreen`: where the list did not come, "Look again now" stands under the failure (`stays`).
+- `RegisterLine(act:)` draws its act only where there are cautions (`kit/page/register.dart`, `StateLine` with none is empty): a `CenterList(act:)` without `notes` loses it. Not mended here; `accounts_screen`, `cases_screen` and `advice_screens` are to be looked at, when their list fails and when it holds nothing.
+- Proof 53085890405 is read to its end: no gone line is without its reason. The reason `"."` of `AreaScreen` hides two lines without a trace there, both told by the server and on their own view. Of the older answers of `QuestionScreen` only what the walk asked in the areas beside it remains.
+- Kept scenarios are reached by `menu:nav.whatIf` with `TAP='name of it'`, the questions by their own words.

@@ -1182,6 +1182,9 @@ void main() {
       expect(
         screen.lines,
         containsAllInOrder([
+          'Amount',
+          '−40.500 KWD',
+          'What the books say',
           'Total',
           '1,250.500 KWD',
           'Quantity',
@@ -1194,7 +1197,106 @@ void main() {
       );
       expect(screen.lines, containsAllInOrder(['Months concerned', 'March 2026']));
       expect(screen.lines, contains(_about['remediation']));
-      expect(screen.lines, containsAllInOrder(['Record', 'INV/2026/1']));
+      // The record stands by its name under what was asked of it, with how it stands and its day.
+      expect(
+        screen.lines,
+        containsAllInOrder([
+          _about['title'],
+          'INV/2026/1',
+          'Open',
+          '4 Mar 2026',
+          'With A customer',
+        ]),
+      );
+    });
+
+    testWidgets('holds two amounts against each other where a third is what lies between them', (
+      tester,
+    ) async {
+      Map<String, dynamic> money(String label, String value, [String currency = 'KWD']) => {
+        'label': label,
+        'value': value,
+        'kind': 'money',
+        'currency': currency,
+        'currency_decimals': 3,
+      };
+      Future<LegalScreen> shown(List<Map<String, dynamic>> values, {String? amount}) =>
+          open(tester, {
+            at: _finding(
+              over: {
+                'amount': amount,
+                'currency': amount == null ? null : 'KWD',
+                'evidence': {'values': values},
+              },
+            ),
+          }, page: page);
+      final bars = find.byType(Bullet);
+
+      final both = await shown([
+        money('In the bank', '100.000000'),
+        money('In the books', '140.500000'),
+        money('Difference', '-40.500000'),
+      ]);
+      expect(bars, findsNWidgets(2));
+      expect(
+        both.lines,
+        containsAllInOrder(['Difference', '−40.500 KWD', 'In the bank', 'In the books']),
+      );
+      expect(both.lines, isNot(contains('What the books say')), reason: 'all of it is above');
+
+      await shown([
+        money('Debits', '140.500'),
+        money('Credits', '100.000000'),
+      ], amount: '40.500000');
+      expect(bars, findsNWidgets(2));
+
+      // Another currency, or amounts whose difference nobody states, are read and not drawn.
+      for (final other in [money('Credits', '100.000', 'AED'), money('Credits', '101.000')]) {
+        final read = await shown([money('Debits', '140.500'), other], amount: '40.500000');
+        expect(bars, findsNothing);
+        expect(read.lines, containsAllInOrder(['What the books say', 'Debits', 'Credits']));
+      }
+    });
+
+    testWidgets('an amount goes by the name the books have for it, and is said once', (
+      tester,
+    ) async {
+      final due = {
+        'label': 'Still due',
+        'value': '40.500000',
+        'kind': 'money',
+        'currency': 'KWD',
+        'currency_decimals': 3,
+      };
+      final screen = await open(tester, {
+        at: _finding(
+          over: {
+            'evidence': {
+              'values': [due],
+            },
+          },
+        ),
+      }, page: page);
+      expect(screen.lines, containsAllInOrder(['Still due', '40.500 KWD']));
+      expect(screen.lines, isNot(contains('What the books say')));
+
+      // The amount of the other record is not what this finding comes to.
+      final twice = await open(tester, {
+        at: _finding(
+          over: {
+            'check': 'possible_duplicates',
+            'evidence': {
+              'values': [
+                {...due, 'label': 'Its amount'},
+              ],
+            },
+          },
+        ),
+      }, page: page);
+      expect(
+        twice.lines,
+        containsAllInOrder(['Amount', '−40.500 KWD', 'What the books say', 'Its amount']),
+      );
     });
 
     testWidgets('names no record where it is about a month, or about none', (tester) async {
@@ -1204,7 +1306,8 @@ void main() {
       ]) {
         final screen = await open(tester, {at: _finding(over: over)}, page: page);
 
-        expect(screen.lines, isNot(contains('Record')), reason: '${over['kind']}');
+        expect(screen.lines, isNot(contains('INV/2026/1')), reason: '${over['kind']}');
+        expect(screen.says('March 2026'), over['kind'] == 'month', reason: '${over['kind']}');
         expect(screen.says('2026-03'), isFalse, reason: 'a month is read in words');
       }
     });

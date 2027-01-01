@@ -2,8 +2,8 @@
   "reasons": [
     {
       "page": "^DealingsScreen$",
-      "what": "^السلع$|^Goods$",
-      "why": "Where the books of a company outside Odoo can tell none of what it bought, the lines that share one reason stand together by their names over that reason, goods among them; where they have figures goods is a line of its own."
+      "what": "^السلع$|^(Goods|Turnover|Purchases)$",
+      "why": "Where the books of a company outside Odoo can tell none of what it bought, the lines that share one reason stand together by their names over that reason, goods, turnover and purchases among them; where they have figures each is a line of its own."
     },
     {
       "page": "^DealingsScreen$",
@@ -437,6 +437,36 @@
       "page": "^TaxWithholdingScreen$",
       "what": "^\"الموقف الضريبي\" is \"الموقف الضريبي ما سجّلته الدفاتر",
       "why": "The row Tax position in the sheet of pages over the tax held back opens the same page; whoever hears it is told after its name what that page is for, and its name is still the first thing said."
+    },
+    {
+      "page": "^SupplyKindsScreen$",
+      "what": "^\"Legal entity Cedarline Holding Company K\\.S\\.C\\.C\\. This company is not on Odoo\\.",
+      "why": "The company is named in the head of the page, where it is chosen; that it is not on Odoo is said on the page under its figures, as in the release before."
+    },
+    {
+      "page": "^(TaxRegisterScreen|ThresholdsScreen|TaxStandingScreen)$",
+      "what": "^\"(دفتر الضرائب|حدود التسجيل|التسجيلات الضريبية)\" is \"الضرائب والإقرارات (دفتر الضرائب|حدود التسجيل|التسجيلات الضريبية)\" now$",
+      "why": "The pill over the page names the group, Taxes and returns, before the page that is open, and opens the sheet of all of them."
+    },
+    {
+      "page": "^TreatiesScreen$",
+      "what": "^\"Treaties on record Each treaty here was entered by somebody[^\"]*\" is \"Kuwait\" now$",
+      "why": "The piece Treaties on record stands with the same sentence under its name; only the treaty in it is pressed now and leads to its page, where the walk of the release before heard the head and the row as one."
+    },
+    {
+      "page": "^TaxStandingScreen$",
+      "what": "^POST /analytics/query, by a press$",
+      "why": "The home of the app under this page asked it, with its sales, its money and its stock, when Apply was pressed in the sheet of the companies; the page itself asks for the companies and the registrations alone, in both releases."
+    },
+    {
+      "page": "^(AccountRolesScreen|FilingScreen)$",
+      "what": "^GET /customers/payment-behaviour\\?companies\\[\\]=2$",
+      "why": "The home of the app behind the page asked it on a tablet, whichever page was opened over it; the page itself never did."
+    },
+    {
+      "page": "^PricingFilesScreen$",
+      "what": "^POST /analytics/query, by a press$",
+      "why": "The home of the app under this page asked it, with its sales and its stock, when Apply was pressed in the sheet of the companies; the page itself asks for the pricing files of the entity and the period, in both releases."
     }
   ]
 }

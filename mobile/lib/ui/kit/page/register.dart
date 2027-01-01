@@ -57,7 +57,8 @@ class RegisterLine extends StatefulWidget {
   /// out, how old it is, what it may not show. One line, however many there are.
   final List<Caution> cautions;
 
-  /// Beside the cautions: the one press that answers them, where there is one.
+  /// The one press that belongs to these rows. It stands beside the cautions where there are any, and without them by
+  /// itself.
   final Widget? act;
 
   @override
@@ -92,6 +93,15 @@ class _RegisterLineState extends State<RegisterLine> {
             padding: const EdgeInsets.only(bottom: Space.two),
             // In a piece it is a line of that piece, and begins where the picks and the rows do.
             child: StateLine(cautions, act: act, isInPiece: Ground.isUnder(context)),
+          )
+        else if (act != null)
+          // With nothing to be known beside it the press stands all the same: also while the rows are awaited.
+          Padding(
+            padding: const EdgeInsets.only(bottom: Space.two),
+            child: Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: IntrinsicWidth(child: act),
+            ),
           ),
         if (picks.isNotEmpty) ScopeLine(picks),
         if (said == null && (isOver || cautions.isEmpty))

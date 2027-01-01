@@ -166,6 +166,15 @@ class _SubscriptionsScreenState extends State<SubscriptionsScreen> {
       ?answer.history.noteText(arabic),
     };
     final formats = Formats(strings.locale.languageCode);
+    // How many days hold a measurement, how many between them do not, and since when.
+    final observed = coverage.daysObserved == 0 && coverage.gapDays == 0
+        ? null
+        : [
+            strings.plural('subscriptions.daysObserved', coverage.daysObserved),
+            if (coverage.gapDays > 0) strings.plural('subscriptions.gapDays', coverage.gapDays),
+            if (coverage.observedFrom case final from?)
+              '${strings('subscriptions.observedFrom')} ${formats.date(from)}',
+          ].join(' · ');
     final due = _Due(
       renewals,
       error: answer.renewals.error,
@@ -174,6 +183,14 @@ class _SubscriptionsScreenState extends State<SubscriptionsScreen> {
       onDays: (value) => _change(() => _days = value),
       leads: !movement.available,
     );
+
+    // Which of the two parts that follow those who began cannot be told yet.
+    final missing = [
+      if (cohorts != null && !cohorts.hasCohorts || cohorts == null && !movement.available)
+        (strings('subscriptions.retentionTitle'), strings('subscriptions.noCohorts')),
+      if (cohorts != null && !cohorts.hasLifetime || cohorts == null && !movement.available)
+        (strings('subscriptions.lifetimeTitle'), strings('subscriptions.noLifetime')),
+    ];
 
     return PageBody(
       hasSides: true,
@@ -185,17 +202,7 @@ class _SubscriptionsScreenState extends State<SubscriptionsScreen> {
             title: strings('subscriptions.coverage.${coverage.state}'),
             sign: Signs.history,
             news: coverage.state == 'partial' ? News.watch : News.calm,
-            points: [
-              ?coverage.detailText(arabic),
-              if (coverage.daysObserved > 0 || coverage.gapDays > 0)
-                [
-                  strings.plural('subscriptions.daysObserved', coverage.daysObserved),
-                  if (coverage.gapDays > 0)
-                    strings.plural('subscriptions.gapDays', coverage.gapDays),
-                  if (coverage.observedFrom case final from?)
-                    '${strings('subscriptions.observedFrom')} ${formats.date(from)}',
-                ].join(' · '),
-            ],
+            points: [?coverage.detailText(arabic), ?observed],
           ),
         // A total that left out four contracts in dirhams without a word is a total somebody would act on.
         if (unconvertible.isNotEmpty)
@@ -207,14 +214,14 @@ class _SubscriptionsScreenState extends State<SubscriptionsScreen> {
           if (movement.available) Aside(due),
           if (!movement.available)
             Aside(
-              _Unmeasured(coverage.covered ? null : coverage.detailText(arabic), [
-                if (!(cohorts?.hasCohorts ?? false))
-                  (strings('subscriptions.retentionTitle'), strings('subscriptions.noCohorts')),
-                if (!(cohorts?.hasLifetime ?? false))
-                  (strings('subscriptions.lifetimeTitle'), strings('subscriptions.noLifetime')),
-              ]),
+              _Unmeasured([
+                if (!coverage.covered) ?coverage.detailText(arabic),
+                ?observed,
+              ], missing),
             ),
-          if (series != null && series.points.length > 1)
+          // One day makes no course, and still says what the book was worth on it. Once a longer step was chosen the
+          // choice stays in reach, whatever it leaves.
+          if (series != null && (series.points.isNotEmpty || _grain != 'month'))
             _Growth(
               series,
               grain: _grain,
@@ -230,6 +237,15 @@ class _SubscriptionsScreenState extends State<SubscriptionsScreen> {
           else if (answer.cohorts.error case final error?)
             _Refused(strings('subscriptions.retentionTitle'), error),
           if (cohorts != null && cohorts.hasLifetime) Aside(_Lifetime(cohorts)),
+          if (movement.available && missing.isNotEmpty)
+            Aside(
+              Tile(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [for (final (name, why) in missing) EntryRow(name: name, about: why)],
+                ),
+              ),
+            ),
           // Whose history this is, and how each part is counted. Whoever took it for Odoo's own record would trust it
           // further than it deserves.
           if (notes.isNotEmpty)
@@ -287,12 +303,15 @@ class _Book extends StatelessWidget {
 
     return LeadTile(
       name: strings('subscriptions.bridgeTitle'),
-      about: movement.measuredFrom == null || movement.measuredTo == null
-          ? null
-          : strings('subscriptions.measuredBetween', {
-              'from': formats.date(movement.measuredFrom),
-              'to': formats.date(movement.measuredTo),
-            }),
+      about: formats.facts([
+        if (movement.measuredFrom != null && movement.measuredTo != null)
+          strings('subscriptions.measuredBetween', {
+            'from': formats.date(movement.measuredFrom),
+            'to': formats.date(movement.measuredTo),
+          }),
+        if (movement.counts['closing'] case final count? when count > 0)
+          strings.plural('subscriptions.contracts', count),
+      ]),
       metric: _money(movement.closing, movement.currency, decimals),
       matter: (hues) => hues.violet,
       drawing: Falls(
@@ -484,7 +503,24 @@ class _Growth extends StatelessWidget {
             chosen: grain,
             onChoose: onGrain,
           ),
-          Columns(plots, says: strings('subscriptions.growthTitle'), measure: measure),
+          if (plots.length > 1)
+            Columns(plots, says: strings('subscriptions.growthTitle'), measure: measure)
+          else ...[
+            for (final one in series.points)
+              EntryRow(
+                name: formats.date(one.on),
+                about: one.subscriptions == 0
+                    ? null
+                    : strings.plural('subscriptions.contracts', one.subscriptions),
+                figure: Figure(_money(one.amount, series.currency, measure.decimals)),
+              ),
+            if (!series.coverage.covered)
+              ProseText(
+                series.coverage.detailText(strings.isArabic) ??
+                    strings('subscriptions.noMovementBody'),
+                style: context.type.bodySmall,
+              ),
+          ],
           for (final one in series.unconvertible)
             ProseText(
               strings('subscriptions.growthUnconvertible', {
@@ -583,7 +619,11 @@ class _Cohorts extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 line(
-                  Text(strings('subscriptions.column.cohort'), style: quiet),
+                  Text(
+                    '${strings('subscriptions.column.cohort')} · '
+                    '${strings('subscriptions.column.started')}',
+                    style: quiet,
+                  ),
                   at: AlignmentDirectional.centerStart.resolve(Directionality.of(context)),
                 ),
                 for (final one in cohorts.cohorts)
@@ -734,7 +774,7 @@ class _Unmeasured extends StatelessWidget {
   const _Unmeasured(this.observed, this.missing);
 
   /// How much of the period was observed, where it was not all of it.
-  final String? observed;
+  final List<String> observed;
   final List<(String, String)> missing;
 
   @override
@@ -747,7 +787,7 @@ class _Unmeasured extends StatelessWidget {
           Strings.of(context)('subscriptions.noMovementBody'),
           style: context.type.bodySmall,
         ),
-        if (observed case final said?) ProseText(said, style: context.type.bodySmall),
+        for (final said in observed) ProseText(said, style: context.type.bodySmall),
         for (final (name, why) in missing) EntryRow(name: name, about: why),
       ],
     ),

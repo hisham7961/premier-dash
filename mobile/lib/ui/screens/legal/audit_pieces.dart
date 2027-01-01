@@ -252,37 +252,6 @@ class AuditButton extends StatelessWidget {
   }
 }
 
-/// A label and what it says, on one line while both fit on it.
-class AuditFact extends StatelessWidget {
-  const AuditFact(this.label, {super.key, this.value, this.child, this.quiet = false});
-
-  final String label;
-  final String? value;
-  final Widget? child;
-
-  /// The answer is that there is none this reader may see.
-  final bool quiet;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final colors = PremierColors.of(context);
-
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 7),
-      child: FigureRow(
-        start: Text(label, style: theme.textTheme.bodyMedium),
-        end:
-            child ??
-            Text(
-              value ?? '—',
-              style: theme.textTheme.bodyLarge?.copyWith(color: quiet ? colors.muted : null),
-            ),
-      ),
-    );
-  }
-}
-
 /// One recorded value, printed as the kind of thing the server says it is.
 class FactValue extends StatelessWidget {
   const FactValue({
@@ -327,46 +296,6 @@ class FactValue extends StatelessWidget {
   }
 }
 
-/// Behind a line that says what it holds.
-class AuditNote extends StatelessWidget {
-  const AuditNote({super.key, required this.title, required this.children});
-
-  final String title;
-  final List<Widget> children;
-
-  @override
-  Widget build(BuildContext context) => ExpansionTile(
-    shape: const Border(),
-    collapsedShape: const Border(),
-    expandedCrossAxisAlignment: CrossAxisAlignment.stretch,
-    tilePadding: const EdgeInsets.symmetric(horizontal: 16),
-    childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 14),
-    title: ProseText(title, style: Theme.of(context).textTheme.labelLarge),
-    children: children,
-  );
-}
-
-/// Several of them in one card.
-class AuditNotes extends StatelessWidget {
-  const AuditNotes(this.notes, {super.key});
-
-  final List<Widget> notes;
-
-  @override
-  Widget build(BuildContext context) => Card(
-    clipBehavior: Clip.antiAlias,
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        for (final (index, note) in notes.indexed) ...[
-          if (index > 0) const SizedBox(height: Space.two),
-          note,
-        ],
-      ],
-    ),
-  );
-}
-
 /// Paragraphs behind a disclosure, those there are.
 List<Widget> paragraphs(BuildContext context, List<String?> words) => [
   for (final (index, said) in words.whereType<String>().indexed)
@@ -375,24 +304,6 @@ List<Widget> paragraphs(BuildContext context, List<String?> words) => [
       child: ProseText(said, style: Theme.of(context).textTheme.bodyMedium),
     ),
 ];
-
-Color severityTone(PremierColors colors, Object? severity) => switch (severity) {
-  'urgent' => colors.negative,
-  'notable' => colors.warning,
-  _ => colors.muted,
-};
-
-class SeverityChip extends StatelessWidget {
-  const SeverityChip(this.severity, {super.key});
-
-  final Object? severity;
-
-  @override
-  Widget build(BuildContext context) => StatusChip(
-    Strings.of(context)('legal.audit.severity.$severity'),
-    tone: severityTone(PremierColors.of(context), severity),
-  );
-}
 
 /// What a check met and did not judge. Each line begins with what it counts, documents or days or
 /// accounts, so its number stands before it. A line about the check itself has none.
@@ -984,6 +895,12 @@ class RecordLink extends StatelessWidget {
     if (!filters.companyIds.contains(companyId)) filters.setCompanies({companyId});
     openPage<void>(context, page);
   }
+
+  /// Opens it from a part of the page that names it itself. Null where it has no page, or none this reader may open.
+  VoidCallback? opening(BuildContext context) => switch (_page()) {
+    null => null,
+    final page => () => _open(context, page),
+  };
 
   @override
   Widget build(BuildContext context) => switch (_page()) {

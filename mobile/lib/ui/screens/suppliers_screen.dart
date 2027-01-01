@@ -35,6 +35,7 @@ import 'filter_sheet.dart';
 import 'list_screens.dart';
 import 'purchase_orders_screen.dart';
 import 'record_detail_screens.dart';
+import 'record_news.dart';
 
 class SuppliersScreen extends StatefulWidget {
   const SuppliersScreen({super.key, required this.auth, required this.filters});
@@ -189,7 +190,10 @@ class _SuppliersScreenState extends State<SuppliersScreen> {
               _byOwed ? supplier.openPayable : supplier.committed,
               style: EntryRow.figureStyle(context),
             ),
-            under: !isSaid
+            // Nothing owed has no word; what nobody can say has one, or the two would read alike.
+            under: _canSeePayables && !_byOwed && !other.isAvailable
+                ? '${strings('suppliers.openPayable')}: ${amidLine(strings('metric.unavailable'))}'
+                : !isSaid
                 ? null
                 : strings(_byOwed ? 'suppliers.orderedShort' : 'suppliers.owedShort', {
                     'amount': formats.money(other.decimal, decimals: other.displayDecimals ?? 3),
@@ -473,7 +477,12 @@ class _Supplier extends StatelessWidget {
                         '${strings('suppliers.lastOrder')}: ${isolated(formats.dayInList(last))}',
                         style: quiet,
                       ),
-                    if (data['payables_unavailable_reason'] case final String why)
+                    // Each of the two that cannot be told says why; where both say the same it is said once.
+                    for (final why in {
+                      ?whyUnknown(strings, owed),
+                      if (open.isNotEmpty)
+                        ?whyUnknown(strings, Metric.from(open['awaiting_receipt'])),
+                    })
                       ProseText(why, style: quiet),
                   ],
                 ),
@@ -544,8 +553,9 @@ class _Supplier extends StatelessWidget {
     ];
     final toBill = Metric.from(open['awaiting_bill']);
     final orders = open['orders_awaiting_bill'] as int? ?? 0;
-    if (held.isEmpty && orders == 0) return null;
+    if (held.isEmpty && open.isEmpty) return null;
     final known = held.where((one) => one.$2.isAvailable).firstOrNull?.$2;
+    final why = {for (final (_, metric) in held) ?whyUnknown(strings, metric)};
 
     return Tile(
       title: held.isEmpty ? null : strings('suppliers.aging'),
@@ -571,10 +581,16 @@ class _Supplier extends StatelessWidget {
                 says: strings('suppliers.aging'),
                 measure: Measure(currency: known?.currency, decimals: known?.displayDecimals ?? 3),
               ),
-            if (orders > 0)
+            for (final one in why)
+              ProseText(one, style: context.type.bodySmall?.copyWith(color: context.shades.text2)),
+            if (open.isNotEmpty)
               EntryRow(
                 name: strings('suppliers.awaitingBill'),
-                about: strings.plural('purchases.counted', orders),
+                about: switch (whyUnknown(strings, toBill)) {
+                  final said? when !why.contains(said) =>
+                    '${strings.plural('purchases.counted', orders)}. $said',
+                  _ => strings.plural('purchases.counted', orders),
+                },
                 figure: Figure(toBill, style: EntryRow.figureStyle(context)),
               ),
           ],
@@ -606,23 +622,21 @@ class _Supplier extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             spacing: Space.two,
             children: [
-              if (each.any((one) => _isSome(one.$2)))
+              if (each.every((one) => one.$2.isAvailable && !_isSome(one.$2)))
+                Blank(title: strings('metric.noData'), room: Room.row)
+              else if (known != null)
                 Bars(
                   [
                     for (final (name, metric) in each)
                       if (metric.isAvailable) Bar(name, metric.decimal),
                   ],
-                  measure: Measure(
-                    currency: known?.currency,
-                    decimals: known?.displayDecimals ?? 3,
-                  ),
-                )
-              else
-                Blank(title: strings('suppliers.empty'), room: Room.row),
+                  measure: Measure(currency: known.currency, decimals: known.displayDecimals ?? 3),
+                ),
               for (final (name, metric) in each)
                 if (!metric.isAvailable)
                   EntryRow(
                     name: name,
+                    about: whyUnknown(strings, metric),
                     figure: Figure(metric, style: EntryRow.figureStyle(context)),
                   ),
             ],
@@ -654,6 +668,8 @@ class _Supplier extends StatelessWidget {
               about: strings.plural('purchases.counted', lifetime['orders'] as int? ?? 0),
             ),
             Figure(Metric.from(lifetime['committed']), size: FigureSize.high),
+            if (whyUnknown(strings, Metric.from(lifetime['committed'])) case final why?)
+              ProseText(why, style: context.type.bodySmall?.copyWith(color: context.shades.text2)),
             if (from != null && to.isAfter(from))
               LifeLine(
                 from: from,
@@ -810,9 +826,15 @@ class _PapersState extends State<_Papers> {
       ]),
       'bills' => switch (row['due_date']) {
         final String due when !(Decimal.tryParse('${row['amount_residual']}')?.isZero ?? true) =>
-          strings(due.compareTo(today) < 0 ? 'customers.lateSince' : 'customers.dueOn', {
-            'date': formats.dayInList(due),
-          }),
+          // The day it was billed first, as every other paper; then until when it is to be paid.
+          formats.facts([
+            formats.dayInList(row['invoice_date'] as String?),
+            switch (strings(due.compareTo(today) < 0 ? 'customers.lateSince' : 'customers.dueOn', {
+              'date': formats.dayInList(due),
+            })) {
+              final said => row['invoice_date'] == null ? said : amidLine(said),
+            },
+          ]),
         _ => formats.dayInList(row['invoice_date'] as String?),
       },
       _ => formats.dayInList(row['date'] as String?),

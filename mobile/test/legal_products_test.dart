@@ -625,6 +625,22 @@ void main() {
     expect(page.lines.where((line) => RegExp('allowed|compliant').hasMatch(line)), isEmpty);
   });
 
+  testWidgets('where no market was looked at, a product without one is said to be not recorded', (
+    tester,
+  ) async {
+    final page = await list(
+      tester,
+      products: {
+        ..._products,
+        'data': [
+          {'id': 40, 'name': 'Example Gauze', 'reference': 'EX-40', 'markets': <Json>[]},
+        ],
+        'meta': {..._paging, 'markets': <Json>[], 'markets_total': 0},
+      },
+    );
+    expect(page.says('A market nobody has opened a file for reads as not recorded.'), isTrue);
+  });
+
   testWidgets('the list is searched, narrowed and asked for by the page on the server', (
     tester,
   ) async {
@@ -835,6 +851,38 @@ void main() {
       'The authority has not decided.',
     ]);
     expect(waiting.says('The file supports selling'), isFalse);
+  });
+
+  testWidgets('the folded classes name the one that holds today and none that was put right', (
+    tester,
+  ) async {
+    Json held(int id, String code, String standing) => {
+      ...((_file()['data'] as Json)['classifications'] as List).first as Json,
+      'id': id,
+      'code': code,
+      'standing': standing,
+    };
+    final page = await _openFile(
+      tester,
+      _file({
+        'classifications': [held(12, 'EX-2', 'now'), held(11, 'EX-1', 'put_right')],
+      }),
+    );
+
+    expect(page.says('EXAMPLE EX-2'), isTrue);
+    expect(page.says('EXAMPLE EX-1'), isFalse);
+    await page.tap('How it is classed here');
+    expect(page.says('EXAMPLE EX-1'), isTrue);
+  });
+
+  testWidgets('a recall without a text for outside still says that nothing is sent from here', (
+    tester,
+  ) async {
+    final page = await _open(tester, _theRecall, {
+      '/legal/product-recalls/1': _recall({'texts': <Json>[]}),
+    });
+
+    expect(page.says('This platform sends nothing.'), isTrue);
   });
 
   testWidgets('a registration alone does not make the page say that the file supports selling', (
@@ -1623,10 +1671,18 @@ void main() {
     });
     await page.tap('Add a task');
     await page.enter('Task', 'Call the clinic');
+    await page.enter('Detail', 'Ask which batch it was.');
     await page.tap('Responsible');
     await page.tap('Third Person');
+    await page.tap('Target date');
+    await page.tap('Take this day');
     await page.tap('Save');
-    expect(_sent(page), {'title': 'Call the clinic', 'responsible_user_id': 8});
+    expect(_sent(page), {
+      'title': 'Call the clinic',
+      'detail': 'Ask which batch it was.',
+      'responsible_user_id': 8,
+      'target_on': matches(r'^\d{4}-\d{2}-\d{2}$'),
+    });
   });
 
   testWidgets('the register opens on what is still open, and shows the rest when asked', (

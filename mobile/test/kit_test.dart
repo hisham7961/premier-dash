@@ -17,7 +17,7 @@ import 'package:premier_dashboard/ui/kit/kit.dart';
 import 'package:premier_dashboard/ui/screens/legal/compliance_pieces.dart' show FewRows;
 import 'package:premier_dashboard/ui/screens/legal/paper_pieces.dart' show ActRow, RecordAct;
 import 'package:premier_dashboard/ui/widgets/figure_text.dart' show isolateFigure;
-import 'package:premier_dashboard/ui/widgets/primitives.dart' show ScreenTitle, isolated;
+import 'package:premier_dashboard/ui/widgets/primitives.dart' show ProseText, ScreenTitle, isolated;
 
 import 'fonts.dart';
 
@@ -56,6 +56,8 @@ extension on WidgetTester {
 Iterable<String> written(WidgetTester tester) => tester
     .widgetList<Text>(find.byType(Text))
     .map((one) => one.data ?? one.textSpan!.toPlainText());
+
+Widget _nothing(BuildContext context) => const SizedBox.shrink();
 
 void main() {
   setUpAll(loadTestFonts);
@@ -104,6 +106,24 @@ void main() {
         host(const Figure(Metric(state: MetricState.ok, raw: '9', currency: 'AED', decimals: 2))),
       );
       expect(written(tester).single, '9.00 AED');
+    });
+
+    testWidgets('stands to the right of a unit in Arabic and to the left of any other', (
+      tester,
+    ) async {
+      Future<TextDirection?> read(String unit) async {
+        await tester.show(host(Digits(Decimal.tryParse('-84.6'), unit: unit, decimals: 1)));
+        final drawn = tester.widget<Text>(find.byType(Text).last);
+        final said = drawn.textSpan!.toPlainText().replaceAll(RegExp('[\u2066-\u2069]'), '');
+        expect(said, endsWith('84.6$unit'));
+
+        return drawn.textDirection;
+      }
+
+      expect(await read(' نقطة'), TextDirection.rtl);
+      expect(await read('%'), TextDirection.ltr);
+      expect(const Measure(unit: ' نقطة').write(Decimal.tryParse('84.6')), startsWith('\u2067'));
+      expect(const Measure(unit: '%').write(Decimal.tryParse('84.6')), startsWith('\u2066'));
     });
 
     testWidgets('that is not known is said in words, and an estimate says so', (tester) async {
@@ -267,6 +287,64 @@ void main() {
     expect(tester.getTopLeft(figure).dy, greaterThanOrEqualTo(tester.getBottomLeft(name).dy));
     expect(tester.getTopLeft(figure).dx, tester.getTopLeft(name).dx);
   });
+
+  for (final locale in ['en', 'ar']) {
+    testWidgets(
+      'rows that open keep the figure and the arrow on one line, and all figures in one place ($locale)',
+      (tester) async {
+        tester.view
+          ..physicalSize = const Size(330, 1000)
+          ..devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+        const long = 'Revenue per customer, counted by the orders they placed in those months';
+        FoldRow row(String name, String figure) => FoldRow(
+          name: name,
+          about: 'Cairo',
+          lead: const SizedBox.square(dimension: 40),
+          figure: Text(figure),
+          within: (_) => const FoldRow(name: 'Within', figure: Text('9'), within: _nothing),
+        );
+        Future<void> show(List<Widget> rows) => tester.show(
+          host(
+            locale: locale,
+            Tile(
+              child: Column(mainAxisSize: MainAxisSize.min, children: rows),
+            ),
+          ),
+        );
+        Offset mid(Finder what) => tester.getCenter(what);
+        void onOneLine(String figure, int at) => expect(
+          mid(find.text(figure)).dy,
+          moreOrLessEquals(mid(find.byIcon(Signs.down).at(at)).dy, epsilon: 1),
+        );
+
+        await show([row('Orders', '12'), row('Returns', '1,448,855.450')]);
+        onOneLine('12', 0);
+        onOneLine('1,448,855.450', 1);
+        expect(mid(find.text('12')).dy, moreOrLessEquals(mid(find.text('Orders')).dy, epsilon: 1));
+
+        // One name leaves its figure no room, and so the short one has it under the name as well.
+        await show([row('Orders', '12'), row(long, '1,448,855.450')]);
+        onOneLine('12', 0);
+        onOneLine('1,448,855.450', 1);
+        for (final (name, figure) in [('Orders', '12'), (long, '1,448,855.450')]) {
+          expect(
+            tester.getTopLeft(find.text(figure)).dy,
+            greaterThanOrEqualTo(tester.getBottomLeft(find.text(name)).dy),
+          );
+        }
+
+        // What opens under a row is a list of its own.
+        await tester.tap(find.text('Orders'));
+        await tester.pumpAndSettle();
+        expect(mid(find.text('9')).dy, moreOrLessEquals(mid(find.text('Within')).dy, epsilon: 1));
+
+        // Without it they all go back beside their names.
+        await show([row('Orders', '12')]);
+        expect(mid(find.text('12')).dy, moreOrLessEquals(mid(find.text('Orders')).dy, epsilon: 1));
+      },
+    );
+  }
 
   testWidgets('what is said under a figure in two lines keeps the side the figure stands on', (
     tester,
@@ -443,6 +521,32 @@ void main() {
     TextDirection? wayOf(String text) => tester.widget<Text>(find.text(text)).textDirection;
     expect(wayOf(labelled), TextDirection.ltr);
     expect(wayOf('شركة الأفق للتجارة'), TextDirection.rtl);
+  });
+
+  testWidgets('who and when stand in the order of the page, however long the name is', (
+    tester,
+  ) async {
+    final who = '${isolated('Example office manager')}، ${isolated('31 ديسمبر 2026')}';
+    await tester.show(host(NameText(who), locale: 'ar'));
+    expect(tester.widget<Text>(find.text(who)).textDirection, TextDirection.rtl);
+  });
+
+  testWidgets('Arabic words before a long Latin name begin where the page begins', (tester) async {
+    const name = 'Do we begin in Oman with one distributor, and with which six articles?';
+    final row = find.byType(NameText);
+    Future<Text> shown(String words, String locale) async {
+      await tester.show(host(NameText(words), locale: locale));
+
+      return tester.widget<Text>(find.descendant(of: row, matching: find.byType(Text)));
+    }
+
+    final said = await shown('قرار ينتظر جوابك: $name', 'ar');
+    expect(said.textDirection, TextDirection.rtl);
+    expect(said.data, 'قرار ينتظر جوابك: \u2066$name\u2069');
+
+    // A name alone keeps its own way and its own letters.
+    final alone = await shown(name, 'ar');
+    expect((alone.textDirection, alone.data), (TextDirection.ltr, name));
   });
 
   testWidgets('a head is as high as its letters need', (tester) async {
@@ -974,4 +1078,54 @@ void main() {
     expect(tester.widget<Text>(find.text('Show ended ones too')).textAlign, TextAlign.start);
     expect(tester.widget<Text>(find.text('Elsewhere')).textAlign, TextAlign.center);
   });
+
+  testWidgets(
+    'a sentence stands beside the cut corner while it is short, and over it in the whole width where it is not',
+    (tester) async {
+      tester.view.physicalSize = const Size(390, 844);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final long = List.filled(14, 'sentence').join(' ');
+
+      for (final locale in ['en', 'ar']) {
+        for (final (words, isRead, isWhole) in [
+          ('Short', false, false),
+          (long, false, true),
+          (long, true, true),
+        ]) {
+          await tester.pumpWidget(
+            host(
+              Gripping(
+                above: (grip) => Tile(
+                  rank: Rank.lead,
+                  grip: grip,
+                  child: AboveGrip(
+                    grip,
+                    isRead: isRead,
+                    child: isRead ? Column(children: [Text(words)]) : ProseText(words),
+                  ),
+                ),
+                below: (grip) => Tile(
+                  grip: grip,
+                  child: BesideGrip(grip, child: const Text('Head')),
+                ),
+              ),
+              locale: locale,
+            ),
+          );
+          await tester.pumpAndSettle();
+
+          final (said, head) = (
+            tester.getRect(find.textContaining(words)),
+            tester.getRect(find.text('Head')),
+          );
+          // It begins at the edge of the text, whichever width it has.
+          expect(locale == 'en' ? said.left : 390 - said.right, lessThan(60));
+          expect(said.width > 200, isWhole, reason: '$locale: $words');
+          // Over the corner it ends before the lower piece begins.
+          if (isWhole) expect(said.bottom, lessThan(head.top));
+        }
+      }
+    },
+  );
 }

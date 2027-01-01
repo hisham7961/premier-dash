@@ -236,7 +236,11 @@ class _Everybody extends StatelessWidget {
                       _key(
                         context,
                         name == 'unknown' ? const _OpenMark() : HueMark(hue),
-                        strings('legal.applies.columns.$name'),
+                        strings(
+                          name == 'exempt'
+                              ? 'legal.applies.counts.exempt'
+                              : 'legal.applies.columns.$name',
+                        ),
                         // The figure over the band and the one on amber beside it say these two.
                         name == 'exempt' || name == 'no' ? counts[name] : null,
                       ),

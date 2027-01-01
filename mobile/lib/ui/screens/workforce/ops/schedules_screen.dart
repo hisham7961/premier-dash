@@ -16,6 +16,7 @@ import '../../../kit/kit.dart' hide openPage;
 import '../../../widgets/old_note.dart';
 import '../../../widgets/primitives.dart';
 import '../../../widgets/states.dart';
+import '../../center/told_of_one.dart';
 import '../../legal/act_sheet.dart' show FormAsk, formatsOf;
 import '../../legal/compliance_pieces.dart' show ActBar, PageAct;
 import '../../strategy/parts/listing.dart' show CenterList, CenterTabs;
@@ -56,7 +57,7 @@ class SchedulesScreen extends StatefulWidget {
   State<SchedulesScreen> createState() => _SchedulesScreenState();
 }
 
-class _SchedulesScreenState extends State<SchedulesScreen> {
+class _SchedulesScreenState extends State<SchedulesScreen> with ToldOfOne {
   static const _parts = ['list', 'coming', 'heard'];
 
   final _foot = FootActs();
@@ -65,6 +66,12 @@ class _SchedulesScreenState extends State<SchedulesScreen> {
 
   /// The answer the list was drawn from last. It says by which clock, and what the reader may do.
   Json _told = const {};
+
+  @override
+  void letGo() {
+    _told = const {};
+    _isFirst = false;
+  }
 
   @override
   void dispose() {
@@ -80,6 +87,7 @@ class _SchedulesScreenState extends State<SchedulesScreen> {
     filters: widget.filters,
     foot: FootBar(_foot),
     regions: (context, office) {
+      nowOf(office.desk);
       final strings = Strings.of(context);
       final ops = opsOf(office, widget.filters);
       final tap = tapFrom(context, office, auth: widget.auth, filters: widget.filters);
@@ -94,8 +102,23 @@ class _SchedulesScreenState extends State<SchedulesScreen> {
           'coming' => [ComingDays(ops, days: _days, onDays: _lookAhead, tap: tap)],
           'heard' => [HeardOf(ops, tap: tap)],
           _ => [
-            _list(strings, ops, tap),
-            if (_may.contains('add') && _many > 0) _fits(strings, ops, tap),
+            _list(strings, ops, tap, office.desk),
+            // The hours of the office and what would fit it are told where nothing comes by itself yet, or nothing that was
+            // asked for, as well.
+            if (_told.isNotEmpty && _many == 0) ...[
+              OldNote(_told),
+              Tile(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  spacing: Space.two,
+                  children: [
+                    _QuietHours(_told, act: _quiet(strings, ops)),
+                    QuietLine(opsSay(strings, 'schedules.gives')),
+                  ],
+                ),
+              ),
+            ],
+            if (_may.contains('add')) _fits(strings, ops, tap),
           ],
         },
       ];
@@ -115,18 +138,22 @@ class _SchedulesScreenState extends State<SchedulesScreen> {
 
   /// What may be done and the rhythm that would fit stand outside the list, whose answer names them.
   void _heardOf(Json answer) {
-    final before = (_may.join(), _many);
+    final before = (_may.join(), _many, _told.isEmpty);
     _told = answer;
-    if (before != (_may.join(), _many)) {
+    if (before != (_may.join(), _many, false)) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) setState(() {});
       });
     }
   }
 
+  PageAct? _quiet(Strings strings, OpsRepository ops) => _may.contains('keep_quiet')
+      ? quietAct(strings, ops, mapOrNull(mapOf(_told['meta'])['quiet_hours']))
+      : null;
+
   // ─── All of them ───
 
-  Widget _list(Strings strings, OpsRepository ops, Tap tap) {
+  Widget _list(Strings strings, OpsRepository ops, Tap tap, Object desk) {
     String t(String key) => opsSay(strings, 'schedules.$key');
     final mayAdd = _may.contains('add');
 
@@ -144,8 +171,10 @@ class _SchedulesScreenState extends State<SchedulesScreen> {
         ],
         ask: (narrowed, page) async {
           final answer = await ops.schedules(narrowed, page);
-          _isFirst = narrowed.isEmpty && mapOf(answer['meta'])['total'] == 0;
-          _heardOf(answer);
+          if (isStillOf(desk)) {
+            _isFirst = narrowed.isEmpty && mapOf(answer['meta'])['total'] == 0;
+            _heardOf(answer);
+          }
 
           return answer;
         },
@@ -180,9 +209,7 @@ class _SchedulesScreenState extends State<SchedulesScreen> {
             rows,
             told: _told,
             coming: isNextBeside ? null : coming,
-            quiet: _may.contains('keep_quiet')
-                ? quietAct(strings, ops, mapOrNull(mapOf(_told['meta'])['quiet_hours']))
-                : null,
+            quiet: _quiet(strings, ops),
             grip: grip,
             tap: tap,
           );
@@ -389,12 +416,9 @@ class _OverTheDay extends StatelessWidget {
         final strings = Strings.of(context);
         String t(String key, [Map<String, Object?>? args]) =>
             opsSay(strings, 'schedules.$key', args);
-        final meta = mapOf(told['meta']);
-        final hours = mapOrNull(meta['quiet_hours']);
         final due = coming?.due.firstOrNull;
         final next = coming?.next;
         final first = due ?? next;
-        final quiet = this.quiet;
         final key = ApartKey(schedules);
 
         return Column(
@@ -421,40 +445,57 @@ class _OverTheDay extends StatelessWidget {
               padding: const EdgeInsets.only(top: Space.one),
               child: HoursOfDay(schedules, onHour: (hour, some) => _tellHour(context, hour, some)),
             ),
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              spacing: Space.one,
-              children: [
-                Text(
-                  [
-                    hours == null
-                        ? t('noQuiet')
-                        : t('quiet', {
-                            for (final end in const ['from', 'until'])
-                              end: isolated('${hours[end]}'),
-                          }),
-                    t('clock', {'clock': clockName(strings, meta['clock'])}),
-                    if (meta.containsKey('off_days') && meta['off_days'] == null) t('noWeekend'),
-                  ].join(' '),
-                  style: context.type.bodySmall,
-                ),
-                if (quiet != null)
-                  Align(
-                    alignment: AlignmentDirectional.centerStart,
-                    child: WordLink(
-                      quiet.label,
-                      sign: Signs.clock,
-                      onPressed: () => quiet.form?.call(context),
-                    ),
-                  ),
-              ],
-            ),
+            _QuietHours(told, act: quiet),
             if (grip case final cut?) AboveGrip(cut, child: key) else key,
           ],
         );
       },
     ),
   );
+}
+
+/// When nothing may begin by itself, by which clock, and the act that changes it. It holds with no schedule at all as well.
+class _QuietHours extends StatelessWidget {
+  const _QuietHours(this.told, {required this.act});
+
+  final Json told;
+  final PageAct? act;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+    String t(String key, [Map<String, Object?>? args]) => opsSay(strings, 'schedules.$key', args);
+    final meta = mapOf(told['meta']);
+    final hours = mapOrNull(meta['quiet_hours']);
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: Space.one,
+      children: [
+        Text(
+          [
+            hours == null
+                ? t('noQuiet')
+                : t('quiet', {
+                    for (final end in const ['from', 'until']) end: isolated('${hours[end]}'),
+                  }),
+            t('clock', {'clock': clockName(strings, meta['clock'])}),
+            if (meta.containsKey('off_days') && meta['off_days'] == null) t('noWeekend'),
+          ].join(' '),
+          style: context.type.bodySmall,
+        ),
+        if (act case final quiet?)
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: WordLink(
+              quiet.label,
+              sign: Signs.clock,
+              onPressed: () => quiet.form?.call(context),
+            ),
+          ),
+      ],
+    );
+  }
 }
 
 /// The schedules whose last time was missed: how many, why, said once for all that share it, and the way to how the work

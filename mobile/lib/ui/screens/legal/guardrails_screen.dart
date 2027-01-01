@@ -371,7 +371,11 @@ class _Policies extends StatelessWidget {
         '${words.word(strings, 'posture', says['posture'])}: '
             '${policyCovers(strings, words, about)}',
         policyIsOf(strings, words, about),
-        if (policy['in_force'] != null && policy['proposed'] != null) t('changeWaits'),
+        if (policy['in_force'] != null && policy['proposed'] != null)
+          t('changeWaits')
+        else if (state == 'in_force')
+          if (says['in_force_from'] case final String from)
+            t('from', {'on': isolated(formatsOf(context).date(from))}),
       ].join('\n'),
       state: state == 'in_force' || state == 'ended'
           ? null

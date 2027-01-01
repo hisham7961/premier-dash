@@ -87,8 +87,10 @@ const waits = computed(() => {
     return beside.value.length > 0 ? 'beside' : null;
 });
 const isReady = computed(() => one.value.lacks.length === 0 && unsaid.value !== null);
-const unsaidSaid = computed(() => (unsaid.value?.length > 0 ? word(isDraft.value ? 'notInPassage' : 'notInPassageNow', { numbers: inOneLine(unsaid.value, locale.value) }) : null));
-const ask = () => dialog.ask({ about: title.value, title: word('askTitle'), action: word('askDo'), body: word(unsaid.value?.length > 0 ? 'askMeansUnsaid' : 'askMeans', { numbers: inOneLine(unsaid.value ?? [], locale.value) }), said: word('asked'), fields: [], send: () => post('ask', { version: one.value.version }) });
+/** They come as they are kept, 50000, and are written as the rest of the page writes them. */
+const numbers = computed(() => inOneLine((unsaid.value ?? []).map((number) => figure(number, locale.value)), locale.value));
+const unsaidSaid = computed(() => (unsaid.value?.length > 0 ? word(isDraft.value ? 'notInPassage' : 'notInPassageNow', { numbers: numbers.value }) : null));
+const ask = () => dialog.ask({ about: title.value, title: word('askTitle'), action: word('askDo'), body: word(unsaid.value?.length > 0 ? 'askMeansUnsaid' : 'askMeans', { numbers: numbers.value }), said: word('asked'), fields: [], send: () => post('ask', { version: one.value.version }) });
 const drop = () => dialog.ask({ about: title.value, title: word('dropTitle'), action: word('drop'), body: word('dropMeans'), said: word('done'), fields: [], send: () => post('drop', { version: one.value.version }) });
 const takeUp = () => dialog.ask({ about: title.value, title: word('takeUp'), action: word('takeUp'), body: word('takeUpMeans'), said: word('done'), fields: [], send: () => post('take-up') });
 const end = () => dialog.ask({ about: title.value, title: word('endTitle'), action: word('end'), body: word('endMeans'), said: word('done'), danger: true, held: { last_day: one.value.last_day }, fields: [{ key: 'last_day', type: 'date', label: word('to'), required: true }], send: (body) => post('end', body) });
@@ -156,7 +158,9 @@ const hasCredits = computed(() => mayCredit.value || credits.value.length > 0);
         <Tile v-if="waits" :title="word('itsDays')" :wide="12"><TermDays :term="one" /></Tile>
       </Gripping>
 
-      <Tile class="under" :title="word('passage')" :wide="12">
+      <!-- What is promised, what was worked out of it, and the papers that say it came: the papers stand beside what they answer. -->
+      <div class="papers" :class="{ 'papers--answered': hasCredits && !one.reckoning, 'papers--reckoned': one.reckoning && hasCredits }">
+      <div><Tile :title="word('passage')" :wide="12">
         <div class="side">
           <ThePassage :passage="one.passage" :paper="one.paper" :figures="figures" />
           <section>
@@ -167,9 +171,7 @@ const hasCredits = computed(() => mayCredit.value || credits.value.length > 0);
             <p v-if="one.open.length > 0" class="quiet">{{ word('leftOpen', { names: names(one.open) }) }}</p>
           </section>
         </div>
-      </Tile>
-      <!-- What was worked out, and beside it the papers that say it came. -->
-      <div v-if="one.reckoning || hasCredits" class="came" :class="{ came__two: one.reckoning && hasCredits }">
+      </Tile></div>
         <div v-if="one.reckoning">
           <Tile :title="word('reckoning')" :wide="12">
             <p class="quiet quiet--first">{{ word('reckoningMeans') }}</p>
@@ -211,15 +213,17 @@ const hasCredits = computed(() => mayCredit.value || credits.value.length > 0);
 .waits .waits__worth { margin-block: var(--space-2); font-size: var(--type-5); font-weight: var(--weight-figure); line-height: var(--leading-head); }
 .acts { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin-block-start: auto; padding-block-start: var(--space-4); }
 .two { display: flex; flex-wrap: wrap; gap: var(--space-2); }
-.under, .came { margin-block-start: var(--space-4); }
-.came__two { display: grid; grid-template-columns: minmax(0, 8fr) minmax(0, 4fr); gap: var(--space-2); align-items: start; }
-.came__two > div { min-inline-size: 0; }
+.under, .papers { margin-block-start: var(--space-4); }
+.papers { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4) var(--space-2); align-items: start; }
+.papers > div { min-inline-size: 0; }
+.papers--answered, .papers--reckoned { grid-template-columns: minmax(0, 8fr) minmax(0, 4fr); }
+.papers--reckoned > :first-child { grid-column: 1 / -1; }
 .side { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: var(--space-5) var(--space-6); align-items: start; margin-block-start: var(--space-3); }
 .side h3 { margin: 0 0 var(--space-3); font-size: var(--type-1); font-weight: var(--weight-name); color: var(--text-2); }
 .quiet { margin: var(--space-3) 0 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
 .quiet--first { margin: 0 0 var(--space-4); }
 .gaps { margin: var(--space-3) 0 0; padding: 0; list-style: none; font-size: var(--type-1); line-height: var(--leading-read); color: var(--text-2); }
 .ways { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-4); }
-@media (max-width: 1080px) { .came__two { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 1080px) { .papers--answered, .papers--reckoned { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 640px) { .gist__figure { font-size: var(--type-5); } }
 </style>

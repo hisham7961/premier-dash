@@ -187,7 +187,8 @@ class _ComparisonState extends State<_Comparison> {
         ranked,
         desk: _desk,
         isChosen: among.isNotEmpty,
-        onChoose: (now) => _choose(context, now, (chosen) => narrow('among', chosen)),
+        onChoose: (now) =>
+            _choose(context, among.isEmpty ? now : among, (chosen) => narrow('among', chosen)),
         onAll: () => narrow('among', null),
       );
 
@@ -238,7 +239,8 @@ class EntryScreen extends StatelessWidget {
       final holds = EntryHolds(one);
 
       return [
-        Sides.led([
+        // The plan stands under what leads; what is said about it stands beside both.
+        Sides([
           leading(
             context,
             (grip) => EntryLead(one, shown, desk: desk, grip: grip),
@@ -256,18 +258,21 @@ class EntryScreen extends StatelessWidget {
           ),
           if (earlier == null) ...[
             if (holds.rest case final rest when rest.isNotEmpty)
-              EntryWeighs(rest, desk: desk, isDraft: holds.isDraft),
+              Aside(EntryWeighs(rest, desk: desk, isDraft: holds.isDraft)),
             if (rowsOf(one['tasks']) case final tasks when tasks.isNotEmpty)
-              _tasks(context, desk, tasks),
-            LawCard(
-              mapOf(one['law']),
-              title: desk.t('market.law'),
-              opens: (link) => link == null ? null : desk.tap(context, link),
+              Aside(_tasks(context, desk, tasks)),
+            Aside(
+              LawCard(
+                mapOf(one['law']),
+                title: desk.t('market.law'),
+                opens: (link) => link == null ? null : desk.tap(context, link),
+              ),
             ),
           ],
           EntryPaper(desk, shown),
-          if (earlier == null) ?_asks(context, desk, one, holds),
-          _about(context, desk, one, shown),
+          if (earlier == null)
+            if (_asks(context, desk, one, holds) case final asks?) Aside(asks),
+          Aside(_about(context, desk, one, shown)),
         ]),
       ];
     },

@@ -124,6 +124,13 @@ test('another part or filter of a record keeps its way back, and a form hands it
     const changing = await at('/legal/guardrails/policies/13');
     await changing.go('/legal/guardrails/policies/13/write');
     assert.equal(await changing.go('/legal/guardrails/policies/13'), '/legal/guardrails/policies/13');
+
+    // The form of a record is never offered as the page before the record it wrote, in the connected companies neither.
+    for (const [form, record] of [['/enterprise/excellence/procedures/new', '/enterprise/excellence/procedures/13'], ['/enterprise/excellence/improvements/new', '/enterprise/excellence/improvements/5']]) {
+        const begun = await at('/legal/entities');
+        await begun.go(form);
+        assert.equal(await begun.go(record), `${record}?back=/legal/entities`);
+    }
 });
 
 test('the browser\'s own back button finds every address as it was', async () => {

@@ -12,7 +12,7 @@ import '../../../../l10n/strings.dart';
 import '../../../../models/compliance.dart' show Signal;
 import '../../../../models/enterprise_view.dart';
 import '../../../../models/metric.dart';
-import '../../../../models/papers.dart' show amidLine;
+import '../../../../models/papers.dart' show amidLines;
 import '../../../../theme/app_theme.dart';
 import '../../../kit/kit.dart'
     show Bullet, Caution, EstimateMark, Figure, News, Signs, Space, StateLine;
@@ -295,8 +295,12 @@ class LengthBar extends StatelessWidget {
 const _named = 3;
 
 /// Why some figures of a part are missing, and what the estimated ones rest on: each reason once, with what it is
-/// about.
-List<Widget> whyMissing(BuildContext context, List<(String, Metric?)> figures) {
+/// about. Without [isOfEstimates] only why they are missing, and what a range is.
+List<Widget> whyMissing(
+  BuildContext context,
+  List<(String, Metric?)> figures, {
+  bool isOfEstimates = true,
+}) {
   final strings = Strings.of(context);
   final small = Theme.of(context).textTheme.bodySmall;
 
@@ -307,7 +311,7 @@ List<Widget> whyMissing(BuildContext context, List<(String, Metric?)> figures) {
           if (metric != null) (label, metric),
       ],
       strings,
-      basis: true,
+      basis: isOfEstimates,
     ))
       Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -339,19 +343,17 @@ List<Widget> whyLine(BuildContext context, List<(String, Metric?)> figures) {
   );
 
   if (notes.isEmpty) return const [];
-  final (isMissing, isEstimate) = (
-    figures.any((one) => one.$2 != null && !one.$2!.isAvailable && !one.$2!.isRange),
-    figures.any((one) => one.$2?.isEstimate ?? false),
-  );
+  final known = [for (final (_, metric) in figures) ?metric];
+  final states = [
+    if (known.any((one) => !one.isAvailable && !one.isRange)) strings('metric.unavailable'),
+    if (known.any((one) => one.isEstimate)) strings('metric.estimate'),
+    if (known.any((one) => one.isRange)) strings('metric.range'),
+  ];
 
   return [
     StateLine([
       Caution(
-        title: [
-          if (isMissing || !isEstimate) strings('metric.unavailable'),
-          if (isEstimate)
-            isMissing ? amidLine(strings('metric.estimate')) : strings('metric.estimate'),
-        ].join(groundSay(strings, 'apart')),
+        title: amidLines(states).join(groundSay(strings, 'apart')),
         body: '',
         points: [
           for (final note in notes)

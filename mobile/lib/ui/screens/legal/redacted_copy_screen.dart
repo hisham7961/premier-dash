@@ -226,7 +226,7 @@ class _RedactedCopyScreenState extends State<RedactedCopyScreen> {
     return openSheet<void>(
       context,
       title: strings('legal.redaction.choose'),
-      half: 0.72,
+      fits: true,
       // The name of its field stands on the edge of it, and wants room under the head of the sheet.
       builder: (_) => Padding(
         padding: const EdgeInsets.only(top: Space.two),
@@ -369,6 +369,12 @@ class _RedactedCopyScreenState extends State<RedactedCopyScreen> {
                 ),
             ],
           ),
+          // Said before anything is taken out: what comes of it is a paper of its own.
+          if (_parts.isEmpty && !_isCopy)
+            ProseText(
+              strings('legal.redaction.subtitle'),
+              style: context.type.bodyMedium?.copyWith(color: context.shades.text2),
+            ),
         ],
       ),
     ),

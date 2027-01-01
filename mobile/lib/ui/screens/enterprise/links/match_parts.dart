@@ -100,7 +100,12 @@ String reasonOf(BuildContext context, Json reason) {
   final strings = Strings.of(context);
   final words = saidBy(strings, reason['title']) ?? '';
   final [ours, theirs] = [
-    for (final side in const ['ours', 'theirs']) besides(context, reason[side]?.toString()),
+    for (final side in const ['ours', 'theirs'])
+      // A sum and its currency go into the next line together.
+      besides(
+        context,
+        reason[side]?.toString(),
+      )?.replaceAllMapped(RegExp(r'(\d) (?=[A-Z]{3}\b)'), (found) => '${found[1]}\u00a0'),
   ];
   if (ours == null && theirs == null) return words;
   final nothing = linkSay(strings, 'nothing');
@@ -216,7 +221,16 @@ class QuestionInHand extends StatelessWidget {
             ),
             if (match['worth'] != null) Figure(Metric.from(match['worth']), size: FigureSize.high),
             if (against.isNotEmpty) Reasons(against, against: true),
-            Reasons(rowsOf(match['for'])),
+            // How sure it is decides the answer, and stands over what it rests on.
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: Space.one,
+              children: [
+                if (saidBy(strings, mapOf(match['sureness'])['title']) case final sure?)
+                  Text(sure, style: context.type.titleSmall),
+                Reasons(rowsOf(match['for'])),
+              ],
+            ),
             if (mayDecide) ...[
               ActBar(isEven: true, first: acts.yes(match), others: [acts.no(match)]),
               if (open case final open?)

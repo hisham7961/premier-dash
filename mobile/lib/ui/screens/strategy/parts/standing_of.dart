@@ -22,7 +22,16 @@ import 'said.dart';
 /// The steps of a record with the one it stands at: teal behind it, sky where it stands. Where it was stopped, it says so.
 /// Nothing is drawn for a step that is none of them.
 class StageBar extends StatelessWidget {
-  const StageBar({super.key, required this.steps, required this.at, this.isStopped = false});
+  const StageBar({
+    super.key,
+    required this.steps,
+    required this.at,
+    this.isStopped = false,
+    this.isNamedAbove = false,
+  });
+
+  /// The step it stands at is the word over it: then only whoever hears the page is told here.
+  final bool isNamedAbove;
 
   /// What the steps are called, in their order.
   final List<String> steps;
@@ -37,11 +46,21 @@ class StageBar extends StatelessWidget {
     final strings = Strings.of(context);
     final formats = Formats(strings.locale.languageCode);
 
+    final said = isStopped
+        ? strings('strategy.parts.stage.stopped', {'stage': steps[at]})
+        : strings('strategy.parts.stage.at', {
+            'stage': steps[at],
+            'n': formats.count(at + 1),
+            'of': formats.count(steps.length),
+          });
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: Space.two,
       children: [
-        ExcludeSemantics(
+        Semantics(
+          label: isNamedAbove ? said : null,
+          excludeSemantics: true,
           child: Row(
             spacing: Space.one,
             children: [
@@ -64,16 +83,7 @@ class StageBar extends StatelessWidget {
             ],
           ),
         ),
-        Text(
-          isStopped
-              ? strings('strategy.parts.stage.stopped', {'stage': steps[at]})
-              : strings('strategy.parts.stage.at', {
-                  'stage': steps[at],
-                  'n': formats.count(at + 1),
-                  'of': formats.count(steps.length),
-                }),
-          style: context.type.bodyMedium,
-        ),
+        if (!isNamedAbove) Text(said, style: context.type.bodyMedium),
       ],
     );
   }

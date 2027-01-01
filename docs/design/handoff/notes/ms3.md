@@ -29,4 +29,71 @@
 
 **Not seen on PortfolioScreen:** four companies and a find where they meet (only `strategy_group_test.dart` draws them; the answers are `tools/screens/fixtures/strategy/group-overview.json` and `group-ground.json`, given by `SHOT_GIVE`), a reader without rights, the first day.
 
-**Thought of for ForecastsScreen, not begun:** the next month of each figure between its bounds with what came in of the months before (web: `ForecastLead`, `ForecastTrust`; no scale holds two lengths of days), the figure chosen on the black piece; what every row agrees on (said on, rests on) once at the foot.
+**Stands as well (1 January, third hand):** ForecastsScreen (`guard/forecasts_screen.dart`, drawn in `guard/forecasts_drawn.dart`) and PortfolioRecordsScreen (`group/records_screens.dart`).
+
+**Settled**
+- `Reaches` and `SaidReach` in the kit (`kit/draw/reaches.dart`) draw the forecasts; a centre paints nothing of its own.
+- Forecasts: one figure at a time, chosen from "How good they were"; the one that last came in outside its range leads until another is chosen. Only forecasts of one length stand in one drawing (`SaidMonths`), the last six of them. Whole months are named as months. What leads is not said again under "Months ahead".
+- Records: `ChangedLast` leads with the first row of the answer, `TiedCompanies` draws whose it is. A row names companies only where they are not all of those in view.
+
+**To look at:** `/strategy/forecasts` (`TAP='Collected payments'`: bounds that reach under nought), `/strategy/portfolio/records?entities=1%2C2` (`&set_aside=1&kind=scenario` narrowed).
+
+**Expect in the proof:** of the forecasts the sentence under the name of the page (it is the purpose of the page now), two days said as one month, "Compared: 2, Within the range: 2" said as "2 of 2 within the range", "Said on" and the method behind the row, the other figures behind the choice. Of the records "In this view" with the names (head of the page), and the companies in rows where they are all of those in view.
+
+**Not seen:** no forecast at all and no record at all (the first is held by a test), three and more companies on the thread, a reader without rights (held by a test).
+
+**Stands as well (1 January, fourth hand):** PortfolioRecordScreen (`group/record_screen.dart`, drawn in `group/record_drawn.dart`), and with it `LaidOptions` (`group/laid_options.dart`).
+
+**Settled**
+- Each kind leads with its own matter; `_stands` grips into it and is on lime only where the record goes on from here and the reader may take it there. What changed since a proposal comes between them on amber.
+- `LaidOrder` is the order with its sum alone and stands on any piece (it is meant for the lead of CapitalScreen); `LaidOptions(isOrderAbove: true)` is what belongs to it: ties, where the money goes, why. `RunsOut` draws it; `value` of `Bullet` is where a step ends and not how long it is.
+- `StageBar(isNamedAbove: true)` where the word of the step stands over it.
+- A reason that holds for the cash of several companies is said once with their names.
+
+**To look at:** `/strategy/portfolio/records/1`, `/2`, `/3` with `?entities=1%2C2` (a choice, a what if, working together). An order that was proposed is not in `pd_ms3`: start the app with `SHOT_GIVE=/records/12=…/tools/screens/fixtures/strategy/group-records-2.json` (`-3` and `-4` are the fuller what if and working together; `/records/2/versions=…-one-versions.json` with them).
+
+**Expect in the proof:** "In this view" with the names (head of the page), the facts Kind and Written (title and foot of the black piece), the sentence on what a what if adds and on ties to other companies (behind "How to read it"), "How it was before" folded, the cards of `CompareCards` with their names to press (side by side now), "Left after it" and "Points of 100" as one line of the row.
+
+**Not seen:** an order kept and not proposed yet (leads with `LaidOrder`; the case has no fixture), one where nothing is left to lay, a reader without rights. The sheets of a step do not name the record under their title (`group_forms.dart`).
+
+**Stands as well (1 January, fifth hand):** CapitalScreen, CapitalOptionsScreen, CapitalOptionScreen (`group/capital_screens.dart`, drawn in `group/capital_drawn.dart`).
+
+**Settled**
+- `AskedFor` is the list itself, a length a row on one scale for each currency; what nobody said is said once at its foot. `WaitsToDecide` names the one to decide first. `LaidOrder(grip:)` keeps its foot clear of what grips into it.
+- `GroupBody(saysWho:)`, `GroupPart`, `StandsChip` and `NothingYet` are gone: no page of several companies had them any more. `InViewLine` at the foot says who was left out.
+- The steps of a use of capital: what goes on with it first, withdrawing last.
+
+**To look at:** `/strategy/portfolio/capital?entities=1%2C2`, `/strategy/capital-options`, `/strategy/capital-options/1` (plan, asked for), `/3` (a sum with least and most). A laid order cannot be drawn by `phone.sh`: the app that draws sends no POST, and `SHOT_GIVE` is asked after that. It was seen by letting `laid` in `group_repository.dart` read for as long as one looked, with `SHOT_GIVE=/capital/laid=…/fixtures/strategy/group-capital-laid.json`.
+
+**Expect in the proof:** "In this view" with the names (head of the page), the sentence under the title of the uses of one company (purpose of the page), its seven tabs (one pick "State"), "Not said" in the rows (said once at the foot), "All" as a tab (the cross of the pick).
+
+**Stands as well (1 January, sixth hand):** IncidentsScreen and RemediesScreen (`guard/incidents_screen.dart`, drawn in `guard/incidents_drawn.dart`, `guard/remedies_drawn.dart`), and `LawQuestion` (`parts/law_link.dart`). Every page of the piece is thought anew now.
+
+**Settled**
+- On both pages what waits comes first on lime and the black piece grips into it from below, as the web has it at 390. What leads is of the first page of rows and does not change while more are read.
+- `OpenLanes` is built of `bead` and a thin line; a centre paints nothing of its own (`strategy_shared_parts_test`). A touch on a lane narrows to that guardian.
+- The gravest that nobody has is taken on the list as well, **for the report**: same address, empty body and right (`strategy.prepare`) as on its page, after a sheet that names it, says what was found and how sure that is. The page of the incident has it still.
+- Of remedies: one that waits for a yes leads to its request (`/strategy/decisions/requests/N`) for whoever has `strategy.approve`; where none waits, the one that is late leads.
+
+**To look at:** `/strategy/incidents` (`?state=settled`, `?whose=mine`, `?whose=nobody&severity=medium`), `/strategy/remediation` (`?state=all`). `AS=onlooker` at the draw shows them to a reader without rights.
+
+**Expect in the proof:** both subtitles (purpose of the page), "Open" and "Nobody has it" in the rows (usual, said once at the foot), "When: Now" (over the rows of one gravity), "Remedy:" before its name, "No day set" and "Nobody has it" of remedies that were dropped, refused or only suggested, "Due" of one whose day went by before a yes ("Its day, …, has gone by").
+
+**Runs:** 53085657697 holds the three capital pages and these two; 53080473984 the eight before them, its words are fetched, not read.
+
+`sayable.py` stops in this tree with "Extra data": what `mine.mjs --map` prints is followed by more; read with `raw_decode` it runs, and named one line for the whole piece (`models/metric.dart`, no loss looked for yet).
+
+**Judged (1 January, first judge):** MentionScreen, FindingScreen, AdviceScreen, OneAdviceScreen, ForecastsScreen, PortfolioScreen with their parts; the source of each was read beside that of the release before, every `if`. Found and put back: the day, the share known and the partial reason of decisions, capital and incidents in `WaitsInEach` and `WrongInEach`; why a company asks for no capital; what an empty place under business and earnings means; first and last day of the findings an advice was built on; the articles of the advice that is begun with.
+
+**Judged (1 January, second judge):** PortfolioRecordsScreen, PortfolioRecordScreen (all four kinds), CapitalScreen, CapitalOptionsScreen, CapitalOptionScreen, IncidentsScreen, RemediesScreen with their parts and the sheet of the file; the source of each was read beside that of the release before, every `if`. Found and put back: a worst that is no worse than planned (the foot of the list called it unwritten); how the uses of several companies stand where all stand alike; in a what if an account that did not answer beside one that did, the cash where the need is not known, what the figures were worked out from, why a need is not known, and the sum of a use without a plan, whose company stood in the lead with nothing under its name; the way to the companies of a record where its versions fail; guardian and urgency of the incident that leads; how far a late remedy is. The steps of a record and of a use of capital name it under their title, and so does taking a tie back (`untieAct(named:)`). A month nought that comes as an empty word is no month in `ProjectCash`.
+
+**Reasons:** `known/strategy.ms3.json` has those of these seven pages; what is left of them in `still.mjs` is the worst sum of 9,000, which is back. Those of the six pages judged before are written too; `still.mjs` names for them only four requests of FindingScreen, for the two walks opened two different findings (10 before, the price of the night cream after). They get no reason: the next proof has to open the same one.
+
+**Not seen:** an order laid on CapitalScreen itself (the app that draws sends no POST; its parts were seen on a record, and a test holds the rest), a reader of several companies who may only read (a test holds it).
+
+**Mended after the judges (1 January, seventh hand):**
+- Kit: what stands in `AboveGrip` and is a sentence alone (`Text`, `ProseText`) or says `isRead: true` has the whole width, over the corner, as soon as it would take more than two lines beside it. Everything else there is laid out as before. Nothing is done by hand on a page.
+- MentionScreen: who had answered before and why have the whole width, whose answer it is now stands under them.
+- The sheet that lays the order and the one of the file name the companies in view under their title (`namesIn`). The sheet that ties two uses and the one that keeps a choice have them as their fields.
+- PortfolioRecordScreen, a what if: a figure of a use of capital that is not there says why, once for all it holds for.
+- Seen in pictures since: three filter sheets of IncidentsScreen (`TAP='strategy.guard.incidents.severity'`, `.guardian`, `.whose`), the sheet that takes an incident in English and dark, withdrawing under Actions of CapitalOptionScreen.

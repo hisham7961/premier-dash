@@ -52,7 +52,12 @@ class PagedList<T> extends StatefulWidget {
     this.leadStands = false,
     this.leadWaits = false,
     this.order,
+    this.of,
   });
+
+  /// What the question hangs on that the page itself is told, as [AsyncSection.of]: where it is another one the rows go and
+  /// the first page is asked for again, whatever key this carries.
+  final Object? of;
 
   /// The field that finds one of them, open over the picks.
   final Widget? find;
@@ -142,6 +147,18 @@ class PagedListState<T> extends State<PagedList<T>> with FollowsReading<PagedLis
   void initState() {
     super.initState();
     _controller.addListener(_onScroll);
+    refresh();
+  }
+
+  @override
+  void didUpdateWidget(PagedList<T> oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.of == widget.of) return;
+    forgetAnswer();
+    _page = 1;
+    _lastPage = 1;
+    _hasAnswered = false;
+    _deep = false;
     refresh();
   }
 
@@ -787,6 +804,8 @@ class _OrdersScreenState extends State<OrdersScreen> {
             _dayOf(formats, order.dateOrder),
             if (order.deliveryStatus case 'partial' || 'pending' when isUsual || _lens.isOfAnyDay)
               amidLine(strings('orders.delivery.${order.deliveryStatus}')),
+            // Confirmed is the state without a word; one that is completed has its own.
+            if (order.state == 'done') amidLine(strings('orders.states.done')),
             ?companyRowWord(widget.filters, order.companyId),
           ]),
           state: !isUsual

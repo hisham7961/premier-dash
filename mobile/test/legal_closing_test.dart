@@ -9,6 +9,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:premier_dashboard/data/file_source.dart' show ChosenFile;
 import 'package:premier_dashboard/models/records.dart' show Company;
+import 'package:premier_dashboard/ui/kit/kit.dart' show CheckSkyline;
 import 'package:premier_dashboard/ui/screens/legal/closing_people_screen.dart';
 import 'package:premier_dashboard/ui/screens/legal/closing_screen.dart';
 import 'package:premier_dashboard/ui/screens/legal/legal_modules.dart';
@@ -97,6 +98,33 @@ void main() {
       expect(page.says('A finished checklist is not a filing.'), isTrue);
     });
 
+    testWidgets(
+      'the first to be worked on says what is filed from it where the lead names another',
+      (tester) async {
+        // The next filing rests on the books of a company this reader does not prepare.
+        final other = {
+          ...taxReturn,
+          'due_on': '2099-03-31',
+          'obligation_id': 8,
+          'title': 'Accounts',
+        };
+        Map<String, dynamic> ours(Object? filing) =>
+            closingPeriod(12, 'December 2026', 'ديسمبر 2026', {'next_filing': filing});
+        final theirs = {...october, 'company_id': 2, 'company': 'Second Trading'};
+
+        final page = await _list(tester, answer: closingList([ours(other), theirs]));
+        expect(page.reads(['Next filing', '30 Jan 2099']), isTrue, reason: '${page.lines}');
+        expect(page.says('Accounts: 31 Mar 2099'), isTrue, reason: '${page.lines}');
+
+        final none = await _list(tester, answer: closingList([ours(null), theirs]));
+        expect(none.says('Next filing: none on record'), isTrue, reason: '${none.lines}');
+
+        // The one the lead names is not said twice.
+        final same = await _list(tester, answer: closingList([october]));
+        expect(same.says('Example tax return: 30 Jan 2099'), isFalse, reason: '${same.lines}');
+      },
+    );
+
     testWidgets('say so when every one is approved, and when there is none', (tester) async {
       final signed = await _list(tester, answer: closingList([september]));
       expect(
@@ -179,6 +207,28 @@ void main() {
       expect(page.asked.last.path, '$closingPath/11', reason: 'the period is read again');
     });
 
+    testWidgets('a step is taken back by its name, and says what falls with it', (tester) async {
+      final page = await _period(
+        tester,
+        wholePeriod(november),
+        more: {
+          'DELETE $closingPath/11/checklist/bank': {'data': <String, Object>{}},
+        },
+      );
+      await page.tap('Done');
+      int named() => page.lines.where((line) => line.contains('The bank agrees')).length;
+      final before = named();
+
+      await page.tap('The bank agrees');
+      expect(page.says('Take this step back'), isTrue);
+      expect(named(), greaterThan(before), reason: 'the sheet names the step it was opened from');
+      expect(page.says('A review or an approval already given no longer stands.'), isTrue);
+      await page.tap('Undo');
+
+      expect(page.last('$closingPath/11/checklist/bank').method, 'DELETE');
+      expect(page.asked.last.path, '$closingPath/11', reason: 'the period is read again');
+    });
+
     testWidgets('a step the books speak against leads to them and is not ticked', (tester) async {
       final page = await _period(
         tester,
@@ -235,7 +285,7 @@ void main() {
         },
       );
       expect(page.says('Holds the close'), isTrue);
-      expect(page.says('Late: it was needed by 1 Dec 2026'), isTrue, reason: '${page.lines}');
+      expect(page.reads(['1 Dec 2026', 'Late']), isTrue, reason: '${page.lines}');
 
       await page.tap('Record the answer');
       await page.enter('The answer', 'It was paid in October.');
@@ -255,6 +305,45 @@ void main() {
       expect(sent['subject_ar'], 'جرد المخزون');
       expect(sent.containsKey('requested_from'), isFalse, reason: 'nobody said who has it');
       expect(sent.containsKey('asked_of'), isFalse);
+    });
+
+    testWidgets('what nobody needs any more is never counted as answered', (tester) async {
+      Map<String, Object?> settled(int id, String status) => {
+        ...question,
+        'id': id,
+        'subject': 'Paper $id',
+        'status': status,
+      };
+      final page = await _period(
+        tester,
+        wholePeriod(
+          november,
+          readiness: {
+            'missing_data': [
+              question,
+              settled(51, 'answered'),
+              settled(52, 'answered'),
+              settled(53, 'withdrawn'),
+            ],
+          },
+        ),
+      );
+      expect(page.reads(['Answered', '2']), isTrue, reason: '${page.lines}');
+      expect(page.reads(['No longer needed', '1']), isTrue, reason: '${page.lines}');
+      expect(page.says('Paper 53'), isFalse);
+
+      // With nothing waited for, each of them stands there itself.
+      final over = await _period(
+        tester,
+        wholePeriod(
+          november,
+          readiness: {
+            'missing_data': [settled(51, 'answered'), settled(53, 'withdrawn')],
+          },
+        ),
+      );
+      expect(over.says('Paper 51'), isTrue, reason: '${over.lines}');
+      expect(over.says('Paper 53'), isTrue, reason: '${over.lines}');
     });
 
     testWidgets('a colleague is asked by name, and nobody else for the same thing', (tester) async {
@@ -434,20 +523,79 @@ void main() {
         part: 'Figures',
       );
 
-      expect(page.reads(['Exchange rates', 'Not checked', 'No rate is recorded.']), isTrue);
+      expect(
+        page.reads(['Exchange rates', 'Not checked', 'No rate is recorded.']),
+        isTrue,
+        reason: '${page.lines}',
+      );
       expect(page.reads(['The other checks', 'Nothing found', '1 check']), isTrue);
-      expect(page.reads(['Invoices without tax', '2 found', 'Together 1,250.500 KWD']), isTrue);
+      expect(page.reads(['Invoices without tax', '2 found', '1,250.500 KWD']), isTrue);
     });
 
     testWidgets('a balance is the ledger and a missing one says why', (tester) async {
       final page = await _period(tester, wholePeriod(november), part: 'Figures');
 
       expect(page.says('not bank statement balances'), isTrue);
-      expect(page.reads(['Balance in the books', '1,300.000']), isTrue, reason: '${page.lines}');
+      expect(
+        page.reads(['Bank and cash', 'Balance in the books', 'Example Bank', '1,300.000']),
+        isTrue,
+        reason: '${page.lines}',
+      );
       expect(page.says('Matching is not read.'), isTrue);
       expect(page.says('No approved rule governs it.'), isTrue);
       expect(page.says('Difference'), isFalse, reason: 'there is nothing to compare with');
       expect(page.says('Open every line'), isFalse, reason: 'it needs the right to read reports');
+    });
+
+    testWidgets('a finger on the drawing of the checks reads the column under it', (tester) async {
+      final page = await _period(tester, wholePeriod(november), part: 'Figures');
+      int read(String name) => page.lines.where((line) => line == name).length;
+      final before = read('Invoices without tax');
+      final drawn = find.descendant(
+        of: find.byType(CheckSkyline),
+        matching: find.byType(CustomPaint),
+      );
+      await tester.ensureVisible(find.byType(CheckSkyline));
+      await tester.pumpAndSettle();
+      final field = tester
+          .widgetList<CustomPaint>(drawn)
+          .indexed
+          .where((one) => '${one.$2.painter.runtimeType}' == '_Skyline')
+          .map((one) => tester.getRect(drawn.at(one.$1)))
+          .single;
+      final finger = await tester.startGesture(Offset(field.left + 8, field.center.dy));
+      await tester.pumpAndSettle();
+
+      expect(read('Invoices without tax'), before + 1, reason: '${page.lines}');
+      await finger.up();
+    });
+
+    testWidgets('a reason that holds for one account alone says which', (tester) async {
+      final ledger = closingFigures(11)['$closingPath/11/bank-and-cash']! as Map;
+      final books = ledger['data'] as Map;
+      final bank = (books['journals'] as List).first as Map;
+      final page = await _period(
+        tester,
+        wholePeriod(november),
+        part: 'Figures',
+        more: {
+          '$closingPath/11/bank-and-cash': {
+            'data': {
+              ...books,
+              'journals': [
+                {...bank, 'not_matched_yet': money('2.000')},
+                {...bank, 'journal': 4, 'name': 'Example Cash'},
+              ],
+            },
+          },
+        },
+      );
+
+      expect(
+        page.says('Example Cash, not matched yet: Matching is not read.'),
+        isTrue,
+        reason: '${page.lines}',
+      );
     });
 
     testWidgets('the statement of the bank stands beside the books, and a missing one says so', (
@@ -468,7 +616,7 @@ void main() {
       expect(page.reads(['The bank statement beside the books']), isTrue, reason: '${page.lines}');
       expect(page.reads(['According to the bank', '1,290.000']), isTrue, reason: '${page.lines}');
       expect(page.reads(['Of which arose in that month', '−4.000']), isTrue);
-      expect(page.reads(['Second example bank', 'At the end of', '30 Nov 2026']), isTrue);
+      expect(page.reads(['Second example bank', 'At the end of 30 Nov 2026']), isTrue);
       expect(page.reads(['In the books', '75.000']), isTrue);
       expect(page.times('No statement of this account is entered in Odoo'), 1);
     });
@@ -503,6 +651,37 @@ void main() {
       expect(page.times('Your role does not open tax figures.'), 1, reason: '${page.lines}');
       expect(page.says('Charged to customers'), isFalse);
       expect(page.says('Open the tax position'), isFalse);
+    });
+
+    testWidgets('what keeps some of the tax figures back says which of them', (tester) async {
+      final page = await _period(
+        tester,
+        wholePeriod(november),
+        part: 'Figures',
+        more: {
+          '$closingPath/11/tax': {
+            'data': {
+              'legal_entity': {'id': 1},
+              'recorded': {
+                for (final key in ['charged', 'collected', 'recoverable']) key: money('50.000'),
+                for (final key in ['paid', 'outstanding'])
+                  key: unavailable(
+                    'no_accounts',
+                    'No tax account is named.',
+                    'لا حساب ضريبة مسمّى.',
+                  ),
+              },
+              'modelled': {'output_tax': unavailable('no_rule')},
+              'difference': {'output_tax': unavailable('no_rule')},
+            },
+          },
+        },
+      );
+      expect(
+        page.says('Paid in the period and Balance on the tax accounts: No tax account is named.'),
+        isTrue,
+        reason: '${page.lines}',
+      );
     });
 
     testWidgets('a finding is answered for as it was read', (tester) async {
@@ -818,12 +997,15 @@ void main() {
 
       // Who takes which part stands over what was signed, with why it is not this reader's.
       expect(
-        page.reads(['Preparing', 'Now', 'Worked on by Example accountant']) &&
+        // Who worked on it stands in the lead, who can go on with it under its own name.
+        page.reads(['Preparing', 'Example accountant']) &&
+            page.reads(['Preparing', 'Now', 'Who can: Example accountant']) &&
             page.lines.indexWhere((line) => line == 'Who does what') <
                 page.lines.indexWhere((line) => line == 'What has been signed'),
         isTrue,
         reason: '${page.lines}',
       );
+      expect(page.says('Worked on by Example accountant'), isTrue);
       expect(
         page.says('Example reviewer was named to review it, by Example accountant on 12 Dec 2026.'),
         isTrue,
@@ -917,6 +1099,37 @@ void main() {
     );
     expect(other.says('Accept it'), isFalse);
     expect(other.says(preparedItYourself['en']!), isTrue, reason: '${other.lines}');
+  });
+
+  testWidgets('two people of one name stay two beside the count of them', (tester) async {
+    const both = [
+      {'name': 'Example owner', 'how': 'role'},
+      {'name': 'Example owner', 'how': 'role'},
+    ];
+    final page = await openLegalScreen(
+      tester,
+      LegalModule.closing,
+      answers: {
+        '/legal/closing/authority': {
+          'data': {
+            'companies': [
+              {
+                'id': 1,
+                'name': 'First Trading',
+                'holders': {'prepare': both, 'review': both, 'approve': both},
+                'approvers': 2,
+              },
+            ],
+            'delegations': <Object>[],
+            'may_give': <Object>[],
+          },
+          'meta': {'parts': <Object>[], 'approvers_of_a_sensitive_decision': 2},
+        },
+      },
+      page: (auth, filters) =>
+          ClosingPeopleScreen(auth: auth, filters: filters..setAvailable(_books)),
+    );
+    expect(page.times('Example owner'), 2, reason: '${page.lines}');
   });
 
   testWidgets('a part of the closing is given for one company and its days, by whoever may', (

@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:premier_dashboard/ui/kit/kit.dart' show Columns, Course, EntryRow, FoldRow;
+import 'package:premier_dashboard/ui/screens/strategy/guard/forecasts_drawn.dart' show SaidMonths;
 import 'package:premier_dashboard/ui/screens/strategy/guard/guardians_screens.dart'
     show SeverityCount;
 import 'package:premier_dashboard/ui/screens/strategy/guard/incident_screen.dart' show stepOf;
@@ -21,6 +22,7 @@ const _pages = {
   'strategy.incident': 'open',
   'strategy.remedies': 'open',
   'strategy.forecasts': 'open',
+  'strategy.request': 'open',
   'legal.inbox': 'open',
 };
 const _all = ['strategy.view', 'strategy.prepare', 'strategy.administer'];
@@ -466,6 +468,48 @@ void main() {
 
       await screen.widen('State');
       expect(screen.asked.last.query['state'], 'all');
+    });
+
+    testWidgets('lead with the gravest nobody has, which is taken after one question', (
+      tester,
+    ) async {
+      final screen = await _open(
+        tester,
+        'strategy.incidents',
+        answers: {
+          'POST $_at/incidents/1/take': _incident({'state': 'taken'}),
+        },
+      );
+      // The critical one has somebody: the next grave one leads, and is not said again among the rows.
+      expect(screen.lines.where((one) => one == 'Revenue is down 12.5%'), hasLength(1));
+      expect(screen.lines, contains('Revenue guardian'));
+      expect(screen.says('When to act: Now'), isTrue);
+      await screen.tap('I take it');
+      expect(_sent(screen), isEmpty);
+      expect(screen.says('It stands under your name from then on.'), isTrue);
+
+      await tester.tap(find.text('I take it').last);
+      await screen.settle();
+      expect(_sent(screen).single.path, '$_at/incidents/1/take');
+      expect(_sent(screen).single.body ?? const {}, isEmpty);
+      expect(screen.lines, contains('It is yours'));
+    });
+
+    testWidgets('are not offered to be taken where the reader may not', (tester) async {
+      final screen = await _open(
+        tester,
+        'strategy.incidents',
+        permissions: const ['strategy.view'],
+      );
+      expect(screen.lines, isNot(contains('I take it')));
+      expect(screen.lines, contains('Read it in full'));
+    });
+
+    testWidgets('are narrowed to one guardian by its lane', (tester) async {
+      final screen = await _open(tester, 'strategy.incidents');
+      await tester.tap(find.bySemanticsLabel(RegExp('^Revenue guardian: One incident')));
+      await screen.settle();
+      expect(screen.asked.last.query['guardian'], 'revenue');
     });
 
     testWidgets('say what none means', (tester) async {
@@ -931,18 +975,85 @@ void main() {
       expect(screen.lines, contains('Is measured on 5 Aug 2026'));
       expect(screen.says('These are the ones that go on.'), isTrue);
     });
+
+    testWidgets('lead with what waits for a yes, answered by whoever may approve it', (
+      tester,
+    ) async {
+      final reading = await _open(tester, 'strategy.remedies');
+      expect(reading.lines, contains('Its day, 19 Jul 2026, has gone by'));
+      expect(reading.lines, isNot(contains('Read and answer')));
+
+      final approving = await _open(
+        tester,
+        'strategy.remedies',
+        permissions: const [..._all, 'strategy.approve'],
+      );
+      expect(approving.lines, contains('Read and answer'));
+      expect(approving.lines, contains('Open the incident'));
+    });
+
+    testWidgets(
+      'that were measured say what came of them, and where none waits what is late leads',
+      (tester) async {
+        final rows = [
+          for (final one in centerAnswer('guard-remedies')['data'] as List)
+            if (_of(one)['state'] != 'waiting')
+              _of(one)['state'] == 'done'
+                  ? {
+                      ..._of(one),
+                      'state': 'measured',
+                      'result': {
+                        'outcome': 'missed',
+                        'outcome_said': _said('It missed its aim'),
+                        'measured_at': '2026-08-05T09:00:00+00:00',
+                      },
+                    }
+                  : one,
+        ];
+        final screen = await _open(
+          tester,
+          'strategy.remedies',
+          at: const {'state': 'all'},
+          answers: {
+            '$_at/remedies': {
+              'data': rows,
+              'meta': {'total': 2, 'current_page': 1, 'last_page': 1, 'per_page': 25},
+            },
+          },
+        );
+        expect(screen.lines, contains('Late since 1 Jul 2026'));
+        expect(screen.lines, contains('It missed its aim'));
+        expect(screen.lines, contains('Measured on 5 Aug 2026'));
+      },
+    );
   });
 
   group('the forecasts', () {
     testWidgets('say what is expected, what came in and how far off', (tester) async {
       final screen = await _open(tester, 'strategy.forecasts');
 
+      // The one in the lead: the month that is next, and why no bounds are drawn.
       expect(screen.lines, contains('No range: too few months to tell one'));
       expect(screen.says('Moving average, version 1'), isTrue);
-      expect(screen.lines, contains('Within the range'));
-      expect(screen.says('Off on average: Too few to say'), isTrue);
+      expect(screen.says('No forecast of it is over yet'), isTrue);
+      expect(screen.says('4 of 5 within the range'), isTrue);
       expect(screen.says('Off on average: 8.4%'), isTrue);
-      expect(screen.lines, contains('−1.9%'));
+
+      // Another is chosen where it says how well it was foretold, and takes the lead with its months.
+      await screen.tap('Revenue (orders)');
+      expect(screen.says('45,200.000 to 54,100.000 KWD'), isTrue);
+      expect(screen.says('Expected 51,600.000 KWD, off by −1.9%'), isTrue);
+      expect(screen.lines, isNot(contains('No range: too few months to tell one')));
+    });
+
+    testWidgets('read under the finger how a month that is over came in', (tester) async {
+      final screen = await _open(tester, 'strategy.forecasts');
+      await screen.tap('Revenue (orders)');
+      final drawn = find.byType(SaidMonths);
+      await tester.tapAt(tester.getTopLeft(drawn) + const Offset(20, 60));
+      await tester.pumpAndSettle();
+
+      expect(screen.says('Within the range, off by −1.9%'), isTrue);
     });
 
     testWidgets('say that there is none yet', (tester) async {

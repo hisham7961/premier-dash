@@ -11,6 +11,7 @@ import '../../../../models/papers.dart';
 import '../../../../state/app_state.dart';
 import '../../../kit/kit.dart' hide openPage;
 import '../../../widgets/primitives.dart';
+import '../../center/told_of_one.dart';
 import '../../legal/act_sheet.dart';
 import '../../legal/compliance_pieces.dart';
 import '../../strategy/look/look_words.dart' show WhileUnderWay;
@@ -45,13 +46,19 @@ class ProjectsScreen extends StatefulWidget {
   State<ProjectsScreen> createState() => _ProjectsScreenState();
 }
 
-class _ProjectsScreenState extends State<ProjectsScreen> {
+class _ProjectsScreenState extends State<ProjectsScreen> with ToldOfOne {
   final _foot = FootActs();
   late bool _isOver = widget.start['state'] == 'over' || overStates.contains(widget.start['state']);
 
   /// How many there are of each state, once that is known.
   Map<String, Json> _counts = const {};
   bool _mayAsk = false;
+
+  @override
+  void letGo() {
+    _counts = const {};
+    _mayAsk = false;
+  }
 
   @override
   void dispose() {
@@ -70,6 +77,7 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
     filters: widget.filters,
     foot: FootBar(_foot),
     regions: (context, office) {
+      nowOf(office.desk);
       final strings = Strings.of(context);
       final chief = ChiefRepository(office.desk);
       String t(String key) => chiefSay(strings, 'list.$key');
@@ -126,7 +134,7 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
               'state': narrowed['state'] ?? (_isOver ? 'over' : 'open'),
             }, page);
             final meta = mapOf(answer['meta']);
-            if (mounted) {
+            if (isStillOf(office.desk)) {
               setState(() {
                 _counts = {for (final one in rowsOf(meta['counts'])) '${one['state']}': one};
                 _mayAsk = listOf(meta['may']).contains('ask');
@@ -238,7 +246,13 @@ class _ProjectRow extends StatelessWidget {
       isQuiet: isOver,
       onTap: onTap,
       lines: [
-        together(strings, [_whose(strings, project), ?_due(context, project)]),
+        together(strings, [
+          _whose(strings, project),
+          ?_due(context, project),
+          // An open one says it with why it stands where it does; one that is over has no such reason.
+          if (isOver && const {'high', 'urgent'}.contains(project['priority']))
+            amidLine(strings('workforce.parts.priority.${project['priority']}')),
+        ]),
         if (_because(strings, project).take(2).toList() case final because when because.isNotEmpty)
           _inOne(strings, because),
       ],

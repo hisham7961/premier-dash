@@ -110,9 +110,10 @@ String inOwnOrder(String text) => _arabicWords.hasMatch(text.replaceAll(_setApar
 ///
 /// The code goes after the amount — `463,332.392 KWD` — which is how the server writes it in
 /// `Figures::money()` and how the web dashboard paints it, in both languages. It is a unit,
-/// not a word of the sentence, so it does not change ends when the layout does.
+/// not a word of the sentence, so it does not change ends when the layout does, and the two never
+/// part at the end of a line.
 String figureRun(String amount, {String? currency, bool percent = false}) {
-  final body = '$amount${percent ? '%' : ''}${currency == null ? '' : ' $currency'}';
+  final body = '$amount${percent ? '%' : ''}${currency == null ? '' : '\u00A0$currency'}';
   return isolateFigure(body);
 }
 
@@ -121,6 +122,9 @@ final _endingOfAddress = RegExp(r'(?<=^|\s)\.(?=[A-Za-z])');
 final _latin = RegExp('[A-Za-z]');
 final _endsOpen = RegExp(r'^[^A-Za-z]|[^A-Za-z0-9]$');
 final _fromTheRight = RegExp('[\u0590-\u08FF\uFB1D-\uFDFF\uFE70-\uFEFF]');
+
+/// Whether it is written from right to left: a unit in Arabic, which stands to the left of its figure.
+bool readsFromTheRight(String text) => _fromTheRight.hasMatch(text);
 
 /// What is said in lines from right to left, line by line. A line in Latin letters alone keeps at its own ends what is no letter: its full
 /// stop, a number before it. One that begins and ends with letters needs nothing for it, and stays as it was written.

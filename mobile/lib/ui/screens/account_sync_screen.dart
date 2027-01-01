@@ -219,8 +219,8 @@ class _AccountSyncScreenState extends State<AccountSyncScreen> with Acts {
               const SizedBox(height: Space.four),
               Act(
                 _w('readNow'),
-                // Refused while a step stands in the way: it is there, and not what comes next.
-                kind: data['blocking'] == null ? ActKind.main : ActKind.usual,
+                // Refused while a step stands in the way, and one is under way already: it is there, and not what comes next.
+                kind: data['blocking'] == null && !reading ? ActKind.main : ActKind.usual,
                 sign: Signs.sync,
                 isWide: true,
                 isUnderWay: busy || reading,
@@ -300,7 +300,7 @@ class _AccountSyncScreenState extends State<AccountSyncScreen> with Acts {
               Text(saidBoth(strings, blocking['reason_text']), style: context.type.bodyMedium),
               Text(_w('setupOnTheWeb'), style: context.type.bodySmall),
             ],
-            AccountHealthNote(health, isTitleSaid: blocking == null),
+            AccountHealthNote(health, isTitleSaid: blocking == null, leads: leads),
             if (days != null)
               Text(
                 '${strings('odoo.key')}: ${days < 0 ? strings('odoo.keyExpired') : strings.plural('odoo.keyDays', days)}',

@@ -89,8 +89,16 @@ class EntryLead extends StatelessWidget {
     final figures = mapOf(shown['figures']);
     Metric of(String key) => Metric.from(figureIn(figures, 'base', key));
     final (lowest, net, back) = (of('lowest_cash'), of('net_cash'), of('payback_months'));
-    final month = lowest.isAvailable && lowest.meta['month'] is String
+    // Month nought is the start itself, and the drawing begins with the month after it.
+    final start = rowsOf(mapOf(mapOf(figures['cases'])['base'])['months'])
+        .where((one) => one['number'] == 0 && one['month'] == null)
+        .firstOrNull?['cash_so_far'];
+    final month = !lowest.isAvailable
+        ? null
+        : lowest.meta['month'] is String
         ? isolated(desk.formats.bucket(lowest.meta['month'] as String, 'month'))
+        : start != null && '$start' == '${lowest.raw}'
+        ? amidLine(desk.strings('strategy.group.scenario.atStart'))
         : null;
     return Tile(
       rank: Rank.lead,
@@ -129,7 +137,7 @@ class EntryLead extends StatelessWidget {
                   (_t('lowest_cash'), lowest),
                   (_t('payback_months'), back),
                 ], desk.strings))
-                  ProseText(note.text, style: small),
+                  ProseText(note.said(desk.strings), style: small),
             ]),
             ProjectCash(figures, isWithin: true, how: [desk.t('entry.cashHow')]),
             AboveGrip(
@@ -274,18 +282,23 @@ class EntryWeighs extends StatelessWidget {
               ),
           ])
         : PartsBelow(spacing: Space.three, [
-            SaidLines(
-              [
-                for (final each in held)
-                  if (each['is_in_the_way'] == true) each,
-              ],
-              title: desk.t('entry.inTheWay'),
-              isInTheWay: true,
-            ),
-            SaidLines([
-              for (final each in held)
-                if (each['is_in_the_way'] != true) each,
-            ], title: desk.t('entry.toWeigh')),
+            // It was decided: what stood in its way is read again and waits for nobody.
+            for (final (key, isInTheWay) in const [('inTheWay', true), ('toWeigh', false)])
+              if ([
+                    for (final each in held)
+                      if ((each['is_in_the_way'] == true) == isInTheWay) each,
+                  ]
+                  case final own when own.isNotEmpty)
+                PartsBelow(spacing: Space.two, [
+                  Text(desk.t('entry.$key'), style: context.type.titleSmall),
+                  ShortList(first: 3, [
+                    for (final each in own)
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: Space.two),
+                        child: ProseText(sentenceOf(desk.strings, each['said']) ?? ''),
+                      ),
+                  ]),
+                ]),
           ]),
   );
 }

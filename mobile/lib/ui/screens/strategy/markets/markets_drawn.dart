@@ -24,8 +24,19 @@ int gapsOf(Json one) => countOfNumber(one['gaps']);
 /// Somebody wrote something down about it, or a gap was found in it.
 bool isKnown(Json one) => factsOf(one) + gapsOf(one) > 0;
 
+/// A place is on record for it, and not the region it lies in.
+bool lacksRegion(Json one) => switch (mapOrNull(one['place'])) {
+  final place? => mapOrNull(place['region']) == null,
+  null => false,
+};
+
 /// What a market is where that is not a country, where it lies, and what the profile leaves out of it.
-String? aboutMarket(MarketDesk desk, Json one, {bool saysRelation = false}) {
+String? aboutMarket(
+  MarketDesk desk,
+  Json one, {
+  bool saysRelation = false,
+  bool saysNoRegion = false,
+}) {
   final words = [
     desk.formats.facts(
       amidLines(
@@ -33,7 +44,9 @@ String? aboutMarket(MarketDesk desk, Json one, {bool saysRelation = false}) {
           if (saysRelation) desk.label(one['relation']),
           if (wordOf(one['kind']) != 'country') desk.label(one['kind']),
           if (mapOrNull(mapOf(one['place'])['region']) case final region?)
-            isolated(desk.name(region)),
+            isolated(desk.name(region))
+          else if (saysNoRegion && lacksRegion(one))
+            desk.t('list.noRegion'),
           if (mapOrNull(one['parent']) case final parent?)
             desk.t('list.within', {'name': named(desk.name(parent))}),
           desk.label(one['buyers']),
@@ -56,7 +69,15 @@ String knownOf(MarketDesk desk, Json one) => desk.formats.facts([
 /// What leads: every followed market of which something is known, a lane each on one measure, those where the company
 /// sells first. A full dot is a thing that was written down, a ring a gap that was found there.
 class MarketLanes extends StatelessWidget {
-  const MarketLanes(this.markets, {super.key, required this.desk, this.count, this.grip});
+  const MarketLanes(
+    this.markets, {
+    super.key,
+    required this.desk,
+    this.count,
+    this.grip,
+    this.saysNoRegion = false,
+    this.noneHasRegion = false,
+  });
 
   final List<Json> markets;
   final MarketDesk desk;
@@ -64,6 +85,10 @@ class MarketLanes extends StatelessWidget {
   /// How many are followed in all, once that is known.
   final int? count;
   final Cuts? grip;
+
+  /// A lane without a region says so beside others that have one; where none has, that is said once over all.
+  final bool saysNoRegion;
+  final bool noneHasRegion;
 
   /// So many marks stand in a lane before one of them is several, and then in every lane.
   static const _most = 18;
@@ -84,7 +109,12 @@ class MarketLanes extends StatelessWidget {
 
     return Tile(
       title: desk.t('list.followed'),
-      about: count == null ? null : desk.many('list.count', count!),
+      about: count == null && !noneHasRegion
+          ? null
+          : desk.formats.facts([
+              if (count != null) desk.many('list.count', count!),
+              if (noneHasRegion) desk.t('list.noRegion'),
+            ]),
       rank: Rank.lead,
       grip: grip,
       child: Builder(
@@ -104,7 +134,7 @@ class MarketLanes extends StatelessWidget {
                   ))
                 EntryRow(
                   name: desk.name(one),
-                  about: aboutMarket(desk, one),
+                  about: aboutMarket(desk, one, saysNoRegion: saysNoRegion),
                   figure: Text(knownOf(desk, one), style: context.type.bodySmall),
                   beneath: isKnown(one)
                       ? Beads(size: 14, [

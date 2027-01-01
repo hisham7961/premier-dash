@@ -950,6 +950,31 @@ void main() {
       );
     });
 
+    testWidgets('what stops a duty is asked for, and sent with the word that it is blocked', (
+      tester,
+    ) async {
+      final page = await openLegalScreen(
+        tester,
+        LegalModule.controls,
+        page: _asked,
+        permissions: writer,
+        answers: {
+          '$of/compliance-requirements/2': requirementPage(),
+          'PATCH $of/compliance-requirements/2': const {'data': <String, Object?>{}},
+        },
+      );
+
+      await page.tap('Actions');
+      await page.tap('Mark as blocked');
+      await page.enter('What stops it', 'The client has not said whom to tell.');
+      await page.tap('Save');
+
+      expect(writesOf(page).single.body, {
+        'status': 'blocked',
+        'status_reason': 'The client has not said whom to tell.',
+      });
+    });
+
     testWidgets('one that is blocked says what stops it, and is not taken for a failure', (
       tester,
     ) async {
@@ -972,6 +997,22 @@ void main() {
       inOrder(page, const ['Contract', 'Blocked', 'The client has not said whom to tell.']);
       expect(page.lines, isNot(contains('Not met')));
       expect(page.lines, isNot(contains('Actions')), reason: 'and a reader changes nothing');
+    });
+
+    testWidgets('one nobody can say applies still says when it is looked at again', (tester) async {
+      final page = await openLegalScreen(
+        tester,
+        LegalModule.controls,
+        page: _asked,
+        answers: {
+          '$of/compliance-requirements/2': requirementPage(
+            applicability: 'undecided',
+            over: const {'next_review_on': '2027-02-14'},
+          ),
+        },
+      );
+
+      expect(page.says('To be looked at again on 14 Feb 2027.'), isTrue);
     });
   });
 
@@ -1051,6 +1092,49 @@ void main() {
         answers: panelOf(_screening, {'$of/sanctions-runs': _compared}),
       );
       expect(reader.lines, isNot(contains('Decide')));
+    });
+  });
+
+  group('the likenesses', () {
+    Future<LegalScreen> open(WidgetTester tester, Json answer) => openLegalScreen(
+      tester,
+      LegalModule.controls,
+      page: areaOf('sanctions_screening'),
+      permissions: writer,
+      answers: panelOf(_screening, {'$of/sanctions-runs': answer}),
+    );
+
+    testWidgets('of more pairs than are drawn every one says how alike it is', (tester) async {
+      final run = rowsOf(_compared['data']).single;
+      final page = await open(tester, {
+        ..._compared,
+        'data': [
+          for (final (at, likeness) in const ['0.91', '0.85', '0.77', '0.66', '0.58'].indexed)
+            {
+              ...run,
+              'id': at + 1,
+              'subject_label': 'Example Traders ${at + 1}',
+              'matches': [
+                {...rowsOf(run['matches']).single, 'id': at + 1, 'likeness': likeness},
+              ],
+            },
+        ],
+      });
+
+      expect(page.says('66%'), isTrue);
+      expect(page.lines.any((line) => line.contains('Likeness: 58%')), isTrue);
+      expect(page.lines.any((line) => line.contains('Likeness: 66%')), isFalse);
+    });
+
+    testWidgets('a party an older comparison confirmed is counted where no decision is shown', (
+      tester,
+    ) async {
+      final page = await open(tester, {
+        ..._neverCompared,
+        'meta': {...mapOf(_neverCompared['meta']), 'decisions': <Json>[], 'listed': 1},
+      });
+
+      expect(page.says('1 party is confirmed to be on a list.'), isTrue);
     });
   });
 
@@ -1137,6 +1221,41 @@ void main() {
       final sent = writesOf(page).single.body! as Json;
       expect(sent, {'legal_obligation_id': 9, 'started_on': null});
     });
+
+    testWidgets(
+      'each of several runs says the day its step is due, and not only how far off it is',
+      (tester) async {
+        final workflow = rowsOf(_workflows['data']).single;
+        final run = rowsOf(workflow['runs']).single;
+        final page = await openLegalScreen(
+          tester,
+          LegalModule.controls,
+          page: areaOf('compliance_workflows'),
+          permissions: writer,
+          answers: panelOf(_workflowTool, {
+            '$of/compliance-workflows': {
+              ..._workflows,
+              'data': [
+                {
+                  ...workflow,
+                  'running': 2,
+                  'runs': [
+                    run,
+                    {
+                      ...run,
+                      'id': 2,
+                      'now': {...mapOf(run['now']), 'due_on': '2027-02-19'},
+                    },
+                  ],
+                },
+              ],
+            },
+          }),
+        );
+
+        expect(page.says('Due 19 Feb 2027'), isTrue);
+      },
+    );
 
     testWidgets('a run about something in a closed area says so and names nothing', (tester) async {
       final page = await openLegalScreen(

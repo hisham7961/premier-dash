@@ -53,8 +53,19 @@ export const calledBy = (written, whole, name = whole) => (whole.includes(writte
 /** Between two things said one after the other. */
 export const comma = (locale) => (locale === 'ar' ? '، ' : ', ');
 
+/**
+ * Whether a figure that comes next would be drawn into these words: they end in the other script, and digits behind a comma go on in the
+ * direction of the letters before them, so that « كتبها Owner، 10 ديسمبر » would be read as « كتبها Owner، » ديسمبر 10.
+ */
+export const drawsIn = (words, next, locale) => {
+    const last = String(words ?? '').match(/[\p{L}\p{N}\u200e\u200f\u2069](?=[^\p{L}\p{N}\u200e\u200f\u2069]*$)/u)?.[0];
+
+    return last !== undefined && (locale === 'ar' ? /\p{Script=Latin}/u : /\p{Script=Arabic}/u).test(last) && /^[\u2066-\u2069\u200e\u200f]*\d/.test(String(next ?? ''));
+};
+
 /** Several things about one record on one line, without those that are missing. They are not a list, so no "and". */
-export const inOneLine = (parts, locale) => parts.filter(Boolean).join(comma(locale));
+export const inOneLine = (parts, locale) => parts.filter(Boolean)
+    .map((part, at, all) => (drawsIn(part, all[at + 1], locale) ? `${part}${locale === 'ar' ? '\u200f' : '\u200e'}` : part)).join(comma(locale));
 
 /** A title that names somebody and goes on in the other script ("Name: a question?"): what follows the colon is held together, so that its last mark stands at its own end. */
 export function eachItsWay(title) {

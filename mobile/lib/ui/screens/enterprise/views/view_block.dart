@@ -711,6 +711,11 @@ Drawn _paths(BuildContext context, PathsBlock block) {
 /// One question after the other with the answer of each thing under it, so that what is compared stands together.
 Drawn _beside(BuildContext context, BesideBlock block) {
   final strings = Strings.of(context);
+  final all = [
+    for (final question in block.questions)
+      for (final thing in block.things)
+        (_both(strings, question.title, thing.title.of(strings)), question.values[thing.key]),
+  ];
 
   return drawn(
     rows: [
@@ -745,11 +750,10 @@ Drawn _beside(BuildContext context, BesideBlock block) {
       for (final thing in block.things)
         if (context.opens(thing.link) case final open?)
           LinkLine(_nameOf(strings, thing.title), open),
-      ...whyLine(context, [
-        for (final question in block.questions)
-          for (final thing in block.things)
-            (_both(strings, question.title, thing.title.of(strings)), question.values[thing.key]),
-      ]),
+      // Two things are only held against each other by what is known of both, so what is missing is in sight with why.
+      // What an estimate rests on is a paragraph for each, and opens.
+      ...whyMissing(context, all, isOfEstimates: false),
+      ...whyLine(context, all.where((one) => one.$2?.isAvailable ?? false).toList()),
     ],
   );
 }

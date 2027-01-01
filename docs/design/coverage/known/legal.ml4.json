@@ -118,11 +118,6 @@
     },
     {
       "page": "^AdvisersScreen$",
-      "what": "^2026-(10-19|12-13) \"القانون\"",
-      "why": "The engagement that is over stands in its own fold: who ended it and on which day under the name, its first day at the end of its lane."
-    },
-    {
-      "page": "^AdvisersScreen$",
       "what": "to /AdviserScreen was called \".?Example Auditor",
       "why": "The advisers stand by the step of the account, so the first row that opens one is another adviser; the auditor's row opens the same page below."
     },
@@ -153,8 +148,8 @@
     },
     {
       "page": "^CrossingScreen$",
-      "what": "^(النوع|التاريخ|المبلغ|شركة أودو|الطرف الآخر|Kind|Date|Amount|Odoo company|Other party)$",
-      "why": "The kind, the day, the amount, the party and the company stand in two lines under the number of the document, where each is read for what it is without its label."
+      "what": "^(النوع|التاريخ|المبلغ|الطرف الآخر|Kind|Date|Amount|Other party)$",
+      "why": "The kind, the day, the amount, and the party stand in two lines under the number of the document, where each is read for what it is without its label; the company of the house is named as such behind the party."
     },
     {
       "page": "^CrossingScreen$",
@@ -232,11 +227,6 @@
       "page": "^AdvisersScreen$",
       "what": "^\"بانتظار الموافقة لا يفتح أي منها",
       "why": "What waits for approval has a piece of its own under that name with the same sentence; its row names the adviser, the field, the days and who asked."
-    },
-    {
-      "page": "^AdvisersScreen$",
-      "what": "^2027-(04-07|02-26) \"القانون\"|^2026-12-28 \"طلبه Owner في\"",
-      "why": "Over all companies a lane says its last day once, under the name of the adviser, and its first day at the end of the drawing."
     },
     {
       "page": "^AdvisersScreen$",
@@ -595,7 +585,7 @@
     },
     {
       "page": "^ExpansionSubjectScreen$",
-      "what": "^2026-(11-18|08-30) \"قُرئ في يوم\" stands|^قُرئ في يوم$",
+      "what": "^\\d{4}-\\d\\d-\\d\\d \"قُرئ في يوم\" stands under another name: \"قُرئ في المصدر نفسه قُرئ في\"|^قُرئ في يوم$",
       "why": "The day it was read stands behind how it is known, on one line: read in the source itself, read on that day."
     },
     {
@@ -915,6 +905,54 @@
       "what": "^(بانتظار القرار|لصالح)$",
       "after": "جميع الشركات المصرَّح لي ب",
       "why": "In the sheet that decides an engagement the company stands on the black piece under the name of the adviser and opens from there, and that it waits is said by Approve, Refuse and Withdraw at its foot. Opened by hand in both releases from the piece Waiting for approval."
+    },
+    {
+      "page": "^AdvisersScreen$",
+      "what": "^الفترة$",
+      "after": "جميع الشركات المصرَّح لي ب",
+      "why": "The label only. In the sheet that decides an engagement its days stand on the black piece, from the first to the last, under the adviser and the company. Opened by hand in both releases from the piece Waiting for approval."
+    },
+    {
+      "page": "^ProductRecallsScreen$",
+      "what": "^the link to /ProductRecallScreen was called \"حالات استرداد المنتجات أو تصحيحها",
+      "why": "The sentence of the register lay in one piece with its first row and was heard with it. The row is heard alone now, by what is wrong, its state, number, kind, day, product and market, and opens the same recall; the batches, the market and how far it is, which the sentence announced, lead the page."
+    },
+    {
+      "page": "^AdvisersScreen$",
+      "what": "^\"?شركة خط الأرز لتجارة المستلزمات الطبية ذ.م.م\"? to /EntitiesScreen$",
+      "after": "جميع الشركات المصرَّح لي ب",
+      "why": "The same link in the same place: in the sheet that decides an engagement the company under the name of the adviser opens its own page. Both walks pressed it there; only the row that opens the sheet is called by the adviser now and not by the note over the list."
+    },
+    {
+      "page": "^ProductReportScreen$",
+      "what": "^POST /legal/product-adverse-events/1/tasks\\?.*\"responsible_user_id\":36,.*\"title\":\"Written by the tour to be compared\"",
+      "why": "Add a task was filled in on the other of the two reports, number 2, and its Save sent the same title, detail, person and day to the tasks of that report (run 53081308059). On report 1 it was filled in and sent by a walk of both releases on 1 January, with the same body in both."
+    },
+    {
+      "page": "^ProductReportScreen$",
+      "what": "^\"(الخطورة غير خطير\" is \"غير خطير\"|تاريخ الحدوث\" is \"تاريخ الحدوث \\d+ ديسمبر 2026\") now$",
+      "after": "^تصحيح$",
+      "why": "The same form opened on the other report: report 2 is not serious and has no day it happened, report 1 is serious and has one. Each field holds what its own report says in both releases."
+    },
+    {
+      "page": "^ProductReportScreen$",
+      "what": "^2026-12-25 \"تاريخ البلاغ\"$",
+      "why": "The day report 2 was made stood once more in Correct, which the walk filled in on report 1 this time; on the page of report 2 it stands as before."
+    },
+    {
+      "page": "^AdviserScreen$",
+      "what": "^POST /legal/advisors/\\d+/credentials\\?.* sends \\{[^}]*\"body\":\"[^\"]*\",\"discipline\".* and sent \\{[^}]*\"body\":\"[^\"]*\",\"body_ar\":",
+      "why": "The name of the body in Arabic may be left out, in both releases, and lies in the same form under What can be added later. The walk fills in what is in sight and left it out; everything else it sent is the same. A test opens the fold, fills it in and holds that it is sent."
+    },
+    {
+      "page": "^ExpansionSubjectScreen$",
+      "what": "^نقل مستودع شركة التجارة إلى دبي$|^GET /legal/(entities|expansion-studies/4(/comparison|/recommendations)?)\\?companies\\[\\]=1$",
+      "why": "The walk of run 53084692336 came to the subject from study 2 here and from study 4 in the release before, so the name of the study and the number in what is asked are those of the other one. Walked from study 4 in both releases (1 January), the subject names the study and asks the same four addresses."
+    },
+    {
+      "page": "^CrossingScreen$",
+      "what": "^(من الكويت|From Kuwait)$",
+      "why": "Where the document was sent from stands at the first end of the way that is drawn: Sent from, Kuwait. The other end is an open ring that says not known, and its name stands on lime as what is not recorded."
     }
   ]
 }

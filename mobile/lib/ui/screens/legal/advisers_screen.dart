@@ -7,7 +7,6 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../data/advisers_repository.dart';
 import '../../../l10n/strings.dart';
-import '../../../models/compliance.dart' show Signal;
 import '../../../models/json.dart';
 import '../../../models/legal_products.dart' show timeLeft;
 import '../../../models/legal_view.dart';
@@ -225,13 +224,14 @@ class _People extends StatelessWidget {
     );
   }
 
-  /// One engagement as a lane: in what, until when, and what the adviser still owes us.
+  /// One engagement as a lane: in what, from when until when, and what the adviser still owes us.
   Hold _hold(BuildContext context, Json row) {
     final strings = Strings.of(context);
     final formats = formatsOf(context);
     final state = row['state'];
     final isOver = const {'ended', 'revoked'}.contains(state);
     final reviews = _waits(row, 'reviews');
+    final requests = _waits(row, 'requests');
     final until = Hold.day(row['until']);
     final now = DateTime.parse(today());
 
@@ -251,18 +251,14 @@ class _People extends StatelessWidget {
           : timeLeft(strings, until.difference(now).inDays).text,
       about: together(strings, [
         nameOf(strings, row['discipline_label']),
-        if (state != 'revoked' || row['ended_at'] == null)
-          isOver
-              ? formats.range('${row['from'] ?? ''}', '${row['ended_at'] ?? row['until'] ?? ''}')
-              : state == 'not_begun'
-              ? strings('legal.adviser.startsOn', {
-                  'date': isolated(formats.date('${row['from'] ?? ''}')),
-                })
-              : strings('legal.adviser.untilWhen', {
-                  'date': isolated(formats.date('${row['until'] ?? ''}')),
-                }),
+        formats.range(
+          '${row['from'] ?? ''}',
+          '${(state == 'ended' ? row['ended_at'] : null) ?? row['until'] ?? ''}',
+        ),
         desk.whose(strings, row),
         if (reviews > 0) strings.plural('legal.adviser.waitsForThem', reviews),
+        // What one at work asks for stands on a piece of its own; what one that is over left open is said here.
+        if (isOver && requests > 0) strings.plural('legal.adviser.waitsForUs', requests),
         if (state == 'revoked' && row['ended_at'] != null)
           strings('legal.adviser.endedBy', {
             'who': row['ended_by'] == null
@@ -271,7 +267,7 @@ class _People extends StatelessWidget {
             'at': isolated(formats.date('${row['ended_at']}')),
           }),
       ]),
-      note: '${(isOver ? row['ended_because'] : null) ?? row['purpose'] ?? ''}',
+      note: [?row['purpose'], if (isOver) ?row['ended_because']].join('\n'),
       onOpen: () => _openIt(context, row),
     );
   }
@@ -492,9 +488,9 @@ class _Everybody extends StatelessWidget {
   Widget _person(BuildContext context, Json one) {
     final strings = Strings.of(context);
     final engaged = rowsOf(one['engagements']).where((row) => row['state'] == 'standing').length;
-    // The link that ran out is news; that one was sent is what the head of the row's step says.
+    // A link that ran out or was taken back is news; that one was sent is what the head of the row's step says.
     final invitation = one['active'] == true ? mapOrNull(one['invitation']) : null;
-    final isStale = invitationSignals['${invitation?['state']}'] == Signal.warning;
+    final isStale = invitation != null && !const {'open', 'accepted'}.contains(invitation['state']);
 
     return EntryRow(
       lead: Initial('${one['name'] ?? ''}', hue: (hues) => hues.orchid),
@@ -506,7 +502,7 @@ class _Everybody extends StatelessWidget {
             : strings.plural('legal.adviser.engagements', engaged),
       ]),
       state: isStale
-          ? NewsMark(nameOf(strings, invitation!['state_label']) ?? '', news: News.watch)
+          ? NewsMark(nameOf(strings, invitation['state_label']) ?? '', news: News.watch)
           : null,
       goesOn: true,
       onTap: () async {

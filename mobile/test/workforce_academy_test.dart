@@ -159,6 +159,73 @@ void main() {
       expect(screen.says('Uses no skill yet'), isTrue);
     });
 
+    testWidgets('names the department of whoever was never tested', (tester) async {
+      final never = {
+        ...rowsOf(_of(kept('academy')['$office/academy'])['data']).last,
+        'department': const {'id': 4, 'name': 'Sales', 'name_ar': 'المبيعات'},
+      };
+      final screen = await open(
+        tester,
+        _academy,
+        answers: {
+          '$office/academy': {
+            ..._of(kept('academy')['$office/academy']),
+            'data': [never],
+          },
+        },
+      );
+      expect(screen.says('Sales'), isTrue);
+    });
+
+    testWidgets('tells what it may not do yet, and what nobody tried beside what was tried', (
+      tester,
+    ) async {
+      final all = rowsOf(_record('academy/employees/12')['skills']);
+      final untried = [
+        for (final one in rowsOf(all[1]['exercises'])) {...one, 'last': null},
+      ];
+      final screen = await open(
+        tester,
+        _learner(12),
+        answers: {
+          '$office/academy/employees/12': _with('academy/employees/12', {
+            'skills': [
+              all.first,
+              {...all[1], 'exercises': untried},
+              all.last,
+            ],
+          }),
+        },
+      );
+      expect(screen.says('Not yet'), isTrue);
+      expect(screen.lines.where((line) => line == 'Profitability').length, greaterThan(1));
+      expect(screen.says('Exercises: 1, none tried yet'), isTrue);
+      expect(screen.says('Not tried yet'), isFalse, reason: 'its skill says it');
+    });
+
+    testWidgets('one exercise nobody tried says so beside one that was tried', (tester) async {
+      final all = rowsOf(_record('academy/employees/12')['skills']);
+      final its = rowsOf(all.last['exercises']);
+      final screen = await open(
+        tester,
+        _learner(12),
+        answers: {
+          '$office/academy/employees/12': _with('academy/employees/12', {
+            'skills': [
+              {
+                ...all.last,
+                'exercises': [
+                  ...its,
+                  {...its.first, 'last': null},
+                ],
+              },
+            ],
+          }),
+        },
+      );
+      expect(screen.says('Not tried yet'), isTrue);
+    });
+
     testWidgets('stands on the page of the employee, with what the office taught it', (
       tester,
     ) async {
@@ -188,6 +255,8 @@ void main() {
       expect(screen.says('What was not right'), isTrue);
       expect(screen.says('What was not run'), isTrue);
       expect(screen.says('Neither passed nor failed: it could not be tried here.'), isTrue);
+      expect(screen.says('Wrong: 1, Not run: 1'), isTrue);
+      expect(screen.lines, contains('Right'), reason: 'over what came as expected');
       // What was wrong is open already: expected beside what came.
       expect(screen.says('322.500 KWD'), isTrue);
       expect(screen.says('305.000 KWD'), isTrue);
@@ -409,6 +478,112 @@ void main() {
       });
       // It opens, since its words are read next.
       expect(screen.says('Confirm the words'), isTrue);
+    });
+
+    testWidgets('is opened from the list, says what becomes of it, and is sent', (tester) async {
+      final list = await open(
+        tester,
+        _papers,
+        answers: {
+          'POST $office/academy/materials': {'data': _record('academy/materials/33')},
+        },
+      );
+      await list.tap('Add a paper');
+      expect(list.says('It stays a draft until somebody has read and approved it.'), isTrue);
+      await list.tap('The words themselves');
+      await list.enter('Words', 'Shelves are counted.');
+      await list.tap('Go on');
+      await list.enter('Title', 'Counting');
+      await list.tap('Kind');
+      await list.tap('Procedure');
+      await list.tap('Add a paper');
+      expect(sentTo(list, 'POST', '$office/academy/materials').single, {
+        'title': 'Counting',
+        'kind': 'procedure',
+        'language': 'en',
+        'text': 'Shelves are counted.',
+        'needs': <Object>[],
+      });
+    });
+
+    testWidgets('is opened as the newer version of one, holds what that one is, and is sent', (
+      tester,
+    ) async {
+      final paper = await open(
+        tester,
+        _paper(31),
+        answers: {
+          '$office/academy/materials/31': _with('academy/materials/31', {
+            'may': {'change': false, 'approve': false, 'end': true, 'replace': true, 'read': false},
+            'for': const {
+              'department': {'id': 3, 'name': 'Finance', 'name_ar': 'المالية'},
+              'role': null,
+              'employee': null,
+            },
+          }),
+          'POST $office/academy/materials': {'data': _record('academy/materials/33')},
+        },
+      );
+      await paper.tap('Add a newer version');
+      expect(paper.says('A newer version of'), isTrue);
+      expect(paper.says('The present one stays in use until the new one is approved.'), isTrue);
+      await paper.tap('The words themselves');
+      await paper.enter('Words', 'Returned within ten days.');
+      await paper.tap('Go on');
+      await paper.tap('Add a paper');
+      final was = _record('academy/materials/31');
+      expect(sentTo(paper, 'POST', '$office/academy/materials').single, {
+        'title': was['title'],
+        'kind': _of(was['kind'])['key'],
+        'language': was['language'],
+        'text': 'Returned within ten days.',
+        'needs': was['needs'] ?? <Object>[],
+        'department_id': 3,
+        'replaces': 31,
+      });
+    });
+
+    testWidgets('that came without a file and without words says it where that is chosen', (
+      tester,
+    ) async {
+      final screen = await open(
+        tester,
+        _papers,
+        answers: {
+          'POST $office/academy/materials': _refused('a_paper_or_its_words', 'One of the two.'),
+        },
+      );
+      await screen.tap('Add a paper');
+      await screen.tap('The words themselves');
+      await screen.enter('Words', 'Shelves are counted.');
+      await screen.tap('Go on');
+      await screen.enter('Title', 'Counting');
+      await screen.tap('Kind');
+      await screen.tap('Procedure');
+      await screen.tap('Add a paper');
+      expect(screen.says('One of the two.'), isTrue);
+    });
+
+    testWidgets('that waits says what it is and for whom', (tester) async {
+      final row = rowsOf(_of(kept('academy')['$office/academy/materials'])['data']).first;
+      final screen = await open(
+        tester,
+        _papers,
+        answers: {
+          '$office/academy/materials': _firstOf('academy/materials', {
+            'may': {..._of(row['may']), 'read': true},
+            'for': const {
+              'department': null,
+              'role': {
+                'key': 'store',
+                'name': {'en': 'Storekeeper', 'ar': 'أمين المخزن'},
+              },
+              'employee': null,
+            },
+          }),
+        },
+      );
+      expect(screen.says('Policy, Storekeeper'), isTrue);
     });
 
     testWidgets('says what comes after a step, and goes back to one by its piece of the line', (
@@ -741,6 +916,25 @@ void main() {
       expect(_of(sent['exercise']).containsKey('deployment_id'), isFalse);
     });
 
+    testWidgets('is asked for by one who sees their own alone, and that is said', (tester) async {
+      final screen = await open(
+        tester,
+        _feedback,
+        answers: {
+          '$office/academy/feedback': const {
+            'data': <Object>[],
+            'meta': {
+              'total': 0,
+              'current_page': 1,
+              'last_page': 1,
+              'may': {'teach': false},
+            },
+          },
+        },
+      );
+      expect(screen.says('You see what you said yourself.'), isTrue);
+    });
+
     testWidgets('about closed work tells no words of it and leads nowhere', (tester) async {
       final screen = await open(
         tester,
@@ -756,6 +950,7 @@ void main() {
         },
       );
       expect(screen.says('This is about work that is closed to you.'), isTrue);
+      expect(screen.says('Nour'), isTrue, reason: 'whose work it was is no secret');
       expect(screen.says('Open the result'), isFalse);
       expect(screen.says('Answer it'), isFalse);
       expect(screen.says('Is it right?'), isFalse);
@@ -826,6 +1021,34 @@ void main() {
         ['800', '1200', '950.5', 'KWD'],
       );
       expect([sent['deliverable_id'], sent['order_id'], sent['lock_version']], [9, 4, 3]);
+    });
+
+    testWidgets('names whose work it is about, and what the next step rests on', (tester) async {
+      final rows = rowsOf(_of(kept('academy')['$office/academy/lessons'])['data']);
+      Json told(Json row, String name, {bool isMine = false, Object? measure = 'Sales'}) => {
+        ...row,
+        'measure': measure,
+        'employee': {..._of(row['employee']), 'name': name},
+        if (!isMine) 'may': <String, Object>{},
+      };
+      final screen = await open(
+        tester,
+        _lessons(),
+        answers: {
+          '$office/academy/lessons': {
+            ..._of(kept('academy')['$office/academy/lessons']),
+            'data': [
+              told(rows.first, 'Salem'),
+              told(rows.last, 'Hessa', isMine: true),
+              told({...rows.last, 'id': 62}, 'Laila', measure: null),
+            ],
+          },
+        },
+      );
+      expect(screen.says('Salem'), isTrue, reason: 'of the one that leads');
+      expect(screen.says('Hessa'), isTrue, reason: 'of the one that waits');
+      expect(screen.says('Came: Not known yet'), isTrue);
+      expect(screen.says('No figure was written down.'), isTrue, reason: 'of one in the list');
     });
 
     testWidgets('that lacks what came says so, and gives no difference', (tester) async {

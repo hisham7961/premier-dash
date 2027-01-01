@@ -27,6 +27,7 @@ import '../kit/kit.dart';
 import '../widgets/states.dart';
 import 'filter_sheet.dart';
 import 'legal/legal_links.dart';
+import 'record_news.dart';
 
 class BudgetsScreen extends StatefulWidget {
   const BudgetsScreen({super.key, required this.auth, required this.filters});
@@ -313,6 +314,7 @@ class _Distance extends StatelessWidget {
 
     return EntryRow(
       name: name,
+      about: whyUnknown(strings, metric),
       figure: Column(
         crossAxisAlignment: CrossAxisAlignment.end,
         children: [
@@ -441,12 +443,17 @@ class _PeriodFacts extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        EntryRow(name: strings('budgets.planned'), figure: Figure(period.budget, marked: false)),
+        EntryRow(
+          name: strings('budgets.planned'),
+          about: whyUnknown(strings, period.budget),
+          figure: Figure(period.budget, marked: false),
+        ),
         // Once a period is over, what was to be there by today is the plan itself.
         if (period.expectedToDate case final Metric expected
             when !period.window.isComplete || expected.raw != period.budget.raw)
           EntryRow(
             name: strings('budgets.expectedToDate'),
+            about: whyUnknown(strings, expected),
             figure: Figure(expected, marked: false),
           ),
         _Distance(
@@ -555,9 +562,12 @@ class _YearFacts extends StatelessWidget {
           if (isInked) ...[
             Text(strings('budgets.yearForecast'), style: context.type.bodySmall),
             Figure(forecast, size: FigureSize.head, marked: false),
+            if (whyUnknown(strings, forecast) case final why?)
+              Text(why, style: context.type.bodySmall),
           ] else
             EntryRow(
               name: strings('budgets.yearForecast'),
+              about: whyUnknown(strings, forecast),
               figure: Figure(forecast, marked: false),
             ),
         // What is there is whole, what the rest of the year would bring is hatched, and the mark is the plan.
@@ -572,10 +582,19 @@ class _YearFacts extends StatelessWidget {
           const SizedBox(height: Space.one),
         ],
         // A year that is over ends where it stands.
-        if (year.actualToDate case final Metric reached when reached.raw != forecast?.raw)
-          EntryRow(name: strings('budgets.yearActual'), figure: Figure(reached, marked: false)),
+        if (year.actualToDate case final Metric reached
+            when !reached.isAvailable || reached.raw != forecast?.raw)
+          EntryRow(
+            name: strings('budgets.yearActual'),
+            about: whyUnknown(strings, reached),
+            figure: Figure(reached, marked: false),
+          ),
         if (year.budget case final Metric planned)
-          EntryRow(name: strings('budgets.yearPlanned'), figure: Figure(planned, marked: false)),
+          EntryRow(
+            name: strings('budgets.yearPlanned'),
+            about: whyUnknown(strings, planned),
+            figure: Figure(planned, marked: false),
+          ),
         if (year.forecastVariance case final Metric away)
           _Distance(
             name: strings('budgets.yearForecastVariance'),
@@ -591,6 +610,9 @@ class _YearFacts extends StatelessWidget {
           }),
           style: context.type.bodySmall,
         ),
+        // What a year has reached is an estimate as well where its months are.
+        if (year.actualToDate case final Metric reached when reached.raw != forecast?.raw)
+          Basis([(strings('budgets.yearActual'), reached)]),
         if (forecast != null) Basis([(strings('budgets.yearForecast'), forecast)]),
       ],
     );
@@ -633,7 +655,7 @@ class _PlanRow extends StatelessWidget {
         if (now != null) _when(formats, now.window, subject.periodType),
       ]),
       state: now == null ? null : _newsMark(strings, now.status),
-      figure: now == null ? null : Figure(now.actual, marked: false),
+      figure: now == null ? null : Figure(now.actual),
       under: now == null ? null : _ofPlan(strings, now) ?? _whyUnknown(strings, now),
       beneath: now == null ? null : _bar(now),
       within: (context) => Column(
@@ -676,7 +698,7 @@ class _PeriodRow extends StatelessWidget {
       name: _when(formats, period.window, subject.periodType),
       about: _usual(strings, period.status),
       state: _newsMark(strings, period.status),
-      figure: Figure(period.actual, marked: false),
+      figure: Figure(period.actual),
       under: _ofPlan(strings, period) ?? _whyUnknown(strings, period),
       beneath: _bar(period),
       within: (context) => _PeriodFacts(

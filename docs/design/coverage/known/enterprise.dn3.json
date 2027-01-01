@@ -142,7 +142,7 @@
     },
     {
       "page": "^enterprise.improvement.new$",
-      "what": ".",
+      "what": "^\\d? ?\"?(على الأقل|على الأكثر|التكلفة|العملة|At least|At most|Cost|What it costs|Currency|الخسارة تبدأ بعلامة ناقص|A loss begins with a minus|اتركها فارغة إن لم يعرفها أحد|Leave it empty)",
       "after": "^(ابدأ به|Begin it)$",
       "why": "The figures come once it is said that they can be given: least, most, cost and currency open under that card with their hints, and the form asks for them then."
     },
@@ -377,14 +377,274 @@
       "page": "^enterprise.improvement.new$",
       "what": "^PUT /companies/selection",
       "why": "The form is written for one company, which the bar names and lets change; several companies at once were a choice of the old frame and changed no box here."
+    },
+    {
+      "page": "^enterprise.(budgets|budget)$",
+      "what": "^\"?(لِـ|لـ|For)( \\*)?(\"|$)",
+      "why": "What a budget is for is asked and told as \"What it covers\": a box called \"For\" said nothing where the form names what is still needed."
+    },
+    {
+      "page": "^enterprise.things_we_need$",
+      "what": "^(ما تحتاج إليه الشركة لتواصل عملها|What the company needs to go on working)",
+      "why": "What the page is for stands behind the mark at the end of the row of pages, word for word."
+    },
+    {
+      "page": "^enterprise.things_we_need$",
+      "what": "^(ما أكده الأشخاص أو أضافوه|What people confirmed or added)",
+      "why": "What nobody has confirmed stands apart on lime under What the center found, so the list under What we hang on is what people said, and is not told so again."
+    },
+    {
+      "page": "^enterprise.things_we_need$",
+      "what": "^(مدة الاستغناء عنه|Can be without it for)",
+      "why": "The time stands as a figure in the row under the column We can go without it, and beside the name of the thing on the rings of the lead."
+    },
+    {
+      "page": "^enterprise.things_we_need$",
+      "what": "^\\d+ \"(مدة الاستغناء عنه|Can be without it for) ",
+      "why": "The same time in its own column of the row and on the rings of the lead; 90 minutes are told as 1 hour, 30 minutes."
+    },
+    {
+      "page": "^enterprise.things_we_need$",
+      "what": "^\"(فتح الخطة|Open the plan)\" is ",
+      "why": "The press keeps its words and is heard with the name of the thing whose plan it opens."
+    },
+    {
+      "page": "^enterprise.things_we_need$",
+      "what": "^\"(تعديل|ربط|فتح خطر|استبعاد|Change|Connect|Open a risk|Drop)\"",
+      "why": "What is done once a year to a thing lies behind More at the end of its row, for every row as before."
+    },
+    {
+      "page": "^enterprise.things_we_need$",
+      "what": "^\"(كتابة خطة|Write a plan)\"",
+      "why": "Stands on lime for the first thing nothing holds for, and in the row of each other thing that has no plan."
+    },
+    {
+      "page": "^enterprise.things_we_need$",
+      "what": "^\"(كيف \\*|السبب|How \\*|Because)\"",
+      "after": "^(ربط|Connect)$",
+      "why": "The form is the same and opens from More in the row: how, the other thing, how ready it is and why."
+    },
+    {
+      "page": "^enterprise.things_we_need$",
+      "what": "^\"(الحصة التي تمر عبره|ملاحظة عنه|The share that goes through it|A remark)\"",
+      "why": "Both lie folded in the same form under Can be added, and stand open where something was written in them."
+    },
+    {
+      "page": "^enterprise.things_we_need$",
+      "what": "^(PUT /enterprise/companies/1/continuity/things/|POST /enterprise/companies/1/continuity/(ties|decide))",
+      "why": "Change, Connect and Drop open from More in the row and send the same: pressed by hand on the row of the typed orders, all three went out with the version they were read at."
+    },
+    {
+      "page": "^enterprise.plans$",
+      "what": "^(ما يفعله الأشخاص حين يغيب شيء|What people do when something is gone)",
+      "why": "What the page is for stands behind the mark at the end of the row of pages, word for word."
+    },
+    {
+      "page": "^enterprise.plans$",
+      "what": "^(المسؤول عنها: |.* answers for it)",
+      "why": "One person answers for all of them, which is said once over the rows; a plan somebody else answers for says so in its row."
+    },
+    {
+      "page": "^enterprise.plans$",
+      "what": "^(العودة خلال|Back within)",
+      "why": "The time a plan promises is its column in the lead with the hours under it, and what it may lose is a column of the rows."
+    },
+    {
+      "page": "^enterprise.plans$",
+      "what": "^(لم يجربها أحد بعد|Nobody has tried it yet)",
+      "why": "The state in the row says Never tried, and the column of such a plan is hatched in the lead."
+    },
+    {
+      "page": "^enterprise.plans$",
+      "what": "^(المراجعة في|Review on) ",
+      "why": "The day stands in the row under the column To be looked at again, with the days until then."
+    },
+    {
+      "page": "^enterprise.plans$",
+      "what": "^[\\d-]+ \"(العودة خلال|المراجعة في|Back within|Review on)",
+      "why": "The hours stand under the column of the plan in the lead, what it may lose and the day of its review in the columns of its row."
+    },
+    {
+      "page": "^enterprise.procedure.new$",
+      "what": "^\"(النوع|Kind) \\*\" does not offer ",
+      "why": "The five kinds are five presses beside each other, each with what it is for, and no list that is opened."
+    },
+    {
+      "page": "^enterprise.procedure.new$",
+      "what": "^(مستند من مستندات الشركة|A paper of the company that says it)",
+      "why": "Stands under the field of the paper, which follows once In a paper was chosen as the place of its words."
+    },
+    {
+      "page": "^enterprise.supply_rules$",
+      "what": "^POST /enterprise/companies/1/supply-rules",
+      "why": "The four acts stand each at the matter it changes, so the walk wrote the weights of a supplier first; dividing a bill is asked for at the bills and sends its kind, its measure and its reason as before."
+    },
+    {
+      "page": "^enterprise.budget$",
+      "what": "^(2026-11|2027-10) \"ما زال مطلوباً العدد\"",
+      "why": "A box of pieces is asked for only once pieces are planned as well, so no month is told to be missing before that was said."
+    },
+    {
+      "page": "^enterprise.plans$",
+      "what": "^(حسابات عام|2025 \"حسابات|\"إزالة (اتفاقية التوزيع|حسابات عام|Working paper)|\"المستندات\")",
+      "after": "^(كتابة خطة|Write a plan)",
+      "why": "The papers of a plan lie folded in the same form under Can be added, where each is a press with its company beside its name, pressed again to take it out."
+    },
+    {
+      "page": "^enterprise.plans$",
+      "what": "^(في جمل قليلة: كيف يستمر|\"ما هي الخطة\")",
+      "after": "^(كتابة خطة|Write a plan)",
+      "why": "What the plan is lies folded in the same form under Can be added, with the same hint: the steps are written first."
+    },
+    {
+      "page": "^enterprise.plans$",
+      "what": "^(كم من آخر الإدخالات|\"أقصى ما يُفقد|0 \"كم من آخر)",
+      "after": "^(كتابة خطة|Write a plan)",
+      "why": "How much may be lost lies folded in the same form under Can be added, with the same hint under its box."
+    },
+    {
+      "page": "^enterprise.plans$",
+      "what": "^POST /enterprise/companies/1/continuity/plans",
+      "why": "The same form opens the fields that seldom change before it is filled, so the walk wrote what may be lost as well; the fields and their names are as before."
+    },
+    {
+      "page": "^enterprise.things_we_need$",
+      "what": "^(تعديل|ربط|فتح خطر بسبب) Tadfuq Pay example",
+      "after": "^(تعديل|ربط|فتح خطر)$",
+      "why": "The window says what is done as its title and names the thing on a line of its own under it."
+    },
+    {
+      "page": "^enterprise.things_we_need$",
+      "what": "^حدّد ما يحتاج إليه، أو ما يمكن أن يحل محله",
+      "after": "^ربط$",
+      "why": "Stands under the title of the same window, which opens from More in the row of the thing."
+    },
+    {
+      "page": "^enterprise.things_we_need$",
+      "what": "^POST /enterprise/companies/1/continuity/things",
+      "why": "The share and the remark lie under Can be added in the same form and were opened and filled by the walk; the fields and their names are as before."
+    },
+    {
+      "page": "^enterprise.plan$",
+      "what": "^(ما جُرِّب، وما وُجد، وما تقرر|What was played through, what was found and what was decided|Trials$|التجارب$)",
+      "why": "The block of the trials stands once there is a trial, each with what was played, found and decided under those words. Until then no empty block is drawn."
+    },
+    {
+      "page": "^enterprise.plan$",
+      "what": "^(لم يجربها أحد بعد|Nobody has tried it yet)",
+      "why": "Told on lime where the plan holds and only a trial is wanted, and beside Trials in About the plan where something else comes first."
+    },
+    {
+      "page": "^enterprise.plan$",
+      "what": "^Treasurer، خلال ",
+      "why": "Who does the step and how long they have stand on a line each under its words, the time after a colon so that two hours read right in Arabic."
+    },
+    {
+      "page": "^enterprise.plan$",
+      "what": "^\"ما الذي ينبغي أن يتبع\"|^\"المستندات\"",
+      "after": "^(تسجيل تجربة|Write down a trial)",
+      "why": "Both lie folded in the same form under Can be added, and are named there."
+    },
+    {
+      "page": "^enterprise.plan$",
+      "what": "^(لا توجد نسخة سارية|No version is in force)",
+      "why": "The lead shows the version that waits and is called Not in force with its number, so no empty box says that nothing holds."
+    },
+    {
+      "page": "^enterprise.plan$",
+      "what": "^\"(نسخ أخرى|Other versions)\"",
+      "why": "The one version there is leads the page and is no other version. The fold stands again as soon as there is a second one."
+    },
+    {
+      "page": "^enterprise.plan$",
+      "what": "^(من # إلى بلا آخر يوم|From # to no last day|[\\d-]+ \"(من إلى بلا آخر يوم|From to no last day)\")",
+      "why": "The day the waiting version is meant to hold from stands beside First day in About the plan. Who ends it writes the last day, so none is told before."
+    },
+    {
+      "page": "^enterprise.plan$",
+      "what": "^(كتبها|Written by) Example head of connections",
+      "why": "Stands beside Written by in About the plan, where the version that waits is the one that is read."
+    },
+    {
+      "page": "^enterprise.plan$",
+      "what": "^(A reading was refused for three days)",
+      "why": "Stands beside Why this version is written in About the plan, in sight and no longer behind a fold."
+    },
+    {
+      "page": "^enterprise.plan$",
+      "what": "^(اتركه فارغاً إذا لم يُتفق عليه|1440 \"اتركه فارغاً)",
+      "after": "^(كتابة نسخة جديدة|Write a new version)",
+      "why": "The box begins with the time that holds and says under it what its minutes come to; emptied, it says again that it may be left out and that 1440 is a day."
+    },
+    {
+      "page": "^enterprise.plan$",
+      "what": "^(كم من آخر الإدخالات|0 \"كم من آخر)",
+      "after": "^(كتابة نسخة جديدة|Write a new version)",
+      "why": "The box begins with what may be lost today and says under it what its minutes come to; emptied, it says the same hint again."
+    },
+    {
+      "page": "^enterprise.plan$",
+      "what": "^(إنهاء هذه الخطة|تبقى نسخها وتجاربها متاحة للقراءة|\"السبب \\*\")",
+      "after": "^إنهاء$",
+      "why": "End opens from More beside the way back with the same title, the same words and the same field for the reason."
+    },
+    {
+      "page": "^enterprise.plan$",
+      "what": "^\"(إنهاء|End it)\"",
+      "why": "Done once in the life of a plan, it lies behind More beside the way back."
+    },
+    {
+      "page": "^enterprise.plan$",
+      "what": "^POST /enterprise/companies/1/continuity/plans/\\d+/exercises",
+      "why": "What should follow lies under Can be added in the same form and was opened and filled by the walk; the fields and their names are as before."
+    },
+    {
+      "page": "^enterprise.things_we_need$",
+      "what": "^(يذهب إلى سجل المخاطر|\"(فتح الخطر|مدى سوئه لو حدث \\*|احتمال حدوثه \\*)\")",
+      "after": "^فتح خطر$",
+      "why": "The window is the same and opens from More in the row: how bad, how likely, where it goes, and Open the risk on its button."
+    },
+    {
+      "page": "^enterprise.things_we_need$",
+      "what": "^\"الآخر \\*\" does not offer \"Marsa Shop",
+      "after": "^ربط$",
+      "why": "The list begins with what hurts soonest, so the walk opened the form on the shop itself, and nothing is offered to be tied to itself."
+    },
+    {
+      "page": "^enterprise.things_we_need$",
+      "what": "^1440 \"اتركه فارغاً إذا لم يحدده أحد",
+      "why": "A box that holds minutes says under it what they come to; while it is empty it says that it may stay so and that 1440 is a day."
+    },
+    {
+      "page": "^enterprise.agreements$",
+      "what": "^(لم يُكتب أي شرط من عقد بعد|يجب أن يكون العقد في أرشيف الشركة أولاً)",
+      "why": "Whoever may not write a term here is told that none stands here that they may read, and nothing about what somebody else would have to do first."
+    },
+    {
+      "page": "^enterprise.budgets$",
+      "what": "^ما زال مطلوباً: لِـ",
+      "after": "^كتابة ميزانية",
+      "why": "The box is called What it covers now, and the form names it so among what is still needed."
+    },
+    {
+      "page": "^enterprise.project_plans$",
+      "what": "^\"(المشروع|Project) \\*\" does not offer \"shop-site\"",
+      "after": "^(اكتب خطة|Write a plan)$",
+      "why": "Several projects are named shop-site, and each says now which of them it is: shop-site (1 of 3). All of them are offered."
     }
   ],
   "faults": [
     {
       "page": "^enterprise.cost_rules$",
       "kind": "code",
-      "what": "cloud_hours",
+      "what": "cloud(_hours)?\"",
       "why": "The name of a measure as the connected source counts it. The form offers it by this name, somebody chose it, and a translation would name another measure."
+    },
+    {
+      "page": "^enterprise.project_plan$",
+      "kind": "plural",
+      "what": "Of 1 items nothing is told",
+      "why": "The server writes this sentence under the share of a plan and counts one item with the word for several. No page may change what it says, and the calculation is not touched by the redesign."
     }
   ]
 }

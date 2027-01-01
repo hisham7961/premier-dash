@@ -1,11 +1,18 @@
 <script setup>
-/* What is known of a plan or a procedure, each beside its name. A line without a value is left out. */
+/*
+ * What is known of a plan or a procedure, each beside its name. A line without a value is left out. One of ours runs with its reader, also where a
+ * name of the other script or a minus stands first in it; a name alone runs as its own letters do.
+ */
+import { runs } from '../../../lib/bilingual.js';
+import { useI18n } from '../../../i18n/index.js';
+
 defineProps({ /** `[key, name, value]` */ facts: { type: Array, required: true } });
+const { locale } = useI18n();
 </script>
 
 <template>
   <dl class="facts">
-    <div v-for="[key, name, value] in facts.filter(([, , said]) => said)" :key="key"><dt>{{ name }}</dt><dd><bdi>{{ value }}</bdi></dd></div>
+    <div v-for="[key, name, value] in facts.filter(([, , said]) => said)" :key="key"><dt>{{ name }}</dt><dd><bdi :dir="runs(String(value), locale)">{{ value }}</bdi></dd></div>
   </dl>
 </template>
 

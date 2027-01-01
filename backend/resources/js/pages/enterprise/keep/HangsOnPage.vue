@@ -26,6 +26,7 @@ import { useDialog } from '../../../composables/useDialog.js';
 import { useEnterpriseApi, useEnterpriseResource, useEnterpriseView } from '../../../composables/useEnterpriseView.js';
 import { useI18n } from '../../../i18n/index.js';
 import { useNamedRow } from '../../../composables/useNamedRow.js';
+import { useNarrow } from '../../../composables/useNarrow.js';
 import { useSpans } from '../../../components/enterprise/keep/useSpans.js';
 import { useUiStore } from '../../../stores/ui.js';
 import { away, toward } from '../../../lib/pointed.js';
@@ -42,6 +43,7 @@ const ties = computed(() => told.data.value?.data.ties ?? []);
 const may = computed(() => told.data.value?.meta ?? {});
 const dialog = useDialog(() => told.load());
 const { busy, run } = useAct();
+const isPhone = useNarrow('row');
 
 const name = (id) => say(things.value.find((one) => one.id === id)?.name);
 const list = (ids) => ids.map((id) => named(name(id))).join(locale.value === 'ar' ? '، ' : ', ');
@@ -136,6 +138,8 @@ const risk = (one) => dialog.ask({
     send: (body) => api.post(`/continuity/things/${one.id}/risk`, body),
 });
 function plan(one) { return ({ path: one.plan ? `/enterprise/excellence/plans/${one.plan}` : '/enterprise/excellence/plans', query: { entity: scope.value?.id, ...(one.plan ? {} : { thing: one.id }) } }); }
+/** On a phone the list begins with what can be done to it, so that nothing stands over how soon it hurts. */
+const isLower = computed(() => isPhone.value && groups.value.length > 0);
 const actsOf = (one) => (may.value.may_keep ? [
     { key: 'change', label: word('change'), act: change },
     ...(standing.value.length > 1 ? [{ key: 'tie', label: word('tie'), act: tie }] : []),
@@ -146,7 +150,7 @@ const actsOf = (one) => (may.value.may_keep ? [
 
 <template>
   <EnterprisePage :title="t('enterprise.keep.pages.hangsOn')" :purpose="word('hangsOnSays')">
-    <template v-if="may.may_keep" #actions>
+    <template v-if="may.may_keep && !isLower" #actions>
       <UiButton :disabled="busy" @click="look">{{ word('look') }}</UiButton>
       <UiButton @click="add">{{ word('add') }}</UiButton>
     </template>
@@ -159,7 +163,7 @@ const actsOf = (one) => (may.value.may_keep ? [
             <Tile v-if="standing.length > 0" rank="lead" :title="word('howLong')" :wide="12" :grips="grips">
               <WithoutIt v-if="bodies.length > 0" v-model:near="near" :things="bodies" @choose="goTo" />
               <p v-else class="says says--lead">{{ word('noTimes') }}</p>
-              <p v-if="bodies.length > 0" class="key"><span class="hue-coral"><i aria-hidden="true" />{{ word('bareKey') }}</span><span class="hue-teal"><i aria-hidden="true" />{{ word('coveredKey') }}</span><span>{{ word('largerKey') }}</span></p>
+              <p v-if="bodies.length > 0" class="key"><span class="hue-coral"><i aria-hidden="true" />{{ word('bareKey') }}</span><span class="hue-teal"><i aria-hidden="true" />{{ word('coveredKey') }}</span><span>{{ word('largerKey') }}</span><span v-if="bodies.some((one) => one.share === null)">{{ word('ringKey') }}</span></p>
               <p v-if="bodies.length > 0 && untimed.length > 0" class="says">{{ word('noTimeFor', { names: lineOf(untimed.map((one) => say(one.name))) }) }}</p>
             </Tile>
             <Tile v-else v-bind="onSignal(may.may_keep === true)" class="waits" :title="word('found')" :wide="12">
@@ -214,6 +218,7 @@ const actsOf = (one) => (may.value.may_keep ? [
         </Tile>
 
         <Tile v-if="groups.length > 0" class="under" :title="word('standing')" :wide="12">
+          <template v-if="isLower && may.may_keep" #acts><UiButton size="sm" :disabled="busy" @click="look">{{ word('look') }}</UiButton><UiButton size="sm" @click="add">{{ word('add') }}</UiButton></template>
           <p class="heads" aria-hidden="true"><span>{{ word('goesThrough') }}</span><span>{{ word('withoutIt') }}</span></p>
           <section v-for="group in groups" :key="group.key" class="group">
             <h3>{{ group.title }}</h3>
@@ -240,11 +245,11 @@ const actsOf = (one) => (may.value.may_keep ? [
 .acts { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin-block-start: auto; padding-block-start: var(--space-4); }
 .under { margin-block-start: var(--space-4); }
 .things, .asked { margin: 0; padding: 0; list-style: none; }
-.heads { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 3fr) minmax(0, 2fr) minmax(0, 3fr); gap: var(--space-5); margin: 0; padding-inline: var(--space-3); font-size: var(--type-1); color: var(--text-2); }
+.heads { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 3fr) minmax(0, 2fr) minmax(0, 3fr); gap: var(--space-5); margin: 0; font-size: var(--type-1); color: var(--text-2); }
 .heads span:first-child { grid-column: 2; }
 .group + .group { margin-block-start: var(--space-5); }
-.group h3 { margin: 0; padding-inline: var(--space-3); font-size: var(--type-1); font-weight: var(--weight-name); color: var(--text-2); }
-@media (max-width: 900px) { .heads { display: none; } .group h3 { padding: 0; } }
+.group h3 { margin: 0; font-size: var(--type-1); font-weight: var(--weight-name); color: var(--text-2); }
+@media (max-width: 900px) { .heads { display: none; } }
 .asked li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-4); padding: var(--space-3); border-block-start: 1px solid var(--border); border-radius: var(--corner-mark); }
 .asked li:first-child { border-block-start-color: transparent; }
 .asked li.is-near { background: var(--up); }

@@ -316,8 +316,13 @@ News _keyNews(OdooKeyState key) => switch (keyUrgency(key)) {
   _ => key.installed ? News.calm : News.watch,
 };
 
+/// The server sends nothing to a host nobody has approved, whatever else is known of the account. Invented data comes
+/// from no host.
+bool _isShutOut(OdooAccount account) =>
+    account.isActive && !account.isDemo && !account.host.approved;
+
 /// How far the stream to an account comes.
-AccountStream _streamOf(OdooAccount account) => !account.isActive
+AccountStream _streamOf(OdooAccount account) => !account.isActive || _isShutOut(account)
     ? AccountStream.held
     : switch (account.health.state) {
         'healthy' => AccountStream.whole,
@@ -388,6 +393,7 @@ class _Connected extends StatelessWidget {
           children: [
             if (!account.isActive) NewsMark(strings('odoo.disabled')),
             if (account.isDemo) NewsMark(strings('odoo.demo'), news: News.watch),
+            if (_isShutOut(account)) NewsMark(strings('odoo.host.shut'), news: News.watch),
             if (key != News.calm) NewsMark(_keyWhen(strings, account.key), news: key),
             Text(
               strings.plural('odoo.nCompanies', account.companies.length),
@@ -458,6 +464,7 @@ class _Standing extends StatelessWidget {
     final at = health.checkedAt;
     final first = account.initialSyncCompletedAt;
     final asked = [
+      ?stateBeside(strings, health, leads),
       // Said already where the state itself leads and is that nobody has looked.
       if (at != null)
         strings('odoo.lastAsked', {'when': isolated(formats.dateTime(at))})
@@ -633,9 +640,10 @@ class _Holds extends StatelessWidget {
                 ? null
                 : NewsMark(strings('odoo.companyInactive'), news: News.watch),
           ),
-        if (error case final failure?)
-          _Refused(failure, called: strings('odoo.holds'), onAgain: onAgain)
-        else if (held == null)
+        if (error case final failure?) ...[
+          _Refused(failure, called: strings('odoo.holds'), onAgain: onAgain),
+          Text(strings('odoo.removalNotHere'), style: context.type.bodySmall),
+        ] else if (held == null)
           const Padding(
             padding: EdgeInsets.symmetric(vertical: Space.four),
             child: Shape(height: 20),
@@ -762,7 +770,8 @@ class _RestsOn extends StatelessWidget {
     return FoldRow(
       lead: const SignMark(Signs.link),
       name: strings('odoo.host.title'),
-      about: host.address,
+      // A host nobody can reach says so before it is opened.
+      about: [?host.address, if (host.reachable == false && reach.isNotEmpty) reach].join('\n'),
       state: !host.approved
           ? NewsMark(strings('odoo.host.notApproved'), news: News.watch)
           : host.approvedByAPerson

@@ -4,6 +4,7 @@ library;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/api_client.dart';
 import '../../../../data/workforce/staff_repository.dart';
 import '../../../../l10n/strings.dart';
 import '../../../../models/json.dart';
@@ -128,15 +129,21 @@ class StandingLead extends StatelessWidget {
                 ],
               ),
             if (about != null) Text(isolated(about), style: context.type.bodyMedium),
-            AsyncSection<Json?>(
-              // Without a number to ask by, the piece stands without what was measured.
-              load: () async => switch (int.tryParse('${one['id']}')) {
-                final int id => staff.performance(id),
-                _ => null,
+            AsyncSection<({Json? told, bool isMissed})>(
+              // Without a number to ask by, the piece stands without what was measured. What is in hand is known without it
+              // as well, and stays where it could not be read.
+              load: () async {
+                final id = int.tryParse('${one['id']}');
+                try {
+                  return (told: id == null ? null : await staff.performance(id), isMissed: false);
+                } on ApiException {
+                  return (told: null, isMissed: true);
+                }
               },
               beside: one,
               shape: const Shape(height: 148, radius: Corner.small),
-              builder: (context, told) {
+              builder: (context, answer) {
+                final told = answer.told;
                 final measures = [
                   for (final measure in rowsOf(told?['measures']))
                     if (measure['more_is_better'] == true && _isCounted(measure)) measure,
@@ -148,6 +155,14 @@ class StandingLead extends StatelessWidget {
                   spacing: Space.four,
                   children: [
                     _InHand(one, load: mapOf(told?['load'])),
+                    if (answer.isMissed)
+                      Missed(
+                        onAgain: () => context
+                            .findAncestorStateOfType<
+                              AsyncSectionState<({Json? told, bool isMissed})>
+                            >()
+                            ?.refresh(),
+                      ),
                     if (first != null)
                       HeldLines([
                         first,

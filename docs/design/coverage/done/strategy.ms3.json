@@ -1,4 +1,58 @@
 {
+  "phone:CapitalOptionScreen": {
+    "rethought": {
+      "by": "ms3",
+      "on": "2027-01-01",
+      "question": "What does it take, and what is left of it in the end?",
+      "leads": "The sum it takes, over its cash from month to month down to what is left at the end",
+      "why": "Sum, state, reason and plan stood on five cards under each other. The sum and what is left now stand in one black piece, the state with its reason and the steps grips into it, the step that goes on before the one that withdraws."
+    },
+    "seen": {
+      "by": "ms3",
+      "on": "2027-01-01"
+    },
+    "judged": {
+      "by": "judge-ms3",
+      "on": "2027-01-01",
+      "words": "9,000 over its cash from month to month down to 14,100 left, and Asked for gripping in with its reason and the step that goes on. Withdraw and turn down lie under Actions by name; country, begins, written and asked for are in What is known. On a tablet the plan stands beside the sum since today."
+    }
+  },
+  "phone:CapitalOptionsScreen": {
+    "rethought": {
+      "by": "ms3",
+      "on": "2027-01-01",
+      "question": "What would this company put money into, and which of it waits for me?",
+      "leads": "The open uses side by side by what they take, a draft hatched",
+      "why": "Seven tabs became one pick, the three cards one drawing that is the list itself, and the use asked for that begins first stands on lime with what it leaves and when it is earned back."
+    },
+    "seen": {
+      "by": "ms3",
+      "on": "2027-01-01"
+    },
+    "judged": {
+      "by": "judge-ms3",
+      "on": "2027-01-01",
+      "words": "Open uses of one company by what they take, and the one asked for that begins in February on lime with what it leaves. Withdrawn with nothing in it says so and keeps the way to the comparison; the worse sum is named beside its amber length."
+    }
+  },
+  "phone:CapitalScreen": {
+    "rethought": {
+      "by": "ms3",
+      "on": "2027-01-01",
+      "question": "Who asks for money, how much, and which of them should come first?",
+      "leads": "Every use of capital by what it takes, asked for before drafts, on one scale for each currency",
+      "why": "Each use was a card of six lines with “not said” in most; now it is a row with its length, and amber for how much more it takes at worst. The question which comes first grips into it on lime. Once an order is laid it leads, the sum seen running out, with what it is weighed by beside it."
+    },
+    "seen": {
+      "by": "ms3",
+      "on": "2027-01-01"
+    },
+    "judged": {
+      "by": "judge-ms3",
+      "on": "2027-01-01",
+      "words": "Four uses in two currencies as lengths, each currency on its own scale, and Which comes first on lime gripping under them. A worst no worse than planned was called unwritten and is said again. The sheet that lays the order shows its five weights on one line."
+    }
+  },
   "phone:FindingScreen": {
     "rethought": {
       "by": "ms3",
@@ -11,7 +65,59 @@
       "by": "ms3",
       "on": "2026-12-31"
     },
-    "with": {}
+    "with": {},
+    "judged": {
+      "by": "judge-ms3",
+      "on": "2027-01-01",
+      "words": "The sentence of the site leads with its gravity, coral months from 19 October to 17 December under it, and the readings it rests on lie open instead of behind a link. Setting aside is quiet, names the finding in its window and asks for a reason as before. On a tablet the evidence stands beside it."
+    }
+  },
+  "phone:ForecastsScreen": {
+    "rethought": {
+      "by": "ms3",
+      "on": "2027-01-01",
+      "question": "What is expected next, and how far can I rely on it?",
+      "leads": "The figure that last came in outside its range, or the one that was chosen, with its next month and the last six drawn between their bounds",
+      "why": "Was a card for every figure and every month. One figure leads at a time and is changed from the list of how good they were; whole months carry their name, and the method lies behind its row"
+    },
+    "seen": {
+      "by": "ms3",
+      "on": "2027-01-01"
+    },
+    "with": {
+      "phonepart:SaidMonths": {
+        "words": "The last six forecasts of one length side by side, so that the eye sees how often it came in inside",
+        "looked": "drawn on the page as it opens; held by strategy_guard_test"
+      },
+      "phonepart:Reaches": {
+        "words": "Bounds, expectation and outcome of one month after another on one scale, in place of five lines of figures a month",
+        "looked": "drawn on the page as it opens; a finger on a month reads it"
+      }
+    },
+    "judged": {
+      "by": "judge-ms3",
+      "on": "2027-01-01",
+      "words": "One figure leads with its expected sum, its bounds and three months side by side, the one that came in outside in coral; the choice under it says how often each was right. Every forecast, its method and its day open from the row, and why there are no bounds is said. At 360 with large letters nothing is cut."
+    }
+  },
+  "phone:IncidentsScreen": {
+    "rethought": {
+      "by": "ms3",
+      "on": "2027-01-01",
+      "question": "What is wrong now, since when, and does anybody look after it?",
+      "leads": "On lime the gravest incident that nobody has, with what was found and the press that takes it; gripping into it on black every open one as a strand along its days, a lane for each guardian",
+      "why": "Was 75 cards of five to eight lines that each said High, Open and Nobody has it. Gravity is a heading now, when to act is said once over the rows, open and nobody are the usual and have no word, and since when is drawn. A lane narrows the list to its guardian. The sentence under the title is the purpose of the page"
+    },
+    "seen": {
+      "by": "ms3",
+      "on": "2027-01-01"
+    },
+    "with": {},
+    "judged": {
+      "by": "judge-ms3",
+      "on": "2027-01-01",
+      "words": "The gravest nobody has on lime, taken after a sheet that says how sure it is, and 75 open ones as strands in the lanes of five guardians. Its guardian and when to act were missing there and stand again. Without the right to act the same piece is white and only reads."
+    }
   },
   "phone:MentionScreen": {
     "rethought": {
@@ -25,7 +131,12 @@
       "by": "ms3",
       "on": "2026-12-31"
     },
-    "with": {}
+    "with": {},
+    "judged": {
+      "by": "judge-ms3",
+      "on": "2027-01-01",
+      "words": "What is odd about the shop leads in words, the price it asks for our serum stands large under it, and the blue months say since when. Every fact of the release before is there, the evidence lies open, and a closed one is not on lime. Seen in both languages and grounds, on a tablet and with large letters, where December was cut and no longer is."
+    }
   },
   "phone:OneAdviceScreen": {
     "rethought": {
@@ -39,7 +150,68 @@
       "by": "ms3",
       "on": "2026-12-31"
     },
-    "with": {}
+    "with": {},
+    "judged": {
+      "by": "judge-ms3",
+      "on": "2027-01-01",
+      "words": "What to do leads with how far it came, the numbered steps grip in on lime with done and drop under the thumb. The reason was squeezed into half the width and now has all of it; the findings it was built on say their days again. Task, draft and place are all there."
+    }
+  },
+  "phone:PortfolioRecordScreen": {
+    "rethought": {
+      "by": "ms3",
+      "on": "2027-01-01",
+      "question": "What was written down about these companies, does it still hold, and what is the next step?",
+      "leads": "The matter of its kind: the companies on one thread, the order running through the sum there was, the cash of each over what is asked of it, or what each gives and gets",
+      "why": "Four kinds stood on one card of label and value rows; each leads with its own drawing now, how far it came grips into it with the next step on lime, what changed since a proposal stands on amber, and the versions are folded with their count"
+    },
+    "seen": {
+      "by": "ms3",
+      "on": "2027-01-01"
+    },
+    "with": {
+      "phonepart:CarriesIt": {
+        "words": "Cash and the deepest need were two rows in two cards; they are two lengths on the scale of their currency, the need hatched",
+        "looked": "ms3, record of the kind what if, answer given by hand"
+      },
+      "phonepart:GivesAndGets": {
+        "words": "The cards one had to change between stand side by side under the two names, arrows out and in, under each other with large letters",
+        "looked": "ms3, record of the kind working together"
+      }
+    },
+    "judged": {
+      "by": "judge-ms3",
+      "on": "2027-01-01",
+      "words": "All four kinds opened: the choice with its thread, the order running through 45,000 with amber for what changed since, the what if with the cash of each company, working together with gives and gets. A company with only a sum had an empty place in the lead and an account that did not answer was left out; both are said now. Setting aside names the record."
+    }
+  },
+  "phone:PortfolioRecordsScreen": {
+    "rethought": {
+      "by": "ms3",
+      "on": "2027-01-01",
+      "question": "What did we write down about these companies together, and where does the last of it stand?",
+      "leads": "The record that was changed last: its name large, its state, and the companies it ties together on one thread",
+      "why": "A card naming the companies, a loose button and a row of tabs stood before the first record, and each record repeated the companies in view over five lines. Now the record changed last leads, the rest are rows of a name, a state and a day, companies are named in a row only where they are not all of those in view, and keeping the choice is a row at the foot"
+    },
+    "seen": {
+      "by": "ms3",
+      "on": "2027-01-01"
+    },
+    "with": {
+      "phonepart:ChangedLast": {
+        "words": "the lead, opened with the round button",
+        "looked": "seen by ms3 with a record of two companies, whole and narrowed to one kind"
+      },
+      "phonepart:TiedCompanies": {
+        "words": "the companies on one thread, by letter and name",
+        "looked": "seen by ms3 with two companies at 390, 360 with large text and 1024"
+      }
+    },
+    "judged": {
+      "by": "judge-ms3",
+      "on": "2027-01-01",
+      "words": "The record changed last leads with its two companies on one teal thread; In use, Set aside and Kind share a row, and the older records are two lines each with the day at the end. A kind nobody wrote down says so; with large letters at 360 the names wrap under their initials."
+    }
   },
   "phone:PortfolioScreen": {
     "rethought": {
@@ -59,6 +231,30 @@
         "looked": "ms3, by the row Download at the foot of the page"
       },
       "phonesheet:PortfolioScreen.told": "The same sheet of the file, called by the name of its words"
+    },
+    "judged": {
+      "by": "judge-ms3",
+      "on": "2027-01-01",
+      "words": "Two half rings compare the companies in one look where a card of twenty rows stood, seven decisions against one grip in on lime, 75 incidents against 23 on coral. Day and share known of these were lost, and why a company asks for no capital; they are back and a test holds them."
+    }
+  },
+  "phone:RemediesScreen": {
+    "rethought": {
+      "by": "ms3",
+      "on": "2027-01-01",
+      "question": "What is being done about it, what waits for me, and what falls due next?",
+      "leads": "On lime the remedy that waits for a yes, its day large, answered where the request lies; on black the others on their way, each with its steps and its next day",
+      "why": "Was one list of cards with the incident as the name and five lines under it. What is done is the name now, several ways against one incident stand under it, the way is drawn in steps, and what is over or was only suggested follows in a white piece. A day that went by before anybody approved is said as that"
+    },
+    "seen": {
+      "by": "ms3",
+      "on": "2027-01-01"
+    },
+    "with": {},
+    "judged": {
+      "by": "judge-ms3",
+      "on": "2027-01-01",
+      "words": "The approval whose day has gone by leads, large, and its answer is one press away for whoever may give it; the others show how many of their steps are done under the incident they are against. With All, 228 more follow under The others."
     }
   },
   "phone:strategy/group/_FileSheet": {
@@ -72,6 +268,11 @@
     "seen": {
       "by": "ms3",
       "on": "2027-01-01"
+    },
+    "judged": {
+      "by": "judge-ms3",
+      "on": "2027-01-01",
+      "words": "Three kinds of file in one field, the act in black under it, and one line that says the file holds these companies one by one. The same rights, request and share sheet as before; opened from the last row of the page."
     }
   },
   "phone:strategy/presence/AdviceScreen": {
@@ -86,7 +287,12 @@
       "by": "ms3",
       "on": "2026-12-31"
     },
-    "with": {}
+    "with": {},
+    "judged": {
+      "by": "judge-ms3",
+      "on": "2027-01-01",
+      "words": "The ten pieces lie in a field by priority and work, the first that nobody took up grips in on lime, and the rows follow by priority. Rows under way say their priority again, the ball is read aloud with it, and the first names its articles; the key no longer mixes areas with states."
+    }
   },
   "phonepart:AdviceField": {
     "rethought": {
@@ -97,6 +303,11 @@
     "seen": {
       "by": "ms3",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-ms3",
+      "on": "2027-01-01",
+      "words": "Worth against work in nine places, little work where the reader begins. Each ball opens its advice and is as large as a thumb; with large letters they stand under each other and stay in their place."
     }
   },
   "phonepart:AdviceMark": {
@@ -108,6 +319,11 @@
     "seen": {
       "by": "ms3",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-ms3",
+      "on": "2027-01-01",
+      "words": "A ring while nobody took it up and a full ball afterwards, in the hue of its area, alike in the field and before its row."
     }
   },
   "phonepart:AdviceWay": {
@@ -119,6 +335,11 @@
     "seen": {
       "by": "ms3",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-ms3",
+      "on": "2027-01-01",
+      "words": "Three pieces from proposed to done, the one behind deep, the present bright, the next hatched, with the day somebody took it up under them."
     }
   },
   "phonepart:AmountOfOne": {
@@ -130,6 +351,54 @@
     "seen": {
       "by": "ms3",
       "on": "2027-01-01"
+    },
+    "judged": {
+      "by": "judge-ms3",
+      "on": "2027-01-01",
+      "words": "Writes a sum in the currency of its own company with its estimate mark, and two books of one company one under the other, never added."
+    }
+  },
+  "phonepart:AskedFor": {
+    "rethought": {
+      "by": "ms3",
+      "on": "2027-01-01",
+      "why": "Draws uses of capital by what they take, for several companies and for one; it took the place of the card of six lines."
+    },
+    "seen": {
+      "by": "ms3",
+      "on": "2027-01-01"
+    },
+    "judged": {
+      "by": "judge-ms3",
+      "on": "2027-01-01",
+      "words": "Lengths whole for asked, hatched for draft, amber for how much further at worst, AED never beside KWD. In the group it did not say how they stand where all stand alike; its head does now."
+    }
+  },
+  "phonepart:ChangedLast": {
+    "rethought": {
+      "by": "ms3",
+      "on": "2027-01-01",
+      "why": "New: the register of several companies opened with a count and no answer; the record somebody touched last stands first and is not said again among the rows"
+    },
+    "seen": {
+      "by": "ms3",
+      "on": "2027-01-01"
+    }
+  },
+  "phonepart:DecidedNote": {
+    "rethought": {
+      "by": "ms3",
+      "on": "2027-01-01",
+      "why": "One quiet line of who decided, what and when, at the foot of the piece it speaks of; it is silent where no person decided"
+    },
+    "seen": {
+      "by": "ms3",
+      "on": "2027-01-01"
+    },
+    "judged": {
+      "by": "judge-ms3",
+      "on": "2027-01-01",
+      "words": "One small line under the state says who decided and on which day, and names a person only for the state that person gave."
     }
   },
   "phonepart:EachOnItsOwn": {
@@ -141,6 +410,27 @@
     "seen": {
       "by": "ms3",
       "on": "2027-01-01"
+    },
+    "judged": {
+      "by": "judge-ms3",
+      "on": "2027-01-01",
+      "words": "Under a pressed matter a line for each company with its figure, its day or why none is known, leading to the page of that company and no other."
+    }
+  },
+  "phonepart:GroupBody": {
+    "rethought": {
+      "by": "ms3",
+      "on": "2027-01-01",
+      "why": "Holds the row of the sister pages alone; the card that named the companies in view under it is gone, for the head of the page names them."
+    },
+    "seen": {
+      "by": "ms3",
+      "on": "2027-01-01"
+    },
+    "judged": {
+      "by": "judge-ms3",
+      "on": "2027-01-01",
+      "words": "The four sister pages are one row of picks at the thumb, the one shown filled; the box that repeated the names in view is gone, since the head names them on every page."
     }
   },
   "phonepart:HealthOfEach": {
@@ -152,6 +442,91 @@
     "seen": {
       "by": "ms3",
       "on": "2027-01-01"
+    },
+    "judged": {
+      "by": "judge-ms3",
+      "on": "2027-01-01",
+      "words": "65.7 and 61.2 on half rings with the kind of business, the day and the share known under each; a bar each where letters are large. It says that they are measured differently and puts them in no order."
+    }
+  },
+  "phonepart:InViewLine": {
+    "rethought": {
+      "by": "ms3",
+      "on": "2027-01-01",
+      "why": "One line at the foot that opens: who was asked for and left out, and how the figures are to be read."
+    },
+    "seen": {
+      "by": "ms3",
+      "on": "2027-01-01"
+    },
+    "judged": {
+      "by": "judge-ms3",
+      "on": "2027-01-01",
+      "words": "One quiet line under the lead opens how the companies are set beside each other and who was left out with the reason; where one alone is left it stands open by itself."
+    }
+  },
+  "phonepart:IncidentRow": {
+    "rethought": {
+      "by": "ms3",
+      "on": "2027-01-01",
+      "why": "A name, its figures and one line of guardian, day and holder in place of two chips and four labelled lines; a state only where it is no longer open"
+    },
+    "seen": {
+      "by": "ms3",
+      "on": "2027-01-01"
+    },
+    "judged": {
+      "by": "judge-ms3",
+      "on": "2027-01-01",
+      "words": "Title, what was found with its figures, then guardian, since when and who has it. Neither High, Open nor Nobody has it is repeated; one that is settled or closed in a mixed list still says so."
+    }
+  },
+  "phonepart:LaidOptions": {
+    "rethought": {
+      "by": "ms3",
+      "on": "2027-01-01",
+      "why": "The rows with two chips and five facts each are one order now: every use begins where the one before ended, up to the mark where the sum ends; ties, where the money goes and why are three pieces under it"
+    },
+    "seen": {
+      "by": "ms3",
+      "on": "2027-01-01"
+    },
+    "judged": {
+      "by": "judge-ms3",
+      "on": "2027-01-01",
+      "words": "Ties with the press that undoes them, where the money goes by company, country and act, and why each stands where it does, folded by use with its points. The sheet that takes a tie back names both ends now."
+    }
+  },
+  "phonepart:LaidOrder": {
+    "rethought": {
+      "by": "ms3",
+      "on": "2027-01-01",
+      "why": "New: the order with its sum alone, so that it can stand on the black piece that leads or on a plain one beside a proposal"
+    },
+    "seen": {
+      "by": "ms3",
+      "on": "2027-01-01"
+    },
+    "judged": {
+      "by": "judge-ms3",
+      "on": "2027-01-01",
+      "words": "What there is, every use from where the one before ended, then what is taken and the day of the rates. A need nobody knows has no length and says for what reason."
+    }
+  },
+  "phonepart:LawQuestion": {
+    "rethought": {
+      "by": "ms3",
+      "on": "2027-01-01",
+      "why": "Was a card with a link and a button that hid taking the link away. Now rows with a sign each: to where it was taken up, note or change that place, take it away, all in sight"
+    },
+    "seen": {
+      "by": "ms3",
+      "on": "2027-01-01"
+    },
+    "judged": {
+      "by": "judge-ms3",
+      "on": "2027-01-01",
+      "words": "Two rows lead to the compliance center and to keeping where it was looked into, under the line that nothing of the law is decided here; seen beside the mention on a tablet."
     }
   },
   "phonepart:MattersOfAll": {
@@ -163,6 +538,11 @@
     "seen": {
       "by": "ms3",
       "on": "2027-01-01"
+    },
+    "judged": {
+      "by": "judge-ms3",
+      "on": "2027-01-01",
+      "words": "Opportunities, plans and competitors of both companies on one length each, nothing drawn where one is unknown or the currencies differ. A press gives day, reason and the way in, for each company on its own."
     }
   },
   "phonepart:MissingInEach": {
@@ -174,6 +554,11 @@
     "seen": {
       "by": "ms3",
       "on": "2027-01-01"
+    },
+    "judged": {
+      "by": "judge-ms3",
+      "on": "2027-01-01",
+      "words": "The parts a profile lacks are named in the closed line, and the sentences with the way to fill them in open under it; a planned company stands open, as it did."
     }
   },
   "phonepart:NamesOver": {
@@ -185,6 +570,91 @@
     "seen": {
       "by": "ms3",
       "on": "2027-01-01"
+    },
+    "judged": {
+      "by": "judge-ms3",
+      "on": "2027-01-01",
+      "words": "The two names stand once over their columns in quiet letters, whole and on two lines, so the rows under them carry figures alone."
+    }
+  },
+  "phonepart:NobodyHas": {
+    "rethought": {
+      "by": "ms3",
+      "on": "2027-01-01",
+      "why": "New. The gravest that nobody has stands on the signal for whoever may take it and plain for a reader; taking it asks once, on a sheet that names it and says how sure it is"
+    },
+    "seen": {
+      "by": "ms3",
+      "on": "2027-01-01"
+    },
+    "judged": {
+      "by": "judge-ms3",
+      "on": "2027-01-01",
+      "words": "The title of the incident large, its guardian, when to act and since when, and the press that takes it in the notch. The sheet says it then stands under your name."
+    }
+  },
+  "phonepart:NotWorkedOut": {
+    "rethought": {
+      "by": "ms3",
+      "on": "2027-01-01",
+      "why": "Says why an order or a comparison could not be worked out, and now holds the ways on: weigh it differently, or put it away."
+    },
+    "seen": {
+      "by": "ms3",
+      "on": "2027-01-01"
+    },
+    "judged": {
+      "by": "judge-ms3",
+      "on": "2027-01-01",
+      "words": "An order refused for its currency keeps the page, gives the reason of the server and offers weighing it differently or putting it away, and never to try the same again."
+    }
+  },
+  "phonepart:OpenLanes": {
+    "rethought": {
+      "by": "ms3",
+      "on": "2027-01-01",
+      "why": "New. Each incident is a strand from the day it opened to the day it was last found, a thin line since then, thicker where it is critical; a guardian is a lane with its count and its oldest day"
+    },
+    "seen": {
+      "by": "ms3",
+      "on": "2027-01-01"
+    },
+    "judged": {
+      "by": "judge-ms3",
+      "on": "2027-01-01",
+      "words": "A lane a guardian with its count and its oldest day, critical thicker than high, a thin line where it was not found since. Days run from left to right in Arabic as well, and a touch on a lane narrows the list."
+    }
+  },
+  "phonepart:RemedyRow": {
+    "rethought": {
+      "by": "ms3",
+      "on": "2027-01-01",
+      "why": "New. What is done, how far it came in steps, state and next day on one line; what was measured says what came of it, and what was dropped names no day any more"
+    },
+    "seen": {
+      "by": "ms3",
+      "on": "2027-01-01"
+    },
+    "judged": {
+      "by": "judge-ms3",
+      "on": "2027-01-01",
+      "words": "What is done, its steps as a bar of three or five, the state and the day at its two ends. An outcome that was measured takes the place of the steps with its own colour."
+    }
+  },
+  "phonepart:RemedyWaits": {
+    "rethought": {
+      "by": "ms3",
+      "on": "2027-01-01",
+      "why": "New. The one that waits for a yes, or where none does the one that is late, with its day as the largest thing; whoever may approve goes straight to the request"
+    },
+    "seen": {
+      "by": "ms3",
+      "on": "2027-01-01"
+    },
+    "judged": {
+      "by": "judge-ms3",
+      "on": "2027-01-01",
+      "words": "Its day that went by is the largest thing on it, with who asked and who does it. One that is late says again how far it is, under the head that only calls it late."
     }
   },
   "phonepart:RestsOn": {
@@ -196,6 +666,27 @@
     "seen": {
       "by": "ms3",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-ms3",
+      "on": "2027-01-01",
+      "words": "What speaks for a record lies on its page with place, day and the words quoted; more than two are behind one press, and the ways on stand at its foot."
+    }
+  },
+  "phonepart:RunsOut": {
+    "rethought": {
+      "by": "ms3",
+      "on": "2027-01-01",
+      "why": "New: uses of capital drawn one after another through the sum, open where nothing is taken of it, coral where it does not fit"
+    },
+    "seen": {
+      "by": "ms3",
+      "on": "2027-01-01"
+    },
+    "judged": {
+      "by": "judge-ms3",
+      "on": "2027-01-01",
+      "words": "Seen with four uses over 45,000: blue for what fits, coral hatched across the mark where the sum ends, and a place without a bar where the need is not known. The places are large enough to be read first."
     }
   },
   "phonepart:SeenMonths": {
@@ -207,6 +698,27 @@
     "seen": {
       "by": "ms3",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-ms3",
+      "on": "2027-01-01",
+      "words": "Months as long as the days seen in them, brighter to the last, with first and last day under the ends. December ran over the edge at 360 with large letters and is now written smaller."
+    }
+  },
+  "phonepart:TiedCompanies": {
+    "rethought": {
+      "by": "ms3",
+      "on": "2027-01-01",
+      "why": "New: the names of the companies stood as a sentence in every record; here they are marks on a thread, as many as the record holds"
+    },
+    "seen": {
+      "by": "ms3",
+      "on": "2027-01-01"
+    },
+    "judged": {
+      "by": "judge-ms3",
+      "on": "2027-01-01",
+      "words": "Two initials on one teal line, each name under its own letter, in Arabic from the right; at 360 with large letters a long name takes four lines and the line between them holds."
     }
   },
   "phonepart:WaitsInEach": {
@@ -218,6 +730,27 @@
     "seen": {
       "by": "ms3",
       "on": "2027-01-01"
+    },
+    "judged": {
+      "by": "judge-ms3",
+      "on": "2027-01-01",
+      "words": "A dot for each decision, countable at a glance, and the capital asked for in its currency. The day of each is said again, and the company that asks for nothing says so instead of being left out."
+    }
+  },
+  "phonepart:WaitsToDecide": {
+    "rethought": {
+      "by": "ms3",
+      "on": "2027-01-01",
+      "why": "Names the use asked for that begins first, or the draft nearest to it, with what its plan leaves; lime only for whoever may prepare."
+    },
+    "seen": {
+      "by": "ms3",
+      "on": "2027-01-01"
+    },
+    "judged": {
+      "by": "judge-ms3",
+      "on": "2027-01-01",
+      "words": "Names the use that begins first with what is left and when it is earned back, and does not repeat what it takes, which the drawing beside it says. Plain where the reader may not decide."
     }
   },
   "phonepart:WhereEachWorks": {
@@ -229,6 +762,11 @@
     "seen": {
       "by": "ms3",
       "on": "2027-01-01"
+    },
+    "judged": {
+      "by": "judge-ms3",
+      "on": "2027-01-01",
+      "words": "One company with a profile is read in four facts and the other named as not known. What an empty place under business or earnings means was unsaid and now stands at the foot. The columns of two and three were read in the source, not drawn."
     }
   },
   "phonepart:WhereTheyMeet": {
@@ -240,6 +778,11 @@
     "seen": {
       "by": "ms3",
       "on": "2027-01-01"
+    },
+    "judged": {
+      "by": "judge-ms3",
+      "on": "2027-01-01",
+      "words": "With nothing in common it says so in one line and still names whose profile tells nothing, so the empty piece is not read as an answer. The finds themselves were read in the source beside the release before: the same words, companies and way to the capital."
     }
   },
   "phonepart:WrongInEach": {
@@ -251,6 +794,27 @@
     "seen": {
       "by": "ms3",
       "on": "2027-01-01"
+    },
+    "judged": {
+      "by": "judge-ms3",
+      "on": "2027-01-01",
+      "words": "The whole block is coral and the two lengths share one scale, so 75 against 23 is read before the figures are. It says the day and the share known again."
+    }
+  },
+  "phonepart:strategy/presence/BeginWith": {
+    "rethought": {
+      "by": "ms3",
+      "on": "2027-01-01",
+      "why": "The first advice nobody took up grips into the field of all advice and is lit only for whoever may take it up, with what it would bring and the press to its steps"
+    },
+    "seen": {
+      "by": "ms3",
+      "on": "2027-01-01"
+    },
+    "judged": {
+      "by": "judge-ms3",
+      "on": "2027-01-01",
+      "words": "The one to take up first in large words with its priority, its work and what should come of it; it leads to the steps and answers nothing by itself. Without the right to prepare it is a plain piece."
     }
   },
   "phonesheet:PortfolioScreen.told": {
@@ -264,6 +828,11 @@
     "seen": {
       "by": "ms3",
       "on": "2027-01-01"
+    },
+    "judged": {
+      "by": "judge-ms3",
+      "on": "2027-01-01",
+      "words": "The download sheet: what the file holds, company by company, the kind of file already set to Excel, and Make the file as its only firm press, in both languages and grounds."
     }
   }
 }

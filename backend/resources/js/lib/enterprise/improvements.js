@@ -1,4 +1,5 @@
 /* What of an improvement brings it on, and how what came of it is coloured. A colour never stands without its word. */
+import { amidLine } from '../bilingual.js';
 
 export const OUTCOME_TONES = { won: 'positive', nothing: 'neutral', lost: 'danger' };
 
@@ -51,3 +52,6 @@ export function roadOf(one) {
 
 /** The day until which nothing is late, where that is the very reason why money is not there yet. */
 export const notLateBefore = (leak) => (leak.state === 'explained' && ['grace', 'timing', 'trial'].includes(leak.reason) ? leak.due_on : null);
+
+/** What it brings and for what cause, on one line. Money that is missing because money is missing is said once. */
+export const broughtBy = ({ kind, cause }, word) => [kind ? word(`kinds.${kind}`) : null, cause && !(kind === 'leak' && cause === 'money_missing') ? amidLine(word(`causes.${cause}`)) : null].filter(Boolean);

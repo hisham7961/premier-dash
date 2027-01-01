@@ -17,6 +17,11 @@
         "words": "Each month keeps its figures in words, and the two amounts set against each other are bars on one scale through all months",
         "looked": "drawn with the answer for 2026 given by hand, after pressing the look of the other period"
       }
+    },
+    "judged": {
+      "by": "judge-mc1",
+      "on": "2027-01-01",
+      "words": "Fifteen open ones stand over the months of the records they name, so one sees that it happens every month and most in November; what puts it right is a coral block with no button, rightly, for the act is on each finding. The three states are a switch, and nothing of the list was lost."
     }
   },
   "phone:AuditComparisonScreen": {
@@ -34,6 +39,11 @@
     "with": {
       "phonepart:CellName": "The fill of a cell before its word, so that a row and the drawing say the same.",
       "phonepart:CellStacks": "Each duty is a cell, stacked in its year, with the counts in the key under it."
+    },
+    "judged": {
+      "by": "judge-mc1",
+      "on": "2027-01-01",
+      "words": "Three hatched columns beside three flat lines show at once that a quarter's tax was never recorded where its rule gives a hundred thousand. The four quarters that could not be compared are drawn as such and named once with their one reason instead of four times."
     }
   },
   "phone:AuditDutiesScreen": {
@@ -51,6 +61,41 @@
     "with": {
       "phonepart:CellStacks": "Twelve months of last days and one column for what has no day, in cells that are counted.",
       "phonepart:CellName": "How one duty stands, in the fill its cell has in the drawing above."
+    },
+    "judged": {
+      "by": "judge-mc1",
+      "on": "2027-01-01",
+      "words": "Twelve duties with nothing on record lead, and the year 2026 is a pile of its twenty-six duties by how each stands, with the count of every kind in the key. The years no rule covers stay hatched beside it and say that this is not the same as nothing being asked."
+    }
+  },
+  "phone:AuditFindingScreen": {
+    "rethought": {
+      "by": "mc1",
+      "on": "2027-01-01",
+      "question": "What is wrong with this record, how much is it about, and who puts it right?",
+      "leads": "The record by its name with the amount it is about, and where the books state two amounts and what lies between them, both as bars on one scale",
+      "why": "Eleven rows of label and value became one black piece: the record (which opens from there), its day and party, the amount under the name the books have for it, the two amounts that do not meet, the sentence of what was found. What to do with its two answers grips into it on lime; a request in hand or a standing explanation takes that place. First and last found became a line of time in the piece on how it was found, where the method is folded."
+    },
+    "seen": {
+      "by": "mc1",
+      "on": "2027-01-01"
+    },
+    "with": {
+      "dialog:_ExplainSheet": {
+        "words": "names the record under its title and says beside the button what follows",
+        "looked": "opened from the lime piece in both languages and grounds"
+      }
+    },
+    "exceptions": [
+      {
+        "what": "old clothes",
+        "why": "A finding without an amount is led by the sentence of what was found, and no figure is made up for it"
+      }
+    ],
+    "judged": {
+      "by": "judge-mc1",
+      "on": "2027-01-01",
+      "words": "Seen for a balance that differs, a bill entered twice and an entry explained: each leads with its own amount, the two balances are drawn only where the server states what lies between them, and what it has come to, a request, an explanation or nothing yet, grips in. Found first and last is a line of time."
     }
   },
   "phone:AuditPage": {
@@ -64,6 +109,11 @@
     "seen": {
       "by": "mc1",
       "on": "2027-01-01"
+    },
+    "judged": {
+      "by": "judge-mc1",
+      "on": "2027-01-01",
+      "words": "A quarter whose tax does not meet its rule leads with the difference, the recorded tax and what the rule gives drawn under it, the second hatched because it was worked out. Seen for the first quarter of 2026 in English; what to do is on lime and says that neither figure is called the right one."
     }
   },
   "phone:AuditRecordPage": {
@@ -78,7 +128,12 @@
       "by": "mc1",
       "on": "2027-01-01"
     },
-    "with": {}
+    "with": {},
+    "judged": {
+      "by": "judge-mc1",
+      "on": "2027-01-01",
+      "words": "The frame that one check, one finding and one comparison open in: its name in the head, the black shape while it comes, two columns from a tablet on. A finding that is not there was opened in Arabic on black and says whose it may be, without a dead end or a red error."
+    }
   },
   "phone:AuditScreen": {
     "rethought": {
@@ -92,7 +147,12 @@
       "by": "mc1",
       "on": "2027-01-01"
     },
-    "with": {}
+    "with": {},
+    "judged": {
+      "by": "judge-mc1",
+      "on": "2027-01-01",
+      "words": "Forty-one checks as columns from coral to hatched under the 1,043 that are open, and the seventeen that should not wait as a coral block beside them. The chips that repeated how grave each row is are gone into the names of the groups. Both languages and grounds, 360, 1024, and a company with no entry of its own."
+    }
   },
   "phone:AuditYearScreen": {
     "rethought": {
@@ -106,7 +166,12 @@
       "by": "mc1",
       "on": "2027-01-01"
     },
-    "with": {}
+    "with": {},
+    "judged": {
+      "by": "judge-mc1",
+      "on": "2027-01-01",
+      "words": "Eight checks that found something lead the year 2025, and the years beside it are one touch away at the head, oldest at the left in Arabic as well. Each row says how many there were the year before, which the release before never told. Seen on the phone, at 360 with large letters and in two columns."
+    }
   },
   "phone:ClosingCleanChecksScreen": {
     "rethought": {
@@ -119,6 +184,11 @@
     "seen": {
       "by": "mc1",
       "on": "2027-01-01"
+    },
+    "judged": {
+      "by": "judge-mc1",
+      "on": "2027-01-01",
+      "words": "Five grey paragraphs became five names with how many records each check read, drawn against the one that read most; the paragraph of each opens under it. The count of checks leads on black, and nothing on the page claims more than that these found nothing."
     }
   },
   "phone:ClosingFindingScreen": {
@@ -132,6 +202,11 @@
     "seen": {
       "by": "mc1",
       "on": "2027-01-01"
+    },
+    "judged": {
+      "by": "judge-mc1",
+      "on": "2027-01-01",
+      "words": "Four orange dots of twenty-seven say how much was found before a word is read; that it keeps the period from being signed stands on lime with the two ways out. The records keep every value, each amount on one scale. Seen for the bank check in Arabic, also at 360 with letters half as large again."
     }
   },
   "phone:ClosingPeopleScreen": {
@@ -149,22 +224,49 @@
     "with": {
       "phonepart:Signers": "A disc for each person who may sign and an empty coral ring for a signature nobody can give, with a line under as many as a year takes: too few is seen before a name is read.",
       "phonepart:PartsHeld": "Each person stands once with a disc under every part they hold, in place of three lines that repeated the same names; with large letters the parts are words under the name."
+    },
+    "judged": {
+      "by": "judge-mc1",
+      "on": "2027-01-01",
+      "words": "Fifty lines of repeated names have become five rows of dots against the line of two a year takes, and the one company that falls short says so beside them. Opened, a company shows who holds which of three parts. It fills a tablet now, and two people of one name stay two."
     }
   },
   "phone:ClosingPeriodScreen": {
     "rethought": {
       "by": "mc1",
       "on": "2027-01-01",
-      "question": "How far is this period, who holds it, and what keeps it from being signed?",
-      "leads": "Its state in words over the three parts of a closing, each with who did it or who can",
-      "why": "The list of facts became the way from preparing to approval. What is the reader's to do stands on lime beside it with its acts, and for everybody else what holds the period is counted by kind. The five parts are all in sight in place of a menu, and the filing, the reviewer and who opened it follow as what is known besides."
+      "question": "Can this period be closed, what still holds it, and whose turn is it?",
+      "leads": "The state in one word over the three parts of a closing with who holds each; the next act, or what holds the period counted by kind, grips into it",
+      "why": "In a window the facts and what others owe stand beside the rows of the open part"
     },
     "seen": {
       "by": "mc1",
       "on": "2027-01-01"
     },
     "with": {
-      "phonepart:ClosingWork": "open steps first; those that are done lie in one fold, with who did them said once"
+      "phonepart:ClosingWork": "The steps are counted in beads and those done fold; what others were asked for has its day as the figure of the row, coral once it is late, and more than two answered ones fold while something waits",
+      "phonepart:ClosingAdvice": "What advisers asked for keeps its rows of before, each with its work; it was looked at and not laid out anew",
+      "phonepart:ClosingExceptions": "What the period is closed without keeps its rows of before, with the act that asks two approvers; it was looked at and not laid out anew",
+      "phonepart:ClosingFigures": {
+        "words": "Every check is a column by what it found and whether somebody explained it; each account is a balance on one scale whose movement opens; bank and books stand over each other with what lies between in amber; amounts of tax that are nought have no bar",
+        "looked": "mc1, with ?view=figures of periods 7 and 2, Arabic light and English dark at 390, and by the choice Figures in the tests"
+      },
+      "phonepart:ClosingPast": {
+        "words": "Each approved version is a row that opens, the latest open from the start with what it was signed on at once and no fold inside it; the history of acts under it is as it was",
+        "looked": "mc1, with ?view=history of period 1, Arabic light at 390"
+      },
+      "phonepart:ClosingPapers": {
+        "words": "The step a document shows leads under its name; without any, one low piece says what belongs there with the act that attaches it",
+        "looked": "mc1, with ?view=documents of period 7, where nothing is attached; a list of documents is held by a test alone"
+      },
+      "phonepart:ClosingSignatures": {
+        "words": "Who does what names only the parts still to be done, since the lead draws the others; then what was signed, then the package with why it cannot be made in its foot",
+        "looked": "mc1, with ?view=signing of period 7, Arabic light at 390"
+      },
+      "phonesheet:Step._tick": {
+        "words": "the sheet of one step asks what shows it, or names the step that is taken back, with what follows beside the button",
+        "looked": "by pressing a step that is open, and one that is done, in Arabic on black"
+      }
     }
   },
   "phone:ClosingScreen": {
@@ -188,6 +290,11 @@
         "words": "which period says how far a month is: the shortest that holds it",
         "looked": "mc1, on /legal/closing with one company; several companies were not looked at"
       }
+    },
+    "judged": {
+      "by": "judge-mc1",
+      "on": "2027-01-01",
+      "words": "Before, a day over three label rows and two white lists; now that day stands over the twelve months of its books, the two it rests on underlined, and October waits on lime with its press. Seen in both grounds and languages, 360 at 1.5 and at 1024. A filing the lead does not name is said on the first period now."
     }
   },
   "phone:CorrectionSheet": {
@@ -201,6 +308,11 @@
     "seen": {
       "by": "mc1",
       "on": "2027-01-01"
+    },
+    "judged": {
+      "by": "judge-mc1",
+      "on": "2027-01-01",
+      "words": "Names the record and its check under the title, for both lie hidden behind it, then asks what should be done, by whom and until when. That it becomes a task and nothing is sent to Odoo is said right over the button, which stays pale until something is written."
     }
   },
   "phone:OwnFindingScreen": {
@@ -214,19 +326,53 @@
     "seen": {
       "by": "mc1",
       "on": "2027-01-01"
+    },
+    "judged": {
+      "by": "judge-mc1",
+      "on": "2027-01-01",
+      "words": "Read beside the release before and held by its test, not seen with a real finding, since the invented company has booked nothing: amount, dots and records are those of the closing's finding, what to do stands on sky because nobody answers for it here, and the method folds at the foot."
     }
   },
   "phone:_DaysSheet": {
     "rethought": {
       "by": "mc1",
       "on": "2027-01-01",
-      "question": "Over which days are these books checked?",
-      "leads": "The first and the last day, one under the other",
-      "why": "The two days stood as fields over the answer and asked again at each change; they are chosen together behind one pick and asked for once"
+      "question": "Over which days are the checks of these books to look?",
+      "leads": "The first day and the last day, one over the other",
+      "why": "Two picks that each asked the server became one sheet: both days are chosen together and the books are asked once"
     },
     "seen": {
       "by": "mc1",
       "on": "2027-01-01"
+    },
+    "with": {
+      "phonesheet:OverDays.ScopeLine": {
+        "words": "the one pick over the checks says the days that hold now and opens this sheet",
+        "looked": "opened by its pick on the page of own books"
+      }
+    },
+    "judged": {
+      "by": "judge-mc1",
+      "on": "2027-01-01",
+      "words": "First and last day of a company's own books are chosen together and asked for once, where each box sent its own question before. The pick over the black piece says the days that hold; the sheet was opened in English from it."
+    }
+  },
+  "phone:_ExplainSheet": {
+    "rethought": {
+      "by": "mc1",
+      "on": "2027-01-01",
+      "question": "Why is this record right as it is?",
+      "leads": "The field for the reason, under the name of the record",
+      "why": "The record and the check stand under the title, since their page lies under the sheet; what follows moved from over the field to beside the button that does it"
+    },
+    "seen": {
+      "by": "mc1",
+      "on": "2027-01-01"
+    },
+    "judged": {
+      "by": "judge-mc1",
+      "on": "2027-01-01",
+      "words": "One box for the reason, the finding it is about by name above it, and under it what the answer does: it no longer counts as open, and opens again if its amount changes. Looked at in English on black; the button waits for words."
     }
   },
   "phone:_LookBackSheet": {
@@ -241,7 +387,12 @@
       "by": "mc1",
       "on": "2027-01-01"
     },
-    "with": {}
+    "with": {},
+    "judged": {
+      "by": "judge-mc1",
+      "on": "2027-01-01",
+      "words": "From the day the entity was formed is chosen already, with that day written in it, and a day of one's own is the other choice. That it runs in the background, can be stopped, and names years without records as not looked at stands by the button."
+    }
   },
   "phone:_StartSheet": {
     "rethought": {
@@ -254,6 +405,11 @@
     "seen": {
       "by": "mc1",
       "on": "2027-01-01"
+    },
+    "judged": {
+      "by": "judge-mc1",
+      "on": "2027-01-01",
+      "words": "The five taxes and the duties, the length of a period and the first day are choices in sight, each under its question, where three menus and an empty field with a hint stood. The formation day is a choice by name, so leaving something empty means nothing any more."
     }
   },
   "phone:legal/_FileSheet": {
@@ -267,6 +423,29 @@
     "seen": {
       "by": "mc1",
       "on": "2027-01-01"
+    },
+    "judged": {
+      "by": "judge-mc1",
+      "on": "2027-01-01",
+      "words": "Which findings and which kind of file are two switches with all three answers in sight, where each was a menu. What is left out of the file for want of a right is said before it is made, in the same words as in the release before."
+    }
+  },
+  "phoneform:audit_finding_screen": {
+    "rethought": {
+      "by": "mc1",
+      "on": "2027-01-01",
+      "question": "What is to be done about this finding, or why is nothing to be done?",
+      "leads": "The one field that is needed stands first in both sheets",
+      "why": "Both sheets name the record with the check it failed, ask the needed words first, and say beside the button what comes of it"
+    },
+    "seen": {
+      "by": "mc1",
+      "on": "2027-01-01"
+    },
+    "judged": {
+      "by": "judge-mc1",
+      "on": "2027-01-01",
+      "words": "Two small forms on one finding, asking and explaining, opened in Arabic and in English: one holds words, a person and a day, the other words alone, and neither can be sent empty."
     }
   },
   "phonepart:AuditButton": {
@@ -278,6 +457,11 @@
     "seen": {
       "by": "mc1",
       "on": "2027-01-01"
+    },
+    "judged": {
+      "by": "judge-mc1",
+      "on": "2027-01-01",
+      "words": "Main on lime where the page waits for this reader, quiet beside it, pale while something is sent. At 360 with letters half as large again the two answers of a finding stand under each other and keep their height."
     }
   },
   "phonepart:AuditComparisons": {
@@ -289,6 +473,11 @@
     "seen": {
       "by": "mc1",
       "on": "2027-01-01"
+    },
+    "judged": {
+      "by": "judge-mc1",
+      "on": "2027-01-01",
+      "words": "Opens on how many periods could be compared, with the latest comparison behind the corner and all of them as rows, each by its tax, its days and its step. Four stacked menus and notes of the release before have gone into the sheet that begins one."
     }
   },
   "phonepart:AuditNotHere": {
@@ -300,6 +489,11 @@
     "seen": {
       "by": "mc1",
       "on": "2027-01-01"
+    },
+    "judged": {
+      "by": "judge-mc1",
+      "on": "2027-01-01",
+      "words": "A check, a finding, a comparison or a year that is not there says so by its own name and whose it may be. Opened with a number that does not exist, on black in Arabic: a sign, two lines, and the way back in the head."
     }
   },
   "phonepart:AuditOutcomes": {
@@ -311,6 +505,11 @@
     "seen": {
       "by": "mc1",
       "on": "2027-01-01"
+    },
+    "judged": {
+      "by": "judge-mc1",
+      "on": "2027-01-01",
+      "words": "Groups by how grave, then what could not be looked at with its reasons, then the quiet ones folded by kind and never mixed: not made is not clean. Explained ones with nothing open have a fold of their own and can still be opened."
     }
   },
   "phonepart:AuditStanding": {
@@ -322,6 +521,11 @@
     "seen": {
       "by": "mc1",
       "on": "2027-01-01"
+    },
+    "judged": {
+      "by": "judge-mc1",
+      "on": "2027-01-01",
+      "words": "One sentence, no audit opinion, at the foot of the piece it speaks of and no longer loose on the ground between two panels, as it lay on the page of a finding and on the first view before."
     }
   },
   "phonepart:AuditYears": {
@@ -333,6 +537,11 @@
     "seen": {
       "by": "mc1",
       "on": "2027-01-01"
+    },
+    "judged": {
+      "by": "judge-mc1",
+      "on": "2027-01-01",
+      "words": "Three years looked at, the gap before them in words and in stones, then a row each with how many checks found something of forty-one. What is true of every year, six that could not be made, is said once below."
     }
   },
   "phonepart:CheckSkyline": {
@@ -344,6 +553,11 @@
     "seen": {
       "by": "mc1",
       "on": "2027-01-01"
+    },
+    "judged": {
+      "by": "judge-mc1",
+      "on": "2027-01-01",
+      "words": "One column a check, as high as what it found and hued by how grave, low teal where nothing was found and hatched where it could not be made. The same drawing holds forty-one checks of the audit and nine of a period, and in both the gravest stand first."
     }
   },
   "phonepart:CountInWords": {
@@ -351,6 +565,27 @@
       "by": "mc1",
       "on": "2027-01-01",
       "why": "A count with its word at the size of the lead grows by a fifth at most, because the Arabic word for findings broke in its middle at one and a half times the text on 360 points."
+    },
+    "seen": {
+      "by": "mc1",
+      "on": "2027-01-01"
+    },
+    "judged": {
+      "by": "judge-mc1",
+      "on": "2027-01-01",
+      "words": "Four findings, five checks: number and noun at the size of a lead. At 360 with large letters the noun goes under its number whole instead of breaking inside the word."
+    }
+  },
+  "phonepart:DayField": {
+    "judged": {
+      "by": "judge-mc1",
+      "on": "2027-01-01",
+      "words": "A named box that opens the system's calendar, seen for the last day of a comparison and the day of a request. It names itself once it is filled and shows its sign at the end of the line in both directions."
+    },
+    "rethought": {
+      "by": "mc1",
+      "on": "2027-01-01",
+      "why": "A day is chosen in the phone's own sheet and stands in its box as it is read on the page; only a day that may stay open can be emptied"
     },
     "seen": {
       "by": "mc1",
@@ -366,6 +601,11 @@
     "seen": {
       "by": "mc1",
       "on": "2027-01-01"
+    },
+    "judged": {
+      "by": "judge-mc1",
+      "on": "2027-01-01",
+      "words": "Each duty a cell in the pile of its year, coral at the bottom where nothing is on record. Seven kinds keep apart because every hue has its name and its number beside it; the two greys are told by their words alone, which is just enough."
     }
   },
   "phonepart:DutyYears": {
@@ -377,6 +617,11 @@
     "seen": {
       "by": "mc1",
       "on": "2027-01-01"
+    },
+    "judged": {
+      "by": "judge-mc1",
+      "on": "2027-01-01",
+      "words": "One row a year with the worst of it under the name; where only 2026 had rules the counts stay with the drawing and the row does not say them again. Years nobody could ask are named together, once, with the reason."
     }
   },
   "phonepart:FoundChecks": {
@@ -388,6 +633,11 @@
     "seen": {
       "by": "mc1",
       "on": "2027-01-01"
+    },
+    "judged": {
+      "by": "judge-mc1",
+      "on": "2027-01-01",
+      "words": "A name, how many, what of it is new, and a bar on the scale of the whole page, so that two open ones beside 411 look like two. In coral it is one block without bars. Six rows, then all of them by one press."
     }
   },
   "phonepart:FoundLead": {
@@ -399,6 +649,11 @@
     "seen": {
       "by": "mc1",
       "on": "2027-01-01"
+    },
+    "judged": {
+      "by": "judge-mc1",
+      "on": "2027-01-01",
+      "words": "The amount or the count in the largest letters, a dot for each record read and amber for those found. Where no currency is common it leads with the count in words, which grows by a fifth at most and is never cut."
     }
   },
   "phonepart:FoundRecords": {
@@ -410,6 +665,11 @@
     "seen": {
       "by": "mc1",
       "on": "2027-01-01"
+    },
+    "judged": {
+      "by": "judge-mc1",
+      "on": "2027-01-01",
+      "words": "Every record with its day, its sentence and its values, and what all of them share, the journal BNK1, said once at the head. No heading stands there any more where no record was kept."
     }
   },
   "phonepart:HowChecked": {
@@ -421,6 +681,11 @@
     "seen": {
       "by": "mc1",
       "on": "2027-01-01"
+    },
+    "judged": {
+      "by": "judge-mc1",
+      "on": "2027-01-01",
+      "words": "The method in full behind one line at the foot, since it reads the same every month; a test opens it and reads it. Where the server sends none there is no empty fold."
     }
   },
   "phonepart:HowLookedAt": {
@@ -432,6 +697,38 @@
     "seen": {
       "by": "mc1",
       "on": "2027-01-01"
+    },
+    "judged": {
+      "by": "judge-mc1",
+      "on": "2027-01-01",
+      "words": "The foot of every page of the audit: which days, since when records are held, when it was looked at, and that it is no audit opinion, with the quiet act that belongs there. What is asked once a year opens below it."
+    }
+  },
+  "phonepart:LeftOut": {
+    "rethought": {
+      "by": "mc1",
+      "on": "2027-01-01",
+      "why": "What a check met and did not judge is a column of numbers with what each counts beside it, under the last run of that check and in a fold of the first view"
+    },
+    "seen": {
+      "by": "mc1",
+      "on": "2027-01-01"
+    }
+  },
+  "phonepart:MonthShelf": {
+    "rethought": {
+      "by": "mc1",
+      "on": "2027-01-01",
+      "why": "Drawn anew for the closing: twelve months at most beside each other, each as far as the shortest period that holds its middle day, in place of a list of periods with a word of state each"
+    },
+    "seen": {
+      "by": "mc1",
+      "on": "2027-01-01"
+    },
+    "judged": {
+      "by": "judge-mc1",
+      "on": "2027-01-01",
+      "words": "Twelve books on a shelf: full in teal when closed, half in lime while worked on, outlined while it waits, a pale stub not opened, and a coral line under those a filing rests on. January stands at the left in Arabic too, and its table is one press away."
     }
   },
   "phonepart:OwnChecks": {
@@ -439,6 +736,27 @@
       "by": "mc1",
       "on": "2027-01-01",
       "why": "The answer stands on black with the entries it was read from, the checks grip into it, and those that wait for the same reason share one row"
+    },
+    "seen": {
+      "by": "mc1",
+      "on": "2027-01-01"
+    },
+    "judged": {
+      "by": "judge-mc1",
+      "on": "2027-01-01",
+      "words": "A company without Odoo: no entry to check in these days, what its books say nothing of, and the way to them, with five checks that wait for the same thing said in one row. Seen for the holding company in January, as the owner finds it."
+    }
+  },
+  "phonepart:PartsHeld": {
+    "judged": {
+      "by": "judge-mc1",
+      "on": "2027-01-01",
+      "words": "Opened under Cedarline: ten people down the side, prepares, reviews and approves across, a bead where each may. The accountant who may only prepare stands out at once, which three paragraphs of the same names never showed. With large letters the parts are written out."
+    },
+    "rethought": {
+      "by": "mc1",
+      "on": "2027-01-01",
+      "why": "Every person once with a disc under each part that is theirs, so that a part nobody holds and one person who holds all of them are both seen at once"
     },
     "seen": {
       "by": "mc1",
@@ -454,6 +772,11 @@
     "seen": {
       "by": "mc1",
       "on": "2027-01-01"
+    },
+    "judged": {
+      "by": "judge-mc1",
+      "on": "2027-01-01",
+      "words": "Recorded whole beside by-rule hatched for each quarter on one scale; without names it is a row of blocks counted from the reader's side, with them it is time and runs from the left. Both were seen in Arabic and are right."
     }
   },
   "phonepart:PeriodFindingRow": {
@@ -465,6 +788,27 @@
     "seen": {
       "by": "mc1",
       "on": "2027-01-01"
+    },
+    "judged": {
+      "by": "judge-mc1",
+      "on": "2027-01-01",
+      "words": "The quarter, the difference as its figure, and the two taxes under it, small. That they all differ for the same reason is said over the rows. Same press and same page as before, and a role without the amounts is told so."
+    }
+  },
+  "phonepart:RecordLink": {
+    "rethought": {
+      "by": "mc1",
+      "on": "2027-01-01",
+      "why": "The name of a record in a row still opens it with its company chosen first; a page that names the record itself, as the finding does, now asks it only for the way there and makes the whole row the press"
+    },
+    "seen": {
+      "by": "mc1",
+      "on": "2027-01-01"
+    },
+    "judged": {
+      "by": "judge-mc1",
+      "on": "2027-01-01",
+      "words": "The bill BILL/A/0004 opens from its name in the lead with a chevron, and the month of a bank book, which has no page, has none. It still chooses the record's company first, and asks for the same rights."
     }
   },
   "phonepart:RequestList": {
@@ -476,6 +820,11 @@
     "seen": {
       "by": "mc1",
       "on": "2027-01-01"
+    },
+    "judged": {
+      "by": "judge-mc1",
+      "on": "2027-01-01",
+      "words": "Who has it in large letters, whether it was begun and its day beside, the words, who asked, and finishing it on lime only where it is this reader's. Seen on a bill entered twice, where it stands before what is to be done."
     }
   },
   "phonepart:RunProgress": {
@@ -487,6 +836,11 @@
     "seen": {
       "by": "mc1",
       "on": "2027-01-01"
+    },
+    "judged": {
+      "by": "judge-mc1",
+      "on": "2027-01-01",
+      "words": "Read and held by its tests, for no run was under way: how many checks are settled of how many asked, a bar in aqua, when it last moved, and stop for whoever may. It lost nothing of what stood there."
     }
   },
   "phonepart:SaidBy": {
@@ -494,6 +848,43 @@
       "by": "mc1",
       "on": "2027-01-01",
       "why": "One quiet line with a name and a day, looked at and kept: it stands under the words somebody wrote, and beside the state once the task is done."
+    },
+    "seen": {
+      "by": "mc1",
+      "on": "2027-01-01"
+    },
+    "judged": {
+      "by": "judge-mc1",
+      "on": "2027-01-01",
+      "words": "A name and a day under a quotation, small, each apart in its own direction so that Owner and 30 December 2026 keep their places in an Arabic line. Nothing more is needed of it."
+    }
+  },
+  "phonepart:SignatureRow": {
+    "judged": {
+      "by": "judge-mc1",
+      "on": "2027-01-01",
+      "words": "Step, signed or waiting, who asked, who signed and as what, and whether it still covers the period. It was left in the order it had, which is right for a record one reads from top to foot; the mark has its word beside it."
+    },
+    "rethought": {
+      "by": "mc1",
+      "on": "2027-01-01",
+      "why": "Kept in its shape: which signature, who asked and who gave it on which day, in what capacity, and the way to take it back in the same row"
+    },
+    "seen": {
+      "by": "mc1",
+      "on": "2027-01-01"
+    }
+  },
+  "phonepart:legal/FactValue": {
+    "judged": {
+      "by": "judge-mc1",
+      "on": "2027-01-01",
+      "words": "Writes an amount with its currency's places, a day, a month or a count by the kind the server names, and carries the large figure of a finding as well as its small rows. The minus stands at the right end of an Arabic line."
+    },
+    "rethought": {
+      "by": "mc1",
+      "on": "2027-01-01",
+      "why": "A value of a finding is written by what it is, an amount with its currency, a day, a name or a word of the record, so each row reads the same everywhere"
     },
     "seen": {
       "by": "mc1",
@@ -511,6 +902,11 @@
     "seen": {
       "by": "mc1",
       "on": "2027-01-01"
+    },
+    "judged": {
+      "by": "judge-mc1",
+      "on": "2027-01-01",
+      "words": "Opens from a quiet button at the foot of the past periods, where it is pressed once a year, and leads on to the comparison it began, which its test follows."
     }
   },
   "phonesheet:AuditStanding.showAct": {
@@ -524,6 +920,11 @@
     "seen": {
       "by": "mc1",
       "on": "2027-01-01"
+    },
+    "judged": {
+      "by": "judge-mc1",
+      "on": "2027-01-01",
+      "words": "The one door through which the sheets of the audit open, checked on download, look back, compare, ask and explain: each closes by its own context, comes back with whether something was done, and the page then reads itself again."
     }
   },
   "phonetabs:CorrectionSheet.ActSheet": {
@@ -537,6 +938,11 @@
     "seen": {
       "by": "mc1",
       "on": "2027-01-01"
+    },
+    "judged": {
+      "by": "judge-mc1",
+      "on": "2027-01-01",
+      "words": "The fields of a request in the order of thinking: what, who, until when. Nobody yet is a choice that stands there from the start, so a request can be made before one knows who takes it."
     }
   }
 }

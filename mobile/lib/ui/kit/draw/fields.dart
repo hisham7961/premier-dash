@@ -434,7 +434,17 @@ class _Pillars extends Painted {
     if (up > 0 && names + 8 > down * scale + figure) {
       scale = math.min((size.height - figure - names - 14) / up, scale);
     }
-    final line = (up > 0 ? figure : 0) + up * scale + 2;
+    // Over the line stand the names of what hangs from it, and a nought of what would stand on it: they
+    // keep their room also where nothing stands there.
+    final over = math.max(
+      pillars.any((one) => one.isDown) ? names + 7 : 0.0,
+      pillars.any((one) => !one.isDown) ? figure + 3 : 0.0,
+    );
+    var line = (up > 0 ? figure : 0) + up * scale + 2;
+    if (line < over) {
+      line = over;
+      if (down > 0) scale = math.min(scale, (size.height - over - figure - 8) / down);
+    }
     final slot = _slot(size);
     for (final (index, one) in pillars.indexed) {
       final left = _left(index, size);
@@ -669,14 +679,32 @@ class DayOf {
 /// What runs out, each under its own name on one scale of days: left of today what is over, right of it what is still
 /// to come, in both languages. Today is one line through all of them and says so. How far it is stands in words beside
 /// the name, so that no figure is without its unit.
+///
+/// One alone ([isAlone]) has its name and its day under its own bead, in both languages: what is over on the left, what
+/// is still to come on the right. Of several the names stand under each other, where the reading begins.
 class DaysAround extends StatelessWidget {
-  const DaysAround(this.each, {super.key, required this.says, required this.today});
+  const DaysAround(
+    this.each, {
+    super.key,
+    required this.says,
+    required this.today,
+    this.isAlone = false,
+  });
 
   final List<DayOf> each;
   final String says;
 
   /// What the line is called.
   final String today;
+
+  final bool isAlone;
+
+  /// Where the words of a day begin.
+  TextDirection _from(BuildContext context, DayOf one) => !isAlone
+      ? Directionality.of(context)
+      : one.days < 0
+      ? TextDirection.ltr
+      : TextDirection.rtl;
 
   static const _lane = 20.0;
 
@@ -726,6 +754,7 @@ class DaysAround extends StatelessWidget {
                       alignment: WrapAlignment.spaceBetween,
                       crossAxisAlignment: WrapCrossAlignment.center,
                       spacing: Space.three,
+                      textDirection: _from(context, one),
                       children: [
                         Text(one.name, style: type.titleSmall),
                         Row(
@@ -750,7 +779,12 @@ class DaysAround extends StatelessWidget {
                       ],
                     ),
                     if (one.about case final about?)
-                      Text(about, style: type.bodySmall?.copyWith(color: shades.text2)),
+                      Align(
+                        alignment: _from(context, one) == TextDirection.ltr
+                            ? Alignment.centerLeft
+                            : Alignment.centerRight,
+                        child: Text(about, style: type.bodySmall?.copyWith(color: shades.text2)),
+                      ),
                   ],
                 ),
               ),
