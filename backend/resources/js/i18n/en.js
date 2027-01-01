@@ -847,6 +847,7 @@ export default {
             held: 'Written already: {names}.',
             rest: 'Can be added: {names}',
             typeToSearch: 'Type a name or a code',
+            nameNotKnown: 'On record as number {n}; its name is not known',
             needed: 'Still needed: {fields}.',
             unchosen: 'Choose one from the list, or clear the box: {fields}.',
             chooseFile: 'Choose a file',
@@ -13283,6 +13284,8 @@ export default {
             full: 'Delivered',
         },
         toInvoice: 'To invoice',
+        openQuotes: 'Written in these days and not confirmed.',
+        showDrafts: 'Show the drafts',
         // What the endpoint says it listed, in its own words. Without it a register headed "Orders" that leaves
         // quotations and cancellations out invites them to be counted among what is shown.
         included: 'Listed here: {states}.',

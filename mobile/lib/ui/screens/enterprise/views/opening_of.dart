@@ -11,16 +11,23 @@ import '../../../../theme/tokens.dart' show HueStep;
 
 /// Where the order of the server's figures does not say it by itself: the figure that leads, the one that waits for
 /// somebody, and the table whose first row, or first row of a tone, is that matter by name.
-typedef Hint = ({String? lead, String? signal, String? waits, String? tone});
+/// [by] is the column of the register that answers, row by row, where nothing may be added up.
+typedef Hint = ({String? lead, String? signal, String? waits, String? tone, String? by});
 
-Hint _hint({String? lead, String? signal, String? waits, String? tone}) =>
-    (lead: lead, signal: signal, waits: waits, tone: tone);
+Hint _hint({String? lead, String? signal, String? waits, String? tone, String? by}) =>
+    (lead: lead, signal: signal, waits: waits, tone: tone, by: by);
 
 final _hints = <String, Hint>{
   'tower.alerts': _hint(lead: 'open', signal: 'critical', waits: 'alerts', tone: 'act'),
+  'tower.risks': _hint(waits: 'grave', tone: 'act', by: 'critical'),
   'tower.targets': _hint(lead: 'good', signal: 'bad', waits: 'results', tone: 'act'),
   'integrations.connected': _hint(lead: 'well', signal: 'to_do', waits: 'to_do'),
-  'integrations.sources_today': _hint(lead: 'old', signal: 'never', waits: 'sources'),
+  'integrations.sources_today': _hint(
+    lead: 'old',
+    signal: 'never',
+    waits: 'sources',
+    tone: 'unknown',
+  ),
   'data.trust': _hint(lead: 'below'),
   'marketing.budget': _hint(signal: 'left'),
   'marketing.campaigns': _hint(waits: 'changed'),
@@ -29,6 +36,8 @@ final _hints = <String, Hint>{
   'marketing.funnel': _hint(lead: 'store_order_count'),
   'marketing.customers': _hint(lead: 'new'),
   'commerce.audit': _hint(lead: 'open', signal: 'wrong', waits: 'findings', tone: 'act'),
+  // Which channel leaves more is asked, and not which sells more.
+  'commerce.channels': _hint(lead: 'left'),
   'commerce.catalogue': _hint(lead: 'whole', waits: 'gap_articles'),
   'commerce.marketplaces': _hint(lead: 'settled'),
   'treasury.outlook': _hint(waits: 'outlooks', tone: 'watch'),
@@ -36,7 +45,7 @@ final _hints = <String, Hint>{
   'treasury.payouts': _hint(lead: 'payouts_coming'),
   'treasury.movements': _hint(lead: 'bank_net'),
   'treasury.refunds': _hint(signal: 'disputes_waiting'),
-  'treasury.committed': _hint(waits: 'by_kind'),
+  'treasury.committed': _hint(waits: 'commitments', by: 'late'),
   'treasury.plan': _hint(waits: 'plans', tone: 'watch'),
   'treasury.leaks': _hint(lead: 'settled', waits: 'one_by_one'),
   'supply.overview': _hint(lead: 'late'),
@@ -59,7 +68,6 @@ final _hints = <String, Hint>{
   ),
   'excellence.recurring': _hint(waits: 'renewals', tone: 'watch'),
   'excellence.unused': _hint(waits: 'unused'),
-  'excellence.holdups': _hint(waits: 'waiting_now'),
 };
 
 /// The colour a figure is told in, by its key. One nobody named takes teal, the colour of the centre.
@@ -121,8 +129,9 @@ List<HueStep Function(Spectrum hues)> huesOf(Iterable<TileOf> tiles) {
   ];
 }
 
-/// What one of many is worth has no place on the scale of all of them.
-final _ofOne = RegExp(r'average|_per_|^per_|each|of_one|a_day');
+/// What one of many is worth has no place on the scale of all of them, nor has the number of stores beside the
+/// pieces that lie in them.
+final _ofOne = RegExp(r'average|_per_|^per_|each|of_one|a_day|^stores$');
 
 bool isTold(Metric one) => one.isAvailable || one.isRange;
 
@@ -144,7 +153,9 @@ class Opening {
     this.others = const [],
     this.unknown = const [],
     this.course,
+    this.beside,
     this.register,
+    this.by,
     this.said,
     this.signal,
     this.matter,
@@ -165,7 +176,14 @@ class Opening {
 
   /// The days the lead comes from or goes to, drawn under it where nothing is counted beside it.
   final CourseBlock? course;
+
+  /// One question and the answer of each that is laid beside the others, where that is what the page is asked for.
+  final (BesideBlock, QuestionOf)? beside;
   final TableBlock? register;
+
+  /// The column of the register that is the answer, with the rows that have something in it. Without it the register
+  /// leads with how many it holds.
+  final (ColumnOf, List<RowOf>)? by;
   final SaidBlock? said;
 
   /// How many wait, the first of them by name, or the sentence that says what is to be looked at.
@@ -184,7 +202,7 @@ class Opening {
 
 /// Null where nothing of the page can lead it, and its parts stand as they came.
 Opening? openingOf(ViewAnswer told) {
-  final blocks = told.blocks;
+  final blocks = _spoken(told);
   if (blocks.isEmpty) return null;
   final hint = _hints[told.view.key] ?? _hint();
   final figures = blocks
@@ -193,21 +211,30 @@ Opening? openingOf(ViewAnswer told) {
       .where((one) => !one.holdsNothing)
       .firstOrNull;
   final first = blocks.first;
-  final register = first is TableBlock && first.rows.isNotEmpty ? first : null;
+  final beside = first is BesideBlock ? _besideOf(first, hint) : null;
+  // Several sentences are a list and lead nothing: the register they were read out of does, and the first of them
+  // waits.
+  final register = switch (first) {
+    TableBlock() when first.rows.isNotEmpty => first,
+    SaidBlock() when first.sentences.length > 1 =>
+      blocks.whereType<TableBlock>().where((one) => one.rows.isNotEmpty).firstOrNull,
+    _ => null,
+  };
   final known = [...?figures?.tiles.where((one) => isTold(one.value))];
   final said = first is SaidBlock && !first.holdsNothing ? first : null;
-  if (figures == null && register == null && said == null) return null;
+  if (figures == null && register == null && said == null && beside == null) return null;
 
-  final opensOnRows = register != null && !known.any((one) => one.key == hint.lead);
-  final lead = opensOnRows
+  final opensOnRows =
+      beside == null && register != null && !known.any((one) => one.key == hint.lead);
+  final lead = opensOnRows || beside != null
       ? null
       : known.where((one) => one.key == hint.lead).firstOrNull ??
             known.where((one) => (placeOf(one.value) ?? 1) != 0).firstOrNull ??
             known.firstOrNull;
-  final leadsBySaid = lead == null && !opensOnRows && figures == null;
+  final leadsBySaid = lead == null && !opensOnRows && figures == null && beside == null;
 
   final matter = _matterOf(blocks, hint, opensOnRows ? register : null);
-  final signal = known
+  final numbered = known
       .where((one) => one.key == hint.signal && one != lead && (placeOf(one.value) ?? 0) > 0)
       .firstOrNull;
   final (SaidBlock, SentenceOf)? sentence = matter != null
@@ -218,7 +245,9 @@ Opening? openingOf(ViewAnswer told) {
               for (final one in block.sentences)
                 if (one.link != null && (one.tone == 'act' || one.tone == 'watch')) (block, one),
         ].firstOrNull;
-  final ways = lead == null && !opensOnRows && matter == null && sentence == null
+  // A number nobody can go on from, and that names nobody, is one of the figures and no piece of its own.
+  final signal = matter == null && sentence == null && numbered?.link == null ? null : numbered;
+  final ways = lead == null && beside == null && !opensOnRows && matter == null && sentence == null
       ? blocks.whereType<LeadsBlock>().where((one) => !one.holdsNothing).firstOrNull
       : null;
 
@@ -260,7 +289,9 @@ Opening? openingOf(ViewAnswer told) {
         if (!drawn.contains(one)) one,
     ],
     unknown: [...?figures?.tiles.where((one) => !isTold(one.value))],
+    beside: beside,
     register: opensOnRows ? register : null,
+    by: opensOnRows && hint.by != null ? _byOf(register, hint.by!) : null,
     said: leadsBySaid ? said : null,
     signal: signal,
     matter: matter,
@@ -270,6 +301,8 @@ Opening? openingOf(ViewAnswer told) {
       for (final block in blocks)
         if (block == figures || block == course || (leadsBySaid && block == said))
           ...const <ViewBlock>[]
+        else if (block == beside?.$1)
+          ?_unasked(beside!.$1, hint)
         else if (block == matter?.$1)
           ?_without(matter!.$1, matter.$2)
         else if (block == sentence?.$1)
@@ -280,6 +313,68 @@ Opening? openingOf(ViewAnswer told) {
           block,
     ],
   );
+}
+
+/// The parts of the page. Where it has none but ways on, what it says it does not know speaks first.
+List<ViewBlock> _spoken(ViewAnswer told) {
+  final gap = told.gaps.firstOrNull;
+  if (gap == null || told.blocks.any((one) => one is! LeadsBlock)) return told.blocks;
+
+  return [
+    SaidBlock({
+      'kind': 'said',
+      'key': 'nothing_yet',
+      'title': {'text': told.view.title.en, 'text_ar': told.view.title.ar},
+      'sentences': [
+        {
+          'said': {'text': gap.en, 'text_ar': gap.ar},
+        },
+      ],
+    }),
+    ...told.blocks,
+  ];
+}
+
+/// The question the page is asked for, where two or more answer it in one measure.
+(BesideBlock, QuestionOf)? _besideOf(BesideBlock block, Hint hint) {
+  final at = listOf(block.raw['questions']).indexWhere((one) => mapOf(one)['key'] == hint.lead);
+  if (at < 0 || at >= block.questions.length) return null;
+  final question = block.questions[at];
+  final known = [
+    for (final one in block.things)
+      if (question.values[one.key] case final value?
+          when value.isAvailable && (placeOf(value) ?? -1) >= 0)
+        value,
+  ];
+
+  return known.length < 2 || known.map(_unitOf).toSet().length > 1 ? null : (block, question);
+}
+
+/// Null where the whole register is not here, or where nothing stands in the column.
+(ColumnOf, List<RowOf>)? _byOf(TableBlock table, String key) {
+  final column = table.columns.where((one) => one.key == key).firstOrNull;
+  if (column == null || table.pages > 1) return null;
+  final rows = [
+    for (final row in table.rows)
+      if (figureOf(row.cells[key]) case final value? when (placeOf(value) ?? 0) > 0) row,
+  ];
+
+  return rows.isEmpty ? null : (column, rows);
+}
+
+/// What is laid beside each other without the question that was answered above it.
+BesideBlock? _unasked(BesideBlock block, Hint hint) {
+  final rows = listOf(block.raw['questions']);
+
+  return rows.length < 2
+      ? null
+      : BesideBlock({
+          ...block.raw,
+          'questions': [
+            for (final one in rows)
+              if (mapOf(one)['key'] != hint.lead) one,
+          ],
+        });
 }
 
 (TableBlock, RowOf)? _matterOf(List<ViewBlock> blocks, Hint hint, TableBlock? register) {

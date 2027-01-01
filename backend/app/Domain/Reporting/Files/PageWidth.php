@@ -30,6 +30,12 @@ final class PageWidth
     /** A column is given no more room than this for a sentence, in ems. */
     private const LONG = 30.0;
 
+    /** Up to so many ems a text is a word or two, and is not broken for the sake of a longer one. */
+    private const SHORT = 9.0;
+
+    /** What a short text takes of what the count of its characters says, which is measured on the widest font. */
+    private const DRAWN = 0.8;
+
     /** One em of the cells, and the space either side of what is in one. */
     private const EM = 3.0;
 
@@ -91,7 +97,21 @@ final class PageWidth
      */
     public function shares(): array
     {
-        $wide = array_map(static fn (float $ems): float => $ems * self::EM + self::PADDING, array_values($this->long));
+        $inMillimetres = static fn (float $ems): float => $ems * self::EM + self::PADDING;
+        $wide = array_map($inMillimetres, array_values($this->long));
+        $least = array_map($inMillimetres, array_values($this->columns));
+
+        // Two or three short words that nearly every row has, such as a state, would take two lines in each of them. They keep
+        // their own width, and what is missing is taken from the columns whose texts are long.
+        $room = max(self::SHEET, $this->beside * array_sum($least) * 1.03) / $this->beside;
+        $isShort = array_map(static fn (float $ems): bool => $ems <= self::SHORT, array_values($this->long));
+        $ofShort = self::DRAWN * array_sum(array_filter($wide, static fn (int $at): bool => $isShort[$at], ARRAY_FILTER_USE_KEY));
+        $ofLong = array_sum(array_filter($wide, static fn (int $at): bool => ! $isShort[$at], ARRAY_FILTER_USE_KEY));
+
+        if (array_sum($wide) > $room && $ofLong > 0) {
+            $left = max($room - $ofShort, array_sum(array_filter($least, static fn (int $at): bool => ! $isShort[$at], ARRAY_FILTER_USE_KEY)));
+            $wide = array_map(static fn (float $one, float $atLeast, bool $keeps): float => $keeps ? $one * self::DRAWN : max($atLeast, $one * $left / $ofLong), $wide, $least, $isShort);
+        }
 
         return array_map(static fn (float $one): float => round(100 * $one / max(1.0, array_sum($wide)), 2), $wide);
     }
@@ -108,6 +128,19 @@ final class PageWidth
     public function leave(int $column): void
     {
         $this->columns[$column] = $this->calm[$column] = $this->long[$column] = -self::PADDING / self::EM;
+    }
+
+    /** Whether the table being written is wider than a sheet that lies, as far as it is known. */
+    public function isWiderThanASheet(): bool
+    {
+        return $this->beside * array_sum(array_map(static fn (float $ems): float => $ems * self::EM + self::PADDING, $this->columns)) > self::SHEET;
+    }
+
+    /** The table being written is not printed after all. */
+    public function forget(): void
+    {
+        $this->beside = 1.0;
+        $this->columns = $this->calm = [];
     }
 
     /** Whether a sheet that stands upright holds every table, with no name on more than two lines. */

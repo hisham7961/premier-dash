@@ -135,7 +135,7 @@ class PartOfAView extends StatelessWidget {
     final title = told.view.title.of(strings);
 
     return [
-      OldNote(reply.envelope),
+      if (reply.heardAt != null) OldNote(reply.envelope),
       if (open != null) LinkLine(title, open) else ProseText(title),
       if (told.state != 'ready')
         Align(alignment: AlignmentDirectional.centerStart, child: answerChip(strings, told.state)),

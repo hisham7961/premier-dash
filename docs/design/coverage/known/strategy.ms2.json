@@ -2,7 +2,7 @@
   "reasons": [
     {
       "page": "strategy/markets/ExpansionScreen$",
-      "what": "^2026-12-04",
+      "what": "^2026-12-0[14] .(البحرين|عُمان) النسخة",
       "why": "The day a paper was changed stands on its row with its version, without the year that everybody knows (dayInList)."
     },
     {
@@ -65,6 +65,271 @@
       "page": "^EntryScreen$",
       "what": "^(ما يتطلبه الدخول|كل نقطة محسومة|قائم$)",
       "why": "The open points of the paper stand in the step with the act that gives them out; a heading for what it takes is there where points are settled or not wanted, and nothing is said twice."
+    },
+    {
+      "page": "^ReputationScreen$",
+      "what": "^\\d{4}-\\d\\d-\\d\\d \"(شوهد في|Seen on)\"$",
+      "why": "Seen on 17 Dec stands in the row, or at the head of a group seen on one day, without the year while the day is recent; the page of the mention has the whole day."
+    },
+    {
+      "page": "^ReputationScreen$",
+      "what": "^(صفحات تذكرنا|Pages that name us)$",
+      "why": "The heading over the list gave way to the lead, which counts these pages by month, and to the count over the rows (2 pages); the sentence on the pages of others that name us opens under What is counted."
+    },
+    {
+      "page": "^ReputationScreen$",
+      "what": "^0 \"(الصفحات|Pages|منها ما يُسأل عنه|With something to ask)\"$",
+      "why": "A month in which nothing was found is an empty place on the floor of the drawing; the finger on it reads Pages: 0 and With something to ask: 0."
+    },
+    {
+      "page": "^ReputationScreen$",
+      "what": "^\"(تطبيق|Apply)\" \\(button\\)$",
+      "after": "^(عوامل التصفية|Filters)$",
+      "why": "State, what there is to ask and kind are each asked in a sheet of their own, where the choice itself applies."
+    },
+    {
+      "page": "^ReputationScreen$",
+      "what": "^\"(مسح|Clear)\" \\(button\\)$",
+      "after": "^(عوامل التصفية|Filters)",
+      "why": "The pill of what the list is narrowed to carries the cross that takes it back, over a list that matches nothing too."
+    },
+    {
+      "page": "^ReputationScreen$",
+      "what": "^GET /strategy/companies/\\d+/presence/mentions\\?.*words=",
+      "why": "Words are looked for in the sheet of the Search pill over the list and go out under the same name; a test of the page presses it and holds the address."
+    },
+    {
+      "page": "^MarketsScreen$",
+      "what": "(لا شيء بعد الفجوات|المعلومات المسجلة الفجوات)",
+      "why": "How much is known of a market and its gaps are said in words beside its dots and in the row of a suggestion (1 entry, 0 gaps); a followed market without a gap shows no amber ring and says no nought."
+    },
+    {
+      "page": "^MarketsScreen$",
+      "what": "^(بلا منطقة مسجلة|الشرائح والأسواق الإلكترونية)$",
+      "why": "The markets stand by how the company stands to them (followed, suggested, nothing known, set aside) and no more under a region; a region that is on record and a kind that is no country are said under the name."
+    },
+    {
+      "page": "^MarketsScreen$",
+      "what": "^\"(نوع السوق|من يشتري|كيف ستبيع الشركة|مسح)\" \\(button\\)$",
+      "after": "عوامل التصفية",
+      "why": "These choices stand as pills over the list and behind the sign before them, where all of them are chosen in one sheet and cleared; opened by the judge."
+    },
+    {
+      "page": "strategy/presence/SiteScreen$",
+      "what": "^\"(ما عُثر عليه|استجابة الموقع|صفحات الموقع)\" \\(button\\)$",
+      "why": "The parts of a site are called Findings, Pages and Competitors now, and how it answers leads the page with a stone for each visit."
+    },
+    {
+      "page": "strategy/presence/SiteScreen$",
+      "what": "^(استجابة الموقع|الاستجابة)$",
+      "why": "How the site answers is the lead of the page: the share of our visits that were answered over the days they fell on."
+    },
+    {
+      "page": "strategy/presence/SiteScreen$",
+      "what": "^الزمن$",
+      "after": "صفحات الموقع",
+      "why": "The time of a page is the figure at the end of its row with its unit, and a bar under it."
+    },
+    {
+      "page": "strategy/presence/SiteScreen$",
+      "what": "^(نحن|نحن: غير معروف)$",
+      "after": "إلى جانب المنافسين",
+      "why": "Ours is the bar with its figure at the end of the row and each competitor a stroke on it by name; what is known of nobody is one sentence at the foot."
+    },
+    {
+      "page": "strategy/presence/SiteScreen$",
+      "what": "^بحث في الصفحة الأولى$",
+      "after": "إلى جانب المنافسين",
+      "why": "Named in the sentence at the foot that says which measures are known neither of us nor of them."
+    },
+    {
+      "page": "^BrandScoreScreen$",
+      "what": "^القيمة$",
+      "why": "The label gave way to the figure itself: large in the lead, and at the end of the row of each day."
+    },
+    {
+      "page": "^BrandScoreScreen$",
+      "what": "^\"عرض الكل \\(9\\)\" \\(button\\)$",
+      "under": "مما تتكون",
+      "why": "The days stand in the piece Over time and have Show all there."
+    },
+    {
+      "page": "^ChannelsScreen$",
+      "what": "^قنواتنا$",
+      "why": "The heading over the list of our channels gave way to the lead, which names each channel over its weeks with a post; the list stands under it in one piece."
+    },
+    {
+      "page": "^ChannelsScreen$",
+      "what": "^\"خط الأرز غير موجود إنستغرام",
+      "why": "The channel that is not there stands in a piece of its own beside the lead with its name, its network, its state and why it could not be read, and leads to the same page with a press."
+    },
+    {
+      "page": "^MarketsScreen$",
+      "what": "^موقوف\\.$",
+      "why": "That the reading of official numbers is switched off is the last word of the line behind What is counted, after the sentence that names the page where it is switched on."
+    },
+    {
+      "page": "^MarketsScreen$",
+      "what": "^GET .*/markets\\?.*words=Written by the tour",
+      "why": "The search is a pill over the list that opens its field in a sheet and asks the same address with the words typed; the test of the markets sends gulf this way."
+    },
+    {
+      "page": "^PartnersScreen$",
+      "what": "^(عوامل التصفية|\"(عوامل التصفية|تطبيق|إلغاء|مسح)\" \\(button\\))$",
+      "why": "What they could be to us, the state and where they work are a pill each over the list and apply with the choice itself, so the sheet of all three with Apply and Cancel is no more; a chosen pill carries the cross that clears it."
+    },
+    {
+      "page": "^PartnersScreen$",
+      "what": "^\"(موزمبيق|مولدوفا|موناكو|مونتسرات|ميانمار \\(بورما\\)|ميكرونيزيا|ناميبيا|ناورو|نيبال|نيجيريا|نيكاراغوا|نيوزيلندا|نيوي|هايتي|هندوراس|هنغاريا|هولندا|هولندا الكاريبية)\" \\(button\\)$",
+      "after": "تعمل في",
+      "why": "The pill Works in opens the same list of all countries, these among them, in a sheet; a press on one narrows the partners at once."
+    },
+    {
+      "page": "strategy/markets/ExpansionScreen$",
+      "what": "^33505473.421844 KWD",
+      "why": "An amount worked out at a rate is written with the three places of the dinar, 33,505,473.422 KWD, beside the words that say at which rate; what was written down keeps its own places."
+    },
+    {
+      "page": "strategy/markets/ExpansionScreen$",
+      "what": "^4 .من.$",
+      "after": "مقارنة$",
+      "why": "The four compared markets were cards turned one by one, 1 of 4; each measure holds all of them as rows now, and there is nothing left to turn."
+    },
+    {
+      "page": "strategy/presence/PresenceScreen$",
+      "what": "^\"(عوامل التصفية|تطبيق|إلغاء|مسح)\" \\(button\\)$",
+      "why": "State, weight and kind of a finding are a pill each over the findings and apply with the choice, so their common sheet with Apply and Cancel is no more; the chosen pill carries the cross that clears it."
+    },
+    {
+      "page": "strategy/presence/PresenceScreen$",
+      "what": "^\"8 من 8 من الصفحات بلا وصف لمحركات البحث",
+      "why": "The finding stands as a row under the head of its weight, medium, with its site and its days, and a press leads to it as before."
+    },
+    {
+      "page": "strategy/presence/PresenceScreen$",
+      "what": "^\"طريقة الاستعمال فُتح يوتيوب آخر فحص",
+      "why": "The channel is a row of Our channels by its name with its network after it and leads to its page; the last look, the same for all channels, is said once over them."
+    },
+    {
+      "page": "strategy/presence/SiteScreen$",
+      "what": "^\"(إلى جانب المنافسين|عوامل التصفية|مسح)\" \\(button\\)$",
+      "why": "The part is called Competitors and is pressed beside Findings and Pages; state, weight and kind of a finding are a pill each that applies with the choice and carries the cross that clears it."
+    },
+    {
+      "page": "strategy/presence/SiteScreen$",
+      "what": "^\"(السابق|التالي)\" \\(button\\)$",
+      "after": "إلى جانب المنافسين",
+      "why": "The competitors were cards turned one by one; all of them stand as a stroke and a line by name under each measure, so nothing is turned."
+    },
+    {
+      "page": "strategy/presence/SiteScreen$",
+      "what": "^\"(تيرازيل كير|Halvenda Stores) حتى \\d+ ديسمبر 2026 الزيارات التي استُجيب لها .*(held down|text)",
+      "why": "The card of one competitor, held down to take its text or turned, became its line by name under each measure beside ours."
+    },
+    {
+      "page": "^PartnersScreen$",
+      "what": "^GET .*/partners\\?.*words=Written by the tour",
+      "why": "The search is a pill over the list that opens its field in a sheet and asks the same address with the words typed; the test of the partners sends oasis this way."
+    },
+    {
+      "page": "strategy/presence/SiteScreen$",
+      "what": "^\"\" \\(text\\)$",
+      "why": "Not a box to write in but the address of the site, held to be taken down; it stands under the name of the site in the lead and is read out with that name."
+    },
+    {
+      "page": "^ChannelScreen$",
+      "what": "^2026-1[12]-\\d\\d \"غير معروف\"$",
+      "after": "المنشورات",
+      "why": "Each post stands as a row by its day without the year while it is this one, 3 Nov and 5 Nov among them, with what it reached at the end of the row; who was not known stands once."
+    },
+    {
+      "page": "^ChannelScreen$",
+      "what": "^(غير راضٍ # وراضٍ #|راضٍ # وغير راضٍ #)$",
+      "after": "ما يكتبه الناس",
+      "why": "Satisfied and not satisfied are two shares of one band with their words and figures beside it, the larger first, where a sentence joined them."
+    },
+    {
+      "page": "^ChannelScreen$",
+      "what": "^\"(وتيرة النشر|إلى جانب المنافسين|ما يكتبه الناس)\" \\(button\\)$",
+      "why": "How often is posted leads the page now; Competitors is pressed beside Posts, and what people write stands in Our statistics with the comments it was read from."
+    },
+    {
+      "page": "^ChannelScreen$",
+      "what": "^\"خط الأرز إنستغرام غير موجود تعذرت قراءتها",
+      "why": "Name, network, state and why the channel could not be read were one card to be held; they are the piece that leads, with Look now in it, and each text can be taken down there."
+    },
+    {
+      "page": "^MarketScreen$",
+      "what": "^(2026 \"Example Bureau of Numbers\"|Shops that sell the same kind of serum online|From our store to a pharmacy in Muscat|Looked up by hand، شوهد في #|Owner، شوهد في #|Offer of a carrier \\(example\\)، شوهد في #)$",
+      "why": "What a number counts, its period and the day it was seen come to the head of the piece when the number is pressed; the sign beside its name says that it can be, and its source stands under it without a press."
+    },
+    {
+      "page": "^MarketScreen$",
+      "what": "^(القنوات|الطلب)، Owner، شوهد في #$",
+      "why": "A note in words says its topic, who said it, that a person stated it, and the day it was seen, in one line under the note."
+    },
+    {
+      "page": "^MarketScreen$",
+      "what": "^2026-12-04 \"عُمان النسخة\"$",
+      "why": "The day of a paper on going in stands on its row after its state and version, 4 Dec, without the running year."
+    },
+    {
+      "page": "^MarketScreen$",
+      "what": "^عدد السكان في عُمان كما ورد في عرض\\.$",
+      "after": "ما يستند إليه",
+      "why": "The size of the market is read first now and What it rests on opens for it; with a press on the population the same sheet opens for the population."
+    },
+    {
+      "page": "^MarketScreen$",
+      "what": "^الرقم المعروض$",
+      "why": "The choice of the number to show over the years gave way to the numbers themselves: the pressed one leads and its years are drawn under it."
+    },
+    {
+      "page": "^MarketScreen$",
+      "what": "^\"على مر السنوات لكل مصدر رسم خاص به\\. الرقم المعروض (أيام التوصيل|كلفة الدخول)",
+      "why": "The list that chose whose years to show is gone with its card: a press on days of delivery or cost of going in asks for the years of that number."
+    },
+    {
+      "page": "^MarketScreen$",
+      "what": "^(عوامل التصفية|\"تطبيق\" \\(button\\))$",
+      "after": "عوامل التصفية",
+      "why": "What was heard there is narrowed by a pill of its topic that applies with the choice, so no sheet of filters with Apply opens."
+    },
+    {
+      "page": "^MarketScreen$",
+      "what": "^\"عُمان جديد على الشركة متابَع سبب وجوده في القائمة",
+      "why": "The card of the market itself was pressed as a link; its name and standing open the lead, and why it is on the list stands in About this market."
+    },
+    {
+      "page": "^MarketScreen$",
+      "what": "^\"يتبع عُمان بلد\" \\(button\\)$",
+      "why": "On the page of a market within another the row names Oman first and then that it belongs to it, and leads there as before."
+    },
+    {
+      "page": "^MarketScreen$",
+      "what": "^\"\" \\(text\\)$",
+      "why": "Not a box to write in but the address of the source, held to be taken down; it stands under the number it belongs to."
+    },
+    {
+      "page": "^PartnerScreen$",
+      "what": "^(المستندات|\"المستندات\" \\(text\\))$",
+      "why": "Documents was the name of the register of papers, which the walk took for a box; the name opens the fold that holds the papers, and nothing could be written in it before either."
+    },
+    {
+      "page": "^ChannelScreen$",
+      "what": "^\"(عوامل التصفية|تطبيق|إلغاء|مسح)\" \\(button\\)$",
+      "after": "المنشورات",
+      "why": "Form and topic of a post are a pill each over the posts that applies with the choice and carries the cross that clears it, so their common sheet is no more."
+    },
+    {
+      "page": "^ChannelScreen$",
+      "what": "^\"\" \\(text\\)$",
+      "why": "Not a box to write in but the address of the channel or of a post, held to be taken down; it stands with the thing it belongs to."
+    },
+    {
+      "page": "^MarketScreen$",
+      "what": "^أحدث رقم من كل نوع مع مصدره\\. وعند اختلاف مصدرين يظهر الرقمان\\.$",
+      "why": "Seen on a suggested market without any number (the United Arab Emirates), where Known in numbers says that none is written down yet; the sentence stands under the numbers wherever there are some, and a test holds it there."
     }
   ]
 }

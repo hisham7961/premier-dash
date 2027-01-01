@@ -1335,6 +1335,34 @@ void main() {
     expect(page.lines.where((line) => line.contains('In the books: Combination')).length, 1);
   });
 
+  testWidgets('what the books call most products is said once, and the others say theirs', (
+    tester,
+  ) async {
+    Json sold(int id, String? type) => {
+      ..._sold(null),
+      'product_id': id,
+      'name': 'Product $id',
+      'books_type': type,
+    };
+    Future<List<String>> lines(List<Json> rows) async =>
+        (await _open(tester, _soldPage, {'$_crossings/classifications': _kinds(rows)})).lines;
+
+    final most = await lines([sold(1, 'combo'), sold(2, 'combo'), sold(3, 'service')]);
+    expect(
+      most
+          .where((line) => line.contains('In the books: Combination, where nothing else is said.'))
+          .length,
+      1,
+    );
+    // The one on the signal, the one that differs, and what holds for the others.
+    expect(most.where((line) => line.contains('In the books:')).length, 3);
+
+    // Where the books say nothing of one of them, no row is left to be taken for the usual one.
+    final unsaid = await lines([sold(1, 'combo'), sold(2, 'combo'), sold(3, null)]);
+    expect(unsaid.any((line) => line.contains('where nothing else is said')), isFalse);
+    expect(unsaid.where((line) => line.contains('In the books: Combination')).length, 3);
+  });
+
   // ─── Who is there ───
 
   testWidgets('a rule indicates exposure and never says that there is an establishment', (
@@ -1998,12 +2026,12 @@ void main() {
       'Second Trading FZ',
       'Result tested',
       '22.5%',
+      'Range found',
       'A draft',
       'Version 1. Drawn up by Owner on 20 Dec 2026.',
       'Resale price',
       'Side tested',
       'Not stated',
-      '18% to 26%',
       'Conclusion',
       'Not stated',
       'Sold',
@@ -2013,6 +2041,8 @@ void main() {
       'A file for related prices',
       'A file is required',
     ]);
+    // The range is drawn under the result, and told to whoever hears the page.
+    expect(find.bySemanticsLabel(RegExp('18%.*26%', dotAll: true)), findsOneWidget);
   });
 
   // Whoever typed the name of an agreement often named the other side in it.
@@ -2083,6 +2113,42 @@ void main() {
       'Nothing of this kind was recorded with this party in the period.',
       '2 transactions of companies you cannot open are left out.',
     ]);
+  });
+
+  testWidgets('a file that has moved is read afresh from the piece that asks for a hand', (
+    tester,
+  ) async {
+    final page = await _open(tester, _filePage, {
+      '$_files/21': _wholeFile({'has_drifted': true}),
+      'PATCH $_files/21': _wholeFile(),
+    });
+    expect(find.widgetWithText(FilledButton, 'Change the argument'), findsOneWidget);
+    expect(page.says('Ask for approval'), isTrue);
+
+    await page.tap('Change the argument', first: true);
+    await page.tap('Save');
+    expect(_written(page).single.first, 'PATCH $_files/21');
+  });
+
+  testWidgets('what nobody stated of a range is a gap in the argument', (tester) async {
+    final page = await _open(tester, _filePage, {
+      '$_files/21': _wholeFile({'tested_result': null}),
+    });
+    _inOrder(page, ['Result tested', 'Not stated', 'The argument', '18% to 26%']);
+  });
+
+  testWidgets('files of the same days say them once', (tester) async {
+    final page = await _open(tester, _filesPage, {
+      _files: _of([
+        for (var id = 21; id < 25; id++) _file({'id': id}),
+        _file({'id': 25, 'period_from': '2026-07-01', 'period_to': '2026-09-30'}),
+      ]),
+    });
+    int times(String words) => page.lines.where((line) => line.contains(words)).length;
+
+    expect(page.says('Period: 1 Oct 2026 – 31 Dec 2026, where nothing else is said.'), isTrue);
+    expect(times('1 Oct 2026'), 2, reason: 'on the first draft, and once over the others');
+    expect(times('1 Jul 2026'), 1);
   });
 
   testWidgets('a file is approved by the number of its own approval, and its argument goes whole', (

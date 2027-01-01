@@ -12,24 +12,22 @@ import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/money.dart' show Decimal;
 import '../../data/account_sync_repository.dart';
 import '../../l10n/strings.dart';
-import '../../models/compliance.dart' show Signal;
 import '../../models/json.dart';
 import '../../models/odoo_admin.dart';
 import '../../models/papers.dart';
 import '../../state/app_state.dart';
-import '../../theme/app_theme.dart';
-import '../kit/head.dart';
+import '../kit/kit.dart';
 import '../widgets/primitives.dart';
 import '../widgets/states.dart';
 import 'account_pieces.dart';
 import 'comparison_screen.dart';
 import 'invoice_lines.dart';
 import 'legal/act_sheet.dart';
-import 'legal/compliance_pieces.dart'
-    show FactRow, FirstFew, LinkLine, RowTile, RowsCard, StateChip;
 import 'odoo_accounts_screen.dart';
+import 'settings_pieces.dart' show Lamp, Lamps;
 
 class AccountSyncScreen extends StatefulWidget {
   const AccountSyncScreen({super.key, required this.auth, this.accountId});
@@ -91,124 +89,238 @@ class _AccountSyncScreenState extends State<AccountSyncScreen> with Acts {
     appBar: HeadBar(title: ScreenTitle(Strings.of(context)('nav.synchronisation'))),
     body: SectionedPage(
       key: _page,
-      child: AsyncSection<Json>(key: ValueKey(_account), load: _load, rows: 6, builder: _answer),
+      child: AsyncSection<Json>(
+        key: ValueKey(_account),
+        load: _load,
+        rows: 6,
+        panel: true,
+        builder: _answer,
+      ),
     ),
   );
 
   Widget _answer(BuildContext context, Json answer) {
     final data = mapOf(answer['data']);
     final account = mapOf(data['connection']);
+    final id = idOf(account['id']);
     final accounts = rowsOf(data['accounts']);
-    final blocking = mapOrNull(data['blocking']);
     final first = mapOf(data['first_reading']);
     final steps = rowsOf(data['steps']);
     final running = mapOrNull(data['active_run']);
+    final last = mapOrNull(data['last_run']);
+
+    Widget lead(Cuts? grip) => _onTime(data, steps, id, grip, reading: running != null);
+    Widget stand(Cuts? grip) => _standing(data, account, id, grip);
+
+    // What is under way or wrong stands before the list, and what is looked up once a month behind it.
+    final news = [
+      if (running != null) _run(running, now: true),
+      ?_first(first),
+      ?_failing(steps, besides: {for (final one in rowsOf(first['missing'])) one['dataset']}),
+    ];
+    final rest = [
+      if (running == null && last != null) _run(last, now: false),
+      InvoiceLines(auth: widget.auth, account: id),
+      RowPanel(
+        children: [
+          EntryRow(
+            lead: const SignMark(Signs.scale),
+            name: Strings.of(context)('reconciliation.title'),
+            about: Strings.of(context)('reconciliation.subtitle'),
+            goesOn: true,
+            onTap: () =>
+                openPage<void>(context, ComparisonScreen(auth: widget.auth, accountId: id)),
+          ),
+        ],
+      ),
+    ];
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: Space.two,
       children: [
-        if (accounts.length > 1)
-          AccountChoice(accounts: accounts, chosen: idOf(account['id']), onChosen: _choose),
-        if (blocking != null) _blocked(blocking, idOf(account['id'])),
-        _about(account, data, reading: running != null),
-        ?_first(first),
-        ?_failing(steps, besides: {for (final one in rowsOf(first['missing'])) one['dataset']}),
-        if (running ?? mapOrNull(data['last_run']) case final run?) _run(run, now: running != null),
-        InvoiceLines(auth: widget.auth, account: idOf(account['id'])),
-        if (steps.isNotEmpty) _sets(steps),
-        SectionCard(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-          child: LinkLine(
-            Strings.of(context)('reconciliation.title'),
-            () => openPage<void>(
-              context,
-              ComparisonScreen(auth: widget.auth, accountId: idOf(account['id'])),
-            ),
-            below: Text(
-              Strings.of(context)('reconciliation.subtitle'),
-              style: Theme.of(context).textTheme.bodySmall,
-            ),
-          ),
-        ),
-      ],
-    );
-  }
-
-  /// Nothing is read until this is done, by hand or on schedule, and the rest follows from it.
-  Widget _blocked(Json blocking, int account) {
-    final strings = Strings.of(context);
-
-    return NoteBox(
-      tone: Urgency.warning,
-      title: strings('odoo.diagnosis.blocked'),
-      lines: [
-        saidBoth(strings, blocking['reason_text']),
-        '${strings('odoo.diagnosis.nextStep')}: ${saidBoth(strings, blocking['step_title'])}',
-        _w('setupOnTheWeb'),
-      ],
-      action: mayManageAccounts(widget.auth.user)
-          ? LinkLine(
-              _w('openAccount'),
-              () => openPage<void>(
-                context,
-                OdooAccountsScreen(auth: widget.auth, requestedAccountId: account),
-              ),
-            )
-          : null,
-    );
-  }
-
-  // ─── The account ───
-
-  Widget _about(Json account, Json data, {required bool reading}) {
-    final strings = Strings.of(context);
-    final colors = PremierColors.of(context);
-    final days = (account['api_key_days_remaining'] as num?)?.toInt();
-    final id = idOf(account['id']);
-
-    return SectionCard(
-      title: isolated('${account['name']}'),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Wrap(
-            spacing: 8,
-            runSpacing: 6,
-            children: [
-              AccountHealthChip(account['health_state'] as String?),
-              if (account['is_demo'] == true)
-                StatusChip(strings('odoo.demo'), tone: colors.warning),
-              if (account['is_active'] == false) StatusChip(strings('odoo.disabled')),
-            ],
-          ),
-          const SizedBox(height: 10),
-          AccountHealthNote(OdooAccountHealth.from(mapOf(account['health']))),
-          const SizedBox(height: 4),
-          FactRow(
-            _w('lastSync'),
-            value: switch (data['last_successful_sync_at']) {
-              null => _w('neverSync'),
-              final then => _at(then),
-            },
-            quiet: data['last_successful_sync_at'] == null,
-          ),
-          if (days != null)
-            FactRow(
-              strings('odoo.key'),
-              value: days < 0 ? strings('odoo.keyExpired') : strings.plural('odoo.keyDays', days),
-            ),
-          if (widget.auth.user?.can('admin.run_sync') ?? false) ...[
-            const SizedBox(height: 8),
-            OutlinedButton(
-              onPressed: busy || reading ? null : () => _readNow(id),
-              child: Text(_w('readNow'), textAlign: TextAlign.center),
-            ),
-            const SizedBox(height: 4),
-            Text(_w('readNowHint'), style: Theme.of(context).textTheme.bodySmall),
-            if (refusals.isNotEmpty) ...[const SizedBox(height: 10), RefusalNote(refusals)],
+        if (accounts.length > 1) AccountChoice(accounts: accounts, chosen: id, onChosen: _choose),
+        if (MediaQuery.sizeOf(context).width >= Sides.window)
+          Sides([
+            lead(null),
+            Aside(stand(null)),
+            ...news,
+            if (steps.isNotEmpty) _sets(steps),
+            for (final one in rest) Aside(one),
+          ])
+        else ...[
+          if (Gripping.isFor(context))
+            Gripping(above: lead, below: stand)
+          else ...[
+            lead(null),
+            stand(null),
           ],
+          ...news,
+          if (steps.isNotEmpty) _sets(steps),
+          ...rest,
         ],
+      ],
+    );
+  }
+
+  /// How many data sets came within their time, one lamp for each of them, and the press that fetches what Odoo
+  /// changed since.
+  Widget _onTime(Json data, List<Json> steps, int id, Cuts? grip, {required bool reading}) {
+    final formats = formatsOf(context);
+    int of(String state) => steps.where((step) => step['state'] == state).length;
+    final mayRead = widget.auth.user?.can('admin.run_sync') ?? false;
+
+    return Tile(
+      rank: Rank.lead,
+      grip: grip,
+      title: _w('sets'),
+      child: Builder(
+        builder: (context) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (steps.isNotEmpty) ...[
+              MergeSemantics(
+                child: Wrap(
+                  spacing: Space.three,
+                  crossAxisAlignment: WrapCrossAlignment.end,
+                  children: [
+                    Digits(Decimal.tryParse(of('fresh')), style: FigureSize.lead.style(context)),
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: Space.two),
+                      child: Text(
+                        _w('onTimeOf', {'n': isolated(formats.count(steps.length))}),
+                        style: context.type.titleSmall,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: Space.three),
+              Lamps(
+                [
+                  for (final step in steps)
+                    switch (step['state']) {
+                      'fresh' => Lamp.lit,
+                      'stale' => Lamp.half,
+                      'failing' => Lamp.refused,
+                      _ => Lamp.out,
+                    },
+                ],
+                hue: (hues) => hues.teal,
+                half: (hues) => hues.amber,
+              ),
+              const SizedBox(height: Space.three),
+            ],
+            Text(switch (data['last_successful_sync_at']) {
+              null => _w('neverSync'),
+              final then => '${_w('lastSync')}: ${_at(then)}',
+            }, style: context.type.bodySmall),
+            if (mayRead) ...[
+              const SizedBox(height: Space.four),
+              Act(
+                _w('readNow'),
+                // Refused while a step stands in the way, and one is under way already: it is there, and not what comes next.
+                kind: data['blocking'] == null && !reading ? ActKind.main : ActKind.usual,
+                sign: Signs.sync,
+                isWide: true,
+                isUnderWay: busy || reading,
+                onPressed: busy || reading ? null : () => _readNow(id),
+              ),
+              if (refusals.isNotEmpty) ...[
+                const SizedBox(height: Space.three),
+                RefusalNote(refusals),
+              ],
+            ],
+            const SizedBox(height: Space.three),
+            AboveGrip(
+              grip,
+              child: mayRead
+                  ? Text(_w('readNowHint'), style: context.type.bodySmall)
+                  : const SizedBox.shrink(),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  /// How the account stands. Nothing is read until the step in the way is done, by hand or on schedule: it goes before
+  /// everything else that is known of it.
+  Widget _standing(Json data, Json account, int id, Cuts? grip) {
+    final strings = Strings.of(context);
+    final blocking = mapOrNull(data['blocking']);
+    final health = OdooAccountHealth.from(mapOf(account['health']));
+    final state = account['health_state'] as String? ?? 'unknown';
+    final isOff = account['is_active'] == false;
+    final isDemo = account['is_demo'] == true;
+    final days = (account['api_key_days_remaining'] as num?)?.toInt();
+    final met = saidBoth(strings, health.title);
+    final leads = blocking != null
+        ? strings('odoo.diagnosis.blocked')
+        : met.isNotEmpty
+        ? met
+        : isOff
+        ? strings('odoo.disabled')
+        : strings.or('odoo.states.$state', state);
+
+    return Tile(
+      grip: grip,
+      block: (hues) => blocking != null || state == 'failing' || (days != null && days < 0)
+          ? hues.coral
+          : isOff
+          ? hues.mute
+          : state == 'degraded' || isDemo
+          ? hues.amber
+          : state == 'healthy'
+          ? hues.teal
+          : hues.aqua,
+      child: Builder(
+        builder: (context) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: Space.two,
+          children: [
+            BesideGrip(
+              grip,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  NameText(named(account['name']), style: context.type.titleSmall),
+                  Text(leads, style: FigureSize.head.words(context)),
+                ],
+              ),
+            ),
+            if (isDemo) Text(strings('odoo.demo'), style: context.type.titleSmall),
+            if (isOff && leads != strings('odoo.disabled'))
+              Text(strings('odoo.disabled'), style: context.type.titleSmall),
+            if (blocking != null) ...[
+              Text(
+                '${strings('odoo.diagnosis.nextStep')}: ${saidBoth(strings, blocking['step_title'])}',
+                style: context.type.titleSmall,
+              ),
+              Text(saidBoth(strings, blocking['reason_text']), style: context.type.bodyMedium),
+              Text(_w('setupOnTheWeb'), style: context.type.bodySmall),
+            ],
+            AccountHealthNote(health, isTitleSaid: blocking == null),
+            if (days != null)
+              Text(
+                '${strings('odoo.key')}: ${days < 0 ? strings('odoo.keyExpired') : strings.plural('odoo.keyDays', days)}',
+                style: context.type.bodySmall,
+              ),
+            if (blocking != null && mayManageAccounts(widget.auth.user))
+              Padding(
+                padding: const EdgeInsets.only(top: Space.two),
+                child: Act(
+                  _w('openAccount'),
+                  sign: Signs.link,
+                  isWide: true,
+                  onPressed: () => openPage<void>(
+                    context,
+                    OdooAccountsScreen(auth: widget.auth, requestedAccountId: id),
+                  ),
+                ),
+              ),
+          ],
+        ),
       ),
     );
   }
@@ -223,7 +335,6 @@ class _AccountSyncScreenState extends State<AccountSyncScreen> with Acts {
 
     final strings = Strings.of(context);
     final formats = formatsOf(context);
-    final text = Theme.of(context).textTheme;
     final underWay = first['state'] == 'under_way';
     final (arrived, datasets) = (first['arrived'] as num? ?? 0, first['datasets'] as num? ?? 0);
     // What does not come by waiting for it, and what failed at least once and may still come.
@@ -236,9 +347,9 @@ class _AccountSyncScreenState extends State<AccountSyncScreen> with Acts {
       for (final alert in rowsOf(first['waiting_alerts'])) nameOf(strings, alert) ?? '',
     ];
 
-    return RowsCard(
+    return RowPanel(
       title: _w('first.title'),
-      note: switch (first['state']) {
+      about: switch (first['state']) {
         'not_begun' => _w('first.notBegun'),
         'under_way' => _w('first.underWay', {
           'arrived': isolated(formats.count(arrived)),
@@ -248,24 +359,42 @@ class _AccountSyncScreenState extends State<AccountSyncScreen> with Acts {
           'date': isolated(formats.date(first['ended_at'] as String?)),
         }),
       },
-      head: [
-        if (underWay) ProgressBar(percent: datasets == 0 ? 0 : arrived * 100 / datasets, height: 6),
-        if (underWay && toCome.isNotEmpty)
-          ProseText(_w('first.toCome', {'names': formats.list(toCome)}), style: text.bodySmall),
-      ],
-      rows: [
+      children: [
+        if (underWay)
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: Space.two),
+            child: InHue(
+              (hues) => hues.teal,
+              child: Bullet(value: arrived.toDouble(), of: datasets == 0 ? 1 : datasets.toDouble()),
+            ),
+          ),
         for (final cause in _causes(missing.where((one) => !comes(one)), why: 'reason'))
           _Cause(cause, chip: _w('first.${cause.state}'), danger: cause.state != 'on_its_way'),
-      ],
-      foot: [
-        if (alerts.isNotEmpty) ...[
-          Text(_w('first.waiting'), style: text.titleSmall),
-          ProseText(formats.list(alerts), style: text.bodyMedium),
-          ProseText(
-            _w(first['state'] == 'ended' ? 'first.waitingWithout' : 'first.waitingWhy'),
-            style: text.bodySmall,
+        if (underWay && toCome.isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: Space.two),
+            child: Text(
+              _w('first.toCome', {'names': formats.list(toCome)}),
+              style: context.type.bodySmall,
+            ),
           ),
-        ],
+        if (alerts.isNotEmpty)
+          FoldRow(
+            lead: const SignMark(Signs.bell),
+            name: _w('first.waiting'),
+            figureText: formats.count(alerts.length),
+            within: (context) => Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: Space.two,
+              children: [
+                Text(formats.list(alerts), style: context.type.bodyMedium),
+                Text(
+                  _w(first['state'] == 'ended' ? 'first.waitingWithout' : 'first.waitingWhy'),
+                  style: context.type.bodySmall,
+                ),
+              ],
+            ),
+          ),
       ],
     );
   }
@@ -284,9 +413,9 @@ class _AccountSyncScreenState extends State<AccountSyncScreen> with Acts {
 
     return causes.isEmpty
         ? null
-        : RowsCard(
+        : RowPanel(
             title: _w('failing'),
-            rows: [
+            children: [
               for (final cause in causes)
                 _Cause(
                   cause,
@@ -301,9 +430,7 @@ class _AccountSyncScreenState extends State<AccountSyncScreen> with Acts {
 
   Widget _run(Json run, {required bool now}) {
     final strings = Strings.of(context);
-    final colors = PremierColors.of(context);
     final formats = formatsOf(context);
-    final small = Theme.of(context).textTheme.bodySmall;
     final total = (run['steps_total'] as num?)?.toInt() ?? 0;
     final failed = (run['steps_failed'] as num?)?.toInt() ?? 0;
     final done = (run['steps_done'] as num?)?.toInt() ?? 0;
@@ -312,54 +439,58 @@ class _AccountSyncScreenState extends State<AccountSyncScreen> with Acts {
     final blocked = run['blocked_by_step'] != null;
     String number(num n) => isolated(formats.count(n));
 
-    return SectionCard(
-      title: _w(now ? 'run.now' : 'run.last'),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: 8,
-        children: [
-          Wrap(
-            spacing: 8,
-            runSpacing: 6,
+    return RowPanel(
+      children: [
+        FoldRow(
+          isOpen: now,
+          lead: const SignMark(Signs.history),
+          name: _w(now ? 'run.now' : 'run.last'),
+          about: (run['finished_at'] ?? run['started_at']) == null
+              ? null
+              : _at(run['finished_at'] ?? run['started_at']),
+          state: NewsMark(
+            strings.or('accountSync.runState.${run['status']}', '${run['status']}'),
+            news: switch (run['status']) {
+              'succeeded' => News.good,
+              'partial' => News.watch,
+              'failed' || 'abandoned' => News.critical,
+              _ => News.calm,
+            },
+            isQuiet: run['status'] == 'succeeded',
+          ),
+          // Out of those that succeeded: one that failed was dealt with, and nothing came of it.
+          beneath: blocked || total == 0
+              ? null
+              : InHue(
+                  (hues) => failed > 0 ? hues.amber : hues.teal,
+                  child: Bullet(value: succeeded.toDouble(), of: total.toDouble()),
+                ),
+          within: (context) => Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: Space.two,
             children: [
-              StatusChip(strings.or('accountSync.mode.${run['mode']}', '${run['mode']}')),
-              StateChip(
-                strings.or('accountSync.runState.${run['status']}', '${run['status']}'),
-                switch (run['status']) {
-                  'succeeded' => Signal.positive,
-                  'running' => Signal.info,
-                  'partial' => Signal.warning,
-                  'failed' || 'abandoned' => Signal.danger,
-                  _ => Signal.none,
-                },
+              Text(
+                strings.or('accountSync.mode.${run['mode']}', '${run['mode']}'),
+                style: context.type.titleSmall,
               ),
+              if (blocked)
+                Text(saidBoth(strings, run['blocked_reason_text']), style: context.type.bodyMedium)
+              else ...[
+                Text(
+                  formats.facts([
+                    _w('run.steps', {'done': number(done), 'total': number(total)}),
+                    if (failed > 0) _w('run.failed', {'n': number(failed)}),
+                  ]),
+                  style: context.type.bodyMedium,
+                ),
+                if (saidBoth(strings, run['current_step_name']) case final name
+                    when now && name.isNotEmpty)
+                  Text('${_w('run.current')}: $name', style: context.type.bodyMedium),
+              ],
             ],
           ),
-          if (blocked)
-            ProseText(saidBoth(strings, run['blocked_reason_text']), style: small)
-          else ...[
-            if (total > 0)
-              ProgressBar(
-                // Out of those that succeeded: one that failed was dealt with, and nothing came of it.
-                percent: succeeded * 100 / total,
-                tone: failed > 0 ? colors.warning : null,
-                height: 6,
-              ),
-            ProseText(
-              formats.facts([
-                _w('run.steps', {'done': number(done), 'total': number(total)}),
-                if (failed > 0) _w('run.failed', {'n': number(failed)}),
-              ]),
-              style: small,
-            ),
-            if (saidBoth(strings, run['current_step_name']) case final name
-                when now && name.isNotEmpty)
-              ProseText('${_w('run.current')}: $name', style: small),
-          ],
-          if ((run['finished_at'] ?? run['started_at']) case final then?)
-            Text(_at(then), style: small?.copyWith(color: colors.muted)),
-        ],
-      ),
+        ),
+      ],
     );
   }
 
@@ -367,39 +498,64 @@ class _AccountSyncScreenState extends State<AccountSyncScreen> with Acts {
 
   static const _states = ['failing', 'never_synced', 'stale', 'fresh'];
 
+  /// The data sets by how they stand, what wants attention first. A state is said once over its rows, and so is the
+  /// moment all of them came; a row says its own only where it differs.
   Widget _sets(List<Json> steps) {
     final strings = Strings.of(context);
-    // What wants attention first, and those that came as they should behind it.
-    final sorted = [
+    final groups = [
       for (final state in _states)
-        for (final step in steps)
-          if (step['state'] == state) step,
+        (
+          state,
+          [
+            for (final step in steps)
+              if (step['state'] == state) step,
+          ],
+        ),
     ];
-    final late = sorted.where((step) => step['state'] != 'fresh').length;
 
-    return FirstFew(
-      count: sorted.length,
-      most: late.clamp(4, 12),
-      builder: (context, shown, more) => RowsCard(
-        title: _w('sets'),
-        rows: [
-          for (final step in sorted.take(shown))
-            RowTile(
-              title: saidBoth(strings, step['name']),
-              figure: StateChip(_w('state.${step['state']}'), switch (step['state']) {
-                'failing' => Signal.danger,
-                'stale' => Signal.warning,
-                'fresh' => Signal.positive,
-                _ => Signal.none,
-              }),
-              lines: [
-                if (step['last_success_at'] case final then?)
-                  _w('lastSuccess', {'when': _at(then)}),
-              ],
-            ),
-        ],
-        foot: more,
-      ),
+    return RowPanel(
+      title: _w('byState'),
+      children: [
+        for (final (state, rows) in groups)
+          if (rows.isNotEmpty)
+            () {
+              final moments = {for (final one in rows) '${one['last_success_at'] ?? ''}'};
+              final together = moments.length == 1 && moments.first.isNotEmpty
+                  ? _w('lastSuccess', {'when': _at(moments.first)})
+                  : null;
+
+              return FoldRow(
+                key: ValueKey(state),
+                isOpen: state == 'failing',
+                lead: SignMark(
+                  switch (state) {
+                    'failing' => Signs.alert,
+                    'stale' => Signs.hourglass,
+                    'fresh' => Signs.check,
+                    _ => Signs.help,
+                  },
+                  hue: switch (state) {
+                    'failing' => (hues) => hues.coral,
+                    'stale' => (hues) => hues.amber,
+                    'fresh' => (hues) => hues.teal,
+                    _ => null,
+                  },
+                ),
+                name: _w('state.$state'),
+                about: together,
+                figure: Digits(Decimal.tryParse(rows.length)),
+                within: (context) => ShortList([
+                  for (final one in rows)
+                    EntryRow(
+                      name: saidBoth(strings, one['name']),
+                      about: together != null || one['last_success_at'] == null
+                          ? null
+                          : _w('lastSuccess', {'when': _at(one['last_success_at'])}),
+                    ),
+                ], first: 8),
+              );
+            }(),
+      ],
     );
   }
 }
@@ -435,10 +591,13 @@ class _Cause extends StatelessWidget {
         .list([for (final one in cause.sets) saidBoth(strings, one['name'])]);
     final what = saidBoth(strings, cause.why['title']);
 
-    return RowTile(
-      title: what.isEmpty ? names : what,
-      chips: [StateChip(chip, danger ? Signal.danger : Signal.warning)],
-      lines: [saidBoth(strings, cause.why['fix']), if (what.isNotEmpty) names],
+    return EntryRow(
+      name: what.isEmpty ? names : what,
+      about: [
+        saidBoth(strings, cause.why['fix']),
+        if (what.isNotEmpty) names,
+      ].where((line) => line.isNotEmpty).join('\n'),
+      state: NewsMark(chip, news: danger ? News.critical : News.watch),
     );
   }
 }

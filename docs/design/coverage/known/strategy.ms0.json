@@ -731,7 +731,7 @@
     },
     {
       "page": "^strategy/office/TowerScreen$",
-      "what": "^(4|0) \"(لم يظهر أي تغيير مهم|No change worth knowing)|^1 \"خيارات تنتظر قراراً|^(100%|0%) \"of what counts|^2 \"بيانات متعارضة|^2026-12-27 \"صافي المبيعات",
+      "what": "^(4|0) \"(لم يظهر أي تغيير مهم|No change worth knowing)|^1 \"(خيارات تنتظر قراراً|Options that wait for a decision)|^0 \"Changes outside\"$|^(100%|0%) \"of what counts|^2 \"بيانات متعارضة|^2026-12-27 \"صافي المبيعات",
       "why": "A matter says its figure and its day once, in its pile; before it said them in the list and once more in the list that was shown whole."
     },
     {
@@ -1755,7 +1755,7 @@
     },
     {
       "page": "^strategy/board/DecisionsScreen$",
-      "what": "^\"[^\"]*( (مرتفع|حرج|متوسط|High|Critical|Medium)( |$)|، بنقص 16|, down 16|15:00 (بالتوقيت|UTC)|7\\.250 KWD|ينتظر جوابك: |waits for your answer: |لم يكتب أحد الخيارات بعد: |مهمة لم تُسند إلى أحد: راقب|Next step is due: A shop|the Gulf |دول الخليج (يقدّم عرضاً على Mars|أعلن عن توسّع: A sec))[^\"]*\" is \"[^\"]*(، |, |\\.\\.\\.|…)",
+      "what": "^\"[^\"]*( (مرتفع|حرج|متوسط|High|Critical|Medium)( |$)|، بنقص 16|, down 16|15:00 (بالتوقيت|UTC)|7\\.250 KWD|ينتظر جوابك: |waits for your answer: |لم يكتب أحد الخيارات بعد: |مهمة لم تُسند إلى أحد: راقب|Nobody holds this work: راقب|Next step is due: A shop|the Gulf |دول الخليج (يقدّم عرضاً على Mars|أعلن عن توسّع: A sec))[^\"]*\" is \"[^\"]*(، |, |\\.\\.\\.|…)",
       "why": "A matter of the list is one row that opens: its name, and under it on one line with commas how grave it is, what it is and since when it waits; what to do and whom it is open to stand in the open row."
     },
     {
@@ -1836,7 +1836,7 @@
     },
     {
       "page": "^strategy/board/DecisionScreen$",
-      "what": "^(المال|احتماله وأثره|How likely, how grave|لم يُذكر أي هدف|None was named|The rent goes up \\((الاحتمال|likely): .*)$|^\\d \"How likely how grave\"",
+      "what": "^(المال|Money|احتماله وأثره|How likely, how grave|لم يُذكر أي هدف|None was named|The rent goes up \\((الاحتمال|likely): .*)$|^\\d \"How likely how grave\"",
       "why": "An option opens to its account: the money as its cases in figures, what can go wrong with how likely and how grave it is beside its name, and what nobody named in one line at the end; option A counter inside a pharmacy was opened."
     },
     {
@@ -2246,7 +2246,7 @@
       "page": "^BriefingsScreen$",
       "what": "^\"(لم يستجب أحد بعد: |أمر في شركة )شركة خط الأرز لتجارة المستلزمات الطبية ذ\\.م\\.م .*\" is \"",
       "after": "ما أُرسل إليّ",
-      "why": "A critical message is called by what happened and no longer by the company twice; its row opens to the whole message with Open under it."
+      "why": "A critical message is called by what happened, and the line under it says in the words of the server whether it needs the reader now or nobody has answered yet; its row opens to Open."
     },
     {
       "page": "^strategy/office/TowerScreen$",
@@ -2279,7 +2279,7 @@
     {
       "page": "^BriefingsScreen$",
       "what": "^2026-12-(26|27|28|30) \"(متأخر Pharmacies there that ordered|عُمان تغيّرت المتطلبات القانونية|الكويت تغيّرت المتطلبات القانونية|تغيّر ما يقوله ملف الشركة|في old cedarline example|الإيراد منخفض|يُتوقع نفاد النقد بحلول|The serum of Tirazel|لم يشترِ Delta Care Pharmacy)|^37\\.8% \"الإيراد منخفض\"$|^2027-01-01 \"يُتوقع نفاد النقد بحلول\"$",
-      "why": "A critical message stood with what happened as its title and once more in its text; its row says it once, with its day, and the whole message lies in the row."
+      "why": "A critical message stood with what happened as its title and once more in its text; its row says it once as its name, with why it was sent and its day under it."
     },
     {
       "page": "^BriefingsScreen$",
@@ -2524,8 +2524,8 @@
     },
     {
       "page": "^BriefingScreen$",
-      "what": "^(16:51|2026-12-31|2026-12-30) \"(كُتب في|Written|عن|About)",
-      "why": "When the brief was written, by schedule and in which version, and the day it is about stand once, in the fold What the brief rests on and in the piece that leads; the old page said them over each of its parts."
+      "what": "^(16:51|23:17|2026-12-28|2026-12-31|2026-12-30) \"(كُتب في|Written|عن|About)",
+      "why": "When the brief was written, by schedule and in which version, and the day it is about stand once: the day over the points of the brief, the rest in the fold What it was written from, at the foot of the page; the old page said them over each of its parts."
     },
     {
       "page": "^BriefingsScreen$",
@@ -2712,17 +2712,17 @@
     },
     {
       "page": "^InitiativesScreen$",
-      "what": "^من # إلى # ، Owner(، عُمان)?$",
+      "what": "^(من # إلى # ، Owner(، عُمان)?|From # to # , Owner(, Oman)?)$",
       "why": "From when to when, who has the work and in which country: who has it and until when stand in the row, its first and last day and the country in the row once it is opened."
     },
     {
       "page": "^InitiativesScreen$",
-      "what": "^\"المراحل \\([12]\\)\" \\(button\\)$|^2 \"المراحل\" stands under another name: \"الأربعاء\"$",
+      "what": "^\"(المراحل|Milestones) \\([12]\\)\" \\(button\\)$|^2 \"(المراحل\" stands under another name: \"الأربعاء|Milestones\" stands under another name: \"Wednesday)\"$",
       "why": "The stages of a work are the points on its bar in the drawing, and all of them with day and state stand under Stages in its opened row; they need no fold of their own."
     },
     {
       "page": "^InitiativesScreen$",
-      "what": "^\"فتح الخطة\" \\(link\\)$|^the link to /strategy/plans/PlanScreen was called \"فتح الخطة\" and is \"افتح: ⁨Grow at home, begin in Oman⁩\"$",
+      "what": "^\"(فتح الخطة|Open the plan)\" \\(link\\)$|^the link to /strategy/plans/PlanScreen was called \"فتح الخطة\" and is \"افتح: ⁨Grow at home, begin in Oman⁩\"$",
       "why": "The way to the plan is the round arrow at the corner of the works of that plan, and is called Open with the name of the plan."
     },
     {
@@ -2767,8 +2767,8 @@
     },
     {
       "page": "^strategy/board/DecisionsScreen$",
-      "what": "^(2026-(10-29|11-14|11-28|12-01|12-08|12-22|12-25|12-27) \"ينتظر منذ\"|2027-(01-03|01-07|01-17|01-27|02-01) \"موعده\"|2026-11-14 \"طلبه Owner\"|2027-02-11 \"مؤجل حتى\" is \\*-12-30 now)$",
-      "why": "The day stands in the row of the same matter and leaves out its year where it is less than half a year away, as every list of the app does."
+      "what": "^(2026-(10-29|11-14|11-28|12-01|12-08|12-22|12-25|12-27) \"(ينتظر منذ|Waits since)\"|2027-(01-03|01-07|01-17|01-27|02-01) \"(موعده|Due on)\"|2026-11-14 \"طلبه Owner\"|2027-02-11 \"مؤجل حتى\" is \\*-12-30 now)$",
+      "why": "The day stands in the row of the same matter and leaves out its year where nobody needs it, as every list of the app does: up to 300 days away within the year that runs, up to 60 in the year beside it."
     },
     {
       "page": "^strategy/board/DecisionsScreen$",
@@ -2777,7 +2777,7 @@
     },
     {
       "page": "^strategy/board/DecisionsScreen$",
-      "what": "^20\\d\\d-\\d\\d-\\d\\d \"(ينتظر منذ|موعده|كان موعده|طلبه (Owner|Example analyst who prepares))\" stands under another name: ",
+      "what": "^20\\d\\d-\\d\\d-\\d\\d \"(ينتظر منذ|Waits since|موعده|Due on|كان موعده|طلبه (Owner|Example analyst who prepares))\" stands under another name: ",
       "why": "The day a matter waits since, is due or was asked for is the last thing in its row, after its kind and whose it is: the same day of the same matter, read with the words that stand before it."
     },
     {
@@ -2788,22 +2788,22 @@
     },
     {
       "page": "^strategy/board/DecisionsScreen$",
-      "what": "^(2026-(11-01|10-14|10-16|12-14) \"ينتظر منذ\"|2027-01-01 \"موعده\"|2026-10-14 KWD \"في cedarline example يظهر كريم الليل)",
+      "what": "^(2026-(11-01|10-14|10-16|12-14) \"(ينتظر منذ|Waits since)\"|2027-01-01 \"(موعده|Due on)\"|2026-10-14 KWD \"(في cedarline example يظهر كريم الليل|cedarline example Sahbara Night Cream ml is shown at))",
       "why": "The matter that comes first and each row say their day once; the release before said it again in the list every filter opened anew."
     },
     {
       "page": "^strategy/board/RequestScreen$",
-      "what": "^بشأن$",
+      "what": "^(بشأن|About)$",
       "why": "What the request is about is its name at the head of the page, and needs no word before it."
     },
     {
       "page": "^strategy/board/RequestScreen$",
-      "what": "^الجواب$",
+      "what": "^(الجواب|The answer)$",
       "why": "What this reader can answer stands at the head beside what is asked, and an answer that was given says itself who gave it and when."
     },
     {
       "page": "^strategy/board/RequestScreen$",
-      "what": "^(\"إجراءات\" \\(button\\)|إجراءات)$",
+      "what": "^(\"(إجراءات|Actions)\" \\(button\\)|إجراءات)$",
       "why": "The one act that lay behind Actions was taking the request back; Take it back stands on the page itself, one press nearer."
     },
     {
@@ -2819,8 +2819,8 @@
     },
     {
       "page": "^strategy/know/OnboardingScreen$",
-      "what": "^\"عرض أقل\"$",
-      "why": "Show fewer closed a list that had been opened; the questions lie in folds that close by their own row."
+      "what": "^\"(عرض أقل|Show fewer)\"$",
+      "why": "Show fewer still closes the questions that Show all (10) opened, at the foot of the same list; what was settled is a fold of its own now and closes by its row."
     },
     {
       "page": "^strategy/office/TowerScreen$",
@@ -2903,6 +2903,75 @@
       "page": "^strategy/plans/PlansScreen$",
       "what": "^POST /strategy/companies/1/views\\?companies\\[\\]=1 sends \\{\"name\":\"\",\"page\":\"strategy\\.analyses\",\"view\":\\{\\}\\} and sent \\{\"name\":\"\",\"page\":\"strategy\\.plans\",\"view\":\\{\\}\\}$",
       "why": "A view of the plans is kept under strategy.plans as before (plans_screen.dart names it); the walk pressed the sheet of the kept views once, on the analyses, and lays that press beside every page that has the sheet."
+    },
+    {
+      "page": "^strategy/office/TowerScreen$",
+      "after": "folded",
+      "what": "^75407\\.534 KWD \"Net sales KWD There is nothing to compare it with\" stands under another name: \"Net sales KWD\"$",
+      "why": "The sales of the range stand over the drawing of the days; that there is nothing to compare them with is said in the matter Net sales, under the pile As it is, in the words it had."
+    },
+    {
+      "page": "^strategy/cso/OfficerScreen$",
+      "what": "^\"(فيصل موظف ذكاء اصطناعي، مدير الاستراتيجية|Faisal AI employee, Chief Strategy Officer)\" \\(link\\)$",
+      "why": "He works in three offices and stood as three rows of the same name. He is one row now, with his face, name and title, and under it each office is a link to him there, called by its name, or An office where the answer leaves the name out: each was pressed and leads to EmployeeScreen of that office."
+    },
+    {
+      "page": "^strategy/know/OnboardingScreen$",
+      "what": "^POST /strategy/companies/1/views\\?companies\\[\\]=1 sends \\{\"name\":\"\",\"page\":\"strategy\\.(accountability|budget)\",\"view\":\\{\\}\\} and sent \\{\"name\":\"\",\"page\":\"strategy\\.onboarding\",\"view\":\\{\\}\\}$",
+      "why": "A view is kept under the page it stands on (module.page in saved_views.dart). The walk presses Save this view once in the whole app, here on AccountabilityScreen or BudgetScreen, and lays that press beside every page; on the page of the onboarding the same sheet sends strategy.onboarding."
+    },
+    {
+      "page": "^strategy/spend/BudgetScreen$",
+      "what": "^POST /strategy/companies/1/views\\?companies\\[\\]=1 sends \\{\"name\":\"\",\"page\":\"strategy\\.accountability\",\"view\":\\{\\}\\} and sent \\{\"name\":\"\",\"page\":\"strategy\\.budget\",\"view\":\\{\\}\\}$",
+      "why": "A view is kept under the page it stands on (module.page in saved_views.dart). The walk presses Save this view once in the whole app, here on AccountabilityScreen, and lays that press beside every page; on the page of the budget the same sheet sends strategy.budget."
+    },
+    {
+      "page": "^PipelineScreen$",
+      "what": "^\"(مسح|Clear)\"$",
+      "why": "Every filter is a pick on the line over the rows and is cleared by the cross on itself; the sheet of all filters with a Clear of its own at the foot is no longer between, and the sheet of a country and the form to write an opportunity keep theirs."
+    },
+    {
+      "page": "^strategy/chances/PaperScreen$",
+      "what": "^(2 \"Lines by how they are known Quoted and Assumed|1 \"Nobody said over how many months this outlay wears out First stock month|1 KWD \"KWD a month months to)\"$",
+      "why": "The lines of one way stand once, in Behind the figures, with what they cost a month, from which month to which, and how they are known; what nobody said about the first stock stands at the way it belongs to. Before, the ways beside each other and the money of each way said them again."
+    },
+    {
+      "page": "^strategy/plans/PlanScreen$",
+      "what": "^Grow at home, begin in Oman The plan: In force Version # written by Owner, # , # : # by Second approver, # , # With the promise that nothing is spent on perfume",
+      "why": "The head read aloud as one: the name, the state and the version are words of the lead now, and who wrote it, who approved it, when, and with which promise stand in the part Versions under This version."
+    },
+    {
+      "page": "^strategy/board/RequestScreen$",
+      "what": "^GET /strategy/companies/1/inbox\\?companies\\[\\]=1&page=1&whose=all$",
+      "why": "The way to a request leads over the page of the decisions, whose first list is what waits for everybody: its first page is asked once there and serves the number, the colours and the list; the request itself is asked as before."
+    },
+    {
+      "page": "^SessionScreen$",
+      "what": "^\"(Example buyer without the assistant|Example head of connections|Example onlooker|Example reader without the center|Owner|Ruba Al-Kawthar|Second approver|طارق السحابي|هدى النخيل)\" \\(button\\)$",
+      "after": "^(على من|To whom)$",
+      "why": "To whom in Give it to somebody holds all nine, as the walk read them on meeting 3; on meeting 4 it pressed Give it to somebody, which opens the same sheet, and did not open the choice in it again."
+    },
+    {
+      "page": "^strategy/spend/BudgetScreen$",
+      "what": "^(نموذج واحد|Chat|Report|Insight|Classify|Summarise)$",
+      "why": "The kinds of work no model was measured on stand together under the one reason they share, Chat, Report and Insight in one row, Classify and Summarise in the next. In Arabic all five carry one name, so each is called by what it is for: conversation, reports, findings, sorting, summaries."
+    },
+    {
+      "page": "^(AnalysesScreen|WarRoomScreen)$",
+      "what": "^\"رفض\" \\(button\\)",
+      "after": "^عوامل التصفية$",
+      "why": "The name the system gives in Arabic to the ground behind an open sheet, and no act. The sheet of filters itself is gone: what the list is narrowed by stands over it as picks."
+    },
+    {
+      "page": "^ObjectivesScreen$",
+      "what": "^\"رفض\" \\(button\\)",
+      "after": "^ما يستند إليه$",
+      "why": "The name the system gives in Arabic to the ground behind an open sheet, and no act. The sheet What it rests on opens as before, and a touch beside it shuts it."
+    },
+    {
+      "page": "^(AccountabilityScreen|BriefScreen|BriefingsScreen)$",
+      "what": "^\"المساءلة\" is \"الإدارة التنفيذية المساءلة\" now",
+      "why": "The press that opens the sheet of all pages names the group and the page the reader is on; the accountability is one of the pages in that sheet, by the same name."
     }
   ]
 }

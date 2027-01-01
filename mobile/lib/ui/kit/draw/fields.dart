@@ -10,6 +10,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/money.dart';
 import '../../../theme/app_theme.dart';
+import '../../widgets/figure_text.dart';
 import '../hatch.dart';
 import '../light.dart';
 import '../signs.dart';
@@ -433,7 +434,17 @@ class _Pillars extends Painted {
     if (up > 0 && names + 8 > down * scale + figure) {
       scale = math.min((size.height - figure - names - 14) / up, scale);
     }
-    final line = (up > 0 ? figure : 0) + up * scale + 2;
+    // Over the line stand the names of what hangs from it, and a nought of what would stand on it: they
+    // keep their room also where nothing stands there.
+    final over = math.max(
+      pillars.any((one) => one.isDown) ? names + 7 : 0.0,
+      pillars.any((one) => !one.isDown) ? figure + 3 : 0.0,
+    );
+    var line = (up > 0 ? figure : 0) + up * scale + 2;
+    if (line < over) {
+      line = over;
+      if (down > 0) scale = math.min(scale, (size.height - over - figure - 8) / down);
+    }
     final slot = _slot(size);
     for (final (index, one) in pillars.indexed) {
       final left = _left(index, size);
@@ -523,7 +534,11 @@ class WasNow extends StatelessWidget {
               child: FittedBox(
                 fit: BoxFit.scaleDown,
                 alignment: AlignmentDirectional.centerStart,
-                child: Text(says, style: context.type.titleSmall, textDirection: TextDirection.ltr),
+                child: Text(
+                  inOwnOrder(says),
+                  style: context.type.titleSmall,
+                  textDirection: TextDirection.ltr,
+                ),
               ),
             ),
             Expanded(

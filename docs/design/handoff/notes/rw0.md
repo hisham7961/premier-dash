@@ -93,3 +93,31 @@ The last judge (1 January 2027, UTC), 23 lines:
 - Looked at with altered answers (`GET approvals/391`, `GET costs`); `rule.by` of a division is a name and no record.
 - Not looked at again, their older judgement stands: work.item, results.item, results, the first day, StepsOf, AdviceReasons, turnOnTitle, asideTitle, ask_for_yes, older, and in the app cost/BudgetsScreen.
 - RUN 53052833508 and 53053372339 are read: on approvals.one the heading over Open the lesson has its reason. Left without one: a saved view of approvals that differs in what the tour wrote, three lines of `exercises` and the office switch, and 19 of the app's BudgetsScreen, which was changed after that run and is asked for again.
+
+The judge after it (1 January 2027, UTC), 12 lines:
+- Mended, web and app: a result that was refused or sent back says the words of whoever looked at it (`note`) right under its state, before the checks (`work/ResultLead`, `result_parts.dart`).
+- Every reason of `known/workforce.{dw0,dw1,dw2,dp0,rw0}` was read; those of the filters in a hand, of Working 0 on the office and of Assumed payments were held against the page and say what stands there now. `dw0`, the reason for the empty kinds of `workforce.mine`, still says "0 beside its name"; the page names them in one line at its foot: not seen, the owner has all kinds.
+- RUN 53055893862 and 53052833508 are read. Without a reason: on quality.item the words Report, Financial summary and Amount and one amount less (2293.445); on results.item some figures of the table of all figures, 390 most of all; on office what the walk pressed in other panels (67 lines, one window); on the app's BudgetsScreen 19, changed since.
+- To see a page with an altered answer in a script of one's own: `bypassCSP: true`, and routes for `/api/` alone, for the address of a page has the same end.
+
+What came back a second time (1 January 2027, UTC):
+- `performance.item`: where nothing is unknown and there is one version, `quality/HowCounted` stands open under the blue piece and the fold is gone; elsewhere the fold stays. The first bars of `MeasuresDrawn` take the room there is (28 to 168 px).
+- `quality.item`: while a verdict is awaited up to six reasons for what is not known stand in two columns beside the result (a result of words alone: two); with more they take the width. Seen on 9, 12, 28, 31, 35, 38, 40, 46.
+- `messages.one`: a message that is in no box of the list is told there from the one that is read (`known` of `MessageReading`).
+- `rooms` at 390: name and Another desk on one line, the desk under it; the names of the lines are heard alone. Move to a department goes beside the desk or, where the words are long, after it.
+- The figures of `results.item` and `quality.item` were found by pressing every name of both bars (results 21, 34; reviews 28, 35); reasons in `known/workforce.rw0.json`, `still.mjs` names nothing of the two. `exercises`: 53055893862 came after 53053372339 and misses nothing in any window.
+- `ResultCard`, `ReviewNote`: left. The web's example is a named test of its own, and the brief takes no test out.
+
+The four that were left of it (1 January 2027, 01:20 UTC):
+- App, `workforce/cost/BudgetsScreen` (`/workforce/costs/budgets`): every line of 53059936017 was pressed in both releases, at 360 with large letters too; nothing is lost, each has its reason. `workforce_cost_test` holds that a changed budget goes on paying whom it paid.
+- App, `ResultScreen`: the day most figures of a part share is said once under its name (`ResultPart`). Shared, `kit/rows.dart`: what is said under a figure begins where the figure begins when both stand under the name, in its second line too.
+- `exercises`: the set to be known before another is a box under what may be added; the office switch and the search ask the same in both releases.
+- `office`: pressed by hand on a desk in Arabic (legal room and its people, products, executive office, cold chain, meeting room): every name and state of the 69 lines that was looked for is there. They come from one window of an older walk; 53064105358 asks for the office again and its part was not ready.
+- `messages.one`, `performance.item`, `quality.item`, `rooms`, and `ResultScreen` of 53064105358 are read and whole.
+- `ResultCard`, `ReviewNote` stay, as the lead wrote for everybody: a named test holds them, and no test is taken out.
+
+The judge after that (1 January 2027, 02:00 UTC), 5 lines: rooms, performance.item, HowCounted, messages.one, quality.item:
+- Mended: on `rooms` the blue piece draws the desks (`DotCount`, a ring is a free one) where the number of the version stood at 129 px; `ops/TowersBeside`, the warning is read on its ground (it was 4 to 1); the first figure of `performance.item` in a hand begins 4 px sooner.
+- Runs 53059936017, 53062096844 and 53064105358 are read to their end: `still.mjs workforce '^workforce'` names nothing. What one window of the walk missed on `office` and `messages` was pressed by hand in this tree, the management view and the window of a message in both releases; ids of work differ by world (60 is 72 here).
+- Two reasons that took every change of a save now name all that is sent and only what differs.
+- The app was not drawn anew: the disk was full. BudgetsScreen and ResultScreen were judged by the pictures drawn after their last change.

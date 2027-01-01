@@ -1,5 +1,5 @@
 /// Letting colleagues back in who lost their phone and their recovery codes: every recovery that was
-/// opened, and the form that opens another.
+/// opened, and the form that opens another. Whoever waits leads by name, with the hours of their recovery.
 ///
 /// What stands in the reader's own way is said before the form: opening one takes a second factor of
 /// their own, and nobody but two others could do the same for them.
@@ -15,15 +15,13 @@ import '../../models/papers.dart';
 import '../../models/records.dart' show SessionUser;
 import '../../models/recovery.dart';
 import '../../state/app_state.dart';
-import '../../theme/app_theme.dart';
-import '../kit/head.dart';
-import '../kit/signs.dart';
+import '../kit/kit.dart' hide Choice;
 import '../widgets/primitives.dart';
 import '../widgets/states.dart';
 import 'legal/act_sheet.dart';
 import 'legal/choosing.dart';
-import 'legal/compliance_pieces.dart' show RowTile, StateChip;
 import 'legal/searched_list.dart' show PagedRows;
+import 'recovery_pieces.dart';
 import 'recovery_screen.dart';
 import 'second_factor_screen.dart';
 
@@ -66,7 +64,18 @@ class _RecoveriesScreenState extends State<RecoveriesScreen> {
       _openAsked().ignore();
     }
 
-    return list;
+    // Whoever waits leads the page and is no row under it as well.
+    final rows = rowsOf(list['data']);
+    final led = rows.where((row) => row['is_open'] == true).firstOrNull;
+
+    return {
+      ...list,
+      'led': led,
+      'data': [
+        for (final row in rows)
+          if (!identical(row, led)) row,
+      ],
+    };
   }
 
   Future<void> _openAsked() async {
@@ -105,74 +114,169 @@ class _RecoveriesScreenState extends State<RecoveriesScreen> {
   }
 
   @override
-  Widget build(BuildContext context) {
-    final strings = Strings.of(context);
-
-    return Scaffold(
-      appBar: HeadBar(title: ScreenTitle(strings('recovery.title'))),
-      floatingActionButton: ValueListenableBuilder(
-        valueListenable: _meta,
-        builder: (context, meta, _) => _mayOpen(meta)
-            ? FloatingActionButton.extended(
-                onPressed: _open,
-                icon: const Icon(Signs.add),
-                label: Text(strings('recovery.open')),
-              )
-            : const SizedBox.shrink(),
-      ),
-      body: SectionedPage(
-        child: AsyncSection<Json>(key: _list, load: _load, rows: 5, builder: _page),
-      ),
-    );
-  }
+  Widget build(BuildContext context) => Scaffold(
+    appBar: HeadBar(title: ScreenTitle(Strings.of(context)('recovery.title'))),
+    body: SectionedPage(
+      padding: pageRoom(context, hasSides: true),
+      child: AsyncSection<Json>(key: _list, load: _load, rows: 5, panel: true, builder: _page),
+    ),
+  );
 
   Widget _page(BuildContext context, Json first) {
     final strings = Strings.of(context);
     final meta = mapOf(first['meta']);
     final others = (meta['others_who_can'] as num?)?.toInt() ?? 0;
+    final led = mapOrNull(first['led']);
+    final rest = rowsOf(first['data']);
+
+    Widget lead(Cuts? grip) => led == null ? _nobody(rest, grip) : _waits(led, grip);
+    Widget opens(Cuts? grip) => _opens(meta, grip);
+    final alone = _mayOpen(meta) && others < 2
+        ? StateLine([
+            Caution(
+              title: strings('recovery.alone.title'),
+              body: strings(others == 1 ? 'recovery.alone.one' : 'recovery.alone.nobody'),
+            ),
+          ])
+        : null;
+    final rows = rest.isEmpty
+        ? null
+        : Tile(
+            title: strings(led == null ? 'recovery.title' : 'recovery.others'),
+            child: PagedRows(
+              first: first,
+              page: (page) => _api.list(page: page),
+              row: _row,
+            ),
+          );
+    final terms = _terms(strings, mapOf(meta['terms']));
+
+    if (MediaQuery.sizeOf(context).width >= Sides.window) {
+      return Sides([lead(null), Aside(opens(null)), ?alone, ?rows, Aside(terms)]);
+    }
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: Space.two,
       children: [
-        if (!_mayOpen(meta))
-          NoteBox(
-            tone: Urgency.warning,
-            title: strings('recovery.yours.title'),
-            lines: [strings('recovery.yours.body')],
-            action: TextButton(onPressed: _setUpMine, child: Text(strings('recovery.yours.go'))),
-          )
-        else if (others < 2)
-          NoteBox(
-            tone: Urgency.info,
-            title: strings('recovery.alone.title'),
-            lines: [strings(others == 1 ? 'recovery.alone.one' : 'recovery.alone.nobody')],
-          ),
-        Card(
-          clipBehavior: Clip.antiAlias,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Padding(
-                padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
-                child: ProseText(
-                  strings('recovery.subtitle'),
-                  style: Theme.of(context).textTheme.bodySmall,
-                ),
-              ),
-              PagedRows(
-                first: first,
-                page: (page) => _api.list(page: page),
-                row: _row,
-                empty: StateBlock(state: LoadState.empty, title: strings('recovery.none')),
-              ),
-            ],
-          ),
-        ),
-        _terms(strings, mapOf(meta['terms'])),
-        // Clear of the button that floats over the last of it.
-        const SizedBox(height: 50),
+        if (Gripping.isFor(context))
+          Gripping(above: lead, below: opens)
+        else ...[
+          lead(null),
+          opens(null),
+        ],
+        ?alone,
+        ?rows,
+        terms,
       ],
+    );
+  }
+
+  /// Whoever has waited, by name, with the hours they have been waiting.
+  Widget _waits(Json row, Cuts? grip) {
+    final strings = Strings.of(context);
+    final account = mapOf(row['account']);
+
+    return Tile(
+      rank: Rank.lead,
+      grip: grip,
+      onOpen: (_) => _read(idOf(row['id'])),
+      openSays: strings('recovery.one.title', {'name': named(account['name'])}),
+      child: Builder(
+        builder: (context) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Padding(
+              // Clear of the button in the corner.
+              padding: const EdgeInsetsDirectional.only(end: 56),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: Space.one,
+                children: [
+                  NewsMark(said(strings, row['state']), news: recoveryNews(row['state'])),
+                  NameText('${account['name'] ?? ''}', style: context.type.headlineSmall),
+                  NameText('${account['signs_in_as'] ?? ''}', style: context.type.bodySmall),
+                ],
+              ),
+            ),
+            const SizedBox(height: Space.three),
+            RecoveryHours(row),
+            const SizedBox(height: Space.two),
+            AboveGrip(
+              grip,
+              child: Text(
+                '${strings('recovery.openedBy')}: ${named(row['opened_by'])}',
+                style: context.type.bodySmall,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _nobody(List<Json> rest, Cuts? grip) {
+    final strings = Strings.of(context);
+
+    return Tile(
+      rank: Rank.lead,
+      grip: grip,
+      child: Builder(
+        builder: (context) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: Space.two,
+          children: [
+            Text(strings('recovery.noneOpen'), style: FigureSize.head.words(context)),
+            const NoHours(),
+            AboveGrip(
+              grip,
+              child: rest.isEmpty
+                  ? Text(strings('recovery.none'), style: context.type.bodyMedium)
+                  : null,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  /// Letting somebody else back in, or what has to stand on the reader's own account before they can.
+  Widget _opens(Json meta, Cuts? grip) {
+    final strings = Strings.of(context);
+    final may = _mayOpen(meta);
+
+    return Tile(
+      rank: may ? Rank.usual : Rank.signal,
+      grip: grip,
+      child: Builder(
+        builder: (context) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: Space.three,
+          children: [
+            BesideGrip(
+              grip,
+              child: Headline(strings(may ? 'recovery.forWhom' : 'recovery.yours.title')),
+            ),
+            if (!may) Text(strings('recovery.yours.body'), style: context.type.bodyMedium),
+            Text(strings('recovery.subtitle'), style: context.type.bodySmall),
+            if (may)
+              Act(
+                strings('recovery.open'),
+                sign: Signs.add,
+                kind: ActKind.main,
+                isWide: true,
+                onPressed: _open,
+              )
+            else
+              Act(
+                strings('recovery.yours.go'),
+                kind: ActKind.main,
+                isWide: true,
+                onPressed: _setUpMine,
+              ),
+          ],
+        ),
+      ),
     );
   }
 
@@ -180,38 +284,45 @@ class _RecoveriesScreenState extends State<RecoveriesScreen> {
     final strings = Strings.of(context);
     final formats = formatsOf(context);
     final account = mapOf(row['account']);
-    String at(Object? moment) => isolated(formats.dateTime('$moment'));
+    String at(Object? moment) => isolated(formats.momentInList('$moment'));
 
-    return RowTile(
-      title: isolated('${account['name'] ?? ''}'),
-      quiet: row['is_open'] != true,
-      chips: [StateChip(said(strings, row['state']), recoverySignal(row['state']))],
-      lines: [
+    return EntryRow(
+      name: '${account['name'] ?? ''}',
+      state: NewsMark(said(strings, row['state']), news: recoveryNews(row['state'])),
+      about: [
         isolated('${account['signs_in_as'] ?? ''}'),
         '${strings('recovery.openedBy')}: ${together(strings, [named(row['opened_by']), at(row['opened_at'])])}',
         if (row['ended_at'] case final ended?) '${strings('recovery.ended')}: ${at(ended)}',
-      ],
+      ].join('\n'),
+      goesOn: true,
       onTap: () => _read(idOf(row['id'])),
     );
   }
 
   // ─── How long a link waits ───
 
-  Widget _terms(Strings strings, Json terms) => Column(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    spacing: 4,
+  Widget _terms(Strings strings, Json terms) => RowPanel(
+    title: strings('recovery.terms.title'),
+    foot: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: Space.two,
+      children: [
+        Text(strings('recovery.terms.stop'), style: context.type.bodySmall),
+        if (terms['may_change'] == true)
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: Act(strings('recovery.terms.change'), onPressed: () => _changeTerms(terms)),
+          ),
+      ],
+    ),
     children: [
-      ProseText(
-        strings('recovery.terms.waits', {
-          'wait': lengthOf(strings, terms['wait_minutes']),
-          'longer': lengthOf(strings, terms['wait_minutes_privileged']),
-        }),
-        style: Theme.of(context).textTheme.bodySmall,
-      ),
-      if (terms['may_change'] == true)
-        TextButton(
-          onPressed: () => _changeTerms(terms),
-          child: Text(strings('recovery.terms.change')),
+      for (final (name, minutes) in const [
+        ('alone', 'wait_minutes'),
+        ('both', 'wait_minutes_privileged'),
+      ])
+        EntryRow(
+          name: strings('recovery.terms.$name'),
+          figureText: lengthOf(strings, terms[minutes], isAlone: true),
         ),
     ],
   );
@@ -299,6 +410,10 @@ Widget _openSheet(BuildContext page, AuthController auth, Json meta, Json? perso
     title: strings('recovery.open'),
     body: t('body'),
     action: t('send'),
+    follows: t('follows'),
+    folds: [
+      (name: t('password'), asks: {'password_mode'}),
+    ],
     held: {'user_id': person == null ? null : choice(person), 'password_mode': 'confirm'},
     settle: (_, answers) {
       // Nobody sees a paper over the telephone.
@@ -318,7 +433,7 @@ Widget _openSheet(BuildContext page, AuthController auth, Json meta, Json? perso
           whose.label,
           (value, onChanged, error) => Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: 10,
+            spacing: Space.three,
             children: [
               whose.field(value, onChanged, error: error),
               ..._whatStands(strings, chosen),
@@ -376,11 +491,9 @@ List<Widget> _whatStands(Strings strings, Json chosen) {
     if (because.isNotEmpty)
       Semantics(
         liveRegion: true,
-        child: NoteBox(
-          tone: Urgency.warning,
-          title: strings('recovery.form.second'),
-          lines: because,
-        ),
+        child: StateLine([
+          Caution(title: strings('recovery.form.second'), body: because.join(' '), isGrave: true),
+        ]),
       ),
   ];
 }

@@ -2303,7 +2303,7 @@
     "judged": {
       "by": "judge-rs0",
       "on": "2027-01-01",
-      "words": "72 briefs and 71 that nobody took on, the second on lime and a press away from its list; the kinds are one row of names and the day and weight of each brief stand in its row."
+      "words": "72 briefs, 71 of them taken on by nobody, on lime with the way to them. A row is led by what happened and opens by a press or Enter; where the list cannot be had, no empty place for its count is left standing over the message."
     }
   },
   "web:strategy.decision": {
@@ -2407,7 +2407,13 @@
       "by": "judge-rs0",
       "on": "2027-01-01",
       "words": "Five results on the way from their start to their goal with a white post where each should be by now; the one furthest behind is amber beside them with 2 pharmacies of 30."
-    }
+    },
+    "exceptions": [
+      {
+        "what": "old clothes",
+        "why": "It is led by the results laid as tracks with the mark of where each should be today; on a phone the share stands under its own track, and the first is the farthest behind"
+      }
+    ]
   },
   "web:strategy.office": {
     "rethought": {
@@ -2559,7 +2565,7 @@
     "judged": {
       "by": "judge-rs0",
       "on": "2027-01-01",
-      "words": "What is asked stands at length on black with the answer on lime beside it at a desk; in a hand each of the eight assumptions has the whole line, where two narrow columns had broken their sentences."
+      "words": "The mandate's fourth version is named large over the lines that are signed, with approve, refuse and take back on lime beside it. Both windows say what a yes or a no does before it is sent, and a reader without the right is told which permission it takes, without lime."
     }
   },
   "web:strategy.settings": {
@@ -2630,7 +2636,7 @@
     "judged": {
       "by": "judge-rs0",
       "on": "2027-01-01",
-      "words": "Four meetings with their states to choose from in the same black piece, and two whose question is not settled in amber beside it; that all four were heard is said once over the rows."
+      "words": "Four meetings with the choice of their state in one black piece and two unsettled questions in amber. A press or Enter on a row opens the meeting at both widths, the form for a question asks three things first, and before the first meeting the page says how the board is called."
     }
   },
   "web:strategy.workspace": {
@@ -2648,7 +2654,7 @@
     "judged": {
       "by": "judge-rs0",
       "on": "2027-01-01",
-      "words": "The field for a question leads under the name of the one company it covers, with the eight questions to begin from and the two about the day under it; at 390 the field comes before them where it had come last."
+      "words": "The field comes before the eight ready questions, at 390 as at a desk, and says that the adviser approves nothing. Whoever may not ask has the field and the questions dimmed, the missing permission over them and the ways that need no assistant."
     }
   }
 }

@@ -5,16 +5,15 @@ library;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/formats.dart';
 import '../../../data/repositories.dart' show UserAdminRepository;
 import '../../../l10n/strings.dart';
-import '../../../models/compliance.dart' show Signal;
 import '../../../models/json.dart';
 import '../../../models/papers.dart';
 import '../../../state/app_state.dart';
+import '../../kit/kit.dart' hide Choice;
 import '../../widgets/primitives.dart';
 import 'act_sheet.dart';
-import 'compliance_pieces.dart' show StateChip;
-import 'market_pieces.dart' show RecordRow;
 import 'paper_pieces.dart';
 
 /// Whether it no longer counts, and never will again.
@@ -43,38 +42,87 @@ class CompanyGrantRow extends StatelessWidget {
     String label(Json row) => named(inLanguage(strings, row['label'], row['label_ar']));
     final needs = rowsOf(grant['needs']);
     final ended = mapOrNull(grant['ended']);
-    final what = said('what', {
-      'what': label(mapOf(grant['permission'])),
-      'company': named(mapOf(grant['company'])['name']),
-    });
+    final part = label(mapOf(grant['permission']));
+    final company = '${mapOf(grant['company'])['name']}';
 
-    return RecordRow(
-      title: whose ?? what,
-      end: StateChip(said('state.${grant['state']}'), switch (grant['state']) {
-        'counts' => Signal.positive,
-        'begins_later' => Signal.info,
-        _ => Signal.none,
-      }),
-      lines: [
-        if (whose != null) what,
-        grant['until'] == null
-            ? said('noEnd', {'from': day(grant['from'])})
-            : said('days', {'from': day(grant['from']), 'until': day(grant['until'])}),
-        said('by', {'name': named(grant['given_by']), 'date': day(grant['given_at'])}),
-        if (!grantIsOver(grant) && needs.isNotEmpty)
-          said('inert', {
-            'what': together(strings, [for (final need in needs) label(need)]),
-          }),
-        if (ended != null)
-          grant['state'] == 'taken_back' && ended['by'] != null
-              ? said('endedBy', {'name': named(ended['by']), 'date': day(ended['at'])})
-              : said('ranOut', {'date': day(ended['at'])}),
-        inLanguage(strings, ended?['reason'], ended?['reason_ar']),
-      ],
+    final quiet = context.type.bodySmall;
+    final isOver = grantIsOver(grant);
+    final purpose = '${grant['purpose'] ?? ''}'.trim();
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: Space.two,
       children: [
-        if (grant['purpose'] case final why? when '$why'.trim().isNotEmpty) QuoteText('$why'),
+        Headline(
+          whose ?? part,
+          // What counts now is the usual state, and its lane shows it.
+          beside: grant['state'] == 'counts' ? null : NewsMark(said('state.${grant['state']}')),
+        ),
+        // A company has a line of its own under what is given, so that its name is not broken in the middle.
+        if (whose == null)
+          NameText(company, style: context.type.bodyMedium)
+        else
+          ProseText(
+            said('what', {'what': part, 'company': named(company)}),
+            style: context.type.bodyMedium,
+          ),
+        ?_lane(context),
+        ProseText(
+          [
+            grant['until'] == null
+                ? said('noEnd', {'from': day(grant['from'])})
+                : said('days', {'from': day(grant['from']), 'until': day(grant['until'])}),
+            said('by', {'name': named(grant['given_by']), 'date': day(grant['given_at'])}),
+            if (ended != null)
+              grant['state'] == 'taken_back' && ended['by'] != null
+                  ? said('endedBy', {'name': named(ended['by']), 'date': day(ended['at'])})
+                  : said('ranOut', {'date': day(ended['at'])}),
+            ?inLanguage(strings, ended?['reason'], ended?['reason_ar']),
+          ].join('\n'),
+          style: quiet,
+        ),
+        if (!isOver && needs.isNotEmpty)
+          SaidText((
+            text: said('inert', {
+              'what': together(strings, [for (final need in needs) label(need)]),
+            }),
+            tone: Urgency.warning,
+          )),
+        if (purpose.isNotEmpty) QuoteText(purpose),
         if (taking case final act?) ActRow([act], done: done),
       ],
+    );
+  }
+
+  /// Its days as a lane up to today and on to its end. One that was taken back ends on that day and not on the last it was
+  /// given for. Nothing where a day cannot be read.
+  Widget? _lane(BuildContext context) {
+    final from = DateTime.tryParse('${grant['from']}');
+    final until =
+        DateTime.tryParse('${mapOf(grant['ended'])['at']}') ??
+        DateTime.tryParse('${grant['until']}');
+    final now = Formats.toBusiness(DateTime.now());
+    if (from == null || until == null) return null;
+    final begins = from.isBefore(now) ? from : now;
+    final ends = until.isAfter(now) ? until : now;
+    final whole = ends.difference(begins).inHours;
+    if (whole <= 0) return null;
+    double at(DateTime day) => day.difference(begins).inHours / whole;
+
+    return ExcludeSemantics(
+      child: InHue(
+        (hues) => hues.orchid,
+        child: HoldLane(
+          at(from),
+          at(until),
+          today: at(now),
+          how: switch (grant['state']) {
+            'counts' => Holding.stands,
+            'begins_later' => Holding.ahead,
+            _ => Holding.over,
+          },
+        ),
+      ),
     );
   }
 }

@@ -43,6 +43,17 @@ Drawn tableDrawn(BuildContext context, TableBlock block, {String? note}) {
   final ask = scope.askForRows;
   final canSort = ask != null && block.columns.any((one) => one.sort != null);
   final look = RegisterLook.of(context, block);
+  // Where no row differs the column is empty, and a name over it would be over nothing.
+  final isColumnSaid = switch (look.figure) {
+    final column? => block.rows.any(
+      (row) => look.usual[column] != saidOrNot(context, column, row.cells[column.key]),
+    ),
+    null => false,
+  };
+  final isEstimateSaid =
+      isColumnSaid &&
+      look.figure!.type == 'figure' &&
+      areEstimates([for (final row in block.rows) figureOf(row.cells[look.figure!.key])]);
   final usual = [
     for (final MapEntry(:key, :value) in look.usual.entries) '${key.title.of(strings)}: $value',
   ].join(strings.isArabic ? '، ' : ', ');
@@ -54,20 +65,29 @@ Drawn tableDrawn(BuildContext context, TableBlock block, {String? note}) {
       // Before the rows, or a row that says nothing of it would be a riddle until the last.
       if (usual.isNotEmpty)
         ProseText(phoneSay(strings, 'unlessSaid', {'what': usual}), style: small),
-      if (canSort || look.figure != null && block.rows.length > 1)
+      if (canSort || isColumnSaid && block.rows.length > 1)
         Row(
           spacing: Space.three,
           mainAxisAlignment: canSort ? MainAxisAlignment.spaceBetween : MainAxisAlignment.end,
           children: [
             if (canSort)
               Flexible(
+                flex: 2,
                 child: _Order(block, sort: scope.sort, ask: ask),
               ),
             // Over the column of figures what they are, once: every row says it again to whoever only hears it.
-            if (look.figure case final column?)
+            if (look.figure case final column? when isColumnSaid)
               Flexible(
                 child: ExcludeSemantics(
-                  child: Text(column.title.of(strings), style: small, textAlign: TextAlign.end),
+                  child: Wrap(
+                    spacing: Space.two,
+                    alignment: WrapAlignment.end,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: [
+                      Text(column.title.of(strings), style: small, textAlign: TextAlign.end),
+                      if (isEstimateSaid) EstimateMark(strings('metric.estimate')),
+                    ],
+                  ),
                 ),
               ),
           ],
@@ -75,7 +95,12 @@ Drawn tableDrawn(BuildContext context, TableBlock block, {String? note}) {
     ],
     rows: [
       for (final row in block.rows)
-        TableRowTile(block.columns, row, look: look, key: ValueKey(row.key)),
+        isEstimateSaid
+            ? EstimateSaid(
+                key: ValueKey(row.key),
+                child: TableRowTile(block.columns, row, look: look),
+              )
+            : TableRowTile(block.columns, row, look: look, key: ValueKey(row.key)),
     ],
     foot: [
       for (final column in block.columns)
@@ -192,10 +217,20 @@ String saidOrNot(BuildContext context, ColumnOf column, Object? cell) =>
 String _inTotal(BuildContext context, TableBlock block) =>
     phoneSay(Strings.of(context), 'inTotal', {'n': isolated(formatsOf(context).count(block.all))});
 
-/// A row is called by its first cell.
-String _nameOf(BuildContext context, List<ColumnOf> columns, RowOf row) =>
-    cellSaid(context, columns.first, row.cells[columns.first.key]) ??
-    groundSay(Strings.of(context), 'unnamed');
+/// A row is called by its first cell, or by what it is where the server names nobody: a stroke stands there then.
+ColumnOf _namedBy(BuildContext context, List<ColumnOf> columns, RowOf row) =>
+    columns
+        .where((one) => one == columns.first || one.type == 'words')
+        .where((one) => !const {null, '-'}.contains(cellSaid(context, one, row.cells[one.key])))
+        .firstOrNull ??
+    columns.first;
+
+String _nameOf(BuildContext context, List<ColumnOf> columns, RowOf row) {
+  final column = _namedBy(context, columns, row);
+
+  return cellSaid(context, column, row.cells[column.key]) ??
+      groundSay(Strings.of(context), 'unnamed');
+}
 
 class TableRowTile extends StatelessWidget {
   const TableRowTile(this.columns, this.row, {super.key, required this.look});
@@ -212,9 +247,10 @@ class TableRowTile extends StatelessWidget {
     final states = look.told.where((one) => one.type == 'state' && row.cells[one.key] != null);
     // What wants a hand has its colour, what stands as it should is a word.
     final marked = states.where((one) => _toneOf(one) != null && !isUsual(one)).firstOrNull;
+    final called = _namedBy(context, columns, row);
     final told = [
       for (final column in look.told)
-        if (column != marked && !isUsual(column))
+        if (column != marked && column != called && !isUsual(column))
           column.type == 'state' && row.cells[column.key] != null
               ? said(column)
               : '${column.title.of(strings)}: ${said(column)}',

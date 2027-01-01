@@ -87,7 +87,10 @@ class _Compared extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: Space.two,
       children: [
-        if (books.isEmpty) ...[NoBooks(desk), Tile(child: _LedgerLink(desk))],
+        if (books.isEmpty) ...[
+          NoBooks(desk, 'legal.taxWork.compare.lead'),
+          Tile(child: _LedgerLink(desk)),
+        ],
         // One set of books after another, each in its own money. Nothing is added across them.
         for (final (index, book) in books.indexed)
           Sides(_book(context, book, rank: index == 0 ? Rank.lead : Rank.usual)),
@@ -246,7 +249,8 @@ class _Owed extends StatelessWidget {
     final why = whyMissing(strings, [...owed.figures, ...?paid?.figures]).difference(told);
 
     return Tile(
-      block: (hues) => isOwed ? hues.coral : hues.sky,
+      // What nobody can tell has no colour of its own.
+      block: isKnown ? (hues) => isOwed ? hues.coral : hues.sky : null,
       grip: grip,
       child: Builder(
         builder: (context) {
@@ -398,7 +402,7 @@ class _SideBySide extends StatelessWidget {
 
     return RowPanel(
       title: _said(strings, 'title'),
-      foot: SmallWords([about]),
+      foot: SmallWords.foot([about]),
       children: [
         for (final one in rows)
           FoldRow(
@@ -461,7 +465,7 @@ class _Purchases extends StatelessWidget {
           EntryRow(
             name: strings('metric.unavailable'),
             about: [
-              unknown.map((one) => one.name).join(strings.isArabic ? '، ' : ', '),
+              '${together(strings, amidLines(unknown.map((one) => one.name)))}.',
               ...eachSentenceOnce(why),
             ].join('\n'),
           ),

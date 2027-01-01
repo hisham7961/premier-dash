@@ -78,6 +78,12 @@ void main() {
       expect(text.data, contains('\u2066'));
     });
 
+    test('the point an ending of an address begins with stays in front of it', () {
+      final said = isolateFiguresInProse('اسم المتجر قبل .example.com');
+      // Painted from left to right, the point comes first and the letters after it.
+      expect(_leftOf(said, '.'), lessThan(_leftOf(said, 'example')));
+    });
+
     testWidgets('and leaves an English line exactly as it was', (tester) async {
       // Two invisible code points in every English sentence would reach exported text and
       // anything a reader selects and copies, and change nothing they see.

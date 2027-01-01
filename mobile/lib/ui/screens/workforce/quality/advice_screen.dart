@@ -121,6 +121,7 @@ class AdviceScreen extends StatelessWidget {
             foot: [
               if (first?.isShared ?? false) t('betweenHow') else counted,
               if (first == null) t('noneMeans'),
+              if (known.sharing != null && rowsOf(known.sharing?['data']).isEmpty) t('noneBetween'),
               if (known.done != null && carried.isEmpty) t('nothingCarriedOut'),
             ].join(' '),
             grip: grip,
@@ -351,12 +352,19 @@ class _WasDone extends StatelessWidget {
               join: joinOf(one),
               isLarge: true,
             ),
-            if (way != null)
-              Align(
-                alignment: AlignmentDirectional.centerStart,
-                child: WordLink.on(qualitySay(strings, 'advice.toWhatCame'), onPressed: way),
+            if (way != null || grip != null)
+              AboveGrip(
+                grip,
+                child: way == null
+                    ? null
+                    : Align(
+                        alignment: AlignmentDirectional.topStart,
+                        child: WordLink.on(
+                          qualitySay(strings, 'advice.toWhatCame'),
+                          onPressed: way,
+                        ),
+                      ),
               ),
-            if (grip != null) const SizedBox(height: Space.five),
           ],
         );
       },

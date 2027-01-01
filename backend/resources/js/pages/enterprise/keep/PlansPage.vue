@@ -44,6 +44,8 @@ const route = useRoute();
 const router = useRouter();
 const told = useEnterpriseResource((ask) => ask('/continuity/plans'));
 const things = useEnterpriseResource((ask) => ask('/continuity/things'));
+/** What a plan is measured against comes with the things. Until it has, or has failed, the drawing would be drawn twice. */
+const isHalf = computed(() => things.data.value === null && ['idle', 'loading'].includes(things.state.value));
 const plans = computed(() => told.data.value?.data ?? []);
 const mayKeep = computed(() => told.data.value?.meta.may_keep === true);
 const choices = computed(() => (things.data.value?.data.things ?? []).filter(({ state }) => state === 'stands').map((one) => ({ value: one.id, label: say(one.name) })));
@@ -62,6 +64,8 @@ const hasTimes = computed(() => columns.value.some(({ back }) => back !== null))
 /* The plan that wants somebody next: one that is due, one that waits, a draft, and then one that nobody tried. */
 const NEXT = [(one) => one.is_due, (one) => one.waits, (one) => one.has_draft, (one) => !one.is_tried];
 const next = computed(() => NEXT.map((wants) => running.value.find(wants)).find(Boolean) ?? null);
+/** And those that want somebody after it, the most pressing first. */
+const after = computed(() => [...new Set(NEXT.flatMap((isSuch) => running.value.filter(isSuch)))].filter((one) => one !== next.value).slice(0, 3));
 const isAsked = computed(() => next.value?.waits === true && !next.value.is_due);
 const way = useApprovalsWay();
 const wants = (one) => (one.is_due ? word('dueMeans') : one.waits ? word('waits') : one.has_draft ? word('hasDraft') : word('neverTriedMeans'));
@@ -110,7 +114,8 @@ const stop = watch([choices, mayKeep], () => {
     <template v-if="mayKeep && choices.length > 0" #actions><UiButton :variant="next || bare ? 'secondary' : 'primary'" :loading="dialog.opening.value !== null" @click="write()">{{ word('writePlan') }}</UiButton></template>
     <ResourceState :resource="told" page>
       <template #coming="{ state, again }"><PageComing :state="state" form="step" :wide="8" :rows="[430]" @retry="again" /></template>
-      <NothingYet v-if="rows.length === 0" :text="word(choices.length > 0 ? 'noPlans' : 'noPlansNoThings')">
+      <PageComing v-if="isHalf" state="loading" form="step" :wide="8" :rows="[430]" />
+      <NothingYet v-else-if="rows.length === 0" :text="word(choices.length > 0 ? 'noPlans' : 'noPlansNoThings')">
         <UiButton v-if="choices.length > 0 && mayKeep" variant="primary" :loading="dialog.opening.value !== null" @click="write()">{{ word('writePlan') }}</UiButton>
         <OpenableLink v-else-if="choices.length === 0" :to="{ path: '/enterprise/excellence/hangs-on', query: { entity: scope?.id } }">{{ t('enterprise.keep.pages.hangsOn') }}</OpenableLink>
       </NothingYet>
@@ -133,6 +138,7 @@ const stop = watch([choices, mayKeep], () => {
               <p class="waits__name"><OpenableLink :to="pageOf(next.id)"><bdi>{{ next.name }}</bdi></OpenableLink></p>
               <p class="waits__why">{{ wants(next) }}</p>
               <p>{{ word('forWhat', { what: named(say(next.for)) }) }}</p>
+              <ul v-if="after.length > 0" class="waits__after"><li v-for="one in after" :key="one.id"><OpenableLink :to="pageOf(one.id)"><bdi>{{ one.name }}</bdi></OpenableLink><p>{{ wants(one) }}</p></li></ul>
               <div class="acts"><ApprovalsLink v-if="isAsked" act /><UiButton v-else variant="primary" :to="pageOf(next.id)">{{ word('openPlan') }}</UiButton></div>
             </Tile>
           </template>
@@ -167,6 +173,7 @@ const stop = watch([choices, mayKeep], () => {
 .key { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); margin: var(--space-4) 0 0; font-size: var(--type-1); color: var(--text-2); }
 .key i { display: inline-block; inline-size: 16px; block-size: 3px; margin-inline-end: var(--space-2); vertical-align: middle; background: var(--text); border-radius: var(--corner-mark); }
 .waits p { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); overflow-wrap: anywhere; }
+.waits__after { display: grid; gap: var(--space-3); margin: var(--space-5) 0 0; padding: var(--space-4) 0 0; border-block-start: 1px solid currentColor; list-style: none; font-size: var(--type-2); }
 .waits .waits__name { margin-block: var(--space-3) var(--space-2); font-size: var(--type-4); font-weight: var(--weight-name); line-height: var(--leading-head); }
 .waits .waits__why { margin-block-end: var(--space-3); font-size: var(--type-2); }
 .acts { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin-block-start: auto; padding-block-start: var(--space-4); }

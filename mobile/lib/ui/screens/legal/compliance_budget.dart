@@ -201,7 +201,7 @@ class _CostBudgetState extends State<CostBudget> {
               switch (version['approved_at']) {
                 final String at => strings('budgets.version', {
                   'number': version['number'],
-                  'day': isolated(formatsOf(context).date(at.substring(0, 10))),
+                  'day': isolated(formatsOf(context).date(at)),
                 }),
                 _ => strings('budgets.versionWasThere', {'number': version['number']}),
               },

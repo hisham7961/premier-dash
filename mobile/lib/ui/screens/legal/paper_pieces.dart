@@ -245,7 +245,10 @@ class RecordPageState<W> extends State<RecordPage<W>> {
             valueListenable: _shown,
             builder: (context, record, _) => switch (record) {
               final shown? => switch (widget.next!(context, shown, _words as W)) {
-                final step? => ReachBar(child: ActRow([step], fill: true)),
+                final step? => ReachBar(
+                  hasSides: widget.hasSides,
+                  child: ActRow([step], fill: true),
+                ),
                 null => const SizedBox.shrink(),
               },
               null => const SizedBox.shrink(),
@@ -346,11 +349,14 @@ class _Ghost extends StatelessWidget {
   );
 }
 
-/// The foot of a page, over which the rest of it scrolls. What lies behind it fades into the page.
+/// The foot of a page, under which the rest of it goes away. The last of what is above it fades into the page.
 class ReachBar extends StatelessWidget {
-  const ReachBar({super.key, required this.child, this.onSheet = false});
+  const ReachBar({super.key, required this.child, this.onSheet = false, this.hasSides = false});
 
   final Widget child;
+
+  /// The page over it has two sides, so that its foot is as wide as both.
+  final bool hasSides;
 
   /// At the foot of a sheet it stands on the sheet's own colour.
   final bool onSheet;
@@ -358,24 +364,15 @@ class ReachBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final ground = onSheet ? context.shades.floating : context.shades.page;
-    // No wider than the page over it.
-    final aside = onSheet ? 12.0 : pageRoom(context).left;
+    // As wide as the page over it.
+    final aside = onSheet ? 12.0 : pageRoom(context, hasSides: hasSides).left;
 
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [ground.withValues(alpha: 0), ground.withValues(alpha: 0.92), ground],
-          stops: const [0, 0.34, 0.6],
-        ),
-      ),
-      child: SafeArea(
-        top: false,
-        child: Padding(
-          padding: EdgeInsets.fromLTRB(aside, onSheet ? 12 : 24, aside, 10),
-          child: child,
-        ),
+    return FadingFoot(
+      ground: ground,
+      // As wide as it may be, whatever it holds.
+      child: Padding(
+        padding: EdgeInsets.fromLTRB(aside, 8, aside, 10),
+        child: SizedBox(width: double.infinity, child: child),
       ),
     );
   }

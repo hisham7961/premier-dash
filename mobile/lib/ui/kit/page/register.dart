@@ -20,6 +20,7 @@ import '../said.dart';
 import '../scope.dart';
 import '../sheet.dart';
 import '../signs.dart';
+import '../tile.dart' show Ground;
 import '../touch.dart';
 
 /// The one line a register opens with: what is shown of how many, then the picks that narrow it.
@@ -89,14 +90,17 @@ class _RegisterLineState extends State<RegisterLine> {
         if (isOver && cautions.isNotEmpty)
           Padding(
             padding: const EdgeInsets.only(bottom: Space.two),
-            child: StateLine(cautions, act: act),
+            // In a piece it is a line of that piece, and begins where the picks and the rows do.
+            child: StateLine(cautions, act: act, isInPiece: Ground.isUnder(context)),
           ),
         if (picks.isNotEmpty) ScopeLine(picks),
         if (said == null && (isOver || cautions.isEmpty))
           const SizedBox(height: Space.two)
         else
           Padding(
-            padding: EdgeInsetsDirectional.fromSTEB(6, picks.isEmpty ? 0 : Space.one, 6, Space.one),
+            // Within a piece the count begins where its name and its rows do.
+            padding: EdgeInsets.symmetric(horizontal: Ground.isUnder(context) ? 0 : 6)
+                .copyWith(top: picks.isEmpty ? 0 : Space.one, bottom: Space.one),
             child: ConstrainedBox(
               constraints: const BoxConstraints(minHeight: 32),
               child: Row(
@@ -124,7 +128,7 @@ class _RegisterLineState extends State<RegisterLine> {
         if (_isOpen && !isOver && cautions.isNotEmpty)
           Padding(
             padding: const EdgeInsets.only(bottom: Space.two),
-            child: StateLine(cautions, inFull: true),
+            child: StateLine(cautions, inFull: true, isInPiece: Ground.isUnder(context)),
           ),
       ],
     );
@@ -204,7 +208,8 @@ class FindPick extends StatelessWidget {
       onClear: term.isEmpty ? null : () => onFind(''),
       onTap: () => openSheet<void>(
         context,
-        title: says,
+        // What can be looked for stands in the field.
+        title: strings('app.search'),
         fits: true,
         builder: (_) => _FindSheet(says: says, onFind: onFind),
       ),
@@ -258,10 +263,17 @@ class _FindSheetState extends State<_FindSheet> {
   );
 }
 
-/// The last row of a register: the next page on its way, drawn as the rows it will be; what went wrong, with the
-/// press that asks again; or nothing, where that was the end.
+/// The last row of a register: the press that brings the next rows, for whoever does not scroll to them; the next page on
+/// its way, drawn as the rows it will be; what went wrong, with the press that asks again; or nothing, where that was the end.
 class MoreRows extends StatelessWidget {
-  const MoreRows({super.key, required this.isReading, this.says, this.onAgain, this.isEnd = false});
+  const MoreRows({
+    super.key,
+    required this.isReading,
+    this.says,
+    this.onAgain,
+    this.onMore,
+    this.isEnd = false,
+  });
 
   /// The next page is on its way.
   final bool isReading;
@@ -271,6 +283,10 @@ class MoreRows extends StatelessWidget {
 
   /// Null where asking again would not help: a page this reader may not read.
   final VoidCallback? onAgain;
+
+  /// Brings the next page at once. It comes by itself as the reader nears the last row, and whoever hears the page or goes
+  /// through it by keys has nothing to near.
+  final VoidCallback? onMore;
 
   /// Every row there is stands above.
   final bool isEnd;
@@ -309,6 +325,13 @@ class MoreRows extends StatelessWidget {
             Shape(height: 34),
           ],
         ),
+      );
+    }
+
+    if (onMore != null && !isEnd) {
+      return Align(
+        alignment: AlignmentDirectional.centerStart,
+        child: WordLink(Strings.of(context)('app.more'), onPressed: onMore),
       );
     }
 

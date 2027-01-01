@@ -63,7 +63,7 @@ class TaxWorkingsScreen extends StatelessWidget {
         if (desk.book case final book?)
           _Working(desk, book, kind: kind, place: place, key: ValueKey((book.key, desk.entity)))
         else ...[
-          NoBooks(desk),
+          NoBooks(desk, 'legal.taxWork.tabs.working'),
           _KeptAsked(desk),
         ],
       ];
@@ -122,7 +122,8 @@ class _WorkingState extends State<_Working> {
     if (old.desk.period.from != widget.desk.period.from) _place = null;
   }
 
-  /// Which tax, where and out of whose books: one line of what the page is asked.
+  /// Which tax, where and out of whose books: one line of what the page is asked. Three would run on past the edge, and so
+  /// the books stand under the other two there, in sight.
   Widget _scope(Strings strings) {
     final desk = widget.desk.desk;
     final books = booksOfEntity(desk);
@@ -148,7 +149,15 @@ class _WorkingState extends State<_Working> {
           },
         );
 
-    return ScopeLine([
+    final whose = books.length > 1
+        ? pick<int>(
+            strings('legal.filing.books'),
+            [for (final book in books) (book.key, book.called(strings))],
+            bookInUse(desk)!.key,
+            (key) => chooseBook(desk, key),
+          )
+        : null;
+    final line = [
       pick<String>(
         said('which'),
         [for (final kind in workingKinds) (kind, kindOf(kind))],
@@ -169,14 +178,35 @@ class _WorkingState extends State<_Working> {
             _isAnswered = false;
           }),
         ),
-      if (books.length > 1)
-        pick<int>(
-          strings('legal.filing.books'),
-          [for (final book in books) (book.key, book.called(strings))],
-          bookInUse(desk)!.key,
-          (key) => chooseBook(desk, key),
-        ),
-    ]);
+      if (_places.isEmpty) ?whose,
+    ];
+
+    if (line.length < 2) return ScopeLine(line);
+
+    return LayoutBuilder(
+      builder: (context, room) => Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: 6,
+        children: [
+          // The longer name takes a second line in its own pick rather than one more row over the answer.
+          if (MediaQuery.textScalerOf(context).scale(1) < 1.3)
+            Row(
+              mainAxisSize: MainAxisSize.min,
+              spacing: 6,
+              children: [
+                ConstrainedBox(
+                  constraints: BoxConstraints(maxWidth: room.maxWidth * 0.6),
+                  child: line.first,
+                ),
+                Flexible(child: line.last),
+              ],
+            )
+          else
+            ScopeLine(line),
+          if (_places.isNotEmpty) ?whose,
+        ],
+      ),
+    );
   }
 
   @override

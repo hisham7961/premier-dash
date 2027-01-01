@@ -345,7 +345,7 @@ class _Company extends StatelessWidget {
       else
         RowPanel(
           title: said('taxes'),
-          foot: SmallWords([inLanguage(strings, meta['note'], meta['note_ar'])]),
+          foot: SmallWords.foot([inLanguage(strings, meta['note'], meta['note_ar'])]),
           children: [
             for (final tax in [...undecided, ...decided]) _tax(context, tax),
           ],
@@ -436,16 +436,19 @@ class _Company extends StatelessWidget {
     final row = EntryRow(
       name: '${tax['name'] ?? ''}',
       state: line == null ? NewsMark(said('unassigned'), news: News.watch) : null,
-      about: [
-        said(switch (tax['type_tax_use']) {
-          'sale' => 'sales',
-          'purchase' => 'purchase',
-          _ => 'none',
-        }),
-        if (proven != null) '${said('odooSays')}: $proven',
-        if (line != null) '${said('category')}: ${_lineNamed(strings, line)}',
-        if (tax['active'] != true) said('archived'),
-      ].join(strings.isArabic ? '، ' : ', '),
+      about: together(
+        strings,
+        amidLines([
+          said(switch (tax['type_tax_use']) {
+            'sale' => 'sales',
+            'purchase' => 'purchase',
+            _ => 'none',
+          }),
+          if (proven != null) '${said('odooSays')}: $proven',
+          if (line != null) '${said('category')}: ${_lineNamed(strings, line)}',
+          if (tax['active'] != true) said('archived'),
+        ]),
+      ),
       figureText: tax['amount_type'] == 'percent' ? percentOf(tax['rate']) : null,
       under: _mayDivide && line == null ? said('assign') : null,
       goesOn: _mayDivide,

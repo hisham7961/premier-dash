@@ -126,7 +126,12 @@ class _PerformanceScreenState extends State<PerformanceScreen> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: Space.two,
         children: [
-          Sides([lead(null), Aside(tables(null))]),
+          // A long lead goes over the whole width in two columns, and the tables lie under it on one line.
+          if (_shortOf(staff).length > 2) ...[
+            lead(null),
+            tables(null),
+          ] else
+            Sides([lead(null), Aside(tables(null))]),
           counted,
         ],
       );
@@ -174,6 +179,14 @@ class _Nobody extends StatelessWidget {
   );
 }
 
+typedef _Short = ({Json one, List<Json> measures});
+
+List<_Short> _shortOf(List<Json> staff) => [
+  for (final one in staff)
+    if (rowsOf(one['measures']).where(fellShort).toList() case final its when its.isNotEmpty)
+      (one: one, measures: its),
+];
+
 /// Each whose work did not come out whole, with only what fell short, as a bar.
 class _FellShort extends StatelessWidget {
   const _FellShort(this.staff, {required this.open, this.grip});
@@ -184,11 +197,7 @@ class _FellShort extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final short = [
-      for (final one in staff)
-        if (rowsOf(one['measures']).where(fellShort).toList() case final its when its.isNotEmpty)
-          (one: one, measures: its),
-    ];
+    final short = _shortOf(staff);
     final isTold = staff.any((one) => rowsOf(one['measures']).any((it) => fullOf(it) != null));
 
     return Tile(
@@ -206,14 +215,41 @@ class _FellShort extends StatelessWidget {
                 Text(t(isTold ? 'allWhole' : 'silent'), style: FigureSize.high.words(context))
               else
                 Headline(t('fellShort')),
-              for (final (:one, :measures) in short) _row(context, one, measures),
-              if (grip != null) const SizedBox(height: Space.six),
+              LayoutBuilder(
+                builder: (context, room) {
+                  if (room.maxWidth < _Counted._twoColumns) return _column(context, short);
+                  // The first takes as many as fill half of the bars, and the reading goes on in the next.
+                  int barsOf(Iterable<_Short> some) =>
+                      some.fold(0, (all, one) => all + one.measures.length + 1);
+                  final half = barsOf(short) / 2;
+                  final first = [
+                    for (final (at, one) in short.indexed)
+                      if (barsOf(short.take(at)) < half) one,
+                  ];
+
+                  return Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    spacing: Space.six,
+                    children: [
+                      Expanded(child: _column(context, first)),
+                      Expanded(child: _column(context, short.sublist(first.length))),
+                    ],
+                  );
+                },
+              ),
+              if (grip != null) AboveGrip(grip),
             ],
           );
         },
       ),
     );
   }
+
+  Widget _column(BuildContext context, List<_Short> some) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    spacing: Space.two,
+    children: [for (final (:one, :measures) in some) _row(context, one, measures)],
+  );
 
   Widget _row(BuildContext context, Json one, List<Json> measures) {
     final strings = Strings.of(context);

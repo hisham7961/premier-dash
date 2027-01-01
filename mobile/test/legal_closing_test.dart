@@ -517,7 +517,11 @@ void main() {
         },
       );
       await page.tap('Invoices without tax');
-      expect(page.reads(['EX/2026/001', '1,000.500']), isTrue, reason: '${page.lines}');
+      expect(
+        page.reads(['EX/2026/001', '4 Nov 2026', '1,000.500']),
+        isTrue,
+        reason: '${page.lines}',
+      );
       expect(page.says('No line carries tax.'), isTrue);
 
       await page.tap('Explain it');

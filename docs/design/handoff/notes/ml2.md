@@ -287,3 +287,37 @@ A row whose words may be none gives `about: words.ifAny` and not an empty text, 
 - GuardianScreen: what came of the remedies is a dot each with its key (whoever hears the page hears all five counts); of the judged incidents only what was said of one.
 - RelatedPartiesScreen: where nothing was done with any of them that is said once under them; on lime each answer keeps to its own name.
 - `both.sh` of 23:12 over DiscoveryScreen, SimulatorScreen, GovernanceScreen and WriteRuleScreen: every line has its reason but those of WriteRuleScreen. There the release before was walked from a pack ("Write a rule") and this one from a version ("Correct it"), so 54 lines and `POST packs/#/rules` are named and are not lost: `/legal/rules/packs/147` with `TAP='اكتب قاعدة'` shows the six steps. A walk by the pack alone ran at the end (see the hand-in).
+- The walk of 23:22 over nine pages: all whole but ComplianceEntryScreen, 8 lines: seven are the choices of "دور المنشأة" in "تسجيل نسخة جديدة" and the last day to give notice; one is the save of a document of evidence (`POST compliance-records/#/evidence`, "إضافة > حفظ" under "الأدلة"), to be pressed by hand and seen sent. WriteRuleScreen gave no answer in it: compare it at GitHub.
+
+**Judged, 1 January 2027 (23:39 to 00:30)**
+- Every line of the piece has a judge. Proofs 53053070680, 53050030724 and 53056847730 are read (`left.py PART --words`: without `--words` it says 0 and means that the folder is not there); each line has its reason.
+- Kit: a number set apart before its Arabic word (`+1.3 نقطة`) is laid in the order of Arabic by `EntryRow(figureText:)`; `StateLine` without a sign leaves no gap for one.
+- IncidentScreen: more than two sentences of how the months were worked out are one line that opens ("How it is drawn", Estimate). Look: `/strategy/incidents/9?entity=1`.
+- MonitoringScreen on a tablet: what follows is `beneath:` of `Gripping`, so it stands under the count. Any page with a short black piece beside a long list wants the same.
+- IndustriesScreen: that no rule brings a requirement is said once where more than two rows agree on it. HoldingsPanel: one owner of the whole is a row without a band, where the page lists the owners.
+- The seen-by rows of an incident are drawn with `SHOT_GIVE` and an answer whose sentences are `{text, text_ar}`.
+- The save of a document to an entry is held by a test (`POST compliance-records/5/evidence`).
+- Not looked at again: whether each test changed since 29 December asks as much as before.
+
+**Judged again, 1 January 2027 (00:27 to 01:10)**: the 22 pages that had gone back once stand, with legal/DecisionScreen, FilingsScreen, SupplyKindsScreen and RelatedPartiesScreen, which had no judge.
+- ScenarioScreen: a line that would not move says so and shows its figure once; two rules that ask in the same words are one question (each keeps its field in the form); `WhatDiffers` holds only what tells two sides apart, the rest is two folds; `SaidOfAll` closes the last table. Look: `/legal/simulator/5`, `/8`, `/3`, `HEIGHT=4200`. both.sh of 00:50 named four lines before the folds of `WhatDiffers`; they have their reason, the folds are to be read in the proof.
+- GuardrailPolicyScreen: versions without a full stop behind their number (`legal.contractText.version`), the days of a trial fill their row.
+- The reason of RulesScreen that took every line with "(example)" names the rows of packs alone now.
+- PageHead stands on no page of the app any more; its line in `done/legal.ml2.json` speaks of nothing.
+- The list of versions of KnowledgeScreen (`CenterList` of the strategy) has its name and count on the bare ground; 69 places use it.
+- Not looked at again: the tablet, the first day, and whether each test changed since 29 December asks as much as before.
+
+# Judged, 1 January (from 01:00)
+
+- **Tablet.** What follows a short black piece is given to `Gripping(beneath:)`: ChangeScreen, MonitoringScreen with nothing found, JurisdictionScreen, the dates of the areas. GuardrailDecisionScreen and GuardrailsScreen have one more `Aside`; ScenarioCompareScreen takes the whole width. A long list alone keeps the whole width as well (IndustryCoverageScreen was tried the other way and put back). Every page of the piece but AnswerSheet was seen on a tablet in English on dark; only the changed ones in Arabic on light too.
+- **First day.** Looked at over `pd_first` (nothing) and, for eight pages, `pd_second` (one company, nothing recorded). `LegalPage` itself says that there is no company, in one black piece with the way to one (`toEntities`), and takes the main act away while there is nothing to do it on. DiscoveryScreen and IndustryCoverageScreen have the same. GuardrailsScreen offers no filter before the first decision.
+- **Beside the release before, by picture** (Arabic, light, 390): all pages that have an address. **Not laid beside it:** TextScreen, SubjectScreen, WhyScreen, WriteRuleScreen, ComplianceRunScreen, GuardianScreen and ScenarioCompareScreen, which were seen in the new release alone. AnswerSheet was not looked at this time in either.
+- **`both.sh`** ran over ChangeScreen, JurisdictionScreen and ScenarioScreen before the last three commits. Its lines have a reason each. Two of those rest on the walk and were not pressed by hand, and say so: the row of a typed rate, and the sentence of a refused save.
+- **Tests changed since 29 December** were read against what they were. Two asked for less and ask for it again: the order of three lines in `legal_guardrails_test.dart`, and the clue with figures in `strategy_guard_test.dart`, which looked for a word that never stood there.
+- **Left as it is.** RuleVersionScreen says `6 years` over `Years` where the server names the parameter as its unit.
+- The judge mended these pages and judged them as well. Whoever wants a second pair of eyes begins with GuardrailsScreen and ScenarioCompareScreen on a tablet.
+
+**Judged once more, 1 January (from 02:05)**
+- AnswerSheet had kept the order of the release before. Its answers stand in two groups now (this request; `legal.guardrail.answerBeyond`, said by the app alone), each with its `GateMark`, and what the chosen one asks opens under it. Look: `/legal/guardrails/decisions/19?entity=1` with `TAP='legal.guardrail.answer'` in English; in Arabic `/legal/guardrails?entity=1` with `HEIGHT=900`, for "الرد" is found first in the heading of the decision.
+- Every reason written since 00:20 was held against its page. `still.mjs` is asked with `--words`: without it the walks of 31 December answer, which are void, and it names hundreds of lines.
+- Nothing of ml2 is without words, a look or a judge.

@@ -223,15 +223,15 @@
   },
   "web:workforce.rooms": {
     "rethought": {
-      "by": "dw1",
-      "on": "2026-12-29",
-      "question": "Who sits where, and what does the office keep by hand?",
-      "leads": "The house with everybody at their desk; beside it the version that holds and, on lime, the draft that waits",
-      "why": "The house and its pieces stay as they are; seen again in four windows and both languages, and they hold"
+      "by": "rw0",
+      "on": "2027-01-01",
+      "question": "How is the office laid out now, and who sits where?",
+      "leads": "the arrangement in force with its count of rooms and desks, the open draft on the lime beside it, the building under them",
+      "why": "In a hand somebody's desk stands under their name and Another desk at the end of the first line, some 70 px where it was 140; the words Desk and Change are heard and no longer printed in every row. On a desk the blue piece draws every desk as a dot, a ring where nobody sits, where the number of the version stood large"
     },
     "seen": {
-      "by": "dw1",
-      "on": "2026-12-29"
+      "by": "rw0",
+      "on": "2027-01-01"
     },
     "with": {
       "tabs:HousePlan.floor": "The whole house or one floor, over the picture",
@@ -242,10 +242,16 @@
       "dialog:workforce.arrange.sets.removeTitle": "One sentence says what stays, and the button is the red one"
     },
     "judged": {
-      "by": "judge-dw1",
-      "on": "2026-12-30",
-      "words": "Both floors stand one above the other with everybody's face at their desk, a large 20 on blue with who published it, and on lime the draft that waits with the button to go on. Below, who sits where and what is kept by hand; in dark the house is lit as in the evening."
-    }
+      "by": "judge-rw0",
+      "on": "2027-01-01",
+      "words": "Both floors lead with everybody at their desk; the blue piece beside them has a dot for each of the 31 desks and a ring for the six that are free, and only the open draft is lime. In a hand a name, Another desk and the desk under it are two lines. Seen in both grounds and languages beside the release before, at 1920 too"
+    },
+    "exceptions": [
+      {
+        "what": "old clothes",
+        "why": "The house as it is drawn leads, with who sits where; the first figure is a count of the list under it"
+      }
+    ]
   },
   "web:workforce.rooms.arrange": {
     "rethought": {

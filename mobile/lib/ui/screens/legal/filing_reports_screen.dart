@@ -73,9 +73,13 @@ class FilingReportsScreen extends StatelessWidget {
         final book = bookInUse(desk);
 
         return [
-          BookChoice(desk),
+          if (hasBookChoice(desk)) BookChoice(desk),
           if (book == null)
-            Tile(child: ProseText(withoutBooks(strings, desk, 'legal.filing.reports.noBooks')))
+            LeadWithoutBooks(
+              desk,
+              title: 'legal.filing.reports.kinds.draft.title',
+              none: 'legal.filing.reports.noBooks',
+            )
           else
             AsyncSection<List<ReportInfo>>(
               key: ValueKey(book.key),

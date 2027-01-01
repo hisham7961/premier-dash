@@ -22,7 +22,7 @@ import RowList from '../../../components/legal/RowList.vue';
 import StateBlock from '../../../components/StateBlock.vue';
 import Tile from '../../../components/layout/Tile.vue';
 import UiButton from '../../../components/UiButton.vue';
-import { calledBy, inOneLine } from '../../../lib/bilingual.js';
+import { amidLine, calledBy, inOneLine } from '../../../lib/bilingual.js';
 import { formatNumber } from '../../../lib/format.js';
 import { onSignal } from '../../../lib/signal.js';
 import { periodsFrom, usePlanningWords } from '../../../lib/enterprise/planning.js';
@@ -76,7 +76,7 @@ const notes = computed(() => {
 });
 const lines = computed(() => shown.value.map((one) => ({
     key: one.id, one, name: titled(one), to: pageOf(one), state: one.state.value === usual.value ? null : say(one.state.title), tone: toneOf(one), quote: one.why,
-    about: [[years(one), word('version', { n: one.number })].join(' · '), signed(one).filter(Boolean).join(' · '), one.holds && one.holds.id !== one.id ? word('holdsNow', { n: one.holds.number, amount: amount(one.holds.total, one) }) : null],
+    about: [line([years(one), amidLine(word('version', { n: one.number }))]), signed(one).filter(Boolean).join('. '), one.holds && one.holds.id !== one.id ? word('holdsNow', { n: one.holds.number, amount: amount(one.holds.total, one) }) : null],
 })));
 
 const dialog = useDialog(answer.load);
@@ -88,7 +88,7 @@ const { write, revise } = useBudgetForms(dialog, api, ({ data }) => router.push(
     <template v-if="meta.may_plan && lanes.length + all.length > 0" #actions><UiButton :disabled="dialog.opening.value !== null" @click="write">{{ word('write') }}</UiButton></template>
     <ResourceState :resource="answer" page>
       <template #coming="{ state, again }"><PageComing :state="state" form="step" :wide="8" :rows="[430]" @retry="again" /></template>
-      <NothingYet v-if="lanes.length + all.length === 0" :text="word('none')" :means="word('noneMeans')"><UiButton v-if="meta.may_plan" variant="primary" :disabled="dialog.opening.value !== null" @click="write">{{ word('write') }}</UiButton></NothingYet>
+      <NothingYet v-if="lanes.length + all.length === 0" :text="meta.not_yours ? word('notYours', { n: meta.not_yours }) : word('none')" :means="meta.not_yours ? null : word('noneMeans')"><UiButton v-if="meta.may_plan" variant="primary" :disabled="dialog.opening.value !== null" @click="write">{{ word('write') }}</UiButton></NothingYet>
       <template v-else>
         <Gripping v-if="lanes.length > 0" form="step" stacked :wide="hasBeside ? 8 : 12" :rows="[250, 180]">
           <template #lead="{ grips }">
@@ -100,7 +100,7 @@ const { write, revise } = useBudgetForms(dialog, api, ({ data }) => router.push(
             <Tile v-bind="onSignal(isAsked ? way !== null : true)" class="waits" :title="say(waits.state.title)" :wide="12" :grips="grips">
               <p class="waits__name"><OpenableLink :to="pageOf(waits)"><bdi>{{ titled(waits) }}</bdi></OpenableLink></p>
               <p class="waits__why" dir="auto">{{ waits.why }}</p>
-              <p>{{ signed(waits).filter(Boolean).join(' · ') }}</p>
+              <p>{{ signed(waits).filter(Boolean).join('. ') }}</p>
               <div class="acts"><ApprovalsLink v-if="isAsked" act /><UiButton v-else variant="primary" :to="pageOf(waits)">{{ word('openDraft') }}</UiButton><UiButton v-if="more > 0" variant="ghost" @click="on = waits.state.value">{{ word('andMore', { n: formatNumber(more, { locale }) }) }}</UiButton></div>
             </Tile>
           </template>
@@ -122,7 +122,7 @@ const { write, revise } = useBudgetForms(dialog, api, ({ data }) => router.push(
           <RowList v-else :rows="lines" />
         </Register>
       </template>
-      <p v-if="meta.not_yours" class="quiet under">{{ word('notYours', { n: meta.not_yours }) }}</p>
+      <p v-if="meta.not_yours && lanes.length + all.length > 0" class="quiet under">{{ word('notYours', { n: meta.not_yours }) }}</p>
       <p class="under"><OpenableLink :to="{ path: '/enterprise/treasury', query: { view: 'treasury.plan', ...entity } }">{{ word('openPlan') }}</OpenableLink></p>
     </ResourceState>
     <LegalDialog :dialog="dialog" />

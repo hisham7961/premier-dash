@@ -3,11 +3,13 @@ import 'dart:async';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:premier_dashboard/ui/kit/kit.dart' show Columns, Course, EntryRow, FoldRow;
+import 'package:premier_dashboard/ui/screens/strategy/guard/forecasts_drawn.dart' show SaidMonths;
 import 'package:premier_dashboard/ui/screens/strategy/guard/guardians_screens.dart'
     show SeverityCount;
 import 'package:premier_dashboard/ui/screens/strategy/guard/incident_screen.dart' show stepOf;
 import 'package:premier_dashboard/ui/screens/strategy/guard/remedies_part.dart' show WaysCompared;
 import 'package:premier_dashboard/ui/screens/strategy/strategy_modules.dart';
+import 'package:premier_dashboard/ui/widgets/metrics.dart' show MetricText;
 
 import 'legal_screen.dart';
 import 'strategy_screen.dart';
@@ -641,6 +643,16 @@ void main() {
                   'role_said': _said('Could explain it'),
                   'said': _said('These days lie in a feast.'),
                 },
+                {
+                  'key': 'fees',
+                  'is_sentence': false,
+                  'name': _said('The fees'),
+                  'role': 'supports',
+                  'role_said': _said('Speaks for it'),
+                  'kind': 'percent',
+                  'before': {'value': '2', 'state': 'ok'},
+                  'now': {'value': '3', 'state': 'ok'},
+                },
               ],
             },
           }),
@@ -654,13 +666,12 @@ void main() {
       expect(screen.lines, contains('What fees take rose'));
       expect(screen.lines, contains('One more guardian sees it on figures you may not see.'));
       expect(screen.lines, contains('Could explain it\nThese days lie in a feast.'));
-      expect(
-        find.descendant(
-          of: find.ancestor(of: find.text('A season'), matching: find.byType(EntryRow)),
-          matching: find.text('to'),
-        ),
-        findsNothing,
+      Finder figuresOf(String clue) => find.descendant(
+        of: find.ancestor(of: find.text(clue), matching: find.byType(EntryRow)),
+        matching: find.byType(MetricText),
       );
+      expect(figuresOf('The fees'), findsNWidgets(2), reason: 'from what to what');
+      expect(figuresOf('A season'), findsNothing);
     });
 
     testWidgets('is only read by whoever may not take part', (tester) async {
@@ -927,12 +938,28 @@ void main() {
     testWidgets('say what is expected, what came in and how far off', (tester) async {
       final screen = await _open(tester, 'strategy.forecasts');
 
+      // The one in the lead: the month that is next, and why no bounds are drawn.
       expect(screen.lines, contains('No range: too few months to tell one'));
       expect(screen.says('Moving average, version 1'), isTrue);
-      expect(screen.lines, contains('Within the range'));
-      expect(screen.says('Off on average: Too few to say'), isTrue);
+      expect(screen.says('No forecast of it is over yet'), isTrue);
+      expect(screen.says('4 of 5 within the range'), isTrue);
       expect(screen.says('Off on average: 8.4%'), isTrue);
-      expect(screen.lines, contains('−1.9%'));
+
+      // Another is chosen where it says how well it was foretold, and takes the lead with its months.
+      await screen.tap('Revenue (orders)');
+      expect(screen.says('45,200.000 to 54,100.000 KWD'), isTrue);
+      expect(screen.says('Expected 51,600.000 KWD, off by −1.9%'), isTrue);
+      expect(screen.lines, isNot(contains('No range: too few months to tell one')));
+    });
+
+    testWidgets('read under the finger how a month that is over came in', (tester) async {
+      final screen = await _open(tester, 'strategy.forecasts');
+      await screen.tap('Revenue (orders)');
+      final drawn = find.byType(SaidMonths);
+      await tester.tapAt(tester.getTopLeft(drawn) + const Offset(20, 60));
+      await tester.pumpAndSettle();
+
+      expect(screen.says('Within the range, off by −1.9%'), isTrue);
     });
 
     testWidgets('say that there is none yet', (tester) async {

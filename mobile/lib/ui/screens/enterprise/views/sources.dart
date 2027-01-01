@@ -8,39 +8,124 @@ import '../../../../core/formats.dart';
 import '../../../../l10n/strings.dart';
 import '../../../../models/compliance.dart' show Signal;
 import '../../../../models/enterprise_view.dart';
-import '../../../../models/papers.dart' show amidLine;
+import '../../../../models/papers.dart' show amidLine, nameOf;
 import '../../../../models/metric.dart';
-import '../../../../models/papers.dart' show nameOf;
+import '../../../kit/kit.dart';
 import '../../../widgets/primitives.dart';
 import '../../legal/act_sheet.dart' show formatsOf;
 import '../../legal/compliance_pieces.dart';
+import '../hub/event_days.dart' show usualOf;
 import 'figures.dart';
+import 'table.dart' show newsOfTone;
 import 'view_scope.dart';
 
 String daysSaid(Formats formats, Days days) => formats.range(days.start, days.end) ?? '';
 
-class SourceRow extends StatelessWidget {
-  const SourceRow(this.source, {super.key});
+/// The sources of an answer as one list: what most of them agree on is said once over them, those that lack something
+/// come first, and a row says its name, up to when it was heard and what sets it apart.
+///
+/// The same source told for orders and for payouts with the same words is one row: nothing in it would tell the two
+/// apart.
+class SourcesTold extends StatelessWidget {
+  const SourcesTold(this.sources, {super.key});
 
-  final Covered source;
+  final List<Covered> sources;
 
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
     final formats = formatsOf(context);
-    final (from, to) = (source.from ?? source.to, source.to ?? source.from);
+    final seen = <String>{};
+    final rows = [
+      for (final one in sources)
+        if (seen.add(
+          [
+            one.company,
+            one.name.of(strings),
+            one.state,
+            one.from,
+            one.to,
+            one.seenAt,
+            one.share,
+            one.why?.of(strings),
+          ].join('|'),
+        ))
+          one,
+    ];
+    bool isWeak(Covered one) => carries[one.state] != 'good';
+    final weak = rows.where(isWeak).toList();
+    final well = [
+      for (final one in rows)
+        if (!isWeak(one)) one,
+    ];
+    final usualState = usualOf([for (final one in well) one.state]);
+    final usualDays = usualOf([for (final one in well) ?_covers(strings, formats, one)]);
+    final usualFrom = usualOf([for (final one in rows) ?one.from]);
+    final ends = {for (final one in rows) _heard(formats, one)};
+    // None of them tells of days, and all were heard at the same moment.
+    final isOnlyHeard =
+        rows.length > 1 &&
+        ends.length == 1 &&
+        ends.single != null &&
+        rows.every((one) => one.from == null && one.to == null);
+    // A word for what is as it should be stands once, and only where there is more than one it is true of.
+    final once = [
+      if (usualState != null) _stateSaid(strings, usualState),
+      ?usualDays,
+      if (isOnlyHeard) groundSay(strings, 'seenAt', {'at': ends.single}),
+    ];
+    final isEndSaid = ends.length == 1 && (usualDays != null || isOnlyHeard);
 
-    return RowTile(
-      title: source.name.of(strings),
-      company: whoseIs(context, source),
-      chips: [coveredChip(strings, source.state)],
-      lines: [
-        if (from != null && to != null)
-          groundSay(strings, 'covers', {'days': daysSaid(formats, (start: from, end: to))}),
-        if (source.seenAt case final at?)
-          groundSay(strings, 'seenAt', {'at': isolated(formats.dateTime(at))}),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        for (final one in weak) _row(context, one, null, null, usualFrom, isEndSaid: false),
+        if (once.isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: Space.two),
+            child: ProseText(
+              once.indexed
+                  .map((one) => one.$1 == 0 ? one.$2 : amidLine(one.$2))
+                  .join(strings.isArabic ? '، ' : ', '),
+              style: context.type.bodySmall,
+            ),
+          ),
+        for (final one in well)
+          _row(context, one, usualState, usualDays, usualFrom, isEndSaid: isEndSaid),
+      ],
+    );
+  }
+
+  Widget _row(
+    BuildContext context,
+    Covered one,
+    String? usualState,
+    String? usualDays,
+    String? usualFrom, {
+    required bool isEndSaid,
+  }) {
+    final strings = Strings.of(context);
+    final formats = formatsOf(context);
+    final isWeak = carries[one.state] != 'good';
+
+    return EntryRow(
+      name: one.name.of(strings),
+      state: isWeak
+          ? NewsMark(_stateSaid(strings, one.state), news: newsOfTone(carries[one.state]))
+          : null,
+      about: switch ([
+        ?whoseIs(context, one),
+        if (!isWeak && usualState != null && one.state != usualState)
+          _stateSaid(strings, one.state),
+        if (_covers(strings, formats, one) case final days?
+            // Where it begins with most of the others, its end stands at the end of its row already.
+            when days != usualDays && (one.from == null || one.from != usualFrom))
+          days,
+        // The day at the end of the row is the last one it covers; when it was heard is another thing then.
+        if (one.to != null && one.seenAt != null)
+          groundSay(strings, 'seenAt', {'at': formats.momentInList(one.seenAt)}),
         // Only where somebody knows what the whole is.
-        if (source.share case final share?)
+        if (one.share case final share?)
           groundSay(strings, 'shareOfAll', {
             'share': valueSaid(
               strings,
@@ -48,10 +133,33 @@ class SourceRow extends StatelessWidget {
               const Metric(state: MetricState.ok, meta: {'unit': 'percent'}),
             ),
           }),
-        source.why?.of(strings),
-      ],
+        ?one.why?.of(strings),
+      ].where((words) => words.isNotEmpty).join('\n')) {
+        '' => null,
+        final words => words,
+      },
+      figureText: isEndSaid ? null : _heard(formats, one),
     );
   }
+
+  static String _stateSaid(Strings strings, String state) => carries.containsKey(state)
+      ? groundSay(strings, 'covered.$state')
+      : phoneSay(strings, 'unknownState');
+
+  /// The last day it tells of, or when it was last heard where it tells of no days.
+  static String? _heard(Formats formats, Covered one) => switch ((one.to ?? one.from, one.seenAt)) {
+    (final day?, _) => formats.dayInList(day),
+    (_, final at?) => formats.momentInList(at),
+    _ => null,
+  };
+
+  static String? _covers(Strings strings, Formats formats, Covered one) =>
+      switch ((one.from ?? one.to, one.to ?? one.from)) {
+        (final from?, final to?) => groundSay(strings, 'covers', {
+          'days': formats.rangeInList(from, to) ?? '',
+        }),
+        _ => null,
+      };
 }
 
 const _states = {
@@ -73,10 +181,7 @@ StateChip answerChip(Strings strings, String state) => StateChip(
 /// Whether everything is there, up to when, and what is not. Behind it every source, what the answer does not know,
 /// whose it leaves out and how it was worked out.
 class CoverageLine extends StatelessWidget {
-  const CoverageLine(this.told, {super.key, this.isAsked = true});
-
-  /// Off where no piece over it says what the page answers.
-  final bool isAsked;
+  const CoverageLine(this.told, {super.key});
 
   final ViewAnswer told;
 
@@ -91,6 +196,13 @@ class CoverageLine extends StatelessWidget {
         told.coverage.where((one) => carries[one.state] != 'good').length +
         told.leftOut.length +
         told.gaps.length;
+    final about = told.view.about?.of(strings);
+    final restsOn = [
+      if (there > 0) strings.plural('enterprise.ground.restsOn', there),
+      if (told.asOf case final at?)
+        groundSay(strings, 'asOf', {'at': isolated(formats.dateTime(at))}),
+      if (weak > 0) strings.plural('enterprise.ground.toKnow', weak),
+    ];
     Widget head(String key) => Padding(
       padding: const EdgeInsets.fromLTRB(16, 14, 16, 4),
       child: Semantics(
@@ -116,28 +228,24 @@ class CoverageLine extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             spacing: 4,
             children: [
-              if (!isAsked)
-                if (told.view.about?.of(strings) case final about?) ProseText(about, style: small),
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                spacing: 6,
-                children: [
-                  if (weak > 0) const ToneMark('watch'),
-                  Expanded(
-                    child: ProseText(
-                      [
-                            if (there > 0) strings.plural('enterprise.ground.restsOn', there),
-                            if (told.asOf case final at?)
-                              groundSay(strings, 'asOf', {'at': isolated(formats.dateTime(at))}),
-                            if (weak > 0) strings.plural('enterprise.ground.toKnow', weak),
-                          ].indexed
-                          .map((one) => one.$1 == 0 ? one.$2 : amidLine(one.$2))
-                          .join(strings.isArabic ? '، ' : ', '),
-                      style: small,
+              // What the page answers is in sight, and waits behind no press.
+              if (about != null) ProseText(about, style: small),
+              if (restsOn.isNotEmpty)
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  spacing: 6,
+                  children: [
+                    if (weak > 0) const ToneMark('watch'),
+                    Expanded(
+                      child: ProseText(
+                        restsOn.indexed
+                            .map((one) => one.$1 == 0 ? one.$2 : amidLine(one.$2))
+                            .join(strings.isArabic ? '، ' : ', '),
+                        style: small,
+                      ),
                     ),
-                  ),
-                ],
-              ),
+                  ],
+                ),
             ],
           ),
         ),
@@ -157,14 +265,20 @@ class CoverageLine extends StatelessWidget {
                   : groundSay(strings, 'inCurrency', {'currency': isolated(told.currency!)}),
             ].where((words) => words.isNotEmpty).join(groundSay(strings, 'apart')),
           ),
-          for (final source in told.coverage) ...[const Divider(), SourceRow(source)],
-          if (told.gaps.isNotEmpty) ...[
+          if (told.coverage.isNotEmpty) ...[
             const Divider(),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: SourcesTold(told.coverage),
+            ),
+          ],
+          if (told.gaps.isNotEmpty) ...[
+            const SizedBox(height: Space.three),
             head('gaps'),
             for (final gap in told.gaps) line(gap.of(strings)),
           ],
           if (told.leftOut.isNotEmpty) ...[
-            const Divider(),
+            const SizedBox(height: Space.three),
             head('leftOut'),
             for (final one in told.leftOut)
               line(
@@ -172,7 +286,7 @@ class CoverageLine extends StatelessWidget {
               ),
           ],
           if (told.method?.of(strings) case final method?) ...[
-            const Divider(),
+            const SizedBox(height: Space.three),
             head('method'),
             line(method),
           ],

@@ -59,6 +59,9 @@ class ExpansionScreen extends StatelessWidget {
           otherwise: desk.t('expansion.noPapers'),
         ),
         notes: (_) => [desk.t('expansion.papersNote')],
+        // Before the first paper there is nothing to narrow. Who may write one reads at the foot where that is done.
+        firstStep: (_) => null,
+        firstRank: Rank.usual,
         row: (_) => const SizedBox.shrink(),
         together: (rows, _) => EntryRows(desk, rows),
       ),
@@ -144,6 +147,7 @@ class _ComparisonState extends State<_Comparison> {
       ...marketFilters(_desk, _regions, linked: widget.start['region']),
     ],
     ask: _ask,
+    holdsNothing: (answer) => rowsOf(mapOf(answer['data'])['markets']).isEmpty,
     builder: (context, answer, filters, narrow) {
       final (data, meta) = (mapOf(answer['data']), mapOf(answer['meta']));
       final order = [for (final id in listOf(data['order'])) '$id'];
@@ -188,10 +192,8 @@ class _ComparisonState extends State<_Comparison> {
       );
 
       return Gripping.isFor(context)
-          ? PartsBelow(spacing: Space.two, [
-              front == null ? lead(null) : Gripping(above: lead, below: next),
-              numbers,
-            ])
+          // In two columns the numbers stand under whichever of the two ends higher.
+          ? Gripping(above: lead, below: front == null ? null : next, beneath: [numbers])
           : Sides.led([lead(null), if (front != null) next(null), numbers]);
     },
   );
@@ -236,7 +238,8 @@ class EntryScreen extends StatelessWidget {
       final holds = EntryHolds(one);
 
       return [
-        Sides.led([
+        // The plan stands under what leads; what is said about it stands beside both.
+        Sides([
           leading(
             context,
             (grip) => EntryLead(one, shown, desk: desk, grip: grip),
@@ -254,18 +257,21 @@ class EntryScreen extends StatelessWidget {
           ),
           if (earlier == null) ...[
             if (holds.rest case final rest when rest.isNotEmpty)
-              EntryWeighs(rest, desk: desk, isDraft: holds.isDraft),
+              Aside(EntryWeighs(rest, desk: desk, isDraft: holds.isDraft)),
             if (rowsOf(one['tasks']) case final tasks when tasks.isNotEmpty)
-              _tasks(context, desk, tasks),
-            LawCard(
-              mapOf(one['law']),
-              title: desk.t('market.law'),
-              opens: (link) => link == null ? null : desk.tap(context, link),
+              Aside(_tasks(context, desk, tasks)),
+            Aside(
+              LawCard(
+                mapOf(one['law']),
+                title: desk.t('market.law'),
+                opens: (link) => link == null ? null : desk.tap(context, link),
+              ),
             ),
           ],
           EntryPaper(desk, shown),
-          if (earlier == null) ?_asks(context, desk, one, holds),
-          _about(context, desk, one, shown),
+          if (earlier == null)
+            if (_asks(context, desk, one, holds) case final asks?) Aside(asks),
+          Aside(_about(context, desk, one, shown)),
         ]),
       ];
     },

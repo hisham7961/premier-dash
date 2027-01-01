@@ -68,10 +68,64 @@
 
 **Proof 53052515076** (words, the nine pages of parts 1 to 4) was read in part: no fault, one old line between rows in `AreaScreen`. `EnterpriseSettingsScreen` has its reasons. Open: `QuestionScreen` (twelve fields of the levers; they should lie in the fold "more", to be pressed), `AreaScreen` (the save `POST views/commerce.leaks/file` no press sent, "All that belongs to it"), `WeightsScreen` ("Refuse"), `AlertScreen`.
 
-**Left for ViewPage:** `SourceRow` (`trust`) is a row of the old kind; `treasury.outlook`, `tower.*`, `technology.*` were not looked at one by one after the change.
+**Left for ViewPage:** `treasury.outlook`, `tower.*`, `technology.*` were not looked at one by one after the change.
 
 **To look at it:** `node tmp/shots/mn0/views.mjs` (in `/tmp/premier-v4`) prints every view with its kinds of blocks and keys. `/enterprise/AREA?view=KEY` opens one; KEY is the whole name (`supply.lots`).
 
 **Not looked at:** a view that failed, the first day of a house (`pd_first`), a reader who may do nothing, several companies side by side, a register on its second page.
 
 **Expect in a proof:** the name of the first table is said once; its first row is the lime piece; figures that are not known lie in the fold "Not available"; the chip "Open" of the areas and "On" of the companies are gone (the usual state has no word), the companies that are off are one line of names; "Also in this area" of the settings is one panel with "Set elsewhere".
+
+**Judged 1 January 2027, and mended on the views:** what a view answers (`about`) left the lead and stands in the line of the sources, in sight where nothing else would stand there and behind its press otherwise; where the server calls its figures only "At a glance" the lead has the name of its figure; several sentences lead no longer, the register does and the first sentence waits (`excellence.today`, `excellence.holdups`); `commerce.channels` leads with what each channel leaves; a page with nothing but ways on leads with what it does not know (`_spoken`); a sum or an estimate that waits stands under its name and not beside the grip (it overflowed in `treasury.refunds`); a row nobody is named in is called by the next words. **Expect in a proof:** "At a glance" is gone from these leads, `about` is pressed open.
+
+**Mended 1 January 2027, after the judge:**
+
+- `SourcesTold` (`views/sources.dart`) takes the place of `SourceRow`: what lacks something first with its word, its last day at the end; what the sound ones share is one line over them; the same source told twice in the same words is one row (the line over it still counts nine, as the server does). **Expect in a proof:** "Complete" and "Covers …" of every row are that one line; "Covers 1 Nov 2026 – 23 Dec 2026" of a row is its day at the end, and "Covers 15 Dec – 31 Dec" has no year any more.
+- `view_file.dart`: PDF, Excel and CSV are one press (`Segments`); a planned file asks when, says it back in one sentence and folds "Name and format". `view_filters.dart`: "Currency and tax" is a fold, and no currency is the choice "Its own" (nothing is sent then, as before). Pressed by hand on `commerce.leaks`: the sheet of the file opens; its sending is held by `enterprise_views_test`.
+- A hint may have `by`, a column of the register that answers row by row (`Opening.by`, `_ByRow`): counts on one scale, money one strip a currency, divided by what it is for, no sum written. `treasury.committed` leads with what is late, `tower.risks` with the critical ones by area; the first paper and the gravest matter wait, as on the web (`matters.js`). **Expect in a proof:** the counts 12 and 6 are gone; the first row of `by_kind` is back in its table.
+- `WhatMoves` says the company once over its rows where all are of one.
+- Looked at by hand: the twelve fields of the levers lie in the fold "More to change" of their company (pressed in English at 390: in the banks, may not be used, expected, comes in these days, costs, suppliers, debts, other costs, and behind a second fold new money, from and to the companies, least that has to stay). "Add another" was not pressed.
+
+**Mended 1 January 2027, the second time** (the pages of the tower and the trust, and the shared parts of the views):
+
+- `AlertScreen`: a matter of one company, looked at under another, says whose it is and how to see it again (`_whose`); before, it said there that the matter no longer wants a hand, which was not so. A test holds it.
+- The word of an estimate: `EstimateSaid` (`views/figures.dart`) lies over figures whose word has been said, and each keeps the hatched mark, with the word for whoever hears the page. It lies over `OtherFigures` where the lead is an estimate, and over the rows of a register where all that is known in the figure column is one (`areEstimates`); the word then stands at the head of the column. No view of the 102 has estimates alone, so nothing is said for a whole page.
+- What is said of a lead stands right under its figure where other figures or a course follow (`_isSaidAtOnce`).
+- `QuestionsScreen`: two lanes and the key beside the grip; the first change to look at begins at some 610 of 844 points, its act stands at about 940.
+- `AuthorityScreen`: what an expectation is made of is said also where nothing is agreed yet: the release before said it there. Looked at on a tablet in Arabic: two columns, nothing cut.
+- Reasons for `AlertScreen`, `WeightsScreen`, `AuthorityScreen`, `MatchesScreen`, `MatchScreen`, `ThingScreen`, `QuestionsScreen` and the row button of the registers are written from what both walks took down. "Refuse" of the weights was the system's name for the ground behind the sheet of the areas. **Left without a reason:** the press of the areas with its longer name ("Areas" is "Areas, Enterprise Control Tower"; the same on every page of the centre, one for `shared`), figures of `MatchesScreen` that stand under another row's name, the lines of `QuestionScreen` (78, of a walk that did not open the folds), "The name" of `ThingScreen`.
+- Not looked at: a failed answer and `pd_first` of these pages, a closed question, a thing that was joined, `RequestScreen` at 1024, the sheet of `view_filters.ChoiceCell`.
+- **The hand-over of 1 January, 01:13, is joined in the design branch and not sent, and no proof was asked.** The scanner of secrets stops at commit `da0908ad8` (answers of the server beside the screens, `treasury.leaks.json` and `excellence.improvements.json`, taken out again in `994b638d2`): it reads history. What it names are five names of columns and records of the invented world ("enterprise_assure.columns.up_to_30", "improvement-10"), no key. The lead decides how it is let through. Proof 53065196824 ran over `a0c25b73d`, before any of these mends.
+
+**Mended 1 January 2027, the third time** (what was left of the list, and the tablet):
+
+- On a tablet every page of the piece has the whole width now (`hasSides`): `ConflictScreen`, `RequestScreen`, `AlertScreen`, `MatchScreen`, `ThingScreen` with `Gripping(beneath:)`, so that what follows stands under the shorter column; `QuestionsScreen`, `MatchesScreen`, `WeightsScreen` with their lists under both.
+- `ConflictScreen`: the failed answer, a reader who may not decide, a decided one and the refusal because the record changed were pressed by hand. Refused, the sheet goes, the page is read again and what was typed stands in the sheet when it is opened once more (`asked_acts.dart`).
+- `QuestionScreen`: six levers before an answer (`_inSight` in `levers.dart`), the others in "More to change"; the reason why no answer came lies in the piece the page scrolls to (before, it stood above it and out of sight). "Add another" opens its sheet; the answers of three questions were looked at whole, with `WhatMoves` and `ToldBlocks`.
+- `CenterList(called:)` names a list in its failed answer where the page gives it no title; `QuestionsScreen` uses it. The expectations of `AuthorityScreen` say what they are made of in the head, clear of the line.
+- `EnterprisePage`: a company whose work is stopped, seen (`state: stopped` in `/enterprise/center`).
+- **To look at a failed answer:** a file called `x.500.json` in `SHOT_GIVE` answers with that number once `live_app.dart` takes the number out of the name; that change and a `type:WORDS` among the presses were made for the look and taken back. The files lie in `/tmp/premier-v4/tmp/shots/mn0/q` (`give-failed.txt`, `center-paused.json`).
+- **Left:** the first day of a house (`pd_first`), a closed question, a thing that was joined, more than 50 changes; the kept one on a tablet and its sheets; on a tablet `QuestionsScreen` leaves the place under its lime piece empty, and so does `CenterSwitch` under the count of the companies (shared by the centres). In Arabic the request 447 shows `enterprise_keep.minutes` (PHP).
+
+**Closed 1 January 2027, 02:00** (proof 53070074046 was still queued; whoever comes next reads it with `told.sh`, then `still.mjs … --phone --words`):
+
+- `ThingScreen`: one that went into another says so on lime and opens the other one; no nought of records and no "nobody decided" beside it. `AlertScreen`: "Put off until 8 Jan 2027" beside the state, and in the rows only where those who saw it differ. `MatchScreen`: an answered question says its answer once. Two tests hold the first two.
+- The line of the areas ("Areas" is "Areas Enterprise Control Tower") has one reason for the fifteen pages, in `known/shared.phone.json`.
+- **Seen by hand now:** an answered match, a joined thing, 120 changes over three pages, the sheet "I have looked", a matter somebody has and one put off, the page sheet and the filters of a view, both sheets of a file, a kept scenario on a tablet and in English at 390, its sheets, the centre off (`pd_first`) and on with nothing (`pd_second`: authority, questions, matches, commerce, weights, what-if).
+- **Watch in the proof:** `MatchesScreen`, `POST matches/several` with one ticked: an older walk did not press it here (`enterprise_links_test` does). `AreaScreen`, `POST views/commerce.leaks/file`.
+- The Arabic line of days on a matter that is overdue (`DaysAround`, kit): the name stands at the reading side, and so under "Today" and not under its bead.
+
+**Mended 1 January 2027, after the first part of proof 53070074046** (`faults.md` and `clothes.md` empty):
+
+- `RecordSection` (`enterprise/record_of.dart`) holds the record of a page that reads one company: the matter, the request, the contradiction, the match and the thing. Under a company that does not have it, it says "This belongs to …" with the button "See it under that company"; before, it said "This is not here". `RecordOf` in the frame keeps whose it is for as long as the page is open. Another record page of the centre takes it in place of `AsyncSection`. Two tests hold it (`enterprise_links_test`, `enterprise_tower_test`).
+- `ViewPage`: the lead begins level with the column beside it; the note of an old answer took eight points where there was none.
+- `MatchesScreen`: the box of a question has the key `choose-NUMBER` (`TAP='key:choose-7004|key:choose-7006|Yes, they are one'`). The sheet for two at once was opened by hand, its sending is held by `enterprise_links_test`: the walk does not press "Yes, they are one" a second time once it has pressed it on the lime piece, so `POST matches/several` stays named.
+- Of that part everything has its reason but that save. The second part (the pages of the tower, the areas, the questions) was still running.
+
+**Closed 1 January 2027, 03:00** (proof 53070074046 read for `QuestionScreen`, `QuestionsScreen`, `AlertScreen`, `EnterpriseSettingsScreen`, `WeightsScreen`, `MatchScreen`: no fault, every line has its reason):
+
+- `onceSaid` (`views/once_said.dart`, its own test): a reason of the server that says one sentence for every day is said once with all of its days ("on 9, 15–28 December 2026"). It is in `whyLine` and `whyMissing`, so in every view and in the questions; each reason is a paragraph of its own. Before, one box of a question opened two windows of the same sentence.
+- `QuestionScreen`: a box of the levers says its unit once to whoever hears the page; a closed account stands level with its figure.
+- On a tablet `QuestionsScreen` has the other contradictions under the one to decide, and the register of the changes under both; `EnterpriseSettingsScreen` has what is set elsewhere under the switch, beside the companies (`CenterSwitch(only:)`; the settings of the strategy still leave that place empty).
+- `RowPanel` with words and no name over its rows (kit): the words stand as far from the edge as a name does.
+- **Left:** `AreaScreen` of that proof is not read (some 7,700 lines over ten areas: the walk opens the views of an area by another way; `still.mjs enterprise '^AreaScreen$' --phone --words`), nor what it says of `ViewPage`. Of its saves `writes.mjs` names `POST views/…/file` of three views and `POST matches/several`; `enterprise_views_test` and `enterprise_links_test` hold both addresses.

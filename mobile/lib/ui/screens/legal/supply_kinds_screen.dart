@@ -47,17 +47,18 @@ class SupplyKindsScreen extends StatelessWidget {
         final api = CrossBorderRepository(auth.api, subject.entityId);
         // The product that waits on the signal, whose row does not ask the same again.
         Object? waiting;
-        Widget kindOf(Json row, {bool isAlike = false}) => _Kind(
+        Widget kindOf(Json row, {String? usual}) => _Kind(
           row,
           auth: auth,
           entity: subject.entityId,
           isWaiting: row['product_id'] == waiting,
-          isAlike: isAlike,
+          usual: usual,
         );
 
         return [
           FindList(
             hasSides: true,
+            isCountLed: (_) => true,
             hint: said('search'),
             ask: api.classifications,
             lead: (context, rows, meta) {
@@ -100,8 +101,15 @@ class SupplyKindsScreen extends StatelessWidget {
             title: said('title'),
             none: (_) => said('none'),
             row: (row, _) => kindOf(row),
-            rowAmong: (row, among) => kindOf(row, isAlike: _alikeInBooks(among) != null),
-            agreed: (rows) => switch (_alikeInBooks(rows)) {
+            rowAmong: (row, among) => kindOf(row, usual: _usualInBooks(among)),
+            agreed: (rows) => switch (_usualInBooks(rows)) {
+              final books? when rows.any((row) => row['books_type'] != books) => strings(
+                'legal.law.sameForMost',
+                {
+                  'name': strings('legal.crossBorder.kinds.inBooks'),
+                  'value': _booksKind(strings, books),
+                },
+              ),
               final books? => strings('legal.crossBorder.kinds.allInBooks', {
                 'kind': _booksKind(strings, books),
               }),
@@ -117,20 +125,21 @@ class SupplyKindsScreen extends StatelessWidget {
 String _booksKind(Strings strings, String books) =>
     strings.or('legal.crossBorder.kinds.books.$books', books);
 
-/// What the books call every one of these. Null where they differ, and where a single row says it itself.
-String? _alikeInBooks(List<Json> rows) {
-  final kinds = {for (final row in rows) '${row['books_type'] ?? ''}'};
+/// What the books call most of these. Null where no one kind is, and where the books do not say it of every row: a row
+/// that says nothing would be taken for one of them.
+String? _usualInBooks(List<Json> rows) {
+  final kinds = [for (final row in rows) '${row['books_type'] ?? ''}'];
 
-  return rows.length > 1 && kinds.length == 1 && kinds.first.isNotEmpty ? kinds.first : null;
+  return kinds.contains('') ? null : usualAmong(kinds);
 }
 
-/// Its reference, and what the books call it unless all rows agree on that.
-String _inBooks(Strings strings, Json product, {bool isAlike = false}) {
+/// Its reference, and what the books call it unless that is the [usual].
+String _inBooks(Strings strings, Json product, {String? usual}) {
   final books = '${product['books_type'] ?? ''}';
 
   return inTurn([
     if (product['reference'] != null) isolated('${product['reference']}'),
-    if (books.isNotEmpty && !isAlike)
+    if (books.isNotEmpty && books != usual)
       '${strings('legal.crossBorder.kinds.inBooks')}: ${_booksKind(strings, books)}',
   ]);
 }
@@ -250,7 +259,7 @@ class _Kind extends StatelessWidget {
     required this.auth,
     required this.entity,
     required this.isWaiting,
-    required this.isAlike,
+    required this.usual,
   });
 
   final Json product;
@@ -260,8 +269,8 @@ class _Kind extends StatelessWidget {
   /// It stands on the signal already.
   final bool isWaiting;
 
-  /// What the books call it stands under the rows, for all of them.
-  final bool isAlike;
+  /// What the books call most of the rows, said once under them.
+  final String? usual;
 
   @override
   Widget build(BuildContext context) {
@@ -274,7 +283,7 @@ class _Kind extends StatelessWidget {
     if (kind == null) {
       return EntryRow(
         name: name,
-        about: _inBooks(strings, product, isAlike: isAlike),
+        about: _inBooks(strings, product, usual: usual),
         figure: !mayWrite || isWaiting
             ? Text(strings('legal.crossBorder.supply.notClassified'), style: context.type.bodySmall)
             : WordLink(
@@ -289,7 +298,7 @@ class _Kind extends StatelessWidget {
 
     return FoldRow(
       name: name,
-      about: _inBooks(strings, product, isAlike: isAlike),
+      about: _inBooks(strings, product, usual: usual),
       figureText: strings('legal.crossBorder.moves.${kind['kind']}'),
       state: confirmed ? null : NewsMark(words, news: News.watch),
       isOpen: !confirmed,

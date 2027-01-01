@@ -54,9 +54,10 @@ either language.
   list says `legal.view.nothing`. The parts are the web's, page by page (`legalView.test.mjs` there). A
   company's own page narrows nothing. A page outside the frame puts a `ViewPicker` in a `Card` itself
   and listens to `filters.legal`, as `industry_coverage_screen.dart` does.
-- The company stands under the name of the page (`WhoseCompany`), its period beside the row of pages (`PeriodPick`). What
-  must be known before the figures (a company that is only planned, a register turned off) is said over what leads; whose
-  books a page reads is said at its foot.
+- The company stands under the name of the page (`WhoseCompany`), its period beside the row of pages (`PeriodPick`). That it has no books, or is not
+  formed yet, is a word beside that name; the whole sentence stands at the foot, where whose books a page reads is always
+  said, also where the page leads with why there are none. Over what leads stands only that one company is shown where all were asked
+  for, or a register that is turned off.
 - **Every region is built anew when the entity, the period, the view or the companies change.** One company's
   figures never stand under another's name, not even while the next answer is on its way.
 - `AsyncSection` draws its own waiting, refusal and stale states. What else its question depends on

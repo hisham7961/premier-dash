@@ -10,7 +10,7 @@ import '../../../../data/enterprise/enterprise_desk.dart';
 import '../../../../data/enterprise/what_if_repository.dart';
 import '../../../../l10n/strings.dart';
 import '../../../../models/json.dart';
-import '../../../../models/papers.dart' show Json, rowsOf;
+import '../../../../models/papers.dart' show Json, amidLine, rowsOf;
 import '../../../../state/app_state.dart';
 import '../../../kit/kit.dart';
 import '../../../widgets/primitives.dart';
@@ -219,6 +219,17 @@ class _QuestionScreenState extends State<QuestionScreen> with Acts {
   static String _nameOf(Strings strings, Json option) =>
       option['title'] is String ? '${option['title']}' : saidIn(strings, option['title']);
 
+  /// What was typed for a part that is closed; nothing where nothing was.
+  static String? _triedOf(Strings strings, List<Json> levers, TriedPart part) {
+    final tried = [
+      for (final one in levers)
+        if (typedNumber(part.values['${one['key']}'] ?? '').isNotEmpty)
+          '${saidIn(strings, one['title'])}: ${isolated(part.values['${one['key']}']!)}',
+    ];
+
+    return tried.isEmpty ? null : tried.join(strings.isArabic ? '، ' : ', ');
+  }
+
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
@@ -294,16 +305,20 @@ class _QuestionScreenState extends State<QuestionScreen> with Acts {
       ],
       scope: _scope(strings, told),
       pieces: [
-        if (refusals.isNotEmpty) RefusalNote(refusals),
-        KeyedSubtree(
+        // Why there is no answer stands where the answer would, and is in sight after the press.
+        Column(
           key: _head,
-          child: Gripping.isFor(context)
-              ? Gripping(above: head, below: below)
-              : Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  spacing: Space.two,
-                  children: [head(null), below(null)],
-                ),
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: Space.two,
+          children: [
+            if (refusals.isNotEmpty) RefusalNote(refusals),
+            if (Gripping.isFor(context))
+              Gripping(above: head, below: below)
+            else ...[
+              head(null),
+              below(null),
+            ],
+          ],
         ),
         for (final form in forms) form(null),
         ?_areas(strings, told),
@@ -457,13 +472,7 @@ class _QuestionScreenState extends State<QuestionScreen> with Acts {
                 FoldRow(
                   key: ValueKey('part ${part.key}'),
                   name: part.name,
-                  about: part.isOwn
-                      ? whatIfSay(strings, 'added')
-                      : [
-                          for (final one in levers)
-                            if (typedNumber(part.values['${one['key']}'] ?? '').isNotEmpty)
-                              '${saidIn(strings, one['title'])}: ${isolated(part.values['${one['key']}']!)}',
-                        ].join(strings.isArabic ? '، ' : ', '),
+                  about: part.isOwn ? whatIfSay(strings, 'added') : _triedOf(strings, levers, part),
                   isAboutKept: false,
                   figureText: levers.isEmpty
                       ? null
@@ -607,7 +616,10 @@ class _QuestionLead extends StatelessWidget {
                 ),
               if (one != null)
                 ProseText(
-                  [one.name, if (bars == null) ?date].join(strings.isArabic ? '، ' : ', '),
+                  [
+                    one.name,
+                    if (bars == null && date != null) amidLine(date),
+                  ].join(strings.isArabic ? '، ' : ', '),
                   style: quiet,
                 ),
               if (bars != null)

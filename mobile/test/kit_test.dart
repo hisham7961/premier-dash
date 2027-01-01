@@ -16,6 +16,7 @@ import 'package:premier_dashboard/models/metric.dart';
 import 'package:premier_dashboard/ui/kit/kit.dart';
 import 'package:premier_dashboard/ui/screens/legal/compliance_pieces.dart' show FewRows;
 import 'package:premier_dashboard/ui/screens/legal/paper_pieces.dart' show ActRow, RecordAct;
+import 'package:premier_dashboard/ui/widgets/figure_text.dart' show isolateFigure;
 import 'package:premier_dashboard/ui/widgets/primitives.dart' show ScreenTitle, isolated;
 
 import 'fonts.dart';
@@ -105,6 +106,24 @@ void main() {
       expect(written(tester).single, '9.00 AED');
     });
 
+    testWidgets('stands to the right of a unit in Arabic and to the left of any other', (
+      tester,
+    ) async {
+      Future<TextDirection?> read(String unit) async {
+        await tester.show(host(Digits(Decimal.tryParse('-84.6'), unit: unit, decimals: 1)));
+        final drawn = tester.widget<Text>(find.byType(Text).last);
+        final said = drawn.textSpan!.toPlainText().replaceAll(RegExp('[\u2066-\u2069]'), '');
+        expect(said, endsWith('84.6$unit'));
+
+        return drawn.textDirection;
+      }
+
+      expect(await read(' نقطة'), TextDirection.rtl);
+      expect(await read('%'), TextDirection.ltr);
+      expect(const Measure(unit: ' نقطة').write(Decimal.tryParse('84.6')), startsWith('\u2067'));
+      expect(const Measure(unit: '%').write(Decimal.tryParse('84.6')), startsWith('\u2066'));
+    });
+
     testWidgets('that is not known is said in words, and an estimate says so', (tester) async {
       await tester.show(host(const Figure(Metric.missing), locale: 'en'));
       expect(find.text('Not available'), findsOneWidget);
@@ -148,15 +167,21 @@ void main() {
             const EntryRow(name: 'القرار', figureText: '9 أغسطس 2026'),
             EntryRow(name: 'الموعد', figureText: isolated('10 أغسطس 2026')),
             const EntryRow(name: 'المبلغ', figureText: '980.000'),
+            EntryRow(name: 'الخصم', figureText: '${isolated('+1.3')} نقطة'),
+            const EntryRow(name: 'الهامش', figureText: '-2.50 نقطة'),
           ],
         ),
       ),
     );
 
+    // A number set apart before its Arabic word is no reason to leave the two in the order of English.
+    expect(find.text(isolated('${isolated('+1.3')} نقطة')), findsOneWidget);
     // Apart from what is set from left to right, once, whoever gave it so.
     expect(find.text(isolated('9 أغسطس 2026')), findsOneWidget);
     expect(find.text(isolated('10 أغسطس 2026')), findsOneWidget);
     expect(find.text('980.000'), findsOneWidget);
+    // The sign stays with its number where a word of Arabic follows it.
+    expect(find.text(isolated('${isolateFigure('-2.50')} نقطة')), findsOneWidget);
   });
 
   testWidgets('a long amount stands under a name it would leave no room', (tester) async {
@@ -238,6 +263,78 @@ void main() {
       expect(names.toSet(), hasLength(1));
     });
   }
+
+  testWidgets('a figure under its name begins where the name begins', (tester) async {
+    tester.view
+      ..physicalSize = const Size(330, 800)
+      ..devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    const long = 'Revenue per customer, counted by the orders they placed in those months';
+    await tester.show(
+      host(
+        locale: 'en',
+        const RowPanel(
+          children: [
+            EntryRow(name: 'Orders', figureText: '1,448,855.450 KWD'),
+            EntryRow(name: long, figureText: '72.5', under: 'Before 38.2 (6 Nov 2026)'),
+          ],
+        ),
+      ),
+    );
+    final (name, figure) = (find.text(long), find.text('72.5'));
+    expect(tester.getTopLeft(figure).dy, greaterThanOrEqualTo(tester.getBottomLeft(name).dy));
+    expect(tester.getTopLeft(figure).dx, tester.getTopLeft(name).dx);
+  });
+
+  testWidgets('what is said under a figure in two lines keeps the side the figure stands on', (
+    tester,
+  ) async {
+    tester.view
+      ..physicalSize = const Size(330, 800)
+      ..devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    const long = 'Estimated, before 1,047,156.025 KWD (22 Sep 2026), as of 21 Dec 2026';
+    await tester.show(
+      host(
+        locale: 'en',
+        const RowPanel(
+          children: [
+            EntryRow(name: 'Operating profit', figureText: '1,854,973.531 KWD', under: long),
+            EntryRow(name: 'Orders', figureText: '71', under: 'Estimated'),
+          ],
+        ),
+      ),
+    );
+    TextAlign? sideOf(String words) => tester
+        .renderObject<RenderParagraph>(
+          find.descendant(of: find.text(words), matching: find.byType(RichText)),
+        )
+        .textAlign;
+    expect(sideOf(long), TextAlign.start);
+    expect(sideOf('Estimated'), TextAlign.end);
+  });
+
+  testWidgets('of less than one the places after the point are as large as the figure', (
+    tester,
+  ) async {
+    for (final (amount, runs) in [('0.03', 1), ('12.03', 2), ('0.00', 2)]) {
+      await tester.show(
+        host(
+          Builder(
+            // Each anew, for one that changes runs to its new value.
+            key: ValueKey(amount),
+            builder: (context) => Digits(
+              Decimal.tryParse(amount),
+              decimals: 2,
+              style: FigureSize.high.style(context),
+            ),
+          ),
+        ),
+      );
+      final told = tester.widget<Text>(find.byType(Text)).textSpan! as TextSpan;
+      expect(told.children, hasLength(runs), reason: amount);
+    }
+  });
 
   testWidgets('the line under a head keeps clear of the button in the cut corner', (tester) async {
     await tester.show(
@@ -341,6 +438,16 @@ void main() {
     final name = tester.widget<Text>(find.text('Harbor Trading Co.'));
     expect(name.textDirection, TextDirection.ltr);
     expect(name.textAlign, TextAlign.right);
+  });
+
+  testWidgets('words around a name in the head are laid out as the words are read', (tester) async {
+    final title = 'Change “${isolated('السيولة كل صباح أحد')}”';
+    await tester.show(host(ScreenTitle(title)));
+    expect(tester.widget<Text>(find.text(title)).textDirection, TextDirection.ltr);
+
+    final name = isolated('السيولة كل صباح أحد');
+    await tester.show(host(ScreenTitle(name)));
+    expect(tester.widget<Text>(find.text(name)).textDirection, TextDirection.rtl);
   });
 
   testWidgets('a label keeps its way where the name after it runs the other', (tester) async {
@@ -470,6 +577,116 @@ void main() {
       ),
     );
     expect(find.text(isolated('Nothing is known.')), findsOneWidget);
+  });
+
+  testWidgets(
+    'two pieces beside each other end together where little is missing, and a hole is not filled',
+    (tester) async {
+      tester.view
+        ..physicalSize = const Size(1024, 900)
+        ..devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      Future<List<double>> ends(List<double> highs) async {
+        await tester.show(
+          host(
+            Gripping(
+              above: (_) => Tile(
+                key: const Key('above'),
+                child: SizedBox(height: highs[0]),
+              ),
+              below: (_) => Tile(
+                key: const Key('below'),
+                child: SizedBox(height: highs[1]),
+              ),
+              beneath: [
+                for (final (at, high) in highs.skip(2).indexed)
+                  Tile(
+                    key: Key('beneath $at'),
+                    child: SizedBox(height: high),
+                  ),
+              ],
+            ),
+          ),
+        );
+        expect(tester.takeException(), isNull);
+
+        return [
+          for (var at = 0; at < highs.length; at++)
+            tester.getBottomLeft(find.byKey(Key(['above', 'below', 'beneath 0'][at]))).dy,
+        ];
+      }
+
+      final near = await ends([300, 240]);
+      expect(near[0], near[1]);
+      final far = await ends([600, 100]);
+      expect(far[0] - far[1], 500);
+
+      // What follows stands under the shorter one, and it is the last of a column that grows.
+      final under = await ends([500, 200, 220]);
+      expect(under[2], under[0]);
+      expect(under[0] - under[1], greaterThan(220));
+    },
+  );
+
+  testWidgets('a choice says all of its words, in large letters on a narrow phone as well', (
+    tester,
+  ) async {
+    const said = 'من الأحد إلى الخميس، في الفترة الصباحية: 3 ساعات ونصف';
+    tester.view
+      ..physicalSize = const Size(360, 800)
+      ..devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.show(
+      host(
+        locale: 'ar',
+        MediaQuery(
+          data: const MediaQueryData(size: Size(360, 800), textScaler: TextScaler.linear(1.5)),
+          child: ScopeLine([
+            Choice('يوم الجمعة: 6 ساعات', isOn: false, onChange: (_) {}),
+            Choice(said, isOn: true, onChange: (_) {}),
+            Choice('يوم السبت: 4 ساعات', isOn: false, onChange: (_) {}),
+          ]),
+        ),
+      ),
+    );
+
+    final line = tester.renderObject<RenderParagraph>(
+      find.descendant(of: find.text(said), matching: find.byType(RichText)),
+    );
+    expect(line.didExceedMaxLines, isFalse);
+    expect(line.size.width, lessThan(360));
+    expect(
+      line.size.height,
+      greaterThan(line.getMinIntrinsicHeight(double.infinity) * 1.9),
+      reason: 'it goes on beneath',
+    );
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('a choice stands on one line with the others for as long as the window has it', (
+    tester,
+  ) async {
+    tester.view
+      ..physicalSize = const Size(390, 800)
+      ..devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    const longest = 'Could not be assessed this week 14';
+    await tester.show(
+      host(
+        ScopeLine([
+          Choice('All', isOn: true, onChange: (_) {}),
+          Choice('Critical 0', hue: (hues) => hues.coral, isOn: false, onChange: (_) {}),
+          Choice(longest, hue: (hues) => hues.sky, isOn: false, onChange: (_) {}),
+        ]),
+      ),
+    );
+
+    final all = tester.getRect(find.widgetWithText(Choice, 'All'));
+    for (final words in ['Critical 0', longest]) {
+      final one = tester.getRect(find.widgetWithText(Choice, words));
+      expect((one.top, one.height), (all.top, all.height), reason: words);
+    }
+    expect(tester.getSize(find.widgetWithText(Choice, longest)).width, greaterThan(390 * 0.66));
   });
 
   testWidgets('a segment moves with a touch that is felt, and the chosen one is said', (
@@ -614,6 +831,42 @@ void main() {
       expect(find.text(left), findsOneWidget);
     }
   });
+
+  testWidgets(
+    'a field that asks the server tells what is written once the reader stops, sends it or empties it',
+    (tester) async {
+      final told = <String>[];
+      await tester.show(host(FindField(says: 'بحث', afterPause: true, onChanged: told.add)));
+
+      await tester.enterText(find.byType(TextField), 'Sa');
+      await tester.pump(const Duration(milliseconds: 300));
+      await tester.enterText(find.byType(TextField), 'Salam ');
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(told, isEmpty, reason: 'the reader is still writing');
+      expect(
+        tester.widget<TextField>(find.byType(TextField)).textDirection,
+        TextDirection.ltr,
+        reason: 'a Latin word goes its own way on an Arabic page',
+      );
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(told, ['Salam']);
+
+      await tester.enterText(find.byType(TextField), 'Salama');
+      await tester.testTextInput.receiveAction(TextInputAction.search);
+      await tester.pump(const Duration(seconds: 1));
+      expect(told, [
+        'Salam',
+        'Salama',
+      ], reason: 'sent at once, and not a second time after the pause');
+
+      await tester.enterText(find.byType(TextField), 'x');
+      await tester.pump();
+      await tester.tap(find.byTooltip('امسح'));
+      await tester.pump(const Duration(seconds: 1));
+      expect(told, ['Salam', 'Salama', '']);
+      expect(tester.widget<TextField>(find.byType(TextField)).textDirection, isNull);
+    },
+  );
 
   testWidgets(
     'the name over a box is heard at the box, and what is wrong with it as soon as it is known',

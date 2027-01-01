@@ -150,6 +150,37 @@ void main() {
     expect(screen.lines, isNot(contains('What this month may come to')));
   });
 
+  testWidgets('a month with nothing spent says so once, and keeps the pick and the file at hand', (
+    tester,
+  ) async {
+    final month = (kept('cost')['$office/costs']! as Map)['data'] as Map;
+    final screen = await open(
+      tester,
+      'costs',
+      answers: {
+        '$office/costs': withData(kept('cost')['$office/costs'], {
+          'may': ['file'],
+          'spent': {
+            ...month['spent'] as Map,
+            for (final part in ['total', 'charged', 'estimated', 'held']) part: '0',
+          },
+        }),
+        '$office/costs/by/department': {
+          'data': {'by': 'department', 'rows': <Object>[]},
+        },
+      },
+    );
+
+    expect(
+      [
+        for (final line in screen.lines)
+          if (line.startsWith('Nothing was spent')) line,
+      ],
+      ['Nothing was spent'],
+    );
+    expect(screen.lines, containsAll(['Where it went', 'Department', 'Take it as a file']));
+  });
+
   testWidgets('a row of where it went leads to its own calls', (tester) async {
     final screen = await open(tester, 'costs');
     await screen.tap('Finance');
@@ -170,6 +201,11 @@ void main() {
     // Who has it stands in the line under the name of the task.
     expect(screen.says('Not given to anybody'), isTrue);
     expect(screen.says('The budget of the employee has no room left for it.'), isTrue);
+    expect(
+      screen.lines.any((line) => RegExp(r'since 18 Mar(ch)?( 2027)?, \d\d:\d\d').hasMatch(line)),
+      isTrue,
+      reason: 'what has waited longest says its hour',
+    );
   });
 
   testWidgets(
@@ -345,6 +381,11 @@ void main() {
       'seconds': {'run': 900},
       'at_once': 3,
     });
+    // Whoever may be paid goes on being paid: nothing is taken from them by changing the amount.
+    expect(said['paid_sources'], [
+      for (final one in mapOf(standing)['paid_sources'] as List) mapOf(one)['key'],
+    ]);
+    expect(said['paid_sources'], isNotEmpty);
     expect(said['because'], isNull);
   });
 

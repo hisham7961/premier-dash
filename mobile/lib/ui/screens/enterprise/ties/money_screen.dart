@@ -67,6 +67,7 @@ class _MoneyScreenState extends State<MoneyScreen> {
         rows: 6,
         panel: true,
         called: moneySay(Strings.of(context), 'agreedTitle'),
+        grip: grip,
         load: () async {
           final answer = await money.agreed();
           if (mounted) setState(() => _told = rowsOf(answer['data']));

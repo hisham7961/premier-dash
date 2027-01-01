@@ -22,6 +22,7 @@ import '../../widgets/primitives.dart' show isolated;
 import '../../widgets/states.dart';
 import 'act_sheet.dart';
 import 'area_pieces.dart';
+import 'compliance_pieces.dart' show LeadWord;
 import 'legal_modules.dart';
 import 'legal_page.dart';
 import 'market_pieces.dart';
@@ -67,6 +68,7 @@ class TaxWithholdingScreen extends StatelessWidget {
             builder: (context, answer) => _Withholding(desk, answer),
           ),
         ],
+        lead: 'legal.taxWork.withholding.lead',
       );
     },
   );
@@ -175,7 +177,10 @@ class _Withholding extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           spacing: Space.three,
           children: [
-            Figure(lead, size: FigureSize.lead),
+            if (lead.isAvailable)
+              Figure(lead, size: FigureSize.lead)
+            else
+              LeadWord(strings('metric.unavailable')),
             if (isWhole && held.length > 1 && held.length < 9)
               InHue(
                 (hues) => hues.coral,
@@ -229,6 +234,7 @@ class _Unasked extends StatelessWidget {
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
     final treaty = mapOf(line['treaty']);
+    final tax = Metric.from(line['tax']);
 
     return Tile(
       rank: Rank.signal,
@@ -246,6 +252,7 @@ class _Unasked extends StatelessWidget {
               '${inLanguage(strings, treaty['label'], treaty['label_ar'])}.',
               style: context.type.bodyLarge,
             ),
+            EntryRow(name: strings('legal.taxWork.withholding.tax'), figure: Figure(tax)),
             SmallWords([_whereAndWhich(strings, line)]),
             ActRow(
               [acts.askTreaty(line, isMain: true)],

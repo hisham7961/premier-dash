@@ -145,8 +145,8 @@ class _OfferStockState extends State<OfferStock> {
 
   /// The day the books were last read. What was due before it and has still not come was expected, and is not
   /// coming next.
-  static String _dayRead(Json book) =>
-      [for (final source in rowsOf(book['sources'])) '${source['read_at'] ?? ''}'.split('T').first]
+  String _dayRead(Json book) =>
+      [for (final source in rowsOf(book['sources'])) _desk.formats.dayOn(source['read_at'])]
           .fold('', (latest, day) => day.compareTo(latest) > 0 ? day : latest);
 
   /// Figures that rest on an old reading are of that day, and it is said louder.

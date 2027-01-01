@@ -2,23 +2,25 @@
 /// shows is not known. Nothing is posted, answered or followed from here.
 library;
 
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../l10n/strings.dart';
 import '../../../../models/json.dart';
 import '../../../../models/papers.dart' hide valueText;
 import '../../../../state/app_state.dart';
+import '../../../kit/kit.dart';
 import '../../../widgets/primitives.dart';
 import '../../../widgets/states.dart';
 import '../../legal/act_sheet.dart';
-import '../../legal/compliance_pieces.dart';
-import '../parts/compare.dart';
-import '../parts/figures.dart';
+import '../know/brands_drawn.dart' show leading;
 import '../parts/listing.dart';
 import '../parts/record.dart';
 import '../parts/said.dart';
 import '../parts/statement.dart';
 import '../strategy_page.dart';
+import 'channels_drawn.dart';
 import 'presence_words.dart';
 
 class ChannelsScreen extends StatelessWidget {
@@ -32,11 +34,11 @@ class ChannelsScreen extends StatelessWidget {
     page: 'strategy.channels',
     auth: auth,
     filters: filters,
+    hasSides: true,
     regions: (context, subject) {
       final reader = PresenceReader(auth: auth, filters: filters, subject: subject);
 
       return [
-        ListNote(presenceSays(context, 'channels.subtitle')),
         AsyncSection<Json>(
           rows: 4,
           panel: true,
@@ -48,38 +50,43 @@ class ChannelsScreen extends StatelessWidget {
   );
 
   Widget _list(BuildContext context, PresenceReader reader, List<Json> channels) {
-    final strings = Strings.of(context);
-    String t(String key, [Map<String, Object?>? args]) =>
-        presenceSays(context, 'channels.$key', args);
     final assets = reader.tap(context, '/strategy/assets');
     if (channels.isEmpty) {
-      return NoteBox(
-        lines: [t('none')],
-        action: assets == null ? null : LinkLine(t('toAssets'), assets),
+      return Tile(
+        rank: Rank.lead,
+        child: Builder(
+          builder: (context) => PartsBelow(spacing: Space.three, [
+            ProseText(presenceSays(context, 'channels.none'), style: context.type.titleLarge),
+            if (assets != null)
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: Act(
+                  presenceSays(context, 'channels.toAssets'),
+                  kind: ActKind.main,
+                  onPressed: assets,
+                ),
+              ),
+          ]),
+        ),
       );
     }
+    final shut = channels.where(cannotBeOpened).firstOrNull;
 
-    return RowsCard(
-      title: presenceSays(context, 'home.channels'),
-      most: 20,
-      rows: [
-        for (final one in channels)
-          RowTile(
-            title: nameOfPlace(strings, one),
-            chips: [lookChip(context, one['state'])],
-            lines: [
-              codedOf(strings, one['kind']),
-              switch (mapOrNull(one['rhythm'])) {
-                final rhythm? =>
-                  '${t('aWeek', {'n': valueText(strings, rhythm['a_week'])})}. '
-                      '${t('lastOn', {'day': dayOf(context, rhythm['last_on'])})}',
-                null => t('unread'),
-              },
-              sentenceOf(strings, one['why_not_read']),
-            ],
-            onTap: reader.tap(context, '/strategy/channels?channel=${one['id']}'),
-          ),
-      ],
+    return leading(
+      context,
+      (grip) => ChannelRuns(
+        // Those that speak first, so that what wants somebody stands over its answer.
+        [
+          ...channels.where((one) => one['rhythm'] != null),
+          ...channels.where((one) => one['rhythm'] == null && one != shut),
+          ?shut,
+        ],
+        grip: grip,
+        told: shut,
+        open: (one) => reader.tap(context, '/strategy/channels?channel=${one['id']}'),
+        way: shut == null ? assets : null,
+      ),
+      shut == null ? null : (grip) => ChannelShut(shut, reader: reader, grip: grip),
     );
   }
 }
@@ -103,14 +110,31 @@ class ChannelScreen extends StatefulWidget {
 }
 
 class _ChannelScreenState extends State<ChannelScreen> {
-  static const _tabs = ['rhythm', 'beside', 'own', 'voices', 'postsOf'];
-  late String _tab = _tabs.contains(widget.at['tab']) ? widget.at['tab']! : _tabs.first;
+  /// What a link asks for under the names the page had: what it shows, competitors, and what somebody brought.
+  late String _tab = switch (widget.at['tab']) {
+    'beside' => 'beside',
+    'own' || 'voices' => 'own',
+    _ => 'postsOf',
+  };
+
+  final _part = GlobalKey();
+  late bool _isToBeShown = widget.at['tab'] != null && widget.at['tab'] != 'rhythm';
+
+  /// A link that asks for a part comes to it, once.
+  void _show() {
+    if (!_isToBeShown) return;
+    _isToBeShown = false;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (_part.currentContext case final at? when at.mounted) Scrollable.ensureVisible(at);
+    });
+  }
 
   @override
   Widget build(BuildContext context) => StrategyPage(
     page: 'strategy.channels',
     auth: widget.auth,
     filters: widget.filters,
+    hasSides: true,
     regions: (context, subject) {
       final reader = PresenceReader(auth: widget.auth, filters: widget.filters, subject: subject);
 
@@ -118,385 +142,106 @@ class _ChannelScreenState extends State<ChannelScreen> {
         RecordSection(
           load: () => reader.repository.channel(widget.id),
           builder: (context, answer) {
-            final channel = mapOf(answer['data']);
+            _show();
 
-            return PartsBelow([
-              _head(context, reader, channel),
-              CenterTabs(
-                tabs: [for (final tab in _tabs) (tab, presenceSays(context, 'channels.$tab'))],
-                value: _tab,
-                onChanged: (tab) => setState(() => _tab = tab),
-              ),
-              KeyedSubtree(
-                key: ValueKey(_tab),
-                child: switch (_tab) {
-                  'beside' => _Beside(channel),
-                  'own' => _Statistics(reader, channel: channel),
-                  'voices' => _Voices(rowsOf(channel['feedback'])),
-                  'postsOf' => _Posts(reader, channel: channel),
-                  _ => _Rhythm(channel, called: mapOf(answer['meta'])['called']),
-                },
-              ),
-            ]);
+            return _parts(context, reader, mapOf(answer['data']), mapOf(answer['meta'])['called']);
           },
         ),
       ];
     },
   );
 
-  Widget _head(BuildContext context, PresenceReader reader, Json channel) {
-    final strings = Strings.of(context);
-
-    return SectionCard(
-      title: nameOfPlace(strings, channel),
-      subtitle: codedOf(strings, channel['kind']),
-      child: PartsBelow(spacing: 6, [
-        if (webAddress(channel['address']) case final address?) AddressLine(address),
-        Wrap(children: [lookChip(context, channel['state'])]),
-        SaidLines(channel['why_not_read']),
-        if (reader.mayManage) ActBar(firm: false, first: lookNow(context, reader, channel['id'])),
-      ]),
-    );
-  }
-}
-
-String _topic(BuildContext context, String key) => presenceSays(context, 'topics.$key');
-
-String _weeks(BuildContext context, Json rhythm) => presenceSays(context, 'channels.weeksOf', {
-  'some': countOf(context, rhythm['weeks_with_a_post']),
-  'of': countOf(context, rhythm['weeks']),
-});
-
-String _pause(BuildContext context, Json rhythm) => rhythm['longest_pause_days'] == null
-    ? Strings.of(context)('strategy.parts.notKnown')
-    : presenceCounts(context, 'channels.pauseDays', rhythm['longest_pause_days']);
-
-/// How often it publishes, and the reactions that are shown with how many posts show them.
-class _Rhythm extends StatelessWidget {
-  const _Rhythm(this.channel, {required this.called});
-
-  final Json channel;
-  final Object? called;
-
-  @override
-  Widget build(BuildContext context) {
-    final strings = Strings.of(context);
-    String t(String key) => presenceSays(context, 'channels.$key');
+  Widget _parts(BuildContext context, PresenceReader reader, Json channel, Object? called) {
     final rhythm = mapOrNull(channel['rhythm']);
-    if (rhythm == null) return NoteBox(lines: [t('noPosts')]);
 
-    return PartsBelow([
-      SectionCard(
-        title: t('rhythm'),
-        child: PartsBelow(spacing: 6, [
-          Text(t('inTheMiddle'), style: Theme.of(context).textTheme.bodySmall),
-          Text(
-            valueText(strings, rhythm['a_week']) ?? strings('strategy.parts.notKnown'),
-            style: Theme.of(context).textTheme.headlineSmall,
-          ),
-          SaidLines(rhythm['said']),
-          Facts([
-            (t('posts'), countOf(context, rhythm['posts'])),
-            (t('lastPost'), dayOf(context, rhythm['last_on'])),
-            (t('weeks'), _weeks(context, rhythm)),
-            (t('pause'), _pause(context, rhythm)),
-            (t('topics'), countsOf(context, rhythm['topics'], (key) => _topic(context, key))),
-            (
-              t('formats'),
-              countsOf(context, rhythm['formats'], (key) => presenceSays(context, 'formats.$key')),
-            ),
-            (
-              t('weekdays'),
-              // The server counts them from Monday, which is 1, to Sunday, which is 7.
-              countsOf(
-                context,
-                rhythm['weekdays'],
-                (day) => strings('weekday.${(int.tryParse(day) ?? 0) % 7}'),
-              ),
-            ),
-            (
-              t('shown'),
-              namesOf(context, calledOf(strings, mapOf(rhythm['offers']).keys.toList(), called)),
-            ),
-          ]),
-        ]),
+    return Sides([
+      leading(
+        context,
+        (grip) => ChannelLead(channel, grip: grip),
+        (grip) => rhythm == null
+            ? ChannelShut(channel, reader: reader, grip: grip, isItsPage: true)
+            : LastPost(channel, reader: reader, grip: grip),
       ),
-      RowsCard(
-        title: t('reactions'),
-        note: t('reactionsSubtitle'),
-        empty: t('noReactions'),
-        rows: [
-          for (final one in rowsOf(channel['reactions']))
-            RowTile(
-              title: presenceSays(context, 'metrics.${one['metric']}'),
-              lines: [
-                presenceSays(context, 'formats.${one['format']}'),
-                sentenceOf(strings, one['said']),
-              ],
-              children: [
-                Facts([
-                  // A count that is hidden is unknown.
-                  (t('middle'), countOf(context, one['middle'])),
-                  (t('readOn'), dayOf(context, one['read_on'])),
-                ]),
-              ],
-            ),
-        ],
+      if (rhythm != null) WhatItPublishes(rhythm, called: called),
+      Aside(
+        PartsBelow(key: _part, spacing: Space.two, [
+          CenterTabs(
+            tabs: [
+              for (final (tab, name) in const [
+                ('postsOf', 'channels.postsOf'),
+                ('beside', 'phone.rivals'),
+                ('own', 'phone.brought'),
+              ])
+                (tab, presenceSays(context, name)),
+            ],
+            value: _tab,
+            onChanged: (tab) => setState(() => _tab = tab),
+          ),
+          KeyedSubtree(
+            key: ValueKey(_tab),
+            child: switch (_tab) {
+              'beside' => ChannelBeside(channel),
+              'own' => PartsBelow(spacing: Space.two, [
+                BroughtFigures(channel, mayPrepare: reader.mayPrepare),
+                WhatPeopleWrite(rowsOf(channel['feedback'])),
+                _BroughtTables(reader, channel: channel),
+              ]),
+              _ => PartsBelow(spacing: Space.two, [
+                if (rhythm != null) ReactionsShown(rowsOf(channel['reactions'])),
+                _Posts(reader, channel: channel),
+              ]),
+            },
+          ),
+        ]),
       ),
     ]);
   }
 }
 
-/// One channel beside those of confirmed competitors on the same network. A reaction stands beside ours only
-/// where the server says that the two compare; elsewhere it says that too few posts show it.
-class _Beside extends StatelessWidget {
-  const _Beside(this.channel);
-
-  final Json channel;
-
-  @override
-  Widget build(BuildContext context) {
-    final strings = Strings.of(context);
-    String t(String key) => presenceSays(context, 'channels.$key');
-    final peers = rowsOf(channel['beside_peers']);
-    if (peers.isEmpty) return NoteBox(lines: [t('noPeer')]);
-    Json? sameOf(Json peer, Json ours) =>
-        rowsOf(peer['reactions'])
-            .where((one) => one['format'] == ours['format'] && one['metric'] == ours['metric'])
-            .firstOrNull;
-    final reactions = [
-      for (final ours in rowsOf(channel['reactions']))
-        if (peers.any((peer) => sameOf(peer, ours)?['compares'] == true)) ours,
-    ];
-
-    Compared card(String title, Json one, {Json? peer}) {
-      final rhythm = mapOrNull(one['rhythm']);
-      Widget? told(String? Function(Json rhythm) of) => switch (rhythm) {
-        null => null,
-        final known => switch (of(known)) {
-          final said? => ProseText(said),
-          null => null,
-        },
-      };
-
-      return Compared(
-        title: title,
-        subtitle: peer == null
-            ? null
-            : switch (dayOf(context, peer['read_at'])) {
-                final day? => strings('strategy.parts.fresh.asOf', {'day': day}),
-                null => null,
-              },
-        lines: [
-          ComparedLine(
-            t('inTheMiddle'),
-            value: told((rhythm) => valueText(strings, rhythm['a_week'])),
-          ),
-          ComparedLine(t('weeks'), value: told((rhythm) => _weeks(context, rhythm))),
-          ComparedLine(t('pause'), value: told((rhythm) => _pause(context, rhythm))),
-          ComparedLine(
-            t('topics'),
-            value: told(
-              (rhythm) =>
-                  countsOf(context, rhythm['topics'], (key) => _topic(context, key), most: 3),
-            ),
-          ),
-          for (final ours in reactions)
-            if (peer == null ? ours : sameOf(peer, ours) case final row)
-              ComparedLine(
-                '${presenceSays(context, 'metrics.${ours['metric']}')}. '
-                '${presenceSays(context, 'formats.${ours['format']}')}. ${t('middle')}',
-                value: ProseText(
-                  peer != null && row?['compares'] != true
-                      ? t('tooFew')
-                      : countOf(context, row?['middle']),
-                ),
-                note: peer != null && row?['compares'] != true
-                    ? null
-                    : sentenceOf(strings, row?['said']),
-              ),
-        ],
-        note: PartsBelow(spacing: 4, [
-          if (rhythm == null) SaidLines(one['why_not_read']),
-          if (peer != null)
-            if (webAddress(peer['address']) case final address?) AddressLine(address),
-        ]),
-      );
-    }
-
-    return PartsBelow([
-      ListNote(t('besideSubtitle')),
-      CompareCards(
-        items: [
-          card(t('ours'), channel),
-          for (final peer in peers) card(nameOfPlace(strings, peer), peer, peer: peer),
-        ],
-      ),
+/// The line a list opens with, and its rows in one piece under it.
+Widget _inOnePiece(List<Json> rows, Widget line, Widget Function(Json one) row, {Widget? foot}) =>
+    PartsBelow(spacing: Space.two, [
+      line,
+      RowPanel(foot: foot, children: [for (final one in rows) row(one)]),
     ]);
-  }
-}
 
-/// The statistics somebody exported from the account and brought, with their origin and their days, and what
-/// stays unknown without them. Two tables are never added together.
-class _Statistics extends StatelessWidget {
-  const _Statistics(this.reader, {required this.channel});
+/// Every table that was brought, the figures and the comments, each with where it came from behind a press.
+class _BroughtTables extends StatelessWidget {
+  const _BroughtTables(this.reader, {required this.channel});
 
   final PresenceReader reader;
   final Json channel;
 
   @override
   Widget build(BuildContext context) {
-    final strings = Strings.of(context);
     String t(String key, [Map<String, Object?>? args]) =>
         presenceSays(context, 'channels.$key', args);
-    final own = mapOrNull(channel['own_statistics']);
-    final unknown = [
-      for (final one in rowsOf(channel['not_known'])) ?sentenceOf(strings, one['said']),
-    ];
 
-    return PartsBelow([
-      SectionCard(
-        title: t('own'),
-        subtitle: t('ownSubtitle'),
-        child: PartsBelow(spacing: 6, [
-          if (own == null)
-            ProseText(t('noOwn'))
-          else ...[
-            for (final line in _originOf(context, own)) ProseText(line),
-            for (final one in rowsOf(own['totals']))
-              FactRow(
-                codedOf(strings, one) ?? '',
-                value: [
-                  figureOf(strings, one['value'], one['currency']) ??
-                      strings('strategy.parts.notKnown'),
-                  one['is_the_last'] == true
-                      ? t('lastValue')
-                      : '${t('counted')}: ${presenceCounts(context, 'channels.days', one['days'])}',
-                ].join('. '),
-              ),
-            for (final line in _problemsOf(context, own))
-              ProseText(line, style: Theme.of(context).textTheme.bodySmall),
-          ],
-          if (unknown.isNotEmpty)
-            ProseText(t('notKnownWithout', {'names': formatsOf(context).list(unknown)})),
-          if (reader.mayPrepare) ProseText(presenceSays(context, 'phone.statsOnTheWeb')),
-        ]),
-      ),
-      CenterList(
-        title: t('history'),
-        ask: (_, page) => reader.repository.exports(idOf(channel['id']), page),
-        none: (_, {required isNarrowed}) => t('noTable'),
-        row: (one) => RowTile(
-          title: isolated('${one['file_name']}'),
-          lines: [
-            t(one['kind'] == 'feedback' ? 'feedback' : 'figures'),
-            ..._originOf(context, one),
-            t('rows', {
-              'taken': countOf(context, one['taken']),
-              'rows': countOf(context, one['rows']),
-            }),
-            ..._problemsOf(context, one),
-          ],
-        ),
-      ),
-    ]);
+    return CenterList(
+      title: t('history'),
+      ask: (_, page) => reader.repository.exports(idOf(channel['id']), page),
+      none: (_, {required isNarrowed}) => t('noTable'),
+      row: (one) => _table(context, one),
+      leads: (context, rows, about) =>
+          _inOnePiece(rows, about.line(), (one) => _table(context, one)),
+    );
   }
 
-  static List<String> _originOf(BuildContext context, Json one) {
-    final strings = Strings.of(context);
-    String t(String key, Map<String, Object?> args) => presenceSays(context, 'channels.$key', args);
-
-    return [
-      t('from', {'from': isolated('${one['taken_from']}')}),
-      ?daysTold(strings, {'start': one['days_from'], 'end': one['days_to']}),
-      t('broughtBy', {
-        'name': one['brought_by'] == null
-            ? strings('strategy.parts.notKnown')
-            : isolated('${one['brought_by']}'),
-        'day': dayOf(context, one['brought_at']),
-      }),
-    ];
-  }
-
-  static List<String> _problemsOf(BuildContext context, Json one) {
-    String t(String key, Map<String, Object?> args) => presenceSays(context, 'channels.$key', args);
-    final left = [for (final name in listOf(one['left_out'])) isolated('$name')];
-
-    return [
-      for (final problem in rowsOf(one['problems']))
-        t('lineNote', {
-          'n': countOf(context, problem['line']),
-          'said': sentenceOf(Strings.of(context), problem['said']),
-        }),
-      if (left.isNotEmpty) t('leftOut', {'names': formatsOf(context).list(left)}),
-    ];
-  }
-}
-
-/// What people wrote, in sum: by language, with how many were read and how sure that makes it. No comment and
-/// nobody's name is here.
-class _Voices extends StatelessWidget {
-  const _Voices(this.feedback);
-
-  final List<Json> feedback;
-
-  @override
-  Widget build(BuildContext context) {
-    final strings = Strings.of(context);
+  Widget _table(BuildContext context, Json one) {
     String t(String key, [Map<String, Object?>? args]) =>
         presenceSays(context, 'channels.$key', args);
-    if (feedback.isEmpty) return NoteBox(lines: [t('noVoices')]);
-    List<Json> byCount(Object? all) => [
-      for (final one in rowsOf(all))
-        if ((shareOf(one['count']) ?? 0) > 0) one,
-    ]..sort((one, other) => shareOf(other['count'])!.compareTo(shareOf(one['count'])!));
 
-    return PartsBelow([
-      ListNote(t('voicesSubtitle')),
-      for (final one in feedback)
-        SectionCard(
-          title: t('voicesOf', {
-            'language': codedOf(strings, one['language']),
-            'sample': presenceCounts(context, 'channels.sample', one['sample']),
-          }),
-          child: PartsBelow(spacing: 6, [
-            Facts([
-              (
-                presenceSays(context, 'mentions.rating'),
-                one['rating'] == null
-                    ? null
-                    : t('rated', {
-                        'value': valueText(strings, one['rating']),
-                        'of': valueText(strings, one['rating_of']),
-                        'n': countOf(context, one['with_rating']),
-                      }),
-              ),
-              (
-                t('tone'),
-                namesOf(context, [
-                  for (final tone in byCount(one['tone']))
-                    t('toneIs', {
-                      'label': codedOf(strings, tone),
-                      'share': shareText(tone['percent']),
-                    }),
-                ]),
-              ),
-            ]),
-            if (byCount(one['themes']) case final themes when themes.isNotEmpty) ...[
-              Text(t('themes'), style: Theme.of(context).textTheme.bodySmall),
-              for (final theme in themes)
-                ProseText(
-                  t('themeIs', {
-                    'label': codedOf(strings, theme),
-                    'share': shareText(theme['percent']),
-                    'bad': countOf(context, theme['bad']),
-                  }),
-                ),
-            ],
-            if (mapOrNull(one['confidence']) case final sure?) ConfidenceNote(sure),
-          ]),
-        ),
-    ]);
+    return FoldRow(
+      name: isolated('${one['file_name']}'),
+      about: [
+        t(one['kind'] == 'feedback' ? 'feedback' : 'figures'),
+        t('rows', {'taken': countOf(context, one['taken']), 'rows': countOf(context, one['rows'])}),
+      ].join('\n'),
+      within: (context) => PartsBelow(spacing: Space.one, [
+        for (final line in [...originOf(context, one), ...problemsOf(context, one)])
+          ProseText(line),
+      ]),
+    );
   }
 }
 
@@ -515,52 +260,122 @@ class _Posts extends StatelessWidget {
         presenceSays(context, 'channels.$key', args);
     final peers = rowsOf(channel['beside_peers']);
 
-    return PartsBelow(spacing: 8, [
-      ListNote(t('postsSubtitle')),
-      CenterList(
-        title: t('postsOf'),
-        ask: (filters, page) => reader.repository.posts(
-          int.tryParse(filters['of'] ?? '') ?? idOf(channel['id']),
-          {...filters}..remove('of'),
-          page,
-        ),
-        filters: [
-          if (peers.isNotEmpty)
-            FormAsk.choice('of', t('whose'), [
-              for (final peer in peers) ('${peer['place_id']}', nameOfPlace(strings, peer), null),
-            ], hint: nameOfPlace(strings, channel)),
-          FormAsk.choice('topic', t('topics'), wordsOf(context, 'topics.', topics)),
-          FormAsk.choice('format', t('form'), wordsOf(context, 'formats.', formats)),
-        ],
-        none: (_, {required isNarrowed}) => t(isNarrowed ? 'noPostsSo' : 'noPosts'),
-        row: (one) {
-          final about = [
-            for (final topic in rowsOf(one['topics'])) ?codedOf(strings, topic),
-            ...calledOf(strings, one['offers'], one['called']),
-          ];
-          final figures = [
-            for (final MapEntry(key: metric, :value) in mapOf(one['figures']).entries)
-              if (figureOf(strings, mapOf(value)['value'], mapOf(value)['currency'])
-                  case final figure?)
-                if ('${presenceSays(context, 'metrics.$metric')} $figure' case final said)
-                  mapOf(value)['origin'] == 'export' ? t('byExport', {'figure': said}) : said,
-          ];
-
-          return RowTile(
-            title: one['title'] == null ? t('untitled') : isolated('${one['title']}'),
-            lines: [
-              [
-                ?codedOf(strings, one['format']),
-                dayOf(context, one['published_on']) ??
-                    '${t('day')}: ${strings('strategy.parts.notKnown')}',
-              ].join('. '),
-              ?namesOf(context, about),
-              '${t('seen')}: ${namesOf(context, figures) ?? t('hidden')}',
-            ],
-            children: [if (webAddress(one['address']) case final address?) AddressLine(address)],
-          );
-        },
+    return CenterList(
+      title: t('postsOf'),
+      notes: (_) => [t('postsSubtitle')],
+      ask: (filters, page) => reader.repository.posts(
+        int.tryParse(filters['of'] ?? '') ?? idOf(channel['id']),
+        {...filters}..remove('of'),
+        page,
       ),
-    ]);
+      filters: [
+        if (peers.isNotEmpty)
+          FormAsk.choice('of', t('whose'), [
+            for (final peer in peers) ('${peer['place_id']}', nameOfPlace(strings, peer), null),
+          ], hint: nameOfPlace(strings, channel)),
+        FormAsk.choice('topic', t('topics'), wordsOf(context, 'topics.', topics)),
+        FormAsk.choice('format', t('form'), wordsOf(context, 'formats.', formats)),
+      ],
+      none: (_, {required isNarrowed}) => t(isNarrowed ? 'noPostsSo' : 'noPosts'),
+      row: (one) => _post(context, one, [one]),
+      leads: (context, rows, about) => _inOnePiece(
+        rows,
+        about.line(),
+        (one) => _post(context, one, rows),
+        foot: _brought(context, rows),
+      ),
+    );
+  }
+
+  /// By metric: the figure as it is written and as it is counted, and whether it stands in a table somebody brought.
+  static List<(String, String, Object?, bool)> _figuresOf(Strings strings, Json one) => [
+    for (final MapEntry(key: metric, :value) in mapOf(one['figures']).entries)
+      if (figureOf(strings, mapOf(value)['value'], mapOf(value)['currency']) case final figure?)
+        (metric, figure, mapOf(value)['value'], mapOf(value)['origin'] == 'export'),
+  ];
+
+  /// Which of the figures stand in the table somebody brought and are not seen by others, once for all posts here.
+  Widget? _brought(BuildContext context, List<Json> rows) {
+    final metrics = {
+      for (final one in rows)
+        for (final figure in _figuresOf(Strings.of(context), one))
+          if (figure.$4) presenceSays(context, 'metrics.${figure.$1}'),
+    };
+
+    return switch (namesOf(context, [...metrics])) {
+      final names? => Text(
+        presenceSays(context, 'channels.byExport', {'figure': names}),
+        style: context.type.bodySmall,
+      ),
+      null => null,
+    };
+  }
+
+  Widget _post(BuildContext context, Json one, List<Json> rows) {
+    final strings = Strings.of(context);
+    String t(String key, [Map<String, Object?>? args]) =>
+        presenceSays(context, 'channels.$key', args);
+    final format = codedOf(strings, one['format']);
+    final isFormKnown = mapOf(one['format'])['value'] != 'unknown';
+    final day = dayInRow(context, one['published_on']);
+    final title = one['title'] == null ? null : isolated('${one['title']}');
+    final about = [
+      for (final topic in rowsOf(one['topics'])) ?codedOf(strings, topic),
+      ...calledOf(strings, one['offers'], one['called']),
+    ];
+    final figures = _figuresOf(strings, one);
+    final first = figures.firstOrNull;
+    final most = first == null
+        ? null
+        : rows
+              .map(
+                (post) =>
+                    _figuresOf(strings, post).where((figure) => figure.$1 == first.$1).firstOrNull,
+              )
+              .map((figure) => shareOf(figure?.$3))
+              .nonNulls
+              .fold<num>(0, math.max);
+    String named((String, String, Object?, bool) figure) =>
+        '${presenceSays(context, 'metrics.${figure.$1}')} ${figure.$2}';
+    String whole((String, String, Object?, bool) figure) =>
+        figure.$4 ? t('byExport', {'figure': named(figure)}) : named(figure);
+
+    return FoldRow(
+      // A post without words is known by its day.
+      name: title ?? day ?? t('untitled'),
+      about: [
+        beside(strings, [
+          if (title == null && day != null) t('untitled'),
+          if (isFormKnown && format != null)
+            title == null && day != null ? amidLine(format) : format,
+          if (title != null || day == null)
+            day ?? '${amidLine(t('day'))}: ${amidLine(strings('strategy.parts.notKnown'))}',
+        ]),
+        if (first == null)
+          '${t('seen')}: ${t('hidden')}'
+        else
+          ?namesOf(context, [for (final figure in figures.skip(1)) named(figure)]),
+      ].join('\n'),
+      figureText: first?.$2,
+      under: first == null ? null : presenceSays(context, 'metrics.${first.$1}'),
+      // Held against the other posts of this list by the same reaction.
+      beneath: first == null || most == null || most <= 0 || rows.length < 2
+          ? null
+          : ExcludeSemantics(
+              child: Bullet(
+                value: (shareOf(first.$3) ?? 0).toDouble(),
+                of: most.toDouble(),
+                color: first.$4 ? context.hues.orchid.hue : context.hues.sky.hue,
+                high: Space.one,
+              ),
+            ),
+      within: (context) => PartsBelow(spacing: Space.one, [
+        if (!isFormKnown) ProseText(presenceSays(context, 'formats.unknown')),
+        if (namesOf(context, about) case final names?) ProseText(names),
+        if (namesOf(context, [for (final figure in figures) whole(figure)]) case final names?)
+          ProseText('${t('seen')}: $names'),
+        if (webAddress(one['address']) case final address?) AddressLine(address),
+      ]),
+    );
   }
 }

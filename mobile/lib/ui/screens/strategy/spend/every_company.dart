@@ -151,63 +151,91 @@ class ModelAdvice extends StatelessWidget {
     ];
   }
 
-  @override
-  Widget build(BuildContext context) => RowPanel(
-    title: told(context, 'advice.title'),
-    about: told(context, 'advice.note'),
-    children: [
-      if (rows.isEmpty) ProseText(Strings.of(context)('state.empty')),
-      for (final one in [
-        ...rows.where((one) => mapOf(one['proposed'])['id'] != null),
-        ...rows.where((one) => mapOf(one['proposed'])['id'] == null),
-      ])
-        FoldRow(
-          name: nameHere(context, one['profile']),
-          lead: PointLight(mapOf(one['proposed'])['id'] == null ? null : context.hues.amber),
-          about: one['now'] == null ? null : isolated(nameHere(context, one['now'])),
-          within: (context) => Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: Space.three,
-            children: [
-              ProseText(
-                listOf(one['better_in']).isNotEmpty
-                    ? formatsOf(context).list([
-                        for (final key in listOf(one['better_in']))
-                          told(context, 'advice.better_in.$key'),
-                      ])
-                    : inLanguage(Strings.of(context), one['said'], one['said_ar']) ?? '',
-              ),
-              Pairs([
-                ..._side(context, 'now', one['now']),
-                ..._side(context, 'proposed', one['proposed']),
-              ]),
-              if (mapOf(one['proposed'])['id'] case final model?)
-                ActBar(
-                  firm: false,
-                  first: PageAct.asking(told(context, 'advice.accept'), (context) async {
-                    final done = await showSheet<bool>(
-                      context,
-                      FormSheet(
-                        title: told(context, 'advice.acceptTitle', {
-                          'model': isolated(nameHere(context, one['proposed'])),
-                        }),
-                        body: told(context, 'advice.acceptBody'),
-                        action: told(context, 'advice.accept'),
-                        send: (_) async {
-                          await repository.askFirst(mapOf(one['profile'])['id'], model);
+  /// What a kind of work is called. Where several carry one name, each is called by what it is for.
+  String _work(BuildContext context, Object? profile) {
+    final name = nameHere(context, profile);
+    final isShared = rows.where((one) => nameHere(context, one['profile']) == name).length > 1;
+    final key = 'workforce.cost.purposes.${mapOf(profile)['purpose']}';
+    final purpose = Strings.of(context)(key);
 
-                          return true;
-                        },
-                      ),
-                    );
-                    if (done == true && context.mounted) {
-                      await settledOn(context, told(context, 'advice.accepted'));
-                    }
-                  }),
+    return isShared && purpose != key ? purpose : name;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    bool isCompared(Json one) =>
+        one['now'] != null || one['proposed'] != null || listOf(one['better_in']).isNotEmpty;
+    final compared = rows.where(isCompared).toList();
+    // The kinds of work nothing can be said of, by the reason: it is all there is to tell of them.
+    final untold = <String, List<String>>{};
+    for (final one in rows.where((one) => !isCompared(one))) {
+      final why = inLanguage(Strings.of(context), one['said'], one['said_ar']) ?? '';
+      (untold[why] ??= []).add(_work(context, one['profile']));
+    }
+
+    return RowPanel(
+      title: told(context, 'advice.title'),
+      about: told(context, 'advice.note'),
+      children: [
+        if (rows.isEmpty) ProseText(Strings.of(context)('state.empty')),
+        for (final one in [
+          ...compared.where((one) => mapOf(one['proposed'])['id'] != null),
+          ...compared.where((one) => mapOf(one['proposed'])['id'] == null),
+        ])
+          FoldRow(
+            name: _work(context, one['profile']),
+            lead: PointLight(mapOf(one['proposed'])['id'] == null ? null : context.hues.amber),
+            about: one['now'] == null ? null : isolated(nameHere(context, one['now'])),
+            within: (context) => Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: Space.three,
+              children: [
+                ProseText(
+                  listOf(one['better_in']).isNotEmpty
+                      ? formatsOf(context).list([
+                          for (final key in listOf(one['better_in']))
+                            told(context, 'advice.better_in.$key'),
+                        ])
+                      : inLanguage(Strings.of(context), one['said'], one['said_ar']) ?? '',
                 ),
-            ],
+                Pairs([
+                  ..._side(context, 'now', one['now']),
+                  ..._side(context, 'proposed', one['proposed']),
+                ]),
+                if (mapOf(one['proposed'])['id'] case final model?)
+                  ActBar(
+                    firm: false,
+                    first: PageAct.asking(told(context, 'advice.accept'), (context) async {
+                      final done = await showSheet<bool>(
+                        context,
+                        FormSheet(
+                          title: told(context, 'advice.acceptTitle', {
+                            'model': isolated(nameHere(context, one['proposed'])),
+                          }),
+                          body: told(context, 'advice.acceptBody'),
+                          action: told(context, 'advice.accept'),
+                          send: (_) async {
+                            await repository.askFirst(mapOf(one['profile'])['id'], model);
+
+                            return true;
+                          },
+                        ),
+                      );
+                      if (done == true && context.mounted) {
+                        await settledOn(context, told(context, 'advice.accepted'));
+                      }
+                    }),
+                  ),
+              ],
+            ),
           ),
-        ),
-    ],
-  );
+        for (final MapEntry(key: why, value: works) in untold.entries)
+          EntryRow(
+            name: formatsOf(context).list(works),
+            lead: const PointLight(null),
+            about: why.isEmpty ? null : why,
+          ),
+      ],
+    );
+  }
 }

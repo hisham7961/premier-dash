@@ -422,12 +422,16 @@ class _Rival extends StatelessWidget {
       for (final code in listOf(one['markets'])) countryName(strings, code) ?? '$code',
     ];
     final seen = [
+      // A closeness is as good as what is known of it, so both stand in the row.
+      if (shareOf(fit['value']) != null)
+        if (shareText(fit['coverage']) case final share?)
+          strings('strategy.parts.coverage.says', {'share': share}),
       if (items > 0) line('items', countOf(context, items)),
       if (changes > 0) line('changes', countOf(context, changes)),
       if (dayInRow(context, one['last_read_at']) case final day?)
         line('read', day)
-      else if ((pages ?? 0) > 0)
-        line('read', t('neverRead')),
+      else if (pages != null)
+        line('read', t(pages > 0 ? 'neverRead' : 'noPage')),
     ];
 
     return EntryRow(

@@ -274,6 +274,8 @@ class SiteKnown extends StatelessWidget {
 
     return RowPanel(
       title: presenceSays(context, 'phone.known'),
+      // What we do there and what we never do is said of every site, for whoever asks how the figures came about.
+      foot: Text(t('subtitle'), style: context.type.bodySmall),
       children: [
         for (final MapEntry(key: why, value: moments) in failed.entries)
           EntryRow(
@@ -618,7 +620,7 @@ class SiteBeside extends StatelessWidget {
     return PartsBelow(spacing: Space.two, [
       RowPanel(
         title: t('beside'),
-        about: said ?? t('besideSubtitle'),
+        about: [?said, t('besideSubtitle')].join('\n'),
         foot: open.isEmpty
             ? null
             : Text(
@@ -685,11 +687,21 @@ class SiteBeside extends StatelessWidget {
         for (final (name, fact) in theirs)
           '$name: ${said(fact) ?? amidLine(notKnown)}${of(fact) == null ? '' : ' (${of(fact)})'}',
       ].join('\n'),
-      beneath: _line(context, values, most),
+      beneath: OursAmongTheirs(values, most: most),
     );
   }
+}
 
-  Widget _line(BuildContext context, List<num?> values, num most) => ExcludeSemantics(
+/// Ours as the bar and each of theirs as a stroke on the same line. What is not known of somebody has no stroke.
+class OursAmongTheirs extends StatelessWidget {
+  const OursAmongTheirs(this.values, {super.key, required this.most});
+
+  /// Ours first.
+  final List<num?> values;
+  final num most;
+
+  @override
+  Widget build(BuildContext context) => ExcludeSemantics(
     child: SizedBox(
       height: Space.four,
       child: Stack(

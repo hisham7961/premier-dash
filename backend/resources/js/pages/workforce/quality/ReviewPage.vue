@@ -46,10 +46,11 @@ const leading = computed(() => figures.value.known[0] ?? null);
 /** A result of words alone, with no figure and no drawing, leaves room for the names of its checks. */
 const isPlain = computed(() => leading.value === null && drawnOf(result.value, leading.value) === null);
 const untold = computed(() => untoldIn(result.value, figures.value.unknown, locale.value, t('workforce.work.result.asOf')));
-/** A reason or two stand beside the result; more of them take the width under it, in columns. */
-const isLongUntold = computed(() => untold.value.length > 2);
+const isAwaited = computed(() => review.value.state.code === 'waiting');
+/** A reason or two stand beside the result, and up to six while a verdict is awaited and the checks make the result tall; more of them take the width under it, in columns. */
+const isLongUntold = computed(() => untold.value.length > (isAwaited.value && !isPlain.value ? 6 : 2));
 const isUntoldBeside = computed(() => untold.value.length > 0 && !isLongUntold.value);
-const isCheckedThere = computed(() => review.value.state.code === 'waiting' || untold.value.length === 2);
+const isCheckedThere = computed(() => isAwaited.value || untold.value.length === 2);
 
 const dialog = useDialog(() => asked.load());
 const read = useWhatWasRead(() => review.value?.lock_version, () => asked.load());
@@ -76,7 +77,7 @@ const setAside = () => dialog.ask(read.asked({
             </Tile>
           </template>
           <template #beside="{ grips }"><VerdictPart :review="review" :grips="grips" @given="asked.load()" /></template>
-          <Tile v-if="isUntoldBeside" :title="t('workforce.work.result.unknown')"><Untold :groups="untold" /></Tile>
+          <Tile v-if="isUntoldBeside" class="untold-beside" :title="t('workforce.work.result.unknown')"><Untold :groups="untold" /></Tile>
           <Tile :title="word('about')">
             <!-- Once nothing waits its checks are part of how it came about, where there is room for them. -->
             <ChecksPart v-if="!isCheckedThere" :review="review" @set-aside="setAside" />
@@ -98,6 +99,7 @@ const setAside = () => dialog.ask(read.asked({
 .parts > * { grid-column: auto; }
 .after { margin-block-start: var(--space-4); padding-block-start: var(--space-4); border-block-start: 1px solid var(--line); }
 .untold-wide :deep(.untold) { grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); }
+.untold-beside :deep(.untold) { grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); }
 /* A verdict that was given is as high as what it says, and what is told of the review takes the rest. */
 .parts > .is-gripping { grid-template-rows: auto 1fr; }
 /* What is said of a result is written beside it, in as much room as the result leaves. */

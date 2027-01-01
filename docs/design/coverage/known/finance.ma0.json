@@ -270,11 +270,6 @@
       "page": "^GroupPartScreen$",
       "what": "^(في التقرير|In the report)$|^[\\d.]+ KWD \"(في التقرير|In the report)\" stands under another name",
       "why": "What goes into the report is the same amount in the same money as the sum that leads the page, and is said once; where the two differ, both stand."
-    },
-    {
-      "page": "^GroupPartScreen$",
-      "what": "^\"(عرض المزيد|Show more)\" \\(button\\)$",
-      "why": "The list brings the next entries by itself as its end comes near, and all of them at once in a window as tall as the walk's; the button stands at its end while more are to come."
     }
   ]
 }

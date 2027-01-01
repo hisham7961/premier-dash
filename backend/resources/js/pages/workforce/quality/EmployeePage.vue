@@ -1,7 +1,7 @@
 <script setup>
 /*
  * How good the work of one AI employee is: its measures drawn on the piece that leads, beside it what it did and what it cost, then what cannot be said yet.
- * While nothing could be counted all of it is one piece, for a block beside it would hold noughts alone. Side by side with like work, the months and what reviews found follow where there are any; how each measure is counted is folded.
+ * While nothing could be counted all of it is one piece, for a block beside it would hold noughts alone. Side by side with like work, the months and what reviews found follow where there are any; how each measure is counted stands under the work where nothing is unknown, and is folded elsewhere.
  */
 import { computed } from 'vue';
 import { useRoute } from 'vue-router';
@@ -10,6 +10,7 @@ import FactList from '../../../components/legal/FactList.vue';
 import FilterBar from '../../../components/legal/FilterBar.vue';
 import FoldedPart from '../../../components/legal/FoldedPart.vue';
 import Gripping from '../../../components/layout/Gripping.vue';
+import HowCounted from '../../../components/workforce/quality/HowCounted.vue';
 import MeasureTable from '../../../components/workforce/quality/MeasureTable.vue';
 import MeasuresDrawn from '../../../components/workforce/quality/MeasuresDrawn.vue';
 import MonthsPart from '../../../components/workforce/quality/MonthsPart.vue';
@@ -87,6 +88,8 @@ const noneOf = computed(() => facts.value.filter(({ isNone }) => isNone).map(({ 
 /** What cannot be said yet, each reason once. */
 const untold = computed(() => [...Map.groupBy(now.value.measures.filter((one) => measured(one, t, locale.value) === null), (one) => saidIn(one.why ?? one.state, locale.value))].map(([why, ones]) => ({ why, names: ones.map((one) => inLocale(one, 'name', locale.value)) })));
 const isCounted = computed(() => untold.value.reduce((sum, { names: some }) => sum + some.length, 0) < now.value.measures.length);
+/** Where nothing is unknown and its one version is told with the work, how each is counted stands open under the work, and nothing of it is folded. */
+const isHowBeside = computed(() => isCounted.value && untold.value.length === 0 && isOneVersion.value);
 /** What its reader may not open is not counted for them, and that is said beside what is. */
 const fewer = computed(() => { const n = tooFewFor(now.value?.measures ?? []); return n === null ? '' : ` ${isolateFigures(word('fewer', { n: count(n) }))}`; });
 const leftOut = (n, said) => (n > 0 ? ` ${isolateFigures(said(n))}` : '');
@@ -136,6 +139,7 @@ const monthsLeftOut = computed(() => leftOut(now.value.months_left_out?.length, 
           </template>
           <Tile v-if="untold.length > 0" :title="t('workforce.work.result.unknown')"><Untold :groups="untold" /></Tile>
           <WorkforceRegion v-else-if="!isOneVersion" :title="word('versions')" :is-empty="() => now.versions.length === 0" :empty="word('noVersions')"><VersionLines :versions="now.versions" /></WorkforceRegion>
+          <Tile v-else :title="word('how')"><HowCounted :measures="now.measures" /></Tile>
         </Gripping>
         <WorkforceRegion v-if="now.beside" :title="word('besideTitle')" :subtitle="now.beside.comparable ? isolateFigures(tn('workforce.quality.beside.works', now.beside.works.length)) : word('besideHow')"><BesidePart :beside="now.beside" :names="names" /></WorkforceRegion>
         <WorkforceRegion v-if="now.months.length > 0" :title="word('months')" :subtitle="word('monthsHow') + monthsLeftOut"><MonthsPart :months="now.months" /></WorkforceRegion>
@@ -144,7 +148,7 @@ const monthsLeftOut = computed(() => leftOut(now.value.months_left_out?.length, 
           <ReviewList :reviews="now.findings" />
         </WorkforceRegion>
         <WorkforceRegion v-if="(!isCounted || untold.length > 0) && !isOneVersion" :title="word('versions')" :is-empty="() => now.versions.length === 0" :empty="word('noVersions')"><VersionLines :versions="now.versions" /></WorkforceRegion>
-        <FoldedPart :label="word('how')" :says="t('workforce.quality.performance.how')"><MeasureTable :measures="now.measures" /></FoldedPart>
+        <FoldedPart v-if="!isHowBeside" :label="word('how')" :says="t('workforce.quality.performance.how')"><MeasureTable :measures="now.measures" /></FoldedPart>
       </div>
     </RecordState>
   </WorkforcePage>
@@ -166,5 +170,5 @@ const monthsLeftOut = computed(() => leftOut(now.value.months_left_out?.length, 
 .did__none { margin: 0; font-size: var(--type-2); line-height: var(--leading-body); }
 .note { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
 .way { display: inline-flex; align-items: center; min-height: 40px; font-size: var(--type-1); font-weight: var(--weight-name); color: inherit; }
-@media (max-width: 640px) { .leads { gap: var(--space-3); } }
+@media (max-width: 640px) { .leads { gap: var(--space-2); } }
 </style>

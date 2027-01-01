@@ -3,6 +3,9 @@
 library;
 
 import 'package:flutter/services.dart';
+
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/formats.dart';
@@ -105,8 +108,11 @@ class LeverStands {
   String get called => unit.isEmpty ? name : '$name ($unit)';
 }
 
-/// The levers in the order of the server, and which of them are put away: before an answer the last ones that nobody has
-/// to say and no fact tells, beside an answer (`kept`) all but those that were tried in it and those that have to be
+/// How many levers a question shows before its answer: a hand goes through six boxes and not through twelve.
+const _inSight = 6;
+
+/// The levers in the order of the server, and which of them are put away: before an answer what comes after the first
+/// six, and the last ones that nobody has to say and no fact tells; beside an answer (`kept`) all but those that were tried in it and those that have to be
 /// said. One or two are no more than two lines, so they stay.
 ({List<Json> first, List<Json> rest}) foldedOf(List<Json> levers, Json now, [Set<String>? kept]) {
   bool isAside(Json one) {
@@ -115,7 +121,7 @@ class LeverStands {
     return one['is_needed'] != true && its['value'] == null && its['state'] != 'withheld';
   }
 
-  var from = levers.length;
+  var from = math.min(levers.length, _inSight);
   while (from > 1 && isAside(levers[from - 1])) {
     from--;
   }
@@ -374,9 +380,14 @@ class _TriedBoxState extends State<TriedBox> {
           style: context.type.titleMedium,
           decoration: InputDecoration(
             isDense: true,
-            // What it is counted in stands in the empty box, and after the digits once there are some.
-            hintText: widget.unit.isEmpty ? null : widget.unit,
-            suffixText: widget.unit.isEmpty || _typed.text.isEmpty ? null : widget.unit,
+            // What it is counted in stands in the empty box, and after the digits once there are some. The name of the box has
+            // said it to whoever hears the page.
+            hint: widget.unit.isEmpty
+                ? null
+                : ExcludeSemantics(child: Text(widget.unit, textAlign: TextAlign.end)),
+            suffix: widget.unit.isEmpty || _typed.text.isEmpty
+                ? null
+                : ExcludeSemantics(child: Text(widget.unit)),
             contentPadding: const EdgeInsets.symmetric(
               horizontal: Space.three,
               vertical: Space.three,

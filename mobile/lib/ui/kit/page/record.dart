@@ -217,6 +217,47 @@ class Doing {
   final int count;
 }
 
+/// What stays at the foot while the rest goes away under it. The last of what is above fades into [ground].
+///
+/// The fade lies over the lines above and takes no room, so a page that ends where the foot begins is not cut off
+/// there either. It need not run on behind the foot, where an open field could end up under the keys.
+class FadingFoot extends StatelessWidget {
+  const FadingFoot({super.key, required this.ground, required this.child});
+
+  final Color ground;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Stack(
+    clipBehavior: Clip.none,
+    children: [
+      Positioned(
+        top: -_fading,
+        left: 0,
+        right: 0,
+        height: _fading,
+        child: IgnorePointer(
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [ground.withValues(alpha: 0), ground],
+              ),
+            ),
+          ),
+        ),
+      ),
+      ColoredBox(
+        color: ground,
+        child: SafeArea(top: false, child: child),
+      ),
+    ],
+  );
+
+  static const double _fading = 24;
+}
+
 /// What can be done, at the foot of the page where the thumb is: the first in words over the width, two more as round
 /// buttons, and the rest behind one more.
 class ThumbBar extends StatelessWidget {
@@ -231,69 +272,57 @@ class ThumbBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (doings.isEmpty) return const SizedBox.shrink();
-    final page = context.shades.page;
     final first = doings.first;
     final rest = doings.skip(1).toList();
     // One is never put behind a button that says there is more.
     final shown = rest.length <= 2 ? rest : rest.take(1).toList();
     final more = rest.skip(shown.length).toList();
 
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          // Nothing of a row is seen beside the act or under it.
-          colors: [page.withValues(alpha: 0), page],
-          stops: const [0, 0.42],
-        ),
-      ),
-      child: SafeArea(
-        top: false,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(12, Space.five, 12, Space.two),
-          child: Center(
-            heightFactor: 1,
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 560),
-              child: Row(
-                spacing: Space.two,
-                children: [
-                  Expanded(
-                    child: Act(
-                      first.words,
-                      sign: first.sign,
-                      kind: first.harms
-                          ? ActKind.usual
-                          : isMain
-                          ? ActKind.main
-                          : ActKind.bone,
-                      harms: first.harms,
-                      isWide: true,
-                      isUnderWay: first.isUnderWay,
-                      onPressed: first.onPressed,
-                    ),
+    return FadingFoot(
+      ground: context.shades.page,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(12, 8, 12, Space.two),
+        child: Center(
+          heightFactor: 1,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 560),
+            child: Row(
+              spacing: Space.two,
+              children: [
+                Expanded(
+                  child: Act(
+                    first.words,
+                    sign: first.sign,
+                    kind: first.harms
+                        ? ActKind.usual
+                        : isMain
+                        ? ActKind.main
+                        : ActKind.bone,
+                    harms: first.harms,
+                    isWide: true,
+                    isUnderWay: first.isUnderWay,
+                    onPressed: first.onPressed,
                   ),
-                  for (final one in shown)
-                    RoundAct(
-                      one.sign,
-                      says: one.words,
-                      size: 50,
-                      count: one.count,
-                      ink: one.harms ? context.shades.critical : null,
-                      ground: context.shades.floating,
-                      onPressed: one.onPressed,
-                    ),
-                  if (more.isNotEmpty)
-                    RoundAct(
-                      Signs.more,
-                      says: Strings.of(context)('kit.more'),
-                      size: 50,
-                      ground: context.shades.floating,
-                      onPressed: () => showDoings(context, more),
-                    ),
-                ],
-              ),
+                ),
+                for (final one in shown)
+                  RoundAct(
+                    one.sign,
+                    says: one.words,
+                    size: 50,
+                    count: one.count,
+                    ink: one.harms ? context.shades.critical : null,
+                    ground: context.shades.floating,
+                    onPressed: one.onPressed,
+                  ),
+                if (more.isNotEmpty)
+                  RoundAct(
+                    Signs.more,
+                    says: Strings.of(context)('kit.more'),
+                    size: 50,
+                    ground: context.shades.floating,
+                    onPressed: () => showDoings(context, more),
+                  ),
+              ],
             ),
           ),
         ),

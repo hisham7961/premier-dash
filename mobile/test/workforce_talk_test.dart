@@ -263,6 +263,27 @@ void main() {
       });
     });
 
+    testWidgets('another office has its own, and those of the one before are gone', (tester) async {
+      final told = mapOf(kept('talk')['$office/messages']);
+      final screen = await _open(
+        tester,
+        _messages,
+        also: {
+          '/workforce/offices/22/messages': {...told, 'data': <Object>[]},
+        },
+      );
+      final first = '${mapOf(rowsOf(told['data']).first['from'])['name']}';
+      expect(screen.says(first), isTrue, reason: first);
+
+      await screen.tap('First Trading');
+      await screen.tap('Second Retail');
+      expect(
+        screen.asked.where((one) => one.path.endsWith('/workforce/offices/22/messages')),
+        isNotEmpty,
+      );
+      expect(screen.says(first), isFalse);
+    });
+
     testWidgets('whoever may not give work is not offered to ask for it', (tester) async {
       final told = mapOf(kept('talk')['$office/messages']);
       final screen = await _open(
@@ -314,6 +335,29 @@ void main() {
       expect(screen.says('Found between two sources by the work itself'), isTrue);
       // The answer stands beneath its question and not a second time in the record.
       expect(screen.times('Yes, both have the same certificate.'), 1);
+    });
+
+    testWidgets('one that was called off says once that nobody of those invited joined', (
+      tester,
+    ) async {
+      final its = mapOf(mapOf(mapOf(kept('talk')['$office/meetings/70'])['data'])['minutes']);
+      final invited = rowsOf(its['people'])[2];
+      final screen = await _open(
+        tester,
+        _meeting,
+        also: _meetingWith(
+          {'state': 'called_off', 'opened_at': null},
+          {
+            'people': [
+              invited,
+              {...invited, 'who': mapOf(rowsOf(its['people'])[0]['who'])},
+            ],
+            'employees': <Object>[],
+          },
+        ),
+      );
+
+      expect(screen.lines.where((line) => line.contains('Invited')), hasLength(1));
     });
 
     testWidgets(

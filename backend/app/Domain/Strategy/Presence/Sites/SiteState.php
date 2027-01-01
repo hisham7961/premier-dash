@@ -148,7 +148,8 @@ final readonly class SiteState
 
         foreach ($this->measures($ours) as $key => $own) {
             $values = $theirs->map(static fn (array $one): ?string => $one[$key]['value'])->filter(static fn (?string $one): bool => $one !== null);
-            $middle = Written::middle($values->map(intval(...))->values()->all());
+            // Each by itself: `map` hands the key over as well, and `intval` would take it for the base the number is written in.
+            $middle = Written::middle($values->map(static fn (string $one): int => (int) $one)->values()->all());
             $rows[] = [
                 'key' => $key, 'title' => Said::of('strategy_presence.measures.'.$key), 'ours' => $own,
                 'peers' => $theirs->map(static fn (array $one, int $id): array => ['place_id' => $id, ...$one[$key]])->values()->all(),

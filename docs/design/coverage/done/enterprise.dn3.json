@@ -10,6 +10,11 @@
     "seen": {
       "by": "dn3",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-dn3",
+      "on": "2027-01-01",
+      "words": "Two days side by side, the plan and its version named under the title, and beside the button that somebody else decides and nothing changes until then."
     }
   },
   "dialog:enterprise.keep.changeDraft": {
@@ -23,6 +28,11 @@
     "seen": {
       "by": "dn3",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-dn3",
+      "on": "2027-01-01",
+      "words": "The draft opens with its steps as they are, the minutes read back as hours under their box, and the foot says that people carry it out and nothing starts from here."
     }
   },
   "dialog:enterprise.keep.planTitle": {
@@ -36,6 +46,11 @@
     "seen": {
       "by": "dn3",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-dn3",
+      "on": "2027-01-01",
+      "words": "Begins with the thing that would be gone, then name, who answers and the steps, each with who and within how many minutes. At 390 one field a row, in the order one would think it."
     }
   },
   "dialog:enterprise.marketing.change.title": {
@@ -85,6 +100,11 @@
     "seen": {
       "by": "dn3",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-dn3",
+      "on": "2027-01-01",
+      "words": "Behind a draft of a rebate and of days to pay: the passage stands under the name, each step asks for the one thing it says so three fit one window, a supplier without a name is told as such and not by a number, and the rare boxes wait under one line. Light and dark, both languages, 1440 and 390."
     }
   },
   "dialog:useBudgetForms.after": {
@@ -98,6 +118,11 @@
     "seen": {
       "by": "dn3",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-dn3",
+      "on": "2027-01-01",
+      "words": "The second step came by itself after Next with the chosen figure and its year under the title; currency is filled, the warnings are folded with 80 and yes said, and the line beside the button says it stays a draft until a second person. Seen at 390 in dark and at 1440 in Arabic."
     }
   },
   "dialog:useBudgetForms.amounts": {
@@ -111,6 +136,11 @@
     "seen": {
       "by": "dn3",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-dn3",
+      "on": "2027-01-01",
+      "words": "Opened for a new budget, for the draft of operating expenses and with months by hand: spread, amount, currency and why in one order, twelve boxes in pairs, and under them what the year comes to once all are filled. Saved empty, it names both missing boxes at their place and in one line."
     }
   },
   "dialog:useBudgetForms.changeTitle": {
@@ -124,6 +154,11 @@
     "seen": {
       "by": "dn3",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-dn3",
+      "on": "2027-01-01",
+      "words": "The draft comes back with its own amount and its own reason, its name and year over them, and beside the button it says that it stays a draft until somebody asks and another approves."
     }
   },
   "dialog:useBudgetForms.reviseTitle": {
@@ -137,6 +172,11 @@
     "seen": {
       "by": "dn3",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-dn3",
+      "on": "2027-01-01",
+      "words": "Opens with the budget and its year under the title and last version's amount filled in, so that a revision is one figure and one reason."
     }
   },
   "dialog:useBudgetForms.revising": {
@@ -150,6 +190,11 @@
     "seen": {
       "by": "dn3",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-dn3",
+      "on": "2027-01-01",
+      "words": "How it is spread, the amount, the currency and why, at 390 in one column. The warnings and the pieces lie folded and the fold names each with the value it has."
     }
   },
   "dialog:useBudgetForms.write": {
@@ -163,6 +208,11 @@
     "seen": {
       "by": "dn3",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-dn3",
+      "on": "2027-01-01",
+      "words": "The first of two steps is small enough to answer at a glance; the amounts wait until it is known which periods there are, and the button is called Next and not Save."
     }
   },
   "dialog:useBudgetForms.writeTitle": {
@@ -176,6 +226,11 @@
     "seen": {
       "by": "dn3",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-dn3",
+      "on": "2027-01-01",
+      "words": "Asks four things only, which figure, for whom, which periods, from which day, and says beside Next that the figure decides when an amount counts."
     }
   },
   "dialog:useExperimentActs.change": {
@@ -241,6 +296,11 @@
     "seen": {
       "by": "dn3",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-dn3",
+      "on": "2027-01-01",
+      "words": "Only what differs of a draft is shown against what holds: the hours with the earlier hours under them, the changed words, and an honest line where nothing differs yet."
     }
   },
   "part:enterprise/keep/WhatItSays": {
@@ -252,6 +312,11 @@
     "seen": {
       "by": "dn3",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-dn3",
+      "on": "2027-01-01",
+      "words": "The steps with the count of each deviation under its own step, then the text without what the steps said already. Seen in force, as of an older day and at 390, where it keeps its order."
     }
   },
   "part:enterprise/keep/WriteProcedure": {
@@ -263,6 +328,11 @@
     "seen": {
       "by": "dn3",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-dn3",
+      "on": "2027-01-01",
+      "words": "Form and sheet hold together at 1440 and stand under each other at 390. What is seldom told of a step is folded in its row with the value it has."
     }
   },
   "part:enterprise/marketing/DaysOfTrial": {
@@ -341,7 +411,12 @@
       "by": "dn3",
       "on": "2026-12-31"
     },
-    "with": {}
+    "with": {},
+    "judged": {
+      "by": "judge-dn3",
+      "on": "2027-01-01",
+      "words": "A coral bow that leaves the road before a step and comes back after it. Seen beside seventeen cases that left the second step out, it says at once which step is gone around."
+    }
   },
   "steps:PromiseDrawing": {
     "rethought": {
@@ -354,6 +429,11 @@
     "seen": {
       "by": "dn3",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-dn3",
+      "on": "2027-01-01",
+      "words": "Each kind has the drawing of its own promise: thirty dots with the ten that earn the discount lit, two blocks rising with the amount bought for a bonus. No two kinds look alike and none needs its table to be read."
     }
   },
   "steps:RoadOfSteps": {
@@ -367,6 +447,11 @@
     "seen": {
       "by": "dn3",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-dn3",
+      "on": "2027-01-01",
+      "words": "One band with its numbers in it, seen full, hatched and outlined: counted cases, no source, and a version that no longer holds are told apart without a key, and the words beside it stay the largest thing."
     }
   },
   "steps:StepsAgainst": {
@@ -380,6 +465,11 @@
     "seen": {
       "by": "dn3",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-dn3",
+      "on": "2027-01-01",
+      "words": "Steps of two versions in one column, the new order numbered and what moved or went marked beside it, drawn alike for a plan and for a procedure, so one learns it once."
     }
   },
   "web:enterprise.agreement": {
@@ -479,6 +569,11 @@
         "words": "New: the figure of the promise first, then its name and whom it is with, then the day",
         "looked": "dn3, at 1440 and 390 in both languages"
       }
+    },
+    "judged": {
+      "by": "judge-dn3",
+      "on": "2027-01-01",
+      "words": "The next day a promise ends is the figure, and under it stairs show how long each still holds, in Arabic and English from left to right. The draft is drawn on lime. Pointed at, the other stairs step back in their bars and their words stay readable."
     }
   },
   "web:enterprise.budget": {
@@ -518,6 +613,11 @@
         "words": "Opens the page of a budget that holds instead of closing it",
         "looked": "Four budgets that hold, light and dark, 1440 and 390"
       }
+    },
+    "judged": {
+      "by": "judge-dn3",
+      "on": "2027-01-01",
+      "words": "Where the year ends leads with its figure over planned, happened and free on one scale, and what nobody can tell is named right under it. A draft leads with its columns against the line that holds. The long table is folded with its meaning over it."
     }
   },
   "web:enterprise.budgets": {
@@ -537,6 +637,11 @@
         "words": "A lane for each budget on one line of months, since what differs between them is the year and how it is cut",
         "looked": "As it is, only drafts, a reader without acts and none at all; both languages, light and dark, 1440 and 390"
       }
+    },
+    "judged": {
+      "by": "judge-dn3",
+      "on": "2027-01-01",
+      "words": "Each budget is a lane of its months on one line of time with today across it, full where it holds, hatched where nobody approved, violet in and coral out. The one that waits is on lime, the one without versions beside it."
     }
   },
   "web:enterprise.cost_rules": {
@@ -592,8 +697,8 @@
     },
     "judged": {
       "by": "judge-dn3",
-      "on": "2026-12-31",
-      "words": "Fourteen rows of one text became two rows with the forms each ran in, and over them the words of the company as dots, those without a word as rings. The text most of them share is on lime, and one press gives its creatives a word with every one ticked and free to be left out. With no word given yet the count and the rings stand beside each other over the whole width."
+      "on": "2027-01-01",
+      "words": "With words given they are rows of dots in their own hues and the creatives without one are rings at the end; with none given fourteen rings say it alone. Two texts are two rows with the forms they ran in. The window for a word has every form ticked. Who may only read sees the same on graphite without a press. With no creatives at all it says what a word is good for and leads to where a system is connected."
     }
   },
   "web:enterprise.experiment": {
@@ -622,8 +727,8 @@
     },
     "judged": {
       "by": "judge-dn3",
-      "on": "2026-12-31",
-      "words": "The question leads, then what was found in words, the figure, and its span against nought in coral, teal or hatched where it may be nothing. The two groups stand beside it by their rates, the plan under it. Before it is read the same place shows its days with today marked. A span with two negative ends reads in order in Arabic, from the first to the second."
+      "on": "2027-01-01",
+      "words": "Read, it answers in words first, then the figure, then the span on its side of nought; no difference is grey and hatched across the line. A draft on its first day shows its days and asks on lime whether it has begun. What was counted is entered group by group in one window that fits 900 high, and the plan is changed with all it said before standing in the boxes."
     }
   },
   "web:enterprise.experiments": {
@@ -646,21 +751,21 @@
     ],
     "judged": {
       "by": "judge-dn3",
-      "on": "2026-12-31",
-      "words": "Every experiment that was read is a span around one line of no difference, so less, more and no difference are told apart by where they lie and not by a word; what is ended and unread leads on lime, what runs shows its days on sky. The empty page says once what to write, what is then kept, and that nothing is changed from here."
+      "on": "2027-01-01",
+      "words": "Five answers are five spans around one line, so which way each went is seen before a word is read, and the one observed without chance is hatched among the full ones. What ended unread is on lime and what runs lies on sky along its days. A row reads as one sentence now: days, how it was divided, what came of it. The first day has one sentence and the press that writes the first."
     }
   },
   "web:enterprise.improvement": {
     "rethought": {
       "by": "dn3",
-      "on": "2026-12-30",
+      "on": "2027-01-01",
       "question": "What is it worth to mend this, how far did it come, and what does it wait for now?",
       "leads": "The last word said of its worth in the largest figure, over every word so far on one scale from nought: said ones hatched, the measured teal, the verified solid, a loss the other way",
       "why": "Thirteen facts and a table of five rows with empty ones led. The five words are lanes of one drawing, the stage is a road with days and names, the one act stands with its reason on lime, options stand beside what was found, and joining, handing over and dropping wait behind More."
     },
     "seen": {
       "by": "dn3",
-      "on": "2026-12-30"
+      "on": "2027-01-01"
     },
     "with": {
       "dialog:enterprise.assure.acts.*": {
@@ -688,7 +793,13 @@
       "by": "judge-dn3",
       "on": "2026-12-31",
       "words": "One worth over every word that was said of it, each on the same scale: promised hatched, measured teal, verified solid violet, a loss coral under nought. What to do next is on lime with its press, the road names who brought it to each station and when, and only figures somebody gave are rows. Seen from discovered to verified, lost, dropped and as a reader, at 390, 768 and 1440; a cost of nought is one short sentence, and Latin names keep their place before an Arabic day."
-    }
+    },
+    "exceptions": [
+      {
+        "what": "old clothes",
+        "why": "At 390 the words that say what somebody found stand over the first figure, for a range of money without its cause would answer nothing."
+      }
+    ]
   },
   "web:enterprise.improvement.new": {
     "rethought": {
@@ -743,8 +854,8 @@
     },
     "judged": {
       "by": "judge-dn3",
-      "on": "2026-12-31",
-      "words": "One bar holds the whole question: what arrived is solid, what is missing hatched in coral, and under it how much came back against the most that was suspected. Nobody follows it is lime with two presses; followed, explained, waiting, settled and let go each have their own colour and sentence. Its area is marked in the row of the center though its address begins otherwise. Seen in seven states, letting go asks in coral and names the second person."
+      "on": "2027-01-01",
+      "words": "The sum that is missing is the largest figure, and the band under it shows it as the hatched end of what was expected; taken too much, the band turns and the end is what is over; not known, the whole band is grey and says so. Who follows it stands beside it, on lime only while nobody does. Its period is a month in words and no longer a code. Letting it go names the payout and says that a second person has to agree."
     }
   },
   "web:enterprise.plan": {
@@ -796,6 +907,11 @@
         "words": "Two versions in full made the reader compare; now a step carries a word only where it is new, changed or left out",
         "looked": "dn3, seen as a draft beside the version in force"
       }
+    },
+    "judged": {
+      "by": "judge-dn3",
+      "on": "2027-01-01",
+      "words": "Read in a fright it answers: back in four hours, three large steps with who and until when, and who to call. Never tried it asks for a trial on lime; after one that failed a coral piece says so and the trial stands against the promise."
     }
   },
   "web:enterprise.plans": {
@@ -821,7 +937,12 @@
         "what": "old clothes",
         "why": "The first window is led by the drawing of the plans against their limit; its hours stand under the columns they belong to."
       }
-    ]
+    ],
+    "judged": {
+      "by": "judge-dn3",
+      "on": "2027-01-01",
+      "words": "The time each plan promises stands as a column against the line of what the company can bear, coral where it goes over, hatched as nobody tried it. The lime piece names the plan that waits and the next three that want somebody."
+    }
   },
   "web:enterprise.price_rules": {
     "rethought": {
@@ -859,8 +980,8 @@
     },
     "judged": {
       "by": "judge-dn3",
-      "on": "2026-12-31",
-      "words": "The stores stand under each other with a dot for every least price and a line for how far a price may differ, so the store with the loosest rule is seen before a word is read; what waits is dotted. The waiting rule is on lime, the one that ends next on graphite with its day. In a hand the dots keep their heading. Where nothing was said yet both proposals and the way to the audit stand in the empty page."
+      "on": "2027-01-01",
+      "words": "Each store is a lane: a dot for every least price, and along one scale how far a price may differ, the asked part dotted beyond what holds. The rule that waits and the one that ends next stand over each other beside it. In the rows the number comes first and the day at the end of a line is no longer torn from its year. Nothing said yet offers both kinds of rule and the audit."
     }
   },
   "web:enterprise.procedure": {
@@ -900,6 +1021,11 @@
         "words": "Each version is a bar over the same years, full until today and hatched after it; pressed, the page shows that day",
         "looked": "dn3, 31 December: with one version and with two, another day chosen and left again"
       }
+    },
+    "judged": {
+      "by": "judge-dn3",
+      "on": "2027-01-01",
+      "words": "The steps are one road down the page, full where a source tells of its cases, with a coral way around the step that was left out. What held when is a bar for each version, and a day chosen there brings that day's words back."
     }
   },
   "web:enterprise.procedure.new": {
@@ -920,7 +1046,12 @@
         "what": "old clothes",
         "why": "A form for something new has no figure to lead with: what leads is the road of steps that grows on the black piece while it is written."
       }
-    ]
+    ],
+    "judged": {
+      "by": "judge-dn3",
+      "on": "2027-01-01",
+      "words": "Five kinds lie open with what each is for, then title, steps, words, reason and who answers. Beside the form a black sheet fills with the page as it will read and keeps the one act, saving the draft."
+    }
   },
   "web:enterprise.procedure.writing": {
     "rethought": {
@@ -940,31 +1071,36 @@
         "what": "old clothes",
         "why": "The page is led by the steps that change and by words, not by a figure: the counts of the cases stand small at the step they are about."
       }
-    ]
+    ],
+    "judged": {
+      "by": "judge-dn3",
+      "on": "2027-01-01",
+      "words": "The form holds the version in force and the black sheet beside it says what would change, beginning with nothing yet, and lays the steps of both against each other. The act stands under what it will do."
+    }
   },
   "web:enterprise.processes": {
     "rethought": {
       "by": "dn3",
-      "on": "2026-12-31",
+      "on": "2027-01-01",
       "question": "How does this process run as it was agreed, and what is to change about it?",
-      "leads": "The way itself: its steps from the first to the last, work and waiting between them, the agreed times as brackets over the stretch they hold for; on lime the change, the target or the thought that waits for somebody",
-      "why": "What was agreed was a list of labels, some of them the names the server uses. The agreed way is drawn, a proposal stands against what holds, targets and thoughts follow where they are worked on, and every process there is stands below with what it has and what it lacks."
+      "leads": "The way itself: its steps from the first to the last, work and waiting between them, the agreed times as brackets over the stretch they hold for; on lime the change, the target or the thought that waits for somebody, and under that what would change or what is agreed",
+      "why": "What was agreed was a list of labels, some of them the names the server uses. The agreed way is drawn and lies across from 768 on; an agreement of a line or two stands beside it under what waits, a longer one faces its proposal below. Targets and thoughts follow where they are worked on, and every process there is stands last with what it has and what it lacks."
     },
     "seen": {
       "by": "dn3",
-      "on": "2026-12-31"
+      "on": "2027-01-01"
     },
     "with": {
       "steps:AgreedWay": {
-        "words": "The way is a line with its stretches, since an agreed time is about a stretch and not about a step",
-        "looked": "Agreed, waiting and nothing agreed, both languages, 1440 and 390"
+        "words": "The way is a line with its stretches, since an agreed time is about a stretch and not about a step; it runs down only where a step would have less than 74 for its name",
+        "looked": "Agreed, waiting and nothing agreed, both languages, 1440, 1280, 768 and 390"
       },
       "part:enterprise/ops/AgreedVersion": {
-        "words": "What holds in words, by whom and why; beside its proposal it says it shorter",
-        "looked": "Agreed and waiting, light and dark"
+        "words": "A piece of its own for one version: what it says, why and by whom; a proposal says it shorter, for its why stands on lime",
+        "looked": "Agreed, waiting and with five lines, light and dark"
       },
       "part:enterprise/ops/EveryProcess": {
-        "words": "All processes as presses, with what is written of each",
+        "words": "All processes as presses, with what is written of each in one sentence; the open one lies on a ground that keeps its words in line",
         "looked": "As it is and with none agreed, 1440 and 390"
       },
       "part:enterprise/ops/EvidenceSides": {
@@ -972,12 +1108,12 @@
         "looked": "A thought with both and with one of them, light and dark"
       },
       "part:enterprise/ops/ProcessNext": {
-        "words": "The one thing this process needs next, on lime where the reader can do it",
+        "words": "The one thing this process needs next, on lime where the reader can do it; a proposal is told as one that waits",
         "looked": "Each of its states through changed answers"
       },
       "part:enterprise/ops/ProcessTargets": {
-        "words": "Each target with what it was, what it is to be and its acts called by its name",
-        "looked": "Holding and waiting, 1440"
+        "words": "Each target with its days and who answers for it in one line, what it was before in the next, and its acts called by its name",
+        "looked": "Holding, set apart and waiting, 1440 and 768"
       },
       "part:enterprise/ops/ThoughtRows": {
         "words": "Each thought with how it is tried and its two sides, its acts called by its name",
@@ -986,8 +1122,8 @@
     },
     "judged": {
       "by": "judge-dn3",
-      "on": "2026-12-31",
-      "words": "A process is its way from the first step to the last, and the time agreed for a stretch is a bracket under exactly that stretch, hatched while it is only proposed. What comes first is on lime: an answer, an agreement, or a thought nobody tried. Every other process is at the foot, those with nothing written as names to press. The page comes at the height it keeps."
+      "on": "2027-01-01",
+      "words": "The way lies across the lead down to 768 with the agreed hours as brackets under the stretch they hold for. What would change stands right beside it, under the reason and the way to the answer, where a tall lime piece stood half empty before; an agreement of many lines faces its proposal below instead. A target says its days and who answers for it in one line. With nothing written the three presses that begin it are on lime."
     }
   },
   "web:enterprise.project_plan": {
@@ -1015,6 +1151,11 @@
         "words": "Houses in place of a table of steps, because the weight and the steps of an item belong to one reading",
         "looked": "Built, done, long and as it is, both languages, 1440 and 390"
       }
+    },
+    "judged": {
+      "by": "judge-dn3",
+      "on": "2027-01-01",
+      "words": "Five items are five houses, as wide as they weigh, and the one with a dashed top floor is the one nobody has seen at work, named on lime with its press. The range over them says how much is only assumed. Reasons, days and people stand once beside them. At 390 the houses keep their floors and the narrow ones turn their names. Saying that it was seen names the item and asks how."
     }
   },
   "web:enterprise.project_plans": {
@@ -1042,19 +1183,24 @@
         "words": "Names each project without a plan as a press of its own",
         "looked": "Seen as it is and with none, 1440 and 390"
       }
+    },
+    "judged": {
+      "by": "judge-dn3",
+      "on": "2027-01-01",
+      "words": "Each project is a lane on one hundred: hatched as far as it may have come, grey where nothing tells it, an outline where its plan still waits. That waiting plan is on lime with its reason, and under it stand the projects nobody wrote a plan for, each a press that opens the form with it chosen. On the first day one sentence says what a plan is needed for and the way to the work itself stays."
     }
   },
   "web:enterprise.supply_rules": {
     "rethought": {
       "by": "dn3",
-      "on": "2026-12-30",
+      "on": "2027-01-01",
       "question": "By what is our supply reckoned today, and does any of it want me?",
       "leads": "Each kind of bill on its thread to what it is divided by, those nobody spoke of running to the bill itself; beside it the four weights of a supplier, and on lime what waits for an answer or the count furthest from the books",
       "why": "A list of sentences told what somebody once said; the page now shows what holds today, the usual among it, so it answers before a first rule is written. Each of the four acts moved to the matter it changes, the stores stand beside each other in a table, and the rules as they were said come last."
     },
     "seen": {
       "by": "dn3",
-      "on": "2026-12-30"
+      "on": "2027-01-01"
     },
     "with": {
       "dialog:enterprise.supply.store.title": "Opens from the row of a store with what holds of it filled in, for it takes the place of that",
@@ -1087,6 +1233,10 @@
       {
         "what": "old clothes",
         "why": "In a hand the answer is by what each bill is divided, in words: the measures lead as names with their bills under them, and the first figure, a weight of the score, stands in the second piece."
+      },
+      {
+        "what": "old clothes",
+        "why": "At 390 the kinds of bills lead, each under the measure it is shared out by; the weights of a supplier are the first figures and stand under them."
       }
     ],
     "judged": {
@@ -1132,6 +1282,11 @@
         "words": "A round field of time instead of a column of figures: size is the share, hue says whether something holds, a ring that the share was never told",
         "looked": "dn3, seen with ten things and with eight, at 1440 and 390"
       }
+    },
+    "judged": {
+      "by": "judge-dn3",
+      "on": "2027-01-01",
+      "words": "How long the company can be without each thing is drawn as dots between an hour and a month, as large as what passes through, coral where nothing would take over. The shortest without a stand-in is on lime with its plan to write; adding a thing is quiet."
     }
   }
 }

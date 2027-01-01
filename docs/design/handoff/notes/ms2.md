@@ -84,3 +84,75 @@ RUN 53056694017 holds the nine pages of the markets and the partners; the lead r
 **For the reasons of GapScreen**: "Decided by" and "Reason" gave way to the name with its day and the quoted reason under the state of the gap; "Found through" stands in the foot of the lead; the days have no year in the lead and are whole under "Seen".
 
 **The walks of `both.sh` on 31 December, 23:20** (the reasons are in `known/strategy.ms2.json`; `what` there is the line without "gone word:"): GapScreen lost nothing; GapsScreen and EntryScreen have their reasons. MarketScreen was walked on two different markets, so its list says nothing yet (Bahrain holds its number and its paper, seen on `/strategy/markets/1`). MarketsScreen has its list still to be worked through: the numbers of what is known and of gaps under new words, "Country", the headings of the regions, and the fields of the filters, all of which stand behind the sign before the pills.
+
+**Stands as well:** ChannelsScreen and ChannelScreen (`presence/channel_screens.dart`, drawn in `presence/channels_drawn.dart`).
+
+**Settled for the channels**
+- `WeekRun` is lit for as many weeks as had a post and does not say which. `ChannelShut` is a channel nothing could be read of, on both pages; `LastPost` holds Look now. Both are lime only with `mayManage`.
+- The parts of a channel are Posts (with reactions), Competitors, Our statistics (with comments and the tables). `?tab=rhythm` opens on the lead, `?tab=voices` on Our statistics. Posts are asked for when the page opens, as the web does.
+- `OursAmongTheirs` (`presence/site_drawn.dart`) is the line of a measure with competitors. `/strategy/channels?channel=3` speaks, `=4` is not there and has statistics and comments.
+
+**For the reasons of ChannelsScreen and ChannelScreen** (no walk was read): the sentence under the name is in the sheet of all pages; "Opened" as the usual state is not said; "Counted over" stands once where all agree; a post without words is named by its day; "(from your table)" stands in the fold and once at the foot; origin and problems of a table open under its row.
+
+**Stands as well:** BrandScoreScreen (`presence/score_screen.dart`, drawn in `presence/score_drawn.dart`).
+
+**Settled for the brand score**
+- `ScoreLead`: the score beside the rose of its parts, a petal is read with the finger. Where nothing is known of any part the last score leads over the days of its line, and the finger puts a day in its place (`ScoreNow.isLedByDays`); the choice of 30, 90 and 365 days stands where the days are drawn.
+- `HoldsItBack` is what stops visitors (lime only with `mayJudge`, leads to the presence), else the part that stands lowest (never lime, leads to where it was read). It decides nothing.
+- `ScoreParts`: a known part has the hue of its petal, its figure, its basis, its weight and its places; unknown ones stand together under the reason they share, a hatched lane as long as each weighs. The days are asked for again with `beside:`, so the page stays while they come.
+- A score with known parts: `SHOT_GIVE=/presence/score=FILE` with `tools/screens/fixtures/strategy/presence-score.json` at the start of `phone.sh`; the invented world itself has none now.
+- Not looked at: no score and no day at all, one brand alone, a reader who may only read, a failed answer, the petal held by a finger in a picture.
+
+**For the reasons of BrandScoreScreen** (no walk was read): "Value" and "Weight" as labels gave way to the figure of the part and "Weight 20%"; "Not known" of each part stands once over all of them; the sentence of the page is under "What it is made of"; "The last score worked out: …" became the figure with "The last score worked out, of 100, on …"; the days beyond four are behind "Show all".
+
+**Stands as well:** ReputationScreen (`presence/reputation_screens.dart`, drawn in `presence/mentions_drawn.dart`).
+
+**Settled for the reputation**
+- `SpokenOfUs` leads: the months as balls (`FoundMonths`, one post past eight in a month), amber with something to ask, sky a page that only names us. The server counts there every page with something to ask, answered or not, so "Nothing waits to be looked into." leads where the whole list holds none that is open; of a narrowed list this is not said.
+- `LookFirst` is the first open page with something to ask; it leads to its page and decides nothing. Lime, with its press, only with `mayJudge`. Name a page stands at the foot of the lead (`mayManage`).
+- `CenterList(leadsOverNone: true)` is new: what leads is of all there is, so it stands over a list narrowed to nothing too. A page that does not ask for it is as before.
+- `MentionsByStanding` groups by what there is to ask, then dealt with and set aside; the parts all rows of a piece share stand once at its head.
+- Several that wait: `SHOT_GIVE=/presence/mentions=…/fixtures/strategy/presence-mentions.json` at the start of `phone.sh`. For another reader give `SHOT_TOKENS` a file in which `owner` is that reader.
+
+**For the reasons of ReputationScreen**: the heading "Pages that name us" gave way to the lead and the count "n pages"; the sentence under the name of the page and the note on the months are behind "What is counted"; "Asks 8.400 KWD" became the figure at the end of the row over "Price there"; the day has no year while it is this one; the months are no fold, and a month is read with the finger.
+
+**Judged on 1 January** (`judge-ms2`): all 16 pages and their parts stand but for two lines. Open: `ChannelBeside` was only seen without a competitor (a channel with confirmed competitors on its network has to be drawn once). The lines of the papers sheet, `PaperField`, the filters of the comparison and `NarrowedAnswer` want words from their maker.
+- Not looked at by the judge: the first day of a house, a reader who may not judge, a failed answer.
+- Proof 53067748831 (presence) was read: no faults, no clothes; what is open of ChannelScreen is another channel (3 instead of 4), as MarketScreen and PartnerScreen were walked on other records in 53056694017. Those three want `both.sh` or a walk on the same record before a reason is written.
+- The server says "better than the middle" where all stand at 100%: `SiteState.php` maps `intval(...)` over texts with their keys, and the key becomes the base of the number. PHP is not touched here; the lead was told.
+
+**Mended on 1 January** (after `judge-ms2`)
+- `ChannelBeside` is drawn anew: each measure has a lane for every channel by its name, ours in teal, topics as bands in one hue each; who was never read through is named once under them. To see it: give `/presence/channels/3` a file in which `beside_peers` holds somebody (`presence-channels-one.json` has one).
+- What leads on in `MendFirst`, `ChannelShut` and `HoldsItBack` is on the signal only for a reader who may take the step; seen as `onlooker` over the 16 pages.
+- `amountSaid(isWorkedOut: true)`: an amount converted at a rate takes the places of its currency, unless nothing would be left of it; one that was written down keeps its own. The web (`amountOf` in `lib/strategy/know.js`, used by `RawBeside.vue`) still writes all places.
+- `leading(beneath:)` and `Gripping(beneath:)` put what follows under whichever of the two columns ends higher: ExpansionScreen and PartnersScreen.
+- `WayThreads` keeps room for the longest word of a role at large letters. Every other number of a market names its source beside it.
+- Seen: a failed answer on 14 addresses, the first day on the 8 lists (`pd_second`), a reader who may not judge on all 16. On the first day ExpansionScreen still shows the filter of its papers over none.
+- The same records walked in both releases (`/strategy/markets/3`, `/strategy/partners/23`, `/strategy/channels?channel=4`): every kind of save is still sent. The open lines stand in `/tmp/premier-v4/tmp/shots/ms2/same-record.txt`, the way to walk so in `same.sh` beside it (`--like` with addresses). PartnerScreen has 2 lines left, both of the word and field "Documents". On ChannelScreen the days of the posts stand without the year, a post without words by its day. On MarketScreen the walk presses one of the other numbers only: what a number counts and its day come with the press on it. No reason was written yet.
+
+**Mended on 1 January, the second time**
+- What waits stands once. `LookFirst(called:)` and `FirstGap` say all that their row would say (kind, rating, price, last seen), and the row is not in the list again; the next ones with something to ask stand under "More with something to ask" (`phone.moreToAsk`). The count of the list is still of all.
+- Where nobody may name a page the month that is read stands at the foot of the lead of the reputation (`FoundMonths(grip:)`); the names of the months keep one size, the month under the finger is as large as the reader wants it. A month of more than eight pages no longer runs over its floor by two points.
+- On a tablet the line of the gaps stands under the lime (`leading(beneath:)`), and that of the reputation where nothing recurs.
+- `PaperSheet` (`markets/market_desk.dart`): the box for a word is open over the papers, which stand by their kind; an address in a sentence keeps its order in Arabic.
+- `CenterList(firstRank:)`: a register before its first record is a usual piece where another one leads. `NarrowedAnswer(holdsNothing:)` takes its filters away where nothing is there and nobody narrowed it. ExpansionScreen has no filter over nothing on the first day.
+- For the reasons of GapsScreen and ReputationScreen: the first row is the lime piece; "Price there" of it is said as "Asks …".
+- Seen: both pages full, with many, on a tablet, at 360 with large letters, as `onlooker`; ExpansionScreen and ReputationScreen on the first day (`pd_second`). `/strategy/partners/23`, pressed on "قادر على ما نحتاجه", opens the field of the paper.
+- Not done: the reasons for the open lines of MarketsScreen, MarketScreen, ChannelScreen and EntryScreen.
+- For the reasons of PartnerScreen: no form of the release before had a field "Documents"; it was the name of the register of the company's papers, which has no box to write in, and that name opens the fold now. What a number of a market counts and its day come with the press on it. On ChannelScreen satisfied and not satisfied stand as shares in one drawing, the larger first, where a sentence stood.
+
+**The field of a search** (1 January): there is one in the app, `FindField` of the kit. `SearchField` of the law is gone; it stood in five places (the papers of the markets, the long choice of a form, the papers of the law, who is in the office, who sits where) and each has `FindField` now. `afterPause: true` tells the words once the reader stops for 400 ms, sends them or empties the field, for what asks the server; a list that is on the page is narrowed with every letter. What is written takes its own direction by itself, so no page gives one. `NarrowedAnswer` lost its box for words, which no page used.
+- Seen: the papers in both languages and grounds and at 360 with large letters, the office and the desks; a choice of more than ten was not drawn.
+- For the register: `phonepart:SearchField` has no class any more. `FindField` (judged in `dashboard.ma0.json`) says its words late where asked; `PaperSheet`, `PaperField`, `NarrowedAnswer`, the filters of the comparison and `ChannelBeside` still wait for whoever closes the lines.
+
+**The closing hand** (1 January)
+- The other numbers of a market carry the sign of a choice (`Signs.upDown`); the pressed one comes back into the window (`_choose` in `NumbersRead`), a number with Arabic words takes `FigureSize.head`, and one from an amount to another the whole line. The sentence on which numbers stand there is back under them.
+- The papers to choose from are `_PaperChoice` with its `title:`, so that the register knows the sheet as `form.paper`; a day the sentence writes out in full is not said again in English either.
+- The same records walked again (`/strategy/markets/3`, `/strategy/partners/23`, `/strategy/channels?channel=4`, `/strategy/presence`, `/strategy/presence/1`): every open line has its reason in `known/strategy.ms2.json`. 53071656606 and 53076072398 (first window) have been worked through: no faults, nothing gone without a reason on the pages of this piece but for the records that differ.
+- Open for the judge: `form.paper`, `PaperField`, `filters.title@narrowed`, `NarrowedAnswer`, `ChannelBeside`.
+
+**The second closing hand** (1 January)
+- EntryScreen: where the plan names no month for its lowest cash and month nought holds that sum, the lead says "at the start" (`/strategy/expansion/1`: −17,102 at the start, the drawing begins at −16.5K in March). On a tablet the plan stands under the lead (`Sides` with `Aside`, no longer `Sides.led`). A paper that was decided has what stood in its way folded past three, without the red sign.
+- Kit: a unit in Arabic stands to the left of its figure (`Digits`, `Measure.write`, `readsFromTheRight`); it was read unit first in the readout of the brand score over its days.
+- Seen: EntryScreen `/1`, `/2`, `/3`, GapScreen `43`, `67`, `69`, GapsScreen, BrandScoreScreen (a petal held, one brand alone) and ReputationScreen (many, and nothing that waits), in both languages, at 360 with large letters, on a tablet. All their open lines have a reason; `hides.mjs` was read over the five and hides no loss.
+- 53077936316 (MarketScreen, PartnerScreen, first window) has no faults and no clothes; its lines lay two different records beside each other (the Emirates and Kuwait, Dalmira and a supplier). `/strategy/markets/4`, the suggested one, was walked in both releases: both saves are sent, one sentence has its reason. 53079659570 holds EntryScreen, GapScreen, GapsScreen, BrandScoreScreen and ReputationScreen as they stand now.

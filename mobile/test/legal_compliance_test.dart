@@ -748,6 +748,32 @@ void main() {
       expect(writesOf(page).single.body, {'status': 'retired'});
     });
 
+    testWidgets('a document is attached to the entry with what it shows', (tester) async {
+      final page = await openLegalScreen(
+        tester,
+        LegalModule.controls,
+        page: _entry,
+        permissions: writer,
+        answers: {
+          ...choices,
+          '$of/compliance-records/5': recordPage(),
+          'POST $of/compliance-records/5/evidence': {'data': <String, dynamic>{}},
+        },
+      );
+
+      await page.tap('Evidence');
+      await page.tap('Add');
+      expect(page.lines, contains('Attach a document'));
+      await page.tap('Document');
+      await page.tap('Hosting agreement');
+      await page.enter('What it shows', 'The permit as it hangs on the wall.');
+      await page.tap('Save');
+
+      final sent = writesOf(page).single;
+      expect(sent.path, '$of/compliance-records/5/evidence');
+      expect(sent.body, {'legal_document_id': 7, 'note': 'The permit as it hangs on the wall.'});
+    });
+
     testWidgets('a withheld value says so, and a form cannot write over it', (tester) async {
       final answer = recordPage(
         definition: permits(over: const {'names_people': true, 'holds_personal_data': true}),

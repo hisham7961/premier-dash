@@ -12,7 +12,7 @@
 - الأرقام المختصرة تُقطع ولا تُقرَّب (−6,593,918 ← −6.5M): كذلك في الإصدار السابق، قاعدة في lib/money.js والهاتف.
 
 ## ملفات خادم تختلف عن V7 (جلسات سابقة)
-BoundedProgram.php (حد الذاكرة بـprlimit) · WorkbookClaims.php (تعليق) · SecurityHeaders.php (خطوط الواجهة من الخادم نفسه) · composer (مكتبة الجداول 4.33.2) · كلمتان في lang: enterprise_commerce by_chance، enterprise_tower law. المسارات والإعدادات وقاعدة البيانات كما هي.
+BoundedProgram.php (حد الذاكرة بـprlimit) · WorkbookClaims.php (تعليق) · SecurityHeaders.php (خطوط الواجهة من الخادم نفسه) · composer (مكتبة الجداول 4.33.2) · كلمتان في lang: enterprise_commerce by_chance، enterprise_tower law. SiteState.php (وسط المنافسين، بإذن المالك ١ يناير). المسارات والإعدادات وقاعدة البيانات كما هي.
 
 ## صدق القياس
 - أجهزة: محاكي أندرويد ومحاكي آيفون 17 (iOS 26.5)، لا جهاز حقيقي.
@@ -90,6 +90,7 @@ BoundedProgram.php (حد الذاكرة بـprlimit) · WorkbookClaims.php (تع
 - «عبر الحدود» (CrossBorderScreen): جملة الخادم «لم تُزامَن هذه البيانات من أودو بعد» تُقرأ قبل «آخر قراءة للدفاتر في 31 ديسمبر 2026» مباشرةً، والثانية تنقض الأولى. الجملة من `Unavailable.php`، فلم تُلمس.
 
 ## أعطال في V7 أُصلحت في الواجهتين (٣٠ ديسمبر، مساءً)
+- ما يقع بين منتصف الليل والثالثة فجراً بتوقيت الكويت كان يُكتب في مواضع قليلة بتاريخ اليوم السابق (يوم اعتماد الموازنة، ويوم تأكيد شكل الملف، وآخر قراءة للمخزون في شاشات السوق). يُقرأ اليوم الآن بساعة الشركة في الواجهتين، ويحرسه اختبار في كل منهما (١ يناير).
 - الصفحة المغلقة على قارئ في المركز القانوني كانت تقول «لم يُحفظ هذا. الأسباب مذكورة أدناه.» بلا أسباب؛ صارت تقول السبب الذي يرسله الخادم («هذا الجزء من الدفاتر ليس ضمن صلاحيتك.») على الويب والتطبيق.
 - فحص ما يجده كل قارئ (٢٦ قارئًا، ٣٥٢ عنوانًا، ٩٬١٥٢ فتحة في الإصدارين؛ التشغيل 52805932836): لا صفحة أُغلقت ولا رقم ضاع على قارئ كان يراه. ما وُجد: الرئيسية والمالية كانتا تسألان عمّا لا يحقّ للقارئ فيُرفض؛ لم تعودا تسألان.
 - الجولة الثانية لفحص القرّاء فوق `0d0486fb8` (التشغيل 52820462124، نجح): بقي سؤال مرفوض واحد في المالية لمن لا يملك `dashboard.view` (محرّك الأرقام كله خلف هذا الحق)، فلم تعد الصفحة تسأله؛ وقائمة التجارب الفارغة كانت بلا زر «كتابة تجربة» فعاد. ما سواه كلمات طُويت أو قُسمت على صفوف.
@@ -118,6 +119,12 @@ BoundedProgram.php (حد الذاكرة بـprlimit) · WorkbookClaims.php (تع
 - المتصفحات الأقدم: نحو ٧٠ ملفًا من الصفحات الجديدة كانت تطلب من المتصفح دالة (`groupBy`) لا يعرفها آيفون يقف عند iOS 16 (وكل Safari قبل 17.4)، فتبقى صفحات كالمتابعة والمراجعات والذاكرة شبه فارغة هناك. الإصدار السابق طلبها في ملفين فقط. تُعطى الآن للمتصفح قبل أي شيء (`platform/older.js`)، وفحص جديد يمنع طلب ما هو أحدث من المتصفحات التي يُبنى لها الموقع (ربيع 2023 فما بعد: Safari 16.4 وChrome 111 وFirefox 114). رُئي في متصفح نُزعت منه هذه الدوال: ست صفحات تفتح كاملة، وكانت أربع منها تنكسر.
 - التطبيق: شاشة المنافس وشاشة ما يبيعه تقرآن الآن أيضًا عنوانين كانت صفحة الويب للشيء نفسه تقرأهما من قبل (`rival-changes` و`rival-comparisons`). قراءة فقط، بالصلاحيات نفسها، ولم يتغير شيء في الخادم.
 
+## In the server, named by the judges of 1 January and left alone
+
+- **رقم خاطئ في الخادم، أُصلح بإذن المالك (١ يناير ٢٠٢٧).** «بجانب المنافسين» في صفحة موقعنا (الويب والتطبيق): وسط المنافسين كان يُحسب خطأً، ويُبنى عليه «أفضل من وسط ما لديهم» أو «أقل». ثلاثة منافسين عند ١٠٠٪ كانوا يعطون ٤٩، واثنان أعطيا ٣٠٧ في اختبار. الآن ١٠٠ و«مثل وسط ما لديهم». الملف `app/Domain/Strategy/Presence/Sites/SiteState.php` (سطر واحد: `map(intval(...))` كانت تمرّر رقم السجل أساساً للعدد)، واختباره في `ReadingOurSitesTest`. تقرأ المقارنة نفسها «قوة العلامة» في جزء الموضع، فتُحسب صحيحة من الآن، وما حُفظ من درجات سابقة يبقى كما حُفظ. المواضع الأخرى التي تستعمل العبارة نفسها (٢٧٤) قُرئت كلها: قيمها أعداد صحيحة أصلاً فلا يصيبها الخطأ. وجده حكم `ms2`.
+- Request 447 of the centre of the companies prints a key instead of its words in Arabic (`enterprise_keep.minutes`), where English says "1440 minutes". The dictionaries of both languages have the word (`lasts.minutes`), so the sentence was written down with a key that no dictionary holds.
+- Counted sentences that lack the form of their number: "1 days ago", "394 يوم", "1 things keep customers out." (`backend/lang/en/strategy_presence.php:241`); and in Arabic a per cent sign that stands before its figure.
+
 ## Acts that no longer stand where the server would refuse them
 
 - The app, TaxWorkingsScreen (`ml1`): the button that keeps a working stands for whoever may keep one (`tax.prepare_calculations`), as on the web; before, everybody saw it and the server refused the others.
@@ -125,3 +132,10 @@ BoundedProgram.php (حد الذاكرة بـprlimit) · WorkbookClaims.php (تع
 ## Acts that stand at one more place in the app
 
 The same act, for the same right, with the same questions first; nothing was taken from where it stood. Every piece names its own in the hand-in; so far: a source that nobody can open is looked at anew from the coverage as well (`ms1`, CoverageScreen, "Look now"); the finds are answered on their own page alone, for the list cannot say that values disagree or that a find may be the same as another; the one matter that comes first in My work, and the oldest approval, answered where they stand (`ml2`, InboxScreen, ApprovalsScreen); a proof attached to an agreement from the list of the agreements (`ml3`, AgreementsScreen); the first product without a kind classified on the lime piece (`ml1`, SupplyKindsScreen), what a rule still asks for recorded on it (FilingAdjustmentsScreen), and the payment of the tax that leads (TaxLedgerScreen), each with the sheet of its row; "Ask about the treaty" beside the rate it would change (`ml1`, TaxWithholdingScreen). To be told to the owner, who may want one of them back on its page alone.
+
+On AccountRolesScreen a role is given from its field on the board as well as from the account; on TaxSettingsScreen the first tax without a line is decided on the lime piece as well; on HostsScreen a waiting server is approved, declined or taken away there as well; on AccountScreen a storage that waits is answered on the piece beside the lead (`mn2`, `ml1`, `ms1`). The same sheets, addresses and rights each time.
+
+On FilesScreen a file is brought at each source that takes one, as well as at the top of the page. On FileScreen leaving a file out is asked once more by its name before it is done, as on the web (`ms1`).
+- `premier:ai-corpus --check` in the pipeline compares a file whose days are counted from today (`resources/ai/evaluation-corpus.json`), so it fails on the first day of every month until the file is written anew. Written anew on 1 January 2027; the command should be given a day of its own (the owner's word is needed: it is PHP).
+- سؤال للمالك (لم يُغيَّر، كما في الإصدار السابق): «أكبر فرق» في صفحة المطابقة مع أودو (الويب والتطبيق) يُختار بالرقم المجرّد بين مبالغ بعملات مختلفة (د.إ، ر.س، د.ك، دولار)، فقد لا يكون الأكبر قيمةً. الاقتراح: أن يُقال لكل عملة. تعريف، فلا يُمسّ بلا إذنه.
+- التطبيق، إضافة مستخدم: كان الدور يبدأ على «مالك» (أول ما يرسله الخادم)، فمن يضغط حفظ بلا انتباه يعطي كل الصلاحيات. صار التطبيق يطلب اختيار الدور كما يفعل الويب (يُنجزه القطاع الرابع، ١ يناير). وإيقاف مستخدم في التطبيق يسأل أولاً كما في الويب.

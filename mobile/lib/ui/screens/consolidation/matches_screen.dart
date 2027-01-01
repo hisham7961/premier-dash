@@ -284,6 +284,7 @@ class _GroupMatchesScreenState extends State<GroupMatchesScreen> {
     final strings = Strings.of(context);
 
     return ReachBar(
+      hasSides: true,
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -524,6 +525,7 @@ class _GroupMatchesScreenState extends State<GroupMatchesScreen> {
     return ChoiceRow(
       name,
       about: about,
+      isOfSeveral: true,
       isChosen: chosen.contains(id),
       onTap: match['digest'] == null
           ? null

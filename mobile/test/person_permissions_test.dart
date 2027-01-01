@@ -70,6 +70,7 @@ Future<LegalScreen> _open(
   Json who = const {},
   List<Json>? rows,
   List<String> grantable = const ['finance.view', 'tax.approve_returns'],
+  List<Json> byCompany = const [],
 }) => openLegalScreen(
   tester,
   LegalModule.overview,
@@ -108,7 +109,7 @@ Future<LegalScreen> _open(
       },
     },
     '$_at/company-permissions': {
-      'data': {'user': <String, dynamic>{}, 'grants': <Json>[]},
+      'data': {'user': <String, dynamic>{}, 'grants': byCompany},
       'meta': {
         'can_give': [
           {
@@ -150,6 +151,10 @@ Future<LegalScreen> _open(
   },
 );
 
+/// How often the words stand there: the page under the sheet names what was decided by the same words, so a choice of
+/// the sheet is one more of them.
+int _often(LegalScreen page, String words) => page.lines.where((line) => line == words).length;
+
 void main() {
   testWidgets('a decision about one permission is sent with every earlier one', (tester) async {
     final page = await _open(tester);
@@ -176,11 +181,13 @@ void main() {
     final page = await _open(tester);
 
     await page.tap('Tax');
+    final allows = _often(page, 'Always allow');
+    final denies = _often(page, 'Always deny');
     await page.tap('Prepare tax returns');
     await page.tap('For this person');
 
-    expect(page.lines, contains('Always deny'));
-    expect(page.lines, isNot(contains('Always allow')));
+    expect(_often(page, 'Always deny'), denies + 1);
+    expect(_often(page, 'Always allow'), allows);
   });
 
   testWidgets(
@@ -190,6 +197,7 @@ void main() {
       final page = await _open(tester, grantable: const ['finance.view', 'tax.export']);
 
       expect(page.says('Who may decide today'), isTrue);
+      await page.tap('Who may decide today');
       expect(page.says('Every owner holds them all: Example owner.'), isTrue);
       expect(page.says('Example reviewer, with their role'), isTrue);
       expect(page.says('Example accountant, only for Second Trading'), isTrue);
@@ -197,9 +205,58 @@ void main() {
 
       await page.tap('Tax');
       expect(page.says('Only an owner gives this permission.'), isTrue);
+      final allows = _often(page, 'Always allow');
+      final denies = _often(page, 'Always deny');
       await page.tap('Approve tax returns');
       await page.tap('For this person');
-      expect(page.lines, isNot(contains('Always allow')));
+      expect(_often(page, 'Always deny'), denies + 1);
+      expect(_often(page, 'Always allow'), allows);
+    },
+  );
+
+  testWidgets(
+    'what was given for one company says its days, and can be taken back while it counts',
+    (tester) async {
+      Json grant(int id, String company, String state, {Json? ended}) => {
+        'id': id,
+        'permission': {'label': 'Approve tax returns', 'label_ar': 'اعتماد الإقرارات'},
+        'company': {'id': id, 'name': company},
+        'purpose': null,
+        'given_by': 'Example owner',
+        'given_at': '2026-01-05T08:00:00Z',
+        'from': '2026-01-05T08:00:00Z',
+        'until': '2026-06-30T08:00:00Z',
+        'state': state,
+        'needs': <Json>[],
+        'ended': ended,
+      };
+      final page = await _open(
+        tester,
+        byCompany: [
+          grant(1, 'First Trading Counts', 'counts'),
+          grant(2, 'Second Trading Ran', 'ran_out', ended: {'at': '2026-06-30T08:00:00Z'}),
+          grant(
+            3,
+            'Third Trading Taken',
+            'taken_back',
+            ended: {
+              'at': '2026-03-01T08:00:00Z',
+              'by': 'Example administrator',
+              'reason': 'The work went elsewhere',
+              'reason_ar': 'The work went elsewhere',
+            },
+          ),
+        ],
+      );
+
+      expect(page.says('First Trading Counts'), isTrue);
+      expect(_often(page, 'Take it back'), 1);
+      expect(page.says('Second Trading Ran'), isFalse);
+      await page.tap('2 that no longer count');
+      expect(page.says('Second Trading Ran'), isTrue);
+      expect(page.says('Third Trading Taken'), isTrue);
+      expect(page.says('The work went elsewhere'), isTrue);
+      expect(_often(page, 'Take it back'), 1, reason: 'what is over is not taken back again');
     },
   );
 

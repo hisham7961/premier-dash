@@ -290,92 +290,6 @@ class _SearchedListState extends State<SearchedList> {
   }
 }
 
-/// A box that asks once its reader has stopped typing.
-class SearchField extends StatefulWidget {
-  const SearchField({
-    super.key,
-    required this.label,
-    required this.hint,
-    required this.value,
-    required this.onChanged,
-  });
-
-  final String label;
-  final String hint;
-  final String value;
-  final ValueChanged<String> onChanged;
-
-  @override
-  State<SearchField> createState() => _SearchFieldState();
-}
-
-class _SearchFieldState extends State<SearchField> {
-  static const _pill = OutlineInputBorder(
-    borderRadius: BorderRadius.all(Radius.circular(Corner.pill)),
-    borderSide: BorderSide.none,
-  );
-
-  late final _words = TextEditingController(text: widget.value);
-  Timer? _pause;
-
-  @override
-  void didUpdateWidget(SearchField old) {
-    super.didUpdateWidget(old);
-    // Cleared from elsewhere on the page. What is being typed is never replaced.
-    if (widget.value.isEmpty && old.value.isNotEmpty) _words.clear();
-  }
-
-  @override
-  void dispose() {
-    _pause?.cancel();
-    _words.dispose();
-    super.dispose();
-  }
-
-  void _tell(String words) {
-    _pause?.cancel();
-    widget.onChanged(words.trim());
-  }
-
-  @override
-  Widget build(BuildContext context) => ValueListenableBuilder(
-    valueListenable: _words,
-    builder: (context, written, _) => TextField(
-      controller: _words,
-      textInputAction: TextInputAction.search,
-      textDirection: written.text.trim().isEmpty ? null : directionOf(written.text),
-      onSubmitted: _tell,
-      onChanged: (words) {
-        _pause?.cancel();
-        _pause = Timer(const Duration(milliseconds: 400), () => _tell(words));
-      },
-      decoration: InputDecoration(
-        // What can be looked for stands in the pill, and what may be written there beneath it.
-        hintText: widget.label,
-        helperText: widget.hint.isEmpty ? null : widget.hint,
-        prefixIcon: const Icon(Signs.search, size: 20),
-        fillColor: Ground.raised(context),
-        border: _pill,
-        enabledBorder: _pill,
-        focusedBorder: _pill.copyWith(
-          borderSide: BorderSide(color: context.shades.signalInk, width: 2),
-        ),
-        contentPadding: const EdgeInsets.symmetric(vertical: Space.three, horizontal: Space.four),
-        suffixIcon: written.text.isEmpty
-            ? null
-            : IconButton(
-                icon: const Icon(Signs.close, size: 18),
-                tooltip: Strings.of(context)('app.clear'),
-                onPressed: () {
-                  _words.clear();
-                  _tell('');
-                },
-              ),
-      ),
-    ),
-  );
-}
-
 /// What a list is narrowed by, each with a way out of it, and the button to the rest.
 class NarrowedBy extends StatelessWidget {
   const NarrowedBy({super.key, required this.said, required this.onDrop, required this.onMore});
@@ -555,20 +469,22 @@ class HiddenByOpening extends StatelessWidget {
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
 
-    // A piece of its own: no sentence lies on the bare ground between two others.
-    return Tile(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        spacing: 6,
-        children: [
-          ProseText(
-            strings.plural('legal.view.hidden', hidden, {'opens': opensWith}),
-            style: Theme.of(context).textTheme.bodyMedium,
-          ),
-          WordLink(strings('legal.view.showHidden'), onPressed: onAll),
-        ],
-      ),
+    final said = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: 6,
+      children: [
+        ProseText(
+          strings.plural('legal.view.hidden', hidden, {'opens': opensWith}),
+          style: Theme.of(context).textTheme.bodyMedium,
+        ),
+        WordLink(strings('legal.view.showHidden'), onPressed: onAll),
+      ],
     );
+
+    // A piece of its own where it stands on the page: no sentence lies on the bare ground between two others.
+    return Ground.isUnder(context)
+        ? Padding(padding: const EdgeInsets.fromLTRB(18, Space.two, 18, 18), child: said)
+        : Tile(child: said);
   }
 }
 
@@ -629,6 +545,25 @@ class RegisterTile extends StatelessWidget {
   }
 }
 
+/// The panel rows stand in that bring their own room with them: one ground, its corners kept by the first and the last.
+class RowGround extends StatelessWidget {
+  const RowGround(this.children, {super.key});
+
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) => Ground(
+    child: Container(
+      decoration: BoxDecoration(
+        color: context.shades.tile,
+        borderRadius: BorderRadius.circular(Corner.tile),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: children),
+    ),
+  );
+}
+
 /// The rows of a list, and the pages after the first on request.
 class PagedRows extends StatefulWidget {
   const PagedRows({
@@ -642,6 +577,7 @@ class PagedRows extends StatefulWidget {
     this.empty,
     this.line,
     this.frame,
+    this.isOnePiece = false,
   });
 
   /// The first page as it was answered: `data` and `meta`.
@@ -671,6 +607,10 @@ class PagedRows extends StatefulWidget {
   /// In place of [line]: the piece that holds the register, with its name, its count and what narrows it at the head and
   /// the ways on at the foot. It is given the rows that stand there now, and the list itself to put between the two.
   final Widget Function(List<Json> rows, Widget list)? frame;
+
+  /// [line] stands at the head of the panel its rows are in, and [empty] in the same panel: nothing of the register lies
+  /// on the ground of the page.
+  final bool isOnePiece;
 
   @override
   State<PagedRows> createState() => PagedRowsState();
@@ -720,7 +660,7 @@ class PagedRowsState extends State<PagedRows> with Acts {
 
   /// The next page comes while the reader is looking at the rows above it, rather than when they find a
   /// button at the foot. A reader who has not moved has not reached the end of anything, so nothing is
-  /// asked for before they do: the press at the foot is for the page that failed, not for every page.
+  /// asked for before they do. The press at the foot brings it as well, for whoever does not scroll.
   void _onScroll() {
     final at = _scroll;
     if (at == null || !at.hasPixels || at.pixels <= 0) return;
@@ -747,9 +687,9 @@ class PagedRowsState extends State<PagedRows> with Acts {
     });
   });
 
-  /// The last row of a register: the next page in the shape of the rows it will be, what went wrong with
-  /// the press that asks again, or the end. Nothing is gained by asking again for a page this account
-  /// may not read.
+  /// The last row of a register: the press that brings the next page, that page in the shape of the rows it
+  /// will be, what went wrong with the press that asks again, or the end. Nothing is gained by asking again
+  /// for a page this account may not read.
   Widget _tail(BuildContext context) {
     final failure = refused;
 
@@ -766,6 +706,7 @@ class PagedRowsState extends State<PagedRows> with Acts {
                   : 'state.error',
             ),
       onAgain: failure == null || failure.isForbidden || busy ? null : _more,
+      onMore: busy || _rows.isEmpty ? null : _more,
     );
   }
 
@@ -783,27 +724,19 @@ class PagedRowsState extends State<PagedRows> with Acts {
       final list = Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          ?widget.line?.call(_rows),
-          if (widget.empty case final said? when _rows.isEmpty) said,
+          if (!widget.isOnePiece) ?widget.line?.call(_rows),
+          if (widget.empty case final said? when _rows.isEmpty && !widget.isOnePiece) said,
           if (_rows.isNotEmpty) ?widget.head?.call(_rows),
           if (drawn != null)
             drawn
           else if (widget.frame != null)
             for (final row in _rows) widget.row(row)
-          else if (_rows.isNotEmpty)
-            Ground(
-              child: Container(
-                decoration: BoxDecoration(
-                  color: context.shades.tile,
-                  borderRadius: BorderRadius.circular(Corner.tile),
-                ),
-                clipBehavior: Clip.antiAlias,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [for (final row in _rows) widget.row(row)],
-                ),
-              ),
-            ),
+          else if (_rows.isNotEmpty || widget.isOnePiece)
+            RowGround([
+              if (widget.isOnePiece) ?widget.line?.call(_rows),
+              if (widget.empty case final said? when _rows.isEmpty && widget.isOnePiece) said,
+              for (final row in _rows) widget.row(row),
+            ]),
           // What went wrong with the next page is said by the last row, with the press that asks again,
           // rather than by a note of its own above it.
           _tail(context),

@@ -363,6 +363,22 @@ Future<void> openAndReturn(BuildContext context, Widget page) async {
   if (context.mounted) await SectionedPage.refresh(context);
 }
 
+/// What more than half of the rows of a list say of one thing: it is said once under them, and only the others say theirs
+/// (`sameForMost`, or a sentence of its own where all agree). Null where no one thing is, and where a single row says it.
+String? usualAmong(Iterable<String> said) {
+  final counts = <String, int>{};
+  for (final one in said) {
+    counts.update(one, (count) => count + 1, ifAbsent: () => 1);
+  }
+
+  return said.length < 2
+      ? null
+      : counts.entries
+            .where((one) => one.key.isNotEmpty && one.value * 2 > said.length)
+            .firstOrNull
+            ?.key;
+}
+
 /// A list a reader finds something in: the box to look in, what it can be narrowed by, and its rows,
 /// a page at a time.
 class FindList extends StatefulWidget {
@@ -386,7 +402,12 @@ class FindList extends StatefulWidget {
     this.hasRows,
     this.choices,
     this.hasSides = false,
+    this.isCountLed,
   });
+
+  /// Whether what leads says already how many the list opened with, given what the list says of itself. The count then
+  /// waits until somebody narrows the rows, for it is another one from there on.
+  final bool Function(Json meta)? isCountLed;
 
   /// On a page with two columns the rows stand beside what leads. Only for a list with a [lead].
   final bool hasSides;
@@ -426,10 +447,10 @@ class FindList extends StatefulWidget {
   final Future<Json> Function(Json query) ask;
   final Widget Function(Json row, Json meta) row;
 
-  /// The same row, given all that stand there, under a [lead]: what every one of them agrees on is left to [agreed].
+  /// The same row, given all that stand there, under a [lead]: what most of them agree on ([usualAmong]) is left to [agreed].
   final Widget Function(Json row, List<Json> among)? rowAmong;
 
-  /// What all rows that stand there agree on, said once under them.
+  /// What all rows that stand there agree on, or all but a few, said once under them.
   final String? Function(List<Json> rows)? agreed;
 
   /// Said where there are no rows, given what was asked for.
@@ -532,8 +553,10 @@ class _FindListState extends State<FindList> {
 
       Widget rows(BuildContext context, Json answer) {
         final meta = mapOf(answer['meta']);
+        final total = (meta['total'] as num?)?.toInt() ?? 0;
+        final isSaid = isAsOpened && (widget.isCountLed?.call(meta) ?? false);
 
-        return PagedRows(
+        final listed = PagedRows(
           key: ValueKey(_narrowed.toString()),
           first: answer,
           page: _ask,
@@ -554,6 +577,22 @@ class _FindListState extends State<FindList> {
             ),
           ),
         );
+
+        return total == 0 || isSaid
+            ? listed
+            : Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.only(top: Space.three),
+                    child: ProseText(
+                      recorded(Strings.of(context), total),
+                      style: context.type.bodySmall,
+                    ),
+                  ),
+                  listed,
+                ],
+              );
       }
 
       // With nothing beside it the panel keeps the width of a page.

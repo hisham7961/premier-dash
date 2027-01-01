@@ -1,6 +1,8 @@
-/// What was found about one past period beside the law of its own time: the figures, the rules it was
-/// read under, what to do, and what has been asked for.
+/// What was found about one past period beside the law of its own time: how far apart its two amounts lie, what is to be
+/// done or who has it in hand, and what the amounts were read from.
 library;
+
+import 'dart:math' show max;
 
 import 'package:material_ui/material_ui.dart';
 
@@ -9,7 +11,7 @@ import '../../../core/money.dart';
 import '../../../l10n/strings.dart';
 import '../../../models/audit.dart';
 import '../../../models/json.dart';
-import '../../../theme/app_theme.dart';
+import '../../kit/kit.dart';
 import '../../widgets/primitives.dart';
 import 'audit_finding_screen.dart';
 import 'audit_pieces.dart';
@@ -23,19 +25,93 @@ const comparedFigures = [
   ('purchases_without_a_country', 'law.purchasesWithoutACountry'),
 ];
 
-/// Those that only the page of one period has room for.
-const _baseFigures = [
-  ('sales_base', 'law.sales'),
-  ('sales_base_at_a_decided_rate', 'law.salesAtARate'),
-  ('sales_base_without_a_decided_rate', 'law.salesWithoutARate'),
-];
+/// What was found, in the few words its kind has.
+String kindOfPeriodFinding(Strings strings, AuditRow finding) =>
+    strings('legal.audit.law.type.${finding['finding_type']}');
 
-Widget moneyOf(AuditRow finding, String figure, TextStyle? style) => MoneyText(
-  mapOf(finding['figures'])[figure],
-  currency: finding['currency'] as String?,
-  decimals: moneyDecimals([finding['currency_decimals']]),
-  style: style,
-);
+/// What is on record and what the rule gives, for the columns of a drawing. Null where one of them is not known, or lies below
+/// nought, where one scale holds no column for it.
+(double recorded, double byRule)? apartOf(AuditRow finding) {
+  final apart = _Apart(finding);
+  if (!apart.sides.contains(_Apart._byRule)) return null;
+
+  final (recorded, byRule) = (
+    double.parse('${_valueOf(finding, 'tax_recorded') ?? 0}'),
+    double.parse('${_valueOf(finding, 'tax_estimated')}'),
+  );
+
+  return recorded < 0 || byRule < 0 ? null : (recorded, byRule);
+}
+
+/// The amounts of a finding in words, or null where it has none.
+String? amountsOf(Strings strings, Formats formats, AuditRow finding) {
+  final said = [
+    for (final (figure, label) in comparedFigures)
+      if (_valueOf(finding, figure) case final amount?)
+        '${strings('legal.audit.$label')} '
+            '${isolated('${formats.money(amount, decimals: moneyDecimals([finding['currency_decimals']]))} ${finding['currency'] ?? ''}'.trim())}',
+  ];
+
+  return said.isEmpty ? null : said.join(strings.isArabic ? '، ' : ', ');
+}
+
+/// One period in a list: how far its two amounts lie apart, and both of them under its name.
+class PeriodFindingRow extends StatelessWidget {
+  const PeriodFindingRow(
+    this.finding, {
+    super.key,
+    required this.name,
+    required this.about,
+    required this.onTap,
+  });
+
+  final AuditRow finding;
+  final String name;
+  final List<String> about;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+    final lead = _Apart(finding).lead;
+    final others = [
+      for (final one in comparedFigures)
+        if (_valueOf(finding, one.$1) != null && one != lead) one,
+    ];
+
+    return EntryRow(
+      name: name,
+      figure: lead == null ? null : _amount(context, finding, lead.$1, FigureSize.row),
+      beneath: about.isEmpty && others.isEmpty && lead == null
+          ? null
+          : Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                for (final said in about) ProseText(said, style: context.type.bodySmall),
+                // The figure at the end of the row is named here where it is not what lies between two amounts.
+                Wrap(
+                  spacing: Space.three,
+                  children: [
+                    if (lead != null && lead.$1 != 'difference')
+                      Text(strings('legal.audit.${lead.$2}'), style: context.type.bodySmall),
+                    for (final (figure, label) in others)
+                      Wrap(
+                        spacing: Space.one,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        children: [
+                          Text(strings('legal.audit.$label'), style: context.type.bodySmall),
+                          _amount(context, finding, figure, FigureSize.small),
+                        ],
+                      ),
+                  ],
+                ),
+              ],
+            ),
+      goesOn: true,
+      onTap: onTap,
+    );
+  }
+}
 
 /// The periods a finding is about, by their names.
 String periodsOf(Formats formats, AuditRow finding, String Function(String key) name) =>
@@ -60,6 +136,7 @@ Future<void> openPeriodFinding(
     final asked = await showAct(
       page,
       CorrectionSheet(
+        about: periodsOf(formatsOf(page), finding, name),
         ask: (payload) => books.calls.askAboutPeriod(countOf(finding['id']), payload),
       ),
     );
@@ -119,103 +196,240 @@ class _PeriodFindingScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
     final formats = formatsOf(context);
-    final theme = Theme.of(context);
-    final figures = mapOf(finding['figures']);
-    final shown = [
-      for (final (figure, label) in [...comparedFigures, ..._baseFigures])
-        if (figures[figure] != null) (figure, label),
-    ];
-    final rules = rowsOf(finding['rules']);
+    final apart = _Apart(finding);
     final requests = rowsOf(finding['requests']);
+    final asked = [for (final one in requests) ?mapOrNull(one['task'])];
+    final isMine = asked.any((task) => task['may_finish'] == true);
+
+    Widget toDo(Cuts? grip) => Tile(
+      // Where it is in somebody's hands already, asking once more is no longer what the page waits for.
+      rank: onAsk != null && requests.isEmpty ? Rank.signal : Rank.usual,
+      grip: grip,
+      child: Builder(
+        builder: (context) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: Space.three,
+          children: [
+            BesideGrip(grip, child: Headline(strings('legal.audit.finding.toDo'))),
+            ProseText(
+              wordsOf(strings, finding, 'remediation') ?? '',
+              style: context.type.bodyLarge,
+            ),
+            if (onAsk case final ask?)
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: AuditButton(
+                  strings('legal.audit.finding.ask'),
+                  primary: requests.isEmpty,
+                  onPressed: () => ask(context),
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+    Widget inHand(Cuts? grip) => RequestList(
+      requests,
+      books: books,
+      onFinished: () => onFinished(context),
+      grip: grip,
+      rank: isMine ? Rank.signal : Rank.usual,
+    );
+    final rules = rowsOf(finding['rules']);
 
     return AuditPage(
-      title: strings('legal.audit.finding.one'),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: Space.two,
-        children: [
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+      title: periodsOf(formats, finding, name),
+      about: strings('legal.audit.finding.one'),
+      hasSides: true,
+      child: Gripping(
+        above: (grip) => _PeriodLead(finding, apart, grip: grip),
+        below: requests.isEmpty ? toDo : inHand,
+        beneath: [
+          if (requests.isNotEmpty) toDo(null),
+          RowPanel(
+            title: strings('legal.audit.finding.how'),
+            foot: const AuditStanding(),
             children: [
-              Text(periodsOf(formats, finding, name), style: theme.textTheme.headlineSmall),
-              const SizedBox(height: 4),
-              ProseText(
-                wordsOf(strings, finding, 'finding_type_description') ?? '',
-                style: theme.textTheme.bodyLarge,
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: Space.two),
+                child: ProseText(
+                  wordsOf(strings, finding, 'finding_type_description') ?? '',
+                  style: context.type.bodyMedium,
+                ),
+              ),
+              for (final (figure, label) in apart.rest)
+                EntryRow(
+                  name: strings('legal.audit.$label'),
+                  figure: _amount(context, finding, figure, FigureSize.row),
+                ),
+              if (rules.isNotEmpty) ...[
+                const SizedBox(height: Space.two),
+                Text(strings('legal.audit.law.rules'), style: context.type.labelLarge),
+                for (final rule in rules)
+                  EntryRow(
+                    name: wordsOf(strings, rule, 'title') ?? '—',
+                    about: _read(strings, formats, rule),
+                  ),
+              ],
+              EntryRow(
+                name: strings('legal.audit.finding.confidence'),
+                about: wordsOf(strings, finding, 'confidence_description'),
               ),
             ],
           ),
-          if (finding['figures_state'] == 'not_permitted')
-            ProseText(
-              wordsOf(strings, finding, 'figures_reason') ?? '',
-              style: theme.textTheme.bodyMedium,
-            )
-          else if (shown.isNotEmpty)
-            SectionCard(
-              padding: const EdgeInsets.fromLTRB(16, 9, 16, 9),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  for (final (figure, label) in shown)
-                    AuditFact(
-                      strings('legal.audit.$label'),
-                      child: moneyOf(finding, figure, theme.textTheme.bodyLarge),
-                    ),
-                ],
-              ),
-            ),
-          const AuditStanding(),
-          if (rules.isNotEmpty)
-            AuditList(
-              title: strings('legal.audit.law.rules'),
-              rows: [
-                for (final rule in rules)
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          wordsOf(strings, rule, 'title') ?? '—',
-                          style: theme.textTheme.bodyLarge,
-                        ),
-                        Text(_read(strings, formats, rule), style: theme.textTheme.bodySmall),
-                      ],
-                    ),
-                  ),
-              ],
-            ),
-          SectionCard(
-            title: strings('legal.audit.finding.toDo'),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                ProseText(
-                  wordsOf(strings, finding, 'remediation') ?? '',
-                  style: theme.textTheme.bodyLarge,
-                ),
-                const SizedBox(height: 14),
-                Text(strings('legal.audit.finding.confidence'), style: theme.textTheme.titleMedium),
-                const SizedBox(height: 2),
-                ProseText(
-                  wordsOf(strings, finding, 'confidence_description') ?? '',
-                  style: theme.textTheme.bodyLarge,
-                ),
-                if (onAsk != null) ...[
-                  const SizedBox(height: 14),
-                  AuditButton(
-                    strings('legal.audit.finding.ask'),
-                    primary: true,
-                    onPressed: () => onAsk!(context),
-                  ),
-                ],
-              ],
-            ),
-          ),
-          if (requests.isNotEmpty)
-            RequestList(requests, books: books, onFinished: () => onFinished(context)),
         ],
       ),
     );
+  }
+}
+
+Decimal? _valueOf(AuditRow finding, String figure) =>
+    Decimal.tryParse(mapOf(finding['figures'])[figure]);
+
+Widget _amount(BuildContext context, AuditRow finding, String figure, FigureSize size) => Digits(
+  _valueOf(finding, figure)!,
+  currency: finding['currency'] as String?,
+  decimals: moneyDecimals([finding['currency_decimals']]),
+  style: size.style(context),
+);
+
+/// Which of its figures a finding leads with, which two are drawn beside each other, and which are only told.
+class _Apart {
+  _Apart(AuditRow finding) {
+    bool has(String figure) => _valueOf(finding, figure) != null;
+    lead = _leads.where((one) => has(one.$1)).firstOrNull;
+    isUnrecorded = finding['finding_type'] == 'nothing_on_record_of_a_tax';
+    sides = switch (lead?.$1) {
+      'difference' => const [_recorded, _byRule],
+      'sales_base_without_a_decided_rate' => const [_withRate, _withoutRate],
+      'tax_estimated' when isUnrecorded => const [_recorded, _byRule],
+      _ => const <(String, String)>[],
+    };
+    if (lead?.$1 != 'tax_estimated' && !sides.every((side) => has(side.$1))) sides = const [];
+    rest = [
+      for (final one in _all)
+        if (has(one.$1) && one != lead && !sides.contains(one)) one,
+    ];
+  }
+
+  static const _recorded = ('tax_recorded', 'col.recorded');
+  static const _byRule = ('tax_estimated', 'col.byRule');
+  static const _withRate = ('sales_base_at_a_decided_rate', 'law.salesAtARate');
+  static const _withoutRate = ('sales_base_without_a_decided_rate', 'law.salesWithoutARate');
+  static const _unplaced = ('purchases_without_a_country', 'law.purchasesWithoutACountry');
+
+  /// The first of these the finding has is what it is about.
+  static const _leads = [
+    ('difference', 'col.difference'),
+    _withoutRate,
+    _byRule,
+    _unplaced,
+    _recorded,
+  ];
+
+  static const _all = [...comparedFigures, ('sales_base', 'law.sales'), _withRate, _withoutRate];
+
+  late final (String, String)? lead;
+  late final bool isUnrecorded;
+  late List<(String, String)> sides;
+  late final List<(String, String)> rest;
+}
+
+/// How far apart the two amounts lie, and under it both on one scale: what is recorded whole, what a rule gives hatched, for
+/// it was worked out, and in amber what lies between them. A finding without a figure says what it is in its place.
+class _PeriodLead extends StatelessWidget {
+  const _PeriodLead(this.finding, this.apart, {this.grip});
+
+  final AuditRow finding;
+  final _Apart apart;
+  final Cuts? grip;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+    final kind = kindOfPeriodFinding(strings, finding);
+    final lead = apart.lead;
+    final withheld = finding['figures_state'] == 'not_permitted'
+        ? wordsOf(strings, finding, 'figures_reason')
+        : null;
+
+    return Tile(
+      title: strings(lead == null ? 'legal.audit.found' : 'legal.audit.${lead.$2}'),
+      rank: Rank.lead,
+      grip: grip,
+      child: Builder(
+        builder: (context) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: Space.three,
+          children: [
+            if (lead == null)
+              Text(kind, style: FigureSize.high.words(context))
+            else
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: _amount(context, finding, lead.$1, FigureSize.lead),
+                ),
+              ),
+            if (lead != null && apart.sides.isNotEmpty) ..._sides(context, strings),
+            AboveGrip(
+              grip,
+              child: lead != null
+                  ? ProseText(kind, style: context.type.bodyMedium)
+                  : withheld == null
+                  ? null
+                  : ProseText(withheld, style: context.type.bodyMedium),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  List<Widget> _sides(BuildContext context, Strings strings) {
+    final values = [
+      for (final (figure, _) in apart.sides) double.parse('${_valueOf(finding, figure) ?? 0}'),
+    ];
+    // One scale holds no amount below nought: those are read and not drawn.
+    final isDrawn = values.every((one) => one >= 0) && values.any((one) => one > 0);
+    final most = values.fold<double>(0, max);
+
+    return [
+      for (final (at, (figure, label)) in apart.sides.indexed)
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: Space.one,
+          children: [
+            NameAndFigure(
+              least: 0,
+              way: Directionality.of(context),
+              children: [
+                Text(strings('legal.audit.$label'), style: context.type.bodyMedium),
+                if (figure == apart.lead?.$1)
+                  const SizedBox.shrink()
+                else if (_valueOf(finding, figure) == null)
+                  Text(
+                    strings('legal.audit.law.stands.nothing_on_record'),
+                    style: context.type.titleSmall,
+                  )
+                else
+                  _amount(context, finding, figure, FigureSize.row),
+              ],
+            ),
+            if (isDrawn)
+              InHue(
+                (hues) => figure == 'sales_base_without_a_decided_rate' ? hues.amber : hues.sky,
+                child: Bullet(
+                  value: values[at],
+                  of: most,
+                  high: 16,
+                  isNotYet: figure == 'tax_estimated',
+                  gapTo: apart.lead?.$1 == 'difference' ? most : null,
+                ),
+              ),
+          ],
+        ),
+    ];
   }
 }

@@ -14,6 +14,7 @@ import '../../../widgets/primitives.dart';
 import '../../../widgets/states.dart';
 import '../../strategy/parts/words.dart' show countOf;
 import '../../../kit/kit.dart' hide openPage;
+import '../../legal/compliance_pieces.dart' show LinkLine;
 import '../parts/amounts.dart';
 import '../parts/asking.dart' show QuietLine;
 import '../parts/moments.dart';
@@ -282,6 +283,11 @@ class CostOf extends StatelessWidget {
           filters: filters,
         );
         final nothing = sizeOf(spent['total']) == 0;
+        final digits = digitsFor([for (final part in costParts) spent[part]]);
+        final parts = [
+          for (final part in costParts)
+            if (sizeOf(spent[part]) > 0) part,
+        ];
 
         return SectionCard(
           title: t('title'),
@@ -292,8 +298,22 @@ class CostOf extends StatelessWidget {
             children: [
               if (nothing)
                 ProseText(t('nothing'))
-              else
-                SpentParts(spent, decimals: digitsFor([for (final part in costParts) spent[part]])),
+              else ...[
+                Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: Digits(
+                    Decimal.tryParse(spent['total']),
+                    currency: 'USD',
+                    decimals: digits,
+                    style: FigureSize.high.style(context),
+                  ),
+                ),
+                // One part alone is all of it: its name says more than a bar full of one colour.
+                if (parts.length == 1)
+                  QuietLine(costSay(strings, 'parts.${parts.single}'))
+                else
+                  SpentParts(spent, decimals: digits),
+              ],
               if (spent['not_billed'] case final int many when many > 0)
                 QuietLine(strings.plural('workforce.cost.lead.notBilled', many)),
               if (now['with_what_is_under_it'] == true)
@@ -302,11 +322,7 @@ class CostOf extends StatelessWidget {
                 ..._limits(context, limits)
               else
                 QuietLine(t('noLimit')),
-              if (!nothing && open != null)
-                Align(
-                  alignment: AlignmentDirectional.centerStart,
-                  child: TextButton(onPressed: open, child: Text(t('see'))),
-                ),
+              if (!nothing && open != null) LinkLine(t('see'), open),
             ],
           ),
         );

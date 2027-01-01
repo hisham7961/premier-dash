@@ -14,7 +14,6 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../theme/app_theme.dart';
 import '../widgets/figure_text.dart';
-import '../widgets/primitives.dart' show isolated;
 import 'light.dart';
 import 'mark.dart';
 import 'signs.dart';
@@ -164,7 +163,8 @@ class _RowPanelState extends State<RowPanel> {
     gap: Space.one,
     padding: EdgeInsets.fromLTRB(
       18,
-      widget.title == null ? Space.one : 18,
+      // Rows alone bring their own room with them; words over them do not.
+      widget.title == null && widget.about == null ? Space.one : 18,
       18,
       _isHeadAlone ? 18 : Space.two,
     ),
@@ -251,9 +251,6 @@ class EntryRow extends StatelessWidget {
   /// Shows that something opens, for a list in which some rows do and some do not.
   final bool goesOn;
 
-  /// Arabic words that nobody has set apart yet.
-  static final _startsBare = RegExp('^[^\u2066-\u2069]*[\u0600-\u06ff]');
-
   static TextStyle? figureStyle(BuildContext context) => context.type.titleSmall;
 
   @override
@@ -263,7 +260,7 @@ class EntryRow extends StatelessWidget {
       (final own?, _) => own,
       (_, final text?) => Text(
         // It is set from left to right, so the words of an Arabic day keep the order of their own language.
-        _startsBare.hasMatch(text) ? isolated(text) : text,
+        inOwnOrder(text),
         style: figureStyle(context),
         textDirection: TextDirection.ltr,
         textAlign: TextAlign.right,
@@ -301,7 +298,10 @@ class EntryRow extends StatelessWidget {
               mark!,
             ],
           );
-    final lines = [?about, if (end == null && (under?.isNotEmpty ?? false)) under!];
+    final lines = [
+      if (about?.isNotEmpty ?? false) about!,
+      if (end == null && (under?.isNotEmpty ?? false)) under!,
+    ];
     final told = lines.isEmpty ? null : lines.join('\n');
     final quiet = told == null && state == null
         ? null
@@ -318,7 +318,7 @@ class EntryRow extends StatelessWidget {
                   SizedBox(
                     width: state != null && words.contains('\n') ? double.infinity : null,
                     child: Text(
-                      isRight ? isolateFiguresInProse(words) : words,
+                      isRight ? proseFromTheRight(words) : words,
                       style: context.type.bodySmall,
                     ),
                   ),
@@ -424,6 +424,12 @@ class _RenderFigureLines extends RenderFlex {
 
   void stand({required bool isUnder}) {
     crossAxisAlignment = isUnder ? CrossAxisAlignment.start : beside;
+    // What is said under the figure can take a second line, which begins or ends with the first.
+    if (lastChild case final RenderParagraph said when childCount > 1) {
+      said.textAlign = crossAxisAlignment == CrossAxisAlignment.end
+          ? TextAlign.end
+          : TextAlign.start;
+    }
     if ((column, firstChild) case (final wide?, final RenderConstrainedBox figure)) {
       figure.additionalConstraints = isUnder
           ? const BoxConstraints()

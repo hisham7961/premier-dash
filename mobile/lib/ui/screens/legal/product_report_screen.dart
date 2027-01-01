@@ -200,6 +200,12 @@ class _Harm extends StatelessWidget {
           children: [
             Text(said('howSerious.${report['severity']}'), style: FigureSize.high.words(context)),
             NameText(isolated('${report['product']}'), style: context.type.titleSmall),
+            // The day it was told of, which a duty to report it is counted from, and not the day somebody wrote it down.
+            if (report['reported_on'] case final on?)
+              ProseText(
+                '${said('reported')}: ${formatsOf(context).date('$on')}',
+                style: context.type.bodySmall,
+              ),
           ],
         ),
       ),
@@ -211,7 +217,6 @@ class _Harm extends StatelessWidget {
                 (
                   name: said('state.$state'),
                   on: switch (state) {
-                    'recorded' => report['reported_on'],
                     'assessed' => report['assessed_at'],
                     _ => null,
                   },

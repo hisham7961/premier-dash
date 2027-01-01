@@ -6,7 +6,7 @@
  */
 import { computed } from 'vue';
 import { isolateFigures } from '../../figureText.js';
-import { formatDateTime } from '../../../lib/format.js';
+import { dayOn, formatDateTime } from '../../../lib/format.js';
 import { daysBetween } from '../../../lib/legalDuty.js';
 import { today } from '../../../lib/legalRisk.js';
 import { useI18n } from '../../../i18n/index.js';
@@ -15,7 +15,7 @@ const props = defineProps({ source: { type: Object, required: true } });
 const { t, tn, locale } = useI18n();
 
 const read = computed(() => props.source.last_succeeded_at ?? null);
-const age = computed(() => (read.value ? Math.max(0, daysBetween(read.value.slice(0, 10), today())) : null));
+const age = computed(() => (read.value ? Math.max(0, daysBetween(dayOn(read.value), today())) : null));
 const every = computed(() => props.source.staleness_days ?? null);
 /** As many days as the lane holds: a little more than the later of today and the day that is due. */
 const most = computed(() => Math.max(7, age.value ?? 0, every.value ?? 0) * 1.12);

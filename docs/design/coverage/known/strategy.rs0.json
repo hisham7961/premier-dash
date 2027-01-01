@@ -132,7 +132,7 @@
       "why": "Exclude stands in the head of the site and opens the window that asks for the reason; its terms chosen and sent by hand, the same words go to the server."
     },
     {
-      "page": "strategy\\.(budget|portfolioCompare)$",
+      "page": "strategy\\.(budget|portfolio|portfolioCompare)$",
       "what": "\"[^\"]*(، المركز متوقف عنها|, center off)[^\"]*\"",
       "after": "مقارنة جنباً إلى جنب|side by side",
       "why": "The window of the companies beside each other offers those whose center is on and names the others once under them, The center is off for, instead of one box each that can never be ticked."
@@ -172,6 +172,119 @@
       "page": "strategy\\.research$",
       "what": "^POST /strategy/companies/\\d+/research-report\\?.*format",
       "why": "Findings as a file stands in the bar beside the company; its window was filled with two days and Excel and sent by hand, and asks for the same file."
+    },
+    {
+      "page": "strategy\\.brand$",
+      "what": "^POST /strategy/companies/\\d+/brands/decisions\\?.*\"what\":\"archive\"",
+      "why": "Archive stands on the black lead beside Edit and asks for the reason; on brand 2 in Arabic at a desk the window was filled in and the same words went out with the number of that brand."
+    },
+    {
+      "page": "strategy\\.opportunity$",
+      "what": "\"الشركة\" \\(choice\\)",
+      "why": "The company of an opportunity is chosen in the bar over its name, where it stood in a row of its own over the way back; seen on opportunity 93 in Arabic at a desk."
+    },
+    {
+      "page": "strategy\\.opportunity$",
+      "what": "^POST /strategy/companies/\\d+/opportunities/\\d+/moves\\?.*\"to\":\"qualify\"",
+      "why": "Back to an earlier stage stands in the row of the acts and offers the four stages before this one, a first look among them; filled in by hand on opportunity 93 it sends the stage, the reason and the revision."
+    },
+    {
+      "page": "^frame$",
+      "what": "ستة أصناف لصيدليات عُمان|\"الفرص\" to /strategy/pipeline\\?entity=1",
+      "under": "سجلات المركز",
+      "why": "The search of the centre was asked for the word six on analysis 1 in both releases: under the records of the centre both bring the opportunity of the pharmacies of Oman, with its state. The walk typed other letters there the second time."
+    },
+    {
+      "page": "strategy\\.opportunities$",
+      "what": "was called \"(عطر بعلامتنا|صيدليات عُمان|جولة توزيع أقل في الأسبوع)\" and is \"(A perfume under our own label|Pharmacies in Oman|One delivery round fewer in the week)\"",
+      "why": "The walk had changed the language of the house before it read this page, so all of it stood in English. In Arabic the names of the twenty-one opportunities by stage were held beside the release before and are the same."
+    },
+    {
+      "page": "strategy\\.entry$",
+      "what": "^POST /strategy/companies/\\d+/market-entries/\\d+/decision\\?.*\"decision\":\"set_aside\"",
+      "why": "Leave it out stands first among the acts of the plan, names the plan in its window and asks why; filled in by hand on the plan for Bahrain it sends the decision, the version and the reason."
+    },
+    {
+      "page": "strategy\\.portfolio$",
+      "what": "\"(الشركة|Company)\" does not offer \"(شركة خط الأرز لتجارة المستلزمات|Cedarline Medical Supplies)",
+      "why": "The health of the companies is asked for several at once, and in a hand the closed choice counts them instead of writing out the names; each company is named in the lead and can be ticked in the window of the choice."
+    },
+    {
+      "page": "strategy\\.knowledge$",
+      "what": "\"State\" does not offer \"Waits for confirmation",
+      "why": "The states were still on their way when the walk read the choice; opened by hand at 390 in English, What waits to be confirmed offers all six and All, behind Filters."
+    },
+    {
+      "page": "strategy\\.(officer|presenceAdvice|accountability|budget|channels|coverage)$",
+      "what": "^POST /strategy/companies/\\d+/views\\?.*\"page\":\"strategy\\.(rivalsCompare|opportunities)\"",
+      "why": "The walk had followed a link to another page before it kept a view, so the view bears the name of that page. The star was pressed by hand on each of these six in Arabic at a desk and keeps the page it stands on."
+    },
+    {
+      "page": "strategy\\.research$",
+      "what": "^POST /strategy/companies/\\d+/research/plan\\?.*\\{\"kind\":\"competitor\"\\}",
+      "why": "What is looked for is asked first; languages, words of the profile, own words, countries and addresses are folded under What can be added, which the walk leaves closed. Whoever opens it sends them with the plan as before."
+    },
+    {
+      "page": "strategy\\.brands$",
+      "what": "^POST /strategy/companies/\\d+/offers\\?.*sends \\{\"category\":.*\"is_public\":true",
+      "why": "Add a product or service was filled in by hand in both releases, every field of it: the same twelve fields go out with the same names. The walk had picked another brand in the second."
+    },
+    {
+      "page": "strategy\\.finds$",
+      "what": "\"النوع\" does not offer \"منافس\"",
+      "why": "The kinds were still on their way when the walk read the choice; opened by hand at 390 in Arabic behind the filters it offers all twelve, a competitor first and a source last."
+    },
+    {
+      "page": "strategy\\.(knowledge|brands)$",
+      "what": "\\d+ (wait|waits) for your word|(\\d+ تنتظر|واحد ينتظر|اثنان ينتظران) قرارك",
+      "why": "The heading of what waits names the matter, 'Waits for your word', and how many stands under it as its figure, beside the box that chooses all on the page."
+    },
+    {
+      "page": "strategy\\.knowledge$",
+      "what": "^\"?(\\d+ confirmed changes? not in the profile yet|(\\d+ )?تغييرات مؤكدة لم تدخل الملف بعد)",
+      "under": "^(Make the version|إنشاء الإصدار)",
+      "why": "On the versions the count leads the black piece as its figure, 'confirmed, not in the profile yet', over the changes it counts; the lime beside it says what making the version does."
+    },
+    {
+      "page": "strategy\\.presenceAdvice$",
+      "what": "Priority [123]\\b|الأولوية [123]\\b",
+      "why": "The level is said in a word and no longer as a figure in a heading: 'First priority', 'Second priority', 'Third priority', in the field, on the signal, over the rows and on the page of an advice."
+    },
+    {
+      "page": "strategy\\.entry$",
+      "what": "^(gone act: )?\"(تجربة أرقام أخرى|استبعاد)\" \\(button\\)",
+      "why": "On a phone both acts stand behind the mark at the end of the way back, what else can be done; opened by hand at 390, each brings its window and leads the keyboard back to that mark."
+    },
+    {
+      "page": "strategy\\.(officer|budget|coverage|opportunities|analyses|rivalsCompare)$",
+      "what": "^POST /strategy/companies/\\d+/views\\?.*sends \\{\"name\":\"[^\"]*\",\"page\":\"strategy\\.brands\"",
+      "why": "The walk had gone on to the brands before it kept a view, so the view bears their name. The star was pressed on each of these six in Arabic at a desk with every save held back, and each sent its own name."
+    },
+    {
+      "page": "strategy\\.analyses$",
+      "what": "\"الشركة\" \\(choice\\)",
+      "why": "The company of the analyses is chosen in the bar beside the name of the page, in Arabic at a desk as in a hand; the walk had gone on to the window of a product when it looked for it here."
+    },
+    {
+      "page": "strategy\\.portfolioCompare$",
+      "what": "\"مقارنة جنباً إلى جنب\" is \"الأرقام جنباً إلى جنب عدة شركات\"",
+      "why": "Compare side by side still stands in the bar beside the chosen companies, under its own name. The walk laid the place found by its search, the figures side by side, against it."
+    },
+    {
+      "page": "strategy\\.opportunity$",
+      "what": "^(gone act: )?\"(هي نفسها فرصة أخرى|رفضها|تأجيلها|الرجوع إلى مرحلة سابقة|طلب ميزانية أو خطوة خارجية|Same as another|Turn it down|Put it off|Go back a stage|Ask for a budget or a step outside)\" \\(button\\)",
+      "why": "On a phone these five stand behind the mark at the end of the way back, what else can be done; each was opened by hand at 390 on opportunity 93, names the opportunity and leads the keyboard back to the mark."
+    },
+    {
+      "page": "strategy\\.presenceAdvice$",
+      "what": "^(gone word: )?(الأولوية|Priority) #$",
+      "why": "The level of a piece of advice is a word and carries no figure: first, second and third priority, over the opened advice as in the field; read on the concern about delivery in both languages."
+    },
+    {
+      "page": "strategy\\.rival$",
+      "what": "\"الدولة\" does not offer \"اختر\"",
+      "after": "إدخال سعر",
+      "why": "The window for a price of theirs was opened on two of their offers in both releases, in Arabic at a desk: the country begins at Choose and offers the same 250 lines. The walk read it while the lands were still coming."
     }
   ]
 }

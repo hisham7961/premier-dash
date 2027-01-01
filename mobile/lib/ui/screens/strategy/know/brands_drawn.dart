@@ -263,12 +263,13 @@ class FirstAsked extends StatelessWidget {
 Widget leading(
   BuildContext context,
   Widget Function(Cuts? grip) lead,
-  Widget Function(Cuts? grip)? next,
-) => next == null
+  Widget Function(Cuts? grip)? next, {
+  List<Widget> beneath = const [],
+}) => next == null && beneath.isEmpty
     ? lead(null)
     : Gripping.isFor(context)
-    ? Gripping(above: lead, below: next)
-    : Sides([lead(null), Aside(next(null))]);
+    ? Gripping(above: lead, below: next, beneath: beneath)
+    : Sides.led([lead(null), ?next?.call(null), ...beneath]);
 
 /// Where our role holds: whole where a document proves it, an empty outline where none does.
 class CountryMarks extends StatelessWidget {

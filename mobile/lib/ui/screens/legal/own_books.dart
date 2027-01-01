@@ -9,23 +9,26 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/api_client.dart';
 import '../../../l10n/strings.dart';
-import '../../../models/compliance.dart' show Signal, countOf;
+import '../../../models/compliance.dart' show countOf;
 import '../../../models/json.dart';
 import '../../../models/metric.dart';
 import '../../../models/papers.dart';
 import '../../../models/reports.dart' show ReportColumn;
-import '../../../theme/app_theme.dart';
+import '../../kit/kit.dart';
 import '../../widgets/choice_menu.dart';
 import '../../widgets/primitives.dart';
 import '../../widgets/report_tables.dart';
 import '../../widgets/states.dart';
 import 'act_sheet.dart';
-import 'audit_pieces.dart' show AuditStanding;
+import 'area_pieces.dart' show gripped;
+import 'audit_pieces.dart' show AuditStanding, checkNames;
 import 'books_in_hand.dart' show bookStanding;
-import 'closing_finding_screen.dart' show OwnFindingScreen, checkRows;
+import 'closing_finding_screen.dart'
+    show ClosingCleanChecksScreen, OwnFindingScreen, findingAnswer, findingWorth;
+import 'closing_found.dart' show CountInWords;
 import 'company_pieces.dart';
 import 'company_words.dart' show todayHere;
-import 'market_pieces.dart' show NothingYet, StandingLead;
+import 'law_pieces.dart' show IfAny;
 import 'paper_pieces.dart';
 
 typedef _Days = ({String? from, String? to});
@@ -48,6 +51,7 @@ class _OverDays extends StatefulWidget {
     required this.frame,
     required this.builder,
     this.atTheEnd = false,
+    this.isPicked = false,
   });
 
   /// What is asked for besides the days, which stay as they are while it changes.
@@ -60,6 +64,9 @@ class _OverDays extends StatefulWidget {
 
   /// What is read stands at the end of one day, so there is no first one to choose.
   final bool atTheEnd;
+
+  /// The days stand as one pick over the answer, and are chosen together in a sheet.
+  final bool isPicked;
 
   @override
   State<_OverDays> createState() => _OverDaysState();
@@ -123,6 +130,19 @@ class _OverDaysState extends State<_OverDays> {
             // A first day that is not on the page is not held against the last one: the server finds it
             // again.
             _box('atTheEnd', to, (day) => _choose((from: null, to: day)))
+          else if (widget.isPicked)
+            ScopeLine([
+              ScopePick(
+                label: Strings.of(context)('legal.books.checks.over'),
+                value:
+                    (from == null || to == null ? null : formatsOf(context).range(from, to)) ??
+                    Strings.of(context)('legal.books.checks.over'),
+                onTap: () async {
+                  final days = await showSheet<_Days>(context, _DaysSheet(_shown));
+                  if (days != null && mounted) _choose(days);
+                },
+              ),
+            ])
           else ...[
             _box('from', from, (day) => _choose((from: day, to: to))),
             _box('to', to, (day) => _choose((from: from, to: day))),
@@ -138,6 +158,44 @@ class _OverDaysState extends State<_OverDays> {
             builder: (context, answer) =>
                 answer.isEmpty ? const SizedBox.shrink() : widget.builder(context, answer),
           ),
+      ],
+    );
+  }
+}
+
+/// The first and the last of the days, chosen together and then asked for once.
+class _DaysSheet extends StatefulWidget {
+  const _DaysSheet(this.days);
+
+  final _Days days;
+
+  @override
+  State<_DaysSheet> createState() => _DaysSheetState();
+}
+
+class _DaysSheetState extends State<_DaysSheet> {
+  late _Days _days = widget.days;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+    DayField box(String label, String? day, ValueChanged<String?> choose) => DayField(
+      label: strings('legal.books.days.$label'),
+      value: day,
+      to: DateTime.parse('${todayHere()}T00:00:00Z'),
+      required: true,
+      onChanged: (day) => setState(() => choose(day)),
+    );
+
+    return ActSheet(
+      title: strings('legal.books.checks.over'),
+      action: strings('legal.audit.check.look'),
+      busy: false,
+      refusals: const [],
+      onDone: () => Navigator.of(context).pop(_days),
+      children: [
+        box('from', _days.from, (day) => _days = (from: day ?? _days.from, to: _days.to)),
+        box('to', _days.to, (day) => _days = (from: _days.from, to: day ?? _days.to)),
       ],
     );
   }
@@ -179,32 +237,45 @@ class _StatementsPanelState extends State<StatementsPanel> {
       about: _which,
       ask: _ask,
       atTheEnd: _which == 'balance_sheet',
-      frame: (boxes) => Panel(
+      isPicked: true,
+      frame: (boxes) => Tile(
         title: said('title'),
-        note: said('body'),
-        rows: [
-          if (_kinds.isNotEmpty)
-            PanelRow(
-              children: [
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  spacing: 12,
-                  children: [
-                    ChoiceMenu<String>(
+        about: said('body'),
+        child: _kinds.isEmpty
+            ? const SizedBox.shrink()
+            : Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: Space.two,
+                children: [
+                  ScopeLine([
+                    ScopePick(
                       label: said('which'),
-                      value: _which,
-                      choices: [
+                      value: [
                         for (final kind in _kinds)
-                          ('${kind['key']}', inLanguage(strings, kind['en'], kind['ar']) ?? ''),
-                      ],
-                      onChanged: (which) => setState(() => _which = which ?? _which),
+                          if (kind['key'] == _which)
+                            inLanguage(strings, kind['en'], kind['ar']) ?? '',
+                      ].join(),
+                      onTap: () async {
+                        final which = await showChoiceSheet<String>(
+                          context,
+                          title: said('which'),
+                          value: _which,
+                          choices: [
+                            for (final kind in _kinds)
+                              (
+                                '${kind['key']}',
+                                inLanguage(strings, kind['en'], kind['ar']) ?? '',
+                                null,
+                              ),
+                          ],
+                        );
+                        if (which != null && mounted) setState(() => _which = which);
+                      },
                     ),
-                    ...boxes,
-                  ],
-                ),
-              ],
-            ),
-        ],
+                  ]),
+                  ...boxes,
+                ],
+              ),
       ),
       builder: _drawn,
     );
@@ -230,9 +301,10 @@ class _StatementsPanelState extends State<StatementsPanel> {
     final why = mapOrNull(it['why_not']);
 
     if (why != null || rows.isEmpty) {
-      return Card(
-        child: NothingYet(
-          why == null ? strings('legal.books.statements.none') : _why(strings, why),
+      return Tile(
+        child: Blank(
+          room: Room.row,
+          title: why == null ? strings('legal.books.statements.none') : _why(strings, why),
         ),
       );
     }
@@ -245,19 +317,13 @@ class _StatementsPanelState extends State<StatementsPanel> {
       children: [
         // Figures out of months nobody approved as complete are never drawn as if they were final.
         if (standing.isNotEmpty && standing['state'] != 'approved')
-          SectionCard(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              spacing: 6,
-              children: [
-                Align(
-                  alignment: AlignmentDirectional.centerStart,
-                  child: StandingChip(bookStanding(strings, standing)),
-                ),
-                ProseText(inLanguage(strings, standing['en'], standing['ar']) ?? ''),
-              ],
+          StateLine([
+            Caution(
+              title: bookStanding(strings, standing).label,
+              body: inLanguage(strings, standing['en'], standing['ar']) ?? '',
+              isGrave: true,
             ),
-          ),
+          ]),
         StatementView(
           columns: [for (final column in rowsOf(it['columns'])) ReportColumn.from(column)],
           // It names the company in one language, and the page is read in the other as well.
@@ -296,68 +362,166 @@ class OwnChecks extends StatelessWidget {
   Widget build(BuildContext context) => _OverDays(
     about: desk.id,
     ask: (days) => desk.record.booksChecked(from: days.from, to: days.to),
-    frame: (boxes) =>
-        Column(crossAxisAlignment: CrossAxisAlignment.stretch, spacing: 12, children: boxes),
+    isPicked: true,
+    frame: (boxes) => boxes.single,
     builder: _made,
   );
 
   /// How it stands. Finding nothing is no answer about a month that is not known to be complete.
-  static (String, Signal) _standing(Strings strings, Json it, int found) {
+  static String _standing(Strings strings, Json it, int found) {
     String said(String key) => strings('legal.books.checks.$key');
-    if (countOf(it['lines']) == 0) return (said('nothingBooked'), Signal.none);
-    if (found > 0) return (strings.plural('legal.books.checks.found', found), Signal.warning);
+    if (countOf(it['lines']) == 0) return said('nothingBooked');
+    if (found > 0) return strings.plural('legal.books.checks.found', found);
 
-    return it['clean'] == true
-        ? (said('clean'), Signal.positive)
-        : (said('notWhole'), Signal.warning);
+    return said(it['clean'] == true ? 'clean' : 'notWhole');
+  }
+
+  /// What could not be made, by all that is said of why: the words once, and every check they are true of.
+  static List<(String, List<Json>)> _bySame(Strings strings, List<Json> notMade) {
+    final groups = <String, List<Json>>{};
+    for (final row in notMade) {
+      final isNothing = row['nothing_to_check'] == true;
+      final words = [
+        strings('legal.closing.checks.${isNothing ? 'nothing' : 'notChecked'}'),
+        ?inLanguage(strings, row['reason'], row['reason_ar']),
+        // One that needs what the business may not keep is said, and nobody has to wait for it.
+        if (row['required'] == false && !isNothing) strings('legal.closing.checks.holdsNothing'),
+      ].join('\n');
+      (groups[words] ??= []).add(row);
+    }
+
+    return [for (final one in groups.entries) (one.key, one.value)];
   }
 
   Widget _made(BuildContext context, Json answer) {
     final strings = Strings.of(context);
     final it = mapOf(answer['data']);
     if (mapOrNull(it['why_not']) case final why?) {
-      return Card(child: NothingYet(_why(strings, why)));
+      return Tile(
+        rank: Rank.lead,
+        child: Blank(title: _why(strings, why), sign: Signs.paper),
+      );
     }
 
     final findings = rowsOf(it['findings']);
+    final notMade = rowsOf(it['not_checked']);
+    final read = countOf(it['lines']);
     final missing = mapOf(
-      it['months_missing'] ??
-          (countOf(it['lines']) > 0 && it['clean'] != true ? it['completeness'] : null),
+      it['months_missing'] ?? (read > 0 && it['clean'] != true ? it['completeness'] : null),
     );
-    final (standing, signal) = _standing(
-      strings,
-      it,
-      findings.where((row) => row['status'] != 'clean').length,
-    );
+    final found = findings.where((row) => row['status'] != 'clean').toList();
+    final clean = findings.where((row) => row['status'] == 'clean').toList();
+    final why = inLanguage(strings, missing['en'], missing['ar']);
+    final entries = strings.plural('legal.books.lines', read);
     String said(String key) => strings('legal.books.checks.$key');
+    String named(Json row) => inLanguage(strings, row['label'], row['label_ar']) ?? '';
+    final names = {...checkNames(strings), CheckIs.notable: strings('legal.audit.col.found')};
+    CheckColumn column(Json row, CheckIs how) => CheckColumn(named(row), how, names[how]!);
+
+    Widget lead(Cuts? grip) => Tile(
+      title: said('lead'),
+      rank: Rank.lead,
+      grip: grip,
+      child: Builder(
+        builder: (context) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: Space.three,
+          children: [
+            if (read == 0)
+              Text(_standing(strings, it, 0), style: FigureSize.head.words(context))
+            else
+              CountInWords(_standing(strings, it, found.length)),
+            if (why != null) ProseText(why, style: context.type.bodyMedium),
+            // Where nothing was read no check has anything to show.
+            if (read > 0 && findings.isNotEmpty)
+              CheckSkyline(
+                [
+                  for (final row in found)
+                    CheckColumn(
+                      named(row),
+                      CheckIs.notable,
+                      strings.plural('legal.closing.checks.found', countOf(row['affected'])),
+                      found: countOf(row['affected']),
+                    ),
+                  for (final row in findings)
+                    if (row['status'] == 'clean') column(row, CheckIs.clean),
+                  for (final row in notMade)
+                    column(
+                      row,
+                      row['nothing_to_check'] == true ? CheckIs.nothing : CheckIs.notMade,
+                    ),
+                ],
+                says: entries,
+                names: names,
+                atRest: ProseText(entries, style: context.type.labelLarge),
+              )
+            else
+              ProseText('${said('read')}: $entries', style: context.type.bodyMedium),
+            AboveGrip(
+              grip,
+              child: Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: Act(said('open'), onPressed: onBooks),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: Space.two,
-      children: [
-        StandingLead(
-          label: said('lead'),
-          standing: standing,
-          signal: signal,
-          why: inLanguage(strings, missing['en'], missing['ar']),
-          answer: [LinkText(said('open'), onTap: onBooks)],
-          facts: [
-            Fact(said('over'), formatsOf(context).range('${it['from']}', '${it['to']}') ?? ''),
-            Fact(said('read'), strings.plural('legal.books.lines', countOf(it['lines']))),
-          ],
-        ),
-        const AuditStanding(),
-        Panel(
-          title: strings('legal.closing.checks.title'),
-          rows: checkRows(
-            context,
-            findings: findings,
-            notMade: rowsOf(it['not_checked']),
-            pageOf: OwnFindingScreen.new,
-            open: (page) => openPage<void>(context, page),
+      children: gripped(
+        context,
+        above: lead,
+        below: (grip) => Tile(
+          grip: grip,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              BesideGrip(grip, child: Headline(strings('legal.closing.checks.title'))),
+              const SizedBox(height: Space.two),
+              for (final row in found)
+                EntryRow(
+                  name: named(row),
+                  about: [
+                    ?findingWorth(strings, row),
+                    ?findingAnswer(strings, formatsOf(context), row),
+                  ].join('\n').ifAny,
+                  state: row['explanation'] == null
+                      ? NewsMark(
+                          strings.plural('legal.closing.checks.found', countOf(row['affected'])),
+                          news: News.watch,
+                        )
+                      : NewsMark(strings('legal.closing.checks.explained'), news: News.calm),
+                  goesOn: true,
+                  onTap: () => openPage<void>(context, OwnFindingScreen(row)),
+                ),
+              // Those that wait for the same thing stand together over it, and never among those that found nothing.
+              for (final group in _bySame(strings, notMade))
+                EntryRow(
+                  name: formatsOf(context).list([for (final row in group.$2) named(row)]),
+                  about: group.$1,
+                ),
+              if (clean.isNotEmpty)
+                EntryRow(
+                  name: strings(
+                    'legal.closing.checks.${found.isEmpty && notMade.isEmpty ? 'every' : 'others'}',
+                  ),
+                  about: [
+                    strings('legal.closing.checks.clean'),
+                    strings.plural('legal.closing.checks.counted', clean.length),
+                  ].join('\n'),
+                  goesOn: true,
+                  onTap: () => openPage<void>(context, ClosingCleanChecksScreen(checks: clean)),
+                ),
+              const SizedBox(height: Space.two),
+              const AuditStanding(),
+            ],
           ),
         ),
-      ],
+      ),
     );
   }
 }

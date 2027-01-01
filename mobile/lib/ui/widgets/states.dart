@@ -262,7 +262,7 @@ class AsyncViewState<T> extends State<AsyncView<T>>
         padding: const EdgeInsets.all(24),
         children: [
           const SizedBox(height: 60),
-          StateBlock(state: result.state, body: result.error?.whyClosed, onRetry: refresh),
+          StateBlock.of(result, onRetry: refresh),
         ],
       ),
     );
@@ -401,8 +401,8 @@ class AsyncSection<T> extends StatefulWidget {
   /// a failure is one low piece that says which part is missing.
   final String? called;
 
-  /// The corner that is out of it, where a [called] part is the lower one of two that grip into each other: it keeps clear of the
-  /// upper one while it comes and where it fails as well.
+  /// The corner that is out of it, where a [called] part is one of two that grip into each other: it keeps clear of the other one
+  /// while it comes and where it fails as well.
   final Cuts? grip;
 
   /// What stands over it where it could not be read: what a register was narrowed by, for that may be why, and asking again would
@@ -480,7 +480,7 @@ class AsyncSectionState<T> extends State<AsyncSection<T>>
               margin: EdgeInsets.zero,
             )
           : null;
-      final isBelow = widget.grip != null;
+      final isBelow = widget.grip?.topStart != null;
 
       return Column(
         mainAxisSize: MainAxisSize.min,
@@ -500,7 +500,7 @@ class AsyncSectionState<T> extends State<AsyncSection<T>>
                 (widget.grip == null
                     ? PanelSkeleton(rows: widget.rows, panel: widget.panel, scrollable: false)
                     : ExcludeSemantics(
-                        child: _below(
+                        child: _gripping(
                           const Skeleton(width: 120),
                           Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
@@ -527,15 +527,17 @@ class AsyncSectionState<T> extends State<AsyncSection<T>>
     };
   }
 
-  /// The lower piece of a pair, its name beside the foot that grips into it.
-  Widget _below(Widget name, Widget child) => Tile(
+  /// One piece of a pair: the lower one has its name beside the foot that grips into it, the upper one keeps its own foot free.
+  Widget _gripping(Widget name, Widget child) => Tile(
     grip: widget.grip,
+    rank: widget.panel && _result.isLoading ? Rank.lead : Rank.usual,
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: Space.two,
       children: [
         BesideGrip(widget.grip, child: name),
         child,
+        AboveGrip(widget.grip),
       ],
     ),
   );
@@ -544,14 +546,11 @@ class AsyncSectionState<T> extends State<AsyncSection<T>>
   Widget _failed(BuildContext context, {Future<void> Function()? forAll}) {
     final result = _result;
     if ((forAll == null ? widget.called : null) case final name?) {
-      final block = StateBlock(
-        state: result.state,
-        body: result.error?.whyClosed,
-        onRetry: refresh,
-        isLine: true,
-      );
+      final block = StateBlock.of(result, onRetry: refresh, isLine: true);
 
-      return widget.grip == null ? Tile(title: name, child: block) : _below(Headline(name), block);
+      return widget.grip == null
+          ? Tile(title: name, child: block)
+          : _gripping(Headline(name), block);
     }
 
     final said = Padding(
@@ -563,11 +562,7 @@ class AsyncSectionState<T> extends State<AsyncSection<T>>
         children: [
           if ((forAll == null ? widget.title : null) case final name?)
             Text(name, style: Theme.of(context).textTheme.titleMedium, textAlign: TextAlign.center),
-          StateBlock(
-            state: result.state,
-            body: result.error?.whyClosed,
-            onRetry: forAll ?? refresh,
-          ),
+          StateBlock.of(result, onRetry: forAll ?? refresh),
         ],
       ),
     );
@@ -641,9 +636,18 @@ class StateBlock extends StatelessWidget {
     this.onRetry,
     this.title,
     this.body,
+    this.missing,
     this.isLine = false,
     this.act,
   });
+
+  /// What a question ended with, where it brought nothing to show.
+  StateBlock.of(Loadable<Object?> result, {super.key, this.onRetry, this.isLine = false})
+    : state = result.state,
+      title = null,
+      body = result.error?.whyClosed,
+      missing = result.error?.saidOfNothing,
+      act = null;
 
   /// What stands where a page that asks by itself had [thrown] instead of an answer: refused, without a connection, turned
   /// off or failed, each in its own words, and no name of the code. [title] says what did not come where it only failed.
@@ -660,6 +664,7 @@ class StateBlock extends StatelessWidget {
       state: state,
       title: state == LoadState.error ? title : null,
       body: cause.whyClosed,
+      missing: cause.saidOfNothing,
       onRetry: onRetry,
     );
   }
@@ -668,6 +673,9 @@ class StateBlock extends StatelessWidget {
   final Future<void> Function()? onRetry;
   final String? title;
   final String? body;
+
+  /// What the server says of a thing that is not there: it stands in place of both, and nothing is asked again.
+  final String? missing;
 
   /// Whether it is one line in a piece that has its own name.
   final bool isLine;
@@ -686,6 +694,16 @@ class StateBlock extends StatelessWidget {
       LoadState.unknown => (Signs.help, 'state.unknown', 'state.unknownBody', false),
       _ => (Signs.alert, 'state.error', 'state.errorBody', true),
     };
+
+    if (missing case final said? when state == LoadState.error) {
+      return Blank(
+        sign: Signs.help,
+        room: isLine ? Room.row : Room.tile,
+        title: title ?? said,
+        body: title == null ? null : said,
+        act: act,
+      );
+    }
 
     return Blank(
       sign: icon,

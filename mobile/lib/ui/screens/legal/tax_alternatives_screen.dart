@@ -58,6 +58,7 @@ class TaxAlternativesScreen extends StatelessWidget {
             builder: (context, answer) => _Alternatives(desk, answer),
           ),
         ],
+        lead: 'legal.taxWork.alternatives.lead',
       );
     },
   );
@@ -332,8 +333,8 @@ class _Offered extends StatelessWidget {
       title: _said(strings, 'offered'),
       about: oneTax == null && oneStanding == null
           ? null
-          : together(strings, [oneTax, oneStanding]),
-      foot: oneWhy == null ? null : SmallWords(['${_said(strings, 'wouldTakeOff')}: $oneWhy']),
+          : together(strings, amidLines([?oneTax, ?oneStanding])),
+      foot: oneWhy == null ? null : SmallWords.foot(['${_said(strings, 'wouldTakeOff')}: $oneWhy']),
       children: [
         for (final (index, one) in offered.indexed)
           _Relief(
@@ -404,10 +405,10 @@ class _Relief extends StatelessWidget {
 
     return FoldRow(
       name: titleOf(strings, one) ?? '',
-      about: together(strings, [
-        tax,
-        inLanguage(strings, treatment['label'], treatment['label_ar']),
-      ]),
+      about: together(
+        strings,
+        amidLines([?tax, ?inLanguage(strings, treatment['label'], treatment['label_ar'])]),
+      ),
       state: standing == null
           ? null
           : NewsMark(

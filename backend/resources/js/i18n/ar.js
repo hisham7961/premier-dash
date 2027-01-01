@@ -964,6 +964,7 @@ export default {
             held: 'مكتوب سابقاً: {names}.',
             rest: 'يمكن إضافتها: {names}',
             typeToSearch: 'اكتب اسماً أو رمزاً',
+            nameNotKnown: 'مسجل برقم {n}، واسمه غير معروف',
             needed: 'ما زال مطلوباً: {fields}.',
             unchosen: 'اختر واحداً من القائمة أو أفرغ الخانة: {fields}.',
             chooseFile: 'اختيار ملف',
@@ -13856,6 +13857,8 @@ export default {
             full: 'سُلِّم',
         },
         toInvoice: 'بانتظار الفوترة',
+        openQuotes: 'كُتبت في هذه المدة ولم تُؤكَّد.',
+        showDrafts: 'اعرض المسودات',
         included: 'المعروض هنا: {states}.',
         ownCurrency: 'كل طلب معروض بعملته هو، كما سجّله أودو. والمجاميع المحوَّلة في صفحات التحليل.',
         lenses: {

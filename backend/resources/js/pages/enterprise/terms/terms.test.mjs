@@ -82,6 +82,8 @@ test('a draft is changed field by field, and what was cleared is said to be open
     assert.ok(!read(page).includes('What it has come to'));
     await page.click('Change');
     await page.fill('Percent', '6');
+    // A step says one thing of three, so the boxes of the other two are gone.
+    assert.ok(!page.text().includes('Fixed amount') && !page.text().includes('For each piece'));
     await page.fill('Counted over', 'quarter');
     await page.fill('Days to ask afterwards', '');
     await page.click('Save the draft');
@@ -158,4 +160,14 @@ test('a supplier is looked for by the words typed, and the articles a term names
     assert.deepEqual(partners, ['mill']);
     assert.ok(page.text().includes('Second mill'));
     page.close();
+});
+
+test('with no term at all a reader is told what is so for them, and whoever writes them gets the next step', async () => {
+    const may = await list({ [at]: { data: [], meta: { ...meta, papers: [] } } });
+    assert.match(read(may), /A contract has to stand in the archive of the company first/);
+    may.close();
+    const reader = await list({ [at]: { data: [], meta: { ...meta, may_keep: false, papers: [] } } });
+    assert.match(read(reader), /There is no term of a contract here that you may read/);
+    assert.doesNotMatch(read(reader), /was written down yet|archive/);
+    reader.close();
 });

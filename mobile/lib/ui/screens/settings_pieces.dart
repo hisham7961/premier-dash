@@ -322,3 +322,204 @@ class _Stamp extends CustomPainter {
   @override
   bool shouldRepaint(_Stamp old) => shades != old.shades;
 }
+
+/// What a lamp says: on, on for a part of it, refused by name, or nothing.
+enum Lamp { lit, half, refused, out }
+
+/// One lamp for each of what is counted, over the whole line: the lit ones first.
+class Lamps extends StatelessWidget {
+  const Lamps(this.lamps, {super.key, this.hue, this.half});
+
+  final List<Lamp> lamps;
+
+  /// The matter of what is counted. People, unless it is said otherwise.
+  final HueStep Function(Spectrum hues)? hue;
+
+  /// What is half is the same matter in part, unless it says something else: what is late is to be watched.
+  final HueStep Function(Spectrum hues)? half;
+
+  @override
+  Widget build(BuildContext context) => ExcludeSemantics(
+    child: CustomPaint(
+      size: const Size.fromHeight(14),
+      painter: _LampLine(
+        [...lamps]..sort((a, b) => a.index - b.index),
+        on: (hue?.call(context.hues) ?? context.hues.orchid).hue,
+        half: (half ?? hue)?.call(context.hues).hue ?? context.hues.orchid.hue,
+        refused: context.hues.coral.hue,
+        track: context.hues.track,
+        isRight: Directionality.of(context) == TextDirection.rtl,
+      ),
+    ),
+  );
+}
+
+class _LampLine extends CustomPainter {
+  const _LampLine(
+    this.lamps, {
+    required this.on,
+    required this.half,
+    required this.refused,
+    required this.track,
+    required this.isRight,
+  });
+
+  final List<Lamp> lamps;
+  final Color on;
+  final Color half;
+  final Color refused;
+  final Color track;
+  final bool isRight;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    if (lamps.isEmpty) return;
+    final step = math.min(size.width / lamps.length, 20.0);
+    final wide = step * 0.7;
+
+    void lamp(double middle, double high, Color colour) => canvas.drawRRect(
+      RRect.fromRectAndRadius(
+        Rect.fromLTWH(
+          (isRight ? size.width - middle : middle) - wide / 2,
+          size.height - high,
+          wide,
+          high,
+        ),
+        Radius.circular(wide / 2),
+      ),
+      Paint()..color = colour,
+    );
+
+    for (final (at, one) in lamps.indexed) {
+      final middle = (at + 0.5) * step;
+      if (one != Lamp.lit) lamp(middle, size.height, track);
+      switch (one) {
+        case Lamp.lit:
+          lamp(middle, size.height, on);
+        case Lamp.half:
+          lamp(middle, size.height / 2, half);
+        case Lamp.refused:
+          lamp(middle, size.height, refused);
+        case Lamp.out:
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(_LampLine old) =>
+      '$lamps' != '${old.lamps}' ||
+      on != old.on ||
+      half != old.half ||
+      track != old.track ||
+      isRight != old.isRight;
+}
+
+/// The files as they run in and through what looks at them: what it answers for goes on, what it found has fallen out
+/// under it. Where nothing looks, the ring is broken and they run on as they came.
+class FileSieve extends StatelessWidget {
+  const FileSieve({super.key, required this.state, required this.found});
+
+  /// As the server calls it: `answering`, `connected`, `silent`, `off`.
+  final String state;
+
+  /// How many of those that are shown wait for a decision.
+  final int found;
+
+  @override
+  Widget build(BuildContext context) => ExcludeSemantics(
+    child: SizedBox(
+      height: 104,
+      child: CustomPaint(
+        size: Size.infinite,
+        painter: _Sieve(
+          state: state,
+          found: found,
+          isRight: Directionality.of(context) == TextDirection.rtl,
+          ring: switch (state) {
+            'answering' || 'connected' => context.hues.teal.hue,
+            'silent' => context.hues.coral.hue,
+            _ => context.shades.text3,
+          },
+          passed: context.hues.teal.hue,
+          caught: context.hues.coral.hue,
+          bead: context.shades.text3,
+        ),
+      ),
+    ),
+  );
+}
+
+class _Sieve extends CustomPainter {
+  const _Sieve({
+    required this.state,
+    required this.found,
+    required this.isRight,
+    required this.ring,
+    required this.passed,
+    required this.caught,
+    required this.bead,
+  });
+
+  final String state;
+  final int found;
+  final bool isRight;
+  final Color ring;
+  final Color passed;
+  final Color caught;
+  final Color bead;
+
+  static const double _wide = 30;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final centre = Offset(size.width / 2, 36);
+    const step = 17.0;
+
+    for (var at = 5.0; at < size.width; at += step) {
+      final isIn = (at - size.width / 2).abs() < _wide + 6;
+      final isPast = at > size.width / 2;
+      if (isIn && state != 'off') continue;
+      // What is silent lets nothing on that anybody could vouch for.
+      if (isPast && state == 'silent') continue;
+      canvas.drawCircle(
+        Offset(isRight ? size.width - at : at, centre.dy),
+        5,
+        Paint()..color = isPast && state != 'off' ? passed : bead,
+      );
+    }
+
+    final paint = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeCap = StrokeCap.round
+      ..color = ring;
+    if (state == 'off') {
+      paint.strokeWidth = 2;
+      const parts = 20;
+      for (var part = 0; part < parts; part++) {
+        canvas.drawArc(
+          Rect.fromCircle(center: centre, radius: _wide),
+          part * 2 * math.pi / parts,
+          math.pi / parts,
+          false,
+          paint,
+        );
+      }
+    } else {
+      paint.strokeWidth = 9;
+      canvas.drawCircle(centre, _wide, paint);
+    }
+
+    final most = math.min(found, 7);
+    for (var at = 0; at < most; at++) {
+      canvas.drawCircle(
+        Offset(centre.dx + (at - (most - 1) / 2) * step, 90),
+        7,
+        Paint()..color = caught,
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(_Sieve old) =>
+      state != old.state || found != old.found || ring != old.ring || isRight != old.isRight;
+}

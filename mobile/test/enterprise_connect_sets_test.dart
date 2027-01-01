@@ -124,7 +124,7 @@ void main() {
         'POST $_at/reading-stops': {'data': <String, Object>{}},
       },
     );
-    expect(screen.says('Nothing is stopped.'), isTrue);
+    expect(screen.says('Nothing is stopped. Everything reads by its rhythm.'), isTrue);
     expect(find.text('Stop for every company'), findsNothing);
     await screen.tap('Everything of this company');
     expect(screen.says('Days that are missed are read when it goes on.'), isTrue);

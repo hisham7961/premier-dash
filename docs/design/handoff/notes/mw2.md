@@ -119,3 +119,41 @@ What the web settled for the next ones: `costs.budgets` opens on the budget that
 - Twelve pages and eleven parts pass and have their judge. The whole piece has one now.
 - Mended: the standing of the memory is a pick on the line of its list (`CenterList(scope:)`), whose count may be null where the lead has it (`counted`); a list that failed keeps its scope. `_wait` folds the forms of the memory. Foot quiet where the answer is on lime (review, item). Last words over a cut corner stand in `AboveGrip` (models, performance of one). `placeInLine`. Kit: a figure under its name leaves the width of its column (`_FigureLines.column`), so it begins at the edge in English.
 - Reasons for the proofs 53053510165 and 53053575705 are written for these twelve pages as far as the kind of line was clear; `still.mjs` names the rest. Not written, to be looked at with the new proof: "Show more" of the reviews and of the log, the rows of the memory, days and versions of one employee, what the search of the common knowledge asked, figures of the checks. The other twelve pages have none yet.
+
+**Mended after the judge** (1 January, second day of the piece)
+- CostScreen: a month with nothing spent has one low piece at Where it went, the pick and the file beside each other and no line (`_WhereItWent(isNothing:)`, a test holds it). "Nothing was spent in this month." is gone there on purpose: the lead says it. No reason is written yet.
+- PerformanceScreen, AdviceScreen and MemoryItemScreen keep the foot over a cut corner with `AboveGrip`; the link of AdviceScreen stands in it. The bare boxes before had room enough but for the performance, where two points were missing; they did not follow `deep`. The leads of the people and the meeting are of mw0: in `team_now`, `org_tree`, `employee_lead`, `person_parts` and `departments` the same change was tried and looked at and is good; `call_meeting` wants `Space.three` over its `AboveGrip`, or the seats touch the edge.
+- The press that reads on at the foot of `PagedRows` is of the first session, and the chips of the centre have their one reason in `known/shared.phone.json`: nothing of either is written here, and the two doubled reasons of this piece are out of `known/workforce.mw2.json`.
+- The one ruled line in the old clothes.md is the two lines around the years of the calendar of the system (`calendar_date_picker.dart`, `_YearPicker`): every page with a day to choose has it, nothing of ours.
+- Seen now that were not before: an opened book with its grey button, the windows of Refuse and Withdraw, the form of a new version (`books.sh`), the link of a project to the hour it came from and a performance where nothing fell short (`GIVE="/projects/4=$G/project4.json,/offices/1/performance=$G/perf.json" up.sh`), what was paid for, the load, the budgets, the quality and the log on the first day of a month.
+- workforce_office_test "a press on somebody goes to their floor and to them" fails in the app that is up with and without these changes; it is of the office's piece.
+
+**The rest of the judge's list** (1 January, 03:50)
+- All twelve pages left were opened in the full house (390, 360 with 1.5, six of them on a tablet) and nine more with the centre on and nothing in it. `pd_first`, `pd_second` and `tmp/design/tokens-first.json` are on this machine now (`first-day.sh` was run). To look: `XDB=pd_second bash tools/xserve.sh mw2 8543`, then `SHOT_TOKENS=…/tokens-first.json bash tmp/phone/mw2/up.sh real`.
+- PreferencesScreen, nothing said yet: the free places lay under the cut corner; they stand in `AboveGrip`. A test holds it, tried without the change as well.
+- ModelsScreen before a model is approved: `ModelLevels` with the rails of what each kind asks for, nothing to press (`chosen` and `onChoose` may be null), in place of the grey state. "The work that needs none goes on." stays.
+- HealthScreen without a skill used: no "Used" over nothing, and room under the line.
+- ScheduleScreen: `overGrip` (ops_parts.dart) lets the lines of a foot go over the whole piece and only the last beside the corner; "Missed 3 times in a row" stands after the way out now. SetScheduleScreen: "As it stands now" has the whole line.
+- Kit: `ScreenTitle` lays words around an isolated name out as the words are read ("Change “…”" with an Arabic name stood turned round in English).
+- Not seen: a schedule held, due or ended, two versions beside each other, a plan on its way.
+
+**The proofs read** (1 January, 05:10)
+- 53053510165, 53053575705, 53056493464, 53059009076 and 53065847866 are read: `still.mjs workforce … --phone --words` names nothing any more, `faults.md` is empty. Each reason was held against what the walk took down of both releases.
+- "asks gone … by a press" behind a pick: the walk does send them, the comparison leaves out what stands behind a sheet (`isShared` in `askedOf`). Look into the record before looking for a loss.
+- SetScheduleScreen: Continue without an employee asked the server for the work of `null`. It says at the question now that this is needed first; a test holds it.
+- Seen: a schedule held (`/22`) and one that is due (`/18`). Not seen: an ended one, two versions of a plan, a plan on its way.
+
+**Judged a second time** (1 January, 04:30 by the world of the app)
+- All reasons in `known/workforce.mw2.json` read against both releases. One is gone: the longest wait of LoadScreen says its hour again. The one of the empty pieces of AdviceScreen was not true for "between your offices"; `noneBetween` is said in the lead again to whoever it was asked for.
+- On a tablet: CostScreen puts its lead and the nearest limit into the same `Sides` as the rest (`LedPair` followed by another `Sides` left a hole under a low lead); PerformanceScreen lays more than two who fell short in two columns over the whole width with the tables under them; AskScreen has `hasSides`.
+- Left on a tablet: room under the lime block of MemoryScreen and of ReviewsScreen, whose lists go over the whole width below.
+
+**Judged a third time** (1 January, 02:10 UTC)
+- ProjectScreen: the Chief of Staff with role and link was told only where a plan had no parts, and a reason in `known/` said otherwise. It stands under what was asked on every project now; a test presses it. `ResultRow(isWithin: true)` begins where the words of its panel begin.
+- On a tablet: ReviewsScreen names up to three that wait for the reader, MemoryScreen the next two that wait, PerformanceOfScreen has How each is counted under the work where nothing else stands there. What was left on a tablet is closed by this.
+- 53067112528 and 53069805393 are read whole, `faults.md` is empty. `still.mjs` names one line, and it gets no reason: the hour of the longest wait on LoadScreen was missing when 53067112528 began and stands again; 53069805393 has it.
+- KEPT, to be asked with `proof.sh --kept mw2`: ReviewsScreen, MemoryScreen, PerformanceOfScreen, ProjectScreen, ProjectsScreen.
+
+**The reasons of `workforce.mw1.json` read against the release before** (1 January): all 132, in the code of both and over run 53077668118. What one state alone had lost stands again in the academy, the skills and the studio; each has its test in `workforce_academy_test.dart`, `workforce_skills_test.dart` or `workforce_studio_test.dart`. `Refused` (academy_words.dart) is the line under a question of a form in steps that draws its own answers.
+
+**The reasons of `dashboard.ma0.json`, `finance.ma0.json` and `treasury.ma0.json` read the same way** (1 January): 76, 53 and 19. In the dashboard three states stand whole again, each with its test: the book on a single day and a span that cannot be measured yet (SubscriptionsScreen), a count whose digits stand in a day or a percentage (InsightsScreen), what a single section holds (StatisticsScreen). One reason is worded anew. Nothing was missing in the finance and the treasury.

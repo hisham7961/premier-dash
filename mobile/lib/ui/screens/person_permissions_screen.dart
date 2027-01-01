@@ -8,26 +8,23 @@ library;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/money.dart';
 import '../../data/repositories.dart' show UserAdminRepository;
 import '../../l10n/strings.dart';
-import '../../models/compliance.dart' show Signal;
 import '../../models/json.dart';
 import '../../models/papers.dart';
 import '../../models/user_admin.dart';
 import '../../state/app_state.dart';
-import '../../theme/app_theme.dart';
-import '../kit/head.dart';
-import '../widgets/figures.dart';
-import '../widgets/metrics.dart' show MetricKind;
+import '../kit/kit.dart' hide Choice;
 import '../widgets/primitives.dart';
 import '../widgets/states.dart';
 import 'legal/act_sheet.dart';
 import 'legal/common_asks.dart' show today;
 import 'legal/company_grants.dart';
-import 'legal/compliance_pieces.dart' show StateChip;
 import 'legal/form_asks.dart' show Choice, picked, pickAsk;
-import 'legal/market_pieces.dart' show NothingYet, RecordRow, inTurn;
+import 'legal/market_pieces.dart' show RecordRow, inTurn;
 import 'legal/paper_pieces.dart';
+import 'settings_pieces.dart';
 
 class PersonPermissionsScreen extends StatelessWidget {
   const PersonPermissionsScreen({super.key, required this.auth, required this.person});
@@ -38,29 +35,43 @@ class PersonPermissionsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: HeadBar(title: ScreenTitle(Strings.of(context)('users.role'))),
-    body: SectionedPage(
-      child: AsyncSection<Json>(
-        load: () => UserAdminRepository(auth.api).effectivePermissions(person.id),
-        panel: true,
-        rows: 8,
-        builder: (context, answer) => _Permissions(answer, auth: auth),
-      ),
+    body: PageBody(
+      hasSides: true,
+      pieces: [
+        AsyncSection<Json>(
+          called: named(person.name),
+          load: () => UserAdminRepository(auth.api).effectivePermissions(person.id),
+          panel: true,
+          rows: 8,
+          builder: (context, answer) => _Permissions(answer, auth: auth),
+        ),
+      ],
     ),
   );
 }
 
-class _Permissions extends StatelessWidget {
-  _Permissions(Json answer, {required this.auth})
-    : user = mapOf(mapOf(answer['data'])['user']),
-      rows = rowsOf(mapOf(answer['data'])['permissions']),
-      reach = mapOf(mapOf(answer['data'])['reach']),
-      meta = mapOf(answer['meta']);
+class _Permissions extends StatefulWidget {
+  const _Permissions(this.answer, {required this.auth});
 
+  final Json answer;
   final AuthController auth;
-  final Json user;
-  final List<Json> rows;
-  final Json reach;
-  final Json meta;
+
+  @override
+  State<_Permissions> createState() => _PermissionsState();
+}
+
+class _PermissionsState extends State<_Permissions> {
+  /// The area that was pressed on the black piece, and where the list of them stands.
+  Object? _open;
+  final _list = GlobalKey();
+  bool _hasAll = false;
+
+  AuthController get auth => widget.auth;
+  Json get _data => mapOf(widget.answer['data']);
+  Json get user => mapOf(_data['user']);
+  List<Json> get rows => rowsOf(_data['permissions']);
+  Json get reach => mapOf(_data['reach']);
+  Json get meta => mapOf(widget.answer['meta']);
 
   int get _id => idOf(user['id']);
 
@@ -70,59 +81,293 @@ class _Permissions extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final strings = Strings.of(context);
-    String said(String key, [Json? args]) => strings('permissions.$key', args);
-    final counts = mapOf(meta['counts']);
-    final role = mapOrNull(user['role']);
-    StripFigure tally(String key, String label, {String? note}) =>
-        StripFigure(said('tally.$label'), counted(counts[key]), kind: MetricKind.count, note: note);
+    // What somebody decided grips into the lead. Of an owner and an adviser nothing is decided here.
+    final below = _isGivenHere ? _decided : _where;
+    final isWide = MediaQuery.sizeOf(context).width >= Sides.window;
+    final rest = [
+      if (_isGivenHere) _where(context, null),
+      KeyedSubtree(key: _list, child: _areas(context)),
+      _WhoDecides(auth: auth),
+    ];
+
+    if (isWide) {
+      return Sides([
+        _lead(context, null),
+        Aside(below(context, null)),
+        if (_isGivenHere) Aside(rest.first),
+        ...rest.skip(_isGivenHere ? 1 : 0),
+      ]);
+    }
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: Space.two,
       children: [
-        FigureStrip(
-          title: isolated('${user['name'] ?? ''}'),
-          subtitle: inLanguage(strings, role?['name'], role?['name_ar']),
-          figures: [
-            tally(
-              'held',
-              'held',
-              note: said('tally.of', {
-                'n': isolated(formatsOf(context).count(counts['total'] as num?)),
-              }),
-            ),
-            tally('sensitive', 'sensitive'),
-            tally('overridden', 'overridden'),
-            tally('conflicts', 'conflicts'),
-          ],
-        ),
-        if (user['is_owner'] == true)
-          NoteBox(tone: Urgency.info, title: said('ownerTitle'), lines: [said('ownerBody')])
-        else if (user['from_outside'] == true)
-          NoteBox(tone: Urgency.info, title: said('outsideTitle'), lines: [said('outsideBody')]),
-        Panel(
-          title: said('reachTitle'),
-          note: inLanguage(strings, meta['note'], meta['note_ar']),
-          rows: [NothingYet(_companies(strings))],
-        ),
-        if (_isGivenHere) _ForCompanies(auth: auth, person: user),
-        FoldedParts(rows: true, [
-          for (final group in listOf(meta['groups']))
-            if (_of(group) case final some when some.isNotEmpty)
-              (
-                title: strings.or('permissions.group.$group', '$group'),
-                said:
-                    '${said('tally.held')}: ${isolated('${some.where((one) => one['effective'] == true).length}/${some.length}')}',
+        if (Gripping.isFor(context))
+          Gripping(above: (grip) => _lead(context, grip), below: (grip) => below(context, grip))
+        else ...[
+          _lead(context, null),
+          below(context, null),
+        ],
+        ...rest,
+      ],
+    );
+  }
+
+  String _area(Strings strings, Object? group) => strings.or('permissions.group.$group', '$group');
+
+  static bool _isHeld(Json one) => one['effective'] == true;
+
+  String _share(BuildContext context, List<Json> some) => isolated(
+    '${formatsOf(context).count(some.where(_isHeld).length)}/${formatsOf(context).count(some.length)}',
+  );
+
+  /// How much of it all is open to them, and a lamp for every permission: lit where it is theirs, half where it is for
+  /// some companies, coral where it was refused them by name.
+  Widget _lead(BuildContext context, Cuts? grip) {
+    final strings = Strings.of(context);
+    String said(String key, [Json? args]) => strings('permissions.$key', args);
+    final counts = mapOf(meta['counts']);
+    final role = mapOrNull(user['role']);
+    final (title, body) = switch (user) {
+      {'is_owner': true} => ('ownerTitle', 'ownerBody'),
+      {'from_outside': true} => ('outsideTitle', 'outsideBody'),
+      _ => (null, null),
+    };
+    final areas = [
+      for (final group in listOf(meta['groups']))
+        if (_of(group) case final some when some.isNotEmpty) (group, some),
+    ];
+    final telling = [
+      for (final area in areas)
+        if (area.$2.any((one) => _lampOf(one) != Lamp.out)) area,
+    ];
+    const few = 6;
+    final shown = _hasAll ? areas : telling.take(few).toList();
+
+    return Tile(
+      rank: Rank.lead,
+      grip: grip,
+      child: InHue(
+        (hues) => hues.orchid,
+        child: Builder(
+          builder: (context) => Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              NameText('${user['name'] ?? ''}', style: context.type.titleLarge),
+              if (inLanguage(strings, role?['name'], role?['name_ar']) case final words?)
+                Text(
+                  words,
+                  style: context.type.bodyMedium?.copyWith(color: context.hues.orchid.ink),
+                ),
+              const SizedBox(height: Space.three),
+              Text(said('tally.held'), style: context.type.bodySmall),
+              Wrap(
+                spacing: Space.two,
+                crossAxisAlignment: WrapCrossAlignment.end,
                 children: [
-                  for (final (at, one) in some.indexed) ...[
-                    if (at > 0) const Divider(),
-                    _permission(context, one),
-                  ],
+                  Digits(
+                    Decimal.tryParse('${counts['held'] ?? ''}'),
+                    style: FigureSize.lead.style(context),
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: Space.two),
+                    child: Text(
+                      said('tally.of', {
+                        'n': isolated(formatsOf(context).count(counts['total'] as num?)),
+                      }),
+                      style: context.type.bodyMedium,
+                    ),
+                  ),
                 ],
               ),
-        ]),
-        _WhoDecides(auth: auth),
+              if (title != null) ...[
+                const SizedBox(height: Space.two),
+                Text(said(title), style: context.type.titleSmall),
+                Text(said(body!), style: context.type.bodySmall),
+              ],
+              const SizedBox(height: Space.three),
+              for (final (group, some) in shown)
+                _AreaLine(
+                  name: _area(strings, group),
+                  share: _share(context, some),
+                  lamps: [for (final one in some) _lampOf(one)],
+                  onTap: () => _goTo(group),
+                ),
+              if (shown.length < areas.length || _hasAll)
+                Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: WordLink.folds(
+                    said(_hasAll ? 'fewerAreas' : 'allAreas'),
+                    isOpen: _hasAll,
+                    onPressed: () => setState(() => _hasAll = !_hasAll),
+                  ),
+                ),
+              AboveGrip(
+                grip,
+                child: Text(
+                  '${said('tally.sensitive')}: ${isolated(formatsOf(context).count(counts['sensitive'] as num?))}',
+                  style: context.type.bodySmall,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Lamp _lampOf(Json one) => switch (one) {
+    {'effective': true} => Lamp.lit,
+    {'override': 'revoked'} => Lamp.refused,
+    _ when _companiesHeld(Strings.of(context), one).isNotEmpty => Lamp.half,
+    _ => Lamp.out,
+  };
+
+  Future<void> _goTo(Object? group) async {
+    setState(() => _open = group);
+    await WidgetsBinding.instance.endOfFrame;
+    final place = _list.currentContext;
+    if (place == null || !place.mounted) return;
+    await Scrollable.ensureVisible(
+      place,
+      duration: MediaQuery.disableAnimationsOf(place) ? Duration.zero : Time.slow,
+    );
+  }
+
+  /// What was decided for this person against or beside the role, by name: that is what somebody did, and the rest
+  /// follows from the role.
+  Widget _decided(BuildContext context, Cuts? grip) {
+    final strings = Strings.of(context);
+    String said(String key) => strings('permissions.$key');
+    final counts = mapOf(meta['counts']);
+    final some = [
+      for (final one in rows)
+        if (_stateOf(one) != 'inherit') one,
+    ];
+    final differs = (counts['conflicts'] as num?)?.toInt() ?? 0;
+
+    return Tile(
+      grip: grip,
+      child: Builder(
+        builder: (context) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            BesideGrip(
+              grip,
+              child: Headline(
+                said('tally.overridden'),
+                beside: some.isEmpty
+                    ? null
+                    : Digits(
+                        Decimal.tryParse('${counts['overridden'] ?? ''}'),
+                        style: context.type.titleMedium,
+                      ),
+              ),
+            ),
+            if (some.isEmpty)
+              Padding(
+                padding: const EdgeInsets.only(top: Space.two),
+                child: Text(said('noneDecided'), style: context.type.bodyMedium),
+              ),
+            for (final state in const ['grant', 'deny'])
+              if (some.where((one) => _stateOf(one) == state).toList() case final these
+                  when these.isNotEmpty) ...[
+                Padding(
+                  padding: const EdgeInsets.only(top: Space.two),
+                  child: NewsMark(
+                    said('state.$state'),
+                    news: state == 'deny' ? News.critical : News.good,
+                  ),
+                ),
+                for (final one in these)
+                  EntryRow(
+                    name: _name(strings, one),
+                    goesOn: true,
+                    onTap: () => _decide(context, one),
+                  ),
+              ],
+            if (some.isNotEmpty)
+              Padding(
+                padding: const EdgeInsets.only(top: Space.two),
+                child: Text(
+                  '${said('tally.conflicts')}: ${isolated(formatsOf(context).count(differs))}',
+                  style: context.type.bodySmall,
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  /// Where it counts: the companies they read, and what was given for one of them alone.
+  Widget _where(BuildContext context, Cuts? grip) {
+    final strings = Strings.of(context);
+    final names = reach['implicit'] == true
+        ? [strings('users.everyCompany')]
+        : _companiesHeld(strings, reach);
+
+    return Tile(
+      grip: grip,
+      child: Builder(
+        builder: (context) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: Space.two,
+          children: [
+            BesideGrip(grip, child: Headline(strings('permissions.reachTitle'))),
+            if (inLanguage(strings, meta['note'], meta['note_ar']) case final words?)
+              Text(words, style: context.type.bodySmall),
+            if (names.isEmpty)
+              Text(strings('permissions.reachNone'), style: context.type.bodyMedium)
+            else
+              for (final name in names) NameText(name, style: context.type.titleSmall),
+            if (_isGivenHere) ...[
+              const SizedBox(height: Space.three),
+              _ForCompanies(auth: auth, person: user),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+
+  /// Every permission by its area: those they hold first.
+  Widget _areas(BuildContext context) {
+    final strings = Strings.of(context);
+    String said(String key) => strings('permissions.$key');
+
+    return RowPanel(
+      title: said('byArea'),
+      foot: _isGivenHere ? Text(said('usualRole'), style: context.type.bodySmall) : null,
+      children: [
+        for (final group in listOf(meta['groups']))
+          if (_of(group) case final some when some.isNotEmpty)
+            FoldRow(
+              key: ValueKey('$group ${_open == group}'),
+              isOpen: _open == group,
+              name: _area(strings, group),
+              figureText: _share(context, some),
+              within: (context) => Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  for (final (word, these) in [
+                    ('allowed', some.where(_isHeld)),
+                    ('notAllowed', some.where((one) => !_isHeld(one))),
+                  ])
+                    if (these.isNotEmpty) ...[
+                      Padding(
+                        padding: const EdgeInsets.only(top: Space.two),
+                        child: NewsMark(
+                          said(word),
+                          news: word == 'allowed' ? News.good : News.calm,
+                        ),
+                      ),
+                      for (final one in these) _permission(context, one),
+                    ],
+                ],
+              ),
+            ),
       ],
     );
   }
@@ -131,13 +376,6 @@ class _Permissions extends StatelessWidget {
     for (final one in rows)
       if (one['group'] == group) one,
   ];
-
-  String _companies(Strings strings) {
-    if (reach['implicit'] == true) return strings('users.everyCompany');
-    final names = _companiesHeld(strings, reach);
-
-    return names.isEmpty ? strings('permissions.reachNone') : together(strings, names);
-  }
 
   String _name(Strings strings, Json one) =>
       inLanguage(strings, one['label'], one['label_ar']) ?? '${one['key']}';
@@ -152,35 +390,40 @@ class _Permissions extends StatelessWidget {
       for (final other in rows)
         if (listOf(one['refines']).contains(other['key'])) _name(strings, other),
     ];
-    final (signal, word) = switch (one) {
-      {'effective': true} => (Signal.positive, 'allowed'),
-      _ when forSome.isNotEmpty => (Signal.info, 'byCompany.some'),
-      {'inert': _?} => (Signal.warning, 'inert'),
-      _ => (Signal.none, 'notAllowed'),
-    };
-
-    return RecordRow(
-      title: _name(strings, one),
-      end: StateChip(said(word), signal),
-      lines: [
-        inLanguage(strings, one['description'], one['description_ar']),
-        if (forSome.isNotEmpty)
-          said('byCompany.only', {'companies': together(strings, forSome)})
-        else if (one['effective'] != true && one['inert'] != null)
-          strings.plural('permissions.inertWhy', needed.length, {
-            'names': together(strings, needed),
-          }),
-        // They may hold it themselves, and still not pass it on.
-        if (_isGivenHere && one['by_an_owner_only'] == true && !_mayGive(one)) said('byAnOwner'),
-        if (_isGivenHere)
-          inTurn([
+    final state = _stateOf(one);
+    final more = [
+      if (forSome.isNotEmpty)
+        said('byCompany.only', {'companies': together(strings, forSome)})
+      else if (!_isHeld(one) && one['inert'] != null)
+        strings.plural('permissions.inertWhy', needed.length, {'names': together(strings, needed)}),
+      // They may hold it themselves, and still not pass it on.
+      if (_isGivenHere && one['by_an_owner_only'] == true && !_mayGive(one)) said('byAnOwner'),
+      if (inTurn([
             if (one['sensitive'] == true) said('sensitive'),
-            if (_stateOf(one) case final state when state != 'inherit') said('state.$state'),
-            '${said('role.heading')}: ${_role(strings, one)}',
-            if (one['conflict'] == true) said('differs'),
-          ]),
-      ],
+            // The role is named where somebody decided otherwise. Everywhere else it is what decides.
+            if (_isGivenHere && state != 'inherit') ...[
+              said('state.$state'),
+              '${said('role.heading')}: ${_role(strings, one)}',
+              if (one['conflict'] == true) said('differs'),
+            ],
+          ])
+          case final words when words.isNotEmpty)
+        words,
+    ];
+
+    return EntryRow(
+      name: _name(strings, one),
+      about: inLanguage(strings, one['description'], one['description_ar']),
+      state: _isHeld(one)
+          ? null
+          : forSome.isNotEmpty
+          ? NewsMark(said('byCompany.some'), news: News.calm)
+          : one['inert'] != null
+          ? NewsMark(said('inert'), news: News.watch)
+          : null,
+      beneath: more.isEmpty ? null : Text(more.join('\n'), style: context.type.bodySmall),
       onTap: _isGivenHere ? () => _decide(context, one) : null,
+      goesOn: _isGivenHere,
     );
   }
 
@@ -204,7 +447,9 @@ class _Permissions extends StatelessWidget {
       context,
       FormSheet(
         title: _name(strings, one),
-        body: said('pendingBody'),
+        about: named('${user['name'] ?? ''}'),
+        body: inLanguage(strings, one['description'], one['description_ar']),
+        follows: said('pendingBody'),
         action: said('saveIdle'),
         held: {'state': now},
         asks: (_) => [
@@ -258,6 +503,7 @@ class _ForCompanies extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => AsyncSection<Json>(
+    called: Strings.of(context)('permissions.byCompany.title'),
     load: () => UserAdminRepository(auth.api).companyPermissions(idOf(person['id'])),
     builder: (context, answer) {
       final strings = Strings.of(context);
@@ -267,26 +513,42 @@ class _ForCompanies extends StatelessWidget {
       final others = (mapOf(answer['data'])['other_grants'] as num?)?.toInt() ?? 0;
       Future<void> done(Object _) => SectionedPage.refresh(context);
 
-      return Panel(
-        title: strings('permissions.byCompany.title'),
-        note: strings('permissions.byCompany.note'),
-        rows: [
-          if (over == grants.length) NothingYet(strings('permissions.byCompany.none')),
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: Space.two,
+        children: [
+          Headline(
+            strings('permissions.byCompany.title'),
+            about: strings('permissions.byCompany.note'),
+          ),
+          if (over == grants.length)
+            Text(strings('permissions.byCompany.none'), style: context.type.bodyMedium),
           for (final one in grants)
             if (!grantIsOver(one))
-              CompanyGrantRow(one, taking: takingBack(strings, auth, one, person), done: done),
-          if (others > 0) NothingYet(strings.plural('permissions.otherGrants', others)),
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: Space.two),
+                child: CompanyGrantRow(
+                  one,
+                  taking: takingBack(strings, auth, one, person),
+                  done: done,
+                ),
+              ),
+          if (others > 0)
+            Text(strings.plural('permissions.otherGrants', others), style: context.type.bodyMedium),
           if (over > 0)
-            FoldedPart(
-              title: strings.plural('legal.closing.people.over', over),
-              rows: true,
-              children: [
-                for (final one in grants)
-                  if (grantIsOver(one)) CompanyGrantRow(one),
-              ],
+            FoldRow(
+              name: strings.plural('legal.closing.people.over', over),
+              within: (context) => Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: Space.four,
+                children: [
+                  for (final one in grants)
+                    if (grantIsOver(one)) CompanyGrantRow(one),
+                ],
+              ),
             ),
+          if (offers.isNotEmpty) ActRow([_give(strings, offers)], done: done),
         ],
-        foot: offers.isEmpty ? null : ActRow([_give(strings, offers)], done: done),
       );
     },
   );
@@ -364,6 +626,7 @@ class _WhoDecides extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => AsyncSection<Json>(
+    called: Strings.of(context)('permissions.decides.title'),
     load: () => UserAdminRepository(auth.api).whoDecides(),
     builder: (context, answer) {
       final strings = Strings.of(context);
@@ -371,29 +634,80 @@ class _WhoDecides extends StatelessWidget {
       String all(Object? people) =>
           together(strings, [for (final one in rowsOf(people)) named(one['name'])]);
 
-      return Panel(
-        title: said('title'),
-        note: '${said('note')} ${said('owners', {'names': all(mapOf(answer['meta'])['owners'])})}',
-        most: 4,
-        rows: [
-          for (final permission in rowsOf(answer['data']))
-            RecordRow(
-              title:
-                  inLanguage(strings, permission['label'], permission['label_ar']) ??
-                  '${permission['key']}',
-              lines: switch (rowsOf(permission['people'])) {
-                [] => [said('nobody')],
-                final people => [
-                  for (final one in people)
-                    said('from.${one['source']}', {
-                      'name': named(one['name']),
-                      'companies': together(strings, _companiesHeld(strings, one)),
-                    }),
-                ],
-              },
+      final owners = said('owners', {'names': all(mapOf(answer['meta'])['owners'])});
+
+      // Of everybody and not of this person, so it is folded.
+      return RowPanel(
+        children: [
+          FoldRow(
+            name: said('title'),
+            about: said('note'),
+            within: (context) => Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(owners, style: context.type.bodyMedium),
+                for (final permission in rowsOf(answer['data']))
+                  RecordRow(
+                    title:
+                        inLanguage(strings, permission['label'], permission['label_ar']) ??
+                        '${permission['key']}',
+                    lines: switch (rowsOf(permission['people'])) {
+                      [] => [said('nobody')],
+                      final people => [
+                        for (final one in people)
+                          said('from.${one['source']}', {
+                            'name': named(one['name']),
+                            'companies': together(strings, _companiesHeld(strings, one)),
+                          }),
+                      ],
+                    },
+                  ),
+              ],
             ),
+          ),
         ],
       );
     },
+  );
+}
+
+/// One area on the black piece, a lamp for each of its permissions.
+class _AreaLine extends StatelessWidget {
+  const _AreaLine({
+    required this.name,
+    required this.share,
+    required this.lamps,
+    required this.onTap,
+  });
+
+  final String name;
+  final String share;
+  final List<Lamp> lamps;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    button: true,
+    child: InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(Corner.small),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: Space.two),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: Space.two,
+          children: [
+            Row(
+              spacing: Space.three,
+              children: [
+                Expanded(child: Text(name, style: context.type.titleSmall)),
+                Text(share, style: context.type.titleSmall),
+              ],
+            ),
+            Lamps(lamps),
+          ],
+        ),
+      ),
+    ),
   );
 }

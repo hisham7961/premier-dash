@@ -214,6 +214,13 @@ class _WentState extends State<_Went> {
                       style: FigureSize.lead.style(context),
                     ),
                     Quiet(word('ofAll', {'n': right + wrong + notRun})),
+                    if (wrong > 0 || notRun > 0)
+                      Quiet(
+                        together(strings, [
+                          if (wrong > 0) '${word('wrong')}: $wrong',
+                          if (notRun > 0) '${word('notRun')}: $notRun',
+                        ]),
+                      ),
                     newsMark(strings, 'verdict', one['verdict']),
                     if (one['ran_out'] == true && one['holds_until'] != null)
                       WarnLine(word('ranOut', {'day': dayOf(context, one['holds_until'])})),
@@ -447,7 +454,9 @@ class _Looked extends StatelessWidget {
         for (final point in wrong)
           _Beside(wordOf(strings, point['what']) ?? '', expected: expected(point), got: got(point)),
         // What came as it was expected is said once.
-        if (right.isNotEmpty)
+        if (right.isNotEmpty) ...[
+          // Beside something that was wrong it has to be said which of them were not.
+          if (wrong.isNotEmpty) NewsMark(word('isRight'), news: News.good),
           Pairs([
             for (final point in right)
               (
@@ -457,6 +466,7 @@ class _Looked extends StatelessWidget {
                     : '${word('expected')}: ${expected(point)}\n${word('got')}: ${got(point)}',
               ),
           ]),
+        ],
         if (reckoning.isNotEmpty)
           Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,

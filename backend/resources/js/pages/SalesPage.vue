@@ -146,7 +146,7 @@ const oldest = computed(() => {
 const waiting = computed(() => [
     counts.of('invoice') > 0 ? { key: 'invoice', count: counts.of('invoice'), kind: t('orders.toInvoice'), figure: { metric: { state: 'ok', value: counts.of('invoice') }, kind: 'count' }, note: t('sales.waitsAnyDay'), to: TO_INVOICE } : null,
     counts.of('late') > 0 ? { key: 'late', count: counts.of('late'), hue: 'coral', kind: t('sales.lateGoods'), figure: { metric: { state: 'ok', value: counts.of('late') }, kind: 'count' }, note: t('sales.waitsAnyDay'), to: LATE } : null,
-    hasQuoted.value ? { key: 'quoted', count: Number(quoted.value.meta?.records ?? 0), hue: 'orchid', kind: t('sales.open_quotations'), figure: { metric: quoted.value }, title: quoted.value.meta?.records ? tn('sales.quotations', quoted.value.meta.records, { n: formatNumber(quoted.value.meta.records, { locale: locale.value }) }) : null, to: '/orders?state=draft' } : null,
+    hasQuoted.value ? { key: 'quoted', count: Number(quoted.value.meta?.records ?? 0), hue: 'orchid', kind: t('sales.open_quotations'), figure: { metric: quoted.value }, title: quoted.value.meta?.records ? tn('sales.quotations', quoted.value.meta.records, { n: formatNumber(quoted.value.meta.records, { locale: locale.value }) }) : null, note: t('orders.openQuotes'), press: t('orders.showDrafts'), to: '/orders?state=draft' } : null,
 ].filter(Boolean));
 
 /** Something stands beside the lead: what waits, that nothing does, or what each day of the week carries. */
@@ -223,7 +223,7 @@ watch(() => filters.query, loadAll, { deep: true });
                                 <strong><bdi>{{ oldest.name }}</bdi><FigureText :value="oldest.value" :currency="oldest.currency" :decimals="oldest.decimals" /></strong>
                             </OpenableLink>
                         </template>
-                        <template #acts="{ item }"><OpenableLink class="waits__act" :to="item.to">{{ t('sales.openThem') }}</OpenableLink></template>
+                        <template #acts="{ item }"><OpenableLink class="waits__act" :to="item.to">{{ item.press ?? t('sales.openThem') }}</OpenableLink></template>
                     </NeedsYou>
                 </template>
                 <template v-if="isBeside" #others>
@@ -231,6 +231,8 @@ watch(() => filters.query, loadAll, { deep: true });
                     <Tile v-for="one in waiting.slice(1)" :key="one.key" :title="one.kind" :hue="one.hue" :to="one.to">
                         <p class="also__figure big"><FigureText :metric="one.figure.metric" :kind="one.figure.kind ?? 'money'" /></p>
                         <p v-if="one.title ?? one.note" class="also__says">{{ one.title ?? one.note }}</p>
+                        <!-- The figure holds those that were sent as well; what it opens lists the drafts alone. -->
+                        <p v-if="one.press" class="also__says">{{ one.press }}</p>
                         <DotCount v-if="one.count" class="also__dots" large :count="one.count" :lines="9" />
                     </Tile>
                 </template>

@@ -35,7 +35,7 @@ import 'package:premier_dashboard/core/secure_store.dart';
 import 'package:premier_dashboard/l10n/strings.dart';
 import 'package:premier_dashboard/state/app_state.dart';
 import 'package:premier_dashboard/theme/app_theme.dart';
-import 'package:premier_dashboard/ui/kit/kit.dart' show Shape;
+import 'package:premier_dashboard/ui/kit/kit.dart' show Act, ChoiceRow, Shape;
 import 'package:premier_dashboard/ui/kit/signs.dart';
 import 'package:premier_dashboard/ui/screens/dashboards_screen.dart';
 import 'package:premier_dashboard/ui/screens/data_quality_screen.dart';
@@ -474,6 +474,10 @@ void main() {
         findsOneWidget,
         reason: 'the refusal is printed in words, not left as an absence to notice',
       );
+      await tester.ensureVisible(find.text('Why there is no quality score'));
+      await tester.pump();
+      await tester.tap(find.text('Why there is no quality score'));
+      await settle(tester);
       expect(find.textContaining('No quality percentage is published'), findsOneWidget);
     });
 
@@ -495,6 +499,8 @@ void main() {
       expect(find.text('By severity, across confirmed and warnings'), findsOneWidget);
       expect(find.text('Critical ${_n('2')}'), findsOneWidget);
       expect(find.text('Low ${_n('12')}'), findsOneWidget);
+      // Over the rows the grade is said once, with how many of them have it.
+      expect(find.text('Critical ${_n('1')}'), findsOneWidget);
     });
 
     testWidgets('each row carries its severity and what is wrong, without being opened', (
@@ -509,17 +515,18 @@ void main() {
         findsOneWidget,
       );
 
-      // The paragraph, the evidence and the remediation are behind the one tap.
+      // What to do about the gravest stands with it; the paragraph and the evidence are behind the one tap.
+      expect(find.text('What to do about it'), findsOneWidget);
       expect(find.textContaining('An amount with no currency is not a sum of money'), findsNothing);
-      expect(find.text('What to do about it'), findsNothing);
+      expect(find.text('Table'), findsNothing);
     });
 
     testWidgets('opens one finding to its detail, evidence and remediation', (tester) async {
       await open(tester);
 
-      await tester.tap(
-        find.textContaining('inventory_balances holds 2 records with no currency at all'),
-      );
+      await tester.ensureVisible(find.text('Read it in full'));
+      await tester.pump();
+      await tester.tap(find.text('Read it in full'));
       await settle(tester);
 
       expect(
@@ -532,7 +539,7 @@ void main() {
       expect(find.text('Records'), findsWidgets);
       // And the figures the condition makes wrong, §29's names where there is one.
       expect(find.text('Affects'), findsOneWidget);
-      expect(find.text('Cost of sales (orders)'), findsWidgets);
+      expect(find.textContaining('Cost of sales (orders)'), findsWidgets);
     });
 
     testWidgets('names the figures it spoils as every other page does, and never by an id', (
@@ -550,10 +557,13 @@ void main() {
         },
       ];
       await open(tester, locale: 'ar', report: report);
-      await tester.tap(find.textContaining('يحوي inventory_balances'));
+      await tester.ensureVisible(find.text('اقرأها كاملة'));
+      await tester.pump();
+      await tester.tap(find.text('اقرأها كاملة'));
       await settle(tester);
 
-      expect(find.text('الإيراد (حسب أوامر البيع)'), findsOneWidget);
+      // Among the figures that are spoilt, and with the finding itself.
+      expect(find.text('الإيراد (حسب أوامر البيع)'), findsNWidgets(2));
       expect(find.text('revenue'), findsNothing);
       expect(find.text('of_an_older_release'), findsNothing);
     });
@@ -565,7 +575,8 @@ void main() {
       // hold nothing in — and a reader comparing two companies' figures needs to know which
       // companies these conditions were evaluated over.
       expect(find.textContaining('Cedarline Medical Supplies'), findsWidgets);
-      expect(find.textContaining('Connections: Primary'), findsWidgets);
+      expect(find.text('Connections'), findsOneWidget);
+      expect(find.text('Primary'), findsWidgets);
     });
 
     testWidgets('says as of when every record was gone through, and has it done again', (
@@ -585,15 +596,13 @@ void main() {
 
       worked['being_worked_out'] = true;
       await tester.ensureVisible(find.text('Check again now'));
+      await tester.pump();
       await tester.tap(find.text('Check again now'));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 200));
       expect(client.asked.where((url) => url.path.endsWith('/data-quality/again')), hasLength(1));
       expect(find.textContaining('Being checked now.'), findsOneWidget);
-      expect(
-        tester.widget<TextButton>(find.widgetWithText(TextButton, 'Check again now')).onPressed,
-        isNull,
-      );
+      expect(tester.widget<Act>(find.widgetWithText(Act, 'Check again now')).onPressed, isNull);
 
       worked['being_worked_out'] = false;
       worked['changed_since'] = false;
@@ -613,47 +622,60 @@ void main() {
     });
   });
 
-  group('the filter sheet', () {
+  /// One of the four heaps, as it is heard.
+  Future<void> heap(WidgetTester tester, String says) async {
+    final found = find.bySemanticsLabel(says);
+    await tester.ensureVisible(found);
+    await tester.pump();
+    await tester.tap(found);
+    await settle(tester);
+  }
+
+  /// One of the sheet of grades.
+  Future<void> grade(WidgetTester tester, String says) async {
+    await tester.ensureVisible(find.text('Any severity'));
+    await tester.pump();
+    await tester.tap(find.text('Any severity'));
+    await settle(tester);
+    await tester.tap(find.widgetWithText(ChoiceRow, says));
+    await settle(tester);
+  }
+
+  group('what the list is narrowed by', () {
     testWidgets('moves between the four groups and keeps them apart', (tester) async {
       await open(tester);
 
-      expect(find.text('${_n('Confirmed')} ${_n('5')}'), findsOneWidget);
-
-      await tester.tap(find.byTooltip('Which conditions to show'));
-      await settle(tester);
-
-      // Every group is offered with its own count, including the one that is a question
+      // Every group is in sight with its own count, including the one that is a question
       // nothing could answer.
-      expect(find.widgetWithText(ChoiceChip, 'Unknown ${_n('2')}'), findsOneWidget);
-      expect(find.widgetWithText(ChoiceChip, 'Healthy ${_n('15')}'), findsOneWidget);
+      for (final says in ['Confirmed: 5', 'Unknown: 2', 'Healthy: 15']) {
+        expect(find.bySemanticsLabel(says), findsOneWidget, reason: says);
+      }
 
-      await tester.tap(find.widgetWithText(ChoiceChip, 'Unknown ${_n('2')}'));
-      await tester.tap(find.text('Show these'));
-      await settle(tester);
-
-      expect(find.text('${_n('Unknown')} ${_n('2')}'), findsOneWidget);
+      await heap(tester, 'Unknown: 2');
       expect(
         find.textContaining('Synchronisation completeness could not be checked'),
         findsOneWidget,
       );
       // And the confirmed faults are gone with the group they belong to: the four states are
-      // four claims, never one list.
-      expect(find.textContaining('holds 2 records with no currency at all'), findsNothing);
+      // four claims, never one list. What is left of them is the gravest, over the list.
+      expect(find.textContaining('holds 2 records with no currency at all'), findsOneWidget);
+      expect(find.text('High ${_n('1')}'), findsOneWidget, reason: 'over which both are counted');
     });
 
     testWidgets('narrows by severity without asking the server again', (tester) async {
       final client = await open(tester);
       final before = client.asked.where((uri) => uri.path.endsWith('/admin/data-quality')).length;
 
-      await tester.tap(find.byTooltip('Which conditions to show'));
-      await settle(tester);
-      await tester.tap(find.widgetWithText(ChoiceChip, 'Critical'));
-      await tester.tap(find.text('Show these'));
-      await settle(tester);
+      await grade(tester, 'Critical');
 
-      // Two of the five confirmed findings are critical: the selection says both numbers, so
+      // Two of the five confirmed findings are critical: both numbers stay in sight, so
       // a filtered list is never read as the whole of it.
-      expect(find.text('${_n('Confirmed')}, ${_n('Critical')} ${_n('2/5')}'), findsOneWidget);
+      expect(find.bySemanticsLabel('Confirmed: 5'), findsOneWidget);
+      expect(
+        find.text('Critical ${_n('2')}'),
+        findsNWidgets(2),
+        reason: 'over the rows, and among all that were graded',
+      );
       expect(
         client.asked.where((uri) => uri.path.endsWith('/admin/data-quality')).length,
         before,
@@ -661,19 +683,152 @@ void main() {
       );
     });
 
-    testWidgets('warns before a severity empties a group that carries none', (tester) async {
+    testWidgets('offers no severity for a group that carries none, and lets go of the chosen', (
+      tester,
+    ) async {
       await open(tester);
+      await grade(tester, 'Critical');
+      await heap(tester, 'Unknown: 2');
 
-      await tester.tap(find.byTooltip('Which conditions to show'));
-      await settle(tester);
-      await tester.tap(find.widgetWithText(ChoiceChip, 'Unknown ${_n('2')}'));
-      await tester.tap(find.widgetWithText(ChoiceChip, 'Critical'));
-      await settle(tester);
-
+      expect(find.text('Any severity'), findsNothing);
       expect(
-        find.textContaining('An unknown or a healthy check carries no severity'),
+        find.textContaining('Synchronisation completeness could not be checked'),
         findsOneWidget,
+        reason: 'a severity would have emptied the group',
       );
+
+      await heap(tester, 'Confirmed: 5');
+      expect(find.text('Any severity'), findsOneWidget);
+    });
+
+    testWidgets('leaves only what spoils the figure that is pressed, and lets go of it again', (
+      tester,
+    ) async {
+      final report = _withEvidence(const {});
+      final data = report['data'] as Map<String, dynamic>;
+      final first = (data['confirmed'] as List).first as Map<String, dynamic>;
+      Map<String, dynamic> spoiling(String title, String key, String name) => {
+        ...first,
+        'check': title,
+        'title': {'en': title, 'ar': title},
+        'affected_figures': [
+          {'key': key, 'name': name, 'name_ar': name},
+        ],
+      };
+      data['confirmed'] = [
+        spoiling('The gravest', 'revenue', 'Revenue (orders)'),
+        spoiling('The second', 'stock', 'Stock on hand'),
+        spoiling('The third', 'revenue', 'Revenue (orders)'),
+      ];
+      await open(tester, report: report);
+      expect(find.text('spoil 2 figures'), findsOneWidget);
+      expect(find.text('The gravest'), findsOneWidget, reason: 'it is not said twice');
+
+      await tester.tap(find.text('Stock on hand'));
+      await settle(tester);
+      expect(find.text('The second'), findsOneWidget);
+      expect(find.text('The third'), findsNothing);
+
+      await tester.ensureVisible(find.bySemanticsLabel(RegExp('^Stock on hand: ')));
+      await tester.pump();
+      await tester.tap(find.bySemanticsLabel(RegExp('^Stock on hand: ')));
+      await settle(tester);
+      expect(find.text('The third'), findsOneWidget);
+    });
+
+    testWidgets('one cause found many times is one row that says of how many, each by its name', (
+      tester,
+    ) async {
+      final report = _withEvidence(const {});
+      final data = report['data'] as Map<String, dynamic>;
+      final first = (data['confirmed'] as List).first as Map<String, dynamic>;
+      Map<String, dynamic> behind(String name) => {
+        ...first,
+        'check': 'stale_records',
+        'title': {'en': '$name: behind, last read 11 hours ago', 'ar': '$name: متأخرة'},
+        'detail': {'en': '$name is read every 10 minutes.', 'ar': name},
+      };
+      data['confirmed'] = [
+        first,
+        for (final name in ['Orders', 'Invoices', 'Payments']) behind(name),
+      ];
+      await open(tester, report: report);
+
+      final row = find.textContaining('sets of data: behind, last read 11 hours ago');
+      expect(row, findsOneWidget);
+      expect(find.text('Invoices'), findsNothing);
+      await tester.ensureVisible(row);
+      await tester.pump();
+      await tester.tap(row);
+      await settle(tester);
+      for (final name in ['Orders', 'Invoices', 'Payments']) {
+        expect(find.text(name), findsOneWidget);
+      }
+      await tester.ensureVisible(find.text('Invoices'));
+      await tester.pump();
+      await tester.tap(find.text('Invoices'));
+      await settle(tester);
+      expect(find.text('Invoices is read every 10 minutes.'), findsOneWidget);
+    });
+
+    testWidgets('as many as one row joins are reached under it, each by its own press', (
+      tester,
+    ) async {
+      final report = _withEvidence(const {});
+      final data = report['data'] as Map<String, dynamic>;
+      final first = (data['confirmed'] as List).first as Map<String, dynamic>;
+      data['confirmed'] = [
+        first,
+        for (var n = 1; n <= 32; n++)
+          {
+            ...first,
+            'check': 'stale_records',
+            'title': {'en': 'Set $n: behind', 'ar': 'Set $n: behind'},
+            'detail': {'en': 'Set $n is read every 10 minutes.', 'ar': '$n'},
+          },
+      ];
+      await open(tester, report: report);
+
+      final row = find.textContaining('sets of data: behind');
+      await tester.ensureVisible(row);
+      await tester.pump();
+      await tester.tap(row);
+      await settle(tester);
+      for (var n = 1; n <= 32; n++) {
+        final one = find.text('Set $n');
+        await tester.ensureVisible(one);
+        await tester.pump();
+        await tester.tap(one);
+        await settle(tester);
+        expect(find.text('Set $n is read every 10 minutes.'), findsOneWidget);
+      }
+    });
+
+    testWidgets('the gravest of several leads to no page where each has a page of its own', (
+      tester,
+    ) async {
+      final report = _withEvidence(const {});
+      final data = report['data'] as Map<String, dynamic>;
+      final first = (data['confirmed'] as List).first as Map<String, dynamic>;
+      data['confirmed'] = [
+        for (final n in [1, 2, 3])
+          {
+            ...first,
+            'check': 'legal_readiness',
+            'title': {'en': 'Company $n: facts are missing', 'ar': '$n: ينقص'},
+            'link': '/legal/entities/$n',
+          },
+      ];
+      await open(tester, report: report);
+      expect(find.text('Open the page it is put right on'), findsNothing);
+
+      await tester.tap(find.text('Read it in full'));
+      await settle(tester);
+      await tester.ensureVisible(find.text('Company 2'));
+      await tester.pump();
+      await tester.tap(find.text('Company 2'));
+      await settle(tester);
+      expect(find.text('Open the page it is put right on'), findsOneWidget);
     });
   });
 
@@ -955,7 +1110,9 @@ void main() {
         }),
       );
 
-      await tester.tap(find.textContaining('يحوي inventory_balances'));
+      await tester.ensureVisible(find.text('اقرأها كاملة'));
+      await tester.pump();
+      await tester.tap(find.text('اقرأها كاملة'));
       await settle(tester);
 
       // The two keys the captured report carries most often, and the one it carries most of
@@ -995,7 +1152,9 @@ void main() {
       found['dataset'] = 'tax_figures';
       await open(tester, locale: 'ar', report: report);
 
-      await tester.tap(find.textContaining('يحوي inventory_balances'));
+      await tester.ensureVisible(find.text('اقرأها كاملة'));
+      await tester.pump();
+      await tester.tap(find.text('اقرأها كاملة'));
       await settle(tester);
 
       for (final name in ['في الدفاتر', 'وفق القواعد المعتمدة', 'الفرق', 'الفترات المختلفة']) {
@@ -1015,7 +1174,7 @@ void main() {
 
       expect(find.text('جودة البيانات'), findsWidgets);
       expect(find.text('حالات تحتاج انتباهاً'), findsOneWidget);
-      expect(find.text('${_n('مؤكدة')} ${_n('5')}'), findsOneWidget);
+      expect(find.bySemanticsLabel('مؤكدة: 5'), findsOneWidget);
       expect(
         Directionality.of(tester.element(find.text('حالات تحتاج انتباهاً'))),
         TextDirection.rtl,
@@ -1023,6 +1182,10 @@ void main() {
 
       await scrollTo(tester, find.text('لماذا لا توجد درجة جودة'));
       expect(find.text('لماذا لا توجد درجة جودة'), findsOneWidget);
+      await tester.ensureVisible(find.text('لماذا لا توجد درجة جودة'));
+      await tester.pump();
+      await tester.tap(find.text('لماذا لا توجد درجة جودة'));
+      await settle(tester);
       expect(find.textContaining('لا تُنشَر نسبة جودة'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });

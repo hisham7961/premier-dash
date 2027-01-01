@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { calledBy, directionOf, endsItsWay, runs } from './bilingual.js';
+import { calledBy, directionOf, drawsIn, endsItsWay, inOneLine, runs } from './bilingual.js';
 
 test('a line of ours runs as its reader reads, whichever name it begins with or holds', () => {
     assert.equal(directionOf('old.cedarline.example: لم يستجب الموقع عند 11 ديسمبر', 'ar'), 'rtl');
@@ -38,4 +38,16 @@ test('a Latin name keeps the mark it ends with, where only its text can be given
     assert.equal(endsItsWay('شركة Example W.L.L.'), 'شركة Example W.L.L.');
     assert.equal(endsItsWay('120.'), '120.');
     assert.equal(endsItsWay(null), null);
+});
+
+test('a figure after a name of the other script stays behind it, in a sentence and in a line', () => {
+    assert.equal(drawsIn('Example Owner', '10 ديسمبر 2026', 'ar'), true);
+    assert.equal(drawsIn('Example W.L.L.', '\u206810 ديسمبر\u2069', 'ar'), true);
+    assert.equal(drawsIn('خط الأرز', '10 Dec 2026', 'en'), true);
+    assert.equal(drawsIn('خط الأرز', '10 ديسمبر', 'ar'), false);
+    assert.equal(drawsIn('Example Owner', 'ديسمبر', 'ar'), false);
+    assert.equal(drawsIn('\u2068Example Owner\u2069', '10 ديسمبر', 'ar'), false);
+    assert.equal(drawsIn(null, undefined, 'ar'), false);
+    assert.equal(inOneLine(['كتبها Example', '10 ديسمبر'], 'ar'), 'كتبها Example\u200f، 10 ديسمبر');
+    assert.equal(inOneLine(['Written by Example', null, '10 Dec'], 'en'), 'Written by Example, 10 Dec');
 });

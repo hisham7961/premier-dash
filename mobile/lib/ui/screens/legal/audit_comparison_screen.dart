@@ -11,21 +11,18 @@ import '../../../core/formats.dart';
 import '../../../l10n/strings.dart';
 import '../../../models/audit.dart';
 import '../../../models/json.dart';
-import '../../../models/metric.dart';
-import '../../../theme/app_theme.dart';
-import '../../widgets/choice_menu.dart';
-import '../../widgets/figures.dart';
-import '../../widgets/metrics.dart';
+import '../../../models/papers.dart' show amidLine, amidLines;
+import '../../kit/kit.dart';
 import '../../widgets/primitives.dart';
+
+import 'act_sheet.dart' show showSheet;
+import 'area_pieces.dart' show gripped;
 import 'audit_duties_screen.dart';
 import 'audit_period_finding.dart';
 import 'audit_pieces.dart';
-import '../../kit/sheet.dart' show openBareSheet;
 
-/// What was compared and how long its periods are, when the entity was formed, and the first record
-/// held of it.
+/// How long its periods are, when the entity was formed, and the first record held of it: how far back anybody can compare.
 List<String> _basis(Strings strings, Formats formats, AuditRow run) => [
-  strings('legal.audit.law.subject.${run['subject']}'),
   strings('legal.audit.law.by.${run['period_frequency']}'),
   run['formation_on_record'] == null
       ? strings('legal.audit.law.noFormation')
@@ -39,15 +36,21 @@ List<String> _basis(Strings strings, Formats formats, AuditRow run) => [
         }),
 ];
 
-/// What could not be compared leads where there is any, and then what every period is held against.
-String _answered(Strings strings, AuditRow counts) =>
-    [?notComparedLine(strings, counts), strings('legal.audit.law.leadNote')].join(' ');
+String _subjectOf(Strings strings, AuditRow run) =>
+    strings('legal.audit.law.subject.${run['subject']}');
 
 String? _range(Formats formats, AuditRow run) {
   final scope = mapOf(run['scope']);
 
   return formats.range('${scope['from']}', '${scope['to']}');
 }
+
+/// What a period of a comparison is called in the key of its drawing.
+Map<PeriodIs, String> _periodNames(Strings strings) => {
+  PeriodIs.compared: strings('legal.audit.law.compared'),
+  PeriodIs.notCompared: strings('legal.audit.law.notCompared'),
+  PeriodIs.waits: strings('legal.audit.col.notReached'),
+};
 
 /// The comparisons that were made, the latest leading.
 class AuditComparisons extends StatelessWidget {
@@ -57,13 +60,7 @@ class AuditComparisons extends StatelessWidget {
   final Map<String, dynamic> answer;
 
   Future<void> _compare(BuildContext context) async {
-    final begun = await openBareSheet<int>(
-      context: context,
-      showDragHandle: true,
-      isScrollControlled: true,
-      useSafeArea: true,
-      builder: (_) => _StartSheet(books: books),
-    );
+    final begun = await showSheet<int>(context, _StartSheet(books: books));
     if (begun != null && context.mounted) _open(context, begun, going: true);
   }
 
@@ -77,83 +74,206 @@ class AuditComparisons extends StatelessWidget {
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
     final formats = formatsOf(context);
-    final theme = Theme.of(context);
     final meta = mapOf(answer['meta']);
     final runs = rowsOf(answer['data']);
     final latest = runs.firstOrNull;
+    final mayRun = mapOf(meta['may'])['run'] == true;
+
+    if (latest == null) {
+      return Tile(
+        rank: Rank.lead,
+        child: Builder(
+          builder: (context) => Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: Space.four,
+            children: [
+              Blank(
+                title: strings('legal.audit.law.never'),
+                body: strings('legal.audit.law.neverBody'),
+                sign: Signs.paper,
+                act: mayRun
+                    ? Act(
+                        strings('legal.audit.law.compare'),
+                        kind: ActKind.main,
+                        onPressed: () => _compare(context),
+                      )
+                    : null,
+              ),
+              const AuditStanding(),
+            ],
+          ),
+        ),
+      );
+    }
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: Space.two,
-      children: [
-        AuditLead(
-          label: strings('legal.audit.law.lead'),
-          count: countOf(mapOf(latest?['period_counts'])['examined']),
-          statement: latest == null ? strings('legal.audit.law.never') : null,
-          said: latest == null
-              ? strings('legal.audit.law.neverBody')
-              : _answered(strings, mapOf(latest['period_counts'])),
-          days: latest == null ? null : _range(formats, latest),
-          lines: latest == null ? const [] : _basis(strings, formats, latest),
-          actions: [
-            if (mapOf(meta['may'])['run'] == true)
-              AuditButton(
-                strings('legal.audit.law.compare'),
-                primary: latest == null,
-                onPressed: () => _compare(context),
-              ),
-          ],
-        ),
-        const AuditStanding(),
-        if (runs.isNotEmpty)
-          AuditList(
-            title: strings('legal.audit.law.runs'),
-            rows: [
-              for (final run in runs)
-                AuditRowTile(
-                  title: strings('legal.audit.law.subject.${run['subject']}'),
-                  onTap: () => _open(context, countOf(run['id'])),
-                  children: [
-                    Text(_range(formats, run) ?? '', style: theme.textTheme.bodySmall),
-                    Text(
-                      strings('legal.audit.law.by.${run['period_frequency']}'),
-                      style: theme.textTheme.bodySmall,
-                    ),
-                    for (final (label, count) in [
-                      ('law.compared', 'examined'),
-                      ('law.notCompared', 'not_checked'),
-                      ('col.notReached', 'not_attempted'),
-                    ])
-                      if (count == 'examined' || countOf(mapOf(run['period_counts'])[count]) > 0)
-                        Counted(
-                          strings('legal.audit.$label'),
-                          formats.count(countOf(mapOf(run['period_counts'])[count])),
-                        ),
-                    Counted(strings('legal.audit.law.opened'), formats.date('${run['opened_at']}')),
-                  ],
-                ),
+      children: gripped(
+        context,
+        above: (grip) =>
+            _LatestLead(latest, grip: grip, onOpen: () => _open(context, countOf(latest['id']))),
+        below: (grip) =>
+            _RunRows(runs, grip: grip, onOpen: (run) => _open(context, countOf(run['id']))),
+        beneath: [
+          HowLookedAt(
+            days: _range(formats, latest),
+            lines: [..._basis(strings, formats, latest), strings('legal.audit.law.leadNote')],
+            about: _about(strings, meta),
+            acts: [
+              if (mayRun)
+                AuditButton(strings('legal.audit.law.compare'), onPressed: () => _compare(context)),
             ],
           ),
-        AuditNotes([_about(context, strings, meta)]),
-      ],
+        ],
+      ),
     );
   }
 }
 
-Widget _about(
-  BuildContext context,
-  Strings strings,
-  Map<String, dynamic> meta, {
-  bool ofDuties = false,
-}) => AuditNote(
-  title: strings('legal.audit.about'),
-  children: paragraphs(context, [
-    if (ofDuties) strings('legal.audit.law.countsAsShown'),
-    wordsOf(strings, meta, 'law_in_force_note'),
-    wordsOf(strings, meta, 'not_an_audit_opinion'),
-    wordsOf(strings, meta, 'source_is_read_only'),
-  ]),
-);
+List<String?> _about(Strings strings, Map<String, dynamic> meta, {bool ofDuties = false}) => [
+  if (ofDuties) strings('legal.audit.law.countsAsShown'),
+  wordsOf(strings, meta, 'law_in_force_note'),
+  wordsOf(strings, meta, 'not_an_audit_opinion'),
+  wordsOf(strings, meta, 'source_is_read_only'),
+];
+
+/// The latest comparison: how many periods it reached an answer for, a block for each of them, and why the others have none.
+class _LatestLead extends StatelessWidget {
+  const _LatestLead(this.run, {required this.onOpen, this.grip});
+
+  final AuditRow run;
+  final VoidCallback onOpen;
+  final Cuts? grip;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+    final formats = formatsOf(context);
+    final counts = mapOf(run['period_counts']);
+
+    return Tile(
+      title: strings('legal.audit.law.lead'),
+      rank: Rank.lead,
+      grip: grip,
+      onOpen: (_) => onOpen(),
+      openSays: _subjectOf(strings, run),
+      child: Builder(
+        builder: (context) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: Space.three,
+          children: [
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: Text(
+                formats.count(countOf(counts['examined'])),
+                style: FigureSize.lead.style(context),
+              ),
+            ),
+            _Blocks(counts),
+            AboveGrip(
+              grip,
+              child: switch (notComparedLine(strings, counts)) {
+                null => null,
+                final why => ProseText(why, style: context.type.bodyMedium),
+              },
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// The periods of a comparison of which only the counts are known: compared, not compared, still to come.
+class _Blocks extends StatelessWidget {
+  const _Blocks(this.counts);
+
+  final AuditRow counts;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+    final names = _periodNames(strings);
+    final each = {
+      PeriodIs.compared: countOf(counts['examined']),
+      PeriodIs.notCompared: countOf(counts['not_checked']),
+      PeriodIs.waits: countOf(counts['not_attempted']),
+    };
+
+    return InHue(
+      (hues) => hues.sky,
+      child: PastPeriods(
+        [
+          for (final MapEntry(key: how, value: count) in each.entries)
+            for (var n = 0; n < count; n++) PastPeriod('', how),
+        ],
+        says: [
+          for (final MapEntry(key: how, value: count) in each.entries)
+            if (count > 0) '${names[how]} ${formatsOf(context).count(count)}',
+        ].join(strings.isArabic ? '، ' : ', '),
+        names: names,
+      ),
+    );
+  }
+}
+
+/// Every comparison that was made, the latest first. What the lead has drawn of the latest is not counted here again.
+class _RunRows extends StatelessWidget {
+  const _RunRows(this.runs, {required this.onOpen, this.grip});
+
+  final List<AuditRow> runs;
+  final void Function(AuditRow run) onOpen;
+  final Cuts? grip;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+    final formats = formatsOf(context);
+    String counted(AuditRow run) => amidLines([
+      for (final (label, count) in [
+        ('law.compared', 'examined'),
+        ('law.notCompared', 'not_checked'),
+        ('col.notReached', 'not_attempted'),
+      ])
+        if (countOf(mapOf(run['period_counts'])[count]) case final many
+            when many > 0 || count == 'examined')
+          '${strings('legal.audit.$label')} ${isolated(formats.count(many))}',
+    ]).join(strings.isArabic ? '، ' : ', ');
+
+    return Tile(
+      grip: grip,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: Space.one,
+        children: [
+          BesideGrip(grip, child: Headline(strings('legal.audit.law.runs'))),
+          for (final run in runs)
+            EntryRow(
+              name: _subjectOf(strings, run),
+              about: [
+                _range(formats, run) ?? '',
+                amidLine(strings('legal.audit.law.by.${run['period_frequency']}')),
+              ].join(strings.isArabic ? '، ' : ', '),
+              beneath: Padding(
+                padding: const EdgeInsets.only(top: Space.one),
+                child: ProseText(
+                  amidLines([
+                    if (run != runs.first) counted(run),
+                    '${strings('legal.audit.law.opened')} '
+                        '${isolated(formats.date(formats.dayOn(run['opened_at'])))}',
+                  ]).join(strings.isArabic ? '، ' : ', '),
+                  style: context.type.bodySmall,
+                ),
+              ),
+              goesOn: true,
+              onTap: () => onOpen(run),
+            ),
+        ],
+      ),
+    );
+  }
+}
 
 /// What to compare with the rules of its own time, and over which past periods.
 class _StartSheet extends StatefulWidget {
@@ -171,6 +291,9 @@ class _StartSheetState extends State<_StartSheet> with Acts {
   String? _from;
   String _to = Formats.apiDate(DateTime.now());
 
+  /// From a day that is asked for, and not from the day the entity was formed.
+  bool _isFromDay = false;
+
   Future<void> _begin() async {
     int? made;
     await act(() async {
@@ -178,7 +301,7 @@ class _StartSheetState extends State<_StartSheet> with Acts {
         subject: _subject,
         frequency: lengthsFor(_subject).isEmpty ? null : _frequency,
         to: _to,
-        from: _from,
+        from: _isFromDay ? _from : null,
       );
       made = countOf(mapOf(answer['data'])['id']);
     });
@@ -189,45 +312,64 @@ class _StartSheetState extends State<_StartSheet> with Acts {
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
     final lengths = lengthsFor(_subject);
+    Widget named(String name, List<Widget> choices) => Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: Space.two,
+      children: [
+        Text(name, style: context.type.titleSmall),
+        ...choices,
+      ],
+    );
 
     return ActSheet(
       title: strings('legal.audit.law.compare'),
-      body: strings('legal.audit.law.compareBody'),
+      follows: strings('legal.audit.law.compareBody'),
       action: strings('legal.audit.law.compare'),
       busy: busy,
       refusals: refusals,
-      onDone: _begin,
+      onDone: _isFromDay && _from == null ? null : _begin,
       children: [
-        ChoiceMenu<String>(
-          value: _subject,
-          label: strings('legal.audit.law.what'),
-          choices: [
-            for (final subject in comparedSubjects)
-              (subject, strings('legal.audit.law.subject.$subject')),
-          ],
-          onChanged: (subject) => setState(() => _subject = subject ?? _subject),
-        ),
-        if (goesOnAlone(_subject))
-          ProseText(
-            strings('legal.audit.law.goesOnAlone'),
-            style: Theme.of(context).textTheme.bodySmall,
-          ),
+        named(strings('legal.audit.law.what'), [
+          for (final subject in comparedSubjects)
+            ChoiceRow(
+              strings('legal.audit.law.subject.$subject'),
+              // Said under the one that is chosen: it goes on without this page.
+              about: subject == _subject && goesOnAlone(subject)
+                  ? strings('legal.audit.law.goesOnAlone')
+                  : null,
+              isChosen: subject == _subject,
+              onTap: () => setState(() => _subject = subject),
+            ),
+        ]),
         if (lengths.isNotEmpty)
-          ChoiceMenu<String>(
-            value: _frequency,
-            label: strings('legal.audit.law.frequency'),
-            choices: [
-              for (final length in lengths) (length, strings('legal.audit.law.by.$length')),
-            ],
-            onChanged: (length) => setState(() => _frequency = length ?? _frequency),
+          named(strings('legal.audit.law.frequency'), [
+            for (final length in lengths)
+              ChoiceRow(
+                strings('legal.audit.law.by.$length'),
+                isChosen: _frequency == length,
+                onTap: () => setState(() => _frequency = length),
+              ),
+          ]),
+        named(strings('legal.audit.law.from'), [
+          ChoiceRow(
+            strings('legal.audit.law.fromFormed'),
+            isChosen: !_isFromDay,
+            onTap: () => setState(() => _isFromDay = false),
           ),
-        DayField(
-          label: strings('legal.audit.law.from'),
-          value: _from,
-          hint: strings('legal.audit.law.fromHint'),
-          to: todayHere(),
-          onChanged: (day) => setState(() => _from = day),
-        ),
+          ChoiceRow(
+            strings('legal.audit.years.fromDay'),
+            isChosen: _isFromDay,
+            onTap: () => setState(() => _isFromDay = true),
+          ),
+          if (_isFromDay)
+            DayField(
+              label: strings('legal.audit.law.from'),
+              value: _from,
+              required: true,
+              to: todayHere(),
+              onChanged: (day) => setState(() => _from = day),
+            ),
+        ]),
         DayField(
           label: strings('legal.audit.law.to'),
           value: _to,
@@ -261,6 +403,7 @@ class AuditComparisonScreen extends StatelessWidget {
     title: Strings.of(context)('legal.audit.view.periods'),
     kind: 'law',
     panel: true,
+    hasSides: true,
     load: () => books.calls.comparison(run),
     builder: (context, answer) => _Comparison(
       books: books,
@@ -360,11 +503,6 @@ class _ComparisonState extends State<_Comparison> with Acts {
     ];
     final closed = findings.where((one) => one['figures_state'] == 'not_permitted').firstOrNull;
     final notCompared = ReasonGroup.of(strings, rowsOf(widget.run['not_checked']));
-    final shared = saidByAll(findings, (finding) => _kindOf(strings, finding));
-    final overAll = [
-      if (shared != null) strings('legal.audit.each', {'said': shared}),
-      if (closed != null) ?wordsOf(strings, closed, 'figures_reason'),
-    ].join(' ');
 
     // Whose tax a line is about and of which place, where the comparison is about more than one.
     final taxes = taxesOf(widget.run);
@@ -400,13 +538,63 @@ class _ComparisonState extends State<_Comparison> with Acts {
       for (final one in rowsOf(widget.run['withheld']))
         if (one['what'] != 'finding_figures' || closed == null) ?wordsOf(strings, one, 'reason'),
     ];
-    final standing = standingOf(widget.run);
-    final colors = PremierColors.of(context);
     // What stands in place of a count of duties while no year was read: a nought would be an answer.
     final instead = !ofDuties || examined > 0
         ? null
         : (_unfinished ? null : notComparedLine(strings, _counts)) ??
               strings('legal.audit.law.noneYet');
+
+    final left = [
+      if (notCompared.isNotEmpty)
+        (Cuts? grip) => _Reasons(
+          title: strings('legal.audit.law.notComparedTitle'),
+          note: strings('legal.audit.notMadeBody'),
+          grip: grip,
+          rows: [
+            for (final group in notCompared)
+              ([for (final period in group.rows) name('${period['period_key']}')], group.reason),
+          ],
+        ),
+    ];
+    final answers = [
+      if (ofDuties) ...[
+        if (examined > 0)
+          (Cuts? grip) => DutyYears(books: widget.books, run: widget.run, grip: grip),
+      ]
+      // Where nothing could be compared, that no difference was found would be no answer.
+      else if (findings.isNotEmpty || examined > 0)
+        (Cuts? grip) => _Found(
+          findings,
+          name: name,
+          aboutOf: (finding) => aboutOf(lineOf(finding)),
+          withheld: closed == null ? null : wordsOf(strings, closed, 'figures_reason'),
+          grip: grip,
+          onOpen: (finding) => openPeriodFinding(
+            context,
+            books: widget.books,
+            finding: finding,
+            name: name,
+            mayAsk: mapOf(widget.meta['may'])['act'] == true,
+          ),
+        ),
+      if (rest.isNotEmpty)
+        (Cuts? grip) => _Reasons(
+          title: strings('legal.audit.law.rest'),
+          note: strings('legal.audit.law.restNote'),
+          grip: grip,
+          rows: [
+            for (final group in rest)
+              (
+                [
+                  for (final line in group.rows)
+                    formats.facts([name('${line['period']}'), aboutOf(line)]),
+                ],
+                group.reason,
+              ),
+          ],
+        ),
+      ...left,
+    ];
 
     final page = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -424,87 +612,32 @@ class _ComparisonState extends State<_Comparison> with Acts {
             onAct: busy ? null : _carryOn,
           ),
         if (refusals.isNotEmpty) RefusalNote(refusals),
-        AuditLead(
-          label: strings(ofDuties ? 'legal.audit.law.nothingShown' : 'legal.audit.law.lead'),
-          count: ofDuties ? standing['nothing_on_record'] ?? 0 : examined,
-          statement: instead,
-          said: instead == null || _unfinished
-              ? _answered(strings, _counts)
-              : strings('legal.audit.law.leadNote'),
-          days: _range(formats, widget.run),
-          lines: [
-            ..._basis(strings, formats, widget.run),
-            if (_isCarried && widget.run['state'] != 'open') ...timeLines(strings, widget.run),
+        ...gripped(
+          context,
+          above: (grip) => _ComparisonLead(
+            widget.run,
+            counts: _counts,
+            findings: findings,
+            name: name,
+            instead: instead,
+            isUnderWay: _unfinished,
+            grip: grip,
+          ),
+          below: answers.firstOrNull,
+          beneath: [
+            for (final piece in answers.skip(1)) piece(null),
+            HowLookedAt(
+              days: _range(formats, widget.run),
+              lines: [
+                ..._basis(strings, formats, widget.run),
+                strings('legal.audit.law.leadNote'),
+                if (_isCarried && widget.run['state'] != 'open') ...timeLines(strings, widget.run),
+                ...keptBack,
+              ],
+              about: _about(strings, widget.meta, ofDuties: ofDuties),
+            ),
           ],
         ),
-        if (ofDuties && examined > 0)
-          FigureStrip(
-            figures: [
-              for (final stands in ['not_met', 'after_its_day', 'not_settled', 'on_record'])
-                StripFigure(
-                  strings('legal.audit.law.stands.$stands'),
-                  Metric(state: MetricState.ok, raw: standing[stands] ?? 0),
-                  kind: MetricKind.count,
-                  tone: stands == 'on_record' ? null : standsTone(colors, stands),
-                ),
-            ],
-          ),
-        const AuditStanding(),
-        if (ofDuties) ...[
-          if (examined > 0) DutyYears(books: widget.books, run: widget.run),
-        ]
-        // Where nothing could be compared, that no difference was found would be no answer.
-        else if (findings.isNotEmpty || examined > 0)
-          AuditList(
-            title: strings('legal.audit.found'),
-            note: overAll.isEmpty ? null : overAll,
-            empty: strings('legal.audit.law.foundNone'),
-            rows: [
-              for (final finding in findings)
-                _Difference(
-                  finding: finding,
-                  name: name,
-                  about: aboutOf(lineOf(finding)),
-                  saidAbove: shared != null,
-                  onTap: () => openPeriodFinding(
-                    context,
-                    books: widget.books,
-                    finding: finding,
-                    name: name,
-                    mayAsk: mapOf(widget.meta['may'])['act'] == true,
-                  ),
-                ),
-            ],
-          ),
-        if (rest.isNotEmpty)
-          AuditList(
-            title: strings('legal.audit.law.rest'),
-            note: strings('legal.audit.law.restNote'),
-            rows: [
-              for (final group in rest)
-                ReasonRow(
-                  names: [
-                    for (final line in group.rows)
-                      formats.facts([name('${line['period']}'), aboutOf(line)]),
-                  ],
-                  reason: group.reason,
-                ),
-            ],
-          ),
-        for (final why in keptBack) ProseText(why, style: Theme.of(context).textTheme.bodySmall),
-        if (notCompared.isNotEmpty)
-          AuditList(
-            title: strings('legal.audit.law.notComparedTitle'),
-            note: strings('legal.audit.notMadeBody'),
-            rows: [
-              for (final group in notCompared)
-                ReasonRow(
-                  names: [for (final period in group.rows) name('${period['period_key']}')],
-                  reason: group.reason,
-                ),
-            ],
-          ),
-        AuditNotes([_about(context, strings, widget.meta, ofDuties: ofDuties)]),
       ],
     );
 
@@ -512,52 +645,202 @@ class _ComparisonState extends State<_Comparison> with Acts {
   }
 }
 
-String _kindOf(Strings strings, AuditRow finding) =>
-    strings('legal.audit.law.type.${finding['finding_type']}');
-
-/// One period in the list: what was found about it, and the figures side by side.
-class _Difference extends StatelessWidget {
-  const _Difference({
-    required this.finding,
+/// How many periods were compared, and each of them in its order: what is on record beside what its rule gives. Of the duties of
+/// past years, how many have nothing on record, and every duty as a cell in the column of its year.
+class _ComparisonLead extends StatelessWidget {
+  const _ComparisonLead(
+    this.run, {
+    required this.counts,
+    required this.findings,
     required this.name,
-    required this.about,
-    required this.saidAbove,
-    required this.onTap,
+    required this.instead,
+    required this.isUnderWay,
+    this.grip,
   });
 
-  final AuditRow finding;
+  final AuditRow run;
+  final AuditRow counts;
+  final List<AuditRow> findings;
   final String Function(String key) name;
 
-  /// Whose tax it is and of which place, where the comparison is about more than one.
-  final String about;
-
-  /// What was found stands over the list, because it is the same for every period in it.
-  final bool saidAbove;
-  final VoidCallback onTap;
+  /// Said in place of a count that would be no answer.
+  final String? instead;
+  final bool isUnderWay;
+  final Cuts? grip;
 
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
-    final theme = Theme.of(context);
-    final figures = mapOf(finding['figures']);
+    final formats = formatsOf(context);
+    final ofDuties = run['subject'] == 'duties';
+    final why = instead == null || isUnderWay ? notComparedLine(strings, counts) : null;
+    final periods = rowsOf(run['periods']);
+    final isDrawn = instead == null && (periods.isNotEmpty || countOf(counts['total']) > 0);
 
-    return AuditRowTile(
-      title: periodsOf(formatsOf(context), finding, name),
-      onTap: onTap,
-      children: [
-        if (about.isNotEmpty) Text(about, style: theme.textTheme.bodySmall),
-        if (!saidAbove) ProseText(_kindOf(strings, finding), style: theme.textTheme.bodyMedium),
-        for (final (figure, label) in comparedFigures)
-          if (figures[figure] != null)
-            Wrap(
-              spacing: 5,
-              crossAxisAlignment: WrapCrossAlignment.center,
-              children: [
-                Text(strings('legal.audit.$label'), style: theme.textTheme.bodySmall),
-                moneyOf(finding, figure, theme.textTheme.labelLarge),
-              ],
+    return Tile(
+      title: strings(ofDuties ? 'legal.audit.law.nothingShown' : 'legal.audit.law.lead'),
+      about: ofDuties ? null : _subjectOf(strings, run),
+      rank: Rank.lead,
+      grip: grip,
+      child: Builder(
+        builder: (context) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: Space.three,
+          children: [
+            if (instead case final words?)
+              Text(words, style: FigureSize.high.words(context))
+            else
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: Text(
+                  formats.count(
+                    ofDuties
+                        ? standingOf(run)['nothing_on_record'] ?? 0
+                        : countOf(counts['examined']),
+                  ),
+                  style: FigureSize.lead.style(context),
+                ),
+              ),
+            if (isDrawn)
+              if (ofDuties)
+                DutyCells.ofYears(strings, formats, run, name)
+              else if (periods.isEmpty)
+                _Blocks(counts)
+              else
+                _beside(context, strings, periods),
+            AboveGrip(
+              grip,
+              child: why == null ? null : ProseText(why, style: context.type.bodyMedium),
             ),
-      ],
+          ],
+        ),
+      ),
     );
   }
+
+  Widget _beside(BuildContext context, Strings strings, List<AuditRow> periods) {
+    final names = _periodNames(strings);
+
+    return InHue(
+      (hues) => hues.sky,
+      child: PastPeriods(
+        [for (final period in periods) _periodOf(context, strings, names, period)],
+        says: strings('legal.audit.law.lead'),
+        names: names,
+        sides: (strings('legal.audit.col.recorded'), strings('legal.audit.col.byRule')),
+      ),
+    );
+  }
+
+  PastPeriod _periodOf(
+    BuildContext context,
+    Strings strings,
+    Map<PeriodIs, String> names,
+    AuditRow period,
+  ) {
+    final how = switch (period['state']) {
+      'examined' => PeriodIs.compared,
+      'not_attempted' => PeriodIs.waits,
+      _ => PeriodIs.notCompared,
+    };
+    final found = [
+      for (final finding in findings)
+        if (listOf(finding['affected_periods']).contains(period['key'])) finding,
+    ];
+    final pairs = [for (final finding in found) ?apartOf(finding)];
+
+    return PastPeriod(
+      name('${period['key']}'),
+      how,
+      // The amounts of a period, or what it came to where it has none.
+      says: found.isEmpty
+          ? names[how]!
+          : [
+              for (final finding in found)
+                amountsOf(strings, formatsOf(context), finding) ??
+                    kindOfPeriodFinding(strings, finding),
+            ].join(' '),
+      pairs: pairs,
+    );
+  }
+}
+
+/// What was found, a period each: how far its amounts lie apart, and under its name the two of them.
+class _Found extends StatelessWidget {
+  const _Found(
+    this.findings, {
+    required this.name,
+    required this.aboutOf,
+    required this.onOpen,
+    this.withheld,
+    this.grip,
+  });
+
+  final List<AuditRow> findings;
+  final String Function(String key) name;
+
+  /// Whose tax it is and of which place, where the comparison is about more than one.
+  final String Function(AuditRow finding) aboutOf;
+  final void Function(AuditRow finding) onOpen;
+
+  /// Why this reader is shown no amount of them.
+  final String? withheld;
+  final Cuts? grip;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+    final shared = saidByAll(findings, (finding) => kindOfPeriodFinding(strings, finding));
+
+    return Tile(
+      grip: grip,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: Space.one,
+        children: [
+          BesideGrip(grip, child: Headline(strings('legal.audit.found'))),
+          if (findings.isEmpty)
+            ProseText(strings('legal.audit.law.foundNone'), style: context.type.bodyMedium)
+          else if (shared != null)
+            ProseText(strings('legal.audit.each', {'said': shared}), style: context.type.bodySmall),
+          for (final finding in findings)
+            PeriodFindingRow(
+              finding,
+              name: periodsOf(formatsOf(context), finding, name),
+              // What was found stands over the rows where it is the same for every period in them.
+              about: [
+                aboutOf(finding),
+                if (shared == null) kindOfPeriodFinding(strings, finding),
+              ].where((said) => said.isNotEmpty).toList(),
+              onTap: () => onOpen(finding),
+            ),
+          if (withheld case final why?) ProseText(why, style: context.type.bodySmall),
+        ],
+      ),
+    );
+  }
+}
+
+/// Periods that share a reason, and the reason under their names.
+class _Reasons extends StatelessWidget {
+  const _Reasons({required this.title, required this.note, required this.rows, this.grip});
+
+  final String title;
+  final String note;
+  final List<(List<String> names, String reason)> rows;
+  final Cuts? grip;
+
+  @override
+  Widget build(BuildContext context) => Tile(
+    grip: grip,
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: Space.one,
+      children: [
+        BesideGrip(grip, child: Headline(title, about: note)),
+        for (final (names, reason) in rows)
+          EntryRow(name: formatsOf(context).list(names), about: reason),
+      ],
+    ),
+  );
 }

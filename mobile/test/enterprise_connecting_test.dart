@@ -202,7 +202,7 @@ void main() {
     // All that was told of the first row stands open, what is of a person closed, and what never came is named.
     expect(said, allOf(contains('Dubai'), contains('Shipped'), contains('1234567890123.123456')));
     expect(said, contains('Of a person, not shown'));
-    expect(said, contains('Fields it does not tell'));
+    expect(said, contains('Places that held nothing, fields it does not tell'));
 
     await tester.ensureVisible(find.widgetWithText(FilledButton, 'This is right'));
     await tester.tap(find.widgetWithText(FilledButton, 'This is right'));
@@ -216,6 +216,56 @@ void main() {
     expect(sent.body, {'change': tried['change'], 'is_trial': false});
     expect(find.text('This is right'), findsNothing);
   });
+
+  testWidgets('a page that brought one row says so in the words of one', (tester) async {
+    final tried = _copy(_told['POST accounts/7/test']);
+    tried['page'] = {
+      ...tried['page'] as Map,
+      'came': 1,
+      'taken': 1,
+      'refused_all': 0,
+      'refused': <Object>[],
+    };
+    await _way(tester, 6, {'POST $_at/accounts/6/test': tried});
+    await tester.tap(find.widgetWithText(FilledButton, 'Read one page'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(FilledButton, 'Read one page').last);
+    await tester.pumpAndSettle();
+    expect(_words(tester), contains('One row came: 1 fit, 0 refused.'));
+  });
+
+  testWidgets(
+    'where there is room for two the steps stand under the cable, and what came beside it',
+    (tester) async {
+      final tried = _copy(_told['POST accounts/7/test']);
+      final first = ((tried['page'] as Map)['rows'] as List).first as Map;
+      tried['page'] = {
+        ...tried['page'] as Map,
+        'came': 2,
+        'taken': 2,
+        'rows': [
+          first,
+          {...first, 'key': '1004'},
+        ],
+      };
+      await _way(tester, 6, {'POST $_at/accounts/6/test': tried});
+      await tester.tap(find.widgetWithText(FilledButton, 'Read one page'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(FilledButton, 'Read one page').last);
+      await tester.pumpAndSettle();
+      // A row that is closed tells its day as a list does, and what it says after it goes on in the line.
+      expect(_words(tester), contains('shipped, not paid'));
+
+      final came = find.byType(SeenPage);
+      final steps = find.text('Steps');
+      expect(tester.getTopLeft(steps).dy, greaterThan(tester.getBottomLeft(came).dy));
+
+      tester.view.physicalSize = Size(1024, 4000) * tester.view.devicePixelRatio;
+      await tester.pumpAndSettle();
+      expect(tester.getTopLeft(came).dx, greaterThan(tester.getBottomRight(steps).dx));
+      expect(tester.getTopLeft(steps).dy, lessThan(tester.getBottomLeft(came).dy));
+    },
+  );
 
   testWidgets('at the end of the way it is said that it reads, and the account is one press away', (
     tester,

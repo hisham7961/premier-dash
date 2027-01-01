@@ -1302,7 +1302,14 @@ void main() {
       'Where the sites are',
       'Germany',
     ]);
-    _inOrder(page, ['Parties', 'Example Manufacturing GmbH', 'Germany, EX-HRB-1', 'One site']);
+    // How many are on record stands over them, for the figure that leads counts something else.
+    _inOrder(page, [
+      'Parties',
+      'One recorded',
+      'Example Manufacturing GmbH',
+      'Germany, EX-HRB-1',
+      'One site',
+    ]);
     await page.tap('Germany, EX-HRB-1');
 
     _inOrder(page, [
@@ -1450,6 +1457,9 @@ void main() {
     _inOrder(shown, [
       'Report AE-2026-0001',
       'Serious',
+      // The day it was told of carries its own name: a duty is counted from it, and not from the day it was recorded.
+      'Reported: 13 Dec 2026',
+      'Recorded',
       'Being assessed',
       'Next step',
       'Assessed or closed',
@@ -1581,6 +1591,20 @@ void main() {
     }
   });
 
+  testWidgets('a report is moved on with what its assessment came to', (tester) async {
+    final page = await _open(tester, _theReport, {
+      '/legal/product-adverse-events/1': _report(),
+      'PATCH /legal/product-adverse-events/1': _report(),
+    });
+    await page.tap('Move it on');
+    await page.tap('Next step');
+    await page.tap('Assessed');
+    expect(page.says('Needed to finish or close the assessment.'), isTrue);
+    await page.enter('Conclusion', 'Not caused by the gel.');
+    await page.tap('Move it on');
+    expect(_sent(page), {'state': 'assessed', 'assessment': 'Not caused by the gel.'});
+  });
+
   testWidgets('work on a report of harm is sent to the report, to one who can open it', (
     tester,
   ) async {
@@ -1624,6 +1648,7 @@ void main() {
 
     await page.tap('All');
     _inOrder(page, [
+      'One recorded',
       'Example Hand Gel 50ml',
       'AE-2026-0001, Kuwait, 13 Dec 2026',
       'Serious',

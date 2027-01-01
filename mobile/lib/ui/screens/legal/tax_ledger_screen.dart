@@ -107,6 +107,7 @@ class TaxLedgerScreen extends StatelessWidget {
                 ),
               ),
             ],
+            lead: 'legal.taxLedger.lead',
           ),
           if (desk.auth.opensPage('legal.taxLedger.register'))
             RowPanel(
@@ -253,11 +254,13 @@ class _Ledger extends StatelessWidget {
         RowPanel(
           title: may ? said('balances.another') : null,
           children: [
+            const SizedBox(height: Space.two),
             SmallWords([
               if (rowsOf(data['payments']).isEmpty) said('pay.none'),
               if (data['events'] is List && rowsOf(data['events']).isEmpty) said('event.none'),
               if (rowsOf(data['claims']).isEmpty) said('refund.none'),
             ]),
+            const SizedBox(height: Space.three),
             if (may)
               ActRow([
                 acts.pay(),
