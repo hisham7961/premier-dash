@@ -141,6 +141,15 @@ class AdviserScreen extends StatelessWidget {
         _ => null,
       };
 
+  /// What became of a link that was not followed.
+  static String? _linkSays(BuildContext context, Json invitation) => switch (invitation['state']) {
+    'open' || 'expired' || 'withdrawn' || 'ended' => Strings.of(context)(
+      'legal.adviser.invite.${invitation['state']}',
+      {'at': isolated(formatsOf(context).dateTime('${invitation['expires_at']}'))},
+    ),
+    _ => null,
+  };
+
   /// Whether they have come in, and a new link where the old one was lost or ran out.
   Widget _invitation(BuildContext context, Json adviser, Cuts? grip) {
     final strings = Strings.of(context);
@@ -157,13 +166,8 @@ class AdviserScreen extends StatelessWidget {
           spacing: Space.three,
           children: [
             BesideGrip(grip, child: Headline(nameOf(strings, invitation['state_label']) ?? '')),
-            if (const {'open', 'expired', 'withdrawn', 'ended'}.contains(state))
-              ProseText(
-                t('$state', {
-                  'at': isolated(formatsOf(context).dateTime('${invitation['expires_at']}')),
-                }),
-                style: context.type.titleMedium,
-              ),
+            if (_linkSays(context, invitation) case final says?)
+              ProseText(says, style: context.type.titleMedium),
             ActRow([
               RecordAct(t('again'), () async {
                 final made = await _api.renew(id);
@@ -186,6 +190,7 @@ class AdviserScreen extends StatelessWidget {
 
   Widget _noLicence(BuildContext context, Json adviser, Cuts? grip) {
     final strings = Strings.of(context);
+    final standings = rowsOf(adviser['standings']);
 
     return Tile(
       rank: Rank.signal,
@@ -196,7 +201,17 @@ class AdviserScreen extends StatelessWidget {
           spacing: Space.three,
           children: [
             BesideGrip(grip, child: Headline(strings('legal.adviser.signs.licence'))),
-            ProseText(strings('legal.adviser.licence.none'), style: context.type.titleMedium),
+            // One that ran out or has not begun is on record all the same, and says itself why it does not hold.
+            if (standings.isEmpty)
+              ProseText(strings('legal.adviser.licence.none'), style: context.type.titleMedium),
+            for (final one in standings)
+              ProseText(
+                together(strings, [
+                  isolated(inLanguage(strings, one['body'], one['body_ar']) ?? ''),
+                  nameOf(strings, one['state_label']),
+                ]),
+                style: context.type.titleMedium,
+              ),
             ActRow([_record(context, adviser, primary: true)]),
           ],
         ),
@@ -417,6 +432,10 @@ class AdviserScreen extends StatelessWidget {
     String t(String key, [Json? args]) => strings('legal.adviser.$key', args);
     final invitation = mapOrNull(adviser['invitation']);
     String on(Object? at) => isolated(formatsOf(context).dateTime('$at'));
+    // Of a blocked account no step waits, so whether its link was ever followed is said here.
+    final link = invitation == null || adviser['active'] == true
+        ? null
+        : _linkSays(context, invitation);
 
     return Tile(
       title: t('account'),
@@ -433,6 +452,7 @@ class AdviserScreen extends StatelessWidget {
                   }),
           ),
         if (invitation?['accepted_at'] case final at?) (t('openedOn'), on(at)),
+        if (link != null) (t('signs.link'), link),
       ]),
     );
   }

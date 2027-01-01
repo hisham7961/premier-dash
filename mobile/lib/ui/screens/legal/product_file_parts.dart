@@ -145,7 +145,11 @@ FilePart _classes(BuildContext context, Json file, ProductFileActs acts) {
 
   return (
     title: said('classes'),
-    holds: _holds(context, [for (final row in classes) '${row['scheme']} ${row['code']}']),
+    // What it is classed as today; one that ended or was recorded by mistake lies inside.
+    holds: _holds(context, [
+      for (final row in classes)
+        if (row['standing'] == 'now') '${row['scheme']} ${row['code']}',
+    ]),
     many: _many(context, classes.length),
     children: [
       if (classes.isEmpty) ProseText(said('classesNone')),
