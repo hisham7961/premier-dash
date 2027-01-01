@@ -76,3 +76,13 @@ test('the only run there was is told once, and a second one brings the list', as
     await officer(works, async (opened) => { assert.doesNotMatch(opened.text(), /\nRuns\n/); }, { more });
     await officer(works, async (opened) => { assert.match(opened.text(), /Runs/); }, { more: { ...more, '/legal/entities/1/officer/runs': page(2, [run, { ...run, id: 2 }]) } });
 });
+
+test('who works as the officer is asked and answered though the officer itself does not answer', async () => {
+    for (const answer of [() => new Response('{}', { status: 500 }), standing()]) {
+        const opened = await openPage('/legal/officer?entity=1', { answers: { '/legal/entities': legalEntities(), '/legal/entities/1/officer': answer, '/workforce/mine/who-works-on': { data: [] } } });
+        try {
+            assert.equal(opened.asked.filter(({ path }) => path === '/workforce/mine/who-works-on').length, 1);
+            assert.equal(/Try again/.test(opened.text()), typeof answer === 'function');
+        } finally { opened.close(); }
+    }
+});
