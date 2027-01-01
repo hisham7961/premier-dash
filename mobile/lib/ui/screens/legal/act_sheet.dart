@@ -1155,6 +1155,7 @@ class FormSheet extends StatefulWidget {
     this.waitsUnder,
     this.folds = const [],
     this.follows,
+    this.shows,
   });
 
   static List<FormAsk> _nothing(Json answers) => const [];
@@ -1199,6 +1200,9 @@ class FormSheet extends StatefulWidget {
 
   /// What the press does, said beside it.
   final String? follows;
+
+  /// What was answered so far as a drawing over the questions, which fills as they are answered.
+  final Widget Function(BuildContext context, Json answers)? shows;
 
   /// Changes the other answers that follow from the one just given.
   final void Function(String name, Json answers)? settle;
@@ -1387,6 +1391,7 @@ class _FormSheetState extends State<FormSheet> with Acts {
         },
         children: [
           ...widget.head,
+          ?widget.shows?.call(context, _answers),
           for (final ask in asks)
             if (folded[ask] case final at?) ...[
               if (folded.keys.firstWhere((one) => folded[one] == at) == ask)
