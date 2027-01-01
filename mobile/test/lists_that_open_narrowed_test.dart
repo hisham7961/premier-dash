@@ -11,6 +11,7 @@ import 'package:premier_dashboard/l10n/strings.dart';
 import 'package:premier_dashboard/theme/app_theme.dart';
 import 'package:premier_dashboard/ui/kit/kit.dart' show ScopePick;
 import 'package:premier_dashboard/ui/screens/legal/act_sheet.dart';
+import 'package:premier_dashboard/ui/screens/legal/searched_list.dart' show RowGround;
 import 'package:premier_dashboard/ui/screens/strategy/parts/listing.dart';
 import 'package:premier_dashboard/ui/widgets/primitives.dart';
 
@@ -81,6 +82,34 @@ Future<List<Map<String, String>>> show(
 }
 
 void main() {
+  testWidgets('its name, what narrows it, its count and its rows stand in one piece', (
+    tester,
+  ) async {
+    void holds(List<Finder> parts) {
+      final piece = find.byType(RowGround);
+      expect(piece, findsOneWidget);
+      for (final part in parts) {
+        expect(find.descendant(of: piece, matching: part), findsWidgets);
+      }
+    }
+
+    final name = find.text('Remedies');
+    final pick = find.byType(ScopePick);
+    await show(tester);
+    expect(name, findsOneWidget);
+    holds([name, pick, says('3 entries are hidden')]);
+
+    await tester.tap(find.text('Show all entries'));
+    await tester.pumpAndSettle();
+    expect(name, findsOneWidget);
+    holds([name, pick, says('3 results'), find.text('Entry 1'), find.text('Entry 3')]);
+  });
+
+  testWidgets('a register that could not be read still says which it is', (tester) async {
+    await show(tester, fails: true);
+    expect(says('Remedies'), findsOneWidget);
+  });
+
   testWidgets('it says what it opens with and how many that hides, and leads to them', (
     tester,
   ) async {

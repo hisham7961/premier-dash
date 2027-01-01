@@ -424,8 +424,10 @@ class _CenterListState extends State<CenterList> {
                     child: _without(const [SizedBox(height: Space.two)]),
                   )
                 : _line(context, const [], 0, const []),
-      // The name stands in the piece, and where there is none yet, in what is said of it.
-      called: _isOnePiece && widget.title.isNotEmpty ? widget.title : null,
+      // The name stands in the piece, and where there is none, in what is said of it.
+      called: _isOnePiece && widget.title.isNotEmpty && _filters.isEmpty && widget.scope.isEmpty
+          ? widget.title
+          : null,
       builder: (context, answer) => PagedRows(
         first: answer,
         page: (page) => widget.ask(_filters, page),
