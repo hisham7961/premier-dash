@@ -161,10 +161,7 @@ class CreditsHeld extends StatelessWidget {
       children: [
         for (final (name, metric) in figures) EntryRow(name: name, figure: Figure(metric)),
         if (figureNotes(figures, strings, basis: true) case final notes when notes.isNotEmpty)
-          SmallWords([
-            for (final note in notes)
-              note.all ? note.text : '${formatsOf(context).list(note.labels)}: ${note.text}',
-          ]),
+          SmallWords([for (final note in notes) note.said(strings)]),
         if (each.isNotEmpty || limits.isNotEmpty)
           Padding(
             padding: const EdgeInsets.only(top: Space.three),

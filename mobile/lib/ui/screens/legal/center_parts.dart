@@ -467,10 +467,10 @@ class WhatStaysOwed extends StatelessWidget {
       else ...[
         AmountLine(said('owedInAll', company), inAll, strong: true),
         for (final note in figureNotes([
-          ('', inAll),
-          for (final row in owed) ('', Metric.from(row['outstanding'])),
+          (said('owedInAll', company), inAll),
+          for (final row in owed) (taxOf(row), Metric.from(row['outstanding'])),
         ], strings))
-          ProseText(note.text, style: theme.textTheme.bodySmall),
+          ProseText(note.said(strings), style: theme.textTheme.bodySmall),
         for (final row in owed) ...[
           const SizedBox(height: Space.three),
           AmountLine(

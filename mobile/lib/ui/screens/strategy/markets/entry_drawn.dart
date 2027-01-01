@@ -137,7 +137,7 @@ class EntryLead extends StatelessWidget {
                   (_t('lowest_cash'), lowest),
                   (_t('payback_months'), back),
                 ], desk.strings))
-                  ProseText(note.text, style: small),
+                  ProseText(note.said(desk.strings), style: small),
             ]),
             ProjectCash(figures, isWithin: true, how: [desk.t('entry.cashHow')]),
             AboveGrip(
