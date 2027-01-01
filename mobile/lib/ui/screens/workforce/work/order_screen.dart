@@ -395,6 +395,9 @@ class _Stands extends StatelessWidget {
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             Text(isolated(who.name(strings)), style: context.type.titleSmall),
+                            if (together(strings, [who.title(strings), who.department(strings)])
+                                case final does when does.isNotEmpty)
+                              Text(does, style: context.type.bodySmall),
                             if (due != null) ProseText(due, style: context.type.bodySmall),
                             SinceWhen(
                               since: order['since'],

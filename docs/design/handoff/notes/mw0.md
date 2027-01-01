@@ -267,3 +267,10 @@ A word is taken out of `l10n` only after a look for its key in the whole app: `g
 - To look, with answers by hand (`SHOT_GIVE` where the app is started): `/quality/advice/k1=FILE` and `/workforce/employees/11?office=1&act=hand_over&advice=k1` for the hand-over of an advice; `/versions/77/compare=FILE` and `/workforce/studio/versions/77?office=1` `TAP='ما الذي يتغير|wait:3'` for rights that are added or taken. A right there has `name` and `name_ar`, an advice speaks with `en` and `ar`.
 - `GET deployments/12/versions` answers 500 in `pd_mw0` alone: the stray trial of version 78 written by hand. No fault of the app.
 - `ReviewNote`, `ResultCard` and `OfficeApprovalRow` are opened by no page and stay with their example in the test.
+
+**The 124 open lines of 53062154917, read on 1 January 2027**
+
+- CountScreen had lost nothing: the requests that wait for the reader stand there by name, each with its page (two tests hold it). The walk opens the first number of the tower it meets, which is the open work now. What was lost stood on the tower: of each number that waits for the reader three were named, and one of all was left. They are back on the lime piece as rows under the first.
+- Back as well: title and department of who does a piece of work and who made a result; the count of a floor for whoever hears the page, and among the houses; the number of the version of a request that is decided elsewhere; that nobody invited joined a meeting that was called off, once. Of a meeting still to come it is not said, as settled before.
+- A request decided elsewhere no longer carries the sentence "you see it here so that you know it waits" once it was decided: it would be untrue; the button to the other centre stands.
+- Left: QuestionsScreen, `gone page` of `/workforce/academy/materials/add` (a walk that did not open it again), and on the tower what the next proof has to show as back.

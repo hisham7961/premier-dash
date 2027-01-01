@@ -1302,7 +1302,14 @@ void main() {
       'Where the sites are',
       'Germany',
     ]);
-    _inOrder(page, ['Parties', 'Example Manufacturing GmbH', 'Germany, EX-HRB-1', 'One site']);
+    // How many are on record stands over them, for the figure that leads counts something else.
+    _inOrder(page, [
+      'Parties',
+      'One recorded',
+      'Example Manufacturing GmbH',
+      'Germany, EX-HRB-1',
+      'One site',
+    ]);
     await page.tap('Germany, EX-HRB-1');
 
     _inOrder(page, [
@@ -1450,6 +1457,9 @@ void main() {
     _inOrder(shown, [
       'Report AE-2026-0001',
       'Serious',
+      // The day it was told of carries its own name: a duty is counted from it, and not from the day it was recorded.
+      'Reported: 13 Dec 2026',
+      'Recorded',
       'Being assessed',
       'Next step',
       'Assessed or closed',
@@ -1638,6 +1648,7 @@ void main() {
 
     await page.tap('All');
     _inOrder(page, [
+      'One recorded',
       'Example Hand Gel 50ml',
       'AE-2026-0001, Kuwait, 13 Dec 2026',
       'Serious',
