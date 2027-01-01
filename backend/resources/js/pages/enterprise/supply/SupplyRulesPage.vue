@@ -28,7 +28,7 @@ import StateBlock from '../../../components/StateBlock.vue';
 import Tile from '../../../components/layout/Tile.vue';
 import UiButton from '../../../components/UiButton.vue';
 import { DIVIDING, SHARE, asSaid, billsOf, isStoreNow, storesOf, weightsOf } from '../../../lib/enterprise/supplyRules.js';
-import { asWritten, calledBy, comma, inOneLine } from '../../../lib/bilingual.js';
+import { amidLine, asWritten, calledBy, comma, inOneLine } from '../../../lib/bilingual.js';
 import { formatDate, formatNumber } from '../../../lib/format.js';
 import { onSignal } from '../../../lib/signal.js';
 import { sentenceOf } from '../../../lib/strategy/words.js';
@@ -62,14 +62,14 @@ const nameOf = (one) => {
 };
 /** What a rule says, in parts: for which consignments, by what, and its figures. */
 const saysOf = (one) => [
-    one.kind.value === DIVIDING ? [one.consignment ? word('consignment', { name: one.consignment }) : word('everyConsignment'), word('sharedBy', { what: say(one.by.title) })].join(' · ') : null,
-    one.shares.length > 0 ? one.shares.map(({ article, part: its }) => asWritten(word('is', { what: article, n: `${its}%` }))).join(' · ') : null,
-    one.says.length > 0 ? one.says.map((its) => word('is', { what: say(its.title), n: count(its.is) })).join(' · ') : null,
+    one.kind.value === DIVIDING ? inOneLine([one.consignment ? word('consignment', { name: one.consignment }) : word('everyConsignment'), amidLine(word('sharedBy', { what: say(one.by.title) }))], locale.value) : null,
+    one.shares.length > 0 ? inOneLine(one.shares.map(({ article, part: its }) => asWritten(word('is', { what: article, n: `${its}%` }))), locale.value) : null,
+    one.says.length > 0 ? inOneLine(one.says.map((its) => word('is', { what: say(its.title), n: count(its.is) })), locale.value) : null,
 ].filter(Boolean);
 const whoOf = (one) => [
     word(one.approval_id || one.kind.value !== 'store' ? 'proposedBy' : 'saidBy', { name: asWritten(one.proposed_by), day: day(one.proposed_at) }),
     one.decided_by && one.kind.value !== 'store' ? word('decidedBy', { name: asWritten(one.decided_by), day: day(one.decided_at) }) : null, one.version > 1 ? word('version', { n: one.version }) : null,
-].filter(Boolean).join(' · ');
+].filter(Boolean).join('. ');
 
 /* As it stands today. */
 const bills = computed(() => billsOf(all.value, meta.value.bills ?? []));
@@ -93,7 +93,7 @@ const told = computed(() => stores.value.filter(({ rule }) => rule !== null).map
 const untold = computed(() => stores.value.filter(({ rule }) => rule === null).map(({ title }) => say(title)));
 const columns = computed(() => [
     { key: 'name', label: word('store.store'), primary: true },
-    ...(meta.value.of_a_store ?? []).filter(({ value }) => told.value.some((one) => one[value] !== undefined)).map(({ value, title }) => ({ key: value, label: value === 'cost_a_month' ? `${say(title)} · ${meta.value.currency}` : say(title), numeric: true })),
+    ...(meta.value.of_a_store ?? []).filter(({ value }) => told.value.some((one) => one[value] !== undefined)).map(({ value, title }) => ({ key: value, label: value === 'cost_a_month' ? inOneLine([say(title), meta.value.currency], locale.value) : say(title), numeric: true })),
     { key: 'said', label: word('why'), under: true },
     ...(meta.value.may_say ? [{ key: 'act', label: '' }] : []),
 ]);
@@ -170,7 +170,7 @@ const sharesOf = ({ bill: kind, consignment }) => {
         send: ({ why: said, ...each }) => send({ kind: DIVIDING, bill: kind, consignment, by: SHARE, shares: each, why: said }),
     });
 };
-const end = (one) => dialog.ask({ title: word('end.title'), about: nameOf(one), note: saysOf(one).join(' · '), action: word('end.act'), body: word('end.means'), said: word('end.done'), fields: [], send: () => api.post(`/supply-rules/${one.id}/end`, {}) });
+const end = (one) => dialog.ask({ title: word('end.title'), about: nameOf(one), note: saysOf(one).join('. '), action: word('end.act'), body: word('end.means'), said: word('end.done'), fields: [], send: () => api.post(`/supply-rules/${one.id}/end`, {}) });
 const look = (one) => dialog.ask({
     title: word('look.title', { name: one.name }), about: inOneLine([word('counted', { n: count(one.counted), day: day(one.counted_on) }), word('booked', { n: count(one.in_books) })], locale.value), action: word('keep'), body: word('look.means'), said: word('kept'),
     fields: [{ key: 'found', type: 'choice', label: word('look.found'), options: named(stock.data.value.meta.found), required: true }, { key: 'note', type: 'long', label: word('look.note'), required: true, wide: true }],
