@@ -7804,6 +7804,12 @@ const Map<String, String> _en = {
   'permissions.group.enterprise': 'Connectivity and Operational Intelligence Center',
   'permissions.tally.of': 'Out of {n}',
   'permissions.decision': 'For this person',
+  'permissions.byArea': 'Every permission by area',
+  'permissions.allAreas': 'Show all areas',
+  'permissions.fewerAreas': 'Show fewer areas',
+  'permissions.usualRole': 'Where nothing else is said, the role decides.',
+  'permissions.noneDecided':
+      'Nothing is decided for this person alone. What they may do follows from the role.',
 
   // User administration — note ٤. The handset had none of this because every act here sits
   // behind `reauth` and the app had no way to clear that window; `ReauthSheet` is that way.
@@ -7822,6 +7828,8 @@ const Map<String, String> _en = {
   'users.allCompanies': 'Show all companies',
   'users.fewerCompanies': 'Show fewer',
   'users.signsInWith': 'Signs in with',
+  'users.wasBefore': 'Before: {was}',
+  'users.identifierMissing': 'A username or an e-mail address',
   'users.searchHint': 'Searches name, username and e-mail address.',
   'users.showDeactivated': 'Include switched-off accounts',
   'users.showDeactivatedHint': 'A switched-off account keeps its history and can be restored.',
@@ -24023,6 +24031,11 @@ const Map<String, String> _ar = {
   'permissions.group.enterprise': 'مركز التكاملات والذكاء التشغيلي المؤسسي',
   'permissions.tally.of': 'من أصل {n}',
   'permissions.decision': 'لهذا الشخص',
+  'permissions.byArea': 'كل الصلاحيات حسب القسم',
+  'permissions.allAreas': 'عرض كل الأقسام',
+  'permissions.fewerAreas': 'عرض أقسام أقل',
+  'permissions.usualRole': 'ما لم يُذكر غير ذلك فالدور هو الذي يقرّر.',
+  'permissions.noneDecided': 'لا قرار يخصّ هذا الشخص وحده. ما يستطيعه يأتي من دوره.',
 
   // إدارة المستخدمين — الملاحظة ٤.
   'users.title': 'الأشخاص',
@@ -24045,6 +24058,8 @@ const Map<String, String> _ar = {
   'users.allCompanies': 'عرض كل الشركات',
   'users.fewerCompanies': 'عرض أقل',
   'users.signsInWith': 'يدخل باسم',
+  'users.wasBefore': 'قبل التعديل: {was}',
+  'users.identifierMissing': 'اسم مستخدم أو بريد إلكتروني',
   'users.searchHint': 'يبحث في الاسم واسم المستخدم والبريد.',
   'users.showDeactivated': 'أظهر الحسابات المعطَّلة',
   'users.showDeactivatedHint': 'الحساب المعطَّل يحتفظ بسجلّه ويمكن استعادته.',

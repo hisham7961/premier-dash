@@ -322,3 +322,81 @@ class _Stamp extends CustomPainter {
   @override
   bool shouldRepaint(_Stamp old) => shades != old.shades;
 }
+
+/// What a lamp says: on, on for a part of it, refused by name, or nothing.
+enum Lamp { lit, half, refused, out }
+
+/// One lamp for each of what is counted, over the whole line: the lit ones first.
+class Lamps extends StatelessWidget {
+  const Lamps(this.lamps, {super.key});
+
+  final List<Lamp> lamps;
+
+  @override
+  Widget build(BuildContext context) => ExcludeSemantics(
+    child: CustomPaint(
+      size: const Size.fromHeight(14),
+      painter: _LampLine(
+        [...lamps]..sort((a, b) => a.index - b.index),
+        on: context.hues.orchid.hue,
+        refused: context.hues.coral.hue,
+        track: context.hues.track,
+        isRight: Directionality.of(context) == TextDirection.rtl,
+      ),
+    ),
+  );
+}
+
+class _LampLine extends CustomPainter {
+  const _LampLine(
+    this.lamps, {
+    required this.on,
+    required this.refused,
+    required this.track,
+    required this.isRight,
+  });
+
+  final List<Lamp> lamps;
+  final Color on;
+  final Color refused;
+  final Color track;
+  final bool isRight;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    if (lamps.isEmpty) return;
+    final step = math.min(size.width / lamps.length, 20.0);
+    final wide = step * 0.7;
+
+    void lamp(double middle, double high, Color colour) => canvas.drawRRect(
+      RRect.fromRectAndRadius(
+        Rect.fromLTWH(
+          (isRight ? size.width - middle : middle) - wide / 2,
+          size.height - high,
+          wide,
+          high,
+        ),
+        Radius.circular(wide / 2),
+      ),
+      Paint()..color = colour,
+    );
+
+    for (final (at, one) in lamps.indexed) {
+      final middle = (at + 0.5) * step;
+      if (one != Lamp.lit) lamp(middle, size.height, track);
+      switch (one) {
+        case Lamp.lit:
+          lamp(middle, size.height, on);
+        case Lamp.half:
+          lamp(middle, size.height / 2, on);
+        case Lamp.refused:
+          lamp(middle, size.height, refused);
+        case Lamp.out:
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(_LampLine old) =>
+      '$lamps' != '${old.lamps}' || on != old.on || track != old.track || isRight != old.isRight;
+}
