@@ -636,16 +636,16 @@ Counts of everything are in `web.md`.
 | r···j | `phone:WatchlistScreen` | screen | screens/strategy/look/watch_screens.dart | empty |
 | r···j | `phone:WatchedScreen` | screen | screens/strategy/look/watch_screens.dart | empty, refused, waiting |
 | r···j | `phone:CoverageScreen` | screen | screens/strategy/look/watch_screens.dart | empty, refused |
-| r···· | `phone:strategy/markets/ExpansionScreen` | screen | screens/strategy/markets/expansion_screens.dart | empty |
-| r···· | `phone:EntryScreen` | screen | screens/strategy/markets/expansion_screens.dart | empty |
-| r···· | `phone:GapsScreen` | screen | screens/strategy/markets/gaps_screens.dart | empty, waiting |
-| r···· | `phone:GapScreen` | screen | screens/strategy/markets/gaps_screens.dart | empty |
-| r···· | `phone:MarketListsPage` | screen | screens/strategy/markets/market_desk.dart |  |
-| r···· | `phone:MarketRecordPage` | screen | screens/strategy/markets/market_desk.dart |  |
-| r···· | `phone:MarketsScreen` | screen | screens/strategy/markets/markets_screens.dart | empty |
-| r···· | `phone:MarketScreen` | screen | screens/strategy/markets/markets_screens.dart | empty |
-| r···· | `phone:PartnersScreen` | screen | screens/strategy/markets/partners_screens.dart | empty, waiting |
-| r···· | `phone:PartnerScreen` | screen | screens/strategy/markets/partners_screens.dart | empty |
+| r···j | `phone:strategy/markets/ExpansionScreen` | screen | screens/strategy/markets/expansion_screens.dart | empty |
+| r···j | `phone:EntryScreen` | screen | screens/strategy/markets/expansion_screens.dart | empty |
+| r···j | `phone:GapsScreen` | screen | screens/strategy/markets/gaps_screens.dart | empty, waiting |
+| r···j | `phone:GapScreen` | screen | screens/strategy/markets/gaps_screens.dart | empty |
+| r···j | `phone:MarketListsPage` | screen | screens/strategy/markets/market_desk.dart |  |
+| r···j | `phone:MarketRecordPage` | screen | screens/strategy/markets/market_desk.dart |  |
+| r···j | `phone:MarketsScreen` | screen | screens/strategy/markets/markets_screens.dart | empty |
+| r···j | `phone:MarketScreen` | screen | screens/strategy/markets/markets_screens.dart | empty |
+| r···j | `phone:PartnersScreen` | screen | screens/strategy/markets/partners_screens.dart | empty, waiting |
+| r···j | `phone:PartnerScreen` | screen | screens/strategy/markets/partners_screens.dart | empty |
 | r···j | `phone:BriefingScreen` | screen | screens/strategy/office/briefing_screen.dart | empty, refused, waiting |
 | | `phonesheet:briefing.grave` | sheet | in it | |
 | | `phonepart:HowToldPart`* | part | in it | |
@@ -670,16 +670,16 @@ Counts of everything are in `web.md`.
 | | `phonepart:PlansLead`*, `phonepart:PlansInTime`*, `phonepart:PlansCompared`* | part | in it | |
 | r···· | `phone:strategy/presence/AdviceScreen` | screen | screens/strategy/presence/advice_screens.dart | empty |
 | r···· | `phone:OneAdviceScreen` | screen | screens/strategy/presence/advice_screens.dart | empty |
-| r···· | `phone:ChannelsScreen` | screen | screens/strategy/presence/channel_screens.dart | empty |
-| r···· | `phone:ChannelScreen` | screen | screens/strategy/presence/channel_screens.dart | empty |
+| r···j | `phone:ChannelsScreen` | screen | screens/strategy/presence/channel_screens.dart | empty |
+| r···j | `phone:ChannelScreen` | screen | screens/strategy/presence/channel_screens.dart | empty |
 | r···· | `phone:FindingScreen` | screen | screens/strategy/presence/finding_screen.dart |  |
 | r···· | `phone:MentionScreen` | screen | screens/strategy/presence/mention_screen.dart | empty |
-| r···· | `phone:ReputationScreen` | screen | screens/strategy/presence/reputation_screens.dart | empty, waiting |
+| r···j | `phone:ReputationScreen` | screen | screens/strategy/presence/reputation_screens.dart | empty, waiting |
 | | `phonepart:SpokenOfUs`*, `phonepart:RecurringConcerns`*, `phonepart:MentionsByStanding`* | part | in it | |
-| r···· | `phone:BrandScoreScreen` | screen | screens/strategy/presence/score_screen.dart |  |
+| r···j | `phone:BrandScoreScreen` | screen | screens/strategy/presence/score_screen.dart |  |
 | | `phonepart:ScoreDays`*, `phonepart:ScoreLead`*, `phonepart:HoldsItBack`*, `phonepart:ScoreParts`*, `phonepart:ScoreCourse`* | part | in it | |
-| r···· | `phone:strategy/presence/PresenceScreen` | screen | screens/strategy/presence/site_screens.dart | empty |
-| r···· | `phone:strategy/presence/SiteScreen` | screen | screens/strategy/presence/site_screens.dart |  |
+| r···j | `phone:strategy/presence/PresenceScreen` | screen | screens/strategy/presence/site_screens.dart | empty |
+| r···j | `phone:strategy/presence/SiteScreen` | screen | screens/strategy/presence/site_screens.dart |  |
 | r···j | `phone:RivalChangesScreen` | screen | screens/strategy/rivals/ahead_screens.dart | empty |
 | r···j | `phone:EffectScreen` | screen | screens/strategy/rivals/ahead_screens.dart | empty |
 | r···j | `phone:RivalAnswerScreen` | screen | screens/strategy/rivals/ahead_screens.dart, not reached: no address and no press led to it | empty |
@@ -705,9 +705,9 @@ Counts of everything are in `web.md`.
 | rs··j | `phonesheet:statement_form.t` | sheet | screens/strategy/know/statement_form.dart, not reached: it is on no screen that is known |  |
 | rs··j | `phonesheet:look_words.PageAct` | sheet | screens/strategy/look/look_words.dart, on 23 pages |  |
 | rs··j | `phonesheet:watch_forms.ofList` | sheet | screens/strategy/look/watch_forms.dart, not reached: it is on no screen that is known |  |
-| rs··· | `phonesheet:choose` | sheet | screens/strategy/markets/expansion_screens.dart, on 2 pages |  |
-| rs··· | `phonesheet:Comparison.why` | sheet | screens/strategy/markets/expansion_screens.dart, on 2 pages |  |
-| ····· | `phonesheet:form.paper` | sheet | screens/strategy/markets/market_desk.dart, on 2 pages |  |
+| rs··j | `phonesheet:choose` | sheet | screens/strategy/markets/expansion_screens.dart, on 2 pages |  |
+| rs··j | `phonesheet:Comparison.why` | sheet | screens/strategy/markets/expansion_screens.dart, on 2 pages |  |
+| ····j | `phonesheet:form.paper` | sheet | screens/strategy/markets/market_desk.dart, on 2 pages |  |
 | rs··j | `phonesheet:BriefActs.RoundAct` | sheet | screens/strategy/office/brief_head.dart, on 3 pages |  |
 | rs··j | `phonesheet:write.title` | sheet | screens/strategy/office/write_brief.dart, on 4 pages |  |
 | rs··j | `phonesheet:write.on` | picker | screens/strategy/office/write_brief.dart, on 4 pages |  |
@@ -716,7 +716,7 @@ Counts of everything are in `web.md`.
 | rs··j | `phonesheet:strategy.parts.decision.reason@decide` | sheet | screens/strategy/parts/decide.dart, not reached: it is on no screen that is known |  |
 | rs··j | `phonesheet:filters.title@listing` | sheet | screens/strategy/parts/listing.dart, on 90 pages |  |
 | rs··j | `phonesheet:CenterList._choose` | sheet | screens/strategy/parts/listing.dart, on 90 pages |  |
-| ····· | `phonesheet:filters.title@narrowed` | sheet | screens/strategy/parts/narrowed.dart, on 2 pages |  |
+| ····j | `phonesheet:filters.title@narrowed` | sheet | screens/strategy/parts/narrowed.dart, on 2 pages |  |
 | rs··j | `phonesheet:strategy.parts.evidence.openOf` | sheet | screens/strategy/parts/statement.dart, on 51 pages |  |
 | rs··j | `phonesheet:phone.case` | sheet | screens/strategy/rivals/ahead_screens.dart, on 3 pages |  |
 | rs··j | `phonesheet:several_companies.chooseSeveral` | sheet | screens/strategy/several_companies.dart, not reached: it is on no screen that is known |  |
