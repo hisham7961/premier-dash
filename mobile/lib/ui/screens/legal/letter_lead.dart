@@ -25,9 +25,12 @@ import 'paper_pieces.dart';
 enum LetterBelow { day, step, happened, words, demand }
 
 class LetterLead extends StatelessWidget {
-  const LetterLead(this.open, {super.key});
+  const LetterLead(this.open, {super.key, this.beneath = const []});
 
   final OpenLetter open;
+
+  /// What follows it, and on a tablet fills the room under the shorter piece.
+  final List<Widget> beneath;
 
   Json get _letter => open.letter;
   Json get _deadline => mapOf(_letter['deadline']);
@@ -84,6 +87,7 @@ class LetterLead extends StatelessWidget {
         LetterBelow.words => LetterReply(open, grip: grip),
         LetterBelow.demand => LetterDemand(open, grip: grip),
       },
+      beneath: beneath,
     );
   }
 

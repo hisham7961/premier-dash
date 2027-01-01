@@ -179,8 +179,8 @@ A place in a shared part goes from every surface at once.
 - finding, `screens/legal/audit_screen.dart:271`: "Nobody has looked at these books yet" (1 lines)
 - finding, `screens/legal/audit_year_screen.dart:90`: "Nobody has looked back yet" (2 lines)
 - finding, `screens/legal/company_books.dart:553`: "{n} entries" (1 lines)
-- finding, `screens/legal/company_day_screen.dart:124`: "This day has not come yet" (1 lines)
-- finding, `screens/legal/company_day_screen.dart:182`: "Nothing is on record yet." (1 lines)
+- finding, `screens/legal/company_day_screen.dart:125`: "This day has not come yet" (1 lines)
+- finding, `screens/legal/company_day_screen.dart:183`: "Nothing is on record yet." (1 lines)
 - finding, `screens/legal/company_months.dart:396`: "{n} entries" (1 lines)
 - finding, `screens/legal/compliance_record_screen.dart:539`: "The entry has changed since this decision, so the decision no longer covers it." (1 lines)
 - finding, `screens/legal/compliance_run_screen.dart:88`: "{done} of {of} steps done" (1 lines)
@@ -767,7 +767,7 @@ Built of the new parts, and not finished:
 - `phone:ChangeScreen`: paper ×1, flow ×2; first kit/rows.dart:267
 - `phone:CompaniesScreen`: flow ×2; first kit/draw/drawing.dart:530
 - `phone:BookScreen`: finding ×1, paper ×1, flow ×2; first screens/legal/company_books.dart:553
-- `phone:CompanyDayScreen`: finding ×2, paper ×1, flow ×2; first screens/legal/company_day_screen.dart:124
+- `phone:CompanyDayScreen`: finding ×2, paper ×1, flow ×2; first screens/legal/company_day_screen.dart:125
 - `phone:CompanyLawSearchScreen`: paper ×1, flow ×2; first kit/rows.dart:267
 - `phone:CompanyLifeScreen`: paper ×1, flow ×2; first kit/rows.dart:267
 - `phone:MonthScreen`: finding ×1, paper ×1, flow ×2; first screens/legal/company_months.dart:396
