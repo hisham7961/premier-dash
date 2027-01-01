@@ -260,7 +260,13 @@ class LetterChecklist extends LetterPart {
     return HeldPart(
       title: w(context, 'checklist.title'),
       about: _progress(context, items),
-      marks: items.isEmpty ? null : AskedMarks([for (final item in items) _mark(item)]),
+      // As many marks as the words beside them count: what may be left out has none.
+      marks: _progress(context, items) == null || items.isEmpty
+          ? null
+          : AskedMarks([
+              for (final item in items)
+                if (item['is_required'] == true) _mark(item),
+            ]),
       children: [
         if (items.isNotEmpty)
           Column(

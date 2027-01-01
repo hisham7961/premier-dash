@@ -23,6 +23,7 @@ import 'company_owners.dart';
 import 'company_part_screen.dart';
 import 'company_pieces.dart';
 import 'company_words.dart';
+import 'paper_pieces.dart' show HeldTogether;
 import 'law_pieces.dart' show IfAny;
 import 'governance_screen.dart';
 import 'legal_links.dart';
@@ -74,13 +75,18 @@ class CompanyOverview extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: Space.two,
       children: [
-        if (Gripping.isFor(context)) Gripping(above: lead, below: lacks) else ...[lead(), lacks()],
-        if (mapOrNull(ownership?['register']) case final register?)
-          HoldingsPanel(
-            register,
-            block: (hues) => hues.orchid,
-            onOpen: (_) => _openPart(context, 'ownership', nameOf(strings, ownership) ?? ''),
-          ),
+        HeldTogether(
+          above: lead,
+          below: lacks,
+          beneath: [
+            if (mapOrNull(ownership?['register']) case final register?)
+              HoldingsPanel(
+                register,
+                block: (hues) => hues.orchid,
+                onOpen: (_) => _openPart(context, 'ownership', nameOf(strings, ownership) ?? ''),
+              ),
+          ],
+        ),
         _parts(context, sections),
         _duties(context),
         ..._books(context),

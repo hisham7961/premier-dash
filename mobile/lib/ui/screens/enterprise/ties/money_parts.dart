@@ -111,6 +111,12 @@ HueStep? hueOfRecord(Json side, Spectrum hues) => side['hidden'] == true || side
         _ => null,
       };
 
+/// What holds a record back from being read: it is not for this reader, or it is there no more.
+List<String> heldBackOf(Strings strings, Json side) => [
+  if (side['hidden'] == true) moneySay(strings, 'hidden'),
+  if (side['gone'] == true) moneySay(strings, 'gone'),
+];
+
 /// Where a record stands and its day.
 String placeAndDay(BuildContext context, Json side) => together(Strings.of(context), [
   if (side['place'] != null) isolated('${side['place']}'),

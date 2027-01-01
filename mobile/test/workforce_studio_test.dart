@@ -469,6 +469,42 @@ void main() {
       });
     });
 
+    testWidgets('tells whoever only reads which of its steps nobody wrote for it', (tester) async {
+      final record = studioRecord('builder');
+      final screen = await open(
+        tester,
+        _screens['version']!,
+        answers: {
+          '$studioOffice/versions/$dana/builder': {
+            'data': {
+              ...record,
+              'version': {
+                ...mapOf(record['version']),
+                'id': dana,
+                'state': 'draft',
+                'may': <String>[],
+              },
+              'steps': [
+                for (final (at, one) in rowsOf(record['steps']).indexed)
+                  {
+                    ...one,
+                    'missing': <Object>[],
+                    'thoughts': <Object>[],
+                    'state': switch (at) {
+                      1 => 'as_it_began',
+                      2 => 'as_usual',
+                      _ => 'changed',
+                    },
+                  },
+              ],
+            },
+          },
+        },
+      );
+      expect(screen.says('an empty one is as it began'), isTrue);
+      expect(screen.times('The usual for anybody new'), 1);
+    });
+
     testWidgets('that is not there says so', (tester) async {
       final screen = await open(
         tester,
@@ -771,6 +807,36 @@ void main() {
       await screen.tap('Offer it again');
       await screen.tap('Offer it again');
       expect(sent(screen, 'POST', '/studio/templates/4/reopen'), {'lock_version': 1});
+    });
+
+    testWidgets('that is closed says where it belongs as well, each of several', (tester) async {
+      final closed = {
+        ...studioRecord('template'),
+        'closed_at': '2026-12-20T09:00:00+00:00',
+        'may': <String>[],
+      };
+      final screen = await open(
+        tester,
+        _screens['templates']!,
+        answers: {
+          '$studioOffice/studio/templates': {
+            'data': [
+              closed,
+              {
+                ...closed,
+                'id': 5,
+                'title': 'Patient buyer',
+                'version': 3,
+                'department': {'name': 'Warehouse', 'name_ar': 'المستودع'},
+              },
+            ],
+          },
+        },
+      );
+      await screen.tap('Closed');
+      expect(screen.says('Patient buyer'), isTrue);
+      expect(screen.says('Warehouse'), isTrue);
+      expect(screen.says('Version 3'), isTrue);
     });
 
     testWidgets('holds no place, money or person, and is closed as it was read', (tester) async {

@@ -23,6 +23,8 @@ const props = defineProps({
     chosen: { type: Object, default: () => ({}) },
     held: { type: Array, default: null },
     near: { type: [Number, String], default: null },
+    /** When each last told is said beside this drawing already. */
+    isLastTold: Boolean,
     /** `actsOf` of `useDoors`. */
     actsOf: { type: Function, required: true },
 });
@@ -43,7 +45,7 @@ const toldOf = (lane) => {
     return [
         codeOf(lane) === 'open' ? null : stateOf(lane),
         tells.length > 0 ? `${word('tells')}: ${formatList(tells.map((one) => say(one, locale.value)), locale.value)}` : null,
-        hook ? `${word('last')}: ${hook.last_at ? at(hook.last_at) : word('never')}` : null,
+        hook && !(props.isLastTold && hook.last_at) ? `${word('last')}: ${hook.last_at ? at(hook.last_at) : word('never')}` : null,
         hook ? `${word('ends')} \u2068${hook.ends_with}\u2069` : null,
         hook?.before_until ? word('until', { at: at(hook.before_until) }) : null,
     ].filter(Boolean);

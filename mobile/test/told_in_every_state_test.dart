@@ -673,6 +673,15 @@ void main() {
       expect(find.byType(DrawingKey), findsOneWidget);
     });
 
+    testWidgets('a course of one day is still a widget of the dashboard', (tester) async {
+      await built(tester, (widgets) {
+        final course = widgets.firstWhere((one) => one['kind'] == 'line_chart');
+        course['rows'] = [(course['rows'] as List).last];
+      });
+
+      expect(says('One period is not a trend.'), findsWidgets);
+    });
+
     testWidgets('the one that opens first is named among them', (tester) async {
       await built(tester, (widgets) {});
       await tester.tap(says('The whole business').first);

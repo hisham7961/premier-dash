@@ -325,6 +325,121 @@
       "page": "^DataRoomScreen$",
       "what": "^2026-\\d\\d-\\d\\d \"(وضعه )?Owner\"$",
       "why": "The log of a room stands under its days now: the day is written once over what was done on it and each line keeps who did it and the hour. Who put a paper in and on which day is still said whole inside the row of that paper."
+    },
+    {
+      "page": "^CompanyLifeScreen$",
+      "what": "^\".* لا أحد يتولاها لم تبدأ\" is ",
+      "why": "What the steps ahead have in common, not begun and nobody has them, is said once with how many they are, and is not repeated in the row of each; the row keeps its name and opens as before."
+    },
+    {
+      "page": "^CompanyLifeScreen$",
+      "what": "^\".* تمت\" is .* without \"تمت\"",
+      "why": "A step that is done says the day it ended and has its full mark on the way drawn over the list; the word Done beside that day said it a second time."
+    },
+    {
+      "page": "^CompanyLifeScreen$",
+      "what": "^\"ما تغيَّر في السجل .*\" is \"ما تغيَّر في السجل\"",
+      "why": "The way to what changed in the record is a row by its name; what each entry says now and said before, and who wrote it, is read on the page it opens."
+    },
+    {
+      "page": "^RelatedPartyScreen$",
+      "what": "جهة الاتصال في الدفاتر|أحد كياناتك القانونية شركة خط الأرز",
+      "why": "What a choice is set to stands in the same box in the words of the choice, with the name of the box over it; who the party is in the books is asked and sent as before."
+    },
+    {
+      "page": "^(EntitiesScreen|CompaniesScreen)$",
+      "what": "^(لا شيء هنا|لا شيء هنا يطابق البحث\\.|Nothing here|Nothing here matches the search\\.)$",
+      "why": "The search of the companies opens from its own button in a sheet and is sent by the press under it, so the walk wrote no word nobody has; a search that finds nothing says so in the same words still."
+    },
+    {
+      "page": "^(EntitiesScreen|CompaniesScreen)$",
+      "what": "^\"(مسح|Clear)\" \\(button\\)$",
+      "why": "What was typed is cleared in the field of the sheet the search opens in, and what was searched for by the button that opens it."
+    },
+    {
+      "page": "^(EntitiesScreen|CompaniesScreen)$",
+      "what": "^GET /legal/entities\\?.*search=",
+      "why": "The search is sent by the press in the sheet that the button for it opens; the same address is asked with the same words."
+    },
+    {
+      "page": "^CompaniesScreen$",
+      "what": "\"(الحوكمة|Governance)\" to /legal/GovernanceScreen",
+      "why": "The other pages of the centre stand in one sheet behind the name of this page, and governance is the next one to it there."
+    },
+    {
+      "page": "^RelatedPartiesScreen$",
+      "what": "\"(إضافة شركة|إعدادات الضرائب|Add a company|Tax settings)\" to /(legal/OnboardingScreen|TaxSettingsScreen)",
+      "why": "The sheet of all pages of the centre, which the name of the page opens, holds both of them under their own headings."
+    },
+    {
+      "page": "^(EntitiesScreen|CompaniesScreen)$",
+      "what": "(اكتمل المرور على من أقسام|بدأها .* وآخر عمل عليها|parts gone through|last touched on)",
+      "why": "The company begun and not finished leads the lime piece of the list of companies, with its parts done, the next one, who began it and the day it was last worked on."
+    },
+    {
+      "page": "^EntityAccessScreen$",
+      "what": "^يفقد .* هذه السجلات في الحال",
+      "why": "The same sentence names the person whose leave is taken back; the leave that ends first leads the page, so the walk pressed another person than before."
+    },
+    {
+      "page": "^LetterScreen$",
+      "what": "^POST /legal/entities/1/correspondence/1/state\\?companies\\[\\]=1 with \\{\"to\":\"closed\"\\}",
+      "why": "Closing stands in the first piece of the letter, with the same window; the walk pressed it on the letter of the other company, and it was sent from there."
+    },
+    {
+      "page": "^legal/DecisionScreen$",
+      "what": "^POST /legal/entities/1/governance-acts\\?companies\\[\\]=1 sends ",
+      "why": "The form begins with every particular of the decision it replaces; the walk took back the choices of it that need not be made, and what was taken back is not sent."
+    },
+    {
+      "page": "^legal/DecisionScreen$",
+      "what": "^\"ما يغيره في سجل الشركة العنوان المسجل",
+      "why": "The row is named by what changes, the registered address, and its piece is headed by what the decision changes in the record."
+    },
+    {
+      "page": "^(EntitiesScreen|CompaniesScreen)$",
+      "what": "^\"(خط الأرز|شركة خط الأرز|Cedarline)[^\"]* (قائمة|Active) (ليست على أودو|على أودو|Not on Odoo|On Odoo) ",
+      "why": "Each company keeps its row and opens from it: its name, how much of it is on record, the place and the number. That it exists and has no books on Odoo is counted once over and under the rows."
+    },
+    {
+      "page": "^CompaniesScreen$",
+      "what": "^the link to /EntitiesScreen was called ",
+      "why": "The row leads to the page of the company still; it is called by its name, the count of its records and its place."
+    },
+    {
+      "page": "^CompaniesScreen$",
+      "what": "^GET /legal/entities/3/twin\\?companies",
+      "why": "The record of a company is asked for by opening its row; the one with the most on record stands first now, so the walk opened another."
+    },
+    {
+      "page": "^EntitiesScreen$",
+      "what": "^7 \"شركات مسجَّلة\" stands under another name: \"كل الشركات\"",
+      "why": "The list of all companies is headed by its name with the count under it in large figures."
+    },
+    {
+      "page": "^CompanyDayScreen$",
+      "what": "^\"أيام حدث لها فيها شيء 10 يناير 2012\"",
+      "why": "The day stands as a row under the same heading and says what happened on it; a press shows the company as it was then."
+    },
+    {
+      "page": "^CompanyDayScreen$",
+      "what": "^\"اليوم\" is \"اليوم: تحديد اليوم\" now",
+      "why": "The button for the day says besides what it does while no day is chosen."
+    },
+    {
+      "page": "^CompanyLifeScreen$",
+      "what": "^\"كل ما حدث أُنجزت خطوة ",
+      "why": "Everything that happened is read along one line, each event for itself, and every one with a decision behind it opens it from its own row."
+    },
+    {
+      "page": "^CompanyLifeScreen$",
+      "what": "^\"الموقعون Written by the tour",
+      "why": "Somebody added to the form stands under the heading of the signatories and is called by name and role alone."
+    },
+    {
+      "page": "^RedactedCopyScreen$",
+      "what": "\\(held down\\)$",
+      "why": "The words are held down on the sheet of the paper as before, to mark what is taken out; the piece at the foot says how."
     }
   ],
   "renamed": [

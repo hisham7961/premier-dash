@@ -116,6 +116,7 @@ class PlanShown extends StatelessWidget {
                   name: t('understood.title'),
                   about: saidOf(strings, understood['purpose']),
                   isAboutKept: false,
+                  beneath: notDone(strings, plan),
                   within: (_) => Understood(plan),
                 ),
               if (steps.isNotEmpty)
@@ -132,8 +133,18 @@ class PlanShown extends StatelessWidget {
   }
 }
 
-/// What was taken out of a request: what it is about, each part with where that is known from, and what was asked
-/// for and does not happen.
+/// What was asked for and does not happen. It is never put under a fold: who keeps the request has to know it.
+Widget? notDone(Strings strings, Json plan) => switch (mapOf(plan['understood'])['outside']) {
+  final List<Object?> outside when outside.isNotEmpty => SaidLines(
+    outside,
+    title: chiefSay(strings, 'understood.outside'),
+    isInTheWay: true,
+  ),
+  _ => null,
+};
+
+/// What was taken out of a request: what it is about, and each part with where that is known from. Beside it stands
+/// [notDone].
 class Understood extends StatelessWidget {
   const Understood(this.plan, {super.key});
 
@@ -195,8 +206,6 @@ class Understood extends StatelessWidget {
               for (final words in from.nonNulls)
                 if (words.isNotEmpty) words,
             ]),
-        if (listOf(it['outside']).isNotEmpty)
-          SaidLines(it['outside'], title: t('outside'), isInTheWay: true),
       ],
     );
   }

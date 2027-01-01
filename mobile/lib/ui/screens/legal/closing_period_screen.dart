@@ -12,6 +12,7 @@ import '../../../models/papers.dart';
 import '../../kit/kit.dart';
 import '../../widgets/primitives.dart';
 import 'act_sheet.dart';
+import 'area_pieces.dart' show InWindow;
 import 'closing_acts.dart';
 import 'closing_figures.dart';
 import 'closing_past.dart';
@@ -47,17 +48,28 @@ class ClosingPeriodScreen extends StatelessWidget {
       hasSides: true,
       regions: (context, one, _) {
         final disclaimer = mapOf(mapOf(one['readiness'])['disclaimer']);
+        final caution = inLanguage(strings, disclaimer['en'], disclaimer['ar']);
+        Widget lead(Cuts? grip) => _Standing(one, grip: grip);
+        Widget turn(Cuts? grip) => _Turn(ClosingActs(context, desk, one), grip: grip);
 
         return [
-          HeldTogether(
-            above: (grip) => _Standing(one, grip: grip),
-            below: (grip) => _Turn(ClosingActs(context, desk, one), grip: grip),
+          // In a window what is known of the period stands under whichever of the two is the shorter.
+          InWindow(
+            (isWide) => isWide
+                ? Gripping(above: lead, below: turn, beneath: [_Known(one)])
+                : HeldTogether(above: lead, below: turn),
           ),
-          _Parts(
-            desk: desk,
-            one: one,
-            start: view,
-            known: _Known(one, caution: inLanguage(strings, disclaimer['en'], disclaimer['ar'])),
+          InWindow(
+            (isWide) => _Parts(
+              desk: desk,
+              one: one,
+              start: view,
+              known: isWide
+                  ? caution == null
+                        ? null
+                        : Tile(child: ProseText(caution, style: context.type.bodySmall))
+                  : _Known(one, caution: caution),
+            ),
           ),
         ];
       },
@@ -297,7 +309,7 @@ class _Turn extends StatelessWidget {
 
 /// What is known of the period besides: the filing it is for, its version, who was named to review it, and who opened it.
 class _Known extends StatelessWidget {
-  const _Known(this.one, {required this.caution});
+  const _Known(this.one, {this.caution});
 
   final Json one;
   final String? caution;
@@ -448,7 +460,7 @@ class _Parts extends StatefulWidget {
   final Json one;
 
   /// Of every part alike: last on a phone, beside its rows in a window.
-  final Widget known;
+  final Widget? known;
   final String? start;
 
   @override
@@ -463,7 +475,7 @@ class _PartsState extends State<_Parts> {
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
-    final (desk, one, beside) = (widget.desk, widget.one, [widget.known]);
+    final (desk, one, beside) = (widget.desk, widget.one, [?widget.known]);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,

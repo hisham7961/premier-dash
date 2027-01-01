@@ -403,6 +403,134 @@ void main() {
       expect(screen.says('Its bill has not come.'), isTrue, reason: screen.lines.join('\n'));
     });
 
+    // The one row of a register, at the head of a page whose [view] names it as what waits.
+    Map<String, dynamic> waitingIn(String view, Map<String, dynamic> row) {
+      final answer = viewTold('figures');
+      ((answer['data'] as Map)['view'] as Map)['key'] = view;
+      partsOf(answer).add({
+        ...partOf(viewTold('table')),
+        'key': 'companies',
+        'rows': [row],
+        'page': 1,
+        'pages': 1,
+        'all': 1,
+      });
+
+      return answer;
+    }
+
+    testWidgets('a register of one row names the figure at its end', (tester) async {
+      final answer = viewTold('table');
+      final table = partOf(answer);
+      for (final column in (table['columns'] as List).cast<Map<String, dynamic>>()) {
+        column['sort'] = null;
+      }
+      table
+        ..['rows'] = [(table['rows'] as List).first]
+        ..['sums'] = <String, dynamic>{}
+        ..['pages'] = 1
+        ..['all'] = 1;
+      final screen = await openView(tester, answer);
+
+      expect(find.text('Amount'), findsOneWidget, reason: screen.lines.join('\n'));
+    });
+
+    testWidgets('the row that waits says how it stands, and what of it nobody knows', (
+      tester,
+    ) async {
+      final row = (partOf(viewTold('table'))['rows'] as List).first as Map<String, dynamic>;
+      (row['cells'] as Map<String, dynamic>)
+        ..['placed_on'] = null
+        ..['amount'] = null;
+      final screen = await openView(
+        tester,
+        waitingIn('treasury.position', {...row, 'tone': 'act'}),
+      );
+
+      expect(screen.says('Needs somebody'), isTrue, reason: screen.lines.join('\n'));
+      expect(screen.says('Placed on: Not known'), isTrue);
+      expect(screen.says('Amount: Not known'), isTrue);
+    });
+
+    testWidgets('the question that leads says which of them does better', (tester) async {
+      final answer = viewTold('beside');
+      ((answer['data'] as Map)['view'] as Map)['key'] = 'commerce.channels';
+      ((partOf(answer)['questions'] as List).first as Map<String, dynamic>)['key'] = 'left';
+      final screen = await openView(tester, answer);
+
+      // The two questions beneath have one that does better between them, and the one that leads has its own.
+      expect(
+        screen.lines.where((one) => one.contains('Better')),
+        hasLength(2),
+        reason: screen.lines.join('\n'),
+      );
+    });
+
+    testWidgets('closed as a whole, it says so before what it does not know', (tester) async {
+      final answer = viewTold('state_withheld');
+      (answer['data'] as Map)['gaps'] = [
+        {'text': 'No bank told of this month.', 'text_ar': 'لم يقل مصرف شيئاً عن هذا الشهر.'},
+      ];
+      final screen = await openView(tester, answer);
+
+      expect(
+        screen.says('This page needs further access'),
+        isTrue,
+        reason: screen.lines.join('\n'),
+      );
+    });
+
+    testWidgets('a first step is not followed by the words that there is none', (tester) async {
+      final answer = viewTold('leads');
+      (answer['data'] as Map)['gaps'] = [
+        {'text': 'No shop is connected.', 'text_ar': 'لا متجر مربوط.'},
+      ];
+      partsOf(answer).insert(0, {
+        'kind': 'figures',
+        'key': 'of_it',
+        'title': {'text': 'Of it', 'text_ar': 'منه'},
+        'tiles': [
+          {
+            'key': 'sold',
+            'title': {'text': 'Sold', 'text_ar': 'المبيع'},
+            'value': {'state': 'unavailable', 'value': null, 'reason': 'no_source_tells_it'},
+          },
+        ],
+      });
+      // The second step leads to the planned reports, which this reader may not open.
+      final screen = await openView(tester, answer, pages: allOfTheCenter);
+
+      expect(screen.says('Connect a shop'), isTrue, reason: screen.lines.join('\n'));
+      expect(screen.says('Nothing can be done from here'), isFalse);
+    });
+
+    testWidgets('sources say from when they tell, and how well, where no two agree', (
+      tester,
+    ) async {
+      Map<String, dynamic> source(String name, String state, String until) => {
+        'company': null,
+        'dataset': name,
+        'source': null,
+        'name': {'text': name, 'text_ar': name},
+        'state': state,
+        'from': '2026-01-01',
+        'to': until,
+        'seen_at': null,
+        'share': null,
+        'why': null,
+      };
+      final answer = viewTold('trust');
+      partOf(answer)['sources'] = [
+        source('Shop', 'verified', '2026-12-19'),
+        source('Gateway', 'complete', '2026-12-20'),
+      ];
+      final screen = await openView(tester, answer);
+
+      expect(screen.says('Checked'), isTrue, reason: screen.lines.join('\n'));
+      expect(screen.says('Complete'), isTrue);
+      expect(screen.lines.where((one) => one.contains('1 Jan')), hasLength(2));
+    });
+
     testWidgets('partly there: which parts are closed, what is missing and whose', (tester) async {
       final screen = await openView(tester, viewTold('state_partial'));
 

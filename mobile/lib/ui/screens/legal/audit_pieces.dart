@@ -514,6 +514,7 @@ class AuditOutcomes extends StatelessWidget {
     this.besides,
     this.onClassify,
     this.about,
+    this.before,
   });
 
   final List<AuditRow> checks;
@@ -532,6 +533,9 @@ class AuditOutcomes extends StatelessWidget {
 
   /// The page's own explanation, last among what is folded away: its name and its paragraphs.
   final (String, List<String?>)? about;
+
+  /// Read before all of it: over the rows on a phone, at the head of what stands beside them in a window.
+  final Widget? before;
 
   /// How many of it there are.
   static int countIn(AuditRow check, {required bool standing}) =>
@@ -663,6 +667,7 @@ class AuditOutcomes extends StatelessWidget {
     ];
 
     return Sides([
+      if (before case final piece?) Aside(piece),
       if (most == 0)
         Tile(
           title: strings('legal.audit.found'),

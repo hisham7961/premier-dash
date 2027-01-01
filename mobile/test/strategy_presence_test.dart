@@ -378,6 +378,19 @@ void main() {
       expect(screen.says('It is being looked at'), isTrue);
     });
 
+    testWidgets('the ways on from a finding stand also where what it rests on did not come', (
+      tester,
+    ) async {
+      final screen = await _open(
+        tester,
+        'strategy.presenceSite',
+        at: const {'site': '1', 'finding': '2'},
+        answers: {'$_at/evidence': 500},
+      );
+      expect(screen.lines, contains('Try again'));
+      expect(screen.lines, contains(_words('site.advice')));
+    });
+
     testWidgets('a finding is set aside with a reason', (tester) async {
       final screen = await _open(
         tester,

@@ -165,3 +165,19 @@ KEPT: SupplyRulesScreen, enterprise/tech/PlansScreen, enterprise/tech/PlanScreen
 - **Expect in a proof:** "{from} to {to}" of an approved target with a last day is two days under the line (`ProcessesScreen`).
 - Both lists of `sayable.py` (`--beside`, `--unread`) gone through whole: nothing is lost. What they name is said through another helper (`t`, `_t`), is of plans alone (`within_minutes`: no procedure has it), or is drawn (an empty `SupplyRulesScreen` draws "As the bill says itself", the usual weights, and names the stores without a limit; the records under each amount of `MoneyScreen`).
 - `enterprise_what_if_test.dart` ("a question is tried …", "No bank is read.") failed in this tree, over files of another piece; not touched here.
+
+**Closed (1 January 2027, last hand):** 53069693531 and 53073480079 are read; over every page of the two `still.mjs enterprise '^(…)$' --phone --words` names nothing but the line of `BudgetScreen` that is back on the page. What lies in `away` (31 December, 18:14) is void.
+- `BudgetScreen`: with one approved version alone "What was approved stays as it was." stands over Write a revision; with several it stands under their list. It had been lost; a test holds it.
+- `AgreementsScreen`: the contract sentence by sentence was opened by hand: all sentences are there with page and line. What a press does stands once over them. The 49 lines came of the walk writing into the search; a test holds the sentences and the sheet.
+- `SupplyRulesScreen`: the last weight, and the last share of a consignment, say under them what all come to ("Together 87.5% of 100%"), as on the web. The save "with other answers" was two sheets laid crosswise; the store goes out without its days only where their fold stays shut.
+- `HangsOnScreen`: Exclude sent at one touch in the release before as well (`pressAct`), so it stays. Change is sent from the row of Marsa Shop with the same fields.
+- `legal_history_screen.dart` hands its `grip` to the section of its days.
+
+**The code of both releases, state by state (1 January 2027, after the closing):** read beside each other: `AgreementScreen`, `CaseScreen`, `CasesScreen`, `MoneyScreen`, `WayScreen`, `TolerancesScreen`, `BudgetsOfCompanyScreen`, `ProcessesScreen`, `ExperimentScreen`, `ProcedureScreen`, with their parts. What no walk had come to was lost, is back, and has a test each:
+- `AgreementScreen`: a term that has ended or was replaced says so beside who verified it; a notice without any day is said.
+- `CaseScreen`, `WayScreen`: a record that is not there any more, or not for this reader, says so at the head (`heldBackOf`, `money_parts.dart`); a case under a request says its state; on a way longer than is shown the record says its amount.
+- `ProcessesScreen`: a target that waits says its days, what was before and who answers (`daysOf`, `wasOf`).
+- `ExperimentScreen`: where one group alone has a share, its row says it.
+- `ProcedureScreen`: a version that waits or is to come says its days, who wrote it and who decided; a draft beside a day on which nothing held, and a version agreed for later while nothing holds, stand under "When it held".
+- Nothing was missing on `CasesScreen`, `MoneyScreen`, `TolerancesScreen`, `BudgetsOfCompanyScreen`.
+- **Begin here:** not read so yet: `CostRulesScreen`, `LeakScreen`, `ExperimentsScreen`, `PriceRulesScreen`, `keep/PlanScreen`, `tech/PlanScreen`, `tech/PlansScreen`, `AccountScreen` (of `mn2`). Ask of each piece that draws a thing alone: is everything its row said before still said there?

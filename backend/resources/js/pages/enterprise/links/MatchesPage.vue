@@ -22,8 +22,8 @@ import TablePager from '../../../components/TablePager.vue';
 import UiButton from '../../../components/UiButton.vue';
 import UiField from '../../../components/UiField.vue';
 import UiSelect from '../../../components/UiSelect.vue';
-import { formatNumber } from '../../../lib/format.js';
-import { goTogether } from '../../../lib/enterprise/things.js';
+import { formatList, formatNumber } from '../../../lib/format.js';
+import { goTogether, sidesOf } from '../../../lib/enterprise/things.js';
 import { isUsual, sameForAll } from '../../../lib/sameForAll.js';
 import { isolateFigures } from '../../../components/figureText.js';
 import { sentenceOf } from '../../../lib/strategy/words.js';
@@ -81,7 +81,7 @@ const tick = (id, on) => { ticked.value = on ? [...ticked.value, id] : ticked.va
 
 const dialog = useDialog(list.resource.load);
 const answer = (yes) => dialog.ask({
-    title: tn(`enterprise.links.${yes ? 'yesTo' : 'noTo'}`, chosen.value.length), action: word(yes ? 'yes' : 'no'), body: word(yes ? 'yesMeans' : 'noMeans'), said: word('answered'),
+    title: tn(`enterprise.links.${yes ? 'yesTo' : 'noTo'}`, chosen.value.length), about: formatList(chosen.value.map((one) => sidesOf(one, t, locale.value).sides[0].name), locale.value), action: word(yes ? 'yes' : 'no'), body: word(yes ? 'yesMeans' : 'noMeans'), said: word('answered'),
     fields: [{ key: 'why', type: 'long', label: word('why'), hint: word('whyHint'), required: true, wide: true }],
     send: (body) => api.post('/matches/several', { ...body, yes, matches: chosen.value.map(({ id, lock_version }) => ({ id, lock_version })) }),
 });

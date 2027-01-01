@@ -184,16 +184,24 @@ class _ReportState extends State<_Report> {
 
   /// Whose the result is, where others own a part of what is in it.
   Widget? _owners() {
+    final strings = Strings.of(context);
     final ours = mapOrNull(mapOf(_report['owners'])['result']);
     if (ours == null) return null;
     final (group, outside) = (Metric.from(ours['group']), Metric.from(ours['outside']));
 
     return Tile(
       block: (hues) => hues.violet,
-      child: Parts(
-        [(_word('ours'), group.decimal, null), (_word('theirs'), outside.decimal, null)],
-        says: _word('ours'),
-        measure: Measure(currency: group.currency, decimals: group.displayDecimals),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: Space.two,
+        children: [
+          Parts(
+            [(_word('ours'), group.decimal, null), (_word('theirs'), outside.decimal, null)],
+            says: _word('ours'),
+            measure: Measure(currency: group.currency, decimals: group.displayDecimals),
+          ),
+          ...whyMissing(strings, _report, [group, outside]),
+        ],
       ),
     );
   }

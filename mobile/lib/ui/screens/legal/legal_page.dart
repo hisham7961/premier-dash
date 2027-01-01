@@ -21,6 +21,7 @@ import '../filter_sheet.dart';
 import 'legal_modules.dart';
 import 'legal_nav.dart';
 import 'legal_view.dart';
+import 'market_pieces.dart' show Rights;
 import 'register_at_rest.dart';
 import 'what_it_needs.dart';
 import 'whose_company.dart';
@@ -344,18 +345,13 @@ class _LegalPageState extends State<LegalPage> {
   ];
 
   Widget _forEntity(BuildContext context, Map<String, dynamic> directory) {
-    final strings = Strings.of(context);
     final entity = _scope.entityIn(_entitiesIn(directory));
 
     if (entity == null) {
-      return Tile(
-        rank: Rank.lead,
-        child: Blank(
-          sign: Signs.building,
-          title: strings('legal.frame.noEntity'),
-          body: strings('legal.frame.noEntityBody'),
-          act: toEntities(context, widget.auth, widget.filters),
-        ),
+      return NoEntityYet(
+        auth: widget.auth,
+        filters: widget.filters,
+        isTheRegister: widget.module == LegalModule.entities,
       );
     }
 
@@ -431,6 +427,53 @@ class _LegalPageState extends State<LegalPage> {
             child: ScopeLine(const [], notes: [said]),
           ),
       ],
+    );
+  }
+}
+
+/// What a page says where no company of the law is on record: whoever may record one begins there, and whoever may not is told who does.
+class NoEntityYet extends StatelessWidget {
+  const NoEntityYet({
+    super.key,
+    required this.auth,
+    required this.filters,
+    this.isTheRegister = false,
+    this.title,
+  });
+
+  final AuthController auth;
+  final FiltersController filters;
+
+  /// Whether this is the register of the companies itself, to which no way leads from here.
+  final bool isTheRegister;
+
+  /// What is missing, where that is not every company of the law.
+  final String? title;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+    final mayRecord = auth.opens(LegalModule.onboarding);
+
+    return Tile(
+      rank: Rank.lead,
+      child: Blank(
+        sign: Signs.building,
+        title: title ?? strings('legal.frame.noEntity'),
+        body: strings(mayRecord ? 'legal.frame.noEntityBegin' : 'legal.frame.noEntityAsk'),
+        act: mayRecord
+            ? Act(
+                strings('legal.entities.add'),
+                kind: ActKind.main,
+                onPressed: () async {
+                  await openPage<void>(context, LegalModule.onboarding.screen(auth, filters));
+                  if (context.mounted) await SectionedPage.refresh(context);
+                },
+              )
+            : isTheRegister
+            ? null
+            : toEntities(context, auth, filters),
+      ),
     );
   }
 }

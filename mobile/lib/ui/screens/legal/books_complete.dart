@@ -155,13 +155,11 @@ class CompletePanel extends StatelessWidget {
                     bookStanding(strings, one).label,
                   ),
               ], says: _said(strings, 'title')),
-            AboveGrip(
-              grip,
-              child: Text(
-                _said(strings, 'body'),
-                style: context.type.bodySmall?.copyWith(color: context.shades.text2),
-              ),
+            Text(
+              _said(strings, 'body'),
+              style: context.type.bodySmall?.copyWith(color: context.shades.text2),
             ),
+            if (grip != null) AboveGrip(grip),
           ],
         );
       },

@@ -486,6 +486,41 @@ void main() {
       await open(tester);
 
       expect(find.textContaining('Observing since'), findsOneWidget);
+      expect(find.text('Partly observed'), findsOneWidget);
+    });
+
+    testWidgets('what the book leaves out and what the renewals leave out are told apart', (
+      tester,
+    ) async {
+      await start();
+      for (final (name, many) in [('movement', 4), ('renewals', 1)]) {
+        final answer = _fixture('subscriptions-$name-observed');
+        client.instead['/analytics/subscriptions/$name'] = {
+          ...answer,
+          'data': {
+            ...answer['data'] as Map<String, dynamic>,
+            'unconvertible': [
+              {'currency': 'AED', 'subscriptions': many, 'amount': '$many.00'},
+            ],
+          },
+        };
+      }
+      await open(tester);
+
+      expect(find.textContaining('Amounts no rate could convert · Movement'), findsWidgets);
+      expect(find.textContaining('Amounts no rate could convert · Renewals'), findsWidgets);
+    });
+
+    testWidgets('growth without one point says why instead of leaving the page', (tester) async {
+      await start();
+      final answer = _fixture('subscriptions-series-observed');
+      client.instead['/analytics/subscriptions/series'] = {
+        ...answer,
+        'data': {...answer['data'] as Map<String, dynamic>, 'points': <dynamic>[]},
+      };
+      await open(tester);
+
+      expect(find.textContaining('Observed without a gap'), findsOneWidget);
     });
 
     testWidgets('the renewals view names who, when and how much', (tester) async {

@@ -110,6 +110,24 @@ void main() {
     }
   });
 
+  testWidgets('where one group alone has a share, its row says it', (tester) async {
+    final screen = await openEnterprise(
+      tester,
+      page: (auth, filters) => ExperimentScreen(5, auth: auth, filters: filters),
+      permissions: const ['enterprise.view'],
+      answers: {
+        '$_at/experiments/5': {
+          'data': {
+            ..._read,
+            'measured': {'rate_shown': '3.00', 'rate_left_out': null, 'difference': null},
+          },
+        },
+      },
+    );
+
+    expect(screen.says('Of a hundred: 3.00'), isTrue);
+  });
+
   testWidgets('one that was ended before its planned day says so', (tester) async {
     for (final (planned, isEarly) in [('2026-05-31', true), ('2026-05-20', false)]) {
       final its = {..._read, 'planned_until': planned};

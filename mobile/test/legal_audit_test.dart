@@ -743,6 +743,38 @@ void main() {
       expect(_sent(page).length, after, reason: 'and stops asking when none is');
     });
 
+    testWidgets(
+      'the last run follows the one under way, and in a window opens the next row beside the findings',
+      (tester) async {
+        final answers = {
+          _books: _now(
+            over: {
+              'running': [
+                _run({'id': 41, 'state': 'open', 'checks_settled': 4, 'finished_at': null}),
+              ],
+            },
+          ),
+        };
+        final phone = await open(tester, answers);
+        expect(
+          phone.lines,
+          containsAllInOrder([
+            'The checks are running: 4 of 7 done.',
+            'The last run',
+            'Worth a look',
+          ]),
+        );
+
+        await open(tester, answers, size: const Size(1024, 3000));
+        // The heading, and not the same word in the key of the drawing above it.
+        Rect of(String words) => tester.getRect(find.text(words).last);
+        final last = of('The last run');
+        expect(last.top, closeTo(of('Worth a look').top, 2));
+        expect(last.left, greaterThan(of('Worth a look').right));
+        expect(of('The checks are running: 4 of 7 done.').bottom, lessThan(last.top));
+      },
+    );
+
     testWidgets('a reader is offered what they may do and told what their role leaves out', (
       tester,
     ) async {
@@ -933,6 +965,32 @@ void main() {
       expect(screen.says('In each of these'), isFalse);
     });
 
+    testWidgets(
+      'in a window asks for another period beside the months, and below where none are drawn',
+      (tester) async {
+        Future<({double again, double found})> tops(List<String> days) async {
+          await open(
+            tester,
+            {
+              '$_books/findings': _list([
+                for (final (at, day) in days.indexed) _line(at + 1, {'date': day}),
+              ]),
+            },
+            page: page,
+            size: const Size(1024, 3000),
+          );
+          double top(String words) => tester.getRect(find.text(words)).top;
+
+          return (again: top('The same check over another period'), found: top('What was found'));
+        }
+
+        final drawn = await tops(['2026-10-05', '2026-12-17']);
+        expect(drawn.again, lessThan(drawn.found));
+        final plain = await tops(['2026-12-05', '2026-12-17']);
+        expect(plain.again, closeTo(plain.found, 2));
+      },
+    );
+
     testWidgets('says once what every record of it says, and a finding about no record itself', (
       tester,
     ) async {
@@ -970,6 +1028,39 @@ void main() {
       }, page: page);
       expect(nameless.says('In each of these'), isFalse);
       expect(nameless.times(note), 2, reason: 'nothing else tells one row from the other');
+    });
+
+    testWidgets('says once what nearly every record says, and the others keep their own words', (
+      tester,
+    ) async {
+      const other = 'It is marked unpaid and nothing is owed.';
+      final usual = '${_line(1)['note']}'.replaceFirst(RegExp(r'\.$'), '');
+      Future<LegalScreen> shown(List<Map<String, dynamic>> lines) =>
+          open(tester, {'$_books/findings': _list(lines)}, page: page);
+
+      final screen = await shown([
+        for (var id = 1; id <= 4; id++) _line(id),
+        _line(5, {'note': other}),
+      ]);
+      expect(screen.times(usual), 1, reason: '${screen.lines}');
+      expect(screen.says('$usual, where nothing else is said.'), isTrue);
+      expect(screen.says(other), isTrue);
+
+      // Two in four is not the usual, and one that says nothing would be read as saying the same.
+      for (final lines in [
+        [
+          _line(1),
+          _line(2),
+          _line(3, {'note': other}),
+          _line(4, {'note': other}),
+        ],
+        [
+          for (var id = 1; id <= 4; id++) _line(id),
+          _line(5, {'note': null, 'note_ar': null}),
+        ],
+      ]) {
+        expect((await shown(lines)).says('where nothing else is said'), isFalse);
+      }
     });
 
     testWidgets('lists one state of it at a time, and another page when asked', (tester) async {

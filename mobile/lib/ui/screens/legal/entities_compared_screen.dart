@@ -218,7 +218,9 @@ class _ComparedState extends State<_Compared> with Acts {
     final strings = Strings.of(context);
     final formats = formatsOf(context);
 
-    if (_entities.isEmpty) return NothingYet(_said('none'));
+    if (_entities.isEmpty) {
+      return NoEntityYet(auth: widget.auth, filters: widget.filters, title: _said('none'));
+    }
 
     // What is broken before what is late, and both before what nobody knows.
     final named =

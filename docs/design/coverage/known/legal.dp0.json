@@ -29,7 +29,7 @@
     {
       "page": "^legal\\.taxRegistrations$",
       "what": "^(ما لا يتفق مع أودو|What does not agree with Odoo)$",
-      "why": "Where no company on Odoo is confirmed there is nothing to compare, and the piece On record says so beside its figure for the differences, with the same sentence. For a company that is compared the piece with this title stands."
+      "why": "Where no company on Odoo is confirmed there is nothing to compare, and the piece that leads says so in the same sentence under No registration in force; where a registration is recorded the piece On record says it. For a company that is compared the piece with this title stands."
     },
     {
       "page": "^legal\\.taxRegistrations$",
@@ -261,6 +261,11 @@
       "what": "^\"(تسجيل|Record)\" \\(button\\)$",
       "after": "^(إغلاقها|سحبها|Close it|Withdraw it|Close|Withdraw)$",
       "why": "A letter is closed or withdrawn in a window of that name, and its button is called what the press was called, Close it or Withdraw it, where it said Record. The save and its body are the same. Recording what an authority did keeps the button Record."
+    },
+    {
+      "page": "^legal\\.taxRegistrations$",
+      "what": "^(0 )?\"?(المسجَّل|On record|الدول والولايات|Countries and states|فروق عن أودو|Differences from Odoo|لم تُقارَن|Not compared)\"?$",
+      "why": "A company with no registration and no company on Odoo had a second piece with a count of nought and the word not compared. Both are one piece now: No registration in force, and under it the sentence why nothing there can be compared. With a registration on record the piece with both counts stands as before."
     }
   ]
 }

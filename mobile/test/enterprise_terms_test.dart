@@ -239,6 +239,41 @@ void main() {
     expect(screen.says('New drafts: 2.'), isTrue);
   });
 
+  testWidgets('a contract is laid out sentence by sentence, and any of them becomes a draft', (
+    tester,
+  ) async {
+    final screen = await list(tester, {
+      _at: {
+        'data': [_short(1)],
+        'meta': {
+          'may_keep': true,
+          'kinds': [_word('rebate', 'Rebate')],
+          'papers': [_paper],
+        },
+      },
+      '$_at/papers/3': {
+        'data': {
+          'why_not': null,
+          'sentences': [
+            {'at': 0, 'words': 'The term is two years.', 'section': '1.1', 'page': 2, 'line': 7},
+            {'at': 1, 'words': 'Invoices are paid within 45 days.', 'section': '2.1', 'page': 3},
+          ],
+        },
+      },
+      'POST $_at/papers/3/write': {'data': _short(2)},
+    });
+
+    await screen.tap('The contract, sentence by sentence');
+    await screen.tap('Contract');
+    await screen.tap('Invented supply agreement');
+    for (final words in ['The term is two years.', '1.1', 'Invoices are paid within 45 days.']) {
+      expect(screen.says(words), isTrue, reason: words);
+    }
+    expect(find.text('Make a draft'), findsOneWidget);
+    await screen.tap('Invoices are paid within 45 days.');
+    expect(screen.says('Make a draft of this sentence'), isTrue);
+  });
+
   testWidgets('a term stands beside its passage with what it came to', (tester) async {
     final screen = await term(tester, _whole());
 
@@ -257,6 +292,13 @@ void main() {
     ]) {
       expect(screen.says(words), isTrue, reason: words);
     }
+  });
+
+  testWidgets('a term that has ended says so beside who verified it', (tester) async {
+    final screen = await term(tester, _whole({'state': _word('ended', 'Ended')}));
+
+    expect(screen.says('Ended'), isTrue);
+    expect(screen.says('Second Person'), isTrue);
   });
 
   testWidgets('a draft is changed box by box and keeps what was not touched', (tester) async {

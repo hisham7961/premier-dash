@@ -126,6 +126,16 @@ test('with none recorded the page says nobody recorded one, and where to record 
     });
 });
 
+test('with none recorded and nothing to compare the page says both once, and begins on the company’s file', async () => {
+    await read(PLAIN, register({ registrations: [], findings: null }, { may_read_recorded: false, findings_period: null }), {}, (page) => {
+        assert.match(page.text(), /No registration in force/);
+        assert.match(page.text(), /does not say that none is needed/);
+        assert.match(page.text(), /needs the permission/i);
+        assert.doesNotMatch(page.text(), /Countries and states/);
+        assert.equal(page.all('a').filter((link) => link.props.href === '/legal/entities/1/who' && /Record it/.test(link.text())).length, 1);
+    });
+});
+
 /* ── Where it owes tax ────────────────────────────────────────────────────────────────── */
 
 test('what a rule indicates is shown as waiting for an adviser, under the country it is about', async () => {
