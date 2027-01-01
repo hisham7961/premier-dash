@@ -14,6 +14,7 @@ import '../../../widgets/primitives.dart';
 import '../../legal/act_sheet.dart';
 import '../../legal/legal_view.dart' show ChoiceCell;
 import '../../../../models/enterprise_view.dart';
+import '../../../../models/papers.dart' show amidLines;
 import 'figures.dart';
 import 'view_question.dart';
 
@@ -68,6 +69,9 @@ List<ChoiceCell> asksOf(BuildContext context, ViewQuestion question, List<ViewHe
   ];
 }
 
+/// Each amount in the currency it was booked in: what holds while no currency is chosen.
+const _own = 'own';
+
 class _Asks extends StatelessWidget {
   const _Asks(this.question);
 
@@ -90,12 +94,19 @@ class _Asks extends StatelessWidget {
     return FormSheet(
       title: groundSay(strings, 'filters'),
       action: phoneSay(strings, 'choose'),
+      // They hold for every page of the app and are seldom changed for one: one line says what they are set to.
+      folds: [
+        (
+          name: formatsOf(context).list(amidLines([word('currency'), word('tax_basis')])),
+          asks: const {'currency', 'tax_basis'},
+        ),
+      ],
       held: {
         'days': _filters.preset,
         'from': _filters.customStart == null ? null : isoDay(_filters.customStart!),
         'to': _filters.customEnd == null ? null : isoDay(_filters.customEnd!),
         'against': question.against ?? 'none',
-        'currency': _filters.currency,
+        'currency': _filters.currency ?? _own,
         'tax_basis': _filters.taxBasis,
         ...question.narrowed,
       },
@@ -122,8 +133,9 @@ class _Asks extends StatelessWidget {
               FormAsk.choice(name, word(name), choices, hint: word('any')),
         if (currencies.isNotEmpty)
           FormAsk.choice('currency', word('currency'), [
+            (_own, word('ownCurrency'), null),
             for (final code in currencies) (code, isolated(code), null),
-          ], hint: word('ownCurrency')),
+          ], required: true),
         FormAsk.choice('tax_basis', word('tax_basis'), [
           for (final one in const ['excluding_tax', 'including_tax'])
             (one, groundSay(strings, 'tax.$one'), null),
@@ -174,7 +186,8 @@ class _Asks extends StatelessWidget {
     } else if (range != null && range != 'custom' && range != _filters.preset) {
       _filters.setPreset(range);
     }
-    if (said('currency') != _filters.currency) _filters.setCurrency(said('currency'));
+    final currency = said('currency') == _own ? null : said('currency');
+    if (currency != _filters.currency) _filters.setCurrency(currency);
     if (said('tax_basis') case final tax? when tax != _filters.taxBasis) _filters.setTaxBasis(tax);
 
     final against = said('against');

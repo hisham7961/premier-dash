@@ -1,33 +1,27 @@
-/// The companies somebody chose beside one another: how each stands, who each is, where they meet, and
-/// what is missing before anybody can plan with one.
+/// The companies somebody chose beside one another: how healthy each is and what waits in each, every other matter on
+/// one scale, where each works, where they meet, and what is missing before anybody can plan with one.
 library;
+
+import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
 
-import '../../../../core/money.dart';
-import '../../../../l10n/countries.dart';
 import '../../../../l10n/strings.dart';
-import '../../../../models/compliance.dart' show Signal;
 import '../../../../models/json.dart';
-import '../../../../models/metric.dart';
 import '../../../../models/papers.dart';
 import '../../../../state/app_state.dart';
-import '../../../../theme/app_theme.dart';
-import '../../../kit/signs.dart';
-import '../../../widgets/metrics.dart';
-import '../../../widgets/primitives.dart';
-import '../../../widgets/states.dart';
+import '../../../kit/kit.dart';
+import '../../../widgets/states.dart' show AsyncSection;
 import '../../legal/act_sheet.dart';
-import '../../legal/compliance_pieces.dart';
+import '../../legal/compliance_pieces.dart' show PageAct;
 import '../../legal/paper_pieces.dart' show shareDownload;
-import '../parts/compare.dart';
-import '../parts/facts.dart' show kindOf;
-import '../parts/said.dart';
-import '../parts/statement.dart' show GapsNote;
+import '../parts/said.dart' show sentenceOf;
 import '../strategy_page.dart';
 import 'group_forms.dart';
 import 'group_frame.dart';
 import 'group_words.dart';
+import 'portfolio_drawn.dart';
+import 'portfolio_ground.dart';
 
 class PortfolioScreen extends StatelessWidget {
   const PortfolioScreen({super.key, required this.auth, required this.filters});
@@ -40,48 +34,66 @@ class PortfolioScreen extends StatelessWidget {
     page: 'strategy.portfolio',
     auth: auth,
     filters: filters,
+    hasSides: true,
     regions: (context, subject) => [
       GroupBody(
         auth: auth,
         filters: filters,
         subject: subject,
         current: 'portfolio',
+        saysWho: false,
         parts: (context, desk) => [
-          _acts(context, desk),
           AsyncSection<Json>(
+            called: told(context, 'portfolio.beside'),
             load: desk.heard(desk.repository.overview),
-            rows: 8,
-            panel: true,
+            shape: const LeadShape(),
             builder: (context, answer) => _Beside(desk, answer),
           ),
           AsyncSection<Json>(
+            called: told(context, 'portfolio.ground'),
             load: desk.heard(desk.repository.ground),
-            panel: true,
-            builder: (context, answer) => _Ground(desk, answer),
+            builder: (context, answer) => WhereTheyMeet(desk, answer),
           ),
+          ?_acts(context, desk),
         ],
       ),
     ],
   );
 
-  Widget _acts(BuildContext context, GroupDesk desk) {
+  /// What can be done with the whole of it, once it is read: keep the choice, or take it along.
+  Widget? _acts(BuildContext context, GroupDesk desk) {
     final mayTake = const [
       'strategy.view_finance',
       'strategy.export',
       'reports.export',
     ].every(desk.can);
     final acts = [
-      if (desk.mayKeepChoice) keepChoice(context, desk),
+      if (desk.mayKeepChoice) (keepChoice(context, desk), null, Signs.bookmark),
       if (mayTake)
-        PageAct.asking(
-          told(context, 'portfolio.file'),
-          (page) => showSheet<void>(page, _FileSheet(desk)),
+        (
+          PageAct.asking(
+            told(context, 'portfolio.file'),
+            (page) => showSheet<void>(page, _FileSheet(desk)),
+          ),
+          told(context, 'portfolio.fileBody'),
+          Signs.download,
         ),
     ];
 
     return acts.isEmpty
-        ? const SizedBox.shrink()
-        : ActBar(first: acts.first, others: acts.sublist(1), firm: false);
+        ? null
+        : RowPanel(
+            children: [
+              for (final (act, about, sign) in acts)
+                EntryRow(
+                  lead: SignMark(sign),
+                  name: act.label,
+                  about: about,
+                  goesOn: true,
+                  onTap: () => unawaited(act.form!(context)),
+                ),
+            ],
+          );
   }
 }
 
@@ -121,8 +133,8 @@ class _FileSheet extends StatelessWidget {
   );
 }
 
-/// How each stands by what every part of the center says of it. A line is drawn for what it holds,
-/// whichever part sent it, and one company's answer never stands in for another's.
+/// How each stands by what every part of the center says of it. A line is drawn for what it holds, whichever part sent
+/// it, and one company's answer never stands in for another's.
 class _Beside extends StatelessWidget {
   const _Beside(this.desk, this.answer);
 
@@ -131,432 +143,101 @@ class _Beside extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final strings = Strings.of(context);
-    final data = mapOf(answer['data']);
+    final standing = Standing(mapOf(answer['data']));
     final called = calledIn(context, answer.scope['companies']);
-    final companies = rowsOf(data['companies']);
-    final all = inOrder(rowsOf(data['lines']));
-    // On a line nobody can answer every card would say so. It stands folded below the others.
-    final lines = [
-      for (final line in all)
-        if (rowsOf(line['of']).any(isTold)) line,
-    ];
-    final unknown = [
-      for (final line in all)
-        if (!rowsOf(line['of']).any(isTold)) line,
-    ];
+    Widget lead([Cuts? grip]) => HealthOfEach(desk, standing, called: called, grip: grip);
+    Widget waits([Cuts? grip]) => WaitsInEach(desk, standing, called: called, grip: grip);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: Space.two,
       children: [
-        GroupPart(
-          title: told(context, 'portfolio.beside'),
-          children: [
-            if (lines.isEmpty)
-              NothingYet(told(context, 'lines.none'))
-            else
-              CompareCards(
-                items: [
-                  for (final one in companies)
-                    Compared(
-                      title: called(one['id']),
-                      subtitle: one['is_planned'] == true ? told(context, 'lines.isPlanned') : null,
-                      onTap: desk.into(context, '/strategy/knowledge', one['id']),
-                      lines: [
-                        for (final line in lines)
-                          ComparedLine(
-                            sentenceOf(strings, line['title']) ?? '',
-                            value: _FactOfOne(desk, _of(line, one['id'])),
-                          ),
-                      ],
-                      note: _notes(context, one),
-                    ),
-                ],
-              ),
-            if (unknown.isNotEmpty)
-              Folded(
-                title: told(context, 'lines.unknown'),
-                children: [
-                  for (final line in unknown)
-                    RowTile(
-                      title: sentenceOf(strings, line['title']) ?? '',
-                      quiet: true,
-                      lines: [
-                        for (final of in rowsOf(line['of']))
-                          '${called(of['company_id'])}: ${whyNot(context, of)}',
-                      ],
-                    ),
-                ],
-              ),
-          ],
-        ),
-        GroupPart(
-          title: told(context, 'lines.who'),
-          children: [
-            CompareCards(
-              items: [
-                for (final one in companies)
-                  Compared(
-                    title: called(one['id']),
-                    subtitle: one['is_planned'] == true ? told(context, 'lines.isPlanned') : null,
-                    onTap: desk.into(context, '/strategy/knowledge', one['id']),
-                    lines: _who(context, one),
-                  ),
-              ],
-            ),
-          ],
-        ),
-        ..._lacking(context, companies, called),
-      ],
-    );
-  }
-
-  static Json _of(Json line, Object? company) =>
-      rowsOf(line['of']).where((of) => of['company_id'] == company).firstOrNull ?? const {};
-
-  /// What has to be known to read the card: that a part did not answer, or is kept from this reader.
-  Widget? _notes(BuildContext context, Json one) {
-    final called = calledIn(context, answer.scope['companies'])(one['id']);
-    final failed = shareOf(one['parts_that_failed'])?.toInt() ?? 0;
-    final notes = [
-      ?sentenceOf(Strings.of(context), one['standing']),
-      if (failed > 0) toldOf(context, 'lines.failed', failed, {'company': called}),
-      if (one['withheld'] == true) told(context, 'lines.withheld', {'company': called}),
-    ];
-
-    return notes.isEmpty ? null : SaidLines(notes, isQuiet: true);
-  }
-
-  List<ComparedLine> _who(BuildContext context, Json one) {
-    final strings = Strings.of(context);
-    final formats = formatsOf(context);
-    final (places, books) = (mapOrNull(one['places']), mapOrNull(one['books']));
-    String? names(Object? rows, String? Function(Object? row) of) => switch (listOf(rows)) {
-      [] => null,
-      final some => formats.list([for (final row in some) ?of(row)]),
-    };
-    // Without a profile nobody can say that a company has no market, only that nothing is known of it.
-    final isWhole = places?['is_known'] == true && listOf(places?['withheld']).isEmpty;
-    final nothing = told(context, isWhole ? 'lines.noneWritten' : 'lines.notKnown');
-    ComparedLine line(String key, String? words, String none) => ComparedLine(
-      told(context, 'lines.$key'),
-      value: ProseText(
-        words ?? none,
-        style: Theme.of(context).textTheme.bodyMedium
-            ?.copyWith(color: words == null ? Theme.of(context).textTheme.bodySmall?.color : null),
-      ),
-    );
-
-    return [
-      line('countries', names(places?['countries'], (code) => countryName(strings, code)), nothing),
-      line(
-        'planned',
-        names(places?['planned_countries'], (code) => countryName(strings, code)),
-        nothing,
-      ),
-      line('activities', names(places?['activities'], (row) => nameOf(strings, row)), nothing),
-      line('models', names(places?['models'], (row) => nameOf(strings, row)), nothing),
-      line(
-        'books',
-        books == null
-            ? null
-            : sentenceOf(strings, books['why_not_read']) ??
-                  sentenceOf(strings, books['why_not_added']) ??
-                  (books['currency'] == null
-                      ? null
-                      : told(context, 'lines.booksIn', {
-                          'currency': isolated('${books['currency']}'),
-                        })),
-        told(context, 'lines.notKnown'),
-      ),
-    ];
-  }
-
-  /// What is still missing before anybody can plan with one: open for a company that is only planned,
-  /// folded for the others.
-  List<Widget> _lacking(BuildContext context, List<Json> companies, Called called) {
-    bool lacks(Json one) =>
-        mapOf(one['planning'])['state'] != 'ready' &&
-        listOf(mapOf(one['planning'])['gaps']).isNotEmpty;
-    final planned = [
-      for (final one in companies)
-        if (one['is_planned'] == true) one,
-    ];
-    final others = [
-      for (final one in companies)
-        if (one['is_planned'] != true && lacks(one)) one,
-    ];
-    if (planned.isEmpty && others.isEmpty) return const [];
-
-    Widget? fill(Json one) => switch (desk.into(context, '/strategy/onboarding', one['id'])) {
-      final open? => LinkLine(told(context, 'planning.fill'), open),
-      null => null,
-    };
-    String notTold(Json one) => told(
-      context,
-      // One whose profile could not be read is not one that has all it needs.
-      mapOf(one['planning'])['state'] == 'ready' ? 'planning.ready' : 'lines.notKnown',
-    );
-
-    return [
-      GroupPart(
-        title: told(context, 'planning.title'),
-        note: told(context, 'planning.note'),
-        children: [
-          for (final one in planned)
-            SectionCard(
-              title: called(one['id']),
-              subtitle: told(context, 'lines.isPlanned'),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                spacing: 10,
-                children: [
-                  if (listOf(mapOf(one['planning'])['gaps']) case final gaps when gaps.isNotEmpty)
-                    SaidLines(gaps)
-                  else
-                    ProseText(notTold(one)),
-                  ?fill(one),
-                ],
-              ),
-            ),
-          for (final one in others)
-            Folded(
-              title: called(one['id']),
-              children: [GapsNote(mapOf(one['planning'])['gaps']), ?fill(one)],
-            ),
+        if (!WaitsInEach.isFor(standing))
+          lead()
+        else if (Gripping.isFor(context))
+          Gripping(above: lead, below: waits, share: 0.5)
+        else ...[
+          lead(),
+          waits(),
         ],
-      ),
-    ];
-  }
-}
-
-/// Whether a line over several companies has anything about this one: a value, a figure, or one for each
-/// of its books.
-bool isTold(Json of) {
-  final fact = mapOf(of['fact']);
-  final figure = mapOf(fact['figure']);
-
-  return fact['value'] != null ||
-      Metric.from(figure['metric']).isAvailable ||
-      Metric.from(figure['metric']).isRange ||
-      listOf(figure['parts']).isNotEmpty;
-}
-
-/// What an owner asks for first. The other lines follow in the order the server sends them.
-const _first = [
-  'plans.health',
-  'guard.incidents',
-  'board.decisions',
-  'group.capital',
-  'chances.open',
-  'plans.late',
-  'presence.score',
-];
-
-List<Json> inOrder(List<Json> lines) {
-  int place(Json line) {
-    final at = _first.indexWhere('${line['key']}'.startsWith);
-
-    return at < 0 ? _first.length : at;
+        InViewLine(desk),
+        Sides([
+          if (standing.incidents != null) WrongInEach(desk, standing, called: called),
+          for (final (index, MapEntry(key: about, value: lines))
+              in standing.matters.entries.indexed)
+            if (index.isEven)
+              Aside(_matters(context, standing, about, lines, called))
+            else
+              _matters(context, standing, about, lines, called),
+          if (standing.nought.isNotEmpty || standing.unknown.isNotEmpty)
+            _Nothing(desk, standing, called: called),
+          Aside(WhereEachWorks(standing.companies, called: called)),
+          if (MissingInEach.isFor(standing.companies))
+            MissingInEach(desk, standing.companies, called: called),
+        ]),
+      ],
+    );
   }
 
-  return [
-    for (var at = 0; at <= _first.length; at++)
-      for (final line in lines)
-        if (place(line) == at) line,
-  ];
+  Widget _matters(
+    BuildContext context,
+    Standing standing,
+    String about,
+    List<Json> lines,
+    Called called,
+  ) => MattersOfAll(
+    desk,
+    standing,
+    title: told(context, 'stand.matters.$about'),
+    lines: lines,
+    called: called,
+  );
 }
 
-/// Why nothing is known of it, for this company and no other.
-String whyNot(BuildContext context, Json of) {
-  final strings = Strings.of(context);
-  final fact = mapOf(of['fact']);
-  final figure = mapOrNull(fact['figure']);
-
-  return sentenceOf(strings, fact['why_none']) ??
-      sentenceOf(strings, of['why_none']) ??
-      (figure == null
-          ? null
-          : Metric.from(figure['metric']).refusalText(strings.isArabic, strings.or, '')) ??
-      notKnown(context);
-}
-
-/// One fact about one company: its figure or value with the way into it, or why nothing is known.
-class _FactOfOne extends StatelessWidget {
-  const _FactOfOne(this.desk, this.of);
+/// What nobody has any of, and what is known of none of them: a line each that opens.
+class _Nothing extends StatelessWidget {
+  const _Nothing(this.desk, this.standing, {required this.called});
 
   final GroupDesk desk;
-
-  /// `{company_id, fact, why_none}`.
-  final Json of;
+  final Standing standing;
+  final Called called;
 
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
-    final small = Theme.of(context).textTheme.bodySmall;
-    if (!isTold(of)) return ProseText(whyNot(context, of), style: small);
-
-    final fact = mapOf(of['fact']);
-    final figure = mapOf(fact['figure']);
-    final parts = rowsOf(figure['parts']);
-    final metric = Metric.from(figure['metric']);
-    final value = fact['value'];
-    final number = value == null ? null : Decimal.tryParse('$value');
-    final share = shareOf(fact['coverage']);
-    final strong = Theme.of(context).textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w500);
-    final open = desk.into(context, fact['link'], of['company_id']);
-
-    final told_ = Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      spacing: 2,
+    final ids = [for (final one in standing.companies) one['id']];
+    String names(List<Json> lines) =>
+        formatsOf(context).list([for (final line in lines) ?sentenceOf(strings, line['title'])]);
+    Widget within(List<Json> lines) => Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: Space.three,
       children: [
-        // Books in two accounts are told one by one: there is no sum of them.
-        if (parts.isNotEmpty)
-          for (final part in parts) ...[
-            Text(isolated('${part['name'] ?? ''}'), style: small),
-            MetricText(
-              Metric.from(part['metric']),
-              kind: kindOf(figure, Metric.from(part['metric'])),
-              strong: true,
-            ),
-          ]
-        else if (value == null)
-          MetricText(metric, kind: kindOf(figure, metric), strong: true)
-        else if (number != null)
-          Text('${pointsText(strings, value)}', style: strong)
-        else
-          Text(isolated('$value'), style: strong),
-        if (fact['as_of'] case final String day)
-          ProseText(
-            told(context, 'lines.asOf', {'day': formatsOf(context).date(day)}),
-            style: small,
-          ),
-        // What has to be known to read the figure, such as what is not in it.
-        if (sentenceOf(strings, fact['why_none']) case final why?) ProseText(why, style: small),
-        if (share != null && share < 100)
-          ProseText(
-            strings('strategy.parts.coverage.says', {'share': shareText(share)}),
-            style: small,
+        for (final line in lines)
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(sentenceOf(strings, line['title']) ?? '', style: context.type.titleSmall),
+              EachOnItsOwn(desk, line, ids, called: called),
+            ],
           ),
       ],
     );
 
-    return open == null
-        ? told_
-        : Semantics(
-            link: true,
-            child: InkWell(
-              onTap: open,
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(minHeight: 44),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  spacing: 4,
-                  children: [
-                    Flexible(child: told_),
-                    const Icon(Signs.onward, size: 18),
-                  ],
-                ),
-              ),
-            ),
-          );
-  }
-}
-
-/// Where they meet. Each is a question somebody has to answer and no result. Whose profile says nothing is
-/// always named, because an empty list would read as if they had nothing in common.
-class _Ground extends StatelessWidget {
-  const _Ground(this.desk, this.answer);
-
-  final GroupDesk desk;
-  final Json answer;
-
-  static const _signals = {
-    'chance': Signal.positive,
-    'double': Signal.warning,
-    'dependency': Signal.warning,
-    'conflict': Signal.danger,
-  };
-
-  @override
-  Widget build(BuildContext context) {
-    final strings = Strings.of(context);
-    final data = mapOf(answer['data']);
-    final called = calledIn(context, answer.scope['companies']);
-    final findings = rowsOf(data['findings']);
-    final notKnown = [
-      for (final one in rowsOf(data['not_known']))
-        '${called(one['company_id'])}: ${sentenceOf(strings, one['said']) ?? ''}',
-    ];
-    final groups = {
-      for (final by in const ['country', 'activity', 'model'])
-        by: rowsOf(mapOf(data['groups'])[by]),
-    }..removeWhere((_, rows) => rows.isEmpty);
-    final capital = desk.tap(context, '/strategy/portfolio/capital');
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 10,
+    return RowPanel(
       children: [
-        RowsCard(
-          title: told(context, 'portfolio.ground'),
-          note: told(context, 'portfolio.groundNote'),
-          empty: told(context, notKnown.isEmpty ? 'ground.none' : 'ground.noneAmongKnown'),
-          rows: [
-            for (final one in findings)
-              RowTile(
-                title: one['country'] != null
-                    ? countryName(strings, one['country'])!
-                    : nameOf(strings, one) == null
-                    ? told(context, 'ground.reads.${one['reads_as']}')
-                    : isolated(nameOf(strings, one)!),
-                chips: [
-                  StateChip(
-                    told(context, 'ground.reads.${one['reads_as']}'),
-                    _signals[one['reads_as']] ?? Signal.none,
-                  ),
-                ],
-                lines: [
-                  sentenceOf(strings, one['said']),
-                  namesOf(context, listOf(one['company_ids']), called),
-                ],
-                children: [
-                  if (const {'double', 'conflict'}.contains(one['reads_as']))
-                    if (capital != null) LinkLine(told(context, 'ground.toCapital'), capital),
-                ],
-              ),
-          ],
-          foot: [
-            if (notKnown.isNotEmpty) SaidLines(notKnown, title: told(context, 'ground.notKnown')),
-            if (desk.writesFigures && findings.isNotEmpty)
-              ProseText(
-                told(context, 'phone.together'),
-                style: Theme.of(context).textTheme.bodySmall,
-              ),
-          ],
-        ),
-        if (groups.isNotEmpty)
-          Folded(
-            title: told(context, 'ground.groups'),
-            children: [
-              for (final MapEntry(key: by, value: rows) in groups.entries) ...[
-                Padding(
-                  padding: const EdgeInsets.only(top: 8),
-                  child: Text(
-                    told(context, 'ground.by.$by'),
-                    style: Theme.of(context).textTheme.titleSmall,
-                  ),
-                ),
-                for (final one in rows)
-                  FactRow(
-                    by == 'country'
-                        ? countryName(strings, one['key']) ?? ''
-                        : isolated(nameOf(strings, one) ?? ''),
-                    value: namesOf(context, listOf(one['company_ids']), called),
-                  ),
-              ],
-            ],
+        if (standing.nought case final lines when lines.isNotEmpty)
+          FoldRow(
+            name: told(context, 'phone.nought'),
+            about: names(lines),
+            isAboutKept: false,
+            within: (_) => within(lines),
+          ),
+        if (standing.unknown case final lines when lines.isNotEmpty)
+          FoldRow(
+            name: told(context, 'lines.unknown'),
+            about: names(lines),
+            isAboutKept: false,
+            within: (_) => within(lines),
           ),
       ],
     );

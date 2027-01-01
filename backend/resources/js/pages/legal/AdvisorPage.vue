@@ -20,7 +20,7 @@ import TileGrid from '../../components/layout/TileGrid.vue';
 import UiButton from '../../components/UiButton.vue';
 import WhoseAccount from '../../components/legal/advisors/WhoseAccount.vue';
 import { asWritten, calledBy, inLocale } from '../../lib/bilingual.js';
-import { formatDate, formatDateRange, formatDateTime, formatList } from '../../lib/format.js';
+import { dayOn, formatDate, formatDateRange, formatDateTime, formatList } from '../../lib/format.js';
 import { inOneLine } from '../../lib/legalDuty.js';
 import { isolateFigures } from '../../components/figureText.js';
 import { legalAdvisers as api } from '../../api/endpoints.js';
@@ -84,7 +84,7 @@ const along = computed(() => [
         under: name(one.discipline_label),
         note: one.purpose && asWritten(one.purpose),
         from: one.from,
-        until: one.ended_at?.slice(0, 10) ?? one.until,
+        until: (one.ended_at ? dayOn(one.ended_at) : null) ?? one.until,
         days: one.ended_at ? formatDateRange(one.from, one.until, locale.value) : null,
         looks: ['standing', 'not_begun'].includes(one.state) ? one.state : 'over',
         says: one.state === 'standing' ? null : name(one.state_label),

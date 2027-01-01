@@ -499,7 +499,7 @@ void main() {
     );
 
     expect(screen.says('of 3 kinds have an amount of their own'), isTrue);
-    expect(screen.says('or 1.5%, Approved by: Invented Person, 4 Nov 2026'), isTrue);
+    expect(screen.says('or 1.5%, approved by: Invented Person, 4 Nov 2026'), isTrue);
     // Both that wait for a second person say so and take no other amount until it is answered.
     expect(find.textContaining('Waits for a second person'), findsNWidgets(2));
     expect(screen.says('Propose another'), isFalse);

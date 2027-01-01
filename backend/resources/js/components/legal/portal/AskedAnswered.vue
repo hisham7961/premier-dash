@@ -10,7 +10,7 @@ import Facing from './Facing.vue';
 import OpenableName from '../../OpenableName.vue';
 import Stretch from '../../marks/Stretch.vue';
 import { asWritten, inLocale, inOneLine, saidIn } from '../../../lib/bilingual.js';
-import { formatDate } from '../../../lib/format.js';
+import { dayOn, formatDate } from '../../../lib/format.js';
 import { isolateFigures } from '../../figureText.js';
 import { recordLine, recordName } from '../../../lib/advice.js';
 import { titleOf } from '../../../lib/legalWords.js';
@@ -27,7 +27,7 @@ const props = defineProps({
 });
 const { t, locale } = useI18n();
 const day = (value) => formatDate(value, locale.value);
-const dayOf = (value) => Math.round(Date.parse(`${value.slice(0, 10)}T00:00:00Z`) / 86_400_000);
+const dayOf = (value) => Math.round(Date.parse(`${dayOn(value)}T00:00:00Z`) / 86_400_000);
 
 const closing = ({ closing: one }) => (one
     ? t('legal.adviser.forClosing', { what: inOneLine([saidIn(one.name, locale.value), asWritten(saidIn(one.books, locale.value))], locale.value) })

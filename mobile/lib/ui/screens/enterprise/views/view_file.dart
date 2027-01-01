@@ -7,7 +7,11 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../data/enterprise/views_repository.dart';
 import '../../../../l10n/strings.dart';
 import '../../../../models/enterprise_view.dart';
+import '../../../../models/compliance.dart';
+import '../../../../models/papers.dart' show amidLine, amidLines;
 import '../../../../state/app_state.dart';
+import '../../../kit/kit.dart';
+import '../../../widgets/primitives.dart' show isolated;
 import '../../legal/act_sheet.dart';
 import '../../legal/compliance_pieces.dart' show PageAct;
 import '../../legal/paper_pieces.dart' show shareDownload;
@@ -49,10 +53,16 @@ PageAct takeAFile(
       action: title,
       held: {'format': _formats.first},
       asks: (_) => [
-        FormAsk.choice(
+        // Three kinds are in sight and take one press; a list that opens would take two.
+        FormAsk.own(
           'format',
           groundSay(strings, 'fileKind'),
-          _formatsOf(strings),
+          (value, onChanged, _) => Segments(
+            isWide: true,
+            choices: [for (final (one, name, _) in _formatsOf(strings)) (one, name)],
+            chosen: '$value',
+            onChoose: onChanged,
+          ),
           required: true,
         ),
       ],
@@ -82,6 +92,17 @@ PageAct takeAFile(
   );
 }
 
+/// What was chosen so far, as the list of planned files will say it: "Day 1 of the month at 07:00".
+String _planSaid(Strings strings, Json answers) {
+  final cadence = '${answers['cadence']}';
+  final at = isolated('${'${answers['hour']}'.padLeft(2, '0')}:00');
+
+  return strings('reports.cadence${cadence[0].toUpperCase()}${cadence.substring(1)}', {
+    'day': cadence == 'weekly' ? strings('weekday.${answers['weekday']}') : '${answers['day']}',
+    'at': at,
+  });
+}
+
 /// The same question asked again and again. Planned files stand among those of the reports, where they are paused and
 /// taken away.
 PageAct planAFile(
@@ -109,9 +130,14 @@ PageAct planAFile(
         'day': '1',
         'hour': '7',
       },
+      // When it comes is what decides. What it is called and as what it comes have their usual answer.
+      folds: [
+        (
+          name: formatsOf(page).list(amidLines([t('saveName'), t('format')])),
+          asks: const {'name', 'format'},
+        ),
+      ],
       asks: (answers) => [
-        FormAsk.words('name', t('saveName'), required: true),
-        FormAsk.choice('format', t('format'), _formatsOf(strings), required: true),
         FormAsk.choice('cadence', t('cadenceLabel'), [
           for (final one in const ['daily', 'weekly', ..._onADayOfTheMonth])
             (one, t('cadence.$one'), null),
@@ -130,8 +156,11 @@ PageAct planAFile(
           t('hourLabel'),
           [for (var hour = 0; hour < 24; hour++) ('$hour', '${'$hour'.padLeft(2, '0')}:00', null)],
           required: true,
-          hint: t('scheduleTimezone'),
+          hint:
+              '${_planSaid(strings, answers)}${strings.isArabic ? '، ' : ', '}${amidLine(t('scheduleTimezone'))}',
         ),
+        FormAsk.words('name', t('saveName'), required: true),
+        FormAsk.choice('format', t('format'), _formatsOf(strings), required: true),
       ],
       send: (answers) async {
         final cadence = '${answers['cadence']}';

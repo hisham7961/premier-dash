@@ -390,7 +390,9 @@ class _Targets extends StatelessWidget {
           ? ActBar(others: [_expect(strings, datasets)])
           : null,
       children: [
-        ProseText(t(expected.isEmpty ? 'noTargets' : 'targetsSay'), style: context.type.bodyMedium),
+        if (expected.isEmpty) ProseText(t('noTargets'), style: context.type.titleSmall),
+        // What an expectation is made of is wanted most where there is none yet.
+        ProseText(t('targetsSay'), style: context.type.bodyMedium),
         for (final one in expected)
           EntryRow(
             name: wordsOf(strings, one['title']),
