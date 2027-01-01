@@ -180,16 +180,34 @@
     "rethought": {
       "by": "mc1",
       "on": "2027-01-01",
-      "question": "How far is this period, who holds it, and what keeps it from being signed?",
-      "leads": "Its state in words over the three parts of a closing, each with who did it or who can",
-      "why": "The list of facts became the way from preparing to approval. What is the reader's to do stands on lime beside it with its acts, and for everybody else what holds the period is counted by kind. The five parts are all in sight in place of a menu, and the filing, the reviewer and who opened it follow as what is known besides."
+      "question": "Can this period be closed, what still holds it, and whose turn is it?",
+      "leads": "The state in one word over the three parts of a closing with who holds each; the next act, or what holds the period counted by kind, grips into it",
+      "why": "The state, the three parts and the next act became one pair of pieces; the five parts under it lost their chips and label rows: checks are a skyline, balances and the bank statement are drawn on one scale, and who does what names only the parts still to be done"
     },
     "seen": {
       "by": "mc1",
       "on": "2027-01-01"
     },
     "with": {
-      "phonepart:ClosingWork": "open steps first; those that are done lie in one fold, with who did them said once"
+      "phonepart:ClosingWork": "The steps are counted in beads and those done fold; what others were asked for has its day as the figure of the row, coral once it is late, and more than two answered ones fold while something waits",
+      "phonepart:ClosingAdvice": "What advisers asked for keeps its rows of before, each with its work; it was looked at and not laid out anew",
+      "phonepart:ClosingExceptions": "What the period is closed without keeps its rows of before, with the act that asks two approvers; it was looked at and not laid out anew",
+      "phonepart:ClosingFigures": {
+        "words": "Every check is a column by what it found and whether somebody explained it; each account is a balance on one scale whose movement opens; bank and books stand over each other with what lies between in amber; amounts of tax that are nought have no bar",
+        "looked": "mc1, with ?view=figures of periods 7 and 2, Arabic light and English dark at 390, and by the choice Figures in the tests"
+      },
+      "phonepart:ClosingPast": {
+        "words": "Each approved version is a row that opens, the latest open from the start with what it was signed on at once and no fold inside it; the history of acts under it is as it was",
+        "looked": "mc1, with ?view=history of period 1, Arabic light at 390"
+      },
+      "phonepart:ClosingPapers": {
+        "words": "The step a document shows leads under its name; without any, one low piece says what belongs there with the act that attaches it",
+        "looked": "mc1, with ?view=documents of period 7, where nothing is attached; a list of documents is held by a test alone"
+      },
+      "phonepart:ClosingSignatures": {
+        "words": "Who does what names only the parts still to be done, since the lead draws the others; then what was signed, then the package with why it cannot be made in its foot",
+        "looked": "mc1, with ?view=signing of period 7, Arabic light at 390"
+      }
     }
   },
   "phone:ClosingScreen": {
@@ -252,6 +270,12 @@
     "seen": {
       "by": "mc1",
       "on": "2027-01-01"
+    },
+    "with": {
+      "phonesheet:OverDays.ScopeLine": {
+        "words": "the one pick over the checks says the days that hold now and opens this sheet",
+        "looked": "opened by its pick on the page of own books"
+      }
     }
   },
   "phone:_ExplainSheet": {
