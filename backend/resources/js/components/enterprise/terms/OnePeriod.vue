@@ -20,6 +20,8 @@ const day = (value) => formatDate(value, locale.value);
 const number = (value) => figure(value, locale.value);
 /** The two that ought to be one. Where nothing is worked out of it there is nothing to hold against each other. */
 const pair = computed(() => (props.period.worked_out && props.period.credited ? [props.period.worked_out, props.period.credited] : null));
+/** The one of them that is known where the other is not stands with the figures. */
+const alone = computed(() => (pair.value ? [] : [['workedOut', props.period.worked_out], ['credited', props.period.credited]].filter(([, metric]) => metric)));
 const isBeyond = computed(() => Number(props.period.beyond?.value ?? 0) > 0);
 const apart = computed(() => (isBeyond.value ? ['beyond', props.period.beyond] : ['open', props.period.open]));
 const isEven = computed(() => pair.value?.every((one) => Number(one.value ?? 0) === 0) ?? true);
@@ -37,6 +39,7 @@ const missingPieces = computed(() => props.period.missing_pieces ?? props.period
       <Facing v-if="!isEven" class="period__facing" :one="pair[0].value ?? null" :other="pair[1].value ?? null" hue="violet" :gap="isBeyond ? 'amber' : 'coral'" />
     </template>
     <dl class="period__figures">
+      <div v-for="[key, metric] in alone" :key="key"><dt>{{ word(key) }}</dt><dd><ViewFigure :metric="metric" /></dd></div>
       <div v-if="apart[1]"><dt>{{ word(apart[0]) }}</dt><dd><ViewFigure :metric="apart[1]" /></dd></div>
       <div><dt>{{ word('counted') }}</dt><dd><ViewFigure v-if="counted" :metric="counted" /><span v-else class="num">{{ word('pieces', { n: number(period.pieces) }) }}</span></dd></div>
       <div v-if="missing || missingPieces"><dt>{{ word(period.least ? 'missingToLeast' : 'missingToStep') }}</dt><dd><ViewFigure v-if="missing" :metric="missing" /><span v-else class="num">{{ word('pieces', { n: number(missingPieces) }) }}</span></dd></div>
