@@ -38,7 +38,7 @@ const usual = computed(() => {
 });
 /** At most the one who opened the office is in it: the first employee comes before any line between two. */
 const isAlone = computed(() => office.value.nodes.length <= 1 && office.value.empty.length === 0 && staffs.value);
-const hasBeside = computed(() => office.value.nodes.length > 0 && !isAlone.value);
+const hasBeside = computed(() => (office.value.nodes.length > 0 || office.value.empty.length > 0) && !isAlone.value);
 const staffs = computed(() => office.value?.may.includes('staff') ?? false);
 
 const way = ref('lines');

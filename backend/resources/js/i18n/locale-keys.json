@@ -4,8 +4,8 @@
         "resources/js/i18n/en.js",
         "mobile/lib/l10n/strings.dart"
     ],
-    "count": 37894,
-    "web_count": 34321,
+    "count": 37895,
+    "web_count": 34322,
     "handset_count": 24391,
     "keys": [
         "abc.bandCount",
@@ -35082,6 +35082,7 @@
         "workforce.ops.schedules.noneOfThese",
         "workforce.ops.schedules.noneSays",
         "workforce.ops.schedules.nowWord",
+        "workforce.ops.schedules.ofPage",
         "workforce.ops.schedules.openProject",
         "workforce.ops.schedules.openWork",
         "workforce.ops.schedules.overDay",

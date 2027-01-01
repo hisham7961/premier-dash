@@ -16,6 +16,7 @@ import LineRows from '../../../components/workforce/shared/LineRows.vue';
 import MissedTimes from '../../../components/workforce/ops/MissedTimes.vue';
 import NothingYet from '../../../components/legal/NothingYet.vue';
 import NextOnes from '../../../components/workforce/ops/NextOnes.vue';
+import OfficeClock from '../../../components/workforce/ops/OfficeClock.vue';
 import PageComing from '../../../components/layout/PageComing.vue';
 import ScheduleForm from '../../../components/workforce/ops/ScheduleForm.vue';
 import ScheduleRow from '../../../components/workforce/ops/ScheduleRow.vue';
@@ -66,6 +67,8 @@ const beside = computed(() => (missed.value.length > 0 ? 'missed' : proposed.val
 const isPhone = isInAHand();
 /** Why nearly all last times came to what they did. It is told beside the drawing, or under the rows where nothing was missed. */
 const usualWhy = computed(() => (isWhole.value && rows.value.length > 1 ? theUsual(rows.value.filter(({ last }) => last?.why).map(({ last }) => asWritten(saidIn(last.why, locale.value)))) : null));
+/** The piece beside the drawing gives the reasons of what was missed and no others. */
+const isToldBeside = computed(() => missed.value.some(({ last }) => asWritten(saidIn(last.why, locale.value)) === usualWhy.value));
 /** How often in a row all of those missed, where it is the same: told beside the drawing too. */
 const toldTimes = computed(() => (isWhole.value && missed.value.length > 1 && new Set(missed.value.map((one) => one.missed_in_a_row)).size === 1 ? missed.value[0].missed_in_a_row : null));
 /** What came of the last time, and when that was. What went wrong is no usual thing: it stays with each row. */
@@ -77,6 +80,8 @@ const groups = computed(() => ['day', 'workday', 'week', 'month', 'quarter'].map
     return { every, some, key, last: key === null ? null : some.find((one) => lastOf(one) === key).last, isAll: some.every((one) => lastOf(one) === key) };
 }).filter(({ some }) => some.length > 0));
 const lit = ref(null);
+/** The drawing of the hours has the clock of the office in its foot. Where it is not drawn, the days ahead and a narrowed or empty list say it themselves. */
+const isClockAlone = computed(() => tab.value === 'coming' || (tab.value === 'list' && (!isWhole.value || rows.value.length === 0)));
 
 const fits = ref(null);
 const acts = useScheduleActs(() => Promise.all([resource.load(), fits.value?.load()]), () => meta.value?.zone ?? null);
@@ -118,10 +123,11 @@ const { opening } = acts.dialog;
           </Tile>
         </div>
         <TablePager v-if="meta && meta.total > meta.per_page" :meta="meta" :per-page-options="[25, 50, 100]" @page="(page) => set({ page })" @per-page="(size) => set({ per_page: size })" />
-        <p class="note"><template v-if="usualWhy && missed.length === 0">{{ usualWhy }}{{ ' ' }}</template>{{ word('gives') }}</p>
+        <p class="note"><template v-if="usualWhy && !isToldBeside">{{ usualWhy }}{{ ' ' }}</template>{{ word('gives') }}</p>
       </WorkforceRegion>
-      <Later v-if="may('add') && isWhole && rows.length > 0"><FitsPart ref="fits" :open="rows.length < 4" :opening="opening" @take="acts.take" /></Later>
+      <Later v-if="may('add') && isWhole"><FitsPart ref="fits" :open="rows.length < 4" :opening="opening" @take="acts.take" /></Later>
     </template>
+    <OfficeClock v-if="meta && isClockAlone" :meta="meta" @quiet="acts.keepQuiet(meta.quiet_hours)" />
     <ScheduleForm :acts="acts" />
   </WorkforcePage>
 </template>

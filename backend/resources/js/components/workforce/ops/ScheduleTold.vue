@@ -9,6 +9,7 @@ import OpenableLink from '../../legal/OpenableLink.vue';
 import Tile from '../../layout/Tile.vue';
 import UiIcon from '../../UiIcon.vue';
 import WeekOfIt from './WeekOfIt.vue';
+import WaysOut from '../shared/WaysOut.vue';
 import WhoFace from '../shared/WhoFace.vue';
 import { asWritten, inLocale, saidIn } from '../../../lib/bilingual.js';
 import { formatBucket, formatDate, formatNumber } from '../../../lib/format.js';
@@ -45,6 +46,8 @@ const told = computed(() => marks.value.find(({ slot }) => slot === pressed.valu
 /** The last time is told by the name of its work and how that stands; of those before it the way is known. */
 const last = computed(() => (told.value && props.schedule.last?.slot === told.value.slot ? props.schedule.last : null));
 const lastWhy = computed(() => told.value?.why ?? (last.value ? asWritten(saidIn(last.value.why, locale.value)) || null : null));
+/** What was missing for it, and the way there. What the schedule itself still lacks stands beside this with its way. */
+const ways = computed(() => (last.value?.ways ?? []).filter((way) => !(props.schedule.ways ?? []).some((one) => JSON.stringify(one) === JSON.stringify(way))));
 const work = computed(() => {
     const one = told.value;
     if (!one) return null;
@@ -78,6 +81,7 @@ const stateOf = ({ of, record }) => { const state = record?.stage ?? record?.sta
       <div class="said__told" :class="`hue-${told.hue}`" role="status">
         <p><b>{{ isolateFigures(formatDate(told.slot, locale)) }}</b><span class="said__came"><UiIcon :name="told.look.icon" :size="16" />{{ told.word }}</span></p>
         <p v-if="lastWhy">{{ isolateFigures(lastWhy) }}</p>
+        <WaysOut :ways="ways" />
         <p v-if="work"><OpenableLink :to="work.to"><bdi v-if="work.record?.title">{{ work.record.title }}</bdi><template v-else>{{ work.says }}</template></OpenableLink><span v-if="work.record && stateOf(work)">{{ ' ' }}{{ stateOf(work) }}</span></p>
       </div>
     </template>
