@@ -494,6 +494,32 @@ void main() {
       expect(find.text('Rule added.'), findsOneWidget);
     });
 
+    testWidgets('the one account behind every category is said once over them', (tester) async {
+      await start();
+      client.categories = const [
+        {'odoo_connection_id': 1, 'account': 'Primary', 'number': '11', 'name': 'Consumables'},
+        {'odoo_connection_id': 1, 'account': 'Primary', 'number': '13', 'name': 'Devices'},
+      ];
+      await open(tester);
+      await _press(tester, 'Cedarline Pharmaceuticals', 'Add a rule');
+      await tester.tap(find.text('Category is').last);
+      await tester.pumpAndSettle();
+      // The empty field asks for a choice, its name over it as over the fields that are typed in.
+      expect(find.text('Choose'), findsOneWidget);
+      await tester.tap(find.byType(PressField));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('Primary'), findsOneWidget);
+      await tester.tap(find.text(isolated('Devices')));
+      await tester.pumpAndSettle();
+      await tester.tap(_sheetButton('Save'));
+      await tester.pumpAndSettle();
+      expect(client.sent.single.body, {
+        'match_type': 'category',
+        'match_value': '13',
+        'odoo_connection_id': 1,
+      });
+    });
+
     testWidgets('a rule that is no category names no account', (tester) async {
       await start();
       await open(tester);
