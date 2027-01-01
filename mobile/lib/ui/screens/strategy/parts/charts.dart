@@ -3125,10 +3125,33 @@ class WayThreads extends StatelessWidget {
   /// How many hang beside each other before the next ones hang under them.
   static int across(double wide) => math.max(1, ((wide + _apart) / (_size + _apart)).floor());
 
+  /// How wide the longest word of all names is, as large as the reader has it.
+  double _longest(BuildContext context) {
+    final painter = TextPainter(
+      textDirection: Directionality.of(context),
+      textScaler: MediaQuery.textScalerOf(context),
+    );
+    var widest = 0.0;
+    for (final word in stops.expand((stop) => stop.name.split(' '))) {
+      painter
+        ..text = TextSpan(text: word, style: context.type.titleSmall)
+        ..layout();
+      widest = math.max(widest, painter.width);
+    }
+    painter.dispose();
+
+    return widest.ceilToDouble() + _apart;
+  }
+
   @override
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, room) {
-      final wide = math.min(Space.eight * 2, room.maxWidth * 0.6 / math.max(1, places.length));
+      // A name keeps room for its longest word: what the places have is what is left of the line.
+      final wide = [
+        Space.eight * 2,
+        room.maxWidth * 0.6 / math.max(1, places.length),
+        math.max(_size + _apart, (room.maxWidth - _longest(context)) / math.max(1, places.length)),
+      ].reduce(math.min);
       Widget row(Widget name, List<Widget> cells) => Row(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
@@ -3144,12 +3167,22 @@ class WayThreads extends StatelessWidget {
             maxScaleFactor: 1.2,
             child: row(const SizedBox.shrink(), [
               for (final place in places)
-                Text(
-                  place,
-                  textAlign: TextAlign.center,
-                  maxLines: 2,
-                  style: context.type.labelSmall,
-                ),
+                // One word is set a little smaller before it is broken.
+                if (place.contains(' '))
+                  Text(
+                    place,
+                    textAlign: TextAlign.center,
+                    maxLines: 2,
+                    style: context.type.labelSmall,
+                  )
+                else
+                  FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: Space.one),
+                      child: Text(place, maxLines: 1, style: context.type.labelSmall),
+                    ),
+                  ),
             ]),
           ),
           for (final (index, stop) in stops.indexed)

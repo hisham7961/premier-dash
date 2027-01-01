@@ -73,5 +73,6 @@ abstract class CodedWords {
     return text.contains('.') ? placesOf(text.replaceFirst(RegExp(r'0+$'), '')) : 0;
   }
 
-  String? amount(Object? value, Object? currency) => amountSaid(strings, value, currency);
+  String? amount(Object? value, Object? currency, {bool isWorkedOut = false}) =>
+      amountSaid(strings, value, currency, isWorkedOut: isWorkedOut);
 }
