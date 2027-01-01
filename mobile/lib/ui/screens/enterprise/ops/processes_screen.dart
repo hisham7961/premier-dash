@@ -86,8 +86,9 @@ class _ProcessesScreenState extends State<ProcessesScreen> {
               filters: widget.filters,
             );
 
-      return Blank(
-        title: t(closed > 0 ? 'allClosed' : 'none'),
+      return LeadWords(
+        t(closed > 0 ? 'allClosed' : 'none'),
+        name: t('pages.processes'),
         act: bring == null ? null : Act(t('bring'), kind: ActKind.main, onPressed: bring),
       );
     }

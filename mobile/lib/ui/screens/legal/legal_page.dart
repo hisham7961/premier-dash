@@ -86,7 +86,6 @@ class LegalPage extends StatefulWidget {
     this.stillTakes = StillTakes.nothing,
     this.hasSides = false,
     this.pick,
-    this.saysNoBooks,
   });
 
   final LegalModule module;
@@ -133,9 +132,6 @@ class LegalPage extends StatefulWidget {
 
   /// What the whole page is shown for, where that is a choice of its own and neither a period nor a place.
   final Widget? pick;
-
-  /// Whether the page says itself why there are no books behind this company, so that the frame does not say it again.
-  final bool Function(Map<String, dynamic> entity)? saysNoBooks;
 
   @override
   State<LegalPage> createState() => _LegalPageState();
@@ -429,11 +425,7 @@ class _LegalPageState extends State<LegalPage> {
           WhatItNeeds(module: widget.module, auth: widget.auth, filters: widget.filters),
         ],
         // Whose books it was read from is said last.
-        if (whose?.after(
-              strings,
-              isSaid: entity != null && (widget.saysNoBooks?.call(entity) ?? false),
-            )
-            case final said?)
+        if (whose?.after(strings) case final said?)
           Padding(
             padding: const EdgeInsets.only(top: Space.one),
             child: ScopeLine(const [], notes: [said]),
