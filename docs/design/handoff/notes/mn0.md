@@ -56,15 +56,17 @@
 - **Expect in a proof:** "Nobody has looked yet" (the usual state) and the sentence of every change ("728.49 USD, where 456.16 USD are usual") are the figure and "Usual" of its row; "I have looked" of a row is the row with its check mark; the figures that rest on a change stand once under its source; the sentence of the page is in the sheet of all pages; "Answer" is the three answers themselves; "Source", "Number" and "On" are the heads of the two sides.
 - Not looked at: a failed answer, the first day of a house, more than 50 changes, a change that is no figure in a picture (the test has it), a contradiction on a tablet in English.
 
-**Not begun:** `AuthorityScreen`. Everything was read for it; the plan, so that nobody reads it again:
+**Stands (the last page):** `AuthorityScreen` (`enterprise/trust/`).
 
-- The answer: 14 kinds of data (`fact`, `title`, `is_told`, `now.origins`, `now.is_approved`, `now.standing`, `choices`, `history`, `may_propose`); 13 told, none approved, no history, no target, 27 datasets to expect something of (companies 1 and 5 alike). An approved kind, a waiting change and a target want an answer by hand: `/trust/authorities`, `/trust/targets`.
-- Black: "What a figure is made of" (`facts`), 13 `ofAll` 14, `approvedFacts` or `noneApproved`, and one mark a kind (whole: approved; a ring: by the usual rule; faint: not told) with the key `byChoice`, `byUsual`. No threads of all of them: 14 kinds by a dozen sources do not fit a hand.
-- Lime (only with `may_propose`): the first to look at, as the web chooses it (a `proposed` in its history, then more choices than count now, then several choices, then any not approved): its name, `Threads([ThreadEnd(title, hue, sources)])` of `enterprise/threads.dart` with firm, usual or open for approved, by the usual rule, could count; "Change who is believed".
-- Under it a `RowPanel` with a `FoldRow` for each kind: who counts; a state only where it is approved or waits, the usual one said once over the rows; within: the same threads, what was decided before, the act.
-- What a change would do (`_looked`) takes the place of the threads in the piece it was asked from, with "Ask for approval" and `drop`; `BeforeAfter` (used nowhere else) wants `WasNow` for each figure. A change that waits brings its `compared`.
-- The sheets: `record:` the kind; `severalAsk` holds a list of `(value, name, null)`, so what counts now can be `held` as on the web; of the expectation the three numbers may wait.
-- No source told anything: `noneTold`, `noneToldMeans`, `connectOne` to `/enterprise/integrations/catalogue`.
+- `believed.dart`: `Believed` (one kind of data; `firstOf` chooses as the web does), `BeadStrings` (a string a kind, a bead a source: whole approved, a ring by the usual rule, small where it only could count; the finger chooses), `BelievedLead`, `SourcesOf` (one string with its names, on lime and in the opened rows). `BeforeAfter` of `trust_words.dart` draws now and then on one scale.
+- The chosen kind is not among the rows; what was decided before for it stands in a panel of its own under the lime piece. Kinds no source tells of are one row.
+- A change that waits puts the way to the approvals first (`approvalsLink`), as the web does.
+- **For the lead:** the release before could not show what a change does once a source was chosen: it sent the name with the value, and the sheet said "This could not be done". Now the values go, as the web sends them (`origins: ["source:1"]`); `enterprise_trust_test` reads the body.
+- **To look at it:** `/enterprise/authority?entity=1`. Approved kinds, a change that waits, expectations and what a change does by hand: `A=/tmp/premier-v4/tmp/shots/mn0/a; SHOT_GIVE="/trust/authorities=$A/mixed.json,/trust/targets=$A/targets.json,/authorities/preview=$A/preview.json"` (`mk.mjs` there writes them, `none.json` where no source tells anything, `reader.json` for who may not ask), and the line for `POST` in `test/live_app.dart` named above.
+- **Expect in a proof:** the sentence of the page is in the sheet of all pages; "Usual, not approved" of every card is the ring in the key and the line in the lime piece; "Change who is believed" of every card lies in its opened row; the note of the expectations stands only where there are some.
+- Not looked at: a failed answer, `pd_first`, a tablet in Arabic.
+
+**Proof 53052515076** (words, the nine pages of parts 1 to 4) was read in part: no fault, one old line between rows in `AreaScreen`. `EnterpriseSettingsScreen` has its reasons. Open: `QuestionScreen` (twelve fields of the levers; they should lie in the fold "more", to be pressed), `AreaScreen` (the save `POST views/commerce.leaks/file` no press sent, "All that belongs to it"), `WeightsScreen` ("Refuse"), `AlertScreen`.
 
 **Left for ViewPage:** `SourceRow` (`trust`) is a row of the old kind; `treasury.outlook`, `tower.*`, `technology.*` were not looked at one by one after the change.
 
