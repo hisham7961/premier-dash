@@ -100,8 +100,11 @@ void main() {
       for (final words in ['Days', 'Compare', 'Source', 'Channel', 'Currency', 'Tax']) {
         expect(screen.says(words), isTrue, reason: words);
       }
+      final open = find.text('All').evaluate().length;
       await screen.tap('Source');
       await screen.tap('Example Shop');
+      // "All" stands under a field that is empty, and under none that is filled.
+      expect(find.text('All').evaluate().length, open - 1);
       // Nothing is asked until the whole of it is chosen.
       expect(timesAsked(screen), before);
       await screen.tap('Show these figures');
