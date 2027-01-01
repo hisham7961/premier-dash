@@ -75,6 +75,19 @@ class ScreenTitle extends StatelessWidget {
 
   final String text;
 
+  static final _names = RegExp(
+    '${Formats.firstStrongIsolate}[^${Formats.popDirectionalIsolate}]*${Formats.popDirectionalIsolate}',
+  );
+  static final _letter = RegExp(r'\p{L}', unicode: true);
+
+  /// Words of ours around a name ("Change “…”") are laid out as they are read, whatever language the name has. A name alone
+  /// keeps its own way.
+  static TextDirection _wayOf(String text) {
+    final ours = text.replaceAll(_names, '');
+
+    return directionOf(_letter.hasMatch(ours) ? ours : text);
+  }
+
   @override
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, room) {
@@ -93,12 +106,8 @@ class ScreenTitle extends StatelessWidget {
       final words = text.split(' ');
       final folds = words.length > 1 && room.maxWidth < wide(words) * 0.75;
       // A name of the business keeps its own order, and still begins where the page begins.
-      Widget line(int most) => Text(
-        text,
-        maxLines: most,
-        textDirection: directionOf(text),
-        textAlign: readersEdge(context),
-      );
+      Widget line(int most) =>
+          Text(text, maxLines: most, textDirection: _wayOf(text), textAlign: readersEdge(context));
 
       return ConstrainedBox(
         constraints: const BoxConstraints(maxHeight: kToolbarHeight - 6),

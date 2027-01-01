@@ -103,14 +103,13 @@ Every section but the first is one piece of the last round; its designer reads t
 - `ds0`: judged whole. A `NeedsYou` with one short sentence keeps much empty ground (`/strategy/officer`): it shrinks to its words or carries a second fact. `still.mjs` names a few openings of the brief and the decisions as gone that open by hand. Seen only with answers put in: `BoardInbox.doIt`, `acts.*`, both windows of an outcome, `ModelWords` in a brief, `VersionDifferences`, a filled `riskChange`.
 - A look at `BriefingsPage` and `BoardInbox` for the band (`RegisterNarrow`).
 - State word in `RowList`, plurals and "of 5" are wanted by the phone as well.
-- `strategy.entry`: once, at a desk in English, the keyboard stood at the top of the page after the window of "Try other numbers" (53052596892). A line drawn anew by what was sent finds the keyboard again since 1 January (`lib/wayBack.js`); sending was not tried on this page, the next proof of it says so.
-- `/strategy/brands?tab=offers` at a desk: the lime is a strip 1,320 px wide that holds "50 wait for your word" and one box to tick; it shares a row with what waits by kind, or is as wide as its words.
 - `ds2`, to be looked at: the kinds place in the market, scenarios and capital of an `analysis` with nothing written; several windows of `portfolioCapital`; of `incident`, `guard` and `guardian` the first-day states, and a page that is paused or left out. Two answers of the server wait for the owner (`/strategy/analyses/4`, and the look at the figures of an analysis of forces): the pages say what the server says.
 - Where a reader's rights hold something back, a row that is empty for them does not say "nothing open" (`guard` says "Nothing that you may see"): every page that counts by row beside a `withheld` total is looked at for it.
 
 - `strategy.entry` and `paper` at 390 (5,130 and 5,830 px): three amounts with thousands and a minus stand as two and one, because the currency is written in each; a figure that leaves its currency to the head of its line would let all three stand in one row (`CompareTable`, `figures`).
 - `strategy.analyses`: a kind of analysis is called "New analysis: Five forces" and shows besides what it is for, which axe names (`AnalysisKinds`). The name is what the proof knows the press by, so it changes together with a line under `renamed`.
 - A record of the strategy with a name of three lines moves what stands under the head by some 40 px at 390 when its name comes (`shift.mjs`, 0.057): the head knows no name before the answer. It is the frame's (`rh0`).
+- `strategy.markets`: the heading of what is followed carries its count ("Markets that are followed 5 markets", 53058219875): the `period` of a `Tile` stands inside its heading. Where it is a sentence or a count the page says it under the heading, as `coverage` does; whoever changes the part changes the name of every tile with a way, which the proofs know it by.
 - The lime of `strategy.incident` names the ways that stand compared right under it; at a desk one of the two could go.
 
 ## The workforce (`rw0`)
@@ -118,10 +117,7 @@ Every section but the first is one piece of the last round; its designer reads t
 - At 390 the frame takes four to six rows before a page of the centre begins (title, area and page, office and month, the act, the parts), so its lead starts 230 to 330 px down. Hold it against the same pages in the app and against `docs/design/handoff/pictures`: what can share a row does, and nothing of it goes (`rh0`).
 - One pass with a short context over the reasons of `workforce.{dw0,dw2,dp0}` in `known/` before the closing: sieved for patterns that take too much, not held against the pages.
 - `LeadTile`, `ResultCard`, `ReviewNote`, `ClosedOffice`, `OfficeSheet`, `ComingLine`, `OpenThreads`, `DivisionPart`, `VersionChanges` and three windows of a project (`ask_for_yes`, `change`, `older`) want a judgement; the invented world has no office that is a group and no version that changes one before it.
-- Of runs 53055893862 and 53052833508 some lines of quality.item, results.item and office have no reason yet (`notes/rw0.md`).
-- `ResultCard` and `ReviewNote`, web and app: no page opens them any more, only an example in a test; they go together with it, or a page takes them.
-- `workforce.rooms` at 390: a row of Who sits where is some 140 px high, its one act behind the word Change; name, desk and act fit two lines.
-- `performance.item` with measures: the blue piece The work stands more than half empty on a desk (the last judge of `rw0`).
+- `ResultCard` and `ReviewNote`, web and app: no page opens them any more, only an example in a test; they go together with it, or a page takes them. The web's example is a named test of its own (a result nobody reviewed says so), and no test is taken out without the lead's word.
 
 ## The connected companies (`rn0`)
 
@@ -140,7 +136,12 @@ Every section but the first is one piece of the last round; its designer reads t
 
 ## The app (`rp0`)
 
-- `Gripping` on a tablet with a short black piece beside a long list leaves half the window empty: what follows belongs into its `beneath:`, as MonitoringScreen has it (the judge of `ml2`, 1 January, 00:15). Every other page that grips a list is looked at once at 1024 (`grep -rln 'Gripping(' mobile/lib/ui/screens`).
+- `Gripping` on a tablet with a short piece beside a long one leaves a hole under it (the judges of `ml2` and `ms0`, 1 January). Since 01:00 the shorter column ends where the longer one does as long as no piece grows by more than half (`_RenderBeside._endTogether`, kit/tile.dart); where more is missing, what follows on the page belongs into `beneath:`, as MonitoringScreen has it. Every other page that grips a list is looked at once at 1024 (`grep -rln 'Gripping(' mobile/lib/ui/screens`).
+- Lines between rows are settled: rows are held apart by their own room, and the one line of a list stands under its head (`RowPanel`, `long_list_look_test`). The last that stood between rows in the app are gone since 1 January, 01:00; a single line that closes off a part stays. The names of `clothes.md` from older proofs say nothing any more.
+- `LegalPage`: what has to be known of the books before a page is read (`WhoseCompany.before`: no books, only planned) lies on the bare ground between the bar and the lead. It wants a piece of its own, as `StateLine` has one, or the foot of the lead (the judge of `ml1`, 1 January, 00:40).
+- `CenterList` of the strategy (`strategy/parts/listing.dart`, about 69 places) sets the name of a list, its picks and its count on the bare ground over the rows, and calls a list that nobody narrowed "19 results". The law holds all of it in the piece (`RegisterTile`): the strategy does the same, once, in that part (the judge of `ml2`, 1 January, 00:50; seen on RivalsScreen and KnowledgeScreen).
+- `ViewFigure` says "Estimate" beside nearly every figure of a view where all of them are estimates: the mark stays on each, and the word is said once over them (`SupposedFigures`; the judge of `mn0`).
+- The eleven views of the tower open at `/enterprise?view=tower.…`; `/enterprise/tower?view=…` opens the tower itself and says nothing of the view.
 - A figure at the end of a row, a bar with its words and a row of choices keep the order of Arabic and all of their words since 1 January, 00:40 (`inOwnOrder` in `widgets/figure_text.dart`, `Choice`). A `Text` of one's own with `textDirection: TextDirection.ltr` and Arabic in it asks `inOwnOrder` as well. A movement in points (`Delta`) stays one run from left to right, as the release before had it and `change_semantics_test` holds.
 - `openBareSheet` opens the old sheet, without the head of the kit: `data_quality_screen`, `filter_sheet`, `legal/audit_comparison_screen`, `legal/adviser_pieces`, `legal/act_sheet` (`showSheet`, every act of the law), `users_screen`, `reauth_sheet`, `brands_screen`, `ask_sheet`, `widgets/ranking`.
 - The kit changed under pages that were judged before (`ms1`, d663fec40, 31 December, 17:10): `Gripping` beside each other from 680 points, `WordLink` at the edge, `ScopeLine` with the choice first, `EntryRow(under:)` without a figure. Every page that grips is drawn once at 1024 on one sheet, and looked over.

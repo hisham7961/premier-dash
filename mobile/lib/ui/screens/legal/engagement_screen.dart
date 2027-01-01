@@ -125,7 +125,8 @@ class _Engagement {
       // The engagement opens nothing by itself, so this says what they can see at all.
       AssignedPart(desk: desk, engagement: one),
       if (_isLive) Aside(TermsPanel(one, choices: mapOf(_meta['choices']), isLed: true)),
-      if (_isLive || rowsOf(one['notes']).isNotEmpty) Aside(_notes(context)),
+      // Over, it says so as well where nobody wrote anything: silence would leave open whether something is held back.
+      Aside(_notes(context)),
       if (rowsOf(one['documents']) case final papers when papers.isNotEmpty)
         Aside(
           RowPanel(

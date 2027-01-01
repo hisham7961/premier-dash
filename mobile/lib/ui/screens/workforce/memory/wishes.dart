@@ -87,14 +87,18 @@ class WishesKept extends StatelessWidget {
                   spacing: Space.four,
                   children: [
                     Text(_say(context, 'none'), style: context.type.titleLarge),
-                    ExcludeSemantics(
-                      child: Wrap(
-                        spacing: Space.two,
-                        runSpacing: Space.two,
-                        children: [
-                          for (var n = 0; n < unsaid; n++)
-                            CountedDisc(context.hues.orchid.hue, isWhole: false, size: 16),
-                        ],
+                    // The sentence has the whole line, and only the places stand beside the corner that is taken out.
+                    AboveGrip(
+                      grip,
+                      child: ExcludeSemantics(
+                        child: Wrap(
+                          spacing: Space.two,
+                          runSpacing: Space.two,
+                          children: [
+                            for (var n = 0; n < unsaid; n++)
+                              CountedDisc(context.hues.orchid.hue, isWhole: false, size: 16),
+                          ],
+                        ),
                       ),
                     ),
                   ],

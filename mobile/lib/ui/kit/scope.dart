@@ -178,11 +178,11 @@ class ScopeLine extends StatelessWidget {
                         spacing: 6,
                         children: [
                           for (final pick in line)
-                            // A long name goes on two lines, and leaves the next choice in sight. What is chosen of
-                            // several stands first and whole, however large its letters are.
+                            // A long name goes on two lines, and leaves the next choice in sight. The words of a
+                            // choice are few, and stay on one line for as long as the window has it.
                             ConstrainedBox(
                               constraints: BoxConstraints(
-                                maxWidth: picks.length == 1 || pick is Choice && pick.isOn
+                                maxWidth: picks.length == 1 || pick is Choice
                                     ? room.maxWidth
                                     : room.maxWidth * 0.66,
                               ),

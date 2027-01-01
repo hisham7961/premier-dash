@@ -134,6 +134,16 @@ test('an example shows its first rows and what is refused, and nothing of a pers
     assert.ok(!text.includes('told 1'));
 });
 
+test('an example that brought one row says so in the words of one', async () => {
+    const seen = { dataset: { key: 'orders', label: said('Orders of a store') }, asked: false, came: 1, taken: 1, refused_all: 0, goes_on: false, missing: [], undescribed: [], unknown_words: [], untold: [], rows: [{ key: 'A-1', seen_at: null, fields: [] }], refused: [] };
+    const page = await open('/enterprise/connectors/writing/5?entity=7', writing({}, { [`POST ${at}/proposals/5/example`]: { data: seen } }));
+    await page.fill('An example answer', '{"data":[]}');
+    await page.click('Show the first rows');
+    const text = read(page);
+    page.close();
+    assert.ok(text.includes('One row came: 1 fit, 0 refused.'));
+});
+
 test('in Arabic every page is in Arabic, and no figure drifts', async () => {
     const pages = [
         ['/enterprise/connectors/written/3?entity=7', { [`${at}/versions/3`]: { data: whole2({ may: ['withdraw'] }) } }, ['متجر مخترع، النسخة 2', 'سحب']],

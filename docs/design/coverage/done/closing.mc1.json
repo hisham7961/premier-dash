@@ -1,0 +1,41 @@
+{
+  "phone:ClosingPeriodScreen": {
+    "rethought": {
+      "by": "mc1",
+      "on": "2027-01-01",
+      "question": "How far is this period, who holds it, and what keeps it from being signed?",
+      "leads": "Its state in words over the three parts of a closing, each with who did it or who can",
+      "why": "The list of facts became the way from preparing to approval. What is the reader's to do stands on lime beside it with its acts, and for everybody else what holds the period is counted by kind. The five parts are all in sight in place of a menu, and the filing, the reviewer and who opened it follow as what is known besides."
+    },
+    "seen": {
+      "by": "mc1",
+      "on": "2027-01-01"
+    },
+    "with": {
+      "phonepart:ClosingWork": "open steps first; those that are done lie in one fold, with who did them said once"
+    }
+  },
+  "phone:ClosingScreen": {
+    "rethought": {
+      "by": "mc1",
+      "on": "2027-01-01",
+      "question": "Which filing waits on books that are not closed, and which period do I take in hand now?",
+      "leads": "The day of the nearest filing that rests on open books, over a shelf with one book for each month",
+      "why": "The facts under the day became a drawing: a month stands as high as it is closed, and a line runs under those the filing rests on. The period whose next step is the reader's left the list and grips into the lead with its act, on lime only for whoever may take it. Who approved the others is said once where it was one person; opening a period moved from the foot onto the black piece."
+    },
+    "seen": {
+      "by": "mc1",
+      "on": "2027-01-01"
+    },
+    "with": {
+      "phonepart:MonthShelf": {
+        "words": "the months as books on a shelf, read by the finger or as a table",
+        "looked": "mc1, drawn on /legal/closing at 390, 360 with large letters and 1024; the finger and the table were not pressed"
+      },
+      "phonepart:MonthsClosed": {
+        "words": "which period says how far a month is: the shortest that holds it",
+        "looked": "mc1, on /legal/closing with one company; several companies were not looked at"
+      }
+    }
+  }
+}

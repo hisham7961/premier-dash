@@ -562,7 +562,9 @@ class _Versions extends StatelessWidget {
                     atGateOf(version['ends_policy'] == true ? null : version['posture']),
                     isPlan: version['state'] != 'live',
                   ),
-                  name: t('versionNumber', {'n': number(version['version_number'])}),
+                  name: strings('legal.contractText.version', {
+                    'n': number(version['version_number']),
+                  }),
                   about: [
                     version['ends_policy'] == true
                         ? t('stopsApplying')

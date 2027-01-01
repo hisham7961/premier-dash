@@ -11,7 +11,7 @@ export default {
     },
     missing: { title: 'This is not here', body: 'It was removed, or it belongs to another company. Go back to the list.' },
     decide: {
-        waits: { one: '{n} waits for your word', other: '{n} wait for your word' },
+        title: 'Waits for your word',
         all: 'Choose all on this page', chosen: { one: '{n} chosen', other: '{n} chosen' }, public: 'May be used in public searches', confirm: 'Confirm', refuse: 'Refuse',
         confirmOf: 'It is so: {name}', refuseOf: 'It is not so: {name}', isSo: 'It is so', isNotSo: 'It is not so',
         confirmDone: { one: '{n} confirmed.', other: '{n} confirmed.' }, refuseDone: { one: '{n} refused.', other: '{n} refused.' },
@@ -75,7 +75,7 @@ export default {
     },
     versions: {
         holds: 'The version in use',
-        next: 'What the next version would change', nextNote: 'Confirmed since the last version. Research, comparisons and advice use a version, so nothing changes for them until you make one.',
+        next: 'What the next version would change', notIn: 'confirmed, not in the profile yet', nextNote: 'Confirmed since the last version. Research, comparisons and advice use a version, so nothing changes for them until you make one.',
         make: 'Make the version', makeTitle: 'Make this version of the profile?', makeBody: 'It is kept as it is and never changed. Advice that rests on what changed is looked at again.', made: 'The new version holds from now on.', note: 'Note', noteHint: 'What was the reason for the change?',
         somebodyElse: 'Somebody who may see every change has to make this version.', all: 'Versions', none: 'No version has been made yet.', version: 'Version', madeOn: 'Made on', madeBy: 'Made by', number: 'Version {n}', madeLine: 'Made on {day} by {name}.',
         back: 'All versions', against: 'What changed since version {n}', compareWith: 'Compare with',
