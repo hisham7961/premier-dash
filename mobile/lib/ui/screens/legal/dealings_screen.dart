@@ -27,6 +27,7 @@ import '../../widgets/states.dart';
 import '../../widgets/choice_menu.dart' show showChoiceSheet;
 import 'across_border.dart';
 import 'area_pieces.dart';
+import 'compliance_pieces.dart' show LeadWord;
 import 'dealing_records_screen.dart';
 import 'legal_modules.dart';
 import 'legal_page.dart';
@@ -225,7 +226,10 @@ class _DealingsState extends State<_Dealings> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           spacing: Space.three,
           children: [
-            Figure(amount, size: FigureSize.lead),
+            if (amount.isAvailable || amount.isRange)
+              Figure(amount, size: FigureSize.lead)
+            else
+              LeadWord(strings('metric.unavailable')),
             if (AcrossBorder.tells(crossed)) AcrossBorder(crossed),
             if (isEmpty) ProseText(_said('nothing'), style: context.type.titleMedium),
             AboveGrip(

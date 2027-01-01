@@ -200,15 +200,16 @@ class _CasesScreenState extends State<CasesScreen> {
               for (final one in _rows)
                 if (mapOf(one['difference'])['currency'] == currency) one,
             ]),
+            if (said != null)
+              ProseText(t('usualState', {'state': said}), style: context.type.bodySmall),
             AboveGrip(
               grip,
               child: Text(
                 [
                   for (final one in open.skip(1))
-                    '${strings.plural('enterprise.ties.openCases', idOf(one['count']))}: ${amountSaid(strings, one['amount'])}',
+                    '${strings.plural('enterprise.ties.openCases', idOf(one['count']))}: ${amountSaid(strings, one['amount']).replaceAll(' ', '\u00A0')}',
                   if (explained is int && explained > 0)
                     '${t('onItsWay')}: ${isolated('$explained')}',
-                  if (said != null) t('usualState', {'state': said}),
                 ].join('\n'),
                 style: context.type.bodySmall,
               ),
@@ -252,8 +253,7 @@ class _CasesScreenState extends State<CasesScreen> {
                   if (about['place'] != null) isolated('${about['place']}'),
                   strings.plural('enterprise.ties.days', idOf(one['days'])),
                 ]),
-                '${t('expected')}: ${amountSaid(strings, one['expected'])}',
-                '${t('observed')}: ${amountSaid(strings, one['observed'])}',
+                ...sidesSaid(strings, one),
                 if (one['waits_for_a_second'] == true) t('waitsForOther'),
               ].where((line) => line.isNotEmpty).join('\n'),
             ),

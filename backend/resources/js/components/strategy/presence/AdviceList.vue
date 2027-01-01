@@ -10,9 +10,9 @@ import PresenceList from './PresenceList.vue';
 import RowsByKind from '../RowsByKind.vue';
 import Tile from '../../layout/Tile.vue';
 import UiButton from '../../UiButton.vue';
-import { formatList, formatNumber } from '../../../lib/format.js';
+import { formatList } from '../../../lib/format.js';
 import { isolateFigures } from '../../figureText.js';
-import { RECORD_TONES, calledOf, dayOf, labelOf } from '../../../lib/strategy/presence.js';
+import { RECORD_TONES, calledOf, dayOf, labelOf, priorityWord } from '../../../lib/strategy/presence.js';
 import { sentenceOf } from '../../../lib/strategy/words.js';
 import { useI18n } from '../../../i18n/index.js';
 import { useComing } from '../../../composables/useComing.js';
@@ -34,7 +34,7 @@ const filters = computed(() => [
 ]);
 const EFFORTS = ['small', 'medium', 'large'];
 const nameOf = (one) => sentenceOf(one.said, locale.value);
-const priorityOf = (n) => word('priority', { n: formatNumber(n, { locale: locale.value }) });
+const priorityOf = (n) => priorityWord(n, t, locale.value);
 const rowOf = (one) => ({
     key: one.id, name: nameOf(one), to: props.to(one.id), state: labelOf(one.state, locale.value), tone: RECORD_TONES[one.state.value],
     about: [

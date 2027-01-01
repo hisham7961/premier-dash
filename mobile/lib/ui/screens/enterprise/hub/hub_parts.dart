@@ -73,11 +73,15 @@ NewsMark turnMark(Strings strings, Object? word) =>
     NewsMark(told(strings, word), news: _news[codeOf(word)] ?? News.calm);
 
 /// A fact of an event in words, without an amount's money.
-String factSaid(BuildContext context, Json fact) {
+String factSaid(BuildContext context, Json fact, {bool isInRow = false}) {
   final formats = formatsOf(context);
 
   return switch (fact['kind']) {
     _ when fact['words'] != null => told(Strings.of(context), fact['words']),
+    'day' when isInRow => isolated(formats.dayInList('${fact['value']}').replaceAll(' ', '\u00A0')),
+    'moment' when isInRow => isolated(
+      formats.momentInList('${fact['value']}').replaceFirst(' ', '\u00A0'),
+    ),
     'day' => isolated(formats.date('${fact['value']}')),
     'moment' => isolated(formats.dateTime('${fact['value']}')),
     'amount' when fact['currency'] != null => isolated(
@@ -292,4 +296,30 @@ PageAct againAct(Strings strings, HubRepository hub, List<Json> events, List<Jso
     send: (answers) => hub.again(numbers, '${answers['why']}'.trim(), answers['hearer'] as String?),
     done: t('againDone'),
   );
+}
+
+/// How many there are, and beside it what they are kept to. In large letters the picks have the whole width under it,
+/// for the longest of them does not fit beside a figure.
+Widget countWith(BuildContext context, Widget count, List<Widget> picks) {
+  final isBeside = Gripping.isFor(context);
+  final all = Wrap(
+    spacing: Space.one,
+    runSpacing: Space.one,
+    alignment: isBeside ? WrapAlignment.end : WrapAlignment.start,
+    children: picks,
+  );
+
+  return isBeside
+      ? Row(
+          spacing: Space.three,
+          children: [
+            count,
+            Expanded(child: all),
+          ],
+        )
+      : Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          spacing: Space.three,
+          children: [count, all],
+        );
 }

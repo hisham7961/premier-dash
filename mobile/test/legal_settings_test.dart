@@ -444,7 +444,7 @@ void main() {
       'EX-100',
       'One tax has no line decided',
       'Return lines in use',
-      'Reported on: Example line',
+      'reported on: Example line',
       'Nothing here changes an amount.',
     ]) {
       expect(page.says(words), isTrue, reason: words);

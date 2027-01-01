@@ -94,4 +94,24 @@ RUN 53056694017 holds the nine pages of the markets and the partners; the lead r
 
 **For the reasons of ChannelsScreen and ChannelScreen** (no walk was read): the sentence under the name is in the sheet of all pages; "Opened" as the usual state is not said; "Counted over" stands once where all agree; a post without words is named by its day; "(from your table)" stands in the fold and once at the foot; origin and problems of a table open under its row.
 
-**Next: BrandScoreScreen** (`score_screen.dart`, read, not changed). The score, or the last one with its day, leads over a rose of its six parts (weight is the width, unknown hatched); what holds it back grips in on lime; the parts are rows, those unknown for one reason together; the course with 30, 90 and 365 days and its days in a fold. Its tests want "Weight" six times, "Our shop", "84.6", one TrendChart and "Open the evidence". **Then ReputationScreen**: months with a ball for each page, the page that waits on lime, rows by kind.
+**Stands as well:** BrandScoreScreen (`presence/score_screen.dart`, drawn in `presence/score_drawn.dart`).
+
+**Settled for the brand score**
+- `ScoreLead`: the score beside the rose of its parts, a petal is read with the finger. Where nothing is known of any part the last score leads over the days of its line, and the finger puts a day in its place (`ScoreNow.isLedByDays`); the choice of 30, 90 and 365 days stands where the days are drawn.
+- `HoldsItBack` is what stops visitors (lime only with `mayJudge`, leads to the presence), else the part that stands lowest (never lime, leads to where it was read). It decides nothing.
+- `ScoreParts`: a known part has the hue of its petal, its figure, its basis, its weight and its places; unknown ones stand together under the reason they share, a hatched lane as long as each weighs. The days are asked for again with `beside:`, so the page stays while they come.
+- A score with known parts: `SHOT_GIVE=/presence/score=FILE` with `tools/screens/fixtures/strategy/presence-score.json` at the start of `phone.sh`; the invented world itself has none now.
+- Not looked at: no score and no day at all, one brand alone, a reader who may only read, a failed answer, the petal held by a finger in a picture.
+
+**For the reasons of BrandScoreScreen** (no walk was read): "Value" and "Weight" as labels gave way to the figure of the part and "Weight 20%"; "Not known" of each part stands once over all of them; the sentence of the page is under "What it is made of"; "The last score worked out: …" became the figure with "The last score worked out, of 100, on …"; the days beyond four are behind "Show all".
+
+**Stands as well:** ReputationScreen (`presence/reputation_screens.dart`, drawn in `presence/mentions_drawn.dart`).
+
+**Settled for the reputation**
+- `SpokenOfUs` leads: the months as balls (`FoundMonths`, one post past eight in a month), amber with something to ask, sky a page that only names us. The server counts there every page with something to ask, answered or not, so "Nothing waits to be looked into." leads where the whole list holds none that is open; of a narrowed list this is not said.
+- `LookFirst` is the first open page with something to ask; it leads to its page and decides nothing. Lime, with its press, only with `mayJudge`. Name a page stands at the foot of the lead (`mayManage`).
+- `CenterList(leadsOverNone: true)` is new: what leads is of all there is, so it stands over a list narrowed to nothing too. A page that does not ask for it is as before.
+- `MentionsByStanding` groups by what there is to ask, then dealt with and set aside; the parts all rows of a piece share stand once at its head.
+- Several that wait: `SHOT_GIVE=/presence/mentions=…/fixtures/strategy/presence-mentions.json` at the start of `phone.sh`. For another reader give `SHOT_TOKENS` a file in which `owner` is that reader.
+
+**For the reasons of ReputationScreen**: the heading "Pages that name us" gave way to the lead and the count "n pages"; the sentence under the name of the page and the note on the months are behind "What is counted"; "Asks 8.400 KWD" became the figure at the end of the row over "Price there"; the day has no year while it is this one; the months are no fold, and a month is read with the finger.

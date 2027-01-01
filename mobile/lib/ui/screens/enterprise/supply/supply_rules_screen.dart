@@ -117,18 +117,18 @@ List<String> _saysOf(BuildContext context, Json rule) {
         rule['consignment'] == null
             ? t('everyConsignment')
             : t('consignment', {'name': isolated('${rule['consignment']}')}),
-        t('sharedBy', {'what': _title(strings, rule['by'])}),
-      ].join(' · '),
+        amidLine(t('sharedBy', {'what': amidLine(_title(strings, rule['by']))})),
+      ].join(strings.isArabic ? '، ' : ', '),
     if (rowsOf(rule['shares']) case final shares when shares.isNotEmpty)
       [
         for (final one in shares)
           t('is', {'what': isolated('${one['article']}'), 'n': isolated('${one['part']}%')}),
-      ].join(' · '),
+      ].join(strings.isArabic ? '، ' : ', '),
     if (rowsOf(rule['says']) case final says when says.isNotEmpty)
       [
         for (final one in says)
           t('is', {'what': _title(strings, one), 'n': _count(context, one['is'])}),
-      ].join(' · '),
+      ].join(strings.isArabic ? '، ' : ', '),
   ];
 }
 
@@ -535,7 +535,7 @@ class _ReckonedState extends State<_Reckoned> {
               final said? => _title(strings, said),
               _ => null,
             },
-            about: [
+            about: amidLines([
               for (final said in rowsOf(one['says']))
                 if (said['value'] != 'pieces')
                   t('is', {
@@ -546,7 +546,7 @@ class _ReckonedState extends State<_Reckoned> {
                           )
                         : _count(context, said['is']),
                   }),
-            ].join(' · '),
+            ]).join(strings.isArabic ? '، ' : ', '),
             beneath: switch ((days(one, 'least_days'), days(one, 'most_days'))) {
               (final least?, final most?) when longest > 0 => Stretches([
                 (
@@ -760,6 +760,9 @@ class _Acts {
     title: _t('store.title'),
     body: _t('store.means'),
     action: _t('keep'),
+    folds: [
+      (name: _t('store.days'), asks: const {'least_days', 'most_days', 'days_to_reach'}),
+    ],
     asks: () async =>
         (_) => [
           FormAsk.choice(

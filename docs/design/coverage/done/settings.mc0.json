@@ -1,4 +1,92 @@
 {
+  "phone:AccountSyncScreen": {
+    "rethought": {
+      "by": "mc0",
+      "on": "2027-01-01",
+      "question": "Does everything arrive on time from this account, and what stops the rest?",
+      "leads": "How many data sets are up to date, with one lamp for each of them, the time of the last success and the press that fetches what changed; the state of the account grips into it",
+      "why": "Thirty-two rows that each said behind and the same minute became one line for each state with its number, opened for the names. The count was nowhere and leads now. The seven numbers of the invoice lines and the last run are rows that say how they stand and open there; a run under way and what fails stand before the list."
+    },
+    "seen": {
+      "by": "mc0",
+      "on": "2027-01-01"
+    },
+    "with": {
+      "phonetabs:AccountSyncScreen.build": "The choice of the account stays over the black piece, since the whole page is about the one chosen",
+      "phonepart:AccountHealthNote": "Stands on the block of the account, and leaves out the sentence the block leads with",
+      "phonepart:InvoiceLines": "One row that says settled or not; its sentence and its numbers two by two open under it, and it opens itself where somebody has to read the lines again"
+    }
+  },
+  "phone:ErrorsScreen": {
+    "rethought": {
+      "by": "mc0",
+      "on": "2027-01-01",
+      "question": "What is broken now, since when, and did anything I took for fixed come back?",
+      "leads": "The number of open faults over a rope for each from the day it was first seen to the last, coral where several people met it; what came back grips in on lime",
+      "why": "Eleven chips in two heaps stood before the first fault. They are two picks over the list; the faults are drawn over their days, each row opens for its people, its place in the code and its acts, and what came back is asked for by the name the server gives it, which the app had never read."
+    },
+    "seen": {
+      "by": "mc0",
+      "on": "2027-01-01"
+    },
+    "with": {
+      "phonesheet:errors.moves.ignored": "A sheet from below in place of a dialog: it names the fault, and its press waits for a reason",
+      "phoneform:errors_screen": "One reason of up to two thousand letters, what is left of them counted near the end",
+      "phonepart:LegalWorkHealth": "Left as it was, at the end of the page and beside the faults on a tablet"
+    }
+  },
+  "phone:FilesSetAsideScreen": {
+    "rethought": {
+      "by": "mc0",
+      "on": "2027-01-01",
+      "question": "Does a file wait for my decision, and does anything look at the files at all?",
+      "leads": "Whether a scanner looks, in large words over the files as they run through its ring, with those it found fallen out under it; the file that waits longest on this page grips in on lime",
+      "why": "The file to be decided was a row with a menu of dots. It is asked about by itself with its two answers on it, and is no row beneath; the others fold, each with what is known of it; the scanner became a drawing whose ring is broken where nothing looks."
+    },
+    "seen": {
+      "by": "mc0",
+      "on": "2027-01-01"
+    },
+    "with": {
+      "phonesheet:FilesSetAsideScreen._decide": "Names what was found under its title, the file and its fingerprint over the reason",
+      "phonetabs:FilesSetAsideScreen.build": "No parts: the findings that are left stand in one piece under the two",
+      "phonepart:FileSieve": {
+        "words": "Beads of files through a ring: teal beyond it where it answers, none where it is silent, a broken ring where there is none",
+        "looked": "drawn with the scanner off and, from an answer by hand, answering; silent was only written"
+      }
+    }
+  },
+  "phone:OdooAccountsScreen": {
+    "rethought": {
+      "by": "mc0",
+      "on": "2027-01-01",
+      "question": "Which accounts of Odoo are connected, does each of them answer, and what keeps one from being read?",
+      "leads": "A stream from this house to every connected account, which is chosen by pressing its end, and gripping into it the state of the chosen one in large words on the hue of what it means",
+      "why": "Eleven framed blocks became four pieces. The list of accounts is a drawing; health, failures and the links to the synchronisation were three places for one answer and are one block; what the account holds stands under its companies; host, private network, key, protocol, proof, models and release are rows that say where they stand and open there."
+    },
+    "seen": {
+      "by": "mc0",
+      "on": "2027-01-01"
+    },
+    "with": {
+      "phonepart:ProtocolRow": {
+        "words": "A card of seven facts became a row that says protocol and version, and opens to what it speaks, what answered and what was entered, apart",
+        "looked": "opened by pressing the row, by hand and in three tests"
+      },
+      "phonepart:ReleaseRow": {
+        "words": "The card about the release is a row with the sentence of the server, and its lists open under it",
+        "looked": "drawn closed; its row was not opened, the release is not known in the invented world"
+      },
+      "phonepart:AccountOutlet": {
+        "words": "New: one account at the end of its stream, whole, held, torn or in dots",
+        "looked": "pressed by hand for the second account, and by a test"
+      },
+      "phonepart:PrivateOdooCard": {
+        "words": "The way into the private network is a row; it stands open by itself where it can be closed or could not be read, and the question before closing names the account",
+        "looked": "the open way, the question and both answers are pressed in private_odoo_test"
+      }
+    }
+  },
   "phone:PersonPermissionsScreen": {
     "rethought": {
       "by": "mc0",
@@ -20,6 +108,37 @@
         "words": "A lamp for each permission of an area, the lit ones first",
         "looked": "mc0 saw it on the black piece in both languages, for an accountant and the owner"
       }
+    }
+  },
+  "phone:RecoveriesScreen": {
+    "rethought": {
+      "by": "mc0",
+      "on": "2027-01-01",
+      "question": "Who is locked out and waits, and can I let somebody back in?",
+      "leads": "Whoever waits, by name, over the hours of their recovery from its opening to its end, with a notch where a link begins to work and a bead where now is",
+      "why": "The reader's own missing step and a paragraph led, and the person was a row of four lines. The person leads and is no row beneath; the step of the reader, or the act that opens a recovery, grips into them in place of a button that floated; the waiting times became two lines with the act that changes them."
+    },
+    "seen": {
+      "by": "mc0",
+      "on": "2027-01-01"
+    },
+    "with": {
+      "phonesheet:RecoveriesScreen._open": "Whose account, how they were checked and why; the password is folded with its usual answer, and that everybody is signed out stands beside the press",
+      "phonesheet:recovery.terms.change": "Two numbers of minutes, each with the least it may be, opened from the piece that says them",
+      "phonetabs:RecoveriesScreen.build": "No parts: one list, beside whoever leads on a tablet"
+    }
+  },
+  "phone:RecoveryScreen": {
+    "rethought": {
+      "by": "mc0",
+      "on": "2027-01-01",
+      "question": "What does this recovery wait for, and is it for me to answer?",
+      "leads": "The person and the state over the hours of the recovery; what it waits for grips in, on lime where this reader can take the step",
+      "why": "The answer floated at the foot, far from what it rests on. How the person was checked, by what and why now stands directly over Agree, in one piece with it; opened, works from and agree by became the drawing; the call to be made is an amber piece of its own, and where nothing can be done the sentence moves into the black piece."
+    },
+    "seen": {
+      "by": "mc0",
+      "on": "2027-01-01"
     }
   },
   "phone:SetPasswordScreen": {
@@ -101,6 +220,17 @@
       "why": "The fields stand in the order of thinking: who and as what, which companies, then the way in with its password; the role opens a sheet instead of a dropdown, companies are rows with a ring, and the button turns lime once the pass is complete",
       "question": "What has to be written before the account can be made or saved?",
       "leads": "The name and the role, gripping into the pass they appear on"
+    },
+    "seen": {
+      "by": "mc0",
+      "on": "2027-01-01"
+    }
+  },
+  "phonepart:RecoveryHours": {
+    "rethought": {
+      "by": "mc0",
+      "on": "2027-01-01",
+      "why": "Opened, works from and the end were three facts among ten; the distance between them and now is what somebody who waits wants to see"
     },
     "seen": {
       "by": "mc0",

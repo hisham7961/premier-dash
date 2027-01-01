@@ -191,6 +191,9 @@ class _AccountsScreenState extends State<AccountsScreen> {
     });
 
     return [
+      // What kind of movement the bank says it is. What nobody explained says so once, over all of them.
+      if (movement['is_a'] == null && !'${mapOf(movement['kind'])['key']}'.endsWith('unknown'))
+        titleIn(strings, movement['kind']),
       at('at', mapOf(movement['account'])['name'], movement['day']),
       if (movement['is_a'] != null && movement['words'] != null) isolated('${movement['words']}'),
       if (movement['said'] != null) isolated('${movement['said']}'),
@@ -390,6 +393,10 @@ class AccountsFree extends StatelessWidget {
             '${t('booked')}: ${amountSaid(strings, held['booked'])}',
           if (_sized(held['restricted']) > 0)
             '${t('restricted')}: ${amountSaid(strings, held['restricted'])}',
+          // A bank that does not tell what is held back: nobody knows here how much of it is free.
+          if (Metric.from(held['restricted']) case final kept
+              when held['restricted'] != null && !kept.isAvailable)
+            '${t('restricted')}: ${amidLine(strings('metric.unavailable'))}',
           if (_sized(held['missing']) > 0)
             '${t('missing')}: ${amountSaid(strings, held['missing'])}',
           if (held['day'] == null)

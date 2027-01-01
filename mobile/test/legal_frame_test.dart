@@ -540,6 +540,12 @@ void main() {
       await settle(tester);
       expect(client.asked, contains('/legal/entities/1/thresholds'));
       expect(find.textContaining('No Odoo company is linked'), findsOneWidget);
+      // In a word beside the name, and in full at the foot, where whose books a page reads is said.
+      expect(find.textContaining('no books'), findsOneWidget);
+      expect(
+        tester.getTopLeft(find.textContaining('No Odoo company is linked')).dy,
+        greaterThan(tester.getBottomLeft(find.byType(LegalNav)).dy + 100),
+      );
     });
 
     testWidgets('and the period stay chosen on the next page, and the list is asked for once', (

@@ -295,6 +295,163 @@
       "page": "^workforce\\.approvals$",
       "what": "^POST /workforce/offices/1/views\\?companies\\[\\]=1 sends .*\"page\":\"workforce\\.(tower|exercises)\"",
       "why": "The star at the end of the row of pages keeps the view of the page it stands over, as before; the walk kept its one view on the tower or the exercises this time and on the approvals in the release before"
+    },
+    {
+      "page": "^workforce\\.(quality|results)\\.item$",
+      "what": "2293\\.445",
+      "why": "A product's revenue stands in Product analysis and in ABC classes, which are two names on one bar now and read one at a time; the figure is in each of them, as pressed on review 28"
+    },
+    {
+      "page": "^workforce\\.quality\\.item$",
+      "what": "^(تقرير|Report)$",
+      "why": "The kind of a source stands beside its name in the fold Sources of What it rests on; opened on review 35 it says Report and its day"
+    },
+    {
+      "page": "^workforce\\.quality\\.item$",
+      "what": "^الملخص المالي$",
+      "why": "The table Financial summary keeps its name over it or on the bar of the tables of its part, as read on review 35"
+    },
+    {
+      "page": "^workforce\\.(quality|results)\\.item$",
+      "what": "^Amount$",
+      "why": "At 390 a row of the financial summary opens at a press and says there what the row is, Amount; counted on review 35, fourteen rows before and now"
+    },
+    {
+      "page": "^workforce\\.results\\.item$",
+      "what": "6150\\.5",
+      "why": "Operating expenses stand in the remark of What stands out and in the table Financial summary, one table and one part of a result at a time; all found on results 21 and 34 by pressing each name"
+    },
+    {
+      "page": "^workforce\\.results\\.item$",
+      "what": "4800\\.5",
+      "why": "The day on which 4,800.500 was spent is in the table Expenses over time, the second name on the bar of Expense analysis; pressed on results 21 and 34 at 390 it says it in both columns"
+    },
+    {
+      "page": "^workforce\\.results\\.item$",
+      "what": "^(less figure: )?0 \"(المصروفات التشغيلية|Operating expenses)\"",
+      "why": "The days on which nothing was spent are rows of Expenses over time, behind its name on the bar of the tables, seen on result 34 at 390"
+    },
+    {
+      "page": "^workforce\\.results\\.item$",
+      "what": "0 \"(مدفوعات مفترضة|Assumed payments)\"|مدفوعات مفترضة، تقديري",
+      "why": "Every assumed payment is estimated, so the head of the column says it once, Assumed payments, estimated, in the table Cash by period of result 34"
+    },
+    {
+      "page": "^workforce\\.results\\.item$",
+      "what": "stands under another name: \"(عرض الكل|تقديري|فحوص لا تنطبق|do not apply)\"",
+      "why": "The same number was met beside another word of the page; the values of the financial summary and its count of expense postings stand in the opened table and in What stands out"
+    },
+    {
+      "page": "^workforce\\.performance\\.item$",
+      "what": "is no column of the table \"Versions\" any more",
+      "why": "The versions of an employee are lines and no table: the number and state of each, its results at the end and a bar as long as its share of them"
+    },
+    {
+      "page": "^workforce/cost/BudgetsScreen$",
+      "what": "^هذا الشهر$|^This month$",
+      "why": "Each budget in force is drawn by its month: the heading says when all of them open again and the bar carries Today, so the word This month is not written over every bar"
+    },
+    {
+      "page": "^workforce/cost/BudgetsScreen$",
+      "what": "^بقي # USD حتى # \\.$|^# USD left until # \\.$|^\\d{4}-\\d\\d-\\d\\d USD \"(بقي USD حتى|USD left until)\"$",
+      "why": "What is left stands large beside the name of each budget, and the day all of them open again once under In force, where the release before said it under every bar. Seen at 390 and at 360 with large letters"
+    },
+    {
+      "page": "^workforce/cost/BudgetsScreen$",
+      "what": "^# USD للتشغيل الواحد$|^0\\.5 USD \"(التشغيل الواحد|هذا أقصى ما يأخذه كل تشغيل|One run)\"$",
+      "why": "The limit for one run stands with its sentence in the budget of the whole office, once it is opened: One run, 0.50 USD, each run may take up to this. Opened by hand in both languages; the release before said the amount twice"
+    },
+    {
+      "page": "^workforce/cost/BudgetsScreen$",
+      "what": "^0\\.055 USD \"(من|This month)\"$",
+      "why": "0.000 of 0.055 USD is one line under the bar of Finance and no longer a large figure with its limit beside it"
+    },
+    {
+      "page": "^workforce/cost/BudgetsScreen$",
+      "what": "^\"التعلّم والأداء\" is \"التعلّم والأداء التكاليف\" now$|^\"Learning and Performance\" is \"Learning and Performance Costs\" now$",
+      "why": "The way to the other pages is one button: it names the group and the page in it, where the group and the row of its pages stood apart"
+    },
+    {
+      "page": "^workforce/cost/BudgetsScreen$",
+      "what": "^ميزانية جديدة: القسم: المنتجات والمشتريات$",
+      "after": "^تغيير",
+      "why": "The window is called Change this budget; whose it is and what it allows now stand right under its title"
+    },
+    {
+      "page": "^workforce/cost/BudgetsScreen$",
+      "what": "^\"أيها (The day in one page|سلطان، مدير العمليات)\"",
+      "after": "^تغيير",
+      "why": "For and Which one wait under Its other terms. Pressed by hand in both releases: a project gives The day in one page, an AI employee gives Sultan, as before"
+    },
+    {
+      "page": "^workforce/cost/BudgetsScreen$",
+      "what": "^POST /workforce/offices/1/costs/budgets/now\\?companies\\[\\]=1 sends .*\"paid_sources\":\\[\\]",
+      "why": "The walk pressed the cross of Who may be paid before it saved. The window opens with the provider of the budget in it, as before, and a test holds that it is sent again"
+    },
+    {
+      "page": "^workforce\\.exercises$",
+      "what": "^\"ما يعرفه محلل المبيعات عندنا\" is \"المبيعات\" now$",
+      "after": "^جمع منهج",
+      "why": "In the window that puts a set together the sets to be known before it are boxes under what may be added, What comes before it, and no longer in the open part. Opened by hand: the box of this set is there and can be ticked"
+    },
+    {
+      "page": "^ResultScreen$",
+      "what": "^POST /workforce/offices/1/orders/17/feedback\\?companies\\[\\]=1 with .*\"verdict\":\"incomplete\"",
+      "why": "The walk sends the window of a verdict once for all results. Pressed by hand on result 11: Incomplete opens the same two boxes, what is missing and the right answer, with Send under them"
+    },
+    {
+      "page": "^ResultScreen$",
+      "what": "^Revenue \\(orders\\): # KWD, as of # \\.$",
+      "under": "^In short$",
+      "why": "The sentence of the short answer stands as a row of the part it belongs to: Revenue (orders), its amount at the end, and the day under the name of the part"
+    },
+    {
+      "page": "^ResultScreen$",
+      "what": "^As of # , A permission for it is missing\\.$",
+      "under": "^Figures$",
+      "why": "What is not known is one piece over the parts: under A permission for it is missing stand the names of the figures and until which days they were asked for"
+    },
+    {
+      "page": "^ResultScreen$",
+      "what": "^Distinct customers, the days before$",
+      "under": "^Figures$",
+      "why": "The value before stands in the row of Distinct customers under the value of now, as Before 34 with its day"
+    },
+    {
+      "page": "^ResultScreen$",
+      "what": "^(4485145\\.402|127833\\.275) KWD \"الداخل KWD\"$",
+      "why": "The same table of the cash by period hangs on two parts of the result; each opens it with one press, and the walk opened one of the two"
+    },
+    {
+      "page": "^ResultScreen$",
+      "what": "^(2026-12-21|2026-12-18) \"سجل حتى تاريخ\"$",
+      "why": "The sources are folded under What it rests on with their number, each with its kind and its day, and stand there once"
+    },
+    {
+      "page": "^ResultScreen$",
+      "what": "^2026-12-25 \"تمت في\"$",
+      "why": "When the review was done stands under Quality, in About this review, which one press opens"
+    },
+    {
+      "page": "^ResultScreen$",
+      "what": "^\"ضغط السيولة في نهاية العام النتيجة 1 نهائية يوسف .*\" is \"موظف ذكاء اصطناعي\" now$",
+      "why": "The whole head was one link to who made the result. Now the line with the face, the name, the post and the day is that link; its face is called AI employee for whoever hears it"
+    },
+    {
+      "page": "^workforce\\.messages\\.one$",
+      "what": "^(ما كُتب|What was written)$",
+      "why": "The heading over the thread said nothing the words do not: the message itself is the large line of the black piece, with who wrote it, to whom and when over it"
+    },
+    {
+      "page": "^workforce\\.messages\\.one$",
+      "what": "^(لا يرى القارئ منها إلا ما يملك صلاحيته\\.|ذكر زملاء|يجدونها في رسائلهم الواردة\\.)$|^\"إضافة سجل\" \\(button\\)$|^\"(Dalal Al-Marsa|Example [a-z ]+|Ruba Al-Kawthar)\" \\(checkbox\\)$|^\"نتيجة أو عمل أو اجتماع\" \\(search\\)$",
+      "after": "^الرد",
+      "why": "In the window of the answer the records it points to and the colleagues it names wait under what may be added. Opened by hand: the boxes of the colleagues, Add a record and its search stand there with both hints"
+    },
+    {
+      "page": "^workforce\\.messages\\.one$",
+      "what": "^POST /workforce/offices/1/messages\\?companies\\[\\]=1 sends .*\"key\":\"web-",
+      "why": "Only the key differs, which every window makes anew so that nothing is sent twice. Sent by hand in both releases: the same kind, words, department, reader and message it answers"
     }
   ],
   "faults": [

@@ -62,6 +62,7 @@ class RowsByDay extends StatelessWidget {
     required this.row,
     required this.usual,
     this.line,
+    this.title,
     this.at = 'occurred_at',
   });
 
@@ -73,6 +74,9 @@ class RowsByDay extends StatelessWidget {
 
   /// What the list is narrowed by, and how many it holds.
   final Widget? line;
+
+  /// What the list is called, where the page does not say it.
+  final String? title;
 
   /// The name of the moment each of them has.
   final String at;
@@ -86,6 +90,7 @@ class RowsByDay extends StatelessWidget {
     ];
 
     return Tile(
+      title: title,
       child: Builder(
         builder: (context) => Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -290,7 +295,8 @@ class _EventDaysState extends State<EventDays> {
                   fit: BoxFit.scaleDown,
                   alignment: Alignment.topCenter,
                   child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 2),
+                    // Two months beside each other are not read as one name.
+                    padding: const EdgeInsets.symmetric(horizontal: Space.one),
                     child: Text(now.skip(1).join(' '), style: style, maxLines: 1),
                   ),
                 )

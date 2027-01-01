@@ -35,6 +35,7 @@ class TolerancesScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) => EnterprisePage(
     page: 'enterprise.tolerances',
+    hasSides: true,
     auth: auth,
     filters: filters,
     regions: (context, subject) {
@@ -54,7 +55,6 @@ class TolerancesScreen extends StatelessWidget {
           key: ValueKey('${subject.desk}'),
           rows: 6,
           panel: true,
-          called: moneySay(strings, 'mayPass'),
           load: money.tolerances,
           builder: (context, told) => _MayPass(told, acts: acts, opens: opens),
         ),
@@ -104,32 +104,30 @@ class _MayPassState extends State<_MayPass> {
         ? (Cuts? grip) => _Alone(alone, acts: widget.acts, grip: grip)
         : null;
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: Space.two,
-      children: [
-        if (kinds.isEmpty)
-          ?beside?.call(null)
-        else if (beside == null)
-          _lead(context, kinds)
-        else if (Gripping.isFor(context))
-          Gripping(above: (grip) => _lead(context, kinds, grip), below: beside)
-        else ...[
-          _lead(context, kinds),
-          beside(null),
-        ],
-        for (final one in requests.skip(1)) answers(one),
-        if (kinds.isNotEmpty)
-          RowPanel(
-            title: moneySay(strings, 'kind'),
-            about: kinds.any((one) => one['proposed'] == null)
-                ? moneySay(strings, 'pressToPropose')
-                : null,
-            children: [for (final one in kinds) _Kind(one, acts: widget.acts)],
-          ),
-        if (asked != null && alone != null) _Alone(alone, acts: widget.acts),
-      ],
-    );
+    return Sides.led([
+      if (kinds.isEmpty)
+        ?beside?.call(null)
+      else if (beside == null)
+        _lead(context, kinds)
+      else if (Gripping.isFor(context))
+        Gripping(above: (grip) => _lead(context, kinds, grip), below: beside)
+      else
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: Space.two,
+          children: [_lead(context, kinds), beside(null)],
+        ),
+      for (final one in requests.skip(1)) answers(one),
+      if (kinds.isNotEmpty)
+        RowPanel(
+          title: moneySay(strings, 'kind'),
+          about: kinds.any((one) => one['proposed'] == null)
+              ? moneySay(strings, 'pressToPropose')
+              : null,
+          children: [for (final one in kinds) _Kind(one, acts: widget.acts)],
+        ),
+      if (asked != null && alone != null) _Alone(alone, acts: widget.acts),
+    ]);
   }
 
   Widget _lead(BuildContext context, List<Json> kinds, [Cuts? grip]) {
@@ -258,12 +256,15 @@ class _Kind extends StatelessWidget {
 String _approved(BuildContext context, Json now) {
   final strings = Strings.of(context);
 
-  return together(strings, [
-    if (now['percent'] != null)
-      moneySay(strings, 'orPercent', {'percent': isolated('${now['percent']}')}),
-    '${moneySay(strings, 'approvedBy')}: ${isolated('${now['approved_by']}')}',
-    isolated(formatsOf(context).date('${now['since']}')),
-  ]);
+  return together(
+    strings,
+    amidLines([
+      if (now['percent'] != null)
+        moneySay(strings, 'orPercent', {'percent': isolated('${now['percent']}')}),
+      '${moneySay(strings, 'approvedBy')}: ${isolated('${now['approved_by']}')}',
+      isolated(formatsOf(context).date('${now['since']}')),
+    ]),
+  );
 }
 
 class _Waiting extends StatelessWidget {
@@ -300,10 +301,7 @@ class _Waiting extends StatelessWidget {
         if (opens(request['case']) case final open?)
           Align(
             alignment: AlignmentDirectional.centerStart,
-            child: TextButton(
-              onPressed: open,
-              child: Text(moneySay(Strings.of(context), 'openCase')),
-            ),
+            child: WordLink.on(moneySay(Strings.of(context), 'openCase'), onPressed: open),
           ),
     ],
   );
@@ -340,7 +338,7 @@ class _Alone extends StatelessWidget {
                 children: [
                   Expanded(
                     child: now == null
-                        ? ProseText(t('nobodyAlone'), style: context.type.titleLarge)
+                        ? ProseText(t('nobodyAlone'), style: FigureSize.head.words(context))
                         : MetricText(Metric.from(now['amount']), style: context.type.headlineSmall),
                   ),
                   OneOrTwo(isBeyond: now != null),

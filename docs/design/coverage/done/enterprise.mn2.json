@@ -24,6 +24,11 @@
         "words": "Unchanged in what it says; it stands after what is read and only for whoever keeps the connection",
         "looked": "opened by the test of a word nobody described"
       }
+    },
+    "judged": {
+      "by": "judge-mn2",
+      "on": "2027-01-01",
+      "words": "Four threads run from the provider through the account into the company, so Healthy is seen and not only read; the last reading that came to its end grips in on teal. Right, version, limits and proofs are on a page behind a row that says no right is kept; readings have their own dots."
     }
   },
   "phone:CatalogueScreen": {
@@ -42,6 +47,11 @@
       "phonepart:SocketMark": "a filled dot can be connected, a ring is plugged in, an outline is not there yet",
       "phonepart:SocketRow": "an area with its sockets, pressed to make the list about it, the others step back",
       "phonepart:SocketKey": "what each look means with its count, in the foot that the lime piece grips"
+    },
+    "judged": {
+      "by": "judge-mn2",
+      "on": "2027-01-01",
+      "words": "53 of 68 in the figure, every provider a socket in the row of its area, two begun ones in lime rings and on lime right under it; fifteen grey cards of chips before. The count of connected accounts is the server's. At 360 with large text the areas stand over their sockets, and on a tablet the list stands beside the board."
     }
   },
   "phone:ConnectScreen": {
@@ -76,6 +86,11 @@
     "seen": {
       "by": "mn2",
       "on": "2027-01-01"
+    },
+    "judged": {
+      "by": "judge-mn2",
+      "on": "2027-01-01",
+      "words": "The version that waits for this reader is a plug in dashes on lime with why it was written and what it would read; those in force are teal plugs with whole strands. Approvals stay one press away, earlier ones are folded. It was four cards of label and chips."
     }
   },
   "phone:EventScreen": {
@@ -99,6 +114,11 @@
         "words": "Whoever heard is named with the state and the failures beside the name and what came of it under it; the state is said once where all agree",
         "looked": "mn2, on event 14 of company 1 as it is and with one set aside and one under way"
       }
+    },
+    "judged": {
+      "by": "judge-mn2",
+      "on": "2027-01-01",
+      "words": "A dispute of 59.530 KWD with its day to answer by, then its way in time: it happened, was read, was told, and forks to who heard. With two that failed the strands break in red and lime offers to play it again; with all done it is teal and quiet."
     }
   },
   "phone:EventsScreen": {
@@ -126,6 +146,11 @@
         "words": "Two chips in two boxes became one piece: teal while all is worked off, lime with the way to those set aside where this reader can play them again, amber or coral for anybody else",
         "looked": "mn2, fine with the answer of the server, set aside with an answer given by hand, behind and nothing yet in the tests"
       }
+    },
+    "judged": {
+      "by": "judge-mn2",
+      "on": "2027-01-01",
+      "words": "Thirty-six events stacked as dots over their days, so the last day stands out at once with its thirteen; the amber ones are warnings, a ring is one nobody took up. One set aside turns the second piece to lime with the press that shows it. Two columns on a tablet since this look."
     }
   },
   "phone:FileScreen": {
@@ -161,6 +186,11 @@
         "words": "The black piece of a file: its count, a stroke for its lines, and what becomes of each kind",
         "looked": "seen waiting, taken in and taken back, 390, 360 in large letters and on the tablet"
       }
+    },
+    "judged": {
+      "by": "judge-mn2",
+      "on": "2027-01-01",
+      "words": "A statement of 640 lines as strokes: new in lime outlines, there already grey, twelve left out red, and the decision under it. A table whose columns nobody explained turns coral, says it is done on a wider screen, and keeps only the act that can be taken here."
     }
   },
   "phone:FilesScreen": {
@@ -186,6 +216,11 @@
         "words": "Lime for a file that waits, sky while one is worked on, else the source furthest behind",
         "looked": "seen with the invented files and with an answer in which none waits"
       }
+    },
+    "judged": {
+      "by": "judge-mn2",
+      "on": "2027-01-01",
+      "words": "The file that waits is on lime with See what it holds, over lanes that show up to which day each of six sources was brought; the gap of the shelf count since 16 November is visible. Where nothing waits the source furthest behind takes the place and its button the lime."
     }
   },
   "phone:FollowsScreen": {
@@ -205,6 +240,11 @@
         "words": "New: every kind keeps its place on all lines, the gravest first where the reader begins, and the finger names the kind and how grave it usually is",
         "looked": "mn2, on what follows for company 1 and, with two kinds changed in the given answer, for company 5"
       }
+    },
+    "judged": {
+      "by": "judge-mn2",
+      "on": "2027-01-01",
+      "words": "Twenty kinds as beads on four lines, sixteen for the guardians, three that the AI employees may take up; touching one names it. The kinds lie together by what they set off, so a sentence of effects is read once for three rows. The row opens the form of two picks."
     }
   },
   "phone:HoldersScreen": {
@@ -225,6 +265,11 @@
         "words": "One right as a mark: whole, amber where sensitive, a ring where it is not held",
         "looked": "drawn in the lines of the people and in the sheet of one"
       }
+    },
+    "judged": {
+      "by": "judge-mn2",
+      "on": "2027-01-01",
+      "words": "Eight people, each a line of all 26 rights, sensitive ones in amber: who holds nearly everything and who holds three is told before a name is read. Before it was a wall of names repeated under each right. Owners stand apart on violet."
     }
   },
   "phone:HostsScreen": {
@@ -238,6 +283,11 @@
     "seen": {
       "by": "mn2",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-mn2",
+      "on": "2027-01-01",
+      "words": "A server is a way that stops at a clock or goes through a tick; 1 of 3 may be asked. The one that waited 54 days grips in with Approve and Decline side by side and what follows from yes below. Company five, where none is approved, says 0 and keeps the same order."
     }
   },
   "phone:KeepingScreen": {
@@ -251,6 +301,11 @@
     "seen": {
       "by": "mn2",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-mn2",
+      "on": "2027-01-01",
+      "words": "Without an end is the largest thing, and 32 lines by six groups show that no kind is cut. Thirty-two rows saying the same two words are now six folds with the usual said once over them. Forgetting a person, far below before, is the one act."
     }
   },
   "phone:ProviderScreen": {
@@ -288,6 +343,11 @@
     },
     "with": {
       "phoneform:connect_parts": "The key, its last day and the settings are asked as before; what to give and what never stands over the box, that it is kept encrypted beside the button."
+    },
+    "judged": {
+      "by": "judge-mn2",
+      "on": "2027-01-01",
+      "words": "Drawn with the answer of a try: one record open in pairs, a person's name held back in words, the total to its sixth decimal, and what was not understood folded with what lies in it. Both languages and grounds hold it without a table."
     }
   },
   "phone:StopsScreen": {
@@ -301,6 +361,11 @@
     "seen": {
       "by": "mn2",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-mn2",
+      "on": "2027-01-01",
+      "words": "Nothing is stopped, then sixteen filled marks of eighteen accounts; the brake is four widths and one for every company, each opening one sheet whose button is red and whose sentence says running readings end after their page. Before, two buttons stood on an empty page."
     }
   },
   "phone:enterprise/builder/VersionScreen": {
@@ -314,6 +379,11 @@
     "seen": {
       "by": "mn2",
       "on": "2027-01-01"
+    },
+    "judged": {
+      "by": "judge-mn2",
+      "on": "2027-01-01",
+      "words": "Servers, questions and rights, the three things an approver has to weigh, are one drawing; white strands in dashes until it is in force. The try shows 37 fitted and 3 not as one bar. 130 changes are a strip by weight with the servers and rights first, values line by line."
     }
   },
   "phone:enterprise/connect/SourceScreen": {
@@ -327,6 +397,11 @@
     "seen": {
       "by": "mn2",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-mn2",
+      "on": "2027-01-01",
+      "words": "Complete up to 31 December with its hour leads over four bars of the same days, and amber says in one sentence why it is not read now. Number, currency and zone are folded. Readings and what was not taken in share one switch, their pick now inside the piece of the rows."
     }
   },
   "phone:enterprise/hub/MessagesScreen": {
@@ -354,6 +429,11 @@
         "words": "What a reader had to find in the rows is said in its order: a secret that is missing, what was set aside, what was turned away, who went quiet; lime only where this reader can have it worked off",
         "looked": "mn2, lime with two set aside, amber with a secret that waits, teal with nothing in the way; key:messages.aside pressed"
       }
+    },
+    "judged": {
+      "by": "judge-mn2",
+      "on": "2027-01-01",
+      "words": "Each source is a thread to its door: whole where it lets in, broken where no address or no secret is, twelve turned away said beside the clock that was off. What is in the way is named in amber. The states stood cut in large letters and the list on bare ground; both put right."
     }
   },
   "phonepart:Cable": {
@@ -365,6 +445,11 @@
     "seen": {
       "by": "mn2",
       "on": "2027-01-01"
+    },
+    "judged": {
+      "by": "judge-mn2",
+      "on": "2027-01-01",
+      "words": "Plug and strands bend cleanly in both reading directions, teal when in force, in dashes when it waits; with four strands at 390 and large letters no strand crosses a word."
     }
   },
   "phonepart:RowsByDay": {
@@ -376,6 +461,11 @@
     "seen": {
       "by": "mn2",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-mn2",
+      "on": "2027-01-01",
+      "words": "Two rows a thing under a day said once, and the state and source that most share at the foot. It carries the name of the list and its pick since this look, so nothing of a list lies outside its piece."
     }
   },
   "phonepart:SocketMark": {
@@ -387,6 +477,11 @@
     "seen": {
       "by": "mn2",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-mn2",
+      "on": "2027-01-01",
+      "words": "Filled teal can be connected, a lime ring is begun, an outline is not yet: three looks that stay apart on black and white and are named with their counts under the board."
     }
   },
   "phonepart:SourceEntry": {
@@ -398,6 +493,11 @@
     "seen": {
       "by": "mn2",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-mn2",
+      "on": "2027-01-01",
+      "words": "Name, kind, currency and zone in two lines, then Change and Take back as words under the bars; three dots hid both before."
     }
   },
   "phonepart:SourcesFound": {
@@ -409,6 +509,11 @@
     "seen": {
       "by": "mn2",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-mn2",
+      "on": "2027-01-01",
+      "words": "What an account holds stands source by source in one piece each, with how far it is complete said over its kinds and not in each of them."
     }
   },
   "phonepart:WayThere": {
@@ -420,6 +525,11 @@
     "seen": {
       "by": "mn2",
       "on": "2027-01-01"
+    },
+    "judged": {
+      "by": "judge-mn2",
+      "on": "2027-01-01",
+      "words": "Eight steps on one cable, done ones plugged, the one that waits for a second person a clock in amber and the third in hand larger on lime; the thumb reads any step and its sentence below."
     }
   },
   "phonepart:Ways": {
@@ -431,6 +541,11 @@
     "seen": {
       "by": "mn2",
       "on": "2027-01-01"
+    },
+    "judged": {
+      "by": "judge-mn2",
+      "on": "2027-01-01",
+      "words": "Quiet acts as words 48 points high under the thing they belong to, or as rows with an arrow on the lime of the stops; a refusal is said right under them."
     }
   },
   "phonepart:WhatItAsks": {
@@ -442,6 +557,11 @@
     "seen": {
       "by": "mn2",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-mn2",
+      "on": "2027-01-01",
+      "words": "Numbered steps on a line, the rights as pills that wrap whole, and what is never to be given last; the same piece before a provider is begun and while its key is asked for."
     }
   },
   "phonepart:WhyWritten": {
@@ -453,6 +573,11 @@
     "seen": {
       "by": "mn2",
       "on": "2027-01-01"
+    },
+    "judged": {
+      "by": "judge-mn2",
+      "on": "2027-01-01",
+      "words": "The writer's own sentence with name and day under it, kept in the language it was typed in and set from its own side; on the list and on the version alike."
     }
   }
 }

@@ -85,7 +85,7 @@ class AgreementScreen extends StatelessWidget {
         form != null &&
         const {'rebate', 'bonus', 'credit'}.contains(kind) &&
         !const {'draft', 'asked', 'dropped'}.contains(state);
-    final waits = const {'asked', 'draft', 'dropped'}.contains(state);
+    final waits = _isOnItsWay(one);
     final hasDays = one['from'] != null || one['last_day'] != null;
     final Widget Function(Cuts?)? second = waits
         ? (grip) => _next(context, one, form, grip, approvals: approvals)
@@ -214,6 +214,10 @@ class AgreementScreen extends StatelessWidget {
     ]);
   }
 
+  /// Whether something has to be done before it counts.
+  static bool _isOnItsWay(Json one) =>
+      const {'asked', 'draft', 'dropped'}.contains(mapOf(one['state'])['value']);
+
   /// The promise itself, drawn as its kind has it.
   Widget _promise(BuildContext context, Json one, Cuts? grip) {
     final strings = Strings.of(context);
@@ -250,9 +254,11 @@ class AgreementScreen extends StatelessWidget {
               grip,
               child: Text(
                 [
-                  one['verified_by'] == null
-                      ? wordOf(strings, one['state'])
-                      : '${termSay(strings, 'verifiedBy')}: ${isolated('${one['verified_by']}')}',
+                  // What waits says so in the piece of its next step.
+                  if (one['verified_by'] != null)
+                    '${termSay(strings, 'verifiedBy')}: ${isolated('${one['verified_by']}')}'
+                  else if (!_isOnItsWay(one))
+                    wordOf(strings, one['state']),
                   ?owes,
                 ].join('\n'),
                 style: context.type.bodySmall,
@@ -291,14 +297,11 @@ class AgreementScreen extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           spacing: Space.three,
           children: [
-            BesideGrip(
-              grip,
-              child: Text(wordOf(strings, one['state']), style: context.type.titleLarge),
-            ),
+            BesideGrip(grip, child: Headline(wordOf(strings, one['state']))),
             if (state != 'dropped')
               ProseText(
                 state == 'asked'
-                    ? t('waits').trim()
+                    ? t('askedMeans')
                     : lacks.isEmpty
                     ? t('draftMeans')
                     : t('lacks', {'names': namesOf(strings, one['lacks'])}),
@@ -466,9 +469,12 @@ class _Period extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         if (isNamed)
-          Text(
-            t('days', {'from': dayIn(strings, its['from']), 'to': dayIn(strings, its['to'])}),
-            style: context.type.titleSmall,
+          Padding(
+            padding: const EdgeInsets.only(top: Space.three),
+            child: Text(
+              t('days', {'from': dayIn(strings, its['from']), 'to': dayIn(strings, its['to'])}),
+              style: context.type.titleSmall,
+            ),
           ),
         for (final (name, metric) in [
           ('workedOut', its['worked_out']),

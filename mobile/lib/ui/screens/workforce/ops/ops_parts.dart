@@ -225,11 +225,14 @@ Json rhythmOfSchedule(Json one) => {
 
 /// What came of one time: whether it was begun, why not where it was not, and the work it became.
 class CameTo extends StatelessWidget {
-  const CameTo(this.time, {super.key, required this.tap});
+  const CameTo(this.time, {super.key, required this.tap, this.grip});
 
   /// `{came_to, why, order, project}`. An order and a project are told whole, or by their number alone.
   final Json time;
   final Tap tap;
+
+  /// The corner that is out of the piece whose foot this is: the last line stands beside it, the others go over it.
+  final Cuts? grip;
 
   @override
   Widget build(BuildContext context) {
@@ -237,39 +240,52 @@ class CameTo extends StatelessWidget {
     final order = mapOrNull(time['order']);
     final title = order?['title'] as String?;
 
+    final lines = [
+      Align(
+        alignment: AlignmentDirectional.centerStart,
+        child: StateMark(StateOf.turn, time['came_to'], why: saidIn(strings, time['why'])),
+      ),
+      if (order != null && title == null) QuietLine(opsSay(strings, 'list.closed')),
+      if (title != null) ...[
+        LinkText(isolated(title), onTap: tap(order!['to'] as String?)),
+        Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: StateMark(StateOf.order, order['stage']),
+        ),
+      ],
+      if (mapOrNull(time['project']) case final project?) ...[
+        LinkText(isolated('${project['title']}'), onTap: tap(project['to'] as String?)),
+        Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: StateMark(StateOf.project, project['state']),
+        ),
+      ],
+      if (time['project'] case final int id)
+        if (tap('/workforce/projects/$id') case final open?)
+          LinkText(opsSay(strings, 'schedules.openProject'), onTap: open),
+      if (time['order'] case final int id)
+        if (tap('/workforce/work/$id') case final open?)
+          LinkText(opsSay(strings, 'schedules.openWork'), onTap: open),
+    ];
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: 3,
-      children: [
-        Align(
-          alignment: AlignmentDirectional.centerStart,
-          child: StateMark(StateOf.turn, time['came_to'], why: saidIn(strings, time['why'])),
-        ),
-        if (order != null && title == null) QuietLine(opsSay(strings, 'list.closed')),
-        if (title != null) ...[
-          LinkText(isolated(title), onTap: tap(order!['to'] as String?)),
-          Align(
-            alignment: AlignmentDirectional.centerStart,
-            child: StateMark(StateOf.order, order['stage']),
-          ),
-        ],
-        if (mapOrNull(time['project']) case final project?) ...[
-          LinkText(isolated('${project['title']}'), onTap: tap(project['to'] as String?)),
-          Align(
-            alignment: AlignmentDirectional.centerStart,
-            child: StateMark(StateOf.project, project['state']),
-          ),
-        ],
-        if (time['project'] case final int id)
-          if (tap('/workforce/projects/$id') case final open?)
-            LinkText(opsSay(strings, 'schedules.openProject'), onTap: open),
-        if (time['order'] case final int id)
-          if (tap('/workforce/work/$id') case final open?)
-            LinkText(opsSay(strings, 'schedules.openWork'), onTap: open),
-      ],
+      children: overGrip(grip, lines),
     );
   }
 }
+
+/// The lines of a foot: only the last stands beside the corner that is taken out, and far enough under the one that goes over it.
+List<Widget> overGrip(Cuts? grip, List<Widget> lines) => grip == null || lines.isEmpty
+    ? lines
+    : [
+        ...lines.take(lines.length - 1),
+        Padding(
+          padding: EdgeInsets.only(top: lines.length > 1 ? Space.three : 0),
+          child: AboveGrip(grip, child: lines.last),
+        ),
+      ];
 
 /// One schedule in a line: its rhythm as a sentence, how it stands, when it comes next and what came of the last time.
 class ScheduleRow extends StatelessWidget {

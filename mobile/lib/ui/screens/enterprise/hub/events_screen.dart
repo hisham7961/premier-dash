@@ -49,6 +49,7 @@ class _EventsScreenState extends State<EventsScreen> {
   @override
   Widget build(BuildContext context) => EnterprisePage(
     page: 'enterprise.events',
+    hasSides: true,
     auth: widget.auth,
     filters: widget.filters,
     foot: _chosen.isEmpty ? null : _again(context),
@@ -95,7 +96,11 @@ class _EventsScreenState extends State<EventsScreen> {
               ('turn', 'turns', 'turn'),
               ('source', 'sources', 'source'),
             ])
-              FormAsk.choice(key, t(label), choicesOf(strings, rowsOf(_meta[from]))),
+              FormAsk.choice(key, t(label), switch (widget.start[key]) {
+                // A link names one before the server has said what each is called.
+                final named? when _meta.isEmpty => [(named, '…', null)],
+                _ => choicesOf(strings, rowsOf(_meta[from])),
+              }),
             FormAsk.day('from', t('from')),
             FormAsk.day('to', t('to')),
           ],
@@ -124,32 +129,30 @@ class _EventsScreenState extends State<EventsScreen> {
             if (rows.isEmpty) return beside(null);
             Widget lead(Cuts? grip) => _WhereAndWhen(rows, about: about, grip: grip);
 
-            return Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              spacing: Space.two,
-              children: [
-                if (Gripping.isFor(context))
-                  Gripping(above: lead, below: beside)
-                else ...[
-                  lead(null),
-                  beside(null),
-                ],
-                _ByDay(
-                  rows,
-                  line: about.line(isCounted: false),
-                  row: (event, {required severity, required turn}) => EventRow(
-                    event,
-                    usualSeverity: severity,
-                    usualTurn: turn,
-                    ticked: _chosen.containsKey(idOf(event['id'])),
-                    onTick: listOf(about.meta['may']).contains('again')
-                        ? (on) => _tick(event, on)
-                        : null,
-                    onTap: opens('/enterprise/events/${event['id']}'),
-                  ),
+            return Sides.led([
+              if (Gripping.isFor(context))
+                Gripping(above: lead, below: beside)
+              else
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  spacing: Space.two,
+                  children: [lead(null), beside(null)],
                 ),
-              ],
-            );
+              _ByDay(
+                rows,
+                line: about.line(isCounted: false),
+                row: (event, {required severity, required turn}) => EventRow(
+                  event,
+                  usualSeverity: severity,
+                  usualTurn: turn,
+                  ticked: _chosen.containsKey(idOf(event['id'])),
+                  onTick: listOf(about.meta['may']).contains('again')
+                      ? (on) => _tick(event, on)
+                      : null,
+                  onTap: opens('/enterprise/events/${event['id']}'),
+                ),
+              ),
+            ]);
           },
           row: (_) => const SizedBox.shrink(),
         ),
@@ -230,29 +233,19 @@ class _WhereAndWhen extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           spacing: Space.three,
           children: [
-            Row(
-              spacing: Space.three,
-              children: [
-                Digits(Decimal.tryParse(total), style: FigureSize.lead.style(context)),
-                Expanded(
-                  child: Wrap(
-                    spacing: Space.one,
-                    runSpacing: Space.one,
-                    alignment: WrapAlignment.end,
-                    children: [
-                      for (final one in rowsOf(about.meta['severities']).reversed)
-                        if (events.where((event) => codeOf(event['severity']) == one['code']).length
-                            case final n when n > 0)
-                          Choice(
-                            '${told(strings, one)} $n',
-                            hue: hueOfSeverity(one),
-                            isOn: chosen == one['code'],
-                            onChange: (on) =>
-                                about.narrow({'severity': on ? '${one['code']}' : ''}),
-                          ),
-                    ],
-                  ),
-                ),
+            countWith(
+              context,
+              Digits(Decimal.tryParse(total), style: FigureSize.lead.style(context)),
+              [
+                for (final one in rowsOf(about.meta['severities']).reversed)
+                  if (events.where((event) => codeOf(event['severity']) == one['code']).length
+                      case final n when n > 0)
+                    Choice(
+                      '${told(strings, one)} $n',
+                      hue: hueOfSeverity(one),
+                      isOn: chosen == one['code'],
+                      onChange: (on) => about.narrow({'severity': on ? '${one['code']}' : ''}),
+                    ),
               ],
             ),
             EventDays(
@@ -434,14 +427,16 @@ class EventRow extends StatelessWidget {
           ? null
           : turnMark(strings, worstOf(rowsOf(event['turns']))!['state']),
       about: [
-        formats.facts([
-          if (severity != usualSeverity) severity,
-          aboutOf(strings, event['about'], event['about_key']),
-          for (final fact in facts.where((one) => !identical(one, amount)).take(2))
-            fact['words'] == null
-                ? '${told(strings, fact['name'])}: ${factSaid(context, fact)}'
-                : told(strings, fact['words']),
-        ]),
+        formats.facts(
+          amidLines([
+            if (severity != usualSeverity) severity,
+            ?aboutOf(strings, event['about'], event['about_key']),
+            for (final fact in facts.where((one) => !identical(one, amount)).take(2))
+              fact['words'] == null
+                  ? '${told(strings, fact['name'])}: ${factSaid(context, fact, isInRow: true)}'
+                  : told(strings, fact['words']),
+          ]),
+        ),
         if (event['is_withheld'] == true) hubSay(strings, 'withheld'),
         formats.facts([
           if (mapOf(event['source'])['name'] case final Object name) isolated('$name'),

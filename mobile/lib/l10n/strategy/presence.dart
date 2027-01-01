@@ -184,6 +184,7 @@ const Map<String, String> presenceEn = {
   'strategy.presence.channels.tried': 'Last look',
   'strategy.presence.channels.weeksNote': 'As many weeks are lit as had something published in them. Which weeks they were is not said here.',
   'strategy.presence.phone.openChannel': 'See this channel',
+  'strategy.presence.phone.openMention': 'See this page',
   'strategy.presence.phone.publishes': 'What it publishes',
   'strategy.presence.phone.brought': 'Our statistics',
   'strategy.presence.channels.toAssets': 'Open digital assets',
@@ -291,6 +292,8 @@ const Map<String, String> presenceEn = {
   'strategy.presence.mentions.added':
       'The page is being read. If it names us it stands here in a few minutes.',
   'strategy.presence.mentions.title': 'Pages that name us',
+  'strategy.presence.mentions.noneWaits': 'Nothing waits to be looked into.',
+  'strategy.presence.mentions.noneRecurs': 'No concern stands on more than one site.',
   'strategy.presence.mentions.none':
       'No page of others is known yet. A search looks once a week, and you can name one.',
   'strategy.presence.mentions.open': 'To look at',
@@ -367,6 +370,8 @@ const Map<String, String> presenceEn = {
       'A part of which too little is known has no value and does not count as nought.',
   'strategy.presence.score.value': 'Value',
   'strategy.presence.score.last': 'The last score worked out: {value} of 100, on {day}.',
+  'strategy.presence.score.lastSays': 'the last score worked out, of 100, on {day}',
+  'strategy.presence.score.lowest': 'The part that stands lowest',
   'strategy.presence.score.same': 'No change since the time before.',
   'strategy.presence.score.weight': 'Weight',
   'strategy.presence.score.names.visibility': 'Can be opened',
@@ -670,6 +675,7 @@ const Map<String, String> presenceAr = {
   'strategy.presence.channels.weeksNote':
       'تضيء الأسابيع بعدد ما نُشر فيه شيء، ولا يُذكر هنا أي الأسابيع كانت.',
   'strategy.presence.phone.openChannel': 'فتح هذه القناة',
+  'strategy.presence.phone.openMention': 'افتح هذه الصفحة',
   'strategy.presence.phone.publishes': 'ما تنشره',
   'strategy.presence.phone.brought': 'إحصاءاتنا',
   'strategy.presence.channels.toAssets': 'افتح الأصول الرقمية',
@@ -790,6 +796,8 @@ const Map<String, String> presenceAr = {
   'strategy.presence.mentions.read': 'اقرأ الصفحة',
   'strategy.presence.mentions.added': 'تجري قراءة الصفحة. إن كانت تذكرنا فستظهر هنا خلال دقائق.',
   'strategy.presence.mentions.title': 'صفحات تذكرنا',
+  'strategy.presence.mentions.noneWaits': 'لا شيء ينتظر النظر فيه.',
+  'strategy.presence.mentions.noneRecurs': 'لا شكوى تتكرر في أكثر من موقع.',
   'strategy.presence.mentions.none':
       'لا نعرف بعد أي صفحة لغيرنا. يجري بحث كل أسبوع، ويمكنك إضافة صفحة.',
   'strategy.presence.mentions.open': 'تحتاج إلى نظر',
@@ -877,6 +885,8 @@ const Map<String, String> presenceAr = {
       'الجزء الذي لا نعرف عنه ما يكفي لا قيمة له، ولا يُحسب صفراً.',
   'strategy.presence.score.value': 'القيمة',
   'strategy.presence.score.last': 'آخر درجة محسوبة: {value} من 100، في {day}.',
+  'strategy.presence.score.lastSays': 'آخر درجة محسوبة من 100، في {day}',
+  'strategy.presence.score.lowest': 'أدنى الأجزاء',
   'strategy.presence.score.same': 'لم تتغير منذ المرة السابقة.',
   'strategy.presence.score.weight': 'الوزن',
   'strategy.presence.score.names.visibility': 'إمكان الفتح',

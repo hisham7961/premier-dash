@@ -127,7 +127,7 @@ class _Budgets extends StatelessWidget {
             spacing: Space.two,
             children: [lead(null), if (waits != null) _waiting(context, waits, null)],
           ),
-      if (_all.isNotEmpty) _written(context, write, hidden),
+      if (_all.isNotEmpty) _written(context, write, hidden, waits),
       if (_byHand.isNotEmpty)
         RowPanel(
           title: t('byHand'),
@@ -185,7 +185,7 @@ class _Budgets extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           BudgetYears(lanes, today: today()),
-          if (grip != null) AboveGrip(grip),
+          AboveGrip(grip),
         ],
       ),
     ),
@@ -215,10 +215,14 @@ class _Budgets extends StatelessWidget {
             ),
             ProseText(titledPlan(strings, one), style: FigureSize.head.words(context)),
             ProseText('${one['why']}'),
-            Text(signedPlan(context, one).join('\n'), style: context.type.bodySmall),
+            Text(
+              [...signedPlan(context, one), ?_held(context, one)].join('\n'),
+              style: context.type.bodySmall,
+            ),
             Wrap(
-              spacing: Space.two,
+              spacing: Space.four,
               runSpacing: Space.two,
+              crossAxisAlignment: WrapCrossAlignment.center,
               children: [
                 if (isAsked && approvals != null)
                   Act(
@@ -228,6 +232,9 @@ class _Budgets extends StatelessWidget {
                   )
                 else if (!isAsked && _open(one) != null)
                   Act(planWord(strings, 'openDraft'), kind: ActKind.main, onPressed: _open(one)),
+                if (isAsked)
+                  if (_open(one) case final open?)
+                    WordLink.on(_version(context, one), onPressed: open),
               ],
             ),
           ],
@@ -245,8 +252,20 @@ class _Budgets extends StatelessWidget {
     ],
   );
 
-  /// Why each is what it is and who stands behind it. What it amounts to stands in its lane.
-  Widget _written(BuildContext context, PageAct? write, String? hidden) {
+  String _version(BuildContext context, Json one) =>
+      planWord(Strings.of(context), 'version', {'n': isolated('${one['number']}')});
+
+  /// What holds for as long as this does not.
+  String? _held(BuildContext context, Json one) => switch (one['holds']) {
+    final Map held when held['id'] != one['id'] => planWord(Strings.of(context), 'holdsNow', {
+      'n': isolated('${held['number']}'),
+      'amount': saidAmount(context, one, held['total']),
+    }),
+    _ => null,
+  };
+
+  /// Why each is what it is and who stands behind it. What it amounts to stands in its lane, and the one that waits has its own piece.
+  Widget _written(BuildContext context, PageAct? write, String? hidden, Json? waits) {
     final strings = Strings.of(context);
     final formats = formatsOf(context);
     String t(String key, [Map<String, Object?>? args]) => planWord(strings, key, args);
@@ -266,21 +285,17 @@ class _Budgets extends StatelessWidget {
       ], write),
       children: [
         for (final state in _listed)
-          for (final one in _in(state))
+          for (final one in _in(state).where((one) => one['id'] != waits?['id']))
             EntryRow(
               name: titledPlan(strings, one),
               about: [
+                '${one['why']}',
                 [
                   if (years.length > 1) monthsOf(formats, one['starts_on'], one['ends_on']),
-                  t('version', {'n': isolated('${one['number']}')}),
+                  _version(context, one),
+                  ...signedPlan(context, one),
                 ].join(' · '),
-                '${one['why']}',
-                ...signedPlan(context, one),
-                if (one['holds'] case final Map held when held['id'] != one['id'])
-                  t('holdsNow', {
-                    'n': isolated('${held['number']}'),
-                    'amount': saidAmount(context, one, held['total']),
-                  }),
+                ?_held(context, one),
               ].join('\n'),
               // What the others amount to stands in their lanes.
               figure: state == 'replaced' ? Figure(amountIn(one, one['total'])) : null,
