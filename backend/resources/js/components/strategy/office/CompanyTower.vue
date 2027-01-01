@@ -14,11 +14,11 @@ import TileGrid from '../../layout/TileGrid.vue';
 import NoteLine from '../../ui/NoteLine.vue';
 import Weave from '../../current/Weave.vue';
 import NothingYet from '../../legal/NothingYet.vue';
-import OpenableName from '../../OpenableName.vue';
 import ResourceState from '../../ResourceState.vue';
 import TowerCard from '../TowerCard.vue';
 import UiButton from '../../UiButton.vue';
 import UiIcon from '../../UiIcon.vue';
+import UnknownMatters from './UnknownMatters.vue';
 import WaitingList from './WaitingList.vue';
 import { inOneLine } from '../../../lib/bilingual.js';
 import { cardsOf, lineOf } from '../../../lib/strategy/office.js';
@@ -113,6 +113,9 @@ const short = (value) => (value === null || value === undefined ? t('metric.unav
 const isCalm = computed(() => { const { first, count, has_more: more, parts_that_could_not_say: silent } = tower.value.waiting; return first.length === 0 && !count && !more && !silent; });
 /** No open case and no goal stand beside the strength of the position. */
 const isAlone = computed(() => !guard.isLoading.value && allCases.value === 0 && !aims.isLoading.value && lines.value.length === 0);
+/** Something of the chances or the decisions stands beside the days of the books. */
+const hasBeside = computed(() => board.isLoading.value || board7.isLoading.value || stages.value.length > 0 || decisions.value.length > 0);
+const isLong = computed(() => unknown.value.length > 4);
 const about = computed(() => word('madeAt', { at: formatDateTime(tower.value.made_at, locale.value), days: daysOf({ start: tower.value.days.from, end: tower.value.days.to }, locale.value) }));
 </script>
 
@@ -166,11 +169,11 @@ const about = computed(() => word('madeAt', { at: formatDateTime(tower.value.mad
       </TileGrid>
 
       <TileGrid>
-        <Tile v-for="course in courses" :key="course.key" :title="course.name" :period="course.currency" :wide="courses.length > 1 ? 6 : 5" tint="violet">
+        <Tile v-for="course in courses" :key="course.key" :title="course.name" :period="course.currency" :wide="courses.length > 1 ? 6 : hasBeside ? 5 : 12" tint="violet">
           <Posts v-if="course.isKnown" :label="course.name" :items="course.points" :currency="course.currency" hue="violet" ends :feet="false" :height="300" />
           <NoteLine :notes="[tower.lines_are_of ? word('linesOf', { day: formatDate(tower.lines_are_of, locale) }) : null, ...course.gaps].filter(Boolean)" />
         </Tile>
-        <Tile v-if="courses.length === 0" :title="word('linesTitle')" :wide="5"><NothingYet :text="word('noLines')" /></Tile>
+        <Tile v-if="courses.length === 0 && hasBeside" :title="word('linesTitle')" :wide="5"><NothingYet :text="word('noLines')" /></Tile>
         <Tile v-if="stages.length" :title="t('current.stages')" :wide="3" tint="aqua" to="/strategy/pipeline">
           <ul class="steps"><li v-for="one in stages" :key="one.key"><span>{{ one.name }}</span><i aria-hidden="true"><i :style="{ inlineSize: `${(one.share * 100).toFixed(2)}%` }" /></i><b class="num">{{ formatNumber(one.total, { locale }) }}</b></li></ul>
         </Tile>
@@ -181,19 +184,21 @@ const about = computed(() => word('madeAt', { at: formatDateTime(tower.value.mad
         </Tile>
       </TileGrid>
 
+      <p v-if="courses.length === 0 && !hasBeside" class="calm"><UiIcon name="info" :size="18" /><span><b>{{ word('linesTitle') }}</b> {{ word('noLines') }}</span></p>
+
       <TileGrid>
-        <Tile v-if="watched.length" :title="t('current.watched')" :wide="calm.length + unknown.length ? 6 : 12">
+        <Tile v-if="watched.length" :title="t('current.watched')" :wide="calm.length + (isLong ? 0 : unknown.length) ? 6 : 12">
           <div class="matters matters--lines"><TowerCard v-for="one in watched" :key="one.card.key" :card="one.card" :asks="one.asks" line /></div>
         </Tile>
-        <Tile v-if="calm.length || unknown.length" :title="calm.length ? t('current.calm') : word('unknown')" :wide="watched.length ? 6 : 12">
+        <Tile v-if="calm.length || (unknown.length && !isLong)" :title="calm.length ? t('current.calm') : word('unknown')" :wide="watched.length ? 6 : 12">
           <div v-if="calm.length" class="matters matters--lines"><TowerCard v-for="one in calm" :key="one.card.key" :card="one.card" :asks="one.asks" line /></div>
-          <section v-if="unknown.length" class="unknown">
+          <section v-if="unknown.length && !isLong" class="unknown">
             <h3 v-if="calm.length">{{ word('unknown') }}</h3>
-            <ul>
-              <li v-for="card in unknown" :key="card.key"><OpenableName :to="card.to">{{ card.name }}</OpenableName><span v-if="card.says">{{ isolateFigures(card.says) }}</span></li>
-            </ul>
+            <UnknownMatters :rows="unknown" />
           </section>
         </Tile>
+        <!-- Many of them stand in columns across the page, or the piece beside them would be as tall and say nothing. -->
+        <Tile v-if="isLong" :title="word('unknown')" :wide="12"><UnknownMatters :rows="unknown" /></Tile>
       </TileGrid>
 
       <div class="made">
@@ -212,6 +217,7 @@ const about = computed(() => word('madeAt', { at: formatDateTime(tower.value.mad
 @media (min-width: 1100px) { .great__way { margin-block: auto; } }
 @media (min-width: 900px) { .great__tells { margin-block-start: calc(-1 * var(--space-2)); } .great__way { overflow: visible; } }
 .calm { display: flex; align-items: center; gap: var(--space-2); margin: 0; padding: var(--space-1) var(--space-3); color: var(--text-2); }
+.calm b { font-weight: var(--weight-name); color: var(--text); }
 .rosy { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-4); }
 .rosy__score { font-size: var(--type-4); font-weight: var(--weight-lead); }
 .rosy small { font-size: var(--type-0); color: var(--text-3); }
@@ -256,9 +262,6 @@ const about = computed(() => word('madeAt', { at: formatDateTime(tower.value.mad
 @media (min-width: 1240px) { .matters--five { grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); } }
 .matters--lines { grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr)); gap: var(--space-4) var(--space-5); }
 .unknown h3 { margin: 0 0 var(--space-2); font-size: var(--type-1); line-height: var(--leading-body); font-weight: 400; color: var(--text-3); }
-.unknown ul { display: grid; gap: var(--space-3); margin: 0; padding: 0; list-style: none; }
-.unknown li { display: grid; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
-.unknown li > :first-child { justify-self: start; font-size: var(--type-2); color: var(--text-2); }
 .matters + .unknown { margin-block-start: var(--space-6); }
 .made { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-4); padding-inline: var(--space-2); }
 .made p { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }

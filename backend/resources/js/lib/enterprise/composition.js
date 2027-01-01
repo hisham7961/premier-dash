@@ -264,6 +264,9 @@ export function byWhatTellsThemApart(block) {
 /** Several figures of which every one that is known is nought. */
 export const areNought = (tiles) => { const there = tiles.filter(({ value }) => isKnown(value)); return there.length > 1 && there.every(({ value }) => placeOf(value) === 0); };
 
+/** As many things noticed can be said large beside each other; more of them are rows. */
+const FEW_IDEAS = 4;
+
 export function composed(whole, view) {
     const given = whole.map(byWhatTellsThemApart);
     const hint = OPENINGS[view] ?? {};
@@ -342,6 +345,9 @@ export function composed(whole, view) {
         // One sentence that asks nothing of anybody is said with them, and has no piece of its own under them.
         const says = after.filter(({ kind, sentences }) => kind === 'said' && sentences.length === 1 && !WANTS.includes(sentences[0].tone));
         if (filled.length === 0) return { opening: { isNought: true, figures, says: says.map(({ sentences }) => sentences[0].said) }, rest: after.filter((block) => !says.includes(block)) };
+
+        // A few things noticed and nothing begun yet: each is said large with the act that begins it, over the way they would go.
+        if (first?.kind === 'table' && first.key === hint.asks && first.rows.length <= FEW_IDEAS) return { opening: { ideas: first, figures }, rest: after.filter((block) => block !== first) };
 
         return { opening: null, rest: [first, line, ...after.filter((block) => block !== first)] };
     }
