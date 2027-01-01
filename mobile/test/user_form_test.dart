@@ -65,8 +65,14 @@ void main() {
     expect(page.asked.where((one) => one.method == 'POST'), isEmpty);
 
     await _write(tester, 3, '1234');
+    // Nobody becomes the owner because nobody chose: the role is asked for.
+    expect(page.says('Choose a role'), isTrue);
+    await page.tap('Create the account');
+    expect(page.asked.where((one) => one.method == 'POST'), isEmpty);
+
     await page.tap('Role');
     await page.tap('Accountant');
+    expect(page.says('Choose a role'), isFalse);
     await page.tap('Second Trading');
     await page.tap('Create the account');
 
