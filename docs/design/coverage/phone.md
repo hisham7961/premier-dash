@@ -594,13 +594,13 @@ Counts of everything are in `web.md`.
 | | `phonepart:WhatTheyExpect`*, `phonepart:DaysRefused`*, `phonepart:HowTheyDid`*, `phonepart:WhereTheySell`*, `phonepart:AddedUp`*, `phonepart:Vessel`*, `phonepart:MonthsRun`* | part | in it | |
 | rs··j | `phone:_RecordSheet` | sheet | screens/strategy/group/group_forms.dart, not reached: its screen was not opened | empty, sending |
 | | `phonesheet:group_forms._ask`*, `phonesheet:RecordSheet._chosen`*, `phonesheet:write.orderTitle`* | sheet | in it | |
-| r···· | `phone:PortfolioScreen` | screen | screens/strategy/group/portfolio_screen.dart | empty |
-| rs··· | `phone:strategy/group/_FileSheet` | sheet | screens/strategy/group/portfolio_screen.dart, not reached: its screen was not opened | empty |
+| r···j | `phone:PortfolioScreen` | screen | screens/strategy/group/portfolio_screen.dart | empty |
+| rs··j | `phone:strategy/group/_FileSheet` | sheet | screens/strategy/group/portfolio_screen.dart, not reached: its screen was not opened | empty |
 | r···· | `phone:PortfolioRecordScreen` | screen | screens/strategy/group/record_screen.dart | empty |
 | | `phonepart:CarriesIt`*, `phonepart:GivesAndGets`* | part | in it | |
 | r···· | `phone:PortfolioRecordsScreen` | screen | screens/strategy/group/records_screens.dart |  |
 | | `phonepart:ChangedLast`* | part | in it | |
-| r···· | `phone:ForecastsScreen` | screen | screens/strategy/guard/forecasts_screen.dart | empty |
+| r···j | `phone:ForecastsScreen` | screen | screens/strategy/guard/forecasts_screen.dart | empty |
 | | `phonepart:Reaches`*, `phonepart:SaidMonths`* | part | in it | |
 | r···j | `phone:GuardiansScreen` | screen | screens/strategy/guard/guardians_screens.dart | empty, waiting |
 | r···j | `phone:GuardianScreen` | screen | screens/strategy/guard/guardians_screens.dart | empty, waiting |
@@ -663,12 +663,12 @@ Counts of everything are in `web.md`.
 | r···j | `phone:strategy/plans/PlansScreen` | screen | screens/strategy/plans/plans_screen.dart | empty, refused |
 | | `phonesheet:PlansScreen.chosen` | sheet | in it | |
 | | `phonepart:PlansLead`*, `phonepart:PlansInTime`*, `phonepart:PlansCompared`* | part | in it | |
-| r···· | `phone:strategy/presence/AdviceScreen` | screen | screens/strategy/presence/advice_screens.dart | empty |
-| r···· | `phone:OneAdviceScreen` | screen | screens/strategy/presence/advice_screens.dart | empty |
+| r···j | `phone:strategy/presence/AdviceScreen` | screen | screens/strategy/presence/advice_screens.dart | empty |
+| r···j | `phone:OneAdviceScreen` | screen | screens/strategy/presence/advice_screens.dart | empty |
 | r···j | `phone:ChannelsScreen` | screen | screens/strategy/presence/channel_screens.dart | empty |
 | r···j | `phone:ChannelScreen` | screen | screens/strategy/presence/channel_screens.dart | empty |
-| r···· | `phone:FindingScreen` | screen | screens/strategy/presence/finding_screen.dart |  |
-| r···· | `phone:MentionScreen` | screen | screens/strategy/presence/mention_screen.dart | empty |
+| r···j | `phone:FindingScreen` | screen | screens/strategy/presence/finding_screen.dart |  |
+| r···j | `phone:MentionScreen` | screen | screens/strategy/presence/mention_screen.dart | empty |
 | r···j | `phone:ReputationScreen` | screen | screens/strategy/presence/reputation_screens.dart | empty, waiting |
 | | `phonepart:SpokenOfUs`*, `phonepart:RecurringConcerns`*, `phonepart:MentionsByStanding`* | part | in it | |
 | r···j | `phone:BrandScoreScreen` | screen | screens/strategy/presence/score_screen.dart |  |
