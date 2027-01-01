@@ -10053,6 +10053,7 @@ const Map<String, String> _en = {
   'odoo.dataset.ir.attachment': 'Files attached to documents',
   'odoo.dataset.sale.subscription.plan': 'Subscription plans',
 
+  'odoo.restsOn': 'What its reading rests on',
   'odoo.holds': 'What this account holds',
   'odoo.holdsMirror': 'Rows mirrored from Odoo',
   'odoo.holdsOwn': 'Settings that are yours, not Odoo\'s',
@@ -10119,6 +10120,8 @@ const Map<String, String> _en = {
   'accountSync.runState.failed': 'Failed',
   'accountSync.runState.abandoned': 'Stopped responding',
   'accountSync.sets': 'Data sets',
+  'accountSync.onTimeOf': 'up to date, of {n}',
+  'accountSync.byState': 'How they stand',
   'accountSync.lastSuccess': 'Last success {when}',
   'accountSync.state.fresh': 'Up to date',
   'accountSync.state.stale': 'Behind',
@@ -26374,6 +26377,7 @@ const Map<String, String> _ar = {
   'odoo.dataset.ir.attachment': 'مرفقات المستندات',
   'odoo.dataset.sale.subscription.plan': 'خطط الاشتراك',
 
+  'odoo.restsOn': 'ما تقوم عليه قراءته',
   'odoo.holds': 'ما يحمله هذا الحساب',
   'odoo.holdsMirror': 'صفوف منسوخة من أودو',
   'odoo.holdsOwn': 'إعدادات تخصّك أنت لا أودو',
@@ -26437,6 +26441,8 @@ const Map<String, String> _ar = {
   'accountSync.runState.partial': 'انتهى مع إخفاقات',
   'accountSync.runState.failed': 'فشل',
   'accountSync.runState.abandoned': 'توقف عن الاستجابة',
+  'accountSync.onTimeOf': 'محدَّثة من أصل {n}',
+  'accountSync.byState': 'كيف تقف كل مجموعة',
   'accountSync.sets': 'مجموعات البيانات',
   'accountSync.lastSuccess': 'آخر نجاح {when}',
   'accountSync.state.fresh': 'محدّث',
