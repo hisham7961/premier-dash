@@ -184,6 +184,8 @@ class WorkHeld extends StatelessWidget {
         SmallWords([
           what,
           if (!isDrawn) together(strings, [wanted, asked]),
+          // The line of what is late ends with today, so its day is said here.
+          if (isDrawn && left! < 0) wanted,
           if (ended != null && !isDone) ended,
         ]),
         if (row['detail'] case final String words)
@@ -195,7 +197,7 @@ class WorkHeld extends StatelessWidget {
               from: from,
               to: left! < 0 ? now : to,
               starts: asked,
-              ends: wanted!,
+              ends: left < 0 ? strings('legal.when.today') : wanted!,
               on: left < 0 ? null : now,
               late: left < 0 ? to : null,
             ),
