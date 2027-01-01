@@ -242,11 +242,7 @@ class _CasesScreenState extends State<CasesScreen> {
           children: [
             BesideGrip(
               grip,
-              // A number with strokes in it is not parted at one of them.
-              child: Text(
-                caseName(context, about).replaceAll('/', '/\u2060'),
-                style: context.type.titleMedium,
-              ),
+              child: Text(caseName(context, about), style: context.type.titleMedium),
             ),
             Figure(Metric.from(one['difference']), size: FigureSize.head),
             Text(

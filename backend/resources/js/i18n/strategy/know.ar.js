@@ -11,7 +11,7 @@ export default {
     },
     missing: { title: 'هذا غير موجود', body: 'حُذف أو يخص شركة أخرى. ارجع إلى القائمة.' },
     decide: {
-        title: 'ينتظر قرارك',
+        title: 'ينتظر قرارك', titlePage: 'ينتظر قرارك في هذه الصفحة',
         all: 'اختيار كل ما في الصفحة', chosen: { zero: 'لم يُختر شيء', one: 'اختير واحد', two: 'اختير اثنان', few: 'اختير {n}', many: 'اختير {n}', other: 'اختير {n}' }, public: 'يجوز استخدامه في البحث العام', confirm: 'تأكيد', refuse: 'رفض',
         confirmOf: 'هذا صحيح: {name}', refuseOf: 'غير صحيح: {name}', isSo: 'هذا صحيح', isNotSo: 'غير صحيح',
         confirmDone: { zero: 'لم يُؤكَّد شيء.', one: 'أُكِّد واحد.', two: 'أُكِّد اثنان.', few: 'أُكِّد {n}.', many: 'أُكِّد {n}.', other: 'أُكِّد {n}.' }, refuseDone: { zero: 'لم يُرفض شيء.', one: 'رُفض واحد.', two: 'رُفض اثنان.', few: 'رُفض {n}.', many: 'رُفض {n}.', other: 'رُفض {n}.' },

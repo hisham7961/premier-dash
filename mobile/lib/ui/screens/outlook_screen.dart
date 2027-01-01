@@ -379,7 +379,6 @@ class _Body extends StatelessWidget {
               ],
               const SizedBox(height: Space.three),
               ForecastChart(forecast: forecast, waitsForFinger: next != null),
-              if (grip != null) const SizedBox(height: Space.two),
               AboveGrip(grip),
             ],
           );

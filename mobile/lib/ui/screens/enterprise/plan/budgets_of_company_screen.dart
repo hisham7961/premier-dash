@@ -185,7 +185,7 @@ class _Budgets extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           BudgetYears(lanes, today: today()),
-          if (grip != null) ...[const SizedBox(height: Space.two), AboveGrip(grip)],
+          AboveGrip(grip),
         ],
       ),
     ),
