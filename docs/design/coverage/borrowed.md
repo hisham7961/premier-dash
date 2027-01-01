@@ -166,7 +166,7 @@ A place in a shared part goes from every surface at once.
 - flow, `screens/enterprise/hub/event_way.dart:135`: a shape with edges that curve (1 lines)
 - flow, `screens/enterprise/keep/road_of_steps.dart:232`: a shape with edges that curve (4 lines)
 - flow, `screens/enterprise/keep/road_of_steps.dart:234`: a shape with edges that curve (4 lines)
-- flow, `screens/enterprise/links/thing_screen.dart:334`: a shape with edges that curve (1 lines)
+- flow, `screens/enterprise/links/thing_screen.dart:345`: a shape with edges that curve (1 lines)
 - flow, `screens/enterprise/threads.dart:217`: a shape with edges that curve (6 lines)
 - finding, `screens/enterprise/ties/cases_screen.dart:196`: "{n} open cases" (1 lines)
 - flow, `screens/enterprise/ties/money_way.dart:188`: a shape with edges that curve (1 lines)
@@ -1744,7 +1744,7 @@ Built of the new parts, and not finished:
 - `phone:WriteProcedureScreen`: paper ×1, flow ×4; first kit/rows.dart:177
 - `phone:MatchScreen`: paper ×1, flow ×2; first kit/rows.dart:177
 - `phone:MatchesScreen`: paper ×1, flow ×2; first kit/rows.dart:177
-- `phone:ThingScreen`: flow ×3, paper ×1; first screens/enterprise/links/thing_screen.dart:334
+- `phone:ThingScreen`: flow ×3, paper ×1; first screens/enterprise/links/thing_screen.dart:345
 - `phone:ExperimentScreen`: flow ×2; first kit/draw/drawing.dart:528
 - `phone:ExperimentsScreen`: paper ×1, flow ×2; first kit/rows.dart:177
 - `phone:ThemesScreen`: paper ×1, flow ×2; first kit/rows.dart:177
