@@ -29,6 +29,8 @@ final _hints = <String, Hint>{
     tone: 'unknown',
   ),
   'data.trust': _hint(lead: 'below'),
+  // What advertising brought is what is left once it is paid: the end of the way the money falls.
+  'marketing.overview': _hint(lead: 'left'),
   'marketing.budget': _hint(signal: 'left'),
   'marketing.campaigns': _hint(waits: 'changed'),
   'marketing.creatives': _hint(waits: 'tired', tone: 'watch'),
@@ -157,6 +159,7 @@ class Opening {
   const Opening._({
     this.figures,
     this.lead,
+    this.isEnd = false,
     this.alike = const [],
     this.others = const [],
     this.unknown = const [],
@@ -176,6 +179,9 @@ class Opening {
 
   /// The figure that answers. Null where a register or a sentence does, or where none is known.
   final TileOf? lead;
+
+  /// The lead is what a way from one amount to another ends with, and none of [figures]: it has its own name alone.
+  final bool isEnd;
 
   /// Those counted in the same measure, drawn beside the lead on one scale.
   final List<TileOf> alike;
@@ -241,14 +247,28 @@ Opening? openingOf(ViewAnswer told, {required bool Function(String? link) mayOpe
   final said = first is SaidBlock && !first.holdsNothing ? first : null;
   if (figures == null && register == null && said == null && beside == null) return null;
 
+  // Steps end in the figure they were taken for, and the page may ask for that one.
+  final way = known.any((one) => one.key == hint.lead)
+      ? null
+      : blocks
+            .whereType<StepsBlock>()
+            .where((one) => one.key == hint.lead && isTold(one.lines.last.value))
+            .firstOrNull;
+  final end = way == null ? null : TileOf({...mapOf(way.raw['to']), 'key': way.key});
+  final begin = way == null ? null : TileOf({...mapOf(way.raw['from']), 'key': 'from'});
+
   final opensOnRows =
-      beside == null && register != null && !known.any((one) => one.key == hint.lead);
+      beside == null &&
+      end == null &&
+      register != null &&
+      !known.any((one) => one.key == hint.lead);
   // Its days are drawn though their sum is not known: then it leads with them, and no nought beside it does.
   final days = blocks.whereType<CourseBlock>().where((one) => !one.holdsNothing).firstOrNull;
   final asked = figures?.tiles.where((one) => one.key == hint.lead).firstOrNull;
   final lead = opensOnRows || beside != null
       ? null
-      : known.where((one) => one.key == hint.lead).firstOrNull ??
+      : end ??
+            known.where((one) => one.key == hint.lead).firstOrNull ??
             known.where((one) => (placeOf(one.value) ?? 1) != 0).firstOrNull ??
             (known.isEmpty || days == null ? null : asked) ??
             known.firstOrNull;
@@ -280,7 +300,7 @@ Opening? openingOf(ViewAnswer told, {required bool Function(String? link) mayOpe
   final isAlike = lead != null && !lead.value.isRange && (placeOf(lead.value) ?? -1) >= 0;
   final alike = [
     if (isAlike && _unitOf(lead.value) != 'percent')
-      for (final one in left)
+      for (final one in [?begin, ...left])
         if (!one.value.isRange &&
             !_ofOne.hasMatch(one.key) &&
             _unitOf(one.value) == _unitOf(lead.value) &&
@@ -306,6 +326,7 @@ Opening? openingOf(ViewAnswer told, {required bool Function(String? link) mayOpe
     figures: figures,
     course: course,
     lead: lead,
+    isEnd: end != null,
     alike: drawn,
     others: [
       for (final one in left)
