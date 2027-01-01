@@ -1,0 +1,14 @@
+{
+  "reasons": [
+    {
+      "page": "consolidation/PaperScreen",
+      "what": "(حسابات الشركات عليه|Company accounts on it)",
+      "why": "Each account of the group has the count of company accounts on it as a figure at the end of its row with a bar under it, and the kind it belongs to, Assets or Liabilities, stands once over the accounts of that kind. A sentence under the list says what the figure counts."
+    },
+    {
+      "page": "consolidation/PaperScreen",
+      "what": "^(\")?(سارٍ من|In force from)|(سارٍ من|In force from)(\")?$",
+      "why": "The day from which a structure, a policy or the accounts of a group hold leads the page on the black piece, under the same words, and no longer stands among who prepared and who approved it."
+    }
+  ]
+}
