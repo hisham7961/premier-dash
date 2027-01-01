@@ -386,7 +386,12 @@ class FindList extends StatefulWidget {
     this.hasRows,
     this.choices,
     this.hasSides = false,
+    this.isCountLed,
   });
+
+  /// Whether what leads says already how many the list opened with, given what the list says of itself. The count then
+  /// waits until somebody narrows the rows, for it is another one from there on.
+  final bool Function(Json meta)? isCountLed;
 
   /// On a page with two columns the rows stand beside what leads. Only for a list with a [lead].
   final bool hasSides;
@@ -532,8 +537,10 @@ class _FindListState extends State<FindList> {
 
       Widget rows(BuildContext context, Json answer) {
         final meta = mapOf(answer['meta']);
+        final total = (meta['total'] as num?)?.toInt() ?? 0;
+        final isSaid = isAsOpened && (widget.isCountLed?.call(meta) ?? false);
 
-        return PagedRows(
+        final listed = PagedRows(
           key: ValueKey(_narrowed.toString()),
           first: answer,
           page: _ask,
@@ -554,6 +561,22 @@ class _FindListState extends State<FindList> {
             ),
           ),
         );
+
+        return total == 0 || isSaid
+            ? listed
+            : Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.only(top: Space.three),
+                    child: ProseText(
+                      recorded(Strings.of(context), total),
+                      style: context.type.bodySmall,
+                    ),
+                  ),
+                  listed,
+                ],
+              );
       }
 
       // With nothing beside it the panel keeps the width of a page.
