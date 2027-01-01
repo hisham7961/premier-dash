@@ -316,6 +316,29 @@ void main() {
       expect(screen.times('Yes, both have the same certificate.'), 1);
     });
 
+    testWidgets('one that was called off says once that nobody of those invited joined', (
+      tester,
+    ) async {
+      final its = mapOf(mapOf(mapOf(kept('talk')['$office/meetings/70'])['data'])['minutes']);
+      final invited = rowsOf(its['people'])[2];
+      final screen = await _open(
+        tester,
+        _meeting,
+        also: _meetingWith(
+          {'state': 'called_off', 'opened_at': null},
+          {
+            'people': [
+              invited,
+              {...invited, 'who': mapOf(rowsOf(its['people'])[0]['who'])},
+            ],
+            'employees': <Object>[],
+          },
+        ),
+      );
+
+      expect(screen.lines.where((line) => line.contains('Invited')), hasLength(1));
+    });
+
     testWidgets(
       'nobody who was only invited is told to have been there, and each stay has its hours',
       (tester) async {
