@@ -16,7 +16,12 @@
         "what": "old clothes",
         "why": "The matter is told in a sentence and the figure of its days stands under that sentence: without the words nobody knows what the days are of"
       }
-    ]
+    ],
+    "judged": {
+      "by": "judge-mn0",
+      "on": "2027-01-01",
+      "words": "The thermometer that failed and the payout that is missing each open in their own sentence, and the eye goes to the line of days: one bead alone has its name under it, past left and future right, also in Arabic. Who has it sits on lime with Take it and Put off; the sheet says until which day at most."
+    }
   },
   "phone:AreaScreen": {
     "rethought": {
@@ -227,6 +232,11 @@
         "words": "The unit stands in the empty box and after the digits once there are some; a minus only where a value may fall",
         "looked": "seen on the lead and in the rows"
       }
+    },
+    "judged": {
+      "by": "judge-mn0",
+      "on": "2027-01-01",
+      "words": "Before a try the value of today stands beside the box for another; after it the figure that decides lies between the careful and the hopeful case. A try the server refuses says so over the question and leaves what was typed. Tried with the advertising budget, a price and the days of the cash."
     }
   },
   "phone:ThingScreen": {
@@ -243,6 +253,11 @@
     },
     "with": {
       "phonepart:Strand": "The line from a record into the thing it is part of, broken where that is not certain"
+    },
+    "judged": {
+      "by": "judge-mn0",
+      "on": "2027-01-01",
+      "words": "Seven records hang on one strand under the article they make up, each with the number its own system gives it; a tick takes one out and the question whether another belongs grips beneath on lime with what differs, the sum and its currency never parted. At 360 and large letters the strand keeps its bend and nothing is cut."
     }
   },
   "phone:ViewPage": {
@@ -271,7 +286,7 @@
     "judged": {
       "by": "judge-mn0",
       "on": "2027-01-01",
-      "words": "All 102 views opened at 390, half in each language and ground, and refunds at 360 with large letters, channels at 1024. Mended while judging: an overflow in refunds, two leads made of sentences, three views without a lead, a wrong name under Never answered."
+      "words": "All 102 views opened at 390, half in each language and ground, and some at 360 with large letters and on a tablet. What an estimate of the lead rests on is said again, in one line at its foot that opens; a register whose rows each carried a paragraph, as what the figures mean, is a list of names now and each opens its own."
     }
   },
   "phone:WeightsScreen": {
@@ -499,6 +514,11 @@
     "seen": {
       "by": "mn0",
       "on": "2027-01-01"
+    },
+    "judged": {
+      "by": "judge-mn0",
+      "on": "2027-01-01",
+      "words": "Opened under the lead of a view: the source that lacks something is first with its word, what the sound ones share is one line over them, and the last day stands at the end of each row in both directions of reading."
     }
   },
   "phonepart:TableRowTile": {
@@ -526,6 +546,11 @@
     "seen": {
       "by": "mn0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-mn0",
+      "on": "2027-01-01",
+      "words": "What an answer rests on comes as the registers of the views do, after the answer, with its title small; nothing of the cases is told a second time in it."
     }
   },
   "phonepart:ToneMark": {
@@ -585,6 +610,11 @@
     "seen": {
       "by": "mn0",
       "on": "2027-01-01"
+    },
+    "judged": {
+      "by": "judge-mn0",
+      "on": "2027-01-01",
+      "words": "Hatched stretches on one scale with a stroke at the middle case, the widest first; four in sight, the rest behind one press, and the company is said once instead of in every row."
     }
   },
   "phonepart:enterprise/RecordSection": {
@@ -596,6 +626,11 @@
     "seen": {
       "by": "mn0",
       "on": "2027-01-01"
+    },
+    "judged": {
+      "by": "judge-mn0",
+      "on": "2027-01-01",
+      "words": "Chose the American company while a match, an article, an alert and a request of the Kuwaiti one were open: each said whose it is and one lime press brought it back. The words that it does not exist are gone from all four."
     }
   },
   "phonepart:enterprise/links/Compared": {
@@ -646,17 +681,6 @@
       "words": "Three warnings and one check under the two orders, each a few words, since the values themselves stand on the threads above."
     }
   },
-  "phonepart:enterprise/views/SourceRow": {
-    "rethought": {
-      "by": "mn0",
-      "on": "2026-12-31",
-      "why": "A source with its age and what it lacks stands behind the one line of the sources and no longer before the answer; the row itself is as it was."
-    },
-    "seen": {
-      "by": "mn0",
-      "on": "2026-12-31"
-    }
-  },
   "phonepart:enterprise/views/StateMark": {
     "rethought": {
       "by": "mn0",
@@ -684,6 +708,11 @@
     "seen": {
       "by": "mn0",
       "on": "2027-01-01"
+    },
+    "judged": {
+      "by": "judge-mn0",
+      "on": "2027-01-01",
+      "words": "PDF, Excel and CSV lie open in one slide and one press makes the file; the planned one asks how often and says the day and the hour back in a sentence. At 360 with large letters its acts are still over the edge of the screen."
     }
   },
   "phonesheet:view_filters.ChoiceCell": {
@@ -697,6 +726,11 @@
     "seen": {
       "by": "mn0",
       "on": "2027-01-01"
+    },
+    "judged": {
+      "by": "judge-mn0",
+      "on": "2027-01-01",
+      "words": "Days stand first and the comparison right under them; a campaign, a store or a state is asked only on the view that knows it; currency and tax wait in one fold whose line says what they are set to."
     }
   }
 }

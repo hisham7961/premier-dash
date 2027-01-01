@@ -128,4 +128,13 @@
 - `QuestionScreen`: a box of the levers says its unit once to whoever hears the page; a closed account stands level with its figure.
 - On a tablet `QuestionsScreen` has the other contradictions under the one to decide, and the register of the changes under both; `EnterpriseSettingsScreen` has what is set elsewhere under the switch, beside the companies (`CenterSwitch(only:)`; the settings of the strategy still leave that place empty).
 - `RowPanel` with words and no name over its rows (kit): the words stand as far from the edge as a name does.
-- **Left:** `AreaScreen` of that proof is not read (some 7,700 lines over ten areas: the walk opens the views of an area by another way; `still.mjs enterprise '^AreaScreen$' --phone --words`), nor what it says of `ViewPage`. Of its saves `writes.mjs` names `POST views/…/file` of three views and `POST matches/several`; `enterprise_views_test` and `enterprise_links_test` hold both addresses.
+- **Left:** `AreaScreen` of that proof is not read (some 7,700 lines over ten areas: the walk opens the views of an area by another way; `still.mjs enterprise '^AreaScreen$' --phone --words`), nor what it says of `ViewPage` (done since, see below). Of its saves `writes.mjs` names `POST views/…/file` of three views and `POST matches/several`; `enterprise_views_test` and `enterprise_links_test` hold both addresses.
+
+**Judged again and closed 1 January 2027, 06:30** (proofs 53070074046, 53074705648 and 53076899636 read, no fault in them):
+
+- `whyEstimated` (`views/opening.dart`): what an estimate or a range rests on stands at the foot of the lead, and of the piece beneath where no figure leads. Since the opening of a view was made, the figures that lead and those beside them said it nowhere. **Expect in a proof:** one more press "Estimate" on some thirty views.
+- `RegisterLook`: where the rows open, a column whose cells are paragraphs (more than 140 letters on average) lies in the row (`data.figures`). `DaysAround(isAlone:)` puts the name of a single day under its own bead. A sum and its currency stay together in the reasons of a match; later words of a joined line begin small.
+- `AreaScreen` has its reasons: nearly all of its lines were the other eight areas, which the old walk went into from every area. What no page after has was held against the answers of the views: further pages of a register, days that moved on, and the estimates above.
+- `ViewPage`, `KeptScenarioScreen`, `RequestScreen` and `ConflictScreen` have no address in the walk; no proof has words of them, they were looked at by hand.
+- `POST views/commerce.leaks/file` and `POST matches/several` were opened up to their last press; the sending is held by `enterprise_views_test` and `enterprise_links_test`. It was not sent by hand in both releases.
+- **For the lead:** the sentence `demand_is_assumed` (PHP, Arabic) has a space before its percent sign and reads "% 6". `enterprise_keep.minutes` still has no Arabic words.

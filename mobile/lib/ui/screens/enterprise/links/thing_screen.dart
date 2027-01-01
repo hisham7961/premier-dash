@@ -123,7 +123,7 @@ class _ThingState extends State<_Thing> {
                   together(strings, [
                     t('number', {'number': thing['id']}),
                     // How sure all of them are is said once.
-                    if (isAlike) saidBy(strings, mapOf(parts.first['sureness'])['title']),
+                    if (isAlike) amidLine(saidBy(strings, mapOf(parts.first['sureness'])['title'])),
                   ]),
                   style: context.type.bodySmall,
                 ),
@@ -156,10 +156,13 @@ class _ThingState extends State<_Thing> {
                       ? null
                       : sureMark(strings, part['sureness']),
                   lines: [
-                    together(strings, [
-                      saidBy(strings, mapOf(part['rule'])['title']) ?? '',
-                      saidBy(strings, mapOf(part['sureness'])['title']) ?? '',
-                    ]),
+                    together(
+                      strings,
+                      amidLines([
+                        saidBy(strings, mapOf(part['rule'])['title']) ?? '',
+                        saidBy(strings, mapOf(part['sureness'])['title']) ?? '',
+                      ]),
+                    ),
                     t('since', {'at': isolated(formats.dateTime('${part['since']}'))}),
                   ],
                 ),
@@ -218,10 +221,13 @@ class _ThingState extends State<_Thing> {
             for (final one in questions.skip(1))
               EntryRow(
                 name: isolated(partName(strings, rowsOf(one['theirs']).firstOrNull ?? const {})),
-                about: together(strings, [
-                  saidBy(strings, mapOf(one['sureness'])['title']) ?? '',
-                  saidBy(strings, mapOf(one['rule'])['title']) ?? '',
-                ]),
+                about: together(
+                  strings,
+                  amidLines([
+                    saidBy(strings, mapOf(one['sureness'])['title']) ?? '',
+                    saidBy(strings, mapOf(one['rule'])['title']) ?? '',
+                  ]),
+                ),
                 figure: one['worth'] == null ? null : Figure(Metric.from(one['worth'])),
                 goesOn: true,
                 onTap: open(one),
