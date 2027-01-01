@@ -76,6 +76,8 @@ class _ReviewScreenState extends State<ReviewScreen> {
 
             return SaysItsActs(
               _foot,
+              // The verdict is given on the lime piece as well: the foot keeps it in reach and does not outshine it.
+              isQuiet: may.contains('give'),
               acts: [
                 if (may.contains('give')) _give(context, quality, review),
                 if (may.contains('set_aside')) _setAside(context, quality, review),
