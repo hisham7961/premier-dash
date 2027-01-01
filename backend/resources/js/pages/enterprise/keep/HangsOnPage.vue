@@ -26,6 +26,7 @@ import { useDialog } from '../../../composables/useDialog.js';
 import { useEnterpriseApi, useEnterpriseResource, useEnterpriseView } from '../../../composables/useEnterpriseView.js';
 import { useI18n } from '../../../i18n/index.js';
 import { useNamedRow } from '../../../composables/useNamedRow.js';
+import { useNarrow } from '../../../composables/useNarrow.js';
 import { useSpans } from '../../../components/enterprise/keep/useSpans.js';
 import { useUiStore } from '../../../stores/ui.js';
 import { away, toward } from '../../../lib/pointed.js';
@@ -42,6 +43,7 @@ const ties = computed(() => told.data.value?.data.ties ?? []);
 const may = computed(() => told.data.value?.meta ?? {});
 const dialog = useDialog(() => told.load());
 const { busy, run } = useAct();
+const isPhone = useNarrow('row');
 
 const name = (id) => say(things.value.find((one) => one.id === id)?.name);
 const list = (ids) => ids.map((id) => named(name(id))).join(locale.value === 'ar' ? '، ' : ', ');
@@ -136,6 +138,8 @@ const risk = (one) => dialog.ask({
     send: (body) => api.post(`/continuity/things/${one.id}/risk`, body),
 });
 function plan(one) { return ({ path: one.plan ? `/enterprise/excellence/plans/${one.plan}` : '/enterprise/excellence/plans', query: { entity: scope.value?.id, ...(one.plan ? {} : { thing: one.id }) } }); }
+/** On a phone the list begins with what can be done to it, so that nothing stands over how soon it hurts. */
+const isLower = computed(() => isPhone.value && groups.value.length > 0);
 const actsOf = (one) => (may.value.may_keep ? [
     { key: 'change', label: word('change'), act: change },
     ...(standing.value.length > 1 ? [{ key: 'tie', label: word('tie'), act: tie }] : []),
@@ -146,7 +150,7 @@ const actsOf = (one) => (may.value.may_keep ? [
 
 <template>
   <EnterprisePage :title="t('enterprise.keep.pages.hangsOn')" :purpose="word('hangsOnSays')">
-    <template v-if="may.may_keep" #actions>
+    <template v-if="may.may_keep && !isLower" #actions>
       <UiButton :disabled="busy" @click="look">{{ word('look') }}</UiButton>
       <UiButton @click="add">{{ word('add') }}</UiButton>
     </template>
@@ -214,6 +218,7 @@ const actsOf = (one) => (may.value.may_keep ? [
         </Tile>
 
         <Tile v-if="groups.length > 0" class="under" :title="word('standing')" :wide="12">
+          <template v-if="isLower && may.may_keep" #acts><UiButton size="sm" :disabled="busy" @click="look">{{ word('look') }}</UiButton><UiButton size="sm" @click="add">{{ word('add') }}</UiButton></template>
           <p class="heads" aria-hidden="true"><span>{{ word('goesThrough') }}</span><span>{{ word('withoutIt') }}</span></p>
           <section v-for="group in groups" :key="group.key" class="group">
             <h3>{{ group.title }}</h3>

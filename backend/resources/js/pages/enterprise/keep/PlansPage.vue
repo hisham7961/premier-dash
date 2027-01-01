@@ -185,8 +185,8 @@ const stop = watch([choices, mayKeep], () => {
 .heads { margin: 0; font-size: var(--type-1); color: var(--text-2); }
 .heads span:first-child { grid-column: 2; }
 .plans, .bare { margin: 0; padding: 0; list-style: none; }
-.plans li { padding-block: var(--space-4); border-block-start: 1px solid var(--border); border-radius: var(--corner-mark); transition: background var(--time-quick); }
-.plans li.is-near { background: var(--up); }
+.plans li { padding-block: var(--space-4); border-radius: var(--corner-mark); transition: background var(--time-quick); }
+.plans li.is-near { margin-inline: calc(-1 * var(--space-3)); padding-inline: var(--space-3); background: var(--up); }
 .plans p, .bare p { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); overflow-wrap: anywhere; }
 .plans .plans__name { font-size: var(--type-2); font-weight: var(--weight-name); color: var(--text); }
 .plans__state { margin-block-start: var(--space-2); }
@@ -194,8 +194,8 @@ const stop = watch([choices, mayKeep], () => {
 .plans__review { grid-column: 3; color: var(--text); }
 /* In a wide window the names of the columns stand once over all of them. */
 .plans__head { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); }
-.bare li { display: grid; gap: var(--space-1); justify-items: start; padding-block: var(--space-4); border-block-start: 1px solid var(--border); }
-.bare li:first-child { padding-block-start: var(--space-2); border: 0; }
+.bare li { display: grid; gap: var(--space-1); justify-items: start; padding-block: var(--space-4); }
+.bare li:first-child { padding-block-start: var(--space-2); }
 .bare .btn { margin-block-start: var(--space-2); }
 @media (max-width: 1080px) { .under__two { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 640px) {
