@@ -4,10 +4,10 @@ Written by `node docs/design/coverage.mjs`. The look the owner settled (`SYSTEM.
 
 | What | Places in the source | Lines of the register that have it | Of these, built of the new parts already |
 |---|--:|--:|--:|
-| Ruled paper (`paper`) | 171 | 998 | 796 |
-| A flow in bands (`flow`) | 65 | 2376 | 1776 |
+| Ruled paper (`paper`) | 171 | 1000 | 798 |
+| A flow in bands (`flow`) | 65 | 2376 | 1778 |
 | A heading that states the finding (`finding`) | 89 | 151 | 118 |
-| Any of the three | 325 | 2455 of 3942 | 1810 |
+| Any of the three | 325 | 2455 of 3942 | 1812 |
 
 ## Where mending reaches furthest
 
@@ -16,7 +16,7 @@ A place in a shared part goes from every surface at once.
 - flow, `kit/draw/drawing.dart:528`: a shape with edges that curve (1303 lines)
 - flow, `kit/draw/drawing.dart:529`: a shape with edges that curve (1303 lines)
 - flow, `components/ui/FirstShape.vue:43`: a shape with edges that curve (1050 lines)
-- paper, `kit/rows.dart:177`: a line between one row and the next (437 lines)
+- paper, `kit/rows.dart:177`: a line between one row and the next (439 lines)
 - paper, `components/charts/ChartFrame.vue:152`: .drawn__table :is(th, td) has a line of its own (161 lines)
 - paper, `components/layout/LeadArea.vue:150`: .is-gripping.gripping--bay:not(.area--across) .area__facts > div + div has a line of its own (110 lines)
 - paper, `components/layout/NeedsYou.vue:116`: .needs__others li + li has a line of its own (98 lines)
@@ -547,8 +547,10 @@ Built of the new parts, and not finished:
 - `web:legal.closing.people`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:legal.closing.period`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:legal.closing`: flow ×1; first components/ui/FirstShape.vue:43
+- `phone:ClosingPeriodScreen`: paper ×1, flow ×2; first kit/rows.dart:177
+- `phone:ClosingScreen`: paper ×1, flow ×2; first kit/rows.dart:177
 
-And 47 that wait for their redesign.
+And 45 that wait for their redesign.
 
 ## Legal and compliance (538 of 852 lines)
 
