@@ -6,7 +6,7 @@ import { dayOn, formatDate, formatNumber } from '../../../lib/format.js';
 import { isolateFigures } from '../../figureText.js';
 import { isTold, pageOf } from '../../../lib/strategy/group.js';
 import { numberOf } from '../../../lib/strategy/standing.js';
-import { sentenceOf } from '../../../lib/strategy/words.js';
+import { sentenceOf, shareOf } from '../../../lib/strategy/words.js';
 import { useI18n } from '../../../i18n/index.js';
 
 const props = defineProps({
@@ -18,16 +18,19 @@ const props = defineProps({
 });
 const { t, locale } = useI18n();
 const most = computed(() => Math.max(1, ...props.line.of.map((of) => numberOf(of) ?? 0)));
+const days = computed(() => [...new Set(props.line.of.filter(isTold).map(({ fact }) => dayOn(fact.as_of ?? '')))]);
+const asOf = (day) => t('strategy.group.lines.asOf', { day: formatDate(day, locale.value) });
 const rows = computed(() => props.line.of.map((of) => ({
     id: of.company_id, name: props.called(of.company_id), isKnown: isTold(of), to: of.fact?.link ? pageOf(of.fact.link, of.company_id) : null,
     count: numberOf(of), why: sentenceOf(of.fact?.why_none ?? of.why_none, locale.value) ?? t('strategy.parts.notKnown'),
+    /** What has to be known to read the count, and its own day where they are not all of one. */
+    about: isTold(of) ? [
+        sentenceOf(of.fact.why_none, locale.value), days.value.length > 1 && of.fact.as_of ? asOf(of.fact.as_of) : null,
+        (of.fact.coverage ?? null) !== null && Number(of.fact.coverage) < 100 ? t('strategy.parts.coverage.says', { share: shareOf(of.fact.coverage, locale.value) }) : null,
+    ].filter(Boolean) : [],
 })).sort((one, other) => (other.count ?? -1) - (one.count ?? -1)));
 /** One day for all of them, said once. */
-const day = computed(() => {
-    const days = [...new Set(props.line.of.filter(isTold).map(({ fact }) => dayOn(fact.as_of ?? '')))];
-
-    return days.length === 1 && days[0] !== '' ? t('strategy.group.lines.asOf', { day: formatDate(days[0], locale.value) }) : null;
-});
+const day = computed(() => (days.value.length === 1 && days.value[0] !== '' ? asOf(days.value[0]) : null));
 </script>
 
 <template>
@@ -38,6 +41,7 @@ const day = computed(() => {
         <b v-if="one.isKnown && one.count !== null">{{ formatNumber(one.count, { locale }) }}</b>
         <i v-if="one.count > 0" aria-hidden="true"><span :style="{ inlineSize: `${(one.count / most) * 100}%` }" /></i>
         <small v-if="!one.isKnown">{{ isolateFigures(one.why) }}</small>
+        <small v-for="line in one.about" :key="line">{{ isolateFigures(line) }}</small>
       </li>
     </ul>
     <p v-if="day">{{ isolateFigures(day) }}</p>

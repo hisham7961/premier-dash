@@ -71,9 +71,9 @@ const rows = computed(() => {
 const earnsWith = (id) => formatList(models.value.filter(({ company_ids: ids }) => ids.includes(id)).map(modelName), locale.value) || null;
 const lacks = (one) => lacksOf(one, { label: (key) => word(`figures.${key}`), t, locale: locale.value });
 /** Why a company has no figure at all stands where they would be. */
-const whyOf = (one) => (one.state !== 'told' ? sentenceOf(one.said, locale.value) : lacks(one).map(({ text }) => text).join(' ') || null);
+const whyOf = (one) => (one.state !== 'told' ? sentenceOf(one.said, locale.value) : lacks(one).map(({ text, labels, all }) => (all ? text : `${formatList(labels, locale.value)}: ${text}`)).join(' ') || null);
 /** No company has figures of these days, and where they sold has none either for the same reason: what leads has said it for both. */
-const isSaidAbove = computed(() => { const why = [...new Set([...rows.value.map((one) => (booksOf(one).length > 0 ? null : whyOf(one))), ...(regions.data.value?.data ?? []).map((one) => (one.state === 'told' ? null : sentenceOf(one.said, locale.value)))])]; return rows.value.length > 1 && why.length === 1 && why[0] !== null; });
+const isSaidAbove = computed(() => { const why = [...new Set([...rows.value.map((one) => (booksOf(one).length > 0 ? null : whyOf(one))), ...(regions.data.value?.data ?? []).map((one) => (one.state === 'told' ? null : sentenceOf(one.said, locale.value)))])]; return !regions.error.value && rows.value.length > 1 && why.length === 1 && why[0] !== null; });
 const holds = computed(() => rows.value.some((one) => booksOf(one).length > 0));
 const told = computed(() => performance.data.value?.data.find(({ state }) => state === 'told') ?? null);
 /** What the figures are held against, and which figure of a company is missing where others are there. */
@@ -97,7 +97,7 @@ const own = computed(() => [{ key: 'from', type: 'date', label: word('from'), re
       </FilterBar>
     </GroupHead>
     <PlainForm v-if="span === 'own'" class="own" :fields="own" :held="{ from: mine.from, to: mine.to }" :action="word('show')" :send="(body) => set({ from: body.from, to: body.to })" />
-    <PageSection v-if="refused" :title="word('did')"><NothingYet :text="refused" /></PageSection>
+    <template v-if="refused"><PageSection :title="word('did')"><NothingYet :text="refused" /></PageSection><GroupNotes :scope="scope" /></template>
     <template v-else>
       <ResourceState :resource="performance" :rows="6">
         <template #coming="{ state, closed, again }"><PageComing :state="state" :told="closed ?? {}" form="plain" :wide="7" :rows="[460, 0]" @retry="again" /></template>

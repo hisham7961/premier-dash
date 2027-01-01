@@ -79,7 +79,7 @@ const part = computed(() => parts.value.find(({ key }) => key === which.value));
         <template #cell-state="{ row }"><StatusChip :tone="row.tone" :label="row.state" /></template>
       </DataTable>
       </CenterRegion>
-      <ExplainNotes v-if="over.length > 0" :notes="['kept', 'range', 'basis'].map((key) => word(`method.${key}`))" />
+      <ExplainNotes :notes="['kept', 'range', 'basis'].map((key) => word(`method.${key}`))" />
       </template>
     </ResourceState>
   </StrategyPage>

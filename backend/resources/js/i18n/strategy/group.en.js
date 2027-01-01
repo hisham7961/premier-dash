@@ -80,7 +80,7 @@ export default {
         ahead: 'What they expect', aheadNote: 'Each company\'s own past carried on. It does not know what you plan.', figure: 'Figure', howFar: 'How far', months: { one: 'One month', other: '{n} months' },
         expect: 'About {amount} in {month}', expectBetween: 'About {amount} in {month}, most likely between {low} and {high}', until: 'Known up to {day}', notAhead: 'Its past does not carry far enough yet.',
         doubted: { one: 'One of the months it rests on is itself an estimate: {basis}', other: '{n} of the months it rests on are themselves estimates: {basis}' },
-        regions: 'Where they sell', regionsNote: 'Invoiced sales by country, in each company\'s own books.', noCountry: 'No country', noSales: 'No sales in these days.', firstOf: 'The {n} largest of {of} countries.',
+        regions: 'Where they sell', regionsNote: 'Invoiced sales by country, in each company\'s own books.', noCountry: 'No country', noSales: 'No sales in these days.', notAmongFirst: 'Not among its largest.', firstOf: 'The {n} largest of {of} countries.',
         reports: 'Added up, from finished reports',
     },
     reports: {

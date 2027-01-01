@@ -4,8 +4,8 @@
         "resources/js/i18n/en.js",
         "mobile/lib/l10n/strings.dart"
     ],
-    "count": 37887,
-    "web_count": 34314,
+    "count": 37888,
+    "web_count": 34315,
     "handset_count": 24391,
     "keys": [
         "abc.bandCount",
@@ -26017,6 +26017,7 @@
         "strategy.group.compare.noCountry",
         "strategy.group.compare.noSales",
         "strategy.group.compare.notAhead",
+        "strategy.group.compare.notAmongFirst",
         "strategy.group.compare.regions",
         "strategy.group.compare.regionsNote",
         "strategy.group.compare.reports",

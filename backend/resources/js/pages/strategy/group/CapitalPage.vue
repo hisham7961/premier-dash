@@ -82,9 +82,9 @@ const keep = () => forms.begin('comparison', { ...laidBy.value, option_ids: laid
 <template>
   <StrategyPage is-part :title="t('strategy.group.pages.portfolioCapital')" :subtitle="word('subtitle')">
     <GroupHead />
-    <div v-if="laidBy && refused" ref="refusedAt" tabindex="-1"><NothingYet :text="refused" /></div>
+    <div v-if="laidBy && refused" ref="refusedAt" tabindex="-1"><NothingYet :text="refused"><UiButton v-if="options.length === 0" @click="show(null)">{{ word('close') }}</UiButton></NothingYet></div>
     <ResourceState v-else-if="laidBy" :resource="laid" :rows="8">
-      <template #coming="{ state, closed, again }"><PageComing :state="state" :told="closed ?? {}" form="step" :wide="8" :rows="[420, 0]" @retry="again" /></template>
+      <template #coming="{ state, closed, again }"><PageComing :state="state" :told="closed ?? {}" form="step" :wide="8" :rows="[420, 0]" @retry="again" /><div v-if="state !== 'loading'" class="ways"><UiButton v-if="options.length > 0" @click="order">{{ word('orderAgain') }}</UiButton><UiButton @click="show(null)">{{ word('close') }}</UiButton></div></template>
       <LaidOptions v-if="laid.data.value?.data.rows.length > 0" ref="laidOutAt" :title="word('laid')" :worked="laid.data.value.data" :scope="laid.data.value.scope" :forms="writes ? forms : null">
         <template #beside="{ grips }">
           <Tile v-bind="onSignal(true)" :title="word('weighed')" :wide="12" :grips="grips">
@@ -96,7 +96,7 @@ const keep = () => forms.begin('comparison', { ...laidBy.value, option_ids: laid
           </Tile>
         </template>
       </LaidOptions>
-      <NothingYet v-else :text="word('nothingToLay')" />
+      <NothingYet v-else :text="word('nothingToLay')"><UiButton v-if="options.length > 0" @click="order">{{ word('orderAgain') }}</UiButton><UiButton @click="show(null)">{{ word('close') }}</UiButton></NothingYet>
     </ResourceState>
     <CenterRegion v-if="laidBy && !refused" :title="word('asked')" :resource="list.resource" :rows="6">
       <AskedFor v-if="options.length > 0" :options="options" :called="called" />
@@ -119,3 +119,7 @@ const keep = () => forms.begin('comparison', { ...laidBy.value, option_ids: laid
     <LegalDialog :dialog="forms.dialog" />
   </StrategyPage>
 </template>
+
+<style scoped>
+.ways { display: flex; flex-wrap: wrap; gap: var(--space-3); }
+</style>

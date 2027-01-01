@@ -66,7 +66,7 @@ const aside = computed(() => [{ value: '', label: word('inUse') }, { value: '1',
       <template #coming="{ state, closed, again }"><PageComing :state="state" :told="closed ?? {}" form="step" :wide="8" :rows="[380, 0]" @retry="again" /></template>
       <Gripping :form="kinds.length > 0 ? 'step' : 'plain'" :wide="8" :rows="[380, 0]">
         <template #lead="{ grips }">
-          <Tile rank="lead" :title="word(rows.length > FIRST ? 'latest' : 'title')" :period="shared ? isolateFigures(word('of', { companies: shared })) : null" :wide="12" :grips="grips">
+          <Tile rank="lead" :title="word(rows.length > FIRST && !(list.meta.value?.current_page > 1) ? 'latest' : 'title')" :period="shared ? isolateFigures(word('of', { companies: shared })) : null" :wide="12" :grips="grips">
             <WrittenRows v-if="rows.length > 0" :rows="rows.slice(0, FIRST)" />
             <NothingHere v-else :list="list" :none="word('none')" :none-so="word('noneFound')" :opens-with="word('inUse')" />
           </Tile>

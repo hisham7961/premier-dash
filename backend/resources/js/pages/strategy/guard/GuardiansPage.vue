@@ -50,7 +50,10 @@ const isOfSources = computed(() => off.value.some((one) => one.is_connected));
           <Tile hue="teal" :title="word('remedies')" :wide="4" to="/strategy/remediation"><p class="going">{{ formatNumber(now.remedies_going, { locale }) }}</p><DotCount :count="now.remedies_going" :lines="2" large /></Tile>
           <Tile :title="word('sources')" :wide="4"><p class="data-note">{{ word('sourcesNote') }}</p><SourceTable :sources="now.sources" /></Tile>
         </Gripping>
-        <WatchLanes v-else :guard="now" />
+        <template v-else>
+          <WatchLanes :guard="now" />
+          <Tile v-if="now.remedies_going > 0" hue="teal" :title="word('remedies')" :wide="12" to="/strategy/remediation"><p class="going">{{ formatNumber(now.remedies_going, { locale }) }}</p></Tile>
+        </template>
         <CenterRegion v-if="now.in_part?.length > 0" :title="word('inPart')" :subtitle="word('inPartNote')">
           <ul class="part">
             <li v-for="one in now.in_part" :key="one.id"><strong>{{ isolateFigures(said(one.title)) }}</strong><SeverityChip :severity="one.severity" /><p>{{ isolateFigures(said(one.said)) }}</p><p>{{ said(one.guardian_name) }}</p></li>

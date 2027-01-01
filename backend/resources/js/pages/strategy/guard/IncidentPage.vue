@@ -45,13 +45,14 @@ const isNarrow = useNarrow('row');
 const chosen = computed(() => chosenOf(incident.value));
 /** Beside each other in full where one is to be chosen now and there is room for them; in a hand they are named on lime already. */
 const waysAreFolded = computed(() => incident.value.remedies.length > 0 && (chosen.value.length > 0 || !isLive(incident.value) || isNarrow.value));
-const told = computed(() => nextWay(incident.value)?.id ?? null);
+const told = computed(() => (isLive(incident.value) ? nextWay(incident.value)?.id ?? null : null));
 const hasBeside = computed(() => incident.value.connected.length > 0);
 const hasClues = computed(() => incident.value.diagnosis.clues.length > 0 || incident.value.diagnosis.withheld > 0);
 const isSeenByOthers = computed(() => incident.value.also_seen_by?.length > 0 || incident.value.parts_withheld > 0);
 const about = computed(() => [
     sentenceOf(incident.value.guardian_name, locale.value),
     incident.value.holder ? word('heldBy', { name: incident.value.holder.name }) : isLive(incident.value) ? word('heldByNobody') : null,
+    incident.value.state === 'taken' ? `${word('urgency')}: ${sentenceOf(incident.value.urgency_said, locale.value)}` : null,
 ].filter(Boolean));
 </script>
 
