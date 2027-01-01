@@ -125,7 +125,7 @@
     "with": {
       "phonesheet:undoTitle": {
         "words": "Taking back names the file, says what goes and what stays, and asks why",
-        "looked": "read in the code and its words, not opened in a picture"
+        "looked": "opened in the app on a file that went in, 390 Arabic light"
       },
       "phonesheet:given": {
         "words": "What the table does not say itself, asked in a sheet from a piece of its own",
@@ -134,6 +134,14 @@
       "phoneform:file_screen": {
         "words": "Each thing to be confirmed is a row with a ring, then the reason, and only then the act can be pressed",
         "looked": "drawn with an answer given by hand, and a test presses it through"
+      },
+      "phonesheet:letGoTitle": {
+        "words": "Leaving a file out is asked once more by its name, since the server deletes it then",
+        "looked": "opened in the app on a file that asks, 390 Arabic dark; a test sends it"
+      },
+      "phonepart:FileLines": {
+        "words": "The black piece of a file: its count, a stroke for its lines, and what becomes of each kind",
+        "looked": "seen waiting, taken in and taken back, 390, 360 in large letters and on the tablet"
       }
     }
   },
@@ -354,6 +362,28 @@
     "seen": {
       "by": "mn2",
       "on": "2026-12-31"
+    }
+  },
+  "phonepart:WayThere": {
+    "rethought": {
+      "by": "mn2",
+      "on": "2027-01-01",
+      "why": "The steps of connecting are one cable from socket to socket: done is plugged in, the one in hand is lit, somebody else's has a clock, the later ones are outlines"
+    },
+    "seen": {
+      "by": "mn2",
+      "on": "2027-01-01"
+    }
+  },
+  "phonepart:Ways": {
+    "rethought": {
+      "by": "mn2",
+      "on": "2027-01-01",
+      "why": "Quiet acts stand in sight as words, or as rows where they are the choices of a piece, in place of a menu behind one mark; a refusal is said under them"
+    },
+    "seen": {
+      "by": "mn2",
+      "on": "2027-01-01"
     }
   },
   "phonepart:WhatItAsks": {
