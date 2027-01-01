@@ -621,9 +621,12 @@ class ResultPart extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
-    // The day all of them hold for is said once.
-    final days = {for (final one in figures) one['as_of']};
-    final day = figures.length > 1 && days.length == 1 ? days.first : null;
+    // The day all of them hold for, or all but a few, is said once. A figure of another day says its own.
+    final days = [for (final one in figures) one['as_of']];
+    int timesOf(Object? day) => days.where((one) => one == day).length;
+    final day = days.length > 1 && !days.contains(null)
+        ? days.where((one) => timesOf(one) * 2 > days.length).firstOrNull
+        : null;
 
     return RowPanel(
       title: name,
@@ -633,7 +636,7 @@ class ResultPart extends StatelessWidget {
           EntryRow(
             name: saidIn(strings, one['label']) ?? '',
             figureText: resultValue(context, one),
-            under: switch (_aboutFigure(context, one, withDay: day == null)) {
+            under: switch (_aboutFigure(context, one, withDay: one['as_of'] != day)) {
               '' => null,
               final about => about,
             },

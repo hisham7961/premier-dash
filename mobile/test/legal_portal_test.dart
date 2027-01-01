@@ -815,6 +815,61 @@ void main() {
     }
   });
 
+  testWidgets('what they wait for stands by its day, the one needed first above', (tester) async {
+    final asked = [
+      request({'id': 20, 'title': 'Needed last', 'needed_on': '2027-01-05'}),
+      request({'id': 21, 'title': 'Needed first', 'needed_on': '2027-01-03'}),
+      request({'id': 22, 'title': 'Needed then', 'needed_on': '2027-01-04'}),
+    ];
+    final page = await _start(
+      tester,
+      page: '/legal/portal/requests',
+      answers: {
+        _portal: start(requests: asked),
+        '$_portal/requests': {'data': asked, 'meta': <String, Object?>{}},
+      },
+    );
+
+    expect(
+      [
+        for (final line in page.lines)
+          if (line.startsWith('Needed ') && !line.startsWith('Needed by')) line,
+      ],
+      const ['Needed first', 'Needed then', 'Needed last'],
+    );
+  });
+
+  testWidgets('what was recorded shortly after midnight is of the new day', (tester) async {
+    final page = await _start(
+      tester,
+      page: '/legal/portal/log',
+      answers: {
+        '$_portal/activity': {
+          'data': [
+            // 00:14 on the 22nd by the clock of the business, and 23:41 on the evening before.
+            for (final (at, moment) in const [
+              '2026-12-21T21:14:00Z',
+              '2026-12-21T20:41:00Z',
+            ].indexed)
+              {
+                'id': 90 - at,
+                'action': 'legal.document.downloaded',
+                'by': 'Reader',
+                'at': moment,
+                'area': null,
+                'area_label': null,
+                'why': null,
+              },
+          ],
+          'meta': {'total': 2, 'per_page': 50, 'current_page': 1, 'last_page': 1},
+        },
+      },
+    );
+
+    final done = en('admin.audit.actions.legal.document.downloaded');
+    expect(page.reads(['22 Dec', done, '00:14', '21 Dec', done, '23:41']), isTrue);
+  });
+
   testWidgets('what was answered is closed by whoever asked for it', (tester) async {
     final answered = request({
       'state': 'answered',

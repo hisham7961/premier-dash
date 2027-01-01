@@ -74,10 +74,11 @@ String amountSaid(Strings strings, Object? amount) {
   );
 }
 
-/// What a record is and what it goes by there. One that is not shown has no name.
+/// What a record is and what it goes by there, with a number that has strokes in it never parted at one of them. One that is
+/// not shown has no name.
 String sideName(Strings strings, Json side) => [
   titleIn(strings, side['kind']),
-  if (side['name'] != null) isolated('${side['name']}'),
+  if (side['name'] != null) isolated('${side['name']}'.replaceAll('/', '/\u2060')),
 ].join(' ');
 
 /// What a case is about: one record, or all of a day.
