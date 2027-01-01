@@ -16,6 +16,9 @@ export const MESSAGE_HUE = { waiting: 'sky', working: 'sky', done: 'teal', not_f
 /** Nothing came of it yet, or a person has to help. */
 export const isUnsettled = (state) => ['waiting', 'working', 'held_back', 'set_aside'].includes(state.code);
 
+/** No address waits, turned something away or went quiet, none is missing that could be made, and no message is set aside. */
+export const isNothingInTheWay = (doors, aside) => aside === 0 && doors.every(({ hook, may }) => (hook ? hook.state.code !== 'waits' && !hook.is_quiet && hook.refused.every(({ times }) => times === 0) : true) && !may.includes('make'));
+
 /** A fact of an event as a person reads it. A code has its words from the server, and stands as it is where it has none. */
 export function factOf(fact, locale) {
     if (fact.words) return say(fact.words, locale);
