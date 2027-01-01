@@ -972,4 +972,46 @@ void main() {
     expect(screen.says('Until then everything comes by reading.'), isTrue);
     expect(screen.says('No message came yet.'), isFalse);
   });
+
+  testWidgets('how it stands and what follows stand where no event fits and where none came', (
+    tester,
+  ) async {
+    const health = {'state': 'behind', 'minutes': 12, 'turned_away': 0, 'aside': 0, 'held_back': 2};
+    for (final isMissing in const [false, true]) {
+      final screen = await openEnterprise(
+        tester,
+        page: (auth, filters) =>
+            EventsScreen(start: const {'from': '2026-12-01'}, auth: auth, filters: filters),
+        permissions: const [..._view, 'enterprise.administer'],
+        answers: {
+          '$_at/events': isMissing
+              ? 500
+              : {
+                  'data': <Object>[],
+                  'meta': {
+                    'current_page': 1,
+                    'last_page': 1,
+                    'total': 0,
+                    'health': health,
+                    'may': <Object>[],
+                  },
+                },
+          '/enterprise/center/hub-health': {
+            'data': {...health, 'held_back': 5},
+          },
+          '$_at/event-follows': {
+            'data': <Object>[],
+            'choices': <Object>[],
+            'severities': <Object>[],
+            'may': <Object>[],
+          },
+        },
+      );
+      expect(screen.lines.contains('Try again'), isMissing);
+      expect(screen.says('What came in'), isTrue);
+      expect(screen.says('In all companies: '), isTrue);
+      await screen.tap('What follows');
+      expect(screen.asked.last.path, contains('event-follows'));
+    }
+  });
 }
