@@ -62,11 +62,11 @@ class WhatPasses extends StatelessWidget {
       spacing: Space.two,
       children: [
         Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
           crossAxisAlignment: CrossAxisAlignment.end,
           spacing: Space.four,
           children: [
             Flexible(flex: 2, child: Text(from, style: quiet)),
-            const Spacer(),
             Flexible(
               flex: 3,
               child: Text(to, style: quiet, textAlign: TextAlign.end),

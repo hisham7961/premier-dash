@@ -97,6 +97,61 @@
       "page": "^ReputationScreen$",
       "what": "^GET /strategy/companies/\\d+/presence/mentions\\?.*words=",
       "why": "Words are looked for in the sheet of the Search pill over the list and go out under the same name; a test of the page presses it and holds the address."
+    },
+    {
+      "page": "^MarketsScreen$",
+      "what": "(لا شيء بعد الفجوات|المعلومات المسجلة الفجوات)",
+      "why": "How much is known of a market and its gaps are said in words beside its dots and in the row of a suggestion (1 entry, 0 gaps); a followed market without a gap shows no amber ring and says no nought."
+    },
+    {
+      "page": "^MarketsScreen$",
+      "what": "^(بلا منطقة مسجلة|الشرائح والأسواق الإلكترونية)$",
+      "why": "The markets stand by how the company stands to them (followed, suggested, nothing known, set aside) and no more under a region; a region that is on record and a kind that is no country are said under the name."
+    },
+    {
+      "page": "^MarketsScreen$",
+      "what": "^\"(نوع السوق|من يشتري|كيف ستبيع الشركة|مسح)\" \\(button\\)$",
+      "under": "عوامل التصفية",
+      "why": "These choices stand as pills over the list and behind the sign before them, where all of them are chosen in one sheet and cleared; opened by the judge."
+    },
+    {
+      "page": "strategy/presence/SiteScreen$",
+      "what": "^\"(ما عُثر عليه|استجابة الموقع|صفحات الموقع)\" \\(button\\)$",
+      "why": "The parts of a site are called Findings, Pages and Competitors now, and how it answers leads the page with a stone for each visit."
+    },
+    {
+      "page": "strategy/presence/SiteScreen$",
+      "what": "^(استجابة الموقع|الاستجابة)$",
+      "why": "How the site answers is the lead of the page: the share of our visits that were answered over the days they fell on."
+    },
+    {
+      "page": "strategy/presence/SiteScreen$",
+      "what": "^الزمن$",
+      "under": "صفحات الموقع",
+      "why": "The time of a page is the figure at the end of its row with its unit, and a bar under it."
+    },
+    {
+      "page": "strategy/presence/SiteScreen$",
+      "what": "^(نحن|نحن: غير معروف)$",
+      "under": "إلى جانب المنافسين",
+      "why": "Ours is the bar with its figure at the end of the row and each competitor a stroke on it by name; what is known of nobody is one sentence at the foot."
+    },
+    {
+      "page": "strategy/presence/SiteScreen$",
+      "what": "^بحث في الصفحة الأولى$",
+      "under": "إلى جانب المنافسين",
+      "why": "Named in the sentence at the foot that says which measures are known neither of us nor of them."
+    },
+    {
+      "page": "^BrandScoreScreen$",
+      "what": "^القيمة$",
+      "why": "The label gave way to the figure itself: large in the lead, and at the end of the row of each day."
+    },
+    {
+      "page": "^BrandScoreScreen$",
+      "what": "^\"عرض الكل \\(9\\)\" \\(button\\)$",
+      "under": "مما تتكون",
+      "why": "The days stand in the piece Over time and have Show all there."
     }
   ]
 }

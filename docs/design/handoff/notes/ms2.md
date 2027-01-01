@@ -115,3 +115,8 @@ RUN 53056694017 holds the nine pages of the markets and the partners; the lead r
 - Several that wait: `SHOT_GIVE=/presence/mentions=…/fixtures/strategy/presence-mentions.json` at the start of `phone.sh`. For another reader give `SHOT_TOKENS` a file in which `owner` is that reader.
 
 **For the reasons of ReputationScreen**: the heading "Pages that name us" gave way to the lead and the count "n pages"; the sentence under the name of the page and the note on the months are behind "What is counted"; "Asks 8.400 KWD" became the figure at the end of the row over "Price there"; the day has no year while it is this one; the months are no fold, and a month is read with the finger.
+
+**Judged on 1 January** (`judge-ms2`): all 16 pages and their parts stand but for two lines. Open: `ChannelBeside` was only seen without a competitor (a channel with confirmed competitors on its network has to be drawn once); `SearchField` belongs to the law and has no words. The lines of the papers sheet, `PaperField`, the filters of the comparison and `NarrowedAnswer` want words from their maker.
+- Not looked at by the judge: the first day of a house, a reader who may not judge, a failed answer.
+- Proof 53067748831 (presence) was read: no faults, no clothes; what is open of ChannelScreen is another channel (3 instead of 4), as MarketScreen and PartnerScreen were walked on other records in 53056694017. Those three want `both.sh` or a walk on the same record before a reason is written.
+- The server says "better than the middle" where all stand at 100%: `SiteState.php` maps `intval(...)` over texts with their keys, and the key becomes the base of the number. PHP is not touched here; the lead was told.
