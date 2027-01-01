@@ -233,6 +233,22 @@
       "page": "strategy\\.finds$",
       "what": "\"النوع\" does not offer \"منافس\"",
       "why": "The kinds were still on their way when the walk read the choice; opened by hand at 390 in Arabic behind the filters it offers all twelve, a competitor first and a source last."
+    },
+    {
+      "page": "strategy\\.(knowledge|brands)$",
+      "what": "\\d+ (wait|waits) for your word|(\\d+ تنتظر|واحد ينتظر|اثنان ينتظران) قرارك",
+      "why": "The heading of what waits names the matter, 'Waits for your word', and how many stands under it as its figure, beside the box that chooses all on the page."
+    },
+    {
+      "page": "strategy\\.knowledge$",
+      "what": "^\"?(\\d+ confirmed changes? not in the profile yet|(\\d+ )?تغييرات مؤكدة لم تدخل الملف بعد)",
+      "under": "^(Make the version|إنشاء الإصدار)",
+      "why": "On the versions the count leads the black piece as its figure, 'confirmed, not in the profile yet', over the changes it counts; the lime beside it says what making the version does."
+    },
+    {
+      "page": "strategy\\.presenceAdvice$",
+      "what": "Priority [123]\\b|الأولوية [123]\\b",
+      "why": "The level is said in a word and no longer as a figure in a heading: 'First priority', 'Second priority', 'Third priority', in the field, on the signal, over the rows and on the page of an advice."
     }
   ]
 }

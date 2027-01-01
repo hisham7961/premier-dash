@@ -83,24 +83,19 @@
   "web:strategy.brands": {
     "rethought": {
       "by": "rs0",
-      "on": "2026-12-31",
+      "on": "2027-01-01",
       "question": "What do we sell under each brand, and what are we to it?",
-      "leads": "the brands side by side under the search, each with its role, its countries, a mark for every product and the hatched foot of a role nobody proves",
-      "why": "The field had a table under it that said the same names, roles and counts again, with a nought in most rows. The field is the register now: what is searched for is what is drawn, and a brand that waits is ticked in its own tile. The products lie together by what they are, so a whole kind is ticked in one press instead of fifty rows."
+      "leads": "the brands side by side, each with its role, its countries and a mark for every product; on the goods, what waits lies in shelves by kind with the word about it beside them",
+      "why": "Over the goods stood a strip of lime as wide as the page with a count in its heading and one box to tick. The word stands beside the shelves now, keeps in sight while the list runs on, names the matter and leads with how many; on a phone it stands over them."
     },
     "seen": {
       "by": "rs0",
-      "on": "2026-12-31"
+      "on": "2027-01-01"
     },
     "with": {
       "tabs:BrandsPage.tab": "Brands, and products and services, over what they change.",
       "filter:BrandList": "Search and state between the drawing and the table.",
       "filter:OfferList": "Search, kind and state over what waits; what waits and what is confirmed are two lists, so no row says its state."
-    },
-    "judged": {
-      "by": "judge-rs0",
-      "on": "2027-01-01",
-      "words": "Each brand is a field with a dot for every product under it and a hatched edge where the role is unproven; the parts of the page and what narrows them are one row now, so the fields begin right under the bar at a desk as in a hand."
     },
     "exceptions": [
       {
@@ -166,23 +161,18 @@
   },
   "web:strategy.coverage": {
     "rethought": {
-      "by": "ds1",
-      "on": "2026-12-29",
+      "by": "rs0",
+      "on": "2027-01-01",
       "question": "How much of what we follow do we really see?",
       "leads": "how many were seen on time of all, as the one large figure over a column of balls for each standing",
-      "why": "The figure was a sentence like the others and the balls were beads in a tall black piece. A press on a column is the one filter now, the lanes have the first day and today over them, and what nobody is to look at stands as names at the end, because no day is missed there."
+      "why": "Since when the pages read are counted was read as part of the heading of that block. It stands under the count it belongs to, and the heading is the two words alone."
     },
     "seen": {
-      "by": "ds1",
-      "on": "2026-12-29"
+      "by": "rs0",
+      "on": "2027-01-01"
     },
     "with": {
       "filter:CoveragePage": "A press on a column leaves only what is in it, and the press that takes it off stands over the list."
-    },
-    "judged": {
-      "by": "judge-rs0",
-      "on": "2027-01-01",
-      "words": "None of six was seen on time, and the nine others stand as coins in columns by what keeps them: refused, half seen, proposed, resting, paused; what it has used lies in sky beside it."
     }
   },
   "web:strategy.exclusions": {
@@ -273,15 +263,15 @@
   },
   "web:strategy.knowledge": {
     "rethought": {
-      "by": "ds1",
-      "on": "2026-12-30",
+      "by": "rs0",
+      "on": "2027-01-01",
       "question": "What do we know of ourselves, and what waits for a word?",
-      "leads": "each part of the profile as a run of blocks in the hue of who says so; pressing one reads its statements under the drawing, and the part with something open is read first",
-      "why": "Under the drawing thirteen folded tiles named the same parts with the same counts again. The drawing is the list of contents now, what is not known is said with the part it is about, and what waits to be confirmed lies in shelves by what it is about, so that a shelf is ticked whole and its source is said once."
+      "leads": "each part of the profile as a run of blocks in the hue of who says so; of what waits, how many on the lime beside the shelves; of the versions, how many changes no version holds yet",
+      "why": "What waits was narrowed in a row of its own and its count was a heading. The choices stand in the row of the parts, on a phone as one button at its end, the count is a figure, and the lead of the versions begins with how many changes it holds while the lime says what making one does."
     },
     "seen": {
-      "by": "ds1",
-      "on": "2026-12-30"
+      "by": "rs0",
+      "on": "2027-01-01"
     },
     "with": {
       "tabs:KnowledgePage.tab": "Known, to confirm with its number, versions and files.",
@@ -295,11 +285,12 @@
       "dialog:strategy.know.fact.askTitle": "What to find out and until when.",
       "dialog:strategy.know.versions.makeTitle": "One note, and over it what a version changes."
     },
-    "judged": {
-      "by": "judge-rs0",
-      "on": "2027-01-01",
-      "words": "Eleven parts of the profile with a square for each statement, hatched where the sources differ and that row lifted; what waits, from two disagreements to three changes, is told in order on the lime."
-    }
+    "exceptions": [
+      {
+        "what": "old clothes",
+        "why": "The files and the statements of one part begin with a name: a table is known by what it is called and whether it was read, a statement by its words, and a count of them answers nobody."
+      }
+    ]
   },
   "web:strategy.presence": {
     "rethought": {
@@ -324,23 +315,18 @@
   },
   "web:strategy.presenceAdvice": {
     "rethought": {
-      "by": "ds1",
-      "on": "2026-12-30",
+      "by": "rs0",
+      "on": "2027-01-01",
       "question": "Which advice should be taken up first, and what is it worth against its effort?",
       "leads": "the advice as rings and beads in a field of weight against effort, with the first to take up on the signal",
-      "why": "Two pieces of advice stand beside each other under their priority, so that all of it is read with the field in two windows. The one to take up first is named so on the signal, with its priority over it and the sentence under it."
+      "why": "How much a piece of advice weighs was a heading with a figure in it, in the field, on the signal, over the rows and on its own page. It is a word in all four now: first, second and third priority, as the goals of the profile say it."
     },
     "seen": {
-      "by": "ds1",
-      "on": "2026-12-30"
+      "by": "rs0",
+      "on": "2027-01-01"
     },
     "with": {
       "steps:AdviceRecord": "The steps stand beside the advice, each with its number large, and what is supposed to come of them under them."
-    },
-    "judged": {
-      "by": "judge-rs0",
-      "on": "2027-01-01",
-      "words": "Ten pieces of advice lie in a field of weight against work, full where taken up and a ring where proposed; the one of little work and some weight is the one to begin with."
     }
   },
   "web:strategy.presenceSite": {
