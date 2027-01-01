@@ -290,4 +290,57 @@ void main() {
     expect(screen.says('لا يمكنك رؤية محتواه'), isTrue);
     expect(screen.says('500.250'), isFalse);
   });
+
+  testWidgets('a file that went in says what became of its lines, and what was noticed in it', (
+    tester,
+  ) async {
+    final screen = await openEnterprise(
+      tester,
+      page: (auth, filters) => FileScreen(9, auth: auth, filters: filters),
+      answers: {
+        '$_at/9': {
+          'data': _file({
+            'state': _both('taken', 'Taken in'),
+            'may': ['undo'],
+            'rows': {'read': 9, 'fresh': 7, 'refused': 2},
+            'taken': {'by': 'Huda', 'at': '2026-04-01T09:00:00+00:00'},
+            'findings': [
+              {'code': 'columns_unused', 'level': 'says', 'text': 'Nothing is read from: total.'},
+            ],
+          }),
+        },
+      },
+    );
+    for (final said in [
+      'New',
+      'Left out',
+      'Huda',
+      'Nothing is read from: total.',
+      'Take it back',
+    ]) {
+      expect(screen.says(said), isTrue, reason: said);
+    }
+    expect(screen.says('Not taken in yet'), isFalse);
+  });
+
+  testWidgets('a file is left out only after it was asked once more by its name', (tester) async {
+    final screen = await openEnterprise(
+      tester,
+      page: (auth, filters) => FileScreen(9, auth: auth, filters: filters),
+      answers: {
+        '$_at/9': {'data': _file()},
+        'DELETE $_at/9': {
+          'data': _file({'state': _both('let_go', 'Left out'), 'may': <Object>[]}),
+        },
+      },
+    );
+    expect(screen.says('Not taken in yet'), isTrue);
+    await screen.tap('Do not take it in');
+    expect(screen.says('Leave "'), isTrue);
+    expect(screen.asked.where((one) => one.method == 'DELETE'), isEmpty);
+    await tester.tap(find.text('Do not take it in').last);
+    await tester.pumpAndSettle();
+    expect(screen.asked.where((one) => one.method == 'DELETE'), hasLength(1));
+    expect(screen.says('Take it in'), isFalse);
+  });
 }
