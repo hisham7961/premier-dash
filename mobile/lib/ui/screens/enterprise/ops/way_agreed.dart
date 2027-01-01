@@ -136,14 +136,18 @@ class WayAgreed extends StatelessWidget {
           beside--;
         }
         final own = wide / beside;
-        final widest = own - Space.five;
         final radius = 13.0 * math.min(scale, 1.3);
-        double tall(String words, TextStyle style) {
+
+        /// What a step leaves free on each side of its words: more where the road turns around them to the next line.
+        double free(int at) => at % beside == beside - 1 && at + 1 < steps.length
+            ? math.max(Space.five / 2, math.min(radius * 1.6, own / 5))
+            : Space.five / 2;
+        double tall(int at, String words, TextStyle style) {
           final painter = TextPainter(
             text: TextSpan(text: words, style: style),
             textDirection: Directionality.of(context),
             textScaler: MediaQuery.textScalerOf(context),
-          )..layout(maxWidth: widest);
+          )..layout(maxWidth: own - 2 * free(at));
           final high = painter.height;
           painter.dispose();
 
@@ -165,7 +169,7 @@ class WayAgreed extends StatelessWidget {
           for (var at = first; at < math.min(first + beside, steps.length); at++) {
             most = math.max(
               most,
-              tall(steps[at].name, type) + (role(at) == null ? 0 : tall(role(at)!, small)),
+              tall(at, steps[at].name, type) + (role(at) == null ? 0 : tall(at, role(at)!, small)),
             );
           }
           top += 2 * radius + 8 + most + Space.three;
@@ -219,12 +223,7 @@ class WayAgreed extends StatelessWidget {
                         excludeFromSemantics: true,
                         onTap: onStep == null ? null : () => onStep!(at),
                         child: Padding(
-                          padding: EdgeInsets.fromLTRB(
-                            Space.five / 2,
-                            2 * radius + 8,
-                            Space.five / 2,
-                            0,
-                          ),
+                          padding: EdgeInsets.fromLTRB(free(at), 2 * radius + 8, free(at), 0),
                           child: Column(
                             children: [
                               Text(step.name, style: type, textAlign: TextAlign.center),

@@ -498,6 +498,42 @@ void main() {
     });
   });
 
+  testWidgets('of a brief with one point a question is asked in words of one\u2019s own as well', (
+    tester,
+  ) async {
+    final brief = _whole();
+    final data = mapOf(brief['data']);
+    final section = rowsOf(data['sections']).firstWhere((one) => rowsOf(one['facts']).isNotEmpty);
+    data['sections'] = [
+      {
+        ...section,
+        'facts': [
+          {...rowsOf(section['facts']).first, 'figure': null},
+        ],
+      },
+    ];
+    final screen = await _open(
+      tester,
+      'strategy.brief',
+      at: {'brief': '9'},
+      answers: {
+        '$_at/briefs/9': brief,
+        'POST $_at/briefs/9/decisions': {'data': <String, dynamic>{}},
+      },
+    );
+
+    await tester.tap(find.byTooltip('Actions'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Follow up').last);
+    await tester.pumpAndSettle();
+    await _choose(screen, 'What should come of it?', 'A question for a decision');
+    await screen.enter('What has to be decided', 'Do we call them first?');
+    await _choose(screen, 'What kind of decision', 'Investment');
+    await screen.tap('Send it on');
+    expect(_sent(screen).single.path, '$_at/briefs/9/decisions');
+    expect(_sent(screen).single.body, {'kind': 'investment', 'question': 'Do we call them first?'});
+  });
+
   testWidgets('words of a model say who wrote them, and why there are none', (tester) async {
     final screen = await _open(
       tester,
@@ -792,6 +828,8 @@ void main() {
 
       await screen.tap('What was sent to me');
       expect(screen.asked.last.path, '$_at/sent');
+      // Which day a brief is about stands in its row, before it is opened.
+      expect(screen.says('It is about 20 December 2026.'), isTrue);
       final way = rowsOf(
         rowsOf(centerAnswer('office-sent')['data'])
             .firstWhere((one) => rowsOf(one['deliveries']).isNotEmpty)['deliveries'],

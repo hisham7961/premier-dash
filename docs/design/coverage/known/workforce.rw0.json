@@ -163,6 +163,128 @@
       "page": "^workforce\\.exercises$",
       "what": "^(act: )?\"(التالي|Next)\"",
       "why": "The way to a next page of the list stood there at rest over one page of two exercises; it stands under the list as soon as there is a second page, from 26 exercises on"
+    },
+    {
+      "page": "^workforce\\.(employee|work\\.item)$",
+      "what": "^(منذ البداية|Since the beginning)$|^0 \"(منذ البداية|Since the beginning)\" stands under another name",
+      "why": "A nought since the beginning is said in words under What it cost: Nothing was paid for it. The amount and its Since the beginning stand there as soon as something was paid; read on 4 and 14 of the employees and on 43 and 46 of the work"
+    },
+    {
+      "page": "^workforce\\.employee$",
+      "what": "^PUT /workforce/offices/1/deployments/14\\?.*\"about_ar\"|^POST /workforce/offices/1/deployments/4/transfer\\?",
+      "why": "The walk saves a window once for all employees: Change the name was saved on 4 and the transfer on 14 this time. Pressed by hand on 14 and on 4, each sends what it sent before: the names, the titles, both descriptions and the reason; the company and the reason"
+    },
+    {
+      "page": "^workforce\\.exercises$",
+      "what": "^\"(السابق|لكل صفحة)\"",
+      "why": "Two exercises and one set of what has to be known fit one page, so there is no page before and no choice of how many a page; both stand under each list as soon as it has a second page"
+    },
+    {
+      "page": "^workforce\\.governance$",
+      "what": "^\"القسم\" does not offer \"اختر\" any more$",
+      "after": "^إضافة قاعدة$",
+      "why": "Which department a rule holds for is folded with the brand, the activity and the data under What can be added; left as it is no department is sent, as the walk's own save without one shows"
+    },
+    {
+      "page": "^workforce\\.assistant$",
+      "what": "^POST /workforce/offices/1/views\\?companies\\[\\]=1 sends .*\"page\":\"workforce\\.exercises\"",
+      "why": "The window that keeps a view is one for all pages of the centre and sends the page it was opened on; the walk saved it once, on the exercises this time and on the tower before"
+    },
+    {
+      "page": "^workforce\\.office$",
+      "what": "^\"(يعملون|Working) 0\"|^0 \"Working\" stands under another name",
+      "why": "With nobody at work the bar under the house has no count of nought: the house says 0 of 25 are at work now, and every floor how many of its people. The press Working 0 is in the management view beside the six other states"
+    },
+    {
+      "page": "^workforce\\.office$",
+      "what": "^\"مسح الكل\" cannot be pressed now$",
+      "after": "^المكتب كله$",
+      "why": "The window opens with no department and no role chosen, so there is nothing to clear; tried on the office: with a department chosen the act can be pressed"
+    },
+    {
+      "page": "^workforce\\.office$",
+      "what": "^8 \"(Floor|of at work)\"",
+      "why": "How many have their desk on floor 1 was said twice, over the house and on the floor; it stands in the list of floors, 0 of 8 at work now"
+    },
+    {
+      "page": "^workforce\\.office$",
+      "what": "^منسق المبيعات$",
+      "after": "ناصر الواحة",
+      "why": "The title of Nasser stands under his name on the row that is pressed in his department and in the management view, and is read again in the panel of a colleague in a hand"
+    },
+    {
+      "page": "^workforce\\.office$",
+      "what": "^21 \"عرض الكل\" stands under another name",
+      "after": "وفاء",
+      "why": "The panel of Wafaa has Show all (21) under what her work found, and one press opens all of it; the walk pressed it there"
+    },
+    {
+      "page": "^workforce\\.office$",
+      "what": "^POST /workforce/offices/1/emergency\\?.*\"kind\":\"pause\"|^POST /workforce/offices/1/orders/65/cancel\\?",
+      "why": "The window of a pause is one for an employee and for a task and was saved for an employee this time. Pressed by hand in the panel of Fahad: Pause this task sends the pause of that run, End this task sends the end of that order, each with its reason"
+    },
+    {
+      "page": "^workforce\\.performance$",
+      "what": "^the link to /workforce/employees/(5|17)\\?office=1 was called \"(خالد|فهد)\" and is \"(Khalid|Fahad)\"",
+      "why": "In a hand the walk changes the language on the page and reads on: the names follow the language that was chosen, and are Arabic again in Arabic"
+    },
+    {
+      "page": "^workforce\\.results\\.item$",
+      "what": "^40 \"عرض الكل\" stands under another name: \"Time minutes for one run",
+      "why": "It counted the one list of 40 sources; each part of the result has its own at its foot, Sources (25) and Sources (15), and the 40 named beside it is a limit of an employee and stands on another page"
+    },
+    {
+      "page": "^workforce\\.employee$",
+      "what": "^POST /workforce/offices/1/deployments/14/transfer\\?",
+      "why": "The walk saves the window of the transfer once for all employees, now on one and now on another. Pressed by hand on 4: it sends the company, the reason and the version as before"
+    },
+    {
+      "page": "^workforce\\.costs\\.lines$",
+      "what": "^POST /workforce/offices/1/views\\?companies\\[\\]=1 sends .*\"page\":\"workforce\\.exercises\"",
+      "why": "The window that keeps a view is one for the whole centre and sends the page it stands on; the walk saved it once, on the exercises in this run"
+    },
+    {
+      "page": "^workforce\\.costs\\.budgets$",
+      "what": "^2026-12-04 \"طلبها Owner في\"$",
+      "why": "Who asked for a budget and when stands with its terms, seen as soon as the budget is opened; closed, each says only what is left and until when"
+    },
+    {
+      "page": "^workforce\\.results$",
+      "what": "KWD حتى وكان KWD في الفترة السابقة\"|^اكتمل بعد إيقاف العمل أو تغييره|^تسلسل أرقام المستندات$|to /workforce/results/(17|36|37)$",
+      "after": "^حالتها$",
+      "why": "The walk read on before the list had come. Opened by hand with Held back because it came late: three results stand there, each with its figure, the figure before it and that it was finished after the work was stopped"
+    },
+    {
+      "page": "^workforce\\.results$",
+      "what": "^2026-11-30 KWD \"مستحقات العملاء",
+      "why": "It was counted once more in the list of what was held back, which the walk read before it had come; the row says its day there as in the whole list"
+    },
+    {
+      "page": "^workforce\\.results$",
+      "what": "^\"خيارات أخرى\" \\(button\\)|^\"More filters\" is \"Filters\" now|results\\?companies\\[\\]=1&form=decision_paper",
+      "why": "In a hand one button, Filters, opens all of them: the search, the state and the kind of result, as pressed at 390; on a desk the kind is under More filters and asks for the same list"
+    },
+    {
+      "page": "^workforce\\.work\\.item$",
+      "what": "^(ما تم وما سيأتي|What was done and what comes)$",
+      "why": "The steps stand in the piece that leads, right under where the work stands, each by its name with its mark; so they need no heading of their own, as read on 46"
+    },
+    {
+      "page": "^workforce\\.work\\.item$",
+      "what": "^2026-12-30 \"(يستحق في|Due)\"$",
+      "why": "The day the work is due was said twice, over it and in how it was given; it stands once there with the hour of Kuwait, and once with every work that hangs on it"
+    },
+    {
+      "page": "^workforce\\.costs$",
+      "what": "(بلا نموذج|Without a model|المهام المنجزة|Tasks finished|نتائج أُعيد استخدامها|Results used again)",
+      "under": "^(عمل بلا تكلفة|Work without cost)$",
+      "why": "Three noughts stood here in a month in which no task was finished. The piece says it in one sentence now: no task was finished in this month, and no result was used again. With one of them above nought all three stand with their names as before."
+    },
+    {
+      "page": "^workforce\\.approvals\\.one$",
+      "what": "^(word: )?(ما يستند إليه|What it rests on)$",
+      "under": "^(الطريقة الأفضل|The better way)$",
+      "why": "For a lesson this heading stood over one press alone, Open the lesson. That press stands at the foot of Request now, and the heading is gone; a version of an employee keeps it with its test (held beside each other on request 399)."
     }
   ],
   "faults": [

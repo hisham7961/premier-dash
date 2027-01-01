@@ -527,12 +527,12 @@ class _BriefActsState extends State<BriefActs> with Acts {
   Widget build(BuildContext context) {
     final (brief, desk) = (widget.brief, widget.desk);
     final takes = widget.takesOn && !isTaken(brief) ? takeOnAct(context, brief['id'], desk) : null;
-    // What is made of its one point is made of the brief.
-    final follows = desk.mayPrepare && leadOf(brief) != BriefLead.one
-        ? followUpAct(context, brief, desk)
-        : null;
+    final follows = desk.mayPrepare ? followUpAct(context, brief, desk) : null;
     final files = desk.mayTakeAlong ? fileActs(context, brief, desk) : const <PageAct>[];
-    final first = widget.isBeside ? null : takes ?? follows;
+    // Its one point has the way on beside it. Here the question is put in the reader's own words, one press away.
+    final first = widget.isBeside
+        ? null
+        : takes ?? (leadOf(brief) == BriefLead.one ? null : follows);
     final more = [
       if (takes != null && first == null) Doing(takes.label, Signs.personCheck, () => _do(takes)),
       if (follows != null && first != follows)

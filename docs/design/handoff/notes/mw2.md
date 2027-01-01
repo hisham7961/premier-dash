@@ -107,3 +107,15 @@ What the web settled for the next ones: `costs.budgets` opens on the budget that
 - Meant for the comparison, no reason is written yet: the sentence of the page (behind its name), the bar In use to Replaced (the pick), the count of results (the figure of the shelf), the kind in each row (the board), "Actions" of a row (in the opened book).
 - Seen: Arabic and English, both grounds, 360 with 1.5, a tablet, refused, withdrawn (none), waiting, the form, the window of Approve, a reader who may only read, nothing at all. Not seen: more than one page of books, the failed answer (a test opens it), `pd_first` (its tokens lie on no machine here).
 - To look: `/workforce/public-knowledge?office=1`; `bash /tmp/premier-v4/tmp/phone/mw2/books.sh` lays eight books into `pd_mw2`, `books.sh none` takes them out again.
+
+**Judged: the costs, the projects and the schedules** (31 December, 23:35)
+- Twelve pages and their fifteen parts pass and have their judge: CostScreen, BudgetsScreen, CostLinesScreen, LoadScreen, ProjectsScreen, ProjectScreen, PlanVersionScreen, AskScreen, SchedulesScreen, ScheduleScreen, SetScheduleScreen, HealthScreen. The other twelve pages of the piece were not looked at in this round.
+- Judged by eye beside the release before; the proof 53053575705 was still under way and its list of losses is unread. What it names is worked through by whoever comes next, no reason is written yet.
+- Mended: `FigureSize.words` (kit/figure.dart) sets a line of Arabic no closer, for such a line with digits in it was measured narrower than it is drawn and broke before its currency. A month with nothing spent keeps its foot (`AboveGrip` without words). `ScheduleLine(toldCame:)`: why those that came late did so, once under their rhythm.
+- An empty month is had on the first days of a month as it stands; one with calls through `&month=2026-12`.
+- In Arabic TAP='اعتماد' of `drawn.sh` meets the heading that holds the word first; in English TAP='Approve' opens the window.
+
+**Judged: quality, performance, advice, models and the memory** (1 January)
+- Twelve pages and eleven parts pass and have their judge. The whole piece has one now.
+- Mended: the standing of the memory is a pick on the line of its list (`CenterList(scope:)`), whose count may be null where the lead has it (`counted`); a list that failed keeps its scope. `_wait` folds the forms of the memory. Foot quiet where the answer is on lime (review, item). Last words over a cut corner stand in `AboveGrip` (models, performance of one). `placeInLine`. Kit: a figure under its name leaves the width of its column (`_FigureLines.column`), so it begins at the edge in English.
+- Reasons for the proofs 53053510165 and 53053575705 are written for these twelve pages as far as the kind of line was clear; `still.mjs` names the rest. Not written, to be looked at with the new proof: "Show more" of the reviews and of the log, the rows of the memory, days and versions of one employee, what the search of the common knowledge asked, figures of the checks. The other twelve pages have none yet.

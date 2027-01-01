@@ -46,7 +46,27 @@
 - **Expect in a proof:** the sentence of the list stands in the sheet of all pages; "Is X the same as Y" of a row is the two names; "This one" and "The other one" are the two sides of one piece, a heading only where a side has several records; "Choose those that do not belong" is gone while something is ticked; "Take back" stands under its decision and no longer behind a mark.
 - Not looked at: a question that has its answer, a side that is not shown, a thing with decisions or joined into another, several ticked questions in a picture (the test ticks and sends them), a failed answer.
 
-**Not begun:** `QuestionsScreen`, `ConflictScreen`, `AuthorityScreen` (`enterprise/trust/`). The web: changes as lanes of one source each over the same days with what is usual dashed, the first contradiction or change on lime; a contradiction as two amounts on one scale with the answers as choices on lime; the kinds of data as threads to the sources that count for them (`enterprise/threads.dart` has `Threads`). The invented business has no contradiction (`trust/conflicts` is empty), 41 or so changes, and no approved source: a conflict wants an answer by hand.
+**Stands (part 6 of 6, two of its three pages):** `QuestionsScreen`, `ConflictScreen` (`enterprise/trust/`).
+
+- `changes.dart`: `AgainstUsual.of` reads found and usual out of the server's sentence as the web does (`trust.js`), `ToldBy.all` gathers by source and lane, `ChangesLead`, `ChangeInHand`, `SourceChanges`. `placesIn` of `trust_words.dart` says with how many decimals an amount is written.
+- The changes wait for the contradictions (`_known`), so that the lime does not jump. "Waits" or "Settled" is one pick at the head of "By source" and holds for both lists.
+- **For the lead:** `trust/drifts` is asked with `size=50`, `state=settled` and `page`, as the web asks it now. The release before asked it bare: 25 of 35 were seen, and nothing said that there were more.
+- **For the owner:** none of this is a new place for an answer: a change was answered in its row before, and a contradiction still only on its page.
+- **To look at it:** `/enterprise/questions?entity=1` (35), `?entity=5` (3). Contradictions by hand: `Q=/tmp/premier-v4/tmp/shots/mn0/q; SHOT_GIVE="/trust/conflicts=$Q/c-list.json,/trust/conflicts/5=$Q/c5.json,/trust/conflicts/6=$Q/c6.json,/trust/conflicts/7=$Q/c7.json"` where the app is started (5 to decide, 6 for a reader who may not, 7 decided); `q/mk.php` writes them, run in `backend`.
+- **Expect in a proof:** "Nobody has looked yet" (the usual state) and the sentence of every change ("728.49 USD, where 456.16 USD are usual") are the figure and "Usual" of its row; "I have looked" of a row is the row with its check mark; the figures that rest on a change stand once under its source; the sentence of the page is in the sheet of all pages; "Answer" is the three answers themselves; "Source", "Number" and "On" are the heads of the two sides.
+- Not looked at: a failed answer, the first day of a house, more than 50 changes, a change that is no figure in a picture (the test has it), a contradiction on a tablet in English.
+
+**Stands (the last page):** `AuthorityScreen` (`enterprise/trust/`).
+
+- `believed.dart`: `Believed` (one kind of data; `firstOf` chooses as the web does), `BeadStrings` (a string a kind, a bead a source: whole approved, a ring by the usual rule, small where it only could count; the finger chooses), `BelievedLead`, `SourcesOf` (one string with its names, on lime and in the opened rows). `BeforeAfter` of `trust_words.dart` draws now and then on one scale.
+- The chosen kind is not among the rows; what was decided before for it stands in a panel of its own under the lime piece. Kinds no source tells of are one row.
+- A change that waits puts the way to the approvals first (`approvalsLink`), as the web does.
+- **For the lead:** the release before could not show what a change does once a source was chosen: it sent the name with the value, and the sheet said "This could not be done". Now the values go, as the web sends them (`origins: ["source:1"]`); `enterprise_trust_test` reads the body.
+- **To look at it:** `/enterprise/authority?entity=1`. Approved kinds, a change that waits, expectations and what a change does by hand: `A=/tmp/premier-v4/tmp/shots/mn0/a; SHOT_GIVE="/trust/authorities=$A/mixed.json,/trust/targets=$A/targets.json,/authorities/preview=$A/preview.json"` (`mk.mjs` there writes them, `none.json` where no source tells anything, `reader.json` for who may not ask), and the line for `POST` in `test/live_app.dart` named above.
+- **Expect in a proof:** the sentence of the page is in the sheet of all pages; "Usual, not approved" of every card is the ring in the key and the line in the lime piece; "Change who is believed" of every card lies in its opened row; the note of the expectations stands only where there are some.
+- Not looked at: a failed answer, `pd_first`, a tablet in Arabic.
+
+**Proof 53052515076** (words, the nine pages of parts 1 to 4) was read in part: no fault, one old line between rows in `AreaScreen`. `EnterpriseSettingsScreen` has its reasons. Open: `QuestionScreen` (twelve fields of the levers; they should lie in the fold "more", to be pressed), `AreaScreen` (the save `POST views/commerce.leaks/file` no press sent, "All that belongs to it"), `WeightsScreen` ("Refuse"), `AlertScreen`.
 
 **Left for ViewPage:** `SourceRow` (`trust`) is a row of the old kind; `treasury.outlook`, `tower.*`, `technology.*` were not looked at one by one after the change.
 

@@ -27,6 +27,17 @@ class Panes extends StatefulWidget {
   static Future<T?>? open<T>(BuildContext context, Widget page) =>
       context.getInheritedWidgetOfExactType<_ChosenFrom>()?.panes._open<T>(page);
 
+  /// [builder] for something that lies over the whole window and was opened from [context]: what it opens in turn
+  /// goes where a page opened from [context] goes.
+  static WidgetBuilder along(BuildContext context, WidgetBuilder builder) =>
+      switch (context.getInheritedWidgetOfExactType<_ChosenFrom>()) {
+        final from? => (over) => _ChosenFrom(
+          panes: from.panes,
+          child: Builder(builder: builder),
+        ),
+        null => builder,
+      };
+
   /// The navigator of the pages that are chosen from, for whoever stands outside of them and holds the
   /// context of the [Panes]. Null on a phone.
   static NavigatorState? fromOf(BuildContext? panes) => switch (panes) {

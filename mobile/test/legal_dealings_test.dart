@@ -140,16 +140,54 @@ final _traded = {
   'meta': {'note': 'As described.'},
 };
 
-Future<LegalScreen> _open(WidgetTester tester) => openLegalScreen(
+const Json _noRecords = {
+  'data': <Json>[],
+  'meta': {'total': 0, 'per_page': 25, 'current_page': 1, 'last_page': 1},
+};
+
+Json _record(int id, String party, String on, Json country, [Json over = const {}]) => {
+  'what': 'document',
+  'id': id,
+  'name': 'INV/2026/$id',
+  'reference': null,
+  'on': on,
+  'side': 'sold',
+  'reverses': false,
+  'company': {'id': 1, 'name': 'Cedarline'},
+  'party': party,
+  'country': country,
+  'state': null,
+  'customer': 'business',
+  'amount': {'state': 'ok', 'value': '$id.500', 'currency': 'SAR', 'decimals': 2},
+  ...over,
+};
+
+/// Two of one day, one of them taken back, and one from another country than most.
+final _threeRecords = {
+  'data': [
+    _record(91, 'Vitalis', '2026-12-31', _place('KW', 'Kuwait'), {'reference': 'PO-7'}),
+    _record(92, 'Delta Care', '2026-12-31', _place('OM', 'Oman')),
+    _record(93, 'Crescent', '2026-12-26', _place('KW', 'Kuwait'), {'reverses': true}),
+  ],
+  'meta': {
+    'total': 3,
+    'per_page': 25,
+    'current_page': 1,
+    'last_page': 1,
+    'books_are_whole': false,
+    'books': {'are_there': true, 'said': 'The books were last read on Monday.'},
+    'names_withheld': false,
+  },
+};
+
+Future<LegalScreen> _open(WidgetTester tester, {Json records = _noRecords}) => openLegalScreen(
   tester,
   LegalModule.crossBorder,
   answers: {
     _path: _dealings,
     '$_path/traded': _traded,
-    _records: {
-      'data': <Json>[],
-      'meta': {'total': 0, 'per_page': 25, 'current_page': 1, 'last_page': 1},
-    },
+    _records: records,
+    '/legal/entities/1/crossings/documents/91': 403,
   },
   page: (auth, filters) => DealingsScreen(auth: auth, filters: filters),
   permissions: const ['legal.view', 'legal.view_financial_exposure', 'tax.view_exposure'],
@@ -218,5 +256,51 @@ void main() {
     await page.tap('Texas');
     expect(_lastRecords(page), containsPair('state', 'Texas'));
     expect(_lastRecords(page), containsPair('country', 'US'));
+  });
+
+  testWidgets('the figure that was pressed leads its records, and its neighbours bring theirs', (
+    tester,
+  ) async {
+    final page = await _open(tester, records: _threeRecords);
+
+    await page.tap('Businesses');
+    expect(_lastRecords(page), containsPair('customer', 'business'));
+    for (final words in [
+      '900',
+      '3 invoices',
+      'Not known',
+      'Vitalis',
+      'INV/2026/91, PO-7',
+      'INV/2026/92, Oman',
+      'Taken back',
+      'The other party: Kuwait, where nothing else is said.',
+      'Each before tax, in its own currency.',
+      'The books were last read on Monday.',
+    ]) {
+      expect(page.says(words), isTrue, reason: words);
+    }
+    // Two records of one day have it once, and the count above holds for the list.
+    expect(find.text('31'), findsOneWidget);
+    expect(find.text('26'), findsOneWidget);
+    expect(page.says('3 recorded'), isFalse);
+    expect(page.driftingFigures(), isEmpty);
+
+    await tester.tap(find.byKey(const ValueKey('records.not_known')));
+    await tester.pumpAndSettle();
+    expect(_lastRecords(page), containsPair('customer', 'not_known'));
+    expect(find.byKey(const ValueKey('records.business')), findsOneWidget);
+    // The figure counts one document and the list three, so the list says its own number.
+    expect(page.says('3 recorded'), isTrue);
+
+    await page.tap('Vitalis');
+    expect(page.asked.map((one) => one.path), contains(contains('/documents/91')));
+  });
+
+  testWidgets('a list with no records says so under its figure', (tester) async {
+    final page = await _open(tester);
+
+    await page.tap('Businesses');
+    expect(page.says('No record of this kind is in the books you may open.'), isTrue);
+    expect(page.says('Each before tax'), isFalse);
   });
 }

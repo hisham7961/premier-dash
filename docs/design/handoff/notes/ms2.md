@@ -35,11 +35,39 @@
 - `GapLead` holds the name, both sides at one size (`GapSide`) and `PlaceOverDays` (`parts/charts.dart`): the mark of the gap (`markOfGap`) stretched over the days it was seen, hatched to today where nobody has seen it for more than a day. `GapWord` is the answer, lime only while the gap waits and this reader may judge.
 - What a gap rests on stands in "About this gap" where nothing is kept, so that no sentence lies on the bare ground.
 
-**Next:** PartnersScreen and PartnerScreen (`partners_screens.dart`), then the presence.
+**Stands as well:** PartnersScreen and PartnerScreen (`partners_screens.dart`, drawn in `partners_drawn.dart`).
+
+**Settled for the partners**
+- `WayThreads` (`parts/charts.dart`): the roles from the maker to the buyer as stops, a thread for each country, a bead for whoever could take the stop, an open ring where nobody does. Teal confirmed, a ring suggested, amber also a competitor (`markOfPartner`). Those put aside hang nowhere and stand in a piece of their own below.
+- `FirstPartner` leads to the page of the partner and decides nothing there. `PartnerNext` is the step: the word on a suggestion, else the next open point (the same sheet as its row), else why it was put aside.
+- A point is answered by pressing its row. The figure `n of 100` goes into `EntryRow(figureText:)` without `named(…)`, or Arabic turns it round.
+- For the reasons: "Not known" of a point nobody looked into gave way to its ring (named in the lead); "Takes a paper …" is said once over the five it holds for; "Too little known" and "Known: 30%" stand once over their group; the papers are folded; what nobody wrote down is one line "Not known: …"; the sentence under the name of the page is in the lead.
+- `/strategy/partners/23` has answers, a contact and a risk, `/24` waits for a word, `/26` was put aside, `/2` is a competitor too.
 
 `/strategy/gaps?gap=43` waits with everything known, `/67` is confirmed, `/69` was set aside with a reason, `/1` was seen until yesterday and has nothing kept.
 
 `/strategy/markets/3` is Oman (most is known), `/1` has one number, `/4` is only suggested, `/22` was set aside. Years are seen with `SHOT_GIVE=markets/3/series=tools/screens/fixtures/strategy/markets-one-series.json` (whole path).
+
+**Stands as well:** PresenceScreen (`presence/site_screens.dart`, drawn in `presence/presence_drawn.dart`) and `FindingList` (`presence/finding_pieces.dart`), which SiteScreen shows too.
+
+**Settled for the presence**
+- `VisitLights` says how often a site answered and not when: the address of the home knows no days. `SitesFound` holds four sites; those after them say how they answered in "Our sites".
+- `MendFirst(reader, answer:, site:)` is the gravest open finding; it leads to the page of the finding and decides nothing. Lime only with `mayJudge`. It reads `presence/findings` with `state=open` as the web's page does, together with the page (`gravest` in the answer of `load`), and takes `site:` for SiteScreen.
+- The list of findings has severity once at the head of each kind; the days stand there too where all rows of the kind share them. A figure in the Arabic name of a row goes through `isolateFiguresInProse`.
+- Not looked at yet: the page with no site and no channel, one with channels alone, more than four sites, a failed answer of the findings, a reader without `mayJudge`, English in the light.
+
+**Stands as well:** SiteScreen (`presence/site_screens.dart`, drawn in `presence/site_drawn.dart`).
+
+**Settled for one site**
+- `SiteLead` holds the share of answered visits over `VisitDays` (a stone for each visit on its day, the finger reads one); `MendFirst(site:)` grips into it and comes with the record (`gravest`). Three parts are pressed under the pair: findings, pages (with `SiteSpeed` at their head), competitors. `?tab=answers` opens on the lead, for it is the lead now; `?tab=pages|beside` scrolls to its part. `SiteKnown` is the last piece, for it is asked once in a while.
+- `SiteBeside`: ours is the bar, each competitor a stroke on it and a line by name; what nobody is known for is one sentence (`phone.ofNobody`). `/strategy/presence/1` answers always, `/5` never did and has four failures, and was never read through.
+- Not looked at: a site never visited (the state in words leads), a failed answer of the findings, no confirmed competitor, a reader who may not judge (an `AS=onlooker` at the draw alone still drew the lime: readers are given where `phone.sh` starts), a measure with unlike values on the drawing (the invented world knows one measure only; the test holds its words).
+
+**For the reasons of SiteScreen** (no walk was read yet): the tab "How it answers" became the lead and "What is known of it"; the tabs are called Findings, Pages and Competitors; the sentence under the name of the site is in the sheet of all pages; "Opened" as the usual state is not said, any other is, with its reason; "Time" gave way to the figure at the end of the row; the address of a page and all it lacks open under it, and what most lack is said once at the foot; a page without a title goes by its path; "Not known" of ten measures became one sentence; the facts of the measuring are behind "How it was measured"; "Visits" opens to what was counted and the days one by one; the switch between the cards of the competitors is gone, all of them stand under each measure.
+
+RUN 53056694017 holds the nine pages of the markets and the partners; the lead read it, the open lines are in `/tmp/premier-v4/tmp/shots/ms2/first.txt`. **Next:** ChannelsScreen, ChannelScreen, BrandScoreScreen, ReputationScreen.
+
+**For the reasons of PresenceScreen** (no walk was read yet): the sentence under the name of the page is in the sheet of all pages; "Answered", "Open findings", "Last read through" and "Certificate until" as labels gave way to the lights with "100%, of 4 visits", "7 open findings, high" and one line each in "Our sites"; the severity chip of a finding became the head of its kind; the subtitle of the list is behind "What is counted"; "Last look" stands once over the channels where it is the same for all.
 
 **For the reasons of MarketScreen** (no walk was read yet): "Number to show" gave way to pressing a number; "There is no number to show yet" is not said where no years came; "Write something down" stands on the piece of the next step, or under the numbers while a market waits for its answer; the facts of an offer and "Look into the warehouse" open under its row; "Why it is on the list" and the facts of the market are in "About this market"; "Markets within it" is a fold; what is open for several offers stands once under them.
 
