@@ -6,6 +6,7 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/formats.dart';
 import '../../../l10n/strings.dart';
 import '../../kit/kit.dart';
 import '../../widgets/primitives.dart';
@@ -50,7 +51,14 @@ class Hold {
   final Widget? beneath;
 
   /// From the two days of a record. An end that was brought forward is its end.
-  static DateTime? day(Object? on) => on == null ? null : DateTime.tryParse('$on'.substring(0, 10));
+  /// A moment lies on the day it has by the clock of the business, which is the day its words say.
+  static DateTime? day(Object? on) {
+    final at = DateTime.tryParse('${on ?? ''}');
+    if (at == null) return null;
+    final there = at.isUtc ? const PlaceClock().there(at) : at;
+
+    return DateTime(there.year, there.month, there.day);
+  }
 }
 
 /// The lanes, one under the other. With [leads] the first of them says how far it is at the size of an answer.

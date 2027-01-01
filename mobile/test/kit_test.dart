@@ -268,6 +268,34 @@ void main() {
     expect(tester.getTopLeft(figure).dx, tester.getTopLeft(name).dx);
   });
 
+  testWidgets('what is said under a figure in two lines keeps the side the figure stands on', (
+    tester,
+  ) async {
+    tester.view
+      ..physicalSize = const Size(330, 800)
+      ..devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    const long = 'Estimated, before 1,047,156.025 KWD (22 Sep 2026), as of 21 Dec 2026';
+    await tester.show(
+      host(
+        locale: 'en',
+        const RowPanel(
+          children: [
+            EntryRow(name: 'Operating profit', figureText: '1,854,973.531 KWD', under: long),
+            EntryRow(name: 'Orders', figureText: '71', under: 'Estimated'),
+          ],
+        ),
+      ),
+    );
+    TextAlign? sideOf(String words) => tester
+        .renderObject<RenderParagraph>(
+          find.descendant(of: find.text(words), matching: find.byType(RichText)),
+        )
+        .textAlign;
+    expect(sideOf(long), TextAlign.start);
+    expect(sideOf('Estimated'), TextAlign.end);
+  });
+
   testWidgets('of less than one the places after the point are as large as the figure', (
     tester,
   ) async {
@@ -608,13 +636,39 @@ void main() {
       find.descendant(of: find.text(said), matching: find.byType(RichText)),
     );
     expect(line.didExceedMaxLines, isFalse);
-    expect(line.size.width, lessThan(360 * 0.66));
+    expect(line.size.width, lessThan(360));
     expect(
       line.size.height,
       greaterThan(line.getMinIntrinsicHeight(double.infinity) * 1.9),
       reason: 'it goes on beneath',
     );
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('a choice stands on one line with the others for as long as the window has it', (
+    tester,
+  ) async {
+    tester.view
+      ..physicalSize = const Size(390, 800)
+      ..devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    const longest = 'Could not be assessed this week 14';
+    await tester.show(
+      host(
+        ScopeLine([
+          Choice('All', isOn: true, onChange: (_) {}),
+          Choice('Critical 0', hue: (hues) => hues.coral, isOn: false, onChange: (_) {}),
+          Choice(longest, hue: (hues) => hues.sky, isOn: false, onChange: (_) {}),
+        ]),
+      ),
+    );
+
+    final all = tester.getRect(find.widgetWithText(Choice, 'All'));
+    for (final words in ['Critical 0', longest]) {
+      final one = tester.getRect(find.widgetWithText(Choice, words));
+      expect((one.top, one.height), (all.top, all.height), reason: words);
+    }
+    expect(tester.getSize(find.widgetWithText(Choice, longest)).width, greaterThan(390 * 0.66));
   });
 
   testWidgets('a segment moves with a touch that is felt, and the chosen one is said', (

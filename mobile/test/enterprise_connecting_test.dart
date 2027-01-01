@@ -217,6 +217,23 @@ void main() {
     expect(find.text('This is right'), findsNothing);
   });
 
+  testWidgets('a page that brought one row says so in the words of one', (tester) async {
+    final tried = _copy(_told['POST accounts/7/test']);
+    tried['page'] = {
+      ...tried['page'] as Map,
+      'came': 1,
+      'taken': 1,
+      'refused_all': 0,
+      'refused': <Object>[],
+    };
+    await _way(tester, 6, {'POST $_at/accounts/6/test': tried});
+    await tester.tap(find.widgetWithText(FilledButton, 'Read one page'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(FilledButton, 'Read one page').last);
+    await tester.pumpAndSettle();
+    expect(_words(tester), contains('One row came: 1 fit, 0 refused.'));
+  });
+
   testWidgets('at the end of the way it is said that it reads, and the account is one press away', (
     tester,
   ) async {

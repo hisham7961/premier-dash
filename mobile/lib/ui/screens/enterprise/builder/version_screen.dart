@@ -228,6 +228,11 @@ class _Version extends StatelessWidget {
                   onPressed: () => approvals!(),
                 ),
               if (acts.isNotEmpty) Ways(acts),
+              if (listOf(its['may']).contains('go_on'))
+                Text(
+                  strings('enterprise.builder.phone.nextOnTheWeb'),
+                  style: context.type.bodySmall,
+                ),
             ],
           );
         },
