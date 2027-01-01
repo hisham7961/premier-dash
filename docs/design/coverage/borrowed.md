@@ -4,10 +4,10 @@ Written by `node docs/design/coverage.mjs`. The look the owner settled (`SYSTEM.
 
 | What | Places in the source | Lines of the register that have it | Of these, built of the new parts already |
 |---|--:|--:|--:|
-| Ruled paper (`paper`) | 172 | 995 | 793 |
+| Ruled paper (`paper`) | 171 | 995 | 793 |
 | A flow in bands (`flow`) | 64 | 2376 | 1773 |
 | A heading that states the finding (`finding`) | 89 | 159 | 122 |
-| Any of the three | 325 | 2456 of 3941 | 1808 |
+| Any of the three | 324 | 2456 of 3941 | 1808 |
 
 ## Where mending reaches furthest
 
@@ -762,7 +762,7 @@ Built of the new parts, and not finished:
 - `phone:ExpansionSubjectScreen`: paper ×1, flow ×2; first kit/rows.dart:177
 - `phone:FilingAdjustmentsScreen`: paper ×1, flow ×2; first kit/rows.dart:177
 - `phone:FilingReportsScreen`: paper ×1, flow ×2; first kit/rows.dart:177
-- `phone:FilingScreen`: paper ×2, flow ×2; first screens/legal/filing_screen.dart:165
+- `phone:FilingScreen`: paper ×1, flow ×2; first kit/rows.dart:177
 - `phone:FilingsScreen`: finding ×1, paper ×1, flow ×2; first screens/legal/searched_list.dart:602
 - `phone:FoundPagesScreen`: flow ×2; first kit/draw/drawing.dart:528
 - `phone:legal/GovernanceScreen`: finding ×1, paper ×1, flow ×2; first screens/legal/governance_screen.dart:333

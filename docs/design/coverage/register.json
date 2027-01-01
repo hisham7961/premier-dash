@@ -4425,7 +4425,7 @@
 {"id":"phonepart:WaitingCount","kind":"part","name":"WaitingCount","file":"kit/places.dart","center":"entrance","within":"phone:ShellScreen","why":"no press led to it","met":false,"on":["ShellScreen"]},
 {"id":"phonepart:AreaSwitch","kind":"part","name":"AreaSwitch","file":"kit/places.dart","center":"dashboard","why":"no press led to it","met":false,"onPages":76},
 {"id":"phonepart:NameText","kind":"part","name":"NameText","file":"kit/rows.dart","center":"dashboard","why":"no press led to it","met":false,"onPages":494},
-{"id":"phonepart:RowLine","kind":"part","name":"RowLine","file":"kit/rows.dart","center":"dashboard","why":"no press led to it","met":false,"onPages":12},
+{"id":"phonepart:RowLine","kind":"part","name":"RowLine","file":"kit/rows.dart","center":"dashboard","why":"no press led to it","met":false,"onPages":11},
 {"id":"phonepart:RowPanel","kind":"part","name":"RowPanel","file":"kit/rows.dart","center":"dashboard","why":"no press led to it","met":false,"onPages":494},
 {"id":"phonepart:kit/EntryRow","kind":"part","name":"kit/EntryRow","file":"kit/rows.dart","center":"dashboard","why":"no press led to it","met":false,"onPages":494},
 {"id":"phonepart:MatterRow","kind":"part","name":"MatterRow","file":"kit/rows.dart","center":"dashboard","why":"it is on no screen that is known","met":false},
