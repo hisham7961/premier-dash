@@ -127,11 +127,6 @@
     },
     {
       "page": "^InventoryScreen$",
-      "what": "^# من # منتجاً مراقَب$|^0 \"من منتجاً مراقَب\"$|^\\d+ \"من منتجاً مراقَب\" stands under another name",
-      "why": "That nothing is watched is a piece of its own now: no minimum, with the number of products that have none and what that means, that they are not shown as safe. It was one line, 0 of 66 products watched."
-    },
-    {
-      "page": "^InventoryScreen$",
       "what": "^3 \"قارب الانتهاء\" is 2 now$",
       "why": "The batch that is past its day already is counted on the lime, already expired, and not among those that are near it. Three were two that are near and the one that is over."
     },

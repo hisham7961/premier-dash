@@ -11,7 +11,7 @@ import '../../../models/json.dart';
 import '../../../models/legal_products.dart' show plainDecimal;
 import '../../../models/papers.dart';
 import '../../../theme/app_theme.dart';
-import '../../kit/field.dart' show FindField;
+import '../../kit/field.dart' show FindField, plainWords;
 import '../../kit/signs.dart';
 import '../../widgets/figure_text.dart';
 import '../../widgets/primitives.dart';
@@ -391,7 +391,8 @@ class _PickSheetState extends State<PickSheet> {
     ];
     final shown = [
       for (final one in all)
-        if (one.$1.toLowerCase().contains(wanted) || one.$2.toLowerCase().contains(wanted)) one,
+        if (one.$1.toLowerCase().contains(wanted) || plainWords(one.$2).contains(plainWords(typed)))
+          one,
     ];
     final full = widget.most != null && _chosen.length >= widget.most!;
     final fresh = typed.isNotEmpty && !all.any((one) => one.$1.toLowerCase() == wanted);

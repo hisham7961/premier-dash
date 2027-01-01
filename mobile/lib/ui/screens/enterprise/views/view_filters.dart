@@ -130,7 +130,13 @@ class _Asks extends StatelessWidget {
             if (name == 'search')
               FormAsk.words(name, word(name), hint: word('searchFor'))
             else if (_choices(strings, name) case final choices when choices.isNotEmpty)
-              FormAsk.choice(name, word(name), choices, hint: word('any')),
+              // What an empty field means is no word for one that is filled.
+              FormAsk.choice(
+                name,
+                word(name),
+                choices,
+                hint: '${answers[name] ?? ''}'.isEmpty ? word('any') : null,
+              ),
         if (currencies.isNotEmpty)
           FormAsk.choice('currency', word('currency'), [
             (_own, word('ownCurrency'), null),

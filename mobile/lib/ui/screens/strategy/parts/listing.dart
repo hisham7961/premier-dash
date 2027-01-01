@@ -27,6 +27,7 @@ import '../../../kit/scope.dart' show ScopePick;
 import '../../../kit/segments.dart' show Segments;
 import '../../../kit/sheet.dart' show Choices, openSheet;
 import '../../../kit/signs.dart';
+import '../../../widgets/choice_menu.dart' show showChoiceSheet;
 import '../../../widgets/primitives.dart' show ProseText;
 import '../../../widgets/states.dart';
 import '../../legal/act_sheet.dart';
@@ -279,9 +280,29 @@ class _CenterListState extends State<CenterList> {
 
   /// One choice in a sheet of its own, with the way out of it at its head: the pick asks one question and
   /// the sheet asks that question, instead of opening the whole form to change one thing.
+  /// More choices than this are searched and not scrolled through.
+  static const _seenWhole = 14;
+
   Future<void> _choose(FormAsk ask) async {
     if (!ask.isChoice) return _more([ask]);
     final strings = Strings.of(context);
+    final now = _filters[ask.name];
+
+    // All countries of the world are found by a word, and the one that holds now stands first among them.
+    if (ask.choices.length > _seenWhole) {
+      final chosen = await showChoiceSheet<String>(
+        context,
+        title: ask.label,
+        value: now ?? '',
+        choices: [
+          ('', unnarrowed(strings, ask), null),
+          ...ask.choices.where((one) => one.$1 == now),
+          ...ask.choices.where((one) => one.$1 != now),
+        ],
+      );
+      if (chosen != null && mounted) _narrow({..._filters, ask.name: chosen});
+      return;
+    }
 
     await openSheet<void>(
       context,

@@ -372,7 +372,14 @@ class LegalScreen {
       _bare(one.whose.label),
   ];
 
-  bool says(String words) => lines.any((line) => line.contains(words));
+  /// What one folded line holds as points of its own, which a screen reader hears with it as well.
+  Iterable<String> get _points => [
+    for (final one in tester.widgetList<StateLine>(find.byType(StateLine)))
+      for (final caution in one.cautions)
+        for (final said in caution.points) said.replaceAll('\u00A0', ' '),
+  ];
+
+  bool says(String words) => [...lines, ..._points].any((line) => line.contains(words));
 
   /// How many lines contain these words.
   int times(String words) => lines.where((line) => line.contains(words)).length;
