@@ -345,6 +345,53 @@ void main() {
     }
   });
 
+  testWidgets('a version that waits says who wrote it and for which days', (tester) async {
+    final screen = await openEnterprise(
+      tester,
+      page: (auth, filters) => ProcedureScreen(4, auth: auth, filters: filters),
+      center: _oneCompany,
+      answers: {
+        '$_at/procedures/4': _procedure('2026-05-15', {
+          'versions': [
+            _version(3, 'waiting', {
+              'title': 'Take back an order',
+              'from': '2026-06-01',
+              'written_by': 'Another Writer',
+              'decided_by': null,
+              'papers': null,
+            }),
+            _version(2, 'in_force', {'title': 'Take back an order', 'papers': null}),
+          ],
+        }),
+      },
+    );
+    expect(screen.says('Written by Another Writer'), isTrue);
+    expect(screen.says('no last day'), isTrue);
+  });
+
+  testWidgets('a draft can be read beside a day on which nothing held', (tester) async {
+    final screen = await openEnterprise(
+      tester,
+      page: (auth, filters) => ProcedureScreen(4, auth: auth, filters: filters),
+      center: _oneCompany,
+      answers: {
+        '$_at/procedures/4': _procedure('2024-05-15', {
+          'holds': null,
+          'followed': {'is_known': false, 'why': _say('Nothing is in force')},
+          'versions': [
+            _version(1, 'draft', {
+              'title': 'Take back an order',
+              'text': 'Within 3 days.',
+              'papers': null,
+            }),
+          ],
+        }),
+      },
+    );
+    await screen.tap('Version 1');
+    expect(screen.says('Within 3 days.'), isTrue);
+  });
+
   testWidgets('approval is asked for with the state of the draft that was read', (tester) async {
     final screen = await openEnterprise(
       tester,
