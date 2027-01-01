@@ -9,16 +9,14 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/money.dart' show Decimal;
 import '../../l10n/strings.dart';
 import '../../models/json.dart';
-import '../../models/papers.dart' hide Act;
+import '../../models/papers.dart';
 import '../../models/sources.dart' show plainNumber;
 import '../../state/app_state.dart';
-import '../../theme/app_theme.dart';
 import '../kit/kit.dart';
 import 'settings_pieces.dart' show Lamp, Lamps;
 import '../widgets/primitives.dart';
 import '../widgets/states.dart';
 import 'legal/act_sheet.dart';
-import 'legal/paper_pieces.dart';
 
 class AlertRulesScreen extends StatelessWidget {
   const AlertRulesScreen({super.key, required this.auth});
@@ -315,8 +313,9 @@ class _Branch extends CustomPainter {
     final trunk = Paint()
       ..strokeWidth = 2
       ..color = dead;
-    if (!isLast)
+    if (!isLast) {
       canvas.drawLine(Offset(x(stem), level), Offset(x(stem), size.height + level), trunk);
+    }
 
     if (isThere) {
       canvas
