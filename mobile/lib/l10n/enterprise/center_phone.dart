@@ -4,6 +4,7 @@ library;
 const Map<String, String> centerPhoneEn = {
   'enterprise.center.phone.howFarBack': 'What it can tell, and how far back',
   'enterprise.center.phone.stepOf': 'Step {n} of {all}',
+  'enterprise.center.phone.nothingStopped': 'Nothing is stopped. Everything reads by its rhythm.',
   'enterprise.center.phone.today': 'Today',
   'enterprise.center.phone.beginAnother': 'Begin another account',
   'enterprise.center.phone.begun': 'Begun, not finished',
@@ -37,6 +38,7 @@ const Map<String, String> centerPhoneEn = {
 const Map<String, String> centerPhoneAr = {
   'enterprise.center.phone.howFarBack': 'ما يقدمه، وإلى أي مدى يعود',
   'enterprise.center.phone.stepOf': 'الخطوة {n} من {all}',
+  'enterprise.center.phone.nothingStopped': 'لا شيء موقوف. كل شيء يُقرأ في موعده.',
   'enterprise.center.phone.today': 'اليوم',
   'enterprise.center.phone.beginAnother': 'ابدأ حساباً آخر',
   'enterprise.center.phone.begun': 'بدأ ربطه ولم يكتمل',

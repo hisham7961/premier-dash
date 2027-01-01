@@ -218,7 +218,9 @@ void main() {
     expect(page.says('600.000 KWD at 5% by the example.'), isTrue);
     expect(page.says('12 records read.'), isTrue);
 
+    expect(page.says('Example taxes'), isTrue, reason: 'folded, it names what lies in it');
     await press(tester, row('Rules behind it'));
+    expect(page.says('Example taxes, version 2026.01'), isTrue, reason: '${page.lines}');
     expect(page.says('Tax on sales (example)'), isTrue);
     await press(tester, find.text('How these figures are worked out'));
     expect(page.says('Each line is rounded once, at the end, to 3 places.'), isTrue);

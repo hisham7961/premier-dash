@@ -150,7 +150,10 @@ class StopsScreen extends StatelessWidget {
           spacing: Space.three,
           children: [
             if (isNothing)
-              Text(centerSay(strings, 'stops.nothing'), style: FigureSize.head.words(context)),
+              Text(
+                centerSay(strings, 'phone.nothingStopped'),
+                style: FigureSize.head.words(context),
+              ),
             if (accounts.isEmpty)
               Text(centerSay(strings, 'stops.noAccounts'))
             else ...[

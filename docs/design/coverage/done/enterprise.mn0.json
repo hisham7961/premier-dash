@@ -2,26 +2,21 @@
   "phone:AlertScreen": {
     "rethought": {
       "by": "mn0",
-      "on": "2026-12-31",
+      "on": "2027-01-01",
       "question": "What is this matter, how long has it stood, and who has it?",
       "leads": "The matter in its own words over what it is worth, or over the days it has stood where nobody can say so; with a day it is due, that day on a line against today. Who has it grips into it on lime with what may be done",
-      "why": "Nine rows of label and value became one black piece and one of lime: taking, putting off, bringing back and closing stand in sight under the name they change and no longer behind a word for acts; where it cannot be taken here the way to where it is kept is the act. Whoever saw it says only what the head does not say, with the moment at the end of the line, so that the same sentence stands once and not three times. Why it stands where it does and the score it comes from are one piece, with the way to the weights at its foot"
+      "why": "Nine rows of label and value became one black piece and one of lime: taking, putting off, bringing back and closing stand in sight under the name they change and no longer behind a word for acts; where it cannot be taken here the way to where it is kept is the act. Whoever saw it says only what the head does not say, with the moment at the end of the line, so that the same sentence stands once and not three times. Why it stands where it does and the score it comes from are one piece, with the way to the weights at its foot One that is put off says until when beside its state, where the one day lay in the row of who saw it."
     },
     "seen": {
       "by": "mn0",
-      "on": "2026-12-31"
+      "on": "2027-01-01"
     },
     "exceptions": [
       {
         "what": "old clothes",
         "why": "The matter is told in a sentence and the figure of its days stands under that sentence: without the words nobody knows what the days are of"
       }
-    ],
-    "judged": {
-      "by": "judge-mn0",
-      "on": "2027-01-01",
-      "words": "Incident 43 in Arabic light and English dark beside the old one: nine label rows became its words over 61 days, and nobody yet stands on lime with taking, putting off and closing all in sight."
-    }
+    ]
   },
   "phone:AreaScreen": {
     "rethought": {
@@ -98,17 +93,18 @@
   "phone:EnterprisePage": {
     "rethought": {
       "by": "mn0",
-      "on": "2026-12-31",
+      "on": "2027-01-01",
       "question": "Which page of the centre am I on, and of which company?",
       "leads": "the page of the area itself, one row under its choices",
       "why": "The frame gives every page of an area two columns from 780, and the choice of which page is read stands before the company, since it is chosen far more often."
     },
     "seen": {
       "by": "mn0",
-      "on": "2026-12-31"
+      "on": "2027-01-01"
     },
     "with": {
-      "phonepart:EnterpriseNav": "one press names all areas, each with what it is for; it is unchanged and holds the sentence the pages no longer begin with"
+      "phonepart:EnterpriseNav": "one press names all areas, each with what it is for; it is unchanged and holds the sentence the pages no longer begin with",
+      "phonepart:Notice": "Where somebody stopped the work of the company one piece under its name says so and that what was read stays; otherwise nothing stands there. Seen in both languages with the state given by hand."
     },
     "judged": {
       "by": "judge-mn0",
@@ -207,14 +203,14 @@
   "phone:QuestionScreen": {
     "rethought": {
       "by": "mn0",
-      "on": "2026-12-31",
+      "on": "2027-01-01",
       "question": "What would be left if I changed this price, this budget or these days?",
       "leads": "Before a try the first thing the question is about, its value now and the box for another; or its accounts, suppliers and what each spends as bars. After it the figure that decides, between its cases",
-      "why": "Fifteen boxes one under another with a paragraph under each became rows with the box at the end of the line; where the values come from is one line at the foot; what nobody has to say is folded and named; accounts and suppliers open one by one; the answer takes the place of the question at the head, and what was tried stays under it to be changed again; Try it stays under the thumb"
+      "why": "Fifteen boxes one under another with a paragraph under each became rows with the box at the end of the line; where the values come from is one line at the foot; what nobody has to say is folded and named; accounts and suppliers open one by one; the answer takes the place of the question at the head, and what was tried stays under it to be changed again; Try it stays under the thumb; six levers are in sight before an answer and the others folded by name; why no answer came stands over the question, in sight after the press"
     },
     "seen": {
       "by": "mn0",
-      "on": "2026-12-31"
+      "on": "2027-01-01"
     },
     "with": {
       "phonesheet:QuestionScreen._keep": "Asks for a name, what it is for and whether others may see it; opened by Keep it on the answer, which goes as soon as a value is changed",
@@ -231,32 +227,22 @@
         "words": "The unit stands in the empty box and after the digits once there are some; a minus only where a value may fall",
         "looked": "seen on the lead and in the rows"
       }
-    },
-    "judged": {
-      "by": "judge-mn0",
-      "on": "2027-01-01",
-      "words": "Supplier and quantity: the suppliers as bars by pieces ordered, the boxes at the end of their lines with what holds now, freight that is unknown said at its field, Try it under the thumb."
     }
   },
   "phone:ThingScreen": {
     "rethought": {
       "by": "mn0",
-      "on": "2026-12-31",
+      "on": "2027-01-01",
       "question": "Which records are counted as this one, and does each of them belong?",
       "leads": "The name with the number of its records, and every record on a strand that runs into it",
-      "why": "Each record was a block of rows with a grey word for how sure it is. How sure all of them are is said once under the name, a record opens what it says of itself, a tick beside it takes it out in the same piece. A question that is still open is answered on lime right under it, the decisions follow with the way back under each."
+      "why": "Each record was a block of rows with a grey word for how sure it is. How sure all of them are is said once under the name, a record opens what it says of itself, a tick beside it takes it out in the same piece. A question that is still open is answered on lime right under it, the decisions follow with the way back under each. One that went into another has no count any more and no word that nobody joined it: it says what became of it on lime, and the press there opens the other one."
     },
     "seen": {
       "by": "mn0",
-      "on": "2026-12-31"
+      "on": "2027-01-01"
     },
     "with": {
       "phonepart:Strand": "The line from a record into the thing it is part of, broken where that is not certain"
-    },
-    "judged": {
-      "by": "judge-mn0",
-      "on": "2027-01-01",
-      "words": "Seven records run on one strand into the sanitiser; a tick takes one out where it stands, the decisions grip in under them. Two and a half records filled this window before."
     }
   },
   "phone:ViewPage": {

@@ -81,14 +81,18 @@ class TaxWorkingScreen extends StatelessWidget {
       ...workingParts(context, working),
       if (rules.isNotEmpty) Aside(RulesBehind(rules)),
       Aside(
-        RowPanel(
-          foot: SmallWords([keptBy(context, kept), said('keptSubtitle')]),
-          children: [
-            Pairs([
-              (said('entity'), named(entity)),
-              (strings('legal.filing.books'), named(company ?? entity)),
-            ]),
-          ],
+        Tile(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: Space.three,
+            children: [
+              Pairs([
+                (said('entity'), named(entity)),
+                (strings('legal.filing.books'), named(company ?? entity)),
+              ]),
+              SmallWords([keptBy(context, kept), said('keptSubtitle')]),
+            ],
+          ),
         ),
       ),
     ];

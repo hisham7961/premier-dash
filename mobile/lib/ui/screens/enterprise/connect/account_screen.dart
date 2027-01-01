@@ -279,7 +279,7 @@ class _AccountScreenState extends State<AccountScreen> {
             if (!isBeginning)
               WhatPasses(
                 evidence,
-                from: namedOf(strings, account['provider']),
+                from: inParts(context, namedOf(strings, account['provider'])),
                 to: readFor.isEmpty ? '' : together(strings, readFor.values.toList()),
               )
             else if (steps.isNotEmpty)

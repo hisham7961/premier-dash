@@ -6,7 +6,9 @@
 
 **Stands as well** (second part): ClosingPeopleScreen (`closing_people_screen.dart`, the drawings `Signers` and `PartsHeld` in `kit/draw/people.dart`), ClosingFindingScreen, OwnFindingScreen and ClosingCleanChecksScreen (`closing_finding_screen.dart`, their shared parts `FoundLead`, `FoundRecords`, `HowChecked`, `CountInWords` in `closing_found.dart`).
 
-**Untouched:** AuditScreen, AuditPage, AuditYearScreen, AuditCheckScreen, AuditComparisonScreen, AuditDutiesScreen, AuditFindingScreen, AuditRecordPage. AuditPage is the bare frame in `audit_pieces.dart` (a head and `SectionedPage`) of the pages opened from the audit, so it is thought anew with them and has no room for a wide window yet.
+**Stands as well** (third part): AuditScreen, its first view (`audit_screen.dart`, `FoundChecks` and `AuditOutcomes` in `audit_pieces.dart`, the drawing `CheckSkyline` in `kit/draw/checks.dart`) and the same view of a company with books of its own (`OwnChecks` in `own_books.dart`). Its other two views are as they were and belong to the pages behind them: `AuditYears` (`audit_year_screen.dart`), `AuditComparisons` and `DutyYears`. Seen: books on Odoo in both languages and grounds, 360 with 1.5, a tablet; own books with nothing booked; the two sheets. Not seen, only held by tests: a run under way, never looked at, several companies, own books in which something was found.
+
+**Untouched:** AuditPage (it stands on `PlainPage` now and takes `hasSides`, nothing more), AuditYearScreen, AuditCheckScreen, AuditComparisonScreen, AuditDutiesScreen, AuditFindingScreen, AuditRecordPage. AuditPage is the frame of the pages opened from the audit, so it is thought anew with them.
 
 **To be seen, or to get a reason, when the proof answers**
 - The line of a permission for a time (`CompanyGrantRow`) also stands on `person_permissions_screen.dart`, which was not looked at after it changed. "Counts now" is no longer said there: the lane shows it. That wants a reason on both pages.
@@ -20,6 +22,8 @@
 - What one person did on one day is said once over the rows.
 
 - Giving a part of the closing is on lime only where somebody can be given the approval of a company that has too few (`_mayBeGiven`); for a company not on Odoo it stands in "Given for a time".
+- The outcome of a set of checks is a `CheckSkyline`: coral, amber, sky by how grave, teal found nothing, hatched could not be made. `columnsOf` makes its columns; an opened year can take the same with `standing: false`.
+- What should not wait is coral, not lime: nothing is decided on that page.
 - A finding of the checks: the amount over a dot for every record read, amber for those found; what is to be done grips into it. `closing_found.dart` is meant for the findings of the audit as well.
 
 **How to look:** `/legal/closing`, `/legal/closing/7` (an act waits), `/2` (held by eight things), `/1` (approved, and changed since), `?view=figures|documents|signing|history`. A name of a class is used once in the whole app: `BookShelf` is the skills' own.

@@ -108,14 +108,20 @@ class _Everybody extends StatelessWidget {
     final strings = Strings.of(context);
     final companies = rowsOf(data['companies']);
     if (companies.isEmpty) {
-      return Padding(
-        padding: const EdgeInsets.symmetric(vertical: Space.five),
-        child: StateBlock(
-          state: LoadState.empty,
-          title: view.isEmpty ? strings('legal.applies.noCompany') : null,
-          body: strings(view.isEmpty ? 'legal.applies.noCompanyBody' : 'legal.view.nothing'),
-        ),
-      );
+      return view.isEmpty
+          ? Tile(
+              rank: Rank.lead,
+              child: Blank(
+                sign: Signs.building,
+                title: strings('legal.applies.noCompany'),
+                body: strings('legal.applies.noCompanyBody'),
+                act: toEntities(context, auth, filters),
+              ),
+            )
+          : Padding(
+              padding: const EdgeInsets.symmetric(vertical: Space.five),
+              child: StateBlock(state: LoadState.empty, body: strings('legal.view.nothing')),
+            );
     }
 
     final never = _of(data, 'companies_never_gone_through');

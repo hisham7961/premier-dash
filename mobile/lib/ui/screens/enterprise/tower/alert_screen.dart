@@ -64,6 +64,7 @@ class _AlertScreenState extends State<AlertScreen> {
     page: 'enterprise.alert',
     auth: auth,
     filters: filters,
+    hasSides: true,
     regions: (context, subject) {
       final repository = TowerRepository(subject.desk);
 
@@ -156,12 +157,16 @@ class _Matter extends StatelessWidget {
       spacing: Space.two,
       children: [
         if (Gripping.isFor(context))
-          Gripping(above: (grip) => _lead(context, grip), below: (grip) => _hand(context, grip))
+          Gripping(
+            above: (grip) => _lead(context, grip),
+            below: (grip) => _hand(context, grip),
+            beneath: [_seen(context), _why(context, strings)],
+          )
         else ...[
           _lead(context, null),
           _hand(context, null),
+          Sides([_seen(context), Aside(_why(context, strings))]),
         ],
-        Sides([_seen(context), Aside(_why(context, strings))]),
       ],
     );
   }
@@ -202,7 +207,7 @@ class _Matter extends StatelessWidget {
                   saidBy(strings, one['severity_said']) ?? '',
                   news: _newsOf(one['severity']),
                 ),
-                NewsMark(saidBy(strings, one['state_said']) ?? ''),
+                NewsMark(_putOffUntil(strings) ?? saidBy(strings, one['state_said']) ?? ''),
               ],
             ),
             // Half a line is said large, a whole sentence is read.
@@ -214,6 +219,7 @@ class _Matter extends StatelessWidget {
             if (worth != null || days != null)
               Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: Space.one,
                 children: [
                   Text(
                     worth != null ? t('worth') : '${t('since')} ${dayIn(strings, since)}',
@@ -324,6 +330,17 @@ class _Matter extends StatelessWidget {
     );
   }
 
+  /// Until when it lies, where it is put off and everybody who told it says the same day.
+  String? _putOffUntil(Strings strings) {
+    if (one['state'] != 'put_off') return null;
+    final days = {for (final its in rowsOf(one['told'])) its['until'] as String?};
+
+    return days.length == 1 && days.single != null ? _until(strings, days.single) : null;
+  }
+
+  String _until(Strings strings, Object? day) =>
+      '${_t(strings, 'putOffUntil')} ${dayIn(strings, '$day')}';
+
   /// All of them tell the same matter, so each says only what it says otherwise: a graver or a lighter word, or more.
   Widget _seen(BuildContext context) {
     final strings = Strings.of(context);
@@ -336,7 +353,7 @@ class _Matter extends StatelessWidget {
       final until = its['until'];
       final own = [
         for (final said in [its['title'], its['says']]) ?_besides(saidBy(strings, said), known),
-        if (until != null) '${_t(strings, 'putOffUntil')} ${dayIn(strings, until)}',
+        if (until != null && _putOffUntil(strings) == null) _until(strings, until),
       ];
       final open = opens(its['link'] as String?);
       final read = its['as_of'];
