@@ -682,7 +682,7 @@ Counts of everything are in `web.md`.
 | | `phonesheet:strategy.phone.rivals.price`, `phonesheet:phone.choose`, `phonesheet:differences` | sheet | in it | |
 | r···j | `phone:RivalScreen` | screen | screens/strategy/rivals/rival_screens.dart | empty |
 | r···j | `phone:RivalItemScreen` | screen | screens/strategy/rivals/rival_screens.dart | empty, refused |
-| r···j | `phone:RivalsScreen` | screen | screens/strategy/rivals/rivals_screen.dart | empty, refused |
+| r···j | `phone:RivalsScreen` | screen | screens/strategy/rivals/rivals_screen.dart | empty |
 | | `phonepart:LatelyChanged`*, `phonepart:PlaceMark`* | part | in it | |
 | r···j | `phone:StrategySettingsScreen` | screen | screens/strategy/settings_screen.dart | empty |
 | r···j | `phone:strategy/spend/BudgetScreen` | screen | screens/strategy/spend/budget_screen.dart | empty, waiting |

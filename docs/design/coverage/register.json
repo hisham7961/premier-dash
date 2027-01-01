@@ -3913,7 +3913,7 @@
 {"id":"phone:strategy/rivals/CompareScreen","kind":"screen","name":"strategy/rivals/CompareScreen","file":"screens/strategy/rivals/compare_screen.dart","center":"strategy","states":["empty","refused"],"on":["strategy/rivals/CompareScreen"]},
 {"id":"phone:RivalScreen","kind":"screen","name":"RivalScreen","file":"screens/strategy/rivals/rival_screens.dart","center":"strategy","states":["empty"],"on":["RivalScreen"]},
 {"id":"phone:RivalItemScreen","kind":"screen","name":"RivalItemScreen","file":"screens/strategy/rivals/rival_screens.dart","center":"strategy","states":["empty","refused"],"on":["RivalItemScreen"]},
-{"id":"phone:RivalsScreen","kind":"screen","name":"RivalsScreen","file":"screens/strategy/rivals/rivals_screen.dart","center":"strategy","states":["empty","refused"],"on":["RivalsScreen"]},
+{"id":"phone:RivalsScreen","kind":"screen","name":"RivalsScreen","file":"screens/strategy/rivals/rivals_screen.dart","center":"strategy","states":["empty"],"on":["RivalsScreen"]},
 {"id":"phone:StrategySettingsScreen","kind":"screen","name":"StrategySettingsScreen","file":"screens/strategy/settings_screen.dart","center":"strategy","states":["empty"],"on":["StrategySettingsScreen"]},
 {"id":"phone:strategy/spend/BudgetScreen","kind":"screen","name":"strategy/spend/BudgetScreen","file":"screens/strategy/spend/budget_screen.dart","center":"strategy","states":["empty","waiting"],"on":["strategy/spend/BudgetScreen"]},
 {"id":"phone:StrategyPage","kind":"screen","name":"StrategyPage","file":"screens/strategy/strategy_page.dart","center":"strategy","states":["empty","refused"],"on":["StrategyPage"]},
