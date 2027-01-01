@@ -109,7 +109,7 @@
     {
       "page": "^workforce/quality/AdviceScreen$",
       "what": "^(بين مكاتبك|أدوار تحتفظ بها عدة مكاتب كل على حدة وتستخدمها قليلاً\\.|لا يوجد دور مكرر قليل العمل\\.|ما نُفذ|ما جرى بشأن التوصيات، مع ما دعا إليها حينها\\.)$",
-      "why": "With nothing between the offices and nothing carried out these were panels that said none; one sentence stands for them, and each piece has its heading as soon as it has something in it."
+      "why": "With nothing between the offices and nothing carried out these were two panels that said none. The black piece says all of it in one text: nothing speaks for a change, no role is held twice with little work, nothing was carried out yet; each has its own piece and heading as soon as there is something in it."
     },
     {
       "page": "^workforce/quality/ReviewScreen$",
@@ -230,11 +230,6 @@
       "page": "^CostScreen$",
       "what": "^لم يُنفق شيء في هذا الشهر\\.$|^Nothing was spent in this month\\.$",
       "why": "Said once: the black piece at the head says that nothing was spent in the month, and Where it went below it keeps its choice and its file without repeating it."
-    },
-    {
-      "page": "^LoadScreen$",
-      "what": "^09:00 \"أقدمها ينتظر منذ\"$",
-      "why": "The one that has waited longest is told by its day; how long matters in days here, and the work itself says the hour."
     },
     {
       "page": "^LoadScreen$",
@@ -639,6 +634,22 @@
       "page": "^SetScheduleScreen$",
       "what": "^\"هل هذا صحيح؟ [^\"]*\" is \"كل يوم\" now$|^GET /workforce/offices/\\d+/schedules(/fits)?\\?companies\\[\\]=\\d+$",
       "why": "The sentence leads the form and its words are pressed one by one. What fits and what stands is asked by the page of the schedules under the form, and not once more for the form."
+    },
+    {
+      "page": "^MemoryItemScreen$",
+      "what": "^2026-12(-\\d\\d)? \"|^(الاثنين|الثلاثاء|الأربعاء|الخميس|الجمعة|السبت|الأحد)، #|^\"?(\\d{1,2}[,،] |اختيار العام|ديسمبر|الشهر |اختر )",
+      "after": "^لوحظ في$",
+      "why": "The same calendar opens from the day it was seen, in the fold of what can be added later on the same form."
+    },
+    {
+      "page": "^MemoryItemScreen$",
+      "what": "^\"(التبديل إلى الإدخال\" \\(button\\)|درجة الثقة (عالية|متوسطة|منخفضة)\" is \"درجة الثقة\" now)",
+      "why": "How sure it is and the day it was seen are asked in the fold of what can be added later, on the same form with the same choices and the same calendar."
+    },
+    {
+      "page": "^MemoryItemScreen$",
+      "what": "^POST /workforce/offices/\\d+/knowledge/11/corrections\\?companies\\[\\]=\\d+ with ",
+      "why": "Correct saves as before, to the same address: the walk of this release corrected number 16, and number 11 in the release before. A test holds what is sent."
     }
   ]
 }

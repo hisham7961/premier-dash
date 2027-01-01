@@ -16,7 +16,7 @@ import SegmentedTabs from '../../../components/SegmentedTabs.vue';
 import StrategyPage from '../../../components/strategy/StrategyPage.vue';
 import UiButton from '../../../components/UiButton.vue';
 import { dayOf } from '../../../lib/strategy/presence.js';
-import { inLocale } from '../../../lib/bilingual.js';
+import { inLocale, inOneLine } from '../../../lib/bilingual.js';
 import { isolateFigures } from '../../../components/figureText.js';
 import { pointsOf, sentenceOf, sentencesOf } from '../../../lib/strategy/words.js';
 import { useI18n } from '../../../i18n/index.js';
@@ -49,10 +49,16 @@ const placesOf = (part) => (part.key === 'feedback'
 const notes = computed(() => [
     now.value.brand ? word('ofABrand') : now.value.score.value !== null && now.value.trend ? t('strategy.parts.fresh.asOf', { day: dayOf(now.value.trend.points.at(-1)?.on, locale.value) }) : null, word('partsSubtitle'),
 ].filter(Boolean).map((one) => (one.endsWith('.') ? one : `${one}.`)));
-/** What stops it stands first; where nothing does, the part that stands lowest. */
+/** The sites that turn everybody away: what stops the score is an open finding of the gravest kind on one of them. */
+const stopped = computed(() => (places.data.value?.data.sites ?? []).filter((one) => one.worst === 'critical' && (!now.value.brand || one.brand === now.value.brand)));
+/** What stops it stands first, with the sites it is about by their names; where nothing does, the part that stands lowest. */
 const holds = computed(() => {
     const { blockers, parts } = now.value.score;
-    if (blockers?.length > 0) return sentencesOf(blockers, locale.value).map((one, at) => ({ key: at, kind: t('strategy.parts.score.blockers'), title: one, to: '/strategy/presence' }));
+    if (blockers?.length > 0) {
+        const [only, ...others] = stopped.value, to = only && others.length === 0 ? placeOf(only.id).to : '/strategy/presence';
+
+        return sentencesOf(blockers, locale.value).map((one, at) => ({ key: at, kind: t('strategy.parts.score.blockers'), title: one, note: at === 0 ? inOneLine(stopped.value.map(({ host }) => host), locale.value) : null, to }));
+    }
     const lowest = parts.filter(({ value }) => value !== null).sort((one, other) => Number(one.value) - Number(other.value))[0];
 
     return lowest ? [{ key: lowest.key, kind: word('lowest'), title: `${word(`names.${lowest.key}`)}: ${pointsOf(lowest.value, locale.value)}`, note: said(lowest), to: placesOf(lowest)[0]?.to ?? '/strategy/presence' }] : [];
@@ -62,7 +68,7 @@ const holds = computed(() => {
 <template>
   <StrategyPage :title="t('strategy.presence.pages.brandScore')" :subtitle="word('subtitle')">
     <ResourceState :resource="score" :rows="6">
-      <Gripping form="step" :rows="[150, 340]">
+      <Gripping form="step" :rows="[132, 340]">
         <template #lead="{ grips }">
           <ScoreRose :title="word('title')" :period="whose" :score="{ ...now.score, blockers: [] }" :name-of="(key) => word(`names.${key}`)" :notes="notes" :grips="grips" :size="300">
             <template v-if="last" #before><p class="last"><b class="num">{{ pointsOf(last.value, locale) }}</b> <span>{{ isolateFigures(word('lastSays', { day: dayOf(last.on, locale) })) }}</span></p></template>
@@ -93,5 +99,5 @@ const holds = computed(() => {
 .last { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--space-3); margin: 0 0 var(--space-3); font-size: var(--type-3); font-weight: var(--weight-word); line-height: var(--leading-head); }
 .last b { font-size: var(--type-7); font-weight: var(--weight-lead); line-height: var(--leading-tight); }
 .holds { display: grid; gap: var(--space-2); margin: 0; padding: 0; list-style: none; font-size: var(--type-2); line-height: var(--leading-body); }
-.open { justify-self: start; }
+.open { justify-self: start; margin-block-start: var(--space-3); }
 </style>

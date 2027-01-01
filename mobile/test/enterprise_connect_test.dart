@@ -58,6 +58,34 @@ Widget _account(int id, dynamic auth, dynamic filters, [String? part]) =>
     AccountScreen(id, auth: auth, filters: filters, part: part);
 
 void main() {
+  testWidgets(
+    'in large letters a right breaks after a low line alone, and a sentence keeps its own points',
+    (tester) async {
+      Future<String> said(double scale) async {
+        late String words;
+        await tester.pumpWidget(
+          MediaQuery(
+            data: MediaQueryData(textScaler: TextScaler.linear(scale)),
+            child: Builder(
+              builder: (context) {
+                words = inParts(context, 'امنح read_all_orders، من admin.shop.example. ثم 1.5');
+                return const SizedBox.shrink();
+              },
+            ),
+          ),
+        );
+        return words;
+      }
+
+      const may = '\u200e\u200b';
+      expect(await said(1), 'امنح read_all_orders، من admin.shop.example. ثم 1.5');
+      expect(
+        await said(1.5),
+        'امنح read_${may}all_${may}orders، من admin.${may}shop.${may}example. ثم 1.5',
+      );
+    },
+  );
+
   for (final locale in const ['en', 'ar']) {
     for (final brightness in Brightness.values) {
       testWidgets('every state of an account is said in words, in $locale and ${brightness.name}', (

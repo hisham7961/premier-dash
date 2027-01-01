@@ -59,7 +59,11 @@ void main() {
     final lead = page.lines.indexOf('Legal costs spent');
     expect(page.lines[lead + 1], '1,000.000 KWD');
     final steps = tester.widgetList<Bullet>(find.byType(Bullet)).toList();
-    expect([for (final one in steps) (one.from, one.value)], [(0, 1000), (0, 700), (700, 1000)]);
+    // The whole is cut where the parts end, and each of them stands in its place beneath.
+    expect(
+      [for (final one in steps) (one.from, one.value)],
+      [(0, 700), (0, 300), (0, 700), (700, 1000)],
+    );
     expect(page.says('Spent on 19 Dec 2026'), isTrue);
   });
 

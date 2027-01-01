@@ -53,6 +53,7 @@ class _AskScreenState extends State<AskScreen> {
   @override
   Widget build(BuildContext context) => WorkforcePage(
     page: 'workforce.ask',
+    hasSides: true,
     auth: widget.auth,
     filters: widget.filters,
     foot: FootBar(_foot),
