@@ -110,6 +110,7 @@ Json _one([Json over = const {}]) => {
 };
 
 const _labels = {
+  'risks': ('Potential risks', 'المخاطر المحتملة'),
   'foreign_ownership': ('Foreign ownership', 'الملكية الأجنبية'),
   'formation_cost': ('Formation cost', 'تكلفة التأسيس'),
   'dissolution': ('Dissolution', 'التصفية'),
@@ -821,6 +822,62 @@ void main() {
     expect(page.says('These hold under different conditions.'), isFalse);
   });
 
+  testWidgets('what the rules say of each form of company stands beside the answers', (
+    tester,
+  ) async {
+    Json form(String name, String says) => {
+      'name': name,
+      'name_ar': name,
+      'answer': {'code': 'fits', 'en': says, 'ar': says},
+    };
+    final page = await _opened(
+      tester,
+      more: {
+        '$_studies/2/comparison': _comparison({
+          'dimensions': [
+            _row(
+              'foreign_ownership',
+              'eligibility',
+              'permission',
+              _found('foreign_ownership', 'Up to 49%.', {
+                'outcome': 'capped',
+                'for_this_study': {'outcome': 'capped'},
+                'by_form': {
+                  'forms': [form('Example W.L.L.', 'The share you intend is above the limit.')],
+                  'unsettled': <Json>[],
+                },
+              }),
+              // Nobody has answered for the place, and its rules answer for two forms.
+              _cell('foreign_ownership', {
+                'for_this_study': {'outcome': 'unknown'},
+                'by_form': {
+                  'forms': [form('Example FZ', 'The share you intend is within the limit.')],
+                  'unsettled': [
+                    {'title': 'Example rule on branches', 'title_ar': 'قاعدة'},
+                  ],
+                },
+              }),
+            ),
+          ],
+        }),
+      },
+    );
+
+    expect(page.reads(['Foreign ownership', 'Above the limit', 'By form of company']), isTrue);
+    expect(page.says('Kuwait, Example W.L.L.: The share you intend is above the limit.'), isTrue);
+    expect(page.says('Dubai, Example FZ: The share you intend is within the limit.'), isTrue);
+    expect(page.says('Example rule on branches'), isTrue);
+  });
+
+  testWidgets('a comparison that cannot be read leaves the study and its question', (tester) async {
+    final page = await _opened(tester, more: {'$_studies/2/comparison': 500});
+
+    expect(page.says('Reviewed rules are on file for'), isTrue);
+    expect(page.says('Try again'), isTrue);
+    await page.tap('Change the question');
+    expect(page.says('Save'), isTrue);
+  });
+
   testWidgets('costs under different conditions are not set against each other', (tester) async {
     final page = await _opened(tester);
 
@@ -1160,6 +1217,39 @@ void main() {
     expect(page.reads(['2', 'Notice to the creditors', 'Cost not known']), isTrue);
     expect(page.reads(['Critical', 'Licensing', 'Selling before the permit.']), isTrue);
     expect(page.says('Example guide, page 43'), isTrue);
+  });
+
+  testWidgets('a risk says where it holds', (tester) async {
+    final page = await _opened(
+      tester,
+      subject: 'risks',
+      more: {
+        '$_studies/2/comparison': _comparison({
+          'dimensions': [
+            _row(
+              'risks',
+              'risk',
+              'risk_list',
+              _cell('risks'),
+              _found('risks', 'Selling before the permit.', {
+                ..._under('free_zone', 'In a free zone', 'في منطقة حرة'),
+                'risks': [
+                  {
+                    'severity': 'critical',
+                    'category_label': 'Licensing',
+                    'category_label_ar': 'الترخيص',
+                    'statement': 'Selling before the permit.',
+                    'statement_ar': 'البيع قبل التصريح.',
+                  },
+                ],
+              }),
+            ),
+          ],
+        }),
+      },
+    );
+
+    expect(page.reads(['Dubai', 'Critical', 'In a free zone']), isTrue);
   });
 
   // ─── What was found ───
