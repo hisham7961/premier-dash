@@ -276,16 +276,23 @@ class _Missing extends StatelessWidget {
       children: [
         for (final row in open) _question(context, strings, acts, row),
         if (isFolded)
-          FoldRow(
-            name: strings('legal.closing.missing.state.answered'),
-            figureText: isolated(formatsOf(context).count(settled.length)),
-            within: (context) => Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [for (final row in settled) _question(context, strings, acts, row)],
-            ),
-          )
-        else
-          for (final row in settled) _question(context, strings, acts, row),
+          // What nobody needs any more was never answered, and stands under its own name.
+          for (final state in {for (final row in settled) '${row['status']}'})
+            if ([
+                  for (final row in settled)
+                    if ('${row['status']}' == state) row,
+                ]
+                case final alike)
+              FoldRow(
+                name: strings('legal.closing.missing.state.$state'),
+                figureText: isolated(formatsOf(context).count(alike.length)),
+                within: (context) => Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [for (final row in alike) _question(context, strings, acts, row)],
+                ),
+              )
+            else
+              for (final row in settled) _question(context, strings, acts, row),
       ],
     );
   }
