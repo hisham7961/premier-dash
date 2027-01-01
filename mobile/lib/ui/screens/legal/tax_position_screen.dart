@@ -58,7 +58,6 @@ class TaxPositionScreen extends StatelessWidget {
     entity: true,
     period: true,
     hasSides: true,
-    saysNoBooks: saidByAnswer,
     now: now,
     regions: (context, subject) {
       final desk = TaxDesk(auth, filters, subject);

@@ -33,7 +33,7 @@ test('what shows an item is told by its kind and its number', () => {
 
 test('plans that wait, hold and held stand apart, and one that holds says how far it is', async () => {
     const page = await open('plans', { [plans]: { data: [plan(1, { ...waiting, progress: null }), plan(2), plan(3, { state: word('replaced', 'Replaced by a later one'), progress: null, version: 2 })], meta: planMeta } });
-    says(page, 'How far each project is', 'Waits for a second person', 'Lantern', 'Second generation', '50%', 'Second Person', 'No longer in force', 'Replaced by a later one', 'Version 2', 'Open the software work');
+    says(page, 'How far each project is', 'Waits for a second person', 'Lantern', 'Second generation', '50%', 'Second Person', 'No longer in force', 'Replaced by a later one', 'Lantern, version 2', 'Open the software work');
     page.close();
 });
 
@@ -73,7 +73,7 @@ test('whose a cost is and how shared ones are divided is proposed, and ended by 
         [costs]: { data: [rule(1, waiting), rule(2, { kind: word('driver', 'Divided'), about: said('Shared costs: Network'), project: null, grows: null, divided_by: word('named', 'Shares written down'), shares: [{ name: 'Lantern', weight: '2' }, { name: 'Compass', weight: '1' }] })], meta: costMeta },
         [`POST ${costs}`]: ({ body }) => { sent.push(body); return { data: rule(3) }; }, [`POST ${costs}/2/end`]: () => { sent.push('ended'); return { data: rule(2) }; },
     });
-    says(page, 'Costs labelled team = light · Lantern', 'Grows with use', 'Divided by: Shares written down', 'Lantern: 2 · Compass: 1', 'Waits for a second person');
+    says(page, 'Costs labelled team = light, Lantern', 'Grows with use', 'Divided by: Shares written down', 'Lantern: 2, Compass: 1', 'Waits for a second person');
     await page.click('End it: Shared costs: Network');
     await page.click('End it');
     await page.click('Say whose a cost is');

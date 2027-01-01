@@ -64,3 +64,17 @@ Judged: `improvement`, `improvement.new`, `leak`, `price_rules`, `experiments`, 
 - What the runs 52855949301, 52860782310, 52865607375 and 52873173431 name of these pages has its reasons; the way to the audit of selling is back in the empty page of prices.
 - Not looked at: the first day of a house on the real databases for these ten pages.
 - RUN 52958711516: these ten pages after the mends. Not read yet.
+
+Judged as well: `project_plans`, `project_plan`, `budgets`, `budget`, `agreements`, `things_we_need`, `plans`, `plan`, `procedure`, `procedure.new`, `procedure.writing`, with their parts and dialogs (26 lines; `agreement` had its judge before).
+
+- Settled: no dot joins two parts of a line here: what goes on in the sentence is joined by `inOneLine` with `amidLine`, two sentences by a full stop. What nobody can tell of a budget is named under its first figure, not only behind "more". Where all items of a plan stand at the same steps they are said once under them. What is not looked at in `HoldingStairs` steps back in its bar alone.
+- Every word the runs 52951217411, 52942479560 and 52873173431 name as gone from these pages has its reason, or is back (`byPeriodMeans` over the folded table, `goesMeans` under every outlook). RUN 53072767175 holds the seven pages that were mended; not read yet.
+- RUN 52958711516 is read: every line of it has its reason. 53072767175 still waited for a machine when this was written.
+- Not looked at: a reader without rights and an answer that fails on the four pages of plans and budgets, the first day of a house on the real databases.
+
+Judged last: the dialogs `enterprise.terms.changeTitle`, `useBudgetForms.amounts` and `useBudgetForms.after`. No line of dn3 is without words or a judge.
+
+- Settled: a row of a form that says one thing of several asks for the one that is filled (`when` on the boxes of a row). A record whose name the server does not send is told as such, never by its number.
+- Settled: twelve months written by hand say what the year comes to (`tally` of `useDialog`; an empty one takes no room).
+- Settled: an empty page whose reader may not write says what is so for that reader, and offers nothing to do (`noneForYou` of `agreements`).
+- Seen as well: the real databases of the first day (off, and on and empty) for agreements, budgets, things, plans, project plans, procedure.new, costs, prices, experiments and supply; readers without the right; an answer that fails, is refused or is slow on `agreement`. To look at a draft of a term: `look.mjs` with `trm.mjs?draft|read|broken|refused|slow` on `/enterprise/agreements/6?entity=1`.

@@ -20,7 +20,9 @@ import StateBlock from '../../../components/StateBlock.vue';
 import Tile from '../../../components/layout/Tile.vue';
 import UiButton from '../../../components/UiButton.vue';
 import WithoutPlan from '../../../components/enterprise/tech/WithoutPlan.vue';
+import { amidLine, inOneLine } from '../../../lib/bilingual.js';
 import { formatNumber } from '../../../lib/format.js';
+import { isAvailable, isRange } from '../../../lib/metric.js';
 import { onSignal } from '../../../lib/signal.js';
 import { shownBy, useTechnologyWords } from '../../../lib/enterprise/technology.js';
 import { theUsual } from '../../../lib/sameForAll.js';
@@ -42,8 +44,9 @@ const pageOf = (one) => ({ path: `/enterprise/technology/plans/${one.id}`, query
 const holds = computed(() => all.value.filter((one) => standing(one) === 'holds'));
 const asked = computed(() => all.value.filter((one) => standing(one) === 'proposed'));
 const isPlannedIn = (plans) => (id) => plans.some(({ project }) => project.id === id);
-/** The plans that hold, then those that wait for a project which has none yet. */
-const lanes = computed(() => [...holds.value, ...asked.value.filter(({ project }) => !isPlannedIn(holds.value)(project.id))].map((one) => ({
+const isTold = ({ progress }) => isAvailable(progress) || isRange(progress);
+/** The plans that hold, those first of which something is told, then those that wait for a project which has none yet. */
+const lanes = computed(() => [...holds.value.filter(isTold), ...holds.value.filter((one) => !isTold(one)), ...asked.value.filter(({ project }) => !isPlannedIn(holds.value)(project.id))].map((one) => ({
     key: one.id, name: one.project.name ?? one.name, plan: one.name, to: pageOf(one), progress: one.progress, waits: standing(one) === 'proposed' ? say(one.state.title) : null,
 })));
 /** Nothing is said of how far these are. */
@@ -62,10 +65,12 @@ const notes = computed(() => {
 
     return [found ? t('enterprise.ground.usualRow', { label: word('state'), value: say(found.state.title) }) : null];
 });
+/** What is told of one, on one line: what follows its project goes on in its sentence. */
+const onLine = ([first, ...rest]) => inOneLine([first, ...rest.map((part) => (first ? amidLine(part) : part))], locale.value);
 const lines = computed(() => shown.value.map((one) => ({
     key: one.id, one, name: one.name, to: pageOf(one), quote: one.why, state: one.state.value === usual.value ? null : say(one.state.title), tone: toneOf(one),
     about: [
-        [one.project.name, one.version > 1 ? word('version', { n: one.version }) : null, one.since ? word('sinceDay', { day: day(one.since) }) : null, one.until ? word('untilDay', { day: day(one.until) }) : null].filter(Boolean).join(' · '),
+        onLine([one.project.name, one.version > 1 ? word('version', { n: one.version }) : null, one.since ? word('sinceDay', { day: day(one.since) }) : null, one.until ? word('untilDay', { day: day(one.until) }) : null]),
         signed(one),
     ],
 })));

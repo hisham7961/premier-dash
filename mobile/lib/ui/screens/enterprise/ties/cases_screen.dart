@@ -39,6 +39,7 @@ class _CasesScreenState extends State<CasesScreen> {
   /// The first page of every case, for the piece that leads: what the list is narrowed to changes only the list.
   List<Json> _rows = const [];
   bool _isNarrowed = false;
+  String? _state;
 
   @override
   Widget build(BuildContext context) => EnterprisePage(
@@ -131,6 +132,7 @@ class _CasesScreenState extends State<CasesScreen> {
                   setState(() {
                     _meta = mapOf(answer['meta']);
                     _isNarrowed = narrowed.keys.any((key) => key != 'sort');
+                    _state = narrowed['state'];
                     if (!_isNarrowed && page == 1) _rows = rowsOf(answer['data']);
                   });
                 }
@@ -138,12 +140,43 @@ class _CasesScreenState extends State<CasesScreen> {
                 return answer;
               },
               none: (_, {required isNarrowed}) => t(isNarrowed ? 'noneFits' : 'noCases'),
+              // With nothing open there is nothing to narrow: what was closed is one press away, each kind by its name.
+              firstStep: (_) => Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                spacing: Space.two,
+                children: [
+                  if (mayDecide)
+                    ActBar(
+                      others: [pressAct(t('look'), send: money.look, done: t('looking'))],
+                    ),
+                  for (final one in rowsOf(_meta['states']))
+                    if (const ['settled', 'accepted'].contains(one['key']))
+                      if (enterpriseLink(
+                            context,
+                            '/enterprise/cases?entity=$entity&state=${one['key']}',
+                            auth: widget.auth,
+                            filters: widget.filters,
+                          )
+                          case final go?)
+                        WordLink.on('${t('state')}: ${titleIn(strings, one)}', onPressed: go),
+                ],
+              ),
               // What holds for every row of the register, and what the page is for, stand over the rows and
               // open on a press: they were a paragraph above the figures a reader came to read.
-              notes: (_) => [t('subtitle'), t('order')],
+              notes: (answer) => [
+                if (_isNarrowed || rowsOf(answer['data']).isNotEmpty) ...[
+                  t('subtitle'),
+                  t('order'),
+                ],
+              ],
               row: (one) => hasLead && !_isNarrowed && one['id'] == first?['id']
                   ? const SizedBox.shrink()
-                  : CaseTile(one, usual: usual, onTap: opens('/enterprise/cases/${one['id']}')),
+                  : CaseTile(
+                      one,
+                      usual: usual,
+                      chosen: _state,
+                      onTap: opens('/enterprise/cases/${one['id']}'),
+                    ),
             ),
           ),
           // Where the register leads on. A row that opens a page is a row, not a button in a line of its own.

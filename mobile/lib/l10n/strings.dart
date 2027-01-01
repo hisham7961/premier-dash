@@ -3552,6 +3552,7 @@ const Map<String, String> _en = {
   'legal.guardrail.moreRecordsOne': '1 more record was read.',
   'legal.guardrail.answerTitle': 'Answer this operation',
   'legal.guardrail.answerAsk': 'What should happen',
+  'legal.guardrail.answerBeyond': 'Beyond this one time',
   'legal.guardrail.answers.none.act': 'Choose an answer',
   'legal.guardrail.answers.release.name': 'Let it go ahead once',
   'legal.guardrail.answers.release.does':
@@ -19481,6 +19482,7 @@ const Map<String, String> _ar = {
   'legal.guardrail.moreRecordsFew': 'وقُرئت {n} سجلات أخرى.',
   'legal.guardrail.answerTitle': 'الرد على هذه العملية',
   'legal.guardrail.answerAsk': 'ما الذي ينبغي أن يحدث',
+  'legal.guardrail.answerBeyond': 'ما يتجاوز هذه المرة',
   'legal.guardrail.answers.none.act': 'اختر رداً',
   'legal.guardrail.answers.release.name': 'السماح بها مرة واحدة',
   'legal.guardrail.answers.release.does':
@@ -28704,6 +28706,7 @@ const Map<String, String> _ar = {
   'quality.touchesTwo': 'تؤثر في رقمين',
   'quality.touchesFew': 'تؤثر في {n} أرقام',
   'quality.touchesMany': 'تؤثر في {n} رقماً',
+  'quality.touchesZero': 'لا تؤثر في أي رقم',
   'quality.touchesNone': 'ولا رقم يعتمد عليها',
   'quality.together.which': 'أيها',
   'quality.together.any': '{n} نتيجة',

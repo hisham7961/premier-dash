@@ -24,12 +24,24 @@ import '../enterprise_page.dart';
 import 'plan_parts.dart';
 import 'where_it_goes.dart';
 
-class BudgetScreen extends StatelessWidget {
+class BudgetScreen extends StatefulWidget {
   const BudgetScreen(this.version, {super.key, required this.auth, required this.filters});
 
   final int version;
   final AuthController auth;
   final FiltersController filters;
+
+  @override
+  State<BudgetScreen> createState() => _BudgetScreenState();
+}
+
+class _BudgetScreenState extends State<BudgetScreen> {
+  /// Where it goes, once the piece that leads has it: what is left of it stands further down. Where it did not come, that piece says so.
+  Json? _goes;
+
+  int get version => widget.version;
+  AuthController get auth => widget.auth;
+  FiltersController get filters => widget.filters;
 
   @override
   Widget build(BuildContext context) => EnterprisePage(
@@ -73,9 +85,6 @@ class BudgetScreen extends StatelessWidget {
           )
         : null;
 
-    // Both of its parts read one answer.
-    Future<Json>? goes;
-
     Widget lead(Cuts? grip) => Tile(
       title: titledPlan(strings, one),
       about:
@@ -92,7 +101,12 @@ class BudgetScreen extends StatelessWidget {
                 key: const ValueKey('goes'),
                 called: t('goes'),
                 rows: 6,
-                load: () => goes = its.goesTo(version),
+                load: () async {
+                  final answer = await its.goesTo(version);
+                  if (mounted) setState(() => _goes = answer);
+
+                  return answer;
+                },
                 builder: (context, goes) => WhereItGoes(
                   one,
                   goes,
@@ -121,42 +135,40 @@ class BudgetScreen extends StatelessWidget {
           children: [lead(null), beside(context, null)],
         ),
       if (state == 'approved')
-        AsyncSection<Json>(
-          key: const ValueKey('made of'),
-          title: t('goes'),
-          load: () => goes ?? its.goesTo(version),
-          builder: (context, goes) {
-            Widget drawn(Json block) => ViewScope(
-              auth: auth,
-              filters: filters,
-              companies: const [],
-              child: ViewBlockCard(ViewBlock.from(block)),
-            );
+        if (_goes case final goes?)
+          Builder(
+            builder: (context) {
+              Widget drawn(Json block) => ViewScope(
+                auth: auth,
+                filters: filters,
+                companies: const [],
+                child: ViewBlockCard(ViewBlock.from(block)),
+              );
 
-            return Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              spacing: Space.two,
-              children: [
-                for (final block in rowsOf(mapOf(goes['data'])['blocks']))
-                  if (block['key'] == 'periods')
-                    // Its course is drawn above: what is left is the least and the most of each period, and how that was worked out.
-                    Tile(
-                      child: FoldRow(
-                        name: inWords(strings, block['title']),
-                        about: [
-                          for (final column in rowsOf(block['columns']))
-                            if (const {'lowest', 'highest', 'told'}.contains(column['key']))
-                              inWords(strings, column['title']),
-                        ].join(strings.isArabic ? '، ' : ', '),
-                        within: (context) => drawn({...block, 'title': null}),
-                      ),
-                    )
-                  else if (!WhereItGoes.drawn.contains(block['key']))
-                    drawn(block),
-              ],
-            );
-          },
-        ),
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: Space.two,
+                children: [
+                  for (final block in rowsOf(mapOf(goes['data'])['blocks']))
+                    if (block['key'] == 'periods')
+                      // Its course is drawn above: what is left is the least and the most of each period, and how that was worked out.
+                      Tile(
+                        child: FoldRow(
+                          name: inWords(strings, block['title']),
+                          about: [
+                            for (final column in rowsOf(block['columns']))
+                              if (const {'lowest', 'highest', 'told'}.contains(column['key']))
+                                inWords(strings, column['title']),
+                          ].join(strings.isArabic ? '، ' : ', '),
+                          within: (context) => drawn({...block, 'title': null}),
+                        ),
+                      )
+                    else if (!WhereItGoes.drawn.contains(block['key']))
+                      drawn(block),
+                ],
+              );
+            },
+          ),
       if (waits) _says(context, one, null, null),
       _versions(context, one, versions, entity),
     ]);
