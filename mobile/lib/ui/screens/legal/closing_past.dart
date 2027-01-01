@@ -6,16 +6,15 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../l10n/strings.dart';
 import '../../../models/closing.dart';
-import '../../../models/compliance.dart' show Signal;
 import '../../../models/json.dart';
 import '../../../models/papers.dart';
-import '../../../theme/app_theme.dart';
+import '../../kit/kit.dart';
 import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
 import 'act_sheet.dart';
 import 'closing_acts.dart';
-import 'compliance_pieces.dart' show FirstFew, StateChip;
-import 'market_pieces.dart' show NothingYet, RecordRow, Rights;
+import 'compliance_pieces.dart' show FirstFew;
+import 'market_pieces.dart' show NothingYet, Rights;
 import 'paper_pieces.dart';
 import 'record_trail.dart';
 
@@ -70,53 +69,59 @@ class _Versions extends StatelessWidget {
     String said(String key, [Json? args]) => strings('legal.closing.versions.$key', args);
     String day(Object? on) => isolated(formatsOf(context).date('${on ?? ''}'));
 
-    Widget version(Json row) {
+    Widget version(int at, Json row) {
       final number = idOf(row['number']);
       final ended = mapOrNull(row['ended']);
       final prepared = listOf(row['prepared_by']);
 
-      return RecordRow(
-        title: _versionName(context, number),
-        end: StateChip(
+      return FoldRow(
+        name: _versionName(context, number),
+        // The latest stands open: the others are asked for.
+        isOpen: at == 0,
+        state: NewsMark(
           said(row['in_force'] == true ? 'stands' : 'ended'),
-          row['in_force'] == true ? Signal.positive : Signal.none,
+          news: row['in_force'] == true ? News.good : News.calm,
         ),
-        lines: [
+        about: [
           said('signed', {
             'names': someOf(strings, [for (final who in rowsOf(row['approved_by'])) who['name']]),
             'date': day(row['approved_at']),
           }),
-          if (row['reviewed_by'] case final who?) said('reviewed', {'name': named(who)}),
-          if (prepared.isNotEmpty) said('prepared', {'names': someOf(strings, prepared)}),
           if (ended != null)
             said('endedOn', {
               'date': day(ended['at']),
               'how': inLanguage(strings, ended['en'], ended['ar']) ?? '',
             }),
-        ],
-        children: [
-          if (ended?['note'] case final note? when '$note'.trim().isNotEmpty) QuoteText('$note'),
-          FoldedPart(
-            title: said('signedOn'),
-            inset: 0,
-            children: [
-              // Asked for once somebody opens it.
-              AsyncSection<Json>(
-                rows: 2,
-                load: () => desk.closing.version(idOf(one['id']), number),
-                builder: (context, kept) => _SignedOn(kept),
+        ].join('\n'),
+        within: (context) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: Space.two,
+          children: [
+            if (ended?['note'] case final note? when '$note'.trim().isNotEmpty) QuoteText('$note'),
+            if (row['reviewed_by'] != null || prepared.isNotEmpty)
+              ProseText(
+                [
+                  if (row['reviewed_by'] case final who?) said('reviewed', {'name': named(who)}),
+                  if (prepared.isNotEmpty) said('prepared', {'names': someOf(strings, prepared)}),
+                ].join('\n'),
+                style: context.type.bodySmall,
               ),
-            ],
-          ),
-          if (mayPack) ActRow([acts.packVersion(number, _versionName(context, number))]),
-        ],
+            Text(said('signedOn'), style: context.type.titleSmall),
+            AsyncSection<Json>(
+              rows: 2,
+              load: () => desk.closing.version(idOf(one['id']), number),
+              builder: (context, kept) => _SignedOn(kept),
+            ),
+            if (mayPack) ActRow([acts.packVersion(number, _versionName(context, number))]),
+          ],
+        ),
       );
     }
 
-    return Panel(
+    return RowPanel(
       title: said('title'),
-      note: said('note'),
-      rows: [for (final row in versions) version(row)],
+      about: said('note'),
+      children: [for (final (at, row) in versions.indexed) version(at, row)],
     );
   }
 }

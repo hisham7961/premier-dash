@@ -8,6 +8,7 @@ library;
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:premier_dashboard/l10n/strings.dart' show Strings;
 import 'package:premier_dashboard/models/papers.dart' show amidLine;
 import 'package:premier_dashboard/models/records.dart' show Company;
 import 'package:premier_dashboard/state/app_state.dart' show FiltersController;
@@ -129,6 +130,38 @@ void main() {
     expect(copied(), link);
     await page.tap(en('app.close'));
     expect(find.text(link), findsNothing);
+  });
+
+  testWidgets('each engagement says its first and its last day, and one ended early who ended it', (
+    tester,
+  ) async {
+    Json held(int id, String from, String until, String state, [Json over = const {}]) =>
+        engagement({
+          'id': id,
+          'from': from,
+          'until': until,
+          'state': state,
+          'state_label': named(state, state),
+          ...over,
+        });
+    final page = await _advisers(
+      tester,
+      people: [adviser()],
+      engaged: [
+        held(4, '2026-12-13', '2037-01-09', 'standing'),
+        held(5, '2037-02-01', '2037-04-07', 'not_begun'),
+        held(6, '2026-10-19', '2037-02-26', 'revoked', {
+          'ended_at': '2026-12-10T10:00:00Z',
+          'ended_by': 'Huda Example',
+        }),
+      ],
+    );
+
+    expect(page.says('13 Dec 2026 – 9 Jan 2037'), isTrue);
+    expect(page.says('1 Feb 2037 – 7 Apr 2037'), isTrue);
+    await page.tap(Strings(const Locale('en')).plural('legal.adviser.overCount', 1));
+    expect(page.says('19 Oct 2026 – 26 Feb 2037'), isTrue);
+    expect(page.says('Huda Example'), isTrue);
   });
 
   testWidgets('engaging somebody says that it opens nothing before a second person agrees', (

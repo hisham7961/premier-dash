@@ -133,6 +133,18 @@ class _Files extends StatelessWidget {
               ],
             ),
           ),
+          // Who may only read is told what such a file is for, and that it changes nothing.
+          null when files.isEmpty && note != null => (grip) => Tile(
+            grip: grip,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: Space.three,
+              children: [
+                BesideGrip(grip, child: Headline(said('list'))),
+                Text(note),
+              ],
+            ),
+          ),
           null => null,
         },
       ),
