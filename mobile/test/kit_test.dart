@@ -268,6 +268,34 @@ void main() {
     expect(tester.getTopLeft(figure).dx, tester.getTopLeft(name).dx);
   });
 
+  testWidgets('what is said under a figure in two lines keeps the side the figure stands on', (
+    tester,
+  ) async {
+    tester.view
+      ..physicalSize = const Size(330, 800)
+      ..devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    const long = 'Estimated, before 1,047,156.025 KWD (22 Sep 2026), as of 21 Dec 2026';
+    await tester.show(
+      host(
+        locale: 'en',
+        const RowPanel(
+          children: [
+            EntryRow(name: 'Operating profit', figureText: '1,854,973.531 KWD', under: long),
+            EntryRow(name: 'Orders', figureText: '71', under: 'Estimated'),
+          ],
+        ),
+      ),
+    );
+    TextAlign? sideOf(String words) => tester
+        .renderObject<RenderParagraph>(
+          find.descendant(of: find.text(words), matching: find.byType(RichText)),
+        )
+        .textAlign;
+    expect(sideOf(long), TextAlign.start);
+    expect(sideOf('Estimated'), TextAlign.end);
+  });
+
   testWidgets('of less than one the places after the point are as large as the figure', (
     tester,
   ) async {

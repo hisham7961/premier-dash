@@ -393,6 +393,49 @@
       "what": "^\"ما يعرفه محلل المبيعات عندنا\" is \"المبيعات\" now$",
       "after": "^جمع منهج",
       "why": "In the window that puts a set together the sets to be known before it are boxes under what may be added, What comes before it, and no longer in the open part. Opened by hand: the box of this set is there and can be ticked"
+    },
+    {
+      "page": "^ResultScreen$",
+      "what": "^POST /workforce/offices/1/orders/17/feedback\\?companies\\[\\]=1 with .*\"verdict\":\"incomplete\"",
+      "why": "The walk sends the window of a verdict once for all results. Pressed by hand on result 11: Incomplete opens the same two boxes, what is missing and the right answer, with Send under them"
+    },
+    {
+      "page": "^ResultScreen$",
+      "what": "^Revenue \\(orders\\): # KWD, as of # \\.$",
+      "under": "^In short$",
+      "why": "The sentence of the short answer stands as a row of the part it belongs to: Revenue (orders), its amount at the end, and the day under the name of the part"
+    },
+    {
+      "page": "^ResultScreen$",
+      "what": "^As of # , A permission for it is missing\\.$",
+      "under": "^Figures$",
+      "why": "What is not known is one piece over the parts: under A permission for it is missing stand the names of the figures and until which days they were asked for"
+    },
+    {
+      "page": "^ResultScreen$",
+      "what": "^Distinct customers, the days before$",
+      "under": "^Figures$",
+      "why": "The value before stands in the row of Distinct customers under the value of now, as Before 34 with its day"
+    },
+    {
+      "page": "^ResultScreen$",
+      "what": "^(4485145\\.402|127833\\.275) KWD \"الداخل KWD\"$",
+      "why": "The same table of the cash by period hangs on two parts of the result; each opens it with one press, and the walk opened one of the two"
+    },
+    {
+      "page": "^ResultScreen$",
+      "what": "^(2026-12-21|2026-12-18) \"سجل حتى تاريخ\"$",
+      "why": "The sources are folded under What it rests on with their number, each with its kind and its day, and stand there once"
+    },
+    {
+      "page": "^ResultScreen$",
+      "what": "^2026-12-25 \"تمت في\"$",
+      "why": "When the review was done stands under Quality, in About this review, which one press opens"
+    },
+    {
+      "page": "^ResultScreen$",
+      "what": "^\"ضغط السيولة في نهاية العام النتيجة 1 نهائية يوسف .*\" is \"موظف ذكاء اصطناعي\" now$",
+      "why": "The whole head was one link to who made the result. Now the line with the face, the name, the post and the day is that link; its face is called AI employee for whoever hears it"
     }
   ],
   "faults": [
