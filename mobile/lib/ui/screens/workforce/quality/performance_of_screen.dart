@@ -173,7 +173,13 @@ class _PerformanceOfScreenState extends State<PerformanceOfScreen> {
       if (versions.length > 1) _Versions(versions, named: versionName),
       _HowCounted(rowsOf(now['measures']), nothing: nothing),
     ];
-    bool isAside(Widget one) => one is _Work || one is _Versions || one.key == _besideKey;
+    final hasBeside = rest.any((one) => one is _Versions || one.key == _besideKey);
+    // How each is counted stands under the work where nothing else does.
+    bool isAside(Widget one) =>
+        one is _Work ||
+        one is _Versions ||
+        one.key == _besideKey ||
+        (one is _HowCounted && !hasBeside);
     final isWide = MediaQuery.sizeOf(context).width >= Sides.window;
 
     return Column(

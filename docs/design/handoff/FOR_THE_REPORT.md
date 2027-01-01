@@ -121,6 +121,7 @@ BoundedProgram.php (حد الذاكرة بـprlimit) · WorkbookClaims.php (تع
 
 ## In the server, named by the judges of 1 January and left alone
 
+- **A wrong figure (waits for the owner's word).** "Beside the rivals" on the page of one of our sites (web and app): the middle of the rivals is worked out wrongly, and from it "better" or "worse than the middle of theirs". Two rivals that both stand at 100 % gave a middle of 307 in a test, and 49 in the invented world. `app/Domain/Strategy/Presence/Sites/SiteState.php`, `besidePeers`: `$values->map(intval(...))` hands the key over as the base of the number. The mend is one line, and with its test it lies ready in `server-mends/beside-the-rivals.patch` (the test fails without it and passes with it). The same words stand at 275 places of the server; all were gone through on 1 January: everywhere else the values are whole numbers already, where the base changes nothing. Found by the judge of `ms2`.
 - Request 447 of the centre of the companies prints a key instead of its words in Arabic (`enterprise_keep.minutes`), where English says "1440 minutes". The dictionaries of both languages have the word (`lasts.minutes`), so the sentence was written down with a key that no dictionary holds.
 - Counted sentences that lack the form of their number: "1 days ago", "394 يوم"; and in Arabic a per cent sign that stands before its figure.
 

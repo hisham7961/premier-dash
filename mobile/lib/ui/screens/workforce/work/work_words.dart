@@ -243,6 +243,7 @@ class ResultRow extends StatelessWidget {
     required this.tap,
     this.isOwn = false,
     this.isTheirs = false,
+    this.isWithin = false,
     this.isOfItsDay = false,
     this.usualState,
   });
@@ -256,6 +257,9 @@ class ResultRow extends StatelessWidget {
 
   /// On the page of whoever made it, so that neither their face nor their name stands in every row.
   final bool isTheirs;
+
+  /// First of a panel that says more under it: its sign begins where the words of the panel begin.
+  final bool isWithin;
 
   /// Under the day it was made on, so that its hour is enough.
   final bool isOfItsDay;
@@ -274,7 +278,7 @@ class ResultRow extends StatelessWidget {
 
     return RowSides(
       // The panel of whoever made it keeps the sides of its rows itself.
-      isTheirs ? 0 : 18,
+      isTheirs || isWithin ? 0 : 18,
       child: FacedRow(
         name: isClosed
             ? workSay(strings, 'results.closed')
