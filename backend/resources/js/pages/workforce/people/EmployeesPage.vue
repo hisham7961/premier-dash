@@ -15,6 +15,7 @@ import OpenableLink from '../../../components/legal/OpenableLink.vue';
 import OpenableName from '../../../components/OpenableName.vue';
 import Register from '../../../components/layout/Register.vue';
 import SearchField from '../../../components/legal/SearchField.vue';
+import StateBlock from '../../../components/StateBlock.vue';
 import StateMark from '../../../components/workforce/shared/StateMark.vue';
 import TablePager from '../../../components/TablePager.vue';
 import TeamPicture from '../../../components/workforce/people/TeamPicture.vue';
@@ -58,6 +59,8 @@ const rows = computed(() => list.rows.value.map((one) => ({ ...one, who: whoOf({
 /** Who is in the office now, where the reader may see it, and of whom something was counted. */
 const team = computed(() => (office.data.value?.data?.figures ?? []).filter(({ being }) => being === 'ai'));
 const counted = computed(() => (fared.data.value?.data?.staff ?? []).filter(({ measures }) => measures.some((one) => measured(one, t, locale.value) !== null)));
+/** What could not be read is named: its column and its picture are missing, and the list of everybody stands all the same. What is closed to the reader is not there. */
+const failed = computed(() => [{ of: office, name: word('inOffice') }, { of: fared, name: word('good') }].filter(({ of }) => of.data.value === null && ['error', 'offline'].includes(of.state.value)));
 const leftOut = computed(() => (fared.data.value?.data?.staff ?? []).reduce((all, one) => all + (one.left_out ?? 0), 0));
 /** What most rows say stands once under them. */
 const isSmall = useNarrow('row');
@@ -88,6 +91,7 @@ function mostOf(read) {
       <TeamPicture :team="team" />
       <template v-if="counted.length > 0" #beside="{ grips }"><FellShort :staff="counted" :left-out="leftOut" :grips="grips" /></template>
     </LeadArea>
+    <StateBlock v-for="{ of, name } in failed" :key="name" :state="of.state.value" :over="name" @retry="of.load()" />
     <Register :label="t('workforce.people.pages.employees')" :noun="t('workforce.people.pages.employees')" :held="list.meta.value?.total ?? null" :opening="isComing || team.length > 0 ? 'line' : 'band'">
       <template #bar>
         <FilterBar>

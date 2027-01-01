@@ -13,6 +13,7 @@ import PageComing from '../../../components/layout/PageComing.vue';
 import ResourceState from '../../../components/ResourceState.vue';
 import SegmentedTabs from '../../../components/SegmentedTabs.vue';
 import TablePager from '../../../components/TablePager.vue';
+import StateBlock from '../../../components/StateBlock.vue';
 import UiButton from '../../../components/UiButton.vue';
 import UiField from '../../../components/UiField.vue';
 import UiSelect from '../../../components/UiSelect.vue';
@@ -157,6 +158,7 @@ const added = (one) => { const before = list.rows.value.find(({ number }) => num
       </div>
     </section>
     <PageComing v-else-if="isComing" state="loading" form="lead" :rows="[620]" />
+    <StateBlock v-if="stands === null && ['error', 'offline'].includes(house.state.value)" :state="house.state.value" :over="t('workforce.arrange.rooms.stands')" @retry="house.load()" />
     <WorkforceRegion v-if="!isOnlyOne && (inForce || house.error.value)" ref="shown" class="shown" :title="word('compare')" :subtitle="both ? null : word('compareHow')">
       <template #actions>
         <div class="pick">

@@ -106,3 +106,17 @@ test('nobody is told that all of the work was good where another measure fell sh
     assert.match(held.read(), /3 pieces of work are left out, because you may not open them/);
     held.page.close();
 });
+
+test('what the page of the employees could not read beside its list is named, and what is closed to the reader is not', async () => {
+    const shut = () => new Response('{"message":"No"}', { status: 403 });
+    const half = await open('/workforce/employees', { ...peopleAnswers(), [`${O}/now`]: fails, [`${O}/performance`]: shut });
+    await half.page.until(() => /Layla/.test(half.read()));
+    assert.match(half.read(), /In the office now.{0,200}try again/i);
+    assert.doesNotMatch(half.read(), /How good it was/);
+    half.page.close();
+    const versions = await open('/workforce/rooms/versions', { ...houseAnswers(), [`${O}/layout`]: fails });
+    await versions.page.until(() => /All versions/.test(versions.read()));
+    assert.match(versions.read(), /The office now.{0,200}try again/i);
+    assert.match(versions.read(), /In force/);
+    versions.page.close();
+});

@@ -17,5 +17,3 @@ Read to their end: `schedules`, `schedules.item`, `rooms`, `rooms.arrange`, `roo
 
 **Settled.** The clock of an office and its quiet hours are `ops/OfficeClock`: in the foot of the hours of the day, and by itself wherever those are not drawn (the days ahead, a narrowed list, an empty office).
 **Settled.** `people/FellShort` counts every measure, what is good when it is little too; only where all of them held does it say that the work was good, and it says how much was left out of the count.
-
-Open: where `/now` or `/performance` fails, `employees` leaves out their picture and their columns and says nothing of it. Where the house fails and its versions come, `rooms.versions` names what is in force and does not say why it is not drawn.
