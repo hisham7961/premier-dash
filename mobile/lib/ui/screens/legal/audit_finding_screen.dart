@@ -73,6 +73,7 @@ class _FindingState extends State<_Finding> with Acts {
     final asked = await showAct(
       context,
       CorrectionSheet(
+        about: wordsOf(Strings.of(context), _finding, 'title'),
         people: _finding['may_be_asked'] is List ? rowsOf(_finding['may_be_asked']) : null,
         ask: (payload) => widget.books.calls.askToPutRight(_id, payload),
       ),
@@ -314,13 +315,16 @@ class _FindingState extends State<_Finding> with Acts {
 
 /// Asking somebody to put a finding right in the source system. It becomes a task, and no more.
 class CorrectionSheet extends StatefulWidget {
-  const CorrectionSheet({super.key, required this.ask, this.people});
+  const CorrectionSheet({super.key, required this.ask, this.people, this.about});
 
   final Future<void> Function(Map<String, dynamic> payload) ask;
 
   /// Who may open this finding, and so may be asked. Null where it is given to nobody in
   /// particular.
   final List<AuditRow>? people;
+
+  /// What is to be put right, by name: its page lies under the sheet.
+  final String? about;
 
   @override
   State<CorrectionSheet> createState() => _CorrectionSheetState();
@@ -354,7 +358,8 @@ class _CorrectionSheetState extends State<CorrectionSheet> with Acts {
 
     return ActSheet(
       title: strings('legal.audit.finding.ask'),
-      body: strings('legal.audit.finding.askBody'),
+      about: widget.about,
+      follows: strings('legal.audit.finding.askBody'),
       action: strings('legal.audit.finding.ask'),
       busy: busy,
       refusals: refusals,
