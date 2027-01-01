@@ -380,6 +380,7 @@ class GivenLine extends StatelessWidget {
   static const _names = ['title', 'label', 'document'];
   static const _apart = [
     'entity',
+    'result',
     'standing',
     'status',
     'supports',

@@ -501,7 +501,11 @@ class RequestScreen extends StatelessWidget {
       over: state == 'open' || request['answered_at'] != null
           ? null
           : nameOf(strings, request['state_label']),
-      because: saidIn(strings, request['taken_back_because']),
+      because:
+          saidIn(strings, request['taken_back_because']) ??
+          (state == 'open' || request['answered_at'] != null
+              ? null
+              : strings('legal.adviser.request.noAnswer')),
       // What the answer rests on stands with the answer that is still to be given.
       under: isYours ? null : (context) => _what(context, request),
       grip: grip,

@@ -286,5 +286,19 @@ void main() {
     expect(screen.says('ضمن الأيام المتفق عليها'), isTrue);
     expect(screen.says('هناك من يتابعه.'), isTrue);
     expect(screen.says('مشتبه به'), isFalse);
+
+    // Settled leads, and the row still says that it is who follows it.
+    final settled = await openEnterprise(
+      tester,
+      page: (auth, filters) => LeakScreen(9, auth: auth, filters: filters),
+      center: _oneCompany,
+      answers: {
+        '$_at/leaks/9': _leak({
+          'state': 'settled',
+          'followed': {'title': null, 'stage': null, 'link': null},
+        }),
+      },
+    );
+    expect(settled.says('Followed by'), isTrue);
   });
 }

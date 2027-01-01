@@ -187,6 +187,7 @@ class _Stands extends StatelessWidget {
           Later<Json>(
             beside: today,
             load: () => desk.repository.days(1),
+            failed: (context, missed) => missed,
             builder: (context, found) => switch (rowsOf(found?['data'])) {
               final days when days.length > 1 => DaysOfWork(days, desk: desk),
               _ => const SizedBox.shrink(),

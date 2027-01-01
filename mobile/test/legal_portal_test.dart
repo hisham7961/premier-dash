@@ -9,6 +9,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:premier_dashboard/data/file_source.dart' show ChosenFile;
 import 'package:premier_dashboard/l10n/strings.dart';
+import 'package:premier_dashboard/ui/screens/legal/choosing.dart' show AskSheet;
 import 'package:premier_dashboard/ui/screens/legal/legal_modules.dart';
 import 'package:premier_dashboard/ui/screens/legal/portal_pieces.dart'
     show LeftUntil, WishRow, leftUntil;
@@ -313,6 +314,147 @@ void main() {
     },
   );
 
+  testWidgets(
+    'a question they cannot answer any more is no step of theirs, and is not called settled',
+    (tester) async {
+      final shut = review({
+        'id': 8,
+        'may_answer': false,
+        'state_label': named('Waiting for the adviser', 'بانتظار المستشار'),
+        'subject': {
+          'kind': 'letter',
+          'kind_label': named('A letter', 'رسالة'),
+          'id': 12,
+          'title': 'A letter that is gone',
+          'title_ar': null,
+          'gone': false,
+        },
+      });
+      var page = await _start(
+        tester,
+        answers: {
+          _portal: start(reviews: [shut, review()]),
+        },
+      );
+      // The one they can answer leads, though the other was wanted first; that one says where it stands and its day.
+      final lead = page.lines.indexOf(en('legal.portal.wants.title'));
+      expect(page.lines[lead + 2], contains('Value added tax of the third quarter'));
+      expect(
+        page.reads([
+          en('legal.portal.wants.then'),
+          'A letter that is gone',
+          'Waiting for the adviser',
+          'A letter, wanted by 28 Dec',
+        ]),
+        isTrue,
+      );
+      page = await _start(
+        tester,
+        answers: {
+          _portal: start(reviews: [shut]),
+        },
+      );
+      expect(page.says(en('legal.portal.wants.act')), isFalse);
+      expect(page.reads([en('legal.portal.tabs.reviews'), 'A letter that is gone']), isTrue);
+
+      page = await _start(
+        tester,
+        page: '/legal/portal/reviews',
+        answers: {
+          '$_portal/reviews': {
+            'data': [shut],
+            'meta': const <String, dynamic>{},
+          },
+        },
+      );
+      expect(page.says(en('legal.portal.reviews.noneOpen')), isFalse);
+      expect(page.says(en('legal.portal.reviews.settled')), isFalse);
+      expect(
+        page.reads([
+          en('legal.portal.tabs.reviews'),
+          'A letter that is gone',
+          'Waiting for the adviser',
+        ]),
+        isTrue,
+      );
+      expect(page.lines, contains(en('legal.portal.lead.nothing')));
+    },
+  );
+
+  testWidgets('a page given on other terms than the rest says them', (tester) async {
+    final page = await _start(
+      tester,
+      engagements: [
+        engagement({
+          'areas': ['tax'],
+          'pages': ['tax_thresholds'],
+        }),
+      ],
+      answers: {
+        _portal: start(
+          more: {
+            'assigned': [
+              given(),
+              given({'id': 22, 'title': 'The reply of the bank', 'purpose': 'To read it.'}),
+              given({
+                'id': 23,
+                'kind': 'register',
+                'kind_label': named('A page about the whole entity', 'صفحة عن الكيان كله'),
+                'page': 'tax_thresholds',
+                'title': 'Thresholds',
+                'to': '${LegalModule.thresholds.address}?entity=1',
+                'purpose': 'To see how near it is.',
+                'until': '2026-12-25T20:59:59Z',
+              }),
+            ],
+          },
+        ),
+      },
+    );
+
+    expect(page.lines.where((line) => line.contains('until 25 Dec')), hasLength(1));
+    expect(page.says('To see how near it is.'), isTrue);
+  });
+
+  testWidgets('what was asked for can be asked though the list of it did not come', (tester) async {
+    final page = await _start(
+      tester,
+      page: '/legal/portal/requests',
+      answers: {'$_portal/requests': 503},
+    );
+    await page.tap(en('legal.portal.ask.title'));
+
+    expect(find.byType(AskSheet), findsOneWidget);
+  });
+
+  testWidgets(
+    'an engagement that stands is never said to have ended while its page is not read yet',
+    (tester) async {
+      final page = await _start(
+        tester,
+        answers: {
+          _portal: {'data': const <String, dynamic>{}},
+        },
+      );
+
+      expect(page.says('First Trading Company W.L.L.'), isTrue);
+      expect(page.lines, isNot(contains(en('legal.portal.closed.title'))));
+      expect(page.lines, isNot(contains(en('legal.portal.closed.kept'))));
+      expect(page.says(en('legal.portal.closed.ended', {'date': '|'}).split('|').first), isFalse);
+    },
+  );
+
+  testWidgets('an engagement for one day alone says its day once it is over', (tester) async {
+    final page = await _start(
+      tester,
+      engagements: [
+        {..._ended, 'state': 'revoked', 'from': '2026-06-30', 'until': '2026-06-30'},
+      ],
+    );
+
+    expect(page.says('From 30 Jun 2026 until 30 Jun 2026'), isTrue);
+  });
+
   testWidgets('nothing waiting is said, and is not an empty page', (tester) async {
     final page = await _start(tester);
 
@@ -548,6 +690,61 @@ void main() {
       ]),
       isTrue,
     );
+  });
+
+  testWidgets('a line of a report says what its last test came to before it is opened', (
+    tester,
+  ) async {
+    const columns = [
+      {'key': 'title', 'type': 'text', 'label': 'Control', 'label_ar': 'الضابط'},
+      {'key': 'result', 'type': 'text', 'label': 'Result', 'label_ar': 'النتيجة'},
+    ];
+    const about = 'What is checked here, and what it came to.';
+    final page = await _start(
+      tester,
+      page: '/legal/portal/reports?report=controls',
+      engagements: [
+        engagement({
+          'areas': ['reports'],
+          'pages': ['report:controls'],
+        }),
+      ],
+      answers: {
+        '/legal/jurisdictions': {'data': const <Json>[]},
+        '/legal/entities/1/compliance-reports': {
+          'data': {
+            'reports': [
+              {
+                'key': 'controls',
+                'label': 'Controls',
+                'label_ar': 'الضوابط',
+                'about': about,
+                'about_ar': about,
+                'columns': columns,
+                'statuses': const <Json>[],
+              },
+            ],
+            'saved': const <Json>[],
+          },
+          'meta': {'formats': const <String>[], 'may_package': false},
+        },
+        '/legal/entities/1/compliance-reports/controls': {
+          'data': {
+            'dataset': 'controls',
+            'columns': columns,
+            'rows': [
+              [
+                {'en': 'Two people release a payment', 'ar': 'يصرف الدفعة شخصان'},
+                {'en': 'Did not work', 'ar': 'لم ينجح'},
+              ],
+            ],
+          },
+          'meta': {'total': 1, 'undated': 0, 'withheld': 0},
+        },
+      },
+    );
+
+    expect(page.reads(['Two people release a payment', 'Did not work']), isTrue);
   });
 
   // ─── What they are asked ───

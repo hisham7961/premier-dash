@@ -8,6 +8,7 @@ library;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:premier_dashboard/data/file_source.dart';
+import 'package:premier_dashboard/ui/kit/kit.dart' show LifeLine;
 import 'package:premier_dashboard/ui/screens/legal/legal_modules.dart';
 
 import 'layout_fit.dart';
@@ -351,6 +352,29 @@ void main() {
     expect(page.reads(['Days until it ends', '40']), isTrue);
     expect(page.says('Confirmed by a person'), isTrue);
     expect(page.says('Confirm this date'), isFalse);
+  });
+
+  testWidgets('the line of a paper that ended runs on to today, and the day it ended is said', (
+    tester,
+  ) async {
+    LifeLine line() => tester.widget<LifeLine>(find.byType(LifeLine));
+    final page = await _paper(tester, paper({'expiry': ends('2026-12-10', -12)}));
+
+    expect(page.reads(['Days since it ended', '12']), isTrue);
+    expect(page.reads(['Today', 'End date 10 Dec 2026']), isTrue);
+    expect((line().on, line().late), (null, DateTime(2026, 12, 10)));
+  });
+
+  testWidgets('the line of a paper that holds ends with its day, and today stands on it', (
+    tester,
+  ) async {
+    final page = await _paper(tester, paper({'expiry': ends('2099-12-10', 900)}));
+    final line = tester.widget<LifeLine>(find.byType(LifeLine));
+
+    expect(page.reads(['Days until it ends', '900']), isTrue);
+    expect(line.ends, contains('10 Dec 2099'));
+    expect(line.late, isNull);
+    expect(line.on, isNotNull);
   });
 
   testWidgets('a value is confirmed with the hash it was shown with, and says who settled it', (

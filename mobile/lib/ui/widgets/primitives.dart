@@ -29,6 +29,55 @@ TextAlign readersEdge(BuildContext context) =>
 TextDirection directionOf(String text) =>
     Bidi.detectRtlDirectionality(text) ? TextDirection.rtl : TextDirection.ltr;
 
+/// Draws words with [amountsWhole]: a [Text] that says what it was given, and holds the one that is drawn.
+class AmountsWhole extends Text {
+  const AmountsWhole(
+    super.data, {
+    super.key,
+    super.style,
+    super.textAlign,
+    super.textDirection,
+    super.maxLines,
+    super.overflow,
+    super.softWrap,
+    super.textWidthBasis,
+  });
+
+  /// A plain [Text] where there is no amount in the words.
+  static Text of(
+    String words, {
+    TextStyle? style,
+    TextAlign? textAlign,
+    TextDirection? textDirection,
+    int? maxLines,
+    TextOverflow? overflow,
+    bool? softWrap,
+    TextWidthBasis? textWidthBasis,
+  }) => (holdsAmount(words) ? AmountsWhole.new : Text.new)(
+    words,
+    style: style,
+    textAlign: textAlign,
+    textDirection: textDirection,
+    maxLines: maxLines,
+    overflow: overflow,
+    softWrap: softWrap,
+    textWidthBasis: textWidthBasis,
+  );
+
+  @override
+  Widget build(BuildContext context) => Text(
+    amountsWhole(data!),
+    semanticsLabel: data,
+    style: style,
+    textAlign: textAlign,
+    textDirection: textDirection,
+    maxLines: maxLines,
+    overflow: overflow,
+    softWrap: softWrap,
+    textWidthBasis: textWidthBasis,
+  );
+}
+
 /// A sentence the server wrote, with its bare figures isolated where the line runs
 /// right to left.
 ///
@@ -52,7 +101,7 @@ class ProseText extends StatelessWidget {
   final TextAlign? textAlign;
 
   @override
-  Widget build(BuildContext context) => Text(
+  Widget build(BuildContext context) => AmountsWhole.of(
     Directionality.of(context) == TextDirection.rtl ? proseFromTheRight(text) : text,
     style: style,
     textAlign: textAlign,
@@ -147,7 +196,7 @@ String isolated(String text) =>
 
 /// A few short facts on one line, each a text of its own.
 ///
-/// Space keeps them apart, and what does not fit goes on beneath. To a screen reader the line stays
+/// The comma of the language keeps them apart, and what does not fit goes on beneath. To a screen reader the line stays
 /// one thing to stop at.
 class FactsLine extends StatelessWidget {
   const FactsLine(this.facts, {super.key, this.style});
@@ -161,7 +210,26 @@ class FactsLine extends StatelessWidget {
       spacing: Space.two,
       runSpacing: 2,
       children: [
-        for (final fact in facts) Text(fact, textDirection: directionOf(fact), style: style),
+        for (final (at, fact) in facts.indexed)
+          if (at + 1 == facts.length)
+            Text(fact, textDirection: directionOf(fact), style: style)
+          else
+            Row(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                Flexible(
+                  child: Text(fact, textDirection: directionOf(fact), style: style),
+                ),
+                // The comma of the language, as between all words that stand beside each other.
+                ExcludeSemantics(
+                  child: Text(
+                    Directionality.of(context) == TextDirection.rtl ? '،' : ',',
+                    style: style,
+                  ),
+                ),
+              ],
+            ),
       ],
     ),
   );

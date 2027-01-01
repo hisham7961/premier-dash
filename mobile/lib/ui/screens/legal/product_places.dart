@@ -48,7 +48,8 @@ class SellsWhere extends StatelessWidget {
     final files = rowsOf(product['files']);
     final countries = rowsOf(mapOf(product['trade'])['countries']);
     final flagged = soldWithout(countries);
-    final places = {for (final line in countries) mapOf(line['country'])['code']}.length;
+    // What went to customers whose country nobody knows is told under the figures and is no country.
+    final places = {for (final line in countries) ?mapOf(line['country'])['code']}.length;
     final inForce = files.where((file) => mapOf(file['status'])['permits_marketing'] == true);
     final bare = [
       for (final line in flagged)
@@ -118,6 +119,8 @@ class SellsWhere extends StatelessWidget {
                   ]),
                 ],
               ),
+            if (files.isEmpty && flagged.isNotEmpty)
+              ProseText(strings('legal.products.one.marketsNone'), style: context.type.bodyMedium),
             // One company holds all of them: its name stands once over them.
             if (sellers.length == 1 && files.length > 1)
               SmallWords([

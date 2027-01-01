@@ -9,6 +9,7 @@ library;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:premier_dashboard/data/file_source.dart';
+import 'package:premier_dashboard/ui/kit/kit.dart' show LifeLine;
 import 'package:premier_dashboard/ui/kit/signs.dart';
 import 'package:premier_dashboard/ui/screens/legal/act_sheet.dart';
 import 'package:premier_dashboard/ui/screens/legal/legal_modules.dart';
@@ -466,6 +467,20 @@ void main() {
 
     final late = await _open(tester, _theirs, letter({'deadline': due('2026-12-18', -4)}));
     expect(late.reads(['Days late', '4']), isTrue);
+  });
+
+  testWidgets('the line of a letter past its day runs on to today, and says the day under it', (
+    tester,
+  ) async {
+    final late = await _open(
+      tester,
+      _theirs,
+      letter({'received_on': '2026-12-01', 'deadline': due('2026-12-18', -4)}),
+    );
+    // Its line runs on to today, late from its day on, and that day is said under it.
+    final line = tester.widget<LifeLine>(find.byType(LifeLine));
+    expect((line.ends, line.on, line.late), ('Today', null, DateTime(2026, 12, 18)));
+    expect(late.reads(['Today', 'Answer by 18 Dec 2026']), isTrue);
   });
 
   testWidgets('a day nobody confirmed is not counted from, and is confirmed as it was shown', (

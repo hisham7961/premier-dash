@@ -345,7 +345,7 @@ class _Black extends LetterPart {
     ];
   }
 
-  /// From the day it arrived to the day it has to be answered by. What runs on past that day is hatched.
+  /// From the day it arrived to the day it has to be answered by, or to today where that has passed.
   Widget? _time(BuildContext context, Object? on, int? days) {
     final due = DateTime.tryParse('$on');
     final came = letter['received_on'] ?? letter['issued_on'];
@@ -357,17 +357,22 @@ class _Black extends LetterPart {
     final isLate = due.isBefore(today) && (days ?? 0) < 0;
 
     return InHue(
-      (hues) => isLate
-          ? hues.coral
-          : days == null || days <= open.words.soon
-          ? hues.amber
-          : hues.teal,
-      child: LifeLine(
-        from: from,
-        to: isLate ? today : due,
-        starts: '${Strings.of(context)('legal.folder.arrived')} ${day(context, came)}',
-        ends: by,
-        on: isLate ? due : today,
+      (hues) => !isLate && (days == null || days <= open.words.soon) ? hues.amber : hues.teal,
+      // Past its day the line runs on to today, coral from that day on, and the day itself is said under it.
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: Space.two,
+        children: [
+          LifeLine(
+            from: from,
+            to: isLate ? today : due,
+            starts: '${Strings.of(context)('legal.folder.arrived')} ${day(context, came)}',
+            ends: isLate ? Strings.of(context)('legal.when.today') : by,
+            on: isLate ? null : today,
+            late: isLate ? due : null,
+          ),
+          if (isLate) ProseText(by, style: context.type.bodyMedium),
+        ],
       ),
     );
   }

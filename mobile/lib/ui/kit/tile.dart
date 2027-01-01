@@ -12,7 +12,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../l10n/strings.dart';
 import '../../theme/app_theme.dart';
 import '../widgets/figure_text.dart';
-import '../widgets/primitives.dart' show ProseText;
+import '../widgets/primitives.dart' show AmountsWhole, ProseText;
 import 'act.dart';
 import 'light.dart';
 import 'rows.dart' show FiguresTogether;
@@ -285,11 +285,11 @@ class Headline extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          if (title.isNotEmpty) Text(whole(title), style: type),
+          if (title.isNotEmpty) AmountsWhole.of(whole(title), style: type),
           if (about != null)
             Padding(
               padding: const EdgeInsets.only(top: 2),
-              child: Text(
+              child: AmountsWhole.of(
                 whole(about!),
                 style: context.type.bodySmall?.copyWith(
                   color: ink?.withValues(alpha: 0.78) ?? context.shades.text3,

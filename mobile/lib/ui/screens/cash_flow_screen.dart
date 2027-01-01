@@ -592,26 +592,30 @@ class _Ends extends StatelessWidget {
               plan.hasAssumptions &&
               closing != null &&
               closing.isAvailable) ...[
-            Pillars(
-              [
-                Pillar(strings('cashFlow.openingTitle'), from.decimal, (hues) => hues.azure),
-                Pillar(
-                  strings('cashFlow.closing'),
-                  to.decimal,
-                  (hues) => (to.decimal?.negative ?? false) ? hues.coral : hues.azure,
-                  isNotYet: true,
-                ),
-                Pillar(
-                  strings('cashFlow.closingWithAssumptions'),
-                  closing.decimal,
-                  (hues) => hues.mute,
-                  isNotYet: true,
-                ),
-              ],
-              says: strings('cashFlow.closingTitle'),
-              unknown: strings('metric.unavailable'),
-              measure: Measure(currency: plan.currency, decimals: plan.currencyDecimals ?? 3),
-              high: 132,
+            // From what was there to what will be: time runs from left to right in both languages.
+            Directionality(
+              textDirection: TextDirection.ltr,
+              child: Pillars(
+                [
+                  Pillar(strings('cashFlow.openingTitle'), from.decimal, (hues) => hues.azure),
+                  Pillar(
+                    strings('cashFlow.closing'),
+                    to.decimal,
+                    (hues) => (to.decimal?.negative ?? false) ? hues.coral : hues.azure,
+                    isNotYet: true,
+                  ),
+                  Pillar(
+                    strings('cashFlow.closingWithAssumptions'),
+                    closing.decimal,
+                    (hues) => hues.mute,
+                    isNotYet: true,
+                  ),
+                ],
+                says: strings('cashFlow.closingTitle'),
+                unknown: strings('metric.unavailable'),
+                measure: Measure(currency: plan.currency, decimals: plan.currencyDecimals ?? 3),
+                high: 132,
+              ),
             ),
             const SizedBox(height: Space.three),
           ],
