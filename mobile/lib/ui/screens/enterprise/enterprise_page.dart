@@ -23,10 +23,11 @@ import '../strategy/closed_center.dart';
 import '../strategy/view_bar.dart';
 import 'enterprise_modules.dart';
 import 'enterprise_nav.dart';
+import 'record_of.dart' show RecordOf;
 
 /// What a page is about: whom it asks from, and which company or companies that is.
 class EnterpriseSubject {
-  const EnterpriseSubject._(this.desk, this.companies, this.center);
+  const EnterpriseSubject._(this.desk, this.companies, this.center, this.record);
 
   /// Hand it to the repository of the page. It knows whose records are asked for and what the page is
   /// narrowed to.
@@ -38,6 +39,9 @@ class EnterpriseSubject {
 
   /// The center as this reader has it, with its `areas`. Empty on a page of the installation.
   final Map<String, dynamic> center;
+
+  /// Whose the record of this page is (`RecordSection`).
+  final RecordOf record;
 
   bool get isOfSeveral => companies.length > 1;
 }
@@ -97,6 +101,10 @@ class _EnterprisePageState extends State<EnterprisePage> {
   late final EnterpriseModule _module = enterpriseModule(widget.page)!;
 
   StrategyView get _view => widget.filters.enterprise;
+
+  late final _record = RecordOf(
+    (company) => _view.chooseCompany(company, alone: _module.about != About.company),
+  );
 
   /// Where this page stands. A record opened out of its list is read under one company, and what is
   /// chosen there is not chosen here.
@@ -158,7 +166,12 @@ class _EnterprisePageState extends State<EnterprisePage> {
     body: (context) => _module.about == About.center
         ? _parts(
             context,
-            EnterpriseSubject._(EnterpriseDesk.ofTheCenter(widget.auth.api), const [], const {}),
+            EnterpriseSubject._(
+              EnterpriseDesk.ofTheCenter(widget.auth.api),
+              const [],
+              const {},
+              _record,
+            ),
           )
         : AsyncSection<Map<String, dynamic>>(
             initial: _view.kept,
@@ -243,6 +256,7 @@ class _EnterprisePageState extends State<EnterprisePage> {
         EnterpriseDesk.ofCompanies(widget.auth.api, asked, view: _view.query(takes)),
         companies,
         center,
+        _record,
       ),
     );
   }
