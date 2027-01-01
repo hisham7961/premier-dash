@@ -1,19 +1,28 @@
 # For whoever leads from here
 
-Written anew on 1 January 2027, 01:15 UTC. `README.md` says what the redesign is, `SECOND.md` which machine does what and how several push into one branch, `LEFT.md` what is left piece by piece, `FOR_THE_REPORT.md` what the owner is to be told at the end. What was written here on 30 and 31 December is in the history of this file; what judges said then and nobody ticked off lies in `notes/of-30-december.md`.
+Written anew on 1 January 2027, 06:35 UTC, at the stop before the week's allowance was spent. `README.md` says what the redesign is, `SECOND.md` which machine does what and how several push into one branch, `LEFT.md` what is left piece by piece, `FOR_THE_REPORT.md` what the owner is to be told at the end. What was written here before is in the history of this file; what judges said on 30 December and nobody ticked off lies in `notes/of-30-december.md`.
 
 ## Where everything rests
 
-- `python3 set/howfar.py` counts it. On 1 January at 01:05 UTC: all 428 pages of the web are thought anew and 415 judged by somebody who did not build them; of the 455 screens of the app 425 are thought anew and 371 judged. Not begun are 30: ten of the strategy, eight of the settings, twelve of the closing of the books.
-- **The week's allowance of the account is given anew on 4 January at 07:00 UTC.** At 95 % of it everybody stops at a hand-in, with everything joined and pushed; the rest is left to the owner. This section is brought up to date then.
-- No patch lies open any more: whatever a tree holds that is not joined is in its branch on the machine alone, so nothing is stopped in the middle of a page.
+- `python3 set/howfar.py` counts it. On 1 January at 06:32 UTC all 428 pages of the web and all 455 screens of the app are thought anew; 424 of the pages and all of the screens were judged by somebody who did not build them. What is left is a second reading of what was built, the closing and the report.
+- **Nobody is at work.** Everything is joined and pushed, and no tree on any machine holds a change of its own. The week's allowance of the account is given anew on **4 January 2027 at 07:00 UTC**; nobody begins before it, and the owner wants no more than the present limit. The other machines begin when whoever leads writes to them.
+- Asked for at GitHub over `fdde9a5e4`, and kept there for five days: **53100906756, the proof of everything** (web and app, all four windows, the release before of the app taken down anew), and 53100909208, the whole pipeline. What was joined after that commit is words of this folder alone.
+- Before them in the same queue, each for the piece it names: 53096152591 (`mn0`), 53097019859 (`rl0`), 53097324615 and 53099612627 (`rn0`), 53097562297 and 53098624413 (`mc1`, and others of the fourth machine), 53098282360 (`ml4`), 53098443356 (`rp0`), 53098680176 (`mn1`).
+- The containers may be gone by then. `SCRATCH=… bash docs/design/handoff/set/machine.sh KEY…` makes a machine anew; `cp docs/design/handoff/set/orders/*.txt /tmp/premier-v4/tmp/machine/notes/` gives the pieces their orders back (the lists of looks they name were on a machine alone and are asked for anew: `look/room`, `look/speed`); `set/lead/` holds what only the lead used.
 
 ## The order from here
 
-1. The pieces to their end, each judged by others: app `ml3` (fourteen parts nobody has built, then its judges), `ms2 ms3 mc0 mc1`, the last judges of `ml1 ml2 ml4 mn0 mn1 mn2 ms1 mw2`; web `dp0`, then `rh0`; `dn3`, then `rn0`; what is left of the app (`rp0`) last.
-2. `rp0`, what the judges named for every page, last of all: the web, then the app (`LEFT.md`, `rp0`).
-3. The proof of everything, and every line of it read.
-4. The closing, the report, the owner's review. Only then the owner's next task.
+1. The proof of everything first: `told.sh 53100906756`, then `left.py`, `still.mjs`, `writes.mjs` and `hides.mjs` centre by centre, every line of it read. The five reasons that match everything (`"what": "."`: `strategy.plan`, `strategy.ds2`, `dashboard.dc0`, `settings.rh0` for the quality of the data, `legal.ml0` for LegalHistoryScreen) are replaced by narrow ones from its answers. What the whole pipeline names comes beside it.
+2. At the same time the second reading, state by state, each by somebody who did not build the piece (`notes/KEY.md` says where the next one begins):
+
+| Machine | Begins with | Then |
+|---|---|---|
+| first | `ml3`: the six screens its last judge named (`LEFT.md`); a judge for `strategy.tower`, `legal.overview`, `legal.contractText`, `enterprise.excellence` of `dp0` | `rh0` (home, finance, trade and settings of the web), the rest of `rn0` |
+| second | the second hand for the sixty pages of `rl0`; a judge for `rl1` | the second group of `rp0` and its judge, `rs0` (the strategy of the web) |
+| third | the rows of `mn0` and `ml4`; `mn1`: ten screens to read, two parts to judge | `ms3`: its judge and its reading; `ms0`: its whole reading |
+| fourth | the row of `mc1`; words, look and judge for `new.whose` and `BeginWith` | `rw0` (the workforce of the web), then the enterprise centre of the web |
+
+3. The closing (below), then the report in Arabic and the owner's review. Only then the owner's next task.
 
 ## How it is led
 
@@ -22,7 +31,7 @@ Written anew on 1 January 2027, 01:15 UTC. `README.md` says what the redesign is
 - `set/listen.sh RUN…` wakes whoever leads only for what wants the lead: a judge names something for every page, a test newly fails on GitHub, a worker broke, a lane comes to the end of its piece. What a judge names for every page is mended in the kit once, or goes into `LEFT.md`.
 - `set/whole.py`, which `listen.sh` starts, asks for the tests of the web and of the app over every new head.
 - What costs is context that is read again at every step: few calls, several commands in one, little printed. A worker past 240k hands over (`set/ctx.py`), no command answers later than after four minutes (`set/again.sh`).
-- How much of the allowance is spent says `list_events` of one's own session, kinds `["rate_limit_event"]`, limit 100, the last of them: `five_hour.utilization`, `seven_day.utilization`, for the whole account. Twelve workers take about 4.4 % of the week an hour.
+- How much of the allowance is spent says `list_events` of one's own session, kinds `["rate_limit_event"]`, limit 100, the last of them: `five_hour.utilization`, `seven_day.utilization`, for the whole account. Twelve workers take about 4.4 % of the week an hour. An event is written only when the figure changes, so page back with `before_id` until one comes. At 95 % everybody stops at a hand-in; say so two hours ahead (`echo WORDS > /tmp/premier-v4/tmp/machine/hour.txt` is printed by `ctx.py` to everybody at work, and is taken away before the next beginning).
 - Before a shared part is changed, the tests of every page that uses it are named (`grep -rlE 'Part' mobile/test`) and run **before** the joining. A change of `Choice` that looked harmless on 1 January moved a line of picks on a page nobody had thought of.
 - Reports to the owner are short and in Arabic. Nothing goes into `main`, nothing is deployed and no pull request is opened without the owner's word. No calculation, definition, right, company boundary, address or answer of the server changes, and no test is weakened, skipped or taken out. The repository is public: invented data only.
 
