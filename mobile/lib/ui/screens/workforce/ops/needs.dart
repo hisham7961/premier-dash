@@ -114,13 +114,23 @@ Need needOf(BuildContext context, Strings strings, String key, Json row, Object?
 
 /// A row of what needs somebody: their face, what it is, why, and since when.
 class NeedRow extends StatelessWidget {
-  const NeedRow(this.count, this.row, {super.key, required this.asOf, required this.tap});
+  const NeedRow(
+    this.count,
+    this.row, {
+    super.key,
+    required this.asOf,
+    required this.tap,
+    this.isWhyTold = false,
+  });
 
   /// `work.stuck`.
   final String count;
   final Json row;
   final Object? asOf;
   final Tap tap;
+
+  /// Why it waits stands in the row above it already.
+  final bool isWhyTold;
 
   @override
   Widget build(BuildContext context) {
@@ -132,7 +142,7 @@ class NeedRow extends StatelessWidget {
       hint: open == null ? null : opsPhone(strings, 'act.${it.act}'),
       child: EntryRow(
         name: it.title,
-        about: [?it.why, if (it.whose.isNotEmpty) it.whose].join('\n'),
+        about: [if (!isWhyTold) ?it.why, if (it.whose.isNotEmpty) it.whose].join('\n'),
         lead: switch (it.who) {
           final who? => WhoFace(who, size: 38, isMarked: false),
           null => SignMark(count.startsWith('schedules') ? Signs.calendar : Signs.layers),

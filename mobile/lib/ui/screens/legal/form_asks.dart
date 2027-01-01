@@ -421,7 +421,6 @@ class _PickSheetState extends State<PickSheet> {
                 child: FindField(
                   says: strings(widget.other == null ? 'app.search' : 'legal.form.searchOrWrite'),
                   controller: _written,
-                  direction: typed.isEmpty ? null : directionOf(typed),
                 ),
               ),
             Flexible(

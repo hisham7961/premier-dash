@@ -345,7 +345,7 @@ class _Company extends StatelessWidget {
       else
         RowPanel(
           title: said('taxes'),
-          foot: SmallWords([inLanguage(strings, meta['note'], meta['note_ar'])]),
+          foot: SmallWords.foot([inLanguage(strings, meta['note'], meta['note_ar'])]),
           children: [
             for (final tax in [...undecided, ...decided]) _tax(context, tax),
           ],

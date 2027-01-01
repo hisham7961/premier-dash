@@ -163,6 +163,8 @@ void main() {
       ];
       expect(order, isNot(contains(-1)), reason: '$order');
       expect(order, [...order]..sort());
+      // Who does it is told with what they are.
+      expect(screen.lines, contains('Financial analyst'));
     });
 
     testWidgets('shows no progress the server does not tell', (tester) async {
@@ -587,6 +589,24 @@ void main() {
       },
     );
 
+    testWidgets('says who made it with their title and department', (tester) async {
+      final told = kept('work')['$_office/results/9'];
+      final screen = await open(
+        tester,
+        _result,
+        answers: {
+          '$_office/results/9': withData(told, {
+            'who': {
+              ...mapOf(mapOf(mapOf(told)['data'])['who']),
+              'department': {'id': 2, 'name': 'Finance', 'name_ar': 'المالية'},
+            },
+          }),
+        },
+      );
+
+      expect(screen.says('Financial analyst, Finance'), isTrue);
+    });
+
     testWidgets('is made into a file only for whoever may', (tester) async {
       final screen = await open(
         tester,
@@ -730,6 +750,31 @@ void main() {
       expect(all.lines, isNot(contains('See all 8')));
     },
   );
+
+  testWidgets('my work says of every kind with nothing in it that it is empty', (tester) async {
+    final whole = mapOf(kept('people')['/workforce/mine/orders']);
+    final groups = rowsOf(mapOf(whole['data'])['groups']);
+    Json none(Json one, String what) => {...one, 'what': what, 'total': 0, 'orders': <Json>[]};
+    final screen = await open(
+      tester,
+      (auth, filters) => MineScreen(auth: auth, filters: filters),
+      answers: {
+        '/workforce/mine/orders': {
+          ...whole,
+          'data': {
+            'groups': [
+              {...groups.first, 'what': 'yours'},
+              none(groups.first, 'to_review'),
+              none(groups.first, 'declined'),
+            ],
+          },
+        },
+      },
+    );
+
+    expect(screen.says('Nothing is there to be reviewed. Nothing was declined.'), isTrue);
+    expect(screen.says('Nothing is in your hands.'), isFalse);
+  });
 
   testWidgets('work that is not of this office says that it is not here', (tester) async {
     final screen = await open(

@@ -26,7 +26,8 @@ let timer = null;
 let asked = 0;
 
 const isPicked = computed(() => !['', null, UNCHOSEN].includes(picked.value));
-const name = computed(() => chosen.value?.label ?? props.known.find((one) => one.value === picked.value)?.label ?? String(picked.value));
+/** A record whose name nobody sent is told as one: its number alone reads as if it were the name. */
+const name = computed(() => chosen.value?.label ?? props.known.find((one) => one.value === picked.value)?.label ?? t('legal.form.nameNotKnown', { n: String(picked.value) }));
 
 function type(words) {
     typed.value = words;
