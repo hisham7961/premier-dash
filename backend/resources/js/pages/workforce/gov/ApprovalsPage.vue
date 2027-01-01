@@ -96,7 +96,7 @@ const centers = computed(() => choices(['workforce', 'law', 'strategy', 'enterpr
               <template #acts="{ item }"><UiButton v-if="item.to" variant="primary" :aria-label="`${t('workforce.parts.approval.decide')}: ${item.title}`" @click="router.push(item.to)">{{ t('workforce.parts.approval.decide') }}</UiButton></template>
             </NeedsYou>
           </template>
-          <Tile :title="word('next')"><LineRows :label="word('next')"><OneLine v-for="{ row, to, title } in after" :key="row.id" :name="title" :to="to"><template #under><span v-for="one in [row.kind, ...known(row)].filter(Boolean)" :key="one">{{ isolateFigures(one) }}</span></template></OneLine></LineRows></Tile>
+          <Tile :title="word('next')"><LineRows :label="word('next')"><OneLine v-for="{ row, to, title } in after" :key="row.id" :name="title" :to="to"><template #under><span v-for="one in [row.kind, row.by && asWritten(inLocale(row.by, 'name', locale)), ...known(row)].filter(Boolean)" :key="one">{{ isolateFigures(one) }}</span></template></OneLine></LineRows></Tile>
         </Gripping>
       </template>
       <!-- With nothing to stand beside it, that nothing waits is a line and no piece. -->
