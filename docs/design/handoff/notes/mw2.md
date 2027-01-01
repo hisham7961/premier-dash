@@ -147,3 +147,9 @@ What the web settled for the next ones: `costs.budgets` opens on the budget that
 - All reasons in `known/workforce.mw2.json` read against both releases. One is gone: the longest wait of LoadScreen says its hour again. The one of the empty pieces of AdviceScreen was not true for "between your offices"; `noneBetween` is said in the lead again to whoever it was asked for.
 - On a tablet: CostScreen puts its lead and the nearest limit into the same `Sides` as the rest (`LedPair` followed by another `Sides` left a hole under a low lead); PerformanceScreen lays more than two who fell short in two columns over the whole width with the tables under them; AskScreen has `hasSides`.
 - Left on a tablet: room under the lime block of MemoryScreen and of ReviewsScreen, whose lists go over the whole width below.
+
+**Judged a third time** (1 January, 02:10 UTC)
+- ProjectScreen: the Chief of Staff with role and link was told only where a plan had no parts, and a reason in `known/` said otherwise. It stands under what was asked on every project now; a test presses it. `ResultRow(isWithin: true)` begins where the words of its panel begin.
+- On a tablet: ReviewsScreen names up to three that wait for the reader, MemoryScreen the next two that wait, PerformanceOfScreen has How each is counted under the work where nothing else stands there. What was left on a tablet is closed by this.
+- 53067112528 and 53069805393 are read whole, `faults.md` is empty. `still.mjs` names one line, and it gets no reason: the hour of the longest wait on LoadScreen was missing when 53067112528 began and stands again; 53069805393 has it.
+- KEPT, to be asked with `proof.sh --kept mw2`: ReviewsScreen, MemoryScreen, PerformanceOfScreen, ProjectScreen, ProjectsScreen.

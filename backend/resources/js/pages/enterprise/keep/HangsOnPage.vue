@@ -148,7 +148,7 @@ const actsOf = (one) => (may.value.may_keep ? [
   <EnterprisePage :title="t('enterprise.keep.pages.hangsOn')" :purpose="word('hangsOnSays')">
     <template v-if="may.may_keep" #actions>
       <UiButton :disabled="busy" @click="look">{{ word('look') }}</UiButton>
-      <UiButton variant="primary" @click="add">{{ word('add') }}</UiButton>
+      <UiButton @click="add">{{ word('add') }}</UiButton>
     </template>
     <ResourceState :resource="told" page>
       <template #coming="{ state, again }"><PageComing :state="state" form="step" :wide="8" :rows="[430]" @retry="again" /></template>

@@ -104,8 +104,11 @@ const isNone = computed(() => props.held === 0);
 /** The rows say in the whole window that there are none (`StateBlock`), and the count does not say it again. */
 const isSaid = ref(false);
 provide('register.nothing', isSaid);
+/** The rows could not be had, and what stands in their place says why: the page need not tell it as well. */
+const isMissed = ref(false);
+provide('register.missed', isMissed);
 /** Nor does the head wait for a count that will not come: what went wrong says so under it. */
-const isBare = () => (props.lost && !counted.value) || (isSaid.value && (isNone.value || (!counted.value && !props.coming)));
+const isBare = () => ((props.lost || isMissed.value) && !counted.value) || (isSaid.value && (isNone.value || (!counted.value && !props.coming)));
 const isBlocks = computed(() => props.opening === 'blocks');
 const isBand = computed(() => props.opening === 'band');
 /* What narrows the rows is drawn anew where the head turns from one shape into the other: the field that was in use stays in use. */

@@ -35,8 +35,7 @@ a page") and `BRIEF.md`:
 
 | Pieces | Stand |
 |---|---|
-| web `dc0 de0 df0 dg0 dl0 dl1 dl2 dl3 dl4 dn1 dn2 ds0 ds1 ds2 dt0 dw0 dw1 dw2 rl0`, app `ma0 mb0 ml0 mw1` and the foundation (frame, drawings, registers, forms, office, phone kit) | finished, judged by others, closed; what is left of each stands in `LEFT.md` |
-| web `rs0` (strategy), `rw0` (workforce) | what is left of each centre: built and mended, with their last judges |
+| web `dc0 de0 df0 dg0 dl0 dl1 dl2 dl3 dl4 dn1 dn2 ds0 ds1 ds2 dt0 dw0 dw1 dw2 rl0 rs0 rw0`, app `ma0 mb0 ml0 mw1` and the foundation (frame, drawings, registers, forms, office, phone kit) | finished, judged by others, closed; what is left of each stands in `LEFT.md` |
 | web `dp0` (what all pages share, papers and letters), `dn3` (what people write about the connected companies) | built, and passed by their judges; three small things and the reading of their proofs are left. After them `rh0` (the home centres) and `rn0` (the connected companies) |
 | app `ml1 ml2 ml4 mn0 mn1 mn2 ms0 ms1 mw0 mw2` | built, with their judges or closing |
 | app `ml3` | built but for fourteen of its parts; then its judges |

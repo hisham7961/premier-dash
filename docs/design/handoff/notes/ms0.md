@@ -373,3 +373,4 @@
 - DecisionScreen in large letters and on the tablet was not walked by that proof: what lies fetched there is of 31 December, 20:40, before the sentence under The options came back. It stands in all three (drawn at 390, 360 with 1.5, 834); the last proof has both windows.
 - A reason for words names both languages; the days, figures and names of the English walk have the reason of their Arabic twin.
 - The part `LookFirst` of the decision center is called `strategy/board/LookFirst` in the register since the reputation has one of that name; its words went with it. `FoundMonths` and `strategy/presence/LookFirst` are parts of ReputationScreen: their words are of `ms2`, though `mine.mjs ms0` names them.
+- Proof 53069655165 (every window, 1 January) is read: OfficerScreen and DecisionScreen are whole in all sixteen, every save is sent, no fault and nothing of the old clothes. Nothing of the piece is open.

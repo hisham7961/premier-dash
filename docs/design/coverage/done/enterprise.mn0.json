@@ -2,26 +2,21 @@
   "phone:AlertScreen": {
     "rethought": {
       "by": "mn0",
-      "on": "2026-12-31",
+      "on": "2027-01-01",
       "question": "What is this matter, how long has it stood, and who has it?",
       "leads": "The matter in its own words over what it is worth, or over the days it has stood where nobody can say so; with a day it is due, that day on a line against today. Who has it grips into it on lime with what may be done",
-      "why": "Nine rows of label and value became one black piece and one of lime: taking, putting off, bringing back and closing stand in sight under the name they change and no longer behind a word for acts; where it cannot be taken here the way to where it is kept is the act. Whoever saw it says only what the head does not say, with the moment at the end of the line, so that the same sentence stands once and not three times. Why it stands where it does and the score it comes from are one piece, with the way to the weights at its foot"
+      "why": "Nine rows of label and value became one black piece and one of lime: taking, putting off, bringing back and closing stand in sight under the name they change and no longer behind a word for acts; where it cannot be taken here the way to where it is kept is the act. Whoever saw it says only what the head does not say, with the moment at the end of the line, so that the same sentence stands once and not three times. Why it stands where it does and the score it comes from are one piece, with the way to the weights at its foot One that is put off says until when beside its state, where the one day lay in the row of who saw it."
     },
     "seen": {
       "by": "mn0",
-      "on": "2026-12-31"
+      "on": "2027-01-01"
     },
     "exceptions": [
       {
         "what": "old clothes",
         "why": "The matter is told in a sentence and the figure of its days stands under that sentence: without the words nobody knows what the days are of"
       }
-    ],
-    "judged": {
-      "by": "judge-mn0",
-      "on": "2027-01-01",
-      "words": "Incident 43 in Arabic light and English dark beside the old one: nine label rows became its words over 61 days, and nobody yet stands on lime with taking, putting off and closing all in sight."
-    }
+    ]
   },
   "phone:AreaScreen": {
     "rethought": {
@@ -237,22 +232,17 @@
   "phone:ThingScreen": {
     "rethought": {
       "by": "mn0",
-      "on": "2026-12-31",
+      "on": "2027-01-01",
       "question": "Which records are counted as this one, and does each of them belong?",
       "leads": "The name with the number of its records, and every record on a strand that runs into it",
-      "why": "Each record was a block of rows with a grey word for how sure it is. How sure all of them are is said once under the name, a record opens what it says of itself, a tick beside it takes it out in the same piece. A question that is still open is answered on lime right under it, the decisions follow with the way back under each."
+      "why": "Each record was a block of rows with a grey word for how sure it is. How sure all of them are is said once under the name, a record opens what it says of itself, a tick beside it takes it out in the same piece. A question that is still open is answered on lime right under it, the decisions follow with the way back under each. One that went into another has no count any more and no word that nobody joined it: it says what became of it on lime, and the press there opens the other one."
     },
     "seen": {
       "by": "mn0",
-      "on": "2026-12-31"
+      "on": "2027-01-01"
     },
     "with": {
       "phonepart:Strand": "The line from a record into the thing it is part of, broken where that is not certain"
-    },
-    "judged": {
-      "by": "judge-mn0",
-      "on": "2027-01-01",
-      "words": "Seven records run on one strand into the sanitiser; a tick takes one out where it stands, the decisions grip in under them. Two and a half records filled this window before."
     }
   },
   "phone:ViewPage": {
