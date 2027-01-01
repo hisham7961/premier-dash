@@ -421,7 +421,11 @@ class MonthEvidence extends StatelessWidget {
           item['name'] == balance['name'];
       // An account whose paper is there has its row with what the paper says.
       final items = rowsOf(it['items'])
-          .where((item) => item['met'] != true || !balances.any((one) => isOf(item, one)))
+          .where(
+            (item) => !balances.any(
+              (one) => isOf(item, one) && (item['met'] == true || one['agrees'] == false),
+            ),
+          )
           .toList();
       // What somebody noted comes first, since it is answered where it stands.
       final rested = <(String, _Rested)>[

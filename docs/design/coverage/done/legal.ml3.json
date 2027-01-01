@@ -362,6 +362,20 @@
       }
     }
   },
+  "phone:EntrySheet": {
+    "rethought": {
+      "by": "ml3",
+      "on": "2027-01-01",
+      "question": "From which account to which did this amount go, on which day, and what shows it?",
+      "leads": "The two accounts of the entry as it is written, side by side with the way from credit to debit; a side nobody chose yet is hatched",
+      "why": "The amount and its two accounts came first, over the day; what helps to choose goes once it is chosen; the number on the paper and when it is handed in are one line that says Now; that nobody can change it later stands beside the button; a draft is named under the title and its amount is written without empty places"
+    },
+    "seen": {
+      "by": "ml3",
+      "on": "2027-01-01"
+    },
+    "with": {}
+  },
   "phone:LetterScreen": {
     "rethought": {
       "by": "ml3",
@@ -743,6 +757,17 @@
     "seen": {
       "by": "ml3",
       "on": "2026-12-31"
+    }
+  },
+  "phonepart:MonthEvidence": {
+    "rethought": {
+      "by": "ml3",
+      "on": "2027-01-01",
+      "why": "How the month stands grips into what came in and went out, with a mark for each thing asked of it and its one step on lime; reasons, headings and rows that said the same three times are one row each, what a person noted with its answers first, the balance with how far the books are from it as a bar, and what is there folded under them"
+    },
+    "seen": {
+      "by": "ml3",
+      "on": "2027-01-01"
     }
   },
   "phonepart:MonthsPanel": {
