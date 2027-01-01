@@ -726,6 +726,17 @@
       "what": "^(\"المواضيع العملاء وآراؤهم\" is|\"المواضيع طريقة الاستخدام\" is|\"المواضيع ما وراء الكواليس\" is|\"المواضيع موضوع آخر\" is)",
       "after": "^المنشورات",
       "why": "The pill carries the topic chosen after its name while the posts are narrowed to it; the walk met it again once it was taken back."
+    },
+    {
+      "page": "^(ChannelScreen|PartnersScreen|strategy/presence/PresenceScreen)$",
+      "what": "^\"رفض\" \\(button\\)$",
+      "after": "(عوامل التصفية|^معرفة السوق)$",
+      "why": "This is what the system called the ground behind the sheet of the filters and the menu of the areas, a touch on which closes it; each closes by its own button, by a pull and by a press beside it."
+    },
+    {
+      "page": "^MarketsScreen$",
+      "what": "^\\*-03-0\\d \"No region on record\"$",
+      "why": "The day of a market is counted from the day the invented world was built, and the two releases were walked on two days; it stands on the row of that market in both."
     }
   ]
 }
