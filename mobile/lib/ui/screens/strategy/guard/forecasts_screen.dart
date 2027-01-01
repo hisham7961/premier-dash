@@ -10,6 +10,7 @@ import '../../../../l10n/strings.dart';
 import '../../../../models/papers.dart' show Json, amidLine, rowsOf;
 import '../../../../state/app_state.dart';
 import '../../../kit/kit.dart';
+import '../../../widgets/primitives.dart';
 import '../../../widgets/states.dart';
 import '../../legal/act_sheet.dart' show formatsOf;
 import '../parts/said.dart';
@@ -34,7 +35,13 @@ class ForecastsScreen extends StatelessWidget {
         load: GuardDesk(auth, filters, subject).repository.forecasts,
         shape: const LeadShape(),
         builder: (context, all) => rowsOf(all['forecasts']).isEmpty
-            ? Blank(title: _t(context, 'none'), sign: Signs.insight)
+            ? Tile(
+                rank: Rank.lead,
+                child: Builder(
+                  builder: (context) =>
+                      ProseText(_t(context, 'none'), style: context.type.titleLarge),
+                ),
+              )
             : _Forecasts(all),
       ),
     ],

@@ -467,6 +467,16 @@
       "page": "^PricingFilesScreen$",
       "what": "^POST /analytics/query, by a press$",
       "why": "The home of the app under this page asked it, with its sales and its stock, when Apply was pressed in the sheet of the companies; the page itself asks for the pricing files of the entity and the period, in both releases."
+    },
+    {
+      "page": "^DealingsScreen$",
+      "what": "^POST /analytics/query, by a press$",
+      "why": "The home of the app under this page asked it, with its sales and its stock, when Apply was pressed in the sheet of the companies; the page itself never asks it, in either release."
+    },
+    {
+      "page": "^TaxWithholdingScreen$",
+      "what": "^\"ضرائب أخرى\" is \"ضرائب أخرى ",
+      "why": "The press to the other taxes says under its name which they are."
     }
   ]
 }

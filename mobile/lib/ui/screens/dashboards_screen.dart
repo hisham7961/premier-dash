@@ -328,7 +328,12 @@ class _Page extends StatelessWidget {
                     one.answer!.metrics.firstOrNull == leading &&
                     one.answer!.isSeries &&
                     !one.answer!.hasSeveralLines &&
-                    one.answer!.rows.length <= AnalysisSeries.mostColumns,
+                    one.answer!.rows.length <= AnalysisSeries.mostColumns &&
+                    // One day alone is no course: its own card says so.
+                    one.answer!.rows
+                            .where((row) => row.metrics[leading]?.isAvailable ?? false)
+                            .length >
+                        1,
               )
               .firstOrNull;
     final pieces = <Widget>[];

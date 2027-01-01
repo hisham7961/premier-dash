@@ -5,6 +5,7 @@ library;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:premier_dashboard/models/json.dart';
+import 'package:premier_dashboard/models/papers.dart' show rowsOf;
 import 'package:premier_dashboard/state/app_state.dart';
 import 'package:premier_dashboard/ui/screens/workforce/cost/budget_form.dart';
 import 'package:premier_dashboard/ui/screens/workforce/cost/budgets_screen.dart';
@@ -206,6 +207,62 @@ void main() {
       isTrue,
       reason: 'what has waited longest says its hour',
     );
+  });
+
+  testWidgets('late tasks are said to have begun only where all that wait are known', (
+    tester,
+  ) async {
+    final load = (kept('cost')['$office/costs/load']! as Map)['data'] as Map;
+    final next = rowsOf(load['next']);
+    for (final (waiting, isSaid) in [(next.length, true), (next.length + 3, false)]) {
+      final screen = await open(
+        tester,
+        'load',
+        answers: {
+          '$office/costs/load': withData(kept('cost')['$office/costs/load'], {
+            'waiting': waiting,
+            'overdue': 4,
+            'next': [
+              {...next.first, 'is_overdue': true},
+              ...next.skip(1),
+            ],
+          }),
+        },
+      );
+
+      expect(screen.says('And 3 that have begun'), isSaid);
+      await tester.pumpWidget(const SizedBox());
+    }
+  });
+
+  testWidgets('a budget of before keeps what it allowed for a day and for one run', (tester) async {
+    final budgets = (kept('cost')['$office/costs/budgets']! as Map)['data'] as Map;
+    final screen = await open(
+      tester,
+      'budgets',
+      answers: {
+        '$office/costs/budgets': withData(kept('cost')['$office/costs/budgets'], {
+          'before': [
+            {
+              ...rowsOf(budgets['in_force']).first,
+              'id': 3,
+              'name': 'The first one',
+              'state': 'ended',
+              'currency': 'USD',
+              'money': {'month': '90.000000', 'day': '6.000000', 'run': '0.700000'},
+              'ended_at': '2027-02-20T07:00:00Z',
+              'may': <String>[],
+            },
+          ],
+        }),
+      },
+    );
+    await screen.tap('Earlier budgets');
+    await screen.tap('The first one');
+
+    for (final amount in ['90.00 USD a month', '6.00 USD a day', '0.70 USD']) {
+      expect(screen.says(amount), isTrue, reason: amount);
+    }
   });
 
   testWidgets(
