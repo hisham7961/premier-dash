@@ -42,7 +42,7 @@ const courses = computed(() => {
     const pairs = new Map();
     for (const rate of props.report.rates) if (/^\d{4}-\d{2}$/.test(rate.period ?? '') && rate.rate !== null) {
         const key = `${rate.from}-${rate.to}-${rate.company?.id ?? ''}`;
-        if (!pairs.has(key)) pairs.set(key, { key, name: pairOf(rate), whose: rate.company?.name ?? null, months: new Map() });
+        if (!pairs.has(key)) pairs.set(key, { key, name: pairOf(rate), whose: rate.company?.name ?? t('consolidation.notYours'), months: new Map() });
         pairs.get(key).months.set(rate.period, rate.rate);
     }
 

@@ -24,6 +24,7 @@ import UiButton from '../../components/UiButton.vue';
 import UiIcon from '../../components/UiIcon.vue';
 import StateBlock from '../../components/StateBlock.vue';
 import { isolateFigures } from '../../components/figureText.js';
+import Tile from '../../components/layout/Tile.vue';
 import { consolidation as api } from '../../api/endpoints.js';
 import { amidLine, asWritten, calledBy, inLocale } from '../../lib/bilingual.js';
 import { asCell, companyOptions, GOVERNS, inSentence, PAPER_PAGES, said } from '../../lib/consolidation.js';
@@ -117,6 +118,12 @@ const waiting = computed(() => {
         ...papers,
     ];
 });
+/* "Nothing waits" is said where everything that may wait was looked at. What this reader is not told is another thing. */
+const untold = computed(() => {
+    if (!isOpen.value || waiting.value.length > 0) return null;
+    if (group.value.in_hand === null) return 'waitsForWhole';
+    return may.value.see_figures ? null : 'waitsWithAmounts';
+});
 const first = computed(() => (waiting.value.length > 0 ? { label: waiting.value[0].kind, to: waiting.value[0].to } : null));
 
 /* ── The companies, and how much of each the group owns ── */
@@ -209,17 +216,18 @@ const keysLacking = computed(() => formatList((may.value.lacks ?? []).map((one) 
         <!-- What the next one waits for: said where it is asked whether there can be one. -->
         <div v-if="formal && !formal.ready && isOpen" class="can"><p><b>{{ statement }}</b></p><GroupReasons :reasons="formal.missing" /></div>
         <p v-else-if="formal?.ready && isOpen" class="ready"><UiIcon name="done" :size="18" />{{ word('lead') }}: {{ statement }}</p>
-        <p v-else-if="formal === null" class="ready">{{ isolateFigures(tn('consolidation.partOfIt', group.company_count, { held: number(group.companies.length), n: number(group.company_count) })) }}</p>
+        <p v-else-if="formal === null" class="ready">{{ isolateFigures(tn('consolidation.partOfIt', group.company_count, { held: number(group.companies.length), n: number(group.company_count) })) }} {{ word('partBody') }}</p>
         <OpenableName v-if="report" class="leads__on" :to="{ name: 'consolidation.report', params: { group: id, report: latest.id } }">{{ word('openReport') }}<UiIcon name="chevron" class="mirror" :size="15" /></OpenableName>
         </div>
       </template>
 
       <template #beside="{ grips }">
-        <NeedsYou :title="word('waiting')" :items="waiting" :nothing="word('nothingWaits')" :grips="grips" :more="first">
+        <Tile v-if="untold" :wide="12" :title="word('waiting')" :grips="grips"><p class="untold">{{ word(untold) }}</p></Tile>
+        <NeedsYou v-else :title="word('waiting')" :items="waiting" :nothing="word('nothingWaits')" :grips="grips" :more="first">
           <template v-if="waiting.length > 1 || waiting[0]?.figure" #first="{ item: now }">
             <DotCount v-if="now.figure" class="also__dots" :count="Number(now.figure.metric.value)" :lines="4" />
             <ul v-if="waiting.length > 1" class="also">
-              <li v-for="item in waiting.slice(1)" :key="item.key"><OpenableName :to="item.to">{{ item.kind }}</OpenableName><b><bdi>{{ item.figure ? number(item.figure.metric.value) : item.title }}</bdi></b></li>
+              <li v-for="item in waiting.slice(1)" :key="item.key"><OpenableName :to="item.to">{{ item.kind }}</OpenableName><b><bdi>{{ item.figure ? number(item.figure.metric.value) : item.title }}</bdi></b><small v-if="item.note">{{ item.note }}</small></li>
             </ul>
           </template>
         </NeedsYou>
@@ -269,7 +277,9 @@ const keysLacking = computed(() => formatList((may.value.lacks ?? []).map((one) 
 .ready { display: flex; align-items: center; gap: var(--space-2); margin: 0; font-size: var(--type-1); color: var(--text-2); }
 .also__dots { margin-block: var(--space-4); }
 .also { display: grid; margin: var(--space-3) 0 0; padding: 0; list-style: none; font-size: var(--type-1); }
-.also li { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-4); padding-block: var(--space-1); }
+.also li { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 var(--space-4); padding-block: var(--space-1); }
+.also small { flex-basis: 100%; font-size: var(--type-1); }
+.untold { margin: 0; }
 .also :deep(a) { color: inherit; font-weight: var(--weight-word); text-decoration: none; }
 .also :deep(a:hover) { text-decoration: underline; }
 .all { display: inline-flex; align-items: center; gap: var(--space-1); min-block-size: 36px; color: inherit; font-size: var(--type-1); font-weight: var(--weight-word); text-decoration: none; }

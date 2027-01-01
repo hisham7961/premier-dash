@@ -72,6 +72,7 @@ const turn = computed(() => {
       <p class="stands big">{{ isInForce ? from : said(paper.status, locale) }}</p>
       <p v-if="isInForce" class="counts"><UiIcon name="done" :size="18" />{{ said(paper.status, locale) }}</p>
       <p class="means">{{ paper.decided_by_another ? said(paper.decided_by_another, locale) : word(`means.${paper.status.code}`) }}</p>
+      <p v-if="turn" class="means"><span>{{ word(isEntry ? 'on' : 'from') }}</span> <b>{{ from }}</b></p>
       <p v-if="paper.reverses" class="about"><router-link :to="other(paper.reverses)">{{ isolateFigures(word('reverses', { n: number(paper.reverses.number) })) }}</router-link></p>
       <p v-if="paper.reversed_by" class="about"><router-link :to="other(paper.reversed_by)">{{ isolateFigures(word(paper.reversed_by.status?.code === 'approved' ? 'reversedBy' : 'beingReversed', { n: number(paper.reversed_by.number) })) }}</router-link></p>
       </div>
