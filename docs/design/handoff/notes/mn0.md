@@ -159,4 +159,5 @@
 - `MatchesScreen`: a row says what both sides hold for a reason where their names do not say it (amount, day, number). `enterprise_links_test` holds it.
 - `KeptScenarioScreen`: read, nothing is lost.
 - `sayable.py phone mn0`: what it names on `QuestionsScreen` ("I have looked") and `WeightsScreen` ("at least") is false, the words stand in `trust/changes.dart` and by their whole key in `weights_screen.dart`. Its other lines were only looked at from the end of the list, not gone through.
-- Proof 53081049110 was still in progress at 03:50 UTC; it began before this change. Nobody has read it.
+- Proof 53081049110 has ended; it began before this change. See `told.sh 53081049110`, then `still.mjs enterprise … --phone --words`.
+- Of proof 53081049110 `still.mjs` still names two lines of `MatchesScreen` (`POST matches/several`, sent by hand in both releases, see above) and the lines of `AreaScreen`, whose last ones are choices of the page sheet (comparison, currency, tax); those are not read, nor `hides.mjs` over it. The kept proof is asked: 53085890405 (`AreaScreen`, `ViewPage`, `RequestScreen`, `MatchesScreen`).
