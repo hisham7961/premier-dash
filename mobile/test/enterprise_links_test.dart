@@ -124,6 +124,19 @@ void main() {
     );
   });
 
+  testWidgets('where the queue could not be read it can still be looked for once more', (
+    tester,
+  ) async {
+    final screen = await openEnterprise(
+      tester,
+      page: (auth, filters) => MatchesScreen(auth: auth, filters: filters),
+      permissions: const ['enterprise.view', 'enterprise.match'],
+      answers: const {'$_at/matches': 500},
+    );
+
+    expect(screen.says('Look again now'), isTrue, reason: screen.lines.join('\n'));
+  });
+
   testWidgets(
     'the queue answers in one go what goes together, and leaves out what something speaks against',
     (tester) async {
