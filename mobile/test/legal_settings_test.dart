@@ -5,6 +5,8 @@
 /// through, stops it, or changes what a check reads.
 library;
 
+import 'dart:convert';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:premier_dashboard/models/center_settings.dart';
 import 'package:premier_dashboard/models/papers.dart' show rowsOf;
@@ -575,6 +577,62 @@ void main() {
     expect(cannotAskTwo(decisions.last, on: false), isTrue);
     expect(cannotAskTwo(decisions.last, on: true), isFalse);
     expect(cannotAskTwo(decisions[2], on: false), isFalse);
+  });
+
+  testWidgets('what stays owed and is not known says why, and which of the taxes it is', (
+    tester,
+  ) async {
+    const why = 'One payment has no exchange rate.';
+    final stays = jsonDecode(jsonEncode(_staysOwed)) as Json;
+    final data = stays['data'] as Json;
+    final book = rowsOf(rowsOf(data['entities']).first['books']).first;
+    final owed = rowsOf(book['owed']).first;
+    (book['owed'] as List).add({
+      ...owed,
+      'label': 'Third example tax',
+      'outstanding': unavailable('missing_exchange_rate', why),
+    });
+    book['owed_in_all'] = unavailable('missing_exchange_rate', why);
+    const part = {
+      'key': 'taxLedger',
+      'name': 'Example register',
+      'name_ar': 'سجل مثال',
+      'may_be_turned_off': true,
+      'keeps_its_records': true,
+      'on': true,
+      'decided': {'everywhere': null, 'places': <Json>[], 'entities': <Json>[]},
+      'waiting': <Json>[],
+      'needs': <Json>[],
+    };
+    final page = await openLegalScreen(
+      tester,
+      LegalModule.settings,
+      permissions: _writer,
+      answers: {
+        '/legal/settings': const {
+          'data': {
+            'decisions': <Json>[],
+            'subjects': <Json>[],
+            'cadences': <Json>[],
+            'paid_research': {'on': false, 'could_be_turned_on': false},
+          },
+        },
+        '/legal/modules': const {
+          'data': [part],
+        },
+        '/legal/choices/view': legalChoices(),
+        '/legal/modules/taxLedger/stays': stays,
+      },
+    );
+    await page.tap('Turn a part on or off');
+    await page.tap('Example register');
+    await page.tap('What to do');
+    await page.tap('Turn it off');
+
+    expect(
+      page.says('On record as owed by First Trading and Third example tax, Kuwait: $why'),
+      isTrue,
+    );
   });
 
   testWidgets('a tax register is turned off for a reason, over what stays owed, and then waits', (

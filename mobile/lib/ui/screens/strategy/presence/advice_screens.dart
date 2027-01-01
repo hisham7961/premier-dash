@@ -288,7 +288,7 @@ class OneAdviceScreen extends StatelessWidget {
             SaidLines(one['why'], title: t('why')),
             AboveGrip(grip, child: ConfidenceNote(sure)),
           ] else
-            AboveGrip(grip, child: SaidLines(one['why'], title: t('why'))),
+            AboveGrip(grip, isRead: true, child: SaidLines(one['why'], title: t('why'))),
         ]),
       ),
     );

@@ -94,6 +94,121 @@
       "page": "^RemediesScreen$",
       "what": "^\"في cedarline\\.example: لم نجد صفحة عربية .* is \"المعالجة\"",
       "why": "The remedy that waits with the earliest day leads on lime with what it is against, and opens that incident by Open the incident."
+    },
+    {
+      "page": "^ForecastsScreen$",
+      "what": "^[\\d.,-]+( KWD|%)? \"(المتوقع|النطاق|ما تحقق|الفارق)\"$",
+      "why": "One figure is read at a time: its months, what was expected of each, between what bounds, what came in and how far off it was stand under the figure chosen in How good they were. The sales orders are the third pick there."
+    },
+    {
+      "page": "^ForecastsScreen$",
+      "what": "^\\d{4}-\\d\\d-\\d\\d \"(الإيراد حسب أوامر البيع|المدفوعات المحصَّلة|المصروفات التشغيلية)\"",
+      "why": "A forecast of whole months is named by its months, December 2026 to February 2027, and no more by the first and the last day; those of a figure that is not chosen stand behind its pick."
+    },
+    {
+      "page": "^ForecastsScreen$",
+      "what": "^ما قورن: #$",
+      "why": "How many were compared and how many of them came within the range is one line of each figure: 2 of 2 within the range."
+    },
+    {
+      "page": "^ForecastsScreen$",
+      "what": "^12 \"عرض الكل\"$|^\"(عرض الكل \\(12\\)|عرض أقل)\" \\(button\\)$",
+      "why": "Twelve forecasts of three figures were one list, folded after the third. The three picks part it, and the three or four of the chosen figure stand without a fold."
+    },
+    {
+      "page": "^ForecastsScreen$",
+      "what": "^1 \"(الاتجاه الخطي|التنعيم الأسّي) الإصدار\"|^24 \"يستند إلى شهراً سابقاً\"|^\\d{4}-\\d\\d-\\d\\d \"قيل في\"",
+      "why": "The day it was said on, the method with its number and the months it rests on open under the forecast they belong to, and stand written out under the one that leads."
+    },
+    {
+      "page": "^PortfolioScreen$",
+      "what": "^الشركات المعروضة$|^شركة خط الأرز لتجارة المستلزمات الطبية ذ.م.م وخط الأرز للتجارة م.م.ح$",
+      "why": "The companies in view stand under the name of the page in its head and over every length on it; the press that changes them is in that head."
+    },
+    {
+      "page": "^PortfolioScreen$",
+      "what": "^مما ورد في ملف كل شركة وقوائمها\\. كل منها سؤال لك وليس نتيجة\\.$",
+      "why": "It speaks of the finds where companies meet and stands over them as soon as there is one. Of these two companies nothing was found, and the piece says that."
+    },
+    {
+      "page": "^PortfolioScreen$",
+      "what": "^ما لم يُعرف بعد$",
+      "why": "What is still missing opens under the name of its company in Before you plan, whose own line says that this is what its profile lacks."
+    },
+    {
+      "page": "^PortfolioScreen$",
+      "what": "^(البلد|الكويت|مصدر الدخل)$|^\"الشركات بحسب البلد ونوع العمل\" \\(button\\)$",
+      "why": "Who shares a country, a kind of work or a source of income is read in Who they are, which stands open: country, activities and what each earns with, in the words of its profile, Bahrain and Kuwait among them."
+    },
+    {
+      "page": "^PortfolioScreen$",
+      "what": "^[\\d.]+( KWD)? \"أين تقف\" stands under another name: \"(رأس المال المطلوب|الفرص|الحضور الرقمي والمنافسون|ملف الشركة|الخيارات المطلوبة)\"$",
+      "why": "Twenty lines under one heading are parted by what they are about, so the figure stands under its matter: capital, chances, presence and competitors, the profile."
+    },
+    {
+      "page": "^PortfolioScreen$",
+      "what": "^\"تنزيل\" is \"تنزيل يحوي الملف ما تراه هنا، شركة شركة\\.\"",
+      "why": "The download is a row at the foot that says under its name what the file holds."
+    },
+    {
+      "page": "^PortfolioScreen$",
+      "what": "^\"[\\d.]+ حتى \\d+ (أكتوبر|نوفمبر|ديسمبر) 2026\" is \"شركة خط الأرز لتجارة المستلزمات الطبية ذ\\.م\\.م حتى ",
+      "why": "The way from a figure to the page of its company is named by the company first, then the day and the figure, for two companies stand under each other in each matter."
+    },
+    {
+      "page": "^PortfolioScreen$",
+      "what": "^1 \"من\"$|^30 \"تغييرات المنافسين المهمة خلال يوماً\"$",
+      "why": "Companies were cards to be turned over, 1 of 2. They stand under each other now, so a line that holds for both, such as the changes of thirty days, is named once over them."
+    },
+    {
+      "page": "^MentionScreen$",
+      "what": "^\"Halvenda Stores متجر سؤال علامات ضعيفة عولجت عولجت، بقرار من ",
+      "why": "The mention was one surface to hold down. Its name, kind, strength and who answered it are written out on the black piece, where each can be marked and copied."
+    },
+    {
+      "page": "^MentionScreen$",
+      "what": "^\"عن هذه الصفحة تذكر سيروم فيتامين سي من صحبارا 30 مل السعر فيها ",
+      "why": "About this page was one link with all of its lines in it. It is a piece of facts now, with language, day and how it was found; the price it asks leads the page with the article under it, and the address above them is the link."
+    },
+    {
+      "page": "^MentionScreen$",
+      "what": "^\"سؤال قانوني يجيب عن هذا مركز الامتثال، ولا يُحسم هنا أي شأن قانوني\\. افتح مركز الامتثال\" is \"افتح مركز الامتثال\"",
+      "why": "The card of a question of law was one press with all of its words in it. They are read as text over the press now, which says alone where it leads."
+    },
+    {
+      "page": "^OneAdviceScreen$",
+      "what": "^\"الخطوات 1\\. قرر أي السعرين صحيح\\. 2\\. صحّح الآخر، ومعه تاريخ سريانه\\. الأثر المفترض ",
+      "why": "Steps, supposed effect and how one knows that it helped were one link together. The steps are numbered rows with the answers under them, the effect a piece of its own below."
+    },
+    {
+      "page": "^OneAdviceScreen$",
+      "what": "^\"النتائج التي بُنيت عليها يظهر كريم الليل من صحبارا 50 مل ",
+      "why": "The heading over the findings is no longer part of the press: each finding is its own row under that heading, called by its own sentence."
+    },
+    {
+      "page": "^FindingScreen$",
+      "what": "^(ما يستند إليه: |قُرئت في # على https://old\\.cedarline\\.example/\\. )?لم يستجب الموقع عند # ، # بالتوقيت العالمي: ردّ الموقع بخطأ من جهته\\.$|^\\S+ \"(ما يستند إليه |قُرئت في على https old cedarline example )?لم يستجب الموقع عند بالتوقيت العالمي ردّ ال",
+      "why": "The proof opened the finding about old.cedarline.example before and the one about the price of the night cream after. Opened itself (finding=10) the page leads with that sentence, its gravity, address, first and last day, and each reading under What it rests on."
+    },
+    {
+      "page": "^FindingScreen$",
+      "what": "^حرج$|^https://old\\.cedarline\\.example/$|^\"https://old\\.cedarline\\.example/\" is |^\"old\\.cedarline\\.example\" is |link to /strategy/presence/SiteScreen was called \"\\W*old\\.cedarline\\.example",
+      "why": "The proof opened the finding about old.cedarline.example before and the one about the price of the night cream after. Opened itself (finding=10) the page leads with that sentence, its gravity, address, first and last day, and each reading under What it rests on."
+    },
+    {
+      "page": "^FindingScreen$",
+      "what": "^\\d{4}-\\d\\d-\\d\\d \"(أول ظهور|آخر ظهور|حتى)\" is ",
+      "why": "The days belong to another finding: The proof opened the finding about old.cedarline.example before and the one about the price of the night cream after. Opened itself (finding=10) the page leads with that sentence, its gravity, address, first and last day, and each reading under What it rests on."
+    },
+    {
+      "page": "^FindingScreen$",
+      "what": "^هذا مكتوب في الصفحة كما قُرئت\\.$",
+      "why": "Why a finding is sure opens under How sure it is, in the words of its own evidence; a page that did not answer and a price that was read are sure for different reasons."
+    },
+    {
+      "page": "^FindingScreen$",
+      "what": "^\"ما يستند إليه\" \\(link\\)$|^\"\" \\(text\\)$|^GET /strategy/companies/\\d+/presence/evidence\\?.*of=finding, by a press$",
+      "why": "What a finding rests on stands on its page and is asked for with it, so nothing has to be pressed to see it."
     }
   ]
 }

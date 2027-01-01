@@ -158,8 +158,11 @@ class SalesTaxedAbroad extends StatelessWidget {
           EntryRow(name: word('home'), figure: Figure(home)),
           if (there != null) EntryRow(name: word('there'), figure: Figure(there)),
           SmallWords([
-            ...whyMissing(strings, [base, home, ?there]),
-            ...basesOf(strings, [home, ?there]),
+            ...whyOfEach(strings, [
+              (word('base'), base),
+              (word('home'), home),
+              if (there != null) (word('there'), there),
+            ], basis: true),
           ]),
           for (final rule in rowsOf(row['rules']))
             Align(
@@ -242,8 +245,13 @@ class TaxesAbroad extends StatelessWidget {
                 figure: Figure(Metric.from(figure['amount'])),
               ),
             SmallWords([
-              ...whyMissing(strings, [for (final one in figures) Metric.from(one['amount'])]),
-              ...basesOf(strings, [for (final one in figures) Metric.from(one['amount'])]),
+              ...whyOfEach(strings, [
+                for (final one in figures)
+                  (
+                    inLanguage(strings, one['label'], one['label_ar']) ?? '',
+                    Metric.from(one['amount']),
+                  ),
+              ], basis: true),
             ]),
           ],
           ...facts,

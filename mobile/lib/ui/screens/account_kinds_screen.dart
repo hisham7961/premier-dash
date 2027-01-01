@@ -231,6 +231,18 @@ class _AccountKindsScreenState extends State<AccountKindsScreen> {
     ].join('  ·  ');
   }
 
+  /// The kind that counts for an account, which a closed row says too. None while nothing was approved, and none where
+  /// Odoo says the kind itself.
+  static String? _kindOf(BuildContext context, Json account) {
+    if (account['source_says'] != null) return null;
+    final counts = rowsOf(account['said'])
+        .where((one) => mapOf(one['state'])['code'] == 'approved' && one['is_applied'] == true)
+        .firstOrNull;
+    final kind = mapOf(counts?['kind']);
+
+    return inLanguage(Strings.of(context), kind['en'], kind['ar']);
+  }
+
   /// The account somebody is asked about: what it is, how much stands on it, what is said of it, and the answer.
   Widget _waitingAccount(BuildContext context, Json account, Json company, List<Json> kinds) =>
       Column(
@@ -257,7 +269,7 @@ class _AccountKindsScreenState extends State<AccountKindsScreen> {
   }) => FoldRow(
     key: ValueKey('${account['company_id']}:${account['account_id']}:${account['currency']}'),
     name: _nameOf(account),
-    about: _aboutOf(context, account),
+    about: [?_kindOf(context, account), _aboutOf(context, account)].join('  ·  '),
     figure: account['amount'] == null
         ? null
         : Figure(_amount(account['amount']), marked: false, style: EntryRow.figureStyle(context)),

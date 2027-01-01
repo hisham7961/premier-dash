@@ -402,6 +402,26 @@ void main() {
       expect(find.text('Gross revenue retention'), findsOneWidget);
     });
 
+    testWidgets('a book that can be measured still says what cannot be told of its customers', (
+      tester,
+    ) async {
+      await start();
+      client.instead['/analytics/subscriptions/cohorts'] = _fixture('subscriptions-cohorts');
+      await open(tester);
+
+      expect(find.text('The movement adds up'), findsOneWidget);
+      expect(find.text('No cohort can be followed yet'), findsOneWidget);
+      expect(find.text('No lifetime can be measured yet'), findsOneWidget);
+    });
+
+    testWidgets('the book names how many it holds and the cohorts how many began', (tester) async {
+      await start();
+      await open(tester);
+
+      expect(find.textContaining(RegExp('Measured between .*191 subscriptions')), findsOneWidget);
+      expect(find.text('Cohort · Started'), findsOneWidget);
+    });
+
     testWidgets('a mirror with no history says so instead of showing zeroes', (tester) async {
       await start(observed: false);
       await open(tester);
