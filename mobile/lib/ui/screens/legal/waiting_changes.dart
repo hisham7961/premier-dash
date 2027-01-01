@@ -11,10 +11,11 @@ import '../../../l10n/strings.dart';
 import '../../../models/duties.dart' show saidOf;
 import '../../../models/json.dart';
 import '../../../models/papers.dart';
+import '../../kit/kit.dart';
 import '../../widgets/primitives.dart';
 import 'approval_sheet.dart';
+import 'area_pieces.dart' show SmallWords;
 import 'legal_links.dart';
-import 'market_pieces.dart' show RecordRow;
 import 'paper_pieces.dart';
 import 'request_words.dart';
 
@@ -42,57 +43,71 @@ class WaitingChanges extends StatelessWidget {
     final strings = Strings.of(context);
     if (changes.isEmpty) return const SizedBox.shrink();
 
-    return Panel(
+    return RowPanel(
       title: strings('legal.approval.changes.title'),
-      note: strings('legal.approval.changes.note'),
-      rows: [for (final one in changes) _change(context, strings, one)],
+      about: strings('legal.approval.changes.note'),
+      children: [for (final one in changes) _change(context, strings, one)],
     );
   }
 
+  /// What is asked for with who asked, what it would change, and the decision under it.
   Widget _change(BuildContext context, Strings strings, Json one) {
     final mayDecide = one['may_decide'] == true;
 
-    return RecordRow(
-      title: labelOf(strings, one['operation_label'], '${one['operation']}'),
-      lines: requestHistory(strings, one),
-      children: [
-        if (one['request_note'] case final note?) QuoteText('$note'),
-        for (final line in rowsOf(one['summary']))
-          RequestLine(line, auth: desk.auth, filters: desk.filters),
-        if (!mayDecide)
-          ProseText(
-            saidOf(strings, one['why_not_yours']) ??
-                strings(
-                  one['needs_somebody_else'] == true
-                      ? 'legal.approval.needsSomebodyElse'
-                      : 'legal.approval.notYours',
-                ),
-            style: Theme.of(context).textTheme.bodySmall,
-          ),
-        // An engagement opens what waits to be read, and never the request itself.
-        if (!desk.auth.fromOutside)
-          ActRow(
-            [
-              RecordAct.asking(
-                strings(mayDecide ? 'legal.approval.decide' : 'legal.approval.look'),
-                () => ApprovalSheet(
-                  auth: desk.auth,
-                  filters: desk.filters,
-                  id: idOf(one['id']),
-                  desk: desk,
-                  at: at,
-                ),
-                primary: mayDecide,
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: Space.three),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: Space.two,
+        children: [
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: Space.one,
+            children: [
+              ProseText(
+                labelOf(strings, one['operation_label'], '${one['operation']}'),
+                style: context.type.titleSmall,
               ),
+              SmallWords(requestHistory(strings, one)),
             ],
-            done: (answer) async {
-              if (answer is String && context.mounted) {
-                await legalLink(context, answer, auth: desk.auth, filters: desk.filters)?.call();
-              }
-              await onDecided();
-            },
           ),
-      ],
+          if (one['request_note'] case final note?) QuoteText('$note'),
+          for (final line in rowsOf(one['summary']))
+            RequestLine(line, auth: desk.auth, filters: desk.filters),
+          if (!mayDecide)
+            SmallWords([
+              saidOf(strings, one['why_not_yours']) ??
+                  strings(
+                    one['needs_somebody_else'] == true
+                        ? 'legal.approval.needsSomebodyElse'
+                        : 'legal.approval.notYours',
+                  ),
+            ]),
+          // An engagement opens what waits to be read, and never the request itself.
+          if (!desk.auth.fromOutside)
+            ActRow(
+              [
+                RecordAct.asking(
+                  strings(mayDecide ? 'legal.approval.decide' : 'legal.approval.look'),
+                  () => ApprovalSheet(
+                    auth: desk.auth,
+                    filters: desk.filters,
+                    id: idOf(one['id']),
+                    desk: desk,
+                    at: at,
+                  ),
+                  primary: mayDecide,
+                ),
+              ],
+              done: (answer) async {
+                if (answer is String && context.mounted) {
+                  await legalLink(context, answer, auth: desk.auth, filters: desk.filters)?.call();
+                }
+                await onDecided();
+              },
+            ),
+        ],
+      ),
     );
   }
 }

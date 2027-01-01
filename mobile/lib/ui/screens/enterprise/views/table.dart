@@ -50,6 +50,10 @@ Drawn tableDrawn(BuildContext context, TableBlock block, {String? note}) {
     ),
     null => false,
   };
+  final isEstimateSaid =
+      isColumnSaid &&
+      look.figure!.type == 'figure' &&
+      areEstimates([for (final row in block.rows) figureOf(row.cells[look.figure!.key])]);
   final usual = [
     for (final MapEntry(:key, :value) in look.usual.entries) '${key.title.of(strings)}: $value',
   ].join(strings.isArabic ? '، ' : ', ');
@@ -75,7 +79,15 @@ Drawn tableDrawn(BuildContext context, TableBlock block, {String? note}) {
             if (look.figure case final column? when isColumnSaid)
               Flexible(
                 child: ExcludeSemantics(
-                  child: Text(column.title.of(strings), style: small, textAlign: TextAlign.end),
+                  child: Wrap(
+                    spacing: Space.two,
+                    alignment: WrapAlignment.end,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: [
+                      Text(column.title.of(strings), style: small, textAlign: TextAlign.end),
+                      if (isEstimateSaid) EstimateMark(strings('metric.estimate')),
+                    ],
+                  ),
                 ),
               ),
           ],
@@ -83,7 +95,12 @@ Drawn tableDrawn(BuildContext context, TableBlock block, {String? note}) {
     ],
     rows: [
       for (final row in block.rows)
-        TableRowTile(block.columns, row, look: look, key: ValueKey(row.key)),
+        isEstimateSaid
+            ? EstimateSaid(
+                key: ValueKey(row.key),
+                child: TableRowTile(block.columns, row, look: look),
+              )
+            : TableRowTile(block.columns, row, look: look, key: ValueKey(row.key)),
     ],
     foot: [
       for (final column in block.columns)

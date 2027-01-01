@@ -353,9 +353,11 @@ class _MessagesScreenState extends State<MessagesScreen> {
         if (message['why'] != null)
           told(strings, message['why'])
         else if (rowsOf(message['read']) case final read when read.isNotEmpty)
-          formats.facts([
-            for (final one in read) '${told(strings, one)}: ${formats.count(idOf(one['count']))}',
-          ]),
+          formats.facts(
+            amidLines([
+              for (final one in read) '${told(strings, one)}: ${formats.count(idOf(one['count']))}',
+            ]),
+          ),
         if (message['next_at'] case final Object next when idOf(message['tries']) > 0)
           hubSay(strings, 'trace.next', {'at': isolated(formats.momentInList('$next'))}),
         formats.facts([

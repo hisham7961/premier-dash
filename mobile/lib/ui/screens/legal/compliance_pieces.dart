@@ -361,7 +361,7 @@ class _ActBarState extends State<ActBar> with Acts {
           )
         else
           Wrap(
-            spacing: 8,
+            spacing: widget.firm ? Space.two : Space.four,
             runSpacing: 8,
             children: [
               if (widget.first case final one?)
@@ -387,11 +387,8 @@ class _ActBarState extends State<ActBar> with Acts {
                   child: Text(others.single.label, textAlign: TextAlign.center),
                 )
               else if (others.length == 1 && !widget.isFolded)
-                TextButton(
-                  style: TextButton.styleFrom(minimumSize: const Size(48, 44)),
-                  onPressed: busy ? null : () => _do(others.single),
-                  child: Text(others.single.label, textAlign: TextAlign.center),
-                )
+                // It may fall into a line of its own, so its words begin at the edge of the text over it.
+                WordLink(others.single.label, onPressed: busy ? null : () => _do(others.single))
               else if (others.isNotEmpty)
                 OutlinedButton(
                   style: outlined,

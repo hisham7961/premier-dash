@@ -427,14 +427,16 @@ class EventRow extends StatelessWidget {
           ? null
           : turnMark(strings, worstOf(rowsOf(event['turns']))!['state']),
       about: [
-        formats.facts([
-          if (severity != usualSeverity) severity,
-          aboutOf(strings, event['about'], event['about_key']),
-          for (final fact in facts.where((one) => !identical(one, amount)).take(2))
-            fact['words'] == null
-                ? '${told(strings, fact['name'])}: ${factSaid(context, fact)}'
-                : told(strings, fact['words']),
-        ]),
+        formats.facts(
+          amidLines([
+            if (severity != usualSeverity) severity,
+            ?aboutOf(strings, event['about'], event['about_key']),
+            for (final fact in facts.where((one) => !identical(one, amount)).take(2))
+              fact['words'] == null
+                  ? '${told(strings, fact['name'])}: ${factSaid(context, fact, isInRow: true)}'
+                  : told(strings, fact['words']),
+          ]),
+        ),
         if (event['is_withheld'] == true) hubSay(strings, 'withheld'),
         formats.facts([
           if (mapOf(event['source'])['name'] case final Object name) isolated('$name'),

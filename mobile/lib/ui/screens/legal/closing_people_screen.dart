@@ -9,11 +9,10 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../data/repositories.dart' show UserAdminRepository;
 import '../../../l10n/strings.dart';
-import '../../../models/compliance.dart' show Signal;
 import '../../../models/json.dart';
 import '../../../models/papers.dart';
 import '../../../state/app_state.dart';
-import '../../../theme/app_theme.dart';
+import '../../kit/kit.dart' hide Choice;
 import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
 import 'act_sheet.dart';
@@ -23,7 +22,6 @@ import 'company_grants.dart';
 import 'form_asks.dart' show Choice, picked, pickAsk;
 import 'legal_modules.dart';
 import 'legal_page.dart';
-import 'market_pieces.dart' show NothingYet, RecordRow, StandingLead;
 import 'paper_pieces.dart';
 
 const _parts = ['prepare', 'review', 'approve'];
@@ -86,11 +84,17 @@ class _People extends StatelessWidget {
     String said(String key) => strings('legal.closing.people.$key');
     final books = [...companies, ...own];
     if (books.isEmpty) {
-      return Card(child: NothingYet(said('noCompany')));
+      return Tile(
+        rank: Rank.lead,
+        child: Blank(title: said('noCompany'), sign: Signs.people),
+      );
     }
 
-    final short = books.where(_isShort).length;
-    final counts = [
+    final short = [
+      for (final company in books)
+        if (_isShort(company)) company,
+    ];
+    final running = [
       for (final one in given)
         if (!grantIsOver(one)) one,
     ];
@@ -107,70 +111,190 @@ class _People extends StatelessWidget {
       done: done,
     );
 
+    // The act stands on lime only where giving a part would fill what is missing.
+    final helps = short.any(_mayBeGiven);
+    final giving = offers.isEmpty ? null : ActRow([_give(strings, isMain: helps)], done: done);
+    final needs = Builder(
+      builder: (context) => ProseText(said('needs'), style: context.type.bodySmall),
+    );
+    Widget lead(Cuts? grip) => Tile(
+      title: said('lead'),
+      rank: Rank.lead,
+      grip: grip,
+      child: InHue(
+        (hues) => hues.orchid,
+        child: Builder(
+          builder: (context) => Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: Space.three,
+            children: [
+              Text(
+                books.length == 1
+                    ? strings.plural('legal.closing.people.count', _approvers(books.single))
+                    : short.isNotEmpty
+                    ? strings.plural('legal.closing.people.short', short.length)
+                    : said('enough'),
+                style: FigureSize.head.words(context),
+              ),
+              if (books.length == 1) ...[
+                Signers(_approvers(books.single), enough: _enough),
+                _holders(context, strings, books.single),
+              ] else
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [for (final company in books) _company(context, strings, company)],
+                ),
+              if (short.isEmpty) needs,
+              if (books.length > 1)
+                AboveGrip(
+                  grip,
+                  child: ProseText(
+                    strings('legal.closing.people.line', {'n': formatsOf(context).count(_enough)}),
+                    style: context.type.bodySmall,
+                  ),
+                )
+              else if (grip != null)
+                AboveGrip(grip),
+            ],
+          ),
+        ),
+      ),
+    );
+    Widget missing(Cuts? grip) => Tile(
+      rank: helps ? Rank.signal : Rank.usual,
+      grip: grip,
+      child: Builder(
+        builder: (context) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: Space.three,
+          children: [
+            BesideGrip(grip, child: Headline(isolated(nameOf(strings, short.first) ?? ''))),
+            Text(_lack(strings, short.first), style: FigureSize.head.words(context)),
+            for (final other in short.skip(1))
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  NameText(nameOf(strings, other) ?? '', style: context.type.titleSmall),
+                  ProseText(_lack(strings, other), style: context.type.bodyMedium),
+                ],
+              ),
+            needs,
+            if (!helps && short.any(own.contains))
+              ProseText(said('notToOwn'), style: context.type.bodySmall),
+            if (helps) ?giving,
+          ],
+        ),
+      ),
+    );
+
+    final lent = Tile(
+      title: said('given'),
+      child: Builder(
+        builder: (context) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: Space.four,
+          children: [
+            if (running.isEmpty)
+              ProseText(said('nothingGiven'), style: context.type.bodyMedium)
+            else
+              for (final one in running) row(one, counts: true),
+            if (over.isNotEmpty)
+              FoldRow(
+                name: strings.plural('legal.closing.people.over', over.length),
+                within: (context) => Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  spacing: Space.four,
+                  children: [for (final one in over) row(one)],
+                ),
+              ),
+            if ([
+                  if (given.isNotEmpty) said('givenNote'),
+                  if (own.isNotEmpty && (helps || !short.any(own.contains))) said('notToOwn'),
+                ]
+                case final notes when notes.isNotEmpty)
+              ProseText(notes.join(' '), style: context.type.bodySmall),
+            if (!helps) ?giving,
+          ],
+        ),
+      ),
+    );
+    if (short.isEmpty || !Gripping.isFor(context)) {
+      return Sides.led([lead(null), if (short.isNotEmpty) missing(null), lent]);
+    }
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: Space.two,
       children: [
-        StandingLead(
-          label: said('lead'),
-          standing: books.length == 1
-              ? strings.plural('legal.closing.people.count', _approvers(books.single))
-              : short > 0
-              ? strings.plural('legal.closing.people.short', short)
-              : said('enough'),
-          signal: short > 0 ? Signal.warning : Signal.none,
-          why: said('needs'),
-          answer: [
-            if (offers.isNotEmpty) ActRow([_give(strings)], done: done),
-          ],
-        ),
-        Panel(
-          title: said('byCompany'),
-          rows: [for (final company in books) _company(strings, company)],
-        ),
-        Panel(
-          title: said('given'),
-          note: [said('givenNote'), if (own.isNotEmpty) said('notToOwn')].join(' '),
-          rows: [
-            if (counts.isEmpty) NothingYet(said('nothingGiven')),
-            for (final one in counts) row(one, counts: true),
-            if (over.isNotEmpty)
-              FoldedPart(
-                title: strings.plural('legal.closing.people.over', over.length),
-                rows: true,
-                children: [for (final one in over) row(one)],
-              ),
-          ],
-        ),
+        Gripping(above: lead, below: missing),
+        lent,
       ],
     );
   }
 
-  /// Who holds each part in one company, and how they came to it.
-  Widget _company(Strings strings, Json company) {
+  /// Whether this reader may let somebody approve in a company.
+  bool _mayBeGiven(Json company) =>
+      companies.contains(company) &&
+      offers.any(
+        (one) => listOf(mapOf(one['for'])['legal.approve_closing']).contains(company['id']),
+      );
+
+  /// What a company with too few lacks, in words.
+  String _lack(Strings strings, Json company) => _approvers(company) == 0
+      ? strings('legal.closing.people.none')
+      : strings.plural('legal.closing.people.tooFew', _approvers(company));
+
+  /// How many may approve in one company. Pressed, it opens on who holds each part.
+  Widget _company(BuildContext context, Strings strings, Json company) => FoldRow(
+    name: isolated(nameOf(strings, company) ?? ''),
+    figureText: formatsOf(context).count(_approvers(company)),
+    beneath: Signers(_approvers(company), enough: _enough),
+    within: (context) => _holders(context, strings, company),
+  );
+
+  /// Everybody with a part in one company, those with the most parts first, and how they came to it where it is not their role.
+  Widget _holders(BuildContext context, Strings strings, Json company) {
     String said(String key) => strings('legal.closing.people.$key');
-    final holders = mapOf(company['holders']);
+    final ways = <String, Map<int, String>>{};
+    for (final (index, part) in _parts.indexed) {
+      for (final one in rowsOf(mapOf(company['holders'])[part])) {
+        (ways['${one['name']}'] ??= {})[index] = '${one['how']}';
+      }
+    }
+    String parts(Iterable<int> held) =>
+        formatsOf(context).list([for (final index in held) amidLine(said(_parts[index]))]);
+    String? about(Map<int, String> held) {
+      final apart = {...held.values}..remove('role');
+      if (apart.isEmpty) return null;
 
-    String people(String part) {
-      final all = [
-        for (final one in rowsOf(holders[part]))
-          '${named(one['name'])} (${said('how.${one['how']}')})',
-      ];
-
-      return '${said(part)}: ${all.isEmpty ? said('nobody') : together(strings, all)}';
+      return together(strings, [
+        for (final how in apart)
+          if ([
+                for (final MapEntry(:key, :value) in held.entries)
+                  if (value == how) key,
+              ]
+              case final of)
+            of.length == held.length ? said('how.$how') : '${said('how.$how')}: ${parts(of)}',
+      ]);
     }
 
-    return RecordRow(
-      title: isolated(nameOf(strings, company) ?? ''),
-      lines: [for (final part in _parts) people(part)],
+    final all = ways.entries.toList()
+      ..sort((one, other) => other.value.length.compareTo(one.value.length));
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: Space.three,
       children: [
-        if (_isShort(company))
-          SaidText((
-            text: _approvers(company) == 0
-                ? said('none')
-                : strings.plural('legal.closing.people.tooFew', _approvers(company)),
-            tone: Urgency.warning,
-          )),
+        PartsHeld(
+          [
+            for (final MapEntry(key: name, value: held) in all)
+              Holder(name, held.keys.toSet(), about: about(held), says: parts(held.keys)),
+          ],
+          parts: [for (final part in _parts) said(part)],
+          nobody: said('nobody'),
+        ),
+        if (ways.values.any((held) => held.values.contains('role')))
+          ProseText(said('byRole'), style: context.type.bodySmall),
       ],
     );
   }
@@ -195,7 +319,7 @@ class _People extends StatelessWidget {
     ];
   }
 
-  RecordAct _give(Strings strings) {
+  RecordAct _give(Strings strings, {required bool isMain}) {
     String said(String key) => strings('legal.closing.people.$key');
 
     return RecordAct.asking(
@@ -261,7 +385,7 @@ class _People extends StatelessWidget {
               });
         },
       ),
-      primary: true,
+      primary: isMain,
     );
   }
 }

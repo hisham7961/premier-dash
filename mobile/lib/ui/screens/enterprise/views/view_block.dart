@@ -74,14 +74,12 @@ class ViewBlockCard extends StatelessWidget {
       TimelineBlock() => _timeline(context, block),
       FoundBlock() => _found(context, block),
       SaidBlock() => _said(context, block),
-      TrustBlock() => drawn(rows: [for (final one in block.sources) SourceRow(one)]),
+      TrustBlock() => drawn(rows: [SourcesTold(block.sources)]),
       LeadsBlock() => _leads(context, block),
     };
 
     final title = ViewScope.of(context).quiet || !isHeaded ? null : block.title.of(strings);
     final note = isHeaded ? block.says?.of(strings) : null;
-    if (block is TrustBlock) return RowsCard(title: title, note: note, rows: parts.rows);
-
     return RowPanel(
       title: title,
       about: title == null ? null : note,
