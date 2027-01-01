@@ -44,6 +44,14 @@ test('a company that was never read says so, beside the day the others were', as
     assert.doesNotMatch(await page({}), /Not read yet/);
 });
 
+test('the last reading of the companies says its hour, and a company read at another hour says its own', async () => {
+    const company = (id, at) => ({ id, name: `Company ${id}`, display_name: `Company ${id}`, currency_code: 'JOD', is_active: true, is_selected: true, synced_at: at, connection: { id: 4, name: 'Example account', is_active: true } });
+    const text = (await read('/admin/companies', { '/admin/companies': { data: [company(1, '2026-12-22T09:05:00Z'), company(2, '2026-12-22T06:40:00Z')], meta: {} } })).replace(/[\u2066-\u2069]/g, '');
+
+    assert.match(text, /Dec 22, 2026, 12:05/);
+    assert.match(text, /Company 2[\s\S]*Read on Dec 22, 2026, 09:40/);
+});
+
 test('that every product has its brand is said, and not left to be concluded', async () => {
     const brand = { id: 1, name: 'Ornament', slug: 'ornament', color: '#335577', product_count: 4, mappings: [] };
 

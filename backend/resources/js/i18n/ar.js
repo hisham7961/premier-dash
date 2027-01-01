@@ -14188,6 +14188,7 @@ export default {
             blocked: 'محجوبة',
             invoicing_legacy: 'قديمة',
         },
+        paymentUnknown: 'حالة السداد غير معروفة',
         overdue: 'متأخرة',
         states: {
             draft: 'مسودة',
