@@ -8,7 +8,7 @@ import FigureStrip from '../../FigureStrip.vue';
 import ResourceState from '../../ResourceState.vue';
 import SaidLines from '../SaidLines.vue';
 import Stretch from '../../marks/Stretch.vue';
-import { formatDate, formatDateTime, formatList, formatNumber } from '../../../lib/format.js';
+import { dayOn, formatDate, formatDateTime, formatList, formatNumber } from '../../../lib/format.js';
 import { inLocale } from '../../../lib/bilingual.js';
 import { isolateFigures } from '../../figureText.js';
 import { known } from '../../charts/scale.js';
@@ -39,7 +39,7 @@ const drawnOf = ({ on_hand: hand, elsewhere, promised }) => {
     return [{ key: 'elsewhere', look: 'full', hue: 'sky', wide: share(low) }, { key: 'open', look: 'open', hue: 'sky', wide: share(high - low) }, { key: 'promised', look: 'full', hue: 'graphite', wide: share(kept ?? 0) }].filter(({ wide }) => wide !== '0%');
 };
 /** The day the books were last read. What was due before it and has still not come was expected, and is not coming next. */
-const dayRead = (book) => book.sources.map((source) => source.read_at ?? '').sort().at(-1)?.slice(0, 10) ?? '';
+const dayRead = (book) => book.sources.filter((source) => source.read_at).map((source) => dayOn(source.read_at)).sort().at(-1) ?? '';
 /** Those that are old since one time are told in one line. */
 const readings = (book) => {
     const told = new Map();

@@ -8,7 +8,7 @@
  */
 import { computed, ref } from 'vue';
 import Stretch from '../../marks/Stretch.vue';
-import { formatDate, formatMonthOfYear } from '../../../lib/format.js';
+import { dayOn, formatDate, formatMonthOfYear } from '../../../lib/format.js';
 import { inOneLine } from '../../../lib/bilingual.js';
 import { isolateFigures } from '../../figureText.js';
 import { recordName } from '../../../lib/advice.js';
@@ -25,7 +25,7 @@ const props = defineProps({
 const { t, locale } = useI18n();
 const near = ref(null);
 
-const dayOf = (value) => Math.round(Date.parse(`${value.slice(0, 10)}T00:00:00Z`) / 86_400_000);
+const dayOf = (value) => Math.round(Date.parse(`${dayOn(value)}T00:00:00Z`) / 86_400_000);
 const now = computed(() => dayOf(props.today));
 const over = computed(() => ['ended', 'revoked'].includes(props.engagement.state));
 const last = computed(() => (props.engagement.ended_at ? dayOf(props.engagement.ended_at) : dayOf(props.engagement.until)));
