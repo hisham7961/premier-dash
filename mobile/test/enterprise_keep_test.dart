@@ -1,6 +1,7 @@
 /// What a company hangs on, its plans and its procedures on the phone.
 library;
 
+import 'package:flutter/widgets.dart' show EditableText;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:premier_dashboard/ui/screens/enterprise/keep/hangs_on_screen.dart';
 import 'package:premier_dashboard/ui/screens/enterprise/keep/plan_screen.dart';
@@ -459,8 +460,38 @@ void main() {
         }),
       },
     );
+    expect(screen.says('Nothing is in force'), isTrue);
     await screen.tap('Version 1');
     expect(screen.says('Within 3 days.'), isTrue);
+  });
+
+  testWidgets('a draft beside a version that waits can still be changed while nothing holds', (
+    tester,
+  ) async {
+    final screen = await openEnterprise(
+      tester,
+      page: (auth, filters) => ProcedureScreen(4, auth: auth, filters: filters),
+      center: _oneCompany,
+      answers: {
+        '$_at/procedures/choices': _choices,
+        '$_at/procedures/4': _procedure('2026-05-15', {
+          'holds': null,
+          'followed': {'is_known': false, 'why': _say('No case was told')},
+          'versions': [
+            for (final (number, standing) in [(2, 'draft'), (1, 'waiting')])
+              _version(number, standing, {
+                'title': 'Take back an order',
+                'text': 'Within 3 days.',
+                'papers': null,
+              }),
+          ],
+        }),
+      },
+    );
+    expect(screen.says('No case was told'), isTrue);
+    await screen.tap('Change the draft');
+    expect(screen.says('Within 3 days.'), isTrue);
+    expect(find.byType(EditableText), findsWidgets);
   });
 
   testWidgets('approval is asked for with the state of the draft that was read', (tester) async {
