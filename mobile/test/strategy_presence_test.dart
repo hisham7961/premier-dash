@@ -542,6 +542,14 @@ void main() {
       expect(calm.says('With something to ask: 2'), isTrue);
     });
 
+    testWidgets('the list is searched by words', (tester) async {
+      final screen = await _open(tester, 'strategy.reputation');
+      await screen.tap('Search');
+      await screen.enter('Search', 'rose');
+      await screen.tap('Search');
+      expect(screen.asked.last.query, containsPair('words', 'rose'));
+    });
+
     testWidgets(
       'a list narrowed to nothing keeps the months, and does not say that nothing waits',
       (tester) async {
