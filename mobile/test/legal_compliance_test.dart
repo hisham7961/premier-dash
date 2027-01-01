@@ -950,6 +950,31 @@ void main() {
       );
     });
 
+    testWidgets('what stops a duty is asked for, and sent with the word that it is blocked', (
+      tester,
+    ) async {
+      final page = await openLegalScreen(
+        tester,
+        LegalModule.controls,
+        page: _asked,
+        permissions: writer,
+        answers: {
+          '$of/compliance-requirements/2': requirementPage(),
+          'PATCH $of/compliance-requirements/2': const {'data': <String, Object?>{}},
+        },
+      );
+
+      await page.tap('Actions');
+      await page.tap('Mark as blocked');
+      await page.enter('What stops it', 'The client has not said whom to tell.');
+      await page.tap('Save');
+
+      expect(writesOf(page).single.body, {
+        'status': 'blocked',
+        'status_reason': 'The client has not said whom to tell.',
+      });
+    });
+
     testWidgets('one that is blocked says what stops it, and is not taken for a failure', (
       tester,
     ) async {

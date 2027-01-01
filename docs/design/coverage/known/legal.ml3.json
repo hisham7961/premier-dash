@@ -320,6 +320,11 @@
       "page": "^legal/DecisionScreen$",
       "what": "^\"(ما يتصل به (اتُّخذ|نفّذه) [^\"]*|الموقعون Written by[^\"]*|اتفاقية التوزيع، للمؤجر)\" is ",
       "why": "A link between decisions is a row by the name of the other one with what joins them beneath; who signs is named over the rows, and a chosen paper is read with the name of its field."
+    },
+    {
+      "page": "^DataRoomScreen$",
+      "what": "^2026-\\d\\d-\\d\\d \"(وضعه )?Owner\"$",
+      "why": "The log of a room stands under its days now: the day is written once over what was done on it and each line keeps who did it and the hour. Who put a paper in and on which day is still said whole inside the row of that paper."
     }
   ],
   "renamed": [

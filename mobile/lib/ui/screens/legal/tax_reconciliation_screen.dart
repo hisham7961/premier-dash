@@ -15,7 +15,7 @@ import '../../../models/papers.dart';
 import '../../../models/tax_comparison.dart';
 import '../../../state/app_state.dart';
 import '../../kit/kit.dart';
-import '../../widgets/figures.dart' show ExplainNotes;
+import '../../widgets/figures.dart' show ExplainNotes, figureNotes;
 import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
 import 'act_sheet.dart' show formatsOf;
@@ -246,7 +246,13 @@ class _Owed extends StatelessWidget {
     final paid = book.measure('paid');
     final isKnown = owed.large.isAvailable;
     final isOwed = isKnown && lengthOf(owed.large) > 0 && !'${owed.large.raw}'.startsWith('-');
-    final why = whyMissing(strings, [...owed.figures, ...?paid?.figures]).difference(told);
+    final why = [
+      for (final note in figureNotes([
+        for (final one in [owed, ?paid])
+          for (final metric in one.figures) (_nameOf(strings, one), metric),
+      ], strings))
+        if (!told.contains(note.text)) note.said(strings),
+    ];
 
     return Tile(
       // What nobody can tell has no colour of its own.

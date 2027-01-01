@@ -105,6 +105,7 @@ class _FileSheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) => FormSheet(
     title: told(context, 'portfolio.fileTitle'),
+    about: namesIn(context, desk.companies),
     body: told(context, 'portfolio.fileBody'),
     action: told(context, 'portfolio.fileAct'),
     held: const {'format': 'xlsx'},

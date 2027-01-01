@@ -124,11 +124,14 @@ class ViewOpening extends StatelessWidget {
   bool get _isSaidAtOnce =>
       opening.lead != null && (opening.course != null || opening.alike.isNotEmpty);
 
-  /// Whether the figures are only called what every page calls them: then the piece has the name of its figure.
-  bool get _isPlain => switch (opening.figures?.title) {
-    Told(en: 'At a glance') => true,
-    _ => false,
-  };
+  /// Whether the figures are only called what every page calls them, or the one that leads is none of them: then the piece
+  /// has the name of its figure.
+  bool get _isPlain =>
+      opening.isEnd ||
+      switch (opening.figures?.title) {
+        Told(en: 'At a glance') => true,
+        _ => false,
+      };
 
   List<Widget> _figure(BuildContext context, TileOf lead) {
     final strings = Strings.of(context);

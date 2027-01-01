@@ -148,8 +148,8 @@
     },
     {
       "page": "^CrossingScreen$",
-      "what": "^(النوع|التاريخ|المبلغ|شركة أودو|الطرف الآخر|Kind|Date|Amount|Odoo company|Other party)$",
-      "why": "The kind, the day, the amount, the party and the company stand in two lines under the number of the document, where each is read for what it is without its label."
+      "what": "^(النوع|التاريخ|المبلغ|الطرف الآخر|Kind|Date|Amount|Other party)$",
+      "why": "The kind, the day, the amount, and the party stand in two lines under the number of the document, where each is read for what it is without its label; the company of the house is named as such behind the party."
     },
     {
       "page": "^CrossingScreen$",
@@ -948,6 +948,11 @@
       "page": "^ExpansionSubjectScreen$",
       "what": "^نقل مستودع شركة التجارة إلى دبي$|^GET /legal/(entities|expansion-studies/4(/comparison|/recommendations)?)\\?companies\\[\\]=1$",
       "why": "The walk of run 53084692336 came to the subject from study 2 here and from study 4 in the release before, so the name of the study and the number in what is asked are those of the other one. Walked from study 4 in both releases (1 January), the subject names the study and asks the same four addresses."
+    },
+    {
+      "page": "^CrossingScreen$",
+      "what": "^(من الكويت|From Kuwait)$",
+      "why": "Where the document was sent from stands at the first end of the way that is drawn: Sent from, Kuwait. The other end is an open ring that says not known, and its name stands on lime as what is not recorded."
     }
   ]
 }

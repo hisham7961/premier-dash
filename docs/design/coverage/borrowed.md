@@ -161,8 +161,8 @@ A place in a shared part goes from every surface at once.
 - finding, `screens/dashboards_screen.dart:271`: "You are arranging this dashboard" (1 lines)
 - finding, `screens/definitions_screen.dart:83`: "{n} figures" (1 lines)
 - flow, `screens/enterprise/builder/builder_parts.dart:230`: a shape with edges that curve (3 lines)
-- flow, `screens/enterprise/connect/what_passes.dart:186`: a shape with edges that curve (3 lines)
-- flow, `screens/enterprise/connect/what_passes.dart:189`: a shape with edges that curve (3 lines)
+- flow, `screens/enterprise/connect/what_passes.dart:251`: a shape with edges that curve (3 lines)
+- flow, `screens/enterprise/connect/what_passes.dart:254`: a shape with edges that curve (3 lines)
 - flow, `screens/enterprise/hub/event_way.dart:135`: a shape with edges that curve (1 lines)
 - flow, `screens/enterprise/keep/road_of_steps.dart:232`: a shape with edges that curve (4 lines)
 - flow, `screens/enterprise/keep/road_of_steps.dart:234`: a shape with edges that curve (4 lines)
@@ -189,7 +189,7 @@ A place in a shared part goes from every surface at once.
 - finding, `screens/legal/jurisdiction_screen.dart:213`: "Percentages of something the platform cannot read" (1 lines)
 - finding, `screens/legal/jurisdictions_screen.dart:230`: "No place has that name." (1 lines)
 - finding, `screens/legal/jurisdictions_screen.dart:99`: "No country is on record yet" (1 lines)
-- finding, `screens/legal/own_books.dart:304`: "No entry is booked in these days." (2 lines)
+- finding, `screens/legal/own_books.dart:317`: "No entry is booked in these days." (2 lines)
 - finding, `screens/legal/portal_pieces.dart:248`: "These pages are closed to you now" (6 lines)
 - finding, `screens/legal/pricing_files_screen.dart:203`: "Files nobody has approved" (1 lines)
 - finding, `screens/legal/rule_version_screen.dart:624`: "Cases it has to pass" (1 lines)
@@ -206,7 +206,7 @@ A place in a shared part goes from every surface at once.
 - flow, `screens/strategy/parts/charts.dart:2118`: a shape with edges that curve (2 lines)
 - flow, `screens/strategy/parts/charts.dart:768`: a shape with edges that curve (16 lines)
 - flow, `screens/strategy/parts/charts.dart:770`: a shape with edges that curve (16 lines)
-- finding, `screens/subscriptions_screen.dart:762`: "No movement can be measured yet" (1 lines)
+- finding, `screens/subscriptions_screen.dart:781`: "No movement can be measured yet" (1 lines)
 - finding, `screens/targets_screen.dart:116`: "No target has been set for this period." (5 lines)
 - flow, `screens/workforce/people/org_tree.dart:396`: a shape with edges that curve (2 lines)
 - flow, `screens/workforce/shell/office_doors.dart:106`: a shape with edges that curve (1 lines)
@@ -266,7 +266,7 @@ Built of the new parts, and not finished:
 - `phone:SearchScreen`: paper ×1, flow ×2; first kit/rows.dart:267
 - `phone:StatisticsScreen`: flow ×2; first kit/draw/drawing.dart:530
 - `phone:PanelScreen`: flow ×2; first kit/draw/drawing.dart:530
-- `phone:SubscriptionsScreen`: finding ×1, flow ×2; first screens/subscriptions_screen.dart:762
+- `phone:SubscriptionsScreen`: finding ×1, flow ×2; first screens/subscriptions_screen.dart:781
 - `phone:TargetsScreen`: finding ×1, flow ×2, paper ×1; first screens/targets_screen.dart:116
 - `phone:_TargetSheet`: paper ×1, flow ×2; first kit/rows.dart:267
 - `phonesheet:sheet`: flow ×2; first kit/draw/drawing.dart:530
@@ -998,7 +998,7 @@ Built of the new parts, and not finished:
 - `phonepart:OfficerMark`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:BegunCompanies`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:legal/one_case/CaseLead`: flow ×2; first kit/draw/drawing.dart:530
-- `phonepart:StatementsPanel`: finding ×1, flow ×2; first screens/legal/own_books.dart:304
+- `phonepart:StatementsPanel`: finding ×1, flow ×2; first screens/legal/own_books.dart:317
 - `phonepart:OwnChecks`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:RecordShape`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:ActRow`: flow ×2; first kit/draw/drawing.dart:530
@@ -1771,7 +1771,7 @@ Built of the new parts, and not finished:
 - `phone:ConnectorsScreen`: paper ×1, flow ×3; first kit/rows.dart:267
 - `phone:enterprise/builder/VersionScreen`: flow ×3, paper ×1; first screens/enterprise/builder/builder_parts.dart:230
 - `phone:PriceRulesScreen`: paper ×1, flow ×2; first kit/rows.dart:267
-- `phone:AccountScreen`: flow ×4, paper ×1; first screens/enterprise/connect/what_passes.dart:186
+- `phone:AccountScreen`: flow ×4, paper ×1; first screens/enterprise/connect/what_passes.dart:251
 - `phone:CatalogueScreen`: paper ×1, flow ×2; first kit/rows.dart:267
 - `phone:ConnectScreen`: paper ×1, flow ×2; first kit/rows.dart:267
 - `phone:HoldersScreen`: paper ×1, flow ×2; first kit/rows.dart:267
@@ -1834,7 +1834,7 @@ Built of the new parts, and not finished:
 - `phonepart:RefusedOf`: paper ×1, flow ×2; first kit/rows.dart:267
 - `phonepart:WayThere`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:WhatItAsks`: flow ×2; first kit/draw/drawing.dart:530
-- `phonepart:enterprise/connect/WhatPasses`: flow ×4; first screens/enterprise/connect/what_passes.dart:186
+- `phonepart:enterprise/connect/WhatPasses`: flow ×4; first screens/enterprise/connect/what_passes.dart:251
 - `phonepart:RowsByDay`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:WhatItSays`: flow ×4; first screens/enterprise/keep/road_of_steps.dart:232
 - `phonepart:RoadOfSteps`: flow ×4; first screens/enterprise/keep/road_of_steps.dart:232

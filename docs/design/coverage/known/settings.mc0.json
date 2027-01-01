@@ -72,8 +72,8 @@
     },
     {
       "page": "^(RecoveriesScreen|UserFormScreen|UsersScreen)$",
-      "what": "^(POST /analytics/query|GET /customers/payment-behaviour\\?companies\\[\\]=1)$",
-      "why": "Not of this page: sales and finance ask them, which lie behind it in the bar, when those parts are come to."
+      "what": "^(POST /analytics/query|GET /customers/payment-behaviour\\?companies\\[\\]=1|GET /analytics/(metrics|dimensions)\\?.*)$",
+      "why": "Not of this page: sales, finance and the analysis ask them, which lie behind it in the bar, when those parts are come to."
     },
     {
       "page": "^UserFormScreen$",
@@ -132,8 +132,8 @@
     },
     {
       "page": "^(AlertRulesScreen|ComparisonScreen|DataQualityScreen|screens/BrandsScreen)$",
-      "what": "^(POST /analytics/query|GET /customers/payment-behaviour\\?companies\\[\\]=1)$",
-      "why": "Not of this page: sales and finance ask them, which lie behind it in the bar, when those parts are come to."
+      "what": "^(POST /analytics/query|GET /customers/payment-behaviour\\?companies\\[\\]=1|GET /analytics/(metrics|dimensions)\\?.*)$",
+      "why": "Not of this page: sales, finance and the analysis ask them, which lie behind it in the bar, when those parts are come to."
     },
     {
       "page": "^AlertRulesScreen$",

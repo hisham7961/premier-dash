@@ -329,6 +329,8 @@ class _NowState extends State<_Now> with Acts {
                   onOpen: open,
                 ),
           beneath: [
+            // What is being looked at now stands before what was looked at last.
+            ...runs,
             _LastRun(
               last,
               explained: countOf(data['explained']),
@@ -340,7 +342,6 @@ class _NowState extends State<_Now> with Acts {
             ),
           ],
         ),
-        ...runs,
         AuditOutcomes(
           checks: checks,
           withheld: rowsOf(data['withheld']),

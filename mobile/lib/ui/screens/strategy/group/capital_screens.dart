@@ -116,7 +116,7 @@ class _CapitalScreenState extends State<CapitalScreen> {
   Widget _otherwise(BuildContext context, GroupDesk desk, {PageAct? keep}) {
     final again = PageAct.asking(
       told(context, 'capital.orderAgain'),
-      (_) async => _order(_asks ?? await desk.repository.capital(1)),
+      (_) async => _order(desk, _asks ?? await desk.repository.capital(1)),
     );
     final close = PageAct.asking(
       told(context, 'capital.close'),
@@ -229,7 +229,7 @@ class _CapitalScreenState extends State<CapitalScreen> {
                   (grip) => all(rows, grip),
                   (grip) => _WhichFirst(
                     grip: grip,
-                    onOrder: () => unawaited(_order({...answer, 'data': rows})),
+                    onOrder: () => unawaited(_order(desk, {...answer, 'data': rows})),
                   ),
                 ),
           empty: LeadWords(told(context, 'capital.none'), name: told(context, 'capital.asked')),
@@ -239,9 +239,10 @@ class _CapitalScreenState extends State<CapitalScreen> {
     );
   }
 
-  Future<void> _order(Json asks) async {
+  Future<void> _order(GroupDesk desk, Json asks) async {
     final by = await askForOrder(
       context,
+      desk,
       held: _by ?? {'currency': _likely(rowsOf(asks['data']))},
       weights: mapOf(asks['weights']),
     );
@@ -546,6 +547,9 @@ class _Option extends StatelessWidget {
                   Figure(need, size: FigureSize.lead)
                 else
                   Text(told(context, 'options.noNeed'), style: FigureSize.high.words(context)),
+                // Why there is none stands under it, and never behind the drawing.
+                if (!need.isAvailable)
+                  for (final note in notes) ProseText(note, style: context.type.bodySmall),
                 if (worst.isAvailable && '${worst.raw}' != '${need.raw}')
                   Text(
                     '${_t(context, 'needAtWorst')}: ${metricTold(context, one['need_at_worst'])}',
@@ -554,7 +558,7 @@ class _Option extends StatelessWidget {
               ],
             ),
             if (worked case final worked?)
-              ProjectCash(worked, isWithin: true, how: notes)
+              ProjectCash(worked, isWithin: true, how: need.isAvailable ? notes : const [])
             else if ((sum('low'), sum('high')) case (final low?, final high?)
                 when double.parse('$low') < double.parse('$high'))
               InHue(
@@ -571,7 +575,7 @@ class _Option extends StatelessWidget {
                   ),
                 ),
               ),
-            if (worked == null)
+            if (worked == null && need.isAvailable)
               for (final note in notes) ProseText(note, style: context.type.bodySmall),
             AboveGrip(
               grip,
