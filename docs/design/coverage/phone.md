@@ -231,7 +231,7 @@ Counts of everything are in `web.md`.
 | ····· | `phonetabs:FileSheet.build` | filter | screens/legal/audit_screen.dart, on 2 pages |  |
 | ····· | `phonetabs:FileSheet.ActSheet` | filter | screens/legal/audit_screen.dart, on 2 pages |  |
 
-## Legal and compliance (204 lines, 256 surfaces within them)
+## Legal and compliance (203 lines, 256 surfaces within them)
 
 | | Surface | Kind | Where | States |
 |---|---|---|---|---|
@@ -366,11 +366,11 @@ Counts of everything are in `web.md`.
 | r···j | `phone:ExpansionSubjectScreen` | screen | screens/legal/expansion_subject_screen.dart | empty |
 | | `phonetabs:ExpansionSubjectScreen.build` | tabs | in it | |
 | | `phonepart:SubjectAnswers`*, `phonepart:AnswerField`*, `phonepart:SilentPlaces`*, `phonepart:StepMark`*, `phonepart:RiskMarks` | part | in it | |
-| r···· | `phone:FilingAdjustmentsScreen` | screen | screens/legal/filing_adjustments_screen.dart | empty |
+| r···j | `phone:FilingAdjustmentsScreen` | screen | screens/legal/filing_adjustments_screen.dart | empty |
 | | `phonepart:EitherWay`*, `phonepart:PlacesOfProfit`* | part | in it | |
-| r···· | `phone:FilingReportsScreen` | screen | screens/legal/filing_reports_screen.dart | empty |
-| r···· | `phone:FilingScreen` | screen | screens/legal/filing_screen.dart | empty, sending, waiting |
-| r···· | `phone:FilingsScreen` | screen | screens/legal/filings_screen.dart | empty, refused |
+| r···j | `phone:FilingReportsScreen` | screen | screens/legal/filing_reports_screen.dart | empty |
+| r···j | `phone:FilingScreen` | screen | screens/legal/filing_screen.dart | empty, sending, waiting |
+| r···j | `phone:FilingsScreen` | screen | screens/legal/filings_screen.dart | empty, refused |
 | | `phonepart:FilingStairs`*, `phonepart:FilingMarks`* | part | in it | |
 | ····· | `phone:PickSheet` | sheet | screens/legal/form_asks.dart, not reached: its screen was not opened | empty |
 | | `phonesheet:form_asks.Function`, `phonesheet:PickField.PressField@form_asks`, `phonesheet:legal.form.add` | sheet | in it | |
@@ -419,7 +419,7 @@ Counts of everything are in `web.md`.
 | r···· | `phone:legal/OnboardingScreen` | screen | screens/legal/onboarding_screen.dart | empty, sending, refused |
 | r···· | `phone:OnboardingStepsScreen` | screen | screens/legal/onboarding_steps_screen.dart | empty |
 | | `phonetabs:OnboardingStepsScreen.Scaffold` | tabs | in it | |
-| r···· | `phone:OtherTaxesScreen` | screen | screens/legal/other_taxes_screen.dart | empty, refused, waiting |
+| r···j | `phone:OtherTaxesScreen` | screen | screens/legal/other_taxes_screen.dart | empty, refused, waiting |
 | r···j | `phone:OutsideScreen` | screen | screens/legal/outside_screen.dart | empty, waiting |
 | | `phonesheet:Outside._ask` | sheet | in it | |
 | | `phonepart:StagesOnWay`* | part | in it | |
@@ -482,7 +482,7 @@ Counts of everything are in `web.md`.
 | r···j | `phone:StatusScreen` | screen | screens/legal/status_screen.dart | empty, waiting |
 | | `phonesheet:filters.title@status_screen` | sheet | in it | |
 | | `phonepart:MissingLines`* | part | in it | |
-| r···· | `phone:SupplyKindsScreen` | screen | screens/legal/supply_kinds_screen.dart | empty, waiting |
+| r···j | `phone:SupplyKindsScreen` | screen | screens/legal/supply_kinds_screen.dart | empty, waiting |
 | | `phonesheet:Next._classify` | sheet | in it | |
 | r···· | `phone:TaxAlternativesScreen` | screen | screens/legal/tax_alternatives_screen.dart | empty, refused |
 | r···· | `phone:TaxLedgerScreen` | screen | screens/legal/tax_ledger_screen.dart | empty, refused |
@@ -494,21 +494,21 @@ Counts of everything are in `web.md`.
 | r···· | `phone:TaxReconciliationScreen` | screen | screens/legal/tax_reconciliation_screen.dart | empty |
 | r···· | `phone:TaxRegisterScreen` | screen | screens/legal/tax_register_screen.dart | empty, waiting |
 | | `phonepart:HeldBackAbroad` | part | in it | |
-| r···· | `phone:TaxRegistrationsScreen` | screen | screens/legal/tax_registrations_screen.dart | empty |
+| r···j | `phone:TaxRegistrationsScreen` | screen | screens/legal/tax_registrations_screen.dart | empty |
 | | `phonepart:RegistrationPlate`* | part | in it | |
 | r···· | `phone:TaxSettingsScreen` | screen | screens/legal/tax_settings_screen.dart | empty, waiting |
 | | `phonesheet:Company._ask` | sheet | in it | |
-| r···· | `phone:TaxStandingScreen` | screen | screens/legal/tax_standing_screen.dart | empty, waiting |
+| r···j | `phone:TaxStandingScreen` | screen | screens/legal/tax_standing_screen.dart | empty, waiting |
 | | `phonesheet:QuestionsToAsk.Column`* | sheet | in it | |
 | | `phonepart:StandingBoard`*, `phonepart:BoardField`*, `phonepart:QuestionsToAsk`*, `phonepart:AnswerHead`*, `phonepart:AnswerSaid`*, `phonepart:AnswerWords`*, `phonepart:RulesAsked`* | part | in it | |
-| r···· | `phone:TaxWithholdingScreen` | screen | screens/legal/tax_withholding_screen.dart | empty, refused |
+| r···j | `phone:TaxWithholdingScreen` | screen | screens/legal/tax_withholding_screen.dart | empty, refused |
 | r···· | `phone:TaxWorkingScreen` | screen | screens/legal/tax_working_screen.dart, not reached: no address and no press led to it | empty, refused |
 | r···· | `phone:TaxWorkingsScreen` | screen | screens/legal/tax_workings_screen.dart | empty, refused |
-| r···· | `phone:ThresholdsScreen` | screen | screens/legal/thresholds_screen.dart | empty |
+| r···j | `phone:ThresholdsScreen` | screen | screens/legal/thresholds_screen.dart | empty |
 | | `phonepart:WayToLimit`* | part | in it | |
-| r···· | `phone:TreatiesScreen` | screen | screens/legal/treaties_screen.dart | empty, waiting |
+| r···j | `phone:TreatiesScreen` | screen | screens/legal/treaties_screen.dart | empty, waiting |
 | | `phonepart:TreatyWays`* | part | in it | |
-| r···· | `phone:TreatyScreen` | screen | screens/legal/treaty_screen.dart | empty, waiting |
+| r···j | `phone:TreatyScreen` | screen | screens/legal/treaty_screen.dart | empty, waiting |
 | | `phonepart:RatesOverVersions`* | part | in it | |
 | r···j | `phone:WhatAppliesScreen` | screen | screens/legal/what_applies_screen.dart | empty, waiting |
 | | `phonesheet:filters.title@what_applies_screen` | sheet | in it | |
@@ -557,7 +557,6 @@ Counts of everything are in `web.md`.
 | ····· | `phonetabs:CompletePanel._months` | filter | screens/legal/books_complete.dart, on 2 pages |  |
 | rs··j | `phoneform:choosing` | form | screens/legal/choosing.dart, on 3 pages, not reached: its screen was not opened |  |
 | ····· | `phonetabs:MonthsPanel.listOf` | filter | screens/legal/company_months.dart, on 2 pages |  |
-| ····· | `phonetabs:BookChoice.build` | filter | screens/legal/filing_pieces.dart, on 7 pages |  |
 | rs··j | `phonetabs:GuardrailPolicyForm.build` | tabs | screens/legal/guardrail_policy_form.dart, on 2 pages, not reached: no press led to it |  |
 | rs··j | `phonetabs:LookScreen.build` | tabs | screens/legal/monitoring_screen.dart, on 2 pages |  |
 | ····· | `phonetabs:StatementsPanel._OverDays` | filter | screens/legal/own_books.dart, on 4 pages |  |

@@ -5,16 +5,16 @@ Written by `node docs/design/coverage.mjs`. The look the owner settled (`SYSTEM.
 | What | Places in the source | Lines of the register that have it | Of these, built of the new parts already |
 |---|--:|--:|--:|
 | Ruled paper (`paper`) | 172 | 995 | 793 |
-| A flow in bands (`flow`) | 64 | 2374 | 1771 |
+| A flow in bands (`flow`) | 64 | 2376 | 1773 |
 | A heading that states the finding (`finding`) | 89 | 159 | 122 |
-| Any of the three | 325 | 2454 of 3941 | 1806 |
+| Any of the three | 325 | 2456 of 3941 | 1808 |
 
 ## Where mending reaches furthest
 
 A place in a shared part goes from every surface at once.
 
-- flow, `kit/draw/drawing.dart:528`: a shape with edges that curve (1301 lines)
-- flow, `kit/draw/drawing.dart:529`: a shape with edges that curve (1301 lines)
+- flow, `kit/draw/drawing.dart:528`: a shape with edges that curve (1303 lines)
+- flow, `kit/draw/drawing.dart:529`: a shape with edges that curve (1303 lines)
 - flow, `components/ui/FirstShape.vue:43`: a shape with edges that curve (1050 lines)
 - paper, `kit/rows.dart:178`: a line between one row and the next (434 lines)
 - paper, `components/charts/ChartFrame.vue:152`: .drawn__table :is(th, td) has a line of its own (161 lines)
@@ -94,8 +94,8 @@ A place in a shared part goes from every surface at once.
 - flow, `kit/draw/border.dart:166`: a shape with edges that curve (2 lines)
 - flow, `kit/draw/carry.dart:101`: a shape with edges that curve (1 lines)
 - flow, `kit/draw/carry.dart:92`: a shape with edges that curve (1 lines)
-- flow, `kit/draw/drawing.dart:528`: a shape with edges that curve (1301 lines)
-- flow, `kit/draw/drawing.dart:529`: a shape with edges that curve (1301 lines)
+- flow, `kit/draw/drawing.dart:528`: a shape with edges that curve (1303 lines)
+- flow, `kit/draw/drawing.dart:529`: a shape with edges that curve (1303 lines)
 - flow, `kit/draw/flow.dart:210`: a shape with edges that curve (1 lines)
 - flow, `kit/draw/flow.dart:212`: a shape with edges that curve (1 lines)
 - flow, `kit/draw/pattern.dart:105`: a shape with edges that curve (2 lines)
@@ -193,7 +193,7 @@ A place in a shared part goes from every surface at once.
 - finding, `screens/legal/scenario_screen.dart:438`: "This scenario cannot be worked out as it stands" (1 lines)
 - finding, `screens/legal/searched_list.dart:602`: "{shown} of {total}" (6 lines)
 - finding, `screens/legal/sources_screen.dart:172`: "No source is on record yet" (1 lines)
-- finding, `screens/legal/thresholds_screen.dart:222`: "Limits this business is not held against" (1 lines)
+- finding, `screens/legal/thresholds_screen.dart:234`: "Limits this business is not held against" (1 lines)
 - finding, `screens/purchase_orders_screen.dart:883`: "Your role does not include supplier pricing." (2 lines)
 - finding, `screens/record_detail_screens.dart:458`: "{shown} of the {total} lines of this entry are shown" (1 lines)
 - finding, `screens/reports_screen.dart:751`: "This report cannot be answered yet" (1 lines)
@@ -549,7 +549,7 @@ Built of the new parts, and not finished:
 
 And 47 that wait for their redesign.
 
-## Legal and compliance (536 of 852 lines)
+## Legal and compliance (538 of 852 lines)
 
 Built of the new parts, and not finished:
 
@@ -836,7 +836,7 @@ Built of the new parts, and not finished:
 - `phone:TaxWithholdingScreen`: paper ×1, finding ×1, flow ×2; first kit/rows.dart:178
 - `phone:TaxWorkingScreen`: paper ×1, flow ×2; first kit/rows.dart:178
 - `phone:TaxWorkingsScreen`: paper ×1, flow ×2; first kit/rows.dart:178
-- `phone:ThresholdsScreen`: finding ×1, paper ×1, flow ×2; first screens/legal/thresholds_screen.dart:222
+- `phone:ThresholdsScreen`: finding ×1, paper ×1, flow ×2; first screens/legal/thresholds_screen.dart:234
 - `phone:TreatiesScreen`: paper ×1, flow ×2; first kit/rows.dart:178
 - `phone:TreatyScreen`: paper ×1, flow ×2; first kit/rows.dart:178
 - `phone:WhatAppliesScreen`: finding ×1, flow ×2; first screens/legal/searched_list.dart:602
@@ -909,6 +909,8 @@ Built of the new parts, and not finished:
 - `phonepart:EachCompany`: flow ×2; first kit/draw/drawing.dart:528
 - `phonepart:legal/FileNeeds`: paper ×1, flow ×2; first kit/rows.dart:178
 - `phonepart:WrongLine`: flow ×2; first kit/draw/drawing.dart:528
+- `phonepart:LeadWithoutBooks`: flow ×2; first kit/draw/drawing.dart:528
+- `phonepart:BookChoice`: flow ×2; first kit/draw/drawing.dart:528
 - `phonepart:FineDecision`: flow ×2; first kit/draw/drawing.dart:528
 - `phonepart:GivenReport`: paper ×1, flow ×2; first kit/rows.dart:178
 - `phonepart:GivenLead`: flow ×2; first kit/draw/drawing.dart:528
