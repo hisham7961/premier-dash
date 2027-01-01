@@ -230,7 +230,11 @@ class TaxInLedger extends StatelessWidget {
             ],
             acts.change(one.row),
           ], done: (done) => settled(context, done)),
-        if (!records.isEmpty) RecordsOfTax(records, desk: desk, acts: acts, may: may),
+        if (!records.isEmpty)
+          Padding(
+            padding: const EdgeInsets.only(top: Space.three),
+            child: RecordsOfTax(records, desk: desk, acts: acts, may: may),
+          ),
       ],
     );
   }

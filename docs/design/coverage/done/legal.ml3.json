@@ -453,7 +453,12 @@
       "by": "ml3",
       "on": "2026-12-31"
     },
-    "with": {}
+    "with": {},
+    "judged": {
+      "by": "judge-ml2",
+      "on": "2027-01-01",
+      "words": "Two parties with how and since when they are related; in a quarter without dealings that is one line and no empty bars. On lime both unchecked names have their own Confirm, and only the first is black."
+    }
   },
   "phone:RelatedPartyScreen": {
     "rethought": {
@@ -543,6 +548,11 @@
       "phonepart:DividendOwners": "The shares of the owners as one band with the part nobody holds hatched, which is why nothing is divided; each owner opens to tax, paid and left.",
       "phonepart:PaymentDue": "The day of payment that has passed, said on lime with the button that writes a payment down.",
       "phonepart:DecidedLead": "The black piece of a decision: name and kind, its figure or day, how it stands, and the line from the day it was decided to today, to its registration or to the end of its term."
+    },
+    "judged": {
+      "by": "judge-ml2",
+      "on": "2027-01-01",
+      "words": "The appointment of a finance director waits for a second person: that stands large over three stretches of its way, and since this reader may not agree to it himself the next step is white and leads to the approvals. What it will decide is one piece with who, how and the minute."
     }
   },
   "phone:legal/OnboardingScreen": {

@@ -162,6 +162,7 @@ const Map<String, String> builderEn = {
   'enterprise.builder.lines.take': 'Take these on',
   'enterprise.builder.lines.leave': 'Leave these out',
   'enterprise.builder.lines.settled': '{n} answered',
+  'enterprise.builder.preview.sumOne': 'One row came: {taken} fit, {refused} refused.',
   'enterprise.builder.preview.sum': '{came} rows came: {taken} fit, {refused} are refused.',
   'enterprise.builder.preview.goesOn': 'There are more pages.',
   'enterprise.builder.preview.askedOnce':
@@ -511,6 +512,7 @@ const Map<String, String> builderAr = {
   'enterprise.builder.lines.take': 'اعتماد المحدد',
   'enterprise.builder.lines.leave': 'ترك المحدد',
   'enterprise.builder.lines.settled': 'أُجيب عن {n}',
+  'enterprise.builder.preview.sumOne': 'جاء سجل واحد: الصالح {taken}، والمرفوض {refused}.',
   'enterprise.builder.preview.sum':
       'السجلات التي جاءت {came}: يصلح منها {taken}، ويُرفض {refused}.',
   'enterprise.builder.preview.goesOn': 'توجد صفحات أخرى.',

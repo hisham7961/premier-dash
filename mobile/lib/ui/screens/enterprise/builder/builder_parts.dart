@@ -13,6 +13,7 @@ import '../../../kit/kit.dart';
 import '../../../widgets/primitives.dart' show isolated;
 import '../../legal/act_sheet.dart' show formatsOf;
 import '../../legal/legal_links.dart' show legalLink;
+import '../connect/connect_parts.dart' show inParts;
 import '../enterprise_links.dart' show enterpriseLink;
 
 /// Where a request of the center is answered: among all requests for whoever may open that page, and for anybody else
@@ -74,8 +75,7 @@ class CodeText extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Text(
-    // In large letters it may break after a point, and so never in the middle of a word.
-    MediaQuery.textScalerOf(context).scale(1) > 1.2 ? code.replaceAll('.', '.\u200B') : code,
+    inParts(context, code),
     semanticsLabel: says,
     textDirection: TextDirection.ltr,
     textAlign: Directionality.of(context) == TextDirection.rtl ? TextAlign.right : TextAlign.left,
