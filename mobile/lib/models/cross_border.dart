@@ -116,8 +116,14 @@ String _whyMissing(Strings strings, Object? amount) =>
     Metric.from(amount).refusalText(strings.isArabic, strings.or, strings('metric.unavailable')) ??
     strings('metric.unavailable');
 
-String _linesNamed(Strings strings, List<Json> lines) =>
-    together(strings, [for (final line in lines) labelOf(strings, line['called'], '')]);
+/// A category keeps the name Odoo gave it, and only the lines of our own go on in the middle of one.
+String _linesNamed(Strings strings, List<Json> lines) => together(strings, [
+  for (final (at, line) in lines.indexed)
+    switch (labelOf(strings, line['called'], '')) {
+      final called when at == 0 || mapOf(line['called'])['ar'] == null => called,
+      final called => amidLine(called),
+    },
+]);
 
 /// Why none of what was sold and bought can be told, or null where some of it can: one reason that
 /// holds for all of it, or that this reader's role opens none of it.
