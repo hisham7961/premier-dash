@@ -1,6 +1,6 @@
 # rn0: what was left of the connected companies
 
-Done (1 January): `enterprise.excellence` (the value on one scale with its cost, the choice of companies where it is missed), `enterprise.technology` (projects by name under how they stand, the hundred ten by ten in a tall piece), `enterprise.treasury` and `enterprise.marketing` (no piece of their first window half empty), `enterprise.commerce` (held against the release before without the two wide reasons), `enterprise.connector.version` (a map line by line), `enterprise.keeping` (who is forgotten stands over the button).
+Done (1 January): `enterprise.excellence` (the value on one scale with its cost, the choice of companies where it is missed), `enterprise.technology` (projects by name under how they stand, the hundred ten by ten in a tall piece), `enterprise.treasury` and `enterprise.marketing` (no piece of their first window half empty), `enterprise.commerce` (held against the release before without the two wide reasons; 20 of 144 openings keep lines behind a row that nobody has looked up yet), `enterprise.connector.version` (a map line by line), `enterprise.keeping` (who is forgotten stands over the button).
 
 - Settled: `marks/{Split,Blocks,Tiny}` take `most` and grow into the room of a piece that is higher than they are (`charts/tall.js`). The drawing lies over its room and never makes it, so nothing moves. In the openings of the centre all three do.
 - Settled: what nobody knows is no call for a hand: an unknown figure never takes the lime (`composition.js`, `signal`).

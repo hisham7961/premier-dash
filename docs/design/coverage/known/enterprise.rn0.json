@@ -23,6 +23,12 @@
       "what": "^رسم بياني: من البيع إلى المتبقي|^التوصيل لا تُعرف تكلفة إرسال",
       "after": "^a row",
       "why": "The way from the sale to what is left is drawn on the piece that leads the orders, which is called by its title, and how many of the deliveries have no known cost is said under it with the other figures that are not known for all orders."
+    },
+    {
+      "page": "enterprise.commerce",
+      "what": "^(يُحسب المرتجع هنا على يوم طلبه|الإعلان$|تكلفة البضاعة، الإعلان$|تم التسليم$|# إجمالاً$|صفحة # من #$|على ماذا تستند التكاليف|التكلفة (غير المعروفة لا تُحسب|التي يذكرها المتجر)|يستحق المتابعة$|السعر الذي ذكرته شركة التوصيل|الطلبات التي تذكر حملة واحدة|يوزّع بالتساوي على طلبات الشهر)",
+      "after": "^a row",
+      "why": "These words stand in the view of the orders and what is left of each, at its own address: what the costs rest on, how the advertising is shared out and what is worth following. Opened there beside the release before on 1 January; the walk came to them through a row."
     }
   ]
 }

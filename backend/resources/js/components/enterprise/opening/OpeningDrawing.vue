@@ -16,6 +16,7 @@ import Posts from '../../marks/Posts.vue';
 import Split from '../../marks/Split.vue';
 import StandingByName from './StandingByName.vue';
 import WorthInTime from './WorthInTime.vue';
+import { BANDS, COST, COSTS, CUT, HUES, PARTS, ROSE, TONES } from '../../../lib/enterprise/drawnHues.js';
 import { ahead } from '../../../lib/ahead.js';
 import { hueOf } from '../../charts/looks.js';
 import { isolate, isolateFigures } from '../../figureText.js';
@@ -66,11 +67,6 @@ const cellOf = (metric) => say(metric) + (isEstimate(metric) ? ` (${t('metric.es
 const title = computed(() => (props.drawing.kind === 'worth' ? null : props.drawing.title ? words(props.drawing.title) : block.value ? words(props.drawing.kind === 'table' ? ofBars.value.measure : block.value.title) : null));
 const label = computed(() => t('enterprise.ground.pictureOf', { title: title.value ?? props.lead.label }));
 const currency = computed(() => props.drawing.metric?.currency ?? props.lead.value?.currency ?? '');
-/** A cost in its own colour, the goods first; three that follow each other are never one. */
-const COSTS = ['amber', 'coral', 'orchid', 'sky', 'teal', 'azure', 'coral', 'orchid', 'sky', 'teal'];
-
-/** What a cost is called decides its colour, so that the goods or a fee are the same colour on every page they are taken from. */
-const COST = { paid_from_bank: 'coral', store_given_back_of_orders: 'teal', store_goods_cost: 'amber', store_marketplace_fees: 'coral', store_payment_fees: 'orchid', store_delivery_cost: 'sky', store_way_back_cost: 'teal', store_lost_to_disputes: 'graphite', ad_spend: 'coral', goods: 'amber', marketplace_fee: 'coral', payment_fee: 'orchid', delivery: 'sky', way_back: 'teal', dispute: 'graphite' };
 
 const way = computed(() => (props.drawing.kind === 'steps' ? wayOf(block.value) : null));
 const unknownSteps = computed(() => (props.drawing.kind === 'steps' ? block.value.steps.filter(({ value }) => placeOf(value) === null).map(({ title: name }) => words(name)) : []));
@@ -107,8 +103,6 @@ const tiles = computed(() => (props.drawing.kind === 'figures' ? props.drawing.t
 const liesDown = computed(() => tiles.value.length > 0 && (props.drawing.of || tiles.value.length > 4 || tiles.value.some((one) => one.before || one.note || one.value.currency || one.value.state !== 'ok')));
 const figureBars = computed(() => { const taken = []; return tiles.value.map((one) => { const own = hueOfFigure(one.key, taken); taken.push(own); return { ...one, title: one.title, link: one.link ?? null, was: one.before ? props.drawing.tiles.find(({ key }) => key === one.key).before : null, hue: own, isSaid: one.key === props.lead.key }; }); });
 
-/** A state in the colour of its tone; two of one tone are told apart. */
-const TONES = { act: ['coral', 'orchid'], watch: ['amber', 'orchid'], good: ['teal', 'aqua'], unknown: ['graphite'] };
 /** What came in by file is named by all of its files: on a thread it is called by its kind, and the row under it names them. */
 const nameInWeave = (row, group) => { const name = words(row.title); return name.length > 72 && group.rows.length === 1 && group.title ? words(group.title) : name; };
 const woven = computed(() => {
@@ -122,10 +116,8 @@ const woven = computed(() => {
 
 /** The sides of a score: how much each weighs, and how it stands. */
 const petals = computed(() => (props.drawing.kind === 'rose' ? block.value.rows.map(({ key, link, cells }) => ({ key, link, name: words(cells[block.value.columns[0].key]), weight: placeOf(cells.weight) ?? 1, value: placeOf(cells.value), metric: cells.value ?? null })) : []));
-const ROSE = ['teal', 'violet', 'azure', 'amber', 'orchid', 'sky', 'coral'];
 
 /** The parts of one row, or things counted once each: in their order, with what lies in nobody's knowledge hatched. */
-const CUT = { in_30: 'amber', in_60: 'orchid', in_90: 'violet', in_180: 'azure', later: 'teal', not_due: 'teal', week: 'amber', month: 'orchid', longer: 'coral', no_day: 'graphite', none: 'graphite', over: 'coral', up_to_30: 'amber', up_to_90: 'orchid', up_to_180: 'violet', older: 'coral' };
 const cut = computed(() => (props.drawing.kind === 'cut' ? props.drawing.parts.map((one, at) => ({ key: one.key, name: words(one.title), value: one.value.value, hue: CUT[one.key] ?? HUES[at % HUES.length], open: ['no_day', 'none', 'unknown'].includes(one.key) })) : []));
 const noughts = computed(() => cut.value.filter(({ value }) => Number(value) === 0).map(({ name }) => name));
 /** Things on their days, today the line they are measured from. */
@@ -137,8 +129,6 @@ const HUNDRED = { state: 'ok', value: 100 };
 const parted = computed(() => (props.drawing.kind === 'parts' ? props.drawing.tiles.map((tile) => ({ key: tile.key, name: words(tile.title), value: tile.value.value, hue: PARTS[tile.key] ?? hueOfFigure(tile.key) })) : []));
 /** What is said of a part that is drawn is said under the picture; the figure that leads says its own. */
 const partNotes = computed(() => (props.drawing.kind === 'parts' ? props.drawing.tiles.filter(({ key, says }) => key !== props.lead.key && says).map(({ title: name, says }) => `${words(name)}: ${words(says)}`) : []));
-const PARTS = { in_force: 'teal', waiting: 'amber', draft: 'graphite', answering: 'teal', old: 'amber', never: 'coral', new: 'orchid', again: 'violet' };
-const BANDS = { goods: 'amber', marketplace_fee: 'coral', payment_fee: 'orchid', delivery: 'sky', way_back: 'teal', dispute: 'graphite', share: 'violet', free: 'azure', reserved: 'violet', damaged: 'coral', late: 'coral', this_month: 'amber', next_month: 'orchid', later: 'azure', no_day: 'graphite', critical: 'coral', high: 'amber', medium: 'sky' };
 const bandHues = computed(() => (props.drawing.kind === 'bands' ? props.drawing.rows[0].parts.map(({ key }) => BANDS[key] ?? 'teal') : []));
 
 const targets = computed(() => (props.drawing.kind === 'targets' ? props.drawing.rows.map((one, at) => ({ key: one.key, title: words(one.title), link: one.link, value: one.now, of: one.goal, isPast: props.drawing.isPast, beyond: one.tone === 'watch' || one.tone === 'act' ? 'coral' : 'teal', from: one.from, soon: one.soon, hue: hueOf(at) })) : []));
@@ -166,7 +156,6 @@ const beside = computed(() => {
 
     return all.map((one, at) => ({ key: one.key, name: words(one.title), value: one.value?.value ?? null, hue: hueOf(at), to: one.link }));
 });
-const HUES = ['violet', 'azure', 'amber', 'orchid', 'teal', 'sky', 'coral', 'graphite'];
 const inHues = computed(() => beside.value.map((one, at) => ({ ...one, hue: props.drawing.kind === 'figures' ? one.hue : HUES[at % HUES.length] })));
 const isMany = computed(() => beside.value.length > 6 && props.drawing.kind !== 'paths');
 
