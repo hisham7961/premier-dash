@@ -69,4 +69,25 @@ final class PageWidthTest extends TestCase
         self::assertSame('Two &lt;words&gt;', PageWidth::breakable('Two <words>'));
         self::assertStringNotContainsString('<b', str_replace('<wbr>', '', PageWidth::breakable('<b>'.$code)));
     }
+
+    #[Test]
+    public function a_state_of_two_words_keeps_its_width_where_long_texts_want_the_sheet(): void
+    {
+        $shares = static function (string $state): array {
+            $width = new PageWidth;
+            $width->table([...array_fill(0, 8, 'Text'), 'State']);
+
+            foreach (range(0, 7) as $at) {
+                $width->cell($at, str_repeat('word ', 30), false);
+            }
+
+            $width->cell(8, $state, false);
+
+            return $width->shares();
+        };
+
+        // 13 letters at some 1.5 mm each and the space beside them, of 273 mm. By length alone it had half of that.
+        self::assertGreaterThan(7.0, $shares('in use by now')[8]);
+        self::assertEqualsWithDelta(100.0, array_sum($shares('in use by now')), 0.1);
+    }
 }

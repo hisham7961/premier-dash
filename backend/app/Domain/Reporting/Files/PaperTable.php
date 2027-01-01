@@ -216,7 +216,8 @@ final class PaperTable
                 $cells[0] = $name;
             }
 
-            if ($this->leads && $count === 1) {
+            // A view that begins with nought leads with the first of its figures that is none.
+            if ($this->leads && ($count === 1 || ($this->atAGlance !== null && preg_match('/[1-9]/', strip_tags($this->atAGlance['figure'])) !== 1))) {
                 $this->openAtAGlance($cells);
             }
 
@@ -498,7 +499,7 @@ final class PaperTable
                 $this->isSaid[$index] = true;
             }
 
-            if ($index > 0) {
+            if ($index > 0 || ! $isGrouped) {
                 $this->alike[$index] = $class !== 'num' && mb_strlen($value) <= self::NAME && ($this->alike[$index] ?? $value) === $value ? $value : false;
             }
 
@@ -642,7 +643,7 @@ final class PaperTable
         $said = array_combine(array_slice($this->keys(), 0, count($cells)), $cells);
         [$about, $value] = preg_match(self::ABOUT, $said['value'] ?? '', $of) === 1 ? [$of[1], $of[2]] : ['', $said['value'] ?? ''];
 
-        if (preg_match(self::A_FIGURE, self::ungrouped($value)) === 1) {
+        if (preg_match(self::A_FIGURE, self::ungrouped($value)) === 1 && ($this->atAGlance === null || preg_match('/[1-9]/', $value) === 1)) {
             // Of how many it is one stands with it. A sentence stays under its row.
             $more = $said['more'] ?? '';
             $whole = $more === '' || mb_strlen($more) > self::BESIDE ? '' : ($this->isArabic() ? '، ' : ', ').'<bdi>'.e($more).'</bdi>';
@@ -657,6 +658,11 @@ final class PaperTable
     private function alike(int $rows): string
     {
         $this->alike = $rows < self::ROWS ? [] : array_filter($this->alike, fn (string|false $one, int $at): bool => $one !== false && $one !== '' && ($this->headers[$at] ?? '') !== '', ARRAY_FILTER_USE_BOTH);
+
+        // The first column is what a row is found by. Where it says the same of all of them another one tells them apart, or it stays.
+        if (isset($this->alike[0]) && array_filter(array_keys($this->headers), fn (int $at): bool => ! isset($this->alike[$at]) && ($this->isSaid[$at] ?? false)) === []) {
+            unset($this->alike[0]);
+        }
 
         if ($this->alike === []) {
             return '';
@@ -699,11 +705,17 @@ final class PaperTable
                 $empty[] = '<bdi>'.e($this->headers[$at]).'</bdi>';
             }
 
-            if ($isLeft && $at > 0) {
+            if ($isLeft && ($at > 0 || isset($this->alike[0]))) {
                 $this->width->leave($at);
                 $child = ':nth-child('.($at + 1 - (int) $isGrouped).')';
-                $rules .= $table.' col'.$child.','.$table.' tr:not(.told,.part,.whose)>'.$child.'{display:none}';
+                // A cell over several columns is no cell of this one.
+                $rules .= $table.' col'.$child.','.$table.' tr>'.$child.':not([colspan]){display:none}';
             }
+        }
+
+        if (isset($this->alike[0])) {
+            $next = array_find_key($this->headers, fn (string $header, int $at): bool => ! isset($this->alike[$at]) && ($this->isSaid[$at] ?? false));
+            $rules .= $table.' td:nth-child('.($next + 1).'):not([colspan]){font-weight:600}';
         }
 
         $shares = array_slice($this->width->shares(), (int) $isGrouped);

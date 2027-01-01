@@ -12,7 +12,8 @@ import SheetPart from '../../layout/SheetPart.vue';
 import UiButton from '../../UiButton.vue';
 import WorthSaid from './WorthSaid.vue';
 import { formatDate } from '../../../lib/format.js';
-import { amidLine, inOneLine } from '../../../lib/bilingual.js';
+import { broughtBy } from '../../../lib/enterprise/improvements.js';
+import { inOneLine } from '../../../lib/bilingual.js';
 import { plainNumber } from '../../../lib/formFields.js';
 import { useForm } from '../../../composables/useForm.js';
 import { useI18n } from '../../../i18n/index.js';
@@ -50,7 +51,7 @@ const estimate = computed(() => {
 
     return [{ kind: 'estimated', version: 1, amount: Number(from) === Number(to) ? { state: 'ok', value: from, ...money } : { state: 'range', value: null, low: from, high: to, ...money } }];
 });
-const why = computed(() => inOneLine([...new Set([values.value.kind && word(`kinds.${values.value.kind}`), values.value.cause && amidLine(word(`causes.${values.value.cause}`))])].filter(Boolean), locale.value));
+const why = computed(() => inOneLine(broughtBy(values.value, word), locale.value));
 const days = computed(() => (values.value.from_day && values.value.until_day ? word('span', { from: formatDate(values.value.from_day, locale.value), to: formatDate(values.value.until_day, locale.value) }) : null));
 
 async function done() {

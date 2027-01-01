@@ -64,6 +64,15 @@ class _One {
   Somebody? get who => Somebody.from(row['employee']);
   String get to => '/workforce/academy/employees/${mapOf(row['employee'])['id']}';
 
+  /// What it does and where: its title, its role where the office calls it something else, and its department.
+  List<String> about(Strings strings) => [
+    if (who?.title(strings) case final title?) isolated(title),
+    if (mapOf(row['role'])['name'] case {'en': final name}
+        when name != mapOf(row['employee'])['title'])
+      namedWord(strings, row['role']),
+    if (ownWords(strings, mapOrNull(row['department'])) case final String name) isolated(name),
+  ];
+
   _Stands get stands => holds['passed'] == true
       ? _Stands.shown
       : covers.isNotEmpty
@@ -294,15 +303,7 @@ class _OfficeState extends State<_Office> {
         ? wordOf(strings, trial['why'])
         : null;
     final (was, now) = (mapOrNull(holds['version']), mapOrNull(one.row['version']));
-    final about = [
-      if (one.who!.title(strings) case final title?) isolated(title),
-      // The role is told where the office calls the employee something else.
-      if (mapOf(one.row['role'])['name'] case {'en': final name}
-          when name != mapOf(one.row['employee'])['title'])
-        namedWord(strings, one.row['role']),
-      if (ownWords(strings, mapOrNull(one.row['department'])) case final String name)
-        isolated(name),
-    ];
+    final about = one.about(strings);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -398,11 +399,8 @@ class _WhoStands extends StatelessWidget {
                     ),
                     const SizedBox(height: Space.one),
                     Text(
-                      together(strings, [
-                        isolated(who.name(strings)),
-                        if (who.title(strings) case final title?) isolated(title),
-                      ]),
-                      maxLines: 2,
+                      together(strings, [isolated(who.name(strings)), ...one.about(strings)]),
+                      maxLines: 3,
                       overflow: TextOverflow.ellipsis,
                       style: context.type.bodySmall?.copyWith(color: context.shades.text2),
                     ),

@@ -26,11 +26,13 @@ import Tile from '../../../components/layout/Tile.vue';
 import UiButton from '../../../components/UiButton.vue';
 import { byStore, endsNext, standingOf } from '../../../lib/enterprise/priceRules.js';
 import { inOneLine } from '../../../lib/bilingual.js';
+import { rowsApart, toldApart } from '../../../lib/enterprise/ofOneName.js';
 import { sentenceOf } from '../../../lib/strategy/words.js';
 import { today } from '../../../lib/legalRisk.js';
 import { useDialog } from '../../../composables/useDialog.js';
 import { useEnterpriseApi, useEnterpriseResource } from '../../../composables/useEnterpriseView.js';
 import { useI18n } from '../../../i18n/index.js';
+import { useNarrow } from '../../../composables/useNarrow.js';
 
 const { t, locale } = useI18n();
 const route = useRoute();
@@ -39,7 +41,8 @@ const say = (one) => sentenceOf(one, locale.value);
 const api = useEnterpriseApi();
 const answer = useEnterpriseResource((ask) => ask('/price-rules'));
 const meta = computed(() => answer.data.value?.meta ?? {});
-const all = computed(() => answer.data.value?.data ?? []);
+/* Two stores of one name are two lanes, and each says which of them it is. */
+const all = computed(() => rowsApart(answer.data.value?.data ?? [], 'store', meta.value.stores, t, locale.value));
 /* The most the server answers with. Beyond it the list says what it is showing. */
 const MOST = 200;
 
@@ -58,6 +61,8 @@ const shown = computed(() => all.value.filter((one) => (on.value === 'all' || st
 const notes = computed(() => [store.value === null ? null : word('ofStore', { name: lanes.value.find(({ key }) => key === store.value)?.name ?? word('everyStore') }), word('subtitle'), all.value.length >= MOST ? word('atMost', { n: MOST }) : null]);
 const entity = computed(() => (route.query.entity ? { entity: route.query.entity } : {}));
 
+/* On a phone both acts would take a row of their own over the first figure. There they stand with the rules they add to. */
+const isPhone = useNarrow('row');
 const dialog = useDialog(answer.load);
 const named = (list) => (list ?? []).map(({ value, title }) => ({ value, label: typeof title === 'string' ? title : say(title) }));
 const search = async (words) => named((await api.get('/price-rules/articles', { search: words })).data);
@@ -65,7 +70,7 @@ const propose = (kind) => dialog.ask({
     title: word(`${kind}Title`), action: word('propose'), body: word(`${kind}Means`), said: word('asked'), held: { currency: meta.value.currency ?? 'KWD' },
     fields: [
         { key: 'article', type: 'pick', label: word('article'), hint: word('articleHint'), search, required: kind === 'floor' },
-        { key: 'store', type: 'choice', label: word('store'), options: named(meta.value.stores), placeholder: word('everyStore') },
+        { key: 'store', type: 'choice', label: word('store'), options: named(meta.value.stores).map((one) => ({ ...one, label: toldApart(meta.value.stores, t, locale.value)(one.value, one.label) })), placeholder: word('everyStore') },
         kind === 'floor' ? { key: 'amount', type: 'money', currency: 'currency', label: word('amount'), required: true } : { key: 'percent', type: 'percent', label: word('percent'), required: true },
         { key: 'reason', type: 'choice', label: word('reason'), options: named(meta.value.reasons), required: true },
         { key: 'until', type: 'date', label: word('until'), hint: word('untilHint') },
@@ -82,7 +87,7 @@ const end = (one) => dialog.ask({
 
 <template>
   <EnterprisePage :title="t('enterprise.commerce.pages.priceRules')">
-    <template v-if="meta.may_propose && all.length > 0" #actions>
+    <template v-if="meta.may_propose && all.length > 0 && !isPhone" #actions>
       <UiButton variant="secondary" @click="propose('differs')">{{ word('differs') }}</UiButton>
       <UiButton variant="secondary" @click="propose('floor')">{{ word('floor') }}</UiButton>
     </template>
@@ -107,6 +112,10 @@ const end = (one) => dialog.ask({
           <RuleWaits v-if="isBoth" :waiting="[]" :ending="ending" />
         </Gripping>
         <Register class="under" opening="line" :label="word('rules')" :noun="word('rules')" :held="shown.length" :notes="notes" :lenses="lenses" :on="on" @lens="on = $event">
+          <template v-if="meta.may_propose && isPhone" #acts>
+            <UiButton variant="secondary" @click="propose('differs')">{{ word('differs') }}</UiButton>
+            <UiButton variant="secondary" @click="propose('floor')">{{ word('floor') }}</UiButton>
+          </template>
           <!-- A lens that holds nothing says so where the rows would be: the lenses stay in reach over it. -->
           <StateBlock v-if="shown.length === 0" state="empty" depth="line" :body="word('noneHere')" :retryable="false" />
           <RuleList v-else :rules="shown" :may-end="meta.may_propose" @end="end" />
