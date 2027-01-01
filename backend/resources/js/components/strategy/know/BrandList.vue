@@ -83,7 +83,7 @@ defineExpose({ reload: () => list.resource.load() });
           <template #lead="{ grips }"><Tile rank="lead" :title="word('field')" :wide="12" :grips="grips"><BrandField :brands="field" :label="word('field')" :unproven="word('unproven')">
             <template #tick="{ brand }"><input type="checkbox" class="tick" :aria-label="`${word('choose')}: ${brand.name}`" :checked="chosen.includes(brand.id)" @change="tick(brand.id, $event.target.checked)" /></template>
           </BrandField><template v-if="usual.length > 0" #foot><ListNotes :notes="usual" /></template></Tile></template>
-          <template v-if="!mayDecide" #beside="{ grips }"><NeedsYou :title="word('open')" :items="open.slice(0, 1)" :nothing="isPart ? t('strategy.presence.notAmongThese') : word('allProven')" :grips="grips">
+          <template v-if="!mayDecide" #beside="{ grips }"><NeedsYou :title="word('open')" :items="open.slice(0, 1)" :nothing="isPart ? t('strategy.presence.notAmongThese') : word('allProven')" :unsure="isPart" :grips="grips">
             <template v-if="open.length > 1" #first><p class="also"><b>{{ open[1].kind }}</b><RouterLink :to="open[1].to">{{ open[1].title }}</RouterLink></p></template>
           </NeedsYou></template>
           <template v-else #beside><DecideChosen :is-part="list.meta.value?.last_page > 1" :count="chosen.length" :waiting="list.rows.value.filter((one) => one.state === 'proposed').length" :is-all="isAll" :busy="busy" :refusals="refusals" @all="all" @confirm="decide('/brands', chosen, 'confirm', { is_public: $event })" @refuse="decide('/brands', chosen, 'refuse')" /></template>

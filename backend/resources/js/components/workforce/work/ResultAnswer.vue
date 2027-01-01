@@ -18,7 +18,7 @@ const isADispute = ({ key }) => String(key).startsWith('disagree');
 const groups = computed(() => [
     ['disagree', props.result.findings.filter(isADispute)], ['findings', props.result.findings.filter((one) => !isADispute(one))],
 ].filter(([, rows]) => rows.length > 0));
-/** How much a thing matters is said once over all that matter as much, the gravest first. */
+/** How much a thing matters is said once over all that matter as much, the gravest first. Whoever opened the line they stand behind sees all of them, and what is urgent is never cut. */
 const bySeverity = (rows) => ['urgent', 'notable', ...new Set(rows.map((one) => one.severity))].filter((one, at, all) => all.indexOf(one) === at)
     .map((severity) => ({ severity, told: rows.filter((one) => one.severity === severity) })).filter(({ told }) => told.length > 0);
 </script>
@@ -33,7 +33,7 @@ const bySeverity = (rows) => ['urgent', 'notable', ...new Set(rows.map((one) => 
       <component :is="`h${level}`" v-if="!bare">{{ word(name) }}</component>
       <div v-for="{ severity, told } in bySeverity(rows)" :key="severity" class="says__group">
         <StatusChip :tone="TONES[severity] ?? 'neutral'" :label="t(`workforce.work.result.severity.${severity}`, {}, '') || word('severity.other')" />
-        <FirstFew v-slot="{ rows: some }" :rows="told" :most="5"><ul><li v-for="(one, at) in some" :key="`${one.key}-${at}`" dir="auto">{{ isolateFigures(saidIn(one.words, locale)) }}</li></ul></FirstFew>
+        <FirstFew v-slot="{ rows: some }" :rows="told" :most="bare || severity === 'urgent' ? told.length : 5"><ul><li v-for="(one, at) in some" :key="`${one.key}-${at}`" dir="auto">{{ isolateFigures(saidIn(one.words, locale)) }}</li></ul></FirstFew>
       </div>
     </section>
     <section v-if="result.advice.length > 0">

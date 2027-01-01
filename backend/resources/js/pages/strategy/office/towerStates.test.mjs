@@ -98,3 +98,14 @@ test('matters stand alike in every company only where every company answered and
     const one = await said('/strategy?entities=7,8', group((answer) => { Object.assign(answer.data.companies[1], { state: 'failed', cards: [] }); }));
     assert.doesNotMatch(one, /Stands the same/, 'one company that answered stands like nobody');
 });
+
+test('a piece under the towers that did not come is named and asked for again, and one that came is not', async () => {
+    const view = await open('/strategy?entity=7', { [`${AT}/guard`]: broken, [`${AT}/decisions`]: broken });
+    assert.match(view.text(), /These did not come: Open cases, Decisions\./);
+    const before = view.asked.filter(({ path }) => path === `${AT}/guard`).length;
+    await view.click('Try again');
+    assert.equal(view.asked.filter(({ path }) => path === `${AT}/guard`).length, before + 1);
+    assert.equal(view.asked.filter(({ path }) => path === `${AT}/strategic-health`).length, 1, 'what came is not asked again');
+    view.close();
+    assert.doesNotMatch(await said('/strategy?entity=7'), /These did not come/);
+});

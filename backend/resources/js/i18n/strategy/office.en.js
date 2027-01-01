@@ -8,6 +8,7 @@ export default {
         again: 'Work it out again',
         madeAt: 'Worked out {at}, over {days}.',
         failed: { one: 'One part could not be asked, so what it would show is not known.', other: '{n} parts could not be asked, so what they would show is not known.' },
+        lost: 'These did not come: {names}.',
         nothing: 'Nothing was reported here. That does not mean that nothing is there.',
         unknown: 'Not known yet',
         linesOf: 'As told in the daily brief of {day}.',

@@ -4,8 +4,8 @@
         "resources/js/i18n/en.js",
         "mobile/lib/l10n/strings.dart"
     ],
-    "count": 37896,
-    "web_count": 34323,
+    "count": 37898,
+    "web_count": 34325,
     "handset_count": 24391,
     "keys": [
         "abc.bandCount",
@@ -29068,6 +29068,7 @@
         "strategy.office.tower.lastDays.90",
         "strategy.office.tower.linesOf",
         "strategy.office.tower.linesTitle",
+        "strategy.office.tower.lost",
         "strategy.office.tower.madeAt",
         "strategy.office.tower.noLines",
         "strategy.office.tower.nothing",
@@ -35084,6 +35085,7 @@
         "workforce.ops.schedules.noneOfThese",
         "workforce.ops.schedules.noneSays",
         "workforce.ops.schedules.nowWord",
+        "workforce.ops.schedules.ofPage",
         "workforce.ops.schedules.openProject",
         "workforce.ops.schedules.openWork",
         "workforce.ops.schedules.overDay",

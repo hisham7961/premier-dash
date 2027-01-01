@@ -80,7 +80,7 @@ const holds = computed(() => {
           </ScoreRose>
         </template>
         <template v-if="holds.length > 0" #beside="{ grips }">
-          <NeedsYou :title="word('lowest')" :items="holds" :nothing="word('noCourse')" :grips="grips">
+          <NeedsYou :title="word('lowest')" :items="holds" :nothing="word('noCourse')" unsure :grips="grips">
             <template v-if="holds.length > 1" #first><ul class="holds"><li v-for="one in holds.slice(1)" :key="one.key">{{ isolateFigures(one.title) }}</li></ul></template>
           </NeedsYou>
         </template>

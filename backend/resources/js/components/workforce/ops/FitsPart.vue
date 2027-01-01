@@ -30,7 +30,7 @@ defineExpose({ load: () => fits.load() });
 </script>
 
 <template>
-  <FoldedPart v-if="fits.data.value?.length !== 0" :label="word('title')" :says="word('says')" :open="open || null">
+  <FoldedPart v-if="fits.data.value?.length !== 0" :label="word('title')" :says="word('says')" :open="open || fits.blocked.value || null">
     <ResourceState :resource="fits" :rows="3">
       <ul v-if="free.length > 0" class="fits">
         <li v-for="one in free" :key="one.key" class="fits__one">

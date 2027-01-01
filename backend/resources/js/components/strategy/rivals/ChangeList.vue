@@ -97,7 +97,7 @@ const furthest = computed(() => Math.max(1, ...list.rows.value.map(({ percent })
       </Tile>
     </template>
     <template #beside="{ grips }">
-      <NeedsYou :title="t('strategy.rivals.directory.news')" :items="heaviest" :nothing="[t('strategy.rivals.directory.noNews'), ofLatest].filter(Boolean).join(' ')" :grips="grips" :more="heaviest.length > 0 ? { label: word('effect'), to: heaviest[0].to } : null">
+      <NeedsYou :title="t('strategy.rivals.directory.news')" :items="heaviest" :nothing="[t('strategy.rivals.directory.noNews'), ofLatest].filter(Boolean).join(' ')" :unsure="ofLatest !== null" :grips="grips" :more="heaviest.length > 0 ? { label: word('effect'), to: heaviest[0].to } : null">
         <template #first="{ item }"><PriceMove v-if="item.one.is?.amount" class="moved" :was="item.one.was" :is="item.one.is" :percent="item.one.percent" bars /></template>
       </NeedsYou>
     </template>

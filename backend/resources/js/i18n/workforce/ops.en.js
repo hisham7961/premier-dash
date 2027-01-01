@@ -72,7 +72,7 @@ export default {
         quality: { waiting: 'Results that wait for a review.', for_you: 'Results you were asked to review.', waiting_long: 'Reviews asked for more than a day ago.', given_today: 'Reviews given since midnight.', sent_back_today: 'Results sent back or refused since midnight.' },
         approvals: { for_you: 'Requests of this office you may answer.' },
     },
-    list: { now: 'At the moment', withWhom: 'With whom', byDepartment: 'By department', eachIs: 'All of them:', mostAre: 'Unless it says otherwise:', notThere: 'Nothing is counted by this name.', total: { one: '{n} at the moment', other: '{n} at the moment' }, none: 'Nothing is in it any more.', closed: 'Work you may not see', closedLook: 'A review you may not see', others: 'Also has the skills for it: {names}.', since: 'Since {when}', more: { one: 'and {n} more', other: 'and {n} more' }, all: 'See all' },
+    list: { now: 'At the moment', withWhom: 'With whom', byDepartment: 'By department', eachIs: 'All shown here:', mostAre: 'Unless it says otherwise:', notThere: 'Nothing is counted by this name.', total: { one: '{n} at the moment', other: '{n} at the moment' }, none: 'Nothing is in it any more.', closed: 'Work you may not see', closedLook: 'A review you may not see', others: 'Also has the skills for it: {names}.', since: 'Since {when}', more: { one: 'and {n} more', other: 'and {n} more' }, all: 'See all' },
     day: {
         byDue: 'Open work by the day it is due', noDay: { one: 'And {n} without a day', other: 'And {n} without a day' },
        
@@ -92,7 +92,7 @@ export default {
     },
     schedules: {
         subtitle: 'What comes again by itself, and what came of the last time.', tabs: { list: 'Schedules', coming: 'The days ahead', heard: 'Events' }, which: 'What is shown', add: 'Add a schedule',
-        clock: 'Times are by {clock}.', quiet: 'Quiet from {from} until {until}: nothing begins then but urgent events.', noQuiet: 'No quiet hours.', noWeekend: 'The weekend of this country is not on record, so “every working day” comes every day.', overDay: 'Over the day', nowWord: 'Now', missedTitle: 'Missed their last time', toTurnOn: 'Waits to be turned on', nobody: 'Nobody does it at the moment', setQuiet: 'Change quiet hours',
+        clock: 'Times are by {clock}.', quiet: 'Quiet from {from} until {until}: nothing begins then but urgent events.', noQuiet: 'No quiet hours.', noWeekend: 'The weekend of this country is not on record, so “every working day” comes every day.', overDay: 'Over the day', nowWord: 'Now', ofPage: 'The hours and what was missed are read from this page of the list.', missedTitle: 'Missed their last time', toTurnOn: 'Waits to be turned on', nobody: 'Nobody does it at the moment', setQuiet: 'Change quiet hours',
         state: 'State', states: { all: 'All but the ended', proposed: 'Proposed', on: 'On', stopped: 'Stopped', ended: 'Ended' }, none: 'Nothing comes again by itself yet.', noneSays: 'A schedule has an AI employee do the same work each day, week, month or quarter.', noneOfThese: 'No schedule is in this state.', showAll: 'Show all',
         next: 'Next', last: 'Last time', never: 'It has not come yet.', noTime: 'None while it is {state}', missedInARow: { one: 'Missed once', other: 'Missed {n} times in a row' }, openWork: 'Open the work', openProject: 'Open the project', proposedBy: 'Proposed by the employee', pausedSince: 'Paused since {when}',
         gives: 'A schedule gives nobody a right. At each time what it needs is asked again.',
