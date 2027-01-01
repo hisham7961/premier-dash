@@ -175,8 +175,7 @@ class _BriefingsScreenState extends State<BriefingsScreen> {
     final body = inLanguage(strings, one['body'], one['body_ar']);
     final isRead = one['read_at'] != null;
     // What is critical is told by what happened, a brief by its name.
-    final isGrave = one['type'] == 'strategy_brief_critical';
-    final (name, more) = isGrave ? (body, title) : (title, body);
+    final (name, more) = one['type'] == 'strategy_brief_critical' ? (body, title) : (title, body);
     final sent = beside(strings, [
       momentInRow(context, one['sent_at']),
       if (!isRead) say(context, 'briefings.unread'),
@@ -185,15 +184,14 @@ class _BriefingsScreenState extends State<BriefingsScreen> {
     return _Row(
       FoldRow(
         name: asSaid(strings, name ?? more ?? ''),
-        // The briefs of a week are called alike: the day each is about tells them apart.
-        about: isGrave || name == null || more == null ? sent : '${asSaid(strings, more)}\n$sent',
+        // Briefs are called alike and a matter is sent again: the day a brief is about, and whether
+        // nobody has answered yet, tell them apart.
+        about: name == null || more == null ? sent : '${asSaid(strings, more)}\n$sent',
         lead: isRead ? const PointLight(null) : PointLight(context.hues.azure),
         within: (context) => Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           spacing: Space.two,
           children: [
-            if (isGrave && name != null && more != null)
-              ProseText(more, style: context.type.bodySmall),
             for (final way in rowsOf(one['deliveries']))
               Row(
                 spacing: Space.two,
