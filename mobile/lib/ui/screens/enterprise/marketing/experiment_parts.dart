@@ -140,7 +140,7 @@ class ExperimentActs {
     _ => const [],
   };
 
-  static String get _today => Formats.apiDate(DateTime.now());
+  static String get _today => Formats.apiDate(Formats.toBusiness(DateTime.now()));
 
   PageAct write() => askAct(
     _t('write.open'),
@@ -238,7 +238,7 @@ class ExperimentActs {
           _t('lastDay'),
           required: true,
           from: DateTime.tryParse('${one['starts_on']}'),
-          to: DateTime.now(),
+          to: Formats.toBusiness(DateTime.now()),
         ),
       ],
       // It ran no longer than until today, whatever was planned.

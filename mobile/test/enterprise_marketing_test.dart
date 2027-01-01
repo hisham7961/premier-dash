@@ -3,6 +3,7 @@
 library;
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:premier_dashboard/core/formats.dart';
 import 'package:premier_dashboard/ui/screens/enterprise/marketing/experiment_screen.dart';
 import 'package:premier_dashboard/ui/screens/enterprise/marketing/experiments_screen.dart';
 import 'package:premier_dashboard/ui/screens/enterprise/marketing/themes_screen.dart';
@@ -164,7 +165,7 @@ void main() {
   testWidgets('one that still runs ends today and not on a day that was only planned', (
     tester,
   ) async {
-    final today = DateTime.now();
+    final today = Formats.toBusiness(DateTime.now());
     String on(DateTime day) => day.toIso8601String().substring(0, 10);
     final screen = await openEnterprise(
       tester,
