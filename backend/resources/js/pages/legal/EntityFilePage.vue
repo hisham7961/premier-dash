@@ -192,8 +192,9 @@ const recorded = computed(() => looked.value.rows.filter(({ shown }) => shown !=
 const drawn = computed(() => recorded.value.slice(0, SHOWN).map({ facts: factOf, evidence: proofOf, duties: dutyOf }[holds.value]).filter(Boolean));
 
 /* ── What a file has to say ───────────────────────────────────────────────────────────── */
-
 /** The columns that have to be filled in on every row, and those that are where they apply. */
+const chooses = computed(() => t(looked.value || taken.value ? 'legal.fromFile.another' : 'legal.fromFile.choose'));
+const chosen = computed(() => ({ action: t('legal.fromFile.look'), fields: fields.value, send: look, about: `${entityId.value}-${holds.value}` }));
 const needed = (isNeeded) => asks.value.columns.filter((column) => Boolean(column.needed) === isNeeded);
 const namesOf = (rows) => formatList(rows.map((row) => nameOf(row, locale.value)), locale.value);
 const kinds = computed(() => asks.value.kinds.map((kind) => ({
@@ -267,11 +268,10 @@ const ruled = computed(() => asks.value.places.flatMap((place) => place.duties.m
         </Paper>
       </template>
 
+      <AnswerLead v-if="needs.blocked.value" :label="chooses"><PlainForm v-bind="chosen" /></AnswerLead>
       <ResourceState :resource="needs" :rows="6"><Gripping form="step" :rows="[110, 150]">
         <template #lead="{ grips }">
-          <AnswerLead :label="t(looked || taken ? 'legal.fromFile.another' : 'legal.fromFile.choose')" :grips="grips">
-            <PlainForm :action="t('legal.fromFile.look')" :fields="fields" :send="look" :about="`${entityId}-${holds}`" />
-          </AnswerLead>
+          <AnswerLead :label="chooses" :grips="grips"><PlainForm v-bind="chosen" /></AnswerLead>
         </template>
         <template #beside="{ grips }">
           <Tile hue="sky" :title="t('legal.fromFile.everyRow')" :wide="12" :grips="grips"><ul class="file__names"><li v-for="one in needed(true)" :key="one.key">{{ nameOf(one, locale) }}</li></ul></Tile>

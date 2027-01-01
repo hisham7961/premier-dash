@@ -276,6 +276,12 @@ test('a requirement says who asks and where it is written, and a document alone 
     });
 });
 
+test('a requirement nobody has assessed says to a reader when it is looked at again', async () => {
+    await look('/legal/controls/licences_permits/requirements/2', { [`${OF}/compliance-requirements/2`]: requirementPage({ next_review_on: '2027-02-10' }) }, { permissions: ['legal.view'] }, async (page) => {
+        assert.match(page.text(), /To be looked at again on Feb 10, 2027\./);
+    });
+});
+
 test('calling something met without a document is refused beside the documents', async () => {
     await look('/legal/controls/licences_permits/requirements/2', {
         [`${OF}/compliance-requirements/2`]: requirementPage(),
@@ -337,6 +343,27 @@ test('a comparison that reached no list is not a clear result, and no name is ev
         assert.doesNotMatch(text, /Similar names waiting for a person\n0/, 'nothing compared is not nothing found');
         assert.doesNotMatch(text, /no match|is clear|cleared/i);
     });
+});
+
+test('an area led by its cases or its comparisons says whether it applies and what falls due, also where that did not come', async () => {
+    const disputes = area({ key: 'disputes', label: 'Disputes', panels: ['cases'], record_kinds: [] });
+    const at = (list, due = dueItems([dueItem()])) => ({
+        [`${OF}/compliance-modules/disputes`]: { ...areaPage(disputes), data: { ...areaPage(disputes).data, on_file: { registrations: [], cases: { open: 0, next_hearing_on: null } } } },
+        [`${OF}/compliance-due-items`]: due, [`${OF}/compliance-requirements`]: requirements(), '/legal/cases': list, [`${OF}/cases`]: list,
+    });
+    const failed = () => new Response('{}', { status: 500 });
+    const ofACase = dueItem({ key: 'legal_case:3', subject: 'legal_case', subject_id: 3, title: 'Example hearing' });
+
+    for (const list of [{ data: [], meta: {} }, failed]) {
+        await look('/legal/controls/disputes', at(list, dueItems([dueItem(), ofACase])), {}, async (page) => {
+            const text = page.text();
+
+            assert.match(text, /Applies here/);
+            assert.match(text, /Dates already passed\nTrade licence 2026 ?15 days ago/);
+            assert.doesNotMatch(text, /Example hearing/, 'a case has its days in the list of cases');
+        });
+    }
+    await look('/legal/controls/sanctions_screening', { ...screeningAnswers(runs([run()], neverRan)), [`${OF}/sanctions-runs`]: failed }, {}, async (page) => assert.match(page.text(), /Applies here/));
 });
 
 /* ── Workflows ────────────────────────────────────────────────────────────────────────── */

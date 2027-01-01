@@ -6,6 +6,7 @@
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import en from '../../i18n/en.js';
 import { act, fact, place, proof, recordOf, refusal } from '../../testing/company.mjs';
 import { inOrder, press, times, visit, written } from '../../testing/visit.mjs';
 
@@ -33,6 +34,20 @@ test('the register says of each decision how far it has come, and never that a d
         ]);
     });
     inOrder(text, 'Draft one', 'Change of capital, Nov 20, 2026', 'Not yet', 'Done', 'Turned down', 'Undone');
+});
+
+test('what waits beside the decisions of a company is said of all of them, and never of a list that was narrowed or did not come', async () => {
+    const waits = act({ id: 1, title: 'Draft one', record_state: 'drafted', effect: 'draft' });
+    const at = '/legal/entities/1/decisions';
+
+    await visit(at, recordOf({ '/governance-acts': ({ query }) => ({ data: query.get('kind') ? [] : [waits] }) }), {}, async (page) => {
+        assert.equal(times(page.text(), 'Draft one'), 2);
+        await page.fill('Kind of decision', 'shareholder_meeting');
+        assert.equal(times(page.text(), 'Draft one'), 1, 'it waits still, whatever the list is narrowed to');
+    });
+    const text = await visit(at, recordOf({ '/governance-acts': () => new Response('{}', { status: 500 }) }));
+    assert.match(text, /Something went wrong/);
+    assert.ok(!text.includes(en.legal.folder.waitsNone), text);
 });
 
 test('narrowing the register is asked of the server, and nothing found is not nothing on record', async () => {

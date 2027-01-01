@@ -284,6 +284,16 @@ const ledgers = (over = {}) => ({
 });
 const PARTY = '/legal/entities/1/related-parties';
 
+test('what is on record about a party is said where the two ledgers did not come', async () => {
+    const answers = { [`${PARTY}/6/ledgers`]: () => new Response('{}', { status: 500 }), [PARTY]: register() };
+
+    await read('/related-parties/6', answers, {}, (page) => {
+        inOrder(page.text(), 'Something went wrong', 'The declaration', 'Common ownership', 'United Arab Emirates');
+        const acts = page.all('button').map((one) => one.text().trim());
+        assert.ok(acts.includes('Correct the entry') && acts.includes('Record a fact'), `${acts}`);
+    });
+});
+
 test('the two ledgers stand side by side with their difference, and nothing is taken away from either', async () => {
     const text = await read('/related-parties/6', { [`${PARTY}/6/ledgers`]: ledgers(), [PARTY]: register() });
 
@@ -402,6 +412,14 @@ test('an agreement says which companies the page is about wherever some are left
 
     assert.match(await read('/agreements/12', given, { ...both, selected: [2] }), /Companies shown: ?Second Trading/);
     assert.doesNotMatch(await read('/agreements/12', given, { ...both, selected: [1, 2] }), /Companies shown/);
+});
+
+test('a page of agreements that lack nothing does not say so for those on the other pages', async () => {
+    const whole = { data: [loan({ status: 'documented', missing: [], reasons: [] })], meta: { ...note, to_review: 3, count: 30, total: 30, last_page: 2, current_page: 1, per_page: 25 } };
+    const list = { '/legal/entities/1/arrangements': whole };
+
+    assert.doesNotMatch(await read('/agreements', list), /Nothing is missing/);
+    assert.match(await read('/agreements', { '/legal/entities/1/arrangements': { ...whole, meta: { ...whole.meta, to_review: 0 } } }), /Nothing is missing/);
 });
 
 test('an agreement says what it lacks, what it came to and how, and the other side’s file does not make up for ours', async () => {
