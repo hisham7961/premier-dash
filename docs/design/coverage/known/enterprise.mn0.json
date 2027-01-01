@@ -379,6 +379,39 @@
       "page": "^AreaScreen$",
       "what": "لا يُعرف ما نوع المصروف في من قيود هذه الفترة",
       "why": "Said of an expense of the month in which the walk before went. The month is another one now and has no such entry; where it has one, the line Estimate under the register says it, as it does in the plans of the treasury."
+    },
+    {
+      "page": "^AreaScreen$",
+      "what": "^\"(?:أمس|آخر 7 أيام|هذا الأسبوع|الأسبوع الماضي|هذا الشهر|الشهر الماضي|الشهر حتى تاريخه|هذا الربع|الربع الماضي|هذه السنة|السنة حتى تاريخها|السنة الماضية|فترة مخصّصة|الفترة آخر 7 أيام)\" \\(button\\)$",
+      "after": "^التصفية",
+      "why": "The field Period stands first in the sheet of the filters and opens the same list of periods, a period of one's own at its end; it was opened by hand on the view of what looks missing on 1 January 2027. The walk did not open it this time."
+    },
+    {
+      "page": "^AreaScreen$",
+      "what": "^\"(?:المقارنة )?(?:الفترة السابقة|الفترة نفسها قبل سنة)\" \\(button\\)$",
+      "after": "^التصفية",
+      "why": "The field Comparison is the second one in the sheet of the filters, with no comparison, the period before and the same one a year ago; it was opened by hand on 1 January 2027. The walk did not open it this time."
+    },
+    {
+      "page": "^AreaScreen$",
+      "what": "^\"(?:KWD|AED|USD|العملة AED|(?:الضريبة )?شامل الضريبة)\" \\(button\\)$",
+      "after": "^التصفية",
+      "why": "The currency and the tax lie in one fold at the foot of the sheet of the filters, which says what both stand at now; opened, it has each currency the server names, its own before them, and with or without tax."
+    },
+    {
+      "page": "^AreaScreen$",
+      "what": "^\"التصفية آخر 30 يوماً(?:، اختيار واحد)?\" \\(button\\)$",
+      "why": "The same press over the page, with the days it stands at; whoever hears it hears a colon between the two now: Filters: last 30 days."
+    },
+    {
+      "page": "^AreaScreen$",
+      "what": "^\"ذكاء التجارة مفتوح ما تبيعه المتاجر وما يبقى منه\\.\" \\(button\\)$",
+      "why": "The list of what the center covers stands in the view of the tower that tells how the areas do, this area among them with the same sentence and the same way; that an area is open is the usual state and has no word, one that is empty or closed says so and stands first."
+    },
+    {
+      "page": "^MatchesScreen$",
+      "what": "^POST /enterprise/companies/\\d+/matches/several\\?companies\\[\\]=\\d+ with \\{\"matches\":\\[\\{\"id\":\\d+,\"lock_version\":\\d+\\}\\],\"why\":\"Written by the tour to be compared\",\"yes\":(?:true|false)\\}$",
+      "why": "Several questions are answered at once as before: chosen by their boxes, then Yes or No with the reason in a sheet. Sent by hand in both releases on 1 January 2027 with the same address and body, 200 in both, and held by enterprise_links_test. The walk presses an act once by its words, and had pressed Yes on the first piece."
     }
   ]
 }

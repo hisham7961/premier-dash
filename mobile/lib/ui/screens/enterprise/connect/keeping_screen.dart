@@ -44,6 +44,8 @@ class KeepingScreen extends StatelessWidget {
           rows: 10,
           panel: true,
           load: of.keeping,
+          // Somebody who asks to be forgotten does not wait until the list of days can be read.
+          over: (context) => _forgetting(context, of, null),
           builder: (context, now) => _kept(context, of, rowsOf(now['data'])),
         ),
       ];

@@ -468,6 +468,13 @@ class StepsOfRun extends StatelessWidget {
       read.putIfAbsent(words.line(says), () => []).add(step);
     }
     final searches = steps.where((step) => step['search'] != null);
+    if (steps.isEmpty) {
+      return RowPanel(
+        title: words('run.stepsTitle'),
+        about: nothingHere(words.strings, isNarrowed: false),
+        children: const [],
+      );
+    }
 
     return PartsBelow(spacing: Space.two, [
       if (searches.isNotEmpty)

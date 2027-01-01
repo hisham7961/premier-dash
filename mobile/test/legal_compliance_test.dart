@@ -973,6 +973,22 @@ void main() {
       expect(page.lines, isNot(contains('Not met')));
       expect(page.lines, isNot(contains('Actions')), reason: 'and a reader changes nothing');
     });
+
+    testWidgets('one nobody can say applies still says when it is looked at again', (tester) async {
+      final page = await openLegalScreen(
+        tester,
+        LegalModule.controls,
+        page: _asked,
+        answers: {
+          '$of/compliance-requirements/2': requirementPage(
+            applicability: 'undecided',
+            over: const {'next_review_on': '2027-02-14'},
+          ),
+        },
+      );
+
+      expect(page.says('To be looked at again on 14 Feb 2027.'), isTrue);
+    });
   });
 
   group('names compared with lists', () {

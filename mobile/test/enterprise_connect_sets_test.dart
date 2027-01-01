@@ -401,4 +401,17 @@ void main() {
       expect(find.text(act), findsNothing, reason: act);
     }
   });
+
+  testWidgets('somebody is forgotten though what is kept could not be read', (tester) async {
+    final screen = await openEnterprise(
+      tester,
+      page: (auth, filters) => KeepingScreen(auth: auth, filters: filters),
+      permissions: const ['enterprise.view', 'enterprise.connect'],
+      answers: {'$_at/keeping': 500},
+    );
+    expect(screen.lines, contains('Try again'));
+    await tester.tap(find.byType(FilledButton).first);
+    await tester.pumpAndSettle();
+    expect(find.byType(BottomSheet), findsOneWidget);
+  });
 }

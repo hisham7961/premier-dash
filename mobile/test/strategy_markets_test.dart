@@ -1169,8 +1169,24 @@ void main() {
         },
       );
       expect(screen.times('o region on record'), 1);
-      final placed = await _open(tester, 'strategy.markets');
-      expect(placed.lines, contains('Gulf region'));
+      // Beside others whose region is on record, each that lacks it says so on its own row.
+      final among = await _open(
+        tester,
+        'strategy.markets',
+        answers: {
+          '$_at/markets': listed('markets', [
+            first('markets'),
+            for (final id in [7, 9])
+              {
+                ...one,
+                'id': id,
+                'place': {...one['place']! as Map, 'region': null},
+              },
+          ]),
+        },
+      );
+      expect(among.lines, contains('Gulf region'));
+      expect(among.times('o region on record'), 2);
     });
 
     testWidgets('the way to others is there where no partner came, and where none is meant', (
