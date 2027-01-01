@@ -2,7 +2,8 @@
 /*
  * What keeps messages from coming, or from being worked off: the first of it, with the step that ends it. On lime where
  * this reader can take the step here, in the hue of its matter where it is taken at the provider or by somebody else.
- * Where nothing is in the way it says when a message last came.
+ * The others stand under it, each on a line with its share of the height, and can be pressed where something can be done.
+ * Where nothing is in the way it says of each source when its last message came, the newest first.
  */
 import { computed } from 'vue';
 import FigureText from '../../ui/FigureText.vue';
@@ -43,22 +44,27 @@ const matters = computed(() => {
     ].filter(Boolean);
 });
 const first = computed(() => matters.value[0] ?? null);
-const last = computed(() => props.doors.map(({ source, hook }) => ({ name: source.name, at: hook?.last_at })).filter((one) => one.at).sort((one, other) => (one.at < other.at ? 1 : -1))[0] ?? null);
+const lasts = computed(() => props.doors.map(({ source, hook }) => ({ key: source.id, name: source.name, at: hook?.last_at })).filter((one) => one.at).sort((one, other) => (one.at < other.at ? 1 : -1)));
 const look = computed(() => (first.value === null ? { hue: 'teal' } : first.value.isYours ?? Boolean(first.value.act) ? onSignal(true) : { hue: first.value.hue }));
 </script>
 
 <template>
-  <Tile v-if="first || last" v-bind="look" class="next" :title="word(first ? 'next.title' : 'last')" :wide="12" :grips="grips">
+  <Tile v-if="first || lasts.length > 0" v-bind="look" class="next" :title="word(first ? 'next.title' : 'last')" :wide="12" :grips="grips">
     <template v-if="first">
       <p v-if="first.n" class="next__n"><FigureText :value="first.n" kind="count" /></p>
       <p class="next__says" :class="{ 'next__says--under': first.n }">{{ isolateFigures(first.says) }}</p>
       <p v-if="first.note" class="next__note">{{ isolateFigures(first.note) }}</p>
       <div v-if="first.act" class="next__acts"><UiButton :variant="(first.isYours ?? true) ? 'primary' : 'secondary'" :aria-label="first.act.title ?? null" @click="first.act.run">{{ first.act.label }}</UiButton></div>
       <ul v-if="matters.length > 1" class="next__others">
-        <li v-for="one in matters.slice(1)" :key="one.key"><b v-if="one.n" class="num">{{ one.n }}</b><span>{{ isolateFigures(one.says) }}</span></li>
+        <li v-for="one in matters.slice(1)" :key="one.key">
+          <button v-if="one.act" type="button" class="next__other" @click="one.act.run()"><b v-if="one.n" class="num">{{ one.n }}</b><span>{{ isolateFigures(one.says) }}</span></button>
+          <span v-else class="next__other"><b v-if="one.n" class="num">{{ one.n }}</b><span>{{ isolateFigures(one.says) }}</span></span>
+        </li>
       </ul>
     </template>
-    <template v-else><p class="next__says">{{ isolateFigures(formatDateTime(last.at, locale)) }}</p><p class="next__note"><bdi>{{ last.name }}</bdi></p></template>
+    <ul v-else class="next__others next__others--lasts">
+      <li v-for="one in lasts" :key="one.key"><b>{{ isolateFigures(formatDateTime(one.at, locale)) }}</b><bdi>{{ one.name }}</bdi></li>
+    </ul>
   </Tile>
 </template>
 
@@ -69,7 +75,14 @@ const look = computed(() => (first.value === null ? { hue: 'teal' } : first.valu
 .next__says--under { font-size: var(--type-3); }
 .next p.next__note { margin-block-start: var(--space-2); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
 .next__acts { margin-block-start: var(--space-4); }
-.next__others { display: grid; gap: var(--space-2); margin: auto 0 0; padding: var(--space-5) 0 0; list-style: none; font-size: var(--type-1); line-height: var(--leading-body); }
-.next__others li { display: flex; align-items: baseline; gap: var(--space-2); }
-.next__others b { font-size: var(--type-3); font-weight: var(--weight-figure); }
+.next__others { flex: 1 1 auto; display: grid; grid-auto-rows: minmax(min-content, 1fr); margin: var(--space-5) 0 0; padding: 0; list-style: none; font-size: var(--type-2); font-weight: var(--weight-name); line-height: var(--leading-head); }
+.next__others li { display: flex; align-items: center; padding-block: var(--space-3); border-block-start: 1px solid color-mix(in srgb, currentColor 26%, transparent); overflow-wrap: anywhere; }
+.next__other { display: inline-flex; align-items: baseline; gap: var(--space-2); min-block-size: 32px; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: start; }
+button.next__other { cursor: pointer; }
+button.next__other:hover span { text-decoration: underline; }
+.next__others b { font-size: var(--type-4); font-weight: var(--weight-figure); }
+.next__others--lasts { margin-block-start: 0; }
+.next__others--lasts li { flex-direction: column; align-items: flex-start; justify-content: center; gap: var(--space-1); font-size: var(--type-1); font-weight: var(--weight-text); }
+.next__others--lasts li:first-child { border-block-start: 0; }
+.next__others--lasts b { font-size: var(--type-3); font-weight: var(--weight-lead); }
 </style>

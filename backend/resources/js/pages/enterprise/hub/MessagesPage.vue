@@ -25,7 +25,7 @@ import Tile from '../../../components/layout/Tile.vue';
 import UiButton from '../../../components/UiButton.vue';
 import UiField from '../../../components/UiField.vue';
 import UiSelect from '../../../components/UiSelect.vue';
-import { MESSAGE_HUE, STATE, aboutOf, isUnsettled, say } from '../../../lib/enterprise/hub.js';
+import { MESSAGE_HUE, STATE, aboutOf, isNothingInTheWay, isUnsettled, say } from '../../../lib/enterprise/hub.js';
 import { formatDateTime, formatNumber } from '../../../lib/format.js';
 import { asTyped, inOneLine } from '../../../lib/bilingual.js';
 import { isUsual, sameForAll } from '../../../lib/sameForAll.js';
@@ -37,7 +37,7 @@ import { useEnterpriseApi, useEnterpriseResource, useEnterpriseView } from '../.
 import { useOpenable } from '../../../composables/useOpenable.js';
 import { useI18n } from '../../../i18n/index.js';
 
-const { t, locale } = useI18n();
+const { t, tn, locale } = useI18n();
 const word = (key, values) => t(`enterprise.hub.messages.${key}`, values);
 const api = useEnterpriseApi();
 const { scope } = useEnterpriseView();
@@ -58,18 +58,20 @@ const again = (row) => dialog.ask({
 
 /** The drawing stays whole while the list under it is narrowed, and what the list no longer holds steps back. */
 const before = shallowRef([]);
+/** How many came in all, known once the list was read whole. */
+const inAll = ref(null);
 watch(rows, (now) => {
-    if (!list.isNarrowed.value) before.value = now;
+    if (!list.isNarrowed.value) { before.value = now; inAll.value = meta.value?.total ?? null; }
     else before.value = before.value.map((one) => now.find(({ id }) => id === one.id) ?? one);
 }, { immediate: true });
-watch(() => scope.value?.id, () => { before.value = []; });
+watch(() => scope.value?.id, () => { before.value = []; inAll.value = null; });
 const drawn = computed(() => (list.isNarrowed.value && rows.value.some(({ id }) => before.value.every((one) => one.id !== id)) ? rows.value : before.value.length > 0 ? before.value : rows.value));
 const ORDER = ['set_aside', 'held_back', 'working', 'waiting', 'done', 'not_for_us', 'dropped'];
 const dots = computed(() => drawn.value.map((one) => ({ id: one.id, at: one.received_at, lane: { key: one.source.id, name: one.source.name }, hue: MESSAGE_HUE[one.state.code] ?? 'graphite', weight: ORDER.length - ORDER.indexOf(one.state.code), isOpen: isUnsettled(one.state) })));
 const key = computed(() => {
     const known = new Map(drawn.value.map(({ state }) => [state.code, state]));
 
-    return [...known.values()].sort((one, other) => ORDER.indexOf(one.code) - ORDER.indexOf(other.code)).map((state) => ({ ...state, isOpen: isUnsettled(state), n: rows.value.filter((row) => row.state.code === state.code).length }));
+    return [...known.values()].sort((one, other) => ORDER.indexOf(one.code) - ORDER.indexOf(other.code)).map((state) => ({ ...state, isOpen: isUnsettled(state), n: drawn.value.filter((row) => row.state.code === state.code).length }));
 });
 const aside = computed(() => drawn.value.filter(({ state }) => state.code === 'set_aside'));
 
@@ -101,59 +103,77 @@ const opens = useOpenable();
 const toCatalogue = computed(() => ({ path: '/enterprise/integrations/catalogue', query: { entity: scope.value?.id } }));
 /** Both have answered, no source can tell and nothing ever came. */
 const isNothing = computed(() => list.isFirst.value && doors.data.value !== null && all.value.length === 0);
+const isCalm = computed(() => isNothingInTheWay(all.value, aside.value.length));
+
+/** The addresses and what came are two answers. The page waits for both, and one that fails takes nothing from the other. */
+const isAnswered = ({ data, state }) => data.value !== null && ['ready', 'loading'].includes(state.value);
+const hasFailed = ({ state }) => ['error', 'forbidden', 'offline'].includes(state.value);
+const isListKnown = computed(() => isAnswered(list.resource));
+const hasStood = ref(false);
+watch(() => scope.value?.id, () => { hasStood.value = false; });
+const stillOut = computed(() => {
+    const both = [doors, list.resource];
+    if (hasStood.value) return null;
+
+    return both.some(isAnswered) ? both.find((one) => !isAnswered(one) && !hasFailed(one)) ?? null : both.find((one) => !hasFailed(one)) ?? doors;
+});
+watch(stillOut, (now) => { if (now === null) hasStood.value = true; }, { immediate: true });
 </script>
 
 <template>
   <EnterprisePage :title="t('enterprise.hub.pages.messages')" :subtitle="word('subtitle')">
-    <ResourceState :resource="doors" :rows="4" page>
-      <ResourceState :resource="list.resource" :rows="8" page>
-        <StateBlock v-if="isNothing" state="empty" shape="links" :title="word('doorsNone')" :body="word('doorsNoneWhy')"><UiButton v-if="opens(toCatalogue)" :to="opens(toCatalogue)" variant="secondary">{{ word('toCatalogue') }}</UiButton></StateBlock>
-        <template v-else>
-          <Gripping form="step" beside-first :wide="8" :rows="[170, 60]">
-            <template #lead="{ grips }">
-              <Tile rank="lead" :title="word('doors')" :wide="12" :grips="grips">
-                <div class="told">
-                  <p v-if="drawn.length > 0" class="told__n"><FigureText :value="meta?.total ?? rows.length" kind="count" /><span>{{ word('list') }}</span></p>
-                  <p v-else class="told__none">{{ word('none') }}</p>
-                  <ul v-if="key.length > 0" class="told__key">
-                    <li v-for="one in key" :key="one.code"><button type="button" :aria-pressed="filters.state === one.code" @click="set({ state: filters.state === one.code ? '' : one.code })"><i :class="[`hue-${MESSAGE_HUE[one.code] ?? 'graphite'}`, { 'is-ring': one.isOpen }]" aria-hidden="true" />{{ say(one, locale) }}{{ ' ' }}<b class="num">{{ one.n }}</b></button></li>
-                  </ul>
-                </div>
-                <DoorList :doors="all" :days="refusedDays" :items="dots" :chosen="{ lane: filters.source }" :held="list.isNarrowed.value ? rows.map(({ id }) => id) : null" :near="near" :acts-of="actsOf" @choose="({ lane }) => set({ source: String(lane ?? '') })" />
-                <p v-if="meta && meta.last_page > 1" class="quiet told__part">{{ isolateFigures(t('enterprise.hub.field.part', { n: drawn.length })) }}</p>
-              </Tile>
-            </template>
-            <template #beside="{ grips }"><NextAtDoors :doors="all" :days="refusedDays" :aside="aside.length" :may-again="aside.some(({ may }) => may.includes('again'))" :acts-of="actsOf" :grips="grips" @aside="set({ state: 'set_aside' })" /></template>
-          </Gripping>
-          <div v-if="drawn.length > 0 || list.isNarrowed.value" v-on="pointedAt">
-            <Register :label="word('list')" :noun="word('list')" :held="list.isNarrowed.value ? meta?.total ?? null : null" opening="line" :notes="forAll">
-              <template #bar>
-                <FilterBar>
-                  <UiField :label="word('state')" for-id="messages-state"><UiSelect id="messages-state" :model-value="filters.state" :options="states" @update:model-value="set({ state: $event })" /></UiField>
-                  <UiField :label="t('enterprise.hub.source')" for-id="messages-source"><UiSelect id="messages-source" :model-value="filters.source" :options="sources" @update:model-value="set({ source: $event })" /></UiField>
-                </FilterBar>
-              </template>
-              <StateBlock v-if="rows.length === 0" state="empty" :title="t('enterprise.hub.noneFits')" stays><UiButton size="sm" @click="list.clear()">{{ t('enterprise.hub.showAll') }}</UiButton></StateBlock>
-              <DataTable v-else :columns="columns" :rows="rows" framed>
-                <template #cell-about="{ row }">
-                  <span class="name">{{ isolateFigures(about(row) ?? row.kind) }}</span>
-                  <span v-if="about(row)" class="quiet"><bdi class="code">{{ row.kind }}</bdi></span>
-                  <span v-if="row.is_withheld" class="quiet">{{ t('enterprise.hub.withheld') }}</span>
-                  <span v-if="row.why" class="quiet why">{{ isolateFigures(say(row.why, locale)) }}</span>
-                  <span v-if="row.next_at && row.tries > 0" class="quiet">{{ isolateFigures(t('enterprise.hub.trace.next', { at: formatDateTime(row.next_at, locale) })) }}</span>
-                </template>
-                <template #cell-state="{ row }"><span v-if="isQuiet(row, 'state')" class="sr-only">{{ say(row.state, locale) }}</span><StatusChip v-else :tone="STATE[row.state.code]" :label="say(row.state, locale)" /></template>
-                <template #cell-came="{ row }">{{ isolateFigures(read(row)) }}</template>
-                <template #cell-source="{ row }"><bdi :class="{ 'sr-only': isQuiet(row, 'source') }">{{ row.source.name }}</bdi></template>
-                <template #cell-at="{ row }">{{ formatDateTime(row.received_at, locale) }}</template>
-                <template #cell-act="{ row }"><UiButton v-if="row.may.includes('again')" size="sm" :aria-label="`${word('again')}: ${asTyped(about(row) ?? row.kind)}`" @click="again(row)">{{ word('again') }}</UiButton></template>
-              </DataTable>
-              <template v-if="meta && meta.last_page > 1" #foot><TablePager :meta="meta" :per-page-options="[]" @page="(page) => set({ page })" /></template>
-            </Register>
-          </div>
-        </template>
+    <ResourceState v-if="stillOut" :resource="stillOut" :rows="8" page />
+    <StateBlock v-else-if="isNothing" state="empty" shape="links" :title="word('doorsNone')" :body="word('doorsNoneWhy')"><UiButton v-if="opens(toCatalogue)" :to="opens(toCatalogue)" variant="secondary">{{ word('toCatalogue') }}</UiButton></StateBlock>
+    <template v-else>
+      <ResourceState :resource="doors" :rows="3">
+        <template #coming="{ state, closed, again: retry }"><Tile :title="word('doors')" :wide="12"><StateBlock :state="state" :rows="3" v-bind="closed" @retry="retry" /></Tile></template>
+        <Gripping form="step" beside-first :wide="8" :rows="[170, 60]">
+          <template #lead="{ grips }">
+            <Tile rank="lead" :title="word('doors')" :wide="12" :grips="grips">
+              <div class="told">
+                <p v-if="inAll" class="told__n"><FigureText :value="inAll" kind="count" /><span>{{ tn('enterprise.hub.messages.arrived', inAll) }}</span></p>
+                <p v-else-if="isListKnown && !list.isNarrowed.value" class="told__none">{{ word('none') }}</p>
+                <ul v-if="key.length > 0" class="told__key">
+                  <li v-for="one in key" :key="one.code"><button type="button" :aria-pressed="filters.state === one.code" @click="set({ state: filters.state === one.code ? '' : one.code })"><i :class="[`hue-${MESSAGE_HUE[one.code] ?? 'graphite'}`, { 'is-ring': one.isOpen }]" aria-hidden="true" />{{ say(one, locale) }}{{ ' ' }}<b class="num">{{ one.n }}</b></button></li>
+                </ul>
+              </div>
+              <DoorList :doors="all" :days="refusedDays" :items="dots" :chosen="{ lane: filters.source }" :held="list.isNarrowed.value ? rows.map(({ id }) => id) : null" :near="near" :is-last-told="isCalm" :acts-of="actsOf" @choose="({ lane }) => set({ source: String(lane ?? '') })" />
+              <p v-if="meta && meta.last_page > 1" class="quiet told__part">{{ isolateFigures(t('enterprise.hub.field.part', { n: drawn.length })) }}</p>
+            </Tile>
+          </template>
+          <template #beside="{ grips }"><NextAtDoors :doors="all" :days="refusedDays" :aside="aside.length" :may-again="aside.some(({ may }) => may.includes('again'))" :acts-of="actsOf" :grips="grips" @aside="set({ state: 'set_aside' })" /></template>
+        </Gripping>
       </ResourceState>
-    </ResourceState>
+      <ResourceState v-if="drawn.length > 0 || list.isNarrowed.value || !isListKnown" :resource="list.resource" :rows="6">
+        <template #coming="{ state, closed, again: retry }"><Tile :title="word('list')" :wide="12"><StateBlock :state="state" :rows="6" v-bind="closed" @retry="retry" /></Tile></template>
+        <div v-on="pointedAt">
+          <Register :label="word('list')" :noun="word('list')" :held="list.isNarrowed.value ? meta?.total ?? null : null" opening="line" :notes="forAll">
+            <template #bar>
+              <FilterBar>
+                <UiField :label="word('state')" for-id="messages-state"><UiSelect id="messages-state" :model-value="filters.state" :options="states" @update:model-value="set({ state: $event })" /></UiField>
+                <UiField :label="t('enterprise.hub.source')" for-id="messages-source"><UiSelect id="messages-source" :model-value="filters.source" :options="sources" @update:model-value="set({ source: $event })" /></UiField>
+              </FilterBar>
+            </template>
+            <StateBlock v-if="rows.length === 0" state="empty" :title="t('enterprise.hub.noneFits')" stays><UiButton size="sm" @click="list.clear()">{{ t('enterprise.hub.showAll') }}</UiButton></StateBlock>
+            <DataTable v-else :columns="columns" :rows="rows" framed>
+              <template #cell-about="{ row }">
+                <span class="name">{{ isolateFigures(about(row) ?? row.kind) }}</span>
+                <span v-if="about(row)" class="quiet"><bdi class="code">{{ row.kind }}</bdi></span>
+                <span v-if="row.is_withheld" class="quiet">{{ t('enterprise.hub.withheld') }}</span>
+                <span v-if="row.why" class="quiet why">{{ isolateFigures(say(row.why, locale)) }}</span>
+                <span v-if="row.next_at && row.tries > 0" class="quiet">{{ isolateFigures(t('enterprise.hub.trace.next', { at: formatDateTime(row.next_at, locale) })) }}</span>
+              </template>
+              <template #cell-state="{ row }"><span v-if="isQuiet(row, 'state')" class="sr-only">{{ say(row.state, locale) }}</span><StatusChip v-else :tone="STATE[row.state.code]" :label="say(row.state, locale)" /></template>
+              <template #cell-came="{ row }">{{ isolateFigures(read(row)) }}</template>
+              <template #cell-source="{ row }"><bdi :class="{ 'sr-only': isQuiet(row, 'source') }">{{ row.source.name }}</bdi></template>
+              <template #cell-at="{ row }">{{ formatDateTime(row.received_at, locale) }}</template>
+              <template #cell-act="{ row }"><UiButton v-if="row.may.includes('again')" size="sm" :aria-label="`${word('again')}: ${asTyped(about(row) ?? row.kind)}`" @click="again(row)">{{ word('again') }}</UiButton></template>
+            </DataTable>
+            <template v-if="meta && meta.last_page > 1" #foot><TablePager :meta="meta" :per-page-options="[]" @page="(page) => set({ page })" /></template>
+          </Register>
+        </div>
+      </ResourceState>
+    </template>
     <LegalDialog :dialog="dialog" />
     <LegalDialog :dialog="atDoor" />
     <EnterThere :made="made" @close="made = null" />
