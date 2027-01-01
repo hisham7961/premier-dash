@@ -414,9 +414,10 @@ class AssignedToYou extends StatelessWidget {
         )
         ?.key;
 
-    Widget? what(Json? one, {bool hasPurpose = true}) {
+    Widget? what(Json? one, {bool hasPurpose = true, bool saysTerms = false}) {
       if (one == null) return null;
       final lines = [
+        if (saysTerms && terms(one) != usual) ProseText(terms(one), style: context.type.bodySmall),
         if (one['purpose'] case final String purpose when hasPurpose)
           NameText(purpose, style: context.type.bodyMedium),
         if (saidIn(strings, one['because']) case final why?)
@@ -494,7 +495,7 @@ class AssignedToYou extends StatelessWidget {
                   (page) => whole[page.address],
                   (page, {required hasPurpose}) => EntryRow(
                     name: page.name,
-                    beneath: what(whole[page.address], hasPurpose: hasPurpose),
+                    beneath: what(whole[page.address], hasPurpose: hasPurpose, saysTerms: true),
                     goesOn: true,
                     onTap: page.open,
                   ),
