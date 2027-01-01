@@ -492,14 +492,15 @@ class RunsOf extends StatelessWidget {
       none: (_, {required isNarrowed}) => t(isNarrowed ? 'noneFits' : 'none'),
       leads: whose == null && !isPart
           ? null
-          : (context, rows, its) => Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              spacing: Space.two,
-              children: [
-                if (rows.isNotEmpty && whose != null) _LastReadings(rows, whose: whose!),
-                RowPanel(children: [_line(its.line), for (final run in rows) _run(context, run)]),
-              ],
-            ),
+          : (context, rows, its) {
+              final list = RowPanel(
+                children: [_line(its.line), for (final run in rows) _run(context, run)],
+              );
+
+              return rows.isEmpty || whose == null
+                  ? list
+                  : Sides.led([_LastReadings(rows, whose: whose!), list]);
+            },
       row: (run) => _run(context, run),
     );
   }

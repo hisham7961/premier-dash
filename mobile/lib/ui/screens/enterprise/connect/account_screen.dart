@@ -72,7 +72,7 @@ class _AccountScreenState extends State<AccountScreen> {
     page: 'enterprise.account',
     auth: widget.auth,
     filters: widget.filters,
-    hasSides: _part == _parts.first,
+    hasSides: _part == _parts.first || _part == 'runs',
     title: _part == _parts.first ? null : centerSay(Strings.of(context), 'account.parts.$_part'),
     regions: (context, subject) {
       final of = ConnectRepository(subject.desk);
