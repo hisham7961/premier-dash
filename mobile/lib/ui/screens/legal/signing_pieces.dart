@@ -31,12 +31,6 @@ Said daysAway(Strings strings, String day, {int soon = 14}) => switch (daysUntil
   ),
 };
 
-/// Shows a form over a record's page, and the record as it then stands.
-Future<void> askOver(BuildContext context, Widget sheet) async {
-  final answer = await showSheet<Object>(context, sheet);
-  if (answer != null && context.mounted) await RecordPage.of(context).again();
-}
-
 /// What a signature is given with: in what capacity, and what goes on the record beside it.
 List<FormAsk> signatureAsks(Strings strings, String words) => [
   FormAsk.words(

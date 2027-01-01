@@ -44,6 +44,7 @@ class ClosingPeriodScreen extends StatelessWidget {
         body: strings('legal.closing.notHereBody'),
       ),
       open: (other) => ClosingPeriodScreen(desk: desk, id: other),
+      hasSides: true,
       regions: (context, one, _) {
         final disclaimer = mapOf(mapOf(one['readiness'])['disclaimer']);
 
@@ -52,10 +53,12 @@ class ClosingPeriodScreen extends StatelessWidget {
             above: (grip) => _Standing(one, grip: grip),
             below: (grip) => _Turn(ClosingActs(context, desk, one), grip: grip),
           ),
-          Sides([
-            _Parts(desk: desk, one: one, start: view),
-            Aside(_Known(one, caution: inLanguage(strings, disclaimer['en'], disclaimer['ar']))),
-          ]),
+          _Parts(
+            desk: desk,
+            one: one,
+            start: view,
+            known: _Known(one, caution: inLanguage(strings, disclaimer['en'], disclaimer['ar'])),
+          ),
         ];
       },
     );
@@ -148,12 +151,25 @@ class _Way extends StatelessWidget {
     final strings = Strings.of(context);
     final parts = rowsOf(one['steps']);
     Widget part(Json row) => Semantics(
-      label: strings('legal.closing.parts.state.${row['state']}'),
+      label: row['state'] == 'now' ? null : strings('legal.closing.parts.state.${row['state']}'),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: 2,
         children: [
-          Text(strings('legal.closing.parts.${row['step']}'), style: context.type.titleSmall),
+          Text.rich(
+            TextSpan(
+              text: strings('legal.closing.parts.${row['step']}'),
+              children: [
+                // The stretch on the signal is not the only one to say it.
+                if (row['state'] == 'now')
+                  TextSpan(
+                    text: '  ${strings('legal.closing.parts.state.now')}',
+                    style: context.type.bodySmall?.copyWith(color: context.hues.lime.ink),
+                  ),
+              ],
+            ),
+            style: context.type.titleSmall,
+          ),
           NameText(
             _who(context, strings, row),
             style: context.type.bodySmall?.copyWith(color: context.shades.text2),
@@ -262,7 +278,12 @@ class _Turn extends StatelessWidget {
               Text(what, style: FigureSize.head.words(context)),
             if (holds.isNotEmpty && who != null)
               ProseText(
-                '${strings('legal.closing.turn.label')}: $who\n$what',
+                whose.isEmpty
+                    ? '${strings('legal.closing.turn.label')}: $who\n$what'
+                    : together(strings, [
+                        '${strings('legal.closing.turn.label')}: $who',
+                        amidLine(what),
+                      ]),
                 style: context.type.bodyMedium,
               ),
             if (next != null || others.isNotEmpty)
@@ -421,10 +442,13 @@ class _Said {
 
 /// The parts of a closing, one at a time.
 class _Parts extends StatefulWidget {
-  const _Parts({required this.desk, required this.one, this.start});
+  const _Parts({required this.desk, required this.one, required this.known, this.start});
 
   final Desk desk;
   final Json one;
+
+  /// Of every part alike: last on a phone, beside its rows in a window.
+  final Widget known;
   final String? start;
 
   @override
@@ -439,6 +463,7 @@ class _PartsState extends State<_Parts> {
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
+    final (desk, one, beside) = (widget.desk, widget.one, [widget.known]);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -462,11 +487,11 @@ class _PartsState extends State<_Parts> {
           ),
         ),
         switch (_view) {
-          'figures' => ClosingFigures(desk: widget.desk, one: widget.one),
-          'documents' => ClosingPapers(desk: widget.desk, one: widget.one),
-          'signing' => ClosingSignatures(desk: widget.desk, one: widget.one),
-          'history' => ClosingPast(desk: widget.desk, one: widget.one),
-          _ => ClosingWork(desk: widget.desk, one: widget.one, onFigures: () => _show('figures')),
+          'figures' => ClosingFigures(desk: desk, one: one, beside: beside),
+          'documents' => ClosingPapers(desk: desk, one: one, beside: beside),
+          'signing' => ClosingSignatures(desk: desk, one: one, beside: beside),
+          'history' => ClosingPast(desk: desk, one: one, beside: beside),
+          _ => ClosingWork(desk: desk, one: one, onFigures: () => _show('figures'), beside: beside),
         },
       ],
     );

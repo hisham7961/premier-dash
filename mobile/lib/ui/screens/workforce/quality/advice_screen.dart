@@ -106,6 +106,13 @@ class AdviceScreen extends StatelessWidget {
       'workforce.quality.advice.how',
       mapOf(known.advice['meta'])['days'] as int? ?? 0,
     );
+    // Where something else leads, that nothing speaks for a change in this office is said under it.
+    final nothingHere = rowsOf(known.advice['data']).isEmpty
+        ? '${t('here')}: ${amidLine(t('none'))} $counted'
+        : null;
+    final notBetween = known.sharing != null && rowsOf(known.sharing?['data']).isEmpty
+        ? t('noneBetween')
+        : null;
     VoidCallback? toWhatCame(Json one) => _way(context, one['to'], office.desk.office);
 
     Widget lead(Cuts? grip) => asked != null
@@ -113,6 +120,7 @@ class AdviceScreen extends StatelessWidget {
             asked,
             way: toWhatCame(asked),
             openOf: (who) => _person(context, office, who),
+            foot: [?nothingHere, ?notBetween].join(' '),
             grip: grip,
           )
         : _Lead(
@@ -120,8 +128,9 @@ class AdviceScreen extends StatelessWidget {
             title: t(first?.isShared ?? false ? 'between' : 'here'),
             foot: [
               if (first?.isShared ?? false) t('betweenHow') else counted,
+              if (first?.isShared ?? false) ?nothingHere,
               if (first == null) t('noneMeans'),
-              if (known.sharing != null && rowsOf(known.sharing?['data']).isEmpty) t('noneBetween'),
+              ?notBetween,
               if (known.done != null && carried.isEmpty) t('nothingCarriedOut'),
             ].join(' '),
             grip: grip,
@@ -145,7 +154,12 @@ class AdviceScreen extends StatelessWidget {
         ),
     ];
     final further = [
-      for (final one in others) (Cuts? grip) => _Other(one, grip: grip),
+      for (final (at, one) in others.indexed)
+        (Cuts? grip) => _Other(
+          one,
+          foot: asked != null && at == 0 && !one.isShared ? counted : null,
+          grip: grip,
+        ),
       if (known.may && known.sharing == null)
         (Cuts? grip) => AsyncSection<Json>(
           called: t('between'),
@@ -313,7 +327,10 @@ class _Lead extends StatelessWidget {
 
 /// The one a history led here for, with what spoke for it then and the way to what came of it.
 class _WasDone extends StatelessWidget {
-  const _WasDone(this.one, {required this.openOf, this.way, this.grip});
+  const _WasDone(this.one, {required this.openOf, required this.foot, this.way, this.grip});
+
+  /// What the office and those beside it have no advice about now.
+  final String foot;
 
   final Json one;
   final VoidCallback? Function(Object? who) openOf;
@@ -352,6 +369,7 @@ class _WasDone extends StatelessWidget {
               join: joinOf(one),
               isLarge: true,
             ),
+            if (foot.isNotEmpty) ProseText(foot, style: quiet),
             if (way != null || grip != null)
               AboveGrip(
                 grip,
@@ -373,7 +391,10 @@ class _WasDone extends StatelessWidget {
 }
 
 class _Other extends StatelessWidget {
-  const _Other(this.one, {this.grip});
+  const _Other(this.one, {this.foot, this.grip});
+
+  /// Over how many days it was counted, where no piece over it says so.
+  final String? foot;
 
   final _Advice one;
   final Cuts? grip;
@@ -397,6 +418,8 @@ class _Other extends StatelessWidget {
           children: [
             if (grip case final cut?) BesideGrip(cut, child: head) else head,
             AdviceDrawn(one.whom, because: one.because, join: one.join),
+            if (foot case final said?)
+              ProseText(said, style: context.type.bodySmall?.copyWith(color: context.shades.text2)),
             if (one.way != null)
               Align(
                 alignment: AlignmentDirectional.centerStart,

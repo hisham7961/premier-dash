@@ -325,7 +325,7 @@ class CrossingScreen extends StatelessWidget {
                       document['counterparty'] == null
                           ? '${said('party')}: ${amidLine(strings('legal.shared.withheld'))}'
                           : named(document['counterparty']),
-                      named(mapOf(document['company'])['name']),
+                      '${strings('legal.shared.company')}: ${named(mapOf(document['company'])['name'])}',
                     ]),
                   ])
                 else

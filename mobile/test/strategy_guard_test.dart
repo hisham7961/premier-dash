@@ -482,6 +482,8 @@ void main() {
       );
       // The critical one has somebody: the next grave one leads, and is not said again among the rows.
       expect(screen.lines.where((one) => one == 'Revenue is down 12.5%'), hasLength(1));
+      expect(screen.lines, contains('Revenue guardian'));
+      expect(screen.says('When to act: Now'), isTrue);
       await screen.tap('I take it');
       expect(_sent(screen), isEmpty);
       expect(screen.says('It stands under your name from then on.'), isTrue);

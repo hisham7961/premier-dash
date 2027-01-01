@@ -210,7 +210,7 @@ class _TowerState extends State<_Tower> {
     Widget waits([Cuts? grip]) =>
         _Yours(yours, counts, first: widget.read.yours, tap: tap, grip: grip);
     Widget isWrongNow([Cuts? grip]) =>
-        _WrongNow(wrong, counts, stands: stands, tap: tap, grip: grip);
+        _WrongNow(wrong, counts, stands: stands, isNoneYours: yours.isEmpty, tap: tap, grip: grip);
     final beside = yours.isNotEmpty
         ? waits
         : hasWrong
@@ -304,9 +304,11 @@ class _Open extends StatelessWidget {
       if (running == 0)
         '${opsSay(strings, 'tower.station.work.running')}: ${opsPhone(strings, 'nothing')}',
       if (done == 0) opsSay(strings, 'tower.nothingDone').replaceFirst(RegExp(r'\.$'), ''),
-      if (checked != null && (done ?? 0) > 0)
-        strings.plural('workforce.ops.tower.withResult', checked),
     ];
+    final withResult = checked == null || (done ?? 0) == 0
+        ? null
+        : strings.plural('workforce.ops.tower.withResult', checked);
+    final toThose = checked == 0 ? null : tap(listOfCount('work.done_with_a_result'));
     final toDay = tap('/workforce/day');
 
     return Tile(
@@ -323,6 +325,14 @@ class _Open extends StatelessWidget {
             children: [
               for (final one in said)
                 Text(one, style: context.type.bodySmall?.copyWith(color: context.shades.text2)),
+              if (withResult != null)
+                if (toThose != null)
+                  WordLink.on(withResult, onPressed: toThose)
+                else
+                  Text(
+                    withResult,
+                    style: context.type.bodySmall?.copyWith(color: context.shades.text2),
+                  ),
               if (toDay != null) WordLink.on(opsSay(strings, 'tower.toDay'), onPressed: toDay),
             ],
           );
@@ -423,13 +433,23 @@ class _Yours extends StatelessWidget {
 // ─── What is wrong ───
 
 class _WrongNow extends StatelessWidget {
-  const _WrongNow(this.keys, this.counts, {required this.stands, required this.tap, this.grip});
+  const _WrongNow(
+    this.keys,
+    this.counts, {
+    required this.stands,
+    required this.isNoneYours,
+    required this.tap,
+    this.grip,
+  });
 
   final List<String> keys;
   final Json counts;
 
   /// That the clock of the server does not look. While it stands no number can be trusted, so it is said before any.
   final String? stands;
+
+  /// Nothing of all that waits for the reader.
+  final bool isNoneYours;
   final Tap tap;
   final Cuts? grip;
 
@@ -458,6 +478,8 @@ class _WrongNow extends StatelessWidget {
                 ],
               ),
             if (keys.isNotEmpty) CountGrid(keys, counts, tap: tap),
+            if (keys.isNotEmpty && isNoneYours)
+              Text(opsPhone(strings, 'calmForYou'), style: context.type.bodySmall),
             if (stands != null && toHealth != null)
               Align(
                 alignment: AlignmentDirectional.centerStart,

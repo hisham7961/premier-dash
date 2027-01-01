@@ -196,7 +196,7 @@ class _CostBudgetState extends State<CostBudget> {
           Pairs([for (final (name, metric) in told.take(2)) (name, Figure(metric))]),
           SmallWords([
             if (gone.isAvailable) _word(strings, 'gone', {'share': isolated('${gone.raw}%')}),
-            for (final note in figureNotes(told, strings)) note.text,
+            for (final note in figureNotes(told, strings)) note.said(strings),
             if (version != null)
               switch (version['approved_at']) {
                 final String at => strings('budgets.version', {

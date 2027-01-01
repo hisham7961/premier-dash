@@ -6,6 +6,7 @@ namespace Tests\Unit\Reporting;
 
 use App\Domain\Reporting\Files\PageWidth;
 use App\Domain\Reporting\Files\PaperTable;
+use App\Domain\Reporting\Files\SameButForTheDay;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
@@ -301,5 +302,100 @@ final class ATableOnPaperTest extends TestCase
         foreach (['9.33 times', 'about 0.98%', '7.43', '75.555 KWD', '3.270450'] as $one) {
             self::assertStringContainsString($one, strip_tags(str_replace(['<i>', '</i>'], '', $html)));
         }
+    }
+
+    /**
+     * @param  array<string, string>  $columns  the heading of each
+     * @param  list<list<string>>  $rows
+     */
+    private static function ofColumns(array $columns, array $rows): string
+    {
+        $handle = fopen('php://temp', 'w+b');
+        self::assertIsResource($handle);
+        (new PaperTable(new PageWidth, ['columns' => array_keys($columns), 'column_types' => array_fill(0, count($columns), 'text'), 'locale' => 'en']))
+            ->write($handle, array_values($columns), (static fn () => yield from $rows)());
+        rewind($handle);
+
+        return (string) stream_get_contents($handle);
+    }
+
+    #[Test]
+    public function a_code_stands_under_the_name_it_belongs_to_and_is_not_lost(): void
+    {
+        $html = self::ofColumns(['key' => 'Line', 'label' => 'Figure', 'rule' => 'Rule'], [['sales:0', 'All sales', 'vat.standard'], ['output_tax', 'Output tax', 'vat.other'], ['input_tax', 'Input tax', 'vat.third']]);
+
+        foreach (['All sales' => 'sales:0', 'Output tax' => 'output_tax', 'Input tax' => 'input_tax'] as $name => $code) {
+            self::assertMatchesRegularExpression('~<td[^>]*><bdi>'.$name.'</bdi><small class="code"><bdi>'.$code.'</bdi></small></td>~', str_replace(['<wbr>', "\u{200B}"], '', $html));
+        }
+
+        self::assertStringContainsString('col:nth-child(1)', $html);
+    }
+
+    #[Test]
+    public function an_area_heads_its_rows_within_a_company_and_only_where_they_follow_each_other(): void
+    {
+        $columns = ['company' => 'Company', 'module' => 'Area', 'kind' => 'Register', 'label' => 'Entry', 'reference' => 'Reference', 'status' => 'Status'];
+        $row = static fn (string $company, string $area, int $n): array => [$company, $area, 'Contracts', 'Lease '.$n, 'KW-'.$n, 'In use'];
+        $together = self::ofColumns($columns, [$row('One', 'Contracts', 1), $row('One', 'Contracts', 2), $row('One', 'Contracts', 3), $row('One', 'Privacy', 4), $row('Two', 'Privacy', 5), $row('Two', 'Privacy', 6)]);
+
+        self::assertSame(3, substr_count($together, '<tr class="part">'), 'an area is said again where another company begins');
+        self::assertSame(2, substr_count($together, '<bdi>Privacy</bdi>'));
+        self::assertStringContainsString('<small class="code"><bdi>KW-6</bdi></small>', str_replace(['<wbr>', "\u{200B}"], '', $together));
+
+        $apart = self::ofColumns($columns, [$row('One', 'A', 1), $row('One', 'B', 2), $row('One', 'A', 3), $row('One', 'B', 4), $row('Two', 'A', 5), $row('Two', 'B', 6)]);
+        self::assertStringNotContainsString('<tr class="part">', $apart);
+    }
+
+    #[Test]
+    public function how_a_row_stands_keeps_its_two_words_on_one_line(): void
+    {
+        self::assertStringContainsString('<td class="tight"><bdi>Not known</bdi></td>', self::ofColumns(['what' => 'What', 'status' => 'State', 'more' => 'More'], [['Sales', 'Not known', 'a'], ['Costs', 'Measured', 'b'], ['Left', 'Estimate', 'c']]));
+    }
+
+    #[Test]
+    public function what_a_check_found_stands_under_the_sentence_that_is_true_of_it_and_is_counted_first(): void
+    {
+        $row = static fn (string $check, string $note, string $reference): array => [$check, $note, $reference, 'Journal: BNK1'];
+        $html = self::ofColumns(['check' => 'Check', 'note' => 'What was found', 'reference' => 'Record', 'evidence' => 'Evidence'], [
+            $row('Bank', 'Not matched.', 'B1'), $row('Bank', 'Matched in part.', 'B2'), $row('Bank', 'Not matched.', 'B3'), $row('Drafts', 'Still a draft.', 'D1'),
+        ]);
+
+        // Each sentence once, over all it is true of, and no row lost.
+        self::assertSame(1, substr_count($html, 'Not matched.'));
+        self::assertMatchesRegularExpression('/Not matched\..*B1.*B3.*Matched in part\..*B2.*Still a draft\..*D1/s', $html);
+        // How many each check found comes before the first of them, and a check is named again only quietly.
+        self::assertMatchesRegularExpression('/<ul class="found"><li><span><bdi>Bank<\/bdi><b>3<\/b>.*<bdi>Drafts<\/bdi><b>1<\/b>.*class="whose"/s', $html);
+        self::assertSame(2, substr_count($html, 'class="whose"'));
+        self::assertSame(1, substr_count($html, '<small><bdi>Bank</bdi></small>'));
+        self::assertSame(4, substr_count($html, 'Journal: BNK1'));
+    }
+
+    #[Test]
+    public function what_is_said_of_one_day_after_another_is_said_once_with_all_its_days(): void
+    {
+        $of = static fn (int $day): string => "The channel told an amount far from the usual on {$day} December 2026. Nobody has looked at it yet.";
+        $known = 'Known from 1 November 2026 to 30 December 2026 only.';
+
+        self::assertSame(
+            'The channel told an amount far from the usual on 9 and 15 to 17 December 2026. Nobody has looked at it yet. '.$known,
+            SameButForTheDay::of(implode(' ', [...array_map($of, [9, 15, 16, 17]), $known]), false),
+        );
+        self::assertSame('بعيد عن المعتاد في 9 و15 إلى 17 ديسمبر 2026.', SameButForTheDay::of(implode(' ', array_map(static fn (int $day): string => "بعيد عن المعتاد في {$day} ديسمبر 2026.", [9, 15, 16, 17])), true));
+        // Twice is no wall, and two days of one sentence are its own.
+        self::assertSame($of(9).' '.$of(15), SameButForTheDay::of($of(9).' '.$of(15), false));
+        self::assertSame($known.' '.$of(3), SameButForTheDay::of($known.' '.$of(3), false));
+    }
+
+    #[Test]
+    public function a_statement_of_books_without_numbers_of_accounts_rules_its_totals_and_no_other_line(): void
+    {
+        $html = self::alone(['columns' => ['account', 'line', 'amount'], 'column_types' => ['text', 'text', 'money'], 'locale' => 'en'], ['Account', 'Line', 'Amount'], [
+            ['', 'Assets', null], ['', 'Bank', '10.000'], ['', 'Total assets', '10.000'],
+            ['', 'From the entries of this company\'s own books. No tax return, invoice or bank statement was read for it.', null],
+        ]);
+
+        self::assertSame(1, substr_count($html, 'class="sum'));
+        self::assertMatchesRegularExpression('/class="sum[^>]*>.*Total assets/s', $html);
+        self::assertStringContainsString('<p>From the entries', $html);
     }
 }

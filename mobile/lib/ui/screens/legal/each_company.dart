@@ -504,31 +504,3 @@ List<String> namesNone(BuildContext context, Json meta) {
     ?said('names_no_activity', 'legal.view.namesNoActivity'),
   ];
 }
-
-/// The same for a part of a page that has no list of its own to say it under. Nothing is drawn where
-/// nothing was left out.
-class LeftOut extends StatelessWidget {
-  const LeftOut(this.meta, {super.key, this.above = 0});
-
-  final Json meta;
-
-  /// The room between it and what stands over it.
-  final double above;
-
-  @override
-  Widget build(BuildContext context) {
-    final notes = namesNone(context, meta);
-    if (notes.isEmpty) return const SizedBox.shrink();
-
-    return Padding(
-      padding: EdgeInsets.fromLTRB(2, above, 2, 0),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: 4,
-        children: [
-          for (final note in notes) ProseText(note, style: Theme.of(context).textTheme.bodySmall),
-        ],
-      ),
-    );
-  }
-}

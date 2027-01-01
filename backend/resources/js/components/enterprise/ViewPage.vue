@@ -8,9 +8,11 @@
  */
 import { computed, provide, ref } from 'vue';
 import AboutView from './AboutView.vue';
+import CompareHere from './opening/CompareHere.vue';
 import CoverageLine from './CoverageLine.vue';
 import CurrenciesOpening from './opening/CurrenciesOpening.vue';
 import InBar from '../frame/InBar.vue';
+import IdeasOpening from './opening/IdeasOpening.vue';
 import NoAnswer from './opening/NoAnswer.vue';
 import NoteLine from '../ui/NoteLine.vue';
 import NoughtsBlock from './blocks/NoughtsBlock.vue';
@@ -124,6 +126,8 @@ const ways = computed(() => (isSilent.value ? blocks.value.find(({ kind, leads }
  * A page whose things are made somewhere else names the place (`BEGINS`) and leads there whoever may go.
  */
 const BEGINS = { 'data.report_made': { says: 'enterprise.ground.reportsBegin', to: '/reports', act: 'enterprise.ground.toReports' }, 'excellence.learned': { to: '/enterprise/excellence', view: 'excellence.improvements', act: 'enterprise.ground.toImprovements' } };
+/** Views of several companies: of one they say that alone, and how others are chosen. */
+const COMPARES = ['excellence.beside', 'tower.companies'];
 const begins = computed(() => BEGINS[props.view] ?? null);
 const toBegin = () => router.push(begins.value.view ? { path: begins.value.to, query: { ...route.query, view: begins.value.view } } : begins.value.to);
 /** Days change nothing where no goal is in force: the page says that, and not that these days are empty. */
@@ -172,13 +176,14 @@ const hasFile = computed(() => told.value.view.is_exported && !['empty', 'unavai
           <UiButton v-if="opens(CONNECT)" size="sm" variant="primary" @click="router.push(CONNECT)">{{ t('enterprise.center.pages.catalogue') }}</UiButton>
         </NoAnswer>
         <NoAnswer v-else-if="isBare" :state="ways ? 'unknown' : 'empty'" :ways="ways" :title="ways && told.view.is_of_days ? t('enterprise.ground.noneYet') : nothing.title" :body="(noGoal ? '' : isolateFigures(missing.join(' '))) || nothing.body" />
-        <NoAnswer v-else-if="only" state="unknown" :ways="ways" :title="sentenceOf(only.title, locale)" :body="said(only.says) ?? (begins ? said(told.method) : null) ?? ''"><SaidBlock :block="only" /><UiButton v-if="begins && opens(begins.to)" size="sm" variant="primary" @click="toBegin()">{{ t(begins.act) }}</UiButton></NoAnswer>
+        <NoAnswer v-else-if="only" state="unknown" :ways="ways" :title="sentenceOf(only.title, locale)" :body="said(only.says) ?? (begins ? said(told.method) : null) ?? ''"><SaidBlock :block="only" /><CompareHere v-if="COMPARES.includes(view)" /><UiButton v-if="begins && opens(begins.to)" size="sm" variant="primary" @click="toBegin()">{{ t(begins.act) }}</UiButton></NoAnswer>
         <SplitView v-if="split" v-bind="split" :tight="isTight" />
         <UnknownOpening v-if="set.opening?.isUnknown" :quiet="isSilent" :opening="set.opening" />
         <NoAnswer v-else-if="set.opening?.isNought" state="empty" :title="t(told.view.is_of_days ? 'enterprise.ground.noughtInDays' : 'enterprise.ground.noughtNow')" :body="''">
           <NoughtsBlock :block="set.opening.figures" :says="set.opening.says" />
         </NoAnswer>
         <CurrenciesOpening v-else-if="set.opening?.currencies" :opening="set.opening" />
+        <IdeasOpening v-else-if="set.opening?.ideas" :opening="set.opening" />
         <RegisterOpening v-else-if="set.opening?.register" :opening="set.opening" />
         <ViewOpening v-else-if="set.opening" :opening="set.opening" />
         <TileGrid v-if="rows.length > 0">

@@ -176,12 +176,24 @@ export function pointsOf(block, { across, up }) {
 /** Whether every column but the first two is empty in every row: what a picture of the two leaves out is then nothing. */
 const saysNoMore = (block, keys) => block.columns.every(({ key }) => keys.includes(key) || block.rows.every(({ cells }) => cells[key] == null || ('state' in Object(cells[key]) && !isKnown(cells[key]))));
 
+/** Rows by their name, and where several share it which of them each is, in the order of the whole table. */
+const apart = (block, rows) => { const names = namesOf(block, block.rows), nameOf = (one) => JSON.stringify(one); return rows.map((row) => { const at = block.rows.indexOf(row), like = names.flatMap((one, i) => (nameOf(one) === nameOf(names[at]) ? [i] : [])); return { key: row.key, title: names[at], link: row.link, place: like.length > 1 ? { n: like.indexOf(at) + 1, of: like.length } : null }; }); };
+
 /** The drawings a view asks for by name. Each gives nothing where what the server sent does not bear it, and the view is then drawn as any other. */
 const NAMED = {
     weave: (want, { blocks }) => { const woven = wovenOf(blocks.find(({ key }) => key === want.of), want); return woven && { kind: 'weave', ...woven, told: want.tiles ?? [] }; },
+    /** The same money under the names it takes in time, each with what it cost and what is left: one lane for each, on one scale. */
+    worth: (want, { tiles, blocks }) => {
+        const block = blocks.find(({ key }) => key === want.of);
+        const rows = block?.rows.map(({ key, cells }) => ({ key, title: cells.word, amount: cells.amount ?? null, cost: cells.cost ?? null, net: cells.net ?? null, count: cells.improvements ?? null, says: tiles.find((tile) => key === `word-${tile.key}`)?.says ?? null, word: key.replace(/^word-/, '') })) ?? [];
+        const known = rows.filter(({ amount }) => isKnown(amount));
+        const isOneMoney = known.every(({ amount, cost, net }) => [cost, net].every((one) => !isKnown(one) || one.currency === amount.currency) && amount.currency === known[0].amount.currency);
+
+        return known.length > 0 && isOneMoney && rows.length === tiles.length && rows.every(({ word }) => tiles.some(({ key }) => key === word)) ? { kind: 'worth', block, rows, isWhole: true, told: tiles.map(({ key }) => key) } : null;
+    },
     rose: (want, { blocks }) => { const block = blocks.find(({ key }) => key === want.of); return block && block.rows.filter(({ cells }) => placeOf(cells.value) !== null).length > 1 ? { kind: 'rose', block, told: [] } : null; },
     /** How the rows of a table stand, beside a figure that is about all of them. */
-    stands: (want, { blocks }) => { const block = blocks.find(({ key }) => key === want.of); const stands = block ? standsOf(block) : null; return stands && stands.length > 1 ? { kind: 'stands', title: block.title, stands: stands.map(({ said, tone, rows }, at) => ({ key: String(at), title: said, tone, count: rows.length })), told: [] } : null; },
+    stands: (want, { blocks }) => { const block = blocks.find(({ key }) => key === want.of); const stands = block ? standsOf(block) : null; return stands && stands.length > 1 ? { kind: 'stands', title: block.title, stands: stands.map(({ said, tone, rows }, at) => ({ key: String(at), title: said, tone, rows: apart(block, rows) })), told: [] } : null; },
     bands: (want, { blocks }) => { const block = blocks.find(({ key }) => key === want.of); const bands = block?.kind === 'table' ? bandsOf(block, want) : null; return bands && { kind: 'bands', block, title: block.title, ...bands, isNamed: true, told: [] }; },
     cut: cutOf, sum: sumOf, along: alongOf, count: countOf,
     among: (want, { blocks, lead, tiles }) => {
@@ -264,6 +276,9 @@ export function byWhatTellsThemApart(block) {
 /** Several figures of which every one that is known is nought. */
 export const areNought = (tiles) => { const there = tiles.filter(({ value }) => isKnown(value)); return there.length > 1 && there.every(({ value }) => placeOf(value) === 0); };
 
+/** As many things noticed can be said large beside each other; more of them are rows. */
+const FEW_IDEAS = 4;
+
 export function composed(whole, view) {
     const given = whole.map(byWhatTellsThemApart);
     const hint = OPENINGS[view] ?? {};
@@ -343,6 +358,9 @@ export function composed(whole, view) {
         const says = after.filter(({ kind, sentences }) => kind === 'said' && sentences.length === 1 && !WANTS.includes(sentences[0].tone));
         if (filled.length === 0) return { opening: { isNought: true, figures, says: says.map(({ sentences }) => sentences[0].said) }, rest: after.filter((block) => !says.includes(block)) };
 
+        // A few things noticed and nothing begun yet: each is said large with the act that begins it, over the way they would go.
+        if (first?.kind === 'table' && first.key === hint.asks && first.rows.length <= FEW_IDEAS) return { opening: { ideas: first, figures }, rest: after.filter((block) => block !== first) };
+
         return { opening: null, rest: [first, line, ...after.filter((block) => block !== first)] };
     }
 
@@ -362,8 +380,8 @@ export function composed(whole, view) {
         lead = { key: 'left', title: to.title, value: to.value, course: [], link: to.link ?? null };
         left = tiles.filter(({ value }) => placeOf(value) !== placeOf(to.value));
     }
-    // Nought asks for nobody: it is told among the others.
-    const named = left.find(({ key, value }) => key === hint.signal && placeOf(value) !== 0) ?? null;
+    // Nought asks for nobody, and neither does what nobody knows: both are told among the others.
+    const named = left.find(({ key, value }) => key === hint.signal && isKnown(value) && placeOf(value) !== 0) ?? null;
     const signal = needs ? null : named ?? left.find(isSignal) ?? null;
     /** The figure of what waits stands with its first rows, or with the sentence that is said of it. */
     const figure = needs !== null && (asked !== null || needs.key === hint.needs) && named !== null && isKnown(named.value) && placeOf(named.value) !== 0 ? named : null;

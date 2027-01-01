@@ -1,6 +1,7 @@
 <script setup>
 /* What the day after brings, on the hue of what comes: by the hour what begins by schedule and who does it, then what is due. */
 import { computed } from 'vue';
+import MoreOf from './MoreOf.vue';
 import OpenableName from '../../OpenableName.vue';
 import Tile from '../../layout/Tile.vue';
 import WhoFace from '../shared/WhoFace.vue';
@@ -12,6 +13,8 @@ const props = defineProps({
     title: { type: String, required: true },
     /** `{ schedules, due }` of `GET day` */
     ahead: { type: Object, required: true },
+    /** How many are due in all, of which the first stand here. */
+    due: { type: Number, default: 0 },
     grips: { type: Object, default: () => ({}) },
 });
 const { t, locale } = useI18n();
@@ -35,6 +38,7 @@ const parts = computed(() => [
         </ul>
       </li>
     </ul>
+    <MoreOf :rows="ahead.due" :count="due" />
   </Tile>
 </template>
 
