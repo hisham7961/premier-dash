@@ -394,6 +394,16 @@ void main() {
     expect(name.textAlign, TextAlign.right);
   });
 
+  testWidgets('words around a name in the head are laid out as the words are read', (tester) async {
+    final title = 'Change “${isolated('السيولة كل صباح أحد')}”';
+    await tester.show(host(ScreenTitle(title)));
+    expect(tester.widget<Text>(find.text(title)).textDirection, TextDirection.ltr);
+
+    final name = isolated('السيولة كل صباح أحد');
+    await tester.show(host(ScreenTitle(name)));
+    expect(tester.widget<Text>(find.text(name)).textDirection, TextDirection.rtl);
+  });
+
   testWidgets('a label keeps its way where the name after it runs the other', (tester) async {
     final labelled = 'Method: ${isolated('شركة الأفق للتجارة العامة')}';
     await tester.show(
