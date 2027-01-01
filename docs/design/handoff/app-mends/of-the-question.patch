@@ -1,0 +1,398 @@
+From ff13e084ca78092a6db2ec784330d8202ed3e4f9 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 1 Jan 2027 03:43:20 +0000
+Subject: [PATCH] A list or a part of a page asks anew when what its question
+ hangs on is another
+
+It is told by `of:`, a plain value, and holds whatever key it carries. A test reads the sources and names each that
+stands under a key which outlives a choice and does not say it.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01PiVmLmxMCSKQoS1N5CicWA
+---
+ mobile/lib/ui/screens/list_screens.dart       |  17 ++
+ .../ui/screens/strategy/parts/listing.dart    |  13 +
+ mobile/lib/ui/widgets/states.dart             |  18 +-
+ .../test/what_a_question_hangs_on_test.dart   | 250 ++++++++++++++++++
+ 4 files changed, 297 insertions(+), 1 deletion(-)
+ create mode 100644 mobile/test/what_a_question_hangs_on_test.dart
+
+diff --git a/mobile/lib/ui/screens/list_screens.dart b/mobile/lib/ui/screens/list_screens.dart
+index 9641f6256..5b93637bd 100644
+--- a/mobile/lib/ui/screens/list_screens.dart
++++ b/mobile/lib/ui/screens/list_screens.dart
+@@ -52,8 +52,13 @@ class PagedList<T> extends StatefulWidget {
+     this.leadStands = false,
+     this.leadWaits = false,
+     this.order,
++    this.of,
+   });
+ 
++  /// What the question hangs on that the page itself is told, as [AsyncSection.of]: where it is another one the rows go and
++  /// the first page is asked for again, whatever key this carries.
++  final Object? of;
++
+   /// The field that finds one of them, open over the picks.
+   final Widget? find;
+ 
+@@ -145,6 +150,18 @@ class PagedListState<T> extends State<PagedList<T>> with FollowsReading<PagedLis
+     refresh();
+   }
+ 
++  @override
++  void didUpdateWidget(PagedList<T> oldWidget) {
++    super.didUpdateWidget(oldWidget);
++    if (oldWidget.of == widget.of) return;
++    forgetAnswer();
++    _page = 1;
++    _lastPage = 1;
++    _hasAnswered = false;
++    _deep = false;
++    refresh();
++  }
++
+   @override
+   void dispose() {
+     _controller.removeListener(_onScroll);
+diff --git a/mobile/lib/ui/screens/strategy/parts/listing.dart b/mobile/lib/ui/screens/strategy/parts/listing.dart
+index 6c209b1bb..56d272e35 100644
+--- a/mobile/lib/ui/screens/strategy/parts/listing.dart
++++ b/mobile/lib/ui/screens/strategy/parts/listing.dart
+@@ -72,8 +72,12 @@ class CenterList extends StatefulWidget {
+     this.firstRank = Rank.lead,
+     this.isLed = false,
+     this.scope = const [],
++    this.of,
+   });
+ 
++  /// What the question hangs on that the page itself is told, as [AsyncSection.of]. What the rows are narrowed by stays.
++  final Object? of;
++
+   /// The picks of the page itself, before what narrows its rows: which of several lists this one is.
+   final List<Widget> scope;
+ 
+@@ -190,6 +194,14 @@ class _CenterListState extends State<CenterList> {
+   bool _isMissing = false;
+   bool get _saysItself => _isMissing && _last == null && _filters.isEmpty && widget.scope.isEmpty;
+ 
++  @override
++  void didUpdateWidget(CenterList oldWidget) {
++    super.didUpdateWidget(oldWidget);
++    if (oldWidget.of == widget.of) return;
++    _last = null;
++    _isMissing = false;
++  }
++
+   void _narrow(Map<String, String> filters) => setState(
+     () => _filters = {
+       for (final MapEntry(key: name, :value) in filters.entries)
+@@ -450,6 +462,7 @@ class _CenterListState extends State<CenterList> {
+     AsyncSection<Json>(
+       // Named by what is asked for: an answer to another question is never drawn under this one.
+       key: ValueKey('$_filters'),
++      of: widget.of,
+       load: _first,
+       rows: 4,
+       // In the shape of what is coming, under the line that is already there: a register being read is
+diff --git a/mobile/lib/ui/widgets/states.dart b/mobile/lib/ui/widgets/states.dart
+index b375c60c1..3ff020a4f 100644
+--- a/mobile/lib/ui/widgets/states.dart
++++ b/mobile/lib/ui/widgets/states.dart
+@@ -378,6 +378,7 @@ class AsyncSection<T> extends StatefulWidget {
+     this.panel = false,
+     this.shape,
+     this.beside,
++    this.of,
+     this.isFrame = false,
+     this.grip,
+     this.over,
+@@ -390,6 +391,11 @@ class AsyncSection<T> extends StatefulWidget {
+   /// here this asks again as well, and what it said stays on the screen meanwhile.
+   final Object? beside;
+ 
++  /// What the question hangs on that the page itself is told: the company, the office, which of several lists. Where it is
++  /// another one the answer goes and this asks again, whatever key it carries: a [GlobalKey] outlives every choice. A plain
++  /// value, a text or a record, for it is told apart by `==`.
++  final Object? of;
++
+   /// For a part that is left out while there is nothing in it: what it is about. Nothing is drawn
+   /// while it loads, and a failure says which part is missing.
+   final String? title;
+@@ -444,7 +450,17 @@ class AsyncSectionState<T> extends State<AsyncSection<T>>
+   @override
+   void didUpdateWidget(AsyncSection<T> oldWidget) {
+     super.didUpdateWidget(oldWidget);
+-    if (!identical(oldWidget.beside, widget.beside)) refresh();
++    if (oldWidget.of != widget.of) {
++      forgetAnswer();
++      if (widget.initial case final known?) {
++        _result = Loadable<T>().ready(known);
++        asksAnother();
++      } else {
++        refresh();
++      }
++    } else if (!identical(oldWidget.beside, widget.beside)) {
++      refresh();
++    }
+   }
+ 
+   /// Nothing is here, for the phone reaches nobody.
+diff --git a/mobile/test/what_a_question_hangs_on_test.dart b/mobile/test/what_a_question_hangs_on_test.dart
+new file mode 100644
+index 000000000..4728d05fe
+--- /dev/null
++++ b/mobile/test/what_a_question_hangs_on_test.dart
+@@ -0,0 +1,250 @@
++/// A list or a part of a page asks anew when what its question hangs on is another, whatever key it carries; and every one
++/// that stands under a key that outlives a choice says what that is.
++library;
++
++import 'dart:async';
++import 'dart:io';
++
++import 'package:flutter_test/flutter_test.dart';
++import 'package:material_ui/material_ui.dart';
++import 'package:premier_dashboard/models/papers.dart';
++import 'package:premier_dashboard/models/records.dart' as api show Page;
++import 'package:premier_dashboard/l10n/strings.dart';
++import 'package:premier_dashboard/ui/screens/list_screens.dart';
++import 'package:premier_dashboard/ui/screens/strategy/parts/listing.dart';
++import 'package:premier_dashboard/ui/widgets/states.dart';
++import 'package:flutter_localizations/flutter_localizations.dart'
++    hide GlobalCupertinoLocalizations, GlobalMaterialLocalizations;
++
++/// Those under a key that outlives a choice of which the source says that no choice leaves them standing with the answer to
++/// another: what they ask for hangs on no choice at all, on the company of the bar at the top that each of them follows by
++/// itself, or on a page that is another page for another choice. A new one says `of:` instead of being written here.
++const _hangOnNothing = <String>{
++  'center/kept_views.dart: AsyncSection _list',
++  'customers_screen.dart: PagedList _list',
++  'enterprise/files/file_screen.dart: AsyncSection _now',
++  'enterprise/files/files_screen.dart: AsyncSection _now',
++  'enterprise/settings_screen.dart: AsyncSection _switches',
++  r"enterprise/trust/questions_screen.dart: AsyncSection _keyOf('${subject.desk}drifts$_isSettled')",
++  r"enterprise/trust/questions_screen.dart: CenterList _keyOf('${subject.desk}conflicts$_isSettled')",
++  'files_set_aside_screen.dart: AsyncSection _list',
++  'legal/assigned_pieces.dart: AsyncSection _list',
++  'legal/case_papers.dart: AsyncSection _section',
++  'legal/compliance_lists.dart: AsyncSection _section',
++  'legal/compliance_register.dart: AsyncSection _section',
++  'legal/compliance_reports.dart: AsyncSection _answer',
++  'legal/compliance_reports.dart: AsyncSection _entries',
++  'legal/contract_texts_screen.dart: AsyncSection _listOf(desk, kind)',
++  'legal/correspondence_screen.dart: AsyncSection _list',
++  'legal/data_rooms_screen.dart: AsyncSection _rooms',
++  'legal/entity_file_screen.dart: AsyncSection _needs[holds]',
++  'legal/onboarding_screen.dart: AsyncSection _start',
++  'legal/onboarding_steps_screen.dart: AsyncSection _section',
++  'legal/paper_pieces.dart: AsyncSection _section',
++  'legal/portal_screen.dart: AsyncSection _section',
++  'legal/product_markets_card.dart: AsyncSection _files',
++  'legal/products_first.dart: AsyncSection _section',
++  'legal/workspace_screen.dart: AsyncSection _earlier',
++  'list_screens.dart: PagedList _list',
++  'notifications_screen.dart: PagedList _view',
++  'planned_cash.dart: AsyncSection widget.plans',
++  'recoveries_screen.dart: AsyncSection _list',
++  'strategy/settings_screen.dart: AsyncSection _switches',
++  'suppliers_screen.dart: PagedList _list',
++  'workforce/office/figure_card.dart: AsyncSection _asked',
++  'workforce/people/employees_screen.dart: AsyncSection asked',
++};
++
++Widget _app(Widget child) => MaterialApp(
++  localizationsDelegates: const [
++    Strings.delegate,
++    ...GlobalMaterialLocalizations.delegates,
++    GlobalWidgetsLocalizations.delegate,
++  ],
++  supportedLocales: const [Locale('en')],
++  home: Material(child: child),
++);
++
++/// What answers, for one company each, when it is told to.
++class _Desk {
++  final asked = <String>[];
++  final _gates = <String, Completer<void>>{};
++
++  Future<String> ask(String company) async {
++    asked.add(company);
++    await (_gates[company] = Completer<void>()).future;
++
++    return 'Rent of $company';
++  }
++
++  Future<void> answers(WidgetTester tester, String company) async {
++    await tester.pump();
++    _gates[company]!.complete();
++    await tester.pump();
++    await tester.pump(const Duration(milliseconds: 400));
++  }
++}
++
++/// The places in [source] where a list or a part stands under a key that outlives a choice and does not say what it
++/// hangs on, each by what it is and by its key.
++List<String> outliving(String source) {
++  final found = <String>{};
++  final section = RegExp(r'\b(AsyncSection|PagedList|CenterList)(<[^(;{]*>)?\(');
++  for (final begin in section.allMatches(source)) {
++    final said = _named(source, begin.end);
++    if (said.containsKey('of') ||
++        !said.containsKey('load') && !said.containsKey('fetch') && !said.containsKey('ask')) {
++      continue;
++    }
++    final own = said['key'];
++    if (own != null && _isOfAChoice(own)) continue;
++    if (own != null) {
++      found.add('${begin[1]} $own');
++      continue;
++    }
++    // Without a key of its own it lives as long as what holds it.
++    for (final held in RegExp(r'\bKeyedSubtree\(').allMatches(source)) {
++      if (held.start > begin.start || _endOf(source, held.end) < begin.start) continue;
++      final key = _named(source, held.end)['key'] ?? '';
++      if (!_isOfAChoice(key)) found.add('${begin[1]} in $key');
++    }
++  }
++
++  return found.toList();
++}
++
++bool _isOfAChoice(String key) =>
++    RegExp(r'^(const )?(ValueKey|ObjectKey|PageStorageKey|UniqueKey)\b').hasMatch(key);
++
++/// Where the brackets that are open at [at] are closed.
++int _endOf(String source, int at) {
++  var depth = 1;
++  for (var i = at; i < source.length; i++) {
++    if ('([{'.contains(source[i])) depth++;
++    if (')]}'.contains(source[i]) && --depth == 0) return i;
++  }
++
++  return source.length;
++}
++
++/// What is handed over by name between the brackets that open at [at].
++Map<String, String> _named(String source, int at) {
++  final end = _endOf(source, at);
++  final parts = <String>[];
++  var depth = 0;
++  var from = at;
++  for (var i = at; i <= end; i++) {
++    final one = source[i];
++    if (i == end || one == ',' && depth == 0) {
++      parts.add(source.substring(from, i).trim());
++      from = i + 1;
++    } else if ('([{'.contains(one)) {
++      depth++;
++    } else if (')]}'.contains(one)) {
++      depth--;
++    }
++  }
++
++  return {
++    for (final part in parts)
++      if (RegExp(r'^(\w+):\s*(.*)$', dotAll: true).firstMatch(part) case final it?) it[1]!: it[2]!,
++  };
++}
++
++String _withoutRemarks(String source) =>
++    source.replaceAll(RegExp(r'^\s*//.*$', multiLine: true), '');
++
++void main() {
++  final key = GlobalKey();
++  final kinds = <String, Widget Function(_Desk desk, String company)>{
++    'a part': (desk, company) => AsyncSection<String>(
++      key: key,
++      of: company,
++      load: () => desk.ask(company),
++      builder: (_, said) => Text(said),
++    ),
++    'a register': (desk, company) => PagedList<String>(
++      key: key,
++      of: company,
++      fetch: (page) async => api.Page<String>(
++        rows: [await desk.ask(company)],
++        page: 1,
++        lastPage: 1,
++        total: 1,
++        meta: const {},
++      ),
++      itemBuilder: (_, said) => Text(said),
++      emptyText: 'None',
++    ),
++    'a list of a center': (desk, company) => CenterList(
++      key: key,
++      of: company,
++      title: 'Lines',
++      ask: (_, page) async {
++        final said = await desk.ask(company);
++
++        return <String, dynamic>{
++          'data': [
++            {'id': 1, 'name': said},
++          ],
++          'meta': {'total': 1, 'current_page': 1, 'last_page': 1},
++        };
++      },
++      none: (_, {required isNarrowed}) => 'None',
++      row: (Json one) => Text('${one['name']}'),
++    ),
++  };
++
++  for (final MapEntry(key: name, value: of) in kinds.entries) {
++    testWidgets('$name under a key that stays asks for the company that was chosen', (
++      tester,
++    ) async {
++      final desk = _Desk();
++      await tester.pumpWidget(_app(of(desk, 'the first')));
++      await desk.answers(tester, 'the first');
++      expect(find.text('Rent of the first'), findsOneWidget);
++
++      await tester.pumpWidget(_app(of(desk, 'the first')));
++      expect(desk.asked, ['the first'], reason: 'nothing else was chosen');
++
++      await tester.pumpWidget(_app(of(desk, 'the second')));
++      await tester.pump();
++      expect(find.text('Rent of the first'), findsNothing);
++      expect(desk.asked, ['the first', 'the second']);
++
++      // One company more, and the answer about the one before comes last.
++      await tester.pumpWidget(_app(of(desk, 'the third')));
++      await desk.answers(tester, 'the third');
++      await desk.answers(tester, 'the second');
++      expect(find.text('Rent of the third'), findsOneWidget);
++      expect(find.text('Rent of the second'), findsNothing);
++    });
++  }
++
++  test('whatever stands under a key that outlives a choice says what it hangs on', () {
++    final found = <String>{};
++    for (final file in Directory('lib').listSync(recursive: true).whereType<File>()) {
++      if (!file.path.endsWith('.dart')) continue;
++      final path = file.path.replaceFirst('lib/ui/screens/', '');
++      for (final one in outliving(_withoutRemarks(file.readAsStringSync()))) {
++        found.add('$path: $one');
++      }
++    }
++    expect(
++      found.difference(_hangOnNothing),
++      isEmpty,
++      reason: 'hand them `of:`, the company or the office their answer is about',
++    );
++    expect(_hangOnNothing.difference(found), isEmpty, reason: 'these are not there any more');
++  });
++
++  test('the reading of the sources sees what it is there for', () {
++    expect(outliving('AsyncSection<Json>(key: _list, load: () => ask(1))'), ['AsyncSection _list']);
++    expect(outliving('AsyncSection<Json>(key: _list, of: desk, load: ask)'), isEmpty);
++    expect(outliving(r"PagedList<Json>(key: ValueKey('$desk'), fetch: ask)"), isEmpty);
++    expect(outliving('KeyedSubtree(key: _list, child: CenterList(ask: ask))'), [
++      'CenterList in _list',
++    ]);
++    expect(outliving('KeyedSubtree(key: _list, child: CenterList(of: desk, ask: ask))'), isEmpty);
++  });
++}
+-- 
+2.43.0
+

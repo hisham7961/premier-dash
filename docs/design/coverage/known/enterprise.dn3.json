@@ -625,6 +625,12 @@
       "what": "^ما زال مطلوباً: لِـ",
       "after": "^كتابة ميزانية",
       "why": "The box is called What it covers now, and the form names it so among what is still needed."
+    },
+    {
+      "page": "^enterprise.project_plans$",
+      "what": "^\"(المشروع|Project) \\*\" does not offer \"shop-site\"",
+      "after": "^(اكتب خطة|Write a plan)$",
+      "why": "Several projects are named shop-site, and each says now which of them it is: shop-site (1 of 3). All of them are offered."
     }
   ],
   "faults": [

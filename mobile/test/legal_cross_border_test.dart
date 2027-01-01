@@ -2172,6 +2172,20 @@ void main() {
     _inOrder(page, ['Result tested', 'Not stated', 'The argument', '18% to 26%']);
   });
 
+  testWidgets('a sum of a file is said beside one that is not known', (tester) async {
+    final page = await _open(tester, _filePage, {
+      '$_files/21': _wholeFile({
+        'totals': [
+          {'flow': 'sold', 'currency': 'KWD', 'count': 1, 'amount': _sum('4100.000')},
+          {'flow': 'bought', 'currency': 'KWD', 'count': 2, 'amount': null},
+        ],
+      }),
+    });
+
+    expect(page.says('4,100.000'), isTrue, reason: '${page.lines}');
+    expect(page.says('2 entries'), isTrue);
+  });
+
   testWidgets('files of the same days say them once', (tester) async {
     final page = await _open(tester, _filesPage, {
       _files: _of([
@@ -2234,6 +2248,26 @@ void main() {
     ]);
     await page.tap('Record a treaty');
     _inOrder(page, ['Title', 'Short code', 'Countries it binds']);
+  });
+
+  testWidgets('what is to be done next of the treaties stands where their ways cannot be read', (
+    tester,
+  ) async {
+    var page = await _open(tester, _treatiesPage, {
+      ..._looked('none_on_record', []),
+      '/legal/treaties/coverage': 500,
+    });
+    _inOrder(page, ['No treaty is on record.', 'Record a treaty']);
+    await page.tap('Record a treaty');
+    expect(page.says('Short code'), isTrue);
+
+    page = await _open(tester, _treatiesPage, {
+      ..._looked('in_force', [
+        _version({'id': 3, 'version_label': '2199', 'state': 'draft'}),
+      ]),
+      '/legal/treaties/coverage': 500,
+    });
+    _inOrder(page, ['A draft', '2199', 'Open the treaty', 'Treaties on record']);
   });
 
   testWidgets('a treaty in force stands with its rates, and the version that waits leads to its '

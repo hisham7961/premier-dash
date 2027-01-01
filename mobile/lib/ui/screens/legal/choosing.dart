@@ -14,7 +14,7 @@ import '../../../models/compliance_forms.dart' show figureTyped;
 import '../../../models/papers.dart';
 import '../../../theme/app_theme.dart';
 import '../../kit/act.dart';
-import '../../kit/field.dart' show FindField;
+import '../../kit/field.dart' show FindField, plainWords;
 import '../../kit/sheet.dart' show ChoiceRow;
 import '../../kit/signs.dart';
 import '../../widgets/primitives.dart';
@@ -494,7 +494,7 @@ class _ChooseSheetState extends State<_ChooseSheet> {
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
-    final wanted = _words.trim().toLowerCase();
+    final wanted = plainWords(_words.trim());
     final isPutFirst = !widget.several && wanted.isEmpty && widget.choices.length > _few;
 
     return Padding(
@@ -538,7 +538,7 @@ class _ChooseSheetState extends State<_ChooseSheet> {
                     // What holds now stands first in a list too long to be seen whole.
                     if (isPutFirst) ...widget.choices.where(_isChosen),
                     for (final one in widget.choices)
-                      if (one.$2.toLowerCase().contains(wanted) && !(isPutFirst && _isChosen(one)))
+                      if (plainWords(one.$2).contains(wanted) && !(isPutFirst && _isChosen(one)))
                         one,
                     ?widget.otherwise,
                   ]),

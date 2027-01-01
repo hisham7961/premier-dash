@@ -33,6 +33,16 @@ const marks = computed(() => {
         { at: 100, day: named(last.value - 1) },
     ].filter(({ at }) => now.value === null || Math.abs(at - now.value) > (at === 100 ? 2 * LEAST : LEAST / 2));
 });
+/** The month a budget begins with and the line has no room to name, today being too close: under it, each where it begins. */
+const begins = computed(() => {
+    const told = [...marks.value.map(({ day }) => day)], own = [];
+    for (const month of [...new Set(props.budgets.map(({ from }) => monthOf(from)))].sort((a, b) => a - b)) {
+        const at = placeOf(month), before = own.at(-1);
+        if (!told.includes(named(month)) && at <= 100 - LEAST && (!before || at - before.at >= 2 * LEAST)) own.push({ at, day: named(month) });
+    }
+
+    return own;
+});
 </script>
 
 <template>
@@ -54,6 +64,9 @@ const marks = computed(() => {
       <span v-for="mark in marks" :key="mark.day" :class="{ 'is-first': mark.at === 0, 'is-last': mark.at === 100 }" :style="{ insetInlineStart: `${mark.at}%` }"><bdi>{{ formatBucket(mark.day, 'month', locale) }}</bdi></span>
       <strong v-if="now !== null" :class="{ 'is-first': now < 6, 'is-last': now > 94 }" :style="{ insetInlineStart: `${now}%` }">{{ word('today') }}</strong>
     </div>
+    <div v-if="begins.length > 0" class="years__days years__begins" dir="ltr" aria-hidden="true">
+      <span v-for="mark in begins" :key="mark.day" :class="{ 'is-first': mark.at < 6 }" :style="{ insetInlineStart: `${mark.at}%` }"><bdi>{{ formatBucket(mark.day, 'month', locale) }}</bdi></span>
+    </div>
   </div>
 </template>
 
@@ -69,6 +82,7 @@ const marks = computed(() => {
 .years__line > span { display: flex; gap: var(--space-1); block-size: 20px; }
 .years__now { position: absolute; z-index: 1; inset-block: calc(-1 * var(--space-1)); inline-size: 2px; margin-inline-start: -1px; background: var(--text); }
 .years__days { position: relative; block-size: 20px; margin-block-start: var(--space-3); font-size: var(--type-0); line-height: var(--leading-body); color: var(--text-2); }
+.years .years__begins { margin-block-start: 0; }
 .years__days > * { position: absolute; transform: translateX(-50%); white-space: nowrap; }
 .years__days strong { color: var(--text); }
 .years__days .is-first { transform: none; }

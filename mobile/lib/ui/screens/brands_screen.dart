@@ -30,7 +30,7 @@ import '../../core/formats.dart';
 import '../../core/money.dart' show Decimal;
 import '../../l10n/strings.dart';
 import '../../models/brands.dart';
-import '../../models/papers.dart' show amidLine;
+import '../../models/papers.dart' show amidLine, amidLines;
 import '../../models/sources.dart' show plainNumber;
 import '../../state/app_state.dart';
 import '../kit/kit.dart';
@@ -149,7 +149,7 @@ class _BrandsScreenState extends State<BrandsScreen> {
                 name: brand.label(strings.locale.languageCode),
                 about: brand.rules.isEmpty
                     ? strings('brands.noRule')
-                    : [for (final rule in brand.rules) _said(strings, rule)]
+                    : amidLines([for (final rule in brand.rules) _said(strings, rule)])
                           .join(strings.isArabic ? '، ' : ', '),
                 isAboutKept: brand.rules.isEmpty,
                 // The word, and never the colour alone.

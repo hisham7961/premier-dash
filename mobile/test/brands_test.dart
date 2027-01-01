@@ -285,6 +285,8 @@ void main() {
       // isolated, so `PCP-` does not become `-PCP` for an Arabic reader.
       expect(find.textContaining('SKU starts with'), findsOneWidget);
       expect(find.textContaining(isolated('PCP-')), findsOneWidget);
+      // The second rule goes on in the same line, so it does not begin anew.
+      expect(find.textContaining(', name contains '), findsOneWidget);
 
       // The deactivated brand reads as deactivated in a word, never by colour alone.
       expect(find.text('Inactive'), findsOneWidget);

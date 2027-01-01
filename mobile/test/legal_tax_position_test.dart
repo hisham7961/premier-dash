@@ -390,6 +390,28 @@ void main() {
       expect(page.lines, containsAllInOrder(['In USD', 'Net tax on record', '3,360.00 USD']));
     });
 
+    testWidgets('and says why one of them is not known in the reader’s own', (tester) async {
+      final page = await open(
+        tester,
+        _position(
+          over: {
+            'in_your_currency': {
+              'currency': 'USD',
+              'on': '2026-12-31',
+              'figures': {
+                'tax_net': unavailable('no_exchange_rate', 'No rate is on record for that day.'),
+              },
+            },
+          },
+        ),
+      );
+
+      expect(
+        page.lines,
+        containsAllInOrder(['In USD', 'Net tax on record', 'No rate is on record for that day.']),
+      );
+    });
+
     testWidgets('and says nothing of a currency where there is only one', (tester) async {
       final page = await open(tester, _position());
 
