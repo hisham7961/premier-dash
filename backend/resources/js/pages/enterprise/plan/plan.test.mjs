@@ -43,6 +43,14 @@ test('what waits, what holds and what has no version yet stand apart', async () 
     page.close();
 });
 
+test('budgets on figures a reader may not see are told as such, and never as if nobody had written one', async () => {
+    const page = await open('', { [budgets]: { data: [], meta: { may_plan: false, not_yours: 2, by_hand: [] } } });
+    says(page, 'Budgets on figures you have no right to see: 2.');
+    assert.doesNotMatch(read(page), /No budget yet|With an approved budget/);
+    assert.equal(read(page).match(/Budgets on figures you have no right to see/g).length, 1);
+    page.close();
+});
+
 test('a department is written in two steps: what it is made of, and then its amounts', async () => {
     const sent = [];
     const page = await open('', { [budgets]: { data: [], meta: { may_plan: true, not_yours: 0, by_hand: [] } }, [`${budgets}/choices`]: { data: choices }, [`POST ${budgets}`]: ({ body }) => { sent.push(body); return { data: budget(4, draft) }; }, [`${budgets}/4`]: { data: full(budget(4, draft), periods(['1', '1', '1', '1'])), meta: { may_plan: true } } });
