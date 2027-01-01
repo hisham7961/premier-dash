@@ -128,10 +128,8 @@ const placeColumns = computed(() => [
 ]);
 
 /** Why a place has no amount, each reason once under the table, unless the piece above it says it. */
-const placesSay = computed(() => whyMissing(
-    places.value.flatMap(({ place, potential, imposed }) => [potential, imposed].map((metric) => ({ label: place, metric }))),
-    { t, locale: locale.value }, [money.value.potential, money.value.imposed],
-));
+const amountsOf = ({ place, potential, imposed }) => [potential, imposed].map((metric) => ({ label: place, metric }));
+const placesSay = computed(() => whyMissing(places.value.flatMap(amountsOf), { t, locale: locale.value }, [money.value.potential, money.value.imposed]));
 
 /* ── The register ──────────────────────────────────────────────────────────────────────── */
 
