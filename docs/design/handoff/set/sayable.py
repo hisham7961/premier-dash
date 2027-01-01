@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
-"""sayable.py phone|web ['^(PAGE|PAGE)$'] [--before=ROOT] [--after=ROOT] [--all] [--count]
+"""sayable.py phone|web ['^(PAGE|PAGE)$'] [--before=ROOT] [--after=ROOT] [--all] [--count] [--beside] [--reworded]
 What each page could say in the release before, in ANY state, and cannot say any more: read out of the two sources and not out of a walk.
 Of every page its file and all that it takes in are read (other pages are not), with every word of the dictionary they name, whole or by
 their own short ways to it (`t('empty')` for 'legal.cases.empty'). A sentence is named when the page now holds neither the same words in
 one of the two languages nor, unless --all, one sentence with nearly all of its words.
   -  these words stand on no page any more      ~  another page still says them      =  a shared part the page no longer takes in
-Each line: the sentence, its key, and the line of the release before on which it was said; read there when it is said, and look whether the page now says what it says in that state."""
+  !  and the page's source now knows none of the fields that stood beside the sentence: look here first
+`--beside` prints the lines round it in both sources. Each line: the sentence, its key, and the line of the release before on which it was said; read there when it is said, and look whether the page now says what it says in that state."""
 import re,os,sys,json,glob,bisect,collections,subprocess,functools
 kind=sys.argv[1]; args=[a for a in sys.argv[2:] if not a.startswith('--')]; opt={a.split('=')[0]:(a.split('=')+[''])[1] for a in sys.argv[2:] if a.startswith('--')}
 want=re.compile(args[0]) if args else None
@@ -35,9 +36,60 @@ def web_maps(root):
     code="""globalThis.window??={};const {readdirSync,statSync}=await import('node:fs');const {join}=await import('node:path');const {pathToFileURL}=await import('node:url');
 const js=process.argv[1];const flat=(o,at='',out={})=>{for(const [k,v] of Object.entries(o??{})){const p=at?at+'.'+k:k;if(v&&typeof v==='object'&&!Array.isArray(v))flat(v,p,out);else out[p]=Array.isArray(v)?v.join(' '):String(v)}return out};
 const files=(d,o=[])=>{for(const n of readdirSync(d)){const p=join(d,n);statSync(p).isDirectory()?files(p,o):o.push(p)}return o};const out={};
-for(const l of ['en','ar']){const d={};const m=await import(pathToFileURL(join(js,'i18n/'+l+'.js')));Object.assign(d,flat(m.default??m[l]??m));for(const f of files(join(js,'i18n')).filter((p)=>p.endsWith('.'+l+'.js'))){try{const x=await import(pathToFileURL(f));const v=flat(x.default??{});for(const k in v)d[k]??=v[k]}catch{}}out[l]=d}
+for(const l of ['en','ar']){const d={};const m=await import(pathToFileURL(join(js,'i18n/'+l+'.js')));Object.assign(d,flat(m.default??m[l]??m));out[l]=d}
 console.log(JSON.stringify(out))"""
     o=json.loads(subprocess.run(['node','--input-type=module','-e',code,root+'/backend/resources/js'],capture_output=True,text=True,check=True).stdout); return o['en'],o['ar']
+QUOTE={True:re.compile(r"['\"`]"),False:re.compile(r"['\"]")}; ONE=re.compile(r"'((?:[^'\\\n]|\\.)*)'"); TWO=re.compile(r'"((?:[^"\\\n]|\\.)*)"')
+def spoken(t,js,base=0):
+    """every string of a source, also those inside another's ${…}: (place, 'lit' or 'pat', its text with \0 where something is filled in)"""
+    out=[]; i=0; n=len(t); next_=QUOTE[js]
+    while True:
+        m=next_.search(t,i)
+        if not m: return out
+        p=m.start(); c=t[p]
+        if js and c=="'":
+            s=ONE.match(t,p)
+            if s: out.append((base+p,'lit',s.group(1)))
+            i=s.end() if s else p+1; continue
+        if js and c=='"':
+            # an attribute of a template holds code: its own strings are read as well
+            s=TWO.match(t,p)
+            if s: out.append((base+p,'lit',s.group(1)))
+            i=p+1; continue
+        raw=not js and p>0 and t[p-1]=='r' and not (p>1 and (t[p-2].isalnum() or t[p-2]=='_')); end=c*3 if not js and t.startswith(c*3,p) else c
+        j=p+len(end); text=[]; filled=False; whole=False
+        while j<n:
+            if t.startswith(end,j): whole=True; break
+            x=t[j]
+            if x=='\\' and not raw: text.append(t[j:j+2]); j+=2; continue
+            if x=='\n' and not js and len(end)==1: break
+            if x=='$' and not raw and t.startswith('${',j):
+                k=inner(t,j+2,js); out+=spoken(t[j+2:k],js,base+j+2); text.append('\0'); filled=True; j=k+1; continue
+            if x=='$' and not raw and not js and j+1<n and (t[j+1].isalpha() or t[j+1]=='_'):
+                k=j+1
+                while k<n and (t[k].isalnum() or t[k]=='_'): k+=1
+                text.append('\0'); filled=True; j=k; continue
+            text.append(x); j+=1
+        if whole: out.append((base+p,'pat' if filled else 'lit',''.join(text))); i=j+len(end)
+        else: i=p+1
+def inner(t,i,js):
+    """where the brace that was opened before i is closed"""
+    depth=1; n=len(t)
+    while i<n:
+        x=t[i]
+        if x=='{': depth+=1
+        elif x=='}':
+            depth-=1
+            if depth==0: return i
+        elif x in ("'",'"') or (js and x=='`'):
+            j=i+1
+            while j<n and t[j]!=x:
+                if t[j]=='\\': j+=2; continue
+                if t.startswith('${',j) and (not js or x=='`'): j=inner(t,j+2,js)+1; continue
+                j+=1
+            i=j
+        i+=1
+    return n
 class Side:
     def __init__(s,root):
         s.root=root; s.js=kind=='web'; s.base=root+('/backend/resources/js' if s.js else '/mobile/lib')
@@ -59,6 +111,9 @@ class Side:
             r=s.src['router.js']
             for m in re.finditer(r"name:\s*'([^']+)',(?:(?!name:)[^;]){0,400}?import\('\./(pages/[^']+)'\)",r): s.entry.setdefault(m.group(1),m.group(2))
             for m in re.finditer(r"\['[^']*',\s*'(\w+)',\s*`legal\.\$\{workspace\}[^`]*`,\s*'\w+',\s*\(\)\s*=>\s*import\('\./(pages/[^']+)'\)",r): s.entry.setdefault('legal.controls.'+m.group(1),m.group(2))
+            for f in sorted(s.src):
+                if re.match(r'lib/\w+/pages/',f):
+                    for m in re.finditer(r"\bid:\s*'([^']+)',(?:(?!\bid:)[^;]){0,600}?import\('(?:\.\./)+(pages/[^']+)'\)",s.src[f]): s.entry.setdefault(m.group(1),m.group(2))
             s.entry['frame']='App.vue'
         else:
             seen=collections.defaultdict(list)
@@ -90,10 +145,9 @@ class Side:
         """every word, pattern and call of an own short way in a file, with the place it stands at"""
         if f in s.at: return s.at[f]
         t=s.src[f] if f else text; out=[]; ways=[]
-        for m in re.finditer(STR+(r'|`[^`$]*`' if s.js else ''),t): out.append((m.start(),'lit',m.group(0)[1:-1]))
-        for m in re.finditer(r'`((?:[^`\\]|\\.)*?\$\{(?:[^`\\]|\\.)*?)`' if s.js else r"'((?:[^'\\\n$]|\\.)*\$(?:\{(?:[^{}\n]|\{[^{}\n]*\})*\}|\w+)(?:[^'\\\n]|\\.)*)'",t):
-            p=re.sub(r'\$\{(?:[^{}]|\{[^{}]*\})*\}|\$\w+','\0',m.group(1))
-            if re.fullmatch(r'[\w.\0-]+',p) and p.count('.')>=1 and re.match(r'[a-z]\w*\.',p): out.append((m.start(),'pat',p))
+        for at,kind,v in spoken(t,s.js):
+            if kind=='lit': out.append((at,'lit',v))
+            elif re.fullmatch(r'[\w.\0-]+',v) and v.count('.')>=1 and re.match(r'[a-z]\w*\.',v): out.append((at,'pat',v))
         # its own short ways: String t(String key, …) => strings('a.b.$key') · const t = (key) => tr(`a.b.${key}`)
         way=r"(?:const|let)\s+(\w+)\s*=\s*\(?\s*(\w+)[^=]{0,80}?=>\s*\w*\(?\s*`([\w.]*)\$\{\s*\2\s*\}([\w.]*)`|function\s+(\w+)\s*\(\s*(\w+)[^)]*\)\s*\{\s*return\s+\w+\(\s*`([\w.]*)\$\{\s*\6\s*\}([\w.]*)`" if s.js else r"String\??\s+(\w+)\(\s*(?:Strings \w+,\s*)?String\??\s+(\w+)[^{;]{0,160}?=>\s*[\w.!]+\(\s*'([\w.]*)\$\{?\2\}?([\w.]*)'"
         for m in re.finditer(way,t):
@@ -163,61 +217,87 @@ class Side:
     def says(s,f,name=None):
         """every key the page can name, and the file that names it"""
         if not s.js and name: return s.saysIn(s.reach(f,name.split('/')[-1]),f)
-        lits={}; pats={}; own=set()
-        for g in sorted(s.closure(f),key=lambda g:g!=f):
-            l,p,w=s.of(g); own|=w
-            for x in l: lits.setdefault(x,g)
-            for x in p: pats.setdefault(x,g)
-        out={x:lits[x] for x in lits.keys()&s.keys.keys()}; folder={}
-        for g in s.closure(f):
-            if '/' in g and (s.js or g.startswith('ui/')): folder.setdefault(os.path.dirname(g),{}).update({x:g for x in s.of(g)[0]})
-        home=folder.get(os.path.dirname(f),{})
-        for p,g in pats.items():
-            # what fills a pattern stands beside it or beside the page; a word of the same spelling far away fills nothing
-            one,ways,many,sent=s.match(p); near={**folder.get(os.path.dirname(g),{}),**home}; has=near.keys()
-            for v in ways&has: out.setdefault(one[v],near[v])
-            for v,k in many:
-                if all(x in has for x in v): out.setdefault(k,near[v[-1]])
-            if p not in own:
-                for k in sent: out.setdefault(k,g)
-        return out
+        parts=[(g,0,1<<40) for g in sorted(s.closure(f),key=lambda g:g!=f)]
+        return s.saysIn(parts,f)
     def saysIn(s,parts,f):
+        """key: (file, the pattern that makes it or None); under None the page's patterns themselves"""
         lits={}; pats={}; own=set(); folder={}
         for g,a,b in parts:
-            e=s.told(g); d=folder.setdefault(g,{})
+            e=s.told(g); d=folder.setdefault(g if not s.js else os.path.dirname(g),{})
             own|={v for p,k,v in e if k=='own'}
             for p,k,v in e[bisect.bisect_left(e,(a,)):]:
                 if p>=b: break
                 if k=='lit': lits.setdefault(v,g); d[v]=g
                 elif k=='pat': pats.setdefault(v,g)
-        out={x:lits[x] for x in lits.keys()&s.keys.keys()}; home=folder.get(f,{})
+        out={x:(lits[x],None) for x in lits.keys()&s.keys.keys()}; home=folder.get(f if not s.js else os.path.dirname(f),{})
         for p,g in pats.items():
-            one,ways,many,sent=s.match(p); near={**folder.get(g,{}),**home}; has=near.keys()
-            for v in ways&has: out.setdefault(one[v],near[v])
+            # what fills a pattern stands beside it or beside the page; a word of the same spelling far away fills nothing
+            one,ways,many,sent=s.match(p); near={**folder.get(g if not s.js else os.path.dirname(g),{}),**home}; has=near.keys()
+            for v in ways&has: out.setdefault(one[v],(near[v],p))
             for v,k in many:
-                if all(x in has for x in v): out.setdefault(k,near[v[-1]])
+                if all(x in has for x in v): out.setdefault(k,(near[v[-1]],p))
             if p not in own:
-                for k in sent: out.setdefault(k,g)
+                for k in sent: out.setdefault(k,(g,p))
+        out[None]={p for p in pats if p not in own}
         return out
     def texts(s,k): return [d[x] for x in s.keys.get(k,[k]) for d in(s.en,s.ar) if x in d]
 B,A=Side(ROOT['before']),Side(ROOT['after'])
 everywhere=set()
 saysA={}
 for n,f in A.entry.items():
-    saysA[n]=A.says(f,n)
-    for k in saysA[n]: everywhere|={norm(t) for t in A.texts(k)}
-total=collections.Counter(); out=[]; shared=collections.Counter(g for f in set(B.entry.values()) for g in B.closure(f))
+    saysA[n]=A.says(f,n); ways=saysA[n].pop(None); saysA[n]=(saysA[n],ways)
+    for k in saysA[n][0]: everywhere|={norm(t) for t in A.texts(k)}
+COMMON=set('value length map filter join text label name key title body type state strings theme textTheme bodyMedium bodySmall labelLarge titleMedium context isEmpty isNotEmpty children child style color const final return null true false class slot for'.split())
+@functools.lru_cache(None)
+def tokens(n):
+    f=A.entry[n]; t=set()
+    if A.js:
+        for g in A.closure(f): t|=set(re.findall(r'\w{3,}',A.src[g]))
+    else:
+        for g,a,b in A.reach(f,n.split('/')[-1]): t|=set(re.findall(r'\w{3,}',A.src[g][a:b]))
+    return t
+@functools.lru_cache(None)
+def linesOf(n):
+    """every line of what makes the page now: (file, number, text)"""
+    f=A.entry[n]; got=[]
+    for g,a,b in ([(g,0,1<<40) for g in sorted(A.closure(f),key=lambda g:g!=f)] if A.js else A.reach(f,n.split('/')[-1])):
+        src=A.src[g]; first=src.count('\n',0,a)+1
+        got+=[(g,first+i,l) for i,l in enumerate(src[a:b].split('\n')) if l.strip()]
+    return got
+@functools.lru_cache(None)
+def holds(n):
+    at=collections.defaultdict(list)
+    for i,(g,no,l) in enumerate(linesOf(n)):
+        for x in set(re.findall(r'\w{3,}',l)): at[x].append(i)
+    return at
+def beside(n,k,at):
+    """the lines round the sentence then, and the lines now that know the same fields"""
+    g,no=at.rsplit(':',1); no=int(no)
+    if not no: return
+    src=B.src[g].split('\n'); round_=[(i,src[i-1]) for i in range(max(1,no-2),min(len(src),no+2)+1) if src[i-1].strip()]
+    for i,l in round_: print(f'        then {i}: {re.sub(chr(32)+"+"," ",l.strip())[:170]}')
+    seen=holds(n); mark=collections.Counter(); skip=COMMON|set(k.split('.')[:-1])
+    for x in {x for _,l in round_ for x in re.findall(r'\w{3,}',l)}-skip:
+        if 0<len(seen.get(x,()))<=12:
+            for i in seen[x]: mark[i]+=1/len(seen[x])
+    for i,_ in sorted(mark.most_common(3)): h,m,l=linesOf(n)[i]; print(f'        now {h.split("/")[-1]}:{m}: {re.sub(chr(32)+"+"," ",l.strip())[:170]}')
+reworded=[]; total=collections.Counter(); out=[]; shared=collections.Counter(g for f in set(B.entry.values()) for g in B.closure(f))
 for n,f in sorted(B.entry.items()):
     if want and not want.search(n): continue
     if n not in A.entry: out.append((n,[('!','the page itself','','')])); continue
     now=set(); bags=[]
-    for k in saysA[n]:
+    saysNow,ways=saysA[n]
+    # the same pattern on the page now makes the same words, whoever sends what fills it; and one with three fixed parts is said of its kind alone
+    sure={q for q in ways if sum(1 for x in q.split('\0')[0].split('.') if x)>=3}; made=lambda k: any(r.match(k) for r in rs); rs=[re.compile('^'+r'[\w-]+'.join(re.escape(x) for x in q.split('\0'))+'$') for q in sure]
+    for k in saysNow:
         for t in A.texts(k): now.add(norm(t)); bags.append((words(t),t))
     index=collections.defaultdict(set)
     for i,(w,_) in enumerate(bags):
         for x in w: index[x].add(i)
     lines=[]
-    for k,g in B.says(f,n).items():
+    saysThen=B.says(f,n); saysThen.pop(None)
+    for k,(g,via) in saysThen.items():
+        if via in ways or (k in A.keys and made(k)): continue
         ts=B.texts(k); 
         if not ts or '.pages.' in k or any(norm(t) in now for t in ts): continue
         en=next((B.en[x] for x in B.keys.get(k,[k]) if x in B.en),ts[0]); w=words(en)
@@ -225,10 +305,19 @@ for n,f in sorted(B.entry.items()):
         near=collections.Counter(i for x in w for i in index.get(x,()))
         best,hit=near.most_common(1)[0] if near else (None,0)
         if '--all' not in opt and hit/len(w)>=(0.99 if len(w)<4 else 0.72): total['≈']+=1; continue
+        if k in saysNow and A.texts(k):
+            total['w']+=1
+            if '--reworded' in opt: is_=next((A.en[x] for x in A.keys.get(k,[k]) if x in A.en),A.texts(k)[0]); reworded.append((n,re.sub(r'\s+',' ',en),re.sub(r'\s+',' ',is_),k))
+            continue
         sign='~' if any(norm(t) in everywhere for t in ts) else '-'
         tail=k.split('.')[-1]; src=B.src[g]; at=next((i+1 for i,l in enumerate(src.split('\n')) if k in l or re.search(r"['\"`.]%s['\"`]"%re.escape(tail),l)),0)
+        if at:
+            near=src.split('\n')[max(0,at-2):at+1]; fields={x for l in near for t in re.findall(r"\.(\w{3,})|['\"](\w{3,})['\"]|\{ (\w{3,}):",l) for x in t if x}-COMMON-{tail}-set(k.split('.'))
+            if fields and not any(x in tokens(n) for x in fields): sign='!'; total['!']+=1
         lines.append((sign,re.sub(r'\s+',' ',en)[:150],k,f'{g}:{at}')); total[sign]+=1
     if lines: out.append((n,lines))
+for was_is in sorted({(a,b,k) for _,a,b,k in reworded}): print(f'  {was_is[2]}\n    was "{was_is[0][:400]}"\n    is  "{was_is[1][:400]}"')
+if '--reworded' in opt: sys.exit()
 # What is gone from many pages at once stood in a part they shared, and is told once.
 often=collections.defaultdict(list)
 for n,lines in out:
@@ -243,14 +332,16 @@ if many:
 for n,lines in out:
     lines=[l for l in lines if l[2] not in many]
     if not lines: continue
-    print(f'## {n}: {len(lines)}')
-    if '--count' in opt: continue
     by=collections.defaultdict(list)
     for l in lines: by[l[3].split(':')[0]].append(l)
+    print(f'## {n}: {sum(1 if len(ls)>8 and shared[g]>=5 and "--all" not in opt else len(ls) for g,ls in by.items())}')
+    if '--count' in opt: continue
     for g,ls in sorted(by.items(),key=lambda x:(shared[x[0]]>=5,x[0])):
         # A part many pages took in and this one no longer does: what it can say belongs to it, and is told in one line.
         if len(ls)>8 and shared[g]>=5 and '--all' not in opt:
             print(f'  = {g}, taken in by {shared[g]} pages before and not here any more: {len(ls)} sentences, "{ls[0][1][:50]}", "{ls[len(ls)//2][1][:50]}", "{ls[-1][1][:50]}"'); continue
         print(f'  {g}')
-        for sign,en,k,at in sorted(ls,key=lambda l:int((l[3].split(":")+["0"])[1] or 0)): print(f'    {sign} {at.split(":")[-1]}: "{en}"  {k}')
-print(f'{len(B.entry)} pages before, {len(A.entry)} now; named {total["-"]} -, {total["~"]} ~; said in nearly the same words {total["≈"]}',file=sys.stderr)
+        for sign,en,k,at in sorted(ls,key=lambda l:int((l[3].split(":")+["0"])[1] or 0)):
+            print(f'    {sign} {at.split(":")[-1]}: "{en}"  {k}')
+            if '--beside' in opt: beside(n,k,at)
+print(f'{len(B.entry)} pages before, {len(A.entry)} now; named {total["-"]} -, {total["~"]} ~; said in nearly the same words {total["≈"]}; the page still says it in other words {total["w"]} (`--reworded` lists them); without the field too {total["!"]}',file=sys.stderr)
