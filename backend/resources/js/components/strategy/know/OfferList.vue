@@ -73,9 +73,9 @@ defineExpose({ reload: () => list.resource.load() });
       <NothingHere v-if="list.rows.value.length === 0" :list="list" :none="word('none')" :none-so="word('noneSo')" :opens-with="word('alive')" />
       <template v-else>
         <DecideBeside>
-          <template v-if="mayDecide" #word><DecideChosen :count="chosen.length" :waiting="list.rows.value.filter((one) => one.state === 'proposed').length" :is-all="isAll" :busy="busy" :refusals="refusals" @all="all" @confirm="decide('/offers', chosen, 'confirm', { is_public: $event })" @refuse="decide('/offers', chosen, 'refuse')" /></template>
+          <template v-if="mayDecide" #word><DecideChosen :is-part="list.meta.value?.last_page > 1" :count="chosen.length" :waiting="list.rows.value.filter((one) => one.state === 'proposed').length" :is-all="isAll" :busy="busy" :refusals="refusals" @all="all" @confirm="decide('/offers', chosen, 'confirm', { is_public: $event })" @refuse="decide('/offers', chosen, 'refuse')" /></template>
           <Tile v-for="group in groups" :key="group.key" :title="group.name" :wide="12">
-            <template v-if="group.key !== 'waits'" #acts><span class="many num">{{ formatNumber(group.count, { locale }) }}</span></template>
+            <template v-if="group.key !== 'waits' || !mayDecide" #acts><span class="many num">{{ formatNumber(group.count, { locale }) }}</span></template>
             <TickShelves :shelves="group.shelves" :choose="word('choose')" :chosen="chosen" :may="mayDecide" @tick="tick" />
           </Tile>
         </DecideBeside>

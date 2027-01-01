@@ -4,8 +4,8 @@
         "resources/js/i18n/en.js",
         "mobile/lib/l10n/strings.dart"
     ],
-    "count": 37729,
-    "web_count": 34286,
+    "count": 37730,
+    "web_count": 34287,
     "handset_count": 24200,
     "keys": [
         "abc.bandCount",
@@ -27147,6 +27147,7 @@
         "strategy.know.decide.refuseDoneOne",
         "strategy.know.decide.refuseOf",
         "strategy.know.decide.title",
+        "strategy.know.decide.titlePage",
         "strategy.know.fact.about",
         "strategy.know.fact.also",
         "strategy.know.fact.ask",
