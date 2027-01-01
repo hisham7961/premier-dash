@@ -4,6 +4,7 @@ library;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/formats.dart';
 import '../../../../data/workforce/ops_repository.dart';
 import '../../../../l10n/strings.dart';
 import '../../../../models/compliance.dart' show Signal;
@@ -12,7 +13,7 @@ import '../../../../models/papers.dart';
 import '../../../kit/kit.dart' hide openPage;
 import '../../../widgets/old_note.dart';
 import '../../../widgets/primitives.dart' show isolated;
-import '../../legal/act_sheet.dart' show FormAsk;
+import '../../legal/act_sheet.dart' show FormAsk, formatsOf;
 import '../../legal/paper_pieces.dart' show LinkText;
 import '../../strategy/parts/listing.dart' show CenterList;
 import '../parts/asking.dart' show QuietLine;
@@ -28,8 +29,8 @@ class HeardOf extends StatelessWidget {
   final Tap tap;
 
   /// The day of an event by the clock of the office, where the server wrote it.
-  static String _dayOf(Json one) =>
-      '${one['happened_there'] ?? one['happened_at'] ?? ''}'.split('T').first;
+  static String _dayOf(Formats formats, Json one) =>
+      formats.dayOn(one['happened_there'] ?? one['happened_at']);
 
   @override
   Widget build(BuildContext context) {
@@ -53,7 +54,7 @@ class HeardOf extends StatelessWidget {
       leads: (context, rows, about) {
         final days = <String, List<Json>>{};
         for (final one in rows) {
-          (days[_dayOf(one)] ??= []).add(one);
+          (days[_dayOf(formatsOf(context), one)] ??= []).add(one);
         }
 
         return Column(

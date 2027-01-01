@@ -53,7 +53,7 @@ const effect = useId();
     .work__effect { position: sticky; inset-block-start: var(--space-3); max-block-size: calc(100dvh - var(--space-5)); overflow: auto; }
 }
 @media (max-width: 899px) {
-    .work__effect { position: sticky; inset-block-end: var(--space-2); z-index: 5; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--space-3); padding: var(--space-3) var(--space-4); background: var(--up); box-shadow: inset 0 0 0 1px var(--lit-b), inset 0 1px 0 var(--lit-a), var(--e3); }
+    .work__effect { position: sticky; inset-block-end: var(--space-2); z-index: 5; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--space-3); padding: var(--space-3) var(--space-4); background: var(--up); box-shadow: inset 0 0 0 1px var(--lit-b), inset 0 1px 0 var(--lit-a), var(--sheet-shade); }
     .work__title { display: none; }
     .work__line { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); min-height: 44px; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: start; cursor: pointer; }
     .work__said { display: grid; min-width: 0; }

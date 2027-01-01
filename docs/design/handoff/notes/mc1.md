@@ -4,7 +4,20 @@
 
 **Begun:** ClosingPeriodScreen. Its lead (`_Standing`, `_Way`), what comes next (`_Turn`), what is known besides (`_Known`) and the first of its five parts (`closing_work.dart`) are new. The other four parts are as they were and want to be thought anew: `ClosingFigures` (`closing_figures.dart`), `ClosingPapers` and `ClosingSignatures` (`closing_signing.dart`), `ClosingPast` (`closing_past.dart`); in `closing_work.dart` the panels of what is missing, of the advisers and of the exceptions as well. `_Shares` in the signing says again what `_Way` draws in the lead.
 
-**Untouched:** ClosingPeopleScreen, ClosingFindingScreen, ClosingCleanChecksScreen, AuditScreen, AuditPage and the seven of the second part.
+**Stands as well** (second part): ClosingPeopleScreen (`closing_people_screen.dart`, the drawings `Signers` and `PartsHeld` in `kit/draw/people.dart`), ClosingFindingScreen, OwnFindingScreen and ClosingCleanChecksScreen (`closing_finding_screen.dart`, their shared parts `FoundLead`, `FoundRecords`, `HowChecked`, `CountInWords` in `closing_found.dart`).
+
+**Stands as well** (third part): AuditScreen, its first view (`audit_screen.dart`, `FoundChecks` and `AuditOutcomes` in `audit_pieces.dart`, the drawing `CheckSkyline` in `kit/draw/checks.dart`) and the same view of a company with books of its own (`OwnChecks` in `own_books.dart`). Its other two views are as they were and belong to the pages behind them: `AuditYears` (`audit_year_screen.dart`), `AuditComparisons` and `DutyYears`. Seen: books on Odoo in both languages and grounds, 360 with 1.5, a tablet; own books with nothing booked; the two sheets. Not seen, only held by tests: a run under way, never looked at, several companies, own books in which something was found.
+
+**Stands as well** (fourth part): AuditPage, which is the finding about one past period (`audit_period_finding.dart`, the only page opened straight on that frame beside the year), with its sheet `CorrectionSheet`, and `RequestList` anew for the finding page as well (`grip`, `rank`). Seen: both languages and grounds, 360 with 1.5, a tablet, the sheet; by an answer given by hand a request in hand, sales without a rate, nothing on record, two versions of a rule, withheld amounts, a reader who may not ask. Not seen: a finished task with its paper, the finding page with the new `RequestList`.
+
+**Stands as well** (fifth part): AuditYearScreen with the view of the years before (`AuditYears`, its drawing `CheckYears` in `kit/draw/checks.dart`, its sheet `_LookBackSheet`) and AuditCheckScreen (`_CheckLead`, `_ToDo`). Seen: both languages and grounds, 360 with 1.5, a tablet, the sheet, a year nothing is held for, another period with months (answer by hand). Not seen, only held by tests: nobody has looked back yet, a look back under way, a record that is gone (`AuditNotHere`), the findings of one year on the page of a check, more than one page of findings.
+
+**Untouched:** AuditComparisonScreen (with `AuditComparisons`, `_StartSheet`), AuditDutiesScreen (with `DutyYears`), AuditFindingScreen (with `_ExplainSheet`). AuditRecordPage is the frame of these and of a check: `panel: true, hasSides: true` are to be given by both pages that do not yet. `AuditLead`, `AuditList`, `AuditRows`, `AuditRowTile`, `Counted`, `AuditFact`, `AuditNote(s)`, `ReasonRow` are the old parts and go with them. ClosingPeriodScreen still has no words in the register for its parts.
+
+**To be seen, or to get a reason, when the proof answers**
+- The line of a permission for a time (`CompanyGrantRow`) also stands on `person_permissions_screen.dart`, which was not looked at after it changed. "Counts now" is no longer said there: the lane shows it. That wants a reason on both pages.
+- "(by role)" behind every name of who closes the books is said once under them.
+- The rows of a finding's records keep everything; one record alone does not repeat its amount where the lead has the same.
 
 **Settled**
 - The next act of a period stands on lime in the piece that grips into the lead (`ClosingActs.next` and `.others`), no longer in a bar at the foot. Without one, that piece counts what holds the period (`holding_the_close`) by kind.
@@ -12,6 +25,22 @@
 - A month of the shelf is as far as the shortest period that holds its 15th. Twelve months at most, up to the last that is over.
 - What one person did on one day is said once over the rows.
 
+- Giving a part of the closing is on lime only where somebody can be given the approval of a company that has too few (`_mayBeGiven`); for a company not on Odoo it stands in "Given for a time".
+- The outcome of a set of checks is a `CheckSkyline`: coral, amber, sky by how grave, teal found nothing, hatched could not be made. `columnsOf` makes its columns; an opened year can take the same with `standing: false`.
+- What should not wait is coral, not lime: nothing is decided on that page.
+- A finding of the checks: the amount over a dot for every record read, amber for those found; what is to be done grips into it. `closing_found.dart` is meant for the findings of the audit as well.
+- Two amounts beside each other: `Bullet` twice on one scale, recorded whole, a rule's hatched (`isNotYet`), what lies between in amber (`gapTo`). Meant for the rows of a comparison too. `kindOfPeriodFinding` has the short words of what was found.
+- What was asked for already takes the piece that grips into the lead; what is to be done follows, its button quiet.
+- `HowLookedAt(days, lines, acts)` is the foot of a page of the audit: which days, when, that it is no audit opinion, and what is done with it. `FoundChecks` and `AuditOutcomes` take `besides`, one line under the name of a check (the year before).
+- Years and months run from left to right, in a switch too. What every year says alike stands once under the rows (`years.inEach`).
+- A page of one check: the count over the months of its records (only where all of them are in hand), what to do grips into it, coral where it should not wait; the state is a switch.
+
 **How to look:** `/legal/closing`, `/legal/closing/7` (an act waits), `/2` (held by eight things), `/1` (approved, and changed since), `?view=figures|documents|signing|history`. A name of a class is used once in the whole app: `BookShelf` is the skills' own.
 
-**Not looked at yet:** the finger and the table of the shelf, several companies at once, the first day of a house (`pd_first`), the list with nothing in it, the sheets of the period after the move of its acts.
+**Not looked at yet:** the finger and the table of the shelf, several companies at once, the first day of a house (`pd_first`; the list with nothing in it was seen with an answer by hand), the sheets of the period after the move of its acts.
+
+The findings: `/legal/closing/2?view=figures` with `TAP=` the name of a check ("Documents left in draft", "The other checks" for those that found nothing), `/7` for explained ones; `/legal/audit?entity=3` for a company's own books, with the answer of `/books/checks` for the whole of 2026 given by hand (`SHOT_GIVE`), since its days begin with today. Too few approvers in a company on Odoo, and permissions for a time, were seen with an answer by hand of `/closing/authority`.
+
+A past period: `/legal/audit?entity=1` with `TAP='legal.audit.view.periods|legal.audit.law.opened|legal.audit.col.byRule'`; other kinds of finding with the answer of `/audit-runs/1` by hand (`SHOT_GIVE` where `phone.sh` starts; the file may be rewritten while it is up).
+
+The years before: `/legal/audit?entity=1` with `TAP='legal.audit.view.years|2025'`; a check by its name from the first view; its other period with `SHOT_GIVE=/checks/ledger_revenue_agreement=FILE`.

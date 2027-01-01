@@ -54,6 +54,8 @@ const versions = computed(() => [...list.rows.value].reverse().map((one) => ({
 const newest = computed(() => (list.meta.value?.page > 1 ? null : list.rows.value[0]?.version ?? null));
 /** How many changes the reader sees that no version holds yet, and how many of them he may put into one. */
 const count = computed(() => draft.data.value?.data.changes?.length ?? 0);
+/** To a reader who makes no version the one in use stands beside what the next would change, and nothing is said of making it. */
+const mayMake = computed(() => Boolean(draft.data.value?.data.may_make || (draft.data.value?.data.hidden > 0 && know.may.value.profile)));
 const waits = computed(() => (draft.data.value?.data.may_make ? count.value : 0));
 </script>
 
@@ -64,17 +66,18 @@ const waits = computed(() => (draft.data.value?.data.may_make ? count.value : 0)
         <Tile rank="lead" :title="word('next')" :wide="12" :grips="grips">
           <p v-if="count > 0" class="count"><b class="num">{{ formatNumber(count, { locale }) }}</b><span>{{ word('notIn') }}</span></p>
           <DifferenceList :changes="draft.data.value.data.changes" :hidden="draft.data.value.data.hidden" />
-          <template v-if="waits === 0" #foot><p class="note">{{ word('nextNote') }}</p></template>
+          <template v-if="waits === 0 && mayMake" #foot><p class="note">{{ word('nextNote') }}</p></template>
         </Tile>
       </template>
       <template #beside="{ grips }">
-        <Tile :rank="waits > 0 ? 'signal' : null" :title="word('make')" :wide="12" :grips="grips">
+        <Tile v-if="mayMake" :rank="waits > 0 ? 'signal' : null" :title="word('make')" :wide="12" :grips="grips">
           <p class="ready">{{ waits > 0 ? word('nextNote') : t('strategy.know.changes.none') }}</p>
           <p v-if="draft.data.value.data.hidden > 0 && know.may.value.profile" class="ready">{{ word('somebodyElse') }}</p>
-          <template v-if="draft.data.value.data.may_make" #foot><UiButton size="sm" @click="make">{{ word('make') }}</UiButton></template>
+          <template v-if="draft.data.value.data.may_make" #foot><UiButton size="sm" variant="primary" @click="make">{{ word('make') }}</UiButton></template>
         </Tile>
+        <Tile v-else :title="word('holds')" :wide="12" :grips="grips"><p v-if="newest !== null" class="holds num">{{ formatNumber(newest, { locale }) }}</p><p class="note">{{ versions.length > 0 ? isolateFigures(versions.at(-1).when) : word('none') }}</p><template v-if="count > 0" #foot><p class="note">{{ word('nextNote') }}</p></template></Tile>
       </template>
-      <Tile :title="word('holds')" :wide="12"><p v-if="newest !== null" class="holds num">{{ formatNumber(newest, { locale }) }}</p><p class="note">{{ versions.length > 0 ? isolateFigures(versions.at(-1).when) : word('none') }}</p></Tile>
+      <Tile v-if="mayMake" :title="word('holds')" :wide="12"><p v-if="newest !== null" class="holds num">{{ formatNumber(newest, { locale }) }}</p><p class="note">{{ versions.length > 0 ? isolateFigures(versions.at(-1).when) : word('none') }}</p></Tile>
     </Gripping>
   </ResourceState>
   <CenterRegion :title="word('all')" :resource="list.resource" :is-empty="(answer) => answer.data.length === 0" :empty="word('none')">

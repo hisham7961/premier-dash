@@ -74,10 +74,11 @@ String amountSaid(Strings strings, Object? amount) {
   );
 }
 
-/// What a record is and what it goes by there. One that is not shown has no name.
+/// What a record is and what it goes by there, with a number that has strokes in it never parted at one of them. One that is
+/// not shown has no name.
 String sideName(Strings strings, Json side) => [
   titleIn(strings, side['kind']),
-  if (side['name'] != null) isolated('${side['name']}'),
+  if (side['name'] != null) isolated('${side['name']}'.replaceAll('/', '/\u2060')),
 ].join(' ');
 
 /// What a case is about: one record, or all of a day.
@@ -244,12 +245,22 @@ class SideTile extends StatelessWidget {
 
 /// One case of the list.
 class CaseTile extends StatelessWidget {
-  const CaseTile(this.one, {super.key, this.onTap, this.usual, this.isInPanel = false});
+  const CaseTile(
+    this.one, {
+    super.key,
+    this.onTap,
+    this.usual,
+    this.chosen,
+    this.isInPanel = false,
+  });
 
   final Json one;
 
   /// The reason that is said once over all of them, and by a row only where its own is another.
   final Object? usual;
+
+  /// The state the list is narrowed to, which stands over it.
+  final String? chosen;
   final VoidCallback? onTap;
 
   /// It stands in a piece that has its own room at the sides; a register lets its rows run from edge to edge.
@@ -265,7 +276,9 @@ class CaseTile extends StatelessWidget {
     final row = EntryRow(
       name: caseName(context, about),
       figure: MetricText(Metric.from(one['difference'])),
-      state: caseMark(strings, one['state']),
+      state: chosen != null && mapOf(one['state'])['key'] == chosen
+          ? null
+          : caseMark(strings, one['state']),
       about: [
         if (usual == null || mapOf(one['reason'])['key'] != usual) titleIn(strings, one['reason']),
         together(strings, [
@@ -285,13 +298,23 @@ class CaseTile extends StatelessWidget {
 }
 
 /// The two sides of a case beside its difference. Of a case with one side only, the one that is not there says which way the difference
-/// goes, and the other is the difference itself.
-List<String> sidesSaid(Strings strings, Json one) => [
-  if (one['expected'] == null || one['observed'] != null)
-    '${moneySay(strings, 'expected')}: ${amountSaid(strings, one['expected'])}',
-  if (one['observed'] == null || one['expected'] != null)
-    '${moneySay(strings, 'observed')}: ${amountSaid(strings, one['observed'])}',
-];
+/// goes, and the other is the difference itself. Two sides of one amount are said in one line.
+List<String> sidesSaid(Strings strings, Json one) {
+  final (expected, observed) = (one['expected'], one['observed']);
+  final (ours, theirs) = (moneySay(strings, 'expected'), moneySay(strings, 'observed'));
+  if (expected != null &&
+      observed != null &&
+      amountSaid(strings, expected) == amountSaid(strings, observed)) {
+    return [
+      '${together(strings, [ours, amidLine(theirs)])}: ${amountSaid(strings, expected)}',
+    ];
+  }
+
+  return [
+    if (expected == null || observed != null) '$ours: ${amountSaid(strings, expected)}',
+    if (observed == null || expected != null) '$theirs: ${amountSaid(strings, observed)}',
+  ];
+}
 
 /// A tie: the other side of it, why it stands, and what may be said about it.
 class TieTile extends StatelessWidget {

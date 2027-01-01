@@ -942,6 +942,7 @@ class FormAsk {
     this.lines = 1,
     this.number = false,
     this.offers = const [],
+    this.emptyMeans,
   }) : _kind = _Asks.words,
        choices = const [],
        kinds = const [],
@@ -960,19 +961,26 @@ class FormAsk {
       number = false,
       draw = null,
       isBlank = null,
-      says = null;
+      says = null,
+      emptyMeans = null;
 
-  const FormAsk.choice(this.name, this.label, this.choices, {this.hint, this.required = false})
-    : _kind = _Asks.choice,
-      kinds = const [],
-      offers = const [],
-      lines = 1,
-      number = false,
-      from = null,
-      to = null,
-      draw = null,
-      isBlank = null,
-      says = null;
+  const FormAsk.choice(
+    this.name,
+    this.label,
+    this.choices, {
+    this.hint,
+    this.required = false,
+    this.emptyMeans,
+  }) : _kind = _Asks.choice,
+       kinds = const [],
+       offers = const [],
+       lines = 1,
+       number = false,
+       from = null,
+       to = null,
+       draw = null,
+       isBlank = null,
+       says = null;
 
   /// On or off. Where it is [required], the form is sent only once it is on.
   const FormAsk.yes(this.name, this.label, {this.hint, this.required = false})
@@ -986,7 +994,8 @@ class FormAsk {
       to = null,
       draw = null,
       isBlank = null,
-      says = null;
+      says = null,
+      emptyMeans = null;
 
   /// Answered with a [ChosenFile].
   const FormAsk.file(this.name, this.label, this.kinds, {this.hint, this.required = false})
@@ -999,7 +1008,8 @@ class FormAsk {
       to = null,
       draw = null,
       isBlank = null,
-      says = null;
+      says = null,
+      emptyMeans = null;
 
   /// Asked in a way of its own, by the field [draw] gives. Where it can be half answered, [isBlank] says
   /// of which answers there is nothing to send yet; what was given so far stays in the field.
@@ -1018,12 +1028,17 @@ class FormAsk {
        lines = 1,
        number = false,
        from = null,
-       to = null;
+       to = null,
+       emptyMeans = null;
 
   final _Asks _kind;
 
   /// How its answer is said on the line it is folded under, where that is neither words nor a choice.
   final List<String> Function(Object? answer)? says;
+
+  /// What follows where it is left empty. On the line it is folded under this stands in place of its name, and once for all
+  /// that say the same.
+  final String? emptyMeans;
 
   /// Whether it is answered with yes or no alone.
   bool get isSwitch => _kind == _Asks.yes;
@@ -1290,10 +1305,14 @@ class _FormSheetState extends State<FormSheet> with Acts {
       if (_setTo(ask) case final said?) '${ask.label}: ${isolated(said)}',
     if ([
           for (final ask in waits)
-            if (_setTo(ask) == null) ask.label,
+            if (_setTo(ask) == null && ask.emptyMeans == null) ask.label,
         ]
         case final rest when rest.isNotEmpty)
       formatsOf(context).list(amidLines(rest)),
+    ...{
+      for (final ask in waits)
+        if (_setTo(ask) == null) ?ask.emptyMeans,
+    },
   ].join('\n');
 
   String? _wrongAt(FormAsk ask) => _tried ? _error(ask) ?? _refusedAt[ask.name] : null;

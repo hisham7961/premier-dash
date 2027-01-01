@@ -363,6 +363,22 @@ Future<void> openAndReturn(BuildContext context, Widget page) async {
   if (context.mounted) await SectionedPage.refresh(context);
 }
 
+/// What more than half of the rows of a list say of one thing: it is said once under them, and only the others say theirs
+/// (`sameForMost`, or a sentence of its own where all agree). Null where no one thing is, and where a single row says it.
+String? usualAmong(Iterable<String> said) {
+  final counts = <String, int>{};
+  for (final one in said) {
+    counts.update(one, (count) => count + 1, ifAbsent: () => 1);
+  }
+
+  return said.length < 2
+      ? null
+      : counts.entries
+            .where((one) => one.key.isNotEmpty && one.value * 2 > said.length)
+            .firstOrNull
+            ?.key;
+}
+
 /// A list a reader finds something in: the box to look in, what it can be narrowed by, and its rows,
 /// a page at a time.
 class FindList extends StatefulWidget {
@@ -431,10 +447,10 @@ class FindList extends StatefulWidget {
   final Future<Json> Function(Json query) ask;
   final Widget Function(Json row, Json meta) row;
 
-  /// The same row, given all that stand there, under a [lead]: what every one of them agrees on is left to [agreed].
+  /// The same row, given all that stand there, under a [lead]: what most of them agree on ([usualAmong]) is left to [agreed].
   final Widget Function(Json row, List<Json> among)? rowAmong;
 
-  /// What all rows that stand there agree on, said once under them.
+  /// What all rows that stand there agree on, or all but a few, said once under them.
   final String? Function(List<Json> rows)? agreed;
 
   /// Said where there are no rows, given what was asked for.

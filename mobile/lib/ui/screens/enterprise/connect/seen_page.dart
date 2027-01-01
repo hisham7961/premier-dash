@@ -49,13 +49,13 @@ class SeenPage extends StatelessWidget {
             '${isolated('${one['word']}')} (${formats.count(idOf(one['times']))})',
         ],
       ),
-      (t('missing'), [for (final one in rowsOf(page['missing_labels'])) say(one)]),
+      (t('missing'), amidLines([for (final one in rowsOf(page['missing_labels'])) say(one)])),
       (
         t('undescribed'),
         [for (final one in rowsOf(page['undescribed'])) isolated('${one['place']}')],
       ),
-      (t('untold'), [for (final one in rowsOf(page['untold'])) say(one['label'])]),
-      (t('without'), [for (final one in rowsOf(page['without'])) say(one['label'])]),
+      (t('untold'), amidLines([for (final one in rowsOf(page['untold'])) say(one['label'])])),
+      (t('without'), amidLines([for (final one in rowsOf(page['without'])) say(one['label'])])),
     ].where((one) => one.$2.isNotEmpty).toList();
 
     return Tile(
@@ -104,7 +104,7 @@ class SeenPage extends StatelessWidget {
           if (untold.isNotEmpty)
             FoldRow(
               name: centerSay(strings, 'phone.notTold'),
-              about: [for (final (name, _) in untold) name].join(strings.isArabic ? '، ' : ', '),
+              about: formats.facts(amidLines([for (final (name, _) in untold) name])),
               isAboutKept: false,
               within: (context) =>
                   Pairs([for (final (name, all) in untold) (name, formats.list(all))]),
@@ -117,10 +117,12 @@ class SeenPage extends StatelessWidget {
   /// A record as it would stand here: its number, when it is of and how it stands, and under it all that was told.
   Widget _row(Strings strings, Formats formats, Json row, {required bool isOpen}) {
     String t(String key) => strings('enterprise.builder.preview.$key');
-    String of(Json field) => switch (field['type']) {
+    String of(Json field, {bool isInList = false}) => switch (field['type']) {
       _ when field['value_label'] != null => _say(strings, field['value_label']),
       'person' || 'private' => t('closed'),
       'flag' => t(field['value'] == true ? 'yes' : 'no'),
+      'moment' when isInList => isolated(formats.momentInList('${field['value']}')),
+      'day' when isInList => isolated(formats.dayInList('${field['value']}')),
       'moment' => isolated(formats.dateTime('${field['value']}')),
       'day' => isolated(formats.date('${field['value']}')),
       _ => isolated('${field['value']}'),
@@ -137,7 +139,9 @@ class SeenPage extends StatelessWidget {
 
     return FoldRow(
       name: isolated('${row['key']}'),
-      about: first.isEmpty ? null : formats.facts([for (final field in first) of(field)]),
+      about: first.isEmpty
+          ? null
+          : formats.facts(amidLines([for (final field in first) of(field, isInList: true)])),
       isAboutKept: false,
       isOpen: isOpen,
       within: (context) => Pairs([

@@ -145,9 +145,12 @@ Book? bookInUse(Desk desk, {bool onOdoo = false}) {
 }
 
 /// Why there is no book to read. [none] is the page's own sentence, for an entity nobody keeps books
-/// for; a reader none of whose companies keeps them is told that instead.
-String withoutBooks(Strings strings, Desk desk, String none) =>
-    strings(booksAreKept(desk.entity) ? 'legal.frame.closedBooks' : none);
+/// for; of one that is only planned that is said, and a reader to whom its books are closed is told so.
+String withoutBooks(Strings strings, Desk desk, String none) => strings(switch (desk.entity) {
+  {'kind': 'planned'} => 'legal.frame.planned',
+  final entity when booksAreKept(entity) => 'legal.frame.closedBooks',
+  _ => none,
+});
 
 /// What leads where no books can be read: what would have stood here, that there is none of it, and why.
 class LeadWithoutBooks extends StatelessWidget {
@@ -178,6 +181,10 @@ class LeadWithoutBooks extends StatelessWidget {
   }
 }
 
+/// Whether there is more than one set of books to choose from.
+bool hasBookChoice(Desk desk, {bool onOdoo = false}) =>
+    booksOfEntity(desk, onOdoo: onOdoo).length > 1;
+
 /// Asks which books to read, where the entity answers for several.
 class BookChoice extends StatelessWidget {
   const BookChoice(this.desk, {super.key, this.onOdoo = false});
@@ -187,29 +194,34 @@ class BookChoice extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final strings = Strings.of(context);
-    final books = booksOfEntity(desk, onOdoo: onOdoo);
-    if (books.length < 2) return const SizedBox.shrink();
+    final pick = bookPick(context, desk, onOdoo: onOdoo);
 
-    final used = bookInUse(desk, onOdoo: onOdoo)!;
-    final label = strings('legal.filing.books');
-
-    return ScopeLine([
-      ScopePick(
-        label: label,
-        value: used.called(strings),
-        onTap: () async {
-          final picked = await chooseOne(
-            context,
-            title: label,
-            choices: [for (final book in books) ('${book.key}', book.called(strings), null)],
-            chosen: '${used.key}',
-          );
-          if (picked != null) chooseBook(desk, int.parse(picked.$1));
-        },
-      ),
-    ]);
+    return pick == null ? const SizedBox.shrink() : ScopeLine([pick]);
   }
+}
+
+/// The same as one pick of a line that asks for more. Null where there is one set of books or none.
+ScopePick? bookPick(BuildContext context, Desk desk, {bool onOdoo = false}) {
+  final strings = Strings.of(context);
+  final books = booksOfEntity(desk, onOdoo: onOdoo);
+  if (books.length < 2) return null;
+
+  final used = bookInUse(desk, onOdoo: onOdoo)!;
+  final label = strings('legal.filing.books');
+
+  return ScopePick(
+    label: label,
+    value: used.called(strings),
+    onTap: () async {
+      final picked = await chooseOne(
+        context,
+        title: label,
+        choices: [for (final book in books) ('${book.key}', book.called(strings), null)],
+        chosen: '${used.key}',
+      );
+      if (picked != null) chooseBook(desk, int.parse(picked.$1));
+    },
+  );
 }
 
 /// Reads the entity's own books from here on, or those of one of its companies.

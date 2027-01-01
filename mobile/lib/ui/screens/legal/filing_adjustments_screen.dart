@@ -62,7 +62,7 @@ class FilingAdjustmentsScreen extends StatelessWidget {
       }
 
       return [
-        BookChoice(desk),
+        if (hasBookChoice(desk)) BookChoice(desk),
         AsyncSection<Json>(
           key: ValueKey(book.key),
           panel: true,

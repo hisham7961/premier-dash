@@ -2,6 +2,7 @@
 library;
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:premier_dashboard/state/app_state.dart';
 import 'package:premier_dashboard/ui/screens/enterprise/tower/alert_screen.dart';
 import 'package:premier_dashboard/ui/screens/enterprise/tower/request_screen.dart';
 import 'package:premier_dashboard/ui/screens/enterprise/tower/weights_screen.dart';
@@ -127,6 +128,31 @@ void main() {
     expect(screen.asked.where((one) => one.method == 'POST').single.path, '$_at/take');
   });
 
+  testWidgets(
+    'under another company it says whose it is, and never that it no longer wants a hand',
+    (tester) async {
+      late FiltersController chosen;
+      await openEnterprise(
+        tester,
+        page: (auth, filters) {
+          chosen = filters;
+
+          return AlertScreen('guard.incident-3', auth: auth, filters: filters);
+        },
+        answers: {_at: _alert(), _at.replaceFirst('/1/', '/2/'): 404},
+      ).then((screen) async {
+        chosen.enterprise.chooseCompany(2);
+        await tester.pumpAndSettle();
+        expect(screen.says('This belongs to '), isTrue);
+        expect(screen.says('It no longer wants a hand.'), isFalse);
+        // One press brings that company and the matter back.
+        await screen.tap('See it under that company');
+        expect(screen.says('This belongs to '), isFalse);
+        expect(chosen.enterprise.companyFor(const {})?['id'], 1);
+      });
+    },
+  );
+
   testWidgets('of several who saw it each says only what the matter itself does not say', (
     tester,
   ) async {
@@ -152,6 +178,38 @@ void main() {
     expect(screen.says('Nobody took this yet: The invented fall'), isFalse);
     expect(find.text('The invented fall'), findsOneWidget);
   });
+
+  testWidgets(
+    'until when it is put off is said with its state, and under each only where they differ',
+    (tester) async {
+      for (final days in const [
+        ['2026-06-01', '2026-06-01'],
+        ['2026-06-01', '2026-07-09'],
+      ]) {
+        final screen = await openEnterprise(
+          tester,
+          page: (auth, filters) => AlertScreen('guard.incident-3', auth: auth, filters: filters),
+          permissions: const ['enterprise.view'],
+          answers: {
+            '/enterprise/center': _oneCompany,
+            _at: {
+              'data': {
+                ..._alert()['data'] as _Json,
+                'state': 'put_off',
+                'state_said': _say('Put off'),
+                'told': [
+                  for (final (at, day) in days.indexed)
+                    {..._seen('case:$at', 'Teller $at'), 'until': day},
+                ],
+              },
+            },
+          },
+        );
+        expect(screen.says('Put off until 1 Jun 2026'), isTrue, reason: '$days');
+        expect(screen.says('Put off until 9 Jul 2026'), days.toSet().length > 1, reason: '$days');
+      }
+    },
+  );
 
   testWidgets('it is closed with a verdict and why', (tester) async {
     final screen = await openEnterprise(

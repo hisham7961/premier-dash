@@ -59,6 +59,9 @@ class ExpansionScreen extends StatelessWidget {
           otherwise: desk.t('expansion.noPapers'),
         ),
         notes: (_) => [desk.t('expansion.papersNote')],
+        // Before the first paper there is nothing to narrow. Who may write one reads at the foot where that is done.
+        firstStep: (_) => null,
+        firstRank: Rank.usual,
         row: (_) => const SizedBox.shrink(),
         together: (rows, _) => EntryRows(desk, rows),
       ),
@@ -144,6 +147,7 @@ class _ComparisonState extends State<_Comparison> {
       ...marketFilters(_desk, _regions, linked: widget.start['region']),
     ],
     ask: _ask,
+    holdsNothing: (answer) => rowsOf(mapOf(answer['data'])['markets']).isEmpty,
     builder: (context, answer, filters, narrow) {
       final (data, meta) = (mapOf(answer['data']), mapOf(answer['meta']));
       final order = [for (final id in listOf(data['order'])) '$id'];
@@ -188,10 +192,8 @@ class _ComparisonState extends State<_Comparison> {
       );
 
       return Gripping.isFor(context)
-          ? PartsBelow(spacing: Space.two, [
-              front == null ? lead(null) : Gripping(above: lead, below: next),
-              numbers,
-            ])
+          // In two columns the numbers stand under whichever of the two ends higher.
+          ? Gripping(above: lead, below: front == null ? null : next, beneath: [numbers])
           : Sides.led([lead(null), if (front != null) next(null), numbers]);
     },
   );

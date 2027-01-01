@@ -14,11 +14,11 @@ import '../../../../models/papers.dart';
 import '../../../../state/app_state.dart';
 import '../../../kit/kit.dart';
 import '../../../widgets/primitives.dart' show ProseText, isolated;
-import '../../../widgets/states.dart';
 import '../../legal/act_sheet.dart' show FormAsk, formatsOf;
 import '../../legal/compliance_pieces.dart' show PageAct;
 import '../../strategy/parts/asked_acts.dart';
 import '../enterprise_page.dart';
+import '../record_of.dart';
 import '../links/two_sides.dart' show Compared;
 import 'questions_screen.dart' show conflictName;
 import 'trust_words.dart';
@@ -46,14 +46,14 @@ class _ConflictScreenState extends State<ConflictScreen> {
     },
     auth: widget.auth,
     filters: widget.filters,
+    hasSides: true,
     regions: (context, subject) {
       final trust = TrustRepository(subject.desk);
 
       return [
-        AsyncSection<Json>(
-          key: ValueKey('${subject.desk}${widget.conflict}'),
-          rows: 6,
-          panel: true,
+        RecordSection<Json>(
+          subject,
+          record: widget.conflict,
           load: () async {
             final its = await trust.conflict(widget.conflict);
             if (mounted) setState(() => _its = its);
@@ -81,43 +81,37 @@ class _Conflict extends StatelessWidget {
     Widget lead(Cuts? grip) => _BothRecords(its, grip: grip);
     Widget answer(Cuts? grip) => _Answer(its, trust: trust, grip: grip);
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: Space.two,
-      children: [
-        if (Gripping.isFor(context))
-          Gripping(above: lead, below: answer)
-        else ...[
-          lead(null),
-          answer(null),
+    final rests = Tile(
+      title: t('touches'),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: Space.two,
+        children: [
+          if (touches.isEmpty)
+            ProseText(t('noFigure'), style: context.type.bodyMedium)
+          else ...[
+            ProseText(wordsOf(strings, its['weight']), style: context.type.titleSmall),
+            ProseText(
+              together(strings, [for (final one in touches) namedIn(strings, one)]),
+              style: context.type.bodyMedium,
+            ),
+          ],
+          if (its['found_at'] != null)
+            ProseText(
+              t('foundOn', {'day': isolated(formatsOf(context).dayInList('${its['found_at']}'))}),
+              style: context.type.bodySmall,
+            ),
         ],
-        Tile(
-          title: t('touches'),
-          child: Column(
+      ),
+    );
+
+    return Gripping.isFor(context)
+        ? Gripping(above: lead, below: answer, beneath: [rests])
+        : Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             spacing: Space.two,
-            children: [
-              if (touches.isEmpty)
-                ProseText(t('noFigure'), style: context.type.bodyMedium)
-              else ...[
-                ProseText(wordsOf(strings, its['weight']), style: context.type.titleSmall),
-                ProseText(
-                  together(strings, [for (final one in touches) namedIn(strings, one)]),
-                  style: context.type.bodyMedium,
-                ),
-              ],
-              if (its['found_at'] != null)
-                ProseText(
-                  t('foundOn', {
-                    'day': isolated(formatsOf(context).dayInList('${its['found_at']}')),
-                  }),
-                  style: context.type.bodySmall,
-                ),
-            ],
-          ),
-        ),
-      ],
-    );
+            children: [lead(null), answer(null), rests],
+          );
   }
 }
 

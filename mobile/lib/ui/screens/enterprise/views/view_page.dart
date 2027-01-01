@@ -137,7 +137,7 @@ class ViewPage extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           spacing: Space.two,
           children: [
-            OldNote(reply.envelope),
+            if (isOld) OldNote(reply.envelope),
             ?says,
             if (opening != null) ViewOpening(opening),
             CoverageLine(told),
@@ -148,7 +148,10 @@ class ViewPage extends StatelessWidget {
           ViewBlockCard(
             block,
             key: ValueKey(block.key),
-            isHeaded: opening?.register?.key != block.key || block != opening?.rest.first,
+            isHeaded:
+                opening?.by != null ||
+                opening?.register?.key != block.key ||
+                block != opening?.rest.first,
           ),
         if (told.withheld.isNotEmpty)
           ProseText(

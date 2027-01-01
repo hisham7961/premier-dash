@@ -58,6 +58,7 @@ class TaxAlternativesScreen extends StatelessWidget {
             builder: (context, answer) => _Alternatives(desk, answer),
           ),
         ],
+        lead: 'legal.taxWork.alternatives.lead',
       );
     },
   );

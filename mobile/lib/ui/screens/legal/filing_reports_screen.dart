@@ -73,7 +73,7 @@ class FilingReportsScreen extends StatelessWidget {
         final book = bookInUse(desk);
 
         return [
-          BookChoice(desk),
+          if (hasBookChoice(desk)) BookChoice(desk),
           if (book == null)
             LeadWithoutBooks(
               desk,

@@ -38,3 +38,22 @@ test('a lead that is drawn from an answer of its own has its place as one black 
     assert.equal(page.root.props['aria-busy'], 'true');
     assert.equal(page.root.props.role, 'status');
 });
+
+test('a count that will not come has no place kept for it, and one that was had stays', async () => {
+    const hides = (page) => /display":\s*"none/.test(styleOf(head(page)));
+    assert.equal(hides(await register({ held: null })), false, 'not asked for yet: its place stands');
+    assert.equal(hides(await register({ held: null, lost: true })), true);
+    assert.equal(hides(await register({ held: 72, lost: true })), false, 'the count of before is still true of before');
+});
+
+test('the message that stands where the rows would be tells the head of it, whichever page it is', async () => {
+    const { default: StateBlock } = await import('../StateBlock.vue'), { nextTick, ref } = await import('vue');
+    const hides = (page) => /display":\s*"none/.test(styleOf(head(page))), state = ref('error');
+    const told = async (over) => { const page = await show(Register, { label: 'Stock', noun: 'On hand', ...over }, { slots: { default: () => (state.value ? h(StateBlock, { state: state.value, stays: true }) : h('p', 'rows')) } }); await nextTick(); return page; };
+    for (const one of ['error', 'forbidden', 'offline']) { state.value = one; assert.equal(hides(await told({ held: null })), true, one); }
+    assert.equal(hides(await told({ held: 72 })), false, 'the count of before is still true of before');
+    state.value = 'error';
+    const page = await told({ held: null });
+    state.value = null; await nextTick(); await nextTick();
+    assert.equal(hides(page), false, 'and its place is kept again while the rows are asked for once more');
+});

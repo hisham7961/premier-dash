@@ -14,6 +14,8 @@ defineProps({
     /** How many of the page wait for a word. */
     waiting: { type: Number, required: true },
     isAll: { type: Boolean, default: false },
+    /** Whether more of the list stands on other pages: the figure is then of this page alone, and its heading says so. */
+    isPart: { type: Boolean, default: false },
     /** Whether what is chosen may be named in public searches once it is confirmed. */
     mayBePublic: { type: Boolean, default: true },
     busy: { type: Boolean, default: false },
@@ -25,7 +27,7 @@ const isPublic = ref(false);
 </script>
 
 <template>
-  <Tile rank="signal" :title="t('strategy.know.decide.title')" :wide="12"><div class="chosen">
+  <Tile rank="signal" :title="t(isPart ? 'strategy.know.decide.titlePage' : 'strategy.know.decide.title')" :wide="12"><div class="chosen">
     <b class="chosen__figure num">{{ formatNumber(waiting, { locale }) }}</b>
     <label class="chosen__tick"><input type="checkbox" :checked="isAll" @change="$emit('all', $event.target.checked)" /> <span>{{ t('strategy.know.decide.all') }}</span></label>
     <template v-if="count > 0">

@@ -100,7 +100,7 @@
 
 **Stands:** AccountRolesScreen (it has no address: `/legal/settings` with `TAP='حدِّد غرض كل حساب'`, in English `TAP='Say what each account is for'`; the role nobody has by `|Loan given`, one that is given by `|Dividends`): the board of the roles leads, whole with the number of its account, an outline where none has it; the chart grips in under its parts.
 - An act at one more place: a role is given from its field on the board as well, with the same address and body; the sheet says what the role means, whose right its entries take, and the role an account would lose. `chooseOne(about:)` says what a choice rests on.
-- Not seen in the running app: a role several accounts have (`chooseHolder`; no test either), a refusal, an account chart over 40, the company chosen anew, books kept here alone.
+- Not seen in the running app: the company chosen anew, books kept here alone.
 
 **Stands:** PricingFilesScreen (`/legal/cross-border/transfer-pricing?entity=1`: the running quarter has none, the one before has a draft by `TAP='Q1 2027|Q4 2026'`, in Arabic `TAP='الربع 1 2027|الربع 4 2026'`) and PricingFileScreen (`/legal/cross-border/transfer-pricing/1?entity=1`): `pricing_pieces.dart` holds `PriceInRange`, the range a study found with a post at the result (`Reach(isFound:, tellsLikely:)` of the kit draws it whole and not hatched).
 - Meant: the first draft stands on lime and not again in the list; the file is approved on its own page; its lime needs a rule that asks for the file, a step of this reader and nobody else waited for; the days of the file stand under its name; the result and the conclusion are said by the lead and named in the argument only where nobody stated them.
@@ -129,6 +129,34 @@
 - Since 1 January the running quarter of the invented world is empty: `TAP='الربع 1 2027|الربع 4 2026'` shows the taxes with figures.
 - Proof 53063110686 over the twelve judged pages waits to be read. 53059359481 came: FilingScreen and FilingAdjustmentsScreen are whole in it and the lines between the parts of a filing are gone since; what is open of DealingsScreen and TaxAlternativesScreen stands in its whole.md.
 
-**Judged on 1 January, the second half** (`judge-ml1`): the fifteen pages from TaxLedgerScreen to DealingRecordsScreen and their parts. Open: `DocumentHeldBack`, which nobody has seen in the running app (credits of a country with documents).
+**Judged on 1 January, the second half** (`judge-ml1`): the fifteen pages from TaxLedgerScreen to DealingRecordsScreen and their parts. 
 - Changed while judging: a lead without a figure is a `LeadWord` on TaxPositionScreen and DealingsScreen; what is owed has no hue where nobody can tell it; `EachCompany(isFirstUnknown:)` draws rings; the first transfer pricing file is the black press on lime; "Change the argument" has two folds; words joined on a line begin small (`amidLines`).
 - Two sets of books by hand: a second link in `company_links` of `/legal/entities`, given with `SHOT_GIVE`.
+
+**Mended on 1 January, after the judge** (`ml1`):
+- Proof 53067899589 over the twelve changed pages waits to be read.
+- Frame of the law: that a company has no books is a word beside its name ("no books", "not formed yet", "books not open to you"), and the whole sentence stands at the foot of every page, also where the page leads with the reason. The sentence that one company is shown where all were asked for stays over the lead.
+- `NoBooks(desk, lead)` is a `LeadWithoutBooks` now (alternatives, withholding, ledger, comparison, workings); a planned company is called that in it. `bookPick` is the same pick on a line with others, `hasBookChoice` asks whether there is one (no gap where there is none); on the tax position it stands inside the piece of the reports.
+- `usualAmong` (`market_pieces.dart`): what more than half of the rows say is said once under them, the others say theirs; null where a row says nothing. SupplyKindsScreen and DealingRecordsScreen take it.
+- `DocumentHeldBack` is one row of three short lines; a country that is no place on record says so where the press would stand.
+- `WaitingChanges` is a `RowPanel` with the words of the kit.
+- Answers by hand, made by `python3 third.py` and `held.json`, `cred.json`, `ent-two.json`, `kinds-mixed.json`, `set-wait.json` in `/tmp/premier-v4/tmp/shots/ml1`: `SHOT_GIVE="/legal/entities=$D/ent-two.json,/tax-withheld-abroad=$D/held.json,/1/tax-credits=$D/cred.json,/crossings/classifications=$D/kinds-mixed.json,/tax/settings=$D/set-wait.json"`; `/legal/tax-ledger/credits?entity=1` with `TAP='3 documents'`, in Arabic `TAP='مستندات'`; `/legal/cross-border/classifications?entity=1`.
+
+**Mended on 1 January, the second hand** (`ml1`):
+- AccountRolesScreen stands as it was: a role of two and of three accounts, the choice among them, a refusal, a chart of 66 accounts, 1.5 and a tablet were seen, and the test holds the first four.
+- AmountPartsScreen: the length of the whole is cut where its parts end (one length where they cannot be laid end to end); what stands behind a part has its kind at the edge and its records beside it.
+- PricingFilesScreen: the days most files share are said once over the list. PricingFileScreen: the next step is the black press on lime; a file whose books have moved is led by "Change the argument" (the same sheet as in the argument: one more place); the range is not said again where it is drawn; on a tablet the parts follow in two columns (`gripped(beneath:)`).
+- DealingsScreen was seen with two companies, states, 1.5 and a tablet and not changed. In those pictures the name of the company is Arabic in English: that comes of `ent-two.json`, which was asked once.
+- An approval of a pricing file, one that has drifted, several files, an amount with papers and lines, dealings with states: `python3 page7.py` writes the answers, `bash start.sh` in `/tmp/premier-v4/tmp/shots/ml1` starts the app with them, `bash v.sh OUT.jpg HEIGHT ADDRESS CORNER TAP …` lays pictures on one sheet (`-` for no tap; corners such as `en-light-360-1.5`, `ar-dark-834`). The file with a rule is `/legal/cross-border/transfer-pricing/1?entity=1`, the one that drifted `/2?entity=1`.
+
+**Mended on 1 January, the third hand** (`ml1`):
+- FilingScreen: "What has been signed" over the signatures was seen in both languages and grounds, at 1.5 and on a tablet (`/legal/filings/2?view=signing`), and stands as it was. Tests hold it now, and the sentence of each side on FilingAdjustmentsScreen where nothing is recorded, and what a nought of provisions counts on TaxRegisterScreen.
+- `RulesBehind` (TaxWorkingScreen, TaxWorkingsScreen): folded it names the rules it holds, open each keeps its version beside the word; whose a kept working is stands in a `Tile` with the room of the others. `TAP='Rules behind it'`, in Arabic `TAP='القواعد التي يستند إليها'`.
+- `DocumentHeldBack` wants its judge.
+
+**Closed on 1 January** (`ml1`):
+- The proofs 53059359481, 53063110686, 53065752984, 53067899589 and 53063564650 are read: no fault, and every open line has its reason in `known/legal.ml1.json`. 53070704393 (AmountParts, PricingFiles, PricingFile, AccountRoles, TaxWorking, TaxWorkings) waits to be read.
+- TaxWorkingsScreen with a tax, a place and two sets of books: tax and place share a row, the longer name on two lines, the books stand under them, all in sight at 390 and 360; with letters from 1.3 on each has its own row. A test holds it.
+- Books that are closed to the reader were seen on TaxWorkings, TaxAlternatives, TaxReconciliation, TaxLedger and TaxPosition; failed (Arabic light), closed (English dark), coming and no connection on the pages of the position, the ledger, the filings and the pricing; the pages once as `adviser`, who reads and may do nothing: no lime stands there. `reader` and `auditor` are not let onto the tax position.
+- To see such a state the client in `mobile/test/live_app.dart` has `hold`: a line that sets it from the ask file, never committed, and `w.sh` and `st.sh` in `/tmp/premier-v4/tmp/shots/ml1` (`st.sh error ar-light-390 OUT.jpg 844 ADDRESS…`); `start2.sh` starts the app with closed books, a place to choose, a file whose books have moved and the mixed kinds.
+- FilingScreen: an approval that no longer stands keeps "Signed" in its row, as the server answers it, and the lead says that it stands no more.

@@ -11,7 +11,7 @@ export default {
     },
     missing: { title: 'This is not here', body: 'It was removed, or it belongs to another company. Go back to the list.' },
     decide: {
-        title: 'Waits for your word',
+        title: 'Waits for your word', titlePage: 'Waits for your word on this page',
         all: 'Choose all on this page', chosen: { one: '{n} chosen', other: '{n} chosen' }, public: 'May be used in public searches', confirm: 'Confirm', refuse: 'Refuse',
         confirmOf: 'It is so: {name}', refuseOf: 'It is not so: {name}', isSo: 'It is so', isNotSo: 'It is not so',
         confirmDone: { one: '{n} confirmed.', other: '{n} confirmed.' }, refuseDone: { one: '{n} refused.', other: '{n} refused.' },

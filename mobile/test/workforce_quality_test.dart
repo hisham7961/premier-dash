@@ -72,6 +72,51 @@ void main() {
     );
   });
 
+  testWidgets('a wide window names three that wait for the reader, the oldest first', (
+    tester,
+  ) async {
+    final answer = kept('quality')['$office/quality/reviews']! as Map;
+    final own = {
+      ...rowsOf(answer['data']).first,
+      'state': {'code': 'waiting', 'en': 'Waiting', 'ar': 'بانتظار المراجعة'},
+      'reviewer': {'id': 'u1', 'name': 'Test reader'},
+    };
+    final four = [
+      for (final (at, name) in const ['Fourth', 'Second', 'First', 'Third'].indexed)
+        {
+          ...own,
+          'id': 90 + at,
+          'order': {'id': 300 + at, 'title': name},
+          'asked_at': '2026-12-${const [20, 12, 10, 14][at]}T09:00:00+03:00',
+        },
+    ];
+    for (final (width, most) in const [(1100.0, 3), (390.0, 1)]) {
+      final screen = await openWorkforce(
+        tester,
+        page: _pages['reviews']!,
+        pages: everyPage,
+        answers: {
+          ...kept('quality'),
+          '$office/quality/reviews': {...answer, 'data': four},
+        },
+        permissions: const ['workforce.view'],
+        size: Size(width, 3000),
+      );
+      final more = screen.lines.where((line) => line.contains('${4 - most} more wait'));
+      expect(more, isNotEmpty, reason: '$width');
+      // Each stands in the list; on lime stand those that wait longest, in their order.
+      final told = [
+        for (final line in screen.lines)
+          ?const ['First', 'Second', 'Third', 'Fourth'].where(line.contains).firstOrNull,
+      ];
+      expect(
+        told.take(most + 1),
+        most == 3 ? ['First', 'Second', 'Third', 'Fourth'] : ['First', 'Fourth'],
+        reason: '$width $told',
+      );
+    }
+  });
+
   testWidgets('a result an AI looked at is said to be that', (tester) async {
     final screen = await open(tester, _pages['reviews']!);
     final byAnAi = rowsOf((kept('quality')['$office/quality/reviews']! as Map)['data'])
@@ -308,6 +353,29 @@ void main() {
       screen.asked.map((one) => one.path),
       isNot(contains('/workforce/center/advice/sharing')),
     );
+    expect(screen.says('No role is held twice with little work.'), isFalse);
+  });
+
+  testWidgets('that the offices hold no role twice is said to whoever it was asked for', (
+    tester,
+  ) async {
+    final screen = await open(
+      tester,
+      _pages['advice']!,
+      answers: {
+        '$office/quality/advice': {
+          'data': <Object>[],
+          'meta': {
+            'days': 90,
+            'may': ['change_staff'],
+          },
+        },
+        '/workforce/center/advice/sharing': {'data': <Object>[]},
+      },
+    );
+
+    expect(screen.says('Nothing speaks for a change now.'), isTrue);
+    expect(screen.says('No role is held twice with little work.'), isTrue);
   });
 
   testWidgets('the advice a history led to stands first, however old it is', (tester) async {

@@ -107,6 +107,7 @@ class TaxLedgerScreen extends StatelessWidget {
                 ),
               ),
             ],
+            lead: 'legal.taxLedger.lead',
           ),
           if (desk.auth.opensPage('legal.taxLedger.register'))
             RowPanel(

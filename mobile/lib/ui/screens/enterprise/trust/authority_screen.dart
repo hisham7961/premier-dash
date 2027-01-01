@@ -386,11 +386,17 @@ class _Targets extends StatelessWidget {
 
     return RowPanel(
       title: t('targets'),
+      // What an expectation is made of is wanted most where there is none yet.
+      about: t('targetsSay'),
       foot: meta['may_propose'] == true && datasets.isNotEmpty
           ? ActBar(others: [_expect(strings, datasets)])
           : null,
       children: [
-        ProseText(t(expected.isEmpty ? 'noTargets' : 'targetsSay'), style: context.type.bodyMedium),
+        if (expected.isEmpty)
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: Space.two),
+            child: ProseText(t('noTargets'), style: context.type.titleSmall),
+          ),
         for (final one in expected)
           EntryRow(
             name: wordsOf(strings, one['title']),

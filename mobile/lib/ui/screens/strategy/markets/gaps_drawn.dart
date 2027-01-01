@@ -113,7 +113,8 @@ class GapLanes extends StatelessWidget {
   );
 }
 
-/// The first gap nobody has judged, with what speaks for it and against it. It is judged on its own page, one press away.
+/// The first gap nobody has judged, with all its row would say, for it is not in the list again. It is judged on its own
+/// page, one press away.
 class FirstGap extends StatelessWidget {
   const FirstGap(this.one, {super.key, required this.desk, this.grip});
 
@@ -144,6 +145,7 @@ class FirstGap extends StatelessWidget {
           style: context.type.bodySmall,
         ),
         for (final side in const ['asked', 'against']) ProseText(sideOf(desk, one, side)),
+        Text(GapRow.seen(desk, one), style: context.type.bodySmall),
         if (desk.tap(context, '/strategy/gaps?gap=${one['id']}') case final open?)
           Align(
             alignment: AlignmentDirectional.centerStart,
@@ -189,31 +191,38 @@ class GapRow extends StatelessWidget {
 
   /// What speaks against it stands in the list as well, as large as what speaks for it.
   static List<String> linesOf(MarketDesk desk, Json one) => [
+    _standing(desk, one),
     sideOf(desk, one, 'asked'),
     sideOf(desk, one, 'against'),
-    _seen(desk, one),
+    seen(desk, one),
   ];
 
-  static String _seen(MarketDesk desk, Json one) =>
+  static String _standing(MarketDesk desk, Json one) => desk.label(one['state']) ?? '';
+
+  static String seen(MarketDesk desk, Json one) =>
       desk.says(desk.t('gaps.lastSeen'), desk.day(one['last_seen_on']));
 
   @override
   Widget build(BuildContext context) {
-    final seen = _seen(desk, one);
+    final standing = _standing(desk, one), lastSeen = seen(desk, one);
     final own = [
       for (final line in linesOf(desk, one))
-        if (!said.contains(line) && line != seen) line,
+        if (!said.contains(line) && line != lastSeen && line != standing) line,
     ];
+    final differs = beside(
+      desk.strings,
+      amidLines([
+        if (!said.contains(standing)) standing,
+        if (one['market'] != null) isolated(desk.name(one['market'])),
+        if (!said.contains(lastSeen)) lastSeen,
+      ]),
+    );
     final (hue, bead) = markOfGap(context, wordOf(one['state']));
 
     return kit.EntryRow(
       name: isolated(gapName(desk, one)),
       lead: Beads(size: 12, [(hue, bead)]),
-      about: beside(desk.strings, [
-        desk.label(one['state']) ?? '',
-        if (one['market'] != null) desk.name(one['market']),
-        if (!said.contains(seen)) amidLine(seen),
-      ]),
+      about: differs.isEmpty ? null : differs,
       beneath: own.isEmpty ? null : quietly(context, own),
       onTap: desk.tap(context, '/strategy/gaps?gap=${one['id']}'),
       goesOn: true,

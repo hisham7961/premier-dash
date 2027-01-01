@@ -2,6 +2,8 @@
 /// again.
 library;
 
+import 'dart:ui' show Size;
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:premier_dashboard/models/records.dart' show Company;
 import 'package:premier_dashboard/ui/kit/kit.dart';
@@ -154,9 +156,11 @@ void main() {
     bool mayKeep = true,
     double textScale = 1,
     String locale = 'en',
+    Map<String, dynamic>? entities,
   }) => openLegalScreen(
     tester,
     LegalModule.taxPosition,
+    entities: entities,
     permissions: [..._reads, if (mayKeep) 'tax.prepare_calculations'],
     answers: {
       '/legal/entities/1/tax-working': {'data': working},
@@ -167,7 +171,11 @@ void main() {
     page: (auth, filters) => TaxWorkingsScreen(
       auth: auth,
       filters: filters
-        ..setAvailable(const [Company(id: 1, name: 'First Trading', displayName: 'First Trading')]),
+        ..setAvailable([
+          const Company(id: 1, name: 'First Trading', displayName: 'First Trading'),
+          if (entities != null)
+            const Company(id: 2, name: 'Second Trading', displayName: 'Second Trading'),
+        ]),
       now: DateTime.utc(2026, 11, 14),
     ),
     locale: locale,
@@ -218,7 +226,9 @@ void main() {
     expect(page.says('600.000 KWD at 5% by the example.'), isTrue);
     expect(page.says('12 records read.'), isTrue);
 
+    expect(page.says('Example taxes'), isTrue, reason: 'folded, it names what lies in it');
     await press(tester, row('Rules behind it'));
+    expect(page.says('Example taxes, version 2026.01'), isTrue, reason: '${page.lines}');
     expect(page.says('Tax on sales (example)'), isTrue);
     await press(tester, find.text('How these figures are worked out'));
     expect(page.says('Each line is rounded once, at the end, to 3 places.'), isTrue);
@@ -267,6 +277,39 @@ void main() {
     await press(tester, find.text('Sales tax'));
     expect(last(), containsPair('kind', 'sales_tax'));
     expect(last().containsKey('place'), isFalse);
+  });
+
+  testWidgets('with two sets of books the pick of them stands in sight beside tax and place', (
+    tester,
+  ) async {
+    tester.view
+      ..physicalSize = const Size(390, 844)
+      ..devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final page = await open(
+      tester,
+      _working(),
+      entities: legalEntities([
+        {
+          'company_links': [
+            {'id': 1, 'company_id': 1, 'company_name': 'First Trading', 'link_state': 'verified'},
+            {'id': 2, 'company_id': 2, 'company_name': 'Second Trading', 'link_state': 'verified'},
+          ],
+        },
+      ]),
+    );
+
+    Finder holds(String words) =>
+        find.ancestor(of: find.textContaining(words), matching: find.byType(ScopePick));
+    for (final pick in ['Value added tax', 'This entity’s own country', 'First Trading']) {
+      final at = tester.getRect(holds(pick));
+      expect(at.left, greaterThanOrEqualTo(0), reason: pick);
+      expect(at.right, lessThanOrEqualTo(390), reason: pick);
+    }
+    await press(tester, holds('First Trading'));
+    await press(tester, find.textContaining('Second Trading').last);
+    final asked = page.asked.lastWhere((one) => one.path.endsWith('/tax-working'));
+    expect(asked.query, containsPair('company_id', '2'));
   });
 
   testWidgets('one that cannot be worked out says why, and the kept ones open', (tester) async {

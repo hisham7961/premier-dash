@@ -13,10 +13,10 @@ import '../../../../models/papers.dart';
 import '../../../../state/app_state.dart';
 import '../../../kit/kit.dart';
 import '../../../widgets/primitives.dart' show ProseText, isolated;
-import '../../../widgets/states.dart';
 import '../../legal/compliance_pieces.dart';
 import '../../legal/legal_links.dart';
 import '../enterprise_page.dart';
+import '../record_of.dart';
 import 'match_parts.dart';
 import 'match_screen.dart' show PartTile;
 
@@ -32,14 +32,14 @@ class ThingScreen extends StatelessWidget {
     page: 'enterprise.thing',
     auth: auth,
     filters: filters,
+    hasSides: true,
     regions: (context, subject) {
       final things = ThingsRepository(subject.desk);
 
       return [
-        AsyncSection<Json>(
-          key: ValueKey('${subject.desk}$thing'),
-          rows: 6,
-          panel: true,
+        RecordSection<Json>(
+          subject,
+          record: thing,
           load: () => things.thing(thing),
           builder: (context, told) => _Thing(
             told,
@@ -83,9 +83,11 @@ class _ThingState extends State<_Thing> {
     final parts = rowsOf(thing['parts']);
     final questions = rowsOf(thing['questions']);
     final changes = rowsOf(thing['changes']);
-    final mayDecide = thing['joined_into'] == null && parts.every((one) => one['hidden'] != true);
+    // One that went into another holds no records any more: the other one has them, and the way there is what is left.
+    final hasGone = thing['joined_into'] != null;
+    final mayDecide = !hasGone && parts.every((one) => one['hidden'] != true);
     final maySplit = mayDecide && parts.length > 1;
-    final into = thing['joined_into'] == null
+    final into = !hasGone
         ? null
         : widget.opens('/enterprise/things/${thing['joined_into']}?entity=${widget.entity}');
 
@@ -95,11 +97,13 @@ class _ThingState extends State<_Thing> {
 
     Widget lead(Cuts? grip) => Tile(
       rank: Rank.lead,
-      title: t('parts'),
-      beside: Builder(
-        builder: (context) =>
-            Digits(Decimal.tryParse(parts.length), style: FigureSize.high.style(context)),
-      ),
+      title: hasGone ? null : t('parts'),
+      beside: hasGone
+          ? null
+          : Builder(
+              builder: (context) =>
+                  Digits(Decimal.tryParse(parts.length), style: FigureSize.high.style(context)),
+            ),
       grip: grip,
       child: Builder(
         builder: (context) => Column(
@@ -125,13 +129,7 @@ class _ThingState extends State<_Thing> {
                 ),
               ],
             ),
-            if (thing['joined_into'] != null) ProseText(t('joinedInto')),
-            if (into != null)
-              Align(
-                alignment: AlignmentDirectional.centerStart,
-                child: WordLink.on(t('openThat'), onPressed: into),
-              ),
-            if (thing['joined_into'] == null && !mayDecide) ProseText(t('mayNotDecide')),
+            if (!hasGone && !mayDecide) ProseText(t('mayNotDecide')),
             for (final (at, part) in parts.indexed)
               Strand(
                 isLast: at == parts.length - 1,
@@ -189,7 +187,20 @@ class _ThingState extends State<_Thing> {
       grip: grip,
     );
     // What is still asked of it comes first, and is answered here.
-    Widget next(Cuts? grip) => asked == null
+    Widget next(Cuts? grip) => hasGone
+        ? Tile(
+            rank: into == null ? Rank.usual : Rank.signal,
+            grip: grip,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: Space.three,
+              children: [
+                BesideGrip(grip, child: Headline(t('joinedInto'))),
+                if (into != null) Act(t('openThat'), onPressed: into, kind: ActKind.main),
+              ],
+            ),
+          )
+        : asked == null
         ? decisions(grip)
         : QuestionInHand(
             asked,
@@ -199,36 +210,34 @@ class _ThingState extends State<_Thing> {
             said: saidBy(strings, thing['name']),
           );
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: Space.two,
-      children: [
-        if (Gripping.isFor(context))
-          Gripping(above: lead, below: next)
-        else ...[
-          lead(null),
-          next(null),
-        ],
-        if (questions.length > 1)
-          RowPanel(
-            title: t('stillAsked'),
-            children: [
-              for (final one in questions.skip(1))
-                EntryRow(
-                  name: isolated(partName(strings, rowsOf(one['theirs']).firstOrNull ?? const {})),
-                  about: together(strings, [
-                    saidBy(strings, mapOf(one['sureness'])['title']) ?? '',
-                    saidBy(strings, mapOf(one['rule'])['title']) ?? '',
-                  ]),
-                  figure: one['worth'] == null ? null : Figure(Metric.from(one['worth'])),
-                  goesOn: true,
-                  onTap: open(one),
-                ),
-            ],
-          ),
-        if (asked != null) decisions(null),
-      ],
-    );
+    final rest = [
+      if (questions.length > 1)
+        RowPanel(
+          title: t('stillAsked'),
+          children: [
+            for (final one in questions.skip(1))
+              EntryRow(
+                name: isolated(partName(strings, rowsOf(one['theirs']).firstOrNull ?? const {})),
+                about: together(strings, [
+                  saidBy(strings, mapOf(one['sureness'])['title']) ?? '',
+                  saidBy(strings, mapOf(one['rule'])['title']) ?? '',
+                ]),
+                figure: one['worth'] == null ? null : Figure(Metric.from(one['worth'])),
+                goesOn: true,
+                onTap: open(one),
+              ),
+          ],
+        ),
+      if (hasGone ? changes.isNotEmpty : asked != null) decisions(null),
+    ];
+
+    return Gripping.isFor(context)
+        ? Gripping(above: lead, below: next, beneath: rest)
+        : Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: Space.two,
+            children: [lead(null), next(null), ...rest],
+          );
   }
 }
 

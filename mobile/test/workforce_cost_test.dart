@@ -201,6 +201,11 @@ void main() {
     // Who has it stands in the line under the name of the task.
     expect(screen.says('Not given to anybody'), isTrue);
     expect(screen.says('The budget of the employee has no room left for it.'), isTrue);
+    expect(
+      screen.lines.any((line) => RegExp(r'since 18 Mar(ch)?( 2027)?, \d\d:\d\d').hasMatch(line)),
+      isTrue,
+      reason: 'what has waited longest says its hour',
+    );
   });
 
   testWidgets(
@@ -376,6 +381,11 @@ void main() {
       'seconds': {'run': 900},
       'at_once': 3,
     });
+    // Whoever may be paid goes on being paid: nothing is taken from them by changing the amount.
+    expect(said['paid_sources'], [
+      for (final one in mapOf(standing)['paid_sources'] as List) mapOf(one)['key'],
+    ]);
+    expect(said['paid_sources'], isNotEmpty);
     expect(said['because'], isNull);
   });
 

@@ -87,7 +87,10 @@ class _Compared extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: Space.two,
       children: [
-        if (books.isEmpty) ...[NoBooks(desk), Tile(child: _LedgerLink(desk))],
+        if (books.isEmpty) ...[
+          NoBooks(desk, 'legal.taxWork.compare.lead'),
+          Tile(child: _LedgerLink(desk)),
+        ],
         // One set of books after another, each in its own money. Nothing is added across them.
         for (final (index, book) in books.indexed)
           Sides(_book(context, book, rank: index == 0 ? Rank.lead : Rank.usual)),

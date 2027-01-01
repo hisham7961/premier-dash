@@ -17,6 +17,114 @@
       "phonepart:InvoiceLines": "One row that says settled or not; its sentence and its numbers two by two open under it, and it opens itself where somebody has to read the lines again"
     }
   },
+  "phone:AlertRulesScreen": {
+    "rethought": {
+      "by": "mc0",
+      "on": "2027-01-01",
+      "question": "What does the house tell me of, by which way, and what have I switched off?",
+      "leads": "How many alerts are on, on black, over a line out to each way: whole into the app, broken off where nothing is connected",
+      "why": "Forty-odd switches under each other became five matters with a lamp for each alert, and a matter opens to its switches; one that is switched off is named in the closed row. The ways stood last and lead now, with their reasons and the quiet hours folded under them. What an alert is limited to is the press that changes it, where a fact and a button stood before. What cannot be switched off is one row with its reason. Drawn in both languages and grounds, with the sheet of a limit and a refused switch, at 360 with large letters and on a tablet; a saved switch was not drawn, for the invented house takes no writes here."
+    },
+    "seen": {
+      "by": "mc0",
+      "on": "2027-01-01"
+    },
+    "with": {
+      "phonesheet:Alert.build": {
+        "words": "The limits of one alert, empty for every case, opened by the press that says what the limit is",
+        "looked": "the amount of a large order was opened in Arabic on dark"
+      },
+      "phonetabs:AlertRulesScreen.build": {
+        "words": "Five matters that open to their switches, in place of one long card",
+        "looked": "sales, money and stock was opened in both languages"
+      }
+    }
+  },
+  "phone:ComparisonScreen": {
+    "rethought": {
+      "by": "mc0",
+      "on": "2027-01-01",
+      "question": "Do the figures here agree with Odoo?",
+      "leads": "How many comparisons disagree, and the two sides as two streams into one ring that says it",
+      "why": "Two stacked cards, a caution and two outlined buttons stood before the first figure that differs. Now the count leads over both sides running into one ring: dotted and hatched until somebody has compared, whole where they agree, coral where not. Each figure is a row with its periods as marks, the first that differs stands open with what each side said, and running and exporting lie under the thumb. The days compared and the reads are one line that opens."
+    },
+    "seen": {
+      "by": "mc0",
+      "on": "2027-01-01"
+    },
+    "with": {
+      "phonesheet:run": "The question before a comparison names the account under its title and says that it only reads.",
+      "phonetabs:ComparisonScreen.build": "One answer holds the page; a pull asks for it again, and while a comparison is under way it is asked for every five seconds as before.",
+      "phonetabs:ComparisonScreen.Column": "The choice of account and of company is one line of picks over the lead, there only where there are several, each opening a sheet.",
+      "phonetabs:ComparisonScreen.Scaffold": "One answer holds the page; a pull asks for it again, and while a comparison is under way it is asked for every five seconds as before.",
+      "phonepart:LeadOfBooks": {
+        "words": "The black piece of the page: what is known in words or as a count, over Odoo and Premier running into one ring; the choice of account and company stands over it as one line of picks.",
+        "looked": "mc0 drew it never compared and with differences; that both agree was not drawn"
+      }
+    }
+  },
+  "phone:DataQualityScreen": {
+    "rethought": {
+      "by": "mc0",
+      "on": "2027-01-01",
+      "question": "What is wrong in the data, which figures does it spoil, and what do I do about it?",
+      "leads": "How many conditions are confirmed, on black, over the figures they spoil with a stone for each cause; the gravest grips in under it with what to do",
+      "why": "One card for each of forty findings became seven rows: what one cause did thirty-two times is one row that says of how many, and each opens under it. The four groups left the sheet of filters and are heaps of beads that are pressed; the grade is said once over its rows. Checks run, whose data and as of when are one piece at the end with the press that runs them again. Nothing confirmed, a failed read and a refused one are held by tests and were not drawn."
+    },
+    "seen": {
+      "by": "mc0",
+      "on": "2027-01-01"
+    },
+    "with": {
+      "phonepart:SpoiltFigures": {
+        "words": "A figure the faults spoil is a name over one stone for each cause, as grave as it is coloured and open where it is low; the press leaves what spoils it in the list under it, and the others step back",
+        "looked": "drawn on the page, and the third figure pressed in Arabic"
+      },
+      "phonepart:FoundHeaps": {
+        "words": "The four states of the findings stand beside each other as heaps of beads in the colour of their grade, rings where nothing could be known; pressing one reads it below, and the sheet of filters went for it",
+        "looked": "drawn on the page, and the unknown ones pressed in both languages"
+      }
+    }
+  },
+  "phone:ErrorsScreen": {
+    "rethought": {
+      "by": "mc0",
+      "on": "2027-01-01",
+      "question": "What is broken now, since when, and did anything I took for fixed come back?",
+      "leads": "The number of open faults over a rope for each from the day it was first seen to the last, coral where several people met it; what came back grips in on lime",
+      "why": "Eleven chips in two heaps stood before the first fault. They are two picks over the list; the faults are drawn over their days, each row opens for its people, its place in the code and its acts, and what came back is asked for by the name the server gives it, which the app had never read."
+    },
+    "seen": {
+      "by": "mc0",
+      "on": "2027-01-01"
+    },
+    "with": {
+      "phonesheet:errors.moves.ignored": "A sheet from below in place of a dialog: it names the fault, and its press waits for a reason",
+      "phoneform:errors_screen": "One reason of up to two thousand letters, what is left of them counted near the end",
+      "phonepart:LegalWorkHealth": "Left as it was, at the end of the page and beside the faults on a tablet"
+    }
+  },
+  "phone:FilesSetAsideScreen": {
+    "rethought": {
+      "by": "mc0",
+      "on": "2027-01-01",
+      "question": "Does a file wait for my decision, and does anything look at the files at all?",
+      "leads": "Whether a scanner looks, in large words over the files as they run through its ring, with those it found fallen out under it; the file that waits longest on this page grips in on lime",
+      "why": "The file to be decided was a row with a menu of dots. It is asked about by itself with its two answers on it, and is no row beneath; the others fold, each with what is known of it; the scanner became a drawing whose ring is broken where nothing looks."
+    },
+    "seen": {
+      "by": "mc0",
+      "on": "2027-01-01"
+    },
+    "with": {
+      "phonesheet:FilesSetAsideScreen._decide": "Names what was found under its title, the file and its fingerprint over the reason",
+      "phonetabs:FilesSetAsideScreen.build": "No parts: the findings that are left stand in one piece under the two",
+      "phonepart:FileSieve": {
+        "words": "Beads of files through a ring: teal beyond it where it answers, none where it is silent, a broken ring where there is none",
+        "looked": "drawn with the scanner off and, from an answer by hand, answering; silent was only written"
+      }
+    }
+  },
   "phone:OdooAccountsScreen": {
     "rethought": {
       "by": "mc0",
@@ -69,6 +177,37 @@
         "words": "A lamp for each permission of an area, the lit ones first",
         "looked": "mc0 saw it on the black piece in both languages, for an accountant and the owner"
       }
+    }
+  },
+  "phone:RecoveriesScreen": {
+    "rethought": {
+      "by": "mc0",
+      "on": "2027-01-01",
+      "question": "Who is locked out and waits, and can I let somebody back in?",
+      "leads": "Whoever waits, by name, over the hours of their recovery from its opening to its end, with a notch where a link begins to work and a bead where now is",
+      "why": "The reader's own missing step and a paragraph led, and the person was a row of four lines. The person leads and is no row beneath; the step of the reader, or the act that opens a recovery, grips into them in place of a button that floated; the waiting times became two lines with the act that changes them."
+    },
+    "seen": {
+      "by": "mc0",
+      "on": "2027-01-01"
+    },
+    "with": {
+      "phonesheet:RecoveriesScreen._open": "Whose account, how they were checked and why; the password is folded with its usual answer, and that everybody is signed out stands beside the press",
+      "phonesheet:recovery.terms.change": "Two numbers of minutes, each with the least it may be, opened from the piece that says them",
+      "phonetabs:RecoveriesScreen.build": "No parts: one list, beside whoever leads on a tablet"
+    }
+  },
+  "phone:RecoveryScreen": {
+    "rethought": {
+      "by": "mc0",
+      "on": "2027-01-01",
+      "question": "What does this recovery wait for, and is it for me to answer?",
+      "leads": "The person and the state over the hours of the recovery; what it waits for grips in, on lime where this reader can take the step",
+      "why": "The answer floated at the foot, far from what it rests on. How the person was checked, by what and why now stands directly over Agree, in one piece with it; opened, works from and agree by became the drawing; the call to be made is an amber piece of its own, and where nothing can be done the sentence moves into the black piece."
+    },
+    "seen": {
+      "by": "mc0",
+      "on": "2027-01-01"
     }
   },
   "phone:SetPasswordScreen": {
@@ -143,6 +282,58 @@
       }
     }
   },
+  "phone:_BrandSheet": {
+    "rethought": {
+      "by": "mc0",
+      "on": "2027-01-01",
+      "why": "It opens on the brand as its row will read, filling with the name and the colour while one writes. The order is folded and says where the brand stands, and a name that is refused stays in the sheet with what was written.",
+      "question": "How will this brand stand among the others?",
+      "leads": "Its own row, filling while one writes"
+    },
+    "seen": {
+      "by": "mc0",
+      "on": "2027-01-01"
+    }
+  },
+  "phone:_RuleSheet": {
+    "rethought": {
+      "by": "mc0",
+      "on": "2027-01-01",
+      "why": "Three kinds of rule with their line each, and the field under them takes the name of the kind, so that both read as the rule they make. What follows with the next synchronisation is said over the buttons.",
+      "question": "By what are its products recognised?",
+      "leads": "What is looked at: the SKU, the category or the name"
+    },
+    "seen": {
+      "by": "mc0",
+      "on": "2027-01-01"
+    }
+  },
+  "phone:screens/BrandsScreen": {
+    "rethought": {
+      "by": "mc0",
+      "on": "2027-01-01",
+      "question": "Which of what I sell still belongs to no brand?",
+      "leads": "The number of products without a brand, over every product as a dot in the colour of its brand",
+      "why": "The grey line that counted the products without a brand now leads, and under it every product is a dot: open where it has no brand, then brand by brand in its own colour, and a finger reads out whose a dot is. The cards became one list, each row with what brings its products in and its count; rules and the four acts open under the name, and the menu of three dots is gone. What the page is for stands once at the foot."
+    },
+    "seen": {
+      "by": "mc0",
+      "on": "2027-01-01"
+    }
+  },
+  "phoneform:brands_screen": {
+    "rethought": {
+      "by": "mc0",
+      "on": "2027-01-01",
+      "why": "Name, Arabic name and colour in sight, the order folded; what is missing or out of range is said at its field before anything is sent.",
+      "question": "What decides how a brand reads everywhere?",
+      "leads": "The name, then the one in Arabic, then the colour"
+    },
+    "seen": {
+      "by": "mc0",
+      "on": "2027-01-01"
+    }
+  },
   "phoneform:user_form_screen": {
     "rethought": {
       "by": "mc0",
@@ -156,6 +347,117 @@
       "on": "2027-01-01"
     }
   },
+  "phonepart:Lamps": {
+    "rethought": {
+      "by": "mc0",
+      "on": "2027-01-01",
+      "why": "One small lamp for each of what is counted, the lit ones first, in the hue of what they are; it stands under a name where a count of so many out of so many stood in words."
+    },
+    "seen": {
+      "by": "mc0",
+      "on": "2027-01-01"
+    }
+  },
+  "phonepart:PlaceKey": {
+    "rethought": {
+      "by": "mc0",
+      "on": "2027-01-01",
+      "why": "A place of the bar or the rail: its sign over its name, and the one the reader is at lies on lime instead of having another colour of ink."
+    },
+    "seen": {
+      "by": "mc0",
+      "on": "2027-01-01"
+    }
+  },
+  "phonepart:RecoveryHours": {
+    "rethought": {
+      "by": "mc0",
+      "on": "2027-01-01",
+      "why": "Opened, works from and the end were three facts among ten; the distance between them and now is what somebody who waits wants to see"
+    },
+    "seen": {
+      "by": "mc0",
+      "on": "2027-01-01"
+    }
+  },
+  "phonepart:WhoseMark": {
+    "rethought": {
+      "by": "mc0",
+      "on": "2027-01-01",
+      "why": "The first letter of a company, and now of a brand as well, on its own colour with the ink that is read best on it; several together carry layers."
+    },
+    "seen": {
+      "by": "mc0",
+      "on": "2027-01-01"
+    }
+  },
+  "phonesheet:BrandsScreen._addRule": {
+    "rethought": {
+      "by": "mc0",
+      "on": "2027-01-01",
+      "why": "Opened from the brand it is for, whose name stands under the title; a rule the server refuses is told inside it and can be put right there.",
+      "question": "Which products shall belong to this brand?",
+      "leads": "The three kinds of rule, the first one taken"
+    },
+    "seen": {
+      "by": "mc0",
+      "on": "2027-01-01"
+    }
+  },
+  "phonesheet:BrandsScreen._create": {
+    "rethought": {
+      "by": "mc0",
+      "on": "2027-01-01"
+    },
+    "seen": {
+      "by": "mc0",
+      "on": "2027-01-01"
+    },
+    "joined": {
+      "into": "phonesheet:BrandsScreen._write",
+      "why": "Making a brand and changing one ask the same four things, so one sheet does both: it opens empty for a new brand and with what is kept for one that is there."
+    }
+  },
+  "phonesheet:BrandsScreen._edit": {
+    "rethought": {
+      "by": "mc0",
+      "on": "2027-01-01"
+    },
+    "seen": {
+      "by": "mc0",
+      "on": "2027-01-01"
+    },
+    "joined": {
+      "into": "phonesheet:BrandsScreen._write",
+      "why": "The sheet that changes a brand is the one that makes it, filled with what is kept and named after the brand it changes."
+    }
+  },
+  "phonesheet:BrandsScreen._write": {
+    "rethought": {
+      "by": "mc0",
+      "on": "2027-01-01",
+      "why": "One sheet for a new brand and for a change of one; it was closed before the server had answered and lost what was written, and now it stays until the brand is kept.",
+      "question": "What is the brand called, and by which colour is it known?",
+      "leads": "The brand itself on black, its letter and its dots in the colour just chosen"
+    },
+    "seen": {
+      "by": "mc0",
+      "on": "2027-01-01"
+    }
+  },
+  "phonesheet:app.cancel": {
+    "rethought": {
+      "by": "mc0",
+      "on": "2027-01-01",
+      "why": "Every question before something ends is one sheet now: what ends stands in the title, whose it is under it, what follows in a sentence, and the act in red ink over a quiet way back.",
+      "question": "Shall this really end?",
+      "leads": "The name of what ends, under what is about to happen to it"
+    },
+    "seen": {
+      "by": "mc0",
+      "on": "2027-01-01"
+    }
+  },
   "phonesheet:users.roleLabel": {
     "rethought": {
       "by": "mc0",
@@ -163,6 +465,19 @@
       "question": "As what will this person work?",
       "leads": "The roles one under another, the one that holds now marked",
       "why": "The dropdown of the form became a sheet under the thumb: every role is a whole row, it names whom it is for, and a press takes the role and closes it"
+    },
+    "seen": {
+      "by": "mc0",
+      "on": "2027-01-01"
+    }
+  },
+  "phonetabs:BrandsScreen.Scaffold": {
+    "rethought": {
+      "by": "mc0",
+      "on": "2027-01-01",
+      "why": "Lead and rows come out of one answer and are asked for together, by a pull and after every act; the act at the foot waits until it is known whether there is a brand, so that it never stands twice.",
+      "question": "Is what stands here still so?",
+      "leads": "The whole page, which a pull asks for again"
     },
     "seen": {
       "by": "mc0",
