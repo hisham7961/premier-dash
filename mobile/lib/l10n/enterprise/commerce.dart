@@ -90,7 +90,7 @@ const Map<String, String> commerceAr = {
   'enterprise.commerce.none': 'لم يُذكر شيء عن الأسعار بعد.',
   'enterprise.commerce.noneMeans':
       'حتى دون أدنى سعر يجد التدقيق ما يباع بأقل من تكلفته، ويسأل عن كل سعر مختلف.',
-  'enterprise.commerce.upTo': 'حتى {percent}%',
+  'enterprise.commerce.upTo': 'حتى \u2066{percent}%\u2069',
   'enterprise.commerce.notBelow': 'لا يقل عن',
   'enterprise.commerce.untilDay': 'حتى {day}',
   'enterprise.commerce.proposedBy': 'اقترحه {name}، {day}',
