@@ -127,3 +127,12 @@ Fifty-four parts, dialogs and drawings were looked at by somebody who had not bu
 - `ChoiceRow(isOfSeveral: true)` says by its filled ring alone that it is chosen; the black ground is for the one of a sheet of choices.
 - To see a page of the app with a file in hand: a copy of `test/live_pages.dart` and `live_app.dart` of one's own, run by `phone.sh dp0 tests`, in which `FileSource.instance` hands over a file and a `POST …/look` goes to the server with curl (it keeps nothing). Answers by hand come from `SHOT_GIVE` there as well. Nothing of it is committed.
 - Whole with the reasons of this tree, nothing left: 52959847952, 52959906330, and of 52944939770 EntityFileScreen but for its page on a tablet and in large letters, which that walk did not open; it is asked for again.
+
+**The judge of the other papers** (1 January, early morning).
+
+- Opened page by page: both consolidated reports, the companies beside one another, the financial summary and the transfer pricing file in both languages; the open findings of the books (first sheets, both languages); in Arabic the filing, the requirements, dates and evidence of compliance, the adviser's pack and the package of a closing.
+- A statement in parts whose lines come to a total (`PaperTable::isInParts`, the consolidated reports) is one table under one head; its totals have a name over them, and it leads with what only the whole has, or else with its last total.
+- Rows after each other of which one sentence is all there is to say are named together over it. A remark longer than 48 letters stands under its row and makes no sheet lie. A figure keeps its place in a column of sentences. The currency the head names is not said again over the table.
+- `Figures::inSentence` keeps a mark of letters and digits whole (BNK1 was drawn 1BNK before an Arabic semicolon).
+- Not to be had in the invented world: a statement of own books (`legal/entities/1`, nothing to write for the days asked), so its paper was not seen again. The open findings are over a hundred sheets, as they were.
+- In the app: a form of the law with words typed in it, at 390 and at 360 with large letters, and the settings of the centre on a tablet. Not seen: the foot of those settings after something was changed in them, and `EntityFileScreen` once taken in.
