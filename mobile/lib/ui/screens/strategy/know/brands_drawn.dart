@@ -247,7 +247,14 @@ class FirstAsked extends StatelessWidget {
             ),
           if (line.isNotEmpty) ProseText(line, style: context.type.bodySmall),
           SaidLines(one['why']),
-          IsItSo(desk: desk, register: register, id: idOf(one['id']), isEven: true),
+          IsItSo(
+            desk: desk,
+            register: register,
+            id: idOf(one['id']),
+            isEven: true,
+            asksWhy: name == null,
+            name: register == 'assets' ? desk.words.nameOfAsset(one) : desk.words.named(one),
+          ),
           if (waiting.length > 1)
             Text(
               strings.plural('strategy.phone.know.moreWait', waiting.length - 1),
@@ -258,6 +265,16 @@ class FirstAsked extends StatelessWidget {
     );
   }
 }
+
+/// Why a record stands in its register, where the piece that asks for a yes does not say it: to whoever may not
+/// answer, and once it was answered.
+Widget whyOf(KnowDesk desk, String register, Json one) =>
+    one['state'] == 'proposed' && desk.words.mayDecide(register)
+    ? const SizedBox.shrink()
+    : Builder(
+        builder: (context) =>
+            SaidLines(one['why'], title: desk.strings('strategy.know.record.why')),
+      );
 
 /// A piece that leads with the one that answers it: gripping on a phone, side by side in a window.
 Widget leading(
@@ -408,6 +425,7 @@ class RoleLead extends StatelessWidget {
           ),
           if (inForce.isNotEmpty) CountryMarks(inForce, words: words),
           if (one['state'] != 'confirmed') ?stateMark(words, one),
+          whyOf(desk, 'brands', one),
           if (one['state'] != 'proposed') registerActs(desk, 'brands', one),
           if (grip != null) AboveGrip(grip),
         ]),
@@ -450,7 +468,8 @@ class PriceLead extends StatelessWidget {
                 style: context.type.bodySmall,
               ),
               ProseText(isolated(words.named(one) ?? ''), style: context.type.titleLarge),
-              if (one['state'] != 'proposed') ?stateMark(words, one),
+              // Whoever can answer it is asked on the piece under this one.
+              if (one['state'] != 'proposed' || !words.mayDecide('offers')) ?stateMark(words, one),
             ]),
           ),
           Text(t('asked'), style: context.type.titleSmall),
@@ -488,6 +507,7 @@ class PriceLead extends StatelessWidget {
                 ),
               ]),
             ),
+          whyOf(desk, 'offers', one),
           if (one['state'] != 'proposed') registerActs(desk, 'offers', one),
           if (grip != null) AboveGrip(grip),
         ]),

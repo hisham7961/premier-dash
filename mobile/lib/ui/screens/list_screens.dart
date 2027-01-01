@@ -787,6 +787,8 @@ class _OrdersScreenState extends State<OrdersScreen> {
             _dayOf(formats, order.dateOrder),
             if (order.deliveryStatus case 'partial' || 'pending' when isUsual || _lens.isOfAnyDay)
               amidLine(strings('orders.delivery.${order.deliveryStatus}')),
+            // Confirmed is the state without a word; one that is completed has its own.
+            if (order.state == 'done') amidLine(strings('orders.states.done')),
             ?companyRowWord(widget.filters, order.companyId),
           ]),
           state: !isUsual

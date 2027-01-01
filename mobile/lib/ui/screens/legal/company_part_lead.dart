@@ -165,6 +165,31 @@ class PartLead extends StatelessWidget {
     final held = _held(strings);
     if (held.isEmpty) return [Text(strings('legal.twin.partEmpty'), style: large)];
 
+    // One record alone is the answer itself: a count of one and a dot would say nothing of it.
+    final facts = [
+      for (final kind in records.forms.kindsIn(records.part))
+        for (final fact in records.read.facts)
+          if (fact['fact_key'] == kind['key'] && !_over.contains(fact['state'])) (fact, kind),
+    ];
+    if (facts case [(final fact, final kind)] when held.length == 1 && held.first.$2 == 1) {
+      final row = factRow(strings, fact, kind, today: records.today);
+      final under = [?row.standing?.label, ?row.about].where((words) => words.isNotEmpty);
+
+      return [
+        Headline(nameOf(strings, kind) ?? ''),
+        const SizedBox(height: Space.two),
+        Text(isolated(row.name), style: large),
+        if (under.isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.only(top: Space.one),
+            child: ProseText(
+              together(strings, amidLines(under)),
+              style: context.type.bodyMedium?.copyWith(color: context.shades.text2),
+            ),
+          ),
+      ];
+    }
+
     final formats = formatsOf(context);
 
     return [

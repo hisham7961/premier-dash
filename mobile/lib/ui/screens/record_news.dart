@@ -10,6 +10,8 @@
 /// themselves do not change: they are still `…states.<state>` out of the translations, said in full.
 library;
 
+import '../../l10n/strings.dart';
+import '../../models/metric.dart';
 import '../kit/mark.dart';
 
 /// A sales order. Confirmed and completed are what nearly every row says; a quotation is not an order yet, and
@@ -76,3 +78,7 @@ News billingNews(String? status) => switch (status) {
   'to invoice' => News.watch,
   _ => News.calm,
 };
+
+/// Why a figure of a record is not known or not for this reader, in words; null where the figure stands.
+String? whyUnknown(Strings strings, Metric metric) =>
+    metric.refusalText(strings.isArabic, strings.or, strings('metric.unavailable'));

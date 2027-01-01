@@ -942,31 +942,36 @@ class _ToBeSaid extends StatelessWidget {
     final signs = password.characters.toList();
 
     return ExcludeSemantics(
-      child: Directionality(
-        textDirection: TextDirection.ltr,
-        child: Wrap(
-          spacing: Space.two,
-          runSpacing: Space.two,
-          children: [
-            for (var at = 0; at < signs.length || at < least; at++)
-              Container(
-                constraints: const BoxConstraints(minWidth: 40, minHeight: 50),
-                padding: const EdgeInsets.symmetric(horizontal: Space.one),
-                decoration: BoxDecoration(
-                  color: at < signs.length ? context.hues.orchid.hue : null,
-                  borderRadius: BorderRadius.circular(Corner.small),
-                  border: at < signs.length ? null : Border.all(color: context.shades.text3),
-                ),
-                child: Center(
-                  widthFactor: 1,
-                  heightFactor: 1,
-                  child: Text(
-                    at < signs.length ? signs[at] : '',
-                    style: context.type.titleLarge?.copyWith(color: context.hues.orchid.on),
+      // Read from left to right like every password, and begun where the page begins.
+      child: Align(
+        alignment: AlignmentDirectional.centerStart,
+        heightFactor: 1,
+        child: Directionality(
+          textDirection: TextDirection.ltr,
+          child: Wrap(
+            spacing: Space.two,
+            runSpacing: Space.two,
+            children: [
+              for (var at = 0; at < signs.length || at < least; at++)
+                Container(
+                  constraints: const BoxConstraints(minWidth: 40, minHeight: 50),
+                  padding: const EdgeInsets.symmetric(horizontal: Space.one),
+                  decoration: BoxDecoration(
+                    color: at < signs.length ? context.hues.orchid.hue : null,
+                    borderRadius: BorderRadius.circular(Corner.small),
+                    border: at < signs.length ? null : Border.all(color: context.shades.text3),
+                  ),
+                  child: Center(
+                    widthFactor: 1,
+                    heightFactor: 1,
+                    child: Text(
+                      at < signs.length ? signs[at] : '',
+                      style: context.type.titleLarge?.copyWith(color: context.hues.orchid.on),
+                    ),
                   ),
                 ),
-              ),
-          ],
+            ],
+          ),
         ),
       ),
     );

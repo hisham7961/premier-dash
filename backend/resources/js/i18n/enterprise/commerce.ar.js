@@ -24,7 +24,7 @@ export default {
     asked: 'بانتظار موافقة شخص آخر.',
     none: 'لم يُذكر شيء عن الأسعار بعد.',
     noneMeans: 'حتى دون أدنى سعر يجد التدقيق ما يباع بأقل من تكلفته، ويسأل عن كل سعر مختلف.',
-    upTo: 'حتى {percent}%',
+    upTo: 'حتى \u2066{percent}%\u2069',
     notBelow: 'لا يقل عن',
     untilDay: 'حتى {day}',
     proposedBy: 'اقترحه {name}، {day}',

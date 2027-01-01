@@ -621,10 +621,14 @@ class ExclusionsScreen extends StatelessWidget {
     final ofProfile = barred.where((one) => one['from'] != 'research').toList();
     final toProfile = centerTap(context, '/strategy/knowledge', auth: auth, filters: filters);
 
+    // What is left out is left out of: the piece that adds one says it, to whoever may.
+    final about = may ? null : words('exclusions.subtitle');
+
     Widget lead(Cuts? grip) => Tile(
       rank: Rank.lead,
       grip: grip,
       title: words('exclusions.title'),
+      about: about,
       child: Builder(
         builder: (context) => PartsBelow(spacing: Space.four, [
           if (barred.isEmpty) LargeSentence(words('exclusions.none')),
@@ -640,6 +644,7 @@ class ExclusionsScreen extends StatelessWidget {
       rank: rank,
       grip: grip,
       title: words('exclusions.ofTheProfile'),
+      about: rank == Rank.lead ? about : null,
       child: Builder(
         builder: (context) => PartsBelow(spacing: Space.three, [
           for (final one in ofProfile)

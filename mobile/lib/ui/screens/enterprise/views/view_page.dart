@@ -123,7 +123,12 @@ class ViewPage extends StatelessWidget {
         if (!hasNothing || !block.holdsNothing) block,
     ];
 
-    final opening = hasNothing ? null : openingOf(told);
+    final opening = hasNothing
+        ? null
+        : openingOf(
+            told,
+            mayOpen: (link) => opensAt(context, link, auth: auth, filters: filters) != null,
+          );
 
     return ViewScope(
       auth: auth,

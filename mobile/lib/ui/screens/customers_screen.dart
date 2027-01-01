@@ -23,6 +23,7 @@ import '../../core/formats.dart';
 import '../../l10n/strings.dart';
 import '../../models/json.dart';
 import '../../models/metric.dart';
+import '../../models/papers.dart' show amidLine;
 import '../../models/records.dart' hide Page;
 import '../../models/segmentation.dart';
 import '../../models/ask_about.dart';
@@ -38,6 +39,7 @@ import 'ask_sheet.dart';
 import 'filter_sheet.dart';
 import 'list_screens.dart';
 import 'record_detail_screens.dart';
+import 'record_news.dart';
 
 class CustomersScreen extends StatefulWidget {
   const CustomersScreen({super.key, required this.auth, required this.filters});
@@ -108,7 +110,17 @@ class _CustomersScreenState extends State<CustomersScreen> {
       child: Scaffold(
         appBar: HeadBar(
           title: ScreenTitle(strings('customers.title')),
-          actions: [if (_view == 'list') FilterButton(filters: widget.filters)],
+          actions: [
+            if (_view == 'list')
+              FilterButton(filters: widget.filters)
+            else
+              // Whatever came of the segments, nothing at all among it, the list is one press away.
+              IconButton(
+                icon: const Icon(Signs.people),
+                tooltip: strings('segments.viewList'),
+                onPressed: () => setState(() => _view = 'list'),
+              ),
+          ],
         ),
         body: _view == 'segments' ? _segmentsView(context) : _listView(context),
       ),
@@ -355,6 +367,8 @@ class _CustomersScreenState extends State<CustomersScreen> {
       note: _customerView == 'all' ? null : strings('customers.viewNote.$_customerView'),
       order: strings(_byBalance ? 'customers.byBalance' : 'customers.byRevenue'),
       lead: _lead,
+      // The way to the segments stands in it, for a view without anybody as well.
+      leadStands: true,
       fetch: (page) => widget.auth.records.customers({
         'page': page,
         'per_page': 25,
@@ -395,6 +409,9 @@ class _CustomersScreenState extends State<CustomersScreen> {
                     ),
                   },
                 )
+              // Nothing owed has no word; what nobody can say has one, or the two would read alike.
+              : canSeeBalances && !_byBalance && !other.isAvailable
+              ? '${strings('customers.openBalance')}: ${amidLine(strings('metric.unavailable'))}'
               : null,
           goesOn: true,
           onTap: () => _openCustomer(customer),
@@ -585,6 +602,7 @@ class CustomerDetailScreen extends StatelessWidget {
                       children: [owed(null), late == null ? ordered(null) : overdue(null)],
                     ),
                   if (balance.isAvailable && late != null) ordered(null),
+                  if (!balance.isAvailable) _NotKnown(balance: balance, ages: ages),
                   Aside(
                     RowPanel(
                       foot: Text(
@@ -597,7 +615,12 @@ class CustomerDetailScreen extends StatelessWidget {
                           ('customers.periodInvoiced', window['invoiced']),
                           ('customers.periodCollected', window['collected']),
                         ])
-                          EntryRow(name: strings(name), figure: Figure(Metric.from(answer))),
+                          if (Metric.from(answer) case final Metric metric)
+                            EntryRow(
+                              name: strings(name),
+                              about: whyUnknown(strings, metric),
+                              figure: Figure(metric),
+                            ),
                       ],
                     ),
                   ),
@@ -617,6 +640,34 @@ class CustomerDetailScreen extends StatelessWidget {
             );
           },
         ),
+      ),
+    );
+  }
+}
+
+/// What is owed where the whole of it is not known, or not for this reader: why, and the ages that are known.
+class _NotKnown extends StatelessWidget {
+  const _NotKnown({required this.balance, required this.ages});
+
+  final Metric balance;
+  final List<(String, Metric)> ages;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+
+    return Tile(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: Space.two,
+        children: [
+          EntryRow(
+            name: strings('customers.openBalance'),
+            about: whyUnknown(strings, balance),
+            figure: Figure(balance, style: EntryRow.figureStyle(context)),
+          ),
+          if (ages.isNotEmpty) _AgeParts(ages: ages),
+        ],
       ),
     );
   }
@@ -781,6 +832,11 @@ class _Ordered extends StatelessWidget {
                 Metric.from(lifetime['revenue']),
                 size: leads ? FigureSize.lead : FigureSize.high,
               ),
+              if (whyUnknown(strings, Metric.from(lifetime['revenue'])) case final why?)
+                ProseText(
+                  why,
+                  style: context.type.bodySmall?.copyWith(color: context.shades.text2),
+                ),
               if (from != null && to.isAfter(from))
                 LifeLine(
                   from: from,
