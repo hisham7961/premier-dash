@@ -1,4 +1,39 @@
 {
+  "phone:BrandScoreScreen": {
+    "rethought": {
+      "by": "ms2",
+      "on": "2027-01-01",
+      "question": "How do we stand on the web, out of a hundred, and what keeps it there?",
+      "leads": "The score beside the rose of its six parts; where none can be worked out now, the last one with its day over the days it was worked out on",
+      "why": "The score, the sentence of the last one and the link to the evidence were three pieces and are one; what stops visitors, which stood small inside it, grips in on lime, or the lowest part does; six blocks of Value and Weight became rows, the unknown ones together under the reason they share; a change of days keeps the page."
+    },
+    "seen": {
+      "by": "ms2",
+      "on": "2027-01-01"
+    },
+    "with": {
+      "phonepart:ScoreDays": {
+        "words": "Thirty days, ninety or a year, standing where the days are drawn and not in a place of its own",
+        "looked": "the test presses 30 days and sees what is asked"
+      },
+      "phonepart:ScoreLead": {
+        "words": "The figure with its petals; a petal is read by the finger, or a day takes the place of the last score",
+        "looked": "seen with six parts unknown and with one unknown, the test holds a day"
+      },
+      "phonepart:HoldsItBack": {
+        "words": "What stops everybody from coming, or the lowest part with its basis, with the way to where it was read",
+        "looked": "seen in both shapes in pictures"
+      },
+      "phonepart:ScoreParts": {
+        "words": "A part in the hue of its petal with basis, weight and places; hatched lanes as long as the weight for what nobody knows",
+        "looked": "seen with five known parts and with none"
+      },
+      "phonepart:ScoreCourse": {
+        "words": "How it moved, the days of one line, and four days by themselves with a mark where the method or the knowledge changed",
+        "looked": "seen on phone and tablet, the tests hold both marks"
+      }
+    }
+  },
   "phone:ChannelScreen": {
     "rethought": {
       "by": "ms2",
