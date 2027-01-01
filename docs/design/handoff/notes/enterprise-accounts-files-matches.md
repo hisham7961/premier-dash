@@ -13,4 +13,4 @@ Read to their end beside the release before (1 January): `enterprise.account`, `
 - Settled: a figure of the view that is told by a drawing alone goes along as `also` (`lib/enterprise/drawings.js`): what it was before, how far it moved and what is said of it stand under the picture (`partNotes` of `OpeningDrawing`).
 - Settled: figures that are all nought say what they were before where that was not nought as well, lead to their rows, and say "None of this" alone only where every one of them is known; else `noughtKnown`.
 - Settled: `isApart` in `OPENINGS` where the second figure of a currency is in no sum of the first: two bars, and no band inside the first.
-- Left: the small course a figure came with is drawn for the figure that leads and for blocks beside it, not in the strip (`FactStrip`) nor where the lead has another drawing; the release before drew it at every figure of marketing.
+- Settled: a figure told in small (the strip, or beside the figure that leads) keeps the course it came with (`Tiny` in `FactStrip` and `ViewOpening`). Left: the figure that leads shows its own only where nothing else is drawn from it.

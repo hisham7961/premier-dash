@@ -125,3 +125,25 @@ test('what is missing below the least that has to be there is no part of what ma
     assert.deepEqual(await drawn('treasury.position'), [2, 0]);
     assert.deepEqual(await drawn('a.view'), [0, 2]);
 });
+
+test('a figure of the strip keeps the course it came with, by its name', async () => {
+    const Strip = await part('./opening/FactStrip.vue');
+    const fact = (label, course, hasCourse) => ({ key: label, label, value: count('5'), note: null, before: null, moved: null, link: null, course, hasCourse });
+    const page = await show(Strip, { facts: [fact('Clicks', ['1', '2', '5'], true), fact('Orders', [], false)] });
+    const named = page.all('svg').map((one) => one.props['aria-label']).filter(Boolean);
+    page.close();
+
+    assert.equal(named.length, 1);
+    assert.match(named[0].replace(/[\u2060\u2066-\u2069]/g, ''), /Clicks: how it went lately/);
+});
+
+test('a figure told in small beside the one that leads keeps its course too', async () => {
+    const Opening = await part('./opening/ViewOpening.vue');
+    const steps = { key: 'left', kind: 'steps', title: say('What is left'), says: null, from: { title: say('Sold'), value: money('100', 'KWD') }, steps: [{ key: 'goods', title: say('Goods'), value: money('-50', 'KWD') }, { key: 'fees', title: say('Fees'), value: money('-10', 'KWD') }], to: { title: say('After'), value: money('40', 'KWD') } };
+    const given = figures([tile('after', money('40', 'KWD')), tile('refused', count('0'), { course: ['1', '2', '0'] })]);
+    const page = await show(Opening, { opening: composed([given, steps], 'a.view').opening });
+    const named = page.all('svg').map((one) => one.props['aria-label']).filter((one) => /how it went lately/.test(one ?? ''));
+    page.close();
+
+    assert.equal(named.length, 1);
+});
