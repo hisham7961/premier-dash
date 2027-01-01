@@ -215,3 +215,42 @@ test('an address of the compliance center is kept as its path, and another one g
     assert.equal(lawPath(' /legal/cases/3 '), '/legal/cases/3');
     assert.equal(lawPath('https://elsewhere.example.test/x'), 'https://elsewhere.example.test/x');
 });
+
+test('a channel that was read before and is not now says why not beside what it published, in the list and when it is opened', async () => {
+    const shut = { key: 'x', text: 'It did not answer at the last look.', text_ar: 'لم تستجب في آخر محاولة.' };
+    const list = changed('presence-channels', (all) => { all.find(({ id }) => id === 2).why_not_read = shut; });
+    const one = changed('presence-channels-one', (channel) => { channel.why_not_read = shut; });
+    const answers = { '/presence/channels': list, '/presence/channels/2': one };
+
+    for (const path of ['channels', 'channels?channel=2']) has((await open(path, { answers })).text(), ['It did not answer at the last look.', 'a week']);
+});
+
+test('a reaction beside that of a competitor says on how many posts each was shown', async () => {
+    const text = (await open('channels?channel=2')).text();
+    has(text.slice(text.indexOf('Beside')), ['410 (5 of 5)', '210 (5 of 6)']);
+});
+
+test('a page whose language is not known does not take that of its neighbours', async () => {
+    const text = (await open('presence/1')).text();
+    const pages = text.slice(text.indexOf('Its pages'));
+    assert.match(pages, /Rules and conditions\s+English/);
+    assert.doesNotMatch(pages, /Article\s+English/);
+});
+
+test('that nothing waits is said of everything, and not of what a filter or a later page leaves', async () => {
+    const settled = changed('presence-mentions', (all) => { for (const one of all) one.state = { value: 'looked_at', label: { key: 'x', text: 'Dealt with', text_ar: 'عولجت' } }; });
+    has((await open('reputation', { answers: { '/presence/mentions': settled } })).text(), ['Nothing waits to be looked into.']);
+    const some = (await open('reputation?state=looked_at', { answers: { '/presence/mentions': settled } })).text();
+    assert.doesNotMatch(some, /Nothing waits to be looked into/);
+    has(some, ['None among those listed here.']);
+
+    const done = changed('presence-advice', (all) => { for (const one of all) one.state = { value: 'done', label: { key: 'x', text: 'Done', text_ar: 'تمت' } }; });
+    has((await open('presence-advice', { answers: { '/presence/advice': done } })).text(), ['Nothing waits for a decision here.', 'Nobody has taken any of it up yet.']);
+    const long = changed('presence-advice', (all, answer) => { all.length = 2; for (const one of all) one.state = { value: 'done', label: { key: 'x', text: 'Done', text_ar: 'تمت' } }; answer.meta = { total: 60, page: 1, pages: 2 }; });
+    for (const [path, answer] of [['presence-advice?state=done', done], ['presence-advice', long]]) assert.doesNotMatch((await open(path, { answers: { '/presence/advice': answer } })).text(), /Nothing waits for a decision|Nobody has taken/, path);
+});
+
+test('a concern on more than one site is told where no month of the last ones has a page', async () => {
+    const old = changed('presence-mentions', (all, answer) => { for (const one of answer.meta.months) Object.assign(one, { pages: 0, to_ask: 0 }); });
+    has((await open('reputation', { answers: { '/presence/mentions': old } })).text(), ['Concerns on more than one site', 'About delivery: 2 pages on 2 sites']);
+});

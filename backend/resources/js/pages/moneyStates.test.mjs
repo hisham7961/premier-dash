@@ -70,3 +70,11 @@ test('an account without a kind says so to whoever may not give it one', async (
     assert.match(text, /Without a kind/);
     assert.doesNotMatch(text, /Propose a kind/);
 });
+
+test('an invoice whose payment nobody knows says so, and one that is simply not paid yet says nothing more', async () => {
+    const row = (over) => ({ id: 7, number: 'INV/7', customer: 'Gulf Clinic', move_type: 'out_invoice', state: 'posted', payment_state: 'not_paid', invoice_date: '2026-12-01', due_date: '2027-02-28', days_overdue: 0, currency: 'KWD', currency_decimals: 3, amount_total: '10.000', amount_outstanding: '10.000', ...over });
+    const list = (over) => textOf('/invoices', { '/invoices': { data: [row(over)], meta: { total: 1 } } });
+
+    assert.match(await list({ payment_state: null }), /Payment not known/);
+    assert.doesNotMatch(await list({}), /Payment not known/);
+});

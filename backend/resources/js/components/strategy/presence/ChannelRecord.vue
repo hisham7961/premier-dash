@@ -71,7 +71,8 @@ const nothing = computed(() => [one.value.beside_peers.length === 0 ? word('noPe
             <p class="rhythm__lead"><b class="num">{{ one.rhythm.a_week }}</b><span>{{ word('inTheMiddle') }}</span></p>
             <ol class="week" :aria-label="word('weekdays')"><li v-for="day in week" :key="day.day" :class="{ 'is-bare': day.n === 0 }"><span class="week__room"><i :style="{ blockSize: day.tall }" /></span><b class="num">{{ count(day.n) }}</b><span :title="day.inFull">{{ day.name }}</span></li></ol>
           </div>
-          <template #foot><SaidLines :said="one.rhythm.said" /></template>
+          <!-- What was published is known up to the last look that came through: where the one after it did not, why not stands with it. -->
+          <template #foot><SaidLines :said="one.rhythm.said" /><SaidLines :said="one.why_not_read" /></template>
         </Tile>
       </template>
       <template #beside="{ grips }">

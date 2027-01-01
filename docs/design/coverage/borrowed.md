@@ -6,8 +6,8 @@ Written by `node docs/design/coverage.mjs`. The look the owner settled (`SYSTEM.
 |---|--:|--:|--:|
 | Ruled paper (`paper`) | 161 | 999 | 827 |
 | A flow in bands (`flow`) | 66 | 2431 | 1909 |
-| A heading that states the finding (`finding`) | 92 | 159 | 117 |
-| Any of the three | 319 | 2504 of 3966 | 1941 |
+| A heading that states the finding (`finding`) | 93 | 159 | 117 |
+| Any of the three | 320 | 2504 of 3966 | 1941 |
 
 ## Where mending reaches furthest
 
@@ -81,7 +81,7 @@ A place in a shared part goes from every surface at once.
 - flow, `components/marks/Passing.vue:34`: a shape with edges that curve (21 lines)
 - flow, `components/marks/Passing.vue:35`: a shape with edges that curve (21 lines)
 - finding, `components/strategy/guard/IncidentNext.vue:66`: "Nothing waits for you now" (18 lines)
-- finding, `components/strategy/know/AssetList.vue:114`: "Nobody can open it" (18 lines)
+- finding, `components/strategy/know/AssetList.vue:116`: "Nobody can open it" (18 lines)
 - finding, `components/strategy/look/ResearchPlanned.vue:67`: "These words would be sent" (20 lines)
 - finding, `components/strategy/markets/PartnerNext.vue:43`: "Is this what it was taken for?" (18 lines)
 - finding, `components/strategy/plans/PlanFacts.vue:49`: "This version: {state}" (20 lines)
@@ -121,7 +121,8 @@ A place in a shared part goes from every surface at once.
 - finding, `pages/admin/BenchmarksPage.vue:296`: "No model is enabled" (1 lines)
 - finding, `pages/admin/ErrorsPage.vue:354`: "The last {count} times" (1 lines)
 - finding, `pages/admin/PermissionCenterPage.vue:337`: "Companies this person may read" (1 lines)
-- finding, `pages/admin/ReconciliationPage.vue:371`: "The comparison did not begin" (1 lines)
+- finding, `pages/admin/ReconciliationPage.vue:376`: "The comparison did not begin" (1 lines)
+- finding, `pages/admin/ReconciliationPage.vue:384`: "The comparison did not begin" (1 lines)
 - finding, `pages/admin/SyncPage.vue:458`: "This account is not synchronised for now" (1 lines)
 - finding, `pages/admin/SyncPage.vue:464`: "Data sets are failing for one reason" (1 lines)
 - finding, `pages/admin/ThresholdsPage.vue:224`: "The order they are asked in" (1 lines)
@@ -146,7 +147,7 @@ A place in a shared part goes from every surface at once.
 - finding, `pages/strategy/guard/IncidentsPage.vue:57`: "By how grave they are" (18 lines)
 - finding, `pages/strategy/know/OnboardingPage.vue:118`: "Found, and waits for a word" (18 lines)
 - finding, `pages/strategy/presence/ChannelsPage.vue:55`: "A channel nobody can open" (17 lines)
-- finding, `pages/strategy/presence/ReputationPage.vue:67`: "Pages by the month they were found" (18 lines)
+- finding, `pages/strategy/presence/ReputationPage.vue:69`: "Pages by the month they were found" (18 lines)
 - finding, `pages/SubscriptionsPage.vue:388`: "No movement can be measured yet" (1 lines)
 - finding, `pages/SubscriptionsPage.vue:441`: "Amounts no rate could convert" (1 lines)
 - finding, `pages/SubscriptionsPage.vue:489`: "Amounts no rate could convert" (1 lines)
@@ -1114,7 +1115,7 @@ Built of the new parts, and not finished:
 - `web:strategy.watchlists`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:strategy.presence`: flow ×2, paper ×1; first lib/pieces.js:70
 - `web:strategy.channels`: finding ×1, flow ×1; first pages/strategy/presence/ChannelsPage.vue:55
-- `web:strategy.reputation`: finding ×1, paper ×1, flow ×2; first pages/strategy/presence/ReputationPage.vue:67
+- `web:strategy.reputation`: finding ×1, paper ×1, flow ×2; first pages/strategy/presence/ReputationPage.vue:69
 - `web:strategy.brandScore`: flow ×2, paper ×1; first components/current/Rose.vue:28
 - `web:strategy.rivals`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:strategy.rivalsCompare`: paper ×2, flow ×2; first components/strategy/rivals/MatchRows.vue:68
@@ -1918,7 +1919,7 @@ Built of the new parts, and not finished:
 - `web:admin.ai`: paper ×1, flow ×3; first components/access/WhoAnswers.vue:96
 - `web:admin.benchmarks`: finding ×2, flow ×1; first pages/admin/BenchmarksPage.vue:295
 - `web:admin.dataQuality`: paper ×1, flow ×1; first components/access/FiguresTouched.vue:43
-- `web:admin.reconciliation`: finding ×1, flow ×1; first pages/admin/ReconciliationPage.vue:371
+- `web:admin.reconciliation`: finding ×2, flow ×1; first pages/admin/ReconciliationPage.vue:376
 - `web:admin.accounts`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:admin.audit`: paper ×1, flow ×1; first pages/admin/AuditLogPage.vue:219
 - `web:admin.errors`: paper ×1, finding ×1, flow ×1; first pages/admin/ErrorsPage.vue:425
@@ -2023,7 +2024,7 @@ Built of the new parts, and not finished:
 - `dialog:strategy.look.watch.newList`: flow ×1; first components/ui/FirstShape.vue:43
 - `dialog:strategy.markets.market.setAsideTitle`: flow ×1; first components/ui/FirstShape.vue:43
 - `dialog:strategy.plans.list.compareTitle`: flow ×1; first components/ui/FirstShape.vue:43
-- `dialog:strategy.presence.mentions.addTitle`: finding ×1, paper ×1, flow ×2; first pages/strategy/presence/ReputationPage.vue:67
+- `dialog:strategy.presence.mentions.addTitle`: finding ×1, paper ×1, flow ×2; first pages/strategy/presence/ReputationPage.vue:69
 - `dialog:strategy.rivals.directory.name`: flow ×1; first components/ui/FirstShape.vue:43
 - `dialog:workforce.academy.remarks.act.title`: flow ×1; first components/ui/FirstShape.vue:43
 - `dialog:workforce.academy.exercises.add`: flow ×1; first components/ui/FirstShape.vue:43
@@ -2055,7 +2056,7 @@ Built of the new parts, and not finished:
 - `filter:DecisionList`: flow ×1; first components/ui/FirstShape.vue:43
 - `filter:RequestList`: flow ×1; first components/ui/FirstShape.vue:43
 - `steps:IncidentNext`: paper ×1, finding ×1, flow ×1; first components/strategy/guard/IncidentNext.vue:130
-- `filter:AssetList`: paper ×1, finding ×1, flow ×1; first components/strategy/know/AssetList.vue:157
+- `filter:AssetList`: paper ×1, finding ×1, flow ×1; first components/strategy/know/AssetList.vue:162
 - `filter:BrandList`: flow ×1; first components/ui/FirstShape.vue:43
 - `filter:FactTable`: flow ×1; first components/ui/FirstShape.vue:43
 - `form:ImportRecord`: flow ×1; first components/ui/FirstShape.vue:43

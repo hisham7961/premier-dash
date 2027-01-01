@@ -115,7 +115,7 @@ const steps = computed(() => {
             label: invoice.days_overdue ? tn('invoices.daysOverdue', invoice.days_overdue) : t('invoices.dueOn', { when: formatDate(invoice.due_date, locale.value) }),
             at: invoice.days_overdue ? 'late' : isOwed.value ? 'none' : 'done',
         },
-        { key: 'settled', icon: 'payments', label: t(`invoices.paymentStates.${invoice.payment_state}`, {}, invoice.payment_state ?? '—'), at: SETTLED_AT[invoice.payment_state] ?? 'none' },
+        { key: 'settled', icon: 'payments', label: invoice.payment_state ? t(`invoices.paymentStates.${invoice.payment_state}`, {}, invoice.payment_state) : t('invoices.paymentUnknown'), at: SETTLED_AT[invoice.payment_state] ?? 'none' },
     ];
 });
 

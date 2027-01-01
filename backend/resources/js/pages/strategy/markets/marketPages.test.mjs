@@ -276,3 +276,61 @@ test('whoever judges a partner brings a paper there, and opens none without the 
     assert.equal(asked(reader, '/papers').length, 0);
     reader.close();
 });
+
+const changed = (name, change) => { const its = fixture(name); change(its); return its; };
+const WITHHELD = /Part of this is not open to you\./;
+const buttonsOf = (page) => page.all('button').map((one) => one.text());
+
+test('a list from which something is left out says so where no row is in view', async () => {
+    for (const [path, list] of [['markets', 'markets'], ['gaps', 'market-gaps']]) {
+        const page = await open(path, { answers: { [`/${list}`]: changed(list, (its) => { its.data = []; its.meta.withheld = true; }) } });
+        assert.match(page.text(), WITHHELD, path);
+        page.close();
+    }
+});
+
+test('that no gap waits is said only where every gap is in view', async () => {
+    const settled = (over) => ({ '/market-gaps': changed('market-gaps', (its) => { its.data = its.data.filter(({ state }) => state.value !== 'suggested'); Object.assign(its.meta, over); }) });
+    const whole = await open('gaps', { answers: settled({ total: 1, page: 1, pages: 1 }) });
+    assert.match(whole.text(), /No gap waits for our word\./);
+    whole.close();
+    for (const over of [{ total: 90, page: 2, pages: 2 }, { withheld: true }]) {
+        const part = await open('gaps', { answers: settled(over) });
+        assert.doesNotMatch(part.text(), /No gap waits for our word\./);
+        part.close();
+    }
+});
+
+test('a partner with a score says how much of it is known', async () => {
+    const page = await open('partners');
+    const row = fixture('partners').data.find(({ fit }) => fit?.value);
+    assert.ok(Number(row.fit.coverage) > 0);
+    assert.match(page.text(), /of 100[\s\S]{0,40}100%[^.]{0,6}of what counts is known/);
+    page.close();
+});
+
+test('a paper that was made ready and is held since says what is in its way, and a draft who sent it back', async () => {
+    const ready = await open('expansion/1', { answers: { '/market-entries/1': changed('market-entries-one', (its) => { Object.assign(its.data, { state: { value: 'ready', label: { text: 'Ready', text_ar: 'Ready' } }, decided_by: 'Sara', decided_at: '2026-12-01T08:00:00Z' }); }) } });
+    const first = fixture('market-entries-one').data.holds_back.find((one) => one.is_in_the_way);
+    assert.ok(ready.text().includes(first.text ?? first.said?.text), ready.text());
+    ready.close();
+    const draft = await open('expansion/1', { answers: { '/market-entries/1': changed('market-entries-one', (its) => { Object.assign(its.data, { decided_by: 'Sara', decided_at: '2026-12-01T08:00:00Z', decided_because: 'The rent rose.' }); }) } });
+    assert.match(draft.text(), /The rent rose\./);
+    assert.match(draft.text(), /Sara/);
+    draft.close();
+});
+
+test('an earlier version that does not come leaves the way to the newest', async () => {
+    const page = await open('expansion/1?version=1', { answers: { '/market-entries/1/versions/1': () => refused(500, 'server_error', 'It went wrong.') } });
+    assert.ok([...buttonsOf(page), ...page.all('a').map((one) => one.text())].some((said) => /newest/i.test(said)), page.text());
+    page.close();
+});
+
+test('a market that is not followed takes a figure too, and keeps why it was named beside why it was set aside', async () => {
+    const page = await open('markets/3', { answers: { '/markets/3': changed('markets-one', (its) => { Object.assign(its.data, { state: { value: 'set_aside', label: { text: 'Set aside', text_ar: 'Set aside' } }, decided_by: 'Sara', decided_at: '2026-12-01T08:00:00Z', decided_because: 'Too far.' }); }) } });
+    assert.ok(buttonsOf(page).includes('Add what is known'), buttonsOf(page).join(', '));
+    const text = page.text();
+    assert.match(text, /Too far\./);
+    assert.ok(text.includes('The profile of the company names it.'), text);
+    page.close();
+});

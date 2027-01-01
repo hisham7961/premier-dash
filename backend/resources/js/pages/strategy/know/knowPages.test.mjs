@@ -266,3 +266,19 @@ test('in Arabic no code of ours and no loose figure stands in a sentence', async
         view.close();
     }
 });
+
+test('names and words alone are confirmed and refused as well, and that no password is needed is said without a place', async () => {
+    const words = { ...fixture('assets'), data: fixture('assets').data.filter(({ kind }) => kind === 'keyword').map((one) => ({ ...one, state: 'proposed' })) };
+    const view = await open('/strategy/assets?entity=7&kind=keyword', { [`${at}/assets`]: words });
+    const text = view.text();
+    view.close();
+
+    for (const one of ['Confirm', 'Refuse', 'No password and no right to post is ever needed.']) assert.ok(text.includes(one), `${one}: ${text}`);
+});
+
+test('that every place could be opened is said of all of them, and not of what a filter leaves', async () => {
+    const said = async (path) => { const view = await open(path, { [`${at}/assets`]: fixture('assets') }); const text = view.text(); view.close(); return text; };
+
+    assert.match(await said('/strategy/assets?entity=7'), /Every place that was read could be opened\./);
+    assert.doesNotMatch(await said('/strategy/assets?entity=7&kind=website'), /Every place that was read could be opened/);
+});

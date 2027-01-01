@@ -78,3 +78,12 @@ test('a site shows its rules, visits and pages, and a page its facts with the wo
     const two = (await open('/strategy/sources/pages/9')).text();
     for (const words of ['18.500 KWD', 'KD 18.500', 'The page shows another price', 'سيروم', 'Model A', 'First reading']) assert.ok(two.includes(words), words);
 });
+
+test('of two ways that cannot be used the second keeps its reason and its act as well', async () => {
+    const two = ['lists', 'browser'].map((key) => ({ ...ways.find((one) => one.key === key), is_on: true, state: 'not_ready' }));
+    const shown = await open('/strategy/sources', { answers: { '/strategy/center/sources': sources({ adapters: two }) } });
+    await shown.click('Browser for pages written by a script');
+    const text = shown.text();
+    for (const one of ['No browser is set up on this server.', 'Look again']) assert.ok(text.includes(one), one);
+    shown.close();
+});

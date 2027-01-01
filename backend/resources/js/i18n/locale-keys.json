@@ -4,8 +4,8 @@
         "resources/js/i18n/en.js",
         "mobile/lib/l10n/strings.dart"
     ],
-    "count": 37885,
-    "web_count": 34312,
+    "count": 37887,
+    "web_count": 34314,
     "handset_count": 24391,
     "keys": [
         "abc.bandCount",
@@ -9466,6 +9466,7 @@
         "invoices.paymentStates.paid",
         "invoices.paymentStates.partial",
         "invoices.paymentStates.reversed",
+        "invoices.paymentUnknown",
         "invoices.pickRow",
         "invoices.raisedFrom",
         "invoices.residual",
@@ -30773,6 +30774,7 @@
         "strategy.presence.natures.fact",
         "strategy.presence.natures.possible_issue",
         "strategy.presence.natures.question",
+        "strategy.presence.notAmongThese",
         "strategy.presence.notKnown",
         "strategy.presence.pageKinds.catalogue",
         "strategy.presence.pageKinds.help",
