@@ -449,7 +449,7 @@ class GrantRow extends StatelessWidget {
               style: context.type.titleSmall,
             ),
         ],
-        if (state != 'in_force') markOf(strings, 'grant', state),
+        if (state != 'in_force' || left == null || left < 0) markOf(strings, 'grant', state),
         if (grant['ends_at'] case final at?)
           Text(t(stands ? 'until' : 'wasUntil', {'when': momentOf(context, at)}), style: quiet),
         FoldRow(

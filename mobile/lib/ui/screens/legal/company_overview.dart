@@ -518,7 +518,7 @@ class _Lacks extends StatelessWidget {
             if (lacks.isNotEmpty)
               Text(
                 formats.list([
-                  for (final name in lacks.take(_named)) isolated(name),
+                  for (final name in amidLines(lacks.take(_named))) isolated(name),
                   if (lacks.length > _named)
                     strings.plural('legal.twin.others', lacks.length - _named),
                 ]),
