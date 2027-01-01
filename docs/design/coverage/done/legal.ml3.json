@@ -168,6 +168,11 @@
         "words": "What the server says beside a text, one sentence without a box between its way and its words",
         "looked": "read in the source; no text of the invented world has such a sentence"
       }
+    },
+    "judged": {
+      "by": "judge-ml3",
+      "on": "2027-01-01",
+      "words": "Writing, approval and signature as one band with the present step lit; then the one step possible now, then the clauses to be read in either language. Seen with open places, waiting for a decision and approved, where lime names the signing."
     }
   },
   "phone:ContractTextsScreen": {
@@ -186,9 +191,9 @@
       "phonesheet:ContractTextsScreen._begin": "Beginning a draft asks for the contract and the template; its name and its language are folded, since both have an answer already. A template asks for its kind and language first."
     },
     "judged": {
-      "by": "judge-ml2",
-      "on": "2026-12-31",
-      "words": "Three drafts, one on each stretch of the way, the count of each over its own stretch, and the one to go on with on lime; a reader gets what waits for approval on white and no act. Without a template the only black button is the one that writes it. Both sheets that begin a text were opened."
+      "by": "judge-ml3",
+      "on": "2027-01-01",
+      "words": "One being written, one at approval, one to be signed: three counts over the three stretches each draft has gone, and the draft this reader can go on with on lime. With no template the page says that one comes first and how to write it."
     }
   },
   "phone:ContractWritingScreen": {
@@ -202,6 +207,11 @@
     "seen": {
       "by": "ml3",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-ml3",
+      "on": "2027-01-01",
+      "words": "A mark for each clause says where something is open, and only that clause stands open, in both languages on lime with the rule it rests on and the way to the next; the other clauses are rows with their first words."
     }
   },
   "phone:CorrespondenceScreen": {
@@ -225,6 +235,11 @@
         "words": "A letter is its subject with how far off its answer is at the end of the line, and beneath it the kind, whom it is from and its number; a day nobody confirmed stands without a count and says so",
         "looked": "Seen in the rows of company 1 in both languages"
       }
+    },
+    "judged": {
+      "by": "judge-ml3",
+      "on": "2027-01-01",
+      "words": "The days late with the next answer lead in coral over a line of every answer day to come, and the three letters whose day nobody settled wait on lime; for all companies each has its dots, and with no letter the page says what recording one does."
     }
   },
   "phone:DataRoomScreen": {
@@ -242,6 +257,11 @@
     "with": {
       "phoneform:data_room_screen": "Ending the room, asking for a later last day, putting a paper in and making a link open from the piece they belong to; each says what it does before its button",
       "phonepart:LogTile": "A line of the fold at the foot, newest first: what was done in the room, on which paper and version, and by whom and when in the order of the page; it stays folded, for it is read only when something is in doubt"
+    },
+    "judged": {
+      "by": "judge-ml3",
+      "on": "2027-01-01",
+      "words": "Closes in 12 days, by whom it is opened and why it was made, then what stops a paper from being seen outside. Papers and links open as rows with their rights and openings; the record of who came in is a fold at the foot. Seen open and waiting."
     }
   },
   "phone:DataRoomsScreen": {
@@ -261,6 +281,11 @@
         "words": "the sheet that makes a room is asked from the button under the thumb and keeps its few questions",
         "looked": "held by legal_advisers_test, which opens it from the list and sends it"
       }
+    },
+    "judged": {
+      "by": "judge-ml3",
+      "on": "2027-01-01",
+      "words": "The open room that closes first leads with its days on a line, and the one waiting for approval grips into it. What a room is for stood five short lines high beside the corner; it takes the width now."
     }
   },
   "phone:DocumentScreen": {
@@ -280,6 +305,11 @@
         "words": "Two pieces that belong together grip where the letters leave room and stand one under the other in large type or on a narrow phone, so no page decides that for itself.",
         "looked": "ml3, on the document at 390, 1024 and at 360 with letters half as large again, both languages and grounds"
       }
+    },
+    "judged": {
+      "by": "judge-ml3",
+      "on": "2027-01-01",
+      "words": "What the paper is leads, with what was taken out of it and why, and what was read from it is confirmed one at a time beside the strip it was read from. What nobody recorded is one line by name; the ring of a single thing to check was read as a nought and is gone."
     }
   },
   "phone:DocumentsScreen": {
@@ -303,6 +333,11 @@
         "words": "The file alone is asked for, since its kind and its days are read from it; whoever wants to write them opens the rest",
         "looked": "Opened by its button in Arabic on the dark ground"
       }
+    },
+    "judged": {
+      "by": "judge-ml3",
+      "on": "2027-01-01",
+      "words": "Before, five counts in a table stood over the search. Now the 31 papers in use are a dot each, the 14 somebody must check in lime like the piece beneath that opens them; seen for one company, for all, with none, in both languages and grounds."
     }
   },
   "phone:EntitiesComparedScreen": {
@@ -445,6 +480,11 @@
         "looked": "ml3, on a draft with a gap and an unsupported statement at 390, both languages and grounds"
       },
       "phonepart:LetterLead": "The black piece of a letter: the days left to answer, or how far our own letter has come in four stretches, with the next step gripping in on lime."
+    },
+    "judged": {
+      "by": "judge-ml3",
+      "on": "2027-01-01",
+      "words": "The day of the answer, or the days it is late, over the span from arrival to that day; the passage the day was read from stands on lime with confirm, change and none. That the day ends by Kuwait time could be read as ends today, and says what it means now."
     }
   },
   "phone:MonthScreen": {
@@ -502,6 +542,11 @@
       "phonesheet:ActRow.setState": "An act that asks first opens its sheet, and one that does not turns in its own place until the answer is here; what was refused is said under it.",
       "phonetabs:RecordPage.build": "The act at the foot is as wide as the page over it, on a tablet as well, and is there only where the record has one.",
       "phonepart:TurningWords": "A button that was pressed keeps its words and turns a small mark before them until the answer is here."
+    },
+    "judged": {
+      "by": "judge-ml3",
+      "on": "2027-01-01",
+      "words": "The ground a paper and a letter stand on: the name of the register in the head, the lead with its next step hooked into it, the parts beneath, the act at the foot where it is not on lime. Seen under both in Arabic and English, and on a tablet with lead and step side by side."
     }
   },
   "phone:RedactedCopyScreen": {
@@ -576,6 +621,11 @@
     "seen": {
       "by": "ml3",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-ml3",
+      "on": "2027-01-01",
+      "words": "Names the sentence it is for, asks first whether a paper, the letter or a rule in force stands behind it, and only then opens the field that belongs to the answer; the press stays quiet until a source is chosen."
     }
   },
   "phone:WritingScreen": {
@@ -589,6 +639,11 @@
     "seen": {
       "by": "ml3",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-ml3",
+      "on": "2027-01-01",
+      "words": "How many places are not written yet leads over a mark for each paragraph, and the missing one is typed at once on lime in both languages; the written ones are lines with a pencil. Nothing of it is sent, and the black piece says so."
     }
   },
   "phone:legal/AgreementScreen": {
@@ -608,6 +663,11 @@
         "words": "what the own country gives back stays under the steps of the tax withheld, as it answers for them",
         "looked": "held by legal_cross_border_test with a payment that was received"
       }
+    },
+    "judged": {
+      "by": "judge-ml3",
+      "on": "2027-01-01",
+      "words": "The interest of the quarter and what is still owed lead, and what its file lacks is listed on lime with the act. Read at one and a half times the letters on 360 points, and with a royalty nothing was recorded for, which says so in place of a nought."
     }
   },
   "phone:legal/AgreementsScreen": {
@@ -621,6 +681,11 @@
     "seen": {
       "by": "ml3",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-ml3",
+      "on": "2027-01-01",
+      "words": "Three amber bars say which proof is lacking how often, and the agreement that lacks most is handed over with the way to attach it. Over every company the rows had lost their margin at both edges; mended and seen again."
     }
   },
   "phone:legal/DecisionScreen": {
@@ -641,9 +706,9 @@
       "phonepart:DecidedLead": "The black piece of a decision: name and kind, its figure or day, how it stands, and the line from the day it was decided to today, to its registration or to the end of its term."
     },
     "judged": {
-      "by": "judge-ml2",
+      "by": "judge-ml3",
       "on": "2027-01-01",
-      "words": "The appointment of a finance director waits for a second person: that stands large over three stretches of its way, and since this reader may not agree to it himself the next step is white and leads to the approvals. What it will decide is one piece with who, how and the minute."
+      "words": "A dividend leads with its amount and what was paid of it, a change of capital with the step from the old to the new, a draft with whom it waits for. The sentence on what a record proves stood in a narrow column and is two lines over the whole width now; the form for the authority's answer was opened to its last field."
     }
   },
   "phone:legal/OnboardingScreen": {
@@ -733,6 +798,11 @@
     "seen": {
       "by": "ml3",
       "on": "2027-01-01"
+    },
+    "judged": {
+      "by": "judge-ml3",
+      "on": "2027-01-01",
+      "words": "Six people against preparing, reviewing and approving, a dot for each thing one may do, so that who can do two of them is seen at once; those who may do nothing are one sentence, and the rule that two different people decide stands large beneath."
     }
   },
   "phonepart:BooksYear": {
@@ -846,6 +916,11 @@
     "seen": {
       "by": "ml3",
       "on": "2027-01-01"
+    },
+    "judged": {
+      "by": "judge-ml3",
+      "on": "2027-01-01",
+      "words": "A part that can stand in the corner of the lead or alone: the next step of a letter, the answer of an authority, what an agreement lacks. Its words keep the ink of the ground they stand on, lime in the dark included."
     }
   },
   "phonepart:HeldTogether": {
@@ -857,6 +932,11 @@
     "seen": {
       "by": "ml3",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-ml3",
+      "on": "2027-01-01",
+      "words": "Hooks the next step into what leads on a phone, lays both beside each other on a tablet and under one another with large letters; seen in all three, with lime, with a plain piece and with nothing beneath."
     }
   },
   "phonepart:HoldingsPanel": {
@@ -900,6 +980,11 @@
     "seen": {
       "by": "ml3",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-ml3",
+      "on": "2027-01-01",
+      "words": "Who made a link, who was refused and why, who took a copy: one fold at the foot of a room, each line by what happened, with the paper or the link it happened through and the minute beneath."
     }
   },
   "phonepart:MonthEvidence": {
@@ -997,6 +1082,11 @@
     "seen": {
       "by": "ml3",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-ml3",
+      "on": "2027-01-01",
+      "words": "Papers and letters in one piece with search and filters at its head, the count under them and in each row only what differs, a letter's days at its end. Seen for one company, for all, and with nothing in it, where the next act is named."
     }
   },
   "phonepart:SignersPanel": {
@@ -1019,6 +1109,11 @@
     "seen": {
       "by": "ml3",
       "on": "2027-01-01"
+    },
+    "judged": {
+      "by": "judge-ml3",
+      "on": "2027-01-01",
+      "words": "What a paragraph rests on is a row with the paper and its version; it opens to the strip with the words themselves and their page and line, and is taken away there. Seen while the reply on the licence was written."
     }
   },
   "phonepart:StatementsPanel": {
@@ -1091,6 +1186,11 @@
     "seen": {
       "by": "ml3",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-ml3",
+      "on": "2027-01-01",
+      "words": "Opened from a paragraph about the licence in the light and in the dark: the sheet carries that paragraph under its title, and the choice of a paper opens the whole archive with a search at its head."
     }
   },
   "phonesheet:legal.dividend.payment.add": {
@@ -1104,6 +1204,11 @@
     "seen": {
       "by": "ml3",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-ml3",
+      "on": "2027-01-01",
+      "words": "Under the title stands which dividend, and that writing it down pays nobody. Whom, when and how much come first; the tax says what a nought and an empty field mean, and the paper is looked for in the archive."
     }
   }
 }

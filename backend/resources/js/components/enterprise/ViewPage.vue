@@ -11,6 +11,7 @@ import AboutView from './AboutView.vue';
 import CoverageLine from './CoverageLine.vue';
 import CurrenciesOpening from './opening/CurrenciesOpening.vue';
 import InBar from '../frame/InBar.vue';
+import IdeasOpening from './opening/IdeasOpening.vue';
 import NoAnswer from './opening/NoAnswer.vue';
 import NoteLine from '../ui/NoteLine.vue';
 import NoughtsBlock from './blocks/NoughtsBlock.vue';
@@ -179,6 +180,7 @@ const hasFile = computed(() => told.value.view.is_exported && !['empty', 'unavai
           <NoughtsBlock :block="set.opening.figures" :says="set.opening.says" />
         </NoAnswer>
         <CurrenciesOpening v-else-if="set.opening?.currencies" :opening="set.opening" />
+        <IdeasOpening v-else-if="set.opening?.ideas" :opening="set.opening" />
         <RegisterOpening v-else-if="set.opening?.register" :opening="set.opening" />
         <ViewOpening v-else-if="set.opening" :opening="set.opening" />
         <TileGrid v-if="rows.length > 0">

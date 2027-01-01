@@ -369,6 +369,12 @@ class _RedactedCopyScreenState extends State<RedactedCopyScreen> {
                 ),
             ],
           ),
+          // Said before anything is taken out: what comes of it is a paper of its own.
+          if (_parts.isEmpty && !_isCopy)
+            ProseText(
+              strings('legal.redaction.subtitle'),
+              style: context.type.bodyMedium?.copyWith(color: context.shades.text2),
+            ),
         ],
       ),
     ),

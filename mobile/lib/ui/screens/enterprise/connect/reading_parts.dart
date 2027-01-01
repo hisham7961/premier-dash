@@ -288,7 +288,7 @@ class StreamsOf extends StatelessWidget {
       if (coverage['to'] != null && coverage['from'] == null) t('fromTheStart'),
       if (aside > 0) strings.plural('enterprise.center.reading.aside', aside),
     ];
-    final beneath = !hasDays && first == null
+    final beneath = !hasDays && missing == null && first == null
         ? null
         : Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,

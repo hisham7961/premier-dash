@@ -9534,6 +9534,7 @@ export default {
             everyDuty: 'Every duty and what it rests on',
             needsYou: 'Needs you',
             yours: 'Waiting for you',
+            noneTitle: 'Nothing now',
             yoursNone: 'Nothing is waiting for you.',
             yoursAll: 'All of your work',
             across: 'Across the companies',

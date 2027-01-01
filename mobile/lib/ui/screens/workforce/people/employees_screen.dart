@@ -223,13 +223,13 @@ class EmployeesList extends StatelessWidget {
                         doing: row['_doing'] as String?,
                         isOfDepartment: department != null,
                       ),
-                    if (usual.level != null)
+                    if (usual.level != null || usual.state == 'active')
                       Padding(
                         padding: const EdgeInsets.fromLTRB(18, Space.two, 18, Space.three),
                         child: UsualLine([
                           if (usual.state == 'active')
                             stateWord(strings, StateOf.deployment, usual.state),
-                          levelTold(strings, usual.level, isShort: true),
+                          if (usual.level != null) levelTold(strings, usual.level, isShort: true),
                         ]),
                       ),
                   ],

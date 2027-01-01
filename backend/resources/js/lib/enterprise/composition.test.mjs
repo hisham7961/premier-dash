@@ -211,3 +211,17 @@ test('a figure that lies within another is drawn in its block, and never where i
     assert.ok(![...beside, ...strip].some(({ key }) => key === 'by_now'));
     for (const other of [money('21'), money('15', 'USD')]) assert.ok(!composed(parts(other), 'marketing.budget').opening.beside?.some(({ part }) => part));
 });
+
+test('a few things noticed while nothing is begun are said large over the way they would go; many of them stay rows', () => {
+    const stages = { ...figures(tile('discovered', count(0)), tile('approved', count(0))), key: 'stages' };
+    const ideas = (many) => table('ideas', Array.from({ length: many }, (_, n) => row(`idea-${n}`, null, null)));
+    const few = composed([stages, ideas(2)], 'excellence.improvements');
+
+    assert.deepEqual(few.opening.ideas.rows.map(({ key }) => key), ['idea-0', 'idea-1']);
+    assert.equal(few.opening.figures, stages);
+    assert.deepEqual(few.rest, []);
+
+    const many = composed([stages, ideas(9)], 'excellence.improvements');
+    assert.equal(many.opening, null);
+    assert.deepEqual(many.rest.map(({ key, kind }) => [key, kind]), [['ideas', 'table'], ['stages', 'noughts']]);
+});

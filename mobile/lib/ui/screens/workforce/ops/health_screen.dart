@@ -206,7 +206,13 @@ class _NeedsALook extends StatelessWidget {
                     if (one.does.isNotEmpty) ProseText(one.does, style: context.type.bodySmall),
                   ],
                 ),
-              if (isWell) ProseText(models, style: context.type.bodyMedium),
+              if (isWell)
+                ProseText(models, style: context.type.bodyMedium)
+              else if (still.isEmpty || rests.isEmpty)
+                ProseText(
+                  opsPhone(strings, still.isEmpty ? 'health.stillNone' : 'health.againNone'),
+                  style: context.type.bodySmall,
+                ),
             ],
           );
         },
