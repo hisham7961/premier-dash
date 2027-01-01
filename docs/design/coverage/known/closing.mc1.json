@@ -106,6 +106,51 @@
       "what": "(إضافة شركة\" to /legal/OnboardingScreen|إعدادات الضرائب\" to /TaxSettingsScreen)",
       "after": "التدقيق والإقفال",
       "why": "Both stand in the list of pages of the centre that the switch at the head opens, the tax settings under the taxes and adding a company with the companies"
+    },
+    {
+      "page": "^AuditComparisonScreen$",
+      "what": "^\"الربع [1-4] 20\\d\\d الضريبة المسجَّلة .* حسب القاعدة .* الفرق .*\" is \"الربع",
+      "why": "The row of a quarter is the same press and opens the same finding; the difference now stands as its figure at the end, before the recorded tax and what the rule gives, so the words of the press come in another order"
+    },
+    {
+      "page": "^AuditFindingScreen$",
+      "what": "^السجل$",
+      "why": "The record is the name that leads the black piece (an invoice, a bill, a month of a bank book), so the label before it is not needed"
+    },
+    {
+      "page": "^AuditFindingScreen$",
+      "what": "^التاريخ$",
+      "why": "The day of the record stands directly under its name in the lead, beside whether the finding is open"
+    },
+    {
+      "page": "^AuditFindingScreen$",
+      "what": "^مع$",
+      "why": "Who the record is with stands in the line under its name, as with and the name together"
+    },
+    {
+      "page": "^AuditFindingScreen$",
+      "what": "^الشركة$",
+      "why": "The company stands by its name under the name of the check, as the second line of the lead"
+    },
+    {
+      "page": "^AuditFindingScreen$",
+      "what": "^\"كيف وُجدت\" \\(button\\)$",
+      "why": "How it was found was a fold and is now a piece of the page that stands open: its days, its months and how sure it is need no press"
+    },
+    {
+      "page": "^AuditFindingScreen$",
+      "what": "\"التاريخ\" stands under another name: \"مفتوحة",
+      "why": "The day of the record stands in the line under its name, behind the word that says the finding is open or new"
+    },
+    {
+      "page": "^AuditFindingScreen$",
+      "what": "^\"(INV|BILL)/[^\"]*\" is \"(INV|BILL)/[^\"]* مفتوحة",
+      "why": "The link to the record takes in the line under its name, so it is heard with its state, its day and whom it is with; it opens the same record"
+    },
+    {
+      "page": "^AuditComparisonScreen$",
+      "what": "^POST /analytics/query$",
+      "why": "The start of the app lies behind the page and its ranking asks this; nothing among the screens of the audit does"
     }
   ]
 }
