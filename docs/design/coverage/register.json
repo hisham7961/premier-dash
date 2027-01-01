@@ -2982,6 +2982,7 @@
 {"id":"part:strategy/know/BroughtTables","kind":"table","name":"BroughtTables","file":"components/strategy/know/BroughtTables.vue","center":"shared","on":["strategy.knowledge","not-found"]},
 {"id":"part:strategy/know/ChangeHistory","kind":"part","name":"ChangeHistory","file":"components/strategy/know/ChangeHistory.vue","center":"shared","why":"its page has more to press than one visit presses","met":false,"on":["strategy.brand","strategy.knowledge","strategy.assets","strategy.brands","not-found"]},
 {"id":"part:strategy/know/ConflictPairs","kind":"part","name":"ConflictPairs","file":"components/strategy/know/ConflictPairs.vue","center":"shared","on":["strategy.knowledge","not-found"]},
+{"id":"part:strategy/know/DecideBeside","kind":"part","name":"DecideBeside","file":"components/strategy/know/DecideBeside.vue","center":"shared","why":"its page has more to press than one visit presses","met":false,"on":["strategy.knowledge","strategy.brands","not-found"]},
 {"id":"part:strategy/know/DecideChosen","kind":"part","name":"DecideChosen","file":"components/strategy/know/DecideChosen.vue","center":"shared","on":["strategy.knowledge","strategy.assets","strategy.brands","not-found"]},
 {"id":"part:strategy/know/DifferenceList","kind":"part","name":"DifferenceList","file":"components/strategy/know/DifferenceList.vue","center":"shared","on":["strategy.knowledge","not-found"]},
 {"id":"part:strategy/know/FactRecord","kind":"part","name":"FactRecord","file":"components/strategy/know/FactRecord.vue","center":"shared","on":["strategy.knowledge","not-found"]},
