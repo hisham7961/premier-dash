@@ -585,7 +585,7 @@
     },
     {
       "page": "^ExpansionSubjectScreen$",
-      "what": "^2026-(11-18|08-30) \"قُرئ في يوم\" stands|^قُرئ في يوم$",
+      "what": "^\\d{4}-\\d\\d-\\d\\d \"قُرئ في يوم\" stands under another name: \"قُرئ في المصدر نفسه قُرئ في\"|^قُرئ في يوم$",
       "why": "The day it was read stands behind how it is known, on one line: read in the source itself, read on that day."
     },
     {
@@ -943,6 +943,11 @@
       "page": "^AdviserScreen$",
       "what": "^POST /legal/advisors/\\d+/credentials\\?.* sends \\{[^}]*\"body\":\"[^\"]*\",\"discipline\".* and sent \\{[^}]*\"body\":\"[^\"]*\",\"body_ar\":",
       "why": "The name of the body in Arabic may be left out, in both releases, and lies in the same form under What can be added later. The walk fills in what is in sight and left it out; everything else it sent is the same. A test opens the fold, fills it in and holds that it is sent."
+    },
+    {
+      "page": "^ExpansionSubjectScreen$",
+      "what": "^نقل مستودع شركة التجارة إلى دبي$|^GET /legal/(entities|expansion-studies/4(/comparison|/recommendations)?)\\?companies\\[\\]=1$",
+      "why": "The walk of run 53084692336 came to the subject from study 2 here and from study 4 in the release before, so the name of the study and the number in what is asked are those of the other one. Walked from study 4 in both releases (1 January), the subject names the study and asks the same four addresses."
     }
   ]
 }
