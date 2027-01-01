@@ -10,8 +10,8 @@
 ## Where the next one begins
 
 - How it was read: the source of each page beside the one before, with its failing, empty, waiting and read-only states followed by hand. In a browser only `advisors`, `engagement` (one not begun), `closing`, `contractTexts`, `entities`, `entity` (ownership, decisions), `related-party` and `controls.module` (sanctions) were looked at, in Arabic, and none of them with a part that fails.
-- Read to the end, page and parts: the advisers, agreements, cases, companies, products, areas of the registers and the pages of a portal.
-- Read as a difference of the two sources only, so begin here: the views inside `closing.period`, `product` (`ProductMarketsPage`), `review`, `reviews`, `portal.papers`, `portal.room`, `portal.log`, `portal.notes`, `controls.record` with `NoticeList` and `ReadInItsPaper`.
-- Not compared at all: `ItsDraft`, and the mends of the app made before the last half day, apart from those of the closing, the comparison with the lists, a case and a requirement.
+- Read to the end, page and parts: the advisers, agreements, cases, companies, products, reviews, areas of the registers and the pages of a portal.
+- Read as a difference of the two sources only, so begin here: the views inside `closing.period`, `portal.papers`, `portal.room`, `portal.log`, `portal.notes`, `controls.record` with `NoticeList` and `ReadInItsPaper`.
+- Not compared at all: the mends of the app made before the last half day, apart from those of the closing, the comparison with the lists, a case and a requirement.
 - Reasons: only those of `engagement` were held against the page one by one and narrowed; the others of these pages were read through once.
 - Open: the register of engagements says the day one begins and not in how many days.

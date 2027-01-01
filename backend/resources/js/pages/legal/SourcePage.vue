@@ -150,8 +150,11 @@ function corrected(answer) {
         </SheetPart>
       </Sheet>
 
-      <Sheet v-else-if="found.length > 0 || changes.error.value">
-        <SheetPart :title="t('legal.source.itsChanges')" beside><ResourceState :resource="changes" :rows="2"><ChangeRows :changes="found" of-one /></ResourceState></SheetPart>
+      <!-- One that was found and not entered: what changed in it and every reading of it stand under it, and its copies where the page itself does not answer. -->
+      <Sheet v-else>
+        <Copies v-if="seen.data.value === null && seen.error.value" :source="source" :copies="copies" :may-bring="mayKeep" @changed="reload" />
+        <SheetPart v-if="found.length > 0 || changes.error.value" :title="t('legal.source.itsChanges')" beside><ResourceState :resource="changes" :rows="2"><ChangeRows :changes="found" of-one /></ResourceState></SheetPart>
+        <SheetPart v-if="looks" :title="t('legal.source.looks')" beside><Looks :looks="looks" /></SheetPart>
       </Sheet>
 
       <ResourceState v-if="wasFound && !isEvidence" :resource="seen" :rows="4"><FoundSource v-if="seen.data.value" :found="seen.data.value" @changed="reload" /></ResourceState>

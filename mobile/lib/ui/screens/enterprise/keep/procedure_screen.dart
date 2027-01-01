@@ -126,9 +126,12 @@ class _Procedure extends StatelessWidget {
     final wants = _wants(strings, form, now, draft, waiting);
     final isAsking = wants?.act?.label == t('askDo');
     final isWriting = wants?.act != null && !isAsking;
+    // What comes is told over what holds now, or leads. Where it is neither, it stands among the versions: a draft
+    // beside another day, and one that is agreed for later while nothing holds.
+    final isTold = now != null || shown?['id'] == coming?['id'] && coming?['standing'] != 'to_come';
     final before = [
       for (final its in _versions)
-        if (its['id'] != coming?['id']) its,
+        if (!isTold || its['id'] != coming?['id']) its,
     ];
     final rest = [
       if (_mayKeep) ...[
@@ -164,6 +167,7 @@ class _Procedure extends StatelessWidget {
               : [
                   t('becauseLine', {'text': isolated('${coming['because']}')}),
                   ?_writer(strings, coming),
+                  if (coming['standing'] == 'to_come') ..._signed(strings, coming),
                 ],
           acts: [
             if (_mayKeep && draft != null) ...[
@@ -198,6 +202,19 @@ class _Procedure extends StatelessWidget {
     ]),
     send: (said) => keep.askProcedure(one, draft, said),
   );
+
+  /// The days a version is meant for, who wrote it and who decided on it.
+  List<String> _signed(Strings strings, Json its) => [
+    if (its['from'] != null)
+      keepSay(strings, 'span', {
+        'from': dayIn(strings, its['from']),
+        'to': its['to'] == null ? keepSay(strings, 'openEnd') : dayIn(strings, its['to']),
+      }),
+    if (its['written_by'] != null)
+      keepSay(strings, 'writtenBy', {'name': isolated('${its['written_by']}')}),
+    if (its['decided_by'] != null)
+      keepSay(strings, 'decidedBy', {'name': isolated('${its['decided_by']}')}),
+  ];
 
   String? _writer(Strings strings, Json version) => version['drafted_with'] == 'person'
       ? null
@@ -298,7 +315,11 @@ class _Procedure extends StatelessWidget {
       return wants(
         saidBy(strings, waiting['standing_title']) ?? '',
         t('versionWaits', {'n': '${waiting['version']}'}),
-        more: now == null || approvals == null ? why(waiting) : const [],
+        more: [
+          if (now == null || approvals == null) ...why(waiting),
+          ..._signed(strings, waiting),
+          if (now?['is_due'] == true) t('procedureDue'),
+        ],
         way: approvals,
       );
     }

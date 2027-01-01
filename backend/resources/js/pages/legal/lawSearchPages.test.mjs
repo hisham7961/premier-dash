@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import { openPage } from '../../testing/openPage.mjs';
 import { fromOutside, legalEntities } from '../../testing/legal.mjs';
 import { worded } from '../../testing/legalDuty.mjs';
-import { copyList, placeOnRecord, source, sourceList, wholeSource } from '../../testing/legalSources.mjs';
+import { change, copy, copyList, look, placeOnRecord, source, sourceList, wholeSource } from '../../testing/legalSources.mjs';
 import { companySearch, errand, foundList, placeAnswers, searchRules, seen, site, STATES, walk, walkList, wholeSeen, wholeWalk } from '../../testing/lawSearch.mjs';
 
 const none = { data: [], meta: {} };
@@ -132,6 +132,24 @@ test('setting one aside asks for a reason, and it can be put back', async () => 
         await page.click('Put it back');
         assert.equal(sent(page).path, '/legal/observed-sources/41/put-back');
     });
+});
+
+test('a page found by itself keeps its copies, its changes and its readings where what is known of it does not answer', async () => {
+    const broken = () => new Response('{}', { status: 500 });
+    const all = { ...ONE, '/legal/sources/41': observed({ text_is_permitted: true }), '/legal/changes': { data: [change()], meta: {} }, '/legal/sources/41/texts': copyList(copy()), '/legal/sources/41/checks': { data: [look()], meta: {} } };
+    const copies = (text) => text.match(/\nCopies that came in/g)?.length ?? 0;
+
+    const whole = await visit('/legal/sources/41', { ...all, '/legal/observed-sources/41': wholeSeen() });
+    const without = await visit('/legal/sources/41', { ...all, '/legal/observed-sources/41': broken }, { permissions: KEEPS }, (page) => {
+        assert.equal(page.all('button').filter((piece) => piece.text() === 'Bring the text').length, 1);
+    });
+    for (const text of [whole, without]) {
+        assert.equal(copies(text), 1);
+        assert.match(text, /Changes found in it[\s\S]*1 passage changed, 1 passage added/);
+        assert.match(text, /Every reading\nDec 22, 2026[^\n]*It says something other than what is on record\./);
+    }
+    assert.match(without, /Try again/);
+    assert.match(await visit('/legal/sources/41', { ...all, '/legal/observed-sources/41': wholeSeen(), '/legal/changes': broken }), /Changes found in it[\s\S]*Try again/);
 });
 
 /* ── Where it is looked for ────────────────────────────────────────────────────────────── */

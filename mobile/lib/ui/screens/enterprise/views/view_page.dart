@@ -129,7 +129,8 @@ class ViewPage extends StatelessWidget {
         told.state == 'unavailable' &&
         !question.isNarrowed &&
         told.blocks.whereType<FiguresBlock>().any((one) => !one.holdsNothing);
-    final opening = hasNothing && !isToBegin
+    // Closed to this reader as a whole, it says so before anything it does not know.
+    final opening = told.state == 'withheld' || hasNothing && !isToBegin
         ? null
         : openingOf(
             told,

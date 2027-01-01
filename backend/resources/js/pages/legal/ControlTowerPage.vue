@@ -51,7 +51,6 @@ const companies = computed(() => answer.value.companies ?? []);
 
 const nobody = computed(() => figures.value.legal_entities_live?.value === 0 && companies.value.length === 0);
 const shares = computed(() => sharesShown(figures.value));
-const missing = computed(() => figuresMissing(figures.value, companies.value, { t, locale: locale.value }));
 
 /* What was asked of every duty, what presses first: each its own count of the server, and one duty can be in several. */
 const DUTIES = [
@@ -63,9 +62,11 @@ const DUTIES = [
     ['obligations_compliant', 'compliant', 'teal'],
     ['obligations_compliance_unknown', 'complianceUnknown', 'graphite', true],
 ];
+const nameOfDuty = (key, label) => (key === 'obligations_due_soon' ? isolateFigures(t('legal.tower.dueSoonWindow', { days: meta.value.due_soon_days ?? 30 })) : t(`legal.tower.${label}`));
+const missing = computed(() => figuresMissing(figures.value, companies.value, { t, locale: locale.value }, DUTIES.map(([key, label]) => ({ key, name: nameOfDuty(key, label) }))));
 const duties = computed(() => DUTIES.filter(([key]) => hasFigure(figures.value[key])).map(([key, label, hue, isUnsure]) => ({
     key, hue, isUnsure,
-    name: key === 'obligations_due_soon' ? isolateFigures(t('legal.tower.dueSoonWindow', { days: meta.value.due_soon_days ?? 30 })) : t(`legal.tower.${label}`),
+    name: nameOfDuty(key, label),
     metric: figures.value[key],
 })));
 /** How many there are: what stands beside the share. */

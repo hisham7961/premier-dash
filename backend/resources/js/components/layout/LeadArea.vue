@@ -25,6 +25,8 @@ import StateBlock from '../StateBlock.vue';
 import Tile from './Tile.vue';
 import { useOpenable } from '../../composables/useOpenable.js';
 import { isAvailable, isRange, unavailableText } from '../../lib/metric.js';
+import { whyMissing } from '../../lib/figureNotes.js';
+import NoteLine from '../ui/NoteLine.vue';
 import { useI18n } from '../../i18n/index.js';
 
 const props = defineProps({
@@ -39,6 +41,8 @@ const props = defineProps({
     nothing: Boolean,
     /** What stands beside the figure: { key, label, metric, kind, tone?, to?, change? } or { key, label, text, isWord? }. Three or four. With `to` a count opens what it counted; `change` says how far it moved, as `ChangeBadge` takes it. */
     facts: { type: Array, default: () => [] },
+    /** The page says by itself why one of them is not known. */
+    factsTold: Boolean,
     to: { type: [String, Object], default: null },
     /** What stands beside is read before the figure, and on a phone stands above it: what is confirmed wrong. */
     besideFirst: Boolean,
@@ -64,6 +68,9 @@ const whyNone = computed(() => {
 
     return why === t('metric.unavailable') ? null : why;
 });
+/** Why a fact is not known, each reason once with the names it holds for, unless the figure that leads carries the same sentence. */
+const factsSay = computed(() => (props.factsTold ? [] : whyMissing(props.facts.filter(({ text }) => text === undefined), { t, locale: locale.value }, [isKnown.value ? null : props.metric])
+    .filter((line) => !props.finding || !line.endsWith(props.finding))));
 /** A count or a share of five figures at most has room for the largest step in a hand as well, where an amount has not. */
 const isShort = computed(() => props.statement === null && ['count', 'percent'].includes(props.kind) && isAvailable(props.metric) && Math.abs(Number(props.metric.value)) < 100000);
 </script>
@@ -83,14 +90,15 @@ const isShort = computed(() => props.statement === null && ['count', 'percent'].
           <p v-if="whyNone" class="area__reading">{{ whyNone }}</p>
           <div v-if="$slots.change" class="area__change"><slot name="change" /></div>
           <p v-if="finding" class="area__reading">{{ finding }}</p>
+          <NoteLine v-if="factsSay.length > 0" class="area__why" :notes="factsSay" />
         </div>
         <dl v-if="facts.length > 0" class="area__facts">
           <div v-for="fact in facts" :key="fact.key">
             <dt>{{ fact.label }}</dt>
             <!--
-                A fact says the word for what is missing, not the sentence behind it. The figure that leads already
-                carries that sentence, and where one hole in a chain stops three figures at once, three copies of the
-                same paragraph are the loudest thing on the page and say nothing the first did not.
+                A fact says the word for what is missing, not the sentence behind it: where one hole in a chain stops
+                three figures at once, three copies of the same paragraph are the loudest thing on the page. The figure
+                that leads carries the sentence, and another reason than its own stands under it once, with their names.
             -->
             <dd class="big" :class="[fact.tone ? `area__fact--${fact.tone}` : null, { 'area__fact--word': fact.isWord }]">
               <template v-if="fact.text !== undefined">{{ fact.text }}</template>
@@ -131,6 +139,8 @@ const isShort = computed(() => props.statement === null && ['count', 'percent'].
 .area__fact--danger { color: var(--critical); }
 .area__fact--warning { color: var(--watch); }
 .area__facts .area__moved { display: flex; margin-block-start: var(--space-1); font-size: var(--type-0); font-weight: var(--weight-text); }
+/* Under the figure, where why it is not known itself would stand: the facts are laid out otherwise on many a page, and it names them. */
+.area__why { max-width: 46ch; margin-block-start: var(--space-2); }
 .area__drawing { margin-block-start: auto; padding-block-start: var(--space-5); }
 .area__foot { margin-block-start: var(--space-3); }
 .area__figure--short { font-size: var(--figure-lead); }

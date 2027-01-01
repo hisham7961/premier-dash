@@ -3,6 +3,8 @@
 A hand-in is due 210k past the first step: whoever begins with the descriptions of every tool (72k and not 29k) has the same room for the work."""
 import glob, json, os, sys
 key = f'KEY={sys.argv[1]} ·'; ROOM = 210
+WORD = '/tmp/premier-v4/tmp/machine/hour.txt'  # what the lead has to tell everybody at work, where there is something
+if os.path.exists(WORD): print(open(WORD, encoding='utf8').read().strip())
 files = sorted(glob.glob('/root/.claude/projects/*/*/subagents/workflows/*/agent-*.jsonl'), key=os.path.getmtime, reverse=True)[:24]
 for file in files:
     with open(file) as lines:

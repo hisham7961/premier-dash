@@ -144,3 +144,12 @@
 - No written reason was taken out: none was found that hides nothing.
 - Settled as no loss: a refused tax working has no lines; the connections keep each act of the release before; a closed line of the trade keeps its sentence.
 - To compare with an older state, copy the file. `git stash` is one pile for every tree.
+
+## The law pages of the web, judged by a second hand (1 January)
+
+- Every mend of hand 1 stands where a request is refused, works when pressed and has a test that fails without it. The source of evidence had none and has one now.
+- Hand 1 missed something on four of the thirteen pages read again. Mended: `source` (its readings, and its copies where what is known of it does not answer), `scenario` (its plan, its runs and its removal where the catalogue does not answer; a figure beside the answer says its own reason), `officer` (who works as it), `scenarioCompare` (two ranges are the same only with both ends).
+- A reason was lost on `/` (the time before), `/finance`, `/cash-flow`, `/budgets`, `/abc`, `/inventory`, `overview`, `risks`, `scenario` and a report of a group. `LeadArea` says why a fact beside its figure is not known, once and with the names (`whyMissing` in `lib/figureNotes.js`); `facts-told` is for a page that says it itself.
+- **A second hand is still needed** on every law page but `calendar`, `inbox`, `filing`, `pricing-file`, `transfer-pricing`, `scenario`, `scenarioCompare`, `guardrail-decision`, `officer`, `risks`, `overview`, `presence` and `source`. First the records whose parts hang on a second request: `risk`, `case`, `entity`, `jurisdiction`, `product`, `product-file`, `product-recall`, `decision`, `document`, `engagement`, `data-room`, `closing.period`, `filing.report`, `agreement`, `related-party`, `expansionStudy`, `taxWorking`, `controls.record`, `technology.record`, `audit.check`, `rule`, `pack`, `letter`.
+- The lists and registers had each of their requests refused and emptied by a machine, as the owner, and no act went. That reads no sentence, and no other reader: their turn comes after the records.
+- What to look for: a part that stands inside the `ResourceState` of another request, and two values called the same though one of them has more to it than was compared.

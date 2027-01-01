@@ -204,12 +204,12 @@ class _CompaniesFoundState extends State<CompaniesFound> {
       spacing: Space.two,
       children: [
         if (second != null && Gripping.isFor(context))
-          Gripping(above: lead, below: second)
+          Gripping(above: lead, below: second, beneath: [if (second != plans) ?plans?.call()])
         else ...[
           if (registered.isNotEmpty) lead(),
           ?second?.call(),
+          if (second != plans) ?plans?.call(),
         ],
-        if (second != plans) ?plans?.call(),
         if (second != begun) ?begun?.call(),
       ],
     );

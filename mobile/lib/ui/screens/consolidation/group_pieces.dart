@@ -19,6 +19,7 @@ import '../../kit/kit.dart';
 import '../../widgets/figure_text.dart';
 import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
+import '../record_news.dart' show whyUnknown;
 import '../legal/act_sheet.dart';
 import '../legal/legal_modules.dart';
 import '../legal/market_pieces.dart' show openAndReturn, recorded;
@@ -271,6 +272,7 @@ class GroupLead extends StatelessWidget {
     this.about,
     this.state,
     this.metric,
+    this.since,
     this.reading,
     this.onOpen,
     this.under = const [],
@@ -285,6 +287,9 @@ class GroupLead extends StatelessWidget {
   /// What it comes to, where it is an amount.
   final Metric? metric;
 
+  /// The day it counts from and what that day is, where it is a day and no amount that is asked for: the day leads.
+  final (String, String)? since;
+
   /// What it means, quiet under it.
   final String? reading;
   final VoidCallback? onOpen;
@@ -292,7 +297,9 @@ class GroupLead extends StatelessWidget {
 
   /// A name out of the books keeps its own direction, so that the code of an account stays before it.
   Widget _named(BuildContext context) {
-    final style = metric == null ? context.type.headlineSmall : context.type.titleMedium;
+    final style = metric == null && since == null
+        ? context.type.headlineSmall
+        : context.type.titleMedium;
     final own = directionOf(name);
 
     return own == Directionality.of(context)
@@ -320,6 +327,17 @@ class GroupLead extends StatelessWidget {
               ),
             ),
           Semantics(header: true, child: _named(context)),
+          if (since case (final words, final day))
+            MergeSemantics(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: Space.one,
+                children: [
+                  Text(words, style: context.type.bodySmall?.copyWith(color: context.shades.text2)),
+                  ProseText(day, style: context.type.displaySmall),
+                ],
+              ),
+            ),
           if (state case final mark?)
             Align(alignment: AlignmentDirectional.centerStart, child: mark),
           if (metric case final metric?) Figure(metric, size: FigureSize.lead, marked: false),
@@ -344,6 +362,18 @@ class GroupLead extends StatelessWidget {
   );
 }
 
+/// Why figures of a report could not be worked out, each reason once. The one the result gives stands beside the result.
+List<Widget> whyMissing(Strings strings, Json report, List<Metric> figures) => [
+  for (final why in {for (final one in figures) ?whyUnknown(strings, one)}.difference({
+    if (totalOf(report, 'result') case final result?)
+      whyUnknown(strings, Metric.from(result['all'])),
+  }))
+    Builder(
+      builder: (context) =>
+          ProseText(why, style: context.type.bodySmall?.copyWith(color: context.shades.text2)),
+    ),
+];
+
 /// Totals of a report against each other, each as the server says it. Null where it says none of them.
 Widget? totalsAgainst(
   Strings strings,
@@ -358,10 +388,19 @@ Widget? totalsAgainst(
   if (found.isEmpty) return null;
   final first = Metric.from(found.first.$2['all']);
 
-  return Bars([
+  final bars = Bars([
     for (final (what, total) in found)
       Bar(asCell(strings, total['what']), Metric.from(total['all']).decimal, news: colours[what]),
   ], measure: Measure(currency: first.currency, decimals: first.displayDecimals));
+  final why = whyMissing(strings, report, [for (final (_, one) in found) Metric.from(one['all'])]);
+
+  return why.isEmpty
+      ? bars
+      : Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: Space.two,
+          children: [bars, ...why],
+        );
 }
 
 /// Rows on one ground, or in a line why there are none.
