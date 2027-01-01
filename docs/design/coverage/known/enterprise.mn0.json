@@ -122,6 +122,46 @@
       "what": "^النوع$",
       "after": "^عوامل التصفية$",
       "why": "The contradictions are narrowed by what they are about over their own rows, where there is more than one kind; with none of them there is nothing to narrow."
+    },
+    {
+      "page": "^EnterpriseSettingsScreen$",
+      "what": "^\"(إيقاف القراءة|مدة الحفظ|Stop reading|How long it is kept)\" is \"(إيقاف القراءة|مدة الحفظ|Stop reading|How long it is kept) .+\" now",
+      "why": "The row under Set elsewhere says under its name what is set on that page, and whoever hears the row hears both; it opens the same page."
+    },
+    {
+      "page": "^MatchScreen$",
+      "what": "^\"(مما يتكوّن هذا|مما يتكوّن الآخر|What this one is made of|What the other one is made of)\" is \"(مما يتكوّن هذا|مما يتكوّن الآخر|What this one is made of|What the other one is made of) .+\" now",
+      "why": "Under each of the two ways on stands by what that side is known, its number or its name, so that the two are told apart; each opens the same page."
+    },
+    {
+      "page": "^ThingScreen$",
+      "what": "^(الاسم|Name)$",
+      "why": "The name of a record is the name of its row; the line that said it once more among its values under the row is gone."
+    },
+    {
+      "page": "^ThingScreen$",
+      "what": "^the link to /MatchScreen was called \"ما زال مفتوحاً .+\" and is \"الجانبان\"",
+      "why": "The first open question is answered on this page with yes or no; the link in that piece that opens the question with both its sides is called Both sides."
+    },
+    {
+      "page": "^MatchesScreen$",
+      "what": "^[\\d.]+( [A-Z]{3})? \"هل .+\" stands under another name: \"",
+      "why": "The row has the names of the two sides and whose each is, where it wrote out the whole question; what the question moves stands at the end of that same row, and how many keys it has under it."
+    },
+    {
+      "page": "^MatchesScreen$",
+      "what": "^\"هل .+ هو نفسه .+\" is \".+\" now",
+      "why": "The press of the row is called by both names and whose each is, in place of the question written out; it opens the same question."
+    },
+    {
+      "page": "^enterprise/trust/QuestionsScreen$",
+      "what": "^[\\d.]+( [A-Z]{3})? \"(USD والمعتاد USD|سجلاً والمعتاد)\" stands under another name: \"",
+      "why": "What a source told on a day and what is usual there were one sentence; the first is the figure at the end of the row of that day, and the usual stands under it by its name."
+    },
+    {
+      "page": "^enterprise/trust/QuestionsScreen$",
+      "what": "^\\d{4}-\\d{2}-\\d{2} \"منذ\" stands under another name: \"",
+      "why": "The day is the name of the row of the change, under the source and what it tells."
     }
   ]
 }
