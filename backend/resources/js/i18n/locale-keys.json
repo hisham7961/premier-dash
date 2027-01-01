@@ -4,8 +4,8 @@
         "resources/js/i18n/en.js",
         "mobile/lib/l10n/strings.dart"
     ],
-    "count": 37894,
-    "web_count": 34321,
+    "count": 37896,
+    "web_count": 34323,
     "handset_count": 24391,
     "keys": [
         "abc.bandCount",
@@ -28948,6 +28948,7 @@
         "strategy.office.briefings.unread",
         "strategy.office.briefings.what",
         "strategy.office.briefings.written",
+        "strategy.office.group.alikeAnswered",
         "strategy.office.group.alikeTitle",
         "strategy.office.group.failed",
         "strategy.office.group.leftOut",
@@ -31682,6 +31683,7 @@
         "strategy.spend.limits.run",
         "strategy.spend.limits.title",
         "strategy.spend.limits.today",
+        "strategy.spend.limits.todayOpen",
         "strategy.spend.limits.unit",
         "strategy.spend.minutes",
         "strategy.spend.pages.budget",

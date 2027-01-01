@@ -2161,7 +2161,7 @@ Built of the new parts, and not finished:
 - `part:strategy/office/BriefHead`: paper ×1, flow ×1; first components/charts/ChartFrame.vue:152
 - `part:strategy/office/CompanyTower`: flow ×4; first components/current/Rose.vue:28
 - `part:strategy/office/GraveEvents`: paper ×1; first components/strategy/office/GraveEvents.vue:111
-- `part:strategy/office/GroupTower`: paper ×1, flow ×1; first components/strategy/office/GroupTower.vue:159
+- `part:strategy/office/GroupTower`: paper ×1, flow ×1; first components/strategy/office/GroupTower.vue:163
 - `part:strategy/office/MeetingReports`: flow ×1; first components/ui/FirstShape.vue:43
 - `part:strategy/office/MeetingRoom`: paper ×1, flow ×1; first components/AnswerTurn.vue:498
 - `part:strategy/office/MeetingTalk`: paper ×1, flow ×1; first components/AnswerTurn.vue:498

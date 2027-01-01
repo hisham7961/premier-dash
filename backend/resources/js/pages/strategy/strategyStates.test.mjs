@@ -148,3 +148,9 @@ test('what a use of capital comes to that nobody worked out is said of that one'
     const options = study.drawn.options.map((one) => ({ ...one, figures: null, worst: null }));
     assert.match(await told('/strategy/analyses/7?entity=7', { [`${AT}/analyses/7`]: { data: { ...study, drawn: { ...study.drawn, options } } } }, ADVISER), /Not calculated/);
 });
+
+test('the rights of the centre that do not come say that it is the rights that are missing', async () => {
+    const text = await told('/strategy/settings?entity=7', { '/strategy/center/switch': read('center-switch'), '/strategy/center/settings': wrong });
+
+    assert.match(text, /Who may do what[\s\S]{0,120}No connection/);
+});

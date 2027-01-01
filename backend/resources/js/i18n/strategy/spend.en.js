@@ -49,6 +49,7 @@ export default {
         close: 'By the day and by the run',
         ofMost: 'Of {most}, {left} left.',
         today: 'Today {taken} of {most}.',
+        todayOpen: 'Today {taken}, with no limit for the day.',
         oneRun: 'At most {most} in one run.',
         due: 'Expected by the end of the month: {amount}.',
         title: 'What may be taken',

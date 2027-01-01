@@ -15,7 +15,7 @@ const amount = (unit, taken) => amountIn(unit, taken, t, locale.value);
 const isTold = (expected) => expected.state !== 'unavailable';
 const rows = computed(() => props.units.map(({ unit, day, run_most: run, expected }) => ({
     key: unit, name: word(`units.${unit}`), says: [
-        day.most === null ? null : word('limits.today', { taken: amount(unit, day.taken), most: amount(unit, day.most) }), run === null ? null : word('limits.oneRun', { most: amount(unit, run) }),
+        day.most === null ? word('limits.todayOpen', { taken: amount(unit, day.taken) }) : word('limits.today', { taken: amount(unit, day.taken), most: amount(unit, day.most) }), run === null ? null : word('limits.oneRun', { most: amount(unit, run) }),
         isTold(expected) ? word('limits.due', { amount: amount(unit, expected.value) }) : null,
     ].filter(Boolean).join(' '),
 })).filter(({ says }) => says));
