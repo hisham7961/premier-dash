@@ -21,6 +21,9 @@ export function figuresOf(result) {
     return { known: all.filter(isKnown), unknown: all.filter((one) => !isKnown(one)) };
 }
 
+/** What is urgent, or where two answers differ, is never said behind a count. */
+export const wantsAWord = ({ key, severity }) => severity === 'urgent' || String(key).startsWith('disagree');
+
 /** The lines of the answer that say more than one of the figures: the server makes the others of a figure, its day and what it was before. */
 export function linesOf(result, known) {
     const told = known.map(({ label }) => `${label?.en}:`);

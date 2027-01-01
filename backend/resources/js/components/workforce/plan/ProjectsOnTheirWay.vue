@@ -59,7 +59,7 @@ function reasonsOf(project) {
         <span v-else class="ways__nobody" aria-hidden="true" />
         <div class="ways__what">
           <p class="ways__name"><OpenableName :to="line.project.to"><bdi>{{ eachItsWay(line.project.title) }}</bdi></OpenableName></p>
-          <p class="ways__under"><bdi v-if="line.project.responsible">{{ inLocale(line.project.responsible, 'name', locale) }}</bdi><span v-if="line.day">{{ isolateFigures(line.day) }}</span><span v-for="one in line.because" :key="one">{{ isolateFigures(one) }}</span></p>
+          <p class="ways__under"><bdi v-if="line.project.responsible">{{ inLocale(line.project.responsible, 'name', locale) }}</bdi><span v-else>{{ t('workforce.parts.nobody') }}</span><span v-if="line.day">{{ isolateFigures(line.day) }}</span><span v-for="one in line.because" :key="one">{{ isolateFigures(one) }}</span></p>
           <p v-if="line.project.why" class="ways__under">{{ inLocale(line.project.why, 'text', locale) }}</p>
         </div>
         <div class="ways__track" :style="{ '--at': line.at }" :class="`is-${line.look.tone}`">

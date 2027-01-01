@@ -7,6 +7,7 @@ import { computed } from 'vue';
 import OpenableLink from '../../legal/OpenableLink.vue';
 import RefusalNote from '../../legal/RefusalNote.vue';
 import SinceWhen from '../shared/SinceWhen.vue';
+import WhoLine from '../shared/WhoLine.vue';
 import StateMark from '../shared/StateMark.vue';
 import StepsDone from '../shared/StepsDone.vue';
 import Tile from '../../layout/Tile.vue';
@@ -60,6 +61,8 @@ const said = computed(() => ['verdict', 'outcome'].filter((key) => props.project
     <div class="now">
       <div class="now__state"><StateMark of="project" :state="project.state" :why="project.why" /></div>
       <SinceWhen :since="project.state_at" />
+      <!-- Once a plan is drawn, whoever joins it stands at its end. -->
+      <WhoLine v-if="!project.plan && !(project.proposed?.steps.length > 0)" :who="project.chief ?? null" :size="40" />
       <div v-if="project.steps" class="now__steps">
         <StepsDone :done="project.steps.done" :known="project.steps.all" />
         <span v-if="project.steps.without > 0">{{ isolateFigures(tn('workforce.chief.list.without', project.steps.without)) }}</span>

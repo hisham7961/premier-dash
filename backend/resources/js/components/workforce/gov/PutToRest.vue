@@ -4,6 +4,7 @@
  * lies in. Paying for work reaches across them and stands apart. Which one is chosen in the dialog, that says what it would do.
  */
 import { computed } from 'vue';
+import StateBlock from '../../StateBlock.vue';
 import LeadArea from '../../layout/LeadArea.vue';
 import UiButton from '../../UiButton.vue';
 import { formatList } from '../../../lib/format.js';
@@ -57,6 +58,8 @@ const without = computed(() => rows.value.filter(({ isEmpty }) => isEmpty));
         </div>
       </li>
     </ul>
+    <!-- Without their names no department, employee or piece of work can be put to rest: that is said, with the way to ask again. -->
+    <StateBlock v-if="targets.data.value === null && ['error', 'offline', 'forbidden'].includes(targets.state.value)" :state="targets.state.value" @retry="targets.load()" />
     <p v-if="without.length > 0" class="reach__without">{{ without.length === 1 ? word(`scopes.${without[0].scope}.none`) : word('noneOf', { names: formatList(without.map(({ scope }) => word(`scopes.${scope}.name`)), locale) }) }}</p>
     <template #beside="{ grips }"><slot name="beside" :grips="grips" /></template>
   </LeadArea>
