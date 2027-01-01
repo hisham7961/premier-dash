@@ -197,7 +197,7 @@ Counts of everything are in `web.md`.
 
 | | Surface | Kind | Where | States |
 |---|---|---|---|---|
-| r···· | `phone:AuditCheckScreen` | screen | screens/legal/audit_check_screen.dart | empty, sending, refused |
+| r···j | `phone:AuditCheckScreen` | screen | screens/legal/audit_check_screen.dart | empty, sending, refused |
 | | `phonepart:FigureTable`* | part | in it | |
 | rs··j | `phone:_StartSheet` | sheet | screens/legal/audit_comparison_screen.dart, not reached: its screen was not opened | empty, sending, refused |
 | r···j | `phone:AuditComparisonScreen` | screen | screens/legal/audit_comparison_screen.dart | empty, sending, refused |
@@ -217,7 +217,7 @@ Counts of everything are in `web.md`.
 | r···j | `phone:ClosingCleanChecksScreen` | screen | screens/legal/closing_finding_screen.dart |  |
 | r···j | `phone:ClosingPeopleScreen` | screen | screens/legal/closing_people_screen.dart | empty |
 | | `phonepart:Signers`* | part | in it | |
-| r···· | `phone:ClosingPeriodScreen` | screen | screens/legal/closing_period_screen.dart | empty, refused, waiting |
+| r···j | `phone:ClosingPeriodScreen` | screen | screens/legal/closing_period_screen.dart | empty, refused, waiting |
 | | `phonesheet:Step._tick` | sheet | in it | |
 | | `phonepart:ClosingAdvice`, `phonepart:ClosingExceptions`, `phonepart:ClosingFigures`*, `phonepart:ClosingPast`*, `phonepart:ClosingPapers`*, `phonepart:ClosingSignatures`*, `phonepart:ClosingWork` | part | in it | |
 | r···j | `phone:ClosingScreen` | screen | screens/legal/closing_screen.dart | empty, refused, waiting |
