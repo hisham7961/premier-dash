@@ -120,7 +120,9 @@ class StepsCard extends StatelessWidget {
       for (final one in missing)
         if (!isSaid.contains(one['key'])) one,
     ];
-    final notes = unsaid.isEmpty && thoughts.isEmpty
+    // Whoever writes reads it in the step itself.
+    final isUsual = onOpen == null && missing.isEmpty && step['state'] == 'as_usual';
+    final notes = unsaid.isEmpty && thoughts.isEmpty && !isUsual
         ? null
         : Padding(
             // Under the name, and not under the dot before it.
@@ -133,6 +135,7 @@ class StepsCard extends StatelessWidget {
                     saysOf(strings, one) ?? '',
                     style: context.type.bodyMedium?.copyWith(color: context.hues.amber.ink),
                   ),
+                if (isUsual) Quiet(studioSay(strings, 'build.asUsual')),
                 for (final one in thoughts) Quiet(saysOf(strings, one) ?? ''),
               ],
             ),
@@ -171,11 +174,14 @@ class StepsCard extends StatelessWidget {
     child: Builder(
       builder: (context) => RowPanel(
         title: studioSay(Strings.of(context), 'build.steps'),
-        about:
-            about ??
-            (record.steps.any(_isAsBegan)
-                ? Strings.of(context)('workforce.phone.studio.dots')
-                : null),
+        // Whoever only reads, and may have to approve, is told what the dots mean as well.
+        about: switch ([
+          ?about,
+          if (record.steps.any(_isAsBegan)) Strings.of(context)('workforce.phone.studio.dots'),
+        ]) {
+          [] => null,
+          final said => said.join(' '),
+        },
         children: [for (final step in record.steps) _row(context, step)],
       ),
     ),
