@@ -45,7 +45,7 @@ const isMixed = computed(() => props.rules.some((one) => one.state.value === 'ho
 </template>
 
 <style scoped>
-.rules { display: grid; grid-template-columns: minmax(150px, auto) minmax(0, 1fr) minmax(0, 1.2fr) auto; gap: var(--space-5) var(--space-6); margin: 0; padding: var(--space-4) var(--space-5); list-style: none; }
+.rules { display: grid; grid-template-columns: minmax(150px, auto) minmax(0, 1fr) minmax(0, 1.5fr) auto; gap: var(--space-5) var(--space-6); margin: 0; padding: var(--space-4) var(--space-5); list-style: none; }
 .rules li { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; align-items: start; }
 .rules p, .rules h3 { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); overflow-wrap: anywhere; }
 .rules p { color: var(--text-2); }

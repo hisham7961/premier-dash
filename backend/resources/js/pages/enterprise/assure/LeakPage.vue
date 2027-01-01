@@ -16,7 +16,7 @@ import ResourceState from '../../../components/ResourceState.vue';
 import Tile from '../../../components/layout/Tile.vue';
 import TileGrid from '../../../components/layout/TileGrid.vue';
 import WhatIsMissing from '../../../components/enterprise/assure/WhatIsMissing.vue';
-import { formatDate } from '../../../lib/format.js';
+import { formatBucket, formatDate } from '../../../lib/format.js';
 import { notLateBefore } from '../../../lib/enterprise/improvements.js';
 import { sentenceOf } from '../../../lib/strategy/words.js';
 import { useDialog } from '../../../composables/useDialog.js';
@@ -28,6 +28,8 @@ const { t, tn, locale } = useI18n();
 const word = (key, values) => t(`enterprise.assure.${key}`, values);
 const say = (one) => sentenceOf(one, locale.value);
 const day = (on) => (on ? formatDate(on, locale.value) : null);
+/** A month is told as a month; any other period as its source names it. */
+const periodOf = (said) => (/^\d{4}-\d{2}$/.test(said ?? '') ? formatBucket(`${said}-01`, 'month', locale.value, { long: true }) : said);
 const { params } = useRoute();
 const router = useRouter();
 const { scope } = useEnterpriseView();
@@ -38,7 +40,7 @@ const dialog = useDialog(() => read.load());
 
 const title = computed(() => (one.value ? say(one.value.title) : word('pages.leak')));
 const seen = computed(() => [
-    { key: 'source', label: word('source'), value: one.value.about.source }, { key: 'period', label: word('period'), value: one.value.about.period },
+    { key: 'source', label: word('source'), value: one.value.about.source }, { key: 'period', label: word('period'), value: periodOf(one.value.about.period) },
     { key: 'day', label: word('theDay'), value: day(one.value.on_day) }, { key: 'due', label: word('dueOn'), value: notLateBefore(one.value) ? null : day(one.value.due_on) },
 ]);
 const evidence = computed(() => one.value.evidence.map((its, at) => [at, say(its.label), its.value.key ? say(its.value) : written(its.value, { t, tn, locale: locale.value })]));

@@ -28,7 +28,7 @@ import UiButton from '../../../components/UiButton.vue';
 import { STATES, hasEndedEarly, isCompared } from '../../../lib/enterprise/experiments.js';
 import { entityOf } from '../../../lib/enterprise/money.js';
 import { formatDate } from '../../../lib/format.js';
-import { inOneLine } from '../../../lib/bilingual.js';
+import { amidLine, inOneLine } from '../../../lib/bilingual.js';
 import { listOver } from '../../../composables/centerList.js';
 import { theUsual } from '../../../lib/sameForAll.js';
 import { useAuthStore } from '../../../stores/auth.js';
@@ -94,9 +94,9 @@ const lines = computed(() => rows.value.map((row) => ({
     to: way(row),
     about: [inOneLine([
         daysOf(row),
-        word(row.result ? `results.${row.result}` : `controls.${row.control}`),
-        row.verdict ? word(`verdicts.${row.verdict}`) : null,
-        hasEndedEarly(row) ? word('endedBefore') : null,
+        amidLine(word(row.result ? `results.${row.result}` : `controls.${row.control}`)),
+        row.verdict ? amidLine(word(`verdicts.${row.verdict}`)) : null,
+        hasEndedEarly(row) ? amidLine(word('endedBefore')) : null,
     ].filter(Boolean), locale.value)],
     state: row.state === usual.value ? null : word(`states.${row.state}`),
     tone: TONE[row.state] ?? 'neutral',
