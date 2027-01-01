@@ -82,7 +82,8 @@ const remove = (row) => ({
 
 <template>
   <TileGrid>
-    <ResourceState v-if="rows.length === 0" :resource="list" :rows="3">
+    <!-- Asked again after one was added or taken away, and no answer: what stood here before is not shown as how it is now. -->
+    <ResourceState v-if="rows.length === 0 || !['ready', 'loading'].includes(list.state.value)" :resource="list" :rows="3">
       <Tile :wide="12" :title="t('legal.closing.documents.title')">
         <NothingYet :text="t('legal.closing.documents.none')"><UiButton v-if="one.may.work" variant="signal" size="sm" @click="start">{{ t('legal.closing.documents.attach') }}</UiButton></NothingYet>
       </Tile>

@@ -98,6 +98,14 @@ test('a check that was made and left something unjudged says how much of what', 
     assert.doesNotMatch(await audit(books()), /unjudged/, 'and nothing is said where nothing was left');
 });
 
+test('a check whose findings are all explained is not counted among those that found nothing', async () => {
+    const rows = [check('payment_status', { state: 'found', severity: 'urgent', affected: 3, open: 3 }), check('possible_duplicates', { state: 'found', affected: 2, explained: 2 }), check('entries_balance')];
+    const text = await audit(books({ open: 3, urgent: 3, new: 0, explained: 2, checks: rows }));
+
+    assert.match(text, /\n?Explained ?\n?1/);
+    assert.match(text, /Found nothing ?\n?1/);
+});
+
 test('books nobody has looked at do not read as books with nothing open', async () => {
     const empty = books({ last_run: null, open: 0, urgent: 0, new: 0, explained: 0, checks: checks.map((row) => ({ ...row, state: 'not_attempted', open: 0, explained: 0, new: 0 })) });
     let started = false;
@@ -324,6 +332,25 @@ test('an empty list is read by what the last run looked at, what it left, or why
     assert.doesNotMatch(await opened(null, '?year=2025'), /The last run/, 'nobody looked back that far, which the list of years says');
 });
 
+test('a check nobody could make has no nought for its lead, and one that was made and found nothing has', async () => {
+    const lead = async (lookedAt, query = '') => (await read(`/legal/audit/checks/payment_status${query}`, { [`${BOOKS}/findings`]: list([], { looked_at: lookedAt }) })).match(/\nOpen\n([^\n]*)\nFirst Trading/)?.[1];
+
+    assert.equal(await lead(ran({ state: 'clean' })), '0');
+    assert.equal(await lead(null), 'Not checked');
+    assert.equal(await lead(ran({ state: 'not_checked', code: 'source_not_held', reason: notHeld[0], reason_ar: notHeld[1], examined: null })), 'Not checked');
+    assert.equal(await lead(null, '?year=2025'), 'This year has not been looked at');
+});
+
+test('the largest amount of one page of findings is not called the largest of them all', async () => {
+    const rows = [line(1), line(2, { amount: '90.000000' })];
+    const open = (over) => read('/legal/audit/checks/payment_status', { [`${BOOKS}/findings`]: list(rows, over) });
+
+    assert.match(await open({}), /The largest amount/);
+    const paged = await open({ total: 60, last_page: 30, per_page: 2 });
+    assert.match(paged, /The largest on this page of the list/);
+    assert.doesNotMatch(paged, /The largest amount/);
+});
+
 test('a document is printed as a number, and an account or a month as a name', () => {
     const asNumber = (kind, reference) => knownByNumber({ kind, reference });
 
@@ -544,6 +571,17 @@ test('a look back that was stopped shows what it settled and what it never reach
     assert.match(text, /Stopped on Dec 22, 2026/);
     assert.match(text, /Not reached/);
     assert.match(text, /2025\n0\n0\n0\n0\n7/);
+});
+
+test('a count that stopped at a limit says so wherever it stands, and a year nobody could look at has no nought', async () => {
+    const answers = (rows) => ({ [SWEEPS]: runs([back()]), [`${SWEEPS}/50`]: wholeRun({ stretches: [stretch(2025, rows)] }) });
+    await read('/legal/audit/years/2025', answers([check('payment_status', { state: 'found', severity: 'urgent', affected: 300, capped: true }), check('entries_balance')]), {}, (page) => {
+        const figures = page.all('b').map((piece) => piece.text().replace('Findings: ', '').trim()).filter((text) => text.startsWith('300'));
+        assert.deepEqual(figures, ['300 or more', '300 or more', '300 or more'], 'over its column, among those that should not wait, and in the list');
+    });
+
+    const unmade = await read('/legal/audit/years/2025', answers([unread('bank_statements', notHeld), check('entries_balance', { state: 'not_attempted' })]));
+    assert.match(unmade, /Checks that found something\nThis year has not been looked at/);
 });
 
 test('one year opens on what every check said about it', async () => {

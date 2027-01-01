@@ -76,6 +76,17 @@ const amounts = computed(() => {
 /** Findings without amounts to compare are counted, a dot each. They are of every run there was, so they are no share of what the last one looked at. */
 const isCounted = computed(() => amounts.value.length < 2 && meta.value.total > 0);
 
+/** The list comes by its days, so the largest of one page is no more than that where there are others. */
+const isOnePage = computed(() => meta.value.total <= rows.value.length);
+/** In words where nobody counted: no run has made this check over these days, or the last one could not. */
+const uncounted = computed(() => {
+    const last = meta.value.looked_at ?? null;
+    if (state.value !== 'open' || meta.value.total > 0) return null;
+    if (last === null) return t(filters.value.year ? 'legal.audit.years.notHere' : 'legal.closing.checks.notChecked');
+
+    return last.state === 'not_attempted' || (last.state === 'not_checked' && last.code !== 'nothing_to_examine') ? t('legal.closing.checks.notChecked') : null;
+});
+
 /* The day all of them in view were first found on is said once under them and is no column. */
 const { columns, same } = useQuietColumns(() => [
     { key: 'record', label: t(naming.value), primary: true, prose: true },
@@ -96,7 +107,7 @@ const findingPage = (row) => ({ name: 'legal.audit.finding', params: { finding: 
       <Gripping v-if="about" form="step" :wide="8" :reach="120" :rows="amounts.length > 1 || isCounted ? [200, 170] : [140, 120]">
         <template #lead="{ grips }">
           <Tile rank="lead" :grips="grips" :title="t(`legal.audit.state.${state}`)">
-            <p class="lead big">{{ formatNumber(meta.total, { locale }) }}</p>
+            <p class="lead big" :class="{ 'lead--words': uncounted }">{{ uncounted ?? formatNumber(meta.total, { locale }) }}</p>
             <p class="chips">
               <bdi>{{ company?.name }}</bdi>
               <StatusChip :tone="meta.total > 0 ? SEVERITY_TONES[about.severity] : 'neutral'" :label="t(`legal.audit.severity.${about.severity}`)" />
@@ -106,7 +117,7 @@ const findingPage = (row) => ({ name: 'legal.audit.finding', params: { finding: 
             <div v-if="amounts.length > 1" class="sizes push">
               <div class="amounts" aria-hidden="true" :style="{ inlineSize: `min(100%, ${amounts.length * 124}px)` }"><i v-for="one in amounts" :key="one.id" :title="one.said" :style="{ blockSize: `${Math.max(4, one.share * 100)}%` }" /></div>
               <p class="largest">
-                <span>{{ t('legal.audit.check.largest') }}</span>
+                <span>{{ t(isOnePage ? 'legal.audit.check.largest' : 'legal.audit.check.largestHere') }}</span>
                 <strong><MoneyText :value="amounts[0].row.amount" :currency="amounts[0].row.currency" :decimals="amounts[0].row.currency_decimals" /></strong>
               </p>
             </div>
@@ -156,6 +167,7 @@ const findingPage = (row) => ({ name: 'legal.audit.finding', params: { finding: 
 
 <style scoped>
 .lead { margin: 0; font-size: var(--type-7); line-height: var(--leading-tight); }
+.lead--words { font-size: var(--type-5); line-height: var(--leading-head); }
 .chips { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin: var(--space-2) 0 0; font-size: var(--type-2); font-weight: var(--weight-name); }
 .push { margin-block-start: auto; }
 /* The largest is as high as the drawing, and its amount stands beside it. */
