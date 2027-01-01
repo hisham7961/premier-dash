@@ -148,8 +148,9 @@ class _Request extends StatelessWidget {
       ?decided.over,
       ...decided.becomes,
       ...decided.facts.where((line) => !_isUsual(line)),
+      // What it was asked for stands beside it while it waits, and here once it has its answer.
       for (final line in decided.why)
-        if (wordsOfLine(strings, line['text']) != '${one['request_note']}') line,
+        if (waits == null || wordsOfLine(strings, line['text']) != '${one['request_note']}') line,
     ];
     // What opens something, and a list, has a line of its own; short answers stand beside each other, and several under
     // one label are one answer.

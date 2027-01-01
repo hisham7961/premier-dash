@@ -136,7 +136,7 @@ A place in a shared part goes from every surface at once.
 - finding, `pages/legal/PricingFilesPage.vue:66`: "Files nobody has approved" (1 lines)
 - finding, `pages/legal/RuleVersionPage.vue:146`: "Cases it has to pass" (1 lines)
 - finding, `pages/legal/ScenarioPage.vue:226`: "This scenario cannot be worked out as it stands" (1 lines)
-- finding, `pages/legal/SourcePage.vue:128`: "{n} changes waiting" (1 lines)
+- finding, `pages/legal/SourcePage.vue:130`: "{n} changes waiting" (1 lines)
 - finding, `pages/legal/TaxReconciliationPage.vue:159`: "Tax on purchases, by what it was declared to be" (1 lines)
 - finding, `pages/legal/TaxWithholdingPage.vue:135`: "Tax to hold back" (1 lines)
 - finding, `pages/legal/WhatAppliesPage.vue:109`: "Nobody can say yet" (1 lines)
@@ -171,7 +171,7 @@ A place in a shared part goes from every surface at once.
 - flow, `screens/enterprise/threads.dart:217`: a shape with edges that curve (6 lines)
 - finding, `screens/enterprise/ties/cases_screen.dart:239`: "{n} open cases" (1 lines)
 - flow, `screens/enterprise/ties/money_way.dart:188`: a shape with edges that curve (1 lines)
-- finding, `screens/enterprise/tower/weights_screen.dart:77`: "There is no score with weights here." (1 lines)
+- finding, `screens/enterprise/tower/weights_screen.dart:78`: "There is no score with weights here." (1 lines)
 - finding, `screens/exports_screen.dart:302`: "You have not exported anything yet." (1 lines)
 - finding, `screens/insights_screen.dart:197`: "Nothing found in what could be checked" (1 lines)
 - finding, `screens/legal/approvals_screen.dart:158`: "There are none of these" (1 lines)
@@ -665,7 +665,7 @@ Built of the new parts, and not finished:
 - `web:legal.onboarding.steps`: paper ×1, flow ×1; first components/legal/WaitingChanges.vue:62
 - `web:legal.duty`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:legal.jurisdiction`: paper ×1, flow ×1; first components/legal/law/RuleLines.vue:61
-- `web:legal.source`: finding ×1, paper ×2, flow ×1; first pages/legal/SourcePage.vue:128
+- `web:legal.source`: finding ×1, paper ×2, flow ×1; first pages/legal/SourcePage.vue:130
 - `web:legal.taxLedger.register`: paper ×2, flow ×1; first components/layout/LeadArea.vue:150
 - `web:legal.risk`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:legal.case`: flow ×1; first components/ui/FirstShape.vue:43
@@ -1819,7 +1819,7 @@ Built of the new parts, and not finished:
 - `phone:WayScreen`: paper ×1, flow ×2; first kit/rows.dart:267
 - `phone:AlertScreen`: paper ×1, flow ×4; first kit/rows.dart:267
 - `phone:enterprise/tower/RequestScreen`: paper ×1, flow ×2; first kit/rows.dart:267
-- `phone:WeightsScreen`: finding ×1, paper ×1, flow ×2; first screens/enterprise/tower/weights_screen.dart:77
+- `phone:WeightsScreen`: finding ×1, paper ×1, flow ×2; first screens/enterprise/tower/weights_screen.dart:78
 - `phone:AccountsScreen`: paper ×1, flow ×2; first kit/rows.dart:267
 - `phone:AuthorityScreen`: paper ×1, flow ×2; first kit/rows.dart:267
 - `phone:ConflictScreen`: flow ×2; first kit/draw/drawing.dart:530

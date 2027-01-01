@@ -332,6 +332,16 @@ const screeningAnswers = (list) => ({
 });
 const neverRan = { state: 'unavailable', value: null, reason: 'no_activity', detail: 'No comparison reached a list.', detail_ar: 'لم تصل أي مقارنة إلى قائمة.', meta: { runs_that_searched_a_dated_list: 0, runs_that_reached_no_usable_list: 1, potential_matches_awaiting_a_person: 0 } };
 
+test('whoever is on a list is counted where no decision is shown, and a comparison that found nobody says what it left out', async () => {
+    const list = runs([run({ outcome: 'completed', potential_matches: 0, because: 'The list bears no date.', because_ar: 'القائمة بلا تاريخ.' })], neverRan);
+    list.meta = { ...list.meta, listed: 1, decisions: [] };
+
+    await look('/legal/controls/sanctions_screening', screeningAnswers(list), {}, async (page) => {
+        assert.match(page.text(), /1 party is confirmed to be on a list\./);
+        assert.match(page.text(), /Example Traders[\s\S]*The list bears no date\./);
+    });
+});
+
 test('a comparison that reached no list is not a clear result, and no name is ever called clear', async () => {
     await look('/legal/controls/sanctions_screening', { ...screeningAnswers(runs([run()], neverRan)), [`POST ${OF}/sanctions-runs`]: { data: [run({ id: 2 })] } }, {}, async (page) => {
         const text = page.text();

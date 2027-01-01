@@ -333,7 +333,8 @@ class _PartsState extends State<Parts> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: Space.three,
         children: [
-          if (whole > 0)
+          // Parts of a whole only where none of them is below nought: beside a loss the other would fill the bar.
+          if (whole > 0 && parts.every((one) => (_at(one.$2) ?? 0) >= 0))
             ExcludeSemantics(
               child: SizedBox(
                 height: 46,

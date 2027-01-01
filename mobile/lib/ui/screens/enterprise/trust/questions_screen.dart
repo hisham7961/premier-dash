@@ -51,6 +51,9 @@ class _QuestionsScreenState extends State<QuestionsScreen> with Acts, ToldOfOne 
 
   /// What changed as it was told last, and its further pages, read on demand.
   Json? _told;
+
+  /// The changes did not come: what stood beside them stands by itself then.
+  bool _isUntold = false;
   final _more = <Json>[];
   var _page = 1;
 
@@ -61,6 +64,7 @@ class _QuestionsScreenState extends State<QuestionsScreen> with Acts, ToldOfOne 
 
   void _forget() {
     _conflicts = _told = null;
+    _isUntold = false;
     _known = Completer<void>();
     _more.clear();
     _page = 1;
@@ -101,11 +105,18 @@ class _QuestionsScreenState extends State<QuestionsScreen> with Acts, ToldOfOne 
 
   Future<Json> _drifts(TrustRepository trust) async {
     final known = _known;
-    final told = await trust.drifts(isSettled: _isSettled);
+    final Json told;
+    try {
+      told = await trust.drifts(isSettled: _isSettled);
+    } catch (_) {
+      if (mounted && identical(known, _known)) setState(() => _isUntold = _told == null);
+      rethrow;
+    }
     await known.future;
     if (mounted && identical(known, _known)) {
       setState(() {
         _told = told;
+        _isUntold = false;
         _more.clear();
         _page = 1;
       });
@@ -186,7 +197,8 @@ class _QuestionsScreenState extends State<QuestionsScreen> with Acts, ToldOfOne 
           leads: (context, rows, about) {
             final rest = [
               for (final one in rows)
-                if (one['id'] != conflict?['id']) one,
+                // The one in hand stands over them, where the changes came that it stands beside.
+                if (_isUntold || one['id'] != conflict?['id']) one,
             ];
             if (rest.isEmpty && about.filters.isEmpty) return const SizedBox.shrink();
 
@@ -224,7 +236,13 @@ class _QuestionsScreenState extends State<QuestionsScreen> with Acts, ToldOfOne 
           ...pieces
         else
           Sides([for (final one in pieces) one is CenterList ? Aside(one) : one]),
-        if (told != null) _bySource(context, trust, told),
+        if (told != null)
+          _bySource(context, trust, told)
+        // What was settled can still be asked for.
+        else if (_isUntold)
+          Tile(
+            child: Align(alignment: AlignmentDirectional.centerStart, child: _which(context)),
+          ),
       ];
     },
   );
@@ -298,7 +316,14 @@ class _QuestionsScreenState extends State<QuestionsScreen> with Acts, ToldOfOne 
     if (_foundIn(told).isEmpty) {
       return hand?.call(null) ??
           Blank(
-            title: t(_isSettled ? 'noneFits' : 'nothingWaits'),
+            // Where the contradictions did not come, only the changes are known to be none.
+            title: t(
+              _isSettled
+                  ? 'noneFits'
+                  : _conflicts == null
+                  ? 'noDrifts'
+                  : 'nothingWaits',
+            ),
             body: _isSettled || mapOf(_conflicts?['meta'])['total'] != 0
                 ? null
                 : '${t('noConflicts')} ${t('noDrifts')}',
