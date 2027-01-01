@@ -153,3 +153,5 @@ What the web settled for the next ones: `costs.budgets` opens on the budget that
 - On a tablet: ReviewsScreen names up to three that wait for the reader, MemoryScreen the next two that wait, PerformanceOfScreen has How each is counted under the work where nothing else stands there. What was left on a tablet is closed by this.
 - 53067112528 and 53069805393 are read whole, `faults.md` is empty. `still.mjs` names one line, and it gets no reason: the hour of the longest wait on LoadScreen was missing when 53067112528 began and stands again; 53069805393 has it.
 - KEPT, to be asked with `proof.sh --kept mw2`: ReviewsScreen, MemoryScreen, PerformanceOfScreen, ProjectScreen, ProjectsScreen.
+
+**The reasons of `workforce.mw1.json` read against the release before** (1 January): all 132, in the code of both and over run 53077668118. What one state alone had lost stands again in the academy, the skills and the studio; each has its test in `workforce_academy_test.dart`, `workforce_skills_test.dart` or `workforce_studio_test.dart`. `Refused` (academy_words.dart) is the line under a question of a form in steps that draws its own answers.

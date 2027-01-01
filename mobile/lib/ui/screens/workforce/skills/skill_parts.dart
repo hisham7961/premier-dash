@@ -39,7 +39,13 @@ class SkillWay extends StatelessWidget {
       givesName: word('gives'),
       takes: [
         for (final one in rowsOf(skill['takes']))
-          (name: ownWords(strings, one) ?? '', always: one['required'] == true),
+          (
+            // The thread is whole for what is always there; the word says it to whoever reads.
+            name: one['required'] == true
+                ? skillSay(strings, 'terms.always', {'what': ownWords(strings, one)})
+                : ownWords(strings, one) ?? '',
+            always: one['required'] == true,
+          ),
       ],
       gives: [
         if (figures == null && tables == null)

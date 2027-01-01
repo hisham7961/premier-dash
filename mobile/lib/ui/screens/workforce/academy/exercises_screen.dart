@@ -162,6 +162,7 @@ class _ExercisesScreenState extends State<ExercisesScreen> {
           ),
           together: (rows) => RowPanel(
             title: word('curricula'),
+            about: word('curriculaNote'),
             foot: collect,
             children: [
               for (final (at, row) in rows.indexed)
@@ -299,16 +300,14 @@ class _Others extends StatelessWidget {
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
     if (rows.isEmpty) {
-      return add == null
-          ? const SizedBox.shrink()
-          : Tile(
-              padding: const EdgeInsets.symmetric(horizontal: Space.five, vertical: Space.three),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                spacing: Space.two,
-                children: [Quiet(academySay(strings, 'exercises.ownNote')), add!],
-              ),
-            );
+      return Tile(
+        padding: const EdgeInsets.symmetric(horizontal: Space.five, vertical: Space.three),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: Space.two,
+          children: [Quiet(academySay(strings, 'exercises.ownNote')), ?add],
+        ),
+      );
     }
 
     return RowPanel(

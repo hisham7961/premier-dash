@@ -11,6 +11,7 @@ import '../../../../models/papers.dart';
 import '../../../kit/kit.dart' hide Choice;
 import '../../../widgets/choice_menu.dart';
 import '../../../widgets/states.dart';
+import '../../legal/law_pieces.dart' show IfAny;
 import '../../legal/searched_list.dart' show PagedRows;
 import 'academy_words.dart';
 
@@ -177,6 +178,10 @@ class _LedListState extends State<LedList> {
                 rank: Rank.lead,
                 child: Blank(
                   title: widget.none,
+                  // Whoever sees only a part of it is told so here as well.
+                  body: [
+                    for (final one in widget.cautions?.call(meta) ?? const <Caution>[]) one.title,
+                  ].join(' ').ifAny,
                   // In the middle, under its sentence.
                   act: switch (widget.first?.call(meta)) {
                     final act? => IntrinsicWidth(child: act),

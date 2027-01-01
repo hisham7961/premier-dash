@@ -141,7 +141,7 @@ class _Procedure extends StatelessWidget {
 
     Widget lead(Cuts? grip) => _lead(context, shown, coming, grip);
 
-    return Sides.led([
+    return Sides([
       Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: Space.two,
@@ -173,17 +173,19 @@ class _Procedure extends StatelessWidget {
           ],
         ),
       if (before.isNotEmpty)
-        WhenItHeld(
-          before,
-          today: '${one['today']}',
-          on: '${one['on_day']}',
-          holds: one['holds'],
-          shown: shown?['id'],
-          see: see,
-          open: open,
+        Aside(
+          WhenItHeld(
+            before,
+            today: '${one['today']}',
+            on: '${one['on_day']}',
+            holds: one['holds'],
+            shown: shown?['id'],
+            see: see,
+            open: open,
+          ),
         ),
       if (_followed['is_known'] == true) HowFollowed(_followed, rowsOf(now?['steps'])),
-      _keepers(context, shown, rest),
+      Aside(_keepers(context, shown, rest)),
     ]);
   }
 

@@ -842,4 +842,39 @@ void main() {
     expect(screen.says('Nobody is being written.'), isTrue);
     expect(screen.says('Reem'), isFalse);
   });
+
+  testWidgets('a field whose approver can approve no more says so before it is opened', (
+    tester,
+  ) async {
+    final known = studioRecord('approvers');
+    final [first, ...rest] = rowsOf(known['fields']);
+    Json person(String name, {required bool can}) => {
+      'person': {'id': 90, 'name': name, 'name_ar': name},
+      'because': 'Knows the field.',
+      'named_by': {'id': 1, 'name': 'Rana', 'name_ar': 'Rana'},
+      'named_at': '2026-12-20T09:00:00+00:00',
+      'can': can,
+    };
+    final screen = await open(
+      tester,
+      (auth, filters) => StudioScreen(auth: auth, filters: filters),
+      answers: {
+        '$studioOffice/studio/approvers': {
+          'data': {
+            ...known,
+            'fields': [
+              {
+                ...first,
+                'people': [person('Joud', can: false), person('Hashem', can: true)],
+              },
+              ...rest,
+            ],
+          },
+        },
+      },
+    );
+
+    expect(screen.says('Joud: May not approve any more, and counts as not named'), isTrue);
+    expect(screen.says('Knows the field.'), isFalse);
+  });
 }

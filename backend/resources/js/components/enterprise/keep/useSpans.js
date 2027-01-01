@@ -1,5 +1,5 @@
-/* How long something lasts, in the largest unit it is a whole number of. */
-import { formatNumber } from '../../../lib/format.js';
+/* How long something lasts, in days, hours and minutes, each named only where there are some: 190 minutes are 3 hours and 10 minutes. */
+import { formatList, formatNumber } from '../../../lib/format.js';
 import { useI18n } from '../../../i18n/index.js';
 
 const UNITS = [['days', 1440], ['hours', 60], ['minutes', 1]];
@@ -9,9 +9,9 @@ export function useSpans() {
     const span = (minutes) => {
         if (minutes === null || minutes === undefined) return t('enterprise.keep.notAgreed');
         if (minutes === 0) return t('enterprise.keep.nothingAtAll');
-        const [unit, size] = UNITS.find(([, whole]) => minutes % whole === 0);
+        const parts = UNITS.map(([unit, size], at) => [unit, Math.floor((at === 0 ? minutes : minutes % UNITS[at - 1][1]) / size)]).filter(([, n]) => n > 0);
 
-        return tn(`enterprise.keep.lasts.${unit}`, minutes / size, { n: formatNumber(minutes / size, { locale: locale.value }) });
+        return formatList(parts.map(([unit, n]) => tn(`enterprise.keep.lasts.${unit}`, n, { n: formatNumber(n, { locale: locale.value }) })), locale.value);
     };
 
     /** What typed minutes come to, once they are an hour or more. */
