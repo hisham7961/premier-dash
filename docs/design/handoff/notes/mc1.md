@@ -14,4 +14,4 @@
 
 **How to look:** `/legal/closing`, `/legal/closing/7` (an act waits), `/2` (held by eight things), `/1` (approved, and changed since), `?view=figures|documents|signing|history`. A name of a class is used once in the whole app: `BookShelf` is the skills' own.
 
-**Not looked at yet:** the finger and the table of the shelf, several companies at once, the first day of a house (`pd_first`), the list with nothing in it, the sheets of the period after the move of its acts.
+**Not looked at yet:** the finger and the table of the shelf, several companies at once, the first day of a house (`pd_first`; the list with nothing in it was seen with an answer by hand), the sheets of the period after the move of its acts.
