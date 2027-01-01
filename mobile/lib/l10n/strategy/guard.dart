@@ -431,8 +431,7 @@ const Map<String, String> guardEn = {
   'strategy.guard.forecasts.notYet': 'No forecast of it is over yet',
   'strategy.guard.forecasts.offByOf': 'off by {percent}',
   'strategy.guard.forecasts.drawn': '{name}: what was said and what came in',
-  'strategy.guard.forecasts.drawnHow':
-      'The hatched reach is where it was expected, the line in it what was expected, and the dot what came in.',
+  'strategy.guard.forecasts.drawnHow': 'The hatched reach is where it was expected, the line in it what was expected, and the dot what came in.',
   'strategy.guard.forecasts.reliability': 'How good they were',
   'strategy.guard.forecasts.reliabilityNote':
       'Forecasts whose days are over, compared with what came in. Below three nothing is said.',
