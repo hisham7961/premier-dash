@@ -74,6 +74,8 @@ const isNarrow = computed(() => filters.value.dataset !== '');
 const FEW = 4;
 /** A few contradictions stand whole beside the drawing. More of them, those of one kind of data and those that were settled are a list. */
 const isList = computed(() => isSettled.value || isNarrow.value || (meta.value?.total ?? 0) > FEW);
+/** The contradictions did not come while the changes did, or the other way round: each says so for itself, and what came stands whole. */
+const isShort = computed(() => !isLost.value && (Boolean(list.resource.error.value) || (Boolean(drifts.error.value) && rows.value.length > 0)));
 const beside = computed(() => (isList.value ? [] : rows.value.filter((one) => one !== firstConflict.value)));
 /** Under the first stands a change as well, where the drawing is tall enough for two beside it: the newest one, and under a change the newest of another source. */
 const secondDrift = computed(() => (firstConflict.value ? firstDrift.value : groups.value.flatMap(({ lanes }) => lanes).length < 5 ? null : changed.value.find(({ may_look: may, source }) => may && source !== firstDrift.value?.source) ?? null));
@@ -88,7 +90,7 @@ const isClear = computed(() => Boolean(meta.value) && Boolean(drifts.data.value)
 
 const near = ref([]);
 const open = ref(null);
-const lead = computed(() => ({ groups: groups.value, total: told.value?.total ?? 0, conflicts: meta.value?.total ?? null, isSettled: isSettled.value }));
+const lead = computed(() => ({ groups: groups.value, total: told.value?.total ?? 0, conflicts: list.resource.error.value ? null : meta.value?.total ?? null, isSettled: isSettled.value }));
 
 const dialog = useDialog(drifts.load);
 const look = (one) => dialog.ask({
@@ -117,7 +119,11 @@ const look = (one) => dialog.ask({
         </Gripping>
         <FirstQuestion v-else-if="firstConflict" leads :conflict="firstConflict" :others="beside" :to="to" :may-decide="mayDecide" />
       </ResourceState>
-      <ResourceState v-if="(!meta && !isLost) || (isList && (rows.length > 0 || isNarrow))" :resource="list.resource" :rows="4">
+      <ResourceState v-if="(!meta && !isLost) || isShort || (isList && (rows.length > 0 || isNarrow))" :resource="list.resource" :rows="4">
+        <template #coming="{ state, closed, again: anew }">
+          <FilterBar v-if="!['loading', 'forbidden'].includes(state) && isNarrow"><UiField :label="word('what')" for-id="conflicts-what"><UiSelect id="conflicts-what" :model-value="filters.dataset" :options="kinds" @update:model-value="set({ dataset: $event })" /></UiField></FilterBar>
+          <StateBlock :state="state" :rows="4" v-bind="closed" @retry="anew" />
+        </template>
         <Register :label="word('conflicts')" :noun="word('conflicts')" :held="meta?.total ?? null" opening="line">
           <template v-if="kinds.length > 2 || isNarrow" #bar>
             <FilterBar><UiField :label="word('what')" for-id="conflicts-what"><UiSelect id="conflicts-what" :model-value="filters.dataset" :options="kinds" @update:model-value="set({ dataset: $event })" /></UiField></FilterBar>

@@ -71,9 +71,9 @@ A place in a shared part goes from every surface at once.
 - flow, `components/current/streams.js:31`: a shape with edges that curve (34 lines)
 - flow, `components/current/Weave.vue:63`: a shape with edges that curve (34 lines)
 - finding, `components/enterprise/builder/PreviewResult.vue:41`: "{n} rows refused" (4 lines)
-- finding, `components/enterprise/connect/StorageOfAnAccount.vue:49`: "A reading waits for you" (1 lines)
+- finding, `components/enterprise/connect/StorageOfAnAccount.vue:51`: "A reading waits for you" (1 lines)
 - finding, `components/enterprise/files/FirstLines.vue:47`: "The first lines, as they will be taken in" (1 lines)
-- finding, `components/enterprise/ViewPage.vue:197`: "Nothing is connected for this yet" (10 lines)
+- finding, `components/enterprise/ViewPage.vue:199`: "Nothing is connected for this yet" (10 lines)
 - flow, `components/frame/CenterLight.vue:25`: a shape with edges that curve (5 lines)
 - finding, `components/legal/compliance/panels/ChangesPanel.vue:46`: "Changed texts nobody has read again" (4 lines)
 - finding, `components/legal/entity/ActivitiesPart.vue:87`: "All it does is licensed" (1 lines)
@@ -1742,7 +1742,7 @@ Built of the new parts, and not finished:
 - `web:enterprise.experiment`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:enterprise.project_plan`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:enterprise.alert`: flow ×1; first components/ui/FirstShape.vue:43
-- `web:enterprise.request`: paper ×1, flow ×1; first components/enterprise/opening/OpeningNeeds.vue:119
+- `web:enterprise.request`: paper ×1, flow ×1; first components/enterprise/opening/OpeningNeeds.vue:123
 - `web:enterprise.conflict`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:enterprise.file`: paper ×1, finding ×1, flow ×1; first components/enterprise/files/FileStatements.vue:62
 - `web:enterprise.connectors`: flow ×1; first components/ui/FirstShape.vue:43
@@ -1778,21 +1778,21 @@ Built of the new parts, and not finished:
 - `web:enterprise.messages`: paper ×1, flow ×1; first components/enterprise/hub/NextAtDoors.vue:79
 - `web:enterprise.matches`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:enterprise.budgets`: flow ×1; first components/ui/FirstShape.vue:43
-- `web:enterprise.agreements`: paper ×1, flow ×1; first pages/enterprise/terms/AgreementsPage.vue:230
+- `web:enterprise.agreements`: paper ×1, flow ×1; first pages/enterprise/terms/AgreementsPage.vue:235
 - `web:enterprise.cases`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:enterprise.money`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:enterprise.questions`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:enterprise.authority`: flow ×1; first components/ui/FirstShape.vue:43
 - `part:enterprise/CompaniesOfTheCenter`: flow ×1; first components/ui/FirstShape.vue:43
-- `part:enterprise/ViewPage`: finding ×1, paper ×4, flow ×6; first components/enterprise/ViewPage.vue:197
+- `part:enterprise/ViewPage`: finding ×1, paper ×4, flow ×6; first components/enterprise/ViewPage.vue:199
 - `part:enterprise/keep/WriteProcedure`: paper ×1; first components/enterprise/keep/StepsAgainst.vue:31
-- `part:enterprise/opening/CurrenciesOpening`: paper ×1; first components/enterprise/opening/OpeningNeeds.vue:119
-- `part:enterprise/opening/NoAnswer`: paper ×1, flow ×1; first components/enterprise/opening/OpeningNeeds.vue:119
-- `part:enterprise/opening/OpeningDrawing`: paper ×2, flow ×4; first components/enterprise/opening/OpeningDrawing.vue:283
-- `part:enterprise/opening/OpeningNeeds`: paper ×1; first components/enterprise/opening/OpeningNeeds.vue:119
-- `part:enterprise/opening/RegisterOpening`: paper ×3, flow ×4; first components/enterprise/opening/OpeningDrawing.vue:283
-- `part:enterprise/opening/UnknownOpening`: paper ×1; first components/enterprise/opening/OpeningNeeds.vue:119
-- `part:enterprise/opening/ViewOpening`: paper ×3, flow ×4; first components/enterprise/opening/OpeningDrawing.vue:283
+- `part:enterprise/opening/CurrenciesOpening`: paper ×1; first components/enterprise/opening/OpeningNeeds.vue:123
+- `part:enterprise/opening/NoAnswer`: paper ×1, flow ×1; first components/enterprise/opening/OpeningNeeds.vue:123
+- `part:enterprise/opening/OpeningDrawing`: paper ×2, flow ×4; first components/enterprise/opening/OpeningDrawing.vue:288
+- `part:enterprise/opening/OpeningNeeds`: paper ×1; first components/enterprise/opening/OpeningNeeds.vue:123
+- `part:enterprise/opening/RegisterOpening`: paper ×3, flow ×4; first components/enterprise/opening/OpeningDrawing.vue:288
+- `part:enterprise/opening/UnknownOpening`: paper ×1; first components/enterprise/opening/OpeningNeeds.vue:123
+- `part:enterprise/opening/ViewOpening`: paper ×3, flow ×4; first components/enterprise/opening/OpeningDrawing.vue:288
 - `phone:AreaScreen`: paper ×1, flow ×2; first kit/rows.dart:269
 - `phone:BeginImprovementScreen`: paper ×1, flow ×2; first kit/rows.dart:269
 - `phone:ImprovementScreen`: paper ×1, flow ×2; first kit/rows.dart:269

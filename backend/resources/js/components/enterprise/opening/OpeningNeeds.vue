@@ -19,6 +19,7 @@ import { withoutCompany } from '../../../lib/enterprise/named.js';
 import { sentenceOf } from '../../../lib/strategy/words.js';
 import { useI18n } from '../../../i18n/index.js';
 import { useOpenable } from '../../../composables/useOpenable.js';
+import WhyMissing from '../WhyMissing.vue';
 
 const FIRST = 3;
 const props = defineProps({ block: { type: Object, required: true }, /** How many are named under the first: more beside a tall picture. */ most: { type: Number, default: FIRST }, /** What waits as a figure, as `useTiles` reads it. */ figure: { type: Object, default: null }, grips: { type: Object, default: () => ({}) } });
@@ -59,6 +60,8 @@ const foot = computed(() => [
     ...(props.block.isWhole ? [columnsBeside.value.filter(({ key, type }) => type === 'figure' && props.block.rows.every(({ cells }) => cells[key] && !isAvailable(cells[key]) && !isRange(cells[key])))].filter(({ length }) => length > 0).map((none) => t('enterprise.ground.notKnownOf', { names: formatList(none.map(({ title }) => words(title)), locale.value) })) : []),
     ...(props.block.says && (props.block.kind !== 'rows' || props.block.isWhole) ? [words(props.block.says)] : []),
 ].map((one, at, every) => (at < every.length - 1 && !/[.!?؟]$/.test(one) ? `${one}.` : one)));
+/** A table that is told whole here does not follow under it: why a figure of it is missing, and what an estimate rests on, is said here. */
+const figures = computed(() => (props.block.kind === 'rows' && props.block.isWhole ? columnsBeside.value.filter(({ type }) => type === 'figure').flatMap(({ key }) => props.block.rows.map((row) => ({ label: nameOf(row), metric: row.cells[key] }))).filter(({ metric }) => metric) : []));
 /** A sentence that came to its end needs no comma after it. */
 const inOne = (said) => said.reduce((line, one) => (line === '' ? one : `${line}${/[.!?؟]$/.test(line) ? ' ' : t('enterprise.ground.apart')}${one}`), '');
 const all = computed(() => (props.block.kind === 'rows' ? props.block.rows.map((row) => ({ said: nameOf(row), more: inOne(under(row)), link: row.link, tone: null })) : props.block.kind === 'leads'
@@ -80,12 +83,13 @@ const areFew = computed(() => all.value.length > 1 && all.value.length <= 4 && f
       <dl v-if="facts.length > 0" class="needs-of__facts"><div v-for="one in facts" :key="one.key" :class="{ 'is-long': one.said.length > 24 }"><dt>{{ one.name }}</dt><dd>{{ one.said }}</dd></div></dl>
       <p v-else-if="first.more" class="needs-of__more">{{ first.more }}</p>
       <ul v-if="others.length > 0" class="needs-of__others">
-        <li v-for="(one, at) in others" :key="at"><ToneMark v-if="one.tone" :tone="one.tone" class="needs-of__tone" /><OpenableName :to="one.link"><bdi :dir="runs(one.said, locale)">{{ one.said }}</bdi></OpenableName><span v-if="one.more && block.kind === 'rows'" class="needs-of__under">{{ one.more }}</span></li>
+        <li v-for="(one, at) in others" :key="at"><ToneMark v-if="one.tone" :tone="one.tone" class="needs-of__tone" /><OpenableName :to="one.link"><bdi :dir="runs(one.said, locale)">{{ one.said }}</bdi></OpenableName><span v-if="one.more" class="needs-of__under">{{ one.more }}</span></li>
       </ul>
       <button v-if="hidden > 0" type="button" class="needs-of__all" :aria-expanded="isAll ? 'true' : 'false'" @click="isAll = !isAll">{{ isAll ? t('app.less') : tn('enterprise.ground.others', hidden, { n: formatNumber(hidden, { locale }) }) }}</button>
     </template>
     <p v-else class="needs-of__more">{{ t('enterprise.ground.noLeads') }}</p>
     <NoteLine v-if="foot.length > 0" class="needs-of__says" :notes="foot" />
+    <WhyMissing :figures="figures" />
   </Tile>
 </template>
 

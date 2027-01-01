@@ -67,6 +67,8 @@ const facts = computed(() => (plan.value ? [
 ].filter(Boolean).map((one) => ({ key: one.label, ...one })) : []));
 
 const spanOf = ({ start, end }) => span([start, end].map((one) => one.slice(0, 7)));
+/** What was approved is told here where the piece beside it cannot tell it. */
+const total = computed(() => ({ key: 'total', label: word('total'), value: amount(plan.value.total, plan.value) }));
 /* Its periods against what holds for each of them until then. */
 const periods = computed(() => plan.value.periods.map((one) => ({
     key: one.start, name: formatMonthOfYear(one.start, locale.value), whole: spanOf(one), value: Number(one.amount), look: plan.value.state.value === 'replaced' ? 'full' : 'open', text: amount(one.amount, plan.value),
@@ -110,12 +112,12 @@ const throwAway = () => dialog.ask({ title: word('throwTitle'), ...ofThis(), act
     <ResourceState :resource="answer" page>
       <template #coming="{ state, again }"><PageComing :state="state" form="step" :wide="7" :rows="[420]" @retry="again" /></template>
       <WhereItGoes v-if="isHeld" :key="plan.id" :plan="plan">
-        <template #beside="{ grips }">
+        <template #beside="{ grips, isTold }">
           <Tile :title="word('whatItSays')" :wide="12" :grips="grips">
             <template v-if="mayRevise && isPhone" #acts><UiButton size="sm" :disabled="dialog.opening.value !== null" @click="revise(plan.about, { total: plan.total })">{{ word('revise') }}</UiButton></template>
             <p class="why" dir="auto">{{ plan.why }}</p>
             <p v-for="who in signed(plan).filter(Boolean)" :key="who" class="signed">{{ who }}</p>
-            <FactList class="facts" :facts="facts" />
+            <FactList class="facts" :facts="isTold ? facts : [total, ...facts]" />
             <ApprovalsLink v-if="plan.approval_id" />
           </Tile>
         </template>

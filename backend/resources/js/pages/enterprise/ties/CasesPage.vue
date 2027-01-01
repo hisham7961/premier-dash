@@ -5,10 +5,10 @@
  */
 import { computed, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
+import CaseFilters from '../../../components/enterprise/ties/CaseFilters.vue';
 import CaseTable from '../../../components/enterprise/ties/CaseTable.vue';
 import EnterprisePage from '../../../components/enterprise/EnterprisePage.vue';
 import FacingRows from '../../../components/enterprise/ties/FacingRows.vue';
-import FilterBar from '../../../components/legal/FilterBar.vue';
 import FirstCase from '../../../components/enterprise/ties/FirstCase.vue';
 import Gripping from '../../../components/layout/Gripping.vue';
 import OpenableLink from '../../../components/legal/OpenableLink.vue';
@@ -20,15 +20,12 @@ import Stretch from '../../../components/marks/Stretch.vue';
 import TablePager from '../../../components/TablePager.vue';
 import Tile from '../../../components/layout/Tile.vue';
 import UiButton from '../../../components/UiButton.vue';
-import UiField from '../../../components/UiField.vue';
-import UiSelect from '../../../components/UiSelect.vue';
 import ViewFigure from '../../../components/enterprise/ViewFigure.vue';
 import { entityOf, facingCases, isUnsettled } from '../../../lib/enterprise/money.js';
 import { formatDate, formatNumber } from '../../../lib/format.js';
 import { inOneLine } from '../../../lib/bilingual.js';
 import { isolateFigures } from '../../../components/figureText.js';
 import { listOver } from '../../../composables/centerList.js';
-import { sentenceOf } from '../../../lib/strategy/words.js';
 import { useEnterpriseApi, useEnterpriseResource, useEnterpriseView } from '../../../composables/useEnterpriseView.js';
 import { useI18n } from '../../../i18n/index.js';
 import { useOpenable } from '../../../composables/useOpenable.js';
@@ -43,11 +40,6 @@ const api = useEnterpriseApi();
 const list = listOver(useEnterpriseView, useEnterpriseResource)((ask, { per_page: size, ...own }) => ask('/cases', { ...own, ...(size ? { size } : {}) }), ['kind', 'state', 'currency', 'sort']);
 const { rows, meta, filters, set } = list;
 
-const kinds = computed(() => [{ value: '', label: word('everyKind') }, ...(meta.value?.kinds ?? []).filter(({ key, count }) => count > 0 || key === filters.value.kind)
-    .map(({ key, title, count }) => ({ value: key, label: `${sentenceOf(title, locale.value)} (${formatNumber(count, { locale: locale.value })})` }))]);
-const states = computed(() => (meta.value?.states ?? []).map(({ key, title }) => ({ value: key === 'unsettled' ? '' : key, label: sentenceOf(title, locale.value) })));
-const currencies = computed(() => [{ value: '', label: word('anyCurrency') }, ...[...new Set([filters.value.currency, ...(meta.value?.open ?? []).map(({ amount }) => amount.currency)].filter(Boolean))].sort().map((value) => ({ value, label: value }))]);
-const sorts = computed(() => ['', 'age', 'moved'].map((value) => ({ value, label: word(`sorts.${value || 'amount'}`) })));
 /** The amounts that may pass are a page of their own with a right of its own. */
 const opens = useOpenable();
 const mayPass = computed(() => opens({ path: '/enterprise/cases/tolerances', query: entityOf(route) }) !== null);
@@ -94,7 +86,14 @@ async function look() {
       <UiButton v-if="mayDecide" variant="secondary" :loading="looking" @click="look">{{ word('look') }}</UiButton>
     </template>
     <ResourceState :resource="list.resource" :rows="6" page>
-      <StateBlock v-if="list.isFirst.value" state="empty" :title="word('noneOpen')" :body="word('noneOpenMeans')"><UiButton variant="secondary" :to="{ path: '/enterprise/money', query: entityOf(route) }">{{ word('follow') }}</UiButton></StateBlock>
+      <template #coming="{ state, closed, again }">
+        <CaseFilters v-if="!['loading', 'forbidden'].includes(state)" :filters="filters" :meta="meta" @set="set" />
+        <StateBlock :state="state" :rows="6" page v-bind="closed" @retry="again" />
+      </template>
+      <template v-if="list.isFirst.value">
+        <StateBlock state="empty" :title="word('noneOpen')" :body="word('noneOpenMeans')"><UiButton variant="secondary" :to="{ path: '/enterprise/money', query: entityOf(route) }">{{ word('follow') }}</UiButton></StateBlock>
+        <CaseFilters :filters="filters" :meta="meta" state-alone @set="set" />
+      </template>
       <template v-else>
         <Gripping v-if="rows.length > 0" form="step" stacked :wide="8" :rows="[300]">
           <template #lead="{ grips }">
@@ -115,12 +114,7 @@ async function look() {
         </Gripping>
         <Register :label="t('enterprise.ties.pages.cases')" :noun="word('casesNoun')" :held="meta?.total ?? null" opening="line">
           <template #bar>
-            <FilterBar>
-              <UiField :label="word('kind')" for-id="cases-kind"><UiSelect id="cases-kind" :model-value="filters.kind" :options="kinds" @update:model-value="set({ kind: $event })" /></UiField>
-              <UiField :label="word('state')" for-id="cases-state"><UiSelect id="cases-state" :model-value="filters.state" :options="states" @update:model-value="set({ state: $event })" /></UiField>
-              <UiField :label="word('currency')" for-id="cases-currency"><UiSelect id="cases-currency" :model-value="filters.currency" :options="currencies" @update:model-value="set({ currency: $event })" /></UiField>
-              <UiField :label="word('sort')" for-id="cases-sort"><UiSelect id="cases-sort" :model-value="filters.sort" :options="sorts" @update:model-value="set({ sort: $event })" /></UiField>
-            </FilterBar>
+            <CaseFilters :filters="filters" :meta="meta" @set="set" />
           </template>
           <StateBlock v-if="rows.length === 0" state="empty" :title="word('noneFits')" stays><UiButton size="sm" @click="list.clear()">{{ word('showAll') }}</UiButton></StateBlock>
           <div v-else class="rows">

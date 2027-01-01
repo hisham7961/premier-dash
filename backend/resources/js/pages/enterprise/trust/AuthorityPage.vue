@@ -17,6 +17,7 @@ import Register from '../../../components/layout/Register.vue';
 import ResourceState from '../../../components/ResourceState.vue';
 import NothingYet from '../../../components/legal/NothingYet.vue';
 import RowList from '../../../components/legal/RowList.vue';
+import StateBlock from '../../../components/StateBlock.vue';
 import Threads from '../../../components/marks/Threads.vue';
 import Tile from '../../../components/layout/Tile.vue';
 import UiButton from '../../../components/UiButton.vue';
@@ -66,6 +67,8 @@ const first = computed(() => {
 
     return facts.value.find(({ history }) => history.some(({ state }) => state === 'proposed')) ?? open.find(({ now, choices }) => choices.length > (now?.origins.length ?? 0)) ?? open.find(({ choices }) => choices.length > 1) ?? open[0] ?? facts.value[0] ?? null;
 });
+/** The piece of who is believed is there, and tells what is expected beside it. */
+const isDrawn = computed(() => fact.value !== null && ends.value.length > 0);
 const mayExpect = computed(() => mayPropose.value && Boolean(expected.data.value?.meta?.datasets?.length));
 const opens = useOpenable();
 const connects = computed(() => opens({ path: '/enterprise/integrations/catalogue', query: entityOf(route) }));
@@ -148,10 +151,12 @@ const expect = () => dialog.ask({
       <Register v-if="fact?.history.length > 0" :label="word('earlierOf', { fact: say(fact.title) })" :noun="word('earlierOf', { fact: say(fact.title) })" :held="fact.history.length" opening="line">
         <RowList :rows="earlier(fact)"><template #within="{ row: past }"><BeforeAfter v-if="past.one.state === 'proposed' && past.one.compared.rows.length > 0" :compared="past.one.compared" /></template></RowList>
       </Register>
-      <Register v-if="targets.length > 0 || !expected.data.value" :label="word('targets')" :noun="word('targets')" :held="targets.length > 0 ? targets.length : null" opening="line">
-        <ResourceState :resource="expected" :rows="2"><RowList :rows="targets" /></ResourceState>
-      </Register>
     </ResourceState>
+    <!-- What is expected of the data is asked for by itself, and stands where who is believed does not come. -->
+    <Register v-if="targets.length > 0 || !expected.data.value || !isDrawn" :label="word('targets')" :noun="word('targets')" :held="targets.length > 0 ? targets.length : null" opening="line">
+      <ResourceState :resource="expected" :rows="2"><StateBlock v-if="targets.length === 0" state="empty" depth="line" :body="word('noTargets')" :retryable="false" /><RowList v-else :rows="targets" /></ResourceState>
+      <template v-if="mayExpect && !isDrawn" #acts><UiButton size="sm" variant="secondary" @click="expect">{{ word('expect') }}</UiButton></template>
+    </Register>
     <LegalDialog :dialog="dialog" />
   </EnterprisePage>
 </template>
