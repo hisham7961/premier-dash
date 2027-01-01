@@ -1,8 +1,8 @@
 <script setup>
 /*
  * What an employee has before it and what it made last, beside its lines and its skills. With neither work nor a result
- * one line says so, with the first step at its end (a draft can be given none, so its line is the sentence alone), and the rest takes the room. That nothing is in its hands is told by
- * the lead of the page, so there is no empty list for it.
+ * one line says so, with the first step at its end (a draft can be given none, so its line is the sentence alone), and the rest takes the room. That nothing is in its hands stands
+ * under what it made, for the lead tells it only to whoever may know how it fared.
  */
 import { computed } from 'vue';
 import LinesPart from './LinesPart.vue';
@@ -46,12 +46,12 @@ const isFull = computed(() => noResult.value || isAsking.value || props.one.offi
     </Piece>
     <div class="now__column">
       <OfficerPart :one="one" />
-      <WorkPart v-if="!noWork && !isAsking" :who="who" :resource="work"><p v-if="noResult" class="now__quiet">{{ word('resultsNone') }}</p></WorkPart>
+      <WorkPart v-if="(!noWork || results.error.value) && !isAsking" :who="who" :resource="work"><p v-if="noResult" class="now__quiet">{{ word('resultsNone') }}</p></WorkPart>
       <LinesPart :one="one" />
       <SkillsPart v-if="!isFull" :one="one" />
     </div>
     <div class="now__column">
-      <ResultsPart v-if="!noResult && !isAsking" :one="one" :resource="results" />
+      <ResultsPart v-if="!noResult && !isAsking" :one="one" :resource="results"><p v-if="noWork" class="now__quiet">{{ word('workNone') }}</p></ResultsPart>
       <SkillsPart v-if="isFull" :one="one" />
     </div>
   </div>

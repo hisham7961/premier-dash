@@ -103,6 +103,8 @@ if (/^\d+$/.test(String(route.query.change ?? ''))) {
           <ApproversPart />
         </Gripping>
       </WorkforceRegion>
+      <!-- Who approves is asked for by itself, and stands where the way to work does not answer. -->
+      <ApproversPart v-if="now === null && resource.error.value" />
       <ProposalsPart v-if="begins" @changed="resource.load()" />
     </div>
     <LegalDialog :dialog="dialog" />

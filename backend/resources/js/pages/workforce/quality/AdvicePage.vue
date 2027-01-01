@@ -119,9 +119,13 @@ const days = computed(() => isolateFigures([tn('workforce.quality.advice.how', a
           </Tile>
         </TileGrid>
         <Tile v-if="hasFollowed && isNarrow" hue="teal" :title="word(asked ? 'alsoDone' : 'carriedOut')"><ResourceState :resource="taken" :rows="2"><AdviceFollowed :rows="earlier" /></ResourceState></Tile>
-        <Tile v-if="may && sharing.state.value === 'error'" :title="word('between')" :wide="12"><ResourceState :resource="sharing" :rows="2" /></Tile>
+        <Tile v-if="may && ['error', 'forbidden', 'offline'].includes(sharing.state.value)" :title="word('between')" :wide="12"><ResourceState :resource="sharing" :rows="2" /></Tile>
       </div>
     </ResourceState>
+    <!-- What was done about earlier advice is asked for by itself, and stands where the advice of now does not answer. -->
+    <Tile v-if="advice.data.value === null && advice.error.value" hue="teal" :title="word('carriedOut')">
+      <ResourceState :resource="taken" :rows="2"><AdviceFollowed v-if="done.length > 0" :rows="done" /><p v-else class="note">{{ word('nothingCarriedOut') }}</p></ResourceState>
+    </Tile>
   </WorkforcePage>
 </template>
 

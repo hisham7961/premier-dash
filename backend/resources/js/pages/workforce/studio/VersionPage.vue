@@ -107,7 +107,7 @@ const isWriting = computed(() => writes.value && steps.value.some(({ key }) => k
         </div>
         <aside class="build__beside">
           <Colleague :who="shown" :terms="terms" :levels="choices?.levels ?? []" :notes="notes">
-            <FoldedPart v-if="isWriting" :label="word('new.does')"><SaysPart v-if="preview.data.value" :says="preview.data.value.data.says" /></FoldedPart>
+            <FoldedPart v-if="isWriting" :label="word('new.does')"><ResourceState :resource="preview" :rows="3"><SaysPart v-if="preview.data.value" :says="preview.data.value.data.says" /></ResourceState></FoldedPart>
           </Colleague>
           <template v-if="!isWriting">
             <WorkforceRegion v-if="told.role.needs.length > 0 || told.role.skills.of > 0" :title="word('new.needs')"><RoleStands :role="told.role" /></WorkforceRegion>
