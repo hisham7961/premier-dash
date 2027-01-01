@@ -274,6 +274,17 @@
       "page": "strategy\\.opportunity$",
       "what": "^(gone act: )?\"(هي نفسها فرصة أخرى|رفضها|تأجيلها|الرجوع إلى مرحلة سابقة|طلب ميزانية أو خطوة خارجية|Same as another|Turn it down|Put it off|Go back a stage|Ask for a budget or a step outside)\" \\(button\\)",
       "why": "On a phone these five stand behind the mark at the end of the way back, what else can be done; each was opened by hand at 390 on opportunity 93, names the opportunity and leads the keyboard back to the mark."
+    },
+    {
+      "page": "strategy\\.presenceAdvice$",
+      "what": "^(gone word: )?(الأولوية|Priority) #$",
+      "why": "The level of a piece of advice is a word and carries no figure: first, second and third priority, over the opened advice as in the field; read on the concern about delivery in both languages."
+    },
+    {
+      "page": "strategy\\.rival$",
+      "what": "\"الدولة\" does not offer \"اختر\"",
+      "after": "إدخال سعر",
+      "why": "The window for a price of theirs was opened on two of their offers in both releases, in Arabic at a desk: the country begins at Choose and offers the same 250 lines. The walk read it while the lands were still coming."
     }
   ]
 }
