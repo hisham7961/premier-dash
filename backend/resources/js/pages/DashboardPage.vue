@@ -342,7 +342,7 @@ watch(() => filters.query, () => {
                 <p class="lead__figure big"><FigureText :metric="hero?.current" reason /></p>
                 <div class="lead__under">
                   <span v-if="hero" class="moved"><ChangeBadge :percent="hero.percent" :points="hero.points" :direction="hero.direction" :favourable="hero.favourable" /></span>
-                  <span v-if="hero?.previous" class="lead__before">{{ t('metric.previous') }}: <FigureText :metric="hero.previous" :show-currency="false" :reason="isAvailable(hero.current)" /></span>
+                  <span v-if="hero?.previous" class="lead__before">{{ t('metric.previous') }}: <FigureText :metric="hero.previous" :show-currency="false" :reason="unavailableText(hero.previous, t, locale) !== unavailableText(hero.current, t, locale)" /></span>
                   <span v-if="companyLabel" class="lead__before"><bdi>{{ companyLabel }}</bdi></span>
                   <AskButton kind="dashboard" :label="t('nav.dashboard')" class="lead__ask" />
                 </div>

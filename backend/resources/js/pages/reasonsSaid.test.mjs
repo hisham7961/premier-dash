@@ -124,6 +124,7 @@ test('the dashboard says why there is nothing to hold what was sold against', as
     const against = (current) => ({ '/dashboard': { data: { headline: { confirmed_orders: { current, previous: because('the time before'), percent: null, points: null, direction: null, favourable: null } }, position: {}, meta: finance().meta } } });
 
     assert.equal(times(await textOf('/', against(money('900.000'))), 'Nobody kept the time before.'), 1);
-    // Where neither is known the reason stands in the place of the figure, and not a second time under it.
+    assert.equal(times(await textOf('/', against(because('the orders'))), 'Nobody kept the time before.'), 1);
+    // Where neither is known for one reason it stands in the place of the figure, and not a second time under it.
     assert.equal(times(await textOf('/', against(because('the time before'))), 'Nobody kept the time before.'), 1);
 });
