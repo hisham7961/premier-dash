@@ -351,12 +351,19 @@ class _WasDone extends StatelessWidget {
               join: joinOf(one),
               isLarge: true,
             ),
-            if (way != null)
-              Align(
-                alignment: AlignmentDirectional.centerStart,
-                child: WordLink.on(qualitySay(strings, 'advice.toWhatCame'), onPressed: way),
+            if (way != null || grip != null)
+              AboveGrip(
+                grip,
+                child: way == null
+                    ? null
+                    : Align(
+                        alignment: AlignmentDirectional.topStart,
+                        child: WordLink.on(
+                          qualitySay(strings, 'advice.toWhatCame'),
+                          onPressed: way,
+                        ),
+                      ),
               ),
-            if (grip != null) const SizedBox(height: Space.five),
           ],
         );
       },
