@@ -1280,7 +1280,7 @@ A part that only one page uses stands in the line of that page.
 | ····· | `part:AnalysisChart` | drawing | components/AnalysisChart.vue, on 7 pages |  |
 | rs·kj | `part:AnswerOffer` | part | components/AnswerOffer.vue, on 8 pages, not reached: its page has more to press than one visit presses |  |
 | rs··j | `part:AskButton` | part | components/AskButton.vue, on 12 pages |  |
-| rs··j | `part:ChangeBadge` | part | components/ChangeBadge.vue, on 197 pages |  |
+| rs··j | `part:ChangeBadge` | part | components/ChangeBadge.vue, on 198 pages |  |
 | rs··j | `part:ClosedPart` | part | components/ClosedPart.vue, on 9 pages, not reached: its page has more to press than one visit presses |  |
 | rs··j | `part:CompanyChip` | part | components/CompanyChip.vue, on 423 pages |  |
 | rs··j | `part:CompanyMark` | part | components/CompanyMark.vue, on 423 pages |  |
@@ -1884,7 +1884,7 @@ A part that only one page uses stands in the line of that page.
 | rs··j | `part:ui/ChoiceCards` | part | components/ui/ChoiceCards.vue, on 272 pages, not reached: its page has more to press than one visit presses |  |
 | rs··j | `part:ui/CodeInput` | part | components/ui/CodeInput.vue, on 267 pages, not reached: its page has more to press than one visit presses |  |
 | rs··j | `part:ui/DateRange` | part | components/ui/DateRange.vue, on 423 pages |  |
-| rs··j | `part:ui/DirectionMark` | part | components/ui/DirectionMark.vue, on 201 pages |  |
+| rs··j | `part:ui/DirectionMark` | part | components/ui/DirectionMark.vue, on 202 pages |  |
 | rs··j | `part:ui/DropMenu` | part | components/ui/DropMenu.vue, on 415 pages |  |
 | rs··j | `part:ui/FigureText` | part | components/ui/FigureText.vue, on 346 pages |  |
 | rs··j | `part:ui/FileDrop` | part | components/ui/FileDrop.vue, on 267 pages |  |
