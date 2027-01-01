@@ -101,7 +101,10 @@ class StrictStairs extends StatelessWidget {
                       ? const SizedBox(height: _Stairs.high)
                       : _Stairs(_of(one.look[risk]), of: levels.length),
                 ),
-                if (samples.length > 1) drawn(one),
+                if (samples.length > 1 && one.sample.values.any((many) => many != null)) ...[
+                  Text(qualitySay(strings, 'rules.sample'), style: quiet),
+                  drawn(one),
+                ],
               ],
             ),
           ),

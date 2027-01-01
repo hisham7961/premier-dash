@@ -4,6 +4,7 @@ library;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/api_client.dart' show ApiException;
 import '../../../../core/money.dart';
 import '../../../../data/workforce/memory_repository.dart';
 import '../../../../l10n/strings.dart';
@@ -18,6 +19,7 @@ import '../../legal/compliance_pieces.dart';
 import '../../strategy/parts/listing.dart' show CenterList, CenterTabs;
 import '../academy/led_list.dart' show LedPair;
 import '../closed_office.dart' show listOfActs;
+import '../parts/amounts.dart' show CountedDisc;
 import '../parts/asking.dart';
 import '../parts/foot.dart';
 import '../studio/step_asks.dart' show ownWords;
@@ -70,11 +72,13 @@ class _MemoryScreenState extends State<MemoryScreen> {
           load: () async {
             final kept = await memory.kept(const {}, 1);
             final counts = mapOf(mapOf(mapOf(kept['meta'])['counts'])['waiting']);
-            final waits = counts.values.any((n) => n is num && n > 0)
-                ? await memory.kept(const {'view': 'waiting'}, 1)
-                : null;
-
-            return _Seen(kept, waits);
+            if (!counts.values.any((n) => n is num && n > 0)) return _Seen(kept, null);
+            // What is kept stands without what waits: how much waits is counted with it, and the list asks for it again.
+            try {
+              return _Seen(kept, await memory.kept(const {'view': 'waiting'}, 1));
+            } on ApiException {
+              return _Seen(kept, null);
+            }
           },
           rows: 6,
           panel: true,
@@ -243,7 +247,46 @@ class _MemoryState extends State<_Memory> {
               rank: Rank.lead,
               title: word('title'),
               child: Builder(
-                builder: (context) => ProseText(word('none.holds'), style: context.type.titleLarge),
+                builder: (context) => Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  spacing: Space.three,
+                  children: [
+                    ProseText(word('none.holds'), style: context.type.titleLarge),
+                    // For whom something can be kept is known before anything is.
+                    for (final layer in keptLayers)
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        spacing: Space.three,
+                        children: [
+                          Padding(
+                            padding: const EdgeInsets.only(top: 5),
+                            child: CountedDisc(
+                              hueOfLayer(context, layer).hue,
+                              isWhole: false,
+                              size: 14,
+                            ),
+                          ),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                Text(
+                                  memorySay(strings, 'layers.names.$layer'),
+                                  style: context.type.titleSmall,
+                                ),
+                                ProseText(
+                                  memorySay(strings, 'layers.says.$layer'),
+                                  style: context.type.bodySmall?.copyWith(
+                                    color: context.shades.text2,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                  ],
+                ),
               ),
             )
           else if (waiting.isEmpty)
@@ -426,6 +469,7 @@ class _MemoryState extends State<_Memory> {
       none: (_, {required isNarrowed}) =>
           isNarrowed ? memorySay(strings, 'list.noneSo') : word('none'),
       row: (one) => ReadsByDay([one], open: _item),
+      leadsOverNone: true,
       leads: (context, rows, about) => Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: Space.two,
