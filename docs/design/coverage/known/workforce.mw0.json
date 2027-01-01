@@ -1709,6 +1709,11 @@
       "what": ".",
       "after": "^⁨نتائج الشهر⁩ قيد المراجعة",
       "why": "Everything behind one press: a part of a piece of work opens the page of that part, which is this same page with another record. The press is there and leads there as before; this walk stayed on the page of the whole and went deeper in it. The page of the part was held line by line in run 53062154917, and this page is held for the two records the walk stands on."
+    },
+    {
+      "page": "^OrderScreen$",
+      "what": "^(GET|POST) /workforce/offices/1/(tasks\\?companies\\[\\]=1&part=all&per_page=8|meetings\\?companies\\[\\]=1&per_page=8|orders/44/feedback|messages\\?companies\\[\\]=1 with .*\"about\":\\{\"id\":43,\"kind\":\"order\"\\})|^(2026-12-25|09:00|4|5) \"(نتج عنها .*|في|ريم أُنجزت خطوة الخطوة من)\"",
+      "why": "What the page of the part asked and said once it was open: the records a message may point to, the verdict on the result of the part, a message about it. This walk did not go into that page a second time; the sheet of the message and the four answers are sent from other pages of the same walk as before."
     }
   ],
   "renamed": [
