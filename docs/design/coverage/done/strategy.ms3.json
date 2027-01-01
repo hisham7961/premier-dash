@@ -56,9 +56,9 @@
     "rethought": {
       "by": "ms3",
       "on": "2027-01-01",
-      "question": "What is expected of each figure next, and how far can I trust it?",
-      "leads": "The expected figure of the next month with its bounds, over the months before: where each was expected and where it came in",
-      "why": "Eighteen rows of six lines each became one figure at a time: its next month leads, the months of the same length stand in one drawing the finger reads, the figure is chosen from the piece that says how often it came in as said, and the longer and the older forecasts are rows that open"
+      "question": "What is expected next, and how far can I rely on it?",
+      "leads": "The figure that last came in outside its range, or the one that was chosen, with its next month and the last six drawn between their bounds",
+      "why": "Was a card for every figure and every month. One figure leads at a time and is changed from the list of how good they were; whole months carry their name, and the method lies behind its row"
     },
     "seen": {
       "by": "ms3",
@@ -66,10 +66,28 @@
     },
     "with": {
       "phonepart:SaidMonths": {
-        "words": "drawn anew for this page: a hatched reach, the expected as a line, what came in as a ball, outside it in coral",
-        "looked": "opened by ms3 with two figures, light and dark; the finger on a month is held by a test"
+        "words": "The last six forecasts of one length side by side, so that the eye sees how often it came in inside",
+        "looked": "drawn on the page as it opens; held by strategy_guard_test"
+      },
+      "phonepart:Reaches": {
+        "words": "Bounds, expectation and outcome of one month after another on one scale, in place of five lines of figures a month",
+        "looked": "drawn on the page as it opens; a finger on a month reads it"
       }
     }
+  },
+  "phone:IncidentsScreen": {
+    "rethought": {
+      "by": "ms3",
+      "on": "2027-01-01",
+      "question": "What is wrong now, since when, and does anybody look after it?",
+      "leads": "On lime the gravest incident that nobody has, with what was found and the press that takes it; gripping into it on black every open one as a strand along its days, a lane for each guardian",
+      "why": "Was 75 cards of five to eight lines that each said High, Open and Nobody has it. Gravity is a heading now, when to act is said once over the rows, open and nobody are the usual and have no word, and since when is drawn. A lane narrows the list to its guardian. The sentence under the title is the purpose of the page"
+    },
+    "seen": {
+      "by": "ms3",
+      "on": "2027-01-01"
+    },
+    "with": {}
   },
   "phone:MentionScreen": {
     "rethought": {
@@ -165,6 +183,20 @@
       "phonesheet:PortfolioScreen.told": "The same sheet of the file, called by the name of its words"
     }
   },
+  "phone:RemediesScreen": {
+    "rethought": {
+      "by": "ms3",
+      "on": "2027-01-01",
+      "question": "What is being done about it, what waits for me, and what falls due next?",
+      "leads": "On lime the remedy that waits for a yes, its day large, answered where the request lies; on black the others on their way, each with its steps and its next day",
+      "why": "Was one list of cards with the incident as the name and five lines under it. What is done is the name now, several ways against one incident stand under it, the way is drawn in steps, and what is over or was only suggested follows in a white piece. A day that went by before anybody approved is said as that"
+    },
+    "seen": {
+      "by": "ms3",
+      "on": "2027-01-01"
+    },
+    "with": {}
+  },
   "phone:strategy/group/_FileSheet": {
     "rethought": {
       "by": "ms3",
@@ -258,6 +290,17 @@
       "on": "2027-01-01"
     }
   },
+  "phonepart:DecidedNote": {
+    "rethought": {
+      "by": "ms3",
+      "on": "2027-01-01",
+      "why": "One quiet line of who decided, what and when, at the foot of the piece it speaks of; it is silent where no person decided"
+    },
+    "seen": {
+      "by": "ms3",
+      "on": "2027-01-01"
+    }
+  },
   "phonepart:EachOnItsOwn": {
     "rethought": {
       "by": "ms3",
@@ -302,6 +345,17 @@
       "on": "2027-01-01"
     }
   },
+  "phonepart:IncidentRow": {
+    "rethought": {
+      "by": "ms3",
+      "on": "2027-01-01",
+      "why": "A name, its figures and one line of guardian, day and holder in place of two chips and four labelled lines; a state only where it is no longer open"
+    },
+    "seen": {
+      "by": "ms3",
+      "on": "2027-01-01"
+    }
+  },
   "phonepart:LaidOptions": {
     "rethought": {
       "by": "ms3",
@@ -318,6 +372,17 @@
       "by": "ms3",
       "on": "2027-01-01",
       "why": "New: the order with its sum alone, so that it can stand on the black piece that leads or on a plain one beside a proposal"
+    },
+    "seen": {
+      "by": "ms3",
+      "on": "2027-01-01"
+    }
+  },
+  "phonepart:LawQuestion": {
+    "rethought": {
+      "by": "ms3",
+      "on": "2027-01-01",
+      "why": "Was a card with a link and a button that hid taking the link away. Now rows with a sign each: to where it was taken up, note or change that place, take it away, all in sight"
     },
     "seen": {
       "by": "ms3",
@@ -357,11 +422,55 @@
       "on": "2027-01-01"
     }
   },
+  "phonepart:NobodyHas": {
+    "rethought": {
+      "by": "ms3",
+      "on": "2027-01-01",
+      "why": "New. The gravest that nobody has stands on the signal for whoever may take it and plain for a reader; taking it asks once, on a sheet that names it and says how sure it is"
+    },
+    "seen": {
+      "by": "ms3",
+      "on": "2027-01-01"
+    }
+  },
   "phonepart:NotWorkedOut": {
     "rethought": {
       "by": "ms3",
       "on": "2027-01-01",
       "why": "Says why an order or a comparison could not be worked out, and now holds the ways on: weigh it differently, or put it away."
+    },
+    "seen": {
+      "by": "ms3",
+      "on": "2027-01-01"
+    }
+  },
+  "phonepart:OpenLanes": {
+    "rethought": {
+      "by": "ms3",
+      "on": "2027-01-01",
+      "why": "New. Each incident is a strand from the day it opened to the day it was last found, a thin line since then, thicker where it is critical; a guardian is a lane with its count and its oldest day"
+    },
+    "seen": {
+      "by": "ms3",
+      "on": "2027-01-01"
+    }
+  },
+  "phonepart:RemedyRow": {
+    "rethought": {
+      "by": "ms3",
+      "on": "2027-01-01",
+      "why": "New. What is done, how far it came in steps, state and next day on one line; what was measured says what came of it, and what was dropped names no day any more"
+    },
+    "seen": {
+      "by": "ms3",
+      "on": "2027-01-01"
+    }
+  },
+  "phonepart:RemedyWaits": {
+    "rethought": {
+      "by": "ms3",
+      "on": "2027-01-01",
+      "why": "New. The one that waits for a yes, or where none does the one that is late, with its day as the largest thing; whoever may approve goes straight to the request"
     },
     "seen": {
       "by": "ms3",
@@ -461,6 +570,17 @@
       "by": "ms3",
       "on": "2027-01-01",
       "why": "Incidents of all companies as bars on one coral block, which were a figure in the middle of a card of twenty rows"
+    },
+    "seen": {
+      "by": "ms3",
+      "on": "2027-01-01"
+    }
+  },
+  "phonepart:strategy/presence/BeginWith": {
+    "rethought": {
+      "by": "ms3",
+      "on": "2027-01-01",
+      "why": "The first advice nobody took up grips into the field of all advice and is lit only for whoever may take it up, with what it would bring and the press to its steps"
     },
     "seen": {
       "by": "ms3",
