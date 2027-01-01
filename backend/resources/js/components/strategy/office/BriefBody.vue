@@ -32,7 +32,7 @@ const gravity = defineModel('gravity', { type: String, default: null });
 const sections = computed(() => {
     const { told, ...others } = sectionsOf(props.brief.sections);
 
-    return { ...others, told: told.map((one) => ({ ...one, facts: one.facts.filter((fact) => !props.told.includes(fact.key) && (gravity.value === null || gravityOf(fact) === gravity.value)) })).filter((one) => one.facts.length > 0 || (gravity.value === null && one.more > 0)) };
+    return { ...others, told: told.map((one) => ({ ...one, facts: one.facts.filter((fact) => !props.told.includes(fact.key) && (gravity.value === null || gravityOf(fact) === gravity.value)) })).filter((one) => one.facts.length > 0 || (gravity.value === null && (one.more > 0 || one.some_are_withheld))) };
 });
 /** Two columns of about the same length. The order holds: the first is read to its end, then the second. */
 const columns = computed(() => {

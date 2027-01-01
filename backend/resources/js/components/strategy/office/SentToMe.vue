@@ -13,6 +13,8 @@ import { OUTCOME_TONES } from '../../../lib/strategy/office.js';
 import { useI18n } from '../../../i18n/index.js';
 import { useStrategyList } from '../../../composables/useStrategyList.js';
 
+/** `ifAny` beside a page that says already that nothing is written yet: what was sent is shown, and no second emptiness under the first. */
+defineProps({ ifAny: { type: Boolean, default: false } });
 const { t, locale } = useI18n();
 const word = (key, values) => t(`strategy.office.${key}`, values);
 const when = (value) => formatDateTime(value, locale.value);
@@ -29,7 +31,7 @@ const says = ({ channel, outcome }) => word('ways.says', { way: word(`ways.${cha
 </script>
 
 <template>
-  <CenterRegion :title="word('briefings.sent')" :subtitle="word('briefings.sentNote')" :resource="resource">
+  <CenterRegion v-if="!ifAny || rows.length > 0 || resource.error.value" :title="word('briefings.sent')" :subtitle="word('briefings.sentNote')" :resource="resource">
     <NothingYet v-if="rows.length === 0" :text="word('briefings.noneSent')"><OpenableLink class="way" to="/strategy/briefing?show=settings">{{ word('briefings.toSettings') }}</OpenableLink></NothingYet>
     <FirstFew v-else v-slot="{ rows: shown }" :rows="rows" :most="3">
       <div class="sent"><RowList :rows="shown">

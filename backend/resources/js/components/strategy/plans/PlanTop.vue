@@ -40,7 +40,7 @@ const waits = computed(() => ['draft', 'waiting'].includes(version.value.state.v
       <Tile rank="lead" :title="word('planIs', { state: sentenceOf(plan.state.label, locale) })" :wide="8" :grips="grips">
         <p v-if="version.summary" class="top__for" :class="{ 'is-alone': lines.length === 0 }"><bdi>{{ version.summary }}</bdi></p>
         <ResultsRun v-if="lines.length > 0" class="top__run" :lines="lines" />
-        <p v-else-if="version.objectives.length === 0" class="top__note top__last">{{ t('strategy.plans.goals.none') }}</p>
+        <p v-else-if="version.objectives.length === 0 && !version.withheld" class="top__note top__last">{{ t('strategy.plans.goals.none') }}</p>
         <p v-if="version.decided_by" class="top__note top__last">{{ isolateFigures(word('decided', { name: asWritten(version.decided_by), at: formatDateTime(version.decided_at, locale) })) }}<template v-if="version.decision_note">: <bdi>{{ version.decision_note }}</bdi></template></p>
         <p v-if="plan.ended" class="top__note">{{ isolateFigures(word('endedBy', { name: asWritten(plan.ended.by), at: formatDateTime(plan.ended.at, locale) })) }}: <bdi>{{ plan.ended.because }}</bdi></p>
       </Tile>
@@ -50,7 +50,7 @@ const waits = computed(() => ['draft', 'waiting'].includes(version.value.state.v
   </Gripping>
   <TileGrid v-else>
     <PlanAsks v-if="waits" :plan="plan" :answers="answers" :wide="6" />
-    <PlanFacts :plan="plan" :answers="answers" :wide="waits ? 6 : 12" />
+    <PlanFacts :plan="plan" :answers="answers" :wide="waits ? 6 : 12" tells />
   </TileGrid>
 </template>
 
