@@ -45,6 +45,7 @@ import { budgets as api } from '../api/endpoints.js';
 import { useResource } from '../composables/useResource.js';
 import { useFilterStore } from '../stores/filters.js';
 import { useOpenable } from '../composables/useOpenable.js';
+import { whyMissing } from '../lib/figureNotes.js';
 import { useI18n } from '../i18n/index.js';
 import { inOneLine } from '../lib/bilingual.js';
 import { formatDateRange, formatDateTime } from '../lib/format.js';
@@ -202,7 +203,7 @@ watch(() => filters.analyticsQuery, () => list.load(), { deep: true });
                         <p class="plan__figure big"><FigureText :metric="plan.metric" reason /></p>
                         <p class="plan__far"><span class="far">{{ t('budgets.yearForecastVariance') }}</span> <VarianceText :metric="plan.far" :favourable="plan.isWelcome" /></p>
                         <dl class="plan__facts"><div v-for="fact in plan.facts" :key="fact.key"><dt>{{ fact.label }}</dt><dd><FigureText :metric="fact.metric" /></dd></div></dl>
-                        <PlanPeriods :entry="plan.entry" :label="plan.name" :more="[plan.alone, inOneLine(plan.whose, locale), plan.said]" :decimals="meta?.currency_decimals ?? 3" />
+                        <PlanPeriods :entry="plan.entry" :label="plan.name" :more="[...whyMissing(plan.facts, { t, locale }, [plan.metric]), plan.alone, inOneLine(plan.whose, locale), plan.said]" :decimals="meta?.currency_decimals ?? 3" />
                     </Tile>
                 </TileGrid>
             </template>

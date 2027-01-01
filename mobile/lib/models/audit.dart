@@ -107,7 +107,7 @@ String? noteOfAll(Strings strings, Formats formats, List<AuditRow> rows) =>
     ? saidByAll(rows, (row) => wordsOf(strings, row, 'note'))
     : null;
 
-/// What three in four of these records or more say of themselves, to be said once over them while the others keep their own words: null
+/// What two in three of these records or more say of themselves, to be said once over them while the others keep their own words: null
 /// where the list is short, or where one of them says nothing, for it would be read as saying the same.
 String? noteOfMost(Strings strings, Formats formats, List<AuditRow> rows) {
   final said = [
@@ -121,7 +121,7 @@ String? noteOfMost(Strings strings, Formats formats, List<AuditRow> rows) {
   }
   final most = times.entries.reduce((one, other) => other.value > one.value ? other : one);
 
-  return most.value * 4 >= said.length * 3 ? most.key : null;
+  return most.value * 3 >= said.length * 2 ? most.key : null;
 }
 
 /// A stretch no record is held for: every check says so of itself, and there is one thing to tell.

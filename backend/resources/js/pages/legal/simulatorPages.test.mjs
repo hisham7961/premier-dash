@@ -451,6 +451,16 @@ test('what a different figure would do names the charge of this kind, and says i
     assert.match(text, /Country, What is sold: This is one thing or another/);
 });
 
+test('a figure beside the answer that is missing for a reason of its own says it, and one missing for the same reason is not said again', async () => {
+    const because = (what) => unavailable('data_not_available', `Nobody kept ${what}.`, `لم يُحفظ ${what}.`);
+    const beside = (label, figure) => ({ label, label_ar: label, figure });
+    const text = await read(PAGE, answers({ '/legal/simulations/7/outcome': outcome({
+        headline: { ...answer().headline, figure: because('the cost'), beside: [beside('Salaries', because('the salaries')), beside('Paid on top', because('the cost'))] }, outflows: [], employment: [],
+    }) }));
+
+    for (const what of ['the cost', 'the salaries']) assert.equal(text.split(`Nobody kept ${what}.`).length, 2, `${what}: ${text}`);
+});
+
 test('a reader without the amounts is told once why, and never that they would stay the same', async () => {
     const why = 'This amount needs permission to view legal and tax exposure.';
     const hidden = unavailable('not_permitted', why, 'يتطلب هذا المبلغ صلاحية الاطلاع على التعرّض القانوني والضريبي.');
@@ -727,6 +737,20 @@ test('a draft is put forward for approval, and an approved one adopted by the ap
     });
 });
 
+test('where the words an answer is read by do not come, what was planned with it and when it was asked still stand', async () => {
+    const broken = { '/legal/simulation-types': () => new Response('{}', { status: 500 }) };
+    const given = { ...broken, 'POST /legal/simulations/7/approval': { data: { approval_id: 4 } }, '/legal/simulations/7/outcome': outcome({}, { last_run_at: '2026-12-21T08:00:00Z' }) };
+
+    await read(PAGE, answers(given), {}, async (page) => {
+        assert.match(page.text(), /Try again/);
+        assert.match(page.text(), /This is a draft\. Nobody has been asked to agree to it\./);
+        assert.match(page.text(), /When it was worked out/);
+        await page.click('Ask for approval');
+        assert.equal(sent(page).path, '/legal/simulations/7/approval');
+    });
+    assert.doesNotMatch(await read(PAGE, answers(given), { permissions: ['legal.view'] }), /Ask for approval/);
+});
+
 /* ── Side by side ─────────────────────────────────────────────────────────────────────── */
 
 const cells = (key, en, ar, group, of, over = {}) => ({ key, label: en, label_ar: ar, kind: typeof of[0] === 'number' ? 'count' : 'money', cells: of, reads_across: true, group, why_not: null, why_not_ar: null, ...over });
@@ -756,6 +780,16 @@ test('side by side, each line stands under the scenarios, duties under one name,
     assert.match(text, /None of these scenarios has a figure for: Researched cost\./);
     assert.match(text, /Taxes and contributions this would bring: Two currencies are not one figure\./);
     assert.match(text, /Fewer duties may only mean fewer rules on file\./);
+});
+
+test('side by side, two spans are the same only where both of their ends are', async () => {
+    const between = (low, high) => ({ state: 'range', value: null, low, high, currency: 'AED', decimals: 2, reason: null, detail: null, detail_ar: null });
+    const spans = (second) => ({ data: { ...matrix.data, rows: [cells('filing', 'Fee for the return', 'رسم الإقرار', null, [between('100.00', '200.00'), second], {})].map((row) => ({ ...row, kind: 'money' })) } });
+
+    const apart = await read('/legal/simulator/compare/7,8', answers({ '/legal/simulations/comparison': spans(between('500.00', '900.00')) }));
+    assert.match(apart, /100\.00[\s\S]*200\.00[\s\S]*500\.00[\s\S]*900\.00/);
+    const same = await read('/legal/simulator/compare/7,8', answers({ '/legal/simulations/comparison': spans(between('100.00', '200.00')) }));
+    assert.equal(same.match(/200\.00/g).length, 1);
 });
 
 /* ── Arabic ───────────────────────────────────────────────────────────────────────────── */

@@ -15,6 +15,7 @@ import { figure, isolateFigures } from '../figureText.js';
 import { formatDate, formatDateRange } from '../../lib/format.js';
 import { formatDecimal } from '../../lib/money.js';
 import { isAvailable } from '../../lib/metric.js';
+import { whyMissing } from '../../lib/figureNotes.js';
 import { useI18n } from '../../i18n/index.js';
 import { useOpenable } from '../../composables/useOpenable.js';
 
@@ -59,7 +60,11 @@ const versionAt = ({ id, legal_entity_id: entity }) => opens(`/enterprise/budget
 /** The sentence is its own key: two periods approved in the same version say the same and lead to the same place. */
 const versions = computed(() => new Map(props.entry.periods.filter(({ version }) => version && versionAt(version)).map(({ version }) => [versionSaid(version), versionAt(version)])));
 const basis = (metric) => (locale.value === 'ar' ? (metric?.basis_ar ?? metric?.basis) : metric?.basis);
-const notes = computed(() => [...new Set(props.entry.periods.flatMap((one) => [one.note, one.version ? versionSaid(one.version) : null, basis(one.actual), basis(one.expected_to_date)]).concat(props.more).filter(Boolean))]);
+/** Why a figure of a period is not known: what came, what was planned, what was expected by now. */
+const missing = computed(() => whyMissing(props.entry.periods.flatMap(({ actual, budget, expected_to_date: expected }) => [
+    { label: t('budgets.actual'), metric: actual }, { label: t('budgets.planned'), metric: budget }, { label: t('budgets.expectedToDate'), metric: expected },
+]), { t, locale: locale.value }));
+const notes = computed(() => [...new Set(props.entry.periods.flatMap((one) => [one.note, one.version ? versionSaid(one.version) : null, basis(one.actual), basis(one.expected_to_date)]).concat(missing.value, props.more).filter(Boolean))]);
 </script>
 
 <template>
