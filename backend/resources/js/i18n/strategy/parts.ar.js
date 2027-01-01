@@ -44,7 +44,7 @@ export default {
     },
     gaps: 'ما لم يُعرف بعد',
     score: {
-        counts: 'الوزن {n}%',
+        counts: 'الوزن \u2066{n}%\u2069',
         of: '{value} من 100',
         none: 'لا توجد نتيجة بعد.',
         blockers: 'ما يعيق ذلك',

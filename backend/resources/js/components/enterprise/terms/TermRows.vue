@@ -38,7 +38,7 @@ const { word } = useTermSays();
 <style scoped>
 .terms { margin: 0; padding: 0; list-style: none; }
 .terms p { margin: 0; overflow-wrap: anywhere; }
-.terms li { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr) minmax(0, 3fr); align-items: start; gap: var(--space-2) var(--space-5); padding: var(--space-4) var(--space-3); border-radius: var(--corner-mark); transition: background var(--time-quick); }
+.terms li { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr) minmax(0, 3fr); align-items: start; gap: var(--space-2) var(--space-5); margin-inline: calc(-1 * var(--space-3)); padding: var(--space-3); border-radius: var(--corner-mark); transition: background var(--time-quick); }
 .terms li.is-near { background: var(--up); }
 .terms__gist p:first-child { font-variant-numeric: tabular-nums; font-size: var(--type-4); font-weight: var(--weight-figure); line-height: var(--leading-head); }
 .terms__gist .terms__words { font-weight: var(--weight-name); }
@@ -46,7 +46,7 @@ const { word } = useTermSays();
 .terms .terms__says { font-size: var(--type-1); font-weight: 400; line-height: var(--leading-body); color: var(--text-2); }
 .terms__end { display: grid; justify-items: end; gap: var(--space-1); font-size: var(--type-1); text-align: end; }
 @media (max-width: 720px) {
-    .terms li { grid-template-columns: minmax(0, 1fr) auto; padding-inline: 0; }
+    .terms li { grid-template-columns: minmax(0, 1fr) auto; }
     .terms__gist { grid-column: 1; }
     .terms__of { grid-column: 1 / -1; grid-row: 2; }
 }
