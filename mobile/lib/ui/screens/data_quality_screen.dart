@@ -692,9 +692,10 @@ class _FirstState extends State<_First> {
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
     final matter = widget.matter;
-    final go = widget.open(matter.first['link'] as String?);
+    // Where several stand together and each has a page of its own, each says its own.
+    final go = widget.open(matter.shared('link') as String?);
     final isGrave = matter.grade == 'critical' || matter.grade == 'high';
-    final does = inOneOf(matter.first['remediation'], strings.isArabic);
+    final does = inOneOf(matter.shared('remediation'), strings.isArabic);
 
     return Tile(
       rank: go == null ? Rank.usual : Rank.signal,
@@ -862,7 +863,9 @@ class _Reading extends StatelessWidget {
   }
 
   Widget? _way(BuildContext context, Map<String, dynamic> row) {
-    final go = isUnderFirst ? null : open(row['link'] as String?);
+    final go = isUnderFirst && matter.shared('link') != null
+        ? null
+        : open(row['link'] as String?);
 
     return go == null
         ? null

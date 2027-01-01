@@ -70,6 +70,7 @@ Future<LegalScreen> _open(
   Json who = const {},
   List<Json>? rows,
   List<String> grantable = const ['finance.view', 'tax.approve_returns'],
+  List<Json> byCompany = const [],
 }) => openLegalScreen(
   tester,
   LegalModule.overview,
@@ -108,7 +109,7 @@ Future<LegalScreen> _open(
       },
     },
     '$_at/company-permissions': {
-      'data': {'user': <String, dynamic>{}, 'grants': <Json>[]},
+      'data': {'user': <String, dynamic>{}, 'grants': byCompany},
       'meta': {
         'can_give': [
           {
@@ -212,6 +213,51 @@ void main() {
       expect(_often(page, 'Always allow'), allows);
     },
   );
+
+  testWidgets('what was given for one company says its days, and can be taken back while it counts', (
+    tester,
+  ) async {
+    Json grant(int id, String company, String state, {Json? ended}) => {
+      'id': id,
+      'permission': {'label': 'Approve tax returns', 'label_ar': 'اعتماد الإقرارات'},
+      'company': {'id': id, 'name': company},
+      'purpose': null,
+      'given_by': 'Example owner',
+      'given_at': '2026-01-05T08:00:00Z',
+      'from': '2026-01-05T08:00:00Z',
+      'until': '2026-06-30T08:00:00Z',
+      'state': state,
+      'needs': <Json>[],
+      'ended': ended,
+    };
+    final page = await _open(
+      tester,
+      byCompany: [
+        grant(1, 'First Trading Counts', 'counts'),
+        grant(2, 'Second Trading Ran', 'ran_out', ended: {'at': '2026-06-30T08:00:00Z'}),
+        grant(
+          3,
+          'Third Trading Taken',
+          'taken_back',
+          ended: {
+            'at': '2026-03-01T08:00:00Z',
+            'by': 'Example administrator',
+            'reason': 'The work went elsewhere',
+            'reason_ar': 'The work went elsewhere',
+          },
+        ),
+      ],
+    );
+
+    expect(page.says('First Trading Counts'), isTrue);
+    expect(_often(page, 'Take it back'), 1);
+    expect(page.says('Second Trading Ran'), isFalse);
+    await page.tap('2 that no longer count');
+    expect(page.says('Second Trading Ran'), isTrue);
+    expect(page.says('Third Trading Taken'), isTrue);
+    expect(page.says('The work went elsewhere'), isTrue);
+    expect(_often(page, 'Take it back'), 1, reason: 'what is over is not taken back again');
+  });
 
   testWidgets('one is given for the only company it may be given for', (tester) async {
     final page = await _open(tester);

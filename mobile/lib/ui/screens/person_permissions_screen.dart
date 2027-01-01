@@ -525,17 +525,27 @@ class _ForCompanies extends StatelessWidget {
             Text(strings('permissions.byCompany.none'), style: context.type.bodyMedium),
           for (final one in grants)
             if (!grantIsOver(one))
-              CompanyGrantRow(one, taking: takingBack(strings, auth, one, person), done: done),
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: Space.two),
+                child: CompanyGrantRow(
+                  one,
+                  taking: takingBack(strings, auth, one, person),
+                  done: done,
+                ),
+              ),
           if (others > 0)
             Text(strings.plural('permissions.otherGrants', others), style: context.type.bodyMedium),
           if (over > 0)
-            FoldedPart(
-              title: strings.plural('legal.closing.people.over', over),
-              rows: true,
-              children: [
-                for (final one in grants)
-                  if (grantIsOver(one)) CompanyGrantRow(one),
-              ],
+            FoldRow(
+              name: strings.plural('legal.closing.people.over', over),
+              within: (context) => Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: Space.four,
+                children: [
+                  for (final one in grants)
+                    if (grantIsOver(one)) CompanyGrantRow(one),
+                ],
+              ),
             ),
           if (offers.isNotEmpty) ActRow([_give(strings, offers)], done: done),
         ],
