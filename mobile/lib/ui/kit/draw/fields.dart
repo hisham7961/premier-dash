@@ -669,14 +669,32 @@ class DayOf {
 /// What runs out, each under its own name on one scale of days: left of today what is over, right of it what is still
 /// to come, in both languages. Today is one line through all of them and says so. How far it is stands in words beside
 /// the name, so that no figure is without its unit.
+///
+/// One alone ([isAlone]) has its name and its day under its own bead, in both languages: what is over on the left, what
+/// is still to come on the right. Of several the names stand under each other, where the reading begins.
 class DaysAround extends StatelessWidget {
-  const DaysAround(this.each, {super.key, required this.says, required this.today});
+  const DaysAround(
+    this.each, {
+    super.key,
+    required this.says,
+    required this.today,
+    this.isAlone = false,
+  });
 
   final List<DayOf> each;
   final String says;
 
   /// What the line is called.
   final String today;
+
+  final bool isAlone;
+
+  /// Where the words of a day begin.
+  TextDirection _from(BuildContext context, DayOf one) => !isAlone
+      ? Directionality.of(context)
+      : one.days < 0
+      ? TextDirection.ltr
+      : TextDirection.rtl;
 
   static const _lane = 20.0;
 
@@ -726,6 +744,7 @@ class DaysAround extends StatelessWidget {
                       alignment: WrapAlignment.spaceBetween,
                       crossAxisAlignment: WrapCrossAlignment.center,
                       spacing: Space.three,
+                      textDirection: _from(context, one),
                       children: [
                         Text(one.name, style: type.titleSmall),
                         Row(
@@ -750,7 +769,12 @@ class DaysAround extends StatelessWidget {
                       ],
                     ),
                     if (one.about case final about?)
-                      Text(about, style: type.bodySmall?.copyWith(color: shades.text2)),
+                      Align(
+                        alignment: _from(context, one) == TextDirection.ltr
+                            ? Alignment.centerLeft
+                            : Alignment.centerRight,
+                        child: Text(about, style: type.bodySmall?.copyWith(color: shades.text2)),
+                      ),
                   ],
                 ),
               ),
