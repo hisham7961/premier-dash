@@ -4,7 +4,7 @@
  * what came; the lesson is read beside the list and moved on there.
  */
 import { computed, onMounted, ref } from 'vue';
-import { useRoute } from 'vue-router';
+import { useRoute, useRouter } from 'vue-router';
 import LegalDialog from '../../../components/legal/LegalDialog.vue';
 import LessonRead from '../../../components/workforce/academy/LessonRead.vue';
 import LessonRow from '../../../components/workforce/academy/LessonRow.vue';
@@ -19,6 +19,7 @@ import { useAcademyChoices } from '../../../composables/useAcademyChoices.js';
 import { useI18n } from '../../../i18n/index.js';
 import { useInAddress } from '../../../composables/useInAddress.js';
 import { useLessonActs } from '../../../composables/useLessonActs.js';
+import { useOpenable } from '../../../composables/useOpenable.js';
 import { useMayHere } from '../../../composables/useMayHere.js';
 import { useWorkforceList } from '../../../composables/useWorkforceList.js';
 import { useWorkforceResource } from '../../../composables/useWorkforceView.js';
@@ -26,8 +27,11 @@ import { useWorkforceResource } from '../../../composables/useWorkforceView.js';
 const { t } = useI18n();
 const word = (key) => t(`workforce.academy.lessons.${key}`);
 const { result, of, decision } = useRoute().query;
+const router = useRouter();
+const opens = useOpenable();
 const open = useInAddress('open');
 const list = useWorkforceList((ask, params) => ask('/academy/lessons', params), ['state', 'deployment_id']);
+const isLeftOut = () => list.isNarrowed.value || list.meta.value?.current_page > 1;
 const { may, waits } = useMayHere(list.resource, () => list.meta.value?.may?.write, 'workforce.knowledge');
 /** The lesson beside the list is asked for by itself: a line holds only its figures. */
 const shown = ref(null);
@@ -36,6 +40,8 @@ const lesson = computed(() => (String(read.data.value?.data.id) === String(shown
 const { dialog, write, act } = useLessonActs(({ data }) => {
     list.resource.load();
     if (String(data.id) === String(shown.value)) read.load();
+    // A filter or a later page would leave it out of the list: then it opens on its own page.
+    else if (isLeftOut() && opens(`/workforce/lessons/${data.id}`)) router.push(`/workforce/lessons/${data.id}`);
     else open.value = data.id;
 });
 const { choicesOf } = useAcademyChoices();
