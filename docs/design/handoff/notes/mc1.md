@@ -2,7 +2,7 @@
 
 **Stands** (1 January 2027): ClosingScreen (`closing_screen.dart`, `closing_shelf.dart`, the drawing `MonthShelf` in `kit/draw/books.dart`).
 
-**Begun:** ClosingPeriodScreen. Its lead (`_Standing`, `_Way`), what comes next (`_Turn`), what is known besides (`_Known`) and the first of its five parts (`closing_work.dart`) are new. The other four parts are as they were and want to be thought anew: `ClosingFigures` (`closing_figures.dart`), `ClosingPapers` and `ClosingSignatures` (`closing_signing.dart`), `ClosingPast` (`closing_past.dart`); in `closing_work.dart` the panels of what is missing, of the advisers and of the exceptions as well. `_Shares` in the signing says again what `_Way` draws in the lead.
+**Stands as well** (eighth part): ClosingPeriodScreen with its five parts: `ClosingFigures` (checks as a `CheckSkyline`, balances on one scale whose movement opens, the bank over the books), `ClosingPapers`, `ClosingSignatures` (who does what names only the parts not done), `ClosingPast`, and what others were asked for in `closing_work.dart`. Seen: figures in both languages, grounds and at 360 with 1.5; steps, signing, history and documents in Arabic light, history in English dark and at 360 with 1.5; figures and steps on a tablet. Kept as they were: `ClosingAdvice`, `ClosingExceptions`, the two lists of what the books hold, `SignatureRow`, `RecordTrail`. Not seen, only held by tests: a list of documents, a package that was made, more than one version, more than two answers given, tax lines. On a tablet the parts stand in one column under the lead and the other half stays empty (`hasSides`).
 
 **Stands as well** (second part): ClosingPeopleScreen (`closing_people_screen.dart`, the drawings `Signers` and `PartsHeld` in `kit/draw/people.dart`), ClosingFindingScreen, OwnFindingScreen and ClosingCleanChecksScreen (`closing_finding_screen.dart`, their shared parts `FoundLead`, `FoundRecords`, `HowChecked`, `CountInWords` in `closing_found.dart`).
 
@@ -16,7 +16,9 @@
 
 **Stands as well** (seventh part): AuditFindingScreen with `_ExplainSheet` (`audit_finding_screen.dart`: `_Apart` says what leads, `_Lead`, `_Said`, `_HowFound`). `AuditFact`, `AuditNote(s)`, `SeverityChip` and `severityTone` of the audit are gone. Seen: both languages and grounds, 360 with 1.5, a tablet, both sheets, twelve kinds of finding, one explained, one gone, one with a request in hand. Not seen, only held by tests: an explanation that stands no more, names and values kept from a reader, a reader who may do nothing.
 
-**Untouched:** the four parts of ClosingPeriodScreen named above; it still has no words in the register, nor have `SignatureRow`, `askOver`, `DayField` and the `LeftOut` of `each_company.dart`, which stand on it.
+**Without words in the register:** `SignatureRow`, `askOver`, `DayField` and the `LeftOut` of `each_company.dart`: none was thought anew.
+
+**Proofs.** 53078888076 is worked through for AuditComparisonScreen and AuditFindingScreen (reasons in `known/closing.mc1.json`). AuditCheckScreen was not opened by the walk of the new release (`gone page`): it gets no reason and is asked again. AuditYearScreen and AuditDutiesScreen were not in that run at all. 53072395004 is older than the new parts of ClosingPeriodScreen: ask anew, do not read it for that page. Open on AuditScreen: the questions to `/analytics/query`.
 
 **To be seen, or to get a reason, when the proof answers**
 - The line of a permission for a time (`CompanyGrantRow`) also stands on `person_permissions_screen.dart`, which was not looked at after it changed. "Counts now" is no longer said there: the lane shows it. That wants a reason on both pages.
