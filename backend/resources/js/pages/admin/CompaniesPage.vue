@@ -96,6 +96,8 @@ const about = (company) => formatFacts([
     company.name !== company.display_name ? company.name : null,
     company.legal_name !== company.name ? company.legal_name : null,
     company.vat,
+    // One that was never read says so: the day over the page is of the others.
+    !company.synced_at && lastRead.value ? t('admin.companies.neverRead') : null,
     company.synced_at && day(company.synced_at) !== day(lastRead.value) ? t('admin.companies.readOn', { on: day(company.synced_at) }) : null,
 ].filter(Boolean), locale.value);
 

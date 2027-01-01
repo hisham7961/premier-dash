@@ -82,12 +82,14 @@ const act = computed(() => {
             <p v-if="!part" class="guide__quiet">{{ t('admin.odoo.setup.nextStep') }}</p>
             <p class="guide__what">{{ next.title }}</p>
             <p v-if="next.says && !reading">{{ next.says }}</p>
+      <!-- There is no act while what it waits for is being read, and it says what that is. -->
+      <p v-if="part === 'next' && reading && check.says" role="status">{{ check.says }}</p>
             <UiButton v-if="act" variant="primary" :loading="busy" @click="emit('act', todo)">{{ act }}</UiButton>
         </div>
         <!-- One bead to a step: what is done is filled, the one that is next has a ring. -->
         <p v-if="part === 'next' && steps.length" class="beads"><span aria-hidden="true"><i v-for="step in steps" :key="step.key" :class="{ done: step.state === 'done', next: step.key === next?.key }" /></span>{{ t('admin.odoo.setup.progress', { done: guide.data.done, total: guide.data.total }) }}</p>
         <template v-if="shows('rest')">
-        <p v-if="check.says" role="status">{{ check.says }}</p>
+        <p v-if="check.says && !(part === 'rest' && reading)" role="status">{{ check.says }}</p>
         <p v-if="guide.meta?.carried_over" class="guide__quiet">{{ guide.meta.carried_over }}</p>
 
         <dl v-if="rights.length" class="rights">

@@ -390,6 +390,8 @@ async function save() {
                                     <p v-if="row.sensitive" class="perm__why">{{ t('permissions.sensitive') }}</p>
                                     <p v-if="whyOf(row)" class="perm__why perm__why--strong">{{ isolateFigures(whyOf(row)) }}</p>
                                     <p v-if="conflicts(row, chosenState(row))" class="perm__why perm__why--strong">{{ t('permissions.differs') }}: {{ roleWord(row) }}</p>
+                                    <!-- A decision that agrees with the role says so: without the decision it would stand the same. -->
+                                    <p v-else-if="chosenState(row) !== INHERIT" class="perm__why">{{ t('permissions.role.heading') }}: {{ roleWord(row) }}</p>
                                     <p v-if="!readOnly && isAnOwnersToGive(row)" class="perm__why perm__why--strong">{{ t('permissions.byAnOwner') }}</p>
                                 </div>
 
