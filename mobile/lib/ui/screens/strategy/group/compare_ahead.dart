@@ -42,6 +42,10 @@ class WhatTheyExpect extends StatelessWidget {
     final until = {for (final one in all) ?one['until']};
     String upTo(Object? day) =>
         told(context, 'compare.until', {'day': formatsOf(context).date('$day')});
+    List<String> about(Json one) => [
+      if (until.length > 1 && one['until'] != null) upTo(one['until']),
+      ...sentencesOf(strings, one['why_not_added']),
+    ];
 
     return RowPanel(
       title: told(context, 'compare.ahead'),
@@ -65,20 +69,22 @@ class WhatTheyExpect extends StatelessWidget {
               data['title'],
               name: called(one['company_id']),
               isOpen: one['company_id'] == open,
-              also: [
-                if (until.length > 1 && one['until'] != null) upTo(one['until']),
-                ?sentenceOf(strings, one['why_not_added']),
-              ],
+              also: about(one),
             ),
         ...rowsWithout([
           for (final one in all)
-            if (one['state'] != 'told')
+            if (one['state'] != 'told' || rowsOf(one['lines']).isEmpty)
               (
                 called(one['company_id']),
-                sentenceOf(strings, one['said']) ??
-                    Metric.from(one['metric'])
-                        .refusalText(strings.isArabic, strings.or, notKnown(context)) ??
-                    told(context, 'compare.notAhead'),
+                [
+                  // What a line says of its company stands here where there is no line to say it.
+                  if (rowsOf(one['lines']).isEmpty) ...about(one),
+                  if (one['state'] != 'told' || about(one).isEmpty)
+                    sentenceOf(strings, one['said']) ??
+                        Metric.from(one['metric'])
+                            .refusalText(strings.isArabic, strings.or, notKnown(context)) ??
+                        told(context, 'compare.notAhead'),
+                ].join('\n'),
               ),
         ], context),
       ],
@@ -117,7 +123,7 @@ class WhatTheyExpect extends StatelessWidget {
         ?Metric.from(line['metric']).refusalText(arabic, strings.or, notKnown(context)),
     ];
     if (last == null) {
-      return EntryRow(name: name, about: [?book, ...also, ...why].join(' '));
+      return EntryRow(name: name, about: [?book, ...also, ...why].join('\n'));
     }
     double at(Json point) => (shareOf(point['value']) ?? 0).toDouble();
 

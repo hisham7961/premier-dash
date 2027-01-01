@@ -13,23 +13,31 @@ import '../../kit/kit.dart';
 import '../../widgets/figure_text.dart' show inOwnOrder;
 import '../../widgets/primitives.dart';
 import 'act_sheet.dart';
+import 'area_pieces.dart' show LeadsOn;
 import 'closing_acts.dart';
 import 'closing_advice.dart';
 import 'closing_exceptions.dart';
 import 'common_asks.dart' show today;
-import 'market_pieces.dart' show NothingYet;
 import 'paper_pieces.dart';
-import 'signing_pieces.dart' show askOver;
 import 'work_pieces.dart';
 
 class ClosingWork extends StatelessWidget {
-  const ClosingWork({super.key, required this.desk, required this.one, required this.onFigures});
+  const ClosingWork({
+    super.key,
+    required this.desk,
+    required this.one,
+    required this.onFigures,
+    this.beside = const [],
+  });
 
   final Desk desk;
   final Json one;
 
   /// Shows the checks behind what the books need.
   final VoidCallback onFigures;
+
+  /// What the page knows of the period besides, last on a phone and beside the steps in a window.
+  final List<Widget> beside;
 
   @override
   Widget build(BuildContext context) {
@@ -38,28 +46,31 @@ class ClosingWork extends StatelessWidget {
     final books = heldByTheBooks(readiness);
     final since = rowsOf(readiness['noticed_since_approval']);
     String said(String key) => strings('legal.closing.work.$key');
-    Widget reason(Json hold) =>
-        NothingYet(inLanguage(strings, hold['detail'], hold['detail_ar']) ?? '');
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: Space.two,
-      children: [
-        if (books.isNotEmpty)
-          Panel(
-            title: said('books'),
-            note: said('booksNote'),
-            rows: [for (final hold in books) reason(hold)],
-            foot: LinkText(said('seeChecks'), onTap: onFigures),
-          ),
-        if (since.isNotEmpty)
-          Panel(title: said('since'), rows: [for (final hold in since) reason(hold)]),
-        _Steps(desk: desk, one: one, onFigures: onFigures),
-        _Missing(desk: desk, one: one),
-        if (ClosingAdvice.isThere(one)) ClosingAdvice(desk: desk, one: one),
-        if (ClosingExceptions.isThere(one)) ClosingExceptions(desk: desk, one: one),
-      ],
+    Widget reason(Json hold) => Padding(
+      padding: const EdgeInsets.symmetric(vertical: Space.two),
+      child: ProseText(
+        inLanguage(strings, hold['detail'], hold['detail_ar']) ?? '',
+        style: context.type.titleSmall,
+      ),
     );
+
+    return Sides([
+      if (books.isNotEmpty)
+        RowPanel(
+          title: said('books'),
+          about: said('booksNote'),
+          foot: LeadsOn(said('seeChecks'), onFigures),
+          children: [for (final hold in books) reason(hold)],
+        ),
+      if (since.isNotEmpty)
+        RowPanel(title: said('since'), children: [for (final hold in since) reason(hold)]),
+      _Steps(desk: desk, one: one, onFigures: onFigures),
+      // What others owe the period stands beside what is done here.
+      Aside(_Missing(desk: desk, one: one)),
+      if (ClosingAdvice.isThere(one)) Aside(ClosingAdvice(desk: desk, one: one)),
+      if (ClosingExceptions.isThere(one)) Aside(ClosingExceptions(desk: desk, one: one)),
+      for (final piece in beside) Aside(piece),
+    ]);
   }
 }
 
@@ -163,6 +174,12 @@ class _Step extends StatelessWidget {
   final ClosingActs acts;
   final VoidCallback onFigures;
 
+  /// Asks what shows that it is done, or whether it is taken back, and the page then has the period as it stands.
+  Future<void> _tick(BuildContext context, {required bool done}) async {
+    final answer = await showSheet<Object>(context, done ? acts.undo(step) : acts.complete(step));
+    if (answer != null && context.mounted) await RecordPage.of(context).again();
+  }
+
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
@@ -174,9 +191,7 @@ class _Step extends StatelessWidget {
     final held = mapOrNull(step['held_by']);
 
     return PanelRow(
-      onTap: may && (done || held == null)
-          ? () => askOver(context, done ? acts.undo(step) : acts.complete(step))
-          : null,
+      onTap: may && (done || held == null) ? () => _tick(context, done: done) : null,
       children: [
         Row(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -275,19 +290,30 @@ class _Missing extends StatelessWidget {
       foot: may ? ActRow([acts.askFor]) : null,
       children: [
         for (final row in open) _question(context, strings, acts, row),
-        if (isFolded)
-          FoldRow(
-            name: strings('legal.closing.missing.state.answered'),
-            figureText: isolated(formatsOf(context).count(settled.length)),
-            within: (context) => Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [for (final row in settled) _question(context, strings, acts, row)],
-            ),
-          )
-        else
+        if (!isFolded)
           for (final row in settled) _question(context, strings, acts, row),
+        // What nobody needs any more was never answered, and stands under its own name.
+        if (isFolded)
+          for (final MapEntry(key: state, value: alike) in _byState(settled).entries)
+            FoldRow(
+              name: strings('legal.closing.missing.state.$state'),
+              figureText: isolated(formatsOf(context).count(alike.length)),
+              within: (context) => Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [for (final row in alike) _question(context, strings, acts, row)],
+              ),
+            ),
       ],
     );
+  }
+
+  static Map<String, List<Json>> _byState(List<Json> rows) {
+    final groups = <String, List<Json>>{};
+    for (final row in rows) {
+      (groups['${row['status']}'] ??= []).add(row);
+    }
+
+    return groups;
   }
 
   Widget _question(BuildContext context, Strings strings, ClosingActs acts, Json row) {

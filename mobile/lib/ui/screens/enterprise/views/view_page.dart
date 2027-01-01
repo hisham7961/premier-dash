@@ -123,7 +123,13 @@ class ViewPage extends StatelessWidget {
         if (!hasNothing || !block.holdsNothing) block,
     ];
 
-    final opening = hasNothing
+    // A page no source tells anything yet opens on what it would say and the step that brings it, as one does of which
+    // only the figures are missing. With a choice made, or with no figures to name, the state itself says it.
+    final isToBegin =
+        told.state == 'unavailable' &&
+        !question.isNarrowed &&
+        told.blocks.whereType<FiguresBlock>().any((one) => !one.holdsNothing);
+    final opening = hasNothing && !isToBegin
         ? null
         : openingOf(
             told,
@@ -143,13 +149,14 @@ class ViewPage extends StatelessWidget {
           spacing: Space.two,
           children: [
             if (isOld) OldNote(reply.envelope),
-            ?says,
+            if (opening == null) ?says,
             if (opening != null) ViewOpening(opening),
             CoverageLine(told),
             if (opening != null && OtherFigures.isFor(opening)) OtherFigures(opening),
           ],
         ),
-        for (final block in opening?.rest ?? blocks)
+        for (final block
+            in opening?.rest.where((one) => !hasNothing || !one.holdsNothing) ?? blocks)
           ViewBlockCard(
             block,
             key: ValueKey(block.key),

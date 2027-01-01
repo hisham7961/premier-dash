@@ -280,6 +280,66 @@ void main() {
     expect(page.says(refused), isTrue);
   });
 
+  testWidgets('the law on record stands where what governs did not come, and that is asked again', (
+    tester,
+  ) async {
+    var times = 0;
+    final page = await openLegalScreen(
+      tester,
+      LegalModule.rules,
+      engagements: [
+        engagement({
+          'areas': ['rules'],
+        }),
+      ],
+      entities: legalEntities([
+        {'jurisdiction': place},
+      ]),
+      answers: {
+        '/legal/rules/in-force': (Asked _) => (times += 1) < 3
+            ? 500
+            : {
+                'data': {
+                  'on': '2026-12-22',
+                  'governing': [
+                    {
+                      'rule': {
+                        'id': 7,
+                        'title': 'Example filing rule',
+                        'title_ar': 'قاعدة إيداع للمثال',
+                      },
+                      'version_id': 71,
+                      'version_label': '2026.01',
+                      'effective_from': '2026-01-01',
+                      'effective_to': null,
+                    },
+                  ],
+                  'ambiguous': const <Json>[],
+                },
+              },
+        '/legal/packs': {
+          'data': [
+            {
+              'id': 3,
+              'title': 'Example taxes',
+              'title_ar': 'ضرائب للمثال',
+              'jurisdiction': place,
+              'standing': {'code': 'in_force', 'en': 'In force', 'ar': 'سارية'},
+            },
+          ],
+        },
+      },
+    );
+
+    expect(page.says('Example taxes'), isTrue);
+    expect(page.says('No rule governs'), isFalse);
+    expect(page.says('Example filing rule'), isFalse);
+
+    await page.tap('Try again');
+    expect(page.says('Example filing rule'), isTrue);
+    expect(page.says('Example taxes'), isTrue);
+  });
+
   testWidgets('the law in force is read where the business is, and not what is being prepared', (
     tester,
   ) async {

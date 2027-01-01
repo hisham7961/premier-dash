@@ -168,10 +168,14 @@ class ChannelRuns extends StatelessWidget {
           Text(
             rhythm == null
                 ? [_t(context, 'unread'), ?why].join('. ')
-                : beside(strings, [
-                    '${_t(context, 'weeks')}: ${weeksSaid(context, rhythm)}',
-                    amidLine(_t(context, 'lastOn', {'day': dayOf(context, rhythm['last_on'])})),
-                  ]),
+                : [
+                    beside(strings, [
+                      '${_t(context, 'weeks')}: ${weeksSaid(context, rhythm)}',
+                      amidLine(_t(context, 'lastOn', {'day': dayOf(context, rhythm['last_on'])})),
+                    ]),
+                    // Read once and not any more: what is drawn is of then.
+                    ?why,
+                  ].join('\n'),
             style: quiet,
           ),
         ],
@@ -379,6 +383,9 @@ class LastPost extends StatelessWidget {
               '${_t(context, 'pause')}: ${pauseSaid(context, rhythm)}',
               style: context.type.bodyMedium,
             ),
+            // Read once and not any more: the days above are of then.
+            if (sentenceOf(Strings.of(context), channel['why_not_read']) case final why?)
+              ProseText(why, style: context.type.bodyMedium),
           ]),
           if (reader.mayManage) ActBar(first: lookNow(context, reader, channel['id'])),
         ]),
@@ -490,8 +497,8 @@ class ReactionsShown extends StatelessWidget {
     return RowPanel(
       title: _t(context, 'reactions'),
       about: _t(context, 'reactionsSubtitle'),
-      // Why one is hidden is mostly the same for all that are.
-      foot: hidden.isEmpty ? null : Text(hidden.join('\n'), style: context.type.bodySmall),
+      // Why one is hidden is mostly the same for all that are; where it is not, each says its own.
+      foot: hidden.length == 1 ? Text(hidden.single, style: context.type.bodySmall) : null,
       children: [
         for (final one in reactions)
           EntryRow(
@@ -499,13 +506,10 @@ class ReactionsShown extends StatelessWidget {
             // A count that is hidden is unknown.
             figureText: countOf(context, one['middle']),
             under: one['middle'] == null ? null : _t(context, 'middle'),
-            about: one['middle'] == null
-                ? null
-                : [
-                    told(one),
-                    if (dayOf(context, one['read_on']) case final day?)
-                      '${_t(context, 'readOn')}: $day',
-                  ].join('\n'),
+            about: [
+              if (one['middle'] != null || hidden.length > 1) told(one),
+              if (dayOf(context, one['read_on']) case final day?) '${_t(context, 'readOn')}: $day',
+            ].join('\n'),
             beneath: one['middle'] == null || _count(one['of']) > 24
                 ? null
                 : Beads(size: Space.three, [
@@ -638,10 +642,15 @@ class ChannelBeside extends StatelessWidget {
           for (final peer in peers)
             EntryRow(
               name: nameOfPlace(strings, peer),
-              about: switch (dayOf(context, peer['read_at'])) {
-                final day? => strings('strategy.parts.fresh.asOf', {'day': day}),
-                null =>
-                  sentenceOf(strings, peer['why_not_read']) ?? presenceSays(context, 'looks.never'),
+              about: switch ((
+                dayOf(context, peer['read_at']),
+                sentenceOf(strings, peer['why_not_read']),
+              )) {
+                (final day?, final why) => [
+                  strings('strategy.parts.fresh.asOf', {'day': day}),
+                  ?why,
+                ].join('\n'),
+                (null, final why) => why ?? presenceSays(context, 'looks.never'),
               },
               beneath: switch (webAddress(peer['address'])) {
                 final address? => AddressLine(address),

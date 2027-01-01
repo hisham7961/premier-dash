@@ -261,6 +261,7 @@ export default {
         items: { one: '{n} item', other: '{n} items' },
         ownedBy: 'Looked after by {name}',
         noOwner: 'Nobody yet',
+        pagesUsed: 'Pages read this month: {n}. Expected in a month: about {expected}',
         pagesOf: 'Pages read this month: {n} of {most}. Expected in a month: about {expected}',
         lastChange: 'Last change: {when}',
         pausedBecause: 'Paused: {because}',

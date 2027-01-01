@@ -106,6 +106,155 @@
       "page": "^EntityFileScreen$",
       "what": "^\"(ما يقوله كل نوع من السجلات|الالتزامات|التزامات تصفها القواعد هنا) .*\" is \"",
       "why": "The row that opens goes by its name alone, and the sentence about it is the first thing within."
+    },
+    {
+      "page": "^CenterSettingsScreen$",
+      "what": "^POST /analytics/query(, by a press)?$",
+      "why": "The home page under the settings read its figures anew when the sheet of the companies was closed with what was already set. Nothing is asked now where nothing was changed, and another choice is read as before."
+    },
+    {
+      "page": "^CenterSettingsScreen$",
+      "what": "تغييران لم يُحفظا$",
+      "after": "يجوز استخدام البحث المدفوع$",
+      "why": "The foot counts what was changed, and the lists of decisions are folded now, so the walk changed one thing and read that one change is not saved. The switch was pressed by hand: the foot comes, with the count, Save and Undo."
+    },
+    {
+      "page": "^DocumentsScreen$",
+      "what": "^\"المستندات\" is \"المستندات والأدلة\" now",
+      "why": "The row of the two pages is one pill that says the group they stand in. The name of the page itself is the heading over it."
+    },
+    {
+      "page": "^DocumentsScreen$",
+      "what": "^\"المراسلات الحكومية\" to /CorrespondenceScreen$",
+      "why": "The letters with the authorities stood beside the documents in a row that ran off the screen. The pill of the group opens the pages of the center, where they stand in the same group."
+    },
+    {
+      "page": "^DocumentsScreen$",
+      "what": "^0 \"(تحت الحجز القانوني|منتهية|تنتهي خلال يوماً|بانتظار المراجعة)\"$",
+      "why": "The lead draws the papers a company has by their state, and a state none of them is in has no line. The same page shows all five for the company that has papers in each."
+    },
+    {
+      "page": "^DocumentsScreen$",
+      "what": "^60 \"تنتهي خلال يوماً\"$",
+      "why": "The sixty days belong to the line of what ends soon, which a company without such a paper does not have. Where one has, it still reads: ends within 60 days."
+    },
+    {
+      "page": "^DocumentsScreen$",
+      "what": "^(المستندات المطابقة|لا يوجد مستند مطابق|غيّر البحث أو عوامل التصفية، أو اعرض كل المستندات\\.|# مستندات ليس لها نص مقروء، فاقتصر البحث على عناوينها وأرقامها وقيمها المؤكَّدة\\.)$",
+      "why": "The words to look for are typed in a sheet of their own and sent with its button, which the walk did not press. Searched by hand for one company and for all of them: each of these sentences comes, and what was found says where."
+    },
+    {
+      "page": "^DocumentsScreen$",
+      "what": "^9 \"مستندات ليس لها نص مقروء",
+      "why": "How many papers have no text that can be read is said once a search was sent. By hand, over all companies, the line under what was found says 9."
+    },
+    {
+      "page": "^DocumentsScreen$",
+      "what": "^the link to /DocumentScreen was called \"⁨كشف حساب البنك، أبريل 2026⁩ مستند بنكي دون ملف\"",
+      "why": "Every paper of this company is a bank paper without a file, so that is said once in the line under the list and not in each row."
+    },
+    {
+      "page": "^DocumentsScreen$",
+      "what": "^20\\d\\d-\\d\\d-\\d\\d \"كل شركة على حدة\" stands under another name",
+      "after": "جميع الشركات المصرَّح لي بها",
+      "why": "The day a paper ends stands at the end of its own row, under how many days that leaves, where the heading of the page over it was all the name it had."
+    },
+    {
+      "page": "^DocumentsScreen$",
+      "what": "بانتظار المراجعة 0 منتهية 0 .* now, without",
+      "after": "جميع الشركات المصرَّح لي بها",
+      "why": "Each company has a row with its papers drawn, the one with most first. Those without any are named together in the last row, which opens to each of them."
+    },
+    {
+      "page": "^DocumentsScreen$",
+      "what": "بانتظار المراجعة 1 منتهية 0 .* now, without \"للتجارة ح\"",
+      "after": "جميع الشركات المصرَّح لي بها",
+      "why": "The trading company of the free zone has its own row, second in the list, with its one paper in review and its one in use."
+    },
+    {
+      "page": "^DocumentsScreen$",
+      "what": "^\"شهادة التسجيل الضريبي .* now, without \"للمراجعة\"$",
+      "after": "جميع الشركات المصرَّح لي بها",
+      "why": "That something in the certificate is still to be reviewed stands under its name in amber with the count: one place to review."
+    },
+    {
+      "page": "^GuardrailsScreen$",
+      "what": "^\"إعدادات الضرائب\" to /TaxSettingsScreen$",
+      "after": "^الإعدادات$",
+      "why": "The list of the pages opens at the guardrails near its end. Drawn in its full height, the settings of the taxes stand last in the group of taxes and filings."
+    },
+    {
+      "page": "^GuardrailsScreen$",
+      "what": "^\"عبر الحدود\" is \"عبر الحدود التوريدات",
+      "after": "^الإعدادات$",
+      "why": "The list of the pages reads what the page across borders holds together with its name."
+    },
+    {
+      "page": "^OnboardingStepsScreen$",
+      "what": "^\"أقسام السجل [123]\\. .*\" is \"[123]\\. ",
+      "why": "The parts of the record are a list with its own heading, which was read out before the name of each part. The number and the name are as they were."
+    },
+    {
+      "page": "^OnboardingStepsScreen$",
+      "what": "^POST /legal/entities/7/facts\\?companies\\[\\]=1 sends .*\"fact_key\":\"director\"",
+      "why": "The day a director was appointed is a box of the form like the others, and the walk filled it in this time. What is sent is the same besides that day, and left empty it is not sent."
+    },
+    {
+      "page": "^RedactedCopyScreen$",
+      "what": "^اضغط مطولاً على كلمة في النص لتحديدها، ثم اسحب أحد طرفيها لتحديد المزيد\\. أو اكتب الكلمات هنا\\.$",
+      "why": "How words are marked stands on the lime piece under the thumb, and typing them is the button right below that sentence, so the two halves of the old one are a step each."
+    },
+    {
+      "page": "^RedactedCopyScreen$",
+      "what": "^الكلمات المقروءة من المستند$",
+      "why": "The words are drawn as the sheets of the paper they were read from, which needs no heading over it. Whoever hears the page is told this name at each sheet."
+    },
+    {
+      "page": "^RedactedCopyScreen$",
+      "what": "^\"رفض\" \\(button\\)$",
+      "after": "^نوعه شخص$",
+      "why": "The kind of a passage was chosen from a menu whose ground had to be dismissed. It is a sheet now with its Close in the corner and the same six kinds."
+    },
+    {
+      "page": "^RedactedCopyScreen$",
+      "what": "^\"أو اكتب الكلمات\" \\(text\\)$",
+      "why": "On a tablet the field stands beside the paper, and its name is read together with the heading of its piece: choose what to take out, or type the words."
+    },
+    {
+      "page": "^DocumentsScreen$",
+      "what": "^0 \"قيد الاستعمال\"$",
+      "why": "The companies that have no paper in use had a nought each. They are named together in one row, companies without documents, with how many they are."
+    },
+    {
+      "page": "^DocumentsScreen$",
+      "what": "^\"مسح\"$",
+      "why": "The cross that empties the search stands in its field while words are in it, and once they were sent on the black pill that says them. Both were seen by hand."
+    },
+    {
+      "page": "^DocumentsScreen$",
+      "what": "^GET /legal/(entities/3/documents|documents)\\?.*&q=Written by the tour to be compared, by a press$",
+      "why": "The search is sent with the button of its sheet and no longer while one types, and the walk typed without pressing it. Sent by hand for one company and for all of them it asks with the words and answers with what was found and where."
+    },
+    {
+      "page": "^DocumentsScreen$",
+      "what": "^0 \"(منتهية|تنتهي خلال يوماً|تحت الحجز القانوني)\" stands under another name: \"قيد الاستعمال بانتظار المراجعة\"$",
+      "why": "A state none of the papers is in has no line in the lead. Whoever only reads sees the five in use and nothing beside them, for the rest is nought."
+    },
+    {
+      "page": "^DocumentsScreen$",
+      "what": "^\"بانتظار المراجعة 0 منتهية 0 .* قيد الاستعمال 5 .*\" is \"قيد الاستعمال\" now",
+      "why": "The five counts were one press to the papers in use. The press is the name over the large figure now, and it opens the same ones."
+    },
+    {
+      "page": "^DocumentsScreen$",
+      "what": "^\"العنوان محجوب مستند بنكي دون ملف\" is \"العنوان محجوب\" now",
+      "why": "A title this reader may not see is said as withheld in its row, and that every one is a bank paper without a file is said once under the list."
+    },
+    {
+      "page": "^frame$",
+      "what": "^(سوريا|الطرف Cedarline Medical Supplies Trading Company W\\.L\\.L\\.|تغيير العنوان المسجَّل|لا خطاب نهائي بشأن الدفتر|رسم جمركي على المستلزمات الطبية \\(مثال\\)|إتمام الشراء)$|^\"(الضوابط والسجلات|الأطراف ذات العلاقة|الحوكمة|العقود الإلكترونية)\" to /legal/",
+      "after": "ابحث في المركز",
+      "why": "The search of the center was asked the same two letters by hand in both releases, over the companies of two databases: 93 finds and 51, every one of them the same. The round presses the first finds only and stood on another company."
     }
   ]
 }

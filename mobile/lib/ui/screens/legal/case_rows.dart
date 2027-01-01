@@ -78,6 +78,7 @@ class CaseFileRow extends StatelessWidget {
         ]),
         if (hearing != null)
           strings('legal.case.hearingOn', {'date': isolated(formats.date('$hearing'))}),
+        if (one['is_proposal'] == true) strings('legal.risk.proposed'),
       ].join('\n'),
       figure: isDaySaid
           ? null
@@ -90,14 +91,7 @@ class CaseFileRow extends StatelessWidget {
       beneath: Row(
         spacing: Space.three,
         children: [
-          Text(
-            strings(
-              one['is_proposal'] == true
-                  ? 'legal.risk.proposed'
-                  : 'legal.risk.caseStage.${one['stage']}',
-            ),
-            style: context.type.labelMedium,
-          ),
+          Text(strings('legal.risk.caseStage.${one['stage']}'), style: context.type.labelMedium),
           Expanded(child: StageOfCase(one)),
         ],
       ),

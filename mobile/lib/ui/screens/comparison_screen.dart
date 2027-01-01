@@ -135,6 +135,8 @@ class _ComparisonScreenState extends State<ComparisonScreen> with Acts {
   void _choose({required int account, int? company}) => setState(() {
     _account = account;
     _company = company;
+    // What can be done is about the account on the page: until the other one is read there is nothing to do.
+    _told = null;
     refusals = const [];
   });
 
@@ -350,6 +352,7 @@ class _ComparisonScreenState extends State<ComparisonScreen> with Acts {
     // What neither agrees nor differs is news, by its word.
     final rest = [
       for (final status in const [
+        'agrees',
         'source_unavailable',
         'access_restricted',
         'unverifiable',
@@ -582,13 +585,15 @@ class _ComparisonScreenState extends State<ComparisonScreen> with Acts {
     return EntryRow(
       name: isolated(formatsOf(context).date(row['period_start'] as String?)),
       about: note.isEmpty ? null : note,
-      state: agrees
+      // Two figures that stand apart and agree all the same say so, and so does a month whose figures are not told.
+      state: isOne && isTold
           ? null
           : NewsMark(
               Strings.of(context).or('reconciliation.status.${row['status']}', '${row['status']}'),
               news: switch (row['status']) {
                 'differs' || 'access_restricted' => News.critical,
                 'source_unavailable' => News.watch,
+                'agrees' => News.good,
                 _ => News.calm,
               },
             ),

@@ -53,7 +53,9 @@ const add = () => dialog.ask(() => ({ title: word('newList'), size: 'lg', action
 
 const all = computed(() => lists.data.value?.data ?? []);
 const nameOf = (one) => inLocale(one, 'name', locale.value);
-const about = (one) => (one.about.code === 'company' && !one.about_name && !one.party ? null : [said(one.about, locale.value), inLocale(one, 'about_name', locale.value) ?? one.party?.name].filter(Boolean).join(': '));
+const about = (one) => [said(one.about, locale.value), inLocale(one, 'about_name', locale.value) ?? one.party?.name].filter(Boolean).join(': ');
+/** How much of it was read this month, of its own limit where it has one. */
+const readOf = (one) => word(one.pages_a_month === null ? 'pagesUsed' : 'pagesOf', { n: count(one.pages_this_month), most: count(one.pages_a_month ?? 0), expected: count(one.pages_expected) });
 /** How what is on a list stands, in the order it needs somebody. */
 const standsOf = (one) => meta.value.stands.filter(({ code }) => one.stands[code] > 0).sort((some, other) => standOrder(some.code) - standOrder(other.code))
     .map((state) => ({ code: state.code, count: one.stands[state.code], name: t('strategy.look.run.each', { what: said(state, locale.value), n: count(one.stands[state.code]) }) }));
@@ -63,6 +65,7 @@ const board = computed(() => all.value.map((one) => ({
         [one.state.code === 'watched' ? null : one.paused_because ? word('pausedBecause', { because: one.paused_because }) : said(one.state, locale.value), about(one), one.owner ? word('ownedBy', { name: one.owner.name }) : null, one.changed_at ? word('lastChange', { when: formatDate(one.changed_at, locale.value) }) : null].filter(Boolean).map((line) => line.replace(/\.$/, '')).join('. '),
         one.is_the_centers ? word('suggestedSubtitle') : null,
         one.items === 0 ? word('noItems') : null,
+        readOf(one),
     ].filter(Boolean),
 })));
 const isOn = (one) => one.state.code === 'watched';

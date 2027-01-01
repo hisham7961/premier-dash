@@ -72,6 +72,8 @@ final _hints = <String, Hint>{
 
 /// The colour a figure is told in, by its key. One nobody named takes teal, the colour of the centre.
 final _matters = <(HueStep Function(Spectrum hues), RegExp)>[
+  // What nobody knows is neither good nor bad.
+  ((hues) => hues.mute, RegExp(r'^unknown$')),
   ((hues) => hues.sky, RegExp(r'way$|^way|transit|customs|_days$|^median|^usual|^mostly|days$')),
   (
     (hues) => hues.coral,
@@ -108,6 +110,12 @@ final _matters = <(HueStep Function(Spectrum hues), RegExp)>[
 HueStep Function(Spectrum hues) hueOfFigure(String key) =>
     _matters.where((one) => one.$2.hasMatch(key)).firstOrNull?.$1 ?? (hues) => hues.teal;
 
+/// What is called `passed` is, counted, how many went over their limit, and as a share how much came through.
+HueStep Function(Spectrum hues) hueOfTile(TileOf tile) =>
+    tile.key == 'passed' && _unitOf(tile.value) != 'percent'
+    ? (hues) => hues.coral
+    : hueOfFigure(tile.key);
+
 /// The colours of figures beside each other: no two neighbours share one.
 List<HueStep Function(Spectrum hues)> huesOf(Iterable<TileOf> tiles) {
   final others = <HueStep Function(Spectrum hues)>[
@@ -124,7 +132,7 @@ List<HueStep Function(Spectrum hues)> huesOf(Iterable<TileOf> tiles) {
         final isTaken = taken == '$own';
         taken = '$own';
 
-        return isTaken ? others[own < 0 ? 1 : 0] : hueOfFigure(tile.key);
+        return isTaken ? others[own < 0 ? 1 : 0] : hueOfTile(tile);
       }(),
   ];
 }
@@ -235,10 +243,14 @@ Opening? openingOf(ViewAnswer told, {required bool Function(String? link) mayOpe
 
   final opensOnRows =
       beside == null && register != null && !known.any((one) => one.key == hint.lead);
+  // Its days are drawn though their sum is not known: then it leads with them, and no nought beside it does.
+  final days = blocks.whereType<CourseBlock>().where((one) => !one.holdsNothing).firstOrNull;
+  final asked = figures?.tiles.where((one) => one.key == hint.lead).firstOrNull;
   final lead = opensOnRows || beside != null
       ? null
       : known.where((one) => one.key == hint.lead).firstOrNull ??
             known.where((one) => (placeOf(one.value) ?? 1) != 0).firstOrNull ??
+            (known.isEmpty || days == null ? null : asked) ??
             known.firstOrNull;
   final leadsBySaid = lead == null && !opensOnRows && figures == null && beside == null;
 
@@ -288,9 +300,7 @@ Opening? openingOf(ViewAnswer told, {required bool Function(String? link) mayOpe
       ? alike
       : <TileOf>[];
 
-  final course = lead == null || drawn.isNotEmpty
-      ? null
-      : blocks.whereType<CourseBlock>().where((one) => !one.holdsNothing).firstOrNull;
+  final course = lead == null || drawn.isNotEmpty ? null : days;
 
   return Opening._(
     figures: figures,
@@ -301,7 +311,7 @@ Opening? openingOf(ViewAnswer told, {required bool Function(String? link) mayOpe
       for (final one in left)
         if (!drawn.contains(one)) one,
     ],
-    unknown: [...?figures?.tiles.where((one) => !isTold(one.value))],
+    unknown: [...?figures?.tiles.where((one) => one != lead && !isTold(one.value))],
     beside: beside,
     register: opensOnRows ? register : null,
     by: opensOnRows && hint.by != null ? _byOf(register, hint.by!) : null,

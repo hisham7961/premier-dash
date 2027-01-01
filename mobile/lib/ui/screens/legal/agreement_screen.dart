@@ -326,13 +326,11 @@ class _CameTo extends StatelessWidget {
                   ],
                 ),
               ),
-            AboveGrip(
-              grip,
-              child: ProseText(
-                notes.join(' '),
-                style: context.type.bodySmall?.copyWith(color: context.shades.text3),
-              ),
+            ProseText(
+              notes.join(' '),
+              style: context.type.bodySmall?.copyWith(color: context.shades.text3),
             ),
+            if (grip != null) AboveGrip(grip),
           ],
         );
       },
