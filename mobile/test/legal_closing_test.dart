@@ -566,6 +566,37 @@ void main() {
       expect(page.says('Open the tax position'), isFalse);
     });
 
+    testWidgets('what keeps some of the tax figures back says which of them', (tester) async {
+      final page = await _period(
+        tester,
+        wholePeriod(november),
+        part: 'Figures',
+        more: {
+          '$closingPath/11/tax': {
+            'data': {
+              'legal_entity': {'id': 1},
+              'recorded': {
+                for (final key in ['charged', 'collected', 'recoverable']) key: money('50.000'),
+                for (final key in ['paid', 'outstanding'])
+                  key: unavailable(
+                    'no_accounts',
+                    'No tax account is named.',
+                    'لا حساب ضريبة مسمّى.',
+                  ),
+              },
+              'modelled': {'output_tax': unavailable('no_rule')},
+              'difference': {'output_tax': unavailable('no_rule')},
+            },
+          },
+        },
+      );
+      expect(
+        page.says('Paid in the period and Balance on the tax accounts: No tax account is named.'),
+        isTrue,
+        reason: '${page.lines}',
+      );
+    });
+
     testWidgets('a finding is answered for as it was read', (tester) async {
       final page = await _period(
         tester,

@@ -42,6 +42,7 @@ class ClosingPeopleScreen extends StatelessWidget {
       title: Strings.of(context)('legal.closing.people.title'),
       auth: auth,
       filters: filters,
+      hasSides: true,
       regions: (context, _) => [
         AsyncSection<Json>(
           load: desk.closing.people,
@@ -149,7 +150,11 @@ class _People extends StatelessWidget {
                 AboveGrip(
                   grip,
                   child: ProseText(
-                    strings('legal.closing.people.line', {'n': formatsOf(context).count(_enough)}),
+                    byItsNumber(
+                      strings('legal.closing.people.line', {
+                        'n': formatsOf(context).count(_enough),
+                      }),
+                    ),
                     style: context.type.bodySmall,
                   ),
                 )
