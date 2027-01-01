@@ -28,6 +28,12 @@ String centerSay(Strings strings, String key, [Map<String, Object?>? args]) =>
 String namedOf(Strings strings, Object? one) =>
     inLanguage(strings, mapOf(one)['name'], mapOf(one)['name_ar']) ?? '';
 
+/// An address or a right as a system writes it. In large letters it may break after a point or a low line, and so never in
+/// the middle of a word.
+String inParts(BuildContext context, String code) => MediaQuery.textScalerOf(context).scale(1) > 1.2
+    ? code.replaceAllMapped(RegExp('[._]'), (hit) => '${hit[0]}\u200B')
+    : code;
+
 /// An account that is on its way: described, and not yet switched on.
 bool isBegun(Json account) =>
     const {'draft', 'validated', 'authorised', 'tested'}.contains(account['state']);
