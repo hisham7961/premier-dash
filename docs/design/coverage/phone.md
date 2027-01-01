@@ -69,9 +69,9 @@ Counts of everything are in `web.md`.
 | r···j | `phone:SubscriptionsScreen` | screen | screens/subscriptions_screen.dart | loading, error, forbidden, offline, old, empty, refused |
 | r···j | `phone:TargetsScreen` | screen | screens/targets_screen.dart | loading, error, forbidden, offline, old, empty, refused |
 | rs··j | `phone:_TargetSheet` | sheet | screens/targets_screen.dart, not reached: its screen was not opened | empty, refused |
-| rs··j | `phonesheet:sheet` | sheet | kit/sheet.dart, on 347 pages, not reached: no press led to it |  |
-| rs··j | `phonesheet:kit.day.title` | picker | kit/sheet.dart, on 347 pages, not reached: no press led to it |  |
-| rs··j | `phonesheet:SheetFoot.askToLeave` | sheet | kit/sheet.dart, on 347 pages, not reached: no press led to it |  |
+| rs··j | `phonesheet:sheet` | sheet | kit/sheet.dart, on 349 pages, not reached: no press led to it |  |
+| rs··j | `phonesheet:kit.day.title` | picker | kit/sheet.dart, on 349 pages, not reached: no press led to it |  |
+| rs··j | `phonesheet:SheetFoot.askToLeave` | sheet | kit/sheet.dart, on 349 pages, not reached: no press led to it |  |
 | rs··j | `phonesheet:list.view@list_screens` | sheet | screens/list_screens.dart, on 3 pages |  |
 | rs··j | `phonesheet:stock.sortBy@list_screens` | sheet | screens/list_screens.dart, on 3 pages |  |
 | ····· | `phonesheet:explorer.ways` | sheet | screens/statistics_screen.dart, on 2 pages |  |
@@ -193,12 +193,11 @@ Counts of everything are in `web.md`.
 | rs··j | `phoneform:assistant_screen` | form | screens/assistant_screen.dart, on 2 pages |  |
 | ····· | `phonesheet:ConversationScreen._manage` | gone | screens/assistant_screen.dart |  |
 
-## Legal: audit and closing (25 lines, 13 surfaces within them)
+## Legal: audit and closing (25 lines, 12 surfaces within them)
 
 | | Surface | Kind | Where | States |
 |---|---|---|---|---|
-| ····· | `phone:AuditCheckScreen` | screen | screens/legal/audit_check_screen.dart | empty, sending, refused |
-| | `phonetabs:Found.build` | filter | in it | |
+| r···· | `phone:AuditCheckScreen` | screen | screens/legal/audit_check_screen.dart | empty, sending, refused |
 | | `phonepart:FigureTable`* | part | in it | |
 | ····· | `phone:_StartSheet` | sheet | screens/legal/audit_comparison_screen.dart, not reached: its screen was not opened | empty, sending, refused |
 | ····· | `phone:AuditComparisonScreen` | screen | screens/legal/audit_comparison_screen.dart | empty, sending, refused |
@@ -207,11 +206,11 @@ Counts of everything are in `web.md`.
 | rs··· | `phone:CorrectionSheet` | sheet | screens/legal/audit_finding_screen.dart, not reached: its screen was not opened | empty, sending, refused |
 | ····· | `phone:_ExplainSheet` | sheet | screens/legal/audit_finding_screen.dart, not reached: its screen was not opened | empty, sending, refused |
 | r···· | `phone:AuditPage` | screen | screens/legal/audit_pieces.dart |  |
-| ····· | `phone:AuditRecordPage` | screen | screens/legal/audit_pieces.dart | empty |
+| r···· | `phone:AuditRecordPage` | screen | screens/legal/audit_pieces.dart | empty |
 | r···· | `phone:AuditScreen` | screen | screens/legal/audit_screen.dart | empty, sending, refused |
 | rs··· | `phone:legal/_FileSheet` | sheet | screens/legal/audit_screen.dart, not reached: its screen was not opened | loading, error, forbidden, offline, old, sending, refused |
-| ····· | `phone:AuditYearScreen` | screen | screens/legal/audit_year_screen.dart, not reached: no address and no press led to it |  |
-| ····· | `phone:_LookBackSheet` | sheet | screens/legal/audit_year_screen.dart, not reached: its screen was not opened | sending, refused |
+| r···· | `phone:AuditYearScreen` | screen | screens/legal/audit_year_screen.dart, not reached: no address and no press led to it |  |
+| ·s··· | `phone:_LookBackSheet` | sheet | screens/legal/audit_year_screen.dart, not reached: its screen was not opened | sending, refused |
 | r···· | `phone:OwnFindingScreen` | screen | screens/legal/closing_finding_screen.dart |  |
 | r···· | `phone:ClosingFindingScreen` | screen | screens/legal/closing_finding_screen.dart |  |
 | r···· | `phone:ClosingCleanChecksScreen` | screen | screens/legal/closing_finding_screen.dart |  |
