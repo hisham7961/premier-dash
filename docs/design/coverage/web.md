@@ -5,7 +5,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | Kind | Web | Phone | A line of its own | Done |
 |---|--:|--:|--:|--:|
 | Pages | 428 | 0 | 428 | 0 |
-| Rows of tabs | 92 | 30 | 66 | 0 |
+| Rows of tabs | 92 | 30 | 65 | 0 |
 | Dialogs and forms over a page | 717 | 0 | 343 | 1 |
 | Questions before an act | 155 | 8 | 81 | 0 |
 | Forms in a page | 56 | 20 | 36 | 4 |
@@ -18,19 +18,19 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | Kinds of file | 9 | 0 | 9 | 0 |
 | Letters and notices | 4 | 0 | 4 | 0 |
 | Phone screens | 0 | 455 | 455 | 3 |
-| Phone sheets | 0 | 251 | 131 | 0 |
+| Phone sheets | 0 | 252 | 131 | 0 |
 | Phone pickers | 0 | 11 | 6 | 0 |
-| Parts | 1734 | 1471 | 2099 | 5 |
+| Parts | 1734 | 1482 | 2097 | 5 |
 | Tables | 33 | 0 | 21 | 0 |
 | Drawings | 13 | 10 | 21 | 0 |
-| All | 3516 | 2271 | 3910 | 43 |
+| All | 3516 | 2283 | 3907 | 43 |
 
 14 that the release before had and this one has not.
 
 | Center | Web | Phone | Parts | Open lines |
 |---|--:|--:|--:|--:|
 | Entrance (`entrance`) | 37 | 16 | 19 | 27 |
-| Dashboard and analysis (`dashboard`) | 36 | 51 | 193 | 205 |
+| Dashboard and analysis (`dashboard`) | 36 | 51 | 193 | 204 |
 | Forecasts and planning (`forecasts`) | 14 | 4 | 13 | 11 |
 | Finance (`finance`) | 56 | 21 | 51 | 74 |
 | Treasury (`treasury`) | 10 | 3 | 12 | 5 |
@@ -40,10 +40,10 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | Supply (`supply`) | 10 | 10 | 2 | 18 |
 | AI assistant and notices (`assistant`) | 12 | 11 | 16 | 24 |
 | Legal: audit and closing (`closing`) | 42 | 32 | 81 | 82 |
-| Legal and compliance (`legal`) | 579 | 271 | 896 | 856 |
+| Legal and compliance (`legal`) | 579 | 271 | 897 | 851 |
 | Strategy (`strategy`) | 77 | 137 | 326 | 446 |
 | AI workforce and virtual office (`workforce`) | 72 | 108 | 312 | 312 |
-| Enterprise center (V7) (`enterprise`) | 229 | 72 | 269 | 279 |
+| Enterprise center (V7) (`enterprise`) | 229 | 73 | 279 | 282 |
 | Settings and administration (`settings`) | 79 | 42 | 53 | 53 |
 | Between the centers (`shared`) | 461 | 4 | 1005 | 1471 |
 
@@ -874,7 +874,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | r···j | `web:strategy.partners` | T3 Register | `/strategy/partners` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | r···j | `web:strategy.opportunities` | T3 Register | `/strategy/pipeline` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | r···j | `web:strategy.papers` | T6 Paper | `/strategy/papers` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
-| r···j | `web:strategy.guard` | T3 Register | `/strategy/guardians` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| r···· | `web:strategy.guard` | T3 Register | `/strategy/guardians` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | r···j | `web:strategy.incidents` | T4 Work queue | `/strategy/incidents` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | r···j | `web:strategy.forecasts` | T3 Register | `/strategy/forecasts` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | r···j | `web:strategy.remedies` | T3 Register | `/strategy/remediation` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |

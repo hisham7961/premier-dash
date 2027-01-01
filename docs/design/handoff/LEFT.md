@@ -103,6 +103,8 @@ Every section but the first is one piece of the last round; its designer reads t
 - `ds0`: judged whole. A `NeedsYou` with one short sentence keeps much empty ground (`/strategy/officer`): it shrinks to its words or carries a second fact. `still.mjs` names a few openings of the brief and the decisions as gone that open by hand. Seen only with answers put in: `BoardInbox.doIt`, `acts.*`, both windows of an outcome, `ModelWords` in a brief, `VersionDifferences`, a filled `riskChange`.
 - A look at `BriefingsPage` and `BoardInbox` for the band (`RegisterNarrow`).
 - State word in `RowList`, plurals and "of 5" are wanted by the phone as well.
+- `strategy.entry`: once, at a desk in English, the keyboard stood at the top of the page after the window of "Try other numbers" (53052596892); by hand Escape, Close and Cancel all bring it back to the button. Sending it was not tried.
+- At 390 the act of `/strategy/pipeline` (Write one down) and the two of `/strategy/portfolio` (Download, Keep this choice) still stand in a row of their own before the first figure, because the bar holds two choices there: the one goes beside the parts of the page, the others behind one mark, as `paper` does.
 - `ds2`, to be looked at: the kinds place in the market, scenarios and capital of an `analysis` with nothing written; several windows of `portfolioCapital`; of `incident`, `guard` and `guardian` the first-day states, and a page that is paused or left out. Two answers of the server wait for the owner (`/strategy/analyses/4`, and the look at the figures of an analysis of forces): the pages say what the server says.
 - Where a reader's rights hold something back, a row that is empty for them does not say "nothing open" (`guard` says "Nothing that you may see"): every page that counts by row beside a `withheld` total is looked at for it.
 
@@ -116,7 +118,7 @@ Every section but the first is one piece of the last round; its designer reads t
 - At 390 the frame takes four to six rows before a page of the centre begins (title, area and page, office and month, the act, the parts), so its lead starts 230 to 330 px down. Hold it against the same pages in the app and against `docs/design/handoff/pictures`: what can share a row does, and nothing of it goes (`rh0`).
 - One pass with a short context over the reasons of `workforce.{dw0,dw2,dp0}` in `known/` before the closing: sieved for patterns that take too much, not held against the pages.
 - `LeadTile`, `ResultCard`, `ReviewNote`, `ClosedOffice`, `OfficeSheet`, `ComingLine`, `OpenThreads`, `DivisionPart`, `VersionChanges` and three windows of a project (`ask_for_yes`, `change`, `older`) want a judgement; the invented world has no office that is a group and no version that changes one before it.
-- Runs 53052833508 and 53053372339 are to be read (`notes/rw0.md`), and `BudgetsScreen` of the app seen at 360 with large letters and on a tablet.
+- Runs 53055893862, 53052833508 and 53053372339 are to be read (`notes/rw0.md`).
 
 ## The connected companies (`rn0`)
 

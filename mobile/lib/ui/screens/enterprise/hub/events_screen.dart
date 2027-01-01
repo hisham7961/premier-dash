@@ -360,58 +360,17 @@ class _ByDay extends StatelessWidget {
   final Widget line;
   final Widget Function(Json event, {required String? severity, required String? turn}) row;
 
-  /// What more than half of [all] say.
-  static String? _usual(Iterable<String> all) {
-    final counts = <String, int>{};
-    for (final one in all) {
-      counts[one] = (counts[one] ?? 0) + 1;
-    }
-
-    return counts.entries
-        .where((one) => one.value > 1 && one.value * 2 > all.length)
-        .firstOrNull
-        ?.key;
-  }
-
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
-    final severity = _usual([for (final one in events) told(strings, one['severity'])]);
-    final turn = _usual([for (final one in events) turnSaid(strings, one)]);
+    final severity = usualOf([for (final one in events) told(strings, one['severity'])]);
+    final turn = usualOf([for (final one in events) turnSaid(strings, one)]);
 
-    return Tile(
-      child: Builder(
-        builder: (context) => Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            line,
-            for (final day in byDay(context, events)) ...[
-              Padding(
-                padding: const EdgeInsets.only(top: Space.three),
-                child: Text(
-                  day.day,
-                  style: context.type.labelMedium?.copyWith(color: context.shades.text2),
-                ),
-              ),
-              for (final event in day.events) row(event, severity: severity, turn: turn),
-            ],
-            Padding(
-              padding: const EdgeInsets.only(top: Space.two),
-              child: Text(
-                [
-                  for (final (label, value) in [('severity', severity), ('turn', turn)])
-                    if (value != null)
-                      strings('enterprise.ground.usualRow', {
-                        'label': hubSay(strings, label),
-                        'value': value,
-                      }),
-                ].join('\n'),
-                style: context.type.bodySmall,
-              ),
-            ),
-          ],
-        ),
-      ),
+    return RowsByDay(
+      events,
+      line: line,
+      usual: [(hubSay(strings, 'severity'), severity), (hubSay(strings, 'turn'), turn)],
+      row: (event) => row(event, severity: severity, turn: turn),
     );
   }
 }

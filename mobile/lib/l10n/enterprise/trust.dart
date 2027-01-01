@@ -18,14 +18,16 @@ const Map<String, String> trustEn = {
   'enterprise.trust.sinceDay': 'since {day}',
   'enterprise.trust.answerIt': 'Decide which is right',
   'enterprise.trust.openIt': 'Open it',
-  'enterprise.trust.mayNotLook': 'Somebody who may decide which source is believed says what was found.',
+  'enterprise.trust.mayNotLook':
+      'Somebody who may decide which source is believed says what was found.',
   'enterprise.trust.day': 'Day',
   'enterprise.trust.toldThen': 'Told',
   'enterprise.trust.usual': 'Usual',
   'enterprise.trust.upToUsual': 'Up to the usual',
   'enterprise.trust.overUsual': 'More than usual',
   'enterprise.trust.underUsual': 'Missing up to the usual',
-  'enterprise.trust.eachItsOwn': 'Each line has its own height: the dashes are what is usual there.',
+  'enterprise.trust.eachItsOwn':
+      'Each line has its own height: the dashes are what is usual there.',
   'enterprise.trust.changesOne': '1 change',
   'enterprise.trust.changes': '{n} changes',
   'enterprise.trust.bySource': 'By source',
@@ -74,7 +76,8 @@ const Map<String, String> trustEn = {
   'enterprise.trust.noFigure': 'No figure uses it.',
   'enterprise.trust.lookedAt': 'I have looked',
   'enterprise.trust.lookTitle': 'What did you find?',
-  'enterprise.trust.lookMeans': 'The figures count again as they are. Say what you found: it stays with the change.',
+  'enterprise.trust.lookMeans':
+      'The figures count again as they are. Say what you found: it stays with the change.',
   'enterprise.trust.lookedBy': '{name}, {day}',
   'enterprise.trust.kept': 'Your answer is kept.',
   'enterprise.trust.why': 'Why',
@@ -92,7 +95,8 @@ const Map<String, String> trustEn = {
   'enterprise.trust.which': 'Which one is right',
   'enterprise.trust.answer': 'Answer',
   'enterprise.trust.answerTitle': 'Which one is right?',
-  'enterprise.trust.answerMeans': 'Nothing is overwritten: both stay as they were told, and your answer stands beside them.',
+  'enterprise.trust.answerMeans':
+      'Nothing is overwritten: both stay as they were told, and your answer stands beside them.',
   'enterprise.trust.keepAnswer': 'Keep the answer',
   'enterprise.trust.answered': 'The answer',
   'enterprise.trust.by': 'By',
@@ -124,7 +128,8 @@ const Map<String, String> trustEn = {
   'enterprise.trust.leftOut': '{n} figures are not shown to you.',
   'enterprise.trust.askApproval': 'Ask for approval',
   'enterprise.trust.askTitle': 'Ask for approval',
-  'enterprise.trust.askMeans': 'Somebody else decides in the approval center. Until then nothing changes.',
+  'enterprise.trust.askMeans':
+      'Somebody else decides in the approval center. Until then nothing changes.',
   'enterprise.trust.asked': 'Sent for approval.',
   'enterprise.trust.drop': 'Leave it',
   'enterprise.trust.because': 'Why should it be so?',
@@ -155,7 +160,8 @@ const Map<String, String> trustAr = {
   'enterprise.trust.authoritySays': 'لكل نوع من البيانات، المصادر التي تُحتسب أرقامها. وما لم يُتخذ قرار تسري القاعدة المعتادة، ويُذكر أن أحداً لم يعتمدها.',
   'enterprise.trust.factsFact': 'أنواع البيانات',
   'enterprise.trust.approvedFact': 'على قرار معتمد',
-  'enterprise.trust.toldOf': '{told} من {all} نوعاً من البيانات ترويها مصادر، و{approved} منها على قرار معتمد.',
+  'enterprise.trust.toldOf':
+      '{told} من {all} نوعاً من البيانات ترويها مصادر، و{approved} منها على قرار معتمد.',
   'enterprise.trust.waitingFact': 'بانتظار من يراجعها',
   'enterprise.trust.nothingWaits': 'لا شيء ينتظر من يراجعه.',
   'enterprise.trust.someWait': '{n} أمور تنتظر من يراجعها.',
@@ -189,7 +195,8 @@ const Map<String, String> trustAr = {
   'enterprise.trust.couldCount': 'يمكن احتسابه ولا يُحتسب',
   'enterprise.trust.untilOn': 'حتى {to}',
   'enterprise.trust.noneTold': 'لا يرسل أي مصدر شيئاً بعد',
-  'enterprise.trust.noneToldMeans': 'بعد ربط مصدر وقراءته، يظهر هنا كل نوع من البيانات مع المصادر التي تُحتسب له.',
+  'enterprise.trust.noneToldMeans':
+      'بعد ربط مصدر وقراءته، يظهر هنا كل نوع من البيانات مع المصادر التي تُحتسب له.',
   'enterprise.trust.connectOne': 'ربط مصدر',
   'enterprise.trust.countsHere': 'يُحتسب',
   'enterprise.trust.countsNot': 'لا يُحتسب',
@@ -226,7 +233,8 @@ const Map<String, String> trustAr = {
   'enterprise.trust.noFigure': 'لا يعتمد عليه أي رقم.',
   'enterprise.trust.lookedAt': 'تمت المراجعة',
   'enterprise.trust.lookTitle': 'ماذا وجدت؟',
-  'enterprise.trust.lookMeans': 'تعود الأرقام إلى الاحتساب كما هي. اكتب ما وجدته، ويُحفظ مع التغيير.',
+  'enterprise.trust.lookMeans':
+      'تعود الأرقام إلى الاحتساب كما هي. اكتب ما وجدته، ويُحفظ مع التغيير.',
   'enterprise.trust.lookedBy': '{name}، {day}',
   'enterprise.trust.kept': 'حُفظت إجابتك.',
   'enterprise.trust.why': 'السبب',

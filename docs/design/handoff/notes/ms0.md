@@ -355,3 +355,5 @@
 - `still.mjs … --words` names five lines on BriefScreen, OpportunityScreen and DecisionScreen until the proof of the changed pages is fetched: those were put back after 53048904995 began.
 - A view is kept under the page it stands on (`module.page` in `saved_views.dart`): the walk presses the sheet once in the whole app and lays that press beside every page. In a long list of choices it writes the last rows down as words; each can be pressed (`TAP='tip:نطاق العرض|الدولة|هولندا الكاريبية'`).
 - `TAP='tip:إجراءات'` presses what has a sign alone. A brief of one point: `/strategy/briefings/69?entity=1`.
+- The five lines were seen on their pages (23:55): `/strategy/briefings/69` with `TAP='tip:إجراءات|تابع|ما الخطوة؟|سؤال يحتاج إلى قرار'` (the field), `/strategy/pipeline/1` (both sentences stand without a press), `/strategy/decisions/1` with `TAP='لم يُكلَّف أحد بعمل.'` (what the work is).
+- `CashDip`, `FormerAnswers` and `WayThreads` (parts of the pages of ms2) have their words and wait for a judge.
