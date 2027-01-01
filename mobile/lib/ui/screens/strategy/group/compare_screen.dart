@@ -16,6 +16,7 @@ import '../../../widgets/primitives.dart' show isolated;
 import '../../../widgets/states.dart' show AsyncSection;
 import '../../legal/act_sheet.dart';
 import '../strategy_page.dart';
+import '../parts/words.dart' show PartsBelow;
 import 'compare_ahead.dart';
 import 'compare_lead.dart';
 import 'compare_regions.dart';
@@ -120,6 +121,36 @@ class _CompareScreenState extends State<CompareScreen> {
     onChoose: _choose,
   );
 
+  /// What is expected, and how far ahead.
+  List<ScopePick> _aheadPicks(BuildContext context) => [
+    pickOf(
+      context,
+      label: told(context, 'compare.figure'),
+      choices: [
+        for (final one in const ['ledger_revenue', 'net_profit'])
+          (one, told(context, 'compare.figures.$one')),
+      ],
+      chosen: _figure,
+      onChoose: (one) => setState(() => _figure = one),
+    ),
+    pickOf(
+      context,
+      label: told(context, 'compare.howFar'),
+      choices: [
+        for (final one in const ['3', '6', '12'])
+          (one, toldOf(context, 'compare.months', int.parse(one))),
+      ],
+      chosen: _months,
+      onChoose: (one) => setState(() => _months = one),
+    ),
+  ];
+
+  /// What stands over an answer that could not be read: what it was to tell, and what else can be asked for.
+  Widget _unread(BuildContext context, String title, List<ScopePick> picks) => PartsBelow(
+    spacing: Space.two,
+    [Text(told(context, title), style: context.type.titleMedium), ScopeLine(picks)],
+  );
+
   @override
   Widget build(BuildContext context) => StrategyPage(
     page: 'strategy.portfolioCompare',
@@ -139,6 +170,7 @@ class _CompareScreenState extends State<CompareScreen> {
               key: ValueKey('did $_days'),
               load: desk.heard(orRefused(() => _performance(desk))),
               shape: const LeadShape(),
+              over: (context) => _unread(context, 'compare.did', [_daysPick(context)]),
               builder: (context, answer) => switch (answer['refused']) {
                 final ApiException cause => DaysRefused(cause, days: _daysPick(context)),
                 _ => HowTheyDid(
@@ -170,32 +202,9 @@ class _CompareScreenState extends State<CompareScreen> {
                 load: desk.heard(() => desk.repository.ahead(figure: _figure, months: _months)),
                 rows: 6,
                 panel: true,
-                builder: (context, answer) => WhatTheyExpect(
-                  answer,
-                  company: _company,
-                  picks: [
-                    pickOf(
-                      context,
-                      label: told(context, 'compare.figure'),
-                      choices: [
-                        for (final one in const ['ledger_revenue', 'net_profit'])
-                          (one, told(context, 'compare.figures.$one')),
-                      ],
-                      chosen: _figure,
-                      onChoose: (one) => setState(() => _figure = one),
-                    ),
-                    pickOf(
-                      context,
-                      label: told(context, 'compare.howFar'),
-                      choices: [
-                        for (final one in const ['3', '6', '12'])
-                          (one, toldOf(context, 'compare.months', int.parse(one))),
-                      ],
-                      chosen: _months,
-                      onChoose: (one) => setState(() => _months = one),
-                    ),
-                  ],
-                ),
+                over: (context) => _unread(context, 'compare.ahead', _aheadPicks(context)),
+                builder: (context, answer) =>
+                    WhatTheyExpect(answer, company: _company, picks: _aheadPicks(context)),
               ),
             ),
             AsyncSection<Json>(

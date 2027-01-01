@@ -292,6 +292,7 @@ class AssetLead extends StatelessWidget {
                 ),
               ]),
             if (one['state'] != 'confirmed') ?stateMark(words, one),
+            whyOf(desk, 'assets', one),
             if (one['state'] != 'proposed')
               registerActs(
                 desk,

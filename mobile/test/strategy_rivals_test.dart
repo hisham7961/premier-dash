@@ -651,4 +651,104 @@ void main() {
       expect(screen.says('is not shown to you, so it is left out'), isTrue);
     });
   });
+
+  group('one piece of a page alone', () {
+    testWidgets('the changes at them stand where the list of them could not be read', (
+      tester,
+    ) async {
+      final screen = await _open(tester, 'strategy.rivals', answers: {'$_at/rivals': 500});
+
+      expect(screen.lines, contains('What changed at them'));
+      expect(screen.lines, contains('Try again'));
+    });
+
+    testWidgets(
+      'whoever stands nearest stands where the changes could not be read, which is said',
+      (tester) async {
+        final screen = await _open(tester, 'strategy.rivals', answers: {'$_at/rival-changes': 500});
+
+        expect(screen.lines, contains('Nearest to us'));
+        expect(screen.times('Try again'), 1);
+        expect(screen.says('Nothing that weighs much was seen at them.'), isFalse);
+      },
+    );
+
+    testWidgets('of competitors without a closeness both are said, and of nobody neither', (
+      tester,
+    ) async {
+      final answer = centerAnswer('rivals');
+      final row = (answer['data'] as List).first as Map<String, dynamic>..['items'] = 3;
+      (row['fit'] as Map<String, dynamic>)['value'] = null;
+      answer['data'] = [row];
+      final none = {...centerAnswer('rival-changes'), 'data': <dynamic>[]};
+      var screen = await _open(
+        tester,
+        'strategy.rivals',
+        answers: {'$_at/rivals': answer, '$_at/rival-changes': none},
+      );
+      expect(screen.says('Nothing that weighs much was seen at them.'), isTrue);
+      expect(screen.says('How close: Not worked out'), isTrue);
+
+      screen = await _open(
+        tester,
+        'strategy.rivals',
+        answers: {
+          '$_at/rivals': {...answer, 'data': <dynamic>[]},
+          '$_at/rival-changes': none,
+        },
+      );
+      expect(screen.says('Nothing that weighs much was seen at them.'), isFalse);
+    });
+
+    testWidgets('prices that could not be read leave the other price and every offer to ask for', (
+      tester,
+    ) async {
+      final screen = await _open(
+        tester,
+        'strategy.rivalsCompare',
+        at: const {'offer': 'offer.shampoo'},
+        answers: {
+          '$_at/rival-comparisons': (Asked asked) => asked.query['price'] == 'offer'
+              ? (500, const <String, dynamic>{})
+              : centerAnswer('rival-comparisons-one'),
+        },
+      );
+      await screen.tap('List price', first: true);
+      await screen.tap('Price of an offer');
+      expect(screen.lines, contains('Try again'));
+      expect(screen.says('All offers'), isTrue);
+      await screen.tap('Price of an offer', first: true);
+      await screen.tap('List price');
+      expect(screen.lines, isNot(contains('Try again')));
+    });
+
+    testWidgets('the only one to watch says what that means, when, and that it is out of date', (
+      tester,
+    ) async {
+      final answer = centerAnswer('rival-outlooks');
+      final rows = [
+        for (final row in (answer['data'] as List).cast<Map<String, dynamic>>())
+          if (const [3, 4].contains(row['id'])) row,
+      ];
+      rows.last
+        ..['expected_from'] = '2027-08-01'
+        ..['expected_to'] = '2027-08-31'
+        ..['instead'] = [
+          {'text': 'The pack may have changed.', 'text_ar': 'ربما تغيّرت العبوة.'},
+        ]
+        ..['out_of_date'] = {'text': 'Something changed since.', 'text_ar': 'تغيّر شيء بعده.'};
+      final screen = await _open(
+        tester,
+        'strategy.rivalsChanges',
+        at: const {'view': 'ahead'},
+        answers: {
+          '$_at/rival-outlooks': {...answer, 'data': rows},
+        },
+      );
+      expect(screen.says('Too little is known'), isTrue);
+      expect(screen.says('The pack may have changed.'), isTrue);
+      expect(screen.says('Something changed since.'), isTrue);
+      expect(screen.times('Expected'), greaterThan(1));
+    });
+  });
 }

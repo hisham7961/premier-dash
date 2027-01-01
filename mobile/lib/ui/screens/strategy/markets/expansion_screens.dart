@@ -187,7 +187,8 @@ class _ComparisonState extends State<_Comparison> {
         ranked,
         desk: _desk,
         isChosen: among.isNotEmpty,
-        onChoose: (now) => _choose(context, now, (chosen) => narrow('among', chosen)),
+        onChoose: (now) =>
+            _choose(context, among.isEmpty ? now : among, (chosen) => narrow('among', chosen)),
         onAll: () => narrow('among', null),
       );
 

@@ -48,3 +48,7 @@ Judged a second time on 1 January, all fifteen and `CompanyGrantRow`, with the a
 In the kit since 1 January (asked by the lead, 03:50): the arrow of `EntryRow` and `FoldRow` is the third child of `NameAndFigure` and ends the line the figure stands on; `FiguresTogether` lies in every `Tile` and under every opened `FoldRow` and settles for all of its `FoldRow`s whether figures stand beside the names or under them. Plain `EntryRow`s still decide each for themselves. `kit_test.dart` holds both, in both languages. A register whose rows come lazily without a `Tile` around them has no such list.
 
 For the owner's report: a rule that gives a brand its products by category could never be added from the app, in V7 either, since the server refused what was sent; now the category is picked from a list with its account, as on the web.
+
+`say-mc0.out` (what could be said before in any state) was gone through on 1 January. One thing came back: with the switched-off accounts in the list `UsersScreen` says under that choice that such an account keeps its history and can be restored. The rest is said in other words, belongs to a shared part that no longer comes in, or cannot arise: the severity of an ungraded group is let go when the group changes (`_look` in `data_quality_screen.dart`).
+
+Open: run 53085675805 (eight pages of the settings, first window), begun before the sentence on `UsersScreen` was back; nobody has read it yet.

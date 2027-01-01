@@ -163,3 +163,9 @@ RUN 53056694017 holds the nine pages of the markets and the partners; the lead r
 - A chosen paper keeps an address in its sentence apart and does not say any more what to look for. A channel nobody can open that has posts out of a table says "Posts a week: not known" over them, and not that no post is known.
 - 53079659570 (EntryScreen, GapScreen, GapsScreen, BrandScoreScreen, ReputationScreen) and 53080223216 (MarketScreen) were read: no faults, no clothes, nothing gone without a reason on the five; MarketScreen lays the Emirates beside Bahrain again, and both decisions of the Emirates are sent (walked on the same record before). KEPT: ChannelScreen, PartnersScreen, PartnerScreen.
 - `workforce_office_test.dart`, "a press on somebody goes to their floor and to them", fails in the app that is up here, with and without the changes of this hand; it belongs to the office.
+
+**Said in every state of these pages**
+- `CenterList(stays:)` (`parts/listing.dart`): what a page offers beside its rows stands under an answer that did not come, and under a list narrowed to none. GapsScreen and ReputationScreen keep their entering act there, PartnersScreen its two ways to others (also where every partner is put aside).
+- Markets set aside and those nothing speaks for have a panel each where they stand alone; that a region is not on record is said once in the lead where it holds for all markets, else on the row; a partner put aside without a score says that; the second source of a number with one year stands under the courses.
+- A channel, or one of a competitor, that was read once and is shut now says why beside its days (`ChannelRuns`, `LastPost`, `ChannelBeside`). Reactions hidden for different reasons say each its own.
+- What the presence rests on is said where the profile names no gap, too. Choosing markets to stand beside each other opens with all that were chosen, whatever the list is narrowed to.

@@ -152,7 +152,11 @@ class _AdviceScreenState extends State<AdviceScreen> {
       ),
       PartsBelow(spacing: Space.two, [
         line,
-        if (taken.isNotEmpty) panel(presenceSays(context, 'advice.taken'), taken),
+        if (taken.isNotEmpty)
+          RowPanel(
+            title: presenceSays(context, 'advice.taken'),
+            children: [for (final one in taken) _row(context, reader, one, saysPriority: true)],
+          ),
         for (final priority in priorities)
           panel(presenceSays(context, 'advice.priority', {'n': countOf(context, priority)}), [
             for (final one in rest)
@@ -163,7 +167,8 @@ class _AdviceScreenState extends State<AdviceScreen> {
   }
 
   /// What to do and what it takes. Whether somebody has taken it up is in the ball before it, and any other state in a word.
-  Widget _row(BuildContext context, PresenceReader reader, Json one) {
+  /// Where the rows over it are not of one priority, each says its own.
+  Widget _row(BuildContext context, PresenceReader reader, Json one, {bool saysPriority = false}) {
     final strings = Strings.of(context);
     final open = _open(context, reader, one);
     final isOver = !const {'proposed', 'taken'}.contains(stateOfAdvice(one));
@@ -173,7 +178,11 @@ class _AdviceScreenState extends State<AdviceScreen> {
       name: _said(strings, one),
       about: beside(strings, [
         if (isOver) codedOf(strings, one['state']),
-        codedOf(strings, one['effort']),
+        if (saysPriority)
+          presenceSays(context, 'advice.priority', {'n': countOf(context, one['priority'])}),
+        saysPriority || isOver
+            ? amidLine(codedOf(strings, one['effort']))
+            : codedOf(strings, one['effort']),
         if (one['asks_the_law'] == true) amidLine(presenceSays(context, 'asksLaw')),
         namesOf(context, calledOf(strings, one['offers'], one['called'])),
       ]),
@@ -274,13 +283,12 @@ class OneAdviceScreen extends StatelessWidget {
           DecidedNote(one),
           if (one['because'] case final String why) QuoteText(why),
           FormerAnswers(one['answered_before']),
-          AboveGrip(
-            grip,
-            child: PartsBelow(spacing: Space.two, [
-              SaidLines(one['why'], title: t('why')),
-              if (mapOrNull(one['confidence']) case final sure?) ConfidenceNote(sure),
-            ]),
-          ),
+          // What is read has the whole width; the one short line alone keeps clear of what grips into it.
+          if (mapOrNull(one['confidence']) case final sure?) ...[
+            SaidLines(one['why'], title: t('why')),
+            AboveGrip(grip, child: ConfidenceNote(sure)),
+          ] else
+            AboveGrip(grip, child: SaidLines(one['why'], title: t('why'))),
         ]),
       ),
     );
@@ -489,6 +497,15 @@ class OneAdviceScreen extends StatelessWidget {
                     codedOf(Strings.of(context), row['nature']),
                     if (mapOf(row['state'])['value'] != 'open')
                       codedOf(Strings.of(context), row['state']),
+                    if (row['asks_the_law'] == true) amidLine(presenceSays(context, 'asksLaw')),
+                    row['first_seen_on'] == row['last_seen_on']
+                        ? presenceSays(context, 'seenOnce', {
+                            'day': dayOf(context, row['first_seen_on']),
+                          })
+                        : presenceSays(context, 'seen', {
+                            'first': dayOf(context, row['first_seen_on']),
+                            'last': dayOf(context, row['last_seen_on']),
+                          }),
                   ]),
                   goesOn: open != null,
                   onTap: open,

@@ -111,11 +111,21 @@ class _PresenceScreenState extends State<PresenceScreen> {
         ],
       ),
       if (readiness['state'] != 'ready')
-        GapsNote(
-          readiness['gaps'],
-          note: t('exploratory'),
-          way: profile == null ? null : WordLink(t('toProfile'), onPressed: profile),
-        ),
+        if (sentencesOf(Strings.of(context), readiness['gaps']).isEmpty)
+          // What this page rests on is said also where nothing is named that is missing.
+          Tile(
+            padding: Tile.room,
+            child: PartsBelow(spacing: Space.two, [
+              ProseText(t('exploratory')),
+              if (profile != null) WordLink(t('toProfile'), onPressed: profile),
+            ]),
+          )
+        else
+          GapsNote(
+            readiness['gaps'],
+            note: t('exploratory'),
+            way: profile == null ? null : WordLink(t('toProfile'), onPressed: profile),
+          ),
       if (sites.isNotEmpty) Aside(FindingList(reader, start: start), key: const ValueKey('found')),
     ]);
   }
