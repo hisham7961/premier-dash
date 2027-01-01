@@ -417,6 +417,23 @@ class _Years extends StatelessWidget {
     return PartsBelow(spacing: Space.four, [
       Headline(desk.t('series.title'), about: desk.t('series.subtitle')),
       for (final line in drawn) _line(context, line, answer['unit'], note),
+      // A source with a single year has no course, and its number stands beside the others all the same.
+      for (final line in lines)
+        if (!drawn.contains(line))
+          if (_measured(mapOf(line['outlook'])['history']).firstOrNull case final only?)
+            EntryRow(
+              name: isolated(line['source_name'] as String? ?? desk.t('series.noSource')),
+              figureText: desk.number({
+                'value': only['value'],
+                'unit': answer['unit'],
+                'currency': line['currency'],
+              }),
+              under: named(desk.formats.bucket(only['bucket'] as String?, 'year')),
+              about: [
+                if (line['definition'] case final String what) isolated(what),
+                desk.t('phone.oneYear'),
+              ].join('\n'),
+            ),
       ProseText(desk.t('series.own'), style: note),
     ]);
   }
