@@ -12,13 +12,13 @@ import '../../../../models/papers.dart';
 import '../../../../state/app_state.dart';
 import '../../../kit/kit.dart';
 import '../../../widgets/figure_text.dart';
-import '../../../widgets/states.dart';
 import '../../legal/approval_sheet.dart';
 import '../../legal/area_pieces.dart' show SmallWords;
 import '../../legal/legal_links.dart' show legalLink;
 import '../../legal/paper_pieces.dart' show ActRow, Desk, RecordAct;
 import '../../legal/request_words.dart';
 import '../enterprise_page.dart';
+import '../record_of.dart';
 
 class RequestScreen extends StatefulWidget {
   const RequestScreen(this.request, {super.key, required this.auth, required this.filters});
@@ -40,14 +40,15 @@ class _RequestScreenState extends State<RequestScreen> {
     page: 'enterprise.request',
     auth: widget.auth,
     filters: widget.filters,
+    hasSides: true,
     regions: (context, subject) {
       final repository = TowerRepository(subject.desk);
 
       return [
-        AsyncSection<Json>(
-          key: ValueKey('${subject.desk}${widget.request} $_read'),
+        RecordSection<Json>(
+          subject,
+          record: '${widget.request} $_read',
           rows: 4,
-          panel: true,
           load: () => repository.request(widget.request),
           builder: (context, told) => _Request(
             mapOf(told['data']),
@@ -97,19 +98,15 @@ class _Request extends StatelessWidget {
         waits == null ? _answered(context, grip) : _asks(context, waits!, grip);
     if (!hasWords) return beside(null);
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: Space.two,
-      children: [
-        if (Gripping.isFor(context))
-          Gripping(above: (grip) => _lead(context, one, grip), below: beside)
-        else ...[
-          _lead(context, one, null),
-          beside(null),
-        ],
-        ?_onlyTells(context, one),
-      ],
-    );
+    final tells = [?_onlyTells(context, one)];
+
+    return Gripping.isFor(context)
+        ? Gripping(above: (grip) => _lead(context, one, grip), below: beside, beneath: tells)
+        : Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: Space.two,
+            children: [_lead(context, one, null), beside(null), ...tells],
+          );
   }
 
   static bool _isUsual(Json line) => isLabelled(line, const {'Version'});

@@ -11,11 +11,11 @@ import '../../../../models/papers.dart';
 import '../../../../state/app_state.dart';
 import '../../../kit/kit.dart';
 import '../../../widgets/primitives.dart' show ProseText, isolated;
-import '../../../widgets/states.dart';
 import '../../legal/area_pieces.dart' show SmallWords;
 import '../../legal/compliance_pieces.dart';
 import '../../legal/legal_links.dart';
 import '../enterprise_page.dart';
+import '../record_of.dart';
 import 'match_parts.dart';
 import 'two_sides.dart';
 
@@ -31,14 +31,14 @@ class MatchScreen extends StatelessWidget {
     page: 'enterprise.match',
     auth: auth,
     filters: filters,
+    hasSides: true,
     regions: (context, subject) {
       final things = ThingsRepository(subject.desk);
 
       return [
-        AsyncSection<Json>(
-          key: ValueKey('${subject.desk}$match'),
-          rows: 6,
-          panel: true,
+        RecordSection<Json>(
+          subject,
+          record: match,
           load: () => things.match(match),
           builder: (context, told) => _Question(
             told,
@@ -72,12 +72,15 @@ class _Question extends StatelessWidget {
     Widget lead(Cuts? grip) => Tile(
       rank: Rank.lead,
       title: t('pages.match'),
-      beside: Builder(
-        builder: (context) => Text(
-          saidBy(strings, mapOf(isOpen ? match['sureness'] : match['state'])['title']) ?? '',
-          style: context.type.titleSmall,
-        ),
-      ),
+      // An answer that was given is the name of the piece that grips in, and is said there.
+      beside: isOpen || grip == null
+          ? Builder(
+              builder: (context) => Text(
+                saidBy(strings, mapOf(isOpen ? match['sureness'] : match['state'])['title']) ?? '',
+                style: context.type.titleSmall,
+              ),
+            )
+          : null,
       grip: grip,
       child: Builder(
         builder: (context) => Column(
@@ -95,25 +98,23 @@ class _Question extends StatelessWidget {
         ? _Answer(match, touches: touches, acts: acts, grip: grip)
         : _MadeOf(match, opens: opens, entity: entity, grip: grip);
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: Space.two,
-      children: [
-        if (Gripping.isFor(context))
-          Gripping(above: lead, below: answer)
-        else ...[
-          lead(null),
-          answer(null),
-        ],
-        for (final side in const ['ours', 'theirs'])
-          if (rowsOf(match[side]).skip(1).toList() case final others when others.isNotEmpty)
-            RowPanel(
-              title: t(side),
-              children: [for (final part in others) PartTile(part, opens: opens)],
-            ),
-        if (isOpen) _MadeOf(match, opens: opens, entity: entity),
-      ],
-    );
+    final rest = [
+      for (final side in const ['ours', 'theirs'])
+        if (rowsOf(match[side]).skip(1).toList() case final others when others.isNotEmpty)
+          RowPanel(
+            title: t(side),
+            children: [for (final part in others) PartTile(part, opens: opens)],
+          ),
+      if (isOpen) _MadeOf(match, opens: opens, entity: entity),
+    ];
+
+    return Gripping.isFor(context)
+        ? Gripping(above: lead, below: answer, beneath: rest)
+        : Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: Space.two,
+            children: [lead(null), answer(null), ...rest],
+          );
   }
 }
 

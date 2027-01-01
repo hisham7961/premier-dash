@@ -4,6 +4,7 @@
  */
 import { computed } from 'vue';
 import { useRoute } from 'vue-router';
+import { inOneLine } from '../bilingual.js';
 import { dayOn, formatDate, formatMonthRange } from '../format.js';
 import { formatDecimal } from '../money.js';
 import { sentenceOf } from '../strategy/words.js';
@@ -57,7 +58,7 @@ export function usePlanningWords() {
         toneOf: (one) => TONES[one.state.value] ?? 'neutral',
         amount: (value, { currency, decimals }) => `${formatDecimal(value, { decimals, locale: locale.value })} ${currency}`,
         /** What a budget is for, on one line. */
-        titled: (one) => [inWords(one.figure), one.scope.value === 'company' ? null : inWords(one.label)].filter(Boolean).join(' · '),
+        titled: (one) => inOneLine([inWords(one.figure), one.scope.value === 'company' ? null : inWords(one.label)], locale.value),
         /** Who wrote it, asked and answered, each a sentence of its own. */
         signed: (one) => [
             one.was_there ? word('wasThere') : one.written_by ? word('writtenBy', { name: one.written_by }) : null,

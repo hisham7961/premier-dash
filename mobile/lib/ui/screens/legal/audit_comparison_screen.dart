@@ -360,7 +360,7 @@ class _ComparisonState extends State<_Comparison> with Acts {
     ];
     final closed = findings.where((one) => one['figures_state'] == 'not_permitted').firstOrNull;
     final notCompared = ReasonGroup.of(strings, rowsOf(widget.run['not_checked']));
-    final shared = saidByAll(findings, (finding) => _kindOf(strings, finding));
+    final shared = saidByAll(findings, (finding) => kindOfPeriodFinding(strings, finding));
     final overAll = [
       if (shared != null) strings('legal.audit.each', {'said': shared}),
       if (closed != null) ?wordsOf(strings, closed, 'figures_reason'),
@@ -512,9 +512,6 @@ class _ComparisonState extends State<_Comparison> with Acts {
   }
 }
 
-String _kindOf(Strings strings, AuditRow finding) =>
-    strings('legal.audit.law.type.${finding['finding_type']}');
-
 /// One period in the list: what was found about it, and the figures side by side.
 class _Difference extends StatelessWidget {
   const _Difference({
@@ -546,7 +543,8 @@ class _Difference extends StatelessWidget {
       onTap: onTap,
       children: [
         if (about.isNotEmpty) Text(about, style: theme.textTheme.bodySmall),
-        if (!saidAbove) ProseText(_kindOf(strings, finding), style: theme.textTheme.bodyMedium),
+        if (!saidAbove)
+          ProseText(kindOfPeriodFinding(strings, finding), style: theme.textTheme.bodyMedium),
         for (final (figure, label) in comparedFigures)
           if (figures[figure] != null)
             Wrap(

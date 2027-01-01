@@ -120,3 +120,23 @@ RUN 53056694017 holds the nine pages of the markets and the partners; the lead r
 - Not looked at by the judge: the first day of a house, a reader who may not judge, a failed answer.
 - Proof 53067748831 (presence) was read: no faults, no clothes; what is open of ChannelScreen is another channel (3 instead of 4), as MarketScreen and PartnerScreen were walked on other records in 53056694017. Those three want `both.sh` or a walk on the same record before a reason is written.
 - The server says "better than the middle" where all stand at 100%: `SiteState.php` maps `intval(...)` over texts with their keys, and the key becomes the base of the number. PHP is not touched here; the lead was told.
+
+**Mended on 1 January** (after `judge-ms2`)
+- `ChannelBeside` is drawn anew: each measure has a lane for every channel by its name, ours in teal, topics as bands in one hue each; who was never read through is named once under them. To see it: give `/presence/channels/3` a file in which `beside_peers` holds somebody (`presence-channels-one.json` has one).
+- What leads on in `MendFirst`, `ChannelShut` and `HoldsItBack` is on the signal only for a reader who may take the step; seen as `onlooker` over the 16 pages.
+- `amountSaid(isWorkedOut: true)`: an amount converted at a rate takes the places of its currency, unless nothing would be left of it; one that was written down keeps its own. The web (`amountOf` in `lib/strategy/know.js`, used by `RawBeside.vue`) still writes all places.
+- `leading(beneath:)` and `Gripping(beneath:)` put what follows under whichever of the two columns ends higher: ExpansionScreen and PartnersScreen.
+- `WayThreads` keeps room for the longest word of a role at large letters. Every other number of a market names its source beside it.
+- Seen: a failed answer on 14 addresses, the first day on the 8 lists (`pd_second`), a reader who may not judge on all 16. On the first day ExpansionScreen still shows the filter of its papers over none.
+- The same records walked in both releases (`/strategy/markets/3`, `/strategy/partners/23`, `/strategy/channels?channel=4`): every kind of save is still sent. The open lines stand in `/tmp/premier-v4/tmp/shots/ms2/same-record.txt`, the way to walk so in `same.sh` beside it (`--like` with addresses). PartnerScreen has 2 lines left, both of the word and field "Documents". On ChannelScreen the days of the posts stand without the year, a post without words by its day. On MarketScreen the walk presses one of the other numbers only: what a number counts and its day come with the press on it. No reason was written yet.
+
+**Mended on 1 January, the second time**
+- What waits stands once. `LookFirst(called:)` and `FirstGap` say all that their row would say (kind, rating, price, last seen), and the row is not in the list again; the next ones with something to ask stand under "More with something to ask" (`phone.moreToAsk`). The count of the list is still of all.
+- Where nobody may name a page the month that is read stands at the foot of the lead of the reputation (`FoundMonths(grip:)`); the names of the months keep one size, the month under the finger is as large as the reader wants it. A month of more than eight pages no longer runs over its floor by two points.
+- On a tablet the line of the gaps stands under the lime (`leading(beneath:)`), and that of the reputation where nothing recurs.
+- `PaperSheet` (`markets/market_desk.dart`): the box for a word is open over the papers, which stand by their kind; an address in a sentence keeps its order in Arabic.
+- `CenterList(firstRank:)`: a register before its first record is a usual piece where another one leads. `NarrowedAnswer(holdsNothing:)` takes its filters away where nothing is there and nobody narrowed it. ExpansionScreen has no filter over nothing on the first day.
+- For the reasons of GapsScreen and ReputationScreen: the first row is the lime piece; "Price there" of it is said as "Asks …".
+- Seen: both pages full, with many, on a tablet, at 360 with large letters, as `onlooker`; ExpansionScreen and ReputationScreen on the first day (`pd_second`). `/strategy/partners/23`, pressed on "قادر على ما نحتاجه", opens the field of the paper.
+- Not done: the reasons for the open lines of MarketsScreen, MarketScreen, ChannelScreen and EntryScreen.
+- For the reasons of PartnerScreen: no form of the release before had a field "Documents"; it was the name of the register of the company's papers, which has no box to write in, and that name opens the fold now. What a number of a market counts and its day come with the press on it. On ChannelScreen satisfied and not satisfied stand as shares in one drawing, the larger first, where a sentence stood.

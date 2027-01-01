@@ -53,6 +53,7 @@ class _MatchesScreenState extends State<MatchesScreen> {
     page: 'enterprise.matches',
     auth: widget.auth,
     filters: widget.filters,
+    hasSides: true,
     regions: (context, subject) {
       final strings = Strings.of(context);
       final things = ThingsRepository(subject.desk);
@@ -144,6 +145,7 @@ class _Register extends StatelessWidget {
         'what': namesOf(Strings.of(context), match).first,
       }),
       child: Checkbox(
+        key: ValueKey('choose-${match['id']}'),
         value: chosen.containsKey(idOf(match['id'])),
         onChanged: may ? (on) => onTick(match, on ?? false) : null,
       ),

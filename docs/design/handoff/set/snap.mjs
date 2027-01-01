@@ -2,6 +2,7 @@
 // node snap.mjs --port=8501 --out=DIR [--as=owner] [--scale=1] [--moving] JOB…
 // --filters='{"range":"this_year"}' sets the period (or companies) of the filter every page of figures shares.
 // A JOB is NAME|PATH|locale-theme-width[-height][|full][|click:SELECTOR…], e.g. "home|/|ar-light-1440|full"
+// A press saves nothing: what would be written is held back and named, unless --saves lets it through.
 // Several corners at once: "home|/|ar-light-1440,ar-dark-1440,en-light-390,ar-light-390". --sheet=FILE.jpg lays all of them on one picture (sheet.py).
 import { mkdirSync, readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { createRequire } from 'node:module';
@@ -48,6 +49,11 @@ async function one([name, path, corner, ...rest]) {
     else await page.goto(base + path, { waitUntil: 'networkidle', timeout: 60000 }).catch((e) => said.add(e.message.slice(0, 90)));
     if (!/^file:|^http/.test(path)) await page.waitForFunction(isThere, null, { timeout: 40000, polling: 200 }).catch(() => said.add('still on its way after 40 seconds'));
     await page.waitForTimeout(Number(opt("wait", moving ? 1600 : 700)));
+    if (!args.includes('--saves') && rest.some((s) => s.startsWith('click:'))) await page.route((url) => url.pathname.startsWith('/api/'), (route) => {
+        const [method, at] = [route.request().method(), new URL(route.request().url()).pathname];
+        if (['GET', 'HEAD', 'OPTIONS'].includes(method) || at.endsWith('/query')) return route.continue();
+        said.add(`held back: ${method} ${at}`); return route.abort();
+    });
     for (const step of rest.filter((s) => s.startsWith('click:'))) { await page.locator(step.slice(6)).first().click({ timeout: 4000 }).catch(() => said.add(`cannot press ${step.slice(6)}`)); await page.waitForTimeout(700); }
     const tall = await page.evaluate(() => ({ h: document.documentElement.scrollHeight, over: document.documentElement.scrollWidth - innerWidth }));
     const file = join(out, `${name}.${corner}.${opt('type', 'png')}`);

@@ -8,6 +8,7 @@ import 'package:premier_dashboard/ui/screens/strategy/guard/guardians_screens.da
 import 'package:premier_dashboard/ui/screens/strategy/guard/incident_screen.dart' show stepOf;
 import 'package:premier_dashboard/ui/screens/strategy/guard/remedies_part.dart' show WaysCompared;
 import 'package:premier_dashboard/ui/screens/strategy/strategy_modules.dart';
+import 'package:premier_dashboard/ui/widgets/metrics.dart' show MetricText;
 
 import 'legal_screen.dart';
 import 'strategy_screen.dart';
@@ -641,6 +642,16 @@ void main() {
                   'role_said': _said('Could explain it'),
                   'said': _said('These days lie in a feast.'),
                 },
+                {
+                  'key': 'fees',
+                  'is_sentence': false,
+                  'name': _said('The fees'),
+                  'role': 'supports',
+                  'role_said': _said('Speaks for it'),
+                  'kind': 'percent',
+                  'before': {'value': '2', 'state': 'ok'},
+                  'now': {'value': '3', 'state': 'ok'},
+                },
               ],
             },
           }),
@@ -654,13 +665,12 @@ void main() {
       expect(screen.lines, contains('What fees take rose'));
       expect(screen.lines, contains('One more guardian sees it on figures you may not see.'));
       expect(screen.lines, contains('Could explain it\nThese days lie in a feast.'));
-      expect(
-        find.descendant(
-          of: find.ancestor(of: find.text('A season'), matching: find.byType(EntryRow)),
-          matching: find.text('to'),
-        ),
-        findsNothing,
+      Finder figuresOf(String clue) => find.descendant(
+        of: find.ancestor(of: find.text(clue), matching: find.byType(EntryRow)),
+        matching: find.byType(MetricText),
       );
+      expect(figuresOf('The fees'), findsNWidgets(2), reason: 'from what to what');
+      expect(figuresOf('A season'), findsNothing);
     });
 
     testWidgets('is only read by whoever may not take part', (tester) async {

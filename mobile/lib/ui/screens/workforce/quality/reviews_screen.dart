@@ -279,7 +279,8 @@ class _WithWhomTile extends StatelessWidget {
   );
 }
 
-/// The one that has waited longest for the reader, and the way to the others.
+/// The one that has waited longest for the reader, and the way to the others. Beside the lead of a wide window there is
+/// room for the next two as well.
 class _Yours extends StatelessWidget {
   const _Yours(this.own, {required this.tap, required this.onAll, this.grip});
 
@@ -295,33 +296,37 @@ class _Yours extends StatelessWidget {
     child: Builder(
       builder: (context) {
         final strings = Strings.of(context);
-        final first = own.reduce(
-          (a, b) => '${a['asked_at']}'.compareTo('${b['asked_at']}') <= 0 ? a : b,
-        );
+        final isWide = MediaQuery.sizeOf(context).width >= Sides.window;
+        final shown = [
+          ...([
+            ...own,
+          ]..sort((a, b) => '${a['asked_at']}'.compareTo('${b['asked_at']}'))).take(isWide ? 3 : 1),
+        ];
 
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           spacing: Space.two,
           children: [
             BesideGrip(grip, child: Headline(qualitySay(strings, 'review.yours'))),
-            EntryRow(
-              name: titleOfReview(strings, first),
-              about: together(strings, [
-                '${qualitySay(strings, 'review.madeBy')} ${bareName(strings, first['made_by'])}',
-                amidLine(
-                  qualitySay(strings, 'review.askedAt', {
-                    'when': momentInRow(context, first['asked_at']),
-                  }),
-                ),
-              ]),
-              goesOn: true,
-              onTap: tap(first['to'] as String?),
-            ),
-            if (own.length > 1)
+            for (final one in shown)
+              EntryRow(
+                name: titleOfReview(strings, one),
+                about: together(strings, [
+                  '${qualitySay(strings, 'review.madeBy')} ${bareName(strings, one['made_by'])}',
+                  amidLine(
+                    qualitySay(strings, 'review.askedAt', {
+                      'when': momentInRow(context, one['asked_at']),
+                    }),
+                  ),
+                ]),
+                goesOn: true,
+                onTap: tap(one['to'] as String?),
+              ),
+            if (own.length > shown.length)
               Align(
                 alignment: AlignmentDirectional.centerStart,
                 child: WordLink(
-                  strings.plural('workforce.quality.overview.more', own.length - 1),
+                  strings.plural('workforce.quality.overview.more', own.length - shown.length),
                   onPressed: onAll,
                 ),
               ),

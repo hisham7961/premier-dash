@@ -86,7 +86,6 @@ class LegalPage extends StatefulWidget {
     this.stillTakes = StillTakes.nothing,
     this.hasSides = false,
     this.pick,
-    this.saysNoBooks,
   });
 
   final LegalModule module;
@@ -133,9 +132,6 @@ class LegalPage extends StatefulWidget {
 
   /// What the whole page is shown for, where that is a choice of its own and neither a period nor a place.
   final Widget? pick;
-
-  /// Whether the page says itself why there are no books behind this company, so that the frame does not say it again.
-  final bool Function(Map<String, dynamic> entity)? saysNoBooks;
 
   @override
   State<LegalPage> createState() => _LegalPageState();
@@ -264,13 +260,15 @@ class _LegalPageState extends State<LegalPage> {
   }
 
   /// This register is turned off for the entity being read: it is read, and nothing new is begun.
-  /// Nothing is begun over every company either, because what is written belongs to one.
+  /// Nothing is begun over every company either, because what is written belongs to one, nor where there is none.
   bool get _rests {
     if (_ofEvery) return true;
     if (!widget.entity) return false;
     final entity = _scope.entityIn(_entities);
 
-    return entity != null && restsFor(entity, widget.module);
+    return entity == null
+        ? _scope.directoryFor(_companies) != null
+        : restsFor(entity, widget.module);
   }
 
   @override
@@ -350,24 +348,13 @@ class _LegalPageState extends State<LegalPage> {
     final entity = _scope.entityIn(_entitiesIn(directory));
 
     if (entity == null) {
-      return Padding(
-        padding: const EdgeInsets.symmetric(vertical: 28),
-        child: StateBlock(
-          state: LoadState.empty,
+      return Tile(
+        rank: Rank.lead,
+        child: Blank(
+          sign: Signs.building,
           title: strings('legal.frame.noEntity'),
           body: strings('legal.frame.noEntityBody'),
-          act: widget.auth.opensPage(LegalModule.entities.page)
-              ? Act(
-                  strings(LegalModule.entities.label),
-                  onPressed: () async {
-                    await openPage<void>(
-                      context,
-                      LegalModule.entities.screen(widget.auth, widget.filters),
-                    );
-                    if (context.mounted) await SectionedPage.refresh(context);
-                  },
-                )
-              : null,
+          act: toEntities(context, widget.auth, widget.filters),
         ),
       );
     }
@@ -438,11 +425,7 @@ class _LegalPageState extends State<LegalPage> {
           WhatItNeeds(module: widget.module, auth: widget.auth, filters: widget.filters),
         ],
         // Whose books it was read from is said last.
-        if (whose?.after(
-              strings,
-              isSaid: entity != null && (widget.saysNoBooks?.call(entity) ?? false),
-            )
-            case final said?)
+        if (whose?.after(strings) case final said?)
           Padding(
             padding: const EdgeInsets.only(top: Space.one),
             child: ScopeLine(const [], notes: [said]),
@@ -451,3 +434,16 @@ class _LegalPageState extends State<LegalPage> {
     );
   }
 }
+
+/// The way to the register of the companies, where a page has none to read. It reads again on the way back.
+Widget? toEntities(BuildContext context, AuthController auth, FiltersController filters) =>
+    auth.opensPage(LegalModule.entities.page)
+    ? Act(
+        Strings.of(context)(LegalModule.entities.label),
+        kind: ActKind.main,
+        onPressed: () async {
+          await openPage<void>(context, LegalModule.entities.screen(auth, filters));
+          if (context.mounted) await SectionedPage.refresh(context);
+        },
+      )
+    : null;

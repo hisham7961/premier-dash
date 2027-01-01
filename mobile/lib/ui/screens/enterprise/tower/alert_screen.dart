@@ -6,7 +6,6 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
-import '../../../../core/api_client.dart' show ApiException;
 import '../../../../data/enterprise/tower_repository.dart';
 import '../../../../l10n/strings.dart';
 import '../../../../models/duties.dart' show daysBetween, howFar;
@@ -15,10 +14,8 @@ import '../../../../models/metric.dart';
 import '../../../../models/papers.dart';
 import '../../../../state/app_state.dart';
 import '../../../kit/kit.dart';
-import '../../../widgets/choice_menu.dart' show legalEntityName;
 import '../../../widgets/figure_text.dart';
 import '../../../widgets/primitives.dart' show isolated;
-import '../../../widgets/states.dart';
 import '../../legal/act_sheet.dart' show FormAsk, formatsOf;
 import '../../legal/company_words.dart' show dayIn, todayHere;
 import '../../legal/compliance_pieces.dart';
@@ -28,6 +25,7 @@ import '../../strategy/parts/asked_acts.dart';
 import '../../strategy/parts/said.dart';
 import '../../strategy/parts/score.dart';
 import '../enterprise_page.dart';
+import '../record_of.dart';
 import '../keep/keep_parts.dart' show saidIn;
 import '../links/match_parts.dart' show saidBy;
 import '../views/figures.dart' show ViewFigure;
@@ -38,7 +36,7 @@ News _newsOf(Object? severity) => switch (severity) {
   _ => News.calm,
 };
 
-class AlertScreen extends StatefulWidget {
+class AlertScreen extends StatelessWidget {
   const AlertScreen(this.alert, {super.key, required this.auth, required this.filters});
 
   /// Its key as an address has it.
@@ -47,92 +45,47 @@ class AlertScreen extends StatefulWidget {
   final FiltersController filters;
 
   @override
-  State<AlertScreen> createState() => _AlertScreenState();
-}
-
-class _AlertScreenState extends State<AlertScreen> {
-  /// Whose it is, as it was read last. Under another company the server has nothing by this name, and that it no longer
-  /// wants a hand would then be said of a matter that still does.
-  Json? _whose;
-
-  String get alert => widget.alert;
-  AuthController get auth => widget.auth;
-  FiltersController get filters => widget.filters;
-
-  @override
   Widget build(BuildContext context) => EnterprisePage(
     page: 'enterprise.alert',
     auth: auth,
     filters: filters,
+    hasSides: true,
     regions: (context, subject) {
+      final strings = Strings.of(context);
       final repository = TowerRepository(subject.desk);
+      final toAll = legalLink(
+        context,
+        '/enterprise?view=tower.alerts&entity=${subject.companies.single['id']}',
+        auth: auth,
+        filters: filters,
+      );
+      Widget? all(ActKind kind) => toAll == null
+          ? null
+          : Act(strings('enterprise.tower.toAll'), kind: kind, onPressed: toAll);
 
       return [
-        AsyncSection<Json?>(
-          key: ValueKey('${subject.desk}$alert'),
-          rows: 6,
-          panel: true,
+        RecordSection<Json>(
+          subject,
+          record: alert,
+          load: () => repository.alert(alert),
+          builder: (context, told) => _Matter(
+            told,
+            act: (act, [said = const {}]) => repository.act(alert, act, said),
+            opens: (link) => legalLink(context, link, auth: auth, filters: filters),
+          ),
           // Closed, or never this reader's: the server does not say which, and asking again changes neither.
-          load: () async {
-            try {
-              final told = await repository.alert(alert);
-              _whose = subject.companies.single;
-
-              return told;
-            } on ApiException catch (cause) {
-              if (cause.status == 404) return null;
-              rethrow;
-            }
-          },
-          builder: (context, told) => told == null
-              ? _Gone(
-                  legalLink(
-                    context,
-                    '/enterprise?view=tower.alerts&entity=${subject.companies.single['id']}',
-                    auth: auth,
-                    filters: filters,
-                  ),
-                  of: _whose?['id'] == subject.companies.single['id'] ? null : _whose,
-                )
-              : _Matter(
-                  told,
-                  act: (act, [said = const {}]) => repository.act(alert, act, said),
-                  opens: (link) => legalLink(context, link, auth: auth, filters: filters),
-                ),
+          gone: (context) => Tile(
+            child: Blank(
+              title: strings('enterprise.tower.gone'),
+              sign: Signs.checkCircle,
+              act: all(ActKind.main),
+            ),
+          ),
+          beside: all(ActKind.usual),
         ),
       ];
     },
   );
-}
-
-/// Nothing is left to stand here, and the way to what still wants a hand.
-class _Gone extends StatelessWidget {
-  const _Gone(this.way, {this.of});
-
-  final VoidCallback? way;
-
-  /// The company that has it, where another one is in view.
-  final Json? of;
-
-  @override
-  Widget build(BuildContext context) {
-    final strings = Strings.of(context);
-
-    return Tile(
-      child: Blank(
-        title: of == null
-            ? strings('enterprise.tower.gone')
-            : strings('enterprise.ground.phone.ofAnother', {
-                'company': isolated(legalEntityName(strings, of!)),
-              }),
-        body: of == null ? null : strings('enterprise.ground.phone.ofAnotherSays'),
-        sign: of == null ? Signs.checkCircle : Signs.building,
-        act: way == null
-            ? null
-            : Act(strings('enterprise.tower.toAll'), kind: ActKind.main, onPressed: way),
-      ),
-    );
-  }
 }
 
 /// The matter and how long it has stood, on black; who has it and what may be done, gripping into it on lime; then who
@@ -156,12 +109,16 @@ class _Matter extends StatelessWidget {
       spacing: Space.two,
       children: [
         if (Gripping.isFor(context))
-          Gripping(above: (grip) => _lead(context, grip), below: (grip) => _hand(context, grip))
+          Gripping(
+            above: (grip) => _lead(context, grip),
+            below: (grip) => _hand(context, grip),
+            beneath: [_seen(context), _why(context, strings)],
+          )
         else ...[
           _lead(context, null),
           _hand(context, null),
+          Sides([_seen(context), Aside(_why(context, strings))]),
         ],
-        Sides([_seen(context), Aside(_why(context, strings))]),
       ],
     );
   }
@@ -202,7 +159,7 @@ class _Matter extends StatelessWidget {
                   saidBy(strings, one['severity_said']) ?? '',
                   news: _newsOf(one['severity']),
                 ),
-                NewsMark(saidBy(strings, one['state_said']) ?? ''),
+                NewsMark(_putOffUntil(strings) ?? saidBy(strings, one['state_said']) ?? ''),
               ],
             ),
             // Half a line is said large, a whole sentence is read.
@@ -214,6 +171,7 @@ class _Matter extends StatelessWidget {
             if (worth != null || days != null)
               Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: Space.one,
                 children: [
                   Text(
                     worth != null ? t('worth') : '${t('since')} ${dayIn(strings, since)}',
@@ -324,6 +282,17 @@ class _Matter extends StatelessWidget {
     );
   }
 
+  /// Until when it lies, where it is put off and everybody who told it says the same day.
+  String? _putOffUntil(Strings strings) {
+    if (one['state'] != 'put_off') return null;
+    final days = {for (final its in rowsOf(one['told'])) its['until'] as String?};
+
+    return days.length == 1 && days.single != null ? _until(strings, days.single) : null;
+  }
+
+  String _until(Strings strings, Object? day) =>
+      '${_t(strings, 'putOffUntil')} ${dayIn(strings, '$day')}';
+
   /// All of them tell the same matter, so each says only what it says otherwise: a graver or a lighter word, or more.
   Widget _seen(BuildContext context) {
     final strings = Strings.of(context);
@@ -336,7 +305,7 @@ class _Matter extends StatelessWidget {
       final until = its['until'];
       final own = [
         for (final said in [its['title'], its['says']]) ?_besides(saidBy(strings, said), known),
-        if (until != null) '${_t(strings, 'putOffUntil')} ${dayIn(strings, until)}',
+        if (until != null && _putOffUntil(strings) == null) _until(strings, until),
       ];
       final open = opens(its['link'] as String?);
       final read = its['as_of'];

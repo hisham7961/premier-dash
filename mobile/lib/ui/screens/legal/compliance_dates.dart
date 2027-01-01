@@ -198,15 +198,11 @@ List<Widget> duesUnder(
     notes: isBoth ? const [] : notes,
   );
 
-  return [
-    if (Gripping.isFor(context))
-      Gripping(above: lead, below: first)
-    else ...[
-      lead(null),
-      first(null),
-    ],
-    if (isBoth) DueCard(desk, ahead, named: named, notes: notes),
-  ];
+  final next = [if (isBoth) DueCard(desk, ahead, named: named, notes: notes)];
+
+  return Gripping.isFor(context)
+      ? [Gripping(above: lead, below: first, beneath: next)]
+      : [lead(null), first(null), ...next];
 }
 
 /// What the dates of an answer do not count: what nobody confirmed, what the reader may not open, what names no country.

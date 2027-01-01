@@ -24,8 +24,10 @@ export const REGISTERS = {
 const LISTS = { segments: 'segments', channels: 'channels', exclusions: 'exclusions', positioning: 'positions', limits: 'limits', operations: 'operations' };
 
 /** An amount at the places its currency has, however many the server wrote. */
-export function amountOf(amount, currency, locale) {
-    return `\u2066${formatDecimal(amount, { decimals: Math.max(placesOf(currency), decimalsOf(amount, 0)), locale })} ${currency}\u2069`;
+export function amountOf(amount, currency, locale, { isWorkedOut = false } = {}) {
+    const places = placesOf(currency), isSeen = Math.abs(Number(amount)) * 10 ** places >= 1;
+
+    return `\u2066${formatDecimal(amount, { decimals: isWorkedOut && isSeen ? places : Math.max(places, decimalsOf(amount, 0)), locale })} ${currency}\u2069`;
 }
 
 /** How finely an amount in this currency is written. */

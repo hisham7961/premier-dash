@@ -127,6 +127,7 @@ Future<LegalScreen> _provisions(
   WidgetTester tester,
   List<Json> entries, {
   List<String> permissions = _records,
+  Json? total,
 }) => openLegalScreen(
   tester,
   LegalModule.taxLedger,
@@ -134,7 +135,7 @@ Future<LegalScreen> _provisions(
     '/legal/entities/1/tax-provisions': {
       'data': {
         'provisions': entries,
-        'carried_total': estimate('100.000'),
+        'carried_total': total ?? estimate('100.000'),
         'counts': {'carried': 1, 'awaiting_decision': 1, 'superseded': 0, 'released': 0},
       },
       'meta': {
@@ -939,6 +940,19 @@ void main() {
       expect(page.says('No more than 18.000 KWD could be used.'), isTrue);
       expect(page.says('Profit left to tax: 12.000 KWD.'), isTrue);
       expect(_offered(page), ['Revise', 'Ask to take it off']);
+    });
+
+    testWidgets('of nought says what the nought counts, with nothing to open first', (
+      tester,
+    ) async {
+      const basis = 'What is on record here, and not what is owed.';
+      final page = await _provisions(
+        tester,
+        const [],
+        total: {...estimate('0.000'), 'basis': basis},
+      );
+
+      expect(page.lines, containsAllInOrder(['No provision is recorded.', basis]));
     });
 
     testWidgets('that waits for its approvers offers the way to them and nothing to press', (

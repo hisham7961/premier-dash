@@ -22,7 +22,7 @@ import RowList from '../../../components/legal/RowList.vue';
 import StateBlock from '../../../components/StateBlock.vue';
 import Tile from '../../../components/layout/Tile.vue';
 import UiButton from '../../../components/UiButton.vue';
-import { calledBy, inOneLine } from '../../../lib/bilingual.js';
+import { amidLine, calledBy, inOneLine } from '../../../lib/bilingual.js';
 import { formatNumber } from '../../../lib/format.js';
 import { onSignal } from '../../../lib/signal.js';
 import { periodsFrom, usePlanningWords } from '../../../lib/enterprise/planning.js';
@@ -76,7 +76,7 @@ const notes = computed(() => {
 });
 const lines = computed(() => shown.value.map((one) => ({
     key: one.id, one, name: titled(one), to: pageOf(one), state: one.state.value === usual.value ? null : say(one.state.title), tone: toneOf(one), quote: one.why,
-    about: [[years(one), word('version', { n: one.number })].join(' · '), signed(one).filter(Boolean).join(' · '), one.holds && one.holds.id !== one.id ? word('holdsNow', { n: one.holds.number, amount: amount(one.holds.total, one) }) : null],
+    about: [line([years(one), amidLine(word('version', { n: one.number }))]), signed(one).filter(Boolean).join('. '), one.holds && one.holds.id !== one.id ? word('holdsNow', { n: one.holds.number, amount: amount(one.holds.total, one) }) : null],
 })));
 
 const dialog = useDialog(answer.load);
@@ -100,7 +100,7 @@ const { write, revise } = useBudgetForms(dialog, api, ({ data }) => router.push(
             <Tile v-bind="onSignal(isAsked ? way !== null : true)" class="waits" :title="say(waits.state.title)" :wide="12" :grips="grips">
               <p class="waits__name"><OpenableLink :to="pageOf(waits)"><bdi>{{ titled(waits) }}</bdi></OpenableLink></p>
               <p class="waits__why" dir="auto">{{ waits.why }}</p>
-              <p>{{ signed(waits).filter(Boolean).join(' · ') }}</p>
+              <p>{{ signed(waits).filter(Boolean).join('. ') }}</p>
               <div class="acts"><ApprovalsLink v-if="isAsked" act /><UiButton v-else variant="primary" :to="pageOf(waits)">{{ word('openDraft') }}</UiButton><UiButton v-if="more > 0" variant="ghost" @click="on = waits.state.value">{{ word('andMore', { n: formatNumber(more, { locale }) }) }}</UiButton></div>
             </Tile>
           </template>

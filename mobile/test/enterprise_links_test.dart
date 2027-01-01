@@ -4,6 +4,7 @@ library;
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:premier_dashboard/state/app_state.dart';
 import 'package:premier_dashboard/ui/screens/enterprise/links/match_screen.dart';
 import 'package:premier_dashboard/ui/screens/enterprise/links/matches_screen.dart';
 import 'package:premier_dashboard/ui/screens/enterprise/links/thing_screen.dart';
@@ -195,6 +196,34 @@ void main() {
     },
   );
 
+  testWidgets('under another company a question says whose it is, and one press brings it back', (
+    tester,
+  ) async {
+    late FiltersController chosen;
+    final screen = await openEnterprise(
+      tester,
+      page: (auth, filters) {
+        chosen = filters;
+
+        return MatchScreen(1, auth: auth, filters: filters);
+      },
+      permissions: const ['enterprise.view', 'enterprise.match'],
+      answers: {
+        '$_at/matches/1': {
+          'data': {..._match(1), 'other_thing': 60},
+        },
+        '/enterprise/companies/2/matches/1': 404,
+      },
+    );
+    expect(screen.says('Second store'), isTrue);
+    chosen.enterprise.chooseCompany(2);
+    await tester.pumpAndSettle();
+    expect(screen.says('This belongs to '), isTrue);
+    expect(screen.says('Second store'), isFalse);
+    await screen.tap('See it under that company');
+    expect(screen.says('Second store'), isTrue);
+  });
+
   testWidgets('a thing shows its parts and its decisions, in Arabic', (tester) async {
     final screen = await openEnterprise(
       tester,
@@ -239,5 +268,35 @@ void main() {
     }
     // What may be done about a decision stands under it, in sight.
     expect(screen.says('تراجع'), isTrue);
+  });
+
+  testWidgets('one that went into another leads on to that one, and says no count of its own', (
+    tester,
+  ) async {
+    final screen = await openEnterprise(
+      tester,
+      page: (auth, filters) => ThingScreen(41, auth: auth, filters: filters),
+      permissions: const ['enterprise.view', 'enterprise.match'],
+      answers: {
+        '$_at/things/41': {
+          'data': {
+            'id': 41,
+            'kind': 'product',
+            'name': _said('Rose cream'),
+            'lock_version': 4,
+            'joined_into': 7,
+            'questions': <Object>[],
+            'parts': <Object>[],
+            'changes': <Object>[],
+          },
+        },
+      },
+    );
+    for (final words in ['Rose cream', 'This one became part of another.', 'Open that one']) {
+      expect(screen.says(words), isTrue, reason: words);
+    }
+    for (final words in ['Records that belong to it', 'Nobody has decided anything about it']) {
+      expect(screen.says(words), isFalse, reason: words);
+    }
   });
 }
