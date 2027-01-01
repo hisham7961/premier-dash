@@ -152,3 +152,11 @@
 - `RequestScreen`: a budget or a connector named large had lost the way to its record, which the release before had on the name. "Open the record" stands under the name now, where the server gives an address and the reader may open it. Several answers under one label ("What is new", five times for a connector) are one answer. `enterprise_tower_test` holds both. Looked at: 427 (`?entity=5`) and 435 (`?entity=1`) under `/enterprise/tower/requests/`, Arabic and English, 360 at 1.5, 1024.
 - `KeptScenarioScreen`: nothing is lost. Of a closed one the server sends no blocks, no decisions and nothing that came, and the page says why it is closed, as before. The three forms of what came (waits, cannot, soon) stand under "What it is for".
 - Not touched, on the owner's list (PHP): the two sentences named above. `:demand %` is the one place in `lang/ar` with a space before its percent sign.
+
+**Mended 1 January 2027, after 04:00 UTC (`ViewPage`, `MatchesScreen`, `KeptScenarioScreen`: the code of both releases read beside each other):**
+
+- `ViewPage`: where a register or a comparison leads, the figures beside it lost what is said of them (`marketing.overview`, `marketing.funnel`), and those nobody knows lost their names and the reason; `OtherFigures` says both. A register whose one row was told above lost what is said of it, and the reason of a figure missing in that row: both stand on that piece (`Opening.saysOf`). The first step is one this reader may open (`openingOf(mayOpen:)`). In a comparison what is missing is in sight with why and whose, and what estimates rest on opens (`whyMissing(isOfEstimates: false)`). Three tests hold these (`enterprise_views_test`, `enterprise_blocks_test`).
+- `MatchesScreen`: a row says what both sides hold for a reason where their names do not say it (amount, day, number). `enterprise_links_test` holds it.
+- `KeptScenarioScreen`: read, nothing is lost.
+- `sayable.py phone mn0`: what it names on `QuestionsScreen` ("I have looked") and `WeightsScreen` ("at least") is false, the words stand in `trust/changes.dart` and by their whole key in `weights_screen.dart`. Its other lines were only looked at from the end of the list, not gone through.
+- Proof 53081049110 was still in progress at 03:50 UTC; it began before this change. Nobody has read it.
