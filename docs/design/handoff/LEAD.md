@@ -8,12 +8,13 @@ Written anew on 1 January 2027, 06:35 UTC, at the stop before the week's allowan
 - **Nobody is at work.** Everything is joined and pushed, and no tree on any machine holds a change of its own. The week's allowance of the account is given anew on **4 January 2027 at 07:00 UTC**; nobody begins before it, and the owner wants no more than the present limit. The other machines begin when whoever leads writes to them.
 - Asked for at GitHub over `fdde9a5e4`, and kept there for five days: **53100906756, the proof of everything** (web and app, all four windows, the release before of the app taken down anew), and 53100909208, the whole pipeline. What was joined after that commit is words of this folder alone.
 - Before them in the same queue, each for the piece it names: 53096152591 (`mn0`), 53097019859 (`rl0`), 53097324615 and 53099612627 (`rn0`), 53097562297 and 53098624413 (`mc1`, and others of the fourth machine), 53098282360 (`ml4`), 53098443356 (`rp0`), 53098680176 (`mn1`).
+- A container that rested keeps its files and none of its programs (seen on 1 January at 06:54): `bash /tmp/premier-v4/tools/wake.sh` (`set/wake.sh`) brings back swap and database in seconds and says what stands. `machine.sh` is for a machine whose files are gone; over one that stands, run from an old checkout, it would lay old tools over the newer ones.
 - The containers may be gone by then. `SCRATCH=… bash docs/design/handoff/set/machine.sh KEY…` makes a machine anew; `cp docs/design/handoff/set/orders/*.txt /tmp/premier-v4/tmp/machine/notes/` gives the pieces their orders back (the lists of looks they name were on a machine alone and are asked for anew: `look/room`, `look/speed`); `set/lead/` holds what only the lead used.
 
 ## The order from here
 
 1. The proof of everything first: `told.sh 53100906756`, then `left.py`, `still.mjs`, `writes.mjs` and `hides.mjs` centre by centre, every line of it read. The five reasons that match everything (`"what": "."`: `strategy.plan`, `strategy.ds2`, `dashboard.dc0`, `settings.rh0` for the quality of the data, `legal.ml0` for LegalHistoryScreen) are replaced by narrow ones from its answers. What the whole pipeline names comes beside it.
-2. At the same time the second reading, state by state, each by somebody who did not build the piece (`notes/KEY.md` says where the next one begins):
+2. At the same time the second reading, state by state, each by somebody who did not build the piece (`READING.md` says how and what to ask, `notes/KEY.md` where the next one begins):
 
 | Machine | Begins with | Then |
 |---|---|---|
