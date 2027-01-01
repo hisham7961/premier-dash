@@ -155,6 +155,7 @@ class _PerformanceOfScreenState extends State<PerformanceOfScreen> {
       if (findings.isNotEmpty)
         RowPanel(
           title: t('found'),
+          about: usualReason(strings, findings),
           foot: switch (tap('/workforce/quality/reviews?made_by=d${widget.deployment}')) {
             final open? => Align(
               alignment: AlignmentDirectional.centerStart,

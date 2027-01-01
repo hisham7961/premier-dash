@@ -102,7 +102,7 @@ class _Day extends StatelessWidget {
 
     Widget lead([Cuts? grip]) => _Told(day, go: (day) => go(day, today), grip: grip);
     Widget next([Cuts? grip]) => _Next(day, isToday: isToday, tap: tap, grip: grip);
-    Widget failed([Cuts? grip]) => _Failed(day, tap: tap, grip: grip);
+    Widget failed([Cuts? grip]) => _Failed(day, isToday: isToday, tap: tap, grip: grip);
     // That nothing was finished stands in the sentence of the day.
     Widget finished([Cuts? grip]) => _Finished(day, isToday: isToday, tap: tap, grip: grip);
     final after = mapOrNull(day['tomorrow']);
@@ -364,9 +364,10 @@ FacedRow _row(
 }
 
 class _Failed extends StatelessWidget {
-  const _Failed(this.day, {required this.tap, this.grip});
+  const _Failed(this.day, {required this.isToday, required this.tap, this.grip});
 
   final Json day;
+  final bool isToday;
   final Tap tap;
   final Cuts? grip;
 
@@ -380,6 +381,7 @@ class _Failed extends StatelessWidget {
         final strings = Strings.of(context);
         final rows = rowsOf(day['failed']);
         final beyond = (mapOf(day['counts'])['failed'] as num? ?? 0).toInt() - rows.length;
+        final all = isToday ? tap(listOfCount('work.failed_today')) : null;
 
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -402,6 +404,11 @@ class _Failed extends StatelessWidget {
                 ],
               ),
             if (beyond > 0) Text(strings.plural('workforce.ops.list.more', beyond)),
+            if (all != null)
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: WordLink.on(opsSay(strings, 'list.all'), onPressed: all),
+              ),
           ],
         );
       },
