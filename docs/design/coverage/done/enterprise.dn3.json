@@ -100,6 +100,11 @@
     "seen": {
       "by": "dn3",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-dn3",
+      "on": "2027-01-01",
+      "words": "Behind a draft of a rebate and of days to pay: the passage stands under the name, each step asks for the one thing it says so three fit one window, a supplier without a name is told as such and not by a number, and the rare boxes wait under one line. Light and dark, both languages, 1440 and 390."
     }
   },
   "dialog:useBudgetForms.after": {
@@ -113,6 +118,11 @@
     "seen": {
       "by": "dn3",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-dn3",
+      "on": "2027-01-01",
+      "words": "The second step came by itself after Next with the chosen figure and its year under the title; currency is filled, the warnings are folded with 80 and yes said, and the line beside the button says it stays a draft until a second person. Seen at 390 in dark and at 1440 in Arabic."
     }
   },
   "dialog:useBudgetForms.amounts": {
@@ -126,6 +136,11 @@
     "seen": {
       "by": "dn3",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-dn3",
+      "on": "2027-01-01",
+      "words": "Opened for a new budget, for the draft of operating expenses and with months by hand: spread, amount, currency and why in one order, twelve boxes in pairs, and under them what the year comes to once all are filled. Saved empty, it names both missing boxes at their place and in one line."
     }
   },
   "dialog:useBudgetForms.changeTitle": {
@@ -743,14 +758,14 @@
   "web:enterprise.improvement": {
     "rethought": {
       "by": "dn3",
-      "on": "2026-12-30",
+      "on": "2027-01-01",
       "question": "What is it worth to mend this, how far did it come, and what does it wait for now?",
       "leads": "The last word said of its worth in the largest figure, over every word so far on one scale from nought: said ones hatched, the measured teal, the verified solid, a loss the other way",
       "why": "Thirteen facts and a table of five rows with empty ones led. The five words are lanes of one drawing, the stage is a road with days and names, the one act stands with its reason on lime, options stand beside what was found, and joining, handing over and dropping wait behind More."
     },
     "seen": {
       "by": "dn3",
-      "on": "2026-12-30"
+      "on": "2027-01-01"
     },
     "with": {
       "dialog:enterprise.assure.acts.*": {
@@ -778,7 +793,13 @@
       "by": "judge-dn3",
       "on": "2026-12-31",
       "words": "One worth over every word that was said of it, each on the same scale: promised hatched, measured teal, verified solid violet, a loss coral under nought. What to do next is on lime with its press, the road names who brought it to each station and when, and only figures somebody gave are rows. Seen from discovered to verified, lost, dropped and as a reader, at 390, 768 and 1440; a cost of nought is one short sentence, and Latin names keep their place before an Arabic day."
-    }
+    },
+    "exceptions": [
+      {
+        "what": "old clothes",
+        "why": "At 390 the words that say what somebody found stand over the first figure, for a range of money without its cause would answer nothing."
+      }
+    ]
   },
   "web:enterprise.improvement.new": {
     "rethought": {
@@ -1172,14 +1193,14 @@
   "web:enterprise.supply_rules": {
     "rethought": {
       "by": "dn3",
-      "on": "2026-12-30",
+      "on": "2027-01-01",
       "question": "By what is our supply reckoned today, and does any of it want me?",
       "leads": "Each kind of bill on its thread to what it is divided by, those nobody spoke of running to the bill itself; beside it the four weights of a supplier, and on lime what waits for an answer or the count furthest from the books",
       "why": "A list of sentences told what somebody once said; the page now shows what holds today, the usual among it, so it answers before a first rule is written. Each of the four acts moved to the matter it changes, the stores stand beside each other in a table, and the rules as they were said come last."
     },
     "seen": {
       "by": "dn3",
-      "on": "2026-12-30"
+      "on": "2027-01-01"
     },
     "with": {
       "dialog:enterprise.supply.store.title": "Opens from the row of a store with what holds of it filled in, for it takes the place of that",
@@ -1212,6 +1233,10 @@
       {
         "what": "old clothes",
         "why": "In a hand the answer is by what each bill is divided, in words: the measures lead as names with their bills under them, and the first figure, a weight of the score, stands in the second piece."
+      },
+      {
+        "what": "old clothes",
+        "why": "At 390 the kinds of bills lead, each under the measure it is shared out by; the weights of a supplier are the first figures and stand under them."
       }
     ],
     "judged": {

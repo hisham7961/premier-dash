@@ -287,7 +287,7 @@ final class ReportWriter
             $count = $isSaid ? $this->nothing($handle, $rows, $meta) : $table->write($handle, $headers, $rows);
             $count > 0 || fwrite($handle, '<p class="nothing">'.e(self::said($meta, 'There are no rows in this file.', 'لا صفوف في هذا الملف.')).'</p>');
             fwrite($handle, $table->style());
-            $leads = $isSaid || $count === 0 || ($table->isPaper() && $table->leads() === []) ? [] : ($table->leads() ?: [['figure' => PaperTable::figure((string) $count), 'says' => e(self::said($meta, 'Rows', 'عدد الصفوف'))]]);
+            $leads = $isSaid || $count === 0 || ($table->isPaper() && $table->leads() === []) ? [] : ($table->leads() ?: [['figure' => PaperTable::figure((string) $count), 'says' => e(($meta['columns'][0] ?? '') === 'scenario' ? self::said($meta, 'Scenarios', 'السيناريوهات') : self::said($meta, 'Rows', 'عدد الصفوف'))]]);
             // What is no figure of the report's own does not stand there a second time.
             $meta['rows'] = $isSaid || $count === 0 || ($table->leads() === [] && ! $table->isPaper()) ? null : PaperTable::figure((string) $count);
         }
@@ -1301,7 +1301,8 @@ final class ReportWriter
         $days = (string) ($meta['period'] ?? '');
         $subtitle = implode('', array_map(
             static fn (array $fact): string => '<span><b>'.e($fact[0]).'</b> <bdi>'.self::prose($fact[1], $meta).'</bdi></span>',
-            self::facts(['period' => null] + $meta),
+            // An instant that came as a program writes it is read as a day and an hour.
+            self::facts(['period' => null, 'synced' => preg_replace('/^(\d{4}-\d\d-\d\d)T(\d\d:\d\d):\d\d.*$/', '$1 $2', (string) ($meta['synced'] ?? ''))] + $meta),
         )).(($meta['rows'] ?? null) === null ? '' : '<span><b>'.e(self::said($meta, 'Rows', 'عدد الصفوف')).'</b> <bdi>'.$meta['rows'].'</bdi></span>');
 
         // Method and availability stand on the first sheet rather than in a footnote: a reader who

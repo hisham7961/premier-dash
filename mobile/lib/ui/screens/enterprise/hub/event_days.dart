@@ -189,7 +189,7 @@ class _EventDaysState extends State<EventDays> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Wrap(
-                  spacing: Space.one,
+                  spacing: Space.two,
                   crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
                     Text(day.day, style: context.type.titleSmall),

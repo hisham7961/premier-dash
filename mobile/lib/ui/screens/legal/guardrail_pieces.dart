@@ -175,6 +175,7 @@ class _AnswerSheetState extends State<AnswerSheet> with Acts {
   String _said = '';
   String? _hours;
   bool _tried = false;
+  final _asks = GlobalKey();
 
   /// Three of them end by themselves and are answered for. The other two are over when they are
   /// done.
@@ -200,7 +201,7 @@ class _AnswerSheetState extends State<AnswerSheet> with Acts {
   Future<void> _send() async {
     final how = _choice!;
     setState(() => _tried = true);
-    if (_lasts && (!isAReason(_said) || _hours == null)) return;
+    if (_lasts && (!isAReason(_said) || _hours == null)) return _showWhatItAsks();
 
     final id = idOf(widget.decision['id']);
     final asked = mapOf(widget.decision['asked']);
@@ -232,6 +233,85 @@ class _AnswerSheetState extends State<AnswerSheet> with Acts {
     Navigator.of(context).pop(true);
   }
 
+  void _choose(String chosen) {
+    Feel.choose();
+    setState(() {
+      _choice = chosen;
+      _hours = null;
+      _tried = false;
+      refusals = const [];
+    });
+    _showWhatItAsks();
+  }
+
+  /// What the answer asks for opens under it, and comes into sight where that is below the fold.
+  void _showWhatItAsks() => WidgetsBinding.instance.addPostFrameCallback((_) {
+    final asks = _asks.currentContext;
+    if (asks == null || !asks.mounted) return;
+    Scrollable.ensureVisible(
+      asks,
+      duration: MediaQuery.disableAnimationsOf(asks) ? Duration.zero : Time.base,
+      alignmentPolicy: ScrollPositionAlignmentPolicy.keepVisibleAtEnd,
+    );
+  });
+
+  /// Answers of one reach, each before the gate as it would leave it, and under the chosen one what it asks for.
+  Widget _asked(String name, List<String> answers) {
+    final strings = Strings.of(context);
+    String t(String key) => strings('legal.guardrail.$key');
+    if (answers.isEmpty) return const SizedBox.shrink();
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: Space.two,
+      children: [
+        Headline(name),
+        for (final key in answers) ...[
+          ChoiceRow(
+            t('answers.$key.name'),
+            about: t('answers.$key.does'),
+            lead: GateMark(switch (key) {
+              'refuse' => AtGate.ends,
+              'emergency' => AtGate.marked,
+              _ => AtGate.passes,
+            }),
+            isChosen: key == _choice,
+            isRinged: true,
+            onTap: () => _choose(key),
+          ),
+          if (key == _choice)
+            Padding(
+              key: _asks,
+              padding: const EdgeInsets.only(top: Space.one, bottom: Space.three),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: Space.three,
+                children: [
+                  WordsField(
+                    label: t(_lasts ? 'why' : 'note'),
+                    hint: _lasts ? t('whyHint') : null,
+                    error: _tried && _lasts && !isAReason(_said) ? t('whyHint') : null,
+                    value: _said,
+                    lines: 3,
+                    onChanged: (words) => setState(() => _said = words),
+                  ),
+                  if (_lasts)
+                    ChoiceField(
+                      label: t('howLong'),
+                      value: _hours,
+                      choices: _lengths(strings),
+                      required: true,
+                      error: _tried && _hours == null ? strings('legal.frame.needed') : null,
+                      onChanged: (hours) => setState(() => _hours = hours),
+                    ),
+                ],
+              ),
+            ),
+        ],
+      ],
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
@@ -239,6 +319,9 @@ class _AnswerSheetState extends State<AnswerSheet> with Acts {
     String t(String key) => strings('legal.guardrail.$key');
 
     final decision = widget.decision;
+    final all = answersTo(decision);
+    // What closes this one request stands before what reaches past it.
+    const once = {'release', 'refuse'};
 
     return ActSheet(
       title: t('answerTitle'),
@@ -256,44 +339,14 @@ class _AnswerSheetState extends State<AnswerSheet> with Acts {
           inLanguage(strings, decision['reason_en'], decision['reason_ar']) ?? '',
           style: theme.textTheme.bodySmall,
         ),
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: Space.two,
-          children: [
-            Headline(t('answerAsk')),
-            Choices<String>(
-              choices: [
-                for (final key in answersTo(decision))
-                  (key, t('answers.$key.name'), t('answers.$key.does')),
-              ],
-              chosen: _choice,
-              onChoose: (chosen) => setState(() {
-                _choice = chosen;
-                _hours = null;
-                _tried = false;
-                refusals = const [];
-              }),
-            ),
-          ],
-        ),
-        if (_choice != null)
-          WordsField(
-            label: t(_lasts ? 'why' : 'note'),
-            hint: _lasts ? t('whyHint') : null,
-            error: _tried && _lasts && !isAReason(_said) ? t('whyHint') : null,
-            value: _said,
-            lines: 3,
-            onChanged: (words) => setState(() => _said = words),
-          ),
-        if (_lasts)
-          ChoiceField(
-            label: t('howLong'),
-            value: _hours,
-            choices: _lengths(strings),
-            required: true,
-            error: _tried && _hours == null ? strings('legal.frame.needed') : null,
-            onChanged: (hours) => setState(() => _hours = hours),
-          ),
+        _asked(t('answerAsk'), [
+          for (final key in all)
+            if (once.contains(key)) key,
+        ]),
+        _asked(t(all.any(once.contains) ? 'answerBeyond' : 'answerAsk'), [
+          for (final key in all)
+            if (!once.contains(key)) key,
+        ]),
       ],
     );
   }

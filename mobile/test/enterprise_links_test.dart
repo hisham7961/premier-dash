@@ -4,6 +4,7 @@ library;
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:premier_dashboard/state/app_state.dart';
 import 'package:premier_dashboard/ui/screens/enterprise/links/match_screen.dart';
 import 'package:premier_dashboard/ui/screens/enterprise/links/matches_screen.dart';
 import 'package:premier_dashboard/ui/screens/enterprise/links/thing_screen.dart';
@@ -194,6 +195,34 @@ void main() {
       expect(screen.says('Yes, they are one'), isFalse);
     },
   );
+
+  testWidgets('under another company a question says whose it is, and one press brings it back', (
+    tester,
+  ) async {
+    late FiltersController chosen;
+    final screen = await openEnterprise(
+      tester,
+      page: (auth, filters) {
+        chosen = filters;
+
+        return MatchScreen(1, auth: auth, filters: filters);
+      },
+      permissions: const ['enterprise.view', 'enterprise.match'],
+      answers: {
+        '$_at/matches/1': {
+          'data': {..._match(1), 'other_thing': 60},
+        },
+        '/enterprise/companies/2/matches/1': 404,
+      },
+    );
+    expect(screen.says('Second store'), isTrue);
+    chosen.enterprise.chooseCompany(2);
+    await tester.pumpAndSettle();
+    expect(screen.says('This belongs to '), isTrue);
+    expect(screen.says('Second store'), isFalse);
+    await screen.tap('See it under that company');
+    expect(screen.says('Second store'), isTrue);
+  });
 
   testWidgets('a thing shows its parts and its decisions, in Arabic', (tester) async {
     final screen = await openEnterprise(

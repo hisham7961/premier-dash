@@ -146,3 +146,161 @@ class _Skyline extends Painted {
     }
   }
 }
+
+/// What a set of checks said about one year, counted. [isUnheld] where nothing of that year is held at all.
+class CheckYear {
+  const CheckYear(this.name, this.counts, {this.isUnheld = false});
+
+  final String name;
+  final Map<CheckIs, int> counts;
+  final bool isUnheld;
+}
+
+/// The same checks over the years, each year one column of all of them: what was found at the foot, by how much it presses, so
+/// that the years are compared on one line, and over it what was in order, had nothing to look at or could not be made. A year
+/// nothing is held for is a low hatched stump. The years run from left to right in both languages.
+class CheckYears extends StatefulWidget {
+  const CheckYears(
+    this.years, {
+    super.key,
+    required this.says,
+    required this.names,
+    required this.reads,
+    required this.ends,
+    this.atRest,
+    this.high = 120,
+  });
+
+  /// The earliest first.
+  final List<CheckYear> years;
+  final String says;
+  final Map<CheckIs, String> names;
+
+  /// What a year says, in words.
+  final String Function(CheckYear year) reads;
+
+  /// The first and the last day, under the two ends.
+  final (String, String) ends;
+  final Widget? atRest;
+  final double high;
+
+  @override
+  State<CheckYears> createState() => _CheckYearsState();
+}
+
+class _CheckYearsState extends State<CheckYears> {
+  int? _at;
+
+  @override
+  Widget build(BuildContext context) {
+    final years = widget.years;
+    final at = _at == null || _at! >= years.length ? null : _at;
+    final quiet = context.type.bodySmall;
+
+    return Drawing(
+      says: widget.says,
+      rows: [for (final year in years) (year.name, widget.reads(year))],
+      readout: at == null
+          ? widget.atRest
+          : Semantics(
+              liveRegion: true,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(years[at].name, style: context.type.titleSmall),
+                  Text(widget.reads(years[at]), style: quiet),
+                ],
+              ),
+            ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: Space.three,
+        children: [
+          Finger(
+            count: years.length,
+            chosen: at,
+            onChoose: (index) => setState(() => _at = index),
+            child: CustomPaint(
+              painter: _Years(context, years, at),
+              size: Size(double.infinity, widget.high),
+            ),
+          ),
+          Directionality(
+            textDirection: TextDirection.ltr,
+            child: Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              spacing: Space.three,
+              children: [
+                for (final day in [widget.ends.$1, widget.ends.$2])
+                  Text(day, style: quiet, textDirection: Directionality.of(context)),
+              ],
+            ),
+          ),
+          DrawingKey([
+            for (final how in CheckIs.values)
+              if (years.any((year) => (year.counts[how] ?? 0) > 0))
+                (
+                  widget.names[how] ?? '',
+                  how == CheckIs.notMade ? null : _inkOf(how, context.hues, context.shades),
+                ),
+          ]),
+        ],
+      ),
+    );
+  }
+}
+
+class _Years extends Painted {
+  _Years(super.context, this.years, this.at);
+
+  final List<CheckYear> years;
+  final int? at;
+
+  @override
+  List<Object?> get drawn => [
+    at,
+    for (final year in years) ...[year.name, year.isUnheld, ...year.counts.values],
+  ];
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    if (years.isEmpty) return;
+    final wide = size.width / years.length;
+    final gap = years.length > 24 ? 2.0 : 5.0;
+    final most = years
+        .map((year) => year.counts.values.fold(0, (sum, count) => sum + count))
+        .reduce(math.max);
+    for (final (index, year) in years.indexed) {
+      final shown = at != null && at != index ? 0.4 : 1.0;
+      RRect piece(double top, double tall) => RRect.fromRectAndRadius(
+        Rect.fromLTWH(index * wide + gap / 2, top, math.min(wide - gap, 64), tall),
+        Radius.circular(math.min(5, math.min(tall, wide - gap) / 2)),
+      );
+      if (year.isUnheld || most == 0) {
+        final ink = hues.hatch;
+        hatch(
+          canvas,
+          piece(size.height - 18, 18),
+          color: ink.withValues(alpha: ink.a * shown),
+          step: 4,
+        );
+        continue;
+      }
+      var foot = size.height;
+      for (final how in CheckIs.values) {
+        final count = year.counts[how] ?? 0;
+        if (count == 0) continue;
+        final tall = size.height * count / most;
+        final ink = _inkOf(how, hues, shades);
+        final said = ink.withValues(alpha: ink.a * shown);
+        final drawn = piece(foot - tall, math.max(1, tall - 2));
+        if (how == CheckIs.notMade) {
+          hatch(canvas, drawn, color: said, step: 4);
+        } else {
+          canvas.drawRRect(drawn, Paint()..color = said);
+        }
+        foot -= tall;
+      }
+    }
+  }
+}

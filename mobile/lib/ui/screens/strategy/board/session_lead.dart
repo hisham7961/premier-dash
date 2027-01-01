@@ -252,7 +252,7 @@ class KnownOfOption extends StatelessWidget {
   }
 }
 
-/// Where one option stands between nought and a hundred, and between what it could come to.
+/// Where one option stands between nought and a hundred, and between what it could come to. It rises with the reading.
 class OptionScale extends StatelessWidget {
   const OptionScale(this.option, {super.key, required this.hue});
 
@@ -277,7 +277,7 @@ class OptionScale extends StatelessWidget {
             double x(double value) => value / 100 * wide;
 
             return Stack(
-              alignment: Alignment.centerLeft,
+              alignment: AlignmentDirectional.centerStart,
               children: [
                 Container(
                   height: 2,
@@ -287,8 +287,8 @@ class OptionScale extends StatelessWidget {
                   ),
                 ),
                 if (low != null && high != null)
-                  Positioned(
-                    left: x(low),
+                  PositionedDirectional(
+                    start: x(low),
                     width: x(high) - x(low) + tall,
                     top: tall / 4,
                     height: tall / 2,
@@ -299,7 +299,7 @@ class OptionScale extends StatelessWidget {
                       ),
                     ),
                   ),
-                if (score != null) Positioned(left: x(score), child: PointLight(hue)),
+                if (score != null) PositionedDirectional(start: x(score), child: PointLight(hue)),
               ],
             );
           },
