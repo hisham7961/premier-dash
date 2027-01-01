@@ -366,3 +366,18 @@ test('whoever chooses another company beside a record comes to that company’s 
         assert.ok(!page.asked.some(({ path }) => path.startsWith('/legal/entities/2/risks/2')));
     });
 });
+
+test('an amount that is not known says why, for the whole register and for a place of it, each reason once', async () => {
+    const because = (what) => unavailable('data_not_available', `Nobody kept ${what}.`, `لم يُحفظ ${what}.`);
+    const text = await read('/legal/risks', answers({
+        '/legal/entities/1/penalty-exposure': exposure({
+            imposed: because('the demands'),
+            by_jurisdiction: [
+                { jurisdiction_id: 1, jurisdiction: 'Kuwait', jurisdiction_ar: 'الكويت', potential: range('10.000', '20.000'), imposed: because('the demands') },
+                { jurisdiction_id: 2, jurisdiction: 'Oman', jurisdiction_ar: 'عُمان', potential: because('the rules of it'), imposed: money('1.000') },
+            ],
+        }),
+    }));
+
+    for (const what of ['the demands', 'the rules of it']) assert.equal(text.split(`Nobody kept ${what}.`).length, 2, `${what}: ${text}`);
+});

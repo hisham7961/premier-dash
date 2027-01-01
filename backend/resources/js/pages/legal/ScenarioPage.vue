@@ -275,6 +275,12 @@ function written(saved) {
       </ResourceState>
       <Sheet v-else-if="scenario.last_run_at"><SheetPart beside :title="t('legal.scenario.runs.title')"><ScenarioRuns :scenario="scenario" :open="runId" /></SheetPart></Sheet>
 
+      <!-- The words its answer is read by do not come: what was planned with it and when it was asked stand all the same. -->
+      <template v-if="answer && !catalogue && kinds.error.value">
+        <TileGrid v-if="isMine && !runId"><ScenarioPieces :names="['plan']" :scenario="scenario" :may-edit="mayEdit" :wide="{ plan: 12 }" @changed="record.load()" @removed="gone" /></TileGrid>
+        <Sheet v-if="scenario.last_run_at"><SheetPart beside :title="t('legal.scenario.runs.title')"><ScenarioRuns :scenario="scenario" :open="runId" /></SheetPart></Sheet>
+      </template>
+
       <ExplainNotes v-if="answer" :notes="explained" />
 
       <template v-if="mayWrite && catalogue">

@@ -6,7 +6,8 @@
  * every figure, so a period with no exchange rate arrives as the same sentence four times over,
  * and printed four times it reads as four problems.
  */
-import { basisText, isEstimate, isRange, unavailableText } from './metric.js';
+import { basisText, isAvailable, isEstimate, isRange, unavailableText } from './metric.js';
+import { formatList } from './format.js';
 
 function sentenceFor(metric, { t, locale, basis }) {
     if (isEstimate(metric)) return basis && metric.basis ? basisText(metric, t, locale) : null;
@@ -36,6 +37,23 @@ export function figureNotes(figures, reader) {
     }
 
     return [...said].map(([text, labels]) => ({ text, labels, all: labels.length === figures.length }));
+}
+
+/**
+ * Why figures are not known, as lines to read: each reason once, after the names it holds for. A page that already gives the
+ * reason of one of its figures names that figure in `said`, and the same sentence is not repeated.
+ *
+ * @param {Array<{label: string, metric: object|null}>} figures
+ * @param {{t: Function, locale: string}} reader
+ * @param {Array<object|null>} said
+ */
+export function whyMissing(figures, { t, locale }, said = []) {
+    const isMissing = (metric) => Boolean(metric) && !isAvailable(metric) && !isRange(metric);
+    const told = new Set(said.filter(isMissing).map((metric) => unavailableText(metric, t, locale)));
+
+    return figureNotes(figures.filter(({ metric }) => isMissing(metric)), { t, locale })
+        .filter(({ text }) => !told.has(text))
+        .map(({ text, labels }) => `${formatList([...new Set(labels)], locale)}: ${text}`);
 }
 
 /** How many reasons are written out for one figure, and how many rows are named beside each. */
