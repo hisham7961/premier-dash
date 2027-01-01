@@ -237,10 +237,8 @@ class QuestionInHand extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               spacing: Space.one,
               children: [
-                if ([
-                  ?saidBy(strings, mapOf(match['sureness'])['title']),
-                  ?ruleOf(strings, match),
-                ] case final sure when sure.isNotEmpty)
+                if ([?saidBy(strings, mapOf(match['sureness'])['title']), ?ruleOf(strings, match)]
+                    case final sure when sure.isNotEmpty)
                   Text(together(strings, amidLines(sure)), style: context.type.titleSmall),
                 Reasons(rowsOf(match['for'])),
               ],
