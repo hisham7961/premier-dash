@@ -55,3 +55,18 @@
 **Expect in the proof:** "In this view" with the names (head of the page), the facts Kind and Written (title and foot of the black piece), the sentence on what a what if adds and on ties to other companies (behind "How to read it"), "How it was before" folded, the cards of `CompareCards` with their names to press (side by side now), "Left after it" and "Points of 100" as one line of the row.
 
 **Not seen:** an order kept and not proposed yet (leads with `LaidOrder`; the case has no fixture), one where nothing is left to lay, a reader without rights. The sheets of a step do not name the record under their title (`group_forms.dart`).
+
+**Stands as well (1 January, fifth hand):** CapitalScreen, CapitalOptionsScreen, CapitalOptionScreen (`group/capital_screens.dart`, drawn in `group/capital_drawn.dart`).
+
+**Settled**
+- `AskedFor` is the list itself, a length a row on one scale for each currency; what nobody said is said once at its foot. `WaitsToDecide` names the one to decide first. `LaidOrder(grip:)` keeps its foot clear of what grips into it.
+- `GroupBody(saysWho:)`, `GroupPart`, `StandsChip` and `NothingYet` are gone: no page of several companies had them any more. `InViewLine` at the foot says who was left out.
+- The steps of a use of capital: what goes on with it first, withdrawing last.
+
+**To look at:** `/strategy/portfolio/capital?entities=1%2C2`, `/strategy/capital-options`, `/strategy/capital-options/1` (plan, asked for), `/3` (a sum with least and most). A laid order cannot be drawn by `phone.sh`: the app that draws sends no POST, and `SHOT_GIVE` is asked after that. It was seen by letting `laid` in `group_repository.dart` read for as long as one looked, with `SHOT_GIVE=/capital/laid=…/fixtures/strategy/group-capital-laid.json`.
+
+**Expect in the proof:** "In this view" with the names (head of the page), the sentence under the title of the uses of one company (purpose of the page), its seven tabs (one pick "State"), "Not said" in the rows (said once at the foot), "All" as a tab (the cross of the pick).
+
+**Left: IncidentsScreen and RemediesScreen** (`guard/incidents_screen.dart`), read and not begun. Thought of, after the web (`ds2`):
+- Incidents: on black the open ones by guardian along their days (since when), on lime the gravest nobody has (only for whoever may take one), under it the rows by gravity: gravity is a heading and no word in the row, "open", "nobody has it" and "now" are the usual and said once, a row is the title, its sentence and since when. `CenterList(leads:)`, the state as the opened pick, `hasSides: true`. The count of those withheld stays.
+- Remedies: on lime what waits for a yes or is late, the day large; on black the ways on their way to the day of the measure; then the rows, the day that comes next at their end. `withDaysGone` and `remediesThatWait` of `lib/strategy/incidents.js` say what waits.
