@@ -148,8 +148,8 @@
     },
     {
       "page": "^CrossingScreen$",
-      "what": "^(النوع|التاريخ|المبلغ|شركة أودو|الطرف الآخر|Kind|Date|Amount|Odoo company|Other party)$",
-      "why": "The kind, the day, the amount, the party and the company stand in two lines under the number of the document, where each is read for what it is without its label."
+      "what": "^(النوع|التاريخ|المبلغ|الطرف الآخر|Kind|Date|Amount|Other party)$",
+      "why": "The kind, the day, the amount, and the party stand in two lines under the number of the document, where each is read for what it is without its label; the company of the house is named as such behind the party."
     },
     {
       "page": "^CrossingScreen$",
