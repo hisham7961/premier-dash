@@ -89,3 +89,11 @@ test('what a form does not ask for stays as it was', () => {
     assert.deepEqual([again.steps, again.starts, again.ends, again.is, again.teams, again.fixed], [['in', 'made', 'out'], ['in'], [['made', 'out']], { 'in>made': 'wait' }, { Packing: 7 }, { amount: '900', currency: 'KWD' }]);
     assert.deepEqual(asDefinition(its, { ...boxes, ends: ['out'] }).ends, [['out']]);
 });
+
+test('a thought can be written while the thoughts do not answer, and nothing is called unwritten for it', async () => {
+    const page = await open({ [`${at}/hypotheses`]: () => { throw new Error('this does not answer'); }, [`${at}/agreements`]: told({ processes: [process(), process({ key: 'return', name: name('return', 'Taking back'), stands: null })] }) });
+    assert.match(read(page), /Say what could be behind it/);
+    assert.match(read(page), /Taking back/);
+    assert.doesNotMatch(read(page), /Nothing was written about these yet/);
+    page.close();
+});

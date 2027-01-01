@@ -15,6 +15,7 @@ import Gripping from '../../../components/layout/Gripping.vue';
 import GroupsOfTrial from '../../../components/enterprise/marketing/GroupsOfTrial.vue';
 import LegalDialog from '../../../components/legal/LegalDialog.vue';
 import NextOfTrial from '../../../components/enterprise/marketing/NextOfTrial.vue';
+import OpenableLink from '../../../components/legal/OpenableLink.vue';
 import PageComing from '../../../components/layout/PageComing.vue';
 import ResourceState from '../../../components/ResourceState.vue';
 import SpanOfDifference from '../../../components/enterprise/marketing/SpanOfDifference.vue';
@@ -95,6 +96,15 @@ const plan = computed(() => [
           <Tile v-if="isRead" :title="word('believed')" :wide="12">
             <p class="means">{{ means }}<template v-if="isOffTheDraw">{{ ' ' }}{{ word('drawDidNotHold') }}</template><template v-if="hasEndedEarly(one)">{{ ' ' }}{{ word('endedEarly', { last: day(one.ends_on), planned: day(one.planned_until) }) }}</template></p>
             <dl class="told"><div v-for="key in ['limits', 'conclusion'].filter((name) => one[name])" :key="key"><dt>{{ word(key) }}</dt><dd dir="auto">{{ one[key] }}</dd></div></dl>
+          </Tile>
+          <!-- Whoever asked the board before it was read finds what came of that here: beside the question stands what it still waits for. -->
+          <Tile v-if="one.decision && awaitsOf(one, today()) !== null" :title="word('follows')" :wide="12">
+            <p v-if="one.decision.id === null" class="means">{{ word('decisionHidden') }}</p>
+            <template v-else>
+              <p v-for="lesson in one.decision.lessons" :key="lesson.id" class="means" :lang="lesson.language" dir="auto">{{ lesson.text }}</p>
+              <p v-if="one.decision.lessons.length === 0" class="means">{{ word('noLesson') }}</p>
+              <p><OpenableLink :to="one.decision.link">{{ word('openDecision') }}</OpenableLink></p>
+            </template>
           </Tile>
           <Tile :title="word('plan')" :wide="12">
             <template v-if="mayChange" #acts><UiButton size="sm" variant="secondary" @click="acts.change(one)">{{ word('change.open') }}</UiButton></template>

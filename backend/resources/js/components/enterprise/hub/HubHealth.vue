@@ -15,6 +15,8 @@ const props = defineProps({
     health: { type: Object, required: true },
     /** The same over every company, for whoever runs the center. */
     everywhere: { type: Object, default: null },
+    /** Of whom it is told, where that is more than the company in view: then nothing of one company is led to. */
+    of: { type: String, default: null },
     mayAgain: Boolean,
     /** Where the messages stand that are turned away. */
     messages: { type: Object, default: null },
@@ -29,11 +31,11 @@ const look = computed(() => ({ fine: { hue: 'teal' }, nothing_yet: {}, behind: {
 const said = (one) => [labelOf(one), ...restOf(one)].join(' ');
 const everywhereSays = computed(() => (said(props.everywhere) === said(props.health) ? word('same') : isolateFigures(`${word('everywhere')}: ${said(props.everywhere)}`)));
 /** What a list of those alone can be asked for. */
-const ways = computed(() => [props.health.aside > 0 ? { key: 'set_aside', name: word('showAside') } : null, props.health.held_back > 0 ? { key: 'held_back', name: word('showHeld') } : null].filter(Boolean));
+const ways = computed(() => (props.of ? [] : [props.health.aside > 0 ? { key: 'set_aside', name: word('showAside') } : null, props.health.held_back > 0 ? { key: 'held_back', name: word('showHeld') } : null]).filter(Boolean));
 </script>
 
 <template>
-  <Tile v-bind="look" class="health" :title="word('title')" :wide="12" :grips="grips">
+  <Tile v-bind="look" class="health" :title="of ?? word('title')" :wide="12" :grips="grips">
     <p class="health__says">{{ isolateFigures(labelOf(health)) }}</p>
     <p v-for="one in restOf(health)" :key="one" class="health__rest">{{ isolateFigures(one) }}</p>
     <p v-if="everywhere" class="health__rest">{{ everywhereSays }}</p>

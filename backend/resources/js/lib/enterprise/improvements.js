@@ -55,3 +55,8 @@ export const notLateBefore = (leak) => (leak.state === 'explained' && ['grace', 
 
 /** What it brings and for what cause, on one line. Money that is missing because money is missing is said once. */
 export const broughtBy = ({ kind, cause }, word) => [kind ? word(`kinds.${kind}`) : null, cause && !(kind === 'leak' && cause === 'money_missing') ? amidLine(word(`causes.${cause}`)) : null].filter(Boolean);
+
+/** Whether it came to its end by itself, so that what came of it is what the page says now. */
+export const isOver = (one) => Boolean(one.ended_at || (one.outcome && !nextOf(one) && !one.asked));
+/** Whether what came of it is said there: not where it was let go, went into another, or still waits for a step. */
+export const isOutcomeTold = (one) => !one.joined_to && one.stage !== 'dropped' && isOver(one);

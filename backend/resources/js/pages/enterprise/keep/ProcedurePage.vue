@@ -77,7 +77,7 @@ const facts = computed(() => [
     ['owner', word('owner'), one.value.owner], ['needs', word('needsRights'), rights(one.value.needs) || word('needsNothingMore')], ...(one.value.needs_then ? [['then', word('needsThen'), rights(one.value.needs_then) || word('needsNothingMore')]] : []),
     ['process', word('process'), one.value.process], ...(held.value ? [['by', word('approvedBy'), held.value.decided_by]] : []), ...(shown.value && !held.value ? [['author', word('author'), shown.value.written_by]] : []), ...(shown.value ? [['written', word('whyWritten'), shown.value.because], ['with', word('writtenWith'), writer(shown.value)]] : []),
 ]);
-const others = computed(() => one.value.versions.filter((its) => ![held.value, coming.value].includes(its)).map((its) => ({
+const others = computed(() => one.value.versions.filter((its) => ![held.value, shown.value, now.value ? coming.value : null].includes(its)).map((its) => ({
     key: its.id, its, name: word('versionNamed', { n: its.version, title: its.title }), quote: its.because, state: say(its.standing_title), tone: { waiting: 'warning', to_come: 'info', refused: 'danger', in_force: 'positive' }[its.standing] ?? 'neutral',
     about: [its.from ? word('span', { from: day(its.from), to: its.to ? day(its.to) : word('openEnd') }) : null, its.written_by ? word('writtenBy', { name: its.written_by }) : null, its.decided_by ? word('decidedBy', { name: its.decided_by }) : null, writer(its)],
 })));
@@ -91,7 +91,7 @@ const isPhone = useNarrow('row');
 const isLeft = computed(() => one.value.followed.is_known && one.value.followed.otherwise.length > 0);
 const asWritten = computed(() => (one.value.followed.is_known ? one.value.followed.counts.find(({ key }) => key === 'as_written') ?? null : null));
 const wants = computed(() => {
-    if (waiting.value) return { key: 'waiting', title: say(waiting.value.standing_title), look: onSignal(approvals !== null) };
+    if (waiting.value) return { key: 'waiting', title: say(waiting.value.standing_title), look: onSignal(approvals.value !== null) };
     if (now.value?.is_due) return { key: 'due', title: day(now.value.review_on), look: onSignal(mayKeep.value) };
     if (draft.value) return { key: 'draft', title: now.value ? word('draftOf', { n: draft.value.version }) : say(draft.value.standing_title), look: onSignal(mayKeep.value) };
     if (isLeft.value) return { key: 'left', title: say(asWritten.value.title), look: onSignal(mayKeep.value) };
@@ -149,7 +149,7 @@ const see = (value) => { onDay.value = value === one.value.today ? '' : value; r
         </template>
         <template v-if="wants || agreed.length > 0" #beside="{ grips }">
           <Tile v-if="wants" v-bind="wants.look" class="waits" :title="wants.title" :wide="12" :grips="grips">
-            <template v-if="wants.key === 'waiting'"><p class="waits__first">{{ now ? word('versionWaits', { n: waiting.version }) : word('askMeans') }}</p><div class="acts"><ApprovalsLink act /></div></template>
+            <template v-if="wants.key === 'waiting'"><p class="waits__first">{{ now ? word('versionWaits', { n: waiting.version }) : word('askMeans') }}</p><p v-if="now?.is_due">{{ word('procedureDue') }}</p><div class="acts"><ApprovalsLink act /></div></template>
             <template v-else-if="wants.key === 'due'"><p class="waits__first">{{ word('procedureDue') }}</p><div v-if="mayKeep" class="acts"><UiButton v-if="draft" variant="primary" @click="ask">{{ word('askDo') }}</UiButton><UiButton v-else variant="primary" :to="writing">{{ word('newVersion') }}</UiButton></div></template>
             <template v-else-if="wants.key === 'draft'"><p class="waits__first">{{ word('draftSays') }}</p><p>{{ word('becauseLine', { text: draft.because }) }}</p><p v-if="writer(draft)">{{ writer(draft) }}</p><div v-if="mayKeep" class="acts"><UiButton variant="primary" @click="ask">{{ word('askDo') }}</UiButton><UiButton v-if="!now" variant="ghost" :to="writing">{{ word('changeDraft') }}</UiButton></div></template>
             <template v-else>
