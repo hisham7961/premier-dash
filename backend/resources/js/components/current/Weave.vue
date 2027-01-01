@@ -142,6 +142,8 @@ const quiet = (one) => (near.value !== null ? one.key !== near.value : nearState
 .weave__name.is-quiet, .weave__name.is-quiet b { color: var(--text-3); }
 .weave__gate { position: absolute; inset-inline-end: 0; display: grid; translate: 0 -50%; font-size: var(--type-1); line-height: var(--leading-tight); color: var(--text-2); cursor: default; }
 .weave__gate b { font-size: var(--type-5); line-height: var(--leading-tight); font-weight: var(--weight-figure); color: var(--of); text-align: start; justify-self: start; }
+/* A name of two lines: Arabic hangs further under its line than the figure over it does. */
+.weave__gate > span { line-height: var(--leading-body); }
 .weave__says { position: absolute; z-index: 2; inline-size: max-content; margin: 0; translate: 0 -50%; }
 @media (prefers-reduced-motion: no-preference) { .weave__thread { animation: weave-in var(--time-slow) cubic-bezier(0.3, 0.1, 0.2, 1) calc(var(--n) * var(--time-quick)) backwards; } }
 @keyframes weave-in { from { clip-path: inset(-20px 100% -20px 0); } to { clip-path: inset(-20px -20px -20px -20px); } }

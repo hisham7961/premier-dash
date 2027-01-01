@@ -278,7 +278,7 @@ class NobodyHas extends StatelessWidget {
           children: [
             BesideGrip(grip, child: Headline(say(context, 'incidents.nobody'), about: facts)),
             LargeSentence(
-              isolated(sentence(context, one['title']) ?? notKnown(context)),
+              sentenceApart(context, one['title']) ?? notKnown(context),
               style: context.type.titleLarge,
             ),
             if (said != null) ProseText(said),

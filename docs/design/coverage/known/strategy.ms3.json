@@ -209,6 +209,58 @@
       "page": "^FindingScreen$",
       "what": "^\"ما يستند إليه\" \\(link\\)$|^\"\" \\(text\\)$|^GET /strategy/companies/\\d+/presence/evidence\\?.*of=finding, by a press$",
       "why": "What a finding rests on stands on its page and is asked for with it, so nothing has to be pressed to see it."
+    },
+    {
+      "page": "^CapitalScreen$",
+      "what": "اختر شركتين أو أكثر",
+      "after": "عرضها",
+      "why": "The sheet that sets companies side by side is the one of before: Show pressed with fewer than two ticked says this under them. The walk had two ticked this time."
+    },
+    {
+      "page": "^strategy/presence/AdviceScreen$",
+      "what": "^النصائح$",
+      "why": "The heading over the list repeated the name of the page, which stands at its head: advice on our presence."
+    },
+    {
+      "page": "^strategy/presence/AdviceScreen$",
+      "what": "^\"?عوامل التصفية\"?( \\(button\\))?$",
+      "why": "State, what it is about and the law are three picks on the line over the rows, each opening its own answers, so no press opens a sheet of all three."
+    },
+    {
+      "page": "^strategy/presence/AdviceScreen$",
+      "what": "^\"(تطبيق|إلغاء)\" \\(button\\)",
+      "after": "عوامل التصفية",
+      "why": "An answer of State, About or Compliance holds as soon as it is touched and its sheet closes by its cross, so there is nothing to apply or to cancel."
+    },
+    {
+      "page": "^strategy/presence/AdviceScreen$",
+      "what": "^\"مسح\" \\(button\\)",
+      "why": "The narrowing is taken back by the cross in the pick that names it, Proposed and taken up at first."
+    },
+    {
+      "page": "^strategy/presence/AdviceScreen$",
+      "what": " (مقترحة|مأخوذ بها|منفذة|متروكة|لم تعد لازمة) الأولوية \\d\\. الجهد: ",
+      "why": "A row of advice is called by what to do and what it takes. What is supposed to come of it stands on the page the row opens and on the first to take up, its priority over the rows of one priority, and whether it is taken up in the ball before it and in the heading Taken up."
+    },
+    {
+      "page": "^strategy/presence/AdviceScreen$",
+      "what": "^\"اعرض 5 من الأصناف لم تظهر في أي منشور منذ 60 يوماً.*الجهد بضعة أيام يفترض أن يعرف",
+      "why": "The row that asks to show five articles nobody posted about says its effort after its name. That more people would know of them is said on its own page."
+    },
+    {
+      "page": "^strategy/presence/AdviceScreen$",
+      "what": "^\\d \"الأولوية الجهد (عمل قليل|بضعة أيام|مشروع)\" stands under another name: \"الأولوية\"$",
+      "why": "The number of a priority is the heading over the advice of that priority, and how much work each takes stands in its row."
+    },
+    {
+      "page": "^FindingScreen$",
+      "what": "^GET /strategy/companies/\\d+/presence/findings\\?companies\\[\\]=\\d+&page=1&state=open",
+      "why": "The page of the sites, from which the walk comes to a finding, leads with the gravest that is open and asks the same question as its list does for it."
+    },
+    {
+      "page": "^strategy/presence/AdviceScreen$",
+      "what": "^\"الحالة: المقترحة والجارية\"",
+      "why": "The state stood in the pick and once more as a sign of what the list is narrowed by. It is one pick now, with the cross that takes it back."
     }
   ]
 }

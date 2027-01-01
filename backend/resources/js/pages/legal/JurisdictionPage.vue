@@ -178,6 +178,13 @@ function done(answer) {
 
 <template>
   <LegalPage :title="title" :follows="['day']">
+    <!-- Its law does not answer: the place itself is corrected and switched all the same. -->
+    <template v-if="mayKeep && place && held === null && law.error.value" #actions>
+      <UiButton size="sm" variant="ghost" @click="begin('correct')">{{ t('legal.source.correct') }}</UiButton>
+      <UiButton v-if="place.is_active" size="sm" variant="ghost" @click="begin('off')">{{ t('legal.place.off.act') }}</UiButton>
+      <UiButton v-else size="sm" variant="secondary" @click="begin('on')">{{ t('legal.place.on.act') }}</UiButton>
+      <UiButton v-if="isFree" size="sm" variant="ghost" @click="begin('remove')">{{ t('legal.place.remove') }}</UiButton>
+    </template>
     <StateBlock v-if="record.error.value?.status === 404" state="empty" :title="t('legal.place.notHere')" :body="t('legal.place.notHereBody')" :retryable="false" />
     <template v-else>
       <AlertBanner v-if="off.length > 0" class="off" :title="t('legal.place.off.is')">

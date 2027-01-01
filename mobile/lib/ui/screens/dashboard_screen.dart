@@ -143,6 +143,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
               _Flow(
                 answer: data,
                 headline: headline,
+                share: Metric.from(mapOf(data['margin'])['gross_margin_percent']),
                 auth: widget.auth,
                 filters: widget.filters,
                 isBeside: isWide,
@@ -574,6 +575,13 @@ class _Kept extends StatelessWidget {
                           const MetricHint(metricKey: 'gross_margin_percent'),
                         ],
                       ),
+                      if (share.refusalText(
+                            strings.isArabic,
+                            strings.or,
+                            strings('metric.unavailable'),
+                          )
+                          case final why?)
+                        Text(why, style: context.type.bodySmall),
                     ],
                   )
                 : null,
@@ -700,6 +708,7 @@ class _Flow extends StatelessWidget {
   const _Flow({
     required this.answer,
     required this.headline,
+    required this.share,
     required this.auth,
     required this.filters,
     this.isBeside = false,
@@ -709,6 +718,9 @@ class _Flow extends StatelessWidget {
   final bool isBeside;
   final Object answer;
   final Map<String, dynamic> headline;
+
+  /// How much of the sales was left as gross profit.
+  final Metric share;
   final AuthController auth;
   final FiltersController filters;
 
@@ -719,6 +731,7 @@ class _Flow extends StatelessWidget {
     final strings = Strings.of(context);
     MetricSeries? of(String key) => headline[key] == null ? null : MetricSeries.from(headline[key]);
     final (invoiced, gross, net) = (of('net_invoiced_sales'), of('gross_profit'), of('net_profit'));
+    final collected = of('collections');
     final rows = [
       if (invoiced != null) ('net_invoiced_sales', strings('kpi.net_invoiced_sales'), invoiced),
       if (gross != null) ('gross_profit', strings('kpi.gross_profit'), gross),
@@ -778,6 +791,9 @@ class _Flow extends StatelessWidget {
                 Basis([
                   for (final (_, name, series) in rows) (name, series.current),
                   if (net != null) (strings('kpi.net_profit'), net.current),
+                  // The share and what was collected stand over this, and have their reasons here too.
+                  (strings('kpi.gross_margin_percent'), share),
+                  if (collected != null) (strings('kpi.collections'), collected.current),
                 ]),
               ],
             ),

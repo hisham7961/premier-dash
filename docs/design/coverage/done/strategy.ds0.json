@@ -2594,15 +2594,15 @@
   },
   "web:strategy.tower": {
     "rethought": {
-      "by": "ds0",
-      "on": "2026-12-30",
+      "by": "dp0",
+      "on": "2027-01-01",
       "question": "What is happening in and around the company, and what comes next?",
       "leads": "the matter that presses most, or with several companies the lanes of all of them",
       "why": "One company is read by its questions with the net sales of its days beside them; several are lanes over each other, so that where they part is seen first and no company is ranked."
     },
     "seen": {
-      "by": "ds0",
-      "on": "2026-12-30"
+      "by": "dp0",
+      "on": "2027-01-01"
     },
     "with": {
       "tabs:TowerPage.days": "The days stand in the head of the drawing whose threads they change.",
@@ -2619,7 +2619,13 @@
       "by": "judge-ds0",
       "on": "2026-12-30",
       "words": "With two companies each has its own line and its own currency, nothing is added across the wall, and the days stand from left to right in Arabic too."
-    }
+    },
+    "exceptions": [
+      {
+        "what": "old clothes",
+        "why": "The petals of the score are as wide as each part weighs and as long as it stands out of a hundred: the width is the weight the score gives it, read at the petal, and no money flows in it."
+      }
+    ]
   },
   "web:strategy.warRoom": {
     "rethought": {

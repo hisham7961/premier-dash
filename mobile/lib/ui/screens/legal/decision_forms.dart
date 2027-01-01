@@ -177,6 +177,11 @@ extension DecisionForms on RecordForms {
           ],
           for (final field in fields) ?_detail(context, strings, field, offered, holders),
         ],
+        mayWait: {
+          if (!strings.isArabic) 'title_ar',
+          'minute_reference',
+          for (final field in rowsOf(lists['on_any'])) '${field['key']}',
+        },
         held: {..._opened(strings, fields, act), ...held},
         send: (said) => send({...besides, ..._asDraft(kind, fields, said, act)}),
       );

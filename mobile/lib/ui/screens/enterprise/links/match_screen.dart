@@ -72,6 +72,8 @@ class _Question extends StatelessWidget {
     Widget lead(Cuts? grip) => Tile(
       rank: Rank.lead,
       title: t('pages.match'),
+      // Answered, the piece that grips in says by which rule the two were found.
+      about: isOpen || grip == null ? ruleOf(strings, match) : null,
       // An answer that was given is the name of the piece that grips in, and is said there.
       beside: isOpen || grip == null
           ? Builder(

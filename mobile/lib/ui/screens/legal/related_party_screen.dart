@@ -400,10 +400,8 @@ class _Compared extends StatelessWidget {
               ),
             if (there.length > 1)
               DrawingKey([for (final (name, _, hue) in there) (name, hue(context.hues).hue)]),
-            AboveGrip(
-              grip,
-              child: lines.isEmpty ? null : ProseText(lines.join('\n'), style: quiet),
-            ),
+            if (lines.isNotEmpty) ProseText(lines.join('\n'), style: quiet),
+            if (grip != null) AboveGrip(grip),
           ],
         );
       },
