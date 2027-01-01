@@ -136,10 +136,10 @@ const searches = computed(() => {
     for (const search of one.value.searches ?? []) {
         const about = [whereOf(search, locale.value), said(search.state, locale.value), said(search.reason, locale.value)].filter(Boolean).join('. ');
         const key = `${search.words}|${about}`;
-        some.set(key, { key, name: search.words, says: about, days: [...(some.get(key)?.days ?? []), formatDate(search.asked_at, locale.value)] });
+        some.set(key, { key, name: search.words, says: about, days: [...(some.get(key)?.days ?? []), ...(search.asked_at ? [formatDate(search.asked_at, locale.value)] : [])] });
     }
 
-    return [...some.values()].map(({ key, name, says: about, days }) => ({ key, name, about: [about, formatList([...new Set(days)], locale.value)] }));
+    return [...some.values()].map(({ key, name, says: about, days }) => ({ key, name, about: [about, formatList([...new Set(days)], locale.value)].filter(Boolean) }));
 });
 </script>
 
