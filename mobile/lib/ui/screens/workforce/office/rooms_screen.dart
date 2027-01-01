@@ -17,7 +17,6 @@ import '../../../widgets/primitives.dart';
 import '../../../widgets/states.dart';
 import '../../legal/act_sheet.dart';
 import '../../legal/compliance_pieces.dart';
-import '../../legal/searched_list.dart' show SearchField;
 import '../../strategy/parts/words.dart' show countOf;
 import '../academy/academy_words.dart' show WayOn;
 import '../parts/moments.dart';
@@ -248,11 +247,9 @@ class _SeatsState extends State<_Seats> {
             // What a press does is said once, and not by a button in every row.
             QuietWords(strings('workforce.phone.office.pressForDesk')),
           if (seats.length > 8)
-            SearchField(
-              label: arrangeSay(strings, 'seats.find'),
-              hint: '',
-              value: _term,
-              onChanged: (term) => setState(() => _term = term),
+            FindField(
+              says: arrangeSay(strings, 'seats.find'),
+              onChanged: (term) => setState(() => _term = term.trim()),
             ),
           if (seats.isNotEmpty && shown.isEmpty) ProseText(arrangeSay(strings, 'seats.noneFound')),
           FirstFew(

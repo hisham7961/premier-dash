@@ -14,12 +14,12 @@ import '../../../models/compliance_forms.dart' show figureTyped;
 import '../../../models/papers.dart';
 import '../../../theme/app_theme.dart';
 import '../../kit/act.dart';
+import '../../kit/field.dart' show FindField;
 import '../../kit/sheet.dart' show ChoiceRow;
 import '../../kit/signs.dart';
 import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
 import 'act_sheet.dart';
-import 'searched_list.dart' show SearchField;
 
 /// What it is sent as, its name, and what tells it from another of that name.
 typedef Choice = (String, String, String?);
@@ -517,10 +517,9 @@ class _ChooseSheetState extends State<_ChooseSheet> {
             if (widget.search != null || widget.choices.length > _few)
               Padding(
                 padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
-                child: SearchField(
-                  label: strings('app.search'),
-                  hint: '',
-                  value: _words,
+                child: FindField(
+                  says: strings('app.search'),
+                  afterPause: widget.search != null,
                   onChanged: (words) => setState(() => _words = words),
                 ),
               ),

@@ -7,7 +7,7 @@ Written by `node docs/design/coverage.mjs`. The look the owner settled (`SYSTEM.
 | Ruled paper (`paper`) | 163 | 995 | 820 |
 | A flow in bands (`flow`) | 66 | 2395 | 1845 |
 | A heading that states the finding (`finding`) | 91 | 153 | 120 |
-| Any of the three | 320 | 2470 of 3961 | 1879 |
+| Any of the three | 320 | 2470 of 3960 | 1879 |
 
 ## Where mending reaches furthest
 
@@ -194,7 +194,7 @@ A place in a shared part goes from every surface at once.
 - finding, `screens/legal/rule_version_screen.dart:624`: "Cases it has to pass" (1 lines)
 - finding, `screens/legal/scenario_payments.dart:195`: "This scenario cannot be laid beside your bills" (1 lines)
 - finding, `screens/legal/scenario_screen.dart:445`: "This scenario cannot be worked out as it stands" (1 lines)
-- finding, `screens/legal/searched_list.dart:604`: "{shown} of {total}" (6 lines)
+- finding, `screens/legal/searched_list.dart:518`: "{shown} of {total}" (6 lines)
 - finding, `screens/legal/sources_screen.dart:172`: "No source is on record yet" (1 lines)
 - finding, `screens/legal/thresholds_screen.dart:234`: "Limits this business is not held against" (1 lines)
 - finding, `screens/odoo_accounts_screen.dart:240`: "No Odoo account is connected" (1 lines)
@@ -581,7 +581,7 @@ Built of the new parts, and not finished:
 
 And 17 that wait for their redesign.
 
-## Legal and compliance (539 of 852 lines)
+## Legal and compliance (539 of 851 lines)
 
 Built of the new parts, and not finished:
 
@@ -795,7 +795,7 @@ Built of the new parts, and not finished:
 - `phone:FilingAdjustmentsScreen`: paper ×1, flow ×2; first kit/rows.dart:177
 - `phone:FilingReportsScreen`: paper ×1, flow ×2; first kit/rows.dart:177
 - `phone:FilingScreen`: paper ×1, flow ×2; first kit/rows.dart:177
-- `phone:FilingsScreen`: finding ×1, paper ×1, flow ×2; first screens/legal/searched_list.dart:604
+- `phone:FilingsScreen`: finding ×1, paper ×1, flow ×2; first screens/legal/searched_list.dart:518
 - `phone:FoundPagesScreen`: flow ×2; first kit/draw/drawing.dart:528
 - `phone:legal/GovernanceScreen`: finding ×1, paper ×1, flow ×2; first screens/legal/governance_screen.dart:333
 - `phone:GuardrailDecisionScreen`: paper ×1, flow ×2; first kit/rows.dart:177
@@ -855,7 +855,7 @@ Built of the new parts, and not finished:
 - `phone:TextScreen`: flow ×2; first kit/draw/drawing.dart:528
 - `phone:legal/SourceScreen`: paper ×1, flow ×2; first kit/rows.dart:177
 - `phone:legal/SourcesScreen`: finding ×1, paper ×1, flow ×2; first screens/legal/sources_screen.dart:172
-- `phone:StatusScreen`: finding ×1, paper ×1, flow ×2; first screens/legal/searched_list.dart:604
+- `phone:StatusScreen`: finding ×1, paper ×1, flow ×2; first screens/legal/searched_list.dart:518
 - `phone:SupplyKindsScreen`: paper ×1, flow ×2; first kit/rows.dart:177
 - `phone:TaxAlternativesScreen`: paper ×1, flow ×2; first kit/rows.dart:177
 - `phone:TaxLedgerScreen`: paper ×1, flow ×2; first kit/rows.dart:177
@@ -872,7 +872,7 @@ Built of the new parts, and not finished:
 - `phone:ThresholdsScreen`: finding ×1, paper ×1, flow ×2; first screens/legal/thresholds_screen.dart:234
 - `phone:TreatiesScreen`: paper ×1, flow ×2; first kit/rows.dart:177
 - `phone:TreatyScreen`: paper ×1, flow ×2; first kit/rows.dart:177
-- `phone:WhatAppliesScreen`: finding ×1, flow ×2; first screens/legal/searched_list.dart:604
+- `phone:WhatAppliesScreen`: finding ×1, flow ×2; first screens/legal/searched_list.dart:518
 - `phone:legal/WorkspaceScreen`: paper ×1, flow ×3; first kit/rows.dart:177
 - `phone:WriteRuleScreen`: flow ×2; first kit/draw/drawing.dart:528
 - `phonesheet:UnderWay.build`: flow ×2; first kit/draw/drawing.dart:528
@@ -1013,7 +1013,7 @@ Built of the new parts, and not finished:
 - `phonepart:NarrowedBy`: flow ×2; first kit/draw/drawing.dart:528
 - `phonepart:legal/PagedList`: flow ×2; first kit/draw/drawing.dart:528
 - `phonepart:HiddenByOpening`: flow ×2; first kit/draw/drawing.dart:528
-- `phonepart:RegisterTile`: finding ×1, flow ×2; first screens/legal/searched_list.dart:604
+- `phonepart:RegisterTile`: finding ×1, flow ×2; first screens/legal/searched_list.dart:518
 - `phonepart:PagedRows`: flow ×2; first kit/draw/drawing.dart:528
 - `phonepart:OptionalPart`: flow ×2; first kit/draw/drawing.dart:528
 - `phonepart:legal/ChangeRow`: flow ×2; first kit/draw/drawing.dart:528
