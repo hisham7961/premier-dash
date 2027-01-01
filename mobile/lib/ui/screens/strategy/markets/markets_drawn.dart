@@ -27,14 +27,19 @@ bool isKnown(Json one) => factsOf(one) + gapsOf(one) > 0;
 /// What a market is where that is not a country, where it lies, and what the profile leaves out of it.
 String? aboutMarket(MarketDesk desk, Json one, {bool saysRelation = false}) {
   final words = [
-    desk.formats.facts([
-      if (saysRelation) desk.label(one['relation']),
-      if (wordOf(one['kind']) != 'country') desk.label(one['kind']),
-      if (mapOrNull(mapOf(one['place'])['region']) case final region?) isolated(desk.name(region)),
-      if (mapOrNull(one['parent']) case final parent?)
-        desk.t('list.within', {'name': named(desk.name(parent))}),
-      desk.label(one['buyers']),
-    ]),
+    desk.formats.facts(
+      amidLines(
+        [
+          if (saysRelation) desk.label(one['relation']),
+          if (wordOf(one['kind']) != 'country') desk.label(one['kind']),
+          if (mapOrNull(mapOf(one['place'])['region']) case final region?)
+            isolated(desk.name(region)),
+          if (mapOrNull(one['parent']) case final parent?)
+            desk.t('list.within', {'name': named(desk.name(parent))}),
+          desk.label(one['buyers']),
+        ].nonNulls.where((said) => said.isNotEmpty),
+      ),
+    ),
     ?leftOutText(desk, one),
   ].where((line) => line.isNotEmpty);
 

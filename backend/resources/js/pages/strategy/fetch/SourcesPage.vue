@@ -107,6 +107,12 @@ const turn = async () => { if (await run(() => center.put('/sources/pause', { pa
 .lately div { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-3); }
 .lately dt { color: var(--text-2); }
 .lately dd { margin: 0; font-size: var(--type-2); font-weight: var(--weight-figure); }
+/* Beside the roads it is as tall as they are: the three counts take that room and are read from afar. */
+@media (min-width: 1100px) {
+    .lately { flex: 1; align-content: space-evenly; }
+    .lately div { align-items: center; }
+    .lately dd { font-size: var(--type-5); line-height: var(--leading-tight); }
+}
 .says, .never { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
 .on-signal .says { color: inherit; font-size: var(--type-2); }
 .never { max-width: 70ch; }
