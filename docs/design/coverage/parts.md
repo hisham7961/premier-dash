@@ -28,8 +28,8 @@ A part that only one page uses stands in the line of that page.
 | rs··j | `phonepart:Act` | part | kit/act.dart, on 495 pages, not reached: no press led to it |  |
 | rs··j | `phonepart:RoundAct` | part | kit/act.dart, on 495 pages, not reached: no press led to it |  |
 | rs··j | `phonepart:WordLink` | part | kit/act.dart, on 495 pages, not reached: no press led to it |  |
-| rs··· | `phonepart:PlaceKey` | part | kit/bar.dart, on 6 pages, not reached: no press led to it |  |
-| rs··· | `phonepart:WhoseMark` | part | kit/bar.dart, on 6 pages, not reached: no press led to it |  |
+| rs··j | `phonepart:PlaceKey` | part | kit/bar.dart, on 6 pages, not reached: no press led to it |  |
+| rs··j | `phonepart:WhoseMark` | part | kit/bar.dart, on 6 pages, not reached: no press led to it |  |
 | rs··· | `phonepart:AskedMarks` | part | kit/draw/asked.dart, on 90 pages, not reached: no press led to it |  |
 | rs··j | `phonepart:Balance` | part | kit/draw/balance.dart, on 495 pages, not reached: no press led to it |  |
 | rs··j | `phonepart:Bars` | part | kit/draw/bars.dart, on 495 pages, not reached: no press led to it |  |
@@ -614,8 +614,8 @@ A part that only one page uses stands in the line of that page.
 | rs··· | `phonepart:ActRow` | part | screens/legal/paper_pieces.dart, on 138 pages |  |
 | rs··· | `phonepart:HeldTogether` | part | screens/legal/paper_pieces.dart, on 18 pages, not reached: no press led to it |  |
 | ····· | `phonepart:HeldPart` | part | screens/legal/paper_pieces.dart, on 11 pages, not reached: no press led to it |  |
-| rs··· | `phonepart:Panel` | part | screens/legal/paper_pieces.dart, on 16 pages |  |
-| ····· | `phonepart:PanelRow` | part | screens/legal/paper_pieces.dart, on 21 pages |  |
+| rs··· | `phonepart:Panel` | part | screens/legal/paper_pieces.dart, on 15 pages |  |
+| ····· | `phonepart:PanelRow` | part | screens/legal/paper_pieces.dart, on 20 pages |  |
 | ····· | `phonepart:WhoseLine` | part | screens/legal/paper_pieces.dart, on 2 pages |  |
 | ····· | `phonepart:FoldedParts` | part | screens/legal/paper_pieces.dart, on 16 pages |  |
 | ····· | `phonepart:FoldedPart` | part | screens/legal/paper_pieces.dart, on 14 pages |  |
@@ -1257,8 +1257,8 @@ A part that only one page uses stands in the line of that page.
 | rs·kj | `part:recovery/AskedOfYou` | part | components/recovery/AskedOfYou.vue, on 2 pages |  |
 | rs·kj | `part:recovery/RecoveryLink` | part | components/recovery/RecoveryLink.vue, on 2 pages, not reached: no press led to it |  |
 | rs·kj | `part:recovery/WayBack` | part | components/recovery/WayBack.vue, on 2 pages, not reached: no press led to it |  |
-| rs··· | `phonepart:RecoveryHours` | part | screens/recovery_pieces.dart, on 2 pages, not reached: no press led to it |  |
-| rs··· | `phonepart:Lamps` | part | screens/settings_pieces.dart, on 3 pages, not reached: no press led to it |  |
+| rs··j | `phonepart:RecoveryHours` | part | screens/recovery_pieces.dart, on 2 pages, not reached: no press led to it |  |
+| rs··j | `phonepart:Lamps` | part | screens/settings_pieces.dart, on 3 pages, not reached: no press led to it |  |
 
 ## Between the centers (1006 lines, 0 surfaces within them)
 

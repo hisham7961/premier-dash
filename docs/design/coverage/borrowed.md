@@ -4,7 +4,7 @@ Written by `node docs/design/coverage.mjs`. The look the owner settled (`SYSTEM.
 
 | What | Places in the source | Lines of the register that have it | Of these, built of the new parts already |
 |---|--:|--:|--:|
-| Ruled paper (`paper`) | 163 | 994 | 819 |
+| Ruled paper (`paper`) | 163 | 995 | 820 |
 | A flow in bands (`flow`) | 66 | 2394 | 1844 |
 | A heading that states the finding (`finding`) | 91 | 153 | 120 |
 | Any of the three | 320 | 2469 of 3960 | 1878 |
@@ -16,7 +16,7 @@ A place in a shared part goes from every surface at once.
 - flow, `kit/draw/drawing.dart:528`: a shape with edges that curve (1321 lines)
 - flow, `kit/draw/drawing.dart:529`: a shape with edges that curve (1321 lines)
 - flow, `components/ui/FirstShape.vue:43`: a shape with edges that curve (1050 lines)
-- paper, `kit/rows.dart:177`: a line between one row and the next (460 lines)
+- paper, `kit/rows.dart:177`: a line between one row and the next (461 lines)
 - paper, `components/charts/ChartFrame.vue:152`: .drawn__table :is(th, td) has a line of its own (161 lines)
 - paper, `components/layout/LeadArea.vue:150`: .is-gripping.gripping--bay:not(.area--across) .area__facts > div + div has a line of its own (110 lines)
 - paper, `components/layout/NeedsYou.vue:116`: .needs__others li + li has a line of its own (98 lines)
@@ -1862,7 +1862,7 @@ Built of the new parts, and not finished:
 - `phone:_RuleSheet`: flow ×2; first kit/draw/drawing.dart:528
 - `phone:ComparisonScreen`: flow ×3, paper ×1; first screens/comparison_screen.dart:750
 - `phone:DataQualityScreen`: paper ×1, flow ×2; first kit/rows.dart:177
-- `phone:ErrorsScreen`: flow ×2; first kit/draw/drawing.dart:528
+- `phone:ErrorsScreen`: paper ×1, flow ×2; first kit/rows.dart:177
 - `phone:FilesSetAsideScreen`: flow ×2; first kit/draw/drawing.dart:528
 - `phone:OdooAccountsScreen`: finding ×1, flow ×3, paper ×1; first screens/odoo_accounts_screen.dart:240
 - `phone:PersonPermissionsScreen`: paper ×1, flow ×2; first kit/rows.dart:177
