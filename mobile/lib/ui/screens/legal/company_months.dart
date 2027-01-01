@@ -153,7 +153,8 @@ class MonthsPanel extends StatelessWidget {
             if (months.isEmpty && meta['why_no_months'] == null)
               SaidInstead(strings('legal.books.months.none')),
             if (isDrawn)
-              CameAndWent(
+              yearOf(
+                context,
                 months,
                 says: strings('legal.books.months.title'),
                 tells: (one) => _came(strings, one) ?? _standing(strings, one).label,

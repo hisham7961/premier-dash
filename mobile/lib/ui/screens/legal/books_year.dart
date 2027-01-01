@@ -78,157 +78,36 @@ String runName(BuildContext context, List<Json> run) {
       : formatsOf(context).monthRange(names.first, names.last);
 }
 
-/// The year with what came in over the line and what went out under it, a place for each month: hatched
-/// where nobody has said anything, an outline where the month is not over. The finger reads a month.
-class CameAndWent extends StatefulWidget {
-  const CameAndWent(this.months, {super.key, required this.says, required this.tells});
+/// The year of its entries as a drawing: what each month came to, or how it stands.
+Widget yearOf(
+  BuildContext context,
+  List<Json> months, {
+  required String says,
+  required String Function(Json month) tells,
+}) {
+  final strings = Strings.of(context);
+  final formats = formatsOf(context);
+  double? amount(Object? metric) {
+    final one = Metric.from(metric);
 
-  /// As the server sends them, in any order.
-  final List<Json> months;
-  final String says;
+    return metric != null && one.isAvailable ? double.tryParse('${one.raw}')?.abs() : null;
+  }
 
-  /// What a month came to, or how it stands.
-  final String Function(Json month) tells;
-
-  @override
-  State<CameAndWent> createState() => _CameAndWentState();
-}
-
-class _CameAndWentState extends State<CameAndWent> {
-  int? _at;
-
-  @override
-  Widget build(BuildContext context) {
-    final strings = Strings.of(context);
-    final formats = formatsOf(context);
-    final months = [...widget.months]
-      ..sort((one, other) => '${one['month']}'.compareTo('${other['month']}'));
-    final at = _at == null || _at! >= months.length ? null : _at;
-    String named(Json one) => formats.bucket('${one['month']}-01', 'month');
-    final quiet = context.type.labelSmall?.copyWith(color: context.shades.text2);
-
-    return Drawing(
-      says: widget.says,
-      hasTable: false,
-      rows: [for (final one in months) (named(one), widget.tells(one))],
-      readout: at == null
-          ? Padding(
-              padding: const EdgeInsetsDirectional.only(top: Space.two),
-              child: DrawingKey([
-                (strings('legal.books.months.in'), context.hues.violet.hue),
-                (strings('legal.books.months.out'), context.hues.coral.hue),
-              ]),
-            )
-          : Readout(
-              named(months[at]),
-              Text(widget.tells(months[at]), style: context.type.titleSmall),
-            ),
-      child: Directionality(
-        textDirection: TextDirection.ltr,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: Space.one,
-          children: [
-            Finger(
-              count: months.length,
-              chosen: at,
-              onChoose: (index) => setState(() => _at = index),
-              child: CustomPaint(
-                painter: _Year(context, months, at),
-                size: const Size(double.infinity, 112),
-              ),
-            ),
-            ExcludeSemantics(
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  for (final end in {months.first, months.last})
-                    Text(formats.bucketShort('${end['month']}-01', 'month'), style: quiet),
-                ],
-              ),
-            ),
-          ],
+  return CameAndWent(
+    [
+      for (final one in [
+        ...months,
+      ]..sort((one, other) => '${one['month']}'.compareTo('${other['month']}')))
+        MonthMoved(
+          formats.bucket('${one['month']}-01', 'month'),
+          tells(one),
+          short: formats.bucketShort('${one['month']}-01', 'month'),
+          came: amount(one['income']),
+          went: amount(one['expenses']),
+          isUnknown: one['state'] == 'unknown',
         ),
-      ),
-    );
-  }
-}
-
-double? _amount(Object? metric) {
-  final one = Metric.from(metric);
-
-  return metric != null && one.isAvailable ? double.tryParse('${one.raw}') : null;
-}
-
-class _Year extends Painted {
-  _Year(super.context, List<Json> months, this.at)
-    : months = [
-        for (final one in months)
-          (
-            state: '${one['state']}',
-            came: _amount(one['income'])?.abs(),
-            went: _amount(one['expenses'])?.abs(),
-          ),
-      ];
-
-  final List<({String state, double? came, double? went})> months;
-  final int? at;
-
-  @override
-  List<Object?> get drawn => [at, ...months];
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    double most(double? Function(({String state, double? came, double? went})) of) =>
-        months.fold(0, (most, one) => (of(one) ?? 0) > most ? of(one)! : most);
-    final (up, down) = (most((one) => one.came), most((one) => one.went));
-    const least = 12.0;
-    final room = size.height - 2 * least - 2;
-    final all = up + down;
-    final over = all == 0 ? room / 2 : room * up / all;
-    final floor = least + over;
-    final wide = size.width / months.length;
-    const gap = 5.0;
-
-    for (final (index, one) in months.indexed) {
-      final (from, until) = (index * wide + gap / 2, (index + 1) * wide - gap / 2);
-      Color shown(Color color) =>
-          color.withValues(alpha: color.a * (at != null && at != index ? 0.4 : 1));
-      if (one.came == null && one.went == null) {
-        final bed = RRect.fromRectAndRadius(
-          Rect.fromLTRB(from, floor - least, until, floor + least + 2),
-          const Radius.circular(6),
-        );
-        if (one.state == 'unknown') {
-          notYet(canvas, bed, color: shown(hues.amber.hue));
-        } else {
-          canvas.drawRRect(
-            bed.deflate(0.75),
-            Paint()
-              ..style = PaintingStyle.stroke
-              ..strokeWidth = 1.5
-              ..color = shown(shades.text3),
-          );
-        }
-        continue;
-      }
-      void post(double? amount, double most, double span, {required bool isUp}) {
-        final tall = amount == null || most == 0 ? 0.0 : span * amount / most;
-        final high = tall < 3 ? 3.0 : tall;
-        canvas.drawRRect(
-          RRect.fromRectAndRadius(
-            isUp
-                ? Rect.fromLTRB(from, floor - high, until, floor)
-                : Rect.fromLTRB(from, floor + 2, until, floor + 2 + high),
-            Radius.circular(high < 8 ? 1.5 : 5),
-          ),
-          Paint()
-            ..color = shown(tall == 0 ? shades.text3 : (isUp ? hues.violet.hue : hues.coral.hue)),
-        );
-      }
-
-      post(one.came, up, over, isUp: true);
-      post(one.went, down, room - over, isUp: false);
-    }
-  }
+    ],
+    says: says,
+    names: (strings('legal.books.months.in'), strings('legal.books.months.out')),
+  );
 }

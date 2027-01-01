@@ -99,7 +99,7 @@ class BooksFootprint extends StatelessWidget {
             padding: const EdgeInsets.symmetric(vertical: Space.two),
             child: InHue(
               (hues) => hues.sky,
-              child: Bars(measure: const Measure(decimals: 0), [
+              child: Bars([
                 for (final row in rows)
                   Bar(
                     called(
