@@ -7,6 +7,7 @@ Done (1 January): `enterprise.excellence` (the value on one scale with its cost,
 - Settled: where the things that stand differently are few, they are called by their names (`StandingByName`), and no share of them is drawn.
 - Settled: a definition of a connector is read through `linesOfValue`; no page writes `JSON.stringify` into what somebody reads.
 - "As of" and "Last read" say the hour on commerce in both releases, at the same moments; a returned nought of a channel is named under its table.
+- RUN 53089963444: excellence, technology, treasury, marketing, commerce, supply, integrations, data, connector.version, keeping. Not read yet; the heading "What they cost" and the rows of that table stand in the drawing and behind "Show the figures as a table" now, and the share of the projects is gone for their names.
 - To look at it: `node /tmp/premier-v4/tmp/shots/rn0/say.mjs PORT PATH en-1440 [PRESS…] -- [READ]` prints the words of a page after presses, `AS=reader` for another reader; all 71 views in one call: `v0.jpg` to `v3.jpg` beside it.
 - Seen: Arabic and English, dark and light, 1440 and 390 of what changed. Not seen: a reader without rights, 768, the real databases of the first day, `v3.jpg` (the last eleven views of treasury) as a whole.
 - The rest stands in `LEFT.md` under the connected companies; of `looks-1-january.md` six addresses are still half empty: `agreements/10`, `events/follows`, `excellence/improvements/13`, `excellence/plans`, `integrations` ("From here"), `integrations/hosts`.
