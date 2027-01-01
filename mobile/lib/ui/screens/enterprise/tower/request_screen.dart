@@ -151,8 +151,14 @@ class _Request extends StatelessWidget {
       for (final line in decided.why)
         if (wordsOfLine(strings, line['text']) != '${one['request_note']}') line,
     ];
-    // What opens something, and a list, has a line of its own; short answers stand beside each other.
+    // What opens something, and a list, has a line of its own; short answers stand beside each other, and several under
+    // one label are one answer.
     bool isShort(Json line) => line['kind'] != 'list' && _opens(context, line['href']) == null;
+    final short = <String, List<String>>{};
+    for (final line in known.where(isShort)) {
+      (short[wordsOfLine(strings, line['label'])] ??= []).add(lineInWords(strings, line) ?? '');
+    }
+    final way = isNamed ? _opens(context, what['href']) : null;
 
     return Tile(
       rank: Rank.lead,
@@ -169,10 +175,22 @@ class _Request extends StatelessWidget {
                   ? FigureSize.head.words(context)
                   : FigureSize.high.words(context),
             ),
+            if (way != null)
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: WordLink.on(strings('legal.approval.openRecord'), onPressed: way),
+              ),
             Pairs([
-              for (final line in known)
-                if (isShort(line))
-                  (wordsOfLine(strings, line['label']), lineInWords(strings, line) ?? ''),
+              for (final MapEntry(key: label, value: said) in short.entries)
+                (
+                  label,
+                  // A figure stays with the word it is told of.
+                  said.length == 1
+                      ? said.first
+                      : together(strings, [
+                          for (final one in said) one.replaceAll(': ', ':\u00a0'),
+                        ]),
+                ),
             ]),
             for (final line in known.where((line) => !isShort(line)))
               RequestLine(line, auth: desk.auth, filters: desk.filters),

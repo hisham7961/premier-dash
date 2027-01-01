@@ -12,6 +12,7 @@ import '../../../../models/papers.dart';
 import '../../../../state/app_state.dart';
 import '../../../kit/kit.dart' hide openPage;
 import '../../../widgets/primitives.dart' show isolated;
+import '../../center/told_of_one.dart';
 import '../../legal/act_sheet.dart' show FormAsk;
 import '../../strategy/parts/listing.dart' show CenterList;
 import '../academy/led_list.dart' show LedPair;
@@ -43,13 +44,20 @@ class ReviewsScreen extends StatefulWidget {
   State<ReviewsScreen> createState() => _ReviewsScreenState();
 }
 
-class _ReviewsScreenState extends State<ReviewsScreen> {
+class _ReviewsScreenState extends State<ReviewsScreen> with ToldOfOne {
   /// What it can be narrowed to comes with the first answer, and whose work it is with the rows.
   Json _choices = const {};
   Json? _first;
 
   /// Who reviews here, by the name of the server: they can be chosen as soon as one of their rows has come.
   final _reviewers = <String, String>{};
+
+  @override
+  void letGo() {
+    _choices = const {};
+    _first = null;
+    _reviewers.clear();
+  }
 
   /// Whose work or which work alone, as a link named it, until somebody asks for all.
   late Map<String, String> _only = {
@@ -63,6 +71,7 @@ class _ReviewsScreenState extends State<ReviewsScreen> {
     auth: widget.auth,
     filters: widget.filters,
     regions: (context, office) {
+      nowOf(office.desk);
       final (start, only) = (office.stillFor(widget.start), office.stillFor(_only));
       final strings = Strings.of(context);
       final quality = QualityRepository(office.desk);
@@ -99,7 +108,7 @@ class _ReviewsScreenState extends State<ReviewsScreen> {
           ],
           ask: (narrowed, page) async {
             final answer = await quality.reviews({...narrowed, ...only}, page);
-            if (mounted) {
+            if (isStillOf(office.desk)) {
               setState(() {
                 final rows = rowsOf(answer['data']);
                 _choices = mapOf(mapOf(answer['meta'])['choices']);

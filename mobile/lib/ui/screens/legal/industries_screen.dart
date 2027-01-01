@@ -99,7 +99,7 @@ class _Business extends StatelessWidget {
     final asks = waiting.isEmpty && !isMissing
         ? does
         : ([Cuts? grip]) =>
-              _waits(context, waiting, grip, isAll: activities.length == waiting.length);
+              _waits(context, scope, waiting, grip, isAll: activities.length == waiting.length);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -212,7 +212,13 @@ class _Business extends StatelessWidget {
   );
 
   /// The activities nobody has confirmed, or that none is on record.
-  Widget _waits(BuildContext context, List<Json> waiting, Cuts? grip, {required bool isAll}) {
+  Widget _waits(
+    BuildContext context,
+    Json scope,
+    List<Json> waiting,
+    Cuts? grip, {
+    required bool isAll,
+  }) {
     final strings = Strings.of(context);
     final isMissing = waiting.isEmpty;
 
@@ -238,17 +244,38 @@ class _Business extends StatelessWidget {
               style: isMissing ? context.type.titleSmall : context.type.bodySmall,
             ),
             for (final one in waiting) _activity(context, one, isSaid: true),
-            if (isMissing)
-              ActRow([_record(context, isMain: true)], done: (_) => _recorded(context)),
+            // No piece with the others follows, so what would stand in it is said here.
+            if (isAll) ...[
+              ?_onlyShown(context, scope),
+              ActRow([_record(context, isMain: isMissing)], done: (_) => _recorded(context)),
+            ],
           ],
         ),
       ),
     );
   }
 
-  Widget _does(BuildContext context, Json scope, List<Json> rows, Cuts? grip) {
+  /// What the dashboard is set to show and nobody has recorded.
+  Widget? _onlyShown(BuildContext context, Json scope) {
     final strings = Strings.of(context);
     final onlyShown = rowsOf(mapOf(scope['dashboard'])['only_on_the_dashboard']);
+    if (onlyShown.isEmpty) return null;
+
+    return Padding(
+      padding: const EdgeInsets.only(top: Space.two),
+      child: ProseText(
+        strings.plural('legal.industries.dashboardOnly', onlyShown.length, {
+          'activities': activityNames(strings, [
+            for (final one in onlyShown) one['code'],
+          ], onlyShown),
+        }),
+        style: context.type.bodySmall,
+      ),
+    );
+  }
+
+  Widget _does(BuildContext context, Json scope, List<Json> rows, Cuts? grip) {
+    final strings = Strings.of(context);
     final nothing = strings('legal.industries.bringsNothing');
     // What most of them agree on is said once over them, and a row speaks where it differs.
     final isUsual = rows.where((one) => whatItBrings(strings, one) == nothing).length > 2;
@@ -271,18 +298,9 @@ class _Business extends StatelessWidget {
                 style: context.type.bodySmall,
               ),
             for (final one in rows) _activity(context, one, unsaid: isUsual ? nothing : null),
-            if (onlyShown.isNotEmpty)
-              Padding(
-                padding: const EdgeInsets.only(top: Space.two),
-                child: ProseText(
-                  strings.plural('legal.industries.dashboardOnly', onlyShown.length, {
-                    'activities': activityNames(strings, [
-                      for (final one in onlyShown) one['code'],
-                    ], onlyShown),
-                  }),
-                  style: context.type.bodySmall,
-                ),
-              ),
+            if (rows.any((one) => one['standing'] == 'not_confirmed'))
+              ProseText(strings('legal.industries.doesNote'), style: context.type.bodySmall),
+            ?_onlyShown(context, scope),
             if (auth.may('legal.manage_entities'))
               ActRow([_record(context)], done: (_) => _recorded(context)),
           ],

@@ -66,12 +66,12 @@ const columns = computed(() => props.plans.map((one) => {
 <style scoped>
 .back { position: relative; }
 .back ol { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: var(--space-4); margin: 0; padding: 0; list-style: none; }
-.back li { transition: opacity var(--time-quick); }
-.back li.is-far { opacity: .45; }
+.back li.is-far { --text: var(--text-2); }
+.back li.is-far .back__field { opacity: .45; }
 .back__lines { position: absolute; inset-inline: 0; inset-block-start: 0; block-size: 230px; }
 .back__lines span { position: absolute; inset-inline: 0; border-block-end: 1px solid var(--border); }
 .back__lines b { position: absolute; inset-inline-end: 0; inset-block-end: 2px; font-size: var(--type-0); font-weight: 400; line-height: var(--leading-head); color: var(--text-2); }
-.back__field { position: relative; display: flex; flex-direction: column-reverse; gap: var(--space-1); block-size: 230px; }
+.back__field { transition: opacity var(--time-quick); position: relative; display: flex; flex-direction: column-reverse; gap: var(--space-1); block-size: 230px; }
 .back__part { flex: 0 1 auto; inline-size: min(100%, 88px); }
 .back__field i { position: absolute; inset-inline-start: calc(-1 * var(--space-1)); inline-size: min(calc(100% + var(--space-2)), 96px); block-size: 3px; transform: translateY(50%); background: var(--text); border-radius: var(--corner-mark); }
 .back p { margin: 0; font-size: var(--type-1); line-height: var(--leading-head); color: var(--text-2); overflow-wrap: anywhere; }

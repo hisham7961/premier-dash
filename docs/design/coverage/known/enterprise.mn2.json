@@ -317,6 +317,36 @@
       "page": "^enterprise/connect/SourceScreen$",
       "what": "^\"(إجراءات|عوامل التصفية)\" \\(button\\)$",
       "why": "The acts of a kind stand as words under it when its row opens. The readings are narrowed by one pick, State, over their rows, set at once by a touch."
+    },
+    {
+      "page": "^enterprise/builder/VersionScreen$",
+      "what": "^Now: (bearer|calls|charged_grams|city|code|count|country|down_seconds|end_reason|errors|every_count|failed|failure|from_city|from_country|is_tax_inside|measure|name|pieces|premier.read|reference|seats|service|state|tries|unit|up_seconds|watched_seconds|weight_grams|zone)$",
+      "why": "Of a first version everything is new, which is said once over the list; the value stands under the name of its field, in the fold of its weight and its kind of data, without Now before it."
+    },
+    {
+      "page": "^enterprise/builder/VersionScreen$",
+      "what": "^Now: (\\{own:server\\}|\\[\"(limit|value)\",\"decimal\"\\]|Whatever the system does not answer: a place left out is shown as not told)$",
+      "why": "The server stands in the drawing that leads and under Server; the limit and the value of the usage as written, under Field; what the connector does not tell under Other. Now is said once over the list."
+    },
+    {
+      "page": "^enterprise/builder/VersionScreen$",
+      "what": "^Now: \\{\"(key\":\"(server|token)\"|map_of\":\"price_parts\")",
+      "why": "A value that holds several things stands line by line, each name with what it becomes and no brackets: the server and the reading key with their words in both languages, and the parts of the price."
+    },
+    {
+      "page": "^enterprise/builder/VersionScreen$",
+      "what": "^(Availability of services: (Checks|Errors|Name|Seconds up)|Bills to subscribers: (Credit|Due on|Issued at|Paid at|To|seen_at)|Service incidents: (Closed at|Count|Opened at)|Shipments: (Cash collected at|Cash to collect|City|Country|First attempt at|From city|From country|Mark of a change, as|Order number|Pieces|Reason of failure|Service|Weight in grams|Zone)|Stores or accounts in it: (Kind)|Subscription plans: (Name)|Subscriptions: (Mark of a change, as|Number of periods|Trial ends at)|Usage by day: (Day|Measure|Unit|Value|key))$",
+      "why": "The fields of one kind of data stand under its name, which is the head of their fold and is not said again before each."
+    },
+    {
+      "page": "^EventsScreen$",
+      "what": "^2026-1[12]-\\d\\d \"(Tadfuq Pay|Nakhla Marketplace) example\" is (1|10) now$",
+      "why": "The events stand under their day, which is said once over them without the running year; the number beside the name of the source is how many came from it on the day that is open in the drawing."
+    },
+    {
+      "page": "^CatalogueScreen$",
+      "what": "^\"من دون حساب لدى مزود موصلات نكتبها [^\"]*\" is \"موصلات نكتبها ",
+      "why": "The way to the connectors written here stands at the foot under Not in the list?, by its own name and the same sentence."
     }
   ]
 }

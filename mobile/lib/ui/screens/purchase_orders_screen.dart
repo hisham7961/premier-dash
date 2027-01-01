@@ -250,6 +250,13 @@ class _PurchaseOrdersScreenState extends State<PurchaseOrdersScreen> {
               if (!_lens.isOfAnyDay &&
                   (order.receiptStatus == 'partial' || order.receiptStatus == 'pending'))
                 amidLine(strings('purchases.receipt.${order.receiptStatus}')),
+              // Confirmed is the state without a word; one that is locked as well has its own.
+              if (order.state == 'done') amidLine(strings('purchases.state.done')),
+              // Silence says billed, so an order that is not says so here where its mark speaks of something else.
+              if (order.invoiceStatus == 'no' ||
+                  (order.invoiceStatus == 'to invoice' &&
+                      (purchaseNews(order.state) != News.calm || (late ?? 0) > 0)))
+                amidLine(strings('purchases.billing.${order.invoiceStatus}')),
               ?companyRowWord(widget.filters, order.companyId),
             ]),
             state: purchaseNews(order.state) != News.calm
@@ -349,7 +356,13 @@ class _StillToCome extends StatelessWidget {
       drawing: total == 0 || total > CountDots.most
           ? null
           : CountDots([(strings('purchases.title'), total, hue)], says: strings('purchases.title')),
-      foot: missed,
+      foot: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          ?missed,
+          Builder(builder: (context) => _Foot([strings('purchases.basisNote')])),
+        ],
+      ),
     );
   }
 
@@ -361,6 +374,11 @@ class _StillToCome extends StatelessWidget {
     failed: (context, missed) => _count(context, missed: missed),
     builder: (context, found) {
       if (found != null && found.isEmpty) return _count(context);
+      // Where none of them says when it is expected, no one comes before the others.
+      if (found != null &&
+          !found.any((one) => one.$2.rows.any((order) => daysPast(order.expectedDate) != null))) {
+        return _days(context, found, grip);
+      }
       final outer = grip?.bottomEnd;
 
       return Gripping.isFor(context)

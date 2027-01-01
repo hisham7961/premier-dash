@@ -66,25 +66,32 @@ function isUnread(input) {
 const room = foldAtWidth();
 const phone = globalThis.matchMedia?.('(max-width: 640px)') ?? null;
 const folds = (one) => !one.querySelector?.("[type='search']") && one.matches?.('.field, .switch, .select, details');
+/** What its width hangs on: the words of what the page puts into it, and what is chosen in each. */
+const held = (el) => [...el.children].filter((one) => !one.matches('.filters__chosen, .filters__clear, .filters__fold, .filters__more'))
+    .map((one) => [one.textContent, ...[...one.querySelectorAll('select')].map((menu) => menu.value)].join('|')).join('||');
 function measure() {
     const el = bar.value;
     // What the reader has opened stands under the line on a phone, and is no reason to fold it away again.
     if (!el?.clientWidth || isOpen.value || more.value?.open) return;
     if (props.slim && phone?.matches) { isFolded.value = true; return; }
-    if (isFolded.value) { if (room.hasRoom(el.clientWidth)) isFolded.value = false; return; }
+    if (isFolded.value) { if (room.hasRoom(el.clientWidth, held(el))) isFolded.value = false; return; }
     const all = [...el.children].filter((one) => one.offsetHeight > 0 && !one.matches('.filters__chosen, .filters__clear, .filters__fold'));
     if (all.filter(folds).length === 0 || all.length < 2) return;
-    if (isUnread(el.querySelector("[type='search']")) || all.some((one) => one.offsetTop >= all[0].offsetTop + all[0].offsetHeight)) { room.fold(el.clientWidth); isFolded.value = true; }
+    if (isUnread(el.querySelector("[type='search']")) || all.some((one) => one.offsetTop >= all[0].offsetTop + all[0].offsetHeight)) { room.fold(el.clientWidth, held(el)); isFolded.value = true; }
 }
 let sized = null;
+let changed = null;
 onMounted(() => {
     measure();
     if (typeof ResizeObserver === 'undefined' || !bar.value) return;
     sized = new ResizeObserver(measure);
     sized.observe(bar.value);
+    if (typeof MutationObserver === 'undefined') return;
+    changed = new MutationObserver(measure);
+    changed.observe(bar.value, { childList: true, characterData: true, subtree: true });
 });
-onBeforeUnmount(() => sized?.disconnect());
-watch([isFolded, () => controls.size], async () => { await nextTick(); measure(); }, { flush: 'post' });
+onBeforeUnmount(() => { sized?.disconnect(); changed?.disconnect(); });
+watch([isFolded, isOpen, () => controls.size], async () => { await nextTick(); measure(); }, { flush: 'post' });
 
 watch(isLaidOut, (is) => { if (more.value) more.value.open = is; }, { flush: 'post' });
 

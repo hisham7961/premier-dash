@@ -33,6 +33,7 @@ import '../widgets/states.dart';
 import 'enterprise/whatif/business_questions.dart';
 import 'filter_sheet.dart';
 import 'legal/legal_modules.dart';
+import 'record_news.dart';
 import 'what_if_levers.dart';
 
 class WhatIfScreen extends StatefulWidget {
@@ -392,6 +393,12 @@ class _Answer extends StatelessWidget {
           Text(strings('whatIf.subtitle'), style: context.type.titleLarge)
         else
           for (final one in asks) Text(one, style: context.type.titleLarge),
+        // Answered, and without one line that could lead: why, where the answer would stand.
+        if (result?.scenario['net_profit'] case final would?)
+          if (whyUnknown(strings, would) case final why?) ...[
+            const SizedBox(height: Space.two),
+            Text(why, style: quiet),
+          ],
       ];
     }
 
@@ -522,11 +529,7 @@ class _EveryLine extends StatelessWidget {
 
       return EntryRow(
         name: strings.or('whatIf.line.$line', line),
-        about: would.isAvailable
-            ? null
-            : strings.isArabic
-            ? would.detailAr ?? would.detail
-            : would.detail,
+        about: whyUnknown(strings, would),
         figure: Figure(would, kind: kind, marked: false),
         beneath: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -541,6 +544,16 @@ class _EveryLine extends StatelessWidget {
                 Figure(was, kind: kind, size: FigureSize.small, marked: false),
                 if (result.changes[line] case final change? when !_stays(line))
                   Figure(change, kind: kind, size: FigureSize.small, signed: true, marked: false),
+                // How far in percent as well, which the two sums beside each other do not say.
+                if (result.changePercents[line] case final share?
+                    when share.isAvailable && !_stays(line))
+                  Figure(
+                    share,
+                    kind: MetricKind.percent,
+                    size: FigureSize.small,
+                    signed: true,
+                    marked: false,
+                  ),
               ],
             ),
           ],
@@ -613,6 +626,7 @@ class _CashAndEven extends StatelessWidget {
         if (even?.revenue case final Metric needed)
           EntryRow(
             name: strings('whatIf.breakEvenRevenue'),
+            about: whyUnknown(strings, needed),
             figure: Figure(needed, marked: false),
             beneath: needed.isAvailable && (revenue?.isAvailable ?? false)
                 ? InHue(
@@ -624,6 +638,7 @@ class _CashAndEven extends StatelessWidget {
         if (even?.distance case final Metric distance)
           EntryRow(
             name: strings('whatIf.breakEvenDistance'),
+            about: whyUnknown(strings, distance),
             figure: Figure(distance, marked: false),
             beneath: switch (even!.assumesText(arabic)) {
               final String assumes => said(assumes),

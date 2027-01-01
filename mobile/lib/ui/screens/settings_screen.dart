@@ -10,7 +10,7 @@ import '../../core/env.dart';
 import '../../core/formats.dart';
 import '../../l10n/strings.dart';
 import '../../data/repositories.dart' show AuthRepository;
-import '../../models/papers.dart' show Json, rowsOf;
+import '../../models/papers.dart' show Json, amidLine, rowsOf;
 import '../../models/platform_errors.dart';
 import '../../models/records.dart' show Company;
 import '../../state/app_state.dart';
@@ -319,7 +319,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
       title: strings('settings.comeIn'),
       foot: _identities.isEmpty
           ? null
-          : Text(strings('settings.federated.hint'), style: context.type.bodySmall),
+          : Text(
+              // Under all the ways in, so it names which of them it speaks of.
+              '${strings('settings.federated.title')}: ${amidLine(strings('settings.federated.hint'))}',
+              style: context.type.bodySmall,
+            ),
       children: [
         MergeSemantics(
           child: EntryRow(

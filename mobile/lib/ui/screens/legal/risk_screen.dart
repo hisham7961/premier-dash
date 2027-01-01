@@ -225,10 +225,6 @@ class RiskScreen extends StatelessWidget {
   Widget? _closing(BuildContext context, Strings strings, OneRisk one) {
     if (one.isClosed || const {RiskWait.answer, RiskWait.close}.contains(one.waits)) return null;
     final steps = closingSteps(desk, one.risk);
-    final needed = [
-      for (final kind in listOf(one.risk['required_closure_documents']))
-        strings('legal.risk.evidenceKind.$kind'),
-    ];
     final isMoving = mapOf(one.risk['closure'])['state'] != 'not_asked';
 
     return FoldRow(
@@ -241,8 +237,6 @@ class RiskScreen extends StatelessWidget {
         spacing: Space.two,
         children: [
           ...closingTold(context, one).skip(1),
-          if (needed.isNotEmpty)
-            Fact(strings('legal.risk.form.neededToClose'), formatsOf(context).list(needed)),
           if (steps.ask)
             ActRow([
               RecordAct.asking(
