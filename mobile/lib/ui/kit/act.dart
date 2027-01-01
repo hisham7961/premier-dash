@@ -253,10 +253,16 @@ class WordLink extends StatelessWidget {
       after: isOnward ? Signs.onward : null,
     );
 
-    return isOpen == null
-        ? act
-        : MergeSemantics(
-            child: Semantics(expanded: isOpen, child: act),
-          );
+    // Where its column stretches it, it still begins under the text over it and not in the middle.
+    return Align(
+      alignment: AlignmentDirectional.centerStart,
+      widthFactor: 1,
+      heightFactor: 1,
+      child: isOpen == null
+          ? act
+          : MergeSemantics(
+              child: Semantics(expanded: isOpen, child: act),
+            ),
+    );
   }
 }
