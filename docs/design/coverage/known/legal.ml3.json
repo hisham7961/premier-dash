@@ -328,17 +328,17 @@
     },
     {
       "page": "^CompanyLifeScreen$",
-      "what": "changed act: \".* لا أحد يتولاها لم تبدأ\" is ",
-      "why": "The steps nobody has begun and nobody has are told in one line under the list, which says that they have not begun, that nobody has them, and their names; the row of each keeps its name and opens as before."
+      "what": "^\".* لا أحد يتولاها لم تبدأ\" is ",
+      "why": "What the steps ahead have in common, not begun and nobody has them, is said once with how many they are, and is not repeated in the row of each; the row keeps its name and opens as before."
     },
     {
       "page": "^CompanyLifeScreen$",
-      "what": "changed act: \".* تمت\" is .* without \"تمت\"",
+      "what": "^\".* تمت\" is .* without \"تمت\"",
       "why": "A step that is done says the day it ended and has its full mark on the way drawn over the list; the word Done beside that day said it a second time."
     },
     {
       "page": "^CompanyLifeScreen$",
-      "what": "changed act: \"ما تغيَّر في السجل .*\" is \"ما تغيَّر في السجل\"",
+      "what": "^\"ما تغيَّر في السجل .*\" is \"ما تغيَّر في السجل\"",
       "why": "The way to what changed in the record is a row by its name; what each entry says now and said before, and who wrote it, is read on the page it opens."
     },
     {
