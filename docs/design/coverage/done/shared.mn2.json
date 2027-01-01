@@ -8,6 +8,11 @@
     "seen": {
       "by": "mn2",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-mn2",
+      "on": "2027-01-01",
+      "words": "Days run left to right in Arabic too, the first at the left end and the last at the right; a whole stretch is one teal bar, readable on white and on black."
     }
   },
   "phonepart:RefusedOf": {
@@ -20,7 +25,12 @@
       "by": "mn2",
       "on": "2026-12-31"
     },
-    "with": {}
+    "with": {},
+    "judged": {
+      "by": "judge-mn2",
+      "on": "2027-01-01",
+      "words": "Seen with two rows of an invented shop: the number, which field held a word nobody described, three times, and Try again beside Leave out. What is counted folds beside the count."
+    }
   },
   "phonepart:RunsOf": {
     "rethought": {
@@ -32,7 +42,12 @@
       "by": "mn2",
       "on": "2026-12-31"
     },
-    "with": {}
+    "with": {},
+    "judged": {
+      "by": "judge-mn2",
+      "on": "2027-01-01",
+      "words": "A reading says its kind, whether it was the first history, and seen, new and changed in one line, with the hour at the end. The pick of a state stands at the head of its rows now and no longer between two pieces."
+    }
   },
   "phonepart:StreamsOf": {
     "rethought": {
@@ -43,6 +58,11 @@
     "seen": {
       "by": "mn2",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-mn2",
+      "on": "2027-01-01",
+      "words": "Every kind of data with its bar over one shared pair of days at the foot; opening one shows its rhythm and how far it is complete. On the black piece and in a white one the same."
     }
   }
 }
