@@ -11,6 +11,7 @@ import '../../../kit/kit.dart' hide openPage;
 import '../../../widgets/primitives.dart' show isolated;
 import '../closed_office.dart' show listOfActs;
 import '../gov/gov_words.dart' show requestCalled;
+import '../parts/states.dart';
 import '../parts/who.dart';
 import 'ops_words.dart';
 
@@ -38,6 +39,9 @@ Need _need(BuildContext context, Object? asOf, _Told told) {
 /// Reads [row] of the list behind the number [key].
 Need needOf(BuildContext context, Strings strings, String key, Json row, Object? asOf) {
   String why(String name) => opsPhone(strings, 'why.$name');
+  // The state says what it is waiting for where no sentence of its own does.
+  String stands(StateOf of, Object? state, [String? why]) =>
+      [stateWord(strings, of, state), ?why].join('. ');
 
   switch (key.split('.').first) {
     case 'approvals':
@@ -57,7 +61,7 @@ Need needOf(BuildContext context, Strings strings, String key, Json row, Object?
         why:
             heldBy(strings, row) ??
             saidIn(strings, last?['why']) ??
-            (isProposed ? why('proposed') : null),
+            (isProposed ? why('proposed') : stands(StateOf.schedule, standsAs(row))),
         who: Somebody.from(row['who']),
         since: isProposed ? null : last?['at'],
         act: !listOfActs(row).contains('turn_on')
@@ -72,12 +76,17 @@ Need needOf(BuildContext context, Strings strings, String key, Json row, Object?
       final title = saidIn(strings, row['title']);
       return _need(context, asOf, (
         title: title == null ? opsSay(strings, 'list.closedLook') : isolated(title),
-        why: why(switch (key) {
-          'projects.to_decide' => 'decide',
-          'projects.late' => 'late',
-          'projects.stuck' => 'project',
-          _ => 'look',
-        }),
+        why: isLook
+            ? why('look')
+            : stands(
+                StateOf.project,
+                row['state'],
+                why(switch (key) {
+                  'projects.late' => 'late',
+                  'projects.stuck' => 'project',
+                  _ => 'decide',
+                }),
+              ),
         who: null,
         since: row['at'],
         act: isLook
@@ -93,12 +102,12 @@ Need needOf(BuildContext context, Strings strings, String key, Json row, Object?
         title: title == null ? opsSay(strings, 'list.closed') : isolated(title),
         why:
             inLanguage(strings, mapOf(row['why'])['text'], mapOf(row['why'])['text_ar']) ??
-            switch (key) {
+            stands(StateOf.order, row['stage'], switch (key) {
               'work.late' => why('late'),
               'work.failed_today' => why('failed'),
               'work.at_risk' => why('soon'),
               _ => null,
-            },
+            }),
         who: Somebody.from(row['who']),
         since: row['since'],
         act: switch (row['stage']) {

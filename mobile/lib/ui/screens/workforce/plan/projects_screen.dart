@@ -246,7 +246,13 @@ class _ProjectRow extends StatelessWidget {
       isQuiet: isOver,
       onTap: onTap,
       lines: [
-        together(strings, [_whose(strings, project), ?_due(context, project)]),
+        together(strings, [
+          _whose(strings, project),
+          ?_due(context, project),
+          // An open one says it with why it stands where it does; one that is over has no such reason.
+          if (isOver && const {'high', 'urgent'}.contains(project['priority']))
+            amidLine(strings('workforce.parts.priority.${project['priority']}')),
+        ]),
         if (_because(strings, project).take(2).toList() case final because when because.isNotEmpty)
           _inOne(strings, because),
       ],

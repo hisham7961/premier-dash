@@ -35,16 +35,17 @@ bool waitsFor(Json review, String reader) =>
 bool _isUsual(Json review) =>
     mapOf(review['kind'])['code'] == 'due' && mapOf(review['why'])['code'] == 'asked_by_its_risk';
 
+/// What kind of review it is and why it is due, in one.
+String reasonOfReview(Strings strings, Json one) => together(strings, [
+  saidIn(strings, one['kind']),
+  if (saidIn(strings, one['why']) case final why?) amidLine(why),
+]);
+
 /// The reason nearly all of these have, in words, for the one place where it is said for them.
 String? usualReason(Strings strings, List<Json> reviews) {
   final one = reviews.where(_isUsual).firstOrNull;
 
-  return one == null
-      ? null
-      : together(strings, [
-          saidIn(strings, one['kind']),
-          if (saidIn(strings, one['why']) case final why?) amidLine(why),
-        ]);
+  return one == null ? null : reasonOfReview(strings, one);
 }
 
 /// A line of a review: which work, who made it and with whom it lies, and its day. Under it only what is out of the
