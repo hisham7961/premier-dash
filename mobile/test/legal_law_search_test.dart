@@ -352,6 +352,25 @@ void main() {
     expect(screen.says('Read in 0 versions'), isFalse);
   });
 
+  testWidgets('a source nobody has taken up still names a change that waits to be read', (
+    tester,
+  ) async {
+    final row = changeRow();
+    final screen = await _open(
+      tester,
+      _one,
+      more: {
+        '/legal/sources/41': _source({'undecided_changes': 1}),
+        '/legal/changes': {
+          'data': [row],
+          'meta': {'total': 1, 'last_page': 1},
+        },
+      },
+    );
+
+    expect(screen.lines, contains('Changes found in it'));
+  });
+
   testWidgets('the words open on a page that says they are only observed, and that they are cut', (
     tester,
   ) async {
