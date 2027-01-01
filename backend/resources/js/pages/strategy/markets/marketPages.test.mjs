@@ -326,6 +326,20 @@ test('an earlier version that does not come leaves the way to the newest', async
     page.close();
 });
 
+test('while an earlier version is read the paper still says how it stands, who decided it and why, and what other numbers come to', async () => {
+    const paper = fixture('market-entries-one').data;
+    const ready = { ...paper, holds_back: paper.holds_back.filter((one) => !one.is_in_the_way), state: { value: 'ready', label: { text: 'Ready', text_ar: 'جاهزة' } }, decided_by: 'Sara', decided_at: '2026-12-01T08:00:00Z', decided_because: 'The banks have answered.' };
+    for (const past of [null, () => refused(500, 'server_error', 'It went wrong.')]) {
+        const page = await open('expansion/1?version=1', { answers: { '/market-entries/1': { data: ready }, 'POST /market-entries/trial': fixture('market-entries-trial'), ...(past ? { '/market-entries/1/versions/1': past } : {}) } });
+        for (const words of ['Ready', 'Sara', 'The banks have answered.', 'Back to draft']) assert.ok(page.text().includes(words), `${words} in ${page.text()}`);
+        assert.ok(!page.text().includes('Has to be settled first'));
+        await page.click('Try other numbers');
+        await page.click('Work it out');
+        assert.ok(page.text().includes('Only tried, and not kept.'), page.text());
+        page.close();
+    }
+});
+
 test('a market that is not followed takes a figure too, and keeps why it was named beside why it was set aside', async () => {
     const page = await open('markets/3', { answers: { '/markets/3': changed('markets-one', (its) => { Object.assign(its.data, { state: { value: 'set_aside', label: { text: 'Set aside', text_ar: 'Set aside' } }, decided_by: 'Sara', decided_at: '2026-12-01T08:00:00Z', decided_because: 'Too far.' }); }) } });
     assert.ok(buttonsOf(page).includes('Add what is known'), buttonsOf(page).join(', '));

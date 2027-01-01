@@ -89,7 +89,7 @@ const cost = computed(() => [
             <h3>{{ word('rests') }}</h3><p class="note">{{ word('restsNote') }}</p>
             <ul><li v-for="one in resting" :key="one.id"><StandMark :code="one.stand" /><span><OpenableLink :to="one.to"><bdi>{{ one.name }}</bdi></OpenableLink><small>{{ isolateFigures(one.says) }}</small></span></li></ul>
           </section>
-          <NothingYet v-if="lanes.length === 0" :text="t('strategy.parts.region.narrowed')" />
+          <NothingYet v-if="lanes.length === 0" :text="t('strategy.parts.region.narrowed')"><UiButton v-if="filters.stands !== '' && !picked" size="sm" @click="set({ stands: '' })">{{ t('strategy.parts.chart.showAll') }}</UiButton></NothingYet>
         </CenterRegion>
       </template>
     </ResourceState>
