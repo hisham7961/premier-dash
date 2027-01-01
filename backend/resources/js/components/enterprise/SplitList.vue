@@ -1,5 +1,6 @@
 <script setup>
 /* The names of what wants a hand, one of them in hand: the arrows go along it as along any choice of one. */
+import DaysAway from '../legal/DaysAway.vue';
 import StatusChip from '../StatusChip.vue';
 import Tile from '../layout/Tile.vue';
 import { isolateFigures } from '../figureText.js';
@@ -13,6 +14,8 @@ const props = defineProps({
     now: { type: Object, required: true },
     name: { type: String, required: true },
     state: { type: String, default: null },
+    /** The column of the day it began: how long ago that is stands under the name. */
+    since: { type: String, default: null },
     grips: { type: Object, default: () => ({}) },
 });
 const chosen = defineModel({ type: String, required: true });
@@ -34,7 +37,7 @@ function along(event) {
     <p class="list__says">{{ words(now.says) }}</p>
     <div class="list" role="radiogroup" :aria-label="words(now.title)" @keydown="along">
       <button v-for="one in now.rows" :key="one.key" type="button" role="radio" class="list__one" :data-key="one.key" :aria-checked="one.key === chosen ? 'true' : 'false'" :tabindex="one.key === chosen ? 0 : -1" @click="chosen = one.key">
-        <span class="list__name" :dir="runs(words(one.cells[name]), locale)">{{ words(one.cells[name]) }}</span>
+        <span class="list__name" :dir="runs(words(one.cells[name]), locale)">{{ words(one.cells[name]) }}<DaysAway v-if="since && one.cells[since]" :on="one.cells[since]" class="list__since" /></span>
         <StatusChip v-if="one.cells[state]" class="list__state" :tone="chipOf(one.cells[state].tone)" :label="words(one.cells[state])" />
       </button>
     </div>
@@ -50,5 +53,7 @@ function along(event) {
 .list__one[aria-checked='true'] .list__name { font-weight: var(--weight-name); }
 .list__one[aria-checked='true'] :deep(.list__state), .list__one[aria-checked='true'] :deep(.list__state *) { color: inherit; }
 .list__name { min-width: 0; line-height: var(--leading-body); overflow-wrap: anywhere; }
+.list__one .list__since { display: block; color: var(--text-3); font-size: var(--type-0); font-weight: var(--weight-text); }
+.list__one[aria-checked='true'] .list__since { color: inherit; }
 .list__state { flex: none; }
 </style>
