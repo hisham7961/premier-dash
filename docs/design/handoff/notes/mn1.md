@@ -111,5 +111,5 @@
 KEPT: SupplyRulesScreen, enterprise/tech/PlansScreen, enterprise/tech/PlanScreen.
 
 **Judged (1 January 2027):** the thirteen pages of improvements, missing money, price rules, what the company hangs on, plans, procedures, experiments, themes and processes, with their parts; they pass. Mended by the judge: `span()` says what is longer than two hours and no whole number of them as "11 hours 40 minutes"; `SpanLead` (`keep_parts.dart`) keeps a length on one line with large letters; `ForAndAgainst` is one lane as wide as its block; the words of a step keep clear of the turn of the road (`way_agreed.dart`); the month of a missing sum is said by its name.
-- Words are still wanted for `WhatItSays`, `SpanAxis`, `DaysOfTrial`, `ops/WhatPasses`, `ThoughtTold`, `DaysAsked` and `MatchTile`; the last two and `WhatItSays` have no judge either. `connect/WhatPasses` is on the page of an account, which is of another piece.
+- Words are still wanted for `WhatItSays`, `SpanAxis`, `DaysOfTrial`, `ops/WhatPasses`, `ThoughtTold`, `DaysAsked` and `MatchTile`; the last two have no judge either. `connect/WhatPasses` is on the page of an account, which is of another piece.
 - **Expect in a proof:** "what comes next" of something settled, let go or dropped is "What came of it".
