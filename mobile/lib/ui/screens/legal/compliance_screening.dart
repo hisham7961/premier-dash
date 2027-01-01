@@ -30,6 +30,9 @@ class ScreeningPanel extends StatelessWidget {
   final ComplianceDesk desk;
 
   /// How alike two spellings are, sent as a share of one and read as a per cent.
+  /// So many of the pairs that wait are drawn by how alike they are; of the others it is said in words.
+  static const _drawn = 4;
+
   static String _alike(Object? share) {
     final part = Decimal.tryParse(share);
     if (part == null) return '—';
@@ -109,6 +112,7 @@ class ScreeningPanel extends StatelessWidget {
       (run) => run['list'] == null ? null : listNamed(run['list']),
     );
     final lists = rowsOf(meta['lists']);
+    final counted = listed > 0 ? strings.plural('legal.compliance.screening.listed', listed) : null;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -128,7 +132,9 @@ class ScreeningPanel extends StatelessWidget {
                 SmallWords([
                   position.refusalText(strings.isArabic, strings.or, strings('metric.unavailable')),
                 ]),
-              for (final (run, match) in waiting.take(4)) _pair(context, run, match),
+              for (final (run, match) in waiting.take(_drawn)) _pair(context, run, match),
+              // Whom an older comparison than these confirmed has no row here, and is counted all the same.
+              if (counted != null && marked.isEmpty) SmallWords([counted]),
               if (first == null && runs.isEmpty) ?compares,
             ],
             foot: strings('legal.compliance.screening.neverClear'),
@@ -151,13 +157,19 @@ class ScreeningPanel extends StatelessWidget {
         if (waiting.length > 1)
           RowPanel(
             children: [
-              for (final (run, match) in waiting.skip(1))
+              for (final (at, (run, match)) in waiting.indexed.skip(1))
                 EntryRow(
                   name: isolated('${run['subject_label']}'),
                   about: [
                     // One person can be both an owner and a director, and is decided about as each.
                     wordFor(strings, words['subject_kinds'], run['subject_kind']),
                     _onList(strings, match),
+                    // How alike the first few are is drawn above.
+                    if (at >= _drawn)
+                      strings('legal.compliance.countOf', {
+                        'what': strings('legal.compliance.screening.likeness'),
+                        'n': _alike(match['likeness']),
+                      }),
                     if (sameList == null) listNamed(run['list']),
                     ...lastTime(match),
                   ].join('\n'),
@@ -166,14 +178,7 @@ class ScreeningPanel extends StatelessWidget {
             ],
           ),
         if (decisions.isNotEmpty)
-          DecidedLikenesses(
-            desk,
-            decisions,
-            words,
-            counted: listed > 0 && marked.isNotEmpty
-                ? strings.plural('legal.compliance.screening.listed', listed)
-                : null,
-          ),
+          DecidedLikenesses(desk, decisions, words, counted: marked.isEmpty ? null : counted),
         RowPanel(
           title: strings('legal.compliance.screening.history'),
           about: [

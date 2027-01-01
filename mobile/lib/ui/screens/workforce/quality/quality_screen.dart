@@ -258,7 +258,12 @@ class _Yours extends StatelessWidget {
                         together(strings, [
                           '${qualitySay(strings, 'review.madeBy')} '
                               '${bareName(strings, first['made_by'])}',
-                          if (saidIn(strings, first['why']) case final why?) amidLine(why),
+                          amidLine(reasonOfReview(strings, first)),
+                          amidLine(
+                            qualitySay(strings, 'review.askedAt', {
+                              'when': momentInRow(context, first['asked_at']),
+                            }),
+                          ),
                         ]),
                         style: context.type.bodySmall,
                       ),
@@ -272,8 +277,10 @@ class _Yours extends StatelessWidget {
             for (final one in own.skip(1).take(2))
               EntryRow(
                 name: titleOfReview(strings, one),
-                about:
-                    '${qualitySay(strings, 'review.madeBy')} ${bareName(strings, one['made_by'])}',
+                about: together(strings, [
+                  '${qualitySay(strings, 'review.madeBy')} ${bareName(strings, one['made_by'])}',
+                  amidLine(reasonOfReview(strings, one)),
+                ]),
                 figureText: dayInRow(context, one['asked_at']),
                 goesOn: true,
                 onTap: tap(one['to'] as String?),
@@ -338,7 +345,11 @@ class _WithOthers extends StatelessWidget {
 
     return RowPanel(
       title: _t(context, 'next'),
-      about: _t(context, 'oldestFirst'),
+      about: [
+        _t(context, 'oldestFirst'),
+        // A row says its reason only where it is not the usual one.
+        ?usualReason(strings, others.take(_few).toList()),
+      ].join(' '),
       foot: more <= 0
           ? null
           : switch (tap('/workforce/quality/reviews?state=waiting')) {

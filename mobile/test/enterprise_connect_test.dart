@@ -721,6 +721,65 @@ void main() {
     expect(connects.says('Let it go on'), isFalse);
   });
 
+  testWidgets('a stop for everybody that ends on a day still says who can lift it before', (
+    tester,
+  ) async {
+    final screen = await openEnterprise(
+      tester,
+      page: (auth, filters) => StopsScreen(auth: auth, filters: filters),
+      permissions: const ['enterprise.view'],
+      answers: _answers(
+        over: {
+          '$_at/reading-stops': {
+            ..._copy(_told['reading-stops']),
+            'data': <Object>[],
+            'everywhere': [
+              {
+                'scope': {'code': 'provider', 'en': 'One provider', 'ar': 'مزود واحد'},
+                'provider': 'shape_shop',
+                'since': '2026-12-23T12:02:00Z',
+                'until': '2027-02-23T12:02:00Z',
+              },
+            ],
+          },
+        },
+      ),
+    );
+    expect(screen.says('23 Feb 2027'), isTrue);
+    expect(screen.says('Whoever administers the platform lets it go on'), isTrue);
+    expect(screen.says('Until somebody lets it go on'), isFalse);
+  });
+
+  testWidgets('days that are missing are named to a reader who can ask for none of them', (
+    tester,
+  ) async {
+    final streams = _copy(_told['sources/12/streams']);
+    final one = (streams['data'] as List).first as Map<String, dynamic>;
+    one['may'] = <Object>[];
+    // Read from the beginning: there is no first day, and nothing is drawn.
+    (one['coverage'] as Map<String, dynamic>).addAll({
+      'state': {'code': 'holes', 'en': 'Days are missing', 'ar': 'تنقصه أيام'},
+      'from': null,
+      'to': '2026-12-27T21:00:00Z',
+      'to_there': null,
+      'holes': [
+        {
+          'from': '2026-11-02T21:00:00Z',
+          'to': '2026-11-05T21:00:00Z',
+          'first_day': '2026-11-03',
+          'last_day': '2026-11-05',
+        },
+      ],
+    });
+    final screen = await openEnterprise(
+      tester,
+      page: (auth, filters) => SourceScreen(12, auth: auth, filters: filters),
+      permissions: const ['enterprise.view'],
+      answers: _answers(over: {'$_at/sources/12/streams': streams}),
+    );
+    expect(screen.lines.where((line) => line.startsWith('Missing')), isNotEmpty);
+  });
+
   test('a whole number is sent as one, and anything else as it was typed', () {
     expect(
       [
@@ -729,5 +788,27 @@ void main() {
       ],
       [null, null, null, 365, 365, '365.5', '1e'],
     );
+  });
+
+  testWidgets('a source that is held back says why where what is read could not be asked for', (
+    tester,
+  ) async {
+    final told = _copy(_told['sources/12']);
+    (told['data'] as Map<String, dynamic>).addAll({
+      'account': null,
+      'held_back_why': 'Its currency is not known.',
+      'held_back_why_ar': 'عملته غير معروفة.',
+    });
+    await openEnterprise(
+      tester,
+      page: (auth, filters) => SourceScreen(12, auth: auth, filters: filters),
+      permissions: _all,
+      size: const Size(390, 5000),
+      answers: _answers(over: {'$_at/sources/12/streams': 500, '$_at/sources/12': told}),
+    );
+    final said = _words(tester);
+    expect(said, contains('Its currency is not known.'));
+    expect(said, contains('Not read now'));
+    expect(said, contains('Try again'));
   });
 }

@@ -531,6 +531,24 @@ void main() {
     expect(tester.widget<Text>(find.text(who)).textDirection, TextDirection.rtl);
   });
 
+  testWidgets('Arabic words before a long Latin name begin where the page begins', (tester) async {
+    const name = 'Do we begin in Oman with one distributor, and with which six articles?';
+    final row = find.byType(NameText);
+    Future<Text> shown(String words, String locale) async {
+      await tester.show(host(NameText(words), locale: locale));
+
+      return tester.widget<Text>(find.descendant(of: row, matching: find.byType(Text)));
+    }
+
+    final said = await shown('قرار ينتظر جوابك: $name', 'ar');
+    expect(said.textDirection, TextDirection.rtl);
+    expect(said.data, 'قرار ينتظر جوابك: \u2066$name\u2069');
+
+    // A name alone keeps its own way and its own letters.
+    final alone = await shown(name, 'ar');
+    expect((alone.textDirection, alone.data), (TextDirection.ltr, name));
+  });
+
   testWidgets('a head is as high as its letters need', (tester) async {
     Future<double> at(double scale) async {
       await tester.pumpWidget(

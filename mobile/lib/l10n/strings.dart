@@ -18849,7 +18849,7 @@ const Map<String, String> _ar = {
   'legal.letter.deadline.title': 'موعد الرد',
   'legal.letter.deadline.by': 'يُرد عليها قبل نهاية يوم {date}',
   'legal.letter.deadline.was': 'كان يجب الرد عليها قبل نهاية يوم {date}.',
-  'legal.letter.deadline.zone': 'ينتهي اليوم بتوقيت {zone}.',
+  'legal.letter.deadline.zone': 'ينتهي يوم الموعد بتوقيت {zone}.',
   'legal.letter.deadline.counted': 'حُسب على أنه {period} {from}.',
   'legal.letter.deadline.countedFrom': 'حُسب على أنه {period} {from}، {date}.',
   'legal.letter.deadline.unsure':

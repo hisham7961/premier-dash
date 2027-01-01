@@ -386,6 +386,11 @@
     "seen": {
       "by": "mc0",
       "on": "2027-01-01"
+    },
+    "judged": {
+      "by": "judge-mc0",
+      "on": "2027-01-01",
+      "words": "Three kinds of rule, each with what it takes in, and one field that carries the name of the kind chosen: typed for the SKU and the name, picked for the category, as Nutrition / Supplements (Primary). Empty, it says at the field that something is needed; a server that does not answer is told under it and the choice stays. At 360 with large letters and on the tablet nothing is cut."
     }
   },
   "phone:screens/BrandsScreen": {
@@ -533,6 +538,11 @@
     "seen": {
       "by": "mc0",
       "on": "2027-01-01"
+    },
+    "judged": {
+      "by": "judge-mc0",
+      "on": "2027-01-01",
+      "words": "Opened under Gulf Medical Supplies, whose name stands below the title; when its products join is said over Save. The list of categories names their one Odoo account once at its head, or each its own where there are two. What goes out is the number with the account, which the server asks for; the words the app sent before were always refused."
     }
   },
   "phonesheet:BrandsScreen._create": {

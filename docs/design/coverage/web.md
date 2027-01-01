@@ -11,7 +11,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | Forms in a page | 56 | 20 | 36 | 4 |
 | Filters and searches | 141 | 2 | 90 | 0 |
 | Side panels | 38 | 0 | 32 | 0 |
-| Steps and wizards | 37 | 0 | 19 | 0 |
+| Steps and wizards | 38 | 0 | 20 | 0 |
 | Outside pages | 23 | 0 | 23 | 20 |
 | Pages of an error | 1 | 0 | 1 | 1 |
 | Files made by an act | 35 | 0 | 35 | 11 |
@@ -20,10 +20,10 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | Phone screens | 0 | 455 | 455 | 3 |
 | Phone sheets | 0 | 257 | 132 | 0 |
 | Phone pickers | 0 | 11 | 6 | 0 |
-| Parts | 1736 | 1570 | 2160 | 5 |
+| Parts | 1737 | 1569 | 2160 | 5 |
 | Tables | 33 | 0 | 21 | 0 |
 | Drawings | 13 | 10 | 21 | 0 |
-| All | 3518 | 2357 | 3960 | 53 |
+| All | 3520 | 2356 | 3961 | 53 |
 
 18 that the release before had and this one has not.
 
@@ -40,12 +40,12 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | Supply (`supply`) | 10 | 10 | 2 | 18 |
 | AI assistant and notices (`assistant`) | 12 | 11 | 16 | 24 |
 | Legal: audit and closing (`closing`) | 42 | 23 | 83 | 72 |
-| Legal and compliance (`legal`) | 579 | 269 | 900 | 852 |
+| Legal and compliance (`legal`) | 579 | 269 | 899 | 851 |
 | Strategy (`strategy`) | 77 | 137 | 379 | 489 |
 | AI workforce and virtual office (`workforce`) | 72 | 108 | 313 | 314 |
-| Enterprise center (V7) (`enterprise`) | 229 | 74 | 292 | 288 |
+| Enterprise center (V7) (`enterprise`) | 230 | 74 | 292 | 289 |
 | Settings and administration (`settings`) | 79 | 38 | 65 | 56 |
-| Between the centers (`shared`) | 461 | 4 | 1005 | 1471 |
+| Between the centers (`shared`) | 461 | 4 | 1006 | 1472 |
 
 ## Entrance (34 lines, 4 surfaces within them)
 
@@ -976,7 +976,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | r···j | `web:workforce.models` | T3 Register | `/workforce/models` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | r··kj | `web:workforce` | T14 Virtual office | `/workforce`, not reached: it led to workforce.office | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 
-## Enterprise center (V7) (114 lines, 213 surfaces within them)
+## Enterprise center (V7) (115 lines, 213 surfaces within them)
 
 | | Surface | Kind | Where | States |
 |---|---|---|---|---|
@@ -1195,6 +1195,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | rs··j | `steps:WhatItAsks` | steps | components/enterprise/connect/WhatItAsks.vue, on 2 pages |  |
 | rs··j | `steps:RoadOfSteps` | steps | components/enterprise/keep/RoadOfSteps.vue, on 3 pages, not reached: no press led to it |  |
 | rs··j | `steps:StepsAgainst` | steps | components/enterprise/keep/StepsAgainst.vue, on 4 pages, not reached: no press led to it |  |
+| ····· | `steps:IdeasOpening` | steps | components/enterprise/opening/IdeasOpening.vue, on 9 pages, not reached: its page has more to press than one visit presses |  |
 | rs··j | `steps:PromiseDrawing` | steps | components/enterprise/terms/PromiseDrawing.vue, on 2 pages, not reached: no press led to it |  |
 | rs··j | `form:FormAndEffect` | form | components/layout/FormAndEffect.vue, on 4 pages, not reached: no press led to it |  |
 | rs··j | `panel:FormAndEffect` | panel | components/layout/FormAndEffect.vue, on 4 pages, not reached: no press led to it |  |

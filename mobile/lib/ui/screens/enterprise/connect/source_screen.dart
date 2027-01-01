@@ -111,6 +111,7 @@ class _SourceState extends State<_Source> {
         rows: 6,
         panel: true,
         load: _streams,
+        over: _held,
         builder: (context, now) => Gripping.isFor(context)
             ? Gripping(
                 above: (grip) => _lead(context, now, grip),
@@ -241,8 +242,7 @@ class _SourceState extends State<_Source> {
                     : isolated(formats.dateTime(at.first.toUtc().toIso8601String())),
                 style: FigureSize.head.words(context),
               ),
-            if (held != null) Text('${_t('account.heldBack')}: $held'),
-            if (_it['account'] == null) Text(_t('source.subtitle'), style: context.type.bodySmall),
+            ..._ofTheSource(context),
             if (isByHand && widget.files != null)
               Align(
                 alignment: AlignmentDirectional.centerStart,
@@ -252,6 +252,30 @@ class _SourceState extends State<_Source> {
                 ),
               ),
           ],
+        ),
+      ),
+    );
+  }
+
+  /// What is known of it without asking what is read.
+  List<Widget> _ofTheSource(BuildContext context) => [
+    if (wordOf(Strings.of(context), _it, 'held_back_why') case final held?)
+      Text('${_t('account.heldBack')}: $held'),
+    if (_it['account'] == null) Text(_t('source.subtitle'), style: context.type.bodySmall),
+  ];
+
+  /// The same where what is read could not be asked for.
+  Widget _held(BuildContext context) {
+    final isHeld = wordOf(Strings.of(context), _it, 'held_back_why') != null;
+    if (!isHeld && _it['account'] != null) return const SizedBox.shrink();
+
+    return Tile(
+      block: isHeld ? (hues) => hues.amber : null,
+      child: Builder(
+        builder: (context) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: Space.two,
+          children: [if (isHeld) Headline(_t('source.notNow')), ..._ofTheSource(context)],
         ),
       ),
     );
