@@ -52,16 +52,26 @@ class BrandsScreen extends StatefulWidget {
 class _BrandsScreenState extends State<BrandsScreen> {
   final _page = GlobalKey<SectionedPageState>();
 
-  /// Null until it is known: the act at the foot waits for it, since without one brand it stands on the page itself.
-  bool? _isBare;
+  /// Whether a new brand is begun at the foot. It waits for the list, since without one brand the act stands on the page itself.
+  bool _adds = false;
 
   bool get _canManage => widget.auth.user?.can('products.manage_brands') ?? false;
 
   Future<BrandBook> _load() async {
-    final book = await widget.auth.brands.list();
-    if (mounted && _isBare != book.brands.isEmpty) setState(() => _isBare = book.brands.isEmpty);
+    try {
+      final book = await widget.auth.brands.list();
+      _letAdd(book.brands.isNotEmpty);
 
-    return book;
+      return book;
+    } on ApiException catch (error) {
+      // A list that cannot be read now keeps nobody from adding to it. Whom it is refused to, adds nothing either.
+      _letAdd(!error.isForbidden);
+      rethrow;
+    }
+  }
+
+  void _letAdd(bool adds) {
+    if (mounted && _adds != adds) setState(() => _adds = adds);
   }
 
   @override
@@ -71,7 +81,7 @@ class _BrandsScreenState extends State<BrandsScreen> {
     return Scaffold(
       extendBody: true,
       appBar: HeadBar(title: ScreenTitle(strings('brands.title'))),
-      bottomNavigationBar: _canManage && _isBare == false
+      bottomNavigationBar: _canManage && _adds
           ? ThumbBar([Doing(strings('brands.new'), Signs.add, _create)], isMain: true)
           : null,
       body: Builder(

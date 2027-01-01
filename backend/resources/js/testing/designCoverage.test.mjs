@@ -14,7 +14,7 @@ import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { keepFound, needs, repeated, takeIn, together } from '../../../../docs/design/coverage.mjs';
 import { closes, keysIn, phone, phoneNames } from '../../../../docs/design/surfaces.mjs';
-import { comparedAll, explainedHere, tonguesIn, written } from '../../../../tools/screens/compare.mjs';
+import { comparedAll, explainedHere, sentencesOf, tonguesIn, written } from '../../../../tools/screens/compare.mjs';
 import { looks, parts, telephones } from '../../../../tools/screens/proof/parts.mjs';
 import { compared, explained, flat, lost } from '../../../../tools/screens/tour/compared.mjs';
 import { fileName, filesOf, keep, keptBefore } from '../../../../tools/screens/tour/kept.mjs';
@@ -110,6 +110,17 @@ test('a reason that names a part of the page holds for what stood under that hea
     const { open, told } = explainedHere(found, 'explorer', [{ page: '^explorer$', under: '^Figures \\d+/12$', what: '^"[^"]+"', why: 'every figure stands in its group, one group open at a time' }]);
     assert.deepEqual([open.gone.map(({ what }) => what), open.changed], [['"Run" (button)', '"Save" (button)'], []]);
     assert.deepEqual(told.map(({ found: kind, what }) => `${kind} ${what}`), ['gone "Revenue" (button)', 'changed "Orders" is "Orders placed" now']);
+});
+
+test('two sentences of one line may stand apart, a heading and what is under it, and each is still looked for', () => {
+    const word = (n) => ({ kind: 'word', part: 'page', in: '', n });
+    const was = page({ things: [word('No file covers this period. Whether one is required is for an approved rule to say.')], presses: [], asks: [] });
+    const now = (...lines) => comparedAll([was], [page({ things: lines.map(word), presses: [], asks: [] })])[0];
+    const apart = now('No file covers this period', 'Transfer pricing files', 'Whether one is required is for an approved rule to say.');
+    assert.deepEqual([apart.whole, apart.told.map(({ found, what }) => [found, what.slice(0, 11)])], [true, [['gone', 'No file cov']]], 'and it is told, so that nobody takes it for the same line');
+    assert.deepEqual(now('No file covers this period', 'Transfer pricing files').gone.length, 1, 'the second went');
+    assert.deepEqual(now('Whether one is required is for an approved rule to say.').gone.length, 1, 'the first went');
+    assert.deepEqual(sentencesOf('Not known. It was not read on 1 May.'), [], 'two words are in many a line, and are not looked for by themselves');
 });
 
 test('what a page asks for, and what it would send, is compared as well', () => {

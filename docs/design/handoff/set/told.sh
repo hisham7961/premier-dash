@@ -2,14 +2,15 @@
 # told.sh RUN… [PART…]   fetches what proofs of these runs said (whole.md, faults.md, clothes.md, what each page said), without their pictures:
 #                a few megabytes a run; with PARTs (legal-00f41e49) those alone. It lies where away.sh puts it. `away.sh --run RUN` brings the pictures as well (some 30 MB a page).
 #                What came of the first window alone (proof.sh over pages of the app) lies in tmp/design/words instead: still.mjs, writes.mjs and left.py read it with --words.
+# AT=FOLDER told.sh RUN…  lays them into a folder of their own, where nothing of another run lies: AWAY=FOLDER still.mjs … reads it there.
 # told.sh --before RUN…  lays down only what these runs took down of the release before, whatever was fetched since.
 set -uo pipefail
-R=repos/hisham7961/premier-dash; T=/tmp/premier-v4/tmp/design/away; W=/tmp/premier-v4/tmp/design/words
+R=repos/hisham7961/premier-dash; T=${AT:-/tmp/premier-v4/tmp/design/away}; W=${AT:-/tmp/premier-v4/tmp/design/words}
 only=; [ "${1:-}" = --before ] && { only=yes; shift; }
 parts=$(printf '%s\n' "$@" | grep -vE '^[0-9]+$' | paste -sd'|'); runs=$(printf '%s\n' "$@" | grep -E '^[0-9]+$')
 for run in $runs; do
   opened=$(gh api $R/actions/runs/$run --jq '[.head_sha[0:9],.created_at]|join(" opened from ")')
-  gh api "$R/actions/runs/$run/artifacts?per_page=100" --jq '.artifacts[]|select(.name|test("^(told|words)-"))|select(.expired|not)|[.id,.name]|@tsv' | while IFS=$'\t' read -r id name; do
+  for at in 1 2 3 4; do gh api "$R/actions/runs/$run/artifacts?per_page=100&page=$at" --jq '.artifacts[]|select(.name|test("^(told|words)-"))|select(.expired|not)|[.id,.name]|@tsv' ; done | while IFS=$'\t' read -r id name; do
     [[ -z $parts || $name =~ ($parts)$ ]] || continue
     case $name in words-*) A=$W;; *) A=$T;; esac; mkdir -p $A
     key=${name#*-}; z=$A/tmp-$name.zip; d=$A/tmp-$name; gh api "$R/actions/artifacts/$id/zip" > "$z" || { echo "NOT FETCHED $name"; continue; }
