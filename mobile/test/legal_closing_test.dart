@@ -308,6 +308,19 @@ void main() {
       expect(page.reads(['Answered', '2']), isTrue, reason: '${page.lines}');
       expect(page.reads(['No longer needed', '1']), isTrue, reason: '${page.lines}');
       expect(page.says('Paper 53'), isFalse);
+
+      // With nothing waited for, each of them stands there itself.
+      final over = await _period(
+        tester,
+        wholePeriod(
+          november,
+          readiness: {
+            'missing_data': [settled(51, 'answered'), settled(53, 'withdrawn')],
+          },
+        ),
+      );
+      expect(over.says('Paper 51'), isTrue, reason: '${over.lines}');
+      expect(over.says('Paper 53'), isTrue, reason: '${over.lines}');
     });
 
     testWidgets('a colleague is asked by name, and nobody else for the same thing', (tester) async {
