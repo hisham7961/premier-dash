@@ -374,7 +374,9 @@ void main() {
     expect(sideOf('Estimated'), TextAlign.end);
   });
 
-  testWidgets('Arabic figures of a list keep their column over words of any length', (tester) async {
+  testWidgets('Arabic figures of a list keep their column over words of any length', (
+    tester,
+  ) async {
     await tester.show(
       host(
         locale: 'ar',
