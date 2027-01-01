@@ -24,6 +24,7 @@ import '../../../widgets/states.dart';
 import '../../legal/act_sheet.dart' show FormAsk, formatsOf;
 import '../../legal/compliance_pieces.dart';
 import '../../strategy/parts/listing.dart' show CenterList;
+import '../enterprise_links.dart';
 import '../enterprise_page.dart';
 import '../stretches.dart';
 import '../ties/money_parts.dart' show amountSaid, titleIn;
@@ -84,8 +85,17 @@ class _AccountsScreenState extends State<AccountsScreen> {
     final may = mapOf(told['may'])['decide'] == true;
     String t(String key, [Map<String, Object?>? args]) => accountSay(strings, key, args);
     if (accounts.isEmpty) {
-      return Tile(
-        child: Blank(title: t('none'), sign: Signs.inbox),
+      final files = enterpriseLink(
+        context,
+        '/enterprise/integrations/files',
+        auth: widget.auth,
+        filters: widget.filters,
+      );
+
+      return LeadWords(
+        t('none'),
+        name: t('free'),
+        act: files == null ? null : Act(t('bring'), kind: ActKind.main, onPressed: files),
       );
     }
     final first = _only == null ? _rows.firstOrNull : null;
