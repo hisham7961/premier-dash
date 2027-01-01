@@ -262,6 +262,27 @@ void main() {
       expect(page.lines.where((line) => line.startsWith('0.000')), isEmpty);
     });
 
+    testWidgets('a reason that holds for some of the figures names them', (tester) async {
+      const why = 'Missing USD exchange rate on 2026-10-04.';
+      final noRate = unavailable('missing_exchange_rate', why);
+      final page = await open(
+        tester,
+        _position(
+          figures: {
+            'taxable_base': noRate,
+            'sales_base': noRate,
+            'base_at_a_decided_rate': unavailable('no_base', 'The base is not read yet.'),
+          },
+        ),
+      );
+
+      expect(page.says('Taxable base and Sales in the period: $why'), isTrue);
+      expect(page.says(': The base is not read yet.'), isTrue);
+      // What the estimate rests on stands by its name: the figure itself is in another piece.
+      expect(page.says('Estimated tax: Each sale at the rate its rule approved'), isTrue);
+      expect(page.says('Estimate less record: No rate was settled on 1'), isTrue);
+    });
+
     testWidgets('every rate in force is named, whether or not it answered', (tester) async {
       final page = await open(tester, _position());
 

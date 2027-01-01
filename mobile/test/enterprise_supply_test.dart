@@ -119,6 +119,36 @@ void main() {
     });
   });
 
+  testWidgets('the weights say what they come to while they are typed', (tester) async {
+    final screen = await openEnterprise(
+      tester,
+      page: (auth, filters) => SupplyRulesScreen(auth: auth, filters: filters),
+      permissions: [..._reading, 'enterprise.keep_terms'],
+      answers: {
+        _at: {
+          'data': <Object>[],
+          'meta': {..._meta(), 'stores': <Object>[]},
+        },
+        _stock: _agrees,
+        'POST $_at': {'data': <String, Object>{}},
+      },
+    );
+
+    await screen.tap('Weigh the score');
+    expect(screen.says('Together 50% of 100%'), isTrue);
+    await screen.enter('Quality', '62.5');
+    expect(screen.says('Together 87.5% of 100%'), isTrue);
+    await screen.enter('Price', '37.5');
+    expect(screen.says('Together 100% of 100%'), isTrue);
+    await screen.enter('Why', 'What arrives whole matters most');
+    await screen.send('Propose');
+    expect(screen.asked.lastWhere((one) => one.method == 'POST').body, {
+      'kind': 'score',
+      'weights': {'quality': '62.5', 'price': '37.5'},
+      'why': 'What arrives whole matters most',
+    });
+  });
+
   testWidgets('a count that differs is looked at with both numbers as they were read', (
     tester,
   ) async {

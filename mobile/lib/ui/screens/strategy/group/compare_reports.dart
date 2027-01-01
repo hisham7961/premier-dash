@@ -112,7 +112,7 @@ class AddedUp extends StatelessWidget {
             [
               for (final row in rowsOf(one['totals']))
                 for (final part in const ['all', ..._parts])
-                  (_said(strings, row['what']) ?? '', Metric.from(row[part])),
+                  (_figureOf(context, row, part), Metric.from(row[part])),
             ],
             strings,
             basis: true,
@@ -137,6 +137,18 @@ class AddedUp extends StatelessWidget {
         if (open != null) EntryRow(name: told(context, 'reports.open'), goesOn: true, onTap: open),
       ],
     );
+  }
+
+  /// A figure by its line, and by its part where the parts of the line are not all alike.
+  static String _figureOf(BuildContext context, Json row, String part) {
+    final line = _said(Strings.of(context), row['what']) ?? '';
+    final all = [
+      for (final part in const ['all', ..._parts])
+        if (row[part] != null) Metric.from(row[part]),
+    ];
+    final isAlike = all.every((one) => !one.isAvailable) || all.every((one) => one.isEstimate);
+
+    return part == 'all' || isAlike ? line : '$line (${told(context, 'reports.$part')})';
   }
 
   static int? _places(Json one) =>

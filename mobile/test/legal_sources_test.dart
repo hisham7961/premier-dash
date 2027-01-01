@@ -1379,6 +1379,26 @@ void main() {
       isTrue,
     );
 
+    // An amount that is missing among others is named with its reason.
+    final tax = (figure['taxes']! as List).first as Map<String, dynamic>;
+    final rule = (figure['rules']! as List).first as Map<String, dynamic>;
+    final lacks = unavailable('missing_exchange_rate', 'One sale has no exchange rate.');
+    final gap = await asked({
+      ...figure,
+      'taxes': [
+        {...tax, 'then': lacks, 'difference': lacks},
+      ],
+      'rules': [
+        {...rule, 'difference': lacks},
+      ],
+    });
+    await gap.tap('What it would cost');
+    expect(
+      gap.says('Under the new wording and Difference: One sale has no exchange rate.'),
+      isTrue,
+    );
+    expect(gap.lines, contains('Difference: One sale has no exchange rate.'));
+
     final alone = await asked({
       ...figure,
       'law_of': null,

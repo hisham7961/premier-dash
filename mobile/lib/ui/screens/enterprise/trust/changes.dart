@@ -454,10 +454,9 @@ class ChangeInHand extends StatelessWidget {
                   ),
                 ],
               ),
-              ProseText(
-                may ? wordsOf(strings, drift['mend']) : _t(strings, 'mayNotLook'),
-                style: context.type.bodyMedium,
-              ),
+              // What to do about it is told to whoever reads it, also where another has to say that it was done.
+              ProseText(wordsOf(strings, drift['mend']), style: context.type.bodyMedium),
+              if (!may) ProseText(_t(strings, 'mayNotLook'), style: context.type.bodyMedium),
               if (may) ActBar(first: act),
               ProseText(
                 restsOnIt(strings, rowsOf(drift['touches'])),
@@ -534,7 +533,17 @@ class SourceChanges extends StatelessWidget {
   Widget _within(BuildContext context, Strings strings, ToldBy group) {
     final mends = {
       for (final one in group.drifts)
-        if (one['may_look'] == true && mayDecide) wordsOf(strings, one['mend']),
+        if (one['may_look'] == true) wordsOf(strings, one['mend']),
+    };
+
+    // Of one kind of data the figures are named once, unless one of its changes holds up others than the next.
+    String dataset(Json one) => '${mapOf(one['dataset_title'])['text']}';
+    final others = {
+      for (final MapEntry(key: name, value: first) in group.kinds.entries)
+        if (group.drifts.any(
+          (one) => dataset(one) == name && _rests(strings, one) != _rests(strings, first),
+        ))
+          name,
     };
 
     return Column(
@@ -553,18 +562,24 @@ class SourceChanges extends StatelessWidget {
                 style: context.type.titleSmall,
               ),
             ),
-          ShortList([for (final one in lane) _row(context, strings, one, mends: mends.length > 1)]),
+          ShortList([
+            for (final one in lane)
+              _row(
+                context,
+                strings,
+                one,
+                mends: mends.length > 1,
+                areAlike: !others.contains(dataset(one)),
+              ),
+          ]),
         ],
-        for (final one in group.kinds.values)
+        for (final one in group.kinds.values.where((one) => !others.contains(dataset(one))))
           Padding(
             padding: const EdgeInsets.only(top: Space.two),
             child: ProseText(
               [
                 if (group.kinds.length > 1) wordsOf(strings, one['dataset_title']),
-                if (rowsOf(one['touches']).isEmpty)
-                  _t(strings, 'noFigure')
-                else
-                  '${_t(strings, 'touches')}: ${together(strings, [for (final figure in rowsOf(one['touches'])) namedIn(strings, figure)])}',
+                _rests(strings, one),
               ].join('\n'),
               style: context.type.bodySmall,
             ),
@@ -573,7 +588,18 @@ class SourceChanges extends StatelessWidget {
     );
   }
 
-  Widget _row(BuildContext context, Strings strings, Json one, {required bool mends}) {
+  /// The figures that rest on it, by name.
+  static String _rests(Strings strings, Json one) => rowsOf(one['touches']).isEmpty
+      ? _t(strings, 'noFigure')
+      : '${_t(strings, 'touches')}: ${together(strings, [for (final figure in rowsOf(one['touches'])) namedIn(strings, figure)])}';
+
+  Widget _row(
+    BuildContext context,
+    Strings strings,
+    Json one, {
+    required bool mends,
+    required bool areAlike,
+  }) {
     final formats = formatsOf(context);
     final read = AgainstUsual.of(one);
     final may = mayDecide && one['may_look'] == true;
@@ -590,7 +616,8 @@ class SourceChanges extends StatelessWidget {
         name: formats.dayInList('${one['day']}'),
         about: [
           if (read == null) wordsOf(strings, one['says']),
-          if (may && mends) wordsOf(strings, one['mend']),
+          if (one['may_look'] == true && mends) wordsOf(strings, one['mend']),
+          if (!areAlike) _rests(strings, one),
           if (one['why'] != null) '${one['why']}',
           ?looked,
           if (one['may_look'] != true && looked == null) wordsOf(strings, one['state_title']),

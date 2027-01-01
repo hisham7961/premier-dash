@@ -150,3 +150,10 @@ test('in Arabic a column is said by its Arabic name', async () => {
         assert.deepEqual(page.driftingFigures(), []);
     }, { locale: 'ar' });
 });
+
+test('a file can be chosen where what it needs did not come', async () => {
+    await open({ [FILE]: () => new Response('{}', { status: 500 }) }, (page) => {
+        assert.equal(page.all('input').filter(({ props }) => props.type === 'file').length, 1);
+        assert.match(page.text(), new RegExp(said.choose));
+    });
+});

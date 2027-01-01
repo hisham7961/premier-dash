@@ -62,9 +62,10 @@ const decides = computed(() => auth.can('legal.approve_actions'));
 /** What still asks something of somebody: a confirmed party, and one that could not be told. The rest is settled. */
 const marked = computed(() => (meta.value.decisions ?? []).filter((one) => one.marked || one.adjudication === 'inconclusive'));
 const settled = computed(() => (meta.value.decisions ?? []).filter((one) => !marked.value.includes(one)));
-/** Comparisons that found a likeness, or that could not be made, are read one by one; those that found none are named together. */
-const spoke = computed(() => rows.value.filter((row) => row.potential_matches !== 0));
-const silent = computed(() => rows.value.filter((row) => row.potential_matches === 0));
+/** Comparisons that found a likeness, that could not be made or that have a reason, are read one by one; those that found none are named together. */
+const isSilent = (row) => row.potential_matches === 0 && !said(row, locale.value, 'because');
+const spoke = computed(() => rows.value.filter((row) => !isSilent(row)));
+const silent = computed(() => rows.value.filter(isSilent));
 /** The list and the moment all of them share. */
 const sameList = computed(() => {
     const lists = new Set(rows.value.map((row) => (row.list ? listNamed(row.list) : '')));
@@ -141,6 +142,8 @@ const addList = () => props.actions.ask({
               <UiButton v-if="decides" size="sm" variant="primary" @click="decide(row)">{{ t('legal.compliance.screening.decide') }}</UiButton>
             </li>
           </ul>
+          <!-- One that was confirmed to be on a list is counted also where the decision is not among those shown. -->
+          <p v-if="meta.listed > 0 && marked.length === 0" class="listed">{{ isolateFigures(tn('legal.compliance.screening.listed', meta.listed, { n: count(meta.listed) })) }}</p>
           <NoteLine class="foot" :notes="[t('legal.compliance.screening.neverClear')]" />
         </Tile>
       </template>
@@ -216,11 +219,14 @@ const addList = () => props.actions.ask({
 
     <ExplainNotes :title="t('legal.compliance.screening.howTitle')" :notes="[t('legal.compliance.screening.howCompared', { likeness: alike(meta.likeness_from) })]" />
   </ResourceState>
+  <slot v-if="runs.blocked.value" />
 </template>
 
 <style scoped>
 .figure { margin: 0; font-size: var(--type-6); line-height: var(--leading-tight); font-weight: var(--weight-lead); color: var(--text); }
 .quiet { margin: 0; font-size: var(--type-1); line-height: var(--leading-read); color: var(--text-2); }
+/* The word for a figure there is none of reaches below its line. */
+.figure + .quiet { margin-block-start: var(--space-3); }
 .listed { margin: 0 0 var(--space-3); font-size: var(--type-3); line-height: var(--leading-head); font-weight: var(--weight-name); }
 .do { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: var(--space-3) 0 0; }
 .foot { margin-block-start: auto; padding-block-start: var(--space-4); }

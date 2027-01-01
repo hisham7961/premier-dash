@@ -660,6 +660,35 @@ void main() {
       page.inOrder([title, 'Another decision', 'A draft. It decides nothing.', 'Ask for approval']);
     });
 
+    testWidgets('asks first for what decides, and names what can be added later', (tester) async {
+      final page = await open(tester, {
+        ...recordOf(),
+        'POST $acts': (201, {'data': draftOf()}),
+        '$acts/71': {'data': draftOf()},
+      });
+      await writeOne(page, const ['Another decision']);
+      expect(page.says('What can be added later'), isTrue);
+      expect(page.says('Title, in Arabic, number in the minutes'), isTrue);
+
+      await page.enter('Title, in English', title);
+      for (final press in ['Decided by', 'The board', 'How it was decided', 'At a meeting']) {
+        await page.tap(press);
+      }
+      await page.day('Decided on', '12/01/2026');
+      await page.enter('What was decided', 'Somebody to speak for the company in Kuwait');
+      await page.tap('What can be added later');
+      await page.enter('Number in the minutes', 'B-7');
+      await page.tap('What can be added later');
+      expect(
+        page.says('Number in the minutes: B-7'),
+        isTrue,
+        reason: 'it is read with the line shut',
+      );
+      await page.tap('Save the draft');
+
+      expect(page.sent(acts), containsPair('minute_reference', 'B-7'));
+    });
+
     testWidgets('of a meeting keeps each line of it, and who was there', (tester) async {
       final page = await open(tester, {
         ...recordOf(

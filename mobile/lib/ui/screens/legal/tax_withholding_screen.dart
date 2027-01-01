@@ -113,12 +113,13 @@ class _Withholding extends StatelessWidget {
     final ledger = desk.auth.opens(LegalModule.taxLedger)
         ? () => openAndReturn(context, LegalModule.taxLedger.screen(desk.auth, desk.filters))
         : null;
+    String word(String key) => strings('legal.taxWork.withholding.$key');
     final said = [
-      Metric.from(figures[byDocument ? 'to_withhold' : 'base']),
+      (word('lead'), Metric.from(figures[byDocument ? 'to_withhold' : 'base'])),
       if (byDocument) ...[
-        Metric.from(figures['base']),
-        Metric.from(figures['withheld_on_documents']),
-        if (figures['left_out'] != null) Metric.from(figures['left_out']),
+        (word('base'), Metric.from(figures['base'])),
+        (word('taken'), Metric.from(figures['withheld_on_documents'])),
+        if (figures['left_out'] != null) (word('leftOut'), Metric.from(figures['left_out'])),
       ],
     ];
 
@@ -145,7 +146,11 @@ class _Withholding extends StatelessWidget {
             ],
           ),
         ),
-      ExplainNotes([...basesOf(strings, said), inLanguage(strings, meta['note'], meta['note_ar'])]),
+      ExplainNotes([
+        for (final MapEntry(key: why, value: names) in Basis.of(strings, said).entries)
+          names.length == said.length ? why : '${formatsOf(context).list(names)}: $why',
+        inLanguage(strings, meta['note'], meta['note_ar']),
+      ]),
     ]);
   }
 
@@ -154,7 +159,7 @@ class _Withholding extends StatelessWidget {
   Widget _lead(
     BuildContext context,
     Cuts? grip,
-    List<Metric> figures,
+    List<(String, Metric)> figures,
     List<Json> lines, {
     required bool isWhole,
   }) {
@@ -166,7 +171,7 @@ class _Withholding extends StatelessWidget {
             when !decimal.isZero && !decimal.negative)
           (line, decimal),
     ];
-    final lead = figures.first;
+    final lead = figures.first.$2;
 
     return Tile(
       title: said('lead'),
@@ -197,22 +202,22 @@ class _Withholding extends StatelessWidget {
             Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                for (final (name, metric) in [if (figures.length > 1) (said('base'), figures[1])])
-                  EntryRow(name: name, figure: Figure(metric)),
+                if (figures.length > 1)
+                  EntryRow(name: figures[1].$1, figure: Figure(figures[1].$2)),
                 if (figures.length > 3)
                   EntryRow(
-                    name: said('leftOut'),
-                    figure: Figure(figures[3], tone: context.hues.amber.hue),
+                    name: figures[3].$1,
+                    figure: Figure(figures[3].$2, tone: context.hues.amber.hue),
                   ),
               ],
             ),
-            if (whyMissing(strings, figures) case final why when why.isNotEmpty)
+            if (whyOfEach(strings, figures) case final why when why.isNotEmpty)
               SmallWords([...why]),
             if (grip != null || figures.length > 2)
               AboveGrip(
                 grip,
                 child: figures.length > 2
-                    ? EntryRow(name: said('taken'), figure: Figure(figures[2]))
+                    ? EntryRow(name: figures[2].$1, figure: Figure(figures[2].$2))
                     : null,
               ),
           ],
@@ -253,7 +258,10 @@ class _Unasked extends StatelessWidget {
               style: context.type.bodyLarge,
             ),
             EntryRow(name: strings('legal.taxWork.withholding.tax'), figure: Figure(tax)),
-            SmallWords([_whereAndWhich(strings, line)]),
+            SmallWords([
+              ...whyMissing(strings, [tax]),
+              _whereAndWhich(strings, line),
+            ]),
             ActRow(
               [acts.askTreaty(line, isMain: true)],
               fill: true,

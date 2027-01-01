@@ -258,6 +258,7 @@ class _HistoryState extends State<_History> {
     key: ValueKey(_narrowed.toString()),
     initial: _narrowed.isEmpty ? widget.first : null,
     rows: 5,
+    grip: grip,
     load: _ask,
     builder: (context, answer) {
       final strings = Strings.of(context);
