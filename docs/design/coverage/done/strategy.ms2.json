@@ -145,6 +145,20 @@
       "on": "2026-12-31"
     }
   },
+  "phone:strategy/presence/SiteScreen": {
+    "rethought": {
+      "by": "ms2",
+      "on": "2027-01-01",
+      "question": "Does our site answer whoever comes, and what on it is to be mended first?",
+      "leads": "The share of our visits it answered, large, over every visit as a stone on its day; the gravest open finding grips into it on lime.",
+      "why": "The record card and the tab of how it answers became one black piece with the drawing of the visits; four tabs became three, the time of a page moved to the pages it was measured on, and failures, last reading, certificate and the days one by one stand in one piece at the end."
+    },
+    "seen": {
+      "by": "ms2",
+      "on": "2027-01-01"
+    },
+    "with": {}
+  },
   "phonepart:EntryLead": {
     "rethought": {
       "by": "ms2",
@@ -198,6 +212,17 @@
     "seen": {
       "by": "ms2",
       "on": "2026-12-31"
+    }
+  },
+  "phonepart:Facts": {
+    "rethought": {
+      "by": "ms2",
+      "on": "2027-01-01",
+      "why": "The small facts of a site or a channel, name and value under each other, now only behind a press on the page of a site; one without a value is left out."
+    },
+    "seen": {
+      "by": "ms2",
+      "on": "2027-01-01"
     }
   },
   "phonepart:FindingList": {
@@ -431,6 +456,17 @@
       "on": "2026-12-31"
     }
   },
+  "phonepart:PageOfSite": {
+    "rethought": {
+      "by": "ms2",
+      "on": "2027-01-01",
+      "why": "A page is its name, its time as a bar against the slowest, and only what is wrong or for sale on it; the address and all it lacks open under it."
+    },
+    "seen": {
+      "by": "ms2",
+      "on": "2027-01-01"
+    }
+  },
   "phonepart:PapersOfTheCompany": {
     "rethought": {
       "by": "ms2",
@@ -585,6 +621,61 @@
       "on": "2026-12-31"
     }
   },
+  "phonepart:SiteBeside": {
+    "rethought": {
+      "by": "ms2",
+      "on": "2027-01-01",
+      "why": "Each measure is one line with ours as the bar and every competitor as a stroke on it and by name under it; what nobody is known for is one sentence. It was a card for each of them, turned one at a time."
+    },
+    "seen": {
+      "by": "ms2",
+      "on": "2027-01-01"
+    }
+  },
+  "phonepart:SiteKnown": {
+    "rethought": {
+      "by": "ms2",
+      "on": "2027-01-01",
+      "why": "What is asked once in a while of a site: failures of one reason joined with their moments, last reading through, certificate, last visit, and the days whole behind a press."
+    },
+    "seen": {
+      "by": "ms2",
+      "on": "2027-01-01"
+    }
+  },
+  "phonepart:SiteLead": {
+    "rethought": {
+      "by": "ms2",
+      "on": "2027-01-01",
+      "why": "Name, address, the share of answered visits, their days and how the last look went in one black piece, with the look and the advice at its foot; they were a card of its own and a tab."
+    },
+    "seen": {
+      "by": "ms2",
+      "on": "2027-01-01"
+    }
+  },
+  "phonepart:SitePages": {
+    "rethought": {
+      "by": "ms2",
+      "on": "2027-01-01",
+      "why": "The pages stand by their kind with the language said once at the head, and what most of them lack once at the foot; each row repeated all three before."
+    },
+    "seen": {
+      "by": "ms2",
+      "on": "2027-01-01"
+    }
+  },
+  "phonepart:SiteSpeed": {
+    "rethought": {
+      "by": "ms2",
+      "on": "2027-01-01",
+      "why": "The middle page and the slowest as two bars on one scale, over the pages they come from; how it was measured is folded, and was five labels and two sentences."
+    },
+    "seen": {
+      "by": "ms2",
+      "on": "2027-01-01"
+    }
+  },
   "phonepart:SitesFound": {
     "rethought": {
       "by": "ms2",
@@ -605,6 +696,17 @@
     "seen": {
       "by": "ms2",
       "on": "2026-12-31"
+    }
+  },
+  "phonepart:VisitDays": {
+    "rethought": {
+      "by": "ms2",
+      "on": "2027-01-01",
+      "why": "Each visit is a stone on its day, teal, coral or hatched, with the days nobody looked as room between them; a finger reads a day. The days were a folded list of labels and counts."
+    },
+    "seen": {
+      "by": "ms2",
+      "on": "2027-01-01"
     }
   },
   "phonepart:VisitLights": {
