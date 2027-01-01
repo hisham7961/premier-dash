@@ -6,7 +6,6 @@ library;
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../data/workforce/quality_repository.dart';
-import '../../../../l10n/strings.dart';
 import '../../../../models/json.dart';
 import '../../../../models/papers.dart';
 import '../../../../state/app_state.dart';
@@ -15,7 +14,6 @@ import '../../../widgets/states.dart';
 import '../closed_office.dart' show listOfActs;
 import '../workforce_page.dart';
 import 'model_levels.dart';
-import 'quality_words.dart';
 
 class ModelsScreen extends StatefulWidget {
   const ModelsScreen({super.key, required this.auth, required this.filters, this.start = const {}});
