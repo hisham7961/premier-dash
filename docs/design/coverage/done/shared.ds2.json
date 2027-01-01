@@ -1261,6 +1261,11 @@
     "seen": {
       "by": "rs0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-rs0",
+      "on": "2027-01-01",
+      "words": "The post for now stands at the same place in every lane, a full dot behind it and a ring before it, and what the guardian is for is read beside it at 1440 and over it at 390."
     }
   },
   "part:strategy/plans/AnalysisFirst": {

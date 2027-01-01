@@ -104,7 +104,8 @@ Every section but the first is one piece of the last round; its designer reads t
 - A look at `BriefingsPage` and `BoardInbox` for the band (`RegisterNarrow`).
 - State word in `RowList`, plurals and "of 5" are wanted by the phone as well.
 - `strategy.entry`: once, at a desk in English, the keyboard stood at the top of the page after the window of "Try other numbers" (53052596892); by hand Escape, Close and Cancel all bring it back to the button. Sending it was not tried.
-- At 390 the act of `/strategy/pipeline` (Write one down) and the two of `/strategy/portfolio` (Download, Keep this choice) still stand in a row of their own before the first figure, because the bar holds two choices there: the one goes beside the parts of the page, the others behind one mark, as `paper` does.
+- At 390 the two acts of `/strategy/portfolio` (Download, Keep this choice) still stand in a row of their own before the first figure, because the bar holds two choices there: behind one mark, as `paper` does.
+- `/strategy/brands?tab=offers` at a desk: the lime is a strip 1,320 px wide that holds "50 wait for your word" and one box to tick; it shares a row with what waits by kind, or is as wide as its words.
 - `ds2`, to be looked at: the kinds place in the market, scenarios and capital of an `analysis` with nothing written; several windows of `portfolioCapital`; of `incident`, `guard` and `guardian` the first-day states, and a page that is paused or left out. Two answers of the server wait for the owner (`/strategy/analyses/4`, and the look at the figures of an analysis of forces): the pages say what the server says.
 - Where a reader's rights hold something back, a row that is empty for them does not say "nothing open" (`guard` says "Nothing that you may see"): every page that counts by row beside a `withheld` total is looked at for it.
 
