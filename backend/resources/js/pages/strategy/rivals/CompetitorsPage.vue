@@ -85,6 +85,9 @@ const marks = computed(() => rows.value.map(({ id, one, name: called, kind, hue 
 const narrow = useNarrow('row');
 const isInLead = computed(() => narrow.value && marks.value.length > 0);
 const notWorkedOut = computed(() => marks.value.filter(({ fit }) => fit === null).length);
+/** With more of them on other pages the field and its counts are of these alone. */
+const isPart = computed(() => (meta.value?.total ?? 0) > rows.value.length);
+const nearNote = computed(() => [word('nearNote'), isPart.value ? isolateFigures(word('ofThese', { n: count(rows.value.length), of: count(meta.value.total) })) : null].filter(Boolean).join(' '));
 const kinds = computed(() => [...new Map(rows.value.map(({ kind, hue }) => [kind, hue]))].map(([kind, hue]) => ({ kind, hue, held: rows.value.filter((row) => row.kind === kind).length })));
 </script>
 
@@ -103,7 +106,7 @@ const kinds = computed(() => [...new Map(rows.value.map(({ kind, hue }) => [kind
           <NearField v-model:near="near" class="nearest" :items="marks" :label="word('near')" :us="word('us')" :unknown="word('noFit')" />
           <template #foot>
             <ul class="kinds"><li v-for="one in kinds" :key="one.kind" :class="`hue-${one.hue}`"><i aria-hidden="true" />{{ one.kind }} <b class="num">{{ count(one.held) }}</b></li><li v-if="notWorkedOut > 0" class="kinds__open"><i aria-hidden="true" />{{ isolateFigures(word('notNear', { n: count(notWorkedOut) })) }}</li></ul>
-            <p class="note">{{ word('nearNote') }}</p>
+            <p class="note">{{ nearNote }}</p>
             <p v-if="isInLead" class="ways"><OpenableLink class="way" to="/strategy/comparisons">{{ t('strategy.rivals.pages.comparisons') }}</OpenableLink><OpenableLink class="way" to="/strategy/changes">{{ t('strategy.rivals.pages.changes') }}</OpenableLink></p>
           </template>
         </Tile>
@@ -119,6 +122,11 @@ const kinds = computed(() => [...new Map(rows.value.map(({ kind, hue }) => [kind
       </Tile>
     </Gripping>
     <PageComing v-else-if="isComing" state="loading" form="lead" :rows="[525]" />
+    <!-- What weighed at them is no part of the list: it stands where nobody is drawn and where the list does not come. -->
+    <NeedsYou v-else-if="news.data.value && (lately.length > 0 || !list.isFirst?.value)" :title="word('news')" :items="lately" :nothing="word('noNews')" :more="{ label: word('allChanges'), to: '/strategy/changes' }">
+      <template #first="{ item }"><PriceMove v-if="item.one.is?.amount" class="moved" :was="item.one.was" :is="item.one.is" :percent="item.one.percent" bars /></template>
+    </NeedsYou>
+    <Tile v-else-if="!news.data.value" :title="word('news')" :wide="12"><ResourceState :resource="news" :rows="2" /></Tile>
 
     <CenterRegister opening="line" :label="word('title')" :list="list" :lenses="lenses" :on="filters.state" :withheld="meta?.withheld === true" @lens="set({ state: $event })">
       <template #bar>

@@ -15,6 +15,8 @@ const props = defineProps({
     cell: { type: Object, required: true },
     /** Whose it is. */
     name: { type: String, required: true },
+    /** The research suggested them, and nobody has said yet that they compete with us. */
+    isSuggested: { type: Boolean, default: false },
     /** list | offer */
     kind: { type: String, required: true },
 });
@@ -33,7 +35,7 @@ const price = computed(() => props.cell.item?.prices[props.kind] ?? null);
 <template>
   <div class="cell">
     <div class="cell__who">
-      <OpenableLink :to="`/strategy/competitors/${cell.party_id}`"><bdi>{{ name }}</bdi></OpenableLink>
+      <OpenableLink :to="`/strategy/competitors/${cell.party_id}`"><bdi>{{ name }}</bdi></OpenableLink> <small v-if="isSuggested" class="cell__quiet">{{ t('strategy.rivals.words.states.suggested') }}</small>
       <p v-if="cell.item" class="cell__quiet"><OpenableLink class="cell__item" :to="`/strategy/competitors/${cell.party_id}?tab=items&item=${cell.item.id}`"><bdi>{{ inLocale(cell.item, 'name', locale) }}</bdi></OpenableLink>. {{ known }}</p>
     </div>
     <div class="cell__far">

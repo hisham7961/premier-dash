@@ -52,6 +52,8 @@ const day = (value) => formatDate(value, locale.value);
 const lately = useStrategyResource((ask) => ask('/rival-changes', { per_page: 100 }), { ready: () => props.rival === null });
 const isComing = useComing(lately);
 const all = computed(() => lately.data.value?.data ?? []);
+/** With more on record than were asked for, the line, the heaviest and the counts are of the latest alone. */
+const ofLatest = computed(() => { const total = lately.data.value?.meta?.total ?? 0; return total > all.value.length ? isolateFigures(word('ofLatest', { n: formatNumber(all.value.length, { locale: locale.value }), of: formatNumber(total, { locale: locale.value }) })) : null; });
 const saysOf = (one) => sentenceIn(sentenceOf(one.said, locale.value), locale.value);
 const addressOf = (one) => `/strategy/changes?change=${one.id}`;
 const drawn = computed(() => all.value.map((one) => ({ key: one.id, day: one.seen_on, percent: one.percent ?? null, isOffer: one.is?.price_kind === 'offer', name: saysOf(one), to: addressOf(one) })));
@@ -95,11 +97,11 @@ const furthest = computed(() => Math.max(1, ...list.rows.value.map(({ percent })
       </Tile>
     </template>
     <template #beside="{ grips }">
-      <NeedsYou :title="t('strategy.rivals.directory.news')" :items="heaviest" :nothing="t('strategy.rivals.directory.noNews')" :grips="grips" :more="heaviest.length > 0 ? { label: word('effect'), to: heaviest[0].to } : null">
+      <NeedsYou :title="t('strategy.rivals.directory.news')" :items="heaviest" :nothing="[t('strategy.rivals.directory.noNews'), ofLatest].filter(Boolean).join(' ')" :grips="grips" :more="heaviest.length > 0 ? { label: word('effect'), to: heaviest[0].to } : null">
         <template #first="{ item }"><PriceMove v-if="item.one.is?.amount" class="moved" :was="item.one.was" :is="item.one.is" :percent="item.one.percent" bars /></template>
       </NeedsYou>
     </template>
-    <Tile :title="word('movers')" :wide="12"><ul class="movers"><li v-for="one in movers" :key="one.key"><OpenableLink :to="one.to"><bdi>{{ one.name }}</bdi></OpenableLink><i aria-hidden="true"><i :style="{ inlineSize: one.wide }" /></i><b class="num">{{ one.n }}</b></li></ul></Tile>
+    <Tile :title="word('movers')" :wide="12"><ul class="movers"><li v-for="one in movers" :key="one.key"><OpenableLink :to="one.to"><bdi>{{ one.name }}</bdi></OpenableLink><i aria-hidden="true"><i :style="{ inlineSize: one.wide }" /></i><b class="num">{{ one.n }}</b></li></ul><template v-if="ofLatest" #foot><p class="note">{{ ofLatest }}</p></template></Tile>
   </Gripping>
   <PageComing v-else-if="rival === null && isComing" state="loading" form="lead" :rows="[483]" />
 

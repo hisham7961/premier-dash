@@ -51,6 +51,8 @@ const field = computed(() => list.rows.value.map((one) => ({
     id: one.id, name: nameOf(one), to: `/strategy/brands/${one.id}`, role: one.role, roleName: roleOf(one), offers: one.offers, isUnproven: isUnproven(one),
     says: `${tn('strategy.know.brands.offersOf', one.offers)}. ${tn('strategy.know.brands.assetsOf', one.assets)}`, state: isSaid(stateOf(one)) ? stateOf(one) : null, isWaiting: mayDecide.value && one.state === 'proposed',
 })));
+/** Of a list that is narrowed or has more pages it is not known that a document proves every role. */
+const isPart = computed(() => isNarrowed.value || (list.meta.value?.total ?? 0) > list.rows.value.length);
 /** What is not settled about them: a role nobody said, and then a role no document proves. */
 const open = computed(() => {
     const [unsaid, unproven] = [list.rows.value.filter(({ roles: some }) => some.length === 0), list.rows.value.filter(isUnproven)];
@@ -81,8 +83,8 @@ defineExpose({ reload: () => list.resource.load() });
           <template #lead="{ grips }"><Tile rank="lead" :title="word('field')" :wide="12" :grips="grips"><BrandField :brands="field" :label="word('field')" :unproven="word('unproven')">
             <template #tick="{ brand }"><input type="checkbox" class="tick" :aria-label="`${word('choose')}: ${brand.name}`" :checked="chosen.includes(brand.id)" @change="tick(brand.id, $event.target.checked)" /></template>
           </BrandField><template v-if="usual.length > 0" #foot><ListNotes :notes="usual" /></template></Tile></template>
-          <template v-if="!mayDecide" #beside="{ grips }"><NeedsYou :title="word('open')" :items="open.slice(0, 1)" :nothing="word('allProven')" :grips="grips">
-            <template v-if="open.length > 1" #first><p class="also"><b>{{ open[1].kind }}</b><span>{{ open[1].title }}</span></p></template>
+          <template v-if="!mayDecide" #beside="{ grips }"><NeedsYou :title="word('open')" :items="open.slice(0, 1)" :nothing="isPart ? t('strategy.presence.notAmongThese') : word('allProven')" :grips="grips">
+            <template v-if="open.length > 1" #first><p class="also"><b>{{ open[1].kind }}</b><RouterLink :to="open[1].to">{{ open[1].title }}</RouterLink></p></template>
           </NeedsYou></template>
           <template v-else #beside><DecideChosen :is-part="list.meta.value?.last_page > 1" :count="chosen.length" :waiting="list.rows.value.filter((one) => one.state === 'proposed').length" :is-all="isAll" :busy="busy" :refusals="refusals" @all="all" @confirm="decide('/brands', chosen, 'confirm', { is_public: $event })" @refuse="decide('/brands', chosen, 'refuse')" /></template>
           <Tile :title="word('where')" :wide="12"><ul class="where"><li v-for="one in countries" :key="one.key"><b>{{ one.name }}</b><span><RouterLink v-for="brand in one.brands" :key="brand.id" :to="`/strategy/brands/${brand.id}`"><bdi>{{ brand.name }}</bdi></RouterLink></span></li></ul></Tile>

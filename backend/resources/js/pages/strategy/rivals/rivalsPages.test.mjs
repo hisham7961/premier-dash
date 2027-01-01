@@ -258,3 +258,44 @@ test('every form is whole in both languages', async () => {
         }
     }
 });
+
+test('what weighed at them stands where the list is narrowed to nobody and where it does not come, and a field that is a page of more says so', async () => {
+    const heavy = { ...fixture('rival-changes'), data: fixture('rival-changes').data.filter(({ weight }) => weight.value === 'material').slice(0, 1) };
+    const all = fixture('rivals');
+    const nobody = { ...all, data: [], meta: { ...all.meta, total: 0 } };
+    for (const list of [nobody, () => new Response('{"message":"down"}', { status: 500 })]) {
+        const page = await open('competitors?words=nobody', { answers: { '/rivals': list, '/rival-changes': heavy } });
+        assert.ok(page.text().includes('What weighed most at them lately'), page.text());
+        assert.ok(page.asked.some(({ path }) => path.endsWith('/rival-changes')));
+        assert.ok(page.all('a').some(({ props }) => props.href?.includes(`change=${heavy.data[0].id}`)), 'the change itself is one press away');
+        page.close();
+    }
+    const part = await open('competitors', { answers: { '/rivals': { ...all, meta: { ...all.meta, total: 40, pages: 10, last_page: 10 } } } });
+    assert.ok(part.text().includes('Here are 4 of 40.'), part.text());
+    part.close();
+    const whole = await open('competitors');
+    assert.doesNotMatch(whole.text(), /Here are/);
+    whole.close();
+});
+
+test('whom only the research suggested says so beside our offers, and what was paid is said of each offer where it is known of one', async () => {
+    const said = fixture('rival-comparisons');
+    const compares = said.data.rows[0].cells.find(({ state }) => state === 'compares').party_id;
+    const over = { ...said, data: { rivals: said.data.rivals.map((one) => (one.id === compares ? { ...one, state: 'suggested' } : one)), rows: said.data.rows.map((row, at) => (at === 2 ? { ...row, cells: row.cells.map((cell) => ({ ...said.data.rows[1].cells[0], party_id: cell.party_id })) } : row)) } };
+    const page = await open('comparisons', { answers: { '/rival-comparisons': over } });
+    const cells = page.all('div').filter(({ props }) => props.class === 'cell').map((cell) => cell.text());
+    assert.equal(cells.filter((text) => text.includes('Suggested')).length, said.data.rows.slice(0, 2).flatMap(({ cells: some }) => some).filter((cell) => cell.party_id === compares && cell.state !== 'nothing_like_it').length);
+    assert.equal(page.text().match(/Paid on average/g).length, 3, 'each offer, the one that is known and the two that are not');
+    assert.equal(page.text().match(/Stated /g).length, 3, 'every price of ours has its day');
+    page.close();
+});
+
+test('the line of what moved says where it holds the latest of more', async () => {
+    const some = fixture('rival-changes');
+    const page = await open('changes', { answers: { '/rival-changes': { ...some, meta: { ...some.meta, total: 130 } } } });
+    assert.ok(page.text().includes(`Changes on record: 130. The latest ${some.data.length} of them are looked at here.`));
+    page.close();
+    const whole = await open('changes', { answers: { '/rival-changes': { ...some, meta: { ...some.meta, total: some.data.length } } } });
+    assert.doesNotMatch(whole.text(), /Changes on record/);
+    whole.close();
+});
