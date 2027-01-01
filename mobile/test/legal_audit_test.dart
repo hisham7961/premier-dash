@@ -921,7 +921,7 @@ void main() {
       expect(screen.lines, contains('−40.500 KWD'));
       expect(screen.times('New'), 1);
       expect(
-        screen.lines,
+        [for (final line in screen.lines) ...line.split('\n')],
         containsAllInOrder([
           'INV/2026/1',
           'It is marked paid and 40.500 is still owed.',
@@ -1002,7 +1002,7 @@ void main() {
       await screen.tap('Show every year');
       expect(_sent(screen).last.query.containsKey('from'), isFalse);
 
-      await _choose(screen, 'State', 'No longer found');
+      await screen.tap('No longer found');
       expect(_sent(screen).last.query['state'], 'gone');
       expect(screen.lines, contains('Nothing this check found has gone since.'));
       expect(screen.lines, contains(_about['title']), reason: 'the page about it stays');
@@ -1387,7 +1387,7 @@ void main() {
           '1 Jan 2026 – 22 Dec 2026',
         ]),
       );
-      expect(page.lines, contains('Could not be made 3'));
+      expect(page.says('Could not be made 3'), isTrue);
       expect(page.lines, isNot(contains('2023')), reason: 'no row of noughts for it');
 
       await page.tap('1 Jan 2026 – 22 Dec 2026');
@@ -1421,10 +1421,7 @@ void main() {
 
       expect(page.lines, contains('Nobody has looked back yet'));
       await page.tap('Look back');
-      expect(
-        page.says('Leave it empty to start on 1 Jan 2023, the day the entity was formed.'),
-        isTrue,
-      );
+      expect(page.says('From 1 Jan 2023, the day the entity was formed'), isTrue);
       await page.tap('Look back');
       expect(_sent(page, 'POST').single.body, {'company_id': 1, 'span': 'history'});
       expect(page.lines, contains('Choose at most 40 years.'));

@@ -12,7 +12,7 @@ import '../../../../models/json.dart';
 import '../../../../models/papers.dart';
 import '../../../../state/app_state.dart';
 import '../../../../theme/app_theme.dart';
-import '../../../kit/kit.dart' show LeadShape;
+import '../../../kit/kit.dart' show FindField, Headline, LeadShape;
 import '../../../kit/signs.dart';
 import '../../../widgets/primitives.dart';
 import '../../../widgets/states.dart';
@@ -23,6 +23,7 @@ import '../parts/listing.dart';
 import '../parts/record.dart';
 import '../parts/said.dart';
 import '../parts/statement.dart' show showEvidence;
+import '../parts/words.dart' show PartsBelow;
 import '../strategy_links.dart';
 import '../strategy_page.dart';
 
@@ -323,30 +324,99 @@ class PaperField extends StatelessWidget {
     icon: Signs.search,
     onClear: paper == null ? null : () => onChanged(null),
     onTap: () async {
-      final chosen = await showSheet<Json>(
-        context,
-        Builder(
-          builder: (sheet) => SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
-            child: CenterList(
-              title: desk.t('form.paper'),
-              search: desk.t('form.paper'),
-              ask: desk.repository.papers,
-              none: (_, {required isNarrowed}) => nothingHere(desk.strings, isNarrowed: isNarrowed),
-              row: (one) => RowTile(
-                title: isolated(paperName(desk.strings, one)),
-                lines: [
-                  if ((one['happened_to'] ?? one['published_on'] ?? one['observed_at'])
-                      case final String day)
-                    desk.day(day),
-                ],
-                onTap: () => Navigator.of(sheet).pop(one),
-              ),
-            ),
-          ),
-        ),
-      );
+      final chosen = await showSheet<Json>(context, PaperSheet(desk));
       if (chosen != null) onChanged(chosen);
     },
   );
+}
+
+/// All papers that may prove something, by what kind of paper they are. The box for a word of it stands open over them, for
+/// nobody reads through eighty sentences to find one.
+class PaperSheet extends StatefulWidget {
+  const PaperSheet(this.desk, {super.key});
+
+  final MarketDesk desk;
+
+  @override
+  State<PaperSheet> createState() => _PaperSheetState();
+}
+
+class _PaperSheetState extends State<PaperSheet> {
+  static final _address = RegExp(r'https?://[^\s\u2069]*[^\s\u2069.,،]');
+
+  String _words = '';
+
+  MarketDesk get _desk => widget.desk;
+
+  /// What the paper says, each address in it apart from the sentence around it.
+  String _said(Json paper) => paperName(
+    _desk.strings,
+    paper,
+  ).replaceAllMapped(_address, (address) => isolated(address[0]!));
+
+  @override
+  Widget build(BuildContext context) => SingleChildScrollView(
+    padding: const EdgeInsets.fromLTRB(Space.five, 0, Space.five, Space.six),
+    child: PartsBelow(spacing: Space.four, [
+      Text(_desk.t('form.paper'), style: context.type.titleLarge),
+      FindField(
+        says: _desk.strings('search.title'),
+        help: _desk.t('form.paperHint'),
+        afterPause: true,
+        onChanged: (words) => setState(() => _words = words),
+      ),
+      CenterList(
+        key: ValueKey(_words),
+        title: '',
+        isNarrowed: _words.isNotEmpty,
+        ask: (filters, page) =>
+            _desk.repository.papers({...filters, if (_words.isNotEmpty) 'q': _words}, page),
+        none: (_, {required isNarrowed}) => nothingHere(_desk.strings, isNarrowed: isNarrowed),
+        row: (one) => _row(context, one),
+        together: (rows, _) => _byKind(context, rows),
+      ),
+    ]),
+  );
+
+  Widget _byKind(BuildContext context, List<Json> rows) {
+    final kinds = <String, List<Json>>{};
+    for (final one in rows) {
+      (kinds['${one['kind']}'] ??= []).add(one);
+    }
+
+    return PartsBelow(spacing: Space.five, [
+      for (final MapEntry(key: kind, value: some) in kinds.entries)
+        PartsBelow(spacing: Space.one, [
+          if (_desk.strings('strategy.parts.evidence.kinds.$kind') case final name
+              when !name.startsWith('strategy.'))
+            Headline(name, style: context.type.titleSmall),
+          for (final one in some) _row(context, one),
+        ]),
+    ]);
+  }
+
+  /// The sentence of the paper, and its day where the sentence does not name it.
+  Widget _row(BuildContext context, Json one) {
+    final said = _said(one);
+    final on = one['happened_to'] ?? one['published_on'] ?? one['observed_at'];
+    final day = on is String ? _desk.formats.date(_desk.formats.dayOn(on)) : null;
+
+    return InkWell(
+      borderRadius: BorderRadius.circular(Corner.inner),
+      onTap: () => Navigator.of(context).pop(one),
+      child: Semantics(
+        button: true,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: Space.three),
+          child: PartsBelow(spacing: Space.one, [
+            ProseText(said, style: context.type.bodyLarge),
+            if (day != null && !_bare(said).contains(_bare(day)))
+              Text(day, style: context.type.bodySmall),
+          ]),
+        ),
+      ),
+    );
+  }
+
+  static String _bare(String words) => words.replaceAll(RegExp('[\u200e\u200f\u2066-\u2069]'), '');
 }

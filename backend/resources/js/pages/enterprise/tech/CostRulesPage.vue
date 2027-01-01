@@ -20,7 +20,7 @@ import StateBlock from '../../../components/StateBlock.vue';
 import Streams from '../../../components/marks/Streams.vue';
 import Tile from '../../../components/layout/Tile.vue';
 import UiButton from '../../../components/UiButton.vue';
-import { asWritten, calledBy } from '../../../lib/bilingual.js';
+import { amidLine, asWritten, calledBy, inOneLine } from '../../../lib/bilingual.js';
 import { formatNumber } from '../../../lib/format.js';
 import { glide } from '../../../lib/motion.js';
 import { onSignal } from '../../../lib/signal.js';
@@ -39,11 +39,13 @@ const all = computed(() => answer.data.value?.data ?? []);
 const meta = computed(() => answer.data.value?.meta ?? {});
 const mayPropose = computed(() => meta.value.may_propose && meta.value.projects?.length > 0);
 const standing = ({ state }) => (['proposed', 'holds'].includes(state.value) ? state.value : 'over');
-const nameOf = (one) => [say(one.about), one.project?.name].filter(Boolean).join(' · ');
+/** What goes on in the same line goes on in small letters. */
+const line = ([first, ...rest]) => inOneLine([first, ...rest.map((part) => (first ? amidLine(part) : part))], locale.value);
+const nameOf = (one) => inOneLine([say(one.about), one.project?.name], locale.value);
 /** What a rule makes of a cost: by what it is divided and among whom, or whether it grows with use. */
 const saysOf = (one) => [
-    one.divided_by ? [`${word('dividedBy')}: ${say(one.divided_by.title)}`, one.measure].filter(Boolean).join(' · ') : null,
-    one.shares ? one.shares.map((share) => word('sharedAs', share)).join(' · ') : null, one.grows ? say(one.grows.title) : null,
+    one.divided_by ? inOneLine([`${word('dividedBy')}: ${say(one.divided_by.title)}`, one.measure], locale.value) : null,
+    one.shares ? inOneLine(one.shares.map((share) => word('sharedAs', share)), locale.value) : null, one.grows ? say(one.grows.title) : null,
 ].filter(Boolean);
 
 /* Where each cost goes today, and the marks that go nowhere. */
@@ -57,7 +59,7 @@ const owners = computed(() => {
     const own = Map.groupBy(now.value.filter(({ project }) => project), ({ project }) => project.id);
 
     return [
-        ...[...own.values()].map((its) => ({ key: `project-${its[0].project.id}`, look: 'whole', name: its[0].project.name, says: [...new Set(its.map(({ grows }) => grows && say(grows.title)).filter(Boolean))].join(' · '), among: [], costs: its.map(costOf) })),
+        ...[...own.values()].map((its) => ({ key: `project-${its[0].project.id}`, look: 'whole', name: its[0].project.name, says: line([...new Set(its.map(({ grows }) => grows && say(grows.title)).filter(Boolean))]), among: [], costs: its.map(costOf) })),
         ...now.value.filter(({ project }) => !project).map((one) => ({ key: `shared-${one.id}`, look: 'parted', name: word('dividedAs', { what: say(one.divided_by?.title) }), says: one.measure, among: one.shares ?? [], costs: [costOf(one)] })),
         ...(nobodys.value.length > 0 ? [{ key: 'nobody', look: 'lost', name: word('nobodys'), says: null, among: [], costs: nobodys.value.slice(0, MOST).map((mark) => ({ key: `mark-${mark.value}`, name: mark.name, waits: false })) }] : []),
     ];
@@ -94,8 +96,8 @@ const notes = computed(() => {
 const lines = computed(() => shown.value.map((one) => ({
     key: one.id, id: `rule-${one.id}`, marked: pressed.value === `rule-${one.id}`, one, name: nameOf(one), quote: one.why, state: one.state.value === usual.value ? null : say(one.state.title), tone: toneOf(one),
     about: [
-        ...saysOf(one), [word('sinceDay', { day: day(one.from_day) }), one.until_day ? word('untilDay', { day: day(one.until_day) }) : null].filter(Boolean).join(' · '),
-        [signed(one), one.version > 1 ? word('version', { n: one.version }) : null].filter(Boolean).join(' · '),
+        ...saysOf(one), line([word('sinceDay', { day: day(one.from_day) }), one.until_day ? word('untilDay', { day: day(one.until_day) }) : null]),
+        [signed(one), one.version > 1 ? word('version', { n: one.version }) : null].filter(Boolean).join('. '),
     ],
 })));
 
@@ -115,7 +117,7 @@ const driver = () => propose('driver', [
         { key: 'project', type: 'choice', label: word('project'), options: named(meta.value.projects), required: true }, { key: 'weight', type: 'number', label: word('shareWeight'), required: true },
     ] },
 ]);
-const end = (one) => dialog.ask({ title: word('endTitle'), about: nameOf(one), note: saysOf(one).join(' · '), action: word('end'), body: word('endCostMeans'), said: word('ended'), fields: [], send: () => api.post(`/cost-rules/${one.id}/end`, {}) });
+const end = (one) => dialog.ask({ title: word('endTitle'), about: nameOf(one), note: saysOf(one).join('. '), action: word('end'), body: word('endCostMeans'), said: word('ended'), fields: [], send: () => api.post(`/cost-rules/${one.id}/end`, {}) });
 </script>
 
 <template>

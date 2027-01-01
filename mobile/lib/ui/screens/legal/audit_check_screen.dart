@@ -2,6 +2,8 @@
 /// question asked about other days.
 library;
 
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/formats.dart';
@@ -9,10 +11,10 @@ import '../../../core/money.dart';
 import '../../../l10n/strings.dart';
 import '../../../models/audit.dart';
 import '../../../models/json.dart';
-import '../../../theme/app_theme.dart';
-import '../../widgets/choice_menu.dart';
+import '../../kit/kit.dart' hide Figure;
 import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
+import 'area_pieces.dart' show gripped;
 import 'audit_finding_screen.dart';
 import 'audit_pieces.dart';
 
@@ -38,6 +40,8 @@ class AuditCheckScreen extends StatelessWidget {
   Widget build(BuildContext context) => AuditRecordPage(
     title: Strings.of(context)('legal.audit.title'),
     kind: 'check',
+    panel: true,
+    hasSides: true,
     load: () => books.calls.findings(
       companyId: books.companyId,
       check: check,
@@ -49,7 +53,6 @@ class AuditCheckScreen extends StatelessWidget {
 
   Widget _about(BuildContext context, Map<String, dynamic> answer) {
     final strings = Strings.of(context);
-    final theme = Theme.of(context);
     final meta = mapOf(answer['meta']);
     final about = mapOf(meta['check']);
     final company = mapOf(meta['company']);
@@ -59,44 +62,172 @@ class AuditCheckScreen extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: Space.two,
       children: [
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(wordsOf(strings, about, 'title') ?? '', style: theme.textTheme.headlineSmall),
-            const SizedBox(height: 2),
-            Text(isolated('${company['name'] ?? ''}'), style: theme.textTheme.bodyMedium),
-            const SizedBox(height: 10),
-            Wrap(
-              spacing: 8,
-              runSpacing: 6,
+        ...gripped(
+          context,
+          above: (grip) => _CheckLead(
+            rows: rowsOf(answer['data']),
+            meta: meta,
+            about: about,
+            company: company,
+            year: year,
+            grip: grip,
+          ),
+          below: (grip) => _ToDo(about, grip: grip),
+        ),
+        Sides([
+          _Found(
+            books: these,
+            check: check,
+            severity: '${about['severity']}',
+            year: year,
+            first: answer,
+            onChanged: onChanged,
+          ),
+          Aside(_AskAgain(books: these, check: check)),
+          Aside(
+            RowPanel(
+              foot: const AuditStanding(),
               children: [
-                SeverityChip(about['severity']),
-                StatusChip(strings('legal.audit.confidence.${about['confidence']}')),
+                FoldRow(
+                  name: strings('legal.audit.check.how'),
+                  within: (context) => Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: paragraphs(context, [
+                      wordsOf(strings, about, 'method'),
+                      wordsOf(strings, meta, 'not_an_audit_opinion'),
+                      wordsOf(strings, meta, 'source_is_read_only'),
+                    ]),
+                  ),
+                ),
               ],
             ),
-            const SizedBox(height: 14),
-            Text(strings('legal.audit.check.toDo'), style: theme.textTheme.labelLarge),
-            const SizedBox(height: 2),
-            ProseText(
-              wordsOf(strings, about, 'remediation') ?? '',
-              style: theme.textTheme.bodyLarge,
-            ),
-          ],
-        ),
-        const AuditStanding(),
-        _Found(books: these, check: check, year: year, first: answer, onChanged: onChanged),
-        _AskAgain(books: these, check: check),
-        AuditNotes([
-          AuditNote(
-            title: strings('legal.audit.check.how'),
-            children: paragraphs(context, [
-              wordsOf(strings, about, 'method'),
-              wordsOf(strings, meta, 'not_an_audit_opinion'),
-              wordsOf(strings, meta, 'source_is_read_only'),
-            ]),
           ),
         ]),
       ],
+    );
+  }
+}
+
+/// How many findings of this check stand open, among all it read where that is known.
+class _CheckLead extends StatelessWidget {
+  const _CheckLead({
+    required this.rows,
+    required this.meta,
+    required this.about,
+    required this.company,
+    required this.year,
+    this.grip,
+  });
+
+  final List<AuditRow> rows;
+  final AuditRow meta;
+  final AuditRow about;
+  final AuditRow company;
+  final String? year;
+  final Cuts? grip;
+
+  /// How many of them lie in each month from the first to the last. Only where every one of them is in hand and has its day.
+  List<Plot> _months(Formats formats) {
+    final days = [for (final row in rows) '${row['date'] ?? ''}'];
+    if (days.length != countOf(meta['total']) || days.any((day) => day.length < 7)) return const [];
+    final counts = <String, int>{};
+    for (final day in days) {
+      counts.update(day.substring(0, 7), (n) => n + 1, ifAbsent: () => 1);
+    }
+    final keys = counts.keys.toList()..sort();
+    if (keys.length < 2) return const [];
+    final plots = <Plot>[];
+    var [year, month] = keys.first.split('-').map(int.parse).toList();
+    for (var key = keys.first; key.compareTo(keys.last) <= 0;) {
+      plots.add(
+        Plot('$month', Decimal.tryParse(counts[key] ?? 0), whole: monthLabel(formats, key)),
+      );
+      (year, month) = month == 12 ? (year + 1, 1) : (year, month + 1);
+      key = '$year-${'$month'.padLeft(2, '0')}';
+    }
+
+    return plots.length > 24 ? const [] : plots;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+    final formats = formatsOf(context);
+    final open = countOf(meta['total']);
+    final months = _months(formats);
+
+    return Tile(
+      title: wordsOf(strings, about, 'title') ?? '',
+      about: isolated('${company['name'] ?? ''}'),
+      rank: Rank.lead,
+      grip: grip,
+      child: Builder(
+        builder: (context) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: Space.three,
+          children: [
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(formats.count(open), style: FigureSize.lead.style(context)),
+                Text(strings('legal.audit.open'), style: context.type.labelLarge),
+              ],
+            ),
+            if (months.length > 1)
+              InHue(
+                AuditOutcomes.hueOf('${about['severity']}'),
+                child: Columns(
+                  months,
+                  says: strings('legal.audit.check.byMonth'),
+                  high: 76,
+                  waitsForFinger: true,
+                  atRest: ProseText(
+                    strings('legal.audit.check.byMonth'),
+                    style: context.type.bodySmall,
+                  ),
+                ),
+              ),
+            AboveGrip(
+              grip,
+              child: ProseText(
+                [
+                  strings('legal.audit.severity.${about['severity']}'),
+                  strings('legal.audit.confidence.${about['confidence']}'),
+                ].join('\n'),
+                style: context.type.bodyMedium,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// What puts right what the check found: a block of its own where it should not wait.
+class _ToDo extends StatelessWidget {
+  const _ToDo(this.about, {this.grip});
+
+  final AuditRow about;
+  final Cuts? grip;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+
+    return Tile(
+      grip: grip,
+      block: about['severity'] == 'urgent' ? (hues) => hues.coral : null,
+      child: Builder(
+        builder: (context) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: Space.two,
+          children: [
+            BesideGrip(grip, child: Headline(strings('legal.audit.check.toDo'))),
+            ProseText(wordsOf(strings, about, 'remediation') ?? '', style: context.type.bodyLarge),
+          ],
+        ),
+      ),
     );
   }
 }
@@ -108,6 +239,7 @@ class _Found extends StatefulWidget {
   const _Found({
     required this.books,
     required this.check,
+    required this.severity,
     required this.year,
     required this.first,
     required this.onChanged,
@@ -115,6 +247,7 @@ class _Found extends StatefulWidget {
 
   final AuditBooks books;
   final String check;
+  final String severity;
   final String? year;
 
   /// The open findings, which the page has already asked for.
@@ -138,45 +271,52 @@ class _FoundState extends State<_Found> {
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
-    final theme = Theme.of(context);
 
-    return AuditList(
+    return Tile(
       title: strings('legal.audit.found'),
-      head: Column(
+      child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: Space.three,
         children: [
-          ChoiceMenu<String>(
-            value: _state,
+          Semantics(
+            container: true,
             label: strings('legal.audit.col.state'),
-            choices: [for (final state in _states) (state, strings('legal.audit.state.$state'))],
-            onChanged: (state) => _narrow(() => _state = state ?? _state),
-          ),
-          if (_year case final only?) ...[
-            const SizedBox(height: 8),
-            FigureRow(
-              start: ProseText(
-                strings('legal.audit.check.year', {'year': only}),
-                style: theme.textTheme.bodyMedium,
-              ),
-              end: TextButton(
-                onPressed: () => _narrow(() => _year = null),
-                child: Text(strings('legal.audit.check.everyYear')),
-              ),
+            child: Segments<String>(
+              isWide: true,
+              choices: [for (final state in _states) (state, strings('legal.audit.state.$state'))],
+              chosen: _state,
+              onChoose: (state) => _narrow(() => _state = state),
             ),
-          ],
+          ),
+          if (_year case final only?)
+            Wrap(
+              spacing: Space.four,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              alignment: WrapAlignment.spaceBetween,
+              children: [
+                ProseText(
+                  strings('legal.audit.check.year', {'year': only}),
+                  style: context.type.bodyMedium,
+                ),
+                WordLink(
+                  strings('legal.audit.check.everyYear'),
+                  onPressed: () => _narrow(() => _year = null),
+                ),
+              ],
+            ),
+          AsyncSection<Map<String, dynamic>>(
+            key: ValueKey('$_state/$_year'),
+            initial: _state == _states.first && _year == widget.year ? widget.first : null,
+            load: () => widget.books.calls.findings(
+              companyId: widget.books.companyId,
+              check: widget.check,
+              state: _state,
+              year: _year,
+              pages: _pages,
+            ),
+            builder: _rows,
+          ),
         ],
-      ),
-      body: AsyncSection<Map<String, dynamic>>(
-        key: ValueKey('$_state/$_year'),
-        initial: _state == _states.first && _year == widget.year ? widget.first : null,
-        load: () => widget.books.calls.findings(
-          companyId: widget.books.companyId,
-          check: widget.check,
-          state: _state,
-          year: _year,
-          pages: _pages,
-        ),
-        builder: _rows,
       ),
     );
   }
@@ -191,48 +331,50 @@ class _FoundState extends State<_Found> {
     final said = noteOfAll(strings, formatsOf(context), rows);
     final lookedAt = mapOrNull(meta['looked_at']);
 
-    final list = AuditRows(empty: strings('legal.audit.check.empty.$_state'), [
-      if (said != null)
-        Padding(
-          padding: const EdgeInsets.fromLTRB(16, 10, 16, 10),
-          child: ProseText(
-            strings('legal.audit.each', {'said': said}),
-            style: Theme.of(context).textTheme.bodyMedium,
-          ),
-        ),
-      // An account stands under every year it was found in, and its amount is that of the latest.
-      if (_year case final only? when rows.any((row) => _foundAfter(row, only)))
-        Padding(
-          padding: const EdgeInsets.fromLTRB(16, 10, 16, 10),
-          child: ProseText(
-            strings('legal.audit.check.foundLater'),
-            style: Theme.of(context).textTheme.bodyMedium,
-          ),
-        ),
+    final quiet = context.type.bodyMedium;
+    final amounts = [for (final row in rows) ?_amountOf(row)];
+    final currencies = {
       for (final row in rows)
-        _Finding(
-          books: widget.books,
-          row: row,
-          saidAbove: said != null,
-          onChanged: () {
-            SectionedPage.refresh(this.context);
-            widget.onChanged?.call();
-          },
-        ),
-      if (countOf(meta['page']) < countOf(meta['last_page']))
-        _More(shown: rows.length, total: countOf(meta['total']), onMore: () => _pages += 1),
-    ]);
+        if (row['amount'] != null) row['currency'],
+    };
+    final most = currencies.length == 1 && amounts.length > 1 ? amounts.reduce(math.max) : 0.0;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: Space.two,
       children: [
-        list,
+        if (said != null) ProseText(strings('legal.audit.each', {'said': said}), style: quiet),
+        // An account stands under every year it was found in, and its amount is that of the latest.
+        if (_year case final only? when rows.any((row) => _foundAfter(row, only)))
+          ProseText(strings('legal.audit.check.foundLater'), style: quiet),
+        if (rows.isEmpty) Blank(title: strings('legal.audit.check.empty.$_state'), room: Room.row),
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            for (final row in rows)
+              _Finding(
+                books: widget.books,
+                row: row,
+                most: most,
+                hue: AuditOutcomes.hueOf(_state == _states.first ? widget.severity : ''),
+                saidAbove: said != null,
+                onChanged: () {
+                  SectionedPage.refresh(this.context);
+                  widget.onChanged?.call();
+                },
+              ),
+          ],
+        ),
+        if (countOf(meta['page']) < countOf(meta['last_page']))
+          _More(shown: rows.length, total: countOf(meta['total']), onMore: () => _pages += 1),
         // A year nobody looked back to is said on the list of years.
-        if (lookedAt != null || _year == null) ...[const Divider(), _LastRun(lookedAt)],
+        if (lookedAt != null || _year == null) _LastRun(lookedAt),
       ],
     );
   }
 }
+
+double? _amountOf(AuditRow row) => double.tryParse('${row['amount'] ?? ''}')?.abs();
 
 /// What the last run said of the check beside what it found: how much it looked at, what of that it
 /// did not judge, or why it could not look. An empty list above is read by this.
@@ -245,7 +387,6 @@ class _LastRun extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
-    final theme = Theme.of(context);
     final formats = formatsOf(context);
     final said = this.said;
     final notes = rowsOf(said?['unjudged']);
@@ -257,30 +398,22 @@ class _LastRun extends StatelessWidget {
                   ? null
                   : '${strings.plural('legal.audit.examined', countOf(examined))}.');
 
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 14),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Text(strings('legal.audit.check.last'), style: theme.textTheme.labelLarge),
-          if (said != null)
-            ProseText(
-              strings('legal.audit.check.lastOver', {
-                'when': formats.date('${said['finished_at']}'),
-                'days': stretchLabel(formats, said),
-              }),
-              style: theme.textTheme.bodySmall,
-            ),
-          if (words != null) ...[
-            const SizedBox(height: 4),
-            ProseText(words, style: theme.textTheme.bodyLarge),
-          ],
-          if (notes.isNotEmpty) ...[
-            const SizedBox(height: 10),
-            LeftOut(strings('legal.audit.check.leftOut'), notes),
-          ],
-        ],
-      ),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: Space.two,
+      children: [
+        Headline(
+          strings('legal.audit.check.last'),
+          about: said == null
+              ? null
+              : strings('legal.audit.check.lastOver', {
+                  'when': formats.date('${said['finished_at']}'),
+                  'days': stretchLabel(formats, said),
+                }),
+        ),
+        if (words != null) ProseText(words, style: context.type.bodyMedium),
+        if (notes.isNotEmpty) LeftOut(strings('legal.audit.check.leftOut'), notes),
+      ],
     );
   }
 }
@@ -291,12 +424,18 @@ class _Finding extends StatelessWidget {
   const _Finding({
     required this.books,
     required this.row,
+    required this.most,
+    required this.hue,
     required this.saidAbove,
     required this.onChanged,
   });
 
   final AuditBooks books;
   final AuditRow row;
+
+  /// The largest amount beside it, or nought where they cannot be laid on one scale.
+  final double most;
+  final HueStep Function(Spectrum hues) hue;
 
   /// What was found stands over the list, because every row of it says the same.
   final bool saidAbove;
@@ -305,32 +444,44 @@ class _Finding extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
-    final theme = Theme.of(context);
     final formats = formatsOf(context);
     final name = recordName(formats, row);
     final note = wordsOf(strings, row, 'note');
 
-    return AuditRowTile(
-      title: name == null ? note ?? '—' : isolated(name),
+    final amount = _amountOf(row);
+
+    final beside = [
+      if (name != null && note != null && !saidAbove) note,
+      if (row['date'] != null && row['kind'] != 'month') isolated(formats.date('${row['date']}')),
+    ];
+
+    return EntryRow(
+      name: name == null ? note ?? '—' : isolated(name),
+      about: beside.isEmpty ? null : beside.join('\n'),
+      state: row['new'] == true
+          ? NewsMark(strings('legal.audit.state.new'), news: News.watch)
+          : null,
+      figure: row['amount'] == null
+          ? null
+          : MoneyText(
+              row['amount'],
+              currency: row['currency'] as String?,
+              decimals: moneyDecimals([row['currency_decimals']]),
+              style: FigureSize.row.style(context),
+            ),
+      beneath: amount == null || most == 0
+          ? null
+          : InHue(
+              hue,
+              child: ExcludeSemantics(
+                child: Bullet(value: amount, of: most, high: Space.two),
+              ),
+            ),
+      goesOn: true,
       onTap: () => openPage<void>(
         context,
         AuditFindingScreen(books: books, id: countOf(row['id']), onChanged: onChanged),
       ),
-      children: [
-        if (name != null && note != null && !saidAbove)
-          ProseText(note, style: theme.textTheme.bodyMedium),
-        if (row['date'] != null && row['kind'] != 'month')
-          Text(formats.date('${row['date']}'), style: theme.textTheme.bodySmall),
-        if (row['amount'] != null)
-          MoneyText(
-            row['amount'],
-            currency: row['currency'] as String?,
-            decimals: moneyDecimals([row['currency_decimals']]),
-            style: theme.textTheme.titleSmall,
-          ),
-        if (row['new'] == true)
-          StatusChip(strings('legal.audit.state.new'), tone: PremierColors.of(context).brand),
-      ],
     );
   }
 }
@@ -360,18 +511,23 @@ class _MoreState extends State<_More> with Acts {
     final strings = Strings.of(context);
     final formats = formatsOf(context);
 
-    return Padding(
-      padding: const EdgeInsetsDirectional.fromSTEB(16, 6, 8, 6),
-      child: FigureRow(
-        start: ProseText(
-          '${formats.count(widget.shown)} ${strings('app.of')} ${formats.count(widget.total)}',
-          style: Theme.of(context).textTheme.bodySmall,
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: Space.two,
+      children: [
+        Wrap(
+          spacing: Space.four,
+          runSpacing: Space.two,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: [
+            Act(strings('app.more'), onPressed: busy ? null : () => act(_more)),
+            ProseText(
+              '${formats.count(widget.shown)} ${strings('app.of')} ${formats.count(widget.total)}',
+              style: context.type.bodySmall,
+            ),
+          ],
         ),
-        end: TextButton(
-          onPressed: busy ? null : () => act(_more),
-          child: Text(strings('app.more')),
-        ),
-      ),
+      ],
     );
   }
 }
@@ -414,34 +570,46 @@ class _AskAgainState extends State<_AskAgain> with Acts {
     final strings = Strings.of(context);
     final answer = _answer;
 
-    return AuditList(
+    final days = [
+      DayField(
+        label: strings('legal.audit.check.from'),
+        value: _from,
+        required: true,
+        to: todayHere(),
+        onChanged: (day) => setState(() => _from = day),
+      ),
+      DayField(
+        label: strings('legal.audit.check.to'),
+        value: _to,
+        required: true,
+        to: todayHere(),
+        onChanged: (day) => setState(() => _to = day),
+      ),
+    ];
+
+    return Tile(
       title: strings('legal.audit.check.another'),
-      head: Column(
+      child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: 10,
+        spacing: Space.three,
         children: [
-          DayField(
-            label: strings('legal.audit.check.from'),
-            value: _from,
-            required: true,
-            to: todayHere(),
-            onChanged: (day) => setState(() => _from = day),
-          ),
-          DayField(
-            label: strings('legal.audit.check.to'),
-            value: _to,
-            required: true,
-            to: todayHere(),
-            onChanged: (day) => setState(() => _to = day),
-          ),
+          // The two ends of one stretch stand beside each other while both can be read.
+          if (MediaQuery.textScalerOf(context).scale(1) < 1.2)
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              spacing: Space.two,
+              children: [for (final day in days) Expanded(child: day)],
+            )
+          else
+            ...days,
           Align(
             alignment: AlignmentDirectional.centerStart,
-            child: AuditButton(strings('legal.audit.check.look'), onPressed: busy ? null : _look),
+            child: Act(strings('legal.audit.check.look'), onPressed: busy ? null : _look),
           ),
           if (refusals.isNotEmpty) RefusalNote(refusals),
+          if (answer != null) ..._said(context, strings, answer),
         ],
       ),
-      rows: [if (answer != null) ..._said(context, strings, answer)],
     );
   }
 
@@ -464,7 +632,7 @@ class _AskAgainState extends State<_AskAgain> with Acts {
 
     return [
       Padding(
-        padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+        padding: EdgeInsets.zero,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           spacing: 4,
@@ -494,7 +662,7 @@ class _AskAgainState extends State<_AskAgain> with Acts {
       if (table != null) FigureTable(table),
       for (final row in listed)
         Padding(
-          padding: const EdgeInsets.fromLTRB(16, 6, 16, 10),
+          padding: EdgeInsets.zero,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -518,7 +686,7 @@ class _AskAgainState extends State<_AskAgain> with Acts {
         ),
       if (rowsOf(result?['unjudged']) case final notes when notes.isNotEmpty)
         Padding(
-          padding: const EdgeInsets.fromLTRB(16, 12, 16, 14),
+          padding: EdgeInsets.zero,
           child: LeftOut(strings('legal.audit.check.leftOut'), notes),
         ),
     ];
@@ -538,6 +706,20 @@ class FigureTable extends StatelessWidget {
     final theme = Theme.of(context);
     final [name, ...figures] = rowsOf(table['columns']);
 
+    final rows = rowsOf(table['rows']);
+
+    /// The two amounts that are set side by side, on one scale through all months.
+    final drawn = [
+      for (final column in figures)
+        if (column['kind'] == 'money' &&
+            rows.every((row) => (double.tryParse('${row[column['key']]}') ?? 0) >= 0))
+          column['key'],
+    ].take(2).toList();
+    final most = [
+      for (final row in rows)
+        for (final key in drawn) double.tryParse('${row[key]}') ?? 0.0,
+    ].fold(0.0, math.max<double>);
+
     Widget value(AuditRow row, AuditRow column, TextStyle? style) => FactValue(
       value: row[column['key']],
       kind: '${column['kind']}',
@@ -547,16 +729,16 @@ class FigureTable extends StatelessWidget {
     );
 
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+      padding: EdgeInsets.zero,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(wordsOf(strings, table, 'title') ?? '', style: theme.textTheme.titleMedium),
-          for (final row in rowsOf(table['rows'])) ...[
+          for (final row in rows) ...[
             const SizedBox(height: 12),
             value(row, name, theme.textTheme.labelLarge),
             const SizedBox(height: 2),
-            for (final column in figures)
+            for (final column in figures) ...[
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: 2),
                 child: FigureRow(
@@ -567,6 +749,15 @@ class FigureTable extends StatelessWidget {
                   end: value(row, column, theme.textTheme.bodyLarge),
                 ),
               ),
+              if (drawn.length == 2 && most > 0 && drawn.contains(column['key']))
+                if (double.tryParse('${row[column['key']]}') case final amount?)
+                  InHue(
+                    (hues) => column['key'] == drawn.first ? hues.violet : hues.azure,
+                    child: ExcludeSemantics(
+                      child: Bullet(value: amount, of: most, high: Space.two),
+                    ),
+                  ),
+            ],
           ],
         ],
       ),

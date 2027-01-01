@@ -30,7 +30,7 @@ const { t } = useI18n();
     @close="close"
     @done="done"
   >
-    <!-- What the boxes come to while they are filled: parts that have to make a hundred. -->
+    <!-- What the boxes come to while they are filled: parts that have to make a hundred, months that make a year. Before they come to anything it takes no room. -->
     <template v-if="spec?.tally" #after="{ values }"><p class="tally" aria-live="polite">{{ spec.tally(values) }}</p></template>
   </ActForm>
   <UiModal :open="Boolean(spec?.tells)" :title="spec?.title ?? ''" @close="close">
@@ -48,4 +48,5 @@ const { t } = useI18n();
 .about { margin: 0 0 var(--space-2); font-size: var(--type-2); font-weight: var(--weight-name); line-height: var(--leading-body); color: var(--text); overflow-wrap: anywhere; }
 .told + .told { margin-block-start: var(--space-2); }
 .tally { margin: var(--space-4) 0 0; font-size: var(--type-2); font-weight: var(--weight-name); }
+.tally:empty { display: none; }
 </style>

@@ -58,6 +58,7 @@ class SupplyKindsScreen extends StatelessWidget {
         return [
           FindList(
             hasSides: true,
+            isCountLed: (_) => true,
             hint: said('search'),
             ask: api.classifications,
             lead: (context, rows, meta) {

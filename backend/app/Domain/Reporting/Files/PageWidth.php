@@ -110,6 +110,19 @@ final class PageWidth
         $this->columns[$column] = $this->calm[$column] = $this->long[$column] = -self::PADDING / self::EM;
     }
 
+    /** Whether the table being written is wider than a sheet that lies, as far as it is known. */
+    public function isWiderThanASheet(): bool
+    {
+        return $this->beside * array_sum(array_map(static fn (float $ems): float => $ems * self::EM + self::PADDING, $this->columns)) > self::SHEET;
+    }
+
+    /** The table being written is not printed after all. */
+    public function forget(): void
+    {
+        $this->beside = 1.0;
+        $this->columns = $this->calm = [];
+    }
+
     /** Whether a sheet that stands upright holds every table, with no name on more than two lines. */
     public function isUpright(): bool
     {

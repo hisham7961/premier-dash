@@ -334,7 +334,7 @@ class _Offered extends StatelessWidget {
       about: oneTax == null && oneStanding == null
           ? null
           : together(strings, amidLines([?oneTax, ?oneStanding])),
-      foot: oneWhy == null ? null : SmallWords(['${_said(strings, 'wouldTakeOff')}: $oneWhy']),
+      foot: oneWhy == null ? null : SmallWords.foot(['${_said(strings, 'wouldTakeOff')}: $oneWhy']),
       children: [
         for (final (index, one) in offered.indexed)
           _Relief(

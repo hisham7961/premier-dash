@@ -27,7 +27,7 @@ test('what waits, what holds and what held stand apart, each with what it says a
         rule(1, { state: word('proposed', 'Waits for a yes'), decided_by: null, approval_id: 5, consignment: 'SEA-1', by: word('share', 'Approved shares'), shares: [{ article: 'LIGHT', part: '25' }] }), rule(2),
         rule(3, { kind: word('store', 'What a store holds and costs'), bill: null, by: null, store: { value: 'source:1/main', title: 'Main store' }, says: [{ ...word('pieces', 'Pieces it holds'), is: '1500' }], state: word('ended', 'Ended'), version: 2 }),
     ], meta } });
-    for (const words of ['Waits for a yes', 'Consignment SEA-1', 'LIGHT: 25%', 'Every consignment · By Weight', 'Second Person', 'Main store', 'Pieces it holds: 1,500', 'No longer in force', 'Version 2']) assert.ok(read(page).includes(words), words);
+    for (const words of ['Waits for a yes', 'Consignment SEA-1', 'LIGHT: 25%', 'Every consignment, by Weight', 'Second Person', 'Main store', 'Pieces it holds: 1,500', 'No longer in force', 'Version 2']) assert.ok(read(page).includes(words), words);
     page.close();
 });
 
