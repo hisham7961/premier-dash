@@ -197,7 +197,7 @@ Counts of everything are in `web.md`.
 
 | | Surface | Kind | Where | States |
 |---|---|---|---|---|
-| r···j | `phone:AuditCheckScreen` | screen | screens/legal/audit_check_screen.dart | empty, sending, refused |
+| r···· | `phone:AuditCheckScreen` | screen | screens/legal/audit_check_screen.dart | empty, sending, refused |
 | | `phonepart:FigureTable`* | part | in it | |
 | rs··j | `phone:_StartSheet` | sheet | screens/legal/audit_comparison_screen.dart, not reached: its screen was not opened | empty, sending, refused |
 | r···j | `phone:AuditComparisonScreen` | screen | screens/legal/audit_comparison_screen.dart | empty, sending, refused |

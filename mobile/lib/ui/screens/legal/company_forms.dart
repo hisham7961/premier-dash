@@ -19,6 +19,7 @@ import '../../../models/json.dart';
 import '../../../models/papers.dart';
 import '../../../theme/app_theme.dart';
 import '../../kit/field.dart' show FindField;
+import '../../kit/fold.dart' show FoldRow;
 import '../../kit/signs.dart';
 import '../../widgets/primitives.dart';
 import 'act_sheet.dart';
@@ -213,6 +214,7 @@ class BoxSheet extends StatefulWidget {
     required this.action,
     required this.send,
     this.boxes = const [],
+    this.mayWait = const {},
     this.held = const {},
     this.about,
     this.body,
@@ -226,6 +228,9 @@ class BoxSheet extends StatefulWidget {
   final String? body;
   final String action;
   final List<Box> boxes;
+
+  /// The keys of the boxes that are seldom needed at once: they stand together behind one line at the foot, which names them.
+  final Set<String> mayWait;
 
   /// What is already on record, by the key of its box.
   final Json held;
@@ -384,8 +389,51 @@ class _BoxSheetState extends State<BoxSheet> with Acts {
     busy: busy,
     refusals: refusals,
     onDone: _send,
-    children: [for (final box in _shown) _field(box)],
+    children: [
+      for (final box in _shown)
+        if (!_waits(box)) _field(box),
+      if (_shown.where(_waits).toList() case final later when later.isNotEmpty) _later(later),
+    ],
   );
+
+  bool _waits(Box box) => widget.mayWait.contains(box.key) && !box.required;
+
+  /// What can be added later: what is filled in already with what it says, and the names of the others.
+  Widget _later(List<Box> boxes) {
+    final strings = Strings.of(context);
+    final isWrong = boxes.any((box) => _wrong[box.key] != null);
+    String? told(Box box) => switch (_sent(box, _answers[box.key])) {
+      null => null,
+      _ when box._asks == _Asks.own => '',
+      final said => switch (_answers[box.key]) {
+        final Choice choice => choice.name,
+        _ when box._asks == _Asks.day => formatsOf(context).date('$said'),
+        _ => '$said',
+      },
+    };
+    final empty = [
+      for (final box in boxes)
+        if ((told(box) ?? '').isEmpty) box.label,
+    ];
+
+    return FoldRow(
+      // What is wrong in it is seen where it stands.
+      key: ValueKey(('later', isWrong)),
+      isOpen: isWrong,
+      name: strings('legal.frame.mayWait'),
+      about: [
+        for (final box in boxes)
+          if (told(box) case final said? when said.isNotEmpty) '${box.label}: ${isolated(said)}',
+        if (empty.isNotEmpty) formatsOf(context).list(amidLines(empty)),
+      ].join('\n'),
+      isAboutKept: false,
+      within: (_) => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: Space.three,
+        children: [for (final box in boxes) _field(box)],
+      ),
+    );
+  }
 }
 
 /// What a box can be, with a place to type where the list is long or has to be looked up.

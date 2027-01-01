@@ -843,6 +843,32 @@ void main() {
       });
     });
 
+    testWidgets('whoever ticks several reads what each came to and what is open about it', (
+      tester,
+    ) async {
+      final page = await _open(
+        tester,
+        '$_page/matches',
+        answers: {
+          _group: {'data': _groupOf()},
+          '$_group/matches': _pairs([
+            _pairOf(5, _seen.first),
+            _pairOf(6, _seen.last, {
+              'difference': money('1.250'),
+              'remarks': [_notKnown],
+            }),
+          ]),
+          '$_group/matches/contacts': _contacts(const []),
+        },
+      );
+      expect(page.says('${_notKnown['en']}'), isTrue, reason: 'on the closed row');
+
+      await page.tap(en('consolidation.matches.choose'));
+      expect(page.says('62.000'), isTrue);
+      expect(page.says('1.250'), isTrue);
+      expect(page.says('${_notKnown['en']}'), isTrue);
+    });
+
     testWidgets('several are verified each with what was shown of it, and one that lost a document '
         'is not among them', (tester) async {
       final page = await _open(
