@@ -9,6 +9,7 @@ import '../../../models/json.dart';
 import '../../../models/metric.dart';
 import '../../../models/papers.dart';
 import '../../kit/kit.dart';
+import '../../widgets/figures.dart' show figureNotes;
 import '../../widgets/primitives.dart';
 import 'act_sheet.dart';
 import 'area_pieces.dart';
@@ -88,8 +89,12 @@ class WhatTheyMayCost extends StatelessWidget {
                 child: Figure(Metric.from(money['potential']), size: FigureSize.high),
               ),
               SmallWords([
-                Metric.from(money['potential'])
-                    .refusalText(strings.isArabic, strings.or, strings('metric.unavailable')),
+                for (final note in figureNotes([
+                  (strings('legal.risk.potential'), Metric.from(money['potential'])),
+                  (strings('legal.risk.imposed'), Metric.from(money['imposed'])),
+                ], strings))
+                  // What a span means is said further down.
+                  if (note.text != strings('metric.rangeNote')) note.named(strings),
               ]),
               Wrap(
                 spacing: Space.six,

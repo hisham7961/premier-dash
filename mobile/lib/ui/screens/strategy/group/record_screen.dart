@@ -12,12 +12,14 @@ import '../../../../models/metric.dart';
 import '../../../../models/papers.dart';
 import '../../../../state/app_state.dart';
 import '../../../kit/kit.dart';
+import '../../../widgets/figures.dart' show figureNotes;
 import '../../../widgets/primitives.dart' show ProseText, isolated;
 import '../../../widgets/states.dart';
 import '../../legal/act_sheet.dart' show formatsOf;
 import '../../legal/compliance_pieces.dart';
 import '../../legal/paper_pieces.dart' show QuoteText;
 import '../know/brands_drawn.dart' show leading;
+import '../parts/lights.dart' show quietly;
 import '../parts/project.dart' show ProjectCash;
 import '../parts/record.dart';
 import '../parts/said.dart';
@@ -480,6 +482,8 @@ class _Record extends StatelessWidget {
                       Figure(Metric.from(figures[key]), kind: kind),
                     ),
               ]),
+              if (!Metric.from(it['need']).isAvailable)
+                quietly(context, [metricTold(context, it['need'])]),
             ],
           ),
       for (final all in rowsOf(row['together'])) _all(context, all),
@@ -519,6 +523,18 @@ class _Record extends StatelessWidget {
           children: [
             Text(told(context, 'project.figures.net_cash'), style: context.type.bodySmall),
             Figure(net, size: FigureSize.high),
+            quietly(context, [
+              for (final note in figureNotes(
+                [
+                  (told(context, 'project.figures.net_cash'), net),
+                  // Why it is missing stands in its own line.
+                  if (need.isAvailable) (t('most'), need),
+                ],
+                Strings.of(context),
+                basis: true,
+              ))
+                note.named(Strings.of(context)),
+            ]),
           ],
         ),
         if (!need.isAvailable) Text('${t('most')}: ${metricTold(context, all['need'])}'),

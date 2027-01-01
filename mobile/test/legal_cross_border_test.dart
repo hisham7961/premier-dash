@@ -1668,6 +1668,21 @@ void main() {
 
   // ─── What was agreed ───
 
+  testWidgets('what is still owed under an agreement and is not known says why', (tester) async {
+    final page = await _open(tester, _agreementPage, {
+      _agreement: _of(
+        _loan({
+          'worked_out': {
+            ..._loan()['worked_out']! as Json,
+            'outstanding': unavailable('missing_entry', 'One repayment has no amount.'),
+          },
+        }),
+      ),
+    });
+
+    expect(page.says('Still owed at the end: One repayment has no amount.'), isTrue);
+  });
+
   testWidgets('an agreement says what it lacks, what it came to and how, and whose file that is', (
     tester,
   ) async {

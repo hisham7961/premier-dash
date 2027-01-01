@@ -27,7 +27,7 @@ import 'legal_rates.dart';
 import 'market_pieces.dart';
 import 'supply_kinds_screen.dart';
 import 'tax_credit_pieces.dart';
-import 'tax_pieces.dart' show basesOf, whyMissing;
+import 'tax_pieces.dart' show basesOf, whyOfEach;
 import 'tax_register_screen.dart' show registerOfCredits;
 import 'tax_withholding_screen.dart';
 
@@ -248,8 +248,16 @@ class _Lead extends StatelessWidget {
                   ),
               ],
             ),
-            if (whyMissing(strings, [tax.estimated, tax.base, ?excluded?.amount]) case final why
-                when why.isNotEmpty || tax.rules.isEmpty)
+            if (whyOfEach(strings, [
+                  (strings('legal.otherTax.tax.${tax.tax}'), tax.estimated),
+                  (strings('legal.otherTax.base'), tax.base),
+                  if (excluded != null)
+                    (
+                      strings.plural('legal.otherTax.excludedDocuments', excluded.documents),
+                      excluded.amount,
+                    ),
+                ])
+                case final why when why.isNotEmpty || tax.rules.isEmpty)
               SmallWords([...why, if (tax.rules.isEmpty) strings('legal.otherTax.noRules')]),
             AboveGrip(grip, child: LeadsOn(strings('legal.taxWork.tabs.withholding'), documents)),
           ],
@@ -364,9 +372,9 @@ class _WorkedOut extends StatelessWidget {
           name: said('afterCredits'),
           figure: Figure(after, size: FigureSize.dense),
         ),
-      if (figureNotes([('', base), ('', estimated)], strings, basis: true) case final notes
-          when notes.isNotEmpty)
-        SmallWords([for (final note in notes) note.text]),
+      if (figureNotes([(said('base'), base), (name, estimated)], strings, basis: true)
+          case final notes when notes.isNotEmpty)
+        SmallWords([for (final note in notes) note.named(strings)]),
     ];
 
     return RowPanel(

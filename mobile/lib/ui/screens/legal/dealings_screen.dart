@@ -22,6 +22,7 @@ import '../../../models/metric.dart';
 import '../../../models/papers.dart';
 import '../../../state/app_state.dart';
 import '../../kit/kit.dart';
+import '../../widgets/figures.dart' show figureNotes;
 import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
 import '../../widgets/choice_menu.dart' show showChoiceSheet;
@@ -260,6 +261,8 @@ class _DealingsState extends State<_Dealings> {
     final rest = figures.skip(1);
     // Where it holds for all of them it is said once, under the first.
     final isLeast = figures.every((one) => one.isLeast || !one.metric.isAvailable);
+    // A reason the first shares with others stands under the first and names them all.
+    final why = figureNotes([for (final one in figures) (one.name, one.metric)], strings);
 
     return Tile(
       block: isNought ? null : (hues) => first.isPaid ? hues.coral : hues.azure,
@@ -273,13 +276,14 @@ class _DealingsState extends State<_Dealings> {
             Figure(first.metric, size: FigureSize.high),
             SmallWords([
               if (first.isLeast) _said('atLeast'),
-              ...whyMissing(strings, [first.metric]),
+              for (final note in why)
+                if (note.labels.contains(first.name))
+                  note.labels.length == 1 ? note.text : note.named(strings),
             ]),
             ..._figureLines(rest, isLeastSaid: isLeast),
             SmallWords([
-              ...whyMissing(strings, [
-                for (final one in rest) one.metric,
-              ]).where((why) => !whyMissing(strings, [first.metric]).contains(why)),
+              for (final note in why)
+                if (!note.labels.contains(first.name)) note.named(strings),
             ]),
           ],
         ),

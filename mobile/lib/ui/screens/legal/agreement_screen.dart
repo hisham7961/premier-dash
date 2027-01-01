@@ -20,6 +20,7 @@ import '../../../models/metric.dart';
 import '../../../models/papers.dart';
 import '../../../state/app_state.dart';
 import '../../kit/kit.dart';
+import '../../widgets/figures.dart' show figureNotes;
 import '../../widgets/choice_menu.dart' show showChoiceSheet;
 import '../../widgets/primitives.dart';
 import 'act_sheet.dart';
@@ -305,9 +306,11 @@ class _CameTo extends StatelessWidget {
                   style: context.type.titleMedium,
                 ),
                 Figure(total, size: FigureSize.lead),
-                if (!total.isAvailable)
-                  if (inLanguage(strings, total.detail, total.detailAr) case final why?)
-                    ProseText(why, style: context.type.bodyMedium),
+                for (final note in figureNotes([
+                  (strings('legal.crossBorder.agreement.total.${one['kind']}'), total),
+                  if (owed != null) (strings('legal.crossBorder.agreement.outstanding'), owed),
+                ], strings))
+                  ProseText(note.named(strings), style: context.type.bodyMedium),
               ],
             ),
             if (owed != null)

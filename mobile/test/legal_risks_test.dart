@@ -105,6 +105,20 @@ void main() {
     expect(page.says('1 left out until somebody confirms it'), isTrue);
   });
 
+  testWidgets('penalties that were imposed and are not known say why, by name', (tester) async {
+    const why = 'One fine has no exchange rate.';
+    final page = await _register(
+      tester,
+      more: {
+        '/legal/entities/1/penalty-exposure': exposure({
+          'imposed': unavailable('missing_exchange_rate', why),
+        }),
+      },
+    );
+
+    expect(page.says('Imposed or agreed: $why'), isTrue);
+  });
+
   testWidgets('a critical confirmed breach stays in sight whatever is chosen', (tester) async {
     final page = await _register(
       tester,

@@ -131,13 +131,19 @@ class EntryLead extends StatelessWidget {
                     ).write(Decimal.tryParse('${back.raw}')),
                   ),
                   style: small,
-                )
-              else
-                for (final note in figureNotes([
-                  (_t('lowest_cash'), lowest),
-                  (_t('payback_months'), back),
-                ], desk.strings))
-                  ProseText(note.text, style: small),
+                ),
+              for (final note in figureNotes([
+                (_t('lowest_cash'), lowest),
+                (_t('payback_months'), back),
+              ], desk.strings))
+                // The sentence about the money coming back names what it is about itself.
+                ProseText(
+                  back.meta['why'] == 'never_within_the_plan' &&
+                          note.labels.contains(_t('payback_months'))
+                      ? note.text
+                      : note.named(desk.strings),
+                  style: small,
+                ),
             ]),
             ProjectCash(figures, isWithin: true, how: [desk.t('entry.cashHow')]),
             AboveGrip(

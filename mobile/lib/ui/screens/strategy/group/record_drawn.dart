@@ -11,6 +11,8 @@ import '../../../../models/json.dart';
 import '../../../../models/metric.dart';
 import '../../../../models/papers.dart';
 import '../../../kit/kit.dart';
+import '../../../widgets/figures.dart' show figureNotes;
+import '../../../widgets/primitives.dart' show ProseText;
 import '../../../widgets/primitives.dart' show isolated;
 import '../../legal/act_sheet.dart' show formatsOf;
 import '../parts/said.dart';
@@ -221,6 +223,17 @@ class CarriesIt extends StatelessWidget {
         for (final (of, metric) in cash.known)
           if (!together.any((all) => mapOf(all['need'])['currency'] == metric.currency))
             _Alone(of == null ? bare(said) : isolated(of), metric),
+        // Of two accounts one can be known and the other not.
+        if (cash.known.isNotEmpty)
+          for (final note in figureNotes(
+            [
+              for (final (of, metric) in cash.books)
+                (of == null ? bare(said) : isolated(of), metric),
+            ],
+            Strings.of(context),
+            basis: true,
+          ))
+            ProseText(note.named(Strings.of(context)), style: context.type.bodySmall),
         if (saysWhy)
           if (cash.unknown(context) case final why?) Text(why, style: context.type.bodySmall),
         if (rowsOf(row['options']).isEmpty)

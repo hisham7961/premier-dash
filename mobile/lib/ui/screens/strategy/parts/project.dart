@@ -171,15 +171,17 @@ class ProjectFigures extends StatelessWidget {
     );
   }
 
-  /// Why the plan has none, and where one of the other cases has none. Each reason once.
-  Set<String> _missing(Strings strings, List<String> cases, String line) => {
-    for (final key in cases)
-      if (figureIn(figures, key, line) case final one when one.isNotEmpty)
-        for (final note in figureNotes([
-          (strings('strategy.parts.project.figures.$line'), Metric.from(one)),
-        ], strings))
-          note.text,
-  };
+  /// Why the plan has none, and where one of the other cases has none: each reason once, with the cases it is about
+  /// where it is not all of them. A line that [tells] which one is not known leads a single reason itself.
+  List<String> _missing(Strings strings, List<String> cases, String line, {bool tells = false}) {
+    final notes = figureNotes([
+      for (final key in cases)
+        if (figureIn(figures, key, line) case final one when one.isNotEmpty)
+          (strings('strategy.parts.project.cases.$key'), Metric.from(one)),
+    ], strings);
+
+    return [for (final note in notes) tells && notes.length == 1 ? note.text : note.named(strings)];
+  }
 
   Widget _line(BuildContext context, Strings strings, List<String> cases, String line) {
     final formats = Formats(strings.locale.languageCode);
@@ -203,7 +205,7 @@ class ProjectFigures extends StatelessWidget {
       beneath: quietly(context, [
         if (differ)
           for (final key in others) '${strings('strategy.parts.project.cases.$key')}: ${said(key)}',
-        ..._missing(strings, cases, line),
+        ..._missing(strings, cases, line, tells: true),
         if (metric.isAvailable && about.isNotEmpty) about,
       ]),
     );
@@ -344,7 +346,7 @@ class ProjectLevers extends StatelessWidget {
               for (final step in rowsOf(lever['steps']))
                 (changeText(step['change_percent']), Metric.from(step['net_cash'])),
             ], strings))
-              note.text,
+              note.named(strings),
           }),
         ],
       ),

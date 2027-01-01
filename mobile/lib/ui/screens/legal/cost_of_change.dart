@@ -165,7 +165,12 @@ class CostParts extends StatelessWidget {
                     ),
                     end: Figure(base, size: FigureSize.dense),
                   ),
-                  SmallWords(_notes(strings, [('', difference), ('', base)])),
+                  SmallWords(
+                    _notes(strings, [
+                      (strings('legal.change.difference'), difference),
+                      (strings(onSales ? 'legal.change.base' : 'legal.change.costBase'), base),
+                    ]),
+                  ),
                 ],
               ),
             );
@@ -203,7 +208,7 @@ class CostParts extends StatelessWidget {
 
   /// Why a figure is not there, or what it was worked out from.
   static List<String> _notes(Strings strings, List<(String, Metric)> figures) => [
-    for (final note in figureNotes(figures, strings)) note.text,
+    for (final note in figureNotes(figures, strings)) note.named(strings),
   ];
 
   static double? _length(Metric metric) =>
@@ -298,10 +303,10 @@ class _NowThen extends StatelessWidget {
                 end: Figure(one.metric, size: FigureSize.dense),
               ),
           SmallWords(
-            {
-              for (final key in const ['now', 'then', 'difference'])
-                ...CostParts._notes(strings, [('', Metric.from(tax[key]))]),
-            }.toList(),
+            CostParts._notes(strings, [
+              for (final one in amounts) (one.name, one.metric),
+              (strings('legal.change.difference'), Metric.from(tax['difference'])),
+            ]),
           ),
         ],
       ),

@@ -50,6 +50,10 @@ class FigureNote {
 
   /// It holds for every figure of the group, so naming them says nothing.
   final bool all;
+
+  /// The sentence, led by the figures it is about where it does not hold for all of them.
+  String named(Strings strings) =>
+      all ? text : '${Formats(strings.locale.languageCode).list(labels.toSet().toList())}: $text';
 }
 
 /// Why some of a group's figures are missing and, where [basis] is asked for, what the estimated
