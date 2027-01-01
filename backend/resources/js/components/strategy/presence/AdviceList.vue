@@ -50,6 +50,9 @@ const marks = computed(() => list.rows.value.map((one) => ({ id: one.id, priorit
 const efforts = computed(() => EFFORTS.map((value) => ({ value, name: t(`strategy.presence.efforts.${value}`) })));
 const waiting = computed(() => list.rows.value.filter((one) => one.state.value === 'proposed'));
 const next = computed(() => waiting.value.slice(0, 1).map((one) => ({ key: one.id, kind: priorityOf(one.priority), title: word('first'), to: props.to(one.id), said: nameOf(one), one })));
+/** That nothing waits and nothing was taken up is said of all the advice, and not of what a filter or one page of it leaves. */
+const isAll = computed(() => !list.isNarrowed.value && (list.meta.value?.pages ?? 1) < 2);
+const none = (key) => (isAll.value ? word(key) : t('strategy.presence.notAmongThese'));
 const taken = computed(() => list.rows.value.filter((one) => one.state.value === 'taken'));
 </script>
 
@@ -57,13 +60,13 @@ const taken = computed(() => list.rows.value.filter((one) => one.state.value ===
   <Gripping v-if="marks.length > 0" form="step" :rows="[220, 150]">
     <template #lead="{ grips }"><Tile rank="lead" :title="word('field')" :wide="12" :grips="grips"><AdviceField :items="marks" :label="word('field')" :efforts="efforts" :priority-of="priorityOf" /></Tile></template>
     <template #beside="{ grips }">
-      <NeedsYou :title="word('first')" :items="next" :nothing="word('noneWaits')" :grips="grips">
+      <NeedsYou :title="word('first')" :items="next" :nothing="none('noneWaits')" :grips="grips">
         <template #first="{ item }"><OpenableLink class="next" :to="item.to">{{ isolateFigures(item.said) }}</OpenableLink><p class="next__line">{{ isolateFigures([labelOf(item.one.effort, locale), sentenceOf(item.one.supposed_effect, locale)].join('. ')) }}</p></template>
       </NeedsYou>
     </template>
     <Tile :title="word('taken')" :wide="12">
       <ul v-if="taken.length > 0" class="taken"><li v-for="one in taken" :key="one.id"><OpenableLink :to="to(one.id)">{{ isolateFigures(nameOf(one)) }}</OpenableLink><span v-if="one.decided_by">{{ isolateFigures(t('strategy.presence.decidedBy', { state: labelOf(one.state, locale), name: one.decided_by, day: dayOf(one.decided_at, locale) })) }}</span></li></ul>
-      <p v-else class="note">{{ word('noneTaken') }}</p>
+      <p v-else class="note">{{ none('noneTaken') }}</p>
     </Tile>
   </Gripping>
   <PageComing v-else-if="isComing" state="loading" form="lead" :rows="[441]" />

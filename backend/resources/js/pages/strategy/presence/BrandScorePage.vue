@@ -47,7 +47,7 @@ const placesOf = (part) => (part.key === 'feedback'
     ? (part.value === null ? [] : [{ id: 'said', name: t('strategy.presence.pages.reputation'), to: '/strategy/reputation?kind=review' }])
     : (now.value.basis[part.key]?.places ?? []).map(placeOf).filter(Boolean));
 const notes = computed(() => [
-    now.value.brand ? word('ofABrand') : now.value.score.value !== null && now.value.trend ? t('strategy.parts.fresh.asOf', { day: dayOf(now.value.trend.points.at(-1)?.on, locale.value) }) : null, word('partsSubtitle'),
+    now.value.brand ? word('ofABrand') : now.value.score.value !== null && now.value.trend?.points.length > 0 ? t('strategy.parts.fresh.asOf', { day: dayOf(now.value.trend.points.at(-1)?.on, locale.value) }) : null, word('partsSubtitle'),
 ].filter(Boolean).map((one) => (one.endsWith('.') ? one : `${one}.`)));
 /** The sites that turn everybody away: what stops the score is an open finding of the gravest kind on one of them. */
 const stopped = computed(() => (places.data.value?.data.sites ?? []).filter((one) => one.worst === 'critical' && (!now.value.brand || one.brand === now.value.brand)));
