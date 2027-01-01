@@ -266,6 +266,9 @@ class _BudgetScreenState extends State<BudgetScreen> {
                 ].join('\n'),
               ),
           ]),
+          // With other versions beside it this stands under their list.
+          if (stateIn(one) == 'approved' && rowsOf(one['versions']).length < 2)
+            ProseText(t('versionsMean'), style: context.type.bodySmall),
           if (revise != null) ActBar(others: [revise]),
         ],
       ),
