@@ -24,6 +24,7 @@ import StrategyPage from '../../../components/strategy/StrategyPage.vue';
 import UiButton from '../../../components/UiButton.vue';
 import { contentOf, usePaperForms } from '../../../composables/usePaperForms.js';
 import { inLocale } from '../../../lib/bilingual.js';
+import { sentenceOf } from '../../../lib/strategy/words.js';
 import { useAct } from '../../../composables/useAct.js';
 import { useAuthStore } from '../../../stores/auth.js';
 import { useChanceChoices } from '../../../composables/useChanceForms.js';
@@ -100,7 +101,7 @@ async function keep() {
       <template #actions><PaperTake v-if="!draft" :paper="one" /></template>
       <Gripping form="step" stacked :beside-first="draft !== null" :wide="8" :rows="[210, 190]">
         <template #lead="{ grips }"><Tile rank="lead" :title="word('outcome')" :wide="12" :grips="grips"><PaperOutcome :shown="shown" /></Tile></template>
-        <template #beside="{ grips }"><PaperWriting v-if="draft" :draft="draft" :busy="busy" :refusals="refusals" :grips="grips" @write="write" @remove="leaveOut" @keep="keep" @drop="draft = null" /><PaperStanding v-else :paper="one" :is-newest="isNewest" :may-write="mayWrite && !draft" :grips="grips" @write="begin" @newest="toNewest" /></template>
+        <template #beside="{ grips }"><PaperWriting v-if="draft" :draft="draft" :busy="busy" :refusals="refusals" :out-of-date="one.out_of_date ? sentenceOf(one.out_of_date, locale) : null" :grips="grips" @write="write" @remove="leaveOut" @keep="keep" @drop="draft = null" /><PaperStanding v-else :paper="one" :is-newest="isNewest" :may-write="mayWrite && !draft" :grips="grips" @write="begin" @newest="toNewest" /></template>
         <Tile v-if="!draft" :title="t('strategy.chances.write.summary')" :wide="12"><p class="summary" :class="{ 'is-short': (shown.content.summary ?? '').length < 160 }"><bdi>{{ shown.content.summary }}</bdi></p></Tile>
       </Gripping>
       <PaperWriting v-if="draft" part="rest" :draft="draft" @write="write" @remove="leaveOut" />
