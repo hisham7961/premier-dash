@@ -2,7 +2,7 @@
 /* One thing that is counted in every company, on one scale: the company, how many, and a bar as long as its count beside the most any of them has. */
 import { computed } from 'vue';
 import OpenableName from '../../OpenableName.vue';
-import { formatDate, formatNumber } from '../../../lib/format.js';
+import { dayOn, formatDate, formatNumber } from '../../../lib/format.js';
 import { isolateFigures } from '../../figureText.js';
 import { isTold, pageOf } from '../../../lib/strategy/group.js';
 import { numberOf } from '../../../lib/strategy/standing.js';
@@ -24,7 +24,7 @@ const rows = computed(() => props.line.of.map((of) => ({
 })).sort((one, other) => (other.count ?? -1) - (one.count ?? -1)));
 /** One day for all of them, said once. */
 const day = computed(() => {
-    const days = [...new Set(props.line.of.filter(isTold).map(({ fact }) => String(fact.as_of ?? '').slice(0, 10)))];
+    const days = [...new Set(props.line.of.filter(isTold).map(({ fact }) => dayOn(fact.as_of ?? '')))];
 
     return days.length === 1 && days[0] !== '' ? t('strategy.group.lines.asOf', { day: formatDate(days[0], locale.value) }) : null;
 });
