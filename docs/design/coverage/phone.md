@@ -344,7 +344,7 @@ Counts of everything are in `web.md`.
 | r···· | `phone:EntityAccessScreen` | screen | screens/legal/entity_access_screen.dart | empty |
 | | `phonesheet:title@adviser_acts`*, `phonesheet:title@adviser_acts~2`* | sheet | in it | |
 | | `phonepart:SignInField`* | part | in it | |
-| r···· | `phone:EntityFileScreen` | screen | screens/legal/entity_file_screen.dart | empty, sending, refused |
+| r···j | `phone:EntityFileScreen` | screen | screens/legal/entity_file_screen.dart | empty, sending, refused |
 | | `phonetabs:EntityFileScreen.FilledButton` | tabs | in it | |
 | | `phonepart:FileColumns`*, `phonepart:FileRows`* | part | in it | |
 | r···j | `phone:EverybodysWorkScreen` | screen | screens/legal/everybodys_work_screen.dart | empty |
@@ -413,7 +413,7 @@ Counts of everything are in `web.md`.
 | r···j | `phone:legal/OfficerScreen` | screen | screens/legal/officer_screen.dart | refused, waiting |
 | | `phonepart:OfficerHours`*, `phonepart:OperationLine`*, `phonepart:SuggestionsInTurn`*, `phonepart:SuggestionLists`* | part | in it | |
 | r···· | `phone:legal/OnboardingScreen` | screen | screens/legal/onboarding_screen.dart | empty, sending, refused |
-| r···· | `phone:OnboardingStepsScreen` | screen | screens/legal/onboarding_steps_screen.dart | empty |
+| r···j | `phone:OnboardingStepsScreen` | screen | screens/legal/onboarding_steps_screen.dart | empty |
 | | `phonetabs:OnboardingStepsScreen.Scaffold` | tabs | in it | |
 | r···j | `phone:OtherTaxesScreen` | screen | screens/legal/other_taxes_screen.dart | empty, refused, waiting |
 | r···j | `phone:OutsideScreen` | screen | screens/legal/outside_screen.dart | empty, waiting |
