@@ -469,6 +469,39 @@ void main() {
     expect(screen.says('Some figures were missing when it was made.'), isTrue);
   });
 
+  testWidgets('a company without a line still says why it is not added, and until when', (
+    tester,
+  ) async {
+    Future<LegalScreen> with_(String? other) => _open(
+      tester,
+      'strategy.portfolioCompare',
+      answers: {
+        '$_group/ahead': _answer('group-ahead', (answer) {
+          final companies = rowsOf(mapOf(answer['data'])['companies']);
+          companies[0]['until'] = '2026-08-31';
+          companies[1]
+            ..['state'] = 'told'
+            ..['until'] = other
+            ..['why_not_added'] = {
+              'text': 'Its two books are kept in two currencies.',
+              'text_ar': 'دفتراها بعملتين.',
+            }
+            ..['lines'] = <Object>[];
+        }),
+      },
+    );
+
+    // Known up to another day than the others: its own day stands with it.
+    final apart = await with_('2026-06-30');
+    expect(apart.says('Its two books are kept in two currencies.'), isTrue);
+    expect(apart.says('Known up to 30 Jun 2026'), isTrue);
+
+    // Known up to the same day, which is said once for all of them.
+    final same = await with_('2026-08-31');
+    expect(same.says('Its two books are kept in two currencies.'), isTrue);
+    expect(same.times('Known up to'), 1);
+  });
+
   testWidgets('what is not known yet still says what it was', (tester) async {
     final answer = _answer('group-performance', (answer) {
       for (final figure in mapOf(rowsOf(answer['data'])[0]['figures']).values) {
