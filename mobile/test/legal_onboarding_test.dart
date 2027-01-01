@@ -499,7 +499,7 @@ void main() {
         'Not gone through',
         '1 of 9 parts gone through.',
         'What this part still lacks',
-        'Shareholders and Beneficial owners',
+        'Shareholders and beneficial owners',
         'Nothing is recorded.',
         'Shareholders',
       ]);
