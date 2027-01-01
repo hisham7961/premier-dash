@@ -45,6 +45,39 @@
       "what": "^(?:تُستخدم القواعد السارية في هذا اليوم\\.|يرى الزملاء السؤال، ولا يرى كلٌّ منهم إلا الأرقام التي يسمح بها دوره\\.|كم تساوي وحدة واحدة من العملة أعلاه بعملة الدفاتر\\. .*|\"(?:قُرئت القواعد في \\*|من يمكنه فتحه \\*|ملاحظة|سعر الصرف)\" \\((?:date|choice|long text|text)\\))$",
       "after": "^(?:سيناريو جديد|ارتفاع المبيعات.*|دخول سوق جديد.*)$",
       "why": "What may stay as it is waits under \"can be added\" in the same form, each named there with what it stands at; the walk did not go that far on this kind"
+    },
+    {
+      "page": "legal.guardrails",
+      "what": "the column \"(الشدة|Severity)\" of the table \"(السجلات التي قُرئت|Records that were read)\"",
+      "after": "لماذا؟|Why\\?",
+      "why": "The column stands wherever one of the records read has a severity. None of these has one, and the column of dashes is gone."
+    },
+    {
+      "page": "legal.taxPosition",
+      "what": "the link to /legal/tax-position/alternatives was called \"(البدائل النظامية|Lawful alternatives)\" and is \"(إلى الصفحة|Go to the page)\"",
+      "why": "Looked at at 390 and at 1440: the way stands among the parts of the page under its own name at both. What the walk took for it is the way past the frame, at the moment the page changed."
+    },
+    {
+      "page": "legal.entity",
+      "what": "/legal/entities/1/decisions",
+      "why": "The way to the decisions stands among the parts of the company at 390 as well, where it stood; the walk went through another of them."
+    },
+    {
+      "page": "legal.product-recalls",
+      "what": "ما زال مطلوباً: المنتج المعني\\.|\"الأسواق\" does not offer \"إضافة آخر\" any more",
+      "after": "^فتحها$",
+      "why": "Pressed with nothing filled in, each field that is wanted says so under itself. Another market is offered once one was chosen, and the walk chose none here."
+    },
+    {
+      "page": "legal.presence",
+      "what": "POST /legal/entities/3/presences\\?companies\\[\\]=1 with .*",
+      "why": "The window sends the same fields (filled in and pressed by hand, 1 January). The walk stood at another country here and did not come to its button."
+    },
+    {
+      "page": "legal\\.(presence|technology|products)",
+      "what": "لا شيء مسجَّل لما اختير أعلاه\\.|2026-12-29 \"كما كان في\".*|ما اخترته أعلاه يضيّق المواعيد.*",
+      "after": "^تطبيق$",
+      "why": "The walk chose another country here. Under one of which nothing is on record the page says the same sentence, in the same place of its code."
     }
   ]
 }
