@@ -52,24 +52,25 @@ const all = computed(() => [...(first.value ? [{ ...first.value, isFirst: true }
 </template>
 
 <style scoped>
-.drawn { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: var(--space-5) var(--space-6); align-content: space-between; flex: 1 1 auto; margin: 0; padding: 0; list-style: none; }
+.drawn { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: var(--space-5) var(--space-6); grid-template-rows: minmax(auto, 1fr); flex: 1 1 auto; margin: 0; padding: 0; list-style: none; }
 .drawn li { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-content: start; align-items: baseline; gap: var(--space-2) var(--space-3); }
 .drawn p { margin: 0; }
 .drawn__name { font-size: var(--type-2); line-height: var(--leading-head); color: var(--text-2); overflow-wrap: anywhere; }
 .drawn__said strong { font-size: var(--type-3); line-height: var(--leading-head); font-weight: var(--weight-figure); }
-.drawn__dots, .drawn__bar { grid-column: 1 / -1; block-size: 14px; }
+.drawn__dots, .drawn__bar { grid-column: 1 / -1; align-self: stretch; min-block-size: 14px; }
 .drawn__dots { display: flex; gap: var(--space-1); }
-.drawn__dots i { flex: 1 1 0; border-radius: var(--corner-pill); box-shadow: inset 0 0 0 1.5px var(--edge); }
-.drawn__bar { position: relative; border-radius: var(--corner-pill); background: var(--rest); }
+.drawn__dots i { flex: 1 1 0; border-radius: var(--corner-small); box-shadow: inset 0 0 0 1.5px var(--edge); }
+.drawn__bar { position: relative; border-radius: var(--corner-small); background: var(--rest); }
 .drawn__bar i { display: block; block-size: 100%; border-radius: inherit; }
 .drawn__dots .is-done, .drawn__bar i { background: var(--teal-fill); box-shadow: none; }
 .is-bad :is(.drawn__dots .is-done, .drawn__bar i) { background: var(--coral-fill); }
 .drawn__bar b { position: absolute; inset-block: calc(-1 * var(--space-1)); inline-size: 2px; background: var(--text); }
 .drawn__under { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--space-3); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
-.is-first { grid-column: 1 / -1; }
+.drawn .is-first { grid-column: 1 / -1; grid-template-rows: auto auto minmax(28px, 1fr); align-content: stretch; }
 .is-first .drawn__name { grid-column: 1 / -1; font-size: var(--type-3); color: var(--text); }
 .is-first .drawn__said { grid-column: 1 / -1; }
 .is-first .drawn__said strong { font-size: var(--type-6); font-weight: var(--weight-lead); }
-.is-first :is(.drawn__dots, .drawn__bar) { block-size: 28px; }
+/* Where few were counted the first one takes the room there is. */
+.is-first :is(.drawn__dots, .drawn__bar) { min-block-size: 28px; max-block-size: 168px; }
 @media (max-width: 640px) { .is-first .drawn__said strong { font-size: var(--type-5); } .is-first .drawn__said { order: -1; } }
 </style>

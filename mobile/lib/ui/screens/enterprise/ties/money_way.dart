@@ -98,7 +98,6 @@ class WayToBank extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final strings = Strings.of(context);
     final most = stages.map((one) => _worth(one['amount']) ?? 0).fold(0.0, math.max);
     double wide(Json one) =>
         most == 0 || _worth(one['amount']) == null ? 1 : _worth(one['amount'])! / most;
@@ -127,20 +126,7 @@ class WayToBank extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Row(
-                    spacing: Space.two,
-                    crossAxisAlignment: CrossAxisAlignment.baseline,
-                    textBaseline: TextBaseline.alphabetic,
-                    children: [
-                      Expanded(
-                        child: Text(
-                          titleIn(strings, one['dataset']),
-                          style: context.type.titleSmall,
-                        ),
-                      ),
-                      if (one['tied_amount'] != null) Figure(Metric.from(one['tied_amount'])),
-                    ],
-                  ),
+                  _named(context, one),
                   Text(howFar(context, one), style: context.type.bodySmall),
                 ],
               ),
@@ -149,6 +135,19 @@ class WayToBank extends StatelessWidget {
       ],
     );
   }
+}
+
+/// What it is and how much of it is tied, the figure under the name where a line has no room for both.
+Widget _named(BuildContext context, Json one) {
+  final name = Text(titleIn(Strings.of(context), one['dataset']), style: context.type.titleSmall);
+
+  return one['tied_amount'] == null
+      ? name
+      : NameAndFigure(
+          least: 0,
+          way: Directionality.of(context),
+          children: [name, Figure(Metric.from(one['tied_amount']))],
+        );
 }
 
 class _Stage extends Painted {
@@ -246,15 +245,7 @@ class BesideTheWay extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               spacing: Space.one,
               children: [
-                Row(
-                  spacing: Space.two,
-                  children: [
-                    Expanded(
-                      child: Text(titleIn(strings, one['dataset']), style: context.type.titleSmall),
-                    ),
-                    if (one['tied_amount'] != null) Figure(Metric.from(one['tied_amount'])),
-                  ],
-                ),
+                _named(context, one),
                 // What is tied whole is as it should be and says so in words alone.
                 if (one['tied'] != one['count'])
                   CustomPaint(

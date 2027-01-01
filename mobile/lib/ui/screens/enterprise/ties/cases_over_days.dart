@@ -104,28 +104,46 @@ class _CasesOverDaysState extends State<CasesOverDays> {
             style: context.type.bodySmall,
           )
         else
-          Wrap(
-            alignment: WrapAlignment.spaceBetween,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            textDirection: TextDirection.ltr,
-            spacing: Space.three,
+          _under(context, [
+            Text(days(cases.first), style: context.type.bodySmall),
+            Text(days(cases.last), style: context.type.bodySmall),
+          ], down),
+      ],
+    );
+  }
+
+  /// How old the first and the last of them are, and between the two what the hues say; under them where letters are large.
+  Widget _under(BuildContext context, List<Widget> ends, bool down) {
+    final strings = Strings.of(context);
+    final key = Wrap(
+      spacing: Space.three,
+      children: [
+        for (final (word, hue) in [
+          ('expected', (Spectrum hues) => hues.coral),
+          if (down) ('observed', (Spectrum hues) => hues.azure),
+        ])
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            spacing: Space.one,
             children: [
-              Text(days(cases.first), style: context.type.bodySmall),
-              for (final (word, hue) in [
-                ('expected', (Spectrum hues) => hues.coral),
-                if (down) ('observed', (Spectrum hues) => hues.azure),
-              ])
-                Row(
-                  mainAxisSize: MainAxisSize.min,
-                  spacing: Space.one,
-                  children: [
-                    HueMark(hue),
-                    Text(moneySay(strings, word), style: context.type.bodySmall),
-                  ],
-                ),
-              Text(days(cases.last), style: context.type.bodySmall),
+              HueMark(hue),
+              Text(moneySay(strings, word), style: context.type.bodySmall),
             ],
           ),
+      ],
+    );
+    final isLarge = MediaQuery.textScalerOf(context).scale(1) > 1.2;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: Space.one,
+      children: [
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          textDirection: TextDirection.ltr,
+          children: [ends.first, if (!isLarge) key, ends.last],
+        ),
+        if (isLarge) key,
       ],
     );
   }

@@ -223,15 +223,15 @@
   },
   "web:workforce.rooms": {
     "rethought": {
-      "by": "dw1",
-      "on": "2026-12-29",
-      "question": "Who sits where, and what does the office keep by hand?",
-      "leads": "The house with everybody at their desk; beside it the version that holds and, on lime, the draft that waits",
-      "why": "The house and its pieces stay as they are; seen again in four windows and both languages, and they hold"
+      "by": "rw0",
+      "on": "2027-01-01",
+      "question": "How is the office laid out now, and who sits where?",
+      "leads": "the arrangement in force with its count of rooms and desks, the open draft on the lime beside it, the building under them",
+      "why": "In a hand somebody's desk stands under their name and Another desk at the end of the first line, some 70 px where it was 140; the words Desk and Change are heard and no longer printed in every row"
     },
     "seen": {
-      "by": "dw1",
-      "on": "2026-12-29"
+      "by": "rw0",
+      "on": "2027-01-01"
     },
     "with": {
       "tabs:HousePlan.floor": "The whole house or one floor, over the picture",
@@ -240,11 +240,6 @@
       "dialog:workforce.arrange.sets.rename": "The name in both languages side by side",
       "dialog:workforce.arrange.sets.copyTitle": "The other office first, then the name it gets there",
       "dialog:workforce.arrange.sets.removeTitle": "One sentence says what stays, and the button is the red one"
-    },
-    "judged": {
-      "by": "judge-rw0",
-      "on": "2027-01-01",
-      "words": "Both floors of the house lead where one flat floor lay under five lines of text, the version in force on blue and the open draft on lime with Continue; who sits where follows unchanged."
     }
   },
   "web:workforce.rooms.arrange": {

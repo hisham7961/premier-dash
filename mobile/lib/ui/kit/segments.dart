@@ -206,7 +206,8 @@ class Choice extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => FilterChip(
-    label: Text(words),
+    // What does not fit beside its mark goes on beneath: a chip would let it fade out.
+    label: Text(words, softWrap: true, maxLines: 4, overflow: TextOverflow.ellipsis),
     avatar: hue != null
         ? Center(child: HueMark(hue!, size: 10))
         : sign == null

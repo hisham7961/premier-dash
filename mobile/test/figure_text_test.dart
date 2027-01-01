@@ -57,6 +57,19 @@ void main() {
     });
   });
 
+  group('proseFromTheRight', () {
+    test(
+      'a line in Latin letters alone keeps its full stop, and the lines beside it stay as they are',
+      () {
+        expect(
+          proseFromTheRight('The year as it was agreed.\nالنسخة السارية'),
+          '\u2068The year as it was agreed.\u2069\nالنسخة السارية',
+        );
+        expect(proseFromTheRight('Rimal Bank'), isolateFiguresInProse('Rimal Bank'));
+      },
+    );
+  });
+
   group('isolateFiguresInProse', () {
     test('isolates a bare percentage inside Arabic prose', () {
       expect(

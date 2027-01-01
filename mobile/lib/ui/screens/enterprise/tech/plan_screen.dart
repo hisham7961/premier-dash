@@ -227,9 +227,17 @@ class _PlanState extends State<_Plan> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               spacing: Space.two,
               children: [
-                Text(
-                  isKnown ? farAs(far, strings: strings) : t('isUntold'),
-                  style: isKnown ? FigureSize.lead.style(context) : FigureSize.lead.words(context),
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: AlignmentDirectional.centerStart,
+                  child: Text(
+                    isKnown ? farAs(far, strings: strings) : t('isUntold'),
+                    // Drawn close, the last word of an Arabic line would fall into a second one.
+                    style:
+                        (isKnown ? FigureSize.lead.style(context) : FigureSize.lead.words(context))
+                            .copyWith(letterSpacing: 0),
+                    maxLines: 1,
+                  ),
                 ),
                 if (basis != null && basis.isNotEmpty)
                   Text(basis, style: context.type.bodySmall?.copyWith(color: context.shades.text2)),
