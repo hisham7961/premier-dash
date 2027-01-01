@@ -10,8 +10,7 @@ import '../../../models/compliance.dart' show Signal;
 import '../../../models/duties.dart' show saidOf;
 import '../../../models/json.dart';
 import '../../../models/papers.dart';
-import '../../../theme/app_theme.dart';
-import '../../kit/signs.dart';
+import '../../kit/kit.dart';
 import '../../widgets/primitives.dart';
 import 'act_sheet.dart';
 import 'closing_acts.dart';
@@ -80,27 +79,75 @@ class _Steps extends StatelessWidget {
     final steps = rowsOf(checklist['items']);
     final retired = rowsOf(checklist['retired']);
 
-    return Panel(
+    final done = [
+      for (final step in steps)
+        if (step['complete'] == true) step,
+    ];
+    final open = [
+      for (final step in steps)
+        if (step['complete'] != true) step,
+    ];
+    final acts = ClosingActs(context, desk, one);
+    String did(Json step) => strings('legal.closing.work.doneBy', {
+      'name': named(step['completed_by']),
+      'date': isolated(formatsOf(context).date('${step['completed_at'] ?? ''}')),
+    });
+    final all = {for (final step in done) did(step)};
+    // Done by one person on one day, they say so once.
+    final once = all.length == 1 ? all.single : null;
+
+    return Tile(
       title: strings('legal.closing.work.checklist'),
-      note: strings('legal.closing.work.progress', {
-        'done': isolated(count(steps.where((step) => step['complete'] == true).length)),
-        'all': isolated(count(steps.length)),
-      }),
-      rows: [
-        for (final step in steps)
-          _Step(step, acts: ClosingActs(context, desk, one), onFigures: onFigures),
-        if (retired.isNotEmpty)
-          FoldedPart(
-            title: strings('legal.closing.work.retired'),
-            children: [
-              for (final step in retired)
-                ProseText(
-                  inLanguage(strings, step['label'], step['label_ar']) ?? '${step['key']}',
-                  style: Theme.of(context).textTheme.bodyMedium,
-                ),
-            ],
+      about: [
+        strings('legal.closing.work.progress', {
+          'done': isolated(count(done.length)),
+          'all': isolated(count(steps.length)),
+        }),
+        if (open.isEmpty) ?once,
+      ].join('\n'),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: Space.two,
+        children: [
+          InHue(
+            (hues) => hues.teal,
+            child: Dots(done: done.length, of: steps.length),
           ),
-      ],
+          for (final step in open) _Step(step, acts: acts, onFigures: onFigures),
+          if (open.isEmpty)
+            for (final step in done)
+              _Step(step, acts: acts, onFigures: onFigures, isSaidOnce: once != null)
+          else if (done.isNotEmpty)
+            FoldRow(
+              name: strings('legal.closing.work.done'),
+              about: once,
+              figureText: count(done.length),
+              within: (context) => Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  for (final step in done)
+                    _Step(step, acts: acts, onFigures: onFigures, isSaidOnce: once != null),
+                ],
+              ),
+            ),
+          if (retired.isNotEmpty)
+            FoldRow(
+              name: strings('legal.closing.work.retired'),
+              figureText: count(retired.length),
+              within: (context) => Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: Space.two,
+                children: [
+                  for (final step in retired)
+                    ProseText(
+                      inLanguage(strings, step['label'], step['label_ar']) ?? '${step['key']}',
+                      style: context.type.bodyMedium,
+                    ),
+                ],
+              ),
+            ),
+        ],
+      ),
     );
   }
 }
@@ -108,7 +155,10 @@ class _Steps extends StatelessWidget {
 /// One step: whether it is done, by whom, and what shows it. Pressing it marks it as done, or takes
 /// that back. One the checks still speak against leads to them instead.
 class _Step extends StatelessWidget {
-  const _Step(this.step, {required this.acts, required this.onFigures});
+  const _Step(this.step, {required this.acts, required this.onFigures, this.isSaidOnce = false});
+
+  /// Who did it and when stands once over all of them.
+  final bool isSaidOnce;
 
   final Json step;
   final ClosingActs acts;
@@ -150,17 +200,18 @@ class _Step extends StatelessWidget {
                     inLanguage(strings, step['label'], step['label_ar']) ?? '',
                     style: theme.textTheme.titleMedium?.copyWith(fontSize: TypeStep.two),
                   ),
-                  ProseText(
-                    done
-                        ? strings('legal.closing.work.doneBy', {
-                            'name': named(step['completed_by']),
-                            'date': isolated(
-                              formatsOf(context).date('${step['completed_at'] ?? ''}'),
-                            ),
-                          })
-                        : inLanguage(strings, step['evidence'], step['evidence_ar']) ?? '',
-                    style: small,
-                  ),
+                  if (!done || !isSaidOnce)
+                    ProseText(
+                      done
+                          ? strings('legal.closing.work.doneBy', {
+                              'name': named(step['completed_by']),
+                              'date': isolated(
+                                formatsOf(context).date('${step['completed_at'] ?? ''}'),
+                              ),
+                            })
+                          : inLanguage(strings, step['evidence'], step['evidence_ar']) ?? '',
+                      style: small,
+                    ),
                   if (step['evidence_reference'] case final reference?)
                     ProseText(
                       strings('legal.closing.work.evidence', {'what': named(reference)}),

@@ -17,6 +17,11 @@
         "words": "Every account on one black piece with its length: free in azure, held back hatched in amber, below nought coral; an estimate is hatched too",
         "looked": "it stands when the page opens"
       }
+    },
+    "judged": {
+      "by": "judge-mn1",
+      "on": "2027-01-01",
+      "words": "What can be used today at each bank is the figure, over a length of what is booked with the restricted part hatched in amber; an account without a word of its bank is marked as an estimate. The first movement nobody explained is on lime, and the sheet that explains it names the movement, its day and its amount now. Before, the free sum was one of six equal rows."
     }
   },
   "phone:BeginImprovementScreen": {
@@ -61,7 +66,12 @@
         "what": "old clothes",
         "why": "The answer is the drawing of the lanes: the amounts are of several currencies and no sum of them is a figure"
       }
-    ]
+    ],
+    "judged": {
+      "by": "judge-mn1",
+      "on": "2027-01-01",
+      "words": "Six budgets lie on one line of months with today across all of them: what holds is solid, what waits is hatched, and the old one without versions visibly ended last year. The one that waits is on lime with the way to the approvals and to its version, and is not said again in the list. Before it was grey boxes by state, each repeating the same year."
+    }
   },
   "phone:CostRulesScreen": {
     "rethought": {
@@ -80,6 +90,11 @@
         "words": "Costs run to projects, shared ones fork after their measure",
         "looked": "mn1 pressed Costs of Storage in English and light"
       }
+    },
+    "judged": {
+      "by": "judge-mn1",
+      "on": "2027-01-01",
+      "words": "Each label runs to its project and a shared cost forks where it is divided, so whose a cost is takes one look; labels of nobody hang together at a grey knot. Pressed, a cost says who said so and why in the same piece, and a line says that it can be pressed. Seen empty with its first step on lime, failed with the way to ask again, in both languages and in two columns."
     }
   },
   "phone:ExperimentScreen": {
@@ -207,6 +222,11 @@
       "phonepart:WayToBank": "the stages one under another with the money running between them",
       "phonepart:BesideTheWay": "refunds, parcels and returns, with a length only where something is not tied",
       "phonepart:CannotBeTied": "the amount nothing can be tied to, on amber, with why"
+    },
+    "judged": {
+      "by": "judge-mn1",
+      "on": "2027-01-01",
+      "words": "From the orders to the bank the money runs down between four lengths on one scale and narrows where a record is not tied, which shows where it is lost; before it was a list of pairs All and Tied with counts in brackets. The search grips in on lime with its keyboard. With large letters the figure goes under the name, so no word is broken."
     }
   },
   "phone:PriceRulesScreen": {
@@ -330,6 +350,11 @@
         "words": "Bills run to measures; one that is pressed stays and the others step back",
         "looked": "mn1 pressed Freight in Arabic and dark"
       }
+    },
+    "judged": {
+      "by": "judge-mn1",
+      "on": "2027-01-01",
+      "words": "Ten kinds of bills run on threads to what they are shared out by, and one sees at once that four of them still go as the bill says. The waiting one is broken and lime in the drawing and lies under it. Seen with nothing said, with a rule that waits, with a count nobody looked at, a thread pressed and read, the sheet of a bill, 360 with large letters and a tablet; before, an empty company saw two paragraphs and two links."
     }
   },
   "phone:ThemesScreen": {
@@ -379,6 +404,11 @@
         "words": "Lengths on one measure in place of twelve rows; the words that agree share one figure, unknown ones are one line",
         "looked": "by hand on order 2424"
       }
+    },
+    "judged": {
+      "by": "judge-mn1",
+      "on": "2027-01-01",
+      "words": "One order is a thread of seven stations from the shop to the bank, each with its day and amount, and a payout gathers its 76 orders as dots that open on a sheet. It ends where the money was seen, or in a broken line with the question on lime. Where it does not agree is one coral piece under it. Before, the same facts stood in four lists that the reader had to join."
     }
   },
   "phone:WriteProcedureScreen": {
@@ -504,6 +534,11 @@
         "words": "Columns with a stroke across each for what they are held against, and both read to the finger",
         "looked": "It stands in the black piece of budgets 1, 4 and 8; drawn by month and by quarter"
       }
+    },
+    "judged": {
+      "by": "judge-mn1",
+      "on": "2027-01-01",
+      "words": "What the year is seen to come to is the figure, and its twelve periods stand under it, solid where they happened and hatched where they have not, each against the stroke of the plan. A draft leads with the amount of its year and the asking grips in on lime. Before it was twelve rows that said one amount three times. Seen in both languages, dark and light, 360 with large letters, a tablet, the sheets of the outlook and of the asking; the least and the most of each period and how they were worked out are one press away again."
     }
   },
   "phone:enterprise/tech/PlanScreen": {
@@ -523,6 +558,11 @@
         "words": "The items of one plan by weight and by step, the chosen one read under the drawing while the others step back.",
         "looked": "drawn by phone.sh for plans 1, 2, 5, 6 and 7 of looks/tp.mjs and pressed at PAY-2"
       }
+    },
+    "judged": {
+      "by": "judge-mn1",
+      "on": "2027-01-01",
+      "words": "The items of the plan stand as houses as wide as their weight, a floor for each step, teal where it is shown and hatched where nobody told: 45 to 75 percent is seen before it is read. What nobody has seen at work is on lime with its sheet. The range stays on one line with large letters. Before it was a paragraph for each item listing five steps in words."
     }
   },
   "phone:enterprise/tech/PlansScreen": {
@@ -542,6 +582,11 @@
         "words": "The projects side by side: grey bars for what nobody tells, an outline for what waits, a broken plot with a plus where no plan was written; each is a press.",
         "looked": "drawn by phone.sh with the server of the tree and with looks/tp.mjs, plot pressed in enterprise_tech_test"
       }
+    },
+    "judged": {
+      "by": "judge-mn1",
+      "on": "2027-01-01",
+      "words": "Every project is a plot on one ground, filled as high as its plan is shown to be done, and a project without one is a dashed plot with a plus that begins it. Nothing like it stands beside it in the centre. Seen with a plan that waits on lime, with no plan at all, on a tablet and at 360 with large letters, where the plots go two by two."
     }
   },
   "phone:enterprise/terms/AgreementScreen": {
@@ -555,6 +600,11 @@
     "seen": {
       "by": "mn1",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-mn1",
+      "on": "2027-01-01",
+      "words": "Each kind of promise has its own drawing: steps for a discount, growing weeks for a penalty, two stretches for an early payment, a span with its floor for a fee. Its last day and the days of notice grip in, or the second person where it waits, which is said once now. Looked at on terms 1, 2, 6, 7, 10 and 11, with the sheet that ends one naming it."
     }
   },
   "phone:enterprise/terms/AgreementsScreen": {
@@ -574,6 +624,11 @@
         "words": "a strip for each promise up to its last day, amber for suppliers and violet for selling",
         "looked": "seen as the lead of the page in both languages, with large letters and on a tablet"
       }
+    },
+    "judged": {
+      "by": "judge-mn1",
+      "on": "2027-01-01",
+      "words": "The next day on which something ends is the figure, and under it a stair of strips runs to the last day of every promise, amber with suppliers and violet in selling. The rows carry the promise itself (30 days, 1.5%, 2% to 5%), where before they carried only the word verified and two dates, so the contract is read here and not behind ten presses."
     }
   },
   "phone:enterprise/ties/CaseScreen": {
@@ -598,6 +653,11 @@
         "looked": "the test of the page opens it by its name"
       },
       "phonepart:CaseDecision": "lime where this reader decides, aqua on its way, teal once closed"
+    },
+    "judged": {
+      "by": "judge-mn1",
+      "on": "2027-01-01",
+      "words": "What was expected and what was seen are two lengths beside each other, and the side that is missing is hatched in its place; the decision of the case grips in on lime and turns teal once it is accepted or only on its way. Seen with a tie that is asked, with fees kept back step by step, one nobody expected, one that waits for this reader, one accepted and one that came back."
     }
   },
   "phone:enterprise/ties/CasesScreen": {
@@ -617,6 +677,11 @@
         "words": "a column for each case, the oldest first; a finger on it names the case, its amount and its age",
         "looked": "seen as the lead of the page in both languages, with large letters and on a tablet"
       }
+    },
+    "judged": {
+      "by": "judge-mn1",
+      "on": "2027-01-01",
+      "words": "The sum that does not agree stands over a comb of the cases by their age, missing money up and unexpected money down, and the largest case is ready on lime. The reason most of them share is said once at full width, the invoice number is not parted at its strokes, and with large letters the ages keep their two ends. Forty boxes with five lines each stood here before."
     }
   },
   "phonepart:AskedTie": {
@@ -628,6 +693,11 @@
     "seen": {
       "by": "mn1",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-mn1",
+      "on": "2027-01-01",
+      "words": "The two records stand as two beads with a broken line between them, and under it what speaks for the tie, each with its tick; yes and no lie side by side under the thumb. It reads as the question it is, on the page of a case as on the way of a payout."
     }
   },
   "phonepart:CaseTile": {
@@ -639,6 +709,11 @@
     "seen": {
       "by": "mn1",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-mn1",
+      "on": "2027-01-01",
+      "words": "The record, its difference, and only the side that is not there: of two amounts that were the same one is left. The reason appears where it is another than the usual one, so a row of four lines is mostly three."
     }
   },
   "phonepart:DaysOfTrial": {
@@ -657,6 +732,11 @@
     "seen": {
       "by": "mn1",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-mn1",
+      "on": "2027-01-01",
+      "words": "Four of many and then one press that says how many there are in all: fifty ties of a payout no longer push what happened out of reach, and the press stands where the next row would."
     }
   },
   "phonepart:NextOfTrial": {
@@ -762,6 +842,11 @@
     "seen": {
       "by": "mn1",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-mn1",
+      "on": "2027-01-01",
+      "words": "Curves that gather many into one and fork one into many, whole, thin or broken by how sure they are. Pressing one lets the others step back and keeps their words readable; held in both directions and at 360 with large letters, where the curves shorten and the names keep their room."
     }
   },
   "phonepart:TieTile": {
@@ -773,6 +858,11 @@
     "seen": {
       "by": "mn1",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-mn1",
+      "on": "2027-01-01",
+      "words": "Names the other record with the hue of its kind, its place and its day, and opens to the way of its money and to the act that parts them. That it is tied is not written on every row any more; a tie that is only asked still says so."
     }
   },
   "phonepart:WhatItSays": {

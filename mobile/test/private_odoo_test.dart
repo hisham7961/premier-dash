@@ -16,6 +16,7 @@ import 'package:premier_dashboard/data/private_odoo_repository.dart';
 import 'package:premier_dashboard/l10n/strings.dart';
 import 'package:premier_dashboard/models/odoo_admin.dart';
 import 'package:premier_dashboard/theme/app_theme.dart';
+import 'package:premier_dashboard/ui/kit/act.dart' show Act;
 import 'package:premier_dashboard/ui/screens/private_odoo_card.dart';
 
 const _someone = {'by': 'Example person', 'at': '2026-12-22T08:00:00Z'};
@@ -131,7 +132,7 @@ void main() {
     await open(tester);
 
     expect(find.text('Closed'), findsOneWidget);
-    expect(find.byType(OutlinedButton), findsNothing);
+    expect(find.byType(Act), findsNothing);
   });
 
   testWidgets('a state that could not be read is not shown as closed', (tester) async {

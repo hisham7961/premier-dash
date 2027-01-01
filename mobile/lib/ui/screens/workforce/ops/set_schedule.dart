@@ -617,7 +617,9 @@ class _QuestionsState extends State<_Questions> {
           ),
           null => null,
         };
-        final foot = isNow ?? who;
+        // A whole sentence goes over the corner that is taken out; only a short word stands beside it.
+        final isLong = _now != null && _changed().isNotEmpty;
+        final foot = isLong ? null : isNow ?? who;
 
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -631,6 +633,7 @@ class _QuestionsState extends State<_Questions> {
               onGo: (step) => _goTo(step).ignore(),
             ),
             if (isNow != null) ?who,
+            if (isLong) ?isNow,
             if (grip case final cut?) AboveGrip(cut, child: foot) else ?foot,
           ],
         );

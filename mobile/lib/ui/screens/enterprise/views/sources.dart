@@ -11,6 +11,7 @@ import '../../../../models/enterprise_view.dart';
 import '../../../../models/papers.dart' show amidLine;
 import '../../../../models/metric.dart';
 import '../../../../models/papers.dart' show nameOf;
+import '../../../../theme/app_theme.dart';
 import '../../../widgets/primitives.dart';
 import '../../legal/act_sheet.dart' show formatsOf;
 import '../../legal/compliance_pieces.dart';
@@ -73,10 +74,7 @@ StateChip answerChip(Strings strings, String state) => StateChip(
 /// Whether everything is there, up to when, and what is not. Behind it every source, what the answer does not know,
 /// whose it leaves out and how it was worked out.
 class CoverageLine extends StatelessWidget {
-  const CoverageLine(this.told, {super.key, this.isAsked = true});
-
-  /// Off where no piece over it says what the page answers.
-  final bool isAsked;
+  const CoverageLine(this.told, {super.key});
 
   final ViewAnswer told;
 
@@ -98,8 +96,6 @@ class CoverageLine extends StatelessWidget {
         groundSay(strings, 'asOf', {'at': isolated(formats.dateTime(at))}),
       if (weak > 0) strings.plural('enterprise.ground.toKnow', weak),
     ];
-    // What the page answers stands with its name in the line that opens, or where nothing else would stand there.
-    final isAbout = !isAsked || restsOn.isEmpty;
     Widget head(String key) => Padding(
       padding: const EdgeInsets.fromLTRB(16, 14, 16, 4),
       child: Semantics(
@@ -125,7 +121,8 @@ class CoverageLine extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             spacing: 4,
             children: [
-              if (isAbout && about != null) ProseText(about, style: small),
+              // What the page answers is in sight, and waits behind no press.
+              if (about != null) ProseText(about, style: small),
               if (restsOn.isNotEmpty)
                 Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -146,7 +143,6 @@ class CoverageLine extends StatelessWidget {
           ),
         ),
         children: [
-          if (!isAbout && about != null) line(about),
           // A figure without its days and its tax is not a figure.
           line(
             [
@@ -162,14 +158,16 @@ class CoverageLine extends StatelessWidget {
                   : groundSay(strings, 'inCurrency', {'currency': isolated(told.currency!)}),
             ].where((words) => words.isNotEmpty).join(groundSay(strings, 'apart')),
           ),
-          for (final source in told.coverage) ...[const Divider(), SourceRow(source)],
+          // One line under what it all rests on; the rows after it are held apart by their own room.
+          if (told.coverage.isNotEmpty) const Divider(),
+          for (final source in told.coverage) SourceRow(source),
           if (told.gaps.isNotEmpty) ...[
-            const Divider(),
+            const SizedBox(height: Space.three),
             head('gaps'),
             for (final gap in told.gaps) line(gap.of(strings)),
           ],
           if (told.leftOut.isNotEmpty) ...[
-            const Divider(),
+            const SizedBox(height: Space.three),
             head('leftOut'),
             for (final one in told.leftOut)
               line(
@@ -177,7 +175,7 @@ class CoverageLine extends StatelessWidget {
               ),
           ],
           if (told.method?.of(strings) case final method?) ...[
-            const Divider(),
+            const SizedBox(height: Space.three),
             head('method'),
             line(method),
           ],

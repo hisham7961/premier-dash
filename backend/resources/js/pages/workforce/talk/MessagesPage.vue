@@ -1,6 +1,6 @@
 <script setup>
 /* What was written to the reader, by them and about the work of the office. The list stands beside the one that is open, and each has an address of its own. */
-import { computed } from 'vue';
+import { computed, shallowRef } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import FilterBar from '../../../components/legal/FilterBar.vue';
 import LegalDialog from '../../../components/legal/LegalDialog.vue';
@@ -48,12 +48,13 @@ const router = useRouter();
 const opens = useOpenable();
 const word2 = (key) => t(`workforce.talk.message.${key}`);
 const open = computed(() => (route.params.message ? Number(route.params.message) : null));
-/** What is not read yet or asks for a decision comes first; one that is opened by its address and is in no box of this page stands over them. */
+/** What is not read yet or asks for a decision comes first; one that is opened by its address and is in no box of this page stands over them, told from the message that is read beside it. */
+const read = shallowRef(null);
 const presses = (one) => one.in_your_inbox?.read_at === null;
 const shown = computed(() => {
     const all = [...rows.value].sort((one, other) => presses(other) - presses(one) || (other.kind === 'escalation') - (one.kind === 'escalation'));
 
-    return open.value === null || all.some(({ id }) => id === open.value) ? all : [{ id: open.value, isElsewhere: true, words: null }, ...all];
+    return open.value === null || all.some(({ id }) => id === open.value) ? all : [read.value?.id === open.value ? read.value : { id: open.value, isElsewhere: true, words: null }, ...all];
 });
 const choose = (id) => { const to = opens(id === null ? '/workforce/messages' : `/workforce/messages/${id}`); if (to) router.push({ path: to, query: route.query }); };
 const dialog = useDialog(() => list.resource.load());
@@ -79,7 +80,7 @@ const write = useWriting();
         </div>
         </template>
         <template #item="{ item }"><MessageRow :message="item" listed /></template>
-        <template #reading="{ item }"><MessageReading :key="item.id" :id="item.id" :is-opened="open === item.id" @read="list.resource.again()" /></template>
+        <template #reading="{ item }"><MessageReading :key="item.id" :id="item.id" :is-opened="open === item.id" @read="list.resource.again()" @known="read = $event" /></template>
         <template #nothing><NothingYet class="none" :text="word(isNarrowed ? 'noneFits' : `none.${box}`)" /></template>
         <template v-if="meta && meta.total > 25" #foot><TablePager :meta="meta" @page="(page) => set({ page })" @per-page="(size) => set({ per_page: size })" /></template>
       </ListAndReading>

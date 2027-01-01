@@ -76,11 +76,7 @@ class LegalBasis extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 for (final (index, reading) in readings.indexed) ...[
-                  if (index > 0)
-                    const Padding(
-                      padding: EdgeInsets.symmetric(vertical: Space.three),
-                      child: Divider(height: 1),
-                    ),
+                  if (index > 0) const SizedBox(height: Space.five),
                   _Reading(
                     reading,
                     legal: legal,

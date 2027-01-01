@@ -128,3 +128,7 @@
 - Changed while judging: `BookChoice` is a pick in a row over the lead (`ScopeLine`) and no field of a form, on every page that asks whose books; `LeadWithoutBooks` leads the adjustments and the reports of a company without books. Both want somebody else's judgement. An entity with two sets of books is an answer by hand: a second confirmed link in `company_links` of `/legal/entities`.
 - Since 1 January the running quarter of the invented world is empty: `TAP='الربع 1 2027|الربع 4 2026'` shows the taxes with figures.
 - Proof 53063110686 over the twelve judged pages waits to be read. 53059359481 came: FilingScreen and FilingAdjustmentsScreen are whole in it and the lines between the parts of a filing are gone since; what is open of DealingsScreen and TaxAlternativesScreen stands in its whole.md.
+
+**Judged on 1 January, the second half** (`judge-ml1`): the fifteen pages from TaxLedgerScreen to DealingRecordsScreen and their parts. Open: `DocumentHeldBack`, which nobody has seen in the running app (credits of a country with documents).
+- Changed while judging: a lead without a figure is a `LeadWord` on TaxPositionScreen and DealingsScreen; what is owed has no hue where nobody can tell it; `EachCompany(isFirstUnknown:)` draws rings; the first transfer pricing file is the black press on lime; "Change the argument" has two folds; words joined on a line begin small (`amidLines`).
+- Two sets of books by hand: a second link in `company_links` of `/legal/entities`, given with `SHOT_GIVE`.
