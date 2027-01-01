@@ -110,16 +110,7 @@ class CompanyPartScreen extends StatelessWidget {
       final lacks = lacking(Strings.of(context), rowsOf(section['findings']));
       Widget lead([Cuts? grip]) => PartLead(records, grip: grip);
 
-      return [
-        if (lacks.isNotEmpty && Gripping.isFor(context))
-          Gripping(
-            above: lead,
-            below: (grip) => PartLacks(records, lacks, grip: grip),
-          )
-        else ...[
-          lead(),
-          if (lacks.isNotEmpty) PartLacks(records, lacks),
-        ],
+      final next = <Widget>[
         ...switch (part) {
           'ownership' => [
             // The part of the record names the owners. Who stands behind them is asked for by itself.
@@ -154,6 +145,21 @@ class CompanyPartScreen extends StatelessWidget {
           ],
           _ => records.panels(),
         },
+      ];
+      // What identifies it are short pieces, and they go beside its name together.
+      final beside = lacks.isEmpty
+          ? 0
+          : part == 'identity'
+          ? next.length
+          : 1;
+
+      return [
+        HeldTogether(
+          above: lead,
+          below: lacks.isEmpty ? null : (grip) => PartLacks(records, lacks, grip: grip),
+          beneath: [...next.take(beside)],
+        ),
+        ...next.skip(beside),
       ];
     },
   );
