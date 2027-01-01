@@ -600,14 +600,14 @@ Counts of everything are in `web.md`.
 | | `phonepart:CarriesIt`*, `phonepart:GivesAndGets`* | part | in it | |
 | r···· | `phone:PortfolioRecordsScreen` | screen | screens/strategy/group/records_screens.dart |  |
 | | `phonepart:ChangedLast`* | part | in it | |
-| ····· | `phone:ForecastsScreen` | screen | screens/strategy/guard/forecasts_screen.dart | empty |
+| r···· | `phone:ForecastsScreen` | screen | screens/strategy/guard/forecasts_screen.dart | empty |
 | | `phonepart:Reaches`*, `phonepart:SaidMonths`* | part | in it | |
 | r···j | `phone:GuardiansScreen` | screen | screens/strategy/guard/guardians_screens.dart | empty, waiting |
 | r···j | `phone:GuardianScreen` | screen | screens/strategy/guard/guardians_screens.dart | empty, waiting |
 | r···j | `phone:IncidentScreen` | screen | screens/strategy/guard/incident_screen.dart | empty, refused, waiting |
 | | `phonepart:RemedyWork`, `phonepart:WaysCompared`, `phonepart:HangsOnPlans` | part | in it | |
-| ····· | `phone:IncidentsScreen` | screen | screens/strategy/guard/incidents_screen.dart |  |
-| ····· | `phone:RemediesScreen` | screen | screens/strategy/guard/incidents_screen.dart | refused |
+| r···· | `phone:IncidentsScreen` | screen | screens/strategy/guard/incidents_screen.dart |  |
+| r···· | `phone:RemediesScreen` | screen | screens/strategy/guard/incidents_screen.dart | empty |
 | r···j | `phone:FactScreen` | screen | screens/strategy/know/fact_screen.dart | empty, refused |
 | | `phonesheet:askTitle` | sheet | in it | |
 | | `phonepart:ConflictPairs`* | part | in it | |
