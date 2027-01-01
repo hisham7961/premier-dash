@@ -334,7 +334,7 @@ class _FoundState extends State<_Found> {
     final quiet = context.type.bodyMedium;
     final amounts = [
       for (final row in rows)
-        if (_amountOf(row) case final amount?) amount,
+        ?_amountOf(row),
     ];
     final currencies = {
       for (final row in rows)
