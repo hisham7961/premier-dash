@@ -155,22 +155,23 @@ class RiskScreen extends StatelessWidget {
         if (task != leads) task,
     ];
     final plan = risk['remediation_plan'];
-    if (tasks.isEmpty && plan == null && !one.mayWork) return null;
+    if (one.tasks.isNotEmpty && tasks.isEmpty && plan == null && !one.mayWork) return null;
     // They are all about this risk, so why the law gives no day is said once.
     final noDeadline = [
       for (final task in tasks)
         if (task['is_live'] == true) ?noDeadlineOf(strings, task),
     ].firstOrNull;
-    final isAsked = one.waits == RiskWait.somebody;
+    // Said once: on the piece that asks for somebody where it leads, and here everywhere else, a closed risk and a reader who can give nothing among them.
+    final isNobodys = one.tasks.isEmpty && one.waits != RiskWait.somebody;
 
     return RowPanel(
       title: strings(plan == null ? 'legal.risk.work.title' : 'legal.risk.form.plan'),
       about: plan == null
-          ? (one.tasks.isEmpty && !isAsked ? strings('legal.risk.work.none') : noDeadline)
+          ? (isNobodys ? strings('legal.risk.work.none') : noDeadline)
           : written('$plan'),
       foot: one.mayWork
           ? ActRow([
-              if (!isAsked) one.gives(strings),
+              if (one.waits != RiskWait.somebody) one.gives(strings),
               RecordAct.asking(
                 strings('legal.risk.changeHandling'),
                 () => handleRiskSheet(strings, desk, risk),
@@ -186,7 +187,7 @@ class RiskScreen extends StatelessWidget {
               child: ActRow(acts, done: (answer) => workDone(context, answer)),
             ),
         ],
-        if (plan != null) SmallWords([noDeadline]),
+        if (plan != null) SmallWords([isNobodys ? strings('legal.risk.work.none') : noDeadline]),
       ],
     );
   }

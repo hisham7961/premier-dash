@@ -27,8 +27,12 @@ Signal recoverySignal(Object? state) => switch (mapOf(state)['code']) {
 };
 
 /// A number of minutes as somebody would say it: in hours where it comes to whole ones.
-String lengthOf(Strings strings, Object? minutes) {
+///
+/// Two of them take another ending where they stand as a figure of their own ([isAlone]) than within a sentence.
+String lengthOf(Strings strings, Object? minutes, {bool isAlone = false}) {
   final n = (minutes as num?)?.toInt() ?? 0;
+  if (isAlone && n == 120) return strings('recovery.twoHours');
+  if (isAlone && n == 2) return strings('recovery.twoMinutes');
 
   return n % 60 == 0
       ? strings.plural('recovery.hours', n ~/ 60)

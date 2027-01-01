@@ -14,6 +14,7 @@ import '../../../kit/kit.dart';
 import '../../../widgets/primitives.dart' show ProseText, isolated, written;
 import '../../../widgets/states.dart';
 import '../../legal/compliance_pieces.dart' show ActBar, PageAct;
+import '../../legal/law_pieces.dart' show IfAny;
 import '../../legal/searched_list.dart' show PagedRows;
 import '../../strategy/look/look_words.dart' show WhileUnderWay;
 import '../../strategy/parts/record.dart';
@@ -117,6 +118,11 @@ class _LearnerScreenState extends State<LearnerScreen> with TakesAdvice {
     final right = all.where((one) => one == Went.right).length;
     final wasTried = _allOf(one).any((exercise) => exercise['last'] != null);
     final covers = rowsOf(mapOf(one['holds'])['covers']);
+    final held = {for (final skill in covers) skill['key']};
+    final notYet = [
+      for (final part in rowsOf(one['skills']))
+        if (!held.contains(mapOf(part['skill'])['key'])) namedWord(strings, part['skill']),
+    ];
     final who = Somebody.from(one['employee']);
     final trial = mapOrNull(one['trial']);
 
@@ -173,6 +179,10 @@ class _LearnerScreenState extends State<LearnerScreen> with TakesAdvice {
               if (covers.isNotEmpty) ...[
                 Quiet(_word(strings, 'may')),
                 NamesHeld([for (final skill in covers) namedWord(strings, skill)]),
+                if (notYet.isNotEmpty) ...[
+                  Quiet(_word(strings, 'not')),
+                  NamesHeld(notYet, isHeld: false),
+                ],
               ],
               // The foot of the piece keeps half of its width where the next one grips into it.
               FractionallySizedBox(
@@ -264,6 +274,8 @@ class _LearnerScreenState extends State<LearnerScreen> with TakesAdvice {
     final passed = {for (final skill in rowsOf(mapOf(one['holds'])['covers'])) skill['key']};
     final skills = rowsOf(one['skills']);
     final gates = rowsOf(one['gates']);
+    // Where nothing was tried at all the page says so once, beside the face.
+    final wasTried = _allOf(one).any((exercise) => exercise['last'] != null);
     bool isHeld(Json part) => passed.contains(mapOf(part['skill'])['key']);
 
     return RowPanel(
@@ -272,14 +284,19 @@ class _LearnerScreenState extends State<LearnerScreen> with TakesAdvice {
       children: [
         for (final part in [...skills.where((part) => !isHeld(part)), ...skills.where(isHeld)])
           if (rowsOf(part['exercises']) case final its when its.isNotEmpty)
-            _OfSkill(namedWord(strings, mapOf(part['skill'])), its)
+            _OfSkill(namedWord(strings, mapOf(part['skill'])), its, saysUntried: wasTried)
           else
             EntryRow(
               name: namedWord(strings, mapOf(part['skill'])),
               about: _word(strings, 'noSkillExercise'),
             ),
         if (gates.isNotEmpty)
-          _OfSkill(_word(strings, 'gates'), gates, about: _word(strings, 'gatesNote')),
+          _OfSkill(
+            _word(strings, 'gates'),
+            gates,
+            about: _word(strings, 'gatesNote'),
+            saysUntried: wasTried,
+          ),
       ],
     );
   }
@@ -371,11 +388,14 @@ class _Next extends StatelessWidget {
 
 /// The exercises of one skill behind its name, its own small ring before it.
 class _OfSkill extends StatelessWidget {
-  const _OfSkill(this.name, this.exercises, {this.about});
+  const _OfSkill(this.name, this.exercises, {this.about, required this.saysUntried});
 
   final String name;
   final String? about;
   final List<Json> exercises;
+
+  /// Others were tried, so that one nobody tried says it.
+  final bool saysUntried;
 
   @override
   Widget build(BuildContext context) {
@@ -388,14 +408,18 @@ class _OfSkill extends StatelessWidget {
       child: FoldRow(
         lead: ExerciseRing(went, wide: 34, thick: 6),
         name: name,
-        about: about,
+        about: [
+          ?about,
+          if (!wasTried && saysUntried)
+            academySay(Strings.of(context), 'employee.progressNone', {'of': exercises.length}),
+        ].join(' ').ifAny,
         figureText: wasTried ? '$right / ${exercises.length}' : '${exercises.length}',
         // What went wrong is what somebody opens this page for.
         isOpen: went.contains(Went.wrong),
         within: (context) => Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           spacing: Space.four,
-          children: [for (final one in exercises) _Exercise(one)],
+          children: [for (final one in exercises) _Exercise(one, saysUntried: wasTried)],
         ),
       ),
     );
@@ -404,9 +428,10 @@ class _OfSkill extends StatelessWidget {
 
 /// One exercise: what is asked, how it went, and behind a press what has to come.
 class _Exercise extends StatefulWidget {
-  const _Exercise(this.one);
+  const _Exercise(this.one, {required this.saysUntried});
 
   final Json one;
+  final bool saysUntried;
 
   @override
   State<_Exercise> createState() => _ExerciseState();
@@ -426,7 +451,10 @@ class _ExerciseState extends State<_Exercise> {
       spacing: Space.one,
       children: [
         ProseText(written(wordOf(strings, one['title']) ?? ''), style: context.type.bodyLarge),
-        if (last != null) newsMark(strings, 'answer', last['state']),
+        if (last != null)
+          newsMark(strings, 'answer', last['state'])
+        else if (widget.saysUntried)
+          NewsMark(academySay(strings, 'employee.last.none'), news: News.calm),
         if (one['is_of_the_office'] == true) Quiet(academySay(strings, 'employee.ofOffice')),
         if (wordOf(strings, last?['why']) case final why?) Quiet(why),
         WordLink.folds(

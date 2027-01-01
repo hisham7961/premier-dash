@@ -43,7 +43,7 @@
     {
       "page": "^AcademyScreen$",
       "what": "^(التجارة|التدقيق|سلسلة التبريد|البيانات والذكاء الاصطناعي|المنتجات والمشتريات|المكتب التنفيذي|Commercial|Executive office|Audit|Cold chain|Data and AI|Products and procurement)$|^(محلل المبيعات، التجارة|Sales Analyst, Commercial)$",
-      "why": "Under a face stands its role, which tells the department in all but words; the department itself is on the page of the employee, one press on the face away."
+      "why": "The thumb on the drawing of the towers writes the department of each behind its name and its role, and a tested employee has it in its opened row; the faces of those never tested carry the name and the role."
     },
     {
       "page": "^AcademyScreen$",
@@ -63,7 +63,7 @@
     {
       "page": "^LearnerScreen$",
       "what": "^(يستخدم|ليس بعد|May use|Not yet)$",
-      "why": "The names that hold are whole pieces under the face and those that do not yet are outlines; for an employee that was never tested one sentence says that it uses none."
+      "why": "The names that hold stand under the face as whole pieces and those that do not yet as outlines under Not yet. Where none holds one sentence says so, and every skill stands in the list of exercises below."
     },
     {
       "page": "^LearnerScreen$",
@@ -78,12 +78,12 @@
     {
       "page": "^LearnerScreen$",
       "what": "ولم يُجرَّب أي منها بعد|none tried yet",
-      "why": "That none was tried is said once beside the ring and drawn in the ring of every skill; the row keeps the name and the figure."
+      "why": "Where no exercise at all was tried that is said once beside the ring, and the row keeps the name and the figure. A skill nobody tried beside others that were says it in its own row."
     },
     {
       "page": "^LearnerScreen$",
       "what": "^(لم يُجرَّب بعد|Not tried yet)$",
-      "why": "An exercise nobody tried has an empty ring before it, and the sentence beside the face says that none was."
+      "why": "Where no exercise at all was tried the sentence beside the face says it for all of them. One that was not tried beside others that were says it in its own line."
     },
     {
       "page": "^LearnerScreen$",
@@ -213,7 +213,7 @@
     {
       "page": "^TrialScreen$",
       "what": "^0 \"|^(خطأ: #|لم يُجرَ: #|Wrong: #|Not run: #)",
-      "why": "The columns say it: what was wrong hangs under the line. A count of nought is not written; one that is not nought stands beside the figure."
+      "why": "A count of nought is not written; how many were wrong and how many were not run stand under the figure that leads as soon as there are any."
     },
     {
       "page": "^TrialScreen$",
@@ -233,7 +233,7 @@
     {
       "page": "^TrialScreen$",
       "what": "^(المتوقع|Expected)$|^\\S+( KWD)? \"(ما جاء|Got|Expected|المتوقع)\"",
-      "why": "A point that came as expected is said once with a tick; expected and came stand beside each other only where they differ."
+      "why": "A point that came as expected is said once, under the word Right where others of its exercise did not; expected and came stand beside each other only where they differ."
     },
     {
       "page": "^SkillsScreen$",

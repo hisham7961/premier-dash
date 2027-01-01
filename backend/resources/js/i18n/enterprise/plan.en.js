@@ -7,7 +7,7 @@ export default {
     writeMeans: 'Its figure decides when an amount counts and whether tax is in it. The amounts come next.',
     next: 'Next',
     figure: 'Figure',
-    scope: 'For',
+    scope: 'What it covers',
     madeOf: 'Made up of',
     madeOfHint: 'What the department or line of business is put together from.',
     books: 'Books',

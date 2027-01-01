@@ -22,13 +22,16 @@ const last = computed(() => Math.max(...props.budgets.map(({ until }) => monthOf
 const placeOf = (month) => ((month - first.value) / (last.value - first.value)) * 100;
 const now = computed(() => { const day = Number(today().slice(8, 10)); const at = placeOf(monthOf(today()) + (day - 1) / 31); return at >= 0 && at <= 100 ? at : null; });
 const lanes = computed(() => props.budgets.map((one) => ({ ...one, start: placeOf(monthOf(one.from)), wide: placeOf(monthOf(one.until) + 1) - placeOf(monthOf(one.from)) })));
-/** Where the line begins and where each year does, unless its name would stand on another one's. */
+/** Where the line begins, where each year does and with which month it ends, unless a name would stand on another one's. */
 const LEAST = 14;
+const named = (month) => `${Math.floor(month / 12)}-${String((month % 12) + 1).padStart(2, '0')}-01`;
 const marks = computed(() => {
     const starts = [first.value, ...Array.from({ length: last.value - first.value }, (_, n) => first.value + n).filter((month) => month % 12 === 0 && month !== first.value)];
 
-    return starts.map((month) => ({ at: placeOf(month), day: `${Math.floor(month / 12)}-${String((month % 12) + 1).padStart(2, '0')}-01` }))
-        .filter(({ at }, n) => n === 0 || (at >= LEAST && at <= 100 - LEAST)).filter(({ at }) => now.value === null || Math.abs(at - now.value) > LEAST / 2);
+    return [
+        ...starts.map((month) => ({ at: placeOf(month), day: named(month) })).filter(({ at }, n) => n === 0 || (at >= LEAST && at <= 100 - 2 * LEAST)),
+        { at: 100, day: named(last.value - 1) },
+    ].filter(({ at }) => now.value === null || Math.abs(at - now.value) > (at === 100 ? 2 * LEAST : LEAST / 2));
 });
 </script>
 
@@ -48,7 +51,7 @@ const marks = computed(() => {
       </li>
     </ul>
     <div class="years__days" dir="ltr" aria-hidden="true">
-      <span v-for="mark in marks" :key="mark.day" :class="{ 'is-first': mark.at === 0 }" :style="{ insetInlineStart: `${mark.at}%` }"><bdi>{{ formatBucket(mark.day, 'month', locale) }}</bdi></span>
+      <span v-for="mark in marks" :key="mark.day" :class="{ 'is-first': mark.at === 0, 'is-last': mark.at === 100 }" :style="{ insetInlineStart: `${mark.at}%` }"><bdi>{{ formatBucket(mark.day, 'month', locale) }}</bdi></span>
       <strong v-if="now !== null" :class="{ 'is-first': now < 6, 'is-last': now > 94 }" :style="{ insetInlineStart: `${now}%` }">{{ word('today') }}</strong>
     </div>
   </div>
