@@ -14,6 +14,7 @@ const options = computed(() => (props.one.options ?? []).map((its, at) => ({ ...
 
 <template>
   <div class="found">
+    <p v-if="!one.found" class="found__quiet">{{ word('notFound') }}</p>
     <div v-if="one.found || one.done_note" class="found__part">
       <p v-if="one.found" class="found__says"><bdi>{{ one.found }}</bdi></p>
       <template v-if="one.done_note"><h3>{{ word('says') }}</h3><p><bdi>{{ one.done_note }}</bdi></p><p v-if="one.done_on" class="found__quiet">{{ inOneLine([asWritten(one.done_by), formatDate(one.done_on, locale)], locale) }}</p></template>

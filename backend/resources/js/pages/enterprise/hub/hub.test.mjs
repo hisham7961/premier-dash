@@ -173,3 +173,26 @@ test('an address says what was turned away and that its provider went quiet, and
     page.close();
     assert.deepEqual(sent, [{ why: 'It was restored there' }, { state: 'paused', lock_version: 2 }]);
 });
+
+test('events and messages that do not come keep what they are narrowed by, and the way to what an event sets off', async () => {
+    const wrong = () => { throw new Error('this does not answer'); };
+    const page = await open('/enterprise/events?entity=7&severity=info', { ...LIST, [`${at}/events`]: wrong });
+    for (const words of [/What follows/, /In all companies/]) assert.match(read(page), words);
+    assert.match(read(page), /Try again|Retry/i);
+    await page.fill('How grave', '');
+    assert.equal(page.where().query.severity, undefined);
+    page.close();
+    const list = await open('/enterprise/messages?entity=7&state=set_aside', { [`${at}/hooks`]: { data: [door({ hook: hook(), may: [] })], refused_days: 7 }, [`${at}/messages`]: wrong });
+    await list.fill('State', '');
+    assert.equal(list.where().query.state, undefined);
+    list.close();
+    const none = await open('/enterprise/messages?entity=7', { [`${at}/hooks`]: { data: [], refused_days: 7 }, [`${at}/messages`]: wrong });
+    assert.ok(read(none).includes('None of the sources of this company can tell by itself.'), read(none));
+    none.close();
+});
+
+test('that no message came is said while the addresses do not answer', async () => {
+    const page = await open('/enterprise/messages?entity=7', { ...NONE, [`${at}/hooks`]: () => { throw new Error('this does not answer'); } });
+    assert.match(read(page), /No message came yet\./);
+    page.close();
+});

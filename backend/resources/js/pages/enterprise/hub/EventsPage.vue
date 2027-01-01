@@ -12,7 +12,7 @@ import DataTable from '../../../components/DataTable.vue';
 import EnterprisePage from '../../../components/enterprise/EnterprisePage.vue';
 import DayField from '../../../components/enterprise/hub/DayField.vue';
 import FigureText from '../../../components/ui/FigureText.vue';
-import FilterBar from '../../../components/legal/FilterBar.vue';
+import EventFilters from '../../../components/enterprise/hub/EventFilters.vue';
 import Gripping from '../../../components/layout/Gripping.vue';
 import HubHealth from '../../../components/enterprise/hub/HubHealth.vue';
 import LegalDialog from '../../../components/legal/LegalDialog.vue';
@@ -23,9 +23,6 @@ import StatusChip from '../../../components/StatusChip.vue';
 import TablePager from '../../../components/TablePager.vue';
 import Tile from '../../../components/layout/Tile.vue';
 import UiButton from '../../../components/UiButton.vue';
-import UiField from '../../../components/UiField.vue';
-import UiInput from '../../../components/UiInput.vue';
-import UiSelect from '../../../components/UiSelect.vue';
 import WhoHeard from '../../../components/enterprise/hub/WhoHeard.vue';
 import { HUE, SEVERITY, STATE, aboutOf, factOf, isUnsettled, say, worstOf } from '../../../lib/enterprise/hub.js';
 import { formatDateTime } from '../../../lib/format.js';
@@ -48,8 +45,6 @@ const { rows, meta, filters, set } = list;
 /** How all of it stands, for whoever runs the center. A line beside the list and never in its way. */
 const everywhere = useResource((signal) => enterprise.get({ kind: 'center' }, '/hub-health', {}, signal), { immediate: useAuthStore().can('enterprise.administer') });
 
-const choices = (all, every) => computed(() => [{ value: '', label: word(every) }, ...(meta.value?.[all] ?? []).map((one) => ({ value: String(one.code ?? one.id), label: one.name ?? say(one, locale.value) }))]);
-const [types, severities, sources, turns] = [choices('types', 'everyType'), choices('severities', 'anySeverity'), choices('sources', 'everySource'), choices('turns', 'anyTurn')];
 const mayAgain = computed(() => meta.value?.may.includes('again') ?? false);
 
 const ticked = ref([]);
@@ -84,8 +79,6 @@ const forAll = computed(() => grid.value.forAll.map((one) => isolateFigures(one)
 /** What an event comes to stands as a figure of its own; the rest of what it says is a line under its name, in the server's order. What has words of its own says them without its label. */
 const amountOf = (row) => row.facts.find(({ kind }) => kind === 'amount') ?? null;
 const underName = (row) => inOneLine([aboutOf(row, locale.value), ...row.facts.filter((fact) => fact !== amountOf(row)).slice(0, 2).map((fact) => (fact.words ? factOf(fact, locale.value) : `${say(fact.name, locale.value)}: ${factOf(fact, locale.value)}`))], locale.value);
-/** Of the six choices, the three asked every day stand in the bar; how many of the others narrow the list is said on the button. */
-const asideSet = computed(() => ['source', 'from', 'to'].filter((key) => filters.value[key]).length);
 const columns = computed(() => [
     ...(mayAgain.value ? [{ key: 'pick', label: '', pick: true, width: '44px' }] : []),
     { key: 'what', width: '34%', label: word('type'), primary: true },
@@ -116,12 +109,20 @@ const near = ref(null);
 const point = ({ target }) => { const row = target.closest?.('tbody tr'); near.value = row ? rows.value[[...row.parentElement.querySelectorAll('tr')].indexOf(row)]?.id ?? null : null; };
 const leave = () => { near.value = null; };
 const pointedAt = { pointerover: point, focusin: point, pointerleave: leave, focusout: leave };
+const isWayless = computed(() => Boolean(list.resource.error.value) || (rows.value.length === 0 && drawn.value.length === 0 && list.isNarrowed.value));
 const there = (path) => ({ path, query: { entity: scope.value?.id } });
 </script>
 
 <template>
   <EnterprisePage :title="word('pages.events')" :subtitle="word('subtitle')">
+    <!-- What each event sets off stands beside whoever heard. Where that is not drawn, the way there is here. -->
+    <template v-if="isWayless" #actions><UiButton :to="there('/enterprise/events/follows')" variant="secondary">{{ word('follows') }}</UiButton></template>
     <ResourceState :resource="list.resource" :rows="8" page>
+      <template #coming="{ state, closed, again }">
+        <HubHealth v-if="state !== 'loading' && everywhere.data.value" class="alone" :health="everywhere.data.value.data" :of="word('health.everywhere')" />
+        <EventFilters v-if="list.isNarrowed.value && !['loading', 'forbidden'].includes(state)" :filters="filters" :meta="meta" @set="set" />
+        <StateBlock :state="state" :rows="8" page v-bind="closed" @retry="again" />
+      </template>
       <template v-if="list.isFirst.value">
         <HubHealth v-if="isTold" class="alone" :health="meta.health" :everywhere="everywhere.data.value?.data ?? null" :may-again="mayAgain" :messages="there('/enterprise/messages')" @show="set({ turn: $event })" />
         <StateBlock state="empty" :title="meta?.health.state === 'nothing_yet' ? word('health.nothing_yet') : word('none')" :body="meta?.health.state === 'nothing_yet' ? word('none') : null"><UiButton :to="there('/enterprise/events/follows')" variant="secondary">{{ word('follows') }}</UiButton></StateBlock>
@@ -148,16 +149,7 @@ const there = (path) => ({ path, query: { entity: scope.value?.id } });
         <div v-on="pointedAt">
           <Register :label="word('pages.events')" :noun="word('pages.events')" :held="meta?.total ?? null" opening="line" :notes="forAll">
             <template #bar>
-              <FilterBar :hidden="asideSet">
-                <UiField :label="word('type')" for-id="events-type"><UiSelect id="events-type" :model-value="filters.type" :options="types" @update:model-value="set({ type: $event })" /></UiField>
-                <UiField :label="word('severity')" for-id="events-severity"><UiSelect id="events-severity" :model-value="filters.severity" :options="severities" @update:model-value="set({ severity: $event })" /></UiField>
-                <UiField :label="word('turn')" for-id="events-turn"><UiSelect id="events-turn" :model-value="filters.turn" :options="turns" @update:model-value="set({ turn: $event })" /></UiField>
-                <template #more>
-                  <UiField :label="word('source')" for-id="events-source"><UiSelect id="events-source" :model-value="filters.source" :options="sources" @update:model-value="set({ source: $event })" /></UiField>
-                  <UiField :label="word('from')" for-id="events-from"><UiInput id="events-from" type="date" :model-value="filters.from" :max="filters.to || null" @change="set({ from: $event.target.value })" /></UiField>
-                  <UiField :label="word('to')" for-id="events-to"><UiInput id="events-to" type="date" :model-value="filters.to" :min="filters.from || null" @change="set({ to: $event.target.value })" /></UiField>
-                </template>
-              </FilterBar>
+              <EventFilters :filters="filters" :meta="meta" @set="set" />
             </template>
             <StateBlock v-if="rows.length === 0" state="empty" :title="word('noneFits')" stays><UiButton size="sm" @click="list.clear()">{{ word('showAll') }}</UiButton></StateBlock>
             <template v-else>
