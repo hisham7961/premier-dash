@@ -103,10 +103,10 @@ test('whoever signs an answer reads what a signature rests on and what a verdict
 });
 
 test('the reports an adviser draws up do not wait for what was handed to them', async () => {
-    const who = fromOutside(['tax'], 'page:report:requirements');
+    const who = fromOutside(['tax', 'reports'], 'page:report:requirements');
     const page = await openPage('/legal/portal/reports', {
         answers: {
-            '/auth/me': who, [PORTAL]: () => new Response('{}', { status: 500 }),
+            '/auth/me': who, '/legal/entities': legalEntities(), [PORTAL]: () => new Response('{}', { status: 500 }),
             [`${DESK}/compliance-reports`]: { data: [{ key: 'requirements', label: 'Requirements', label_ar: 'المتطلبات', about: 'What is asked.', about_ar: 'ما هو مطلوب.', columns: [], dates: false, counts_documents: false, statuses: [] }], meta: { saved: [], jurisdictions: [] } },
         },
     });

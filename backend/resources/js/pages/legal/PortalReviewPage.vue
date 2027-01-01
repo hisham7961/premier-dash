@@ -186,7 +186,8 @@ async function readAgain() {
             <div class="answer__acts">
               <UiButton type="submit" variant="primary" :loading="busy" :disabled="verdict === null">{{ t(signing ? 'legal.portal.review.signIt' : 'legal.portal.review.send') }}</UiButton>
               <UiButton v-if="moved" variant="secondary" @click="readAgain">{{ t('legal.portal.review.readAgain') }}</UiButton>
-              <p><template v-if="signing">{{ t('legal.portal.review.signNote') }} </template>{{ inLocale(meta.verdicts, 'text', locale) }}</p>
+              <p v-if="signing">{{ t('legal.portal.review.signNote') }}</p>
+              <p>{{ inLocale(meta.verdicts, 'text', locale) }}</p>
             </div>
           </form>
         </Tile>
