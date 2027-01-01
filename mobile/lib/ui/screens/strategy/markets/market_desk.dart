@@ -12,13 +12,12 @@ import '../../../../models/json.dart';
 import '../../../../models/papers.dart';
 import '../../../../state/app_state.dart';
 import '../../../../theme/app_theme.dart';
-import '../../../kit/kit.dart' show Headline, LeadShape;
+import '../../../kit/kit.dart' show FindField, Headline, LeadShape;
 import '../../../kit/signs.dart';
 import '../../../widgets/primitives.dart';
 import '../../../widgets/states.dart';
 import '../../legal/act_sheet.dart';
 import '../../legal/compliance_pieces.dart';
-import '../../legal/searched_list.dart' show SearchField;
 import '../parts/coded.dart';
 import '../parts/listing.dart';
 import '../parts/record.dart';
@@ -360,10 +359,10 @@ class _PaperSheetState extends State<PaperSheet> {
     padding: const EdgeInsets.fromLTRB(Space.five, 0, Space.five, Space.six),
     child: PartsBelow(spacing: Space.four, [
       Text(_desk.t('form.paper'), style: context.type.titleLarge),
-      SearchField(
-        label: _desk.strings('search.title'),
-        hint: _desk.t('form.paperHint'),
-        value: _words,
+      FindField(
+        says: _desk.strings('search.title'),
+        help: _desk.t('form.paperHint'),
+        afterPause: true,
         onChanged: (words) => setState(() => _words = words),
       ),
       CenterList(
