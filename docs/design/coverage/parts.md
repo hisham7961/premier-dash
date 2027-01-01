@@ -486,7 +486,7 @@ A part that only one page uses stands in the line of that page.
 | rs··j | `phonepart:LeadPress` | part | screens/legal/area_pieces.dart, on 85 pages, not reached: no press led to it |  |
 | rs··j | `phonepart:SmallWords` | part | screens/legal/area_pieces.dart, on 85 pages, not reached: no press led to it |  |
 | rs··j | `phonepart:CalmLine` | part | screens/legal/area_pieces.dart, on 13 pages, not reached: no press led to it |  |
-| ····· | `phonepart:InWindow` | part | screens/legal/area_pieces.dart, on 2 pages, not reached: no press led to it |  |
+| rs··· | `phonepart:InWindow` | part | screens/legal/area_pieces.dart, on 2 pages, not reached: no press led to it |  |
 | rs··j | `phonepart:AskedPiece` | part | screens/legal/asked_pieces.dart, on 6 pages, not reached: no press led to it |  |
 | rs··j | `phonepart:SaidPiece` | part | screens/legal/asked_pieces.dart, on 6 pages, not reached: no press led to it |  |
 | ····· | `phonepart:AnswerInSight` | part | screens/legal/asked_pieces.dart, not reached: it is on no screen that is known |  |
