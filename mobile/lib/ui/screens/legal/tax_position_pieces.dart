@@ -203,7 +203,7 @@ class TaxesAbroad extends StatelessWidget {
     return RowPanel(
       title: strings('legal.tax.abroad.title'),
       about: strings('legal.tax.abroad.body'),
-      foot: note == null ? null : SmallWords([note]),
+      foot: note == null ? null : SmallWords.foot([note]),
       children: [
         for (final row in rows)
           _place(context, row, severalBooks: severalBooks, isAlone: rows.length == 1),
