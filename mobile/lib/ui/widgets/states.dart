@@ -545,7 +545,9 @@ class AsyncSectionState<T> extends State<AsyncSection<T>>
   /// What went wrong with this part, or with all of the page where it speaks for the others too.
   Widget _failed(BuildContext context, {Future<void> Function()? forAll}) {
     final result = _result;
-    if ((forAll == null ? widget.called : null) case final name?) {
+    final hasOver = widget.over != null && result.state == LoadState.error;
+    // What stands over it says whose it is.
+    if ((forAll == null && !hasOver ? widget.called : null) case final name?) {
       final block = StateBlock.of(result, onRetry: refresh, isLine: true);
 
       return widget.grip == null
@@ -568,7 +570,7 @@ class AsyncSectionState<T> extends State<AsyncSection<T>>
     );
 
     return switch (widget.over) {
-      final over? when result.state == LoadState.error => Column(
+      final over? when hasOver => Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [over(context), said],

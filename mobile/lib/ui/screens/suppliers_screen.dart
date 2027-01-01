@@ -35,6 +35,7 @@ import 'filter_sheet.dart';
 import 'list_screens.dart';
 import 'purchase_orders_screen.dart';
 import 'record_detail_screens.dart';
+import 'record_news.dart';
 
 class SuppliersScreen extends StatefulWidget {
   const SuppliersScreen({super.key, required this.auth, required this.filters});
@@ -189,7 +190,10 @@ class _SuppliersScreenState extends State<SuppliersScreen> {
               _byOwed ? supplier.openPayable : supplier.committed,
               style: EntryRow.figureStyle(context),
             ),
-            under: !isSaid
+            // Nothing owed has no word; what nobody can say has one, or the two would read alike.
+            under: _canSeePayables && !_byOwed && !other.isAvailable
+                ? '${strings('suppliers.openPayable')}: ${amidLine(strings('metric.unavailable'))}'
+                : !isSaid
                 ? null
                 : strings(_byOwed ? 'suppliers.orderedShort' : 'suppliers.owedShort', {
                     'amount': formats.money(other.decimal, decimals: other.displayDecimals ?? 3),
@@ -473,7 +477,12 @@ class _Supplier extends StatelessWidget {
                         '${strings('suppliers.lastOrder')}: ${isolated(formats.dayInList(last))}',
                         style: quiet,
                       ),
-                    if (data['payables_unavailable_reason'] case final String why)
+                    // Each of the two that cannot be told says why; where both say the same it is said once.
+                    for (final why in {
+                      ?whyUnknown(strings, owed),
+                      if (open.isNotEmpty)
+                        ?whyUnknown(strings, Metric.from(open['awaiting_receipt'])),
+                    })
                       ProseText(why, style: quiet),
                   ],
                 ),
@@ -544,7 +553,7 @@ class _Supplier extends StatelessWidget {
     ];
     final toBill = Metric.from(open['awaiting_bill']);
     final orders = open['orders_awaiting_bill'] as int? ?? 0;
-    if (held.isEmpty && orders == 0) return null;
+    if (held.isEmpty && open.isEmpty) return null;
     final known = held.where((one) => one.$2.isAvailable).firstOrNull?.$2;
 
     return Tile(
@@ -571,7 +580,7 @@ class _Supplier extends StatelessWidget {
                 says: strings('suppliers.aging'),
                 measure: Measure(currency: known?.currency, decimals: known?.displayDecimals ?? 3),
               ),
-            if (orders > 0)
+            if (open.isNotEmpty)
               EntryRow(
                 name: strings('suppliers.awaitingBill'),
                 about: strings.plural('purchases.counted', orders),
@@ -623,6 +632,7 @@ class _Supplier extends StatelessWidget {
                 if (!metric.isAvailable)
                   EntryRow(
                     name: name,
+                    about: whyUnknown(strings, metric),
                     figure: Figure(metric, style: EntryRow.figureStyle(context)),
                   ),
             ],
@@ -654,6 +664,8 @@ class _Supplier extends StatelessWidget {
               about: strings.plural('purchases.counted', lifetime['orders'] as int? ?? 0),
             ),
             Figure(Metric.from(lifetime['committed']), size: FigureSize.high),
+            if (whyUnknown(strings, Metric.from(lifetime['committed'])) case final why?)
+              ProseText(why, style: context.type.bodySmall?.copyWith(color: context.shades.text2)),
             if (from != null && to.isAfter(from))
               LifeLine(
                 from: from,

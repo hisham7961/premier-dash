@@ -368,6 +368,9 @@ class _Lead extends StatelessWidget {
                   children: [
                     Text(strings('reorder.asked', {'n': list.productsAsked}), style: quiet),
                     Text(strings('reorder.found', {'n': list.recommendations}), style: quiet),
+                    // It leads over a list; over one without a row it would be said nowhere.
+                    if (isEmpty && list.actionable > 0)
+                      Text(strings('reorder.actionable', {'n': list.actionable}), style: quiet),
                     if (list.horizon > 0)
                       Text(strings.plural('reorder.horizon', list.horizon), style: quiet),
                   ],

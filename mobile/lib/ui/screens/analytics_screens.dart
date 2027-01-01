@@ -28,6 +28,7 @@ import 'filter_sheet.dart';
 import 'finance_page.dart';
 import 'list_screens.dart';
 import 'logistics_screens.dart';
+import 'record_news.dart';
 import 'search_screen.dart';
 
 /// Shared plumbing: load on build, reload when a filter changes, show the banners first.
@@ -253,6 +254,11 @@ class _SalesState extends _AnalyticsState<SalesScreen> {
                       within: (context) => Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
+                          if (whyUnknown(strings, tax) case final why?)
+                            ProseText(
+                              why,
+                              style: context.type.bodySmall?.copyWith(color: context.shades.text2),
+                            ),
                           for (final key in const ['excluding_tax', 'including_tax'])
                             if (rest[key]?.$1 case final Metric part)
                               EntryRow(
@@ -465,6 +471,8 @@ class _Orders extends StatelessWidget {
                           kind: key == 'order_count' ? MetricKind.count : MetricKind.money,
                           size: FigureSize.high,
                         ),
+                        if (whyUnknown(strings, metric) case final why?)
+                          ProseText(why, style: context.type.bodySmall),
                       ],
                     ),
               ],
@@ -734,6 +742,8 @@ class _InventoryState extends _AnalyticsState<InventoryScreen> {
                           }),
                           unsure: const {1},
                         ),
+                      ],
+                      if (watched != null)
                         Text(
                           strings('inventory.coverage', {
                             'covered': watched,
@@ -741,7 +751,6 @@ class _InventoryState extends _AnalyticsState<InventoryScreen> {
                           }),
                           style: context.type.titleSmall,
                         ),
-                      ],
                       Text(
                         strings('inventory.noThresholdBody', {'n': unwatched}),
                         style: context.type.bodySmall,
