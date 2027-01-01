@@ -176,9 +176,9 @@
       "words": "dw0 pressed Change the plan on projects 3 and 5, opened what is folded and added a part, in Arabic and English, dark and light, 1440 and 390, and closed it without sending"
     },
     "judged": {
-      "by": "judge-dw2",
-      "on": "2026-12-31",
-      "words": "The words of the request first, then Financial analysis with Stays with Reem in one box; parts to add and the reason are folded by name, and beside the button stands that it becomes a new version while what runs goes on"
+      "by": "judge-rw0",
+      "on": "2027-01-01",
+      "words": "Opened on Saudi Arabia, yes or no: what is asked on top, then one box for each of the six parts saying who keeps it or that nobody does it yet, what may be added folded, and beside the button that it becomes a new version to be approved."
     }
   },
   "dialog:workforce.chief.acts.decide_no": {
@@ -4121,8 +4121,8 @@
     },
     "judged": {
       "by": "judge-rw0",
-      "on": "2026-12-31",
-      "words": "Inbox, unread, mentions, sent and all in one row over the page; with nothing in the inbox they stay in reach over the sentence that says so and the press to write."
+      "on": "2027-01-01",
+      "words": "With an inbox nobody has written to, the five boxes stay over the large sentence and its one press to write, so sent and all are a press away; at 390 they fill one line to its edge and none is cut."
     }
   },
   "tabs:MessagesPage.box@MessagesPage~2": {
@@ -4139,8 +4139,8 @@
     },
     "judged": {
       "by": "judge-rw0",
-      "on": "2026-12-31",
-      "words": "The boxes stand over the list beside message 5, the inbox chosen; in a hand the message takes the page and one press, Inbox, leads back to them."
+      "on": "2027-01-01",
+      "words": "Beside Tariq's request to Saad the boxes head the narrow list, inbox in white though the message lies in none of them; in a hand they give way to the message, and Inbox over it leads back to them."
     }
   },
   "tabs:OrganisationPage.way": {

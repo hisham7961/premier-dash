@@ -1375,6 +1375,76 @@
       "page": "^DiscoveryScreen$",
       "what": "^\"بحسب النشاط ما يترتب على كل شركة",
       "why": "The sentence stands at the foot of the list by activity, under its last row."
+    },
+    {
+      "page": "^WriteRuleScreen$",
+      "what": "^ما زال مطلوباً: اسم القاعدة بالإنجليزية، اسم القاعدة بالعربية، تقول، الاسم القصير واسم النسخة\\.$",
+      "why": "The same five are named over the button when the draft is saved too early, in the order the fields stand in now: what it says comes before its names. Pressed on pack 147."
+    },
+    {
+      "page": "^WriteRuleScreen$",
+      "what": "^\"أضف شرطاً\" \\(button\\)$",
+      "why": "Before the rule looks at anything there is nothing a condition could be about, and the button was there and could not be pressed. It comes under the first thing the rule looks at, in the same step."
+    },
+    {
+      "page": "^WriteRuleScreen$",
+      "what": "^\"ما تنظر إليه لا تنظر إلى شيء بعد\\. والقاعدة التي تسري على الجميع",
+      "why": "What it looks at is asked in the step on whom it holds for, where the same sentence stands; in the last step that row opens it."
+    },
+    {
+      "page": "^WriteRuleScreen$",
+      "what": "^\"الأيام التي تغطيها (من 1 يناير 2026 ما زال مطلوباً|Written by the tour to be compared من 1 يناير 2026\")",
+      "why": "The day it begins stands large on the black piece of the last step, and the row of its days says only what is still asked for, the name of the version."
+    },
+    {
+      "page": "^WriteRuleScreen$",
+      "what": "^\"يسري من\" is \"يسري من 1 يناير 2026\" now$",
+      "why": "With its day the field is called by its name and the day, without one by its name alone. The cross beside the day empties it, pressed on pack 147: the field then stands empty and takes another day."
+    },
+    {
+      "page": "^WriteRuleScreen$",
+      "what": "^\"(ما تقرره اختر أولاً ما الذي تقرره\\.\" is|ما الذي تقرره Written by the tour to be compared من يسري عليه القانون\" is)",
+      "why": "The last step is a row for each step with its name; what the rule is called and says stands on the black piece over them, and that nothing is chosen yet is the red line under the first row."
+    },
+    {
+      "page": "^RelatedPartiesScreen$",
+      "what": "^POST /analytics/query, by a press$",
+      "why": "This was the first tab behind the page asking again for the sales by customer when other companies were applied in the sheet of companies. Nothing of the page comes from it."
+    },
+    {
+      "page": "^FilingsScreen$",
+      "what": "^\"إضافة شركة\" to /legal/OnboardingScreen$",
+      "why": "In the sheet of all pages, adding a company stands under the companies and governance, its own group, and leads to the same page."
+    },
+    {
+      "page": "^FilingsScreen$",
+      "what": "^\"(الإقرارات الحكومية|عبر الحدود)\" is \"(الإقرارات الحكومية ما المطلوب|عبر الحدود التوريدات)",
+      "why": "In the sheet of all pages a page has under its name what it is for, and whoever hears it hears both."
+    },
+    {
+      "page": "^IndustriesScreen$",
+      "what": "^0 \"مطلوبة أياً كان نشاطها\"$",
+      "why": "The count stands in the key of the dots for every company, nought as well. The walk chose another company from the sheet than in the release before, one of which two are asked."
+    },
+    {
+      "page": "^PackScreen$",
+      "what": "^(2025-12-01|2026-11-30) \"ما كانت ستضيفه إلى الضريبة على ما هو مسجَّل\"$",
+      "why": "The twelve months a trial of the rules is worked out over are the same for every company, and are said once over them."
+    },
+    {
+      "page": "^legal/SourceScreen$",
+      "what": "^(7|2025) \"سحب اعتماد Example law of\"",
+      "why": "The window says what is taken back in its title and the name of the text, with its number and year, under it."
+    },
+    {
+      "page": "^legal/SourceScreen$",
+      "what": "^PATCH /legal/sources/113\\?companies\\[\\]=1 sends ",
+      "why": "Both send the same ten fields. The walk of the release before had pressed the switch for keeping a copy before it saved, so it sent false; this one saved the form as it opens and sent what is on record, true."
+    },
+    {
+      "page": "^SupplyKindsScreen$",
+      "what": "^\"(إضافة شركة|إعدادات الضرائب)\" to /(legal/OnboardingScreen|TaxSettingsScreen)$",
+      "why": "Both stand in the sheet of all pages under their own groups and lead there: adding a company under companies and governance, the settings of the taxes under taxes and filings."
     }
   ],
   "renamed": [

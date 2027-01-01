@@ -70,12 +70,10 @@ class _WhatIsDoneState extends State<WhatIsDone> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Text(t('backWithinIs'), style: context.type.bodySmall),
-                Text(
-                  span(strings, back),
-                  style: back == null
-                      ? FigureSize.head.words(context)
-                      : FigureSize.lead.words(context),
-                ),
+                if (back == null)
+                  Text(span(strings, back), style: FigureSize.head.words(context))
+                else
+                  SpanLead(back),
                 Text(
                   '${t('losesIs')}: ${isolated(span(strings, version['loses_at_most_minutes']))}',
                   style: context.type.bodyMedium,

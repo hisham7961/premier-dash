@@ -177,6 +177,43 @@
       "page": "^CustomersScreen$",
       "what": "^GET /analytics/(metrics|dimensions)\\?companies\\[\\]=1&range=last_30_days",
       "why": "What a ranking may be of and by, asked by the sales page behind this one. The list of customers makes nothing of either answer, before or now."
+    },
+    {
+      "page": "^CustomersScreen$",
+      "what": "^الشركات المعروضة: Cedarline Medical Supplies$|^\"الشركات المعروضة: Cedarline Medical Supplies\" is \"الشركات المعروضة\" now$|^1 \"الشركات المعروضة Cedarline Medical Supplies\"( stands under another name: \".+\")?$",
+      "why": "On a tablet whose figures are shown stands on the rail by the name of the company under its mark. It is heard as companies shown with the whole name as its value and opens the same choice; the button in the head that counted the companies does not stand there a second time."
+    },
+    {
+      "page": "^CustomerDetailScreen$",
+      "what": "^\\d{4}-\\d\\d-\\d\\d \"آخر مرة\"$|^(أي الفواتير|القيم بلا ضريبة\\.|# من الإنفاق|آخر مرة #|[A-Z]{3}-#?\\d*)$|^كل منتج ورد في فواتير هذا العميل المرحّلة منذ البداية|^الفواتير وإشعارات الدائن المرحّلة\\. إشعار الدائن يُطرح|^(Medora|Orion) (Vitamin D3|Antigen Kit|Gauze Roll|Nitrile Glove) # Sachets$",
+      "after": "^folded$",
+      "why": "What a customer bought, each product with its code, share and last day, and what these figures rest on. It stands behind Products, the fourth of the names over the papers; opened by hand at 360 points with letters of one and a half, where the walk had not pressed that name."
+    },
+    {
+      "page": "^CustomerDetailScreen$",
+      "what": "^(أحدث الطلبات|أحدث المدفوعات|CUST\\.IN/2026/00330)$",
+      "why": "The last orders and the last payments are two of the four kinds of papers, Orders and Payments, chosen by name. In large letters the page opened on its invoices and the walk pressed neither name; both open there as at the usual size."
+    },
+    {
+      "page": "^CustomerDetailScreen$",
+      "what": "^(Crescent|Medora) Collagen Sachet # Sachets$|^الإجمالي$|^\"(كل الفواتير المسجّلة|المدة المختارة)\" \\(button\\)$|^30 \"(Medora|Orion|Crescent) [A-Za-z0-9 ]+ Sachets\" stands under another name: \"يوماً\"$|^532\\.935 KWD \"Zenith Electrolyte Mix Adult\" stands under another name: \"(يوماً|31 60 days)\"$",
+      "after": "^folded$",
+      "why": "More of what a customer bought: two of the products, their total, and the choice between every invoice on file and the chosen days. All of it stands behind Products, where the choice was seen at 360 points in letters of one and a half and on a tablet."
+    },
+    {
+      "page": "^CustomerDetailScreen$",
+      "what": "^11 \"إجمالي الطلبات\" is 15 now$|^GET /(kpis/definitions\\?companies\\[\\]=1|finance\\?companies\\[\\]=1&range=last_30_days&tax_basis=excluding_tax)$",
+      "why": "In large letters the walk opened a customer with fifteen orders and not the one with eleven. The two questions are those of the money page, which was built behind the customer before and asks now when the reader comes to it."
+    },
+    {
+      "page": "^CustomersScreen$",
+      "what": "^\"(لديهم فواتير|رصيد مستحق|غير النشطين|الموردون)\" is \"\\1 .+\" now$",
+      "why": "On a tablet as well the views of the list are one pick, and its sheet holds each view with the sentence that says what it holds; choosing one reads the same list."
+    },
+    {
+      "page": "^CustomersScreen$",
+      "what": "^\"القائمة\" \\(button\\)$",
+      "why": "Of the two ways of looking, the list and the segments, only the other one is a press now: over the list it says segments, over the segments it says list. Pressing the one that was open did nothing."
     }
   ]
 }

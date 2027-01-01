@@ -75,6 +75,7 @@ class _MemoryItemScreenState extends State<MemoryItemScreen> {
           },
           builder: (context, item) => SaysItsActs(
             _foot,
+            isQuiet: namedItemActs(strings, memory, item).any((one) => _answers.contains(one.$1)),
             // The answer it waits for stands on the piece that says so.
             acts: [
               for (final (name, act) in namedItemActs(strings, memory, item))
@@ -169,7 +170,7 @@ class _MemoryItemScreenState extends State<MemoryItemScreen> {
     rank: Rank.lead,
     title: [
       memoryWord(strings, 'kind', item['kind']),
-      amidLine(placeOfItem(strings, item)),
+      placeInLine(strings, item),
     ].join(strings.isArabic ? '، ' : ', '),
     grip: grip,
     child: Builder(
@@ -181,7 +182,8 @@ class _MemoryItemScreenState extends State<MemoryItemScreen> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           spacing: Space.four,
           children: [
-            if (item['state'] != 'approved')
+            // That it waits is the name of the piece below.
+            if (!const {'approved', 'proposed'}.contains(item['state']))
               Align(
                 alignment: AlignmentDirectional.centerStart,
                 child: StateMark(StateOf.knowledge, item['state']),
@@ -203,7 +205,7 @@ class _MemoryItemScreenState extends State<MemoryItemScreen> {
               ),
             life,
             // The piece below grips into this foot, so that no day is cut by it.
-            if (grip != null) const SizedBox(height: Space.seven),
+            if (grip != null) AboveGrip(grip),
           ],
         );
       },

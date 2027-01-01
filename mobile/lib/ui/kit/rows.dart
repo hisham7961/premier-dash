@@ -252,7 +252,11 @@ class EntryRow extends StatelessWidget {
   final bool goesOn;
 
   /// Arabic words that nobody has set apart yet.
-  static final _startsBare = RegExp('^[^\u2066-\u2069]*[\u0600-\u06ff]');
+  static final _setApart = RegExp('[\u2066-\u2068][^\u2066-\u2069]*\u2069');
+  static final _arabic = RegExp('[\u0600-\u06ff]');
+
+  /// Words of Arabic stand outside what is set apart already: `9 أغسطس`, and `+1.3 نقطة` with its number apart.
+  static bool _isBare(String text) => _arabic.hasMatch(text.replaceAll(_setApart, ''));
 
   static TextStyle? figureStyle(BuildContext context) => context.type.titleSmall;
 
@@ -263,7 +267,7 @@ class EntryRow extends StatelessWidget {
       (final own?, _) => own,
       (_, final text?) => Text(
         // It is set from left to right, so the words of an Arabic day keep the order of their own language.
-        _startsBare.hasMatch(text) ? isolated(text) : text,
+        _isBare(text) ? isolated(text) : text,
         style: figureStyle(context),
         textDirection: TextDirection.ltr,
         textAlign: TextAlign.right,
@@ -282,6 +286,7 @@ class EntryRow extends StatelessWidget {
                 ? CrossAxisAlignment.start
                 : CrossAxisAlignment.end,
             mainAxisSize: MainAxisSize.min,
+            column: figureText != null && wide > 0 ? wide : null,
             children: [
               figureText != null && wide > 0 ? SizedBox(width: wide, child: figures) : figures,
               if (under != null)
@@ -379,7 +384,15 @@ class EntryRow extends StatelessWidget {
 /// A figure and what is said under it: they end together beside a name, and begin together where [NameAndFigure] puts
 /// them under it.
 class _FigureLines extends Column {
-  const _FigureLines({super.crossAxisAlignment, super.mainAxisSize, required super.children});
+  const _FigureLines({
+    super.crossAxisAlignment,
+    super.mainAxisSize,
+    this.column,
+    required super.children,
+  });
+
+  /// How wide the figure stands in the column of its list. Under a name it is in no column.
+  final double? column;
 
   @override
   RenderFlex createRenderObject(BuildContext context) => _RenderFigureLines(
@@ -387,11 +400,14 @@ class _FigureLines extends Column {
     mainAxisSize: mainAxisSize,
     crossAxisAlignment: crossAxisAlignment,
     textDirection: Directionality.of(context),
+    column: column,
   );
 
   @override
   void updateRenderObject(BuildContext context, _RenderFigureLines renderObject) {
-    renderObject.beside = crossAxisAlignment;
+    renderObject
+      ..beside = crossAxisAlignment
+      ..column = column;
     super.updateRenderObject(context, renderObject);
   }
 }
@@ -402,22 +418,20 @@ class _RenderFigureLines extends RenderFlex {
     super.mainAxisSize,
     required super.crossAxisAlignment,
     super.textDirection,
+    this.column,
   }) : beside = crossAxisAlignment;
+
+  double? column;
 
   /// How its lines stand beside a name.
   CrossAxisAlignment beside;
 
-  /// How wide the column of figures is that the first line keeps to beside a name.
-  BoxConstraints? _column;
-
-  /// Under its name a figure is in no column: it begins where the name begins, whatever width the others need.
   void stand({required bool isUnder}) {
     crossAxisAlignment = isUnder ? CrossAxisAlignment.start : beside;
-    if (firstChild case final RenderConstrainedBox figure) {
-      if (figure.additionalConstraints.hasTightWidth) _column = figure.additionalConstraints;
-      if (_column case final own?) {
-        figure.additionalConstraints = isUnder ? const BoxConstraints() : own;
-      }
+    if ((column, firstChild) case (final wide?, final RenderConstrainedBox figure)) {
+      figure.additionalConstraints = isUnder
+          ? const BoxConstraints()
+          : BoxConstraints.tightFor(width: wide);
     }
   }
 }

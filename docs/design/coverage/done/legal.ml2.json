@@ -290,6 +290,11 @@
     },
     "with": {
       "phonepart:DatedRecord": "What is recorded about a country is a row under the country's name: how it is reached, since when and that somebody checked it on one line, and a mark with Confirm only where nobody has."
+    },
+    "judged": {
+      "by": "judge-ml2",
+      "on": "2027-01-01",
+      "words": "One requirement brought, five dots by where they come from, three activities to confirm on lime. That no approved rule brings a requirement stood in six rows of eight and is said once over the list now, so the one that brings something is found at a glance. Not known for the company with no activity, with Record an activity as its act."
     }
   },
   "phone:IndustryCoverageScreen": {
@@ -376,6 +381,11 @@
     "seen": {
       "by": "ml2",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-ml2",
+      "on": "2027-01-01",
+      "words": "Thirteen of sixteen in large with a dot for each subject on five rhythms; what was found follows by rhythm with its counts. Before the first look it says Not known over empty rings and names the subjects by rhythm. On a tablet the amber piece and the quiet ones now stand under the count, where half the window lay empty beside the long list."
     }
   },
   "phone:PackScreen": {
@@ -659,6 +669,11 @@
     },
     "with": {
       "phonepart:TwoLanes": "Each decision is a bead on its day, joined to the lane below by what the authority answered; a touch names it above"
+    },
+    "judged": {
+      "by": "judge-ml2",
+      "on": "2027-01-01",
+      "words": "Decisions are beads on their days with what the authority registered on the lane below, the one that waits is on lime with two acts in one row. A company without any says it in large words with the way to write one; one owner of the whole is a row and no longer a full purple band. Who reads without rights sees Title withheld on sky."
     }
   },
   "phone:legal/PresenceScreen": {
@@ -766,6 +781,11 @@
     "seen": {
       "by": "ml2",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-ml2",
+      "on": "2027-01-01",
+      "words": "On presence abroad the question is small, A rule indicates exposure is the line one reads, Needs a person stands at its end and what the rules read opens under it, on lime and in the dark."
     }
   },
   "phonepart:ApprovalChip": {
@@ -777,6 +797,11 @@
     "seen": {
       "by": "ml2",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-ml2",
+      "on": "2027-01-01",
+      "words": "Seen approved in green with who and when under it on a contract, and waiting beside the request of an operation that is held; sign and word never part."
     }
   },
   "phonepart:AtTheGate": {
@@ -1156,6 +1181,11 @@
     "seen": {
       "by": "ml2",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-ml2",
+      "on": "2027-01-01",
+      "words": "The button says Filters until something is chosen; then a round sign and the chip Official gazette with its own cross, in the register of sources and over the guardrail decisions, where the list follows at once."
     }
   },
   "phonepart:OptionalPart": {

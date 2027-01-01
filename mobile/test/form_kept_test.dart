@@ -9,6 +9,7 @@ import 'package:premier_dashboard/l10n/strings.dart';
 import 'package:premier_dashboard/models/papers.dart';
 import 'package:premier_dashboard/theme/app_theme.dart';
 import 'package:premier_dashboard/ui/screens/legal/act_sheet.dart';
+import 'package:premier_dashboard/ui/screens/legal/form_asks.dart';
 
 void main() {
   Object? answered = 'nothing yet';
@@ -170,4 +171,48 @@ void main() {
     expect(answered, 'What the letter says');
     await tester.pump();
   });
+
+  testWidgets(
+    'an amount and its currency keep their boxes on one line, however large the letters',
+    (tester) async {
+      for (final scale in [1.0, 1.5]) {
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: AppTheme.light(),
+            locale: const Locale('en'),
+            supportedLocales: const [Locale('en'), Locale('ar')],
+            localizationsDelegates: const [
+              Strings.delegate,
+              ...GlobalMaterialLocalizations.delegates,
+              GlobalWidgetsLocalizations.delegate,
+            ],
+            home: MediaQuery(
+              data: MediaQueryData(textScaler: TextScaler.linear(scale)),
+              child: Scaffold(
+                body: Align(
+                  alignment: Alignment.topLeft,
+                  child: SizedBox(
+                    width: 320,
+                    child: AmountField(
+                      label: 'Fee',
+                      amount: const {'amount': '12', 'currency': 'KWD'},
+                      currency: 'KWD',
+                      onChanged: (_) {},
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        final boxes = find.byType(TextField);
+        expect(boxes, findsNWidgets(2));
+        expect(tester.getTopLeft(boxes.first).dy, tester.getTopLeft(boxes.last).dy);
+        expect(tester.getSize(boxes.first).height, tester.getSize(boxes.last).height);
+        // With large letters the name of the currency has no room in its box, and both stand over theirs.
+        if (scale > 1) expect(tester.getTopLeft(boxes.first).dy, greaterThan(0));
+      }
+    },
+  );
 }

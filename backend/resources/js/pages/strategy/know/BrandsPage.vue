@@ -71,6 +71,13 @@ const go = (value) => router.replace({ path: here, query: { ...route.query, tab:
 
 <style scoped>
 .tabs { display: grid; gap: var(--space-4); min-width: 0; }
+/* At a desk the two parts of the page and what narrows their list are one row, and the first brand stands right under it. */
+@media (min-width: 641px) {
+  .tabs { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); }
+  .tabs > :deep(.list) { display: contents; }
+  .tabs > :deep(.list > *), .tabs > :deep(.list > .answer > *) { flex: 1 1 100%; min-width: 0; }
+  .tabs > :deep(.list > .filters) { flex: 1 1 24rem; }
+}
 .tabs__row { display: flex; align-items: center; gap: var(--space-2); min-width: 0; }
 .tabs__row > :deep(.seg) { flex: 0 1 auto; min-width: 0; margin-inline-end: auto; }
 .tabs__row > :deep(.seg .seg__item) { padding-inline: clamp(var(--space-3), 3vw, var(--space-4)); }

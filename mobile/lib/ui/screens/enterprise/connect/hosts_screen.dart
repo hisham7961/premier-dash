@@ -409,6 +409,7 @@ class _AtTheGate extends StatelessWidget {
                 Text(isolated('${host['why'] ?? ''}')),
                 Text(
                   waited > 0 ? strings.plural('enterprise.center.hosts.waitedDays', waited) : '',
+                  textAlign: TextAlign.end,
                   style: context.type.titleSmall,
                 ),
               ],

@@ -127,6 +127,8 @@ void main() {
         // Set closer, the sign that keeps a figure in its order would push the line past its edge.
         expect(size.words(tester.element(find.byType(SizedBox).first)).letterSpacing, 0);
       }
+      // One a size smaller stands close as before, and is measured as wide as it is drawn: it breaks only where it must.
+      expect(FigureSize.head.words(tester.element(find.byType(SizedBox).first)).letterSpacing, 0);
       await tester.show(host(const SizedBox(), locale: 'en'));
       expect(high(FigureSize.lead, words: true), high(FigureSize.lead, words: false));
     });
@@ -146,11 +148,14 @@ void main() {
             const EntryRow(name: 'القرار', figureText: '9 أغسطس 2026'),
             EntryRow(name: 'الموعد', figureText: isolated('10 أغسطس 2026')),
             const EntryRow(name: 'المبلغ', figureText: '980.000'),
+            EntryRow(name: 'الخصم', figureText: '${isolated('+1.3')} نقطة'),
           ],
         ),
       ),
     );
 
+    // A number set apart before its Arabic word is no reason to leave the two in the order of English.
+    expect(find.text(isolated('${isolated('+1.3')} نقطة')), findsOneWidget);
     // Apart from what is set from left to right, once, whoever gave it so.
     expect(find.text(isolated('9 أغسطس 2026')), findsOneWidget);
     expect(find.text(isolated('10 أغسطس 2026')), findsOneWidget);

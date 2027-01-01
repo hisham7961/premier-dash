@@ -201,8 +201,7 @@ void main() {
         hasLength(1),
       );
 
-      await tester.tap(find.byTooltip('Show menu').first);
-      await page.settle();
+      await page.tap('Example colleague');
       await page.tap('Set a password');
       expect(page.says('they cannot be the second one beside you until they have chosen'), isTrue);
     },
@@ -394,8 +393,8 @@ void main() {
       },
     );
 
-    await tester.tap(find.byTooltip('Show menu').first);
-    await page.settle();
+    // What can be done with somebody stands under their name.
+    await page.tap('Example colleague');
     await page.tap('Restore');
     expect(page.says('The account of Example colleague is open again'), isTrue);
     expect(find.text('Kd4-uQ!z82mm-Ex'), findsOneWidget);
