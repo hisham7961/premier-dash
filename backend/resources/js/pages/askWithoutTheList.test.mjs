@@ -26,3 +26,21 @@ test('a target can be set while the list of targets does not answer, by whoever 
     assert.match(await open(['dashboard.view', 'targets.view', 'targets.manage']), /Set (a )?target/);
     assert.doesNotMatch(await open(['dashboard.view', 'targets.view']), /Set (a )?target/);
 });
+
+test('every browser can be signed out while the list of them does not answer', async () => {
+    const page = await openPage('/settings', { answers: { '/auth/sessions': wrong }, otherwise: { data: [], meta: {} } });
+    const text = page.text();
+    page.close();
+
+    assert.match(text, /Sign out everywhere|Sign out of every/i);
+});
+
+test('a brand can be written while the list of brands does not answer', async () => {
+    const page = await openPage('/admin/brands', { answers: { '/admin/brands': wrong }, otherwise: { data: [], meta: {} } });
+    try {
+        await page.click('Add a brand');
+        assert.match(page.text(), /After saving, add a rule/);
+    } finally {
+        page.close();
+    }
+});
