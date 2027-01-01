@@ -323,6 +323,14 @@ class _Next extends StatelessWidget {
                 textAlign: readersEdge(context),
                 style: context.type.titleLarge,
               ),
+              Quiet(
+                together(strings, [
+                  wordOf(strings, one['kind']),
+                  forWhom(strings, one),
+                  if (countIn(one['version']) > 1)
+                    academySay(strings, 'version', {'n': one['version']}),
+                ]),
+              ),
               Quiet(academySay(strings, 'papers.way.${mapOf(one['state'])['key']}')),
               ?ordersLine(strings, one['attempts_to_give_orders']),
               ActBar(first: acts.first, others: acts.sublist(1)),

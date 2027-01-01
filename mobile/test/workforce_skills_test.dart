@@ -5,6 +5,7 @@ library;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:premier_dashboard/models/json.dart';
+import 'package:premier_dashboard/models/papers.dart' show rowsOf;
 import 'package:premier_dashboard/state/app_state.dart';
 import 'package:premier_dashboard/ui/screens/workforce/skills/reviews_screen.dart';
 import 'package:premier_dashboard/ui/screens/workforce/skills/skill_screen.dart';
@@ -147,6 +148,36 @@ void main() {
       expect(screen.says('Omar Saleh'), isTrue);
     });
 
+    testWidgets('says what it always asks for, and that a time is not known', (tester) async {
+      final known = mapOf(
+        mapOf(skillsAnswers()['/workforce/offices/21/skills/financial_analysis'])['data'],
+      );
+      final screen = await skill(
+        tester,
+        'financial_analysis',
+        answers: {
+          '/workforce/offices/21/skills/financial_analysis': {
+            'data': {
+              ...known,
+              'takes': const [
+                {'name': 'Period', 'name_ar': 'الفترة', 'required': true},
+                {'name': 'One company', 'name_ar': 'شركة واحدة', 'required': false},
+              ],
+              'uses': {
+                ...mapOf(known['uses']),
+                'recent': [
+                  {...rowsOf(mapOf(known['uses'])['recent']).first, 'took_ms': null},
+                ],
+              },
+            },
+          },
+        },
+      );
+      expect(screen.says('Period (always)'), isTrue);
+      expect(screen.says('One company (always)'), isFalse);
+      expect(screen.says('Took: Not known'), isTrue);
+    });
+
     testWidgets('names what can be used instead of one that is refused', (tester) async {
       final screen = await skill(
         tester,
@@ -240,6 +271,26 @@ void main() {
       expect(screen.says('Looks at the result'), isTrue);
       expect(screen.says('I have read it'), isFalse);
       expect(screen.says('or governs every office, puts it on.'), isTrue);
+    });
+
+    testWidgets('what was turned off is no skill that waits', (tester) async {
+      final listed = rowsOf(
+        mapOf(mapOf(skillsAnswers()['/workforce/center/skills/reviews'])['data'])['skills'],
+      );
+      final screen = await reviews(
+        tester,
+        answers: {
+          '/workforce/center/skills/reviews': {
+            'data': {
+              'skills': [
+                {...listed.first, 'on': false, 'why': 'skill_is_off'},
+              ],
+            },
+          },
+        },
+      );
+      expect(screen.says('Nothing waits for a review.'), isTrue);
+      expect(screen.lines, isNot(contains('Waiting')));
     });
 
     testWidgets('nothing to review is said', (tester) async {
