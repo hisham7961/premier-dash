@@ -987,7 +987,12 @@
         "what": "old clothes",
         "why": "The two amounts lead. The names of the two sources stand over them, because an amount without its source would answer nothing, and that puts it at the middle of the window."
       }
-    ]
+    ],
+    "judged": {
+      "by": "judge-rn0",
+      "on": "2027-01-01",
+      "words": "The two amounts face each other on one scale with the 100 that is missing hatched, each over its source, its hour and its number; what else differs is a broken line between two words. The three answers say what follows before one is taken, and the reason opens under the chosen one. Settled, the lime is teal with who and why."
+    }
   },
   "web:enterprise.connect": {
     "rethought": {
@@ -1320,6 +1325,11 @@
     "with": {
       "dialog:enterprise.hub.rules.title@FollowsPage": "Names the kind in its title and how grave it usually is under it, then what follows and from which severity on",
       "dialog:enterprise.hub.rules.title@FollowsPage~2": "Going back to the usual says that the choice of this company goes; it is opened beside the lead where the changed kinds are named"
+    },
+    "judged": {
+      "by": "judge-rn0",
+      "on": "2027-01-01",
+      "words": "That all twenty kinds follow the usual rule is the sentence that leads, with a dot for each kind on the three things that can follow and grey for those only written down; the table ticks what follows instead of repeating it in words. Its window names the kind and says what less grave ones do."
     }
   },
   "web:enterprise.holders": {
@@ -1371,7 +1381,12 @@
         "what": "old clothes",
         "why": "Where a server waits for this reader it leads on a phone, and its days are the first figure; how many may be asked follows under it."
       }
-    ]
+    ],
+    "judged": {
+      "by": "judge-rn0",
+      "on": "2027-01-01",
+      "words": "Each server of their own is a way with a gate in the middle where the second person stands; the one that waits longest is on lime with a dot for each of its 55 days, who named it and what a yes allows. Declining names the server under its title and says that the refusal stays."
+    }
   },
   "web:enterprise.keeping": {
     "rethought": {
@@ -1455,7 +1470,12 @@
         "what": "old clothes",
         "why": "At 390 the question in hand leads with two names, and the money on it follows under why it is asked."
       }
-    ]
+    ],
+    "judged": {
+      "by": "judge-rn0",
+      "on": "2027-01-01",
+      "words": "Nineteen questions are pairs of circles that overlap as much as the two records agree and grow with the money on them, by kind; the one with the most on it, 75,505, is on lime with yes and no and what a yes does. Saying no asks for the reason and repeats both names."
+    }
   },
   "web:enterprise.messages": {
     "rethought": {
@@ -1499,6 +1519,11 @@
         "words": "What is in the way first with its step, the others each on a ruled line that can be pressed where something can be done; with nothing in the way, when each source last told",
         "looked": "rn0 opened it with four addresses in five states given by hand, with nothing in the way, and as a reader who can do nothing"
       }
+    },
+    "judged": {
+      "by": "judge-rn0",
+      "on": "2027-01-01",
+      "words": "Twenty-six messages lie as dots on the days they came, one lane for each address, and what is in the way is parted on the lime, first the secret that is missing with its act. When the addresses cannot be had the messages stay, and the failed half names itself. With no source that tells, one sentence says so."
     }
   },
   "web:enterprise.money": {
@@ -1734,6 +1759,11 @@
         "words": "A gate stands open as far as its amount reaches on the measure of its currency, and lies along the line at 390",
         "looked": "dn2 pressed a gate on the page of tolerances at 1440 and 390; the one that is chosen has its words and its act under the drawing"
       }
+    },
+    "judged": {
+      "by": "judge-rn0",
+      "on": "2027-01-01",
+      "words": "Eight gates show how much may pass by its height, the amount asked for hatched over the one that holds, and under them the one that is chosen with who approved it and why. What one person may decide alone is a pair of circles on orchid. With nothing approved the smallest coin is said once for all eight."
     }
   }
 }
