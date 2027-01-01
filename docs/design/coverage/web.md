@@ -5,7 +5,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | Kind | Web | Phone | A line of its own | Done |
 |---|--:|--:|--:|--:|
 | Pages | 428 | 0 | 428 | 0 |
-| Rows of tabs | 93 | 29 | 65 | 0 |
+| Rows of tabs | 94 | 29 | 66 | 0 |
 | Dialogs and forms over a page | 719 | 0 | 345 | 1 |
 | Questions before an act | 155 | 3 | 80 | 0 |
 | Forms in a page | 56 | 20 | 36 | 4 |
@@ -20,10 +20,10 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | Phone screens | 0 | 455 | 455 | 3 |
 | Phone sheets | 0 | 257 | 131 | 0 |
 | Phone pickers | 0 | 11 | 7 | 0 |
-| Parts | 1744 | 1569 | 2165 | 5 |
+| Parts | 1745 | 1569 | 2166 | 5 |
 | Tables | 33 | 0 | 21 | 0 |
 | Drawings | 13 | 10 | 21 | 0 |
-| All | 3531 | 2356 | 3969 | 53 |
+| All | 3533 | 2356 | 3971 | 53 |
 
 19 that the release before had and this one has not.
 
@@ -45,7 +45,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | AI workforce and virtual office (`workforce`) | 72 | 108 | 313 | 314 |
 | Enterprise center (V7) (`enterprise`) | 231 | 74 | 298 | 295 |
 | Settings and administration (`settings`) | 79 | 38 | 65 | 56 |
-| Between the centers (`shared`) | 463 | 4 | 1005 | 1473 |
+| Between the centers (`shared`) | 464 | 4 | 1006 | 1475 |
 
 ## Entrance (34 lines, 4 surfaces within them)
 
@@ -1280,7 +1280,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | rs··j | `dialog:AskOnce` | dialog | components/legal/AskOnce.vue, on 8 pages, not reached: it is called by a name the source does not say |  |
 | rs··j | `file:Reconciliation.export` | file | `/api/v1/admin/reconciliation/export` |  |
 
-## Between the centers (463 lines, 0 surfaces within them)
+## Between the centers (464 lines, 0 surfaces within them)
 
 | | Surface | Kind | Where | States |
 |---|---|---|---|---|
@@ -1298,7 +1298,8 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | rs·kj | `tabs:Workshop.tab` | tabs | components/workforce/arrange/Workshop.vue, on 3 pages |  |
 | rs·kj | `tabs:KeptPart.stand` | tabs | components/workforce/memory/KeptPart.vue, on 3 pages |  |
 | rs·kj | `tabs:StageTools.drawing` | tabs | components/workforce/office/StageTools.vue, on 3 pages |  |
-| rs·kj | `tabs:ComingPart.days` | tabs | components/workforce/ops/ComingPart.vue, on 3 pages |  |
+| ···k· | `tabs:ComingPart.days@ComingPart` | tabs | components/workforce/ops/ComingPart.vue, on 3 pages |  |
+| ···k· | `tabs:ComingPart.days@ComingPart~2` | tabs | components/workforce/ops/ComingPart.vue, on 3 pages |  |
 | rs·kj | `tabs:ChooseWho.being` | tabs | components/workforce/shared/ChooseWho.vue, on 10 pages |  |
 | ···k· | `tabs:MessagesNarrow.box` | tabs | components/workforce/talk/MessagesNarrow.vue, on 4 pages, not reached: its page has more to press than one visit presses |  |
 | rs·kj | `tabs:WritePoint.kind` | tabs | components/workforce/talk/WritePoint.vue, on 3 pages, not reached: its page has more to press than one visit presses |  |

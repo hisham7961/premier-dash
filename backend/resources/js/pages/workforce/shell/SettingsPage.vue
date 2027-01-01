@@ -99,6 +99,8 @@ const isRead = computed(() => !mayTurn.value && links.value.length === 0 && open
       <Gripping :wide="8" :reach="64" :rows="isRead ? [176, 40] : [260, 150]" :beside-first="!isOn" :fills="!hasMore">
         <template #lead="{ grips }">
           <Tile rank="lead" :title="word('offices')" :grips="grips">
+            <!-- Until the first is opened nothing stands under the corridor, and a group gets its office from here. -->
+            <template v-if="mayOpenGroup && !hasMore" #acts><UiButton size="sm" @click="openGroup">{{ word('openGroup') }}</UiButton></template>
             <p v-if="!isOn && rows.length > 0" class="waits">{{ word('waits') }}</p>
             <!-- No company yet that could have one: the corridor as a plan, and what is missing under it. -->
             <div v-if="rows.length === 0" class="none">
@@ -116,6 +118,7 @@ const isRead = computed(() => !mayTurn.value && links.value.length === 0 && open
                 >{{ word(office.state === 'off' ? 'turnOn' : 'turnOff') }}</UiButton>
               </template>
             </OfficeDoors>
+            <template v-if="isOn && rows.length > 0" #foot><p class="held">{{ word('officesNote') }}</p></template>
           </Tile>
         </template>
         <template #beside="{ grips }">
@@ -152,6 +155,7 @@ const isRead = computed(() => !mayTurn.value && links.value.length === 0 && open
 .none__doors { display: grid; grid-template-columns: repeat(4, minmax(0, 156px)); gap: var(--space-5); margin-block-end: var(--space-5); }
 .none p { margin: 0; }
 .none__says { font-size: var(--type-4); line-height: var(--leading-head); font-weight: var(--weight-name); text-wrap: balance; }
+.held { margin: 0; color: var(--text-2); font-size: var(--type-1); line-height: var(--leading-body); }
 .none__waits { color: var(--text-2); font-size: var(--type-1); line-height: var(--leading-body); }
 .whole__state { font-size: var(--type-6); line-height: var(--leading-head); font-weight: var(--weight-lead); }
 .whole > :last-child:not(p) { margin-block-start: auto; }

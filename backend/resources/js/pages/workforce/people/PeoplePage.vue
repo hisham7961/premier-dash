@@ -42,11 +42,14 @@ const { dialog, takeIn } = usePeopleActs(() => read.load());
         <template v-if="!past && !isAlike" #beside="{ grips }"><StandingNow :people="people" :grips="grips" /></template>
       </LeadArea>
     </ResourceState>
+    <!-- Where one of the two lists does not answer, the way to the other stays. -->
+    <UiButton v-if="!read.data.value && past" class="back" size="sm" aria-pressed="true" @click="past = false">{{ word('past') }}</UiButton>
     <LegalDialog :dialog="dialog" />
   </WorkforcePage>
 </template>
 
 <style scoped>
+.back { align-self: flex-start; }
 .none { margin: 0; font-size: var(--type-2); color: var(--text-2); }
 .alike { display: flex; align-items: baseline; gap: var(--space-2); margin: var(--space-6) 0 0; font-size: var(--type-2); line-height: var(--leading-head); color: var(--text-2); }
 </style>

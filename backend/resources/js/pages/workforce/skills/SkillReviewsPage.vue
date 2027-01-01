@@ -26,8 +26,8 @@ const word = (key) => t(`workforce.skills.${key}`);
 const library = useWorkforceResource((ask) => ask('/skills/reviews'));
 /** What waits stands before what somebody turned off. */
 const held = computed(() => { const all = library.data.value?.data.skills ?? []; return ['waiting', 'failed', 'off'].flatMap((state) => all.filter((one) => standingOf(one) === state)); });
-/** One mark for each, filled once it was read. */
-const waiting = computed(() => held.value.filter((one) => standingOf(one) === 'waiting').length);
+/** What breaks its contract waits as well, as the library counts it. One mark for each, filled once it was read. */
+const waiting = computed(() => held.value.filter((one) => ['waiting', 'failed'].includes(standingOf(one))).length);
 const open = useInAddress('open');
 const nameOf = (one) => inLocale(one, 'name', locale.value);
 

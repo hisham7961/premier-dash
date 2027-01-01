@@ -130,7 +130,7 @@ async function matchAgain() {
 
     <Gripping v-if="isWaiting || all.length > 0" form="step" :rows="[176, 150]" :wide="8">
       <template #lead="{ grips }"><Tile rank="lead" :title="word('field')" :period="isPart ? word('latestOf', { n: count(all.length), all: count(inAll) }) : null" :wide="12" :grips="grips" :loading="isWaiting"><FitField :finds="field" :label="word('field')" :ends="[word('least'), word('mostly')]" :unknown="word('unknown')" :legend="legend" /></Tile></template>
-      <template #beside="{ grips }"><NeedsYou v-if="!isWaiting" :title="word('answers.waits')" :items="first" :nothing="isPart ? word('noneOfLatest', { n: count(all.length) }) : word('noneWaits')" :grips="grips" :more="first.length > 0 || isPart ? { label: word('waiting'), to: { path: '/strategy/finds', query: { decision: 'suggested' } } } : null" /></template>
+      <template #beside="{ grips }"><NeedsYou v-if="!isWaiting" :title="word('answers.waits')" :items="first" :nothing="isPart ? word('noneOfLatest', { n: count(all.length) }) : word('noneWaits')" :unsure="isPart" :grips="grips" :more="first.length > 0 || isPart ? { label: word('waiting'), to: { path: '/strategy/finds', query: { decision: 'suggested' } } } : null" /></template>
       <Tile :title="word('counted')" hue="teal" :wide="12" :loading="isWaiting"><p class="yes"><b class="num">{{ count(yes) }}</b><span>{{ isolateFigures(word(isPart ? 'ofLatest' : 'ofFound', { all: count(all.length) })) }}</span></p><DotCount :count="yes" :of="all.length" :lines="3" /></Tile>
     </Gripping>
 
