@@ -364,6 +364,7 @@ class _Page extends StatelessWidget {
                       ),
                   kind: _kindOf(one.answer!, id, one.figure(id)),
                   isPreviousShown: true,
+                  foot: one.figure(id).isEstimate ? (_) => Basis([(name, one.figure(id))]) : null,
                   block: figures.isEmpty ? _hueOf(id) : null,
                 ),
               ),
@@ -419,6 +420,7 @@ class _Page extends StatelessWidget {
               about: Formats(strings.locale.languageCode).facts([
                 if (!row.mine) strings('builder.sharedBy', {'name': row.owner ?? ''}),
                 strings.plural('builder.widgets', row.widgetCount),
+                if (row.isDefault) strings('builder.isDefault'),
               ]),
               isChosen: row.id == opening.rendered?.dashboard.id,
               onTap: () {

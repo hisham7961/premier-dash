@@ -564,6 +564,10 @@ class _ReadOut extends StatelessWidget {
             ? const SizedBox.shrink()
             : RowPanel(
                 title: opsPhone(strings, 'needs'),
+                // A few of each are read out: where there are more, that is said, or these would be taken for all.
+                about: keys.any((key) => (countIn(counts, key) ?? 0) > _ofEach)
+                    ? opsPhone(strings, 'first')
+                    : null,
                 foot: own.isEmpty ? null : CountGrid(own, counts, tap: tap),
                 children: [if (rows.isNotEmpty) ShortList(rows, first: _inView)],
               );

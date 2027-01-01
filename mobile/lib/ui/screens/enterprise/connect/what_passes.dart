@@ -102,7 +102,18 @@ class WhatPasses extends StatelessWidget {
                     mainAxisSize: MainAxisSize.min,
                     spacing: Space.two,
                     children: [
-                      HueMark(one.hue),
+                      // As its thread is drawn, for three of them share one hue.
+                      ExcludeSemantics(
+                        child: CustomPaint(
+                          size: const Size(Space.six, Space.three),
+                          painter: _Piece(
+                            one.look,
+                            one.hue(context.hues).hue,
+                            faint: context.shades.text3,
+                            isTurned: Directionality.of(context) == TextDirection.rtl,
+                          ),
+                        ),
+                      ),
                       Flexible(
                         child: Text(
                           centerSay(strings, 'account.passes.${one.key}'),
@@ -118,6 +129,60 @@ class WhatPasses extends StatelessWidget {
       ],
     );
   }
+}
+
+void _broken(Canvas canvas, Path path, Paint pen, double on, double off) {
+  for (final part in path.computeMetrics()) {
+    for (var at = 0.0; at < part.length; at += on + off) {
+      canvas.drawPath(part.extractPath(at, math.min(at + on, part.length)), pen);
+    }
+  }
+}
+
+/// A piece of one thread in front of its word: whole, in dots, with a gap, ended half way or an outline.
+class _Piece extends CustomPainter {
+  const _Piece(this.look, this.colour, {required this.faint, required this.isTurned});
+
+  final _Look look;
+  final Color colour;
+  final Color faint;
+  final bool isTurned;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    if (isTurned) {
+      canvas
+        ..translate(size.width, 0)
+        ..scale(-1, 1);
+    }
+    Paint pen(Color colour, double width) => Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeCap = StrokeCap.round
+      ..strokeWidth = width
+      ..color = colour;
+    Path way(double from, double to) => Path()
+      ..moveTo(from, size.height / 2)
+      ..lineTo(to, size.height / 2);
+    final all = way(2, size.width - 2);
+    final strong = pen(colour, 4);
+    switch (look) {
+      case _Look.whole:
+        canvas.drawPath(all, strong);
+      case _Look.late:
+        _broken(canvas, all, strong, 0.5, 6);
+      case _Look.gaps:
+        _broken(canvas, all, strong, 6.5, 7);
+      case _Look.cut:
+        canvas.drawPath(way(2, size.width * 0.4), strong);
+        _broken(canvas, way(size.width * 0.4 + 6, size.width - 1), pen(faint, 2), 2, 4);
+      case _Look.never:
+        _broken(canvas, all, pen(faint, 2), 3, 5);
+    }
+  }
+
+  @override
+  bool shouldRepaint(_Piece old) =>
+      old.look != look || old.colour != colour || old.faint != faint || old.isTurned != isTurned;
 }
 
 class _Passing extends CustomPainter {
@@ -216,14 +281,6 @@ class _Passing extends CustomPainter {
       canvas
         ..drawCircle(at, _ring, pen(ink, 3))
         ..drawCircle(at, 5, Paint()..color = ink);
-    }
-  }
-
-  void _broken(Canvas canvas, Path path, Paint pen, double on, double off) {
-    for (final part in path.computeMetrics()) {
-      for (var at = 0.0; at < part.length; at += on + off) {
-        canvas.drawPath(part.extractPath(at, math.min(at + on, part.length)), pen);
-      }
     }
   }
 

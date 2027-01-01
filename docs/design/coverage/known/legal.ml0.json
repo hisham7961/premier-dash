@@ -1229,6 +1229,16 @@
       "page": "^(DiscoveryScreen|WhatAppliesScreen)$",
       "what": "^POST /analytics/query, by a press$",
       "why": "The home of the app under this page asked it, with its sales and its stock, when Apply was pressed in the sheet of the companies; the page itself never asks it, in either release."
+    },
+    {
+      "page": "^legal/CasesScreen$",
+      "what": "^POST /analytics/query, by a press$",
+      "why": "The home of the app under this page asked it, with its sales and its stock, when Apply was pressed in the sheet of the companies; the page itself asks for the cases of the entity, in both releases."
+    },
+    {
+      "page": "^ComplianceAreaScreen$",
+      "what": "^\"القضايا\" is \"",
+      "why": "The cases stood beside this page in a second row of the group; the group and the pages in it are one press, Risks and cases, that opens the list of pages with the cases in it."
     }
   ]
 }

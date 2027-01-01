@@ -141,6 +141,26 @@ void main() {
     expect(page.lines, contains('Withdraw'));
   });
 
+  testWidgets('a closed row names the kind its account was given', (tester) async {
+    final page = await _open(
+      tester,
+      _answer(
+        mayPropose: false,
+        said: [
+          {
+            ..._said(mine: false),
+            'state': {'code': 'approved', 'en': 'Approved', 'ar': 'معتمد'},
+            'is_applied': true,
+            'waiting': null,
+          },
+        ],
+      )..['data']['accounts'][0]['unknown'] = 0,
+    );
+
+    expect(page.lines, contains('Given a kind here'));
+    expect(page.says('${_overhead['en']}'), isTrue);
+  });
+
   testWidgets('with nothing to say it says so, in Arabic too', (tester) async {
     final page = await _open(tester, _answer(none: true, mayPropose: false), locale: 'ar');
 
