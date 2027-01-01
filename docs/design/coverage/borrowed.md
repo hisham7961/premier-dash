@@ -4,10 +4,10 @@ Written by `node docs/design/coverage.mjs`. The look the owner settled (`SYSTEM.
 
 | What | Places in the source | Lines of the register that have it | Of these, built of the new parts already |
 |---|--:|--:|--:|
-| Ruled paper (`paper`) | 162 | 979 | 805 |
+| Ruled paper (`paper`) | 159 | 978 | 804 |
 | A flow in bands (`flow`) | 66 | 2402 | 1872 |
-| A heading that states the finding (`finding`) | 93 | 156 | 123 |
-| Any of the three | 321 | 2472 of 3956 | 1901 |
+| A heading that states the finding (`finding`) | 92 | 155 | 122 |
+| Any of the three | 317 | 2472 of 3956 | 1901 |
 
 ## Where mending reaches furthest
 
@@ -124,7 +124,6 @@ A place in a shared part goes from every surface at once.
 - finding, `pages/admin/SyncPage.vue:463`: "Data sets are failing for one reason" (1 lines)
 - finding, `pages/admin/ThresholdsPage.vue:220`: "The order they are asked in" (1 lines)
 - finding, `pages/enterprise/builder/VersionPage.vue:168`: "{n} things" (1 lines)
-- finding, `pages/enterprise/keep/HangsOnPage.vue:193`: "Nothing holds for it" (1 lines)
 - finding, `pages/enterprise/keep/ProcedurePage.vue:142`: "No version was in force on {day}" (1 lines)
 - finding, `pages/enterprise/ties/CasePage.vue:85`: "It could be one of these" (1 lines)
 - finding, `pages/enterprise/ties/CasePage.vue:98`: "It could be one of these" (1 lines)
@@ -1718,8 +1717,8 @@ Built of the new parts, and not finished:
 - `web:enterprise.price_rules`: paper ×1, flow ×1; first components/enterprise/commerce/StoresOfRules.vue:61
 - `web:enterprise.files`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:enterprise.follows`: flow ×1; first components/ui/FirstShape.vue:43
-- `web:enterprise.things_we_need`: paper ×1, finding ×1, flow ×1; first pages/enterprise/keep/HangsOnPage.vue:248
-- `web:enterprise.plans`: paper ×2, flow ×1; first pages/enterprise/keep/PlansPage.vue:188
+- `web:enterprise.things_we_need`: paper ×1, flow ×1; first pages/enterprise/keep/HangsOnPage.vue:253
+- `web:enterprise.plans`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:enterprise.experiments`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:enterprise.creative_themes`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:enterprise.processes`: flow ×1; first components/ui/FirstShape.vue:43
@@ -1742,7 +1741,7 @@ Built of the new parts, and not finished:
 - `web:enterprise.messages`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:enterprise.matches`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:enterprise.budgets`: flow ×1; first components/ui/FirstShape.vue:43
-- `web:enterprise.agreements`: paper ×2, flow ×1; first pages/enterprise/terms/AgreementsPage.vue:230
+- `web:enterprise.agreements`: paper ×1, flow ×1; first pages/enterprise/terms/AgreementsPage.vue:230
 - `web:enterprise.cases`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:enterprise.money`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:enterprise.questions`: flow ×1; first components/ui/FirstShape.vue:43
