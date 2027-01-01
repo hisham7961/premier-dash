@@ -176,12 +176,15 @@ export function pointsOf(block, { across, up }) {
 /** Whether every column but the first two is empty in every row: what a picture of the two leaves out is then nothing. */
 const saysNoMore = (block, keys) => block.columns.every(({ key }) => keys.includes(key) || block.rows.every(({ cells }) => cells[key] == null || ('state' in Object(cells[key]) && !isKnown(cells[key]))));
 
+/** Rows by their name, and where several share it which of them each is, in the order of the whole table. */
+const apart = (block, rows) => { const names = namesOf(block, block.rows), nameOf = (one) => JSON.stringify(one); return rows.map((row) => { const at = block.rows.indexOf(row), like = names.flatMap((one, i) => (nameOf(one) === nameOf(names[at]) ? [i] : [])); return { key: row.key, title: names[at], link: row.link, place: like.length > 1 ? { n: like.indexOf(at) + 1, of: like.length } : null }; }); };
+
 /** The drawings a view asks for by name. Each gives nothing where what the server sent does not bear it, and the view is then drawn as any other. */
 const NAMED = {
     weave: (want, { blocks }) => { const woven = wovenOf(blocks.find(({ key }) => key === want.of), want); return woven && { kind: 'weave', ...woven, told: want.tiles ?? [] }; },
     rose: (want, { blocks }) => { const block = blocks.find(({ key }) => key === want.of); return block && block.rows.filter(({ cells }) => placeOf(cells.value) !== null).length > 1 ? { kind: 'rose', block, told: [] } : null; },
     /** How the rows of a table stand, beside a figure that is about all of them. */
-    stands: (want, { blocks }) => { const block = blocks.find(({ key }) => key === want.of); const stands = block ? standsOf(block) : null; return stands && stands.length > 1 ? { kind: 'stands', title: block.title, stands: stands.map(({ said, tone, rows }, at) => ({ key: String(at), title: said, tone, count: rows.length })), told: [] } : null; },
+    stands: (want, { blocks }) => { const block = blocks.find(({ key }) => key === want.of); const stands = block ? standsOf(block) : null; return stands && stands.length > 1 ? { kind: 'stands', title: block.title, stands: stands.map(({ said, tone, rows }, at) => ({ key: String(at), title: said, tone, rows: apart(block, rows) })), told: [] } : null; },
     bands: (want, { blocks }) => { const block = blocks.find(({ key }) => key === want.of); const bands = block?.kind === 'table' ? bandsOf(block, want) : null; return bands && { kind: 'bands', block, title: block.title, ...bands, isNamed: true, told: [] }; },
     cut: cutOf, sum: sumOf, along: alongOf, count: countOf,
     among: (want, { blocks, lead, tiles }) => {

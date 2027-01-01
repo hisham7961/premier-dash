@@ -35,7 +35,7 @@ const course = computed(() => (props.tile.course ?? []).map((value) => (value ==
       <p v-if="part.tile.note" class="block-of__within">{{ isolateFigures(part.tile.note) }}</p>
     </div>
     <div v-else class="block-of__mark" aria-hidden="true">
-      <Tiny v-if="tile.hasCourse" :values="course" hue="chalk" :height="72" />
+      <Tiny v-if="tile.hasCourse" :values="course" hue="chalk" :height="72" :most="440" />
       <Hundred v-else-if="share !== null && share >= 0 && share <= 100" :value="tile.value.value" :label="tile.label" :across="20" />
       <DotCount v-else-if="count" :count="count" :lines="4" />
     </div>
@@ -59,6 +59,8 @@ const course = computed(() => (props.tile.course ?? []).map((value) => (value ==
 .block-of__note { margin: var(--space-2) 0 0; font-size: var(--type-1); line-height: var(--leading-body); }
 .block-of__mark { margin-block-start: auto; padding-block-start: var(--space-3); }
 .block-of__mark:not(:has(> *)) { display: none; }
+/* A course takes the height its piece has left. */
+.block-of__mark:has(> .tiny) { display: grid; flex: 1 1 auto; max-block-size: 440px; }
 @container (min-width: 300px) { .block-of__figure--long { font-size: var(--type-5); } }
 @container (min-width: 420px) { .block-of__figure--long { font-size: var(--type-6); } }
 /* A figure of a few signs in a block with room for more is as loud as the block: its colour is not left to say it alone. */

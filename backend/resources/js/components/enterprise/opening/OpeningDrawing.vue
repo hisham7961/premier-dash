@@ -14,6 +14,7 @@ import OpenableName from '../../OpenableName.vue';
 import PartBands from './PartBands.vue';
 import Posts from '../../marks/Posts.vue';
 import Split from '../../marks/Split.vue';
+import StandingByName from './StandingByName.vue';
 import { ahead } from '../../../lib/ahead.js';
 import { hueOf } from '../../charts/looks.js';
 import { isolate, isolateFigures } from '../../figureText.js';
@@ -128,8 +129,8 @@ const noughts = computed(() => cut.value.filter(({ value }) => Number(value) ===
 /** Things on their days, today the line they are measured from. */
 const far = (days) => howFar(days, { t, tn });
 const along = computed(() => (props.drawing.kind === 'along' ? props.drawing.days.map((one) => ({ key: one.key, name: words(one.title), days: daysBetween(today(), one.day) })) : []));
-/** How rows stand: each state with how many are in it. */
-const standing = computed(() => (props.drawing.kind === 'stands' ? props.drawing.stands.map((one, at) => ({ key: one.key, name: words(one.title), value: String(one.count), hue: TONES[one.tone]?.[0] ?? HUES[at % HUES.length], open: one.tone === 'unknown' })) : []));
+/** A band is as thick as its piece has room for, and never thicker than a third of the window. */
+const GROWS = 264;
 const HUNDRED = { state: 'ok', value: 100 };
 const parted = computed(() => (props.drawing.kind === 'parts' ? props.drawing.tiles.map((tile) => ({ key: tile.key, name: words(tile.title), value: tile.value.value, hue: PARTS[tile.key] ?? hueOfFigure(tile.key) })) : []));
 /** What is said of a part that is drawn is said under the picture; the figure that leads says its own. */
@@ -212,7 +213,7 @@ const table = computed(() => {
     </div>
     <template v-if="drawing.kind === 'steps'">
       <Falls v-if="way === 'falls'" v-bind="falls" :label="label" :height="330" :most="150" :start="128" />
-      <Split v-else-if="way === 'parts'" :parts="parts" :label="label" :height="112" />
+      <Split v-else-if="way === 'parts'" :parts="parts" :label="label" :height="112" :most="GROWS" />
       <WaterfallChart v-else :steps="bridge" :currency="money || null" :decimals="placesOf(block.from.value)" :label="label" />
       <p v-if="unknownSteps.length > 0" class="drawn__none"><i aria-hidden="true" />{{ t('enterprise.ground.notTaken', { names: isolateFigures(unknownSteps.join(t('enterprise.ground.apart'))) }) }}</p>
     </template>
@@ -237,24 +238,24 @@ const table = computed(() => {
     <LongBars v-else-if="drawing.kind === 'targets'" :bars="targets" :hue="hue" />
     <Points v-else-if="points" v-bind="points" :label="label" :hue="hue" :height="340" bare />
     <template v-else-if="drawing.kind === 'cut'">
-      <Split :parts="cut" :label="label" :height="isTall ? 176 : 112" />
+      <Split :parts="cut" :label="label" :height="112" :most="GROWS" />
       <p v-if="noughts.length > 0" class="drawn__says">{{ t('enterprise.ground.noneOf', { names: isolateFigures(formatList(noughts, locale)) }) }}</p>
     </template>
-    <Split v-else-if="drawing.kind === 'stands'" :parts="standing" :label="label" :height="isTall ? 144 : 84" />
+    <StandingByName v-else-if="drawing.kind === 'stands'" :stands="drawing.stands" :label="label" />
     <DayLine v-else-if="drawing.kind === 'along'" :items="along" :label="label" :today="t('legal.when.today')" :write="far" :height="250" />
     <figure v-else-if="drawing.kind === 'count'" class="drawn__count" :class="`hue-${hueOfFigure(drawing.tile.key)}`">
       <figcaption><b class="big">{{ say(drawing.tile.value) }}</b> <OpenableName :to="drawing.tile.link">{{ words(drawing.tile.title) }}</OpenableName><small v-if="countNote">{{ isolateFigures(countNote) }}</small></figcaption>
       <DotCount :count="placeOf(drawing.tile.value)" :lines="6" />
     </figure>
     <template v-else-if="drawing.kind === 'parts'">
-      <Split :parts="parted" :label="label" :height="112" />
+      <Split :parts="parted" :label="label" :height="112" :most="GROWS" />
       <p v-if="partNotes.length > 0" class="drawn__says">{{ isolateFigures(partNotes.join(' ')) }}</p>
     </template>
     <LongBars v-else-if="liesDown" :bars="figureBars" :of="drawing.of ?? null" bare />
-    <template v-else-if="drawing.kind === 'shares'"><Split :parts="inHues.filter(({ value }) => Number(value) > 0)" :label="label" :height="112" /></template>
+    <template v-else-if="drawing.kind === 'shares'"><Split :parts="inHues.filter(({ value }) => Number(value) > 0)" :label="label" :height="112" :most="GROWS" /></template>
     <LongBars v-else-if="lies" :bars="ofBars.bars" :of="drawing.isOfHundred ? HUNDRED : null" :measure="drawing.kind === 'bars' ? words(block.measure) : null" :hue="drawing.isRanked ? hueOfFigure(drawing.by) : hue" />
     <Posts v-else-if="isMany" :items="beside" :hue="hue" :label="label" :currency="besideUnit?.currency ?? null" :kind="besideUnit?.currency ? 'money' : 'count'" :decimals="placesOf(besideUnit)" :now="-1" :height="220" />
-    <Blocks v-else-if="['figures', 'table', 'bars', 'paths'].includes(drawing.kind)" :items="inHues" :label="label" :currency="besideUnit?.currency ?? ''" :decimals="placesOf(besideUnit)" :height="250" />
+    <Blocks v-else-if="['figures', 'table', 'bars', 'paths'].includes(drawing.kind)" :items="inHues" :label="label" :currency="besideUnit?.currency ?? ''" :decimals="placesOf(besideUnit)" :height="250" :most="420" />
     <span v-else-if="drawing.kind === 'percent'" class="drawn__reach" :class="`hue-${hue}`" aria-hidden="true"><i :style="{ inlineSize: `${Math.max(0.5, placeOf(lead.value))}%` }" /></span>
     <DotCount v-else-if="drawing.kind === 'dots'" :count="placeOf(lead.value)" :lines="8" />
     <p v-if="block?.says && drawing.isWhole" class="drawn__says">{{ isolateFigures(words(block.says)) }}</p>
@@ -265,7 +266,8 @@ const table = computed(() => {
 <style scoped>
 .drawn { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); }
 .drawn:has(> .long, > .drawn__among > .drawn__each--tall) { display: flex; flex-direction: column; }
-.drawn > :deep(.long) { flex: 1 1 auto; }
+.drawn:has(> .grows, > .standing) { display: flex; flex-direction: column; }
+.drawn > :deep(.long), .drawn > :deep(.grows), .drawn > :deep(.standing) { flex: 1 1 auto; }
 .drawn__head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--space-1) var(--space-4); }
 .drawn__title { margin: 0; color: var(--text-2); font-size: var(--type-1); font-weight: var(--weight-word); line-height: var(--leading-head); }
 .drawn__unit { margin-inline-start: var(--space-2); color: var(--text-3); font-size: var(--type-0); }
