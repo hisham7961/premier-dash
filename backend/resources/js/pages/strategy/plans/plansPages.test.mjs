@@ -297,6 +297,6 @@ test('nothing yet, not here, not permitted and failed are told apart', async () 
 
 test('of what belongs to a plan, the part that does not come says which it is', async () => {
     const shown = async (path) => (await open('plans/1?tab=links', { answers: { [path]: () => { throw new Error('this part does not answer'); } } })).text();
-    assert.match(await shown('/analyses'), /Analyses of this plan\s+Your browser is offline/);
-    assert.match(await shown('/plans/1/tasks'), /Tasks\s+Your browser is offline/);
+    assert.match(await shown('/analyses'), /Analyses of this plan\s+No connection\s+Your browser is offline/);
+    assert.match(await shown('/plans/1/tasks'), /Tasks\s+No connection\s+Your browser is offline/);
 });
