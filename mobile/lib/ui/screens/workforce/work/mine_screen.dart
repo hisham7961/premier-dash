@@ -17,6 +17,7 @@ import '../../legal/compliance_pieces.dart';
 import '../../strategy/parts/said.dart' show sentenceOf;
 import '../../strategy/parts/words.dart' show countOf;
 import '../memory/memory_words.dart' show anywhere;
+import '../parts/amounts.dart' show StepsDone;
 import '../parts/asking.dart' show QuietLine;
 import '../parts/moments.dart';
 import '../ops/ops_words.dart' show sinceSaid;
@@ -107,6 +108,9 @@ class _MineScreenState extends State<MineScreen> {
     );
     Widget now([Cuts? grip]) => _First(
       first!,
+      kind: _chosen != null || full.length < 2
+          ? null
+          : full.where((kind) => kind['what'] == first.what).firstOrNull,
       acts: _acts(context, work, first),
       open: _open(context, first.order),
       grip: grip,
@@ -193,7 +197,7 @@ class _MineScreenState extends State<MineScreen> {
   Widget _row(BuildContext context, MyWorkRepository work, _Asked one) {
     final strings = Strings.of(context);
     final order = one.order;
-    final isRead = one.what == 'to_review';
+    final isRead = one.what == 'to_review' && _open(context, order) != null;
     final acts = _acts(context, work, one);
     // The row opens what is to be read. A button that did the same would say it twice.
     final first = isRead ? null : acts.firstOrNull;
@@ -366,9 +370,12 @@ class _Kinds extends StatelessWidget {
 // ─── What comes first, with its act ───
 
 class _First extends StatelessWidget {
-  const _First(this.one, {required this.acts, required this.open, this.grip});
+  const _First(this.one, {required this.acts, required this.open, this.kind, this.grip});
 
   final _Asked one;
+
+  /// What is asked of the reader here, where more than one kind waits.
+  final Json? kind;
   final List<PageAct> acts;
   final VoidCallback? open;
   final Cuts? grip;
@@ -402,8 +409,14 @@ class _First extends StatelessWidget {
                     style: context.type.titleLarge,
                   ),
                   if (note != null && note.isNotEmpty)
-                    ProseText(isolated(note), style: context.type.bodyLarge)
-                  else if (!_isUsual(order))
+                    ProseText(isolated(note), style: context.type.bodyLarge),
+                  if (together(strings, [
+                        ?inLanguage(strings, kind?['label'], kind?['label_ar']),
+                        standsSaid(context, order, withStage: !_isUsual(order)),
+                      ])
+                      case final stands when stands.isNotEmpty)
+                    Text(stands, style: context.type.bodyMedium),
+                  if (!_isUsual(order))
                     if (sentenceOf(strings, order['why']) case final why?)
                       ProseText(why, style: context.type.bodyMedium),
                   Text(
@@ -411,12 +424,20 @@ class _First extends StatelessWidget {
                       together(strings, [
                         if (who != null && one.what != 'yours') isolated(who.name(strings)),
                         ?_sinceOf(context, order),
-                        ?dueTold(context, order),
                       ]),
                       isolated(inLanguage(strings, office['name'], office['name_ar']) ?? ''),
+                      if (order['accepted_at'] != null)
+                        strings('workforce.people.mine.accepted', {
+                          'when': momentOf(context, order['accepted_at']),
+                        }),
                     ].where((line) => line.isNotEmpty).join('\n'),
                     style: context.type.bodySmall,
                   ),
+                  if (order['steps_known'] != null)
+                    StepsDone(
+                      done: (order['steps_done'] as num?)?.toInt(),
+                      known: (order['steps_known'] as num?)?.toInt(),
+                    ),
                 ],
               ),
             ),

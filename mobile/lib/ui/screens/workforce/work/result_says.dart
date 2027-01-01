@@ -8,6 +8,7 @@ import '../../../../models/json.dart';
 import '../../../../models/papers.dart';
 import '../../../kit/kit.dart' show HueStep, Spectrum;
 import '../quality/quality_words.dart' show saidIn;
+import 'work_words.dart' show workSay;
 
 const _before = '.before';
 
@@ -33,11 +34,18 @@ HueStep Function(Spectrum hues) hueOfMatter(Object? key) {
   Json? within(Json one, String key) =>
       figures.where((other) => other['part'] == one['part'] && other['key'] == key).firstOrNull;
   bool isBefore(Json one) => '${one['key']}'.endsWith(_before);
+  // A value of before is told within the value of now; where one of the two is not known it stands for itself, or its
+  // name would be lost with it.
+  bool standsAlone(Json one) {
+    final now = within(one, '${one['key']}'.replaceFirst(_before, ''));
+    return now == null || !isKnownIn(now) || !isKnownIn(one);
+  }
+
   final all = [
     for (final one in figures)
       if (!isBefore(one)) {...one, 'was': within(one, '${one['key']}$_before')},
     for (final one in figures)
-      if (isBefore(one) && within(one, '${one['key']}'.replaceFirst(_before, '')) == null) one,
+      if (isBefore(one) && standsAlone(one)) one,
   ];
 
   return (
@@ -137,8 +145,7 @@ List<({String why, List<String> names, List<String> days})> untoldIn(
   String? words(Object? why) => inLanguage(strings, mapOf(why)['text'], mapOf(why)['text_ar']);
   final (names, days) = (<String, Set<String>>{}, <String, Set<String>>{});
   for (final one in unknown) {
-    final why = words(one['said']);
-    if (why == null) continue;
+    final why = words(one['said']) ?? workSay(strings, 'result.unknownValue');
     (names[why] ??= {}).add(saidIn(strings, one['label']) ?? '');
     (days[why] ??= {}).addAll([?(one['as_of'] as String?)]);
   }
