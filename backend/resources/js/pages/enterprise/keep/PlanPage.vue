@@ -67,7 +67,7 @@ const ofComing = computed(() => (shown.value ? [['author', word('author'), shown
 const facts = computed(() => [
     ['owner', word('owner'), one.value.owner],
     ...(now.value ? [['since', word('since'), day(now.value.from)], ['review', word('reviewOn'), day(now.value.review_on)], ['by', word('approvedBy'), now.value.decided_by], ['written', word('whyWritten'), now.value.because]] : ofComing.value),
-    ['tried', word('trials'), one.value.exercises.length === 0 && wants.value?.key !== 'try' ? word('neverTried') : null],
+    ['tried', word('trials'), one.value.exercises.length === 0 && !now.value ? word('neverTried') : null],
 ]);
 
 /** Whoever has something to do, with the steps that are theirs. */
@@ -85,7 +85,7 @@ const undecided = computed(() => one.value.exercises.find((its) => its.may_decid
 const HUES = { held: 'teal', partly: 'amber', not_held: 'coral' };
 const wants = computed(() => {
     if (one.value.is_over) return null;
-    if (waiting.value) return { key: 'waiting', title: say(waiting.value.standing_title), look: onSignal(way !== null) };
+    if (waiting.value) return { key: 'waiting', title: say(waiting.value.standing_title), look: onSignal(way.value !== null) };
     if (undecided.value) return { key: 'decide', title: say(undecided.value.outcome_title), look: onSignal(true) };
     if (one.value.is_due) return { key: 'due', title: day(now.value?.review_on ?? one.value.review_on) ?? word('reviewOn'), look: onSignal(mayKeep.value) };
     if (draft.value) return { key: 'draft', title: word('draftOf', { n: draft.value.version }), look: onSignal(mayKeep.value) };
@@ -93,6 +93,9 @@ const wants = computed(() => {
 
     return last.value ? { key: 'last', title: say(last.value.outcome_title), look: { hue: HUES[last.value.outcome] ?? 'sky' } } : null;
 });
+
+/** What else is so, where something else comes first: each of them says its own sentence. */
+const alsoSo = computed(() => [one.value.is_due && wants.value?.key !== 'due' ? word('dueMeans') : null, now.value && !one.value.is_tried && wants.value?.key !== 'try' ? word('neverTriedMeans') : null].filter(Boolean));
 
 const dialog = useDialog(() => read.load());
 const { write, choices, people } = usePlanForm(dialog);
@@ -157,6 +160,7 @@ const besides = computed(() => [mayTry.value && wants.value?.key !== 'try' && { 
             <template v-else-if="wants.key === 'draft'"><p class="waits__first">{{ word('draftSays') }}</p><p>{{ word('becauseLine', { text: draft.because }) }}</p><div v-if="mayKeep" class="acts"><UiButton variant="primary" @click="ask">{{ word('askDo') }}</UiButton><UiButton v-if="!now" variant="ghost" @click="rewrite">{{ word('changeDraft') }}</UiButton></div></template>
             <template v-else-if="wants.key === 'try'"><p class="waits__first">{{ word('neverTriedMeans') }}</p><div v-if="mayTry" class="acts"><UiButton variant="primary" @click="tried">{{ word('trialDo') }}</UiButton></div></template>
             <template v-else><p v-if="last.took_minutes" class="waits__figure">{{ span(last.took_minutes) }}</p><p class="waits__first">{{ inOneLine([say(last.kind_title), day(last.on_day)], locale) }}</p><p>{{ word('foundLine', { text: last.found }) }}</p></template>
+            <p v-for="line in alsoSo" :key="line">{{ line }}</p>
           </Tile>
           <Tile v-else :title="word('whoIsCalled')" :wide="12" :grips="grips"><ul class="called"><li v-for="its in called" :key="its.who"><bdi>{{ its.who }}</bdi><span>{{ its.steps }}</span></li></ul></Tile>
         </template>

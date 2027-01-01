@@ -1,16 +1,17 @@
 <script setup>
 /*
  * Everybody nobody has tested yet, as faces and names. What holds of all of them is said once over them; of each only how many skills
- * wait to be shown, as frames.
+ * wait to be shown, as frames, and in words where more wait than are drawn or none is in its terms.
  */
 import OpenableLink from '../../legal/OpenableLink.vue';
 import WhoFace from '../shared/WhoFace.vue';
+import { isolateFigures } from '../../figureText.js';
 import { inLocale, inOneLine } from '../../../lib/bilingual.js';
 import { useI18n } from '../../../i18n/index.js';
 import { whoOf } from '../../../lib/workforce/staff.js';
 
 defineProps({ rows: { type: Array, required: true } });
-const { tn, locale } = useI18n();
+const { t, tn, locale } = useI18n();
 const MOST = 12;
 </script>
 
@@ -21,7 +22,9 @@ const MOST = 12;
       <span class="never__is">
         <OpenableLink class="never__name" :to="`/workforce/academy/employees/${row.employee.id}`"><bdi>{{ inLocale(row.employee, 'name', locale) }}</bdi></OpenableLink>
         <span class="never__role"><bdi>{{ inOneLine([inLocale(row.employee, 'title', locale) ?? row.role?.name[locale], inLocale(row.department, 'name', locale)], locale) }}</bdi></span>
-        <span class="never__skills" role="img" :aria-label="tn('workforce.academy.overview.towerSays', row.skills, { shown: 0 })"><i v-for="n in Math.min(row.skills, MOST)" :key="n" /></span>
+        <span v-if="row.skills === 0">{{ t('workforce.academy.overview.noSkills') }}</span>
+        <span v-else class="never__skills" role="img" :aria-label="tn('workforce.academy.overview.towerSays', row.skills, { shown: 0 })"><i v-for="n in Math.min(row.skills, MOST)" :key="n" /></span>
+        <span v-if="row.skills > MOST">{{ isolateFigures(tn('workforce.academy.overview.missing', row.skills)) }}</span>
       </span>
     </li>
   </ul>

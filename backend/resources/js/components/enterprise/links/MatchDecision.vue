@@ -40,7 +40,8 @@ const isOpen = computed(() => props.match.state.key === 'proposed' && props.matc
       <p v-else>{{ word('mayNotDecide') }}</p>
     </template>
     <template v-else>
-      <p>{{ word('takenBack') }}</p>
+      <!-- Only an answer can be taken back: one that was undone, or that nobody gave, is its state and nothing more. -->
+      <p v-if="['linked', 'rejected'].includes(match.state.key)">{{ word('takenBack') }}</p>
       <div v-if="leads" class="answer__acts"><UiButton :to="leads">{{ word('madeOf') }}</UiButton></div>
     </template>
   </Tile>

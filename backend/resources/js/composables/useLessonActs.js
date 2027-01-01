@@ -2,6 +2,7 @@
  * What is done with a lesson: it is written, reviewed, proposed to a second person, offered to every office, ended. It
  * can begin from a result or a decision, which it then stays tied to.
  */
+import { asWritten } from '../lib/bilingual.js';
 import { useDialog } from './useDialog.js';
 import { useI18n } from '../i18n/index.js';
 import { useWorkforceApi } from './useWorkforceView.js';
@@ -77,5 +78,5 @@ export function useLessonActs(after) {
         }),
     };
 
-    return { dialog, write, act: (name, one, causes = []) => dialog.ask({ send: act(one, name), ...forms[name](one, causes) }) };
+    return { dialog, write, act: (name, one, causes = []) => dialog.ask({ about: asWritten(one.title), send: act(one, name), ...forms[name](one, causes) }) };
 }

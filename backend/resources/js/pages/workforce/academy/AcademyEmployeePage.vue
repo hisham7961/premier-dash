@@ -66,8 +66,11 @@ const says = computed(() => {
         holds.was_tried && skills.length > 0 && missing.value.length === 0 ? word('allOfIt') : null,
     ].filter((line, at, all) => line && all.indexOf(line) === at);
 });
+/** How many were right, and out of how many: of a skill and of the protections, in words beside their marks. */
 const right = (exercises) => exercises.filter(({ last }) => last?.state.key === 'right').length;
 const progress = (exercises) => (exercises.length === 0 ? word('noSkillExercise') : word(exercises.some(({ last }) => last) ? 'progress' : 'progressNone', { right: right(exercises), of: exercises.length }));
+/** Where no exercise at all was tried that is said once, and not again at every skill. */
+const wasTried = computed(() => [...one.value.skills.flatMap(({ exercises }) => exercises), ...one.value.gates].some(({ last }) => last));
 const role = computed(() => one.value.curriculum.role?.name[locale.value] ?? null);
 /** What the test is made of, said before it is begun. */
 const terms = computed(() => [
@@ -114,10 +117,10 @@ const title = computed(() => inLocale(one.value?.employee, 'name', locale.value)
         </Gripping>
         <WorkforceRegion :title="word('exercises')" :subtitle="word('exercisesNote')" :is-empty="() => one.skills.length === 0" :empty="t('workforce.academy.overview.noSkills')">
           <div class="learns__skills">
-            <section v-for="part in parts" :key="part.key"><h3>{{ part.name }}<StateMark v-if="part.isMissing && one.trial" :told="{ tone: 'warning', icon: 'alert', en: word('not'), ar: word('not') }" /></h3><ExerciseRows v-if="part.exercises.length > 0" :exercises="part.exercises" /><p v-else>{{ word('noSkillExercise') }}</p></section>
+            <section v-for="part in parts" :key="part.key"><h3>{{ part.name }}<StateMark v-if="part.isMissing && one.trial" :told="{ tone: 'warning', icon: 'alert', en: word('not'), ar: word('not') }" /></h3><p v-if="wasTried && part.exercises.length > 0" class="learns__far">{{ isolateFigures(progress(part.exercises)) }}</p><ExerciseRows v-if="part.exercises.length > 0" :exercises="part.exercises" /><p v-else>{{ word('noSkillExercise') }}</p></section>
           </div>
         </WorkforceRegion>
-        <WorkforceRegion :title="word('gates')" :subtitle="word('gatesNote')"><ExerciseRows class="learns__gates" :exercises="one.gates" /></WorkforceRegion>
+        <WorkforceRegion :title="word('gates')" :subtitle="word('gatesNote')"><p v-if="wasTried && one.gates.length > 0" class="learns__far">{{ isolateFigures(progress(one.gates)) }}</p><ExerciseRows class="learns__gates" :exercises="one.gates" /></WorkforceRegion>
         <div v-show="hasAdded || earlier !== 0" class="learns__rest">
           <WorkforceRegion v-if="hasAdded" :title="word('added')"><AddedByOffice :added="one.curriculum.added" /></WorkforceRegion>
           <TestsBefore v-show="earlier !== 0" :deployment="id" @counted="(count) => { earlier = count; }" />
@@ -139,6 +142,7 @@ const title = computed(() => inLocale(one.value?.employee, 'name', locale.value)
 .learns__skills section { break-inside: avoid; padding-block-end: var(--space-4); }
 .learns__skills h3 { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin: 0 0 var(--space-1); font-size: var(--type-1); font-weight: var(--weight-name); line-height: var(--leading-body); }
 .learns__skills p { margin: 0; font-size: var(--type-1); color: var(--text-2); }
+.learns__far { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
 .begin { display: grid; justify-items: start; gap: var(--space-3); block-size: 100%; }
 .begin p { margin: 0; max-inline-size: 46ch; font-size: var(--type-1); line-height: var(--leading-body); }
 .begin dl { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-5); margin: 0; }

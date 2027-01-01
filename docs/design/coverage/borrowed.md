@@ -126,7 +126,7 @@ A place in a shared part goes from every surface at once.
 - finding, `pages/admin/SyncPage.vue:458`: "This account is not synchronised for now" (1 lines)
 - finding, `pages/admin/SyncPage.vue:464`: "Data sets are failing for one reason" (1 lines)
 - finding, `pages/admin/ThresholdsPage.vue:224`: "The order they are asked in" (1 lines)
-- finding, `pages/enterprise/builder/VersionPage.vue:168`: "{n} things" (1 lines)
+- finding, `pages/enterprise/builder/VersionPage.vue:169`: "{n} things" (1 lines)
 - finding, `pages/enterprise/keep/ProcedurePage.vue:142`: "No version was in force on {day}" (1 lines)
 - finding, `pages/enterprise/ties/CasePage.vue:85`: "It could be one of these" (1 lines)
 - finding, `pages/enterprise/ties/CasePage.vue:98`: "It could be one of these" (1 lines)
@@ -151,8 +151,8 @@ A place in a shared part goes from every surface at once.
 - finding, `pages/SubscriptionsPage.vue:388`: "No movement can be measured yet" (1 lines)
 - finding, `pages/SubscriptionsPage.vue:441`: "Amounts no rate could convert" (1 lines)
 - finding, `pages/SubscriptionsPage.vue:489`: "Amounts no rate could convert" (1 lines)
-- finding, `pages/workforce/academy/AcademyEmployeePage.vue:96`: "The test has begun" (20 lines)
-- finding, `pages/workforce/academy/TrialPage.vue:72`: "It is at work on them" (20 lines)
+- finding, `pages/workforce/academy/AcademyEmployeePage.vue:99`: "The test has begun" (20 lines)
+- finding, `pages/workforce/academy/TrialPage.vue:74`: "It is at work on them" (20 lines)
 - finding, `pages/workforce/quality/PerformancePage.vue:79`: "Nothing was counted yet" (21 lines)
 - finding, `pages/workforce/skills/SkillsPage.vue:65`: "Skills nobody has yet" (22 lines)
 - flow, `screens/access_gates.dart:79`: a shape with edges that curve (1 lines)
@@ -1496,8 +1496,8 @@ Built of the new parts, and not finished:
 - `web:workforce.studio.compare`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:workforce.studio.template`: paper ×2, flow ×1; first components/layout/StoryPart.vue:35
 - `web:workforce.studio.version`: paper ×2, flow ×1; first components/layout/StoryPart.vue:35
-- `web:workforce.academyEmployee`: finding ×1, flow ×2; first pages/workforce/academy/AcademyEmployeePage.vue:96
-- `web:workforce.trial`: finding ×1, flow ×2; first pages/workforce/academy/TrialPage.vue:72
+- `web:workforce.academyEmployee`: finding ×1, flow ×2; first pages/workforce/academy/AcademyEmployeePage.vue:99
+- `web:workforce.trial`: finding ×1, flow ×2; first pages/workforce/academy/TrialPage.vue:74
 - `web:workforce.quality.item`: paper ×2, flow ×2; first components/workforce/quality/ChecksPart.vue:33
 - `web:workforce.studio.new`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:workforce.studio.templates`: flow ×1; first components/ui/FirstShape.vue:43
@@ -1733,7 +1733,7 @@ Built of the new parts, and not finished:
 - `web:enterprise.connect`: paper ×2, finding ×1, flow ×1; first pages/enterprise/connect/ConnectPage.vue:222
 - `web:enterprise.improvement`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:enterprise.connector.writing`: paper ×2, finding ×1, flow ×1; first components/enterprise/builder/ProposedLines.vue:70
-- `web:enterprise.connector.version`: finding ×1, flow ×1; first pages/enterprise/builder/VersionPage.vue:168
+- `web:enterprise.connector.version`: finding ×1, flow ×1; first pages/enterprise/builder/VersionPage.vue:169
 - `web:enterprise.provider`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:enterprise.account`: paper ×2, finding ×2, flow ×3; first components/enterprise/builder/PreviewResult.vue:55
 - `web:enterprise.source`: flow ×1; first components/ui/FirstShape.vue:43

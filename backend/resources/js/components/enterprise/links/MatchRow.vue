@@ -41,7 +41,7 @@ const sides = computed(() => sidesOf(props.match, t, locale.value));
       <OpenableLink class="match__open" :to="to"><SideNames :sides="sides" :again="again" /></OpenableLink>
     </div>
     <div class="match__why">
-      <EvidenceLines :lines="match.for" brief />
+      <EvidenceLines :lines="match.for" :beside="sides.sides.map(({ name }) => name)" />
       <EvidenceLines v-if="match.against.length > 0" :lines="match.against" against />
     </div>
     <div class="match__worth">

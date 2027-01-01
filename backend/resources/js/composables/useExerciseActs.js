@@ -101,9 +101,12 @@ export function useExerciseActs(after) {
         const isCurriculum = where === 'curricula';
         const send = (body) => office.post(`/academy/${where}/${one.id}/act`, { act, confirm: true, lock_version: one.lock_version, ...body });
 
+        // The row it was opened from lies under the window: that names which one.
+        const about = asWritten(isCurriculum ? one.title[locale.value] : one.title);
+
         return dialog.ask(act === 'approve'
-            ? { title: isCurriculum ? word('approveCurriculumTitle', { title: asWritten(one.title[locale.value]) }) : word('approveTitle'), body: word('approveBody'), action: word('approve'), said: word('approved'), fields: [], send }
-            : { title: word('endTitle'), body: word('endBody'), action: word('end'), said: word('ended'), danger: true, fields: [{ key: 'why', type: 'text', label: word('endWhy'), required: true, wide: true }], send });
+            ? { title: isCurriculum ? word('approveCurriculumTitle', { title: asWritten(one.title[locale.value]) }) : word('approveTitle'), about: isCurriculum ? null : about, body: word('approveBody'), action: word('approve'), said: word('approved'), fields: [], send }
+            : { title: word('endTitle'), about, body: word('endBody'), action: word('end'), said: word('ended'), danger: true, fields: [{ key: 'why', type: 'text', label: word('endWhy'), required: true, wide: true }], send });
     };
 
     /** What has to be known: new, changed while it is a draft, or a newer version of what is in use. */
