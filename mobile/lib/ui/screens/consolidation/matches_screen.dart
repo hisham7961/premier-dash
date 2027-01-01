@@ -528,6 +528,8 @@ class _GroupMatchesScreenState extends State<GroupMatchesScreen> {
     return [
       if (withDifference && match['difference'] != null && !(difference.decimal?.isZero ?? false))
         '${_word('difference')}: ${amountIn(strings, match['difference'])}',
+      // Two papers in two currencies are no two that agree.
+      if (match['difference'] == null) '${_word('difference')}: ${_word('noDifference')}',
       for (final remark in rowsOf(match['remarks']))
         if (isOpen(remark, match)) said(strings, remark),
     ];

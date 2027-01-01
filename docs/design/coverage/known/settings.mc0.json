@@ -190,6 +190,31 @@
       "page": "^DataQualityScreen$",
       "what": "^\\d+ \"(ساعات منذ ذلك|.* القراءة متخلّفة وآخرها قبل ساعات)\"",
       "why": "The hours the sets of data share are said once, in the row that joins them; under it each set opens by its own name and says its hours among what was measured."
+    },
+    {
+      "page": "^OdooAccountsScreen$",
+      "what": "^(Never read or tested|Closed)$",
+      "why": "An account nobody has asked yet says Not checked yet, and where a cause leads its own word still says Never read or tested; the state of Odoo inside the own network is heard in the name of its button."
+    },
+    {
+      "page": "^RecoveryScreen$",
+      "what": "^Recovery of .+$",
+      "why": "The page leads with what the recovery waits for and the name of the person under it, where the title said both words in one line."
+    },
+    {
+      "page": "^RecoveriesScreen$",
+      "what": "^/RecoveriesScreen$",
+      "why": "On a tablet the recoveries open beside the settings, and the walk names the settings there. Opened by hand in that window: it is whole."
+    },
+    {
+      "page": "^UsersScreen$",
+      "what": "^(بحث|GET /workforce/center/offices\\?companies\\[\\]=1)$",
+      "why": "Not of this page: what the page behind it in a wide window says and asks."
+    },
+    {
+      "page": "^OfficeSettingsScreen$",
+      "what": "^/workforce/settings$",
+      "why": "A reader with half the rights reached this page by its tab before; the tour no longer presses tabs, and the sheet of all pages leads there by the same list and the same rights."
     }
   ]
 }

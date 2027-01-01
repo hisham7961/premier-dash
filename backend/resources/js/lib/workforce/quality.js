@@ -108,8 +108,11 @@ export function ruleFields({ choices, bounds, least_drawn: least, departments, h
     const riskName = (risk) => t(`workforce.parts.risk.${risk}`);
 
     return [
-        ...RISKS.map((risk) => ({ key: `look_${risk}`, type: 'choice', label: word('lookAt', { risk: riskName(risk) }), options: levels, required: true })),
-        ...RISKS.map((risk) => ({ key: `sample_${risk}`, type: 'number', label: word('sampleOf', { risk: riskName(risk) }), hint: word('atLeast', { n: least[risk] }), required: true })),
+        // One risk after the other, and a column to each where there is room.
+        ...RISKS.flatMap((risk, n) => [
+            { key: `look_${risk}`, type: 'choice', label: word('lookAt', { risk: riskName(risk) }), options: levels, required: true, at: [n + 1, 1] },
+            { key: `sample_${risk}`, type: 'number', label: word('sampleOf', { risk: riskName(risk) }), hint: word('atLeast', { n: least[risk] }), required: true, at: [n + 1, 2] },
+        ]),
         ...['least_sample', 'books_days', 'public_days'].map((key) => ({ key, type: 'number', label: word(key), hint: word('between', { from: bounds[key][0], to: bounds[key][1] }), required: true })),
         {
             key: 'exceptions', type: 'rows', startsEmpty: true, label: word('exceptions'), hint: word('exceptionsHint'), add: word('addException'),

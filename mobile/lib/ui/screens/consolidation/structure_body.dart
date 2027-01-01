@@ -97,6 +97,8 @@ class StructureBody extends StatelessWidget {
     final about = together(strings, [
       asCell(strings, member['control']),
       said(strings, member['method']),
+      // One that left is not read as one that still belongs to it.
+      if (member['left_on'] != null) spell.last,
     ]);
     // How much of it is the group's own is what tells one company from the next, so it is drawn as well as said.
     final share = Bullet(value: double.tryParse('${member['ownership']}'), of: _whole, high: 6);

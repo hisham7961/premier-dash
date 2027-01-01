@@ -261,6 +261,11 @@
       "page": "^strategy/presence/AdviceScreen$",
       "what": "^\"الحالة: المقترحة والجارية\"",
       "why": "The state stood in the pick and once more as a sign of what the list is narrowed by. It is one pick now, with the cross that takes it back."
+    },
+    {
+      "page": "^CapitalOptionScreen$",
+      "what": "^\"(سحب|Withdraw)\" \\(button\\)$",
+      "why": "Where the use of capital was agreed the page leads with the note that it went ahead, and Withdraw stands under Actions, with the same question before it."
     }
   ],
   "renamed": [

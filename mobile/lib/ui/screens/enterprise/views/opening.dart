@@ -17,7 +17,7 @@ import '../../legal/act_sheet.dart' show formatsOf;
 import 'course.dart';
 import 'figures.dart';
 import 'opening_of.dart';
-import 'table.dart' show cellSaid;
+import 'table.dart' show cellSaid, namedBy, newsOfTone;
 import 'view_block.dart' show aroundTile, figureRows;
 import 'view_scope.dart';
 
@@ -658,7 +658,16 @@ class _BesideEachOther extends StatelessWidget {
               spacing: Space.one,
               children: [
                 Text(one.title.of(Strings.of(context)), style: context.type.bodyMedium),
-                ViewFigure(question.values[one.key], style: FigureSize.high.style(context)),
+                Wrap(
+                  spacing: Space.two,
+                  runSpacing: Space.one,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    ViewFigure(question.values[one.key], style: FigureSize.high.style(context)),
+                    if (question.better == one.key)
+                      NewsMark(groundSay(Strings.of(context), 'better'), news: News.good),
+                  ],
+                ),
                 if (question.values[one.key] case final value?)
                   LengthBar.of(value, longest, color: hues[at](context.hues).hue),
               ],
@@ -693,20 +702,32 @@ class _Matter extends StatelessWidget {
     final short = <String>[];
     final long = <String>[];
     final states = <Widget>[];
+    final called = namedBy(context, table.columns, row);
+    final tones = {
+      for (final column in table.columns)
+        if (column.type == 'state') mapOf(row.cells[column.key])['tone'],
+    };
     for (final column in table.columns.skip(1)) {
       final cell = row.cells[column.key];
-      if (cell == null || column == told) continue;
-      if (column.type == 'state') {
-        if (cellSaid(context, column, cell) case final said?) {
-          states.add(StateMark(said, mapOf(cell)['tone'] as String?));
-        }
+      if (column == told || column == called) continue;
+      final said = cellSaid(context, column, cell);
+      if (said == null) {
+        // What nobody knows of it is named, as it is in every row beneath.
+        short.add('${column.title.of(strings)}: ${groundSay(strings, 'notKnown')}');
+      } else if (column.type == 'state') {
+        states.add(StateMark(said, mapOf(cell)['tone'] as String?));
       } else if (column.type == 'figure') {
-        short.add('${column.title.of(strings)}: ${figureSaid(strings, figureOf(cell))}');
-      } else if (cellSaid(context, column, cell) case final said?) {
+        short.add('${column.title.of(strings)}: $said');
+      } else {
         said.length > _short
             ? long.add(said)
             : short.add('${column.title.of(strings)}: ${said.replaceFirst(RegExp(r'\.$'), '')}');
       }
+    }
+
+    // How the row itself stands, where no state of it says so.
+    if (row.tone case final tone? when newsOfTone(tone) != News.calm && !tones.contains(tone)) {
+      states.insert(0, StateMark(groundSay(strings, 'tone.$tone'), tone));
     }
 
     return Column(
@@ -714,8 +735,7 @@ class _Matter extends StatelessWidget {
       spacing: Space.two,
       children: [
         ProseText(
-          cellSaid(context, table.columns.first, row.cells[table.columns.first.key]) ??
-              groundSay(strings, 'unnamed'),
+          cellSaid(context, called, row.cells[called.key]) ?? groundSay(strings, 'unnamed'),
           style: context.type.titleLarge,
         ),
         if (states.isNotEmpty) Wrap(spacing: Space.three, runSpacing: Space.one, children: states),

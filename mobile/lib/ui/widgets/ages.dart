@@ -68,6 +68,11 @@ class Ages extends StatelessWidget {
                           style: context.type.bodySmall?.copyWith(color: context.shades.text2),
                         ),
                         Figure(current.$2),
+                        if (current.$3 case final many?)
+                          Text(
+                            many,
+                            style: context.type.bodySmall?.copyWith(color: context.shades.text3),
+                          ),
                       ],
                     ),
                   ),
