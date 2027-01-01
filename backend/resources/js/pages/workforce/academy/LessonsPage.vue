@@ -4,7 +4,7 @@
  * what came; the lesson is read beside the list and moved on there.
  */
 import { computed, onMounted, ref } from 'vue';
-import { useRoute } from 'vue-router';
+import { useRoute, useRouter } from 'vue-router';
 import LegalDialog from '../../../components/legal/LegalDialog.vue';
 import LessonRead from '../../../components/workforce/academy/LessonRead.vue';
 import LessonRow from '../../../components/workforce/academy/LessonRow.vue';
@@ -26,6 +26,7 @@ import { useWorkforceResource } from '../../../composables/useWorkforceView.js';
 const { t } = useI18n();
 const word = (key) => t(`workforce.academy.lessons.${key}`);
 const { result, of, decision } = useRoute().query;
+const router = useRouter();
 const open = useInAddress('open');
 const list = useWorkforceList((ask, params) => ask('/academy/lessons', params), ['state', 'deployment_id']);
 const { may, waits } = useMayHere(list.resource, () => list.meta.value?.may?.write, 'workforce.knowledge');
@@ -36,6 +37,8 @@ const lesson = computed(() => (String(read.data.value?.data.id) === String(shown
 const { dialog, write, act } = useLessonActs(({ data }) => {
     list.resource.load();
     if (String(data.id) === String(shown.value)) read.load();
+    // A filter or a later page would leave it out of the list: then it opens on its own page.
+    else if (list.isNarrowed.value || list.meta.value?.current_page > 1) router.push(`/workforce/lessons/${data.id}`);
     else open.value = data.id;
 });
 const { choicesOf } = useAcademyChoices();

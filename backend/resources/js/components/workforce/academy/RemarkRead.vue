@@ -43,12 +43,10 @@ const isAnswered = computed(() => props.one.state.key !== 'open');
       <div class="remark__of">
         <h3>{{ word('about') }}</h3>
         <p v-if="one.is_kept">{{ word('closed') }}</p>
-        <template v-else>
-          <WhoLine v-if="one.employee" :who="whoOf(one.employee)" :size="44" />
-          <p v-if="one.order.title"><bdi>{{ one.order.title }}</bdi></p>
-          <p v-if="one.step">{{ word('step') }}</p>
-          <p v-if="one.result_id" class="remark__ways"><OpenableLink :to="`/workforce/results/${one.result_id}`">{{ word('result') }}</OpenableLink></p>
-        </template>
+        <WhoLine v-if="one.employee" :who="whoOf(one.employee)" :size="44" />
+        <p v-if="one.order.title"><bdi>{{ one.order.title }}</bdi></p>
+        <p v-if="one.step">{{ word('step') }}</p>
+        <p v-if="one.result_id && !one.is_kept" class="remark__ways"><OpenableLink :to="`/workforce/results/${one.result_id}`">{{ word('result') }}</OpenableLink></p>
       </div>
     </Piece>
     <Piece v-if="one.right_answer" class="remark__part" :class="{ 'remark__wide': one.may.review }"><h3>{{ word('right') }}</h3><p class="remark__right" dir="auto">{{ one.right_answer }}</p></Piece>
@@ -57,9 +55,10 @@ const isAnswered = computed(() => props.one.state.key !== 'open');
       <ul v-if="becomes.length > 0" class="remark__becomes"><li v-for="way in becomes" :key="way.value"><button type="button" @click="$emit('answer', way.value)">{{ way.label }}<UiIcon name="chevron" :size="16" /></button></li></ul>
       <div class="remark__foot"><UiButton variant="primary" @click="$emit('answer', null)">{{ word('answer') }}</UiButton><p>{{ word('nextNote') }}</p></div>
     </Piece>
-    <Piece v-else-if="isAnswered || one.became" class="remark__part">
+    <Piece v-else class="remark__part">
       <h3>{{ word('became') }}</h3>
       <StateMark :told="markOf('feedback', one.state)" />
+      <p v-if="!isAnswered">{{ t('workforce.academy.say.doneNext') }}</p>
       <p v-if="one.became" class="remark__right">{{ one.became[locale] }}</p>
       <p v-if="one.review_note" dir="auto">{{ one.review_note }}</p>
       <p v-if="ways.length > 0" class="remark__ways"><OpenableLink v-for="[key, to] in ways" :key="key" :to="to">{{ word(key) }}</OpenableLink></p>
