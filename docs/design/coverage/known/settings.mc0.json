@@ -129,6 +129,46 @@
       "page": "^OdooAccountsScreen$",
       "what": "^\"(Cedarline Warehouse|Primary) يقرأ",
       "why": "That an account reads is the usual state and is drawn as its stream. Of the other one the end of its key, not recorded, stands in the row of the key."
+    },
+    {
+      "page": "^(AlertRulesScreen|ComparisonScreen|DataQualityScreen|screens/BrandsScreen)$",
+      "what": "^(POST /analytics/query|GET /customers/payment-behaviour\\?companies\\[\\]=1)$",
+      "why": "Not of this page: sales and finance ask them, which lie behind it in the bar, when those parts are come to."
+    },
+    {
+      "page": "^AlertRulesScreen$",
+      "what": "^\"تغيير الحدّ\"",
+      "why": "The press says what the limit is set to as well."
+    },
+    {
+      "page": "^ComparisonScreen$",
+      "what": "^GET /admin/reconciliation\\?companies\\[\\]=1&connection_id=2(, by a press)?$",
+      "why": "The other account is chosen in the sheet of the pick over the page, which asks for its comparison."
+    },
+    {
+      "page": "^DataQualityScreen$",
+      "what": "^(الحال|\"تصفية\" \\(button\\)|\"رفض\" \\(button\\)|\"اعرض هذه\" \\(button\\)|\"أي الحالات تُعرض\" \\(button\\))$",
+      "why": "The sheet of filters is gone: the four heaps of beads choose the state, and grade and figure are two picks over the rows that hold at once."
+    },
+    {
+      "page": "^screens/BrandsScreen$",
+      "what": "^العلامة التجارية تجمع المنتجات لكل رقم",
+      "why": "What a brand does stands in the lime piece over new brand, and at the foot of the list once there is one."
+    },
+    {
+      "page": "^screens/BrandsScreen$",
+      "what": "منتج لم تضمّه أي قاعدة",
+      "why": "The number leads the page under the words products without a brand."
+    },
+    {
+      "page": "^screens/BrandsScreen$",
+      "what": "^\"رفض\" \\(button\\)$",
+      "why": "The word of the system for the ground beside a sheet; cancel and the cross close it."
+    },
+    {
+      "page": "^screens/BrandsScreen$",
+      "what": "^POST /admin/brands\\?companies\\[\\]=1 sends .*sort_order",
+      "why": "The order lies folded with its usual value, last, so the walk left it empty; once opened and filled in it is sent as before."
     }
   ]
 }
