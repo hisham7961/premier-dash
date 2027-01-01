@@ -326,7 +326,7 @@ class ChannelLead extends StatelessWidget {
               Text(_t(context, 'inTheMiddle'), style: quiet),
             ]),
             _week(context, mapOf(rhythm['weekdays'])),
-            AboveGrip(grip, child: SaidLines(rhythm['said'])),
+            AboveGrip(grip, isRead: true, child: SaidLines(rhythm['said'])),
           ],
         ]);
       },
