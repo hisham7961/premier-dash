@@ -1461,6 +1461,41 @@
       "page": "^ScenarioScreen$",
       "what": "^\"كيف تُحسب هذه الأرقام\"$",
       "why": "How these figures are worked out is one fold at the foot of the page; the lines that do not move have no press beside them, so the walk came to it fewer times."
+    },
+    {
+      "page": "^ScenarioScreen$",
+      "what": "^يُحذف Ten per cent more sales next year مع كل سجلات احتسابه\\. ولا يتغيّر أي سجل للشركة\\.$",
+      "after": "حذف هذا السيناريو",
+      "why": "The same sentence stands in the window that deletes a scenario, with the name of the scenario it was opened from and under its title as well. The walk opened it on another scenario. Pressed on scenario 5."
+    },
+    {
+      "page": "^JurisdictionScreen$",
+      "what": "^\"أسعار الصرف 7 WRITTEN BY THE TOUR TO BE COMPARED = ",
+      "after": "تسجيل أسعار صرف",
+      "why": "The walk heard the row of a rate as its rate and its day, without the name of the list before it. The form and the sheet that adds a rate were opened on place 1 and have their fields; no rate was typed in by hand."
+    },
+    {
+      "page": "^ChangeScreen$",
+      "what": "^(غير متاح|أحد طرفي هذه المقارنة غير متاح، فلا يمكن بيان الفرق\\. لم يسجّل أحد نسبة جديدة لهذا التغيير\\.|على المبيعات المسجَّلة، # – #)$|^2026-(01-01|12-31) \"على المبيعات المسجَّلة\"",
+      "after": "كم يكلّف",
+      "why": "What it costs a company opens in a sheet on black: not available, why, and the sales on record with their days. Pressed on change 1 for both companies; the walk read the page before the answer had come."
+    },
+    {
+      "page": "^ChangeScreen$",
+      "what": "^\"(اقرأ هذه القاعدة من جديد|عدّل هذه القاعدة|أنهِ العمل بهذه القاعدة|اكتب قاعدة جديدة|القاعدة)\" \\(button\\)$|^\"ما ينبغي فعله (أنهِ العمل بهذه القاعدة|اقرأ هذه القاعدة من جديد)\" is \"ما ينبغي فعله\" now",
+      "after": "اقترح شيئاً آخر",
+      "why": "What should be done is chosen in a sheet over the form, with the same four answers, and the rule is asked for after one that is about a rule. Pressed on change 1."
+    },
+    {
+      "page": "^ChangeScreen$",
+      "what": "^GET /legal/tasks/people\\?companies\\[\\]=1&kind=source_review",
+      "why": "Who may take the reading over is asked for when it is given to somebody else, under What is being done about it. Pressed on change 1: the sheet opens with the list of people."
+    },
+    {
+      "page": "^ChangeScreen$",
+      "what": "^تعذّر تنفيذ هذا\\. حاول مرة أخرى بعد قليل\\.$",
+      "after": "اتركه > filled in > اتركه",
+      "why": "The sentence of a refused save. The walk of the release before met a refusal and this one did not; the walk found no save that is no longer sent. It was read from the walk and not pressed by hand."
     }
   ],
   "renamed": [

@@ -96,7 +96,10 @@ class _Now extends StatelessWidget {
     final next =
         [...here, ...elsewhere].where((one) => answersTo(one).isNotEmpty).firstOrNull ??
         here.firstOrNull;
-    final grips = next != null && Gripping.isFor(context);
+    // Where two columns stand and more waits in this company, the matter to answer stands over what waits with it, beside the gate.
+    final isOverTheRest =
+        here.any((one) => one != next) && MediaQuery.sizeOf(context).width >= Sides.window;
+    final grips = next != null && !isOverTheRest && Gripping.isFor(context);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -116,7 +119,10 @@ class _Now extends StatelessWidget {
             )
           else ...[
             _lead(context, strings, here, null),
-            if (next != null) _first(context, strings, next, null),
+            if (next != null)
+              isOverTheRest
+                  ? Aside(_first(context, strings, next, null))
+                  : _first(context, strings, next, null),
           ],
           for (final (title, rows) in [
             (t('waitingHere'), here),
@@ -489,42 +495,48 @@ class _HistoryState extends State<_History> {
           ])
             widget.words.sentence(strings, key),
         ], title: _t('howItWorks')),
-        Padding(
-          padding: EdgeInsets.fromLTRB(Tile.room.left, Space.four, Tile.room.right, 0),
-          child: Headline(
-            _t('history'),
-            beside: narrowed
-                ? WordLink(strings('legal.frame.clearFilters'), onPressed: () => _narrow(const {}))
-                : null,
+        // Before the first decision there is nothing to narrow.
+        if (!narrowed && listOf(widget.first['data']).isEmpty)
+          Tile(
+            title: _t('history'),
+            child: ProseText(_t('noHistory'), style: context.type.bodyMedium),
+          )
+        else ...[
+          Padding(
+            padding: EdgeInsets.fromLTRB(Tile.room.left, Space.four, Tile.room.right, 0),
+            child: Headline(
+              _t('history'),
+              beside: narrowed
+                  ? WordLink(
+                      strings('legal.frame.clearFilters'),
+                      onPressed: () => _narrow(const {}),
+                    )
+                  : null,
+            ),
           ),
-        ),
-        NarrowedBy(
-          said: {
-            for (final MapEntry(key: name, :value) in _filters.entries)
-              name: _said(strings, name, value),
-          },
-          onMore: _more,
-          onDrop: (name) => _narrow({..._filters, name: ''}),
-        ),
-        AsyncSection<Json>(
-          key: ValueKey(_filters.toString()),
-          initial: narrowed ? null : widget.first,
-          load: () => _page(1),
-          rows: 4,
-          builder: (context, answer) => listOf(answer['data']).isEmpty
-              ? Tile(
-                  child: ProseText(
-                    _t(narrowed ? 'noneMatch' : 'noHistory'),
-                    style: context.type.bodyMedium,
+          NarrowedBy(
+            said: {
+              for (final MapEntry(key: name, :value) in _filters.entries)
+                name: _said(strings, name, value),
+            },
+            onMore: _more,
+            onDrop: (name) => _narrow({..._filters, name: ''}),
+          ),
+          AsyncSection<Json>(
+            key: ValueKey(_filters.toString()),
+            initial: narrowed ? null : widget.first,
+            load: () => _page(1),
+            rows: 4,
+            builder: (context, answer) => listOf(answer['data']).isEmpty
+                ? Tile(child: ProseText(_t('noneMatch'), style: context.type.bodyMedium))
+                : PagedRows(
+                    first: answer,
+                    page: _page,
+                    row: _row,
+                    line: (_) => const SizedBox.shrink(),
                   ),
-                )
-              : PagedRows(
-                  first: answer,
-                  page: _page,
-                  row: _row,
-                  line: (_) => const SizedBox.shrink(),
-                ),
-        ),
+          ),
+        ],
       ],
     );
   }
