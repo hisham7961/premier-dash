@@ -43,6 +43,8 @@ import NoteLine from '../components/ui/NoteLine.vue';
 import CustomerStanding from '../components/CustomerStanding.vue';
 import CustomerProductsPanel from '../components/customer/CustomerProductsPanel.vue';
 import { formatPercent, documentAmount, moneyDecimals } from '../lib/money.js';
+import Untold from '../components/ui/Untold.vue';
+import { basesOf, untoldOf } from '../lib/untold.js';
 import { records } from '../api/endpoints.js';
 import { useResource } from '../composables/useResource.js';
 import { useAges } from '../composables/useAges.js';
@@ -237,6 +239,18 @@ const passed = computed(() => [
     { key: 'collected', name: t('customers.periodCollected'), metric: window.value.collected, hue: 'azure' },
 ]);
 
+/* Why a figure of theirs is not known, and what one that is an estimate rests on, each once with the names it holds for. The head says its own reason. */
+const unsaid = computed(() => {
+    const words = { t, locale: locale.value };
+    const owes = { name: t('customers.openBalance'), metric: customer.value.open_balance };
+    const others = [{ name: t('customers.lifetimeRevenue'), metric: lifetime.value.revenue }, ...passed.value.filter(({ metric }) => metric)];
+
+    return [...untoldOf(seesBalance.value ? others : others.slice(1), { ...words, least: 1 }).untold, ...basesOf([owes, ...others], words)];
+});
+
+/* That nothing is late and that they still order is said where both were counted, and by nobody who may not see what is owed. */
+const isCalm = computed(() => waiting.value.length === 0 && customer.value.segment?.state === 'ok' && ageColumns.value.length > 0 && ageColumns.value.every(({ value }) => value !== null));
+
 const whoTheyAre = computed(() => [
     { key: 'email', label: t('customers.email'), value: customer.value.email, isMark: true },
     { key: 'phone', label: t('customers.phone'), value: customer.value.phone, isMark: true },
@@ -282,8 +296,10 @@ watch(() => route.params.id, () => load());
                 <template #acts><AskButton kind="customer" :id="customer.id" :label="customer.name" /></template>
             </RecordHead>
 
-            <TileGrid v-if="ageColumns.length || seesBalance || waiting.length > 0">
-                <Tile v-if="ageColumns.length" rank="lead" :title="t('customers.aging')" :wide="8">
+            <Untold :groups="unsaid" />
+
+            <TileGrid v-if="ageColumns.length || isCalm || waiting.length > 0">
+                <Tile v-if="ageColumns.length" rank="lead" :title="t('customers.aging')" :wide="isCalm || waiting.length > 0 ? 8 : 12">
                     <Columns
                         v-model:at="atAge"
                         :items="ageColumns"
@@ -296,7 +312,7 @@ watch(() => route.params.id, () => load());
                         :height="220"
                     />
                 </Tile>
-                <div v-if="seesBalance || waiting.length > 0" class="waits" :style="{ '--of-twelve': ageColumns.length ? 4 : 12 }">
+                <div v-if="isCalm || waiting.length > 0" class="waits" :style="{ '--of-twelve': ageColumns.length ? 4 : 12 }">
                     <NeedsYou :title="t('finance.needsYou')" :items="waiting" :nothing="t('customers.nothingWaits')">
                         <template v-if="lateShare !== null" #first="{ item }"><Hundred v-if="item.key === 'late'" class="waits__share" :value="lateShare" :across="20" :label="t('customers.shareOfBalance', { share: formatPercent(String(lateShare), { locale, decimals: 0 }) })" /></template>
                         <template #acts="{ item }"><OpenableLink v-if="item.to" class="waits__act" :to="item.to">{{ t('customers.openInvoices') }}</OpenableLink></template>

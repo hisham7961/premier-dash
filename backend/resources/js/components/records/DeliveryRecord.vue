@@ -155,6 +155,7 @@ const over = (row) => moved(row) && Number(row.quantity_done) > Number(row.quant
                 record's own standing says why, and nothing was counted to print.
             -->
             <span v-else-if="row.state === 'done'" class="line__none">{{ t('deliveries.movedUnknown') }}</span>
+                                <span v-else>—</span>
             <span v-if="short(row)" class="line__word line__word--sign"><UiIcon name="info" :size="14" />{{ t('deliveries.short') }}</span>
             <span v-else-if="over(row)" class="line__word line__word--sign"><UiIcon name="info" :size="14" />{{ t('deliveries.over') }}</span>
             </div>

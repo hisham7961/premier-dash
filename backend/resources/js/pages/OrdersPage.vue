@@ -79,6 +79,8 @@ const { data, state, load, blocked } = useResource((signal) => {
 });
 
 const rows = computed(() => data.value?.data ?? []);
+/* A list that did not come leaves what it is narrowed by where it stands: the narrowing may be what it failed over. */
+const isShut = computed(() => ['forbidden', 'off'].includes(state.value));
 const meta = computed(() => data.value?.meta ?? null);
 
 /*
@@ -197,7 +199,7 @@ watch(() => filters.query, () => year.load(), { deep: true });
     <PageBody>
         <PageHeader :title="terminology.term('orders', t('orders.title'))" />
 
-        <StateBlock v-if="blocked" :state="state" page @retry="load" />
+        <StateBlock v-if="isShut" :state="state" page @retry="load" />
 
         <Register
             v-else
@@ -241,7 +243,7 @@ watch(() => filters.query, () => year.load(), { deep: true });
 
             <ListAndReading
                 v-model:chosen="opened.open.value"
-                :items="rows"
+                :items="blocked ? [] : rows"
                 :label="terminology.term('orders', t('orders.title'))"
                 :name-of="(row) => row.number"
                 @reading="opened.reads"
@@ -267,6 +269,7 @@ watch(() => filters.query, () => year.load(), { deep: true });
 
                 <template #nothing>
                     <StateBlock v-if="state === 'loading'" state="loading" :rows="6" />
+                    <StateBlock v-else-if="blocked" :state="state" @retry="load" />
                     <NothingFound v-else :narrowed="isNarrowed" :nothing="t('orders.empty')" @all="letAll" />
                 </template>
 

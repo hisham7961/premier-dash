@@ -107,6 +107,10 @@ provide('register.nothing', isSaid);
 /** The rows could not be had, and what stands in their place says why: the page need not tell it as well. */
 const isMissed = ref(false);
 provide('register.missed', isMissed);
+/** What the second figure rests on where it is an estimate. It is read with the other notes, for the corner it stands in has no room. */
+const rests = ref([]);
+provide('register.rests', rests);
+const says = computed(() => [...rests.value, ...props.notes].filter(Boolean));
 /** Nor does the head wait for a count that will not come: what went wrong says so under it. */
 const isBare = () => ((props.lost || isMissed.value) && !counted.value) || (isSaid.value && (isNone.value || (!counted.value && !props.coming)));
 const isBlocks = computed(() => props.opening === 'blocks');
@@ -146,7 +150,7 @@ const BUTTON = [64, 64];
   <section ref="root" class="reg" :aria-label="label">
     <header v-if="opening === 'line'" class="reg__line">
       <h2>{{ noun }} <b v-if="counted && !isBare()"><FigureText :value="held" kind="count" /></b></h2>
-      <NoteLine v-if="notes.filter(Boolean).length > 0" class="reg__notes" :notes="notes" />
+      <NoteLine v-if="says.length > 0" class="reg__notes" :notes="says" />
       <div v-if="$slots.acts" class="reg__acts"><slot name="acts" /></div>
     </header>
     <header v-else v-show="!isBare() || (isBand && narrows()) || $slots.acts" ref="head" class="reg__head" :class="[`reg__head--${isTall() ? opening : isBlocks && !isNone ? 'blocks' : 'low'}`, { 'is-wide': isWide, 'is-drawn': isDrawn, 'reg__head--band': isBand, 'reg__head--tall': isTall(), 'reg__head--grips': grips(), 'reg__head--waits': isCounted || isAwaited, 'reg__head--kept': coming && stands }]" :style="coming && stands ? { '--stands': `${stands}px` } : null">
@@ -158,7 +162,7 @@ const BUTTON = [64, 64];
             <FigureText v-if="counted" :value="held" kind="count" />
             <span v-else class="reg__coming" aria-hidden="true" />
           </p>
-          <NoteLine v-if="notes.filter(Boolean).length > 0" class="reg__notes" :notes="notes" />
+          <NoteLine v-if="says.length > 0" class="reg__notes" :notes="says" />
         </div>
         <div v-if="!isBlocks && hasSecond()" class="reg__second"><slot name="second"><span class="reg__coming" aria-hidden="true" /></slot></div>
         <div v-if="isTall() || (isBlocks && !isNone && $slots.drawing)" :id="`${id}drawing`" class="reg__drawing">
