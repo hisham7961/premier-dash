@@ -36,6 +36,9 @@ final class PaperTable
     /** A text longer than this is a sentence and stands under its row, over the whole width of the table. */
     private const SENTENCE = 70;
 
+    /** A remark is made of few rows, so a sheet is not laid wide for one that is longer than this. */
+    private const BRIEF = 48;
+
     /** What is told of a row goes with it to the next sheet up to this length, and over the edge of the sheet from there on. */
     private const LONG = 900;
 
@@ -68,6 +71,14 @@ final class PaperTable
 
     /** @var array<string, array<string, array{figure: string, says: string}>> the totals of each company's statement, by what they are of */
     private array $comesTo = [];
+
+    /** @var list<array{figure: string, says: string}> what a statement in parts comes down to */
+    private array $whole = [];
+
+    private bool $isWholeAlone = false;
+
+    /** @var array{0: string, 1: array<string, list<string>>}|null the name of the row just read and what is said of it, where it has nothing else to say */
+    private ?array $silent = null;
 
     /** @var array<int, bool> whether a column of the table being written has said anything in its own place */
     private array $isSaid = [];
@@ -145,7 +156,8 @@ final class PaperTable
         $this->isASum = $mixed === false ? null : static fn (array $cells, int $index): ?bool => $index === $mixed && is_numeric($cells[$index]) ? ($cells[$money] ?? '') !== '' : null;
 
         $isOfFigures = ($this->keys()[0] ?? '') === 'figure' && in_array('value', $this->keys(), true);
-        $isGrouped = in_array($this->keys()[0] ?? '', self::WHOSE, true) && self::isOfFew($first, $this->isPaper() ? 2 : 3);
+        $isInParts = $this->isInParts();
+        $isGrouped = $isInParts || (in_array($this->keys()[0] ?? '', self::WHOSE, true) && self::isOfFew($first, $this->isPaper() ? 2 : 3));
         $this->width->table($headers);
 
         if ($drawn !== null) {
@@ -155,6 +167,7 @@ final class PaperTable
         $count = 0;
         $whose = null;
         $part = null;
+        $silent = null;
         // A heading waits for what it heads.
         $held = '';
 
@@ -168,16 +181,26 @@ final class PaperTable
             $cells = array_map(static fn ($value): string => (string) preg_replace('/^(\d{4}-\d\d-\d\d) 00:00:00$/', '$1', Figures::plain((string) $value)), array_values($row));
             $cells = $this->shortened($this->inWords($cells));
 
-            if ($count === 1 && ! $isStatement && ! $isOfFigures && ! $this->leads && ! $this->isPaper()) {
+            if ($count === 1 && ! $isStatement && ! $isOfFigures && ! $this->leads && (! $this->isPaper() || $isInParts)) {
                 $place = (int) ftell($handle);
                 fwrite($handle, str_repeat(' ', self::KEPT));
             }
 
-            if ($count === 1 || ($isGrouped && $cells[0] !== $whose)) {
-                fwrite($handle, self::afterAll($held));
+            if ($count === 1 || ($isGrouped && ! $isInParts && $cells[0] !== $whose)) {
+                fwrite($handle, $this->silence($silent, count($cells) - (int) $isGrouped + (int) ($drawn !== null)).self::afterAll($held));
+                $silent = null;
                 $held = '';
-                fwrite($handle, ($count === 1 ? '' : '</tbody></table>').self::head($headers, $classes, $isGrouped ? $cells[0] : null, $drawn === null ? null : $headers[$drawn], ! $isStatement && ! $isOfFigures, $this->width->place()));
-                $whose = $cells[0];
+                fwrite($handle, ($count === 1 ? '' : '</tbody></table>').self::head($headers, $classes, $isInParts ? '' : ($isGrouped ? $cells[0] : null), $drawn === null ? null : $headers[$drawn], ! $isStatement && ! $isOfFigures && ! $isInParts, $this->width->place()));
+                $whose = $isInParts ? null : $cells[0];
+            }
+
+            if ($isInParts) {
+                if ($cells[0] !== $whose) {
+                    $whose = $cells[0];
+                    fwrite($handle, '<tr class="part"><td colspan="'.(count($cells) - 1).'"><bdi>'.e($whose !== '' ? $whose : ($this->isArabic() ? 'الإجماليات' : 'Totals')).'</bdi></td></tr>');
+                }
+
+                $this->comeToTheWhole($cells);
             }
 
             if ($isOfFigures) {
@@ -199,6 +222,22 @@ final class PaperTable
 
             $row = $this->row($cells, $classes, $isGrouped, $isStatement, $drawn);
 
+            // Several rows after each other of which one sentence is all there is to say are named together over it.
+            if ($this->silent !== null && $this->silent[1] === ($silent[1] ?? null)) {
+                $silent[0][] = $this->silent[0];
+
+                continue;
+            }
+
+            fwrite($handle, $this->silence($silent, count($cells) - (int) $isGrouped + (int) ($drawn !== null)));
+            $silent = null;
+
+            if ($this->silent !== null && $held === '' && ! $isOfFigures && ! $isInParts) {
+                $silent = [[$this->silent[0]], $this->silent[1], $row];
+
+                continue;
+            }
+
             if (str_starts_with($row, '<tr class="part">')) {
                 [$row, $held] = [$held, $row];
             } else {
@@ -208,7 +247,7 @@ final class PaperTable
             fwrite($handle, $row);
         }
 
-        fwrite($handle, self::afterAll($held));
+        fwrite($handle, $this->silence($silent, count($headers) - (int) $isGrouped + (int) ($drawn !== null)).self::afterAll($held));
 
         if ($count === 0) {
             // One table alone tells by its columns what would have stood there, in a line where no sheet is wide enough for
@@ -245,6 +284,12 @@ final class PaperTable
         return in_array($this->keys()[0] ?? '', ['section', 'part', 'field'], true);
     }
 
+    /** A statement whose every line comes to a total: its parts head their lines within one table, and its totals are the last of them. */
+    private function isInParts(): bool
+    {
+        return ($this->keys()[0] ?? '') === 'section' && in_array('total', $this->keys(), true);
+    }
+
     /** What the page is told once the last row is known. */
     public function style(): string
     {
@@ -262,6 +307,7 @@ final class PaperTable
         $common = $this->comesTo === [] ? null : array_key_last(array_intersect_key(...array_values($this->comesTo)));
 
         return match (true) {
+            $this->whole !== [] => array_slice($this->whole, -self::LEADS),
             $common !== null => count($this->comesTo) > self::LEADS ? [] : array_values(array_column($this->comesTo, $common)),
             $this->opens !== [] => array_slice(array_values($this->opens), 0, self::LEADS),
             $this->longest !== null => [$this->longest],
@@ -310,7 +356,7 @@ final class PaperTable
 
         return '<table class="t'.$place.($isInFives ? ' fives' : '').'">'
             .'<colgroup>'.str_repeat('<col>', count($headers) - (int) ($whose !== null) + (int) ($drawn !== null)).'</colgroup><thead>'
-            .($whose === null ? '' : '<tr class="whose"><th colspan="'.(count($headers) - 1 + (int) ($drawn !== null)).'"><bdi>'.e($whose).'</bdi></th></tr>')
+            .(($whose ?? '') === '' ? '' : '<tr class="whose"><th colspan="'.(count($headers) - 1 + (int) ($drawn !== null)).'"><bdi>'.e($whose).'</bdi></th></tr>')
             .'<tr>'.$cells.($drawn === null ? '' : '<th class="drawn"><bdi>'.e($drawn).'</bdi></th>').'</tr></thead><tbody>';
     }
 
@@ -322,6 +368,12 @@ final class PaperTable
         }
 
         return $of[1].preg_replace('/\B(?=(\d{3})+$)/', ',', $of[2]).(($of[3] ?? '') === '' ? '' : '<i>'.$of[3].'</i>').($of[4] ?? '').(isset($of[5]) ? ' <i>'.trim($of[5]).'</i>' : '');
+    }
+
+    /** One figure and nothing else, estimated or not. It keeps its own place even where the rest of its column are sentences. */
+    private static function isAFigure(string $value): bool
+    {
+        return preg_match(self::A_FIGURE, self::ungrouped((string) preg_replace(self::ABOUT, '$2', $value))) === 1;
     }
 
     /** A figure that came in groups of three, without them. Anything else is as it was. */
@@ -425,11 +477,14 @@ final class PaperTable
         $out = '';
         $told = [];
         $length = 0;
+        $isShown = false;
 
         foreach ($cells as $index => $value) {
             $class = $classes[$index] ?? '';
 
-            if ($index > 0 && $value !== '' && (($this->isUnder[$index] ?? false) || mb_strlen($value) > ($class === 'num' ? self::NAME : self::SENTENCE) || preg_match(self::A_MARK, $value) === 1)) {
+            if ($index > 0 && $value !== '' && ((($this->isUnder[$index] ?? false) && ! self::isAFigure($value)) || mb_strlen($value) > match (true) {
+                $class === 'num' => self::NAME, preg_match(self::REMARK, $this->keys()[$index] ?? '') === 1 => self::BRIEF, default => self::SENTENCE,
+            } || preg_match(self::A_MARK, $value) === 1)) {
                 $sentence = $this->isArabic() ? ReportWriter::fenced(Figures::inSentence($value)) : PageWidth::breakable($value);
                 // What is said of several columns of one row is said once, for all of them.
                 $told[$sentence][] = '<bdi>'.e($this->headers[$index] ?? '').'</bdi>';
@@ -439,6 +494,7 @@ final class PaperTable
             }
 
             if ($value !== '') {
+                $isShown = $isShown || $index > (int) $isGrouped;
                 $this->isSaid[$index] = true;
             }
 
@@ -449,7 +505,7 @@ final class PaperTable
             // Why there is no figure is a sentence, and may take a second line. It stands where the figure would.
             $isWhy = $class === 'num';
             $class = match (true) {
-                $class === 'num' && preg_match('/\pL{3}/u', $value) === 1 && preg_match(self::A_FIGURE, self::ungrouped((string) preg_replace(self::ABOUT, '$2', $value))) !== 1 => '',
+                $class === 'num' && preg_match('/\pL{3}/u', $value) === 1 && ! self::isAFigure($value) => '',
                 $class === '' && preg_match('/^\d{4}-\d\d-\d\d( \d\d:\d\d)?$/', $value) === 1 => 'tight',
                 default => $class,
             };
@@ -473,9 +529,27 @@ final class PaperTable
             $this->comeTo($cells, $isGrouped);
         }
 
+        $name = $cells[(int) $isGrouped] ?? '';
+        $this->silent = $told !== [] && ! $isShown && $is === '' && $drawn === null && $name !== '' ? [$name, $told] : null;
+
         return '<tr'.self::classed(trim($is.($told === [] ? '' : ' led'))).'>'.$out.($drawn === null ? '' : $this->bar($cells, $drawn)).'</tr>'
             .($told === [] ? '' : '<tr class="told'.($length > self::LONG ? ' long' : '').'"><td colspan="'.(count($cells) - (int) $isGrouped + (int) ($drawn !== null)).'">'
                 .implode('', array_map(fn (string $sentence, array $of): string => '<p><b>'.implode($this->isArabic() ? '، ' : ', ', $of).'</b> '.$sentence.'</p>', array_keys($told), $told)).'</td></tr>');
+    }
+
+    /**
+     * Rows that one sentence says everything of, under one line with all their names. A row alone stands as it is.
+     *
+     * @param  array{0: list<string>, 1: array<string, list<string>>, 2: string}|null  $silent  their names, what is said of them, and the first of them
+     */
+    private function silence(?array $silent, int $columns): string
+    {
+        if ($silent === null || count($silent[0]) === 1) {
+            return $silent[2] ?? '';
+        }
+
+        return '<tr class="led"><td class="first" colspan="'.$columns.'">'.implode($this->isArabic() ? '، ' : ', ', array_map(static fn (string $name): string => '<bdi>'.e($name).'</bdi>', $silent[0])).'</td></tr>'
+            .mb_substr($silent[2], (int) mb_strpos($silent[2], '<tr class="told'));
     }
 
     /**
@@ -517,6 +591,28 @@ final class PaperTable
                 'says' => ($isGrouped || $whose !== '' ? '<bdi>'.e($whose).'</bdi><br>' : '').'<bdi>'.e((string) $said['line']).'</bdi>'.($of === 'amount' ? '' : ($this->isArabic() ? '، ' : ', ').'<bdi>'.e($this->headers[(int) array_search($of, $this->keys(), true)] ?? '').'</bdi>'),
             ];
         }
+    }
+
+    /**
+     * What a statement in parts comes down to: the totals that only the whole has, and where there is none the last.
+     *
+     * @param  list<string>  $cells
+     */
+    private function comeToTheWhole(array $cells): void
+    {
+        $said = array_combine(array_slice($this->keys(), 0, count($cells)), $cells);
+
+        if ($said['section'] !== '' || $said['total'] === '') {
+            return;
+        }
+
+        $isOfTheWhole = ($said['companies'] ?? '') === '';
+        $this->whole = $isOfTheWhole && $this->isWholeAlone ? $this->whole : [];
+        $this->isWholeAlone = $isOfTheWhole;
+        $this->whole[] = [
+            'figure' => self::figure($said['total']).self::unit((string) ($said['currency'] ?? '')),
+            'says' => '<bdi>'.e((string) ($said['line'] ?? '')).'</bdi>',
+        ];
     }
 
     /**
@@ -566,7 +662,14 @@ final class PaperTable
             return '';
         }
 
-        $said = array_map(fn (int $at, string $one): string => '<bdi>'.e($this->headers[$at]).'</bdi>: <b><bdi>'.e($one).'</bdi></b>', array_keys($this->alike), $this->alike);
+        // The currency the head of the file names is not named a second time over its one table.
+        $told = array_filter($this->alike, fn (string $one, int $at): bool => ($this->keys()[$at] ?? '') !== 'currency' || ! $this->isDrawn || $one !== ($this->meta['currency'] ?? null), ARRAY_FILTER_USE_BOTH);
+
+        if ($told === []) {
+            return '';
+        }
+
+        $said = array_map(fn (int $at, string $one): string => '<bdi>'.e($this->headers[$at]).'</bdi>: <b><bdi>'.e($one).'</bdi></b>', array_keys($told), $told);
         $line = '<p class="note">'.($this->isArabic() ? 'في كل صف: ' : 'On every row: ').implode($this->isArabic() ? '، ' : ', ', $said).'.</p>';
 
         if (strlen($line) > self::KEPT) {
