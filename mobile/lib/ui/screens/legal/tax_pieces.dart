@@ -151,13 +151,6 @@ List<String> eachSentenceOnce(Iterable<String?> reasons) {
   ];
 }
 
-/// What the figure a page leads with covers: the period, and whose books.
-List<Widget> coveredBy(BuildContext context, TaxDesk desk, {String? books}) => [
-  Text(desk.period.label(Strings.of(context)), style: Theme.of(context).textTheme.titleMedium),
-  if (books ?? desk.book?.called(Strings.of(context)) case final whose?)
-    ProseText(isolated(whose), style: Theme.of(context).textTheme.bodySmall),
-];
-
 /// Why figures are missing, each sentence once. What an estimate rests on is none of them ([basesOf]).
 Set<String> whyMissing(Strings strings, Iterable<Metric> metrics) => {
   for (final note in figureNotes([for (final one in metrics) ('', one)], strings)) note.text,

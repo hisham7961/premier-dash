@@ -11,6 +11,12 @@ import '../widgets/primitives.dart' show directionOf;
 import 'signs.dart';
 import 'tile.dart';
 
+final _marks = RegExp('[\u0300-\u036f\u064b-\u0652\u0640\u2066-\u2069]');
+
+/// Without marks, capitals and signs of direction, so that a word is found as it is typed: nobody writes the vowels of عُمان.
+String plainWords(Object? text) =>
+    '${text ?? ''}'.replaceAll(_marks, '').replaceAll(RegExp('[أإآ]'), 'ا').toLowerCase();
+
 /// Looks for something in what is on the page, or everywhere: a pill 48 high, with a way to empty it.
 class FindField extends StatefulWidget {
   const FindField({

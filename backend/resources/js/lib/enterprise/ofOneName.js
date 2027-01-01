@@ -2,7 +2,7 @@
 import { asWritten } from '../bilingual.js';
 
 /**
- * Says of each which of them it is, in the order they are offered: « shop-site (2 of 3) ». A name that stands once is left as it is.
+ * Says of each which of them it is, in the order they are offered: « shop-site (2 of 3) », its place never broken over two lines. A name that stands once is left as it is.
  * @param {Array<{value: string|number, title: string|object}>|undefined} offered
  * @param {(key: string, values: object) => string} t
  * @param {string} locale the line runs the way of the page, whatever script the name is in
@@ -14,7 +14,7 @@ export function toldApart(offered, t, locale) {
     return (value, name) => {
         const its = named.get(name) ?? [], at = its.findIndex((one) => String(one.value) === String(value));
 
-        return its.length > 1 && at >= 0 ? `${locale === 'ar' ? '\u200f' : '\u200e'}${t('enterprise.ground.ofSeveral', { name: asWritten(name), n: at + 1, of: its.length })}` : name;
+        return its.length > 1 && at >= 0 ? `${locale === 'ar' ? '\u200f' : '\u200e'}${t('enterprise.ground.ofSeveral', { name: asWritten(name), n: at + 1, of: its.length }).replace(/\(.*\)$/, (place) => place.replaceAll(' ', '\u00a0'))}` : name;
     };
 }
 

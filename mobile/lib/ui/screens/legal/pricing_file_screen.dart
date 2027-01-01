@@ -292,7 +292,13 @@ class _Lead extends StatelessWidget {
                   ],
                 ),
               if (file['conclusion'] case final conclusion?)
-                NameText(named(conclusion), style: context.type.bodyLarge),
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Text(said('conclusion'), style: context.type.bodySmall),
+                    NameText(named(conclusion), style: context.type.bodyLarge),
+                  ],
+                ),
               if (grip != null) AboveGrip(grip),
             ],
           ),
@@ -348,7 +354,15 @@ class _Priced extends StatelessWidget {
                     ),
                   )
                 else
-                  for (final total in under) EntryRow(name: flow(total), about: counted(total)),
+                  for (final total in under)
+                    EntryRow(
+                      name: flow(total),
+                      about: counted(total),
+                      figure: switch (figureOf(total['amount'])) {
+                        final amount? => MetricText(amount),
+                        null => null,
+                      },
+                    ),
             if (rows.isNotEmpty)
               ShortList([
                 for (final row in rows)

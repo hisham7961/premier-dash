@@ -38,8 +38,7 @@ const { word } = useTermSays();
 <style scoped>
 .terms { margin: 0; padding: 0; list-style: none; }
 .terms p { margin: 0; overflow-wrap: anywhere; }
-.terms li { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr) minmax(0, 3fr); align-items: start; gap: var(--space-2) var(--space-5); padding: var(--space-4) var(--space-3); border-block-start: 1px solid var(--border); border-radius: var(--corner-mark); transition: background var(--time-quick); }
-.terms li:first-child { border-block-start-color: transparent; }
+.terms li { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr) minmax(0, 3fr); align-items: start; gap: var(--space-2) var(--space-5); padding: var(--space-4) var(--space-3); border-radius: var(--corner-mark); transition: background var(--time-quick); }
 .terms li.is-near { background: var(--up); }
 .terms__gist p:first-child { font-variant-numeric: tabular-nums; font-size: var(--type-4); font-weight: var(--weight-figure); line-height: var(--leading-head); }
 .terms__gist .terms__words { font-weight: var(--weight-name); }

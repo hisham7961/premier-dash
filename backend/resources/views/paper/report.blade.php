@@ -32,7 +32,7 @@ h1 bdi, .days bdi { white-space: nowrap; }
 .figures.of-four { display: grid; grid-template-columns: auto auto; }
 .figure b { display: block; font-size: 38pt; font-weight: 660; line-height: 1.05; font-variant-numeric: tabular-nums; }
 .of-many b { font-size: 21pt; }
-.figure i, .num i, td bdi i { font-style: normal; color: var(--ink-3); }
+.figure i, .num i, td i { font-style: normal; color: var(--ink-3); }
 .figure i { font-size: 0.55em; font-weight: 400; }
 .figure span { display: block; margin-block-start: 1mm; font-size: 10pt; color: var(--ink-2); }
 .subtitle { display: flex; flex: 0 0 100%; flex-wrap: wrap; gap: 1.5mm 7mm; font-size: 8.5pt; }

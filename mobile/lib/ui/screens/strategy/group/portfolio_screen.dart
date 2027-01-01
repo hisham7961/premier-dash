@@ -41,7 +41,6 @@ class PortfolioScreen extends StatelessWidget {
         filters: filters,
         subject: subject,
         current: 'portfolio',
-        saysWho: false,
         parts: (context, desk) => [
           AsyncSection<Json>(
             called: told(context, 'portfolio.beside'),

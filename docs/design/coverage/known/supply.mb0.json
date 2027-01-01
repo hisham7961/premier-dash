@@ -48,7 +48,7 @@
     {
       "page": "^PurchaseOrdersScreen$",
       "what": "^\"P\\d+ (مؤكد|قيد الاعتماد|مغلق|مسودة) .+\" is \".+P\\d+.+\" now|^\"P\\d+ مؤكد .+ وصل مفوتر\" \\(button\\)$",
-      "why": "A row begins with the supplier, then its number, its day and what of it is still missing: part arrived, waiting for the bill. Confirmed, arrived and billed are the usual course and have no word; an order in any other state says so."
+      "why": "A row begins with the supplier, then its number, its day and what of it is still missing: part arrived, waiting for the bill. Confirmed, arrived and billed are the usual course and have no word; an order in any other state says so, a locked one and one with nothing to bill as well."
     },
     {
       "page": "^PurchaseOrdersScreen$",
@@ -63,7 +63,7 @@
     {
       "page": "^SuppliersScreen$",
       "what": "^المرتبط به هو قيمة أوامر الشراء المؤكدة، وليس مبالغ مصروفة\\.$",
-      "why": "The same is said at the foot of the black piece in fewer words: what was ordered is a commitment, not money spent."
+      "why": "The same is said at the foot of the black piece in fewer words: what was ordered is a commitment, not money spent. Over an empty list no amount stands that it would speak of."
     },
     {
       "page": "^SuppliersScreen$",
@@ -73,12 +73,12 @@
     {
       "page": "^SuppliersScreen$",
       "what": "^\".+ عدد الأوامر: \\d+ الرصيد المستحق .+\" \\(button\\)$|^\".+ عدد الأوامر: \\d+ الرصيد المستحق .+\" is \"",
-      "why": "A supplier is a row that opens as before: name, place and number of orders, what was ordered at the end, and under it what is owed to them. Its orders are counted in words, one purchase order, and what is owed is called theirs."
+      "why": "A supplier is a row that opens as before: name, place and number of orders, what was ordered at the end, and under it what is owed to them. Its orders are counted in words, one purchase order, and what is owed is called theirs. Nothing owed is not said, and a balance nobody can tell is said as not available."
     },
     {
       "page": "^SuppliersScreen$",
       "what": "^\\S+( KWD)? \"(عدد الأوامر|الرصيد المستحق)\"",
-      "why": "The same figures stand in the row of their supplier: the number of orders in words behind the place, what was ordered at the end of the row, what is owed under it behind the word theirs."
+      "why": "The same figures stand in the row of their supplier: the number of orders in words behind the place, what was ordered at the end of the row, what is owed under it behind the word theirs; nothing owed is not said, and what is not known is."
     },
     {
       "page": "^SuppliersScreen$",
@@ -98,7 +98,7 @@
     {
       "page": "^SupplierDetailScreen$",
       "what": "^(الرصيد المستحق|الارتباطات المفتوحة|مطلوب ولم يصل بعد)$|^\\S+ KWD \"(الرصيد المستحق|مطلوب ولم يصل بعد)\"",
-      "why": "These two lead the page under Between us: what is owed to them and what we ordered that is still to come, side by side as two pillars with their amounts. What arrived without a bill stands under the ages of what is owed."
+      "why": "These two lead the page under Between us: what is owed to them and what we ordered that is still to come, side by side as two pillars with their amounts. What arrived without a bill stands under the ages of what is owed, at nought as well."
     },
     {
       "page": "^SupplierDetailScreen$",

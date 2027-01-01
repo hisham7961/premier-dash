@@ -1325,8 +1325,14 @@ class _ConversationScreenState extends State<ConversationScreen> {
                             padding: const EdgeInsets.symmetric(vertical: 36),
                             child: StateBlock(
                               state: LoadState.empty,
-                              title: widget.about?.goneTitle,
-                              body: widget.about?.goneBody,
+                              // Messages this reader may not see leave a conversation that can be gone on with,
+                              // and not one that is gone.
+                              title: _isGone
+                                  ? widget.about!.goneTitle
+                                  : widget.about?.opener ?? strings('assistant.openerTitle'),
+                              body: _isGone
+                                  ? widget.about!.goneBody
+                                  : widget.about?.body ?? strings('assistant.openerBody'),
                             ),
                           ),
                         for (final message in _messages)

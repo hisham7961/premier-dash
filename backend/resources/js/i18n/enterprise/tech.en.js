@@ -101,7 +101,7 @@ export default {
     noPlanHere: 'No plan of this kind.',
     built: 'What stands of the plan',
     nextUnseen: 'Nobody has said it was seen at work',
-    nothingNamed: 'Nothing was named that would show it',
+    nothingNamed: 'Proof still to be named',
     nothingNamedMeans: 'A next version of the plan can name the change, the run, the release or the feature.',
     weightOf: 'Weight {n}',
     doneAt: 'Done when: {step}',
