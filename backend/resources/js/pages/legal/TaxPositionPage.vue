@@ -95,8 +95,15 @@ const settledOf = computed(() => {
 
     return whole > 0 ? ((whole - sizes.at(-1)) / whole) * 100 : null;
 });
+/** The sales themselves, where they are not known for another reason than their parts are. */
+const baseSays = computed(() => {
+    const why = (metric) => (isAvailable(metric) ? null : unavailableText(metric, t, locale.value));
+    const metric = figure('sales_base');
+
+    return why(metric) === null || rated.value.some((part) => why(part.metric) === why(metric)) ? [] : [{ label: t('legal.tax.salesBase'), metric }];
+});
 /** What the estimates rest on, and why a figure is missing. The figure that leads says its own. */
-const figuresSay = computed(() => figureNotes([...named([['tax_estimated', 'estimated'], ['estimate_difference', 'difference']]), ...recorded.value, ...rated.value], { t, locale: locale.value, basis: true }).map(({ text, labels }) => `${formatList(labels, locale.value)}: ${text}`));
+const figuresSay = computed(() => figureNotes([...named([['tax_estimated', 'estimated'], ['estimate_difference', 'difference']]), ...recorded.value, ...rated.value, ...baseSays.value], { t, locale: locale.value, basis: true }).map(({ text, labels }) => `${formatList(labels, locale.value)}: ${text}`));
 
 /** The same figures in the reader's own currency, where the law works the tax out in another. */
 const NAMES = { tax_collected: 'collected', tax_paid: 'paid', tax_net: 'netLabel', tax_estimated: 'estimated', estimate_difference: 'difference' };
@@ -108,6 +115,10 @@ const inYours = computed(() => {
         figures: Object.entries(NAMES).filter(([key]) => shown.figures[key]).map(([key, label]) => ({ key, label: t(`legal.tax.${label}`), metric: shown.figures[key] })),
     };
 });
+
+/** Why one of those has no figure, where it is another reason than the one its figure above has: no rate for the day, and not no rule. */
+const yoursSay = computed(() => figureNotes((inYours.value?.figures ?? []).filter(({ key, metric }) => unavailableText(metric, t, locale.value) !== unavailableText(figure(key), t, locale.value)), { t, locale: locale.value })
+    .map(({ text, labels }) => `${formatList(labels, locale.value)}: ${text}`));
 
 /** Over how much of the business the figures were worked out. */
 const scope = computed(() => {
@@ -215,7 +226,7 @@ function remarksOn(shape) {
 
       <ContestedRules :rules="basis.rules_ambiguous" />
       <Strip v-if="inYours" :label="t('legal.tax.inYours.title', { currency: inYours.currency })" :items="inYours.figures" />
-      <NoteLine v-if="inYours" :notes="[`${t('legal.tax.inYours.title', { currency: inYours.currency })}. ${t('legal.tax.inYours.body', { on: formatDate(inYours.on, locale) })}`]" />
+      <NoteLine v-if="inYours" :notes="[`${t('legal.tax.inYours.title', { currency: inYours.currency })}. ${t('legal.tax.inYours.body', { on: formatDate(inYours.on, locale) })}`, ...yoursSay]" />
 
       <Sheet>
         <SheetPart v-if="saysTax" :title="t('legal.tax.shapes')" flush>

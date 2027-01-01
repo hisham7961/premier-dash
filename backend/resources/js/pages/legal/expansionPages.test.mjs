@@ -468,3 +468,22 @@ test('the page reads right in Arabic, with every figure kept in order', async ()
         page.close();
     }
 });
+
+test('a place that has no answer in a whole part for two reasons says both, each beside its own subject', async () => {
+    const costs = async (given) => {
+        const text = await read('/legal/expansion/2', answers({ '/legal/expansion-studies/2/comparison': given }));
+
+        return text.slice(text.indexOf('Formation cost', text.indexOf('subject by subject')), text.indexOf('What is taxed'));
+    };
+    const without = (dissolution) => {
+        const given = matrix();
+        given.data.dimensions[0].cells[DUBAI] = uncovered('formation_cost');
+        Object.assign(given.data.dimensions[1].cells, { [KUWAIT]: found('dissolution', 'Closing through an agent.'), [DUBAI]: dissolution });
+
+        return given;
+    };
+
+    assert.equal((await costs(without(uncovered('dissolution')))).match(/No reviewed rules on file/g).length, 1, 'one reason is said once beside all of them');
+    const both = await costs(without(cell('dissolution')));
+    assert.match(both, /No reviewed rules on file[\s\S]*Dissolution[\s\S]*Nobody has looked this up/);
+});
