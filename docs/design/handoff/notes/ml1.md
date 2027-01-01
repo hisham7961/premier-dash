@@ -123,3 +123,7 @@
 **To look at quickly:** `bash /tmp/premier-v4/tmp/shots/ml1/look.sh OUT.jpg HEIGHT ADDRESS CORNERS TAP …` draws and lays on one sheet; `ask.mjs PATH` asks the server.
 
 **Next:** the first proof of DealingsScreen and DealingRecordsScreen, and the judges. `BookChoice` and `RulesBehind` still want their words: nobody has seen the first with several books. 53030648697 is void and is not read. `flutter` is not in the path: `export PATH=/opt/flutter/bin:$PATH`, or `loud.sh flutter analyze` says nothing and has not run. `phone.sh ml1 tests` on a file that does not compile hangs: `flutter analyze` over it first. `phone.sh ml1 draw` before `is up over` was said ends an app that is coming up.
+
+**Judged on 1 January** (`judge-ml1`): TaxStanding, TaxRegistrations, OtherTaxes, TaxWithholding, Treaties, Treaty, Thresholds, SupplyKinds, Filings, Filing, FilingAdjustments, FilingReports, and FiledPaper, RatesInForce, ContestedRules, CreditsHeld, EarlierRegistration. Both releases were walked beside each other over them: nothing is open.
+- Changed while judging: `BookChoice` is a pick in a row over the lead (`ScopeLine`) and no field of a form, on every page that asks whose books; `LeadWithoutBooks` leads the adjustments and the reports of a company without books. Both want somebody else's judgement. An entity with two sets of books is an answer by hand: a second confirmed link in `company_links` of `/legal/entities`.
+- Since 1 January the running quarter of the invented world is empty: `TAP='الربع 1 2027|الربع 4 2026'` shows the taxes with figures.

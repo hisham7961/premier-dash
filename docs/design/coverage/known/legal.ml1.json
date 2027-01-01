@@ -369,6 +369,12 @@
       "page": "^FilingAdjustmentsScreen$",
       "what": "^لا شيء هنا$",
       "why": "For a company without books the black piece says Not available under the name of what would stand there, with the same reason, in place of the small Nothing here."
+    },
+    {
+      "page": "^TaxRegistrationsScreen$",
+      "what": "^0 \"المسجَّل\" is \\d+ now",
+      "after": "جميع الشركات المصرَّح لي بها",
+      "why": "The figure beside Nothing on record here is how many companies have no registration; the nought each of them had for On record is gone with its own row."
     }
   ]
 }

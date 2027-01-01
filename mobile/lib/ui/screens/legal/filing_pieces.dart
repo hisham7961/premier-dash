@@ -12,9 +12,10 @@ import '../../../models/papers.dart';
 import '../../../models/records.dart' show Company;
 import '../../../state/legal_scope.dart' show booksAreKept, isNotOnOdoo, ownBooks;
 import '../../kit/kit.dart';
-import '../../widgets/choice_menu.dart';
+import '../../widgets/choice_menu.dart' show legalEntityName;
 import '../../widgets/primitives.dart';
 import '../reports_screen.dart';
+import 'choosing.dart' show chooseOne;
 import 'compliance_pieces.dart' show LeadWord;
 import 'paper_pieces.dart';
 
@@ -190,12 +191,24 @@ class BookChoice extends StatelessWidget {
     final books = booksOfEntity(desk, onOdoo: onOdoo);
     if (books.length < 2) return const SizedBox.shrink();
 
-    return ChoiceMenu<int>(
-      value: bookInUse(desk, onOdoo: onOdoo)!.key,
-      label: strings('legal.filing.books'),
-      choices: [for (final book in books) (book.key, book.called(strings))],
-      onChanged: (key) => key == null ? null : chooseBook(desk, key),
-    );
+    final used = bookInUse(desk, onOdoo: onOdoo)!;
+    final label = strings('legal.filing.books');
+
+    return ScopeLine([
+      ScopePick(
+        label: label,
+        value: used.called(strings),
+        onTap: () async {
+          final picked = await chooseOne(
+            context,
+            title: label,
+            choices: [for (final book in books) ('${book.key}', book.called(strings), null)],
+            chosen: '${used.key}',
+          );
+          if (picked != null) chooseBook(desk, int.parse(picked.$1));
+        },
+      ),
+    ]);
   }
 }
 
