@@ -203,3 +203,8 @@ The proof 53004202477 had not answered.
 - Put back: an engagement that is over says that nobody wrote a note; its reason is gone from `known/`.
 - `Hold.day` lays a moment on its day by the clock of the business (00:14 in Kuwait was drawn and headed as the evening before). Whoever cuts a day out of a moment with `substring(0, 10)` has the same fault.
 - In the portal what waits stands by its day (`_byDay` in `portal_lists.dart`).
+
+**The older reasons read (1 January 2027, 03:00 UTC).** All 120 of before 31 December 23:47, each against the answers of run 53066762137 and, where the words alone did not settle it, against both releases by hand.
+- Two covered a loss. How many parties are on record stood nowhere, and neither did the count once a list with a lead is narrowed or shows All: `FindList` says it over the rows again (`isCountLed` where the lead says the count the list opened with). The day a harm was reported was written under the step Recorded, and a duty is counted from it: it has its own name under the product again. Tests hold both.
+- Fifteen reasons went out because they hid nothing any more, seven of them over forms and saves the walk now sends by itself (a standing, a version of a pack).
+- The nationalities of the owners in Change the question: the same list to its last name in both releases, pulled to its end by hand; the walk went through it in large letters and in English. It has no reason; the next proof shows it.

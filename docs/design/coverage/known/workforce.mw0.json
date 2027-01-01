@@ -85,18 +85,13 @@
     },
     {
       "page": "^workforce/ops/TowerScreen$",
-      "what": "^(ميزانية: القسم: الاستراتيجية|زياد، الإصدار #|Ziad, version #)$",
-      "why": "Of what waits for this reader the first stands on the lime piece with its button; the others are behind the number under it, which opens all of them."
-    },
-    {
-      "page": "^workforce/ops/TowerScreen$",
       "what": "^\"(اعرف السبب وما يمكن فعله|اعرف أين وصل|اعرف ما يعيقه|اتخذ قراراً في المشروع|اطّلع على ما جرى في مواعيده|اقرأه وفعّله|See why, and what next|See where it stands|See what holds it|Decide on the project|See what came of its times|Read it and turn it on)\" \\(link\\)$",
       "why": "Each row of what needs somebody is one press as a whole and leads to the same page as the link that stood under it."
     },
     {
       "page": "^workforce/ops/TowerScreen$",
       "what": "^(\"(عرض الكل|Show all) \\(?\\d+\\)?\" \\(button\\)|\\d+ \"(عرض الكل|Show all)\"|\"(عرض أقل|Show fewer)\" \\(button\\))",
-      "why": "The list shows four and then all that is left; it is shorter than before because what waits for the reader stands on the lime piece, and once open it stays open."
+      "why": "The list shows four and then all that is left; it is shorter than before because what waits for the reader is named on the lime piece, and once open it stays open."
     },
     {
       "page": "^workforce/ops/TowerScreen$",
@@ -125,13 +120,8 @@
     },
     {
       "page": "^workforce/ops/TowerScreen$",
-      "what": "^\\S+ \"طارق السحابي (منذ (أيام|يوم)|for days)\"",
-      "why": "Of the requests that wait for this reader the first stands with who asked and since when; the others are behind the number under it."
-    },
-    {
-      "page": "^workforce/ops/TowerScreen$",
-      "what": "^\\d+ \"(مشاريع تنتظر قراراً|موعد دوري مقترح|زياد الإصدار|Projects waiting for a decision|Proposed schedule|Ziad version)\" stands under another name",
-      "why": "The number of projects to decide and of proposed schedules stands under the rows of what needs somebody; the second request that waits is behind the number on the lime piece."
+      "what": "^\\d+ \"(مشاريع تنتظر قراراً|موعد دوري مقترح|Projects waiting for a decision|Proposed schedule)\" stands under another name",
+      "why": "The number of projects to decide and of proposed schedules stands under the rows of what needs somebody."
     },
     {
       "page": "^workforce/ops/TowerScreen$",
@@ -146,12 +136,7 @@
     {
       "page": "^workforce/ops/TowerScreen$",
       "what": "^\"(اقرأه واتخذ القرار|Read it and decide)\"$",
-      "why": "The button stands once, under the first request that waits for this reader; the number under it opens the others, each with its own page."
-    },
-    {
-      "page": "^workforce/ops/TowerScreen$",
-      "what": "^GET /workforce/offices/\\d+/tower/(approvals|quality)\\.for_you\\?companies\\[\\]=\\d+&per_page=3( |$)",
-      "why": "Of what waits for this reader one is read out and no longer three of both kinds: the first is asked for alone, the numbers stand in the answer of the tower."
+      "why": "The button stands once, under the first of what waits for this reader; each of the others is a row that is one press as a whole and opens the same page as its button did."
     },
     {
       "page": "^workforce/ops/TowerScreen$",
@@ -581,7 +566,7 @@
     {
       "page": "^MeetingScreen$",
       "what": "^\"(طارق السحابي|ناصر الواحة|هدى النخيل) (زميل|Colleague)\" is |^\"(المشاركون يظهر|Who takes part Only) ",
-      "why": "Everybody has a seat at the table with a face, a name and what they did, and is heard so in one sentence; the seat leads to their page."
+      "why": "Everybody has a seat at the table with a face and a name, and is heard so in one sentence; what they did stands at the seat, or once at the foot where all did the same. Before a meeting is opened nobody can have done anything. The seat leads to their page."
     },
     {
       "page": "^MeetingScreen$",
@@ -782,11 +767,6 @@
     },
     {
       "page": "^workforce/ops/TowerScreen$",
-      "what": "^(Sales of the week|\\S+ \"\\S+ موظف ذكاء اصطناعي منذ ساعة\" stands under another name)",
-      "why": "Of what waits for this reader the first is on lime and the number of results opens the others; a row of what needs somebody says its cause and then who and since when."
-    },
-    {
-      "page": "^workforce/ops/TowerScreen$",
       "what": "^15 \"\\S+ موظف ذكاء اصطناعي منذ ساعة\"",
       "why": "The number of reviews that wait for more than a day stands on the coral piece with what is wrong."
     },
@@ -840,11 +820,6 @@
       "page": "^workforce/ops/TowerScreen$",
       "what": "^(5 \"مفتوح\"|16 \"ينتظر المراجعة\")$",
       "why": "The open projects and the results in review stand once with their number under Beside this, now."
-    },
-    {
-      "page": "^workforce/ops/TowerScreen$",
-      "what": "^GET /workforce/offices/\\d+/tower/quality\\.for_you\\?companies\\[\\]=\\d+&per_page=3, by a press$",
-      "why": "The first of what waits for the reader is asked for alone; the results to review are opened by their number."
     },
     {
       "page": "^EmployeeScreen$",
@@ -1197,7 +1172,7 @@
     {
       "page": "^OrderScreen$",
       "what": "^\"(المراجعة المالية للشهر الماضي|ما على العملاء) .*\" is \".{0,3}(يوسف|عمر).{0,3} موظف",
-      "why": "The whole head of the page was one button to who does it. Now the face with the name is, and it is called by the name, the work and the department."
+      "why": "The whole head of the page was one button to who does it. Now the face is, with the name, the title, the department and the day beside it."
     },
     {
       "page": "^OrderScreen$",
@@ -1542,11 +1517,6 @@
       "why": "How many are still to come today is the figure of the row, and which are left out of it is read when the row is opened."
     },
     {
-      "page": "^workforce/ops/TowerScreen$",
-      "what": "^\"أسئلة تنتظر جواباً 5\"$|^GET /workforce/offices/\\d+/tower/approvals\\.for_you\\?",
-      "why": "The questions and approvals that wait for the reader are figures on lime under the first of them, and each opens what it counts."
-    },
-    {
       "page": "^workforce/gov/GovernanceScreen$",
       "what": "^2 \"يُعدّ\"$",
       "why": "The four levels are columns with how many employees work at each; the one pressed says its number, its name and what it adds under them, so no list of the numbers stands beside."
@@ -1570,6 +1540,154 @@
       "page": "^workforce/parts/QuestionsScreen$",
       "what": "^\"(الذاكرة|النماذج|الدروس)\" to /|^الأكاديمية$|^\"الأكاديمية\" is ",
       "why": "The chips of the neighbouring pages stand in the sheet of all pages, which the button with the name of the centre opens; the button names the page one came from beside the centre."
+    },
+    {
+      "page": "^CountScreen$",
+      "what": "^(طلبات في هذا المكتب يمكنك البت فيها\\.|الاعتمادات: طلبات تنتظر قرارك)$|^\\S+ \"(طارق السحابي زميل طُلب في|حسن الإصدار|زياد الإصدار)\"|^6 \"(الآن|هذه كلها وعددها)\"$|^\"[^\"]*بانتظار القرار (اعتماد|منح|السماح) [^\"]*\"( is \"طارق السحابي: 1\" now| to /OfficeApprovalScreen)",
+      "why": "The list behind the requests that wait for the reader stands as before, each by its name with what is asked and when, and opens its own page; a test holds it. The walk opens the first number of the tower it comes to, and that is the open work now."
+    },
+    {
+      "page": "^CallMeetingScreen$",
+      "what": "^\"المقر الافتراضي\"$",
+      "why": "The headquarters stood twice in the row of pages, as the centre and as the page; it is the one button that names the centre and the page one is on."
+    },
+    {
+      "page": "^DepartmentScreen$",
+      "what": "^\"تطبيق\" \\(button\\)$",
+      "after": "عوامل التصفية",
+      "why": "The filters of the staff are pills over its rows, and each narrows the list with the choice itself, so there is nothing left to apply."
+    },
+    {
+      "page": "^DepartmentScreen$",
+      "what": "^\"(هلا|Yousef) .*(المستوى 2|Level 4)\" is \"\\1 .*, without \"(active level)\"|^\"هلا [^\"]* المستوى 2\" is ",
+      "why": "The face over the piece and the row under it lead to the same employee; the row says the level, and that somebody is active is the usual state and has no word."
+    },
+    {
+      "page": "^EmployeesScreen$",
+      "what": "^\"(Hasan|Najla) AI employee, .* Level 2\" is \"AI employee ",
+      "why": "The second level is the one most of them have and is said once under the rows; who works at another level says it in the row."
+    },
+    {
+      "page": "^EmployeesScreen$",
+      "what": "^POST /workforce/offices/\\d+/views\\?.* sends \\{\"name\":\"\",\"page\":\"workforce\\.health\"",
+      "why": "The view is kept for the page it is kept on; the walk had gone on to the health of the office before it pressed the same mark there."
+    },
+    {
+      "page": "^EmployeeScreen$",
+      "what": "^\\d \"موظفي ذكاء اصطناعي( زميل واحد)?\"|^\"[^\"]+ (موظفا|\\d موظفي|موظف) ذكاء اصطناعي( واحد)?(، زميل واحد)?\" is ",
+      "after": "تغيير مكانه",
+      "why": "The field of the department opens the same list, with how many employees and colleagues each has under its name; the walk left the field closed."
+    },
+    {
+      "page": "^EmployeeScreen$",
+      "what": "^2026-12-25 \"تصحيح خالد ملاحظة على نتيجة لوحظ في\"|^\"ماذا لو ارتفعت أسعار البيع؟ .*without \"لوحظ\"",
+      "after": "الذاكرة والأداء",
+      "why": "The day it was noticed stands in the same row beside the name of what was learnt, without a word before it and without the year that runs."
+    },
+    {
+      "page": "^EmployeeScreen$",
+      "what": "^Work in hand$",
+      "why": "Of somebody without work the piece that leads says that nothing is in their hands; where there is work it stands under this heading."
+    },
+    {
+      "page": "^GiveWorkScreen$",
+      "what": "^موظف ذكاء اصطناعي، مراقب المصاريف، المالية$|^\"[^\"]+ موظف ذكاء اصطناعي، [^\"]+\" is ",
+      "why": "The list of those who can do it has a heading for the AI employees, so a row says the name, the title and the department and not once more what they are."
+    },
+    {
+      "page": "^GiveWorkScreen$",
+      "what": "^\"(DA|EP|EA|EC|O|RA|SA) [^\"]+ زميل(، [^\"]+)?\" is ",
+      "why": "The letters in the round face are drawn for the eye and no longer read out before the name they stand for; the colleague is the same row under the heading of the colleagues."
+    },
+    {
+      "page": "^GiveWorkScreen$",
+      "what": "^\"نوع العمل موجز وضع الشركة\" \\(button\\)$",
+      "why": "The kind is chosen from the same list in the piece that says what is wanted, and the field names what was chosen; the walk chose none this time."
+    },
+    {
+      "page": "^GiveWorkScreen$",
+      "what": "^31 \"عرض الكل\"",
+      "why": "How many can be asked was written on the press that showed the rest of them; all of them stand in the sheet by name now, with a field to find one."
+    },
+    {
+      "page": "^OrderScreen$",
+      "what": "^\"(المراجعة المالية للشهر الماضي|ما على العملاء) .*(يوسف|عمر) موظف ذكاء اصطناعي، .*\"( is \"(مدير المكتب التنفيذي|موظف ذكاء اصطناعي)\" now| \\(link\\)$)",
+      "why": "The whole head was one way to whoever does the work. That way is the line with the face, the name, the title, the department and the day; the title of the work stands over it."
+    },
+    {
+      "page": "^OrderScreen$",
+      "what": "^[24] \"من خطوات\"$",
+      "why": "The work this one is a part of stood in two lists with how far it is, two of four steps, in each; it stands once under the heading that says both."
+    },
+    {
+      "page": "^OrderScreen$",
+      "what": "^2026-12-30 \"يستحق في\" stands under another name: \"توقيت الكويت\"$",
+      "why": "When it is due stands under the name of who does it, and in the row of each part it waits for; the second list of the same parts is gone."
+    },
+    {
+      "page": "^OrderScreen$",
+      "what": "^(40|200000) \"من\"$",
+      "why": "Each limit is one line with the used and the whole of it; the whole was written a second time as what is left while nothing is used."
+    },
+    {
+      "page": "^OrderScreen$",
+      "what": "^.{0,3}Omar.{0,3}, Work moved on$",
+      "why": "Of several things one person did in the same minute the first has the name, and the others stand under it with what was done alone."
+    },
+    {
+      "page": "^OrderScreen$",
+      "what": "^.{0,3}#.{0,3} left\\.$",
+      "why": "A limit nothing was used of yet is told as nought of the whole; what is left is said again as soon as something is used."
+    },
+    {
+      "page": "^ResultScreen$",
+      "what": "^2026-12-25 \"طُلبت في\"$",
+      "why": "When the review was asked for stands in the fold About this review under the same name; the fold is the same with large letters."
+    },
+    {
+      "page": "^ResultScreen$",
+      "what": "^(31969\\.5|0) KWD \"(مدفوعات مفترضة KWD تقديري|الداخل KWD)\"$",
+      "why": "The table Cash by period is a fold with every row, and each row names what comes in and what is assumed with its amount; with large letters it is the same fold."
+    },
+    {
+      "page": "^ResultScreen$",
+      "what": "^\"Products that lie too long .*\" is \"موظف ذكاء اصطناعي\" now$",
+      "why": "The whole head was one way to who made the result. That way is the line with the face, the name, the title and the department, and the state has a piece of its own."
+    },
+    {
+      "page": "^ResultsScreen$",
+      "what": "^\"(ضغط السيولة في نهاية العام|السيولة في الأسابيع الأربعة القادمة|العملاء الذين قلّ شراؤهم) .*without \"on dec\"$",
+      "why": "The results stand under the day they were made on, which is the heading over its rows, and each row says the hour."
+    },
+    {
+      "page": "^workforce/office/OfficeScreen$",
+      "what": "^(17 \"Ground floor of\"|8 \"Floor of\")$|^\"Floor 1 0 of 8\" \\(button\\)$|^\"Ground floor 0 of 17\" is \"Ground floor\" now$",
+      "why": "Over the whole house the count of a floor is on its plate in the picture and heard with the name of the floor in the row; on a floor and among the houses it is written in the row."
+    },
+    {
+      "page": "^workforce/parts/QuestionsScreen$",
+      "what": "^(التكاليف|Costs)$|^\"التكاليف\" is \"التكاليف الميزانيات: ",
+      "why": "The name of another page in the row of chips; it stands in the sheet of all pages with the sentence that says what it is for."
+    },
+    {
+      "page": "^workforce/parts/QuestionsScreen$",
+      "what": "^11 \"النتيجة\" is 34 now$|^GET /workforce/offices/1/(results/11|orders/17/quality)\\?companies\\[\\]=1$|^GET /workforce/offices/1/academy/feedback\\?companies\\[\\]=1&order=17&per_page=50 is |^POST /workforce/offices/1/academy/lessons\\?companies\\[\\]=1 sends .*\"deliverable_id\":(34,.*|…) and sent .*\"deliverable_id\":(11,|…)",
+      "why": "A lesson is written out of the result it was opened from, with the same questions and the same fields; the walk came from result 34 and not from result 11."
+    },
+    {
+      "page": "^GiveWorkScreen$",
+      "what": "^\"\\S{2,4} (طارق السحابي|ناصر الواحة|هدى النخيل) زميل، [^\"]+\" is \"(طارق السحابي|ناصر الواحة|هدى النخيل) زميل، ",
+      "why": "The two letters in the round face are drawn for the eye and no longer read out before the name; title and department follow the name as before."
+    },
+    {
+      "page": "^GiveWorkScreen$",
+      "what": "^\"متابعة\" is \"متابعة الخطط ",
+      "why": "Giving work was several questions after one another and is one page, so nothing leads from one question to the next; the press at its foot gives the work."
+    },
+    {
+      "page": "^workforce/ops/TowerScreen$",
+      "what": "^\"أسئلة تنتظر جواباً 5\"$",
+      "why": "The questions that wait for an answer are a line of the way of the open work that leads the page, with discs and faces, and open the same list; they stood in a second place as well."
     }
   ],
   "renamed": [
