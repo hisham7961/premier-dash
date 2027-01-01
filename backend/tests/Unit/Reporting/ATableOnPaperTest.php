@@ -6,6 +6,7 @@ namespace Tests\Unit\Reporting;
 
 use App\Domain\Reporting\Files\PageWidth;
 use App\Domain\Reporting\Files\PaperTable;
+use App\Domain\Reporting\Files\SameButForTheDay;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
@@ -349,5 +350,52 @@ final class ATableOnPaperTest extends TestCase
     public function how_a_row_stands_keeps_its_two_words_on_one_line(): void
     {
         self::assertStringContainsString('<td class="tight"><bdi>Not known</bdi></td>', self::ofColumns(['what' => 'What', 'status' => 'State', 'more' => 'More'], [['Sales', 'Not known', 'a'], ['Costs', 'Measured', 'b'], ['Left', 'Estimate', 'c']]));
+    }
+
+    #[Test]
+    public function what_a_check_found_stands_under_the_sentence_that_is_true_of_it_and_is_counted_first(): void
+    {
+        $row = static fn (string $check, string $note, string $reference): array => [$check, $note, $reference, 'Journal: BNK1'];
+        $html = self::ofColumns(['check' => 'Check', 'note' => 'What was found', 'reference' => 'Record', 'evidence' => 'Evidence'], [
+            $row('Bank', 'Not matched.', 'B1'), $row('Bank', 'Matched in part.', 'B2'), $row('Bank', 'Not matched.', 'B3'), $row('Drafts', 'Still a draft.', 'D1'),
+        ]);
+
+        // Each sentence once, over all it is true of, and no row lost.
+        self::assertSame(1, substr_count($html, 'Not matched.'));
+        self::assertMatchesRegularExpression('/Not matched\..*B1.*B3.*Matched in part\..*B2.*Still a draft\..*D1/s', $html);
+        // How many each check found comes before the first of them, and a check is named again only quietly.
+        self::assertMatchesRegularExpression('/<ul class="found"><li><span><bdi>Bank<\/bdi><b>3<\/b>.*<bdi>Drafts<\/bdi><b>1<\/b>.*class="whose"/s', $html);
+        self::assertSame(2, substr_count($html, 'class="whose"'));
+        self::assertSame(1, substr_count($html, '<small><bdi>Bank</bdi></small>'));
+        self::assertSame(4, substr_count($html, 'Journal: BNK1'));
+    }
+
+    #[Test]
+    public function what_is_said_of_one_day_after_another_is_said_once_with_all_its_days(): void
+    {
+        $of = static fn (int $day): string => "The channel told an amount far from the usual on {$day} December 2026. Nobody has looked at it yet.";
+        $known = 'Known from 1 November 2026 to 30 December 2026 only.';
+
+        self::assertSame(
+            'The channel told an amount far from the usual on 9 and 15 to 17 December 2026. Nobody has looked at it yet. '.$known,
+            SameButForTheDay::of(implode(' ', [...array_map($of, [9, 15, 16, 17]), $known]), false),
+        );
+        self::assertSame('بعيد عن المعتاد في 9 و15 إلى 17 ديسمبر 2026.', SameButForTheDay::of(implode(' ', array_map(static fn (int $day): string => "بعيد عن المعتاد في {$day} ديسمبر 2026.", [9, 15, 16, 17])), true));
+        // Twice is no wall, and two days of one sentence are its own.
+        self::assertSame($of(9).' '.$of(15), SameButForTheDay::of($of(9).' '.$of(15), false));
+        self::assertSame($known.' '.$of(3), SameButForTheDay::of($known.' '.$of(3), false));
+    }
+
+    #[Test]
+    public function a_statement_of_books_without_numbers_of_accounts_rules_its_totals_and_no_other_line(): void
+    {
+        $html = self::alone(['columns' => ['account', 'line', 'amount'], 'column_types' => ['text', 'text', 'money'], 'locale' => 'en'], ['Account', 'Line', 'Amount'], [
+            ['', 'Assets', null], ['', 'Bank', '10.000'], ['', 'Total assets', '10.000'],
+            ['', 'From the entries of this company\'s own books. No tax return, invoice or bank statement was read for it.', null],
+        ]);
+
+        self::assertSame(1, substr_count($html, 'class="sum'));
+        self::assertMatchesRegularExpression('/class="sum[^>]*>.*Total assets/s', $html);
+        self::assertStringContainsString('<p>From the entries', $html);
     }
 }
