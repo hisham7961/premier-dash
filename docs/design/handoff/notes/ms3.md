@@ -29,4 +29,16 @@
 
 **Not seen on PortfolioScreen:** four companies and a find where they meet (only `strategy_group_test.dart` draws them; the answers are `tools/screens/fixtures/strategy/group-overview.json` and `group-ground.json`, given by `SHOT_GIVE`), a reader without rights, the first day.
 
-**Thought of for ForecastsScreen, not begun:** the next month of each figure between its bounds with what came in of the months before (web: `ForecastLead`, `ForecastTrust`; no scale holds two lengths of days), the figure chosen on the black piece; what every row agrees on (said on, rests on) once at the foot.
+**Stands as well (1 January, third hand):** ForecastsScreen (`guard/forecasts_screen.dart`, drawn in `guard/forecasts_drawn.dart`) and PortfolioRecordsScreen (`group/records_screens.dart`).
+
+**Settled**
+- Forecasts: one figure at a time, chosen from "How good they were"; the one that last came in outside its range leads until another is chosen. Only forecasts of one length stand in one drawing (`SaidMonths`), the last six of them. Whole months are named as months. What leads is not said again under "Months ahead".
+- Records: `ChangedLast` leads with the first row of the answer, `TiedCompanies` draws whose it is. A row names companies only where they are not all of those in view.
+
+**To look at:** `/strategy/forecasts` (`TAP='Collected payments'`: bounds that reach under nought), `/strategy/portfolio/records?entities=1%2C2` (`&set_aside=1&kind=scenario` narrowed).
+
+**Expect in the proof:** of the forecasts the sentence under the name of the page (it is the purpose of the page now), two days said as one month, "Compared: 2, Within the range: 2" said as "2 of 2 within the range", "Said on" and the method behind the row, the other figures behind the choice. Of the records "In this view" with the names (head of the page), and the companies in rows where they are all of those in view.
+
+**Not seen:** no forecast at all and no record at all (the first is held by a test), three and more companies on the thread, a reader without rights (held by a test).
+
+**PortfolioRecordScreen, not begun:** it still has the old `SectionCard` and asks `GroupBody` without `saysWho: false`. `TiedCompanies` is meant for its lead. Its three kinds are three pages: an order (what was proposed over what comes out now), a what-if (company by company, no sum), working together (what each gives and gets). Opens as `/strategy/portfolio/records/4?entities=1%2C2`; without the companies it says only that they are to be chosen.

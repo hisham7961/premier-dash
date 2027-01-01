@@ -60,6 +60,29 @@
     },
     "with": {}
   },
+  "phone:PortfolioRecordsScreen": {
+    "rethought": {
+      "by": "ms3",
+      "on": "2027-01-01",
+      "question": "What did we write down about these companies together, and where does the last of it stand?",
+      "leads": "The record that was changed last: its name large, its state, and the companies it ties together on one thread",
+      "why": "A card naming the companies, a loose button and a row of tabs stood before the first record, and each record repeated the companies in view over five lines. Now the record changed last leads, the rest are rows of a name, a state and a day, companies are named in a row only where they are not all of those in view, and keeping the choice is a row at the foot"
+    },
+    "seen": {
+      "by": "ms3",
+      "on": "2027-01-01"
+    },
+    "with": {
+      "phonepart:ChangedLast": {
+        "words": "the lead, opened with the round button",
+        "looked": "seen by ms3 with a record of two companies, whole and narrowed to one kind"
+      },
+      "phonepart:TiedCompanies": {
+        "words": "the companies on one thread, by letter and name",
+        "looked": "seen by ms3 with two companies at 390, 360 with large text and 1024"
+      }
+    }
+  },
   "phone:PortfolioScreen": {
     "rethought": {
       "by": "ms3",
@@ -151,6 +174,17 @@
       "on": "2027-01-01"
     }
   },
+  "phonepart:ChangedLast": {
+    "rethought": {
+      "by": "ms3",
+      "on": "2027-01-01",
+      "why": "New: the register of several companies opened with a count and no answer; the record somebody touched last stands first and is not said again among the rows"
+    },
+    "seen": {
+      "by": "ms3",
+      "on": "2027-01-01"
+    }
+  },
   "phonepart:EachOnItsOwn": {
     "rethought": {
       "by": "ms3",
@@ -226,6 +260,17 @@
     "seen": {
       "by": "ms3",
       "on": "2026-12-31"
+    }
+  },
+  "phonepart:TiedCompanies": {
+    "rethought": {
+      "by": "ms3",
+      "on": "2027-01-01",
+      "why": "New: the names of the companies stood as a sentence in every record; here they are marks on a thread, as many as the record holds"
+    },
+    "seen": {
+      "by": "ms3",
+      "on": "2027-01-01"
     }
   },
   "phonepart:WaitsInEach": {

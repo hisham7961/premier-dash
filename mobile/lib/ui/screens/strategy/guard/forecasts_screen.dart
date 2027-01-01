@@ -12,6 +12,7 @@ import '../../../../state/app_state.dart';
 import '../../../kit/kit.dart';
 import '../../../widgets/states.dart';
 import '../../legal/act_sheet.dart' show formatsOf;
+import '../parts/said.dart';
 import '../strategy_page.dart';
 import 'forecasts_drawn.dart';
 import 'guard_words.dart';
@@ -215,6 +216,7 @@ class _ForecastsState extends State<_Forecasts> {
                               ]),
                         style: quiet,
                       ),
+                      SaidLines(_notes(context, one), isQuiet: true),
                     ],
                   ),
                 ),
@@ -361,6 +363,12 @@ class _ForecastsState extends State<_Forecasts> {
   static String _restsOn(BuildContext context, Object? months) =>
       '${_t(context, 'basis')}: ${sayMany(context, 'forecasts.basisOf', months)}';
 
+  /// Why a figure is missing, and what an estimate rests on.
+  static List<String> _notes(BuildContext context, Foretold one) => notesOf(Strings.of(context), [
+    (_t(context, 'expected'), one.expected ?? one.told),
+    if (one.isOver && one.actual != null) (_t(context, 'actual'), one.actual!),
+  ]);
+
   /// The months and the figure, and under them [lines]; how it was worked out opens.
   Widget _row(BuildContext context, Foretold one, List<String> lines, List<String> within) =>
       FoldRow(
@@ -379,7 +387,10 @@ class _ForecastsState extends State<_Forecasts> {
         within: (context) => Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           spacing: Space.one,
-          children: [for (final line in within) Text(line, style: context.type.bodyMedium)],
+          children: [
+            for (final line in within) Text(line, style: context.type.bodyMedium),
+            SaidLines(_notes(context, one), isQuiet: true),
+          ],
         ),
       );
 }
