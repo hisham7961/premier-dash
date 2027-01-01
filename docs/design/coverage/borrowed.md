@@ -4,7 +4,7 @@ Written by `node docs/design/coverage.mjs`. The look the owner settled (`SYSTEM.
 
 | What | Places in the source | Lines of the register that have it | Of these, built of the new parts already |
 |---|--:|--:|--:|
-| Ruled paper (`paper`) | 162 | 972 | 799 |
+| Ruled paper (`paper`) | 162 | 973 | 800 |
 | A flow in bands (`flow`) | 66 | 2401 | 1864 |
 | A heading that states the finding (`finding`) | 93 | 156 | 123 |
 | Any of the three | 321 | 2471 of 3959 | 1893 |
@@ -16,7 +16,7 @@ A place in a shared part goes from every surface at once.
 - flow, `kit/draw/drawing.dart:528`: a shape with edges that curve (1328 lines)
 - flow, `kit/draw/drawing.dart:529`: a shape with edges that curve (1328 lines)
 - flow, `components/ui/FirstShape.vue:43`: a shape with edges that curve (1050 lines)
-- paper, `kit/rows.dart:178`: a line between one row and the next (467 lines)
+- paper, `kit/rows.dart:178`: a line between one row and the next (468 lines)
 - paper, `components/charts/ChartFrame.vue:152`: .drawn__table :is(th, td) has a line of its own (161 lines)
 - paper, `components/layout/LeadArea.vue:150`: .is-gripping.gripping--bay:not(.area--across) .area__facts > div + div has a line of its own (110 lines)
 - flow, `lib/pieces.js:92`: a shape with edges that curve (53 lines)
@@ -181,7 +181,7 @@ A place in a shared part goes from every surface at once.
 - finding, `screens/legal/company_books.dart:550`: "{n} entries" (1 lines)
 - finding, `screens/legal/company_day_screen.dart:124`: "This day has not come yet" (1 lines)
 - finding, `screens/legal/company_day_screen.dart:182`: "Nothing is on record yet." (1 lines)
-- finding, `screens/legal/company_months.dart:387`: "{n} entries" (1 lines)
+- finding, `screens/legal/company_months.dart:396`: "{n} entries" (1 lines)
 - finding, `screens/legal/compliance_record_screen.dart:539`: "The entry has changed since this decision, so the decision no longer covers it." (1 lines)
 - finding, `screens/legal/compliance_run_screen.dart:88`: "{done} of {of} steps done" (1 lines)
 - finding, `screens/legal/everybodys_work_screen.dart:243`: "There is no work to do" (1 lines)
@@ -765,7 +765,7 @@ Built of the new parts, and not finished:
 - `phone:CompanyDayScreen`: finding ×2, paper ×1, flow ×2; first screens/legal/company_day_screen.dart:124
 - `phone:CompanyLawSearchScreen`: paper ×1, flow ×2; first kit/rows.dart:178
 - `phone:CompanyLifeScreen`: paper ×1, flow ×2; first kit/rows.dart:178
-- `phone:MonthScreen`: finding ×1, paper ×1, flow ×2; first screens/legal/company_months.dart:387
+- `phone:MonthScreen`: finding ×1, paper ×1, flow ×2; first screens/legal/company_months.dart:396
 - `phone:EntrySheet`: flow ×2; first kit/draw/drawing.dart:528
 - `phone:CompanyPartScreen`: paper ×1, flow ×2; first kit/rows.dart:178
 - `phone:CompanyPage`: paper ×1, flow ×2; first kit/rows.dart:178
@@ -917,7 +917,7 @@ Built of the new parts, and not finished:
 - `phonepart:AssignedToYou`: paper ×1, flow ×2; first kit/rows.dart:178
 - `phonepart:BetweenUs`: flow ×2; first kit/draw/drawing.dart:528
 - `phonepart:CompletePanel`: paper ×1, flow ×2; first kit/rows.dart:178
-- `phonepart:MonthEvidence`: flow ×2; first kit/draw/drawing.dart:528
+- `phonepart:MonthEvidence`: paper ×1, flow ×2; first kit/rows.dart:178
 - `phonepart:WayLine`: flow ×2; first kit/draw/drawing.dart:528
 - `phonepart:HandPanel`: flow ×2; first kit/draw/drawing.dart:528
 - `phonepart:YearPick`: flow ×2; first kit/draw/drawing.dart:528
