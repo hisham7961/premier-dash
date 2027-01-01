@@ -340,7 +340,7 @@ class _InboxState extends State<_Inbox> {
             AboveGrip(
               grip,
               child: SmallWords([
-                for (final due in dueStates.take(3))
+                for (final due in dueStates)
                   if (_count(due) > 0) strings.plural('legal.inbox.count.$due', _count(due)),
                 if (_away > 0) strings.plural('legal.inbox.elsewhere', _away),
               ]),

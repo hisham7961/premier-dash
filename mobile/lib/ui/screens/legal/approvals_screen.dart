@@ -374,7 +374,9 @@ class _QueueState extends State<_Queue> {
             children: [
               Headline(
                 strings(_yours.isEmpty ? 'legal.approval.others' : 'legal.approval.yours'),
-                about: _yours.isEmpty ? null : strings('legal.approval.waiting', {'n': all}),
+                about: _yours.isEmpty && !widget.isCut
+                    ? null
+                    : strings('legal.approval.waiting', {'n': all}),
                 beside: LeadCount(_yours.isEmpty ? _others.length : _yours.length),
               ),
               if (days.length > 1)
