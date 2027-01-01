@@ -68,6 +68,7 @@ td.nil { color: var(--ink-3); font-weight: 400; }
 .whole { white-space: nowrap; }
 .part td { padding-block-start: 4mm; font-size: 10pt; font-weight: 600; }
 .part { break-after: avoid; }
+.code { display: block; margin-block-start: 0.4mm; font-size: 7pt; font-weight: 400; line-height: 1.35; color: var(--ink-3); }
 /* Where one figure ends and the next begins. */
 .new td { padding-block-start: 3mm; }
 .turned th { font-size: 9pt; font-weight: 600; color: var(--ink); }
