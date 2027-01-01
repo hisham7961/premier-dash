@@ -83,7 +83,8 @@ function look() {
     }
 
     const blocks = [...main.querySelectorAll('*')].filter((el) => { const { width, height } = boxOf(el); return height >= 90 && width >= 200 && isSeen(el) && isPainted(getComputedStyle(el)); });
-    const first = [...pieces, ...blocks].map(top).sort((a, b) => a - b)[0] ?? null;
+    // What a drawing that is cut off holds above its own frame stands on no page.
+    const first = [...pieces, ...blocks].map(top).filter((at) => at >= 0).sort((a, b) => a - b)[0] ?? null;
     const large = [...main.querySelectorAll('*')].filter((el) => [...el.childNodes].some((node) => node.nodeType === 3 && node.nodeValue.trim()) && Number.parseFloat(getComputedStyle(el).fontSize) >= 26 && isSeen(el)).map(top).sort((a, b) => a - b)[0] ?? null;
     const bar = document.querySelector('header.bar');
 

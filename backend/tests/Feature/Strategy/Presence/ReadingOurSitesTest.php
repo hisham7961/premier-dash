@@ -132,6 +132,25 @@ final class ReadingOurSitesTest extends TestCase
     }
 
     #[Test]
+    public function where_every_competitor_has_what_we_have_we_stand_alike(): void
+    {
+        $page = static fn (string $name): array => ['body' => "<html><head><title>{$name}</title><meta name=\"description\" content=\"Lamps and chairs for the house.\"></head><body><h1>{$name}</h1></body></html>"];
+        $this->web([...$this->shop(), 'quay.example.test/' => $page('Quay'), 'dune.example.test/' => $page('Dune')]);
+        $this->unattended($this->ours, function (): void {
+            foreach (['Quay Goods' => 'https://quay.example.test/', 'Dune Goods' => 'https://dune.example.test/'] as $name => $address) {
+                $party = StrategyParty::query()->create(['legal_entity_id' => $this->ours->id, 'name' => $name, 'address' => $address, 'domain' => parse_url($address, PHP_URL_HOST), 'state' => StrategyParty::CONFIRMED, 'found_by' => 'person', 'confidence' => 'high',
+                    'decided_by' => $this->owner->id, 'decided_at' => now()]);
+                StrategyPartyRole::query()->create(['legal_entity_id' => $this->ours->id, 'strategy_party_id' => $party->id, 'role' => 'competitor', 'why' => []]);
+            }
+        });
+        $this->present($this->ours);
+        $this->lookAround();
+
+        $described = collect($this->say('GET', 'sites/'.$this->placeOf('site')->id)->assertOk()->json('data.beside_peers.measures'))->keyBy('key')['described'];
+        $this->assertSame(['100', 2, 100, 'alike'], [$described['ours']['value'], $described['among'], $described['middle'], $described['stands']]);
+    }
+
+    #[Test]
     public function how_a_page_is_made_and_until_when_the_site_proves_who_it_is_are_told_with_how_many_pages(): void
     {
         $this->certificateDays = 5;

@@ -143,9 +143,12 @@ void main() {
       ).then((screen) async {
         chosen.enterprise.chooseCompany(2);
         await tester.pumpAndSettle();
-        expect(screen.says('This matter belongs to '), isTrue);
-        expect(screen.says('Choose that company above to see it again.'), isTrue);
+        expect(screen.says('This belongs to '), isTrue);
         expect(screen.says('It no longer wants a hand.'), isFalse);
+        // One press brings that company and the matter back.
+        await screen.tap('See it under that company');
+        expect(screen.says('This belongs to '), isFalse);
+        expect(chosen.enterprise.companyFor(const {})?['id'], 1);
       });
     },
   );

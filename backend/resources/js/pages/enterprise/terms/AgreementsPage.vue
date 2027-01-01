@@ -32,6 +32,7 @@ import { formatDate, formatList, formatNumber } from '../../../lib/format.js';
 import { onSignal } from '../../../lib/signal.js';
 import { today } from '../../../lib/legalRisk.js';
 import { useApprovalsWay } from '../../../composables/useApprovalsWay.js';
+import { useOpenable } from '../../../composables/useOpenable.js';
 import { useDialog } from '../../../composables/useDialog.js';
 import { useEnterpriseApi, useEnterpriseResource } from '../../../composables/useEnterpriseView.js';
 import { useI18n } from '../../../i18n/index.js';
@@ -99,6 +100,10 @@ const others = computed(() => [...asked.value, ...drafts.value].filter((one) => 
 const isAsked = computed(() => asked.value.length > 0);
 const papers = computed(() => (meta.value.papers ?? []).map(({ id, title }) => ({ value: id, label: title })));
 
+const opens = useOpenable();
+/** Where a contract has to stand before it can be read. */
+const ARCHIVE = '/legal/documents';
+
 /** The contract that was chosen, sentence by sentence. All of its text is read where somebody asks for it, and that is written down. */
 const paper = ref(null);
 const readPaper = async () => { paper.value = (await api.get(`/terms/papers/${chosen.value}`)).data; };
@@ -131,7 +136,11 @@ const write = (sentence) => dialog.ask({
     <BarField v-if="papers.length > 1" :label="word('contract')" for-id="which-contract"><UiSelect id="which-contract" :model-value="chosen ?? ''" :options="papers" :placeholder="word('everyContract')" @update:model-value="choose" /></BarField>
     <ResourceState :resource="answer" page>
       <template #coming="{ state, again }"><PageComing :state="state" form="step" :wide="8" :rows="[430]" @retry="again" /></template>
-      <NothingYet v-if="all.length === 0" :text="word('none')" :means="word(papers.length > 0 ? 'noneMeans' : 'noContract')"><UiButton v-if="meta.may_keep && papers.length > 0" variant="primary" @click="read">{{ word('read') }}</UiButton></NothingYet>
+      <!-- Whoever may not write one is told of what this reader sees and of nothing to be done; with no contract at hand the next step is the archive. -->
+      <NothingYet v-if="all.length === 0" :text="word(meta.may_keep ? 'none' : 'noneForYou')" :means="meta.may_keep ? word(papers.length > 0 ? 'noneMeans' : 'noContract') : null">
+        <UiButton v-if="meta.may_keep && papers.length > 0" variant="primary" @click="read">{{ word('read') }}</UiButton>
+        <UiButton v-else-if="meta.may_keep && opens(ARCHIVE)" variant="primary" :to="opens(ARCHIVE)">{{ word('toArchive') }}</UiButton>
+      </NothingYet>
       <template v-else>
         <Gripping v-if="holds.length > 0 || waits" form="step" stacked :wide="holds.length > 0 && waits ? 8 : 12" :rows="[250, 0]">
           <template #lead="{ grips }">

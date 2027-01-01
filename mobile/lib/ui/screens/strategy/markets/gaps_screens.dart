@@ -130,9 +130,15 @@ class _GapsState extends State<_Gaps> {
           context,
           (grip) => GapLanes(kinds, desk: desk, isWhole: isWhole, onKind: narrow, grip: grip),
           waiting == null ? null : (grip) => FirstGap(waiting, desk: desk, grip: grip),
-        ),
-      line,
-      for (final some in kinds.values) GapsOfKind(some, desk: desk),
+          beneath: [line],
+        )
+      else
+        line,
+      for (final some in gapsByKind([
+        for (final one in rows)
+          if (one != waiting) one,
+      ]).values)
+        GapsOfKind(some, desk: desk),
     ]);
   }
 

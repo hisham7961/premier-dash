@@ -137,7 +137,7 @@ class ViewPage extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           spacing: Space.two,
           children: [
-            OldNote(reply.envelope),
+            if (isOld) OldNote(reply.envelope),
             ?says,
             if (opening != null) ViewOpening(opening),
             CoverageLine(told),

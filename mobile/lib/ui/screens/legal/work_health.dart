@@ -8,16 +8,15 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../data/work_repository.dart';
 import '../../../l10n/strings.dart';
-import '../../../models/compliance.dart' show Signal;
 import '../../../models/duties.dart' show saidOf;
 import '../../../models/json.dart';
 import '../../../models/papers.dart';
 import '../../../state/app_state.dart';
+import '../../kit/kit.dart';
 import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
-import 'act_sheet.dart';
-import 'compliance_pieces.dart' show FirstFew, StateChip;
-import 'paper_pieces.dart';
+import 'act_sheet.dart' show formatsOf;
+import 'compliance_pieces.dart' show FirstFew;
 
 class LegalWorkHealth extends StatelessWidget {
   const LegalWorkHealth({super.key, required this.auth});
@@ -27,10 +26,10 @@ class LegalWorkHealth extends StatelessWidget {
   @override
   Widget build(BuildContext context) => AsyncSection<Json>(
     rows: 5,
+    called: Strings.of(context)('errors.legalWork.title'),
     load: WorkRepository(auth.api).health,
     builder: (context, answer) {
       final strings = Strings.of(context);
-      final text = Theme.of(context).textTheme;
       final formats = formatsOf(context);
       String said(String key, [Json? values]) => strings('errors.legalWork.$key', values);
       final days = idOf(mapOf(answer['meta'])['days'] ?? 0);
@@ -42,34 +41,30 @@ class LegalWorkHealth extends StatelessWidget {
 
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: 12,
+        spacing: Space.two,
         children: [
           FirstFew(
             count: rows.length,
             most: over.length > 4 ? over.length : 4,
-            builder: (context, shown, more) => Panel(
+            builder: (context, shown, more) => RowPanel(
               title: said('title'),
-              note: said('subtitle'),
-              rows: [for (final row in rows.take(shown)) _Watched(row), ...more],
+              about: said('subtitle'),
+              children: [for (final row in rows.take(shown)) _Watched(row), ...more],
             ),
           ),
-          Panel(
+          RowPanel(
             title: said('gaveUp'),
-            note: strings.plural(
+            about: strings.plural(
               'errors.legalWork.${gaveUp.isEmpty ? 'nobodyGaveUp' : 'gaveUpBody'}',
               days,
             ),
-            rows: [
+            children: [
               for (final one in gaveUp)
-                PanelRow(
-                  children: [
-                    Text(saidOf(strings, one['work']) ?? '', style: text.titleMedium),
-                    ProseText(
+                EntryRow(
+                  name: saidOf(strings, one['work']) ?? '',
+                  about:
                       '${strings.plural('errors.legalWork.times', idOf(one['times'] ?? 0))}. '
                       '${said('last', {'when': isolated(formats.dateTime(one['last_at'] as String?))})}.',
-                      style: text.bodySmall,
-                    ),
-                  ],
                 ),
             ],
           ),
@@ -79,7 +74,8 @@ class LegalWorkHealth extends StatelessWidget {
   );
 }
 
-/// One thing that is watched, how much of it there is now, and who is told from which number.
+/// One thing that is watched and how much of it there is now. From which number somebody is told, and who, is the same
+/// for most of them and lies under the row.
 class _Watched extends StatelessWidget {
   const _Watched(this.row);
 
@@ -88,43 +84,30 @@ class _Watched extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
-    final text = Theme.of(context).textTheme;
     final formats = formatsOf(context);
     String said(String key) => strings('errors.legalWork.$key');
     final count = row['count'] as num?;
 
-    return PanelRow(
-      children: [
-        FigureRow(
-          start: Text(saidOf(strings, row['name']) ?? '', style: text.titleMedium),
-          end: count == null
-              ? Text(
-                  said(row['none_because'] == 'withheld' ? 'withheld' : 'cannotBeCounted'),
-                  style: text.bodySmall,
-                )
-              : Text(
-                  isolated(formats.count(count)),
-                  style: text.titleMedium?.copyWith(
-                    fontFeatures: const [FontFeature.tabularFigures()],
-                  ),
-                ),
-        ),
-        ProseText(saidOf(strings, row['counts']) ?? '', style: text.bodySmall),
-        if (row['of_your_entities'] == true && row['none_because'] == null)
-          ProseText(said('yours'), style: text.bodySmall),
-        ProseText(
-          together(strings, [
+    return FoldRow(
+      name: saidOf(strings, row['name']) ?? '',
+      about: saidOf(strings, row['counts']),
+      state: row['over'] == true ? NewsMark(said('over'), news: News.critical) : null,
+      figureText: count == null ? null : isolated(formats.count(count)),
+      under: count == null
+          ? said(row['none_because'] == 'withheld' ? 'withheld' : 'cannotBeCounted')
+          : null,
+      within: (context) => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: Space.one,
+        children: [
+          for (final line in [
             '${said('from')}: ${isolated(formats.count(row['told_from'] as num?))}',
             '${said('who')}: ${saidOf(strings, row['told_to']) ?? ''}',
-          ]),
-          style: text.bodySmall,
-        ),
-        if (row['over'] == true)
-          Align(
-            alignment: AlignmentDirectional.centerStart,
-            child: StateChip(said('over'), Signal.danger),
-          ),
-      ],
+            if (row['of_your_entities'] == true && row['none_because'] == null) said('yours'),
+          ])
+            ProseText(line, style: context.type.bodySmall),
+        ],
+      ),
     );
   }
 }

@@ -114,3 +114,18 @@
 - **Seen by hand now:** an answered match, a joined thing, 120 changes over three pages, the sheet "I have looked", a matter somebody has and one put off, the page sheet and the filters of a view, both sheets of a file, a kept scenario on a tablet and in English at 390, its sheets, the centre off (`pd_first`) and on with nothing (`pd_second`: authority, questions, matches, commerce, weights, what-if).
 - **Watch in the proof:** `MatchesScreen`, `POST matches/several` with one ticked: an older walk did not press it here (`enterprise_links_test` does). `AreaScreen`, `POST views/commerce.leaks/file`.
 - The Arabic line of days on a matter that is overdue (`DaysAround`, kit): the name stands at the reading side, and so under "Today" and not under its bead.
+
+**Mended 1 January 2027, after the first part of proof 53070074046** (`faults.md` and `clothes.md` empty):
+
+- `RecordSection` (`enterprise/record_of.dart`) holds the record of a page that reads one company: the matter, the request, the contradiction, the match and the thing. Under a company that does not have it, it says "This belongs to …" with the button "See it under that company"; before, it said "This is not here". `RecordOf` in the frame keeps whose it is for as long as the page is open. Another record page of the centre takes it in place of `AsyncSection`. Two tests hold it (`enterprise_links_test`, `enterprise_tower_test`).
+- `ViewPage`: the lead begins level with the column beside it; the note of an old answer took eight points where there was none.
+- `MatchesScreen`: the box of a question has the key `choose-NUMBER` (`TAP='key:choose-7004|key:choose-7006|Yes, they are one'`). The sheet for two at once was opened by hand, its sending is held by `enterprise_links_test`: the walk does not press "Yes, they are one" a second time once it has pressed it on the lime piece, so `POST matches/several` stays named.
+- Of that part everything has its reason but that save. The second part (the pages of the tower, the areas, the questions) was still running.
+
+**Closed 1 January 2027, 03:00** (proof 53070074046 read for `QuestionScreen`, `QuestionsScreen`, `AlertScreen`, `EnterpriseSettingsScreen`, `WeightsScreen`, `MatchScreen`: no fault, every line has its reason):
+
+- `onceSaid` (`views/once_said.dart`, its own test): a reason of the server that says one sentence for every day is said once with all of its days ("on 9, 15–28 December 2026"). It is in `whyLine` and `whyMissing`, so in every view and in the questions; each reason is a paragraph of its own. Before, one box of a question opened two windows of the same sentence.
+- `QuestionScreen`: a box of the levers says its unit once to whoever hears the page; a closed account stands level with its figure.
+- On a tablet `QuestionsScreen` has the other contradictions under the one to decide, and the register of the changes under both; `EnterpriseSettingsScreen` has what is set elsewhere under the switch, beside the companies (`CenterSwitch(only:)`; the settings of the strategy still leave that place empty).
+- `RowPanel` with words and no name over its rows (kit): the words stand as far from the edge as a name does.
+- **Left:** `AreaScreen` of that proof is not read (some 7,700 lines over ten areas: the walk opens the views of an area by another way; `still.mjs enterprise '^AreaScreen$' --phone --words`), nor what it says of `ViewPage`. Of its saves `writes.mjs` names `POST views/…/file` of three views and `POST matches/several`; `enterprise_views_test` and `enterprise_links_test` hold both addresses.

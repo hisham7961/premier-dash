@@ -73,7 +73,7 @@ test('whose a cost is and how shared ones are divided is proposed, and ended by 
         [costs]: { data: [rule(1, waiting), rule(2, { kind: word('driver', 'Divided'), about: said('Shared costs: Network'), project: null, grows: null, divided_by: word('named', 'Shares written down'), shares: [{ name: 'Lantern', weight: '2' }, { name: 'Compass', weight: '1' }] })], meta: costMeta },
         [`POST ${costs}`]: ({ body }) => { sent.push(body); return { data: rule(3) }; }, [`POST ${costs}/2/end`]: () => { sent.push('ended'); return { data: rule(2) }; },
     });
-    says(page, 'Costs labelled team = light · Lantern', 'Grows with use', 'Divided by: Shares written down', 'Lantern: 2 · Compass: 1', 'Waits for a second person');
+    says(page, 'Costs labelled team = light, Lantern', 'Grows with use', 'Divided by: Shares written down', 'Lantern: 2, Compass: 1', 'Waits for a second person');
     await page.click('End it: Shared costs: Network');
     await page.click('End it');
     await page.click('Say whose a cost is');

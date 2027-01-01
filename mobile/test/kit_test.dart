@@ -815,6 +815,42 @@ void main() {
   });
 
   testWidgets(
+    'a field that asks the server tells what is written once the reader stops, sends it or empties it',
+    (tester) async {
+      final told = <String>[];
+      await tester.show(host(FindField(says: 'بحث', afterPause: true, onChanged: told.add)));
+
+      await tester.enterText(find.byType(TextField), 'Sa');
+      await tester.pump(const Duration(milliseconds: 300));
+      await tester.enterText(find.byType(TextField), 'Salam ');
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(told, isEmpty, reason: 'the reader is still writing');
+      expect(
+        tester.widget<TextField>(find.byType(TextField)).textDirection,
+        TextDirection.ltr,
+        reason: 'a Latin word goes its own way on an Arabic page',
+      );
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(told, ['Salam']);
+
+      await tester.enterText(find.byType(TextField), 'Salama');
+      await tester.testTextInput.receiveAction(TextInputAction.search);
+      await tester.pump(const Duration(seconds: 1));
+      expect(told, [
+        'Salam',
+        'Salama',
+      ], reason: 'sent at once, and not a second time after the pause');
+
+      await tester.enterText(find.byType(TextField), 'x');
+      await tester.pump();
+      await tester.tap(find.byTooltip('امسح'));
+      await tester.pump(const Duration(seconds: 1));
+      expect(told, ['Salam', 'Salama', '']);
+      expect(tester.widget<TextField>(find.byType(TextField)).textDirection, isNull);
+    },
+  );
+
+  testWidgets(
     'the name over a box is heard at the box, and what is wrong with it as soon as it is known',
     (tester) async {
       final handle = tester.ensureSemantics();

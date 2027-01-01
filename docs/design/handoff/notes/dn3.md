@@ -69,5 +69,21 @@ Judged as well: `project_plans`, `project_plan`, `budgets`, `budget`, `agreement
 
 - Settled: no dot joins two parts of a line here: what goes on in the sentence is joined by `inOneLine` with `amidLine`, two sentences by a full stop. What nobody can tell of a budget is named under its first figure, not only behind "more". Where all items of a plan stand at the same steps they are said once under them. What is not looked at in `HoldingStairs` steps back in its bar alone.
 - Every word the runs 52951217411, 52942479560 and 52873173431 name as gone from these pages has its reason, or is back (`byPeriodMeans` over the folded table, `goesMeans` under every outlook). RUN 53072767175 holds the seven pages that were mended; not read yet.
-- Without a judge: the dialogs `enterprise.terms.changeTitle`, `useBudgetForms.amounts` and `useBudgetForms.after`. Nobody but their maker opened them: the first behind a contract that was read, the other two behind "Next" of a new budget.
+- RUN 52958711516 is read: every line of it has its reason. 53072767175 still waited for a machine when this was written.
 - Not looked at: a reader without rights and an answer that fails on the four pages of plans and budgets, the first day of a house on the real databases.
+
+Judged last: the dialogs `enterprise.terms.changeTitle`, `useBudgetForms.amounts` and `useBudgetForms.after`. No line of dn3 is without words or a judge.
+
+- Settled: a row of a form that says one thing of several asks for the one that is filled (`when` on the boxes of a row). A record whose name the server does not send is told as such, never by its number.
+- Settled: twelve months written by hand say what the year comes to (`tally` of `useDialog`; an empty one takes no room).
+- Settled: an empty page whose reader may not write says what is so for that reader, and offers nothing to do (`noneForYou` of `agreements`).
+- Seen as well: the real databases of the first day (off, and on and empty) for agreements, budgets, things, plans, project plans, procedure.new, costs, prices, experiments and supply; readers without the right; an answer that fails, is refused or is slow on `agreement`. To look at a draft of a term: `look.mjs` with `trm.mjs?draft|read|broken|refused|slow` on `/enterprise/agreements/6?entity=1`.
+- RUN 53075056707: agreements, agreement, budgets, budget, cost_rules, supply_rules, improvement.new, procedure.new, procedure.writing after the last mends. Not read yet; the boxes of a step that leave once one is filled may want a reason.
+
+Judged a second time: `leak`, `experiment`, `experiments`, `processes`, `project_plan`, `project_plans`, `creative_themes`, `price_rules`. All eight pass.
+
+- Settled: an agreement of one or two lines stands beside the way, under what waits; a longer one faces its proposal below (`aside` of `ProcessesPage`). `AgreedVersion` is a piece of its own. The way runs down only where a step has less than 74.
+- Settled: a marked row of a list without a frame (`RowList` `bare`) lies on a ground that reaches past the words, so that they keep their line.
+- To look at it: `rec.mjs?ps-long` is an agreement of four lines with its proposal.
+- Seen as well: 768 and 1280 of `processes` and `project_plans`, the first day of a house (`pd_second`) for all but `leak`, a reader without the right on `project_plans`, `project_plan`, `creative_themes` and `processes`.
+- Seen and left: a reader without the right is told which one is wanting on `processes`, but on `project_plans`, `project_plan` and `creative_themes` only that one is: the server's list of pages (`EnterprisePages.php`) does not hold them, and did not in the release before.
