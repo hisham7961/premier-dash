@@ -932,15 +932,15 @@
   },
   "web:legal.filing.form": {
     "rethought": {
-      "by": "dl1",
-      "on": "2026-12-30",
+      "by": "dp0",
+      "on": "2027-01-01",
       "question": "May filings use this form, and what fills each of its boxes?",
       "leads": "How it stands over the whole form as numbered boxes by what fills them, hatched where nothing does; on the signal, the periods it is for and the request to approve it",
       "why": "The facts left the head for the block of its authority"
     },
     "seen": {
-      "by": "dl1",
-      "on": "2026-12-30"
+      "by": "dp0",
+      "on": "2027-01-01"
     },
     "with": {
       "dialog:legal.filing.forms.add": "the number of the field and what it stands after come first, then what it asks for, then what fills it; what it is filled from decides which box follows",
@@ -959,7 +959,13 @@
       "by": "judge-dl1",
       "on": "2026-12-30",
       "words": "Set beside the release before: every box, who fills it and where its amount comes from is there, now drawn as the sheet itself. On a phone the sheet keeps its box numbers at the start of each row."
-    }
+    },
+    "exceptions": [
+      {
+        "what": "old clothes",
+        "why": "Whether a filing may use this form is a word, Approved, and leads; the boxes of the form by what fills them are its drawing, and their three counts are its key. No figure is the answer on a phone."
+      }
+    ]
   },
   "web:legal.filing.forms": {
     "rethought": {

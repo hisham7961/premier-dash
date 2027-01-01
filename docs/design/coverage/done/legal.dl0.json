@@ -744,15 +744,15 @@
   },
   "web:legal.overview": {
     "rethought": {
-      "by": "dl0",
-      "on": "2026-12-30",
+      "by": "dp0",
+      "on": "2027-01-01",
       "question": "Does the law stand well with us today, and where does it not?",
-      "leads": "The share of duties shown to be met over the duties themselves, each a bead on the rows it stands in; what is confirmed wrong rises on the lime into its foot.",
-      "why": "The share, the counts of breaches, lateness and risk were four boxes and are one drawing: a column is a duty, so one that is late and at risk is seen as one. What is past its day stands beside the confirmed breaches, each matter with its count in dots and as many beside each other as there is room for; what waits or is coming is a block of its own under them, over the whole width. On a phone the drawing keeps its columns and is no way on where one of them is narrower than a finger; the rows under it are."
+      "leads": "What is confirmed wrong, by its name and day, where there is any; then the share of duties shown to be met over the duties themselves. Before any rules are approved Unknown leads, with the reason and the way to every country and place",
+      "why": "The share, the breaches, lateness and risk are one drawing in which a column is a duty. On the first day, records and amounts come right under compliance, for they are all that is known, and what is nought (nothing waits, no work, nothing owed) is said once in one piece called Nothing now and no longer in a block for each."
     },
     "seen": {
-      "by": "dl0",
-      "on": "2026-12-30"
+      "by": "dp0",
+      "on": "2027-01-01"
     },
     "with": {
       "part:legal/tower/AmountParts": "An amount opens in its row into what it is made of, so that the page shows one line for each.",
@@ -776,14 +776,9 @@
     "exceptions": [
       {
         "what": "old clothes",
-        "why": "On a phone the page is led by the confirmed breach, by its name and its day: nothing is graver, and the share follows it."
+        "why": "On a phone the page is led by the confirmed breach, by its name and its day, or by the word Unknown before any rules are approved: nothing is graver, and the share and the first figure follow it."
       }
-    ],
-    "judged": {
-      "by": "judge-dl0",
-      "on": "2026-12-30",
-      "words": "The share of 11.11% stands over seven rows of beads, one for each standing, so 18 that apply and 4 past their day are counted by eye. Lime holds the two confirmed breaches alone, coral what is past its day. For a reader of one role the same tower stands without the amounts; while it comes the grey pieces have its shape, corner included. The release before had six white boxes of equal weight."
-    }
+    ]
   },
   "web:legal.review": {
     "rethought": {
