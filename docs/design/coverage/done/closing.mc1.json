@@ -26,6 +26,20 @@
     },
     "with": {}
   },
+  "phone:AuditYearScreen": {
+    "rethought": {
+      "by": "mc1",
+      "on": "2027-01-01",
+      "question": "What did the checks find in this year, and was it there the year before too?",
+      "leads": "The number of checks that found something, over every check of the year as one column",
+      "why": "The years looked at became a switch under the head, so two years are compared without going back; the heading over the page became its name; what presses most grips into the lead on coral or as rows, and each row says how many the year before had; the sentence that this is no audit opinion moved to the foot beside the day it was looked at; a year nothing is held for says so once and folds its checks"
+    },
+    "seen": {
+      "by": "mc1",
+      "on": "2027-01-01"
+    },
+    "with": {}
+  },
   "phone:ClosingCleanChecksScreen": {
     "rethought": {
       "by": "mc1",
@@ -147,6 +161,17 @@
       "on": "2027-01-01"
     }
   },
+  "phone:_LookBackSheet": {
+    "rethought": {
+      "by": "mc1",
+      "on": "2027-01-01",
+      "why": "An empty field that meant the beginning became two choices, from the day of formation or the first record, and from a day of one's own; the calendar stands only under the second, and what the run does is said beside its button"
+    },
+    "seen": {
+      "by": "mc1",
+      "on": "2027-01-01"
+    }
+  },
   "phone:legal/_FileSheet": {
     "rethought": {
       "by": "mc1",
@@ -187,6 +212,17 @@
       "by": "mc1",
       "on": "2027-01-01",
       "why": "On the page of a past period it is the foot of the piece that says how the finding was made, and no longer a line between two pieces. Where the other pages of the audit still lay it between pieces it goes with them."
+    },
+    "seen": {
+      "by": "mc1",
+      "on": "2027-01-01"
+    }
+  },
+  "phonepart:AuditYears": {
+    "rethought": {
+      "by": "mc1",
+      "on": "2027-01-01",
+      "why": "The count of years has a drawing now: every year since the beginning as one column of what the checks said, the years without records as hatched stumps; the rows of years grip into it with the number that found something at their end, and what is alike in every year is said once under them; how far back and when it was looked at moved to the foot with the button that looks again"
     },
     "seen": {
       "by": "mc1",

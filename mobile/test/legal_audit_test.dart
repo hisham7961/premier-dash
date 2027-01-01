@@ -1387,7 +1387,7 @@ void main() {
           '1 Jan 2026 – 22 Dec 2026',
         ]),
       );
-      expect(page.lines, contains('Could not be made 3'));
+      expect(page.says('Could not be made 3'), isTrue);
       expect(page.lines, isNot(contains('2023')), reason: 'no row of noughts for it');
 
       await page.tap('1 Jan 2026 – 22 Dec 2026');
@@ -1422,7 +1422,7 @@ void main() {
       expect(page.lines, contains('Nobody has looked back yet'));
       await page.tap('Look back');
       expect(
-        page.says('Leave it empty to start on 1 Jan 2023, the day the entity was formed.'),
+        page.says('From 1 Jan 2023, the day the entity was formed'),
         isTrue,
       );
       await page.tap('Look back');

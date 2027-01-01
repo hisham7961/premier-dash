@@ -157,6 +157,30 @@ class AuditNotHere extends StatelessWidget {
   );
 }
 
+/// Over which days something was checked, how and when, what the checks are worth, and what is done with them. The foot of a
+/// page of the audit, never a line between two pieces.
+class HowLookedAt extends StatelessWidget {
+  const HowLookedAt({super.key, required this.days, this.lines = const [], this.acts = const []});
+
+  final String? days;
+  final List<String> lines;
+  final List<Widget> acts;
+
+  @override
+  Widget build(BuildContext context) => Tile(
+    title: isolated(days ?? ''),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: Space.two,
+      children: [
+        for (final said in lines) ProseText(said, style: context.type.bodyMedium),
+        const AuditStanding(),
+        if (acts.isNotEmpty) Wrap(spacing: Space.two, runSpacing: Space.two, children: acts),
+      ],
+    ),
+  );
+}
+
 /// These are checks. Said on every page of the audit, in sight and not behind a disclosure.
 class AuditStanding extends StatelessWidget {
   const AuditStanding({super.key});
@@ -700,6 +724,7 @@ class FoundChecks extends StatelessWidget {
     required this.standing,
     required this.onOpen,
     this.most = 0,
+    this.besides,
     this.grip,
     this.isBlock = false,
   });
@@ -710,6 +735,9 @@ class FoundChecks extends StatelessWidget {
   final bool standing;
   final void Function(AuditRow check) onOpen;
   final int most;
+
+  /// What else is known of a check, under its name.
+  final String? Function(AuditRow check)? besides;
   final Cuts? grip;
 
   /// The whole piece is in the hue: what should not wait.
@@ -742,6 +770,7 @@ class FoundChecks extends StatelessWidget {
         ? strings('legal.audit.atLeast', {'n': formats.count(count)})
         : formats.count(count);
     final beside = [
+      ?besides?.call(check),
       if (standing)
         for (final key in ['new', 'explained'])
           if (countOf(check[key]) case final n when n > 0)
@@ -783,6 +812,7 @@ class AuditOutcomes extends StatelessWidget {
     required this.onOpen,
     this.standing = false,
     this.leads,
+    this.besides,
     this.onClassify,
     this.about,
   });
@@ -796,6 +826,7 @@ class AuditOutcomes extends StatelessWidget {
 
   /// The gravity whose checks stand in the first window already.
   final String? leads;
+  final String? Function(AuditRow check)? besides;
 
   /// Says what each account is for, which some checks wait for. Null for whoever may not.
   final VoidCallback? onClassify;
@@ -853,6 +884,7 @@ class AuditOutcomes extends StatelessWidget {
               hue: hueOf(severity),
               standing: standing,
               most: most,
+              besides: besides,
               onOpen: onOpen,
             ),
     ];
