@@ -45,6 +45,13 @@ final class ATableOnPaperTest extends TestCase
     }
 
     #[Test]
+    public function nought_leads_only_where_every_figure_is_nought(): void
+    {
+        self::assertStringContainsString('Not paid', self::written([['Not billed', '0.000 KWD', null], ['Not paid', '19917.081 KWD', null], ['Taken twice', '5.000 KWD', null]])[0]->atAGlance()['says'] ?? '');
+        self::assertStringContainsString('Not billed', self::written([['Not billed', '0.000 KWD', null], ['Not paid', '0.000 KWD', null]])[0]->atAGlance()['says'] ?? '');
+    }
+
+    #[Test]
     public function why_there_is_no_figure_leads_nothing_and_nor_does_another_table(): void
     {
         self::assertNull(self::written([['What is left', 'Not known: No cost is on record for 12 of 40 orders.', null], ['Orders', '40', null]])[0]->atAGlance());
@@ -218,5 +225,31 @@ final class ATableOnPaperTest extends TestCase
         ]);
 
         self::assertMatchesRegularExpression('~<tr class="told"><td[^>]*><p><b><bdi>If unavailable, why</bdi></b> This is no share~', $html);
+    }
+
+    #[Test]
+    public function a_name_every_row_has_stands_over_the_table_and_what_tells_the_rows_apart_comes_first(): void
+    {
+        $meta = ['columns' => ['form', 'from', 'state'], 'column_types' => ['text', 'date', 'text']];
+        $heads = ['Form', 'Period from', 'State'];
+        $html = self::alone($meta, $heads, [['VAT', '2026-01-01', 'Draft'], ['VAT', '2026-04-01', 'Sent'], ['VAT', '2026-07-01', 'Draft']]);
+
+        self::assertStringContainsString('<p class="note">On every row: <bdi>Form</bdi>: <b><bdi>VAT</bdi></b>.</p>', $html);
+        self::assertStringContainsString('.t1 tr>:nth-child(1):not([colspan]){display:none}', $html);
+        self::assertStringContainsString('.t1 td:nth-child(2):not([colspan]){font-weight:600}', $html);
+        // Where nothing else tells the rows apart the name stays.
+        self::assertStringNotContainsString(':nth-child(1):not', self::alone($meta, $heads, [['VAT', '2026-01-01', 'Draft'], ['VAT', '2026-01-01', 'Draft'], ['VAT', '2026-01-01', 'Draft']]));
+    }
+
+    #[Test]
+    public function the_heading_of_a_statement_without_accounts_stands_over_its_lines(): void
+    {
+        $html = self::alone(['columns' => ['company', 'account', 'line', 'amount'], 'column_types' => ['text', 'text', 'text', 'money']], ['Company', 'Account', 'Line', 'Amount'], [
+            ['Example', null, 'Operating', null], ['Example', null, 'Received', '5.000'], ['Example', null, 'Paid', '-2.000'],
+        ]);
+
+        // The cell of the account goes from the heading as it does from every other row, or the heading moves one column on.
+        self::assertStringContainsString('<tr class="part"><td></td>', str_replace(['<td><bdi></bdi></td>', '<td class="first"><bdi></bdi></td>'], '<td></td>', $html));
+        self::assertStringContainsString('.t1 tr>:nth-child(1):not([colspan]){display:none}', $html);
     }
 }

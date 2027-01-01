@@ -4,6 +4,7 @@ import { useRoute } from 'vue-router';
 import { asWritten } from '../bilingual.js';
 import { formatDate } from '../format.js';
 import { sentenceOf } from '../strategy/words.js';
+import { rowsApart, toldApart } from './ofOneName.js';
 import { useI18n } from '../../i18n/index.js';
 
 const TONES = { holds: 'positive', proposed: 'warning' };
@@ -29,7 +30,9 @@ export function useTechnologyWords() {
     return {
         t, word, say, day,
         entity: computed(() => (route.query.entity ? { entity: route.query.entity } : {})),
-        named: (list) => (list ?? []).map(({ value, title }) => ({ value, label: typeof title === 'string' ? title : say(title) })),
+        named: (list) => { const nameOf = toldApart(list, t, locale.value); return (list ?? []).map(({ value, title }) => ({ value, label: typeof title === 'string' ? nameOf(value, title) : say(title) })); },
+        /** Rows about a project, with those of one name told apart. */
+        ofProjects: (rows, projects) => rowsApart(rows ?? [], 'project', projects, t, locale.value),
         toneOf: (one) => TONES[one.state.value] ?? 'neutral',
         /** Who proposed it and who answered, on one line. */
         signed: (one) => [word('proposedBy', { name: asWritten(one.proposed_by), day: day(one.proposed_at) }), one.decided_by ? word('decidedBy', { name: asWritten(one.decided_by), day: day(one.decided_at) }) : null].filter(Boolean).join('. '),

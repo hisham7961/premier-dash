@@ -2,8 +2,8 @@
   "file:Diagnosis.file": {
     "judged": {
       "by": "judge-dp0",
-      "on": "2026-12-30",
-      "words": "The state of a connection as text for whoever looks after it: which connector, how it signs in and where it stands; no key and no address of the shop in it."
+      "on": "2027-01-01",
+      "words": "Opened whole: which connector, its state, rights and health in even lines, every unknown said as null. That a shop was filled in is said, its address and its secret are not."
     },
     "rethought": {
       "by": "dp0",
@@ -38,8 +38,8 @@
   "file:View.file": {
     "judged": {
       "by": "judge-dp0",
-      "on": "2026-12-30",
-      "words": "The missing money of a month on two upright sheets: four tables with their names and one sentence each, and a heading that no longer leaves its dots on the sheet before."
+      "on": "2027-01-01",
+      "words": "Four papers of views seen on their sheets. Missing money led with a large nought while 19,917.081 KWD had not been handed over three lines below; that figure leads now, with its name and its nine cases."
     },
     "rethought": {
       "by": "dp0",

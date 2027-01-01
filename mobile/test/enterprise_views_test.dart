@@ -156,6 +156,25 @@ void main() {
       expect(folds.evaluate().length, closed - 1);
       expect(find.byIcon(Signs.up), findsOneWidget);
     });
+
+    testWidgets('keep a whole paragraph for whoever opens one of them', (tester) async {
+      final answer = viewTold('table');
+      final column = (partOf(answer)['columns'] as List)[1] as Map<String, dynamic>;
+      column['type'] = 'words';
+      final rows = (partOf(answer)['rows'] as List).cast<Map<String, dynamic>>();
+      for (final row in rows) {
+        (row['cells'] as Map<String, dynamic>)['placed_on'] =
+            'Meaning of ${row['key']}. ${'It is said at length. ' * 10}';
+      }
+      final screen = await openView(tester, answer);
+
+      expect(screen.says('Meaning of o3'), isFalse);
+      await tester.tap(
+        find.descendant(of: find.byType(TableRowTile).last, matching: find.byIcon(Signs.down)),
+      );
+      await tester.pumpAndSettle();
+      expect(screen.says('Meaning of o3'), isTrue);
+    });
   });
 
   group('a state is told apart:', () {
@@ -211,6 +230,29 @@ void main() {
       expect(screen.says('Ordered'), isTrue);
     });
 
+    testWidgets('an estimate that leads says what it rests on, and so does one beside it', (
+      tester,
+    ) async {
+      final answer = viewTold('figures');
+      Map<String, dynamic> tile(String key) => (partOf(answer)['tiles'] as List)
+          .cast<Map<String, dynamic>>()
+          .firstWhere((one) => one['key'] == key);
+      (tile('ordered')['value'] as Map<String, dynamic>).addAll({
+        'state': 'estimated',
+        'basis': 'One shop told only half of its days.',
+      });
+      (tile('return_rate')['value'] as Map<String, dynamic>).addAll({
+        'state': 'estimated',
+        'basis': 'At least this much.',
+      });
+      final screen = await openView(tester, answer);
+
+      // The word of it stands beside the figure and on the line that opens.
+      await screen.tap('Estimate, range');
+      expect(screen.says('One shop told only half of its days.'), isTrue);
+      expect(screen.says('At least this much.'), isTrue);
+    });
+
     testWidgets('partly there: which parts are closed, what is missing and whose', (tester) async {
       final screen = await openView(tester, viewTold('state_partial'));
 
@@ -218,7 +260,8 @@ void main() {
       await screen.tap('Partly there');
       expect(screen.says('The center is off for this company.'), isTrue);
       expect(screen.says('22 Nov 2026'), isTrue);
-      expect(screen.says('Without tax'), isTrue);
+      // In the middle of a line it begins small.
+      expect(screen.says('without tax'), isTrue);
     });
   });
 

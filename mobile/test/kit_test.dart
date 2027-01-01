@@ -106,6 +106,24 @@ void main() {
       expect(written(tester).single, '9.00 AED');
     });
 
+    testWidgets('stands to the right of a unit in Arabic and to the left of any other', (
+      tester,
+    ) async {
+      Future<TextDirection?> read(String unit) async {
+        await tester.show(host(Digits(Decimal.tryParse('-84.6'), unit: unit, decimals: 1)));
+        final drawn = tester.widget<Text>(find.byType(Text).last);
+        final said = drawn.textSpan!.toPlainText().replaceAll(RegExp('[\u2066-\u2069]'), '');
+        expect(said, endsWith('84.6$unit'));
+
+        return drawn.textDirection;
+      }
+
+      expect(await read(' نقطة'), TextDirection.rtl);
+      expect(await read('%'), TextDirection.ltr);
+      expect(const Measure(unit: ' نقطة').write(Decimal.tryParse('84.6')), startsWith('\u2067'));
+      expect(const Measure(unit: '%').write(Decimal.tryParse('84.6')), startsWith('\u2066'));
+    });
+
     testWidgets('that is not known is said in words, and an estimate says so', (tester) async {
       await tester.show(host(const Figure(Metric.missing), locale: 'en'));
       expect(find.text('Not available'), findsOneWidget);
@@ -443,6 +461,14 @@ void main() {
     TextDirection? wayOf(String text) => tester.widget<Text>(find.text(text)).textDirection;
     expect(wayOf(labelled), TextDirection.ltr);
     expect(wayOf('شركة الأفق للتجارة'), TextDirection.rtl);
+  });
+
+  testWidgets('who and when stand in the order of the page, however long the name is', (
+    tester,
+  ) async {
+    final who = '${isolated('Example office manager')}، ${isolated('31 ديسمبر 2026')}';
+    await tester.show(host(NameText(who), locale: 'ar'));
+    expect(tester.widget<Text>(find.text(who)).textDirection, TextDirection.rtl);
   });
 
   testWidgets('a head is as high as its letters need', (tester) async {

@@ -8,11 +8,11 @@ import FoldedPart from '../../legal/FoldedPart.vue';
 import OpenableName from '../../OpenableName.vue';
 import Stretch from '../../marks/Stretch.vue';
 import { formatDate, formatNumber } from '../../../lib/format.js';
-import { inOneLine } from '../../../lib/bilingual.js';
+import { asWritten, inOneLine } from '../../../lib/bilingual.js';
 import { sentenceOf } from '../../../lib/strategy/words.js';
 import { useI18n } from '../../../i18n/index.js';
 
-const props = defineProps({ followed: { type: Object, required: true }, /** `elsewhere` and `unmeasured` of `wayOf`: what the road does not show. */ way: { type: Object, required: true } });
+const props = defineProps({ followed: { type: Object, required: true }, /** `elsewhere` and `unmeasured` of `wayOf`: what the road does not show. */ way: { type: Object, required: true }, /** `stepSaid` of the versions: a step in words, where the source has a code. */ said: { type: Function, default: (activity) => activity } });
 
 const { t, locale } = useI18n();
 const word = (key, values) => t(`enterprise.keep.${key}`, values);
@@ -24,7 +24,7 @@ const FIRST = 6;
 const cases = computed(() => [{ key: 'first', its: props.followed.otherwise.slice(0, FIRST) }, { key: 'rest', its: props.followed.otherwise.slice(FIRST) }].filter(({ its }) => its.length > 0));
 const notes = computed(() => [
     props.followed.is_all ? null : word('notAllCases'), props.followed.before > 0 ? word('beforeAny', { n: number(props.followed.before) }) : null,
-    ...props.way.elsewhere.map((one) => `${one.activity}: ${say(one.title)} (${number(one.count)})`), props.way.unmeasured.length > 0 ? word('notMeasured', { steps: inOneLine(props.way.unmeasured, locale.value) }) : null,
+    ...props.way.elsewhere.map((one) => `${asWritten(props.said(one.activity))}: ${say(one.title)} (${number(one.count)})`), props.way.unmeasured.length > 0 ? word('notMeasured', { steps: inOneLine(props.way.unmeasured, locale.value) }) : null,
 ].filter(Boolean));
 </script>
 
@@ -41,7 +41,7 @@ const notes = computed(() => [
         <ul>
           <li v-for="one in part.its" :key="one.key">
             <p class="followed__name"><OpenableName v-if="one.link" :to="one.link"><bdi>{{ one.key }}</bdi></OpenableName><bdi v-else>{{ one.key }}</bdi></p>
-            <p class="followed__how" :class="one.how === 'skipped' ? 'hue-coral' : 'hue-amber'"><b>{{ say(one.title) }}</b>{{ `: ${inOneLine(one.steps, locale)}` }}</p>
+            <p class="followed__how" :class="one.how === 'skipped' ? 'hue-coral' : 'hue-amber'"><b>{{ say(one.title) }}</b>{{ `: ${inOneLine(one.steps.map((step) => asWritten(said(step, one.version))), locale)}` }}</p>
             <p>{{ word('caseLine', { day: formatDate(one.began, locale), n: one.version }) }}</p>
           </li>
         </ul>

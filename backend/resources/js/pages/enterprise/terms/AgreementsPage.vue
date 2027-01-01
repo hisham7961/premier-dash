@@ -36,6 +36,7 @@ import { useOpenable } from '../../../composables/useOpenable.js';
 import { useDialog } from '../../../composables/useDialog.js';
 import { useEnterpriseApi, useEnterpriseResource } from '../../../composables/useEnterpriseView.js';
 import { useI18n } from '../../../i18n/index.js';
+import { useNarrow } from '../../../composables/useNarrow.js';
 import { useTermForm } from '../../../components/enterprise/terms/useTermForm.js';
 import { useTermSays } from '../../../lib/enterprise/termSays.js';
 
@@ -115,6 +116,9 @@ const looked = ref('');
 const sentences = computed(() => (paper.value?.sentences ?? []).filter(({ words }) => words.toLowerCase().includes(looked.value.trim().toLowerCase())));
 const placeOf = (one) => inLine([one.section, one.page ? word('page', { n: count(one.page) }) : null, one.line ? word('line', { n: count(one.line) }) : null], locale.value);
 
+/* On a phone the act would take a row of its own over the first day. Where something holds it stands with what holds. */
+const isPhone = useNarrow('row');
+const isLower = computed(() => isPhone.value && holds.value.length > 0);
 const dialog = useDialog(answer.load);
 const read = () => dialog.ask({
     title: word('readTitle'), action: word('read'), body: word('readMeans'), said: null, held: { paper: chosen.value ?? (papers.value.length === 1 ? papers.value[0].value : null) }, fields: [{ key: 'paper', type: 'choice', label: word('contract'), options: papers.value, required: true }],
@@ -132,7 +136,7 @@ const write = (sentence) => dialog.ask({
 
 <template>
   <EnterprisePage :title="t('enterprise.terms.pages.agreements')" :purpose="word('subtitle')">
-    <template v-if="meta.may_keep && papers.length > 0" #actions><UiButton :variant="waits ? 'secondary' : 'primary'" @click="read">{{ word('read') }}</UiButton></template>
+    <template v-if="meta.may_keep && papers.length > 0 && !isLower" #actions><UiButton :variant="waits ? 'secondary' : 'primary'" @click="read">{{ word('read') }}</UiButton></template>
     <BarField v-if="papers.length > 1" :label="word('contract')" for-id="which-contract"><UiSelect id="which-contract" :model-value="chosen ?? ''" :options="papers" :placeholder="word('everyContract')" @update:model-value="choose" /></BarField>
     <ResourceState :resource="answer" page>
       <template #coming="{ state, again }"><PageComing :state="state" form="step" :wide="8" :rows="[430]" @retry="again" /></template>
@@ -175,7 +179,7 @@ const write = (sentence) => dialog.ask({
         <Tile v-if="others.length > 0" class="under" :title="word('groups.drafts')" :wide="12"><TermRows :rows="others.map((one) => ({ ...rowOf(one), state: one.state.value === 'asked' ? say(one.state.title) : null, tone: 'warning' }))" /></Tile>
 
         <section v-if="holds.length > 0" class="under">
-          <header class="held"><h2>{{ word('groups.hold') }}</h2><p v-if="shared">{{ shared }}</p></header>
+          <header class="held"><h2>{{ word('groups.hold') }}</h2><UiButton v-if="isLower && meta.may_keep && papers.length > 0" size="sm" variant="secondary" @click="read">{{ word('read') }}</UiButton><p v-if="shared">{{ shared }}</p></header>
           <Tile v-for="side in sides" :key="side.key" class="side" :title="word(`sides.${side.key}`)" :level="3" :wide="12">
             <template #acts><OpenableLink :to="wayOf(side.key)">{{ word(WAYS[side.key].key) }}</OpenableLink></template>
             <TermRows v-model:near="near" :rows="side.rows" />

@@ -200,17 +200,18 @@
   "phone:DataRoomScreen": {
     "rethought": {
       "by": "ml3",
-      "on": "2026-12-31",
-      "question": "Is the room open, for how long still, and what has to happen before somebody comes in?",
-      "leads": "The days until it closes in large words over its span from the first day to the last; who has to agree, or the next step, or who came in grips into it.",
-      "why": "State, days, maker and acts were one box of facts and the next act a bar at the foot; now the days are drawn, the step stands with its reason, papers and links are lines that open to what can be done with them, and ending the room lies with its particulars at the end."
+      "on": "2027-01-01",
+      "question": "How long can people outside still look into this room, and is something in it waiting for me?",
+      "leads": "The days until it closes, on the line from the day it opened to its last day, with who it was made for; what has to happen next grips into it on lime",
+      "why": "The label and value rows gave way to the days left as a drawing; the approval that is waited for, the papers not yet released or the first link grips in as one step; papers and links became rows that open, a paper held back keeps its warning in sight, and the days, the maker and the ending stand together at the foot."
     },
     "seen": {
       "by": "ml3",
-      "on": "2026-12-31"
+      "on": "2027-01-01"
     },
     "with": {
-      "phoneform:data_room_screen": "Holding a file against the room stays folded at the end, for it is asked only when a copy turns up."
+      "phoneform:data_room_screen": "Ending the room, asking for a later last day, putting a paper in and making a link open from the piece they belong to; each says what it does before its button",
+      "phonepart:LogTile": "A line of the fold at the foot, newest first: what was done in the room, on which paper and version, and by whom and when in the order of the page; it stays folded, for it is read only when something is in doubt"
     }
   },
   "phone:DataRoomsScreen": {
@@ -366,6 +367,20 @@
       "on": "2027-01-01",
       "words": "Went through it with a real file in hand, sent to the server to be looked at: chosen, read, refused in two rows, with a column nobody knows, and ready with three records. The one act at the foot changes from look to take in, is as wide as the page on a phone and at 768 and 1024, and is gone where the file has to be put right first. At large letters nothing of it is cut."
     }
+  },
+  "phone:EntrySheet": {
+    "rethought": {
+      "by": "ml3",
+      "on": "2027-01-01",
+      "question": "From which account to which did this amount go, on which day, and what shows it?",
+      "leads": "The two accounts of the entry as it is written, side by side with the way from credit to debit; a side nobody chose yet is hatched",
+      "why": "The amount and its two accounts came first, over the day; what helps to choose goes once it is chosen; the number on the paper and when it is handed in are one line that says Now; that nobody can change it later stands beside the button; a draft is named under the title and its amount is written without empty places"
+    },
+    "seen": {
+      "by": "ml3",
+      "on": "2027-01-01"
+    },
+    "with": {}
   },
   "phone:LetterScreen": {
     "rethought": {
@@ -634,6 +649,17 @@
       "on": "2027-01-01"
     }
   },
+  "phonepart:BooksRightsPart": {
+    "rethought": {
+      "by": "ml3",
+      "on": "2027-01-01",
+      "why": "Was a name with a sentence of up to seven rights for each person. Now each person is one line with a place for preparing, reviewing and approving at its end, so that a step held by one hand alone is seen; whoever holds nothing is one line, the other rights are told by right and not by person. What was given for the company stands with its last day and opens to what for, by whom and taking it back; what no longer counts is folded. The closed line already says whether two people are needed."
+    },
+    "seen": {
+      "by": "ml3",
+      "on": "2027-01-01"
+    }
+  },
   "phonepart:BooksYear": {
     "rethought": {
       "by": "ml3",
@@ -711,6 +737,17 @@
       "on": "2027-01-01"
     }
   },
+  "phonepart:HeldPart": {
+    "rethought": {
+      "by": "ml3",
+      "on": "2027-01-01",
+      "why": "The one piece every record of the law is made of below its lead: it may grip into the black piece, be lime where a step is the reader's own, and keeps its name clear of the corner, so that pages do not each lay this out by hand"
+    },
+    "seen": {
+      "by": "ml3",
+      "on": "2027-01-01"
+    }
+  },
   "phonepart:HeldTogether": {
     "rethought": {
       "by": "ml3",
@@ -753,6 +790,17 @@
     "seen": {
       "by": "ml3",
       "on": "2026-12-31"
+    }
+  },
+  "phonepart:MonthEvidence": {
+    "rethought": {
+      "by": "ml3",
+      "on": "2027-01-01",
+      "why": "How the month stands grips into what came in and went out, with a mark for each thing asked of it and its one step on lime; reasons, headings and rows that said the same three times are one row each, what a person noted with its answers first, the balance with how far the books are from it as a bar, and what is there folded under them"
+    },
+    "seen": {
+      "by": "ml3",
+      "on": "2027-01-01"
     }
   },
   "phonepart:MonthsPanel": {
@@ -830,6 +878,17 @@
     "seen": {
       "by": "ml3",
       "on": "2026-12-30"
+    }
+  },
+  "phonepart:SourceRow": {
+    "rethought": {
+      "by": "ml3",
+      "on": "2027-01-01",
+      "why": "A source of a statement in a letter opens under it to the strip of the paper with the words it rests on, its page and line; taking it away stands beside what would be lost"
+    },
+    "seen": {
+      "by": "ml3",
+      "on": "2027-01-01"
     }
   },
   "phonepart:StatementsPanel": {

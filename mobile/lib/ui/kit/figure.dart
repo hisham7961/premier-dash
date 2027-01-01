@@ -257,6 +257,9 @@ class _DigitsState extends State<Digits> with SingleTickerProviderStateMixin {
     final passing = _between();
     final text = passing == null ? settled : _write(passing);
     final (unit, code) = (value == null ? '' : widget.unit, widget.currency);
+    // A unit in Arabic is read after its figure, so it stands to the left of it: 84.6 نقطة.
+    final isFromTheRight = readsFromTheRight(unit);
+    final (before, after) = isFromTheRight ? ('\u2066', '\u2069') : ('', '');
     final size = style.fontSize ?? TypeStep.two;
     final quiet = context.shades.text3;
     final point = text.indexOf('.');
@@ -265,9 +268,9 @@ class _DigitsState extends State<Digits> with SingleTickerProviderStateMixin {
         point > 0 && !_counts.hasMatch(text.substring(0, point)) && _counts.hasMatch(text);
     final parts = size >= TypeStep.five && point > 0 && !isUnderOne
         ? [
-            TextSpan(text: text.substring(0, point)),
+            TextSpan(text: '$before${text.substring(0, point)}'),
             TextSpan(
-              text: '${text.substring(point)}$unit',
+              text: '${text.substring(point)}$after$unit',
               style: TextStyle(
                 color: quiet,
                 fontSize: math.max(TypeStep.two, size * 0.46),
@@ -275,7 +278,7 @@ class _DigitsState extends State<Digits> with SingleTickerProviderStateMixin {
               ),
             ),
           ]
-        : [TextSpan(text: '$text$unit')];
+        : [TextSpan(text: '$before$text$after$unit')];
 
     return Text.rich(
       TextSpan(
@@ -294,7 +297,7 @@ class _DigitsState extends State<Digits> with SingleTickerProviderStateMixin {
         ],
       ),
       style: style,
-      textDirection: TextDirection.ltr,
+      textDirection: isFromTheRight ? TextDirection.rtl : TextDirection.ltr,
       // While it runs the reader is told where it goes, not each figure on the way.
       semanticsLabel: passing == null ? null : '$settled$unit${code == null ? '' : ' $code'}',
       maxLines: widget.mayFold ? null : 1,

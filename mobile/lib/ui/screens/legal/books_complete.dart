@@ -58,10 +58,12 @@ RecordAct _asking(
   bool quiet = false,
   bool danger = false,
   String? label,
+  String? about,
 }) => RecordAct.asking(
   label ?? _said(strings, name),
   () => FormSheet(
     title: _said(strings, name),
+    about: about,
     body: _said(strings, '${name}Body'),
     action: _said(strings, name),
     danger: danger,
@@ -341,6 +343,7 @@ class CompletePanel extends StatelessWidget {
     return _asking(
       strings,
       'noLonger',
+      about: accountName(one),
       asks: asks,
       quiet: true,
       (said) => desk.record.expectNoLonger(idOf(one['id']), sendable(asks, said)),
@@ -348,18 +351,41 @@ class CompletePanel extends StatelessWidget {
   }
 }
 
-/// What one month rests on: what was expected and whether it is there, what papers say its accounts
-/// held, and what is noted as missing. Then what the reader may do about it.
+/// How one thing stands that a month rests on, with the row that says it.
+typedef _Rested = ({Asked stands, Widget row});
+
+/// What one month rests on. How it stands leads, with a mark for each thing it is asked for and the step
+/// this reader can take. Then what it lacks, each with its answer, and what is there folded under it.
 class MonthEvidence extends StatelessWidget {
-  const MonthEvidence(this.desk, this.month, {super.key, required this.onWritten});
+  const MonthEvidence(
+    this.desk,
+    this.month, {
+    super.key,
+    required this.onWritten,
+    this.grip,
+    this.isLimeFree = true,
+    this.isToldAbove = false,
+  });
 
   final CompanyDesk desk;
 
   /// `2026-03`.
   final String month;
   final Future<void> Function(Object answer) onWritten;
+  final Cuts? grip;
 
-  static const _gapMarks = {'open': Mark.warning, 'settled': Mark.good};
+  /// False where another piece of the page waits on lime already.
+  final bool isLimeFree;
+
+  /// Whether the piece over it says already that nothing is known of the month.
+  final bool isToldAbove;
+
+  /// What a row of its own says under the month, and the month need not say over it.
+  static const _saidByRows = {
+    'expected_missing': 'item',
+    'balance_differs': 'balance',
+    'gap_open': 'gap',
+  };
 
   Future<(Json, Json)> _load() async {
     final (books, here) = (
@@ -380,143 +406,302 @@ class MonthEvidence extends StatelessWidget {
   @override
   Widget build(BuildContext context) => AsyncSection<(Json, Json)>(
     load: _load,
-    panel: true,
+    called: _said(Strings.of(context), 'title'),
+    // Two pieces come, higher together than the month beside them on a tablet.
+    rows: 7,
+    grip: grip,
     builder: (context, read) {
       final (meta, it) = read;
       final strings = Strings.of(context);
-      final small = Theme.of(context).textTheme.bodySmall;
-      final (rights, may) = (mapOf(meta['rights']), mapOf(it['may']));
-      final (items, balances, gaps) = (
-        rowsOf(it['items']),
-        rowsOf(it['balances']),
-        rowsOf(it['gaps']),
-      );
-      Widget heading(String key) => PanelRow(
-        children: [Text(_said(strings, key), style: Theme.of(context).textTheme.labelLarge)],
-      );
-
-      return Panel(
-        title: _said(strings, 'title'),
-        note: _said(strings, 'body'),
-        rows: [
-          PanelRow(
-            children: [
-              Align(
-                alignment: AlignmentDirectional.centerStart,
-                child: StandingChip(bookStanding(strings, it)),
-              ),
-              for (final one in rowsOf(it['reasons'])) ProseText(nameOf(strings, one) ?? ''),
-              if (it['word_is_over'] == true)
-                NoteBox(tone: Urgency.warning, lines: [_said(strings, 'wordIsOver')]),
-              if (it['put_by'] case final who?) Fact(_said(strings, 'putBy'), named(who)),
-              if (_byOn(strings, it['approved_by'], it['approved_at']) case final by?)
-                Fact(_said(strings, 'approvedBy'), by),
-            ],
+      final rights = mapOf(meta['rights']);
+      final balances = rowsOf(it['balances']);
+      bool isOf(Json item, Json balance) =>
+          item['what'] == 'balance' &&
+          item['code'] == balance['code'] &&
+          item['name'] == balance['name'];
+      // An account whose paper is there has its row with what the paper says.
+      final items = rowsOf(it['items'])
+          .where(
+            (item) => !balances.any(
+              (one) => isOf(item, one) && (item['met'] == true || one['agrees'] == false),
+            ),
+          )
+          .toList();
+      // What somebody noted comes first, since it is answered where it stands.
+      final rested = <(String, _Rested)>[
+        for (final one in rowsOf(it['gaps'])) ('gap', _gap(context, one, rights)),
+        for (final one in balances)
+          (
+            'balance',
+            _balance(
+              context,
+              one,
+              isExpected: rowsOf(it['items']).any((item) => isOf(item, one)),
+              mayWrite: rights['prepare'] == true,
+            ),
           ),
-          if (items.isNotEmpty) heading('expectedHere'),
-          for (final one in items)
-            PanelRow(
-              children: [
-                FigureRow(
-                  start: Text(accountName(one), style: Theme.of(context).textTheme.titleSmall),
-                  end: Icon(
-                    one['met'] == true ? Signs.checkCircle : Signs.circle,
-                    size: 20,
-                    color: markColor(context, one['met'] == true ? Mark.good : Mark.warning),
-                    semanticLabel: _said(strings, one['met'] == true ? 'there' : 'notThere'),
-                  ),
-                ),
-                ProseText(_said(strings, 'kinds.${one['what']}'), style: small),
-                if (one['accepted'] == true) ProseText(_said(strings, 'takenOn'), style: small),
-              ],
-            ),
-          if (balances.isNotEmpty) heading('balances'),
-          for (final one in balances) _balance(context, one, mayWrite: rights['prepare'] == true),
-          if (gaps.isNotEmpty) heading('gaps'),
-          for (final one in gaps) _gap(context, one, rights),
+        for (final one in items) ('item', _item(strings, one)),
+      ];
+      bool isShort(Asked stands) => stands == Asked.short || stands == Asked.missing;
+      final (short, there) = (
+        [
+          for (final (kind, one) in rested)
+            if (isShort(one.stands)) (kind, one),
         ],
-        foot: ActRow([
-          if (may['approve'] == true)
-            _asking(
-              strings,
-              'approve',
-              primary: true,
-              (_) => desk.record.aboutMonth(month, 'approve', {'seen_digest': it['digest']}),
+        [
+          for (final (_, one) in rested)
+            if (!isShort(one.stands)) one,
+        ],
+      );
+      final adds = [
+        if (rights['prepare'] == true && listOf(meta['accounts']).isNotEmpty)
+          _showBalance(context, meta),
+        if (rights['prepare'] == true || rights['review'] == true)
+          _noteGap(context, rowsOf(meta['expected']), balances),
+      ];
+      final foot = adds.isEmpty ? null : ActRow(adds, done: onWritten);
+      final isTold = isToldAbove && it['state'] == 'no_data' && rested.isNotEmpty;
+      final reasons = [
+        for (final one in rowsOf(it['reasons']))
+          if (!(isTold && one['code'] == 'nothing_known') &&
+              !short.any((row) => row.$1 == _saidByRows[one['code']]))
+            nameOf(strings, one) ?? '',
+      ];
+      final about = isTold && reasons.isNotEmpty ? reasons.join('\n') : null;
+
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: Space.two,
+        children: [
+          if (!isTold)
+            _standing(
+              context,
+              it,
+              marks: [
+                for (final (_, one) in short) one.stands,
+                for (final one in there) one.stands,
+              ],
+              reasons: reasons,
+              foot: rested.isEmpty ? foot : null,
             ),
-          if (may['put'] == true)
-            _asking(
-              strings,
-              'put',
-              primary: true,
-              (_) => desk.record.aboutMonth(month, 'put-forward'),
+          if (short.isNotEmpty)
+            RowPanel(
+              title: _said(strings, 'lacks'),
+              about: about,
+              foot: foot,
+              children: [
+                for (final (_, one) in short) one.row,
+                if (there.isNotEmpty)
+                  FoldRow(
+                    name: _said(strings, 'isThere'),
+                    figureText: formatsOf(context).count(there.length),
+                    within: within([for (final one in there) one.row]),
+                  ),
+              ],
+            )
+          else if (there.isNotEmpty)
+            RowPanel(
+              title: _said(strings, 'isThere'),
+              about: about,
+              foot: foot,
+              children: [for (final one in there) one.row],
             ),
-          if (rights['prepare'] == true && listOf(meta['accounts']).isNotEmpty)
-            _showBalance(context, meta),
-          if (rights['prepare'] == true || rights['review'] == true)
-            _noteGap(strings, rowsOf(meta['expected']), balances),
-          if (may['take_back'] == true)
-            _asking(
-              strings,
-              'takeBack',
-              asks: [_why(strings)],
-              danger: true,
-              quiet: true,
-              (said) => desk.record.aboutMonth(month, 'withdraw', {'reason': said['reason']}),
-            ),
-        ], done: onWritten),
+        ],
       );
     },
   );
 
-  Widget _balance(BuildContext context, Json one, {required bool mayWrite}) {
+  /// How the month stands, who says so, and the one step that closes it.
+  Widget _standing(
+    BuildContext context,
+    Json it, {
+    required List<Asked> marks,
+    required List<String> reasons,
+    Widget? foot,
+  }) {
     final strings = Strings.of(context);
-    final theme = Theme.of(context);
-
-    return PanelRow(
-      children: [
-        FigureRow(
-          start: Text(accountName(one), style: theme.textTheme.titleSmall),
-          end: Text(
-            amountText(one['amount'], one['currency']) ?? '',
-            style: theme.textTheme.bodyLarge,
-          ),
+    final may = mapOf(it['may']);
+    final steps = [
+      if (may['approve'] == true)
+        _ofMonth(
+          context,
+          'approve',
+          primary: true,
+          (_) => desk.record.aboutMonth(month, 'approve', {'seen_digest': it['digest']}),
         ),
-        if (one['agrees'] case final bool agrees)
-          Align(
-            alignment: AlignmentDirectional.centerStart,
-            child: StandingChip((
-              label: _said(strings, agrees ? 'agrees' : 'differs'),
-              mark: agrees ? Mark.good : Mark.warning,
-            )),
-          ),
-        for (final line in [
-          _said(strings, 'on.${one['side']}', {'on': formatsOf(context).date('${one['on']}')}),
-          if (one['off_by'] != null)
-            _said(strings, 'offBy', {'amount': amountText(one['off_by'], one['currency'])}),
-          if (paperName(strings, mapOrNull(one['document'])) case final paper?)
-            strings('legal.books.entry.restsOn', {'what': named(paper)}),
-          _said(strings, 'enteredBy', {'who': named(one['entered_by'])}),
-        ])
-          ProseText(line, style: theme.textTheme.bodySmall),
-        if (mayWrite)
-          ActRow([
-            _asking(
-              strings,
-              'takeBackBalance',
-              asks: [_why(strings)],
-              danger: true,
-              quiet: true,
-              (said) => desk.record.takeBackBalance(idOf(one['id']), {'reason': said['reason']}),
-            ),
-          ], done: onWritten),
-      ],
+      if (may['put'] == true)
+        _ofMonth(
+          context,
+          'put',
+          primary: true,
+          (_) => desk.record.aboutMonth(month, 'put-forward'),
+        ),
+    ];
+
+    return Tile(
+      rank: steps.isNotEmpty && isLimeFree ? Rank.signal : Rank.usual,
+      grip: grip,
+      child: Builder(
+        builder: (context) {
+          final quiet = context.type.bodyMedium?.copyWith(color: context.shades.text2);
+
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: Space.three,
+            children: [
+              BesideGrip(grip, child: Headline(_said(strings, 'title'))),
+              if (it['state'] != null)
+                Text(bookStanding(strings, it).label, style: FigureSize.head.words(context)),
+              if (marks.length > 1)
+                InHue((hues) => hues.teal, child: AskedMarks(marks, isLead: true)),
+              if (it['word_is_over'] == true)
+                NewsMark(_said(strings, 'wordIsOver'), news: News.watch),
+              for (final reason in reasons) ProseText(reason, style: quiet),
+              if (it['put_by'] case final who?)
+                ProseText('${_said(strings, 'putBy')} ${named(who)}', style: quiet),
+              if (_byOn(strings, it['approved_by'], it['approved_at']) case final by?)
+                ProseText('${_said(strings, 'approvedBy')} $by', style: quiet),
+              if (steps.isNotEmpty || may['take_back'] == true)
+                ActRow([
+                  ...steps,
+                  if (may['take_back'] == true)
+                    _ofMonth(
+                      context,
+                      'takeBack',
+                      asks: [_why(strings)],
+                      danger: true,
+                      quiet: true,
+                      (said) =>
+                          desk.record.aboutMonth(month, 'withdraw', {'reason': said['reason']}),
+                    ),
+                ], done: onWritten),
+              ?foot,
+            ],
+          );
+        },
+      ),
     );
   }
 
-  Widget _gap(BuildContext context, Json one, Json rights) {
+  /// A form about the month, which is named under its title: the form lies over the page.
+  RecordAct _ofMonth(
+    BuildContext context,
+    String name,
+    Future<Object> Function(Json said) send, {
+    List<FormAsk> asks = const [],
+    Json held = const {},
+    bool primary = false,
+    bool quiet = false,
+    bool danger = false,
+    String? about,
+  }) => _asking(
+    Strings.of(context),
+    name,
+    send,
+    asks: asks,
+    held: held,
+    primary: primary,
+    quiet: quiet,
+    danger: danger,
+    about: about ?? _monthName(context, month),
+  );
+
+  _Rested _item(Strings strings, Json one) {
+    final (isMet, isTaken) = (one['met'] == true, one['accepted'] == true);
+
+    return (
+      stands: isMet ? Asked.held : (isTaken ? Asked.unchecked : Asked.missing),
+      row: EntryRow(
+        name: accountName(one),
+        about: _said(strings, 'kinds.${one['what']}'),
+        state: isMet
+            ? null
+            : isTaken
+            ? NewsMark(_said(strings, 'takenOn'))
+            : NewsMark(_said(strings, 'notThere'), news: News.watch),
+      ),
+    );
+  }
+
+  /// What a paper says an account held. How far the books are from it stands in the row, as a part of
+  /// the amount on the paper.
+  _Rested _balance(
+    BuildContext context,
+    Json one, {
+    required bool isExpected,
+    required bool mayWrite,
+  }) {
     final strings = Strings.of(context);
-    final theme = Theme.of(context);
+    final quiet = context.type.bodySmall?.copyWith(color: context.shades.text2);
+    final differs = one['agrees'] == false;
+    final (amount, off) = (
+      double.tryParse('${one['amount']}')?.abs(),
+      double.tryParse('${one['off_by']}')?.abs(),
+    );
+
+    return (
+      stands: switch (one['agrees']) {
+        true => Asked.held,
+        false => Asked.short,
+        _ => Asked.unchecked,
+      },
+      row: FoldRow(
+        name: accountName(one),
+        figureText: amountText(one['amount'], one['currency']),
+        about: one['off_by'] == null
+            ? null
+            : _said(strings, 'offBy', {'amount': amountText(one['off_by'], one['currency'])}),
+        state: differs ? NewsMark(_said(strings, 'differs'), news: News.watch) : null,
+        beneath: amount == null || off == null
+            ? null
+            : ExcludeSemantics(
+                child: Bullet(
+                  value: off,
+                  of: off > amount ? off : amount,
+                  color: context.hues.coral.hue,
+                  high: 8,
+                ),
+              ),
+        within: within([
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: Space.one,
+            children: [
+              if (one['agrees'] == true) NewsMark(_said(strings, 'agrees'), news: News.good),
+              for (final line in [
+                _said(strings, 'on.${one['side']}', {
+                  'on': formatsOf(context).date('${one['on']}'),
+                }),
+                if (paperName(strings, mapOrNull(one['document'])) case final paper?)
+                  strings('legal.books.entry.restsOn', {'what': named(paper)}),
+                _said(strings, 'enteredBy', {'who': named(one['entered_by'])}),
+                if (isExpected) _said(strings, 'expectedHere'),
+              ])
+                ProseText(line, style: quiet),
+            ],
+          ),
+          if (mayWrite)
+            ActRow([
+              _ofMonth(
+                context,
+                'takeBackBalance',
+                asks: [_why(strings)],
+                danger: true,
+                quiet: true,
+                about: accountName(one),
+                (said) => desk.record.takeBackBalance(idOf(one['id']), {'reason': said['reason']}),
+              ),
+            ], done: onWritten),
+        ]),
+      ),
+    );
+  }
+
+  /// Something somebody noted as missing. It is answered where it stands as long as it is open.
+  _Rested _gap(BuildContext context, Json one, Json rights) {
+    final strings = Strings.of(context);
     final (id, state) = (idOf(one['id']), one['state']);
+    final what = isolated('${one['what']}');
     final until = [
       _why(strings),
       FormAsk.day(
@@ -526,45 +711,59 @@ class MonthEvidence extends StatelessWidget {
         from: Formats.toBusiness(DateTime.now()),
       ),
     ];
-
-    return PanelRow(
-      children: [
-        FigureRow(
-          start: Text(isolated('${one['what']}'), style: theme.textTheme.titleSmall),
-          end: StandingChip((
-            label: nameOf(strings, one['state_name']) ?? '$state',
-            mark: _gapMarks[state] ?? Mark.none,
-          )),
+    final answers = [
+      if (rights['review'] == true && state != 'settled')
+        _ofMonth(
+          context,
+          'settle',
+          asks: [_why(strings, 'how', 'legal.books.complete.how')],
+          quiet: true,
+          about: what,
+          (said) => desk.record.aboutGap(id, 'settle', {'how': said['how']}),
         ),
-        for (final line in [
-          _said(strings, 'notedBy', {'who': named(one['opened_by'])}),
-          if (one['settled_how'] case final how?)
-            _said(strings, 'settledBy', {'who': named(one['settled_by']), 'how': named(how)}),
-          if (one['accepted_because'] case final why?)
-            _said(strings, 'acceptedBy', {'who': named(one['accepted_by']), 'why': named(why)}),
-          if (one['accepted_until'] case final day? when one['settled_how'] == null)
-            _said(strings, 'acceptedUntil', {'on': formatsOf(context).date('$day')}),
-        ])
-          ProseText(line, style: theme.textTheme.bodySmall),
-        ActRow([
-          if (rights['review'] == true && state != 'settled')
-            _asking(
-              strings,
-              'settle',
-              asks: [_why(strings, 'how', 'legal.books.complete.how')],
-              quiet: true,
-              (said) => desk.record.aboutGap(id, 'settle', {'how': said['how']}),
+      if (rights['approve'] == true && state == 'open')
+        _ofMonth(
+          context,
+          'accept',
+          asks: until,
+          quiet: true,
+          about: what,
+          (said) => desk.record.aboutGap(id, 'accept', sendable(until, said)),
+        ),
+    ];
+
+    return (
+      stands: switch (state) {
+        'settled' => Asked.held,
+        'open' => Asked.missing,
+        _ => Asked.unchecked,
+      },
+      row: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          EntryRow(
+            name: what,
+            about: [
+              _said(strings, 'notedBy', {'who': named(one['opened_by'])}),
+              if (one['settled_how'] case final how?)
+                _said(strings, 'settledBy', {'who': named(one['settled_by']), 'how': named(how)}),
+              if (one['accepted_because'] case final why?)
+                _said(strings, 'acceptedBy', {'who': named(one['accepted_by']), 'why': named(why)}),
+              if (one['accepted_until'] case final day? when one['settled_how'] == null)
+                _said(strings, 'acceptedUntil', {'on': formatsOf(context).date('$day')}),
+            ].join('\n'),
+            state: NewsMark(
+              nameOf(strings, one['state_name']) ?? '$state',
+              news: state == 'open' ? News.watch : News.calm,
             ),
-          if (rights['approve'] == true && state == 'open')
-            _asking(
-              strings,
-              'accept',
-              asks: until,
-              quiet: true,
-              (said) => desk.record.aboutGap(id, 'accept', sendable(until, said)),
+          ),
+          if (answers.isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.only(bottom: Space.three),
+              child: ActRow(answers, done: onWritten),
             ),
-        ], done: onWritten),
-      ],
+        ],
+      ),
     );
   }
 
@@ -591,8 +790,8 @@ class MonthEvidence extends StatelessWidget {
       ),
     ];
 
-    return _asking(
-      strings,
+    return _ofMonth(
+      context,
       'showBalance',
       held: const {'side': 'debit'},
       asks: [
@@ -625,36 +824,40 @@ class MonthEvidence extends StatelessWidget {
     );
   }
 
-  RecordAct _noteGap(Strings strings, List<Json> expected, List<Json> balances) => _asking(
-    strings,
-    'noteGap',
-    quiet: true,
-    asks: [
-      FormAsk.words('what', _said(strings, 'what'), required: true),
-      FormAsk.choice('about', _said(strings, 'about'), [
-        for (final one in expected)
-          (
-            'expectation_id ${one['id']}',
-            together(strings, [accountName(one), _said(strings, 'kinds.${one['kind']}')]),
-            null,
-          ),
-        for (final one in balances)
-          if (one['agrees'] == false)
+  RecordAct _noteGap(BuildContext context, List<Json> expected, List<Json> balances) {
+    final strings = Strings.of(context);
+
+    return _ofMonth(
+      context,
+      'noteGap',
+      quiet: true,
+      asks: [
+        FormAsk.words('what', _said(strings, 'what'), required: true),
+        FormAsk.choice('about', _said(strings, 'about'), [
+          for (final one in expected)
             (
-              'balance_id ${one['id']}',
-              _said(strings, 'differsAt', {'name': accountName(one)}),
+              'expectation_id ${one['id']}',
+              together(strings, [accountName(one), _said(strings, 'kinds.${one['kind']}')]),
               null,
             ),
-      ]),
-    ],
-    (said) {
-      final about = '${said['about'] ?? ''}'.split(' ');
+          for (final one in balances)
+            if (one['agrees'] == false)
+              (
+                'balance_id ${one['id']}',
+                _said(strings, 'differsAt', {'name': accountName(one)}),
+                null,
+              ),
+        ]),
+      ],
+      (said) {
+        final about = '${said['about'] ?? ''}'.split(' ');
 
-      return desk.record.noteGap({
-        'what': said['what'],
-        'month': month,
-        if (about.length == 2) about.first: int.parse(about.last),
-      });
-    },
-  );
+        return desk.record.noteGap({
+          'what': said['what'],
+          'month': month,
+          if (about.length == 2) about.first: int.parse(about.last),
+        });
+      },
+    );
+  }
 }
