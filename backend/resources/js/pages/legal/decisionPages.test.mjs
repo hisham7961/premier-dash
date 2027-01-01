@@ -6,6 +6,7 @@
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import en from '../../i18n/en.js';
 import { act, fact, place, proof, recordOf, refusal } from '../../testing/company.mjs';
 import { inOrder, press, times, visit, written } from '../../testing/visit.mjs';
 
@@ -33,6 +34,20 @@ test('the register says of each decision how far it has come, and never that a d
         ]);
     });
     inOrder(text, 'Draft one', 'Change of capital, Nov 20, 2026', 'Not yet', 'Done', 'Turned down', 'Undone');
+});
+
+test('what waits beside the decisions of a company is said of all of them, and never of a list that was narrowed or did not come', async () => {
+    const waits = act({ id: 1, title: 'Draft one', record_state: 'drafted', effect: 'draft' });
+    const at = '/legal/entities/1/decisions';
+
+    await visit(at, recordOf({ '/governance-acts': ({ query }) => ({ data: query.get('kind') ? [] : [waits] }) }), {}, async (page) => {
+        assert.equal(times(page.text(), 'Draft one'), 2);
+        await page.fill('Kind of decision', 'shareholder_meeting');
+        assert.equal(times(page.text(), 'Draft one'), 1, 'it waits still, whatever the list is narrowed to');
+    });
+    const text = await visit(at, recordOf({ '/governance-acts': () => new Response('{}', { status: 500 }) }));
+    assert.match(text, /Something went wrong/);
+    assert.ok(!text.includes(en.legal.folder.waitsNone), text);
 });
 
 test('narrowing the register is asked of the server, and nothing found is not nothing on record', async () => {
@@ -375,5 +390,17 @@ test('no figure drifts out of an Arabic decision', async () => {
     await decision(act({ details: [detail('new_amount', 'المبلغ', 'amount', '150000'), detail('currency', 'العملة', 'currency', 'KWD')], registrations: [proof()] }), {}, { locale: 'ar' }, (page) => {
         assert.deepEqual(page.driftingFigures(), []);
         assert.match(page.text(), /تاريخ|القرار/);
+    });
+});
+
+test('where the register does not answer, a decision is still written and what the company rests on still stands', async () => {
+    const broken = { '/governance-acts': () => new Response('{}', { status: 500 }) };
+    const text = await visit('/legal/governance', recordOf(broken), {}, (page) => {
+        assert.equal(page.all('button').filter((piece) => piece.text() === 'Write down a decision').length, 1);
+    });
+    assert.match(text, /Try again/);
+    assert.match(text, /Its standing\nThe proof that it was formed is not on record/);
+    await visit('/legal/governance', recordOf(broken), { permissions: READER }, (page) => {
+        assert.ok(!page.all('button').some((piece) => piece.text() === 'Write down a decision'));
     });
 });

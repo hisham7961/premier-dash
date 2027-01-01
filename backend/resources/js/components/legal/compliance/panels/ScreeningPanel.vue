@@ -216,6 +216,7 @@ const addList = () => props.actions.ask({
 
     <ExplainNotes :title="t('legal.compliance.screening.howTitle')" :notes="[t('legal.compliance.screening.howCompared', { likeness: alike(meta.likeness_from) })]" />
   </ResourceState>
+  <slot v-if="runs.blocked.value" />
 </template>
 
 <style scoped>

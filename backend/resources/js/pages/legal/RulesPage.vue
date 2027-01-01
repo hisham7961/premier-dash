@@ -7,17 +7,15 @@
  */
 import { computed, ref } from 'vue';
 import BringPack from '../../components/legal/law/BringPack.vue';
-import DotCount from '../../components/layout/DotCount.vue';
 import ExplainNotes from '../../components/ExplainNotes.vue';
 import LawGrid from '../../components/legal/law/LawGrid.vue';
 import LeadArea from '../../components/layout/LeadArea.vue';
-import OpenableName from '../../components/OpenableName.vue';
 import LegalPage from '../../components/legal/LegalPage.vue';
 import ListNotes from '../../components/legal/ListNotes.vue';
 import NothingYet from '../../components/legal/NothingYet.vue';
 import ReportLink from '../../components/legal/ReportLink.vue';
 import ResourceState from '../../components/ResourceState.vue';
-import Tile from '../../components/layout/Tile.vue';
+import PacksInHand from '../../components/legal/law/PacksInHand.vue';
 import StateBlock from '../../components/StateBlock.vue';
 import UiButton from '../../components/UiButton.vue';
 import OpenableLink from '../../components/legal/OpenableLink.vue';
@@ -51,12 +49,7 @@ const nameOf = (row) => inLocale(placeOf(row), 'name', locale.value);
 /* ── Being prepared ────────────────────────────────────────────────────────────────────── */
 
 const hand = computed(() => inHand?.data.value?.data ?? []);
-const left = computed(() => (inHand?.data.value?.meta.total ?? 0) - hand.value.length);
 const handAddress = (row) => ({ name: 'legal.pack', params: { pack: row.pack.id }, query: { version: row.version.id } });
-/** What the version itself waits for once every rule is ready, and until then what its rules do. */
-const waitsFor = (row) => (row.waiting.length > 0
-    ? row.waiting.map((one) => t('legal.law.waitsTimes', { what: said(one, locale.value), rules: tn('legal.law.rules', one.count) }))
-    : [row.next ? said(row.next, locale.value) : t('legal.law.nothingWaits')]);
 
 /* ── On record ─────────────────────────────────────────────────────────────────────────── */
 
@@ -89,11 +82,14 @@ const readAs = computed(() => [
     t('legal.law.gridEmpty'),
 ]);
 
+const isUnread = computed(() => packs.data.value === null && packs.error.value !== null);
 const bringing = ref(false);
 </script>
 
 <template>
   <LegalPage :title="t('legal.law.title')" :subtitle="t('legal.law.subtitle')" :follows="['place']">
+    <!-- What is on record does not answer: a pack is brought in all the same, and what is being prepared stands. -->
+    <template v-if="mayKeep && isUnread" #actions><UiButton size="sm" variant="secondary" @click="bringing = true">{{ t('legal.law.bringIn') }}</UiButton></template>
     <ResourceState :resource="packs" :rows="8">
       <StateBlock v-if="held.length === 0 && !viewed && inHand?.state.value === 'ready' && hand.length === 0" state="empty" leads :body="t('legal.law.nothingOnRecord')">
         <UiButton v-if="mayKeep" @click="bringing = true">{{ t('legal.law.bringIn') }}</UiButton>
@@ -110,27 +106,11 @@ const bringing = ref(false);
         <template v-if="held.length > 0" #foot><ListNotes :notes="readAs" /></template>
 
         <template v-if="inHand" #beside="{ grips }">
-          <div class="hand">
-            <ResourceState :resource="inHand" :rows="3">
-              <Tile v-if="hand.length > 0" rank="signal" :grips="grips" :title="t('legal.law.inHand')" :period="n(inHand.data.value.meta.total)">
-                <div v-for="(row, at) in hand" :key="row.version.id" class="one" :class="{ 'one--first': at === 0 }">
-                  <p class="one__name"><OpenableName :to="handAddress(row)"><bdi>{{ inLocale(row.pack, 'title', locale) }}</bdi></OpenableName></p>
-                  <p class="one__of">{{ inOneLine([nameOf(row), versionLine(row.version, words), said(row.version.worded, locale), row.pack.test_only && t('legal.law.invented')], locale) }}</p>
-                  <div class="one__done">
-                    <DotCount v-if="row.rules > 0" :count="row.rules_done" :of="row.rules" :lines="1" />
-                    <span>{{ isolateFigures(row.rules > 0 ? tn('legal.law.readyOf', row.rules, { n: n(row.rules_done), total: n(row.rules) }) : t('legal.place.noRules')) }}</span>
-                    <span v-if="row.proposed_by_a_model > 0">{{ isolateFigures(tn('legal.place.byModel', row.proposed_by_a_model)) }}</span>
-                  </div>
-                  <ul :aria-label="t('legal.law.waitsFor')"><li v-for="line in waitsFor(row)" :key="line">{{ isolateFigures(line) }}</li></ul>
-                </div>
-                <p class="means">{{ inOneLine([t('legal.law.inHandMeans'), left > 0 && tn('legal.law.moreInHand', left)], ' ') }}</p>
-              </Tile>
-              <Tile v-else :grips="grips" :title="t('legal.law.inHand')"><p class="none">{{ t(viewed ? 'legal.view.nothing' : 'legal.law.nothingInHand') }}</p></Tile>
-            </ResourceState>
-          </div>
+          <PacksInHand :resource="inHand" :viewed="viewed" :grips="grips" />
         </template>
       </LeadArea>
     </ResourceState>
+    <PacksInHand v-if="isUnread && inHand" :resource="inHand" :viewed="viewed" />
 
     <p v-if="!auth.isFromOutside" class="onward"><OpenableLink :to="{ name: 'legal.jurisdictions' }">{{ t('legal.law.toPlaces') }}</OpenableLink></p>
     <ReportLink report="legal_rules" />
@@ -140,18 +120,6 @@ const bringing = ref(false);
 </template>
 
 <style scoped>
-.hand { display: grid; }
-.one + .one { margin-block-start: var(--space-5); }
-.one + .means { padding-block-start: var(--space-4); }
-.one { display: grid; gap: var(--space-1); font-size: var(--type-1); line-height: var(--leading-body); }
-.one p { margin: 0; }
-.one__name { font-size: var(--type-2); font-weight: var(--weight-name); line-height: var(--leading-head); }
-.one--first .one__name { font-size: var(--type-4); font-weight: var(--weight-lead); }
-.one a { color: inherit; text-decoration-color: color-mix(in srgb, currentcolor 40%, transparent); text-underline-offset: 4px; }
-.one__done { display: grid; margin-block: var(--space-1); font-weight: var(--weight-name); }
-.one ul { display: grid; gap: var(--space-1); margin: 0; padding-inline-start: var(--space-4); }
-.means { margin: auto 0 0; font-size: var(--type-1); line-height: var(--leading-body); }
-.none { margin: 0; line-height: var(--leading-body); color: var(--text-2); }
 .onward { margin: 0; font-size: var(--type-1); }
 .onward a { font-weight: var(--weight-word); color: var(--brand-ink); text-decoration-line: underline; }
 </style>

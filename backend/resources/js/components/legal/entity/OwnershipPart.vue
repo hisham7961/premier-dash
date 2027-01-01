@@ -11,6 +11,7 @@ import Gripping from '../../layout/Gripping.vue';
 import OwnersBand from './OwnersBand.vue';
 import Paper from '../Paper.vue';
 import ResourceState from '../../ResourceState.vue';
+import StateBlock from '../../StateBlock.vue';
 import Tile from '../../layout/Tile.vue';
 import UiButton from '../../UiButton.vue';
 import { countryOptions } from '../../../lib/countries.js';
@@ -48,6 +49,9 @@ const moves = computed(() => (capital.data.value?.data?.withheld ? [] : capital.
         to: amount(record.value.amount, record.value.currency, locale.value),
         by: move.by ? amount(move.by, record.value.currency, locale.value) : null,
     })));
+
+/** Capital that is on record and not for this reader is not capital nobody recorded. */
+const isHidden = computed(() => capital.data.value?.data?.withheld === true || (capital.data.value?.data?.history ?? []).length > 0);
 
 /* ── Passing shares from one owner to another ─────────────────────────────────────────── */
 
@@ -96,8 +100,9 @@ const transfer = () => dialog.ask(async () => {
     </template>
     <template #beside="{ grips }">
       <Tile hue="violet" :title="t('legal.folder.capital')" :wide="12" :grips="grips">
-        <p v-if="moves.length > 0" class="money big">{{ isolateFigures(moves[0].to) }}</p>
-        <p v-else class="says">{{ t('legal.record.none') }}</p>
+        <StateBlock v-if="capital.blocked.value" :state="capital.state.value" @retry="capital.load" />
+        <p v-else-if="moves.length > 0" class="money big">{{ isolateFigures(moves[0].to) }}</p>
+        <p v-else-if="capital.isReady.value" class="says">{{ t(isHidden ? 'legal.shared.withheld' : 'legal.record.none') }}</p>
         <ul v-if="moves.length > 1" class="lines">
           <li v-for="one in moves" :key="one.key"><span>{{ one.what }} {{ isolateFigures(one.on) }}</span><b>{{ isolateFigures(one.to) }}</b></li>
         </ul>
