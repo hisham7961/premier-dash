@@ -3,6 +3,7 @@
 import { computed, ref } from 'vue';
 import { useWidth } from '../charts/width.js';
 import { formatDecimal } from '../../lib/money.js';
+import { comma } from '../../lib/bilingual.js';
 import { useI18n } from '../../i18n/index.js';
 
 const props = defineProps({ items: { type: Array, required: true }, label: { type: String, required: true }, height: { type: Number, default: 200 }, currency: { type: String, default: '' }, decimals: { type: Number, default: 0 } });
@@ -20,7 +21,7 @@ const drawn = computed(() => props.items.map((one, i) => {
 
     return { ...one, i, r, cx, bead: [cx + r * Math.cos(a), props.height - 4 + r * Math.sin(a)] };
 }));
-const said = computed(() => `${props.label}: ${props.items.map((one) => `${one.name} ${formatDecimal(String(one.value), { decimals: props.decimals, locale: locale.value })} ${props.currency}`).join('، ')}`);
+const said = computed(() => `${props.label}: ${props.items.map((one) => `${one.name} ${formatDecimal(String(one.value), { decimals: props.decimals, locale: locale.value })} ${props.currency}`).join(comma(locale.value))}`);
 </script>
 
 <template>

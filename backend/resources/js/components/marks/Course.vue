@@ -9,6 +9,7 @@ import { useWidth } from '../charts/width.js';
 import { usePointer } from '../charts/pointer.js';
 import { stepsOf } from '../../lib/pieces.js';
 import { formatDecimal } from '../../lib/money.js';
+import { comma } from '../../lib/bilingual.js';
 import { useI18n } from '../../i18n/index.js';
 import { asStep } from '../charts/scale.js';
 
@@ -50,7 +51,7 @@ const plateOf = (v) => {
 
     return lies ? { x: width.value - wide, y: over, width: wide + 4, height: 17, rx: 6 } : null;
 };
-const said = computed(() => `${props.label}: ${props.points[0]?.name} ${full(props.points[0]?.value)}، ${props.points[lowest.value]?.name} ${full(low.value)}`);
+const said = computed(() => `${props.label}: ${props.points[0]?.name} ${full(props.points[0]?.value)}${comma(locale.value)}${props.points[lowest.value]?.name} ${full(low.value)}`);
 </script>
 
 <template>

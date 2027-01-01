@@ -85,6 +85,14 @@ test('what has several things names each of them for whoever hears the page', as
     }
 });
 
+test('what is said in a row is joined by the comma of the language', async () => {
+    for (const name of Object.keys(MARKS)) {
+        const page = await show(await part(name), MARKS[name], { locale: 'en' });
+        assert.doesNotMatch(heard(page), /،/, name);
+        page.close();
+    }
+});
+
 test('nothing but noughts, one thing alone and a giant beside a dwarf are drawn', async () => {
     const shapes = [[['a', 'January', '0'], ['b', 'February', '0']], [['a', 'January', '7']], [['a', 'January', '999999999.999'], ['b', 'February', '0.001']]].map((all) => all.map(([key, name, value]) => ({ key, name, value })));
     for (const name of ['Ages', 'Blocks', 'Bubbles', 'Posts', 'Course']) {

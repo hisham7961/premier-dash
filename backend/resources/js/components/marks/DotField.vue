@@ -7,6 +7,7 @@ import { computed, ref } from 'vue';
 import { useWidth } from '../charts/width.js';
 import { usePointer } from '../charts/pointer.js';
 import { formatNumber } from '../../lib/format.js';
+import { comma } from '../../lib/bilingual.js';
 import { useI18n } from '../../i18n/index.js';
 
 const props = defineProps({
@@ -42,7 +43,7 @@ const heads = computed(() => props.items.map((one, i) => ({ ...one, i, x: slot.v
 const every = computed(() => Math.max(1, Math.ceil((Math.max(...props.items.map((one) => String(one.short ?? one.name).length)) * 9 + 12) / slot.value)));
 /** The name of the last stands under its own dots as far as the drawing goes, and never beyond it. */
 const nameAt = (one) => { const half = String(one.short ?? one.name).length * 3.6; return Math.max(half, Math.min(width.value - half, one.x)); };
-const said = computed(() => `${props.label}: ${props.items.map((one) => `${one.name} ${one.value === null ? '–' : n(one.value)}`).join('، ')}`);
+const said = computed(() => `${props.label}: ${props.items.map((one) => `${one.name} ${one.value === null ? '–' : n(one.value)}`).join(comma(locale.value))}`);
 defineExpose({ each });
 </script>
 

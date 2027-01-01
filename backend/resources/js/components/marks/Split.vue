@@ -8,6 +8,7 @@ import { useTall } from '../charts/tall.js';
 import { useWidth } from '../charts/width.js';
 import { barOf } from '../../lib/pieces.js';
 import { formatDecimal, formatPercent } from '../../lib/money.js';
+import { comma } from '../../lib/bilingual.js';
 import { useI18n } from '../../i18n/index.js';
 import { fillOf } from '../charts/looks.js';
 
@@ -35,7 +36,7 @@ const drawn = computed(() => {
         return { ...one, i, share, x, wide, mid: x + wide / 2, d: barOf(x, 0, wide, high.value, Math.min(20, wide / 2), Math.min(20, wide / 2)), big: wide > 210, fits: wide > 58, start: rtl ? x + wide - 20 : x + 20 };
     });
 });
-const said = computed(() => `${props.label}: ${drawn.value.map((one) => `${one.name} ${percent(one.share)}`).join('، ')}`);
+const said = computed(() => `${props.label}: ${drawn.value.map((one) => `${one.name} ${percent(one.share)}`).join(comma(locale.value))}`);
 </script>
 
 <template>

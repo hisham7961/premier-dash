@@ -51,6 +51,8 @@ const companies = computed(() => answer.value.companies ?? []);
 
 const nobody = computed(() => figures.value.legal_entities_live?.value === 0 && companies.value.length === 0);
 const shares = computed(() => sharesShown(figures.value));
+/** Whoever may not see the amounts has the shares over the whole row. */
+const hasAmounts = computed(() => amountsShown(figures.value, companies.value).length > 0);
 
 /* What was asked of every duty, what presses first: each its own count of the server, and one duty can be in several. */
 const DUTIES = [
@@ -97,6 +99,8 @@ const isWorked = computed(() => ['tasks_open', 'cases_open', 'licences_to_renew'
 const owes = computed(() => duties.value.length > 0 && companies.value.length > 0);
 const isOwing = computed(() => owes.value && !companies.value.every(owesNothing));
 const isNone = computed(() => Boolean((answer.value.today && !isAsked.value) || (figures.value.tasks_open && !isWorked.value) || answer.value.attention?.none || (owes.value && !isOwing.value)));
+/** One line of what there is none of and one of what nobody measured stand beside each other. */
+const isBrief = computed(() => missing.value.length === 1 && Boolean(answer.value.attention?.none) && !(answer.value.today && !isAsked.value) && !(figures.value.tasks_open && !isWorked.value) && !(owes.value && !isOwing.value));
 const notes = computed(() => [
     meta.value.coverage_note,
     meta.value.score_note,
@@ -144,10 +148,10 @@ const records = computed(() => (auth.can('legal.manage_entities') ? opens('/lega
           <PageSection v-if="isOwing" :title="t('legal.tower.whatIsOwed')" framed><CompaniesOwing :companies="companies" :figures="figures" /></PageSection>
 
           <TileGrid>
-            <Tile v-if="shares.length > 0" :title="t('legal.tower.readiness')" :wide="6"><ShareRow v-for="share in shares" :key="share.key" :share="share" :metric="figures[share.key]" :companies="companies" /></Tile>
-            <Tile v-if="amountsShown(figures, companies).length > 0" :title="t('legal.tower.amounts')" :wide="6"><AmountRows :figures="figures" :companies="companies" :view="view" /><template v-if="workedOut" #foot><p class="note">{{ workedOut }}</p></template></Tile>
+            <Tile v-if="shares.length > 0" :title="t('legal.tower.readiness')" :wide="hasAmounts ? 6 : 12"><ShareRow v-for="share in shares" :key="share.key" :share="share" :metric="figures[share.key]" :companies="companies" /></Tile>
+            <Tile v-if="hasAmounts" :title="t('legal.tower.amounts')" :wide="shares.length > 0 ? 6 : 12"><AmountRows :figures="figures" :companies="companies" :view="view" /><template v-if="workedOut" #foot><p class="note">{{ workedOut }}</p></template></Tile>
             <!-- What there is none of is said once and in one place, under what there is. -->
-            <Tile v-if="isNone" :title="t('legal.tower.noneTitle')" :wide="12">
+            <Tile v-if="isNone" :title="t('legal.tower.noneTitle')" :wide="isBrief ? 6 : 12">
               <dl class="absent">
                 <div v-if="answer.today && !isAsked"><dt>{{ t('legal.tower.yours') }}</dt><dd>{{ t('legal.tower.yoursNone') }}</dd></div>
                 <div v-if="(figures.tasks_open && !isWorked) || answer.attention?.none">
@@ -158,7 +162,7 @@ const records = computed(() => (auth.can('legal.manage_entities') ? opens('/lega
                 <div v-if="owes && !isOwing"><dt>{{ t('legal.tower.whatIsOwed') }}</dt><dd class="absent__owing"><CompaniesOwing :companies="companies" :figures="figures" /></dd></div>
               </dl>
             </Tile>
-            <Tile v-if="missing.length > 0" :title="t('legal.tower.notMeasured')" :wide="12">
+            <Tile v-if="missing.length > 0" :title="t('legal.tower.notMeasured')" :wide="isBrief ? 6 : 12">
               <dl class="absent">
                 <div v-for="one in missing" :key="one.why">
                   <dt>{{ formatList(one.labels, locale) }}</dt>

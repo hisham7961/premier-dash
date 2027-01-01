@@ -14,6 +14,7 @@ import { fillOf, footOf } from '../charts/looks.js';
 import { barOf, courseOf, stepsOf } from '../../lib/pieces.js';
 import { formatDecimal } from '../../lib/money.js';
 import { formatNumber } from '../../lib/format.js';
+import { comma } from '../../lib/bilingual.js';
 import { useI18n } from '../../i18n/index.js';
 import { asStep } from '../charts/scale.js';
 
@@ -79,7 +80,7 @@ const written = computed(() => {
     return new Set(last < 1 ? [0] : Array.from({ length: gaps + 1 }, (_, i) => Math.round((i * last) / gaps)));
 });
 const course = computed(() => courseOf(seconds.value.map((v, i) => (v === null ? null : [posts.value[i]?.mid ?? 0, y(v)])).filter(Boolean)));
-const said = computed(() => `${props.label}: ${props.items.map((one) => `${one.name} ${full(one.value)}`).join('، ')}`);
+const said = computed(() => `${props.label}: ${props.items.map((one) => `${one.name} ${full(one.value)}`).join(comma(locale.value))}`);
 const bubble = computed(() => {
     if (at.value === null || !posts.value[at.value]) return null;
     const post = posts.value[at.value];
