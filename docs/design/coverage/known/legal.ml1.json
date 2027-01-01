@@ -437,6 +437,11 @@
       "page": "^ThresholdsScreen$",
       "what": "^غير متاح$",
       "why": "The taxable sales of a company that is not on Odoo cannot be told, and the large word in their place is Not compared, with the reason under the drawing of the limit."
+    },
+    {
+      "page": "^TaxWithholdingScreen$",
+      "what": "^\"الموقف الضريبي\" is \"الموقف الضريبي ما سجّلته الدفاتر",
+      "why": "The row Tax position in the sheet of pages over the tax held back opens the same page; whoever hears it is told after its name what that page is for, and its name is still the first thing said."
     }
   ]
 }

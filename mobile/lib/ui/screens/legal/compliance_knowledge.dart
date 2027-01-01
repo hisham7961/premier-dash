@@ -122,7 +122,6 @@ class _KnowledgePanelState extends State<KnowledgePanel> {
                       child: FindField(
                         says: _word(strings, 'ask'),
                         controller: _written,
-                        direction: _written.text.trim().isEmpty ? null : directionOf(_written.text),
                         onSubmitted: (_) => _look(),
                       ),
                     ),

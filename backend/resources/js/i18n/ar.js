@@ -964,6 +964,7 @@ export default {
             held: 'مكتوب سابقاً: {names}.',
             rest: 'يمكن إضافتها: {names}',
             typeToSearch: 'اكتب اسماً أو رمزاً',
+            nameNotKnown: 'مسجل برقم {n}، واسمه غير معروف',
             needed: 'ما زال مطلوباً: {fields}.',
             unchosen: 'اختر واحداً من القائمة أو أفرغ الخانة: {fields}.',
             chooseFile: 'اختيار ملف',

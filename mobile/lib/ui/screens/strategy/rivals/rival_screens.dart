@@ -911,7 +911,8 @@ class _Sightings extends StatelessWidget {
     final id = idOf(rival['id']);
 
     return PartsBelow(spacing: 8, [
-      ListNote(t(only == null ? 'note' : 'onlyNote')),
+      // The line that opens everything seen says its note itself.
+      if (only != null) ListNote(t('onlyNote')),
       CenterList(
         title: t(only == null ? 'title' : 'onlyTitle'),
         start: start,
