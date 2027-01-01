@@ -69,6 +69,7 @@ class PartnersScreen extends StatelessWidget {
               Act(desk.t('partners.toResearch'), kind: ActKind.main, onPressed: research),
             if (desk.mayJudge) OnTheWeb(desk.t('phone.partnersOnTheWeb')),
           ]),
+          stays: ({required isMissing}) => _search(desk, research),
           notes: (_) => [desk.t('partners.note')],
           row: (one) => PartnerRow(one, desk: desk),
           leads: (context, rows, about) => _pieces(
@@ -84,6 +85,18 @@ class PartnersScreen extends StatelessWidget {
       ];
     },
   );
+
+  /// Where others are found, for where no piece that leads says it.
+  Widget? _search(MarketDesk desk, VoidCallback? research) => research == null && !desk.mayJudge
+      ? null
+      : Tile(
+          padding: Tile.room,
+          child: PartsBelow(spacing: Space.two, [
+            if (research != null)
+              kit.EntryRow(name: desk.t('partners.toResearch'), goesOn: true, onTap: research),
+            if (desk.mayJudge) OnTheWeb(desk.t('phone.partnersOnTheWeb')),
+          ]),
+        );
 
   /// Who could take which place on the way leads, and the first that was only suggested waits beside it.
   Widget _pieces(
@@ -107,12 +120,14 @@ class PartnersScreen extends StatelessWidget {
           some,
           desk: desk,
           standing: key,
-          foot: index == groups.length - 1 && desk.mayJudge
+          foot: index == groups.length - 1 && desk.mayJudge && meant.isNotEmpty
               ? OnTheWeb(desk.t('phone.partnersOnTheWeb'))
               : null,
         ),
     ];
-    if (meant.isEmpty) return PartsBelow(spacing: Space.two, list);
+    if (meant.isEmpty) {
+      return PartsBelow(spacing: Space.two, [...list, ?_search(desk, research)]);
+    }
 
     return leading(
       context,

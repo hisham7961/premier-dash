@@ -336,7 +336,9 @@ class SiteSpeed extends StatelessWidget {
       waitOf(context, speed['middle_ms']),
       waitOf(context, speed['slowest_ms']),
     );
-    if (middle == null) return Tile(title: t('speed'), child: SaidLines(speed['said']));
+    if (middle == null) {
+      return Tile(title: t('speed'), about: t('speedSubtitle'), child: SaidLines(speed['said']));
+    }
     final (half, all) = (shareOf(speed['middle_ms'])!, shareOf(speed['slowest_ms']) ?? 0);
     final most = math.max(1, math.max(half, all)).toDouble();
     Widget took(String name, String figure, num ms, HueStep hue) => EntryRow(
