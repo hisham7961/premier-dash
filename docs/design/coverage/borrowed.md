@@ -4,10 +4,10 @@ Written by `node docs/design/coverage.mjs`. The look the owner settled (`SYSTEM.
 
 | What | Places in the source | Lines of the register that have it | Of these, built of the new parts already |
 |---|--:|--:|--:|
-| Ruled paper (`paper`) | 164 | 978 | 802 |
-| A flow in bands (`flow`) | 65 | 2382 | 1789 |
+| Ruled paper (`paper`) | 164 | 979 | 803 |
+| A flow in bands (`flow`) | 65 | 2382 | 1790 |
 | A heading that states the finding (`finding`) | 89 | 151 | 118 |
-| Any of the three | 318 | 2457 of 3949 | 1823 |
+| Any of the three | 318 | 2457 of 3949 | 1824 |
 
 ## Where mending reaches furthest
 
@@ -16,7 +16,7 @@ A place in a shared part goes from every surface at once.
 - flow, `kit/draw/drawing.dart:528`: a shape with edges that curve (1309 lines)
 - flow, `kit/draw/drawing.dart:529`: a shape with edges that curve (1309 lines)
 - flow, `components/ui/FirstShape.vue:43`: a shape with edges that curve (1050 lines)
-- paper, `kit/rows.dart:177`: a line between one row and the next (443 lines)
+- paper, `kit/rows.dart:177`: a line between one row and the next (444 lines)
 - paper, `components/charts/ChartFrame.vue:152`: .drawn__table :is(th, td) has a line of its own (161 lines)
 - paper, `components/layout/LeadArea.vue:150`: .is-gripping.gripping--bay:not(.area--across) .area__facts > div + div has a line of its own (110 lines)
 - paper, `components/layout/NeedsYou.vue:116`: .needs__others li + li has a line of its own (98 lines)
@@ -996,13 +996,14 @@ Built of the new parts, and not finished:
 - `phonepart:EarlierRegistration`: flow ×2; first kit/draw/drawing.dart:528
 - `phonepart:WorkingAnswer`: flow ×2; first kit/draw/drawing.dart:528
 - `phonepart:RulesBehind`: paper ×1, flow ×2; first kit/rows.dart:177
+- `phonepart:WaitingChanges`: paper ×1, flow ×2; first kit/rows.dart:177
 - `phonepart:WorkOn`: flow ×2; first kit/draw/drawing.dart:528
 - `phonepart:WorkHeld`: flow ×2; first kit/draw/drawing.dart:528
 - `phonepart:WorkCame`: flow ×2; first kit/draw/drawing.dart:528
 - `phonepart:WorkRow`: flow ×2; first kit/draw/drawing.dart:528
 - `phonepart:WorkTurn`: flow ×2; first kit/draw/drawing.dart:528
 
-And 100 that wait for their redesign.
+And 99 that wait for their redesign.
 
 ## Strategy (421 of 468 lines)
 
