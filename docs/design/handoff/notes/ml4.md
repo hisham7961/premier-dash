@@ -198,3 +198,8 @@ The proof 53004202477 had not answered.
 - No page changed. The English twins stand in the reasons of their Arabic lines; what was new in large letters and on the tablet was a day without its year.
 - Forms the walk no longer came to were opened by hand: Assign records (EngagementScreen), Record what was found (ExpansionStudyScreen, with the official texts and the assumptions), Move it on and Open a recall (ProductReportScreen).
 - `PUT research/formation_cost` is sent from the study: two tests of `legal_expansion_test.dart` press the form to Save and hold every field, and a walk of this page alone (`both.sh`, 1 January) sent it in both releases with the same body. `PATCH product-adverse-events` with Assessed and its conclusion has a test of its own now.
+
+**Judged again (1 January 2027, 01:00 UTC).** The seventeen pages that had gone back stand; every reason written since 23:00 was held against the page beside the release before.
+- Put back: an engagement that is over says that nobody wrote a note; its reason is gone from `known/`.
+- `Hold.day` lays a moment on its day by the clock of the business (00:14 in Kuwait was drawn and headed as the evening before). Whoever cuts a day out of a moment with `substring(0, 10)` has the same fault.
+- In the portal what waits stands by its day (`_byDay` in `portal_lists.dart`).

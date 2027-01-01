@@ -74,10 +74,7 @@ StateChip answerChip(Strings strings, String state) => StateChip(
 /// Whether everything is there, up to when, and what is not. Behind it every source, what the answer does not know,
 /// whose it leaves out and how it was worked out.
 class CoverageLine extends StatelessWidget {
-  const CoverageLine(this.told, {super.key, this.isAsked = true});
-
-  /// Off where no piece over it says what the page answers.
-  final bool isAsked;
+  const CoverageLine(this.told, {super.key});
 
   final ViewAnswer told;
 
@@ -99,8 +96,6 @@ class CoverageLine extends StatelessWidget {
         groundSay(strings, 'asOf', {'at': isolated(formats.dateTime(at))}),
       if (weak > 0) strings.plural('enterprise.ground.toKnow', weak),
     ];
-    // What the page answers stands with its name in the line that opens, or where nothing else would stand there.
-    final isAbout = !isAsked || restsOn.isEmpty;
     Widget head(String key) => Padding(
       padding: const EdgeInsets.fromLTRB(16, 14, 16, 4),
       child: Semantics(
@@ -126,7 +121,8 @@ class CoverageLine extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             spacing: 4,
             children: [
-              if (isAbout && about != null) ProseText(about, style: small),
+              // What the page answers is in sight, and waits behind no press.
+              if (about != null) ProseText(about, style: small),
               if (restsOn.isNotEmpty)
                 Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -147,7 +143,6 @@ class CoverageLine extends StatelessWidget {
           ),
         ),
         children: [
-          if (!isAbout && about != null) line(about),
           // A figure without its days and its tax is not a figure.
           line(
             [

@@ -140,7 +140,7 @@ class ViewPage extends StatelessWidget {
             OldNote(reply.envelope),
             ?says,
             if (opening != null) ViewOpening(opening),
-            CoverageLine(told, isAsked: opening != null),
+            CoverageLine(told),
             if (opening != null && OtherFigures.isFor(opening)) OtherFigures(opening),
           ],
         ),
