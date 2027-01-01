@@ -201,6 +201,96 @@ void main() {
       expect(says('Received, not yet billed'), findsOneWidget);
       expect(says('0 purchase orders'), findsOneWidget);
     });
+
+    Future<void> one(WidgetTester tester, Map<String, Object?> told) => open(
+      tester,
+      {
+        '/suppliers/7': (_) => {
+          'data': {
+            'id': '7',
+            'name': 'Supplier 7',
+            'lifetime': {'orders': 1, 'committed': _ok('50')},
+            'window': {'committed': _ok('50'), 'billed': _ok('0'), 'paid': _ok('0')},
+            'open_payable': _ok('80'),
+            ...told,
+          },
+        },
+      },
+      () => SupplierDetailScreen(auth: auth, filters: filters, id: '7', title: 'Supplier 7'),
+      may: ['purchases.view', 'finance.view_payables'],
+    );
+
+    testWidgets('an open bill names the day it was billed and the day it is due', (tester) async {
+      await one(tester, {
+        'recent_bills': [
+          {
+            'id': 4,
+            'number': 'BILL/4',
+            'amount_total': '80',
+            'amount_residual': '80',
+            'currency': 'KWD',
+            'invoice_date': '2026-03-04',
+            'due_date': '2026-04-15',
+          },
+        ],
+      });
+      await tester.tap(find.text('Bills'));
+      await tester.pump(const Duration(milliseconds: 400));
+
+      expect(says('4 Mar'), findsOneWidget);
+      expect(says('late since'), findsOneWidget);
+      expect(says('15 Apr'), findsOneWidget);
+    });
+
+    testWidgets(
+      'an age of what is owed, and what is still to be billed, say why they are not known',
+      (tester) async {
+        await one(tester, {
+          'aging': {
+            'current': _ok('50'),
+            'overdue_1_30': {
+              'state': 'unavailable',
+              'reason': 'missing_exchange_rate',
+              'detail': 'No rate for the dirham in March.',
+            },
+          },
+          'open_commitments': {
+            'orders_awaiting_receipt': 0,
+            'awaiting_receipt': _ok('0'),
+            'orders_awaiting_bill': 2,
+            'awaiting_bill': {
+              'state': 'unavailable',
+              'reason': 'missing_exchange_rate',
+              'detail': 'No rate for the dirham in May.',
+            },
+          },
+        });
+
+        expect(says('No rate for the dirham in March.'), findsOneWidget);
+        expect(says('2 purchase orders. No rate for the dirham in May.'), findsOneWidget);
+      },
+    );
+
+    testWidgets('a period of which one figure is not known is not read as one without an order', (
+      tester,
+    ) async {
+      await one(tester, {
+        'window': {
+          'committed': {
+            'state': 'unavailable',
+            'reason': 'missing_exchange_rate',
+            'detail': 'No rate for the dirham in May.',
+          },
+          'billed': _ok('0'),
+          'paid': _ok('0'),
+        },
+      });
+
+      expect(says('No supplier was ordered from'), findsNothing);
+      expect(says('No rate for the dirham in May.'), findsOneWidget);
+      expect(find.text('Billed'), findsOneWidget);
+      expect(find.text('Paid'), findsOneWidget);
+    });
   });
 
   group('customers', () {
@@ -354,6 +444,86 @@ void main() {
 
       expect(says(why), findsNWidgets(2));
       expect(says(const Strings(Locale('en'))('budgets.yearActual')), findsOneWidget);
+    });
+
+    testWidgets('a plan names each figure that is an estimate, closed and open', (tester) async {
+      Map<String, Object?> estimated(String value, String basis) => {
+        ..._ok(value),
+        'state': 'estimated',
+        'basis': basis,
+      };
+      Map<String, Object?> plan(String measure, Object actual, {Object? year}) => {
+        'subject': {
+          'company_id': 1,
+          'measure': measure,
+          'measure_label': measure,
+          'period_type': 'month',
+        },
+        'periods': [
+          {
+            'period': {'type': 'month', 'start': '2026-12-01', 'end': '2026-12-31'},
+            'budget': _ok('10'),
+            'actual': actual,
+            'variance': _ok('1'),
+          },
+        ],
+        'year': ?year,
+      };
+      await open(tester, {
+        '/budgets': (_) => {
+          'data': [
+            plan(
+              'Revenue',
+              _ok('5'),
+              year: {
+                'fiscal_year': 2026,
+                'budget': notKnown,
+                'forecast': estimated('90', 'The pace so far, kept up.'),
+                'actual_to_date': estimated('40', 'Some costs are of today.'),
+              },
+            ),
+            plan('Gross profit', estimated('7', 'Some costs are of today.')),
+          ],
+          'meta': <String, Object?>{},
+        },
+      }, () => BudgetsScreen(auth: auth, filters: filters));
+
+      // The year of the first, and the row of the second while it is closed.
+      expect(says('Estimate'), findsNWidgets(2));
+      expect(says(why), findsOneWidget, reason: 'the plan of the year');
+      await tester.tap(says(const Strings(Locale('en'))('budgets.yearForecast')).last);
+      await tester.pump(const Duration(milliseconds: 400));
+      expect(says('Some costs are of today.'), findsOneWidget);
+    });
+
+    testWidgets('what was is marked where it is an estimate itself, and so is every step', (
+      tester,
+    ) async {
+      final answer = kept('what-if');
+      final data = within(answer, 'data');
+      final baseline = within(data, 'baseline');
+      for (final line in baseline.values.whereType<Map>()) {
+        line['state'] = 'ok';
+      }
+      Future<int> marks() async {
+        await open(tester, {
+          '/analytics/what-if/levers': (_) => kept('what-if-levers'),
+          '/analytics/what-if': (_) => answer,
+        }, () => WhatIfScreen(auth: auth, filters: filters));
+        await tester.tap(find.byType(Choice).first);
+        await tester.pump();
+        await tester.tap(says('Run').last);
+        for (var i = 0; i < 12; i++) {
+          await tester.pump(const Duration(milliseconds: 120));
+        }
+        return says('Estimate').evaluate().length;
+      }
+
+      final measured = await marks();
+      expect(says('Net profit, Estimate'), findsOneWidget);
+      within(baseline, 'gross_profit')['state'] = 'estimated';
+      await tester.pumpWidget(const SizedBox());
+      expect(await marks(), measured + 1);
     });
 
     testWidgets('what is worth ordering is said over a band without a row', (tester) async {
