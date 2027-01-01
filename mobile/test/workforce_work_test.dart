@@ -751,6 +751,31 @@ void main() {
     },
   );
 
+  testWidgets('my work says of every kind with nothing in it that it is empty', (tester) async {
+    final whole = mapOf(kept('people')['/workforce/mine/orders']);
+    final groups = rowsOf(mapOf(whole['data'])['groups']);
+    Json none(Json one, String what) => {...one, 'what': what, 'total': 0, 'orders': <Json>[]};
+    final screen = await open(
+      tester,
+      (auth, filters) => MineScreen(auth: auth, filters: filters),
+      answers: {
+        '/workforce/mine/orders': {
+          ...whole,
+          'data': {
+            'groups': [
+              {...groups.first, 'what': 'yours'},
+              none(groups.first, 'to_review'),
+              none(groups.first, 'declined'),
+            ],
+          },
+        },
+      },
+    );
+
+    expect(screen.says('Nothing is there to be reviewed. Nothing was declined.'), isTrue);
+    expect(screen.says('Nothing is in your hands.'), isFalse);
+  });
+
   testWidgets('work that is not of this office says that it is not here', (tester) async {
     final screen = await open(
       tester,

@@ -260,7 +260,7 @@ class _AdviceFollowedState extends State<AdviceFollowed> {
     grip: widget.grip,
     child: Builder(
       builder: (context) {
-        final head = Headline(widget.title);
+        final head = Headline(widget.title, about: _say(context, 'carriedOutHow'));
         final older = widget.rows.length - _most;
 
         return Column(

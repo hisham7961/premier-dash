@@ -4,9 +4,9 @@
         "resources/js/i18n/en.js",
         "mobile/lib/l10n/strings.dart"
     ],
-    "count": 37816,
+    "count": 37818,
     "web_count": 34295,
-    "handset_count": 24300,
+    "handset_count": 24301,
     "keys": [
         "abc.bandCount",
         "abc.basisMark",
@@ -10316,6 +10316,7 @@
         "legal.audit.law.foundNone",
         "legal.audit.law.frequency",
         "legal.audit.law.from",
+        "legal.audit.law.fromFormed",
         "legal.audit.law.fromHint",
         "legal.audit.law.goesOnAlone",
         "legal.audit.law.lead",
@@ -23007,6 +23008,7 @@
         "reconciliation.agreeIn.other",
         "reconciliation.agreeIn.zero",
         "reconciliation.agreeInOne",
+        "reconciliation.agreeInZero",
         "reconciliation.busy",
         "reconciliation.column.company",
         "reconciliation.column.compared",

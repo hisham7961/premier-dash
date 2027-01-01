@@ -10,7 +10,7 @@ import { computed } from 'vue';
 import Stretch from '../../marks/Stretch.vue';
 import UiLink from '../../OpenableName.vue';
 import { formatNumber } from '../../../lib/format.js';
-import { inOneLine } from '../../../lib/bilingual.js';
+import { amidLine, inOneLine } from '../../../lib/bilingual.js';
 import { useI18n } from '../../../i18n/index.js';
 
 const props = defineProps({ /** Experiments that were read and compared, as the server tells them. */ items: { type: Array, required: true }, lone: Boolean, /** The way to one of them. */ to: { type: Function, default: null } });
@@ -35,7 +35,7 @@ const lookOf = ({ verdict, result }) => {
 };
 const lanes = computed(() => props.items.map((one) => ({
     one, look: lookOf(one), start: `${at(one.measured.from)}%`, wide: `${at(one.measured.to) - at(one.measured.from)}%`, seen: `${at(one.measured.difference)}%`,
-    says: inOneLine([word(`verdicts.${one.verdict}`), word(`results.${one.result}`)], locale.value),
+    says: inOneLine([word(`verdicts.${one.verdict}`), amidLine(word(`results.${one.result}`))], locale.value),
 })));
 </script>
 

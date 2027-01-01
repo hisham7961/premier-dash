@@ -42,7 +42,7 @@ test('what was tried stands with how it was compared, and nothing yet says what 
      * its own state, and the lead counts the ones that ended and are waiting. A word on row after row for the
      * ordinary case hid the row that differed (SYSTEM.md: the usual state carries no word and no colour).
      */
-    for (const words of ['Boxes without a discount', 'By chance', 'More among those who saw it', 'Nobody is left out', 'Draft']) assert.ok(text.includes(words), words);
+    for (const words of ['Boxes without a discount', 'by chance, more among those who saw it', 'More among those who saw it, by chance', 'nobody is left out', 'Draft']) assert.ok(text.includes(words), words);
     assert.ok(!text.includes('Not read yet'), 'the ordinary case is not printed on a row');
     page.close();
 
@@ -107,7 +107,7 @@ test('one that was ended before its planned day says so in the list and beside i
     for (const [planned, isEarly] of [['2026-05-31', true], ['2026-05-20', false], [null, false]]) {
         const its = { ...was, planned_until: planned };
         const list = await open('/enterprise/marketing/experiments?entity=7', { [`${at}/experiments`]: { data: [its], meta: page1 } });
-        assert.equal(read(list).includes('Ended before its planned day'), isEarly, String(planned));
+        assert.equal(read(list).includes(', ended before its planned day'), isEarly, String(planned));
         list.close();
 
         const page = await open('/enterprise/marketing/experiments/5?entity=7', { [`${at}/experiments/5`]: { data: its } });
