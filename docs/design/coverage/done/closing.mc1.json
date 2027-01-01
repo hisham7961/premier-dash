@@ -108,11 +108,26 @@
       "on": "2027-01-01"
     }
   },
+  "phone:_DaysSheet": {
+    "rethought": {
+      "by": "mc1",
+      "on": "2027-01-01",
+      "question": "Over which days are these books checked?",
+      "leads": "The first and the last day, one under the other",
+      "why": "The two days stood as fields over the answer and asked again at each change; they are chosen together behind one pick and asked for once"
+    },
+    "seen": {
+      "by": "mc1",
+      "on": "2027-01-01"
+    }
+  },
   "phone:legal/_FileSheet": {
     "rethought": {
       "by": "mc1",
       "on": "2027-01-01",
-      "why": "Two menus became two switches with every choice in sight, which findings and which kind of file, over the one press that makes the file"
+      "why": "Two menus became two switches with every choice in sight, which findings and which kind of file, over the one press that makes the file",
+      "question": "Which findings do I take with me, and as what?",
+      "leads": "Which findings, as three choices beside each other"
     },
     "seen": {
       "by": "mc1",
@@ -130,11 +145,33 @@
       "on": "2027-01-01"
     }
   },
+  "phonepart:CheckSkyline": {
+    "rethought": {
+      "by": "mc1",
+      "on": "2027-01-01",
+      "why": "New: every check of a run as one column, by how grave and how much it found, hatched where it could not be made, its name and figure under the finger"
+    },
+    "seen": {
+      "by": "mc1",
+      "on": "2027-01-01"
+    }
+  },
   "phonepart:CountInWords": {
     "rethought": {
       "by": "mc1",
       "on": "2027-01-01",
       "why": "A count with its word at the size of the lead grows by a fifth at most, because the Arabic word for findings broke in its middle at one and a half times the text on 360 points."
+    },
+    "seen": {
+      "by": "mc1",
+      "on": "2027-01-01"
+    }
+  },
+  "phonepart:FoundChecks": {
+    "rethought": {
+      "by": "mc1",
+      "on": "2027-01-01",
+      "why": "New: the checks of one gravity in one piece with their counts on the scale of the page, the block of what should not wait as well"
     },
     "seen": {
       "by": "mc1",
@@ -168,6 +205,17 @@
       "by": "mc1",
       "on": "2027-01-01",
       "why": "The paragraph on how a check is made is the same every time it is read, so it lies folded under the records by its name and stood open on the bare ground before."
+    },
+    "seen": {
+      "by": "mc1",
+      "on": "2027-01-01"
+    }
+  },
+  "phonepart:OwnChecks": {
+    "rethought": {
+      "by": "mc1",
+      "on": "2027-01-01",
+      "why": "The answer stands on black with the entries it was read from, the checks grip into it, and those that wait for the same reason share one row"
     },
     "seen": {
       "by": "mc1",
