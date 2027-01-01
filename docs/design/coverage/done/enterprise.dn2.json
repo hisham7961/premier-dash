@@ -1429,22 +1429,22 @@
   },
   "web:enterprise.matches": {
     "rethought": {
-      "by": "dn2",
-      "on": "2026-12-30",
+      "by": "rn0",
+      "on": "2027-01-01",
       "question": "Which records may be one thing, and which answer is worth most?",
       "leads": "Every open question as two overlapping circles on the lane of its kind, as large as the money on it, with the first one answered on lime beside it",
-      "why": "The bare count of 21 became a drawing of the questions; the one in hand is answered beside it without opening a page; two candidates for one record stand together in the list, one shared name is written once, and what is ticked takes the lime with its acts."
+      "why": "The questions are drawn and the one in hand is answered beside them without opening a page. In the list the reason moved out from under the names into the column of what speaks against it, which stood empty on thirteen of nineteen rows: the queue is a sixth shorter and both are read side by side."
     },
     "seen": {
-      "by": "dn2",
-      "on": "2026-12-30"
+      "by": "rn0",
+      "on": "2027-01-01"
     },
     "with": {
       "dialog:MatchesPage.yesTo": {
-        "words": "Answers all that are ticked with one reason, and its title counts them",
-        "looked": "opened by test links.test.mjs, two questions ticked and sent"
+        "words": "Names every pair that is ticked under its title, and one reason answers them all",
+        "looked": "rn0 ticked two suppliers at 1440 and 390 and opened it; links.test.mjs sends it"
       },
-      "part:enterprise/links/MatchRow": "One question: names once where they agree, its circles, what stands against it, the money at the end",
+      "part:enterprise/links/MatchRow": "One question: the names on the left, why it is asked and what speaks against it together beside them, the money at the end",
       "part:enterprise/links/QuestionLanes": {
         "words": "A lane for each kind, its circles by money; a press takes one in hand or narrows the rows to a kind",
         "looked": "narrowed to orders in the picture at 1440"
@@ -1455,12 +1455,7 @@
         "what": "old clothes",
         "why": "At 390 the question in hand leads with two names, and the money on it follows under why it is asked."
       }
-    ],
-    "judged": {
-      "by": "judge-dn2",
-      "on": "2026-12-30",
-      "words": "Every question is a pair of circles as large as the money on it and the closer the surer, so where an answer is worth most is seen at once; that one is on lime with yes, no and comparing. A lane that is not chosen steps back with its name readable, and the rows stand apart by room and not by rules."
-    }
+    ]
   },
   "web:enterprise.messages": {
     "rethought": {
@@ -1720,30 +1715,25 @@
   },
   "web:enterprise.tolerances": {
     "rethought": {
-      "by": "dn2",
-      "on": "2026-12-30",
+      "by": "rn0",
+      "on": "2027-01-01",
       "question": "How much may pass without anybody deciding?",
       "leads": "The amount that may pass, over eight gates on one measure, each open as far as was approved",
-      "why": "Nine alike rows repeated Not set. Eight became gates that are compared by eye, what one person decides alone became a piece of its own, and a request that waits is answered beside them on lime."
+      "why": "Nine alike rows that said Not set became eight gates compared by eye, and what one person decides alone a piece of its own. A request this reader may answer stands before the gates on a phone, not after them."
     },
     "seen": {
-      "by": "dn2",
-      "on": "2026-12-30"
+      "by": "rn0",
+      "on": "2027-01-01"
     },
     "with": {
       "part:enterprise/ties/AloneOrTwo": {
-        "words": "It is another kind of rule than the eight, so it left their row; one circle or two say how many people it takes",
-        "looked": "dn2 opened /enterprise/cases/tolerances with nothing set and with an amount approved"
+        "words": "Two people overlap where both must agree, and the second is a dashed ring where one may decide alone; its act stands at the foot",
+        "looked": "rn0 opened it with nothing set, with 25 KWD approved and beside a request that waits"
       },
       "part:marks/Gates": {
         "words": "A gate stands open as far as its amount reaches on the measure of its currency, and lies along the line at 390",
         "looked": "dn2 pressed a gate on the page of tolerances at 1440 and 390; the one that is chosen has its words and its act under the drawing"
       }
-    },
-    "judged": {
-      "by": "judge-dn2",
-      "on": "2026-12-30",
-      "words": "Eight gates, shut to the smallest coin until somebody approves an amount; with three approved the open ones and the hatched proposal are compared by eye, each currency on its own measure. One full and one dashed circle say how many people it takes, now as large as their piece."
     }
   }
 }
