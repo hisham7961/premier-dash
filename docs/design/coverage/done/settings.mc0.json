@@ -4,8 +4,8 @@
       "by": "mc0",
       "on": "2027-01-01",
       "question": "Does everything arrive on time from this account, and what stops the rest?",
-      "leads": "How many data sets are up to date, with one lamp for each of them, the time of the last success and the press that fetches what changed; the state of the account grips into it",
-      "why": "Thirty-two rows that each said behind and the same minute became one line for each state with its number, opened for the names. The count was nowhere and leads now. The seven numbers of the invoice lines and the last run are rows that say how they stand and open there; a run under way and what fails stand before the list."
+      "leads": "How many data sets are up to date, with one lamp for each, amber for one that is late; the time of the last success, and the press that fetches what changed",
+      "why": "Thirty-two rows that each said behind and the same minute became one line for each state with its number, opened for the names. The count was nowhere and leads now; a late one is an amber lamp, as its row is. The seven numbers of the invoice lines and the last run are rows that open."
     },
     "seen": {
       "by": "mc0",
@@ -14,7 +14,13 @@
     "with": {
       "phonetabs:AccountSyncScreen.build": "The choice of the account stays over the black piece, since the whole page is about the one chosen",
       "phonepart:AccountHealthNote": "Stands on the block of the account, and leaves out the sentence the block leads with",
-      "phonepart:InvoiceLines": "One row that says settled or not; its sentence and its numbers two by two open under it, and it opens itself where somebody has to read the lines again"
+      "phonepart:InvoiceLines": "One row that says settled or not; its sentence and its numbers two by two open under it, and it opens itself where somebody has to read the lines again",
+      "phonepart:AccountChoice": "One box over the page names the account all of it speaks of; its sheet holds the other one"
+    },
+    "judged": {
+      "by": "judge-mc0",
+      "on": "2027-01-01",
+      "words": "Nought of 32 up to date, and one row of 32 in place of the long list that said the same minute each time. Mended: the lamps of what is late were teal, the hue of order, and are amber. The account that never read has a quiet button and sends to its setup."
     }
   },
   "phone:AlertRulesScreen": {
@@ -38,6 +44,11 @@
         "words": "Five matters that open to their switches, in place of one long card",
         "looked": "sales, money and stock was opened in both languages"
       }
+    },
+    "judged": {
+      "by": "judge-mc0",
+      "on": "2027-01-01",
+      "words": "One whole line into the app and three broken ones to phone, mail and WhatsApp: which way an alert comes is seen without a word. 49 switches lie in five matters with a bead each, and the seven nobody can switch off say why. English at 360 with large letters breaks no word."
     }
   },
   "phone:ComparisonScreen": {
@@ -61,6 +72,11 @@
         "words": "The black piece of the page: what is known in words or as a count, over Odoo and Premier running into one ring; the choice of account and company stands over it as one line of picks.",
         "looked": "mc0 drew it never compared and with differences; that both agree was not drawn"
       }
+    },
+    "judged": {
+      "by": "judge-mc0",
+      "on": "2027-01-01",
+      "words": "Two streams run into one ring: hatched while nothing was ever compared, coral and unequal with three of 212 apart. The figure that differs stands open with what each side said. Running asks by the account's name and says that it only reads. The largest difference across currencies is put to the lead."
     }
   },
   "phone:DataQualityScreen": {
@@ -84,6 +100,11 @@
         "words": "The four states of the findings stand beside each other as heaps of beads in the colour of their grade, rings where nothing could be known; pressing one reads it below, and the sheet of filters went for it",
         "looked": "drawn on the page, and the unknown ones pressed in both languages"
       }
+    },
+    "judged": {
+      "by": "judge-mc0",
+      "on": "2027-01-01",
+      "words": "40 conditions over the figures they spoil, a stone for each cause, coral for the grave ones; the gravest stands whole with what to do. Four heaps of beads choose what is listed, and 32 late data sets are one row. Checks that reached no verdict are said as unknown. Large letters put the heaps two by two."
     }
   },
   "phone:ErrorsScreen": {
@@ -102,6 +123,11 @@
       "phonesheet:errors.moves.ignored": "A sheet from below in place of a dialog: it names the fault, and its press waits for a reason",
       "phoneform:errors_screen": "One reason of up to two thousand letters, what is left of them counted near the end",
       "phonepart:LegalWorkHealth": "Left as it was, at the end of the page and beside the faults on a tablet"
+    },
+    "judged": {
+      "by": "judge-mc0",
+      "on": "2027-01-01",
+      "words": "The open fault hangs on its days and opens with its place in the code and three answers; setting it aside waits for a reason. Mended: eleven counts of the legal work repeated limit and reader in each row and their last press ran out of the panel; they are rows now that open for both."
     }
   },
   "phone:FilesSetAsideScreen": {
@@ -123,6 +149,11 @@
         "words": "Beads of files through a ring: teal beyond it where it answers, none where it is silent, a broken ring where there is none",
         "looked": "drawn with the scanner off and, from an answer by hand, answering; silent was only written"
       }
+    },
+    "judged": {
+      "by": "judge-mc0",
+      "on": "2027-01-01",
+      "words": "No scanner is connected, and the dots run through a broken ring with one fallen out. The file that waits is on lime with where it came from and both answers; destroying it asks in red, with its fingerprint and a reason of five letters. Before it was a row with three dots."
     }
   },
   "phone:OdooAccountsScreen": {
@@ -154,6 +185,11 @@
         "words": "The way into the private network is a row; it stands open by itself where it can be closed or could not be read, and the question before closing names the account",
         "looked": "the open way, the question and both answers are pressed in private_odoo_test"
       }
+    },
+    "judged": {
+      "by": "judge-mc0",
+      "on": "2027-01-01",
+      "words": "Two streams run from the house to its accounts and the ends are pressed. The unchecked one is amber, the blocked Warehouse coral with its next step first. Before's column of framed cards is seven rows that say where they stand; the key without a recorded end says so in its row."
     }
   },
   "phone:PersonPermissionsScreen": {
@@ -177,6 +213,11 @@
         "words": "A lamp for each permission of an area, the lit ones first",
         "looked": "mc0 saw it on the black piece in both languages, for an accountant and the owner"
       }
+    },
+    "judged": {
+      "by": "judge-mc0",
+      "on": "2027-01-01",
+      "words": "5 of 153 in large, lit in the two areas where they lie, and the five decisions by name gripping in, each opening its sheet with what it allows and when it counts. Sixteen areas follow as rows with their share. Held at 360 with large letters and at 1024 beside the settings."
     }
   },
   "phone:RecoveriesScreen": {
@@ -195,6 +236,11 @@
       "phonesheet:RecoveriesScreen._open": "Whose account, how they were checked and why; the password is folded with its usual answer, and that everybody is signed out stands beside the press",
       "phonesheet:recovery.terms.change": "Two numbers of minutes, each with the least it may be, opened from the piece that says them",
       "phonetabs:RecoveriesScreen.build": "No parts: one list, beside whoever leads on a tablet"
+    },
+    "judged": {
+      "by": "judge-mc0",
+      "on": "2027-01-01",
+      "words": "Who is locked out leads by name over the hours that are left, and what this reader has to do first grips in on lime. The two waits are two lines with their figures. The corner opens the same person's page. Arabic on light, English on dark, Arabic at 360 with large letters."
     }
   },
   "phone:RecoveryScreen": {
@@ -208,6 +254,11 @@
     "seen": {
       "by": "mc0",
       "on": "2027-01-01"
+    },
+    "judged": {
+      "by": "judge-mc0",
+      "on": "2027-01-01",
+      "words": "How they were checked, what was checked and why stand directly over agree, do not agree and withdraw, where before the answers hung at the foot. Agreeing asks for password and code. The call to be made is amber by itself. On a tablet what happened so far lies under it."
     }
   },
   "phone:SetPasswordScreen": {
@@ -221,6 +272,11 @@
     "seen": {
       "by": "mc0",
       "on": "2027-01-01"
+    },
+    "judged": {
+      "by": "judge-mc0",
+      "on": "2027-01-01",
+      "words": "One empty field for each sign that is still missing under the name of the person, and that every open session ends said before the press. The button is white and not lime while nothing is written. Arabic on dark."
     }
   },
   "phone:SettingsScreen": {
@@ -248,6 +304,11 @@
         "words": "Three stamps of the home of the app in light, dark and split between both, the chosen one in a thick edge",
         "looked": "mc0, in both grounds"
       }
+    },
+    "judged": {
+      "by": "judge-mc0",
+      "on": "2027-01-01",
+      "words": "The ring of the password is whole and the two others are broken, so one sees at once what is missing, and lime offers that step. Three themes as small pages beside before's box. Arabic, English, both grounds, 360 with large letters, 1024; an analyst sees no administration. Signing out everywhere asks by the account's name."
     }
   },
   "phone:UserFormScreen": {
@@ -261,6 +322,11 @@
     "seen": {
       "by": "mc0",
       "on": "2027-01-01"
+    },
+    "judged": {
+      "by": "judge-mc0",
+      "on": "2027-01-01",
+      "words": "The black pass is the account as it will be handed over, with an empty place for what is missing, and fills as one writes; the button waits. Edit drawn in English on dark with two of three companies lit. That a new account begins as owner is as it was before, and is put to the lead."
     }
   },
   "phone:UsersScreen": {
@@ -280,6 +346,11 @@
         "words": "The password of an account that was opened again, said once, left by its button alone",
         "looked": "mc0, read in the code and held by account_people_test; not drawn"
       }
+    },
+    "judged": {
+      "by": "judge-mc0",
+      "on": "2027-01-01",
+      "words": "43 may come in and a line of beads for each company shows whose figures they read. Opened, a row holds the sign-in name and four acts. Mended: the number stood twice, switching off ran at one touch and asks now by name, a refusal had the tick of a success. Drawn at 390, 360 large and 1024."
     }
   },
   "phone:_BrandSheet": {
@@ -293,6 +364,11 @@
     "seen": {
       "by": "mc0",
       "on": "2027-01-01"
+    },
+    "judged": {
+      "by": "judge-mc0",
+      "on": "2027-01-01",
+      "words": "The row of the new brand stands over the boxes and takes the name and the colour as they are written; order is folded at last. What comes after saving, a rule, is said over the button. Arabic on light."
     }
   },
   "phone:_RuleSheet": {
@@ -306,6 +382,11 @@
     "seen": {
       "by": "mc0",
       "on": "2027-01-01"
+    },
+    "judged": {
+      "by": "judge-mc0",
+      "on": "2027-01-01",
+      "words": "Three ways to recognise a product, each with a line of what it takes in, and the field is named for the chosen one. That it works from the next synchronisation on, and for which brand, stands over save. English on dark."
     }
   },
   "phone:screens/BrandsScreen": {
@@ -319,6 +400,11 @@
     "seen": {
       "by": "mc0",
       "on": "2027-01-01"
+    },
+    "judged": {
+      "by": "judge-mc0",
+      "on": "2027-01-01",
+      "words": "187 products without a brand as open amber rings before the brands in their own colours, each dot ten. With nothing yet, 91 rings and the one act on lime. A brand opens to its rules with a cross each and four acts. Drawn with the answers of the gallery, for the invented house has no brand."
     }
   },
   "phoneform:brands_screen": {
@@ -332,6 +418,11 @@
     "seen": {
       "by": "mc0",
       "on": "2027-01-01"
+    },
+    "judged": {
+      "by": "judge-mc0",
+      "on": "2027-01-01",
+      "words": "Name, name in Arabic, nine colours and none, then the order with its usual value, at the end. Each box has its word over it and nothing is asked twice."
     }
   },
   "phoneform:user_form_screen": {
@@ -345,6 +436,11 @@
     "seen": {
       "by": "mc0",
       "on": "2027-01-01"
+    },
+    "judged": {
+      "by": "judge-mc0",
+      "on": "2027-01-01",
+      "words": "Who, which companies, by what they come in, the password last with why it is seen while it is written. At 360 with large letters long company names take a second line and the ring stays beside them."
     }
   },
   "phonepart:Lamps": {
@@ -356,6 +452,11 @@
     "seen": {
       "by": "mc0",
       "on": "2027-01-01"
+    },
+    "judged": {
+      "by": "judge-mc0",
+      "on": "2027-01-01",
+      "words": "Lit, half, refused and out are told by height as well as by colour. A half one may now carry a hue of its own, so that late is amber. On permissions, alerts and the data sets."
     }
   },
   "phonepart:PlaceKey": {
@@ -367,6 +468,11 @@
     "seen": {
       "by": "mc0",
       "on": "2027-01-01"
+    },
+    "judged": {
+      "by": "judge-mc0",
+      "on": "2027-01-01",
+      "words": "The place the reader is at lies on lime, the others are sign and name alone. Seen in the rail of the tablet at 1024 in both languages, with the bead on more."
     }
   },
   "phonepart:RecoveryHours": {
@@ -378,6 +484,11 @@
     "seen": {
       "by": "mc0",
       "on": "2027-01-01"
+    },
+    "judged": {
+      "by": "judge-mc0",
+      "on": "2027-01-01",
+      "words": "Opening at one end, a notch where the link begins, a bead for now and hatching for what is left. The same strip on the list and on the person's page, read with its three days beneath."
     }
   },
   "phonepart:WhoseMark": {
@@ -389,6 +500,11 @@
     "seen": {
       "by": "mc0",
       "on": "2027-01-01"
+    },
+    "judged": {
+      "by": "judge-mc0",
+      "on": "2027-01-01",
+      "words": "The letter on the colour of the company in the settings and the accounts, of the brand on its page, in Arabic the Arabic one. A brand without a colour stands in the soft amber of goods."
     }
   },
   "phonesheet:BrandsScreen._addRule": {
@@ -402,6 +518,11 @@
     "seen": {
       "by": "mc0",
       "on": "2027-01-01"
+    },
+    "judged": {
+      "by": "judge-mc0",
+      "on": "2027-01-01",
+      "words": "Opened out of Cedarline Pharmaceuticals, whose name stands under the title while the page behind is dark."
     }
   },
   "phonesheet:BrandsScreen._create": {
@@ -443,6 +564,11 @@
     "seen": {
       "by": "mc0",
       "on": "2027-01-01"
+    },
+    "judged": {
+      "by": "judge-mc0",
+      "on": "2027-01-01",
+      "words": "Opened by new brand: it rises to the field with the cursor in it, and both presses stand in reach under the colours."
     }
   },
   "phonesheet:app.cancel": {
@@ -456,6 +582,11 @@
     "seen": {
       "by": "mc0",
       "on": "2027-01-01"
+    },
+    "judged": {
+      "by": "judge-mc0",
+      "on": "2027-01-01",
+      "words": "Signing out of every device, and switching a person off: title, whose it is, what follows, the act in red ink over a quiet way back. Seen on dark for both."
     }
   },
   "phonesheet:users.roleLabel": {
@@ -469,6 +600,11 @@
     "seen": {
       "by": "mc0",
       "on": "2027-01-01"
+    },
+    "judged": {
+      "by": "judge-mc0",
+      "on": "2027-01-01",
+      "words": "Ten roles as whole rows with a ring, the one that holds on white with a tick; it closes on the choice. English on dark."
     }
   },
   "phonetabs:BrandsScreen.Scaffold": {
@@ -482,6 +618,11 @@
     "seen": {
       "by": "mc0",
       "on": "2027-01-01"
+    },
+    "judged": {
+      "by": "judge-mc0",
+      "on": "2027-01-01",
+      "words": "Empty, the act is in the lime piece; with three brands it is at the foot alone. Never both, in the two states drawn."
     }
   }
 }
