@@ -122,6 +122,9 @@ final _latin = RegExp('[A-Za-z]');
 final _endsOpen = RegExp(r'^[^A-Za-z]|[^A-Za-z0-9]$');
 final _fromTheRight = RegExp('[\u0590-\u08FF\uFB1D-\uFDFF\uFE70-\uFEFF]');
 
+/// Whether it is written from right to left: a unit in Arabic, which stands to the left of its figure.
+bool readsFromTheRight(String text) => _fromTheRight.hasMatch(text);
+
 /// What is said in lines from right to left, line by line. A line in Latin letters alone keeps at its own ends what is no letter: its full
 /// stop, a number before it. One that begins and ends with letters needs nothing for it, and stays as it was written.
 String proseFromTheRight(String text) => text
