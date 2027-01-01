@@ -150,7 +150,10 @@ class FoundRecords extends StatelessWidget {
               ].join('\n'),
               // One record that is all there is has its amount over it already.
               figure:
-                  amount == null || (isOne && '$amount' == '${Decimal.tryParse(finding['amount'])}')
+                  amount == null ||
+                      (isOne &&
+                          finding['currency'] != null &&
+                          '$amount' == '${Decimal.tryParse(finding['amount'])}')
                   ? null
                   : Digits(
                       amount,
@@ -184,7 +187,9 @@ class FoundRecords extends StatelessWidget {
       'date' => isolated(formats.date(said)),
       'month' => isolated(monthLabel(formats, said)),
       'quantity' || 'count' when amount != null => figureRun(
-        said.contains('.') ? said.replaceFirst(RegExp(r'\.?0+$'), '') : said,
+        const MoneyFormat().format(
+          Decimal.tryParse(said.contains('.') ? said.replaceFirst(RegExp(r'\.?0+$'), '') : said)!,
+        ),
       ),
       _ => isolated(said),
     };

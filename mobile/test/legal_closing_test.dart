@@ -1014,6 +1014,71 @@ void main() {
       expect(page.says('Whose turn it is'), isTrue);
     });
 
+    testWidgets('that may only be opened again says what that takes, and no turn', (tester) async {
+      final page = await _period(
+        tester,
+        wholePeriod(
+          {...november, 'status': 'approved'},
+          readiness: {'state': 'approval_recorded', 'holding_the_close': <Object>[]},
+          approval: {
+            'standing': {...approvedOff, 'second': null},
+            'chain': [approvedOff],
+          },
+          may: {'request_review': false, 'reopen': true},
+          next: null,
+        ),
+      );
+
+      expect(page.says('Whose turn it is'), isFalse, reason: '${page.lines}');
+      expect(page.says('Two approvers who did not prepare the period have to agree.'), isTrue);
+      expect(page.times('Open it again'), 1);
+    });
+
+    testWidgets('a single record keeps its amount where no sum was stated, and counts in threes', (
+      tester,
+    ) async {
+      final page = await _period(
+        tester,
+        wholePeriod(
+          november,
+          reconciliation: {
+            'findings': [
+              {
+                ...missingTax,
+                'affected': 1,
+                'amount': '1000.500',
+                'currency': null,
+                'evidence': [
+                  {
+                    'reference': 'EX/2026/001',
+                    'date': '2026-11-04',
+                    'amount': '1000.500',
+                    'currency': 'KWD',
+                    'decimals': 3,
+                    'values': [
+                      {
+                        'label': 'Entries',
+                        'label_ar': 'قيود',
+                        'value': '12500',
+                        'value_ar': '12500',
+                        'kind': 'count',
+                        'currency': null,
+                      },
+                    ],
+                  },
+                ],
+              },
+            ],
+          },
+        ),
+        part: 'Figures',
+      );
+      await page.tap('Invoices without tax');
+
+      expect(page.says('1,000.500'), isTrue, reason: '${page.lines}');
+      expect(page.says('12,500'), isTrue, reason: '${page.lines}');
+    });
+
     testWidgets('can be taken back by whoever the server says, with the reason', (tester) async {
       Object answer(List<Object> mayTakeBack) => wholePeriod(
         {...november, 'status': 'approved'},

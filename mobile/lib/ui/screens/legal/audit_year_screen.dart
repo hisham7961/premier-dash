@@ -475,6 +475,18 @@ class _OneYear extends StatelessWidget {
                   ],
                 ),
               ),
+              // What the reader's role does not open is not among them, and is said as on every other year.
+              if (rowsOf(run['withheld']) case final withheld when withheld.isNotEmpty)
+                FoldRow(
+                  name: strings.plural('legal.audit.withheld', withheld.length),
+                  within: (context) => Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      for (final check in withheld)
+                        EntryRow(name: wordsOf(strings, check, 'title') ?? ''),
+                    ],
+                  ),
+                ),
             ],
           ),
           how,

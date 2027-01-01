@@ -286,9 +286,15 @@ class _Turn extends StatelessWidget {
           children: [
             BesideGrip(
               grip,
-              child: Headline(
-                strings(holds.isEmpty ? 'legal.closing.turn.label' : 'legal.closing.holds'),
-              ),
+              // A signed period is nobody's turn: what opening it again takes stands over that act.
+              child: turn == null && holds.isEmpty
+                  ? ProseText(
+                      strings('legal.closing.signing.reopenBody'),
+                      style: context.type.bodyMedium,
+                    )
+                  : Headline(
+                      strings(holds.isEmpty ? 'legal.closing.turn.label' : 'legal.closing.holds'),
+                    ),
             ),
             if (holds.isEmpty && who != null) ProseText(who, style: context.type.titleSmall),
             if (holds.isNotEmpty) ...[
