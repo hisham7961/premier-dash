@@ -29,6 +29,7 @@ import 'package:premier_dashboard/ui/screens/reorder_screen.dart';
 import 'package:premier_dashboard/ui/screens/list_screens.dart';
 import 'package:premier_dashboard/ui/screens/logistics_screens.dart';
 import 'package:premier_dashboard/ui/screens/purchase_orders_screen.dart';
+import 'package:premier_dashboard/ui/screens/settings_screen.dart';
 import 'package:premier_dashboard/ui/screens/suppliers_screen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -380,6 +381,22 @@ void main() {
 
       expect(says(words.plural('assistant.withheld', 2)), findsOneWidget);
       expect(says(words('assistant.openerTitle')), findsOneWidget);
+    });
+  });
+
+  group('entrance', () {
+    testWidgets('the accounts that open this one are named before what is said of them', (
+      tester,
+    ) async {
+      await open(tester, {
+        '/auth/federated': (_) => {
+          'data': [
+            {'provider': 'google', 'email_at_link': 'owner@example.test'},
+          ],
+        },
+      }, () => SettingsScreen(auth: auth, settings: SettingsController()));
+
+      expect(says('Linked sign-in accounts: these can open this account'), findsOneWidget);
     });
   });
 
