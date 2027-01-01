@@ -532,6 +532,46 @@ void main() {
     expect(page.lines, isNot(contains('End')));
   });
 
+  testWidgets('where nobody has confirmed any activity, another can still be recorded', (
+    tester,
+  ) async {
+    const onlyShown = {
+      'is_set': true,
+      'only_on_the_dashboard': [
+        {'code': 'trading', 'label': 'Trading', 'label_ar': 'التجارة', 'is_listed': true},
+      ],
+    };
+    final waiting = _activity('cosmetics', {'standing': 'not_confirmed'});
+
+    for (final activities in [
+      [waiting],
+      <Json>[],
+    ]) {
+      final page = await _open(tester, _scope({'activities': activities, 'dashboard': onlyShown}));
+      expect(page.says('The dashboard is set to show Trading for this business'), isTrue);
+      expect(page.times('Record an activity'), 1);
+    }
+  });
+
+  testWidgets('a reader who cannot confirm is told why an activity is not read yet', (
+    tester,
+  ) async {
+    const told = 'A rule reads an activity once somebody has confirmed it.';
+    final waiting = _activity('cosmetics', {'standing': 'not_confirmed'});
+    final page = await _open(
+      tester,
+      _scope({
+        'activities': [waiting],
+      }),
+      permissions: const ['legal.view'],
+    );
+    expect(page.times(told), 1);
+    expect(page.lines, isNot(contains('Record an activity')));
+
+    final read = await _open(tester, _scope(), permissions: const ['legal.view']);
+    expect(read.says(told), isFalse);
+  });
+
   testWidgets('one that has ended since is said to have, and is not shown as it was', (
     tester,
   ) async {

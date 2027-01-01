@@ -59,6 +59,7 @@ final class ReportMeta
         $arabic = $locale === 'ar';
 
         return match (true) {
+            $from !== null && $from === $to => $from,
             $from !== null && $to !== null => $arabic ? "من {$from} إلى {$to}" : "{$from} to {$to}",
             $from !== null => $arabic ? "من {$from}" : "from {$from}",
             $to !== null => $arabic ? "حتى {$to}" : "up to {$to}",

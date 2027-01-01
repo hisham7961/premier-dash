@@ -92,7 +92,7 @@
     {
       "page": "^CustomersScreen$",
       "what": "^\"(Orion Wellness Hawalli|Cedarline Trading FZ-LLC)[^\"]* 0 طلب",
-      "why": "The same row opens the same customer: who has no order reads no orders, what is owed stands after it, and nothing owed is not said."
+      "why": "The same row opens the same customer: who has no order reads no orders, what is owed stands after it, and nothing owed is not said. A balance nobody can tell is said as not available."
     },
     {
       "page": "^CustomersScreen$",

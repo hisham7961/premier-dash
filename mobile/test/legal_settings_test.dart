@@ -412,6 +412,34 @@ void main() {
     },
   );
 
+  testWidgets('who may change nothing reads that nobody has set a company up', (tester) async {
+    final told = _taxOf(may: const {'registrations': false, 'settings': false});
+    final company = (told['data'] as List).single as Json;
+    final page = await openLegalScreen(
+      tester,
+      LegalModule.tax,
+      permissions: _taxReader,
+      answers: {
+        '/tax/settings': {
+          ...told,
+          'data': [
+            {
+              ...company,
+              'settings': {
+                ...company['settings'] as Json,
+                'registration_state': 'unknown',
+                'configured': false,
+              },
+            },
+          ],
+        },
+        '/tax/consistency': _agreement,
+      },
+    );
+
+    expect(page.says('Never configured'), isTrue, reason: '${page.lines}');
+  });
+
   testWidgets('a tax with no line stands first and is decided from the piece that waits', (
     tester,
   ) async {

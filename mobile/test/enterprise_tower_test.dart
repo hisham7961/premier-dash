@@ -3,6 +3,7 @@ library;
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:premier_dashboard/state/app_state.dart';
+import 'package:premier_dashboard/ui/screens/enterprise/plan/budget_screen.dart';
 import 'package:premier_dashboard/ui/screens/enterprise/tower/alert_screen.dart';
 import 'package:premier_dashboard/ui/screens/enterprise/tower/request_screen.dart';
 import 'package:premier_dashboard/ui/screens/enterprise/tower/weights_screen.dart';
@@ -305,6 +306,51 @@ void main() {
       expect(screen.says('An improvement'), waits);
       expect(screen.says('Nobody uses them'), waits);
       expect(screen.says('It no longer waits.'), !waits);
+    }
+  });
+
+  testWidgets('a request leads to the record it is about, and says one label once', (tester) async {
+    Map<String, Object?> line(String label, String text, [String? href]) => {
+      'label': {'en': label, 'ar': 'ع $label'},
+      'kind': 'text',
+      'text': {'en': text, 'ar': 'ع $text'},
+      'href': href,
+    };
+    for (final link in ['/enterprise/budgets/7?entity=1', null]) {
+      final screen = await openEnterprise(
+        tester,
+        page: (auth, filters) => RequestScreen(12, auth: auth, filters: filters),
+        center: _oneCompany,
+        answers: {
+          '/enterprise/companies/1/budgets/7': 404,
+          '/enterprise/companies/1/tower/requests/12': {
+            'data': {'id': 12},
+            'waiting': [
+              {
+                'id': 12,
+                'operation_label': {'en': 'A version of a budget', 'ar': 'نسخة من ميزانية'},
+                'status': 'pending',
+                'summary': [
+                  line('Budget for', 'Received at the bank', link),
+                  line('What is new', '2 about servers'),
+                  line('What is new', '3 about rights'),
+                ],
+                'requested_by': 'First Person',
+                'requested_at': '2026-05-10T08:00:00Z',
+                'may_decide': true,
+                'is_mine': false,
+              },
+            ],
+          },
+        },
+      );
+      expect(screen.says('Received at the bank'), isTrue);
+      expect(screen.says('Open the record'), link != null);
+      expect(screen.times('What is new'), 1);
+      expect(screen.says('2 about servers, 3 about rights'), isTrue);
+      if (link == null) continue;
+      await screen.tap('Open the record');
+      expect(find.byType(BudgetScreen), findsOneWidget);
     }
   });
 }

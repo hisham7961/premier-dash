@@ -3,13 +3,14 @@ import 'dart:async';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:premier_dashboard/l10n/strings.dart';
-import 'package:premier_dashboard/ui/kit/kit.dart' show Balance, Finger;
+import 'package:premier_dashboard/ui/kit/kit.dart' show Balance, ChoiceRow, Finger, ScopePick;
 import 'package:premier_dashboard/ui/screens/strategy/markets/expansion_drawn.dart' show PartsLead;
 import 'package:premier_dashboard/ui/screens/strategy/markets/gaps_drawn.dart'
     show FirstGap, GapRow;
 import 'package:premier_dashboard/ui/screens/strategy/parts/charts.dart' show WayThreads;
 import 'package:premier_dashboard/ui/screens/strategy/parts/project.dart' show amountSaid;
 import 'package:premier_dashboard/ui/screens/strategy/strategy_modules.dart';
+import 'package:premier_dashboard/ui/widgets/primitives.dart' show isolated;
 
 import 'legal_screen.dart';
 import 'strategy_screen.dart';
@@ -1016,6 +1017,31 @@ void main() {
       expect(_sent(screen).single.body, containsPair('evidence_id', 42));
     });
 
+    testWidgets('the countries partners are narrowed to are found by a word', (tester) async {
+      final screen = await _open(tester, 'strategy.partners');
+      final worksIn = find.byWidgetPredicate((one) => one is ScopePick && one.label == 'Works in');
+      await tester.ensureVisible(worksIn);
+      await tester.tap(worksIn);
+      await screen.settle();
+      await tester.enterText(find.byType(TextField).last, 'oman');
+      await screen.settle();
+      expect(find.widgetWithText(ChoiceRow, 'Iceland'), findsNothing);
+      await tester.tap(find.widgetWithText(ChoiceRow, 'Oman'));
+      await screen.settle();
+      expect(screen.asked.last.query, containsPair('country', 'OM'));
+    });
+
+    testWidgets('a country is found in Arabic as it is typed, without its vowels', (tester) async {
+      final screen = await _open(tester, 'strategy.partners', locale: 'ar');
+      final worksIn = find.byWidgetPredicate((one) => one is ScopePick && one.label == 'تعمل في');
+      await tester.ensureVisible(worksIn);
+      await tester.tap(worksIn);
+      await screen.settle();
+      await tester.enterText(find.byType(TextField).last, 'عمان');
+      await screen.settle();
+      expect(find.widgetWithText(ChoiceRow, 'عُمان'), findsOneWidget);
+    });
+
     testWidgets('a day the sentence of a paper names is not said under it again', (tester) async {
       final papers = centerAnswer('market-papers');
       final first = (papers['data'] as List).first as Map<String, dynamic>;
@@ -1046,6 +1072,40 @@ void main() {
         isNot(contains('20 Dec 2026')),
       );
     });
+
+    testWidgets(
+      'a chosen paper keeps an address in its sentence apart, and no longer says what to look for',
+      (tester) async {
+        final papers = centerAnswer('market-papers');
+        final first = (papers['data'] as List).first as Map<String, dynamic>;
+        const said = 'Read on https://old.example.test/. The site did not answer.';
+        (first['said'] as Map<String, dynamic>).addAll({'text': said, 'text_ar': said});
+        final screen = await _open(
+          tester,
+          'strategy.partner',
+          at: const {'party': '2'},
+          answers: {
+            '$_at/market-papers': {
+              ...papers,
+              'data': [first],
+            },
+          },
+        );
+        await tester.tap(find.text('Answer').at(2));
+        await screen.settle();
+        await tester.tap(find.text('Not known').last);
+        await screen.settle();
+        await tester.tap(find.text('Yes').last);
+        await screen.settle();
+        expect(screen.says('Type a word of it'), isTrue);
+        await tester.tap(find.text('Paper it rests on').last);
+        await screen.settle();
+        await tester.tap(find.textContaining('The site did not answer.'));
+        await screen.settle();
+        expect(find.textContaining(isolated('https://old.example.test/')), findsOneWidget);
+        expect(screen.says('Type a word of it'), isFalse);
+      },
+    );
   });
 }
 

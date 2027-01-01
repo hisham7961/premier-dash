@@ -245,3 +245,8 @@ The map of the app offers somebody from outside their notices and their settings
 - Reasons: the company on the rail of a tablet, a customer in large letters, a page that opens beside its list. `calls.py`: none gone.
 - `unsaid-phone.py`: corrected here, for it was written above that five words are called again and they are not. `auth.lead` was a slogan and stands nowhere; `segments.selectHint` is said by rows that open; `exports.starting` by the message once it began; `products.trend` and `explorer.nothingYet` belong to pages of other pieces and are to be looked for there.
 - To see connecting: `GIVEN="$(cat /tmp/premier-v4/tmp/shots/mb0/conn.give)"` with `/enterprise/integrations/accounts/3/connect` (5, 7) and `/enterprise/integrations/catalogue/shape_shop`. Stopping a recovery: `start:signedOut ERROR=inRecovery TAP=auth.stopRecovery`. Both after `states.patch`.
+
+## Said in every state
+- `mobile/test/told_in_every_state_test.dart` holds what a page has to say where a list is empty, a figure is unknown or closed to the reader, an order is locked or settled. Its `open()` takes answers by path and the rights of the reader.
+- A figure that may be unknown gives its reason beside it: `whyUnknown(strings, metric)` in `record_news.dart`, as the `about` of its row. `Figure` alone says only that it is not available.
+- Nothing owed has no word in a list; what nobody can tell has one, or the two would read alike.
