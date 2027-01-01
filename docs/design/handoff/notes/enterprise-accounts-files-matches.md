@@ -9,4 +9,4 @@ Read to their end beside the release before (1 January): `enterprise.account`, `
 - Settled: a list whose narrowing does not answer keeps its page: `rowsAreOut` of `listOver` (`composables/centerList.js`) says so, the `ResourceState` of the page is given `standing` (`lib/standing.js`) and a second one stands in the place of the rows. For the first time on `matches` and `files`.
 - Settled: what a question rests on is written in its row and in hand unless a name beside it says the same (`beside` of `EvidenceLines`); `brief` stays for the page where both sides stand line by line.
 - Settled: "All sections" in a hand is the pill "Areas" at the head of the page; the reason stands in `known/enterprise.dp0.json`.
-- Open: the lines of `enterprise` that stand behind a row.
+- Settled: the lines a proof names as gone from `enterprise` and `enterprise.commerce` « after a row » are of a row the walk opened in one release alone. The same alerts (`guard.incident-8`, `legal.confirmed_obligation-12`) and the same order (`ord-3360`) opened in both say every line in both, with what an estimate rests on.
