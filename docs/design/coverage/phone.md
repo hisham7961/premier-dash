@@ -193,7 +193,7 @@ Counts of everything are in `web.md`.
 | rs··j | `phoneform:assistant_screen` | form | screens/assistant_screen.dart, on 2 pages |  |
 | ····· | `phonesheet:ConversationScreen._manage` | gone | screens/assistant_screen.dart |  |
 
-## Legal: audit and closing (23 lines, 13 surfaces within them)
+## Legal: audit and closing (23 lines, 12 surfaces within them)
 
 | | Surface | Kind | Where | States |
 |---|---|---|---|---|
@@ -216,8 +216,8 @@ Counts of everything are in `web.md`.
 | r···· | `phone:ClosingFindingScreen` | screen | screens/legal/closing_finding_screen.dart |  |
 | r···· | `phone:ClosingCleanChecksScreen` | screen | screens/legal/closing_finding_screen.dart |  |
 | r···· | `phone:ClosingPeopleScreen` | screen | screens/legal/closing_people_screen.dart | empty |
-| | `phonepart:Signers`*, `phonepart:PartsHeld`* | part | in it | |
-| ····· | `phone:ClosingPeriodScreen` | screen | screens/legal/closing_period_screen.dart | empty, refused, waiting |
+| | `phonepart:Signers`* | part | in it | |
+| r···· | `phone:ClosingPeriodScreen` | screen | screens/legal/closing_period_screen.dart | empty, refused, waiting |
 | | `phonepart:ClosingAdvice`, `phonepart:ClosingExceptions`, `phonepart:ClosingFigures`*, `phonepart:ClosingPast`*, `phonepart:ClosingPapers`*, `phonepart:ClosingSignatures`*, `phonepart:ClosingWork` | part | in it | |
 | r···· | `phone:ClosingScreen` | screen | screens/legal/closing_screen.dart | empty, refused, waiting |
 | | `phonepart:MonthsClosed`* | part | in it | |
@@ -226,7 +226,7 @@ Counts of everything are in `web.md`.
 | rs··· | `phonetabs:CorrectionSheet.ActSheet` | filter | screens/legal/audit_finding_screen.dart, on 3 pages |  |
 | rs··· | `phoneform:audit_finding_screen` | form | screens/legal/audit_finding_screen.dart, on 3 pages |  |
 
-## Legal and compliance (201 lines, 258 surfaces within them)
+## Legal and compliance (201 lines, 259 surfaces within them)
 
 | | Surface | Kind | Where | States |
 |---|---|---|---|---|
@@ -315,7 +315,7 @@ Counts of everything are in `web.md`.
 | r···j | `phone:CustomReportScreen` | screen | screens/legal/custom_report_screen.dart | empty |
 | | `phonesheet:remove` | sheet | in it | |
 | | `phonepart:ReportOnShow`*, `phonepart:ReportFile`*, `phonepart:AboutReport`* | part | in it | |
-| ····· | `phone:DataRoomScreen` | screen | screens/legal/data_room_screen.dart | empty, sending, refused, waiting |
+| r···· | `phone:DataRoomScreen` | screen | screens/legal/data_room_screen.dart | empty, sending, refused, waiting |
 | | `phoneform:data_room_screen` | form | in it | |
 | | `phonepart:LogTile` | part | in it | |
 | r···· | `phone:DataRoomsScreen` | screen | screens/legal/data_rooms_screen.dart | empty, waiting |
@@ -418,7 +418,7 @@ Counts of everything are in `web.md`.
 | r···j | `phone:OutsideScreen` | screen | screens/legal/outside_screen.dart | empty, waiting |
 | | `phonesheet:Outside._ask` | sheet | in it | |
 | | `phonepart:StagesOnWay`* | part | in it | |
-| ·s··· | `phone:_DaysSheet` | sheet | screens/legal/own_books.dart, not reached: its screen was not opened | empty, sending, refused |
+| rs··· | `phone:_DaysSheet` | sheet | screens/legal/own_books.dart, not reached: its screen was not opened | empty, sending, refused |
 | | `phonesheet:OverDays.ScopeLine` | sheet | in it | |
 | r···j | `phone:PackScreen` | screen | screens/legal/pack_screen.dart | empty |
 | | `phonepart:RulePairs`, `phonepart:VersionEffect`*, `phonepart:VersionInFull`* | part | in it | |
@@ -465,8 +465,8 @@ Counts of everything are in `web.md`.
 | | `phonepart:BringPack`* | part | in it | |
 | r···j | `phone:ScenarioCompareScreen` | screen | screens/legal/scenario_compare_screen.dart, not reached: no address and no press led to it | empty |
 | ····· | `phone:KindSheet` | sheet | screens/legal/scenario_forms.dart, not reached: its screen was not opened | empty |
-| r···j | `phone:ScenarioScreen` | screen | screens/legal/scenario_screen.dart | empty, waiting |
-| | `phonepart:RecordHead`*, `phonepart:NotKnownYet`, `phonepart:SaidOfAll`, `phonepart:ScenarioLead`*, `phonepart:WhatWasSupposed`*, `phonepart:DutiesAsked`, `phonepart:NoRuleSays`*, `phonepart:CostsAndDates`, `phonepart:WhatCouldGoWrong`, `phonepart:IfDifferent`, `phonepart:Reliefs`, `phonepart:Findings`* | part | in it | |
+| ····j | `phone:ScenarioScreen` | screen | screens/legal/scenario_screen.dart | empty, waiting |
+| | `phonepart:RecordHead`*, `phonepart:NotKnownYet`, `phonepart:SaidOfAll`, `phonepart:ScenarioLead`*, `phonepart:WhatWasSupposed`*, `phonepart:DutiesAsked`, `phonepart:NoRuleSays`*, `phonepart:CostsAndDates`, `phonepart:WhatCouldGoWrong`, `phonepart:IfDifferent`, `phonepart:Reliefs`, `phonepart:Findings`*, `phonepart:FigureStrip` | part | in it | |
 | r···j | `phone:SimulatorScreen` | screen | screens/legal/simulator_screen.dart | empty, refused, waiting |
 | | `phonesheet:finance.view`, `phonesheet:legal.scenario.side.title` | sheet | in it | |
 | | `phonepart:Roads`* | part | in it | |

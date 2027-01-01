@@ -269,7 +269,11 @@ class MatchTile extends StatelessWidget {
     required this.reader,
     this.isOpened = true,
     this.isAsked = false,
+    this.isInPanel = false,
   });
+
+  /// It lies in a piece that has an edge of its own already.
+  final bool isInPanel;
 
   /// It is the question its page asks, and the likely answer is pressed first.
   final bool isAsked;
@@ -324,7 +328,7 @@ class MatchTile extends StatelessWidget {
     final first = acts.where((act) => waits && act.$1 == verdict).firstOrNull;
 
     return RowTile(
-      isAtEdge: isAsked,
+      isAtEdge: isAsked || isInPanel,
       title: t('pair', {
         'ours': isolated('${one['offer_name'] ?? ''}'),
         'theirs': isolated('${item['name'] ?? ''}'),
