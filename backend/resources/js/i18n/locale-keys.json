@@ -4,9 +4,9 @@
         "resources/js/i18n/en.js",
         "mobile/lib/l10n/strings.dart"
     ],
-    "count": 37742,
+    "count": 37743,
     "web_count": 34288,
-    "handset_count": 24210,
+    "handset_count": 24213,
     "keys": [
         "abc.bandCount",
         "abc.basisMark",
@@ -30657,6 +30657,7 @@
         "strategy.presence.phone.ofNobody",
         "strategy.presence.phone.openChannel",
         "strategy.presence.phone.openFinding",
+        "strategy.presence.phone.openMention",
         "strategy.presence.phone.pages",
         "strategy.presence.phone.publishes",
         "strategy.presence.phone.rivals",
