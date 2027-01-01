@@ -56,7 +56,10 @@ const look = computed(() => (first.value === null ? { hue: 'teal' } : first.valu
       <p v-if="first.note" class="next__note">{{ isolateFigures(first.note) }}</p>
       <div v-if="first.act" class="next__acts"><UiButton :variant="(first.isYours ?? true) ? 'primary' : 'secondary'" :aria-label="first.act.title ?? null" @click="first.act.run">{{ first.act.label }}</UiButton></div>
       <ul v-if="matters.length > 1" class="next__others">
-        <li v-for="one in matters.slice(1)" :key="one.key"><component :is="one.act ? 'button' : 'span'" :type="one.act ? 'button' : null" class="next__other" @click="one.act?.run()"><b v-if="one.n" class="num">{{ one.n }}</b><span>{{ isolateFigures(one.says) }}</span></component></li>
+        <li v-for="one in matters.slice(1)" :key="one.key">
+          <button v-if="one.act" type="button" class="next__other" @click="one.act.run()"><b v-if="one.n" class="num">{{ one.n }}</b><span>{{ isolateFigures(one.says) }}</span></button>
+          <span v-else class="next__other"><b v-if="one.n" class="num">{{ one.n }}</b><span>{{ isolateFigures(one.says) }}</span></span>
+        </li>
       </ul>
     </template>
     <ul v-else class="next__others next__others--lasts">
