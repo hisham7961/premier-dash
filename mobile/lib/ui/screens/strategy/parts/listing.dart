@@ -18,7 +18,7 @@ import '../../../../models/papers.dart';
 import '../../../../theme/app_theme.dart' show LookOf;
 import '../../../../theme/tokens.dart' show Space;
 import '../../../kit/mark.dart' show News;
-import '../../../kit/tile.dart' show Rank, Tile;
+import '../../../kit/tile.dart' show Headline, Rank, Tile;
 import '../../../kit/page/frame.dart' show Section;
 import '../../../kit/page/lead.dart' show LeadShape;
 import '../../../kit/page/register.dart' show FindPick, RegisterLine;
@@ -375,11 +375,34 @@ class _CenterListState extends State<CenterList> {
     act: widget.act,
   );
 
+  /// Whether its name, its line and its rows are one panel. A register whose rows are drawn by the page itself stands over
+  /// panels of the page's own.
+  bool get _isOnePiece => widget.leads == null && widget.together == null && widget.head == null;
+
+  /// The head of that panel.
+  Widget _headOf(BuildContext context, Widget line) => Padding(
+    padding: const EdgeInsets.fromLTRB(18, 18, 18, 0),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: Space.three,
+      children: [
+        if (widget.title.isNotEmpty) Headline(widget.title, style: context.type.titleMedium),
+        line,
+      ],
+    ),
+  );
+
+  /// That panel before its rows are there: what comes in their place stands under what narrows it.
+  Widget _without(List<Widget> rows) => RowGround([
+    Builder(builder: (context) => _headOf(context, _line(context, const [], 0, const []))),
+    ...rows,
+  ]);
+
   @override
   Widget build(BuildContext context) => Section(
     widget.title,
     // A register that is the whole of its page does not say the page's name a second time over its rows.
-    isNamed: widget.title.isNotEmpty && !(widget.isLed && _isNothing),
+    isNamed: widget.title.isNotEmpty && !_isOnePiece && !(widget.isLed && _isNothing),
     AsyncSection<Json>(
       // Named by what is asked for: an answer to another question is never drawn under this one.
       key: ValueKey('$_filters'),
@@ -387,27 +410,46 @@ class _CenterListState extends State<CenterList> {
       rows: 4,
       // In the shape of what is coming, under the line that is already there: a register being read is
       // still a register whose reader can widen it.
-      shape: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: widget.leads == null ? 0 : Space.two,
-        children: [
-          if (widget.leads != null) const LeadShape(),
-          _line(context, const [], 0, const []),
-          Shape.rows(6),
-        ],
-      ),
+      shape: _isOnePiece
+          ? _without([Shape.rows(6)])
+          : Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: widget.leads == null ? 0 : Space.two,
+              children: [
+                if (widget.leads != null) const LeadShape(),
+                _line(context, const [], 0, const []),
+                Shape.rows(6),
+              ],
+            ),
       over: _filters.isEmpty && widget.scope.isEmpty
           ? null
-          : (context) => _line(context, const [], 0, const []),
+          : (context) => _isOnePiece
+                ? Padding(
+                    padding: const EdgeInsets.only(bottom: Space.two),
+                    child: _without(const [SizedBox(height: Space.two)]),
+                  )
+                : _line(context, const [], 0, const []),
+      // The name stands in the piece, and where there is none, in what is said of it.
+      called: _isOnePiece && widget.title.isNotEmpty && _filters.isEmpty && widget.scope.isEmpty
+          ? widget.title
+          : null,
       builder: (context, answer) => PagedRows(
         first: answer,
         page: (page) => widget.ask(_filters, page),
         row: widget.row,
-        line: (rows) =>
-            _isUnwritten(answer) ||
-                (widget.leads != null && (rows.isNotEmpty || widget.leadsOverNone))
-            ? const SizedBox.shrink()
-            : _line(context, rows, _totalOf(answer, rows), _cautions(context, answer)),
+        isOnePiece: _isOnePiece && !_isUnwritten(answer),
+        line: (rows) {
+          if (_isUnwritten(answer) ||
+              (widget.leads != null && (rows.isNotEmpty || widget.leadsOverNone))) {
+            return const SizedBox.shrink();
+          }
+          final line = Builder(
+            builder: (context) =>
+                _line(context, rows, _totalOf(answer, rows), _cautions(context, answer)),
+          );
+
+          return _isOnePiece ? _headOf(context, line) : line;
+        },
         head: widget.head == null ? null : (rows) => widget.head!(rows, _filters),
         together: switch (widget.leads) {
           _? => (rows) => _led(context, answer, rows),

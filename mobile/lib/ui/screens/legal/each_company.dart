@@ -92,6 +92,7 @@ class EachCompany extends StatefulWidget {
     this.drawn,
     this.isTold = false,
     this.saysNoughts = false,
+    this.isFirstUnknown = false,
     this.without,
     this.rank = Rank.lead,
     this.grip,
@@ -122,6 +123,9 @@ class EachCompany extends StatefulWidget {
 
   /// A count that is nought for every company is said in sight, once over them.
   final bool saysNoughts;
+
+  /// The first count is of what nobody can tell: rings, and no whole dots.
+  final bool isFirstUnknown;
 
   /// The name of the line of those with nothing.
   final String? without;
@@ -234,6 +238,7 @@ class _EachCompanyState extends State<EachCompany> with Acts {
   int? _first(Json company) => _count(widget.figures.first, company);
 
   HueStep _hue(Spectrum hues) => switch (widget.figures.first.tone) {
+    _ when widget.isFirstUnknown => hues.amber,
     Urgency.danger => hues.coral,
     Urgency.warning => hues.amber,
     _ => hues.sky,
@@ -297,7 +302,11 @@ class _EachCompanyState extends State<EachCompany> with Acts {
   Widget? _onScale(Json company, int scale) => switch (_first(company)) {
     null || 0 => null,
     final n when scale <= 40 => ExcludeSemantics(
-      child: CountDots([(widget.figures.first.label, n, _hue)], says: ''),
+      child: CountDots(
+        [(widget.figures.first.label, n, _hue)],
+        says: '',
+        unsure: {if (widget.isFirstUnknown) 0},
+      ),
     ),
     final n => InHue(
       _hue,

@@ -20,6 +20,7 @@ import '../said.dart';
 import '../scope.dart';
 import '../sheet.dart';
 import '../signs.dart';
+import '../tile.dart' show Ground;
 import '../touch.dart';
 
 /// The one line a register opens with: what is shown of how many, then the picks that narrow it.
@@ -96,7 +97,9 @@ class _RegisterLineState extends State<RegisterLine> {
           const SizedBox(height: Space.two)
         else
           Padding(
-            padding: EdgeInsetsDirectional.fromSTEB(6, picks.isEmpty ? 0 : Space.one, 6, Space.one),
+            // Within a piece the count begins where its name and its rows do.
+            padding: EdgeInsets.symmetric(horizontal: Ground.isUnder(context) ? 0 : 6)
+                .copyWith(top: picks.isEmpty ? 0 : Space.one, bottom: Space.one),
             child: ConstrainedBox(
               constraints: const BoxConstraints(minHeight: 32),
               child: Row(

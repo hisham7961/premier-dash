@@ -472,7 +472,7 @@ class WhatStaysOwed extends StatelessWidget {
         ], strings))
           ProseText(note.text, style: theme.textTheme.bodySmall),
         for (final row in owed) ...[
-          const Divider(height: 14),
+          const SizedBox(height: Space.three),
           AmountLine(
             said('line', {
               'tax': taxOf(row),
@@ -495,7 +495,7 @@ class WhatStaysOwed extends StatelessWidget {
         ],
       ],
       for (final row in rowsOf(book['estimates'])) ...[
-        const Divider(height: 14),
+        const SizedBox(height: Space.three),
         ProseText(taxOf(row), style: theme.textTheme.bodyMedium),
         ProseText(
           '${said(row['may_stop'] == true ? 'estimatesStop' : 'estimatesGoOn')}: '

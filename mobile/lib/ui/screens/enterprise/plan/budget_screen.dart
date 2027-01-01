@@ -103,7 +103,7 @@ class BudgetScreen extends StatelessWidget {
               )
             else
               WhatItPlans(one),
-            if (grip != null) ...[const SizedBox(height: Space.two), AboveGrip(grip)],
+            AboveGrip(grip),
           ],
         ),
       ),
@@ -293,7 +293,9 @@ class BudgetScreen extends StatelessWidget {
             ),
           ),
         FoldRow(
-          name: t(isAlone ? 'byPeriod' : 'versionsByPeriod'),
+          // What is seen to come period by period has its own line above: this one is what was planned.
+          name: t(isAlone ? 'planned' : 'versionsByPeriod'),
+          about: isAlone ? t('byPeriod') : null,
           within: (context) => Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -347,6 +349,7 @@ class BudgetScreen extends StatelessWidget {
                   'period': monthsOf(formats, one['start'], one['end']),
                 }),
                 number: true,
+                emptyMeans: planWord(strings, 'leftEmpty'),
               ),
             FormAsk.words('why', planWord(strings, 'why'), lines: 2),
           ],

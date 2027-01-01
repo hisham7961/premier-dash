@@ -23,7 +23,7 @@ import { useStrategyApi, useStrategyResource } from '../../../composables/useStr
 import { useStrategyList } from '../../../composables/useStrategyList.js';
 
 const emit = defineEmits(['changed']);
-const { t, tn, locale } = useI18n();
+const { t, locale } = useI18n();
 const know = useKnow();
 const api = useStrategyApi();
 const opened = useOpened('version');
@@ -52,7 +52,11 @@ const versions = computed(() => [...list.rows.value].reverse().map((one) => ({
     when: formatFacts([formatDateTime(one.made_at, locale.value), one.made_by?.name ? asWritten(one.made_by.name) : null], locale.value),
 })));
 const newest = computed(() => (list.meta.value?.page > 1 ? null : list.rows.value[0]?.version ?? null));
-const waits = computed(() => { const { changes = [], may_make: may = false } = draft.data.value?.data ?? {}; return may && changes.length > 0 ? changes.length : 0; });
+/** How many changes the reader sees that no version holds yet, and how many of them he may put into one. */
+const count = computed(() => draft.data.value?.data.changes?.length ?? 0);
+/** To a reader who makes no version the one in use stands beside what the next would change, and nothing is said of making it. */
+const mayMake = computed(() => Boolean(draft.data.value?.data.may_make || (draft.data.value?.data.hidden > 0 && know.may.value.profile)));
+const waits = computed(() => (draft.data.value?.data.may_make ? count.value : 0));
 </script>
 
 <template>
@@ -60,18 +64,20 @@ const waits = computed(() => { const { changes = [], may_make: may = false } = d
     <Gripping v-if="draft.data.value" form="step" :rows="[150, 120]" :wide="8">
       <template #lead="{ grips }">
         <Tile rank="lead" :title="word('next')" :wide="12" :grips="grips">
+          <p v-if="count > 0" class="count"><b class="num">{{ formatNumber(count, { locale }) }}</b><span>{{ word('notIn') }}</span></p>
           <DifferenceList :changes="draft.data.value.data.changes" :hidden="draft.data.value.data.hidden" />
-          <template #foot><p class="note">{{ word('nextNote') }}</p></template>
+          <template v-if="waits === 0 && mayMake" #foot><p class="note">{{ word('nextNote') }}</p></template>
         </Tile>
       </template>
       <template #beside="{ grips }">
-        <Tile :rank="waits > 0 ? 'signal' : null" :title="word('make')" :wide="12" :grips="grips">
-          <p class="ready"><b v-if="waits > 0">{{ isolateFigures(tn('strategy.know.standing.waits.version', waits, { n: formatNumber(waits, { locale }) })) }}</b><template v-else>{{ t('strategy.know.changes.none') }}</template></p>
+        <Tile v-if="mayMake" :rank="waits > 0 ? 'signal' : null" :title="word('make')" :wide="12" :grips="grips">
+          <p class="ready">{{ waits > 0 ? word('nextNote') : t('strategy.know.changes.none') }}</p>
           <p v-if="draft.data.value.data.hidden > 0 && know.may.value.profile" class="ready">{{ word('somebodyElse') }}</p>
-          <template v-if="draft.data.value.data.may_make" #foot><UiButton size="sm" @click="make">{{ word('make') }}</UiButton></template>
+          <template v-if="draft.data.value.data.may_make" #foot><UiButton size="sm" variant="primary" @click="make">{{ word('make') }}</UiButton></template>
         </Tile>
+        <Tile v-else :title="word('holds')" :wide="12" :grips="grips"><p v-if="newest !== null" class="holds num">{{ formatNumber(newest, { locale }) }}</p><p class="note">{{ versions.length > 0 ? isolateFigures(versions.at(-1).when) : word('none') }}</p><template v-if="count > 0" #foot><p class="note">{{ word('nextNote') }}</p></template></Tile>
       </template>
-      <Tile :title="word('holds')" :wide="12"><p v-if="newest !== null" class="holds num">{{ formatNumber(newest, { locale }) }}</p><p class="note">{{ versions.length > 0 ? isolateFigures(versions.at(-1).when) : word('none') }}</p></Tile>
+      <Tile v-if="mayMake" :title="word('holds')" :wide="12"><p v-if="newest !== null" class="holds num">{{ formatNumber(newest, { locale }) }}</p><p class="note">{{ versions.length > 0 ? isolateFigures(versions.at(-1).when) : word('none') }}</p></Tile>
     </Gripping>
   </ResourceState>
   <CenterRegion :title="word('all')" :resource="list.resource" :is-empty="(answer) => answer.data.length === 0" :empty="word('none')">
@@ -84,6 +90,7 @@ const waits = computed(() => { const { changes = [], may_make: may = false } = d
 <style scoped>
 .note { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
 .ready { margin: 0; font-size: var(--type-2); line-height: var(--leading-body); }
-.ready b { display: block; font-size: var(--type-3); font-weight: var(--weight-name); line-height: var(--leading-head); }
+.count { display: flex; align-items: baseline; gap: var(--space-2); margin: 0 0 var(--space-4); font-size: var(--type-2); line-height: var(--leading-head); }
+.count b { font-size: var(--type-6); font-weight: var(--weight-lead); line-height: var(--leading-tight); }
 .holds { margin: 0; font-size: var(--type-5); line-height: var(--leading-tight); font-weight: var(--weight-lead); }
 </style>

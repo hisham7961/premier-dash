@@ -555,20 +555,22 @@ class HiddenByOpening extends StatelessWidget {
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
 
-    // A piece of its own: no sentence lies on the bare ground between two others.
-    return Tile(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        spacing: 6,
-        children: [
-          ProseText(
-            strings.plural('legal.view.hidden', hidden, {'opens': opensWith}),
-            style: Theme.of(context).textTheme.bodyMedium,
-          ),
-          WordLink(strings('legal.view.showHidden'), onPressed: onAll),
-        ],
-      ),
+    final said = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: 6,
+      children: [
+        ProseText(
+          strings.plural('legal.view.hidden', hidden, {'opens': opensWith}),
+          style: Theme.of(context).textTheme.bodyMedium,
+        ),
+        WordLink(strings('legal.view.showHidden'), onPressed: onAll),
+      ],
     );
+
+    // A piece of its own where it stands on the page: no sentence lies on the bare ground between two others.
+    return Ground.isUnder(context)
+        ? Padding(padding: const EdgeInsets.fromLTRB(18, Space.two, 18, 18), child: said)
+        : Tile(child: said);
   }
 }
 
@@ -629,6 +631,25 @@ class RegisterTile extends StatelessWidget {
   }
 }
 
+/// The panel rows stand in that bring their own room with them: one ground, its corners kept by the first and the last.
+class RowGround extends StatelessWidget {
+  const RowGround(this.children, {super.key});
+
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) => Ground(
+    child: Container(
+      decoration: BoxDecoration(
+        color: context.shades.tile,
+        borderRadius: BorderRadius.circular(Corner.tile),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: children),
+    ),
+  );
+}
+
 /// The rows of a list, and the pages after the first on request.
 class PagedRows extends StatefulWidget {
   const PagedRows({
@@ -642,6 +663,7 @@ class PagedRows extends StatefulWidget {
     this.empty,
     this.line,
     this.frame,
+    this.isOnePiece = false,
   });
 
   /// The first page as it was answered: `data` and `meta`.
@@ -671,6 +693,10 @@ class PagedRows extends StatefulWidget {
   /// In place of [line]: the piece that holds the register, with its name, its count and what narrows it at the head and
   /// the ways on at the foot. It is given the rows that stand there now, and the list itself to put between the two.
   final Widget Function(List<Json> rows, Widget list)? frame;
+
+  /// [line] stands at the head of the panel its rows are in, and [empty] in the same panel: nothing of the register lies
+  /// on the ground of the page.
+  final bool isOnePiece;
 
   @override
   State<PagedRows> createState() => PagedRowsState();
@@ -784,27 +810,19 @@ class PagedRowsState extends State<PagedRows> with Acts {
       final list = Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          ?widget.line?.call(_rows),
-          if (widget.empty case final said? when _rows.isEmpty) said,
+          if (!widget.isOnePiece) ?widget.line?.call(_rows),
+          if (widget.empty case final said? when _rows.isEmpty && !widget.isOnePiece) said,
           if (_rows.isNotEmpty) ?widget.head?.call(_rows),
           if (drawn != null)
             drawn
           else if (widget.frame != null)
             for (final row in _rows) widget.row(row)
-          else if (_rows.isNotEmpty)
-            Ground(
-              child: Container(
-                decoration: BoxDecoration(
-                  color: context.shades.tile,
-                  borderRadius: BorderRadius.circular(Corner.tile),
-                ),
-                clipBehavior: Clip.antiAlias,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [for (final row in _rows) widget.row(row)],
-                ),
-              ),
-            ),
+          else if (_rows.isNotEmpty || widget.isOnePiece)
+            RowGround([
+              if (widget.isOnePiece) ?widget.line?.call(_rows),
+              if (widget.empty case final said? when _rows.isEmpty && widget.isOnePiece) said,
+              for (final row in _rows) widget.row(row),
+            ]),
           // What went wrong with the next page is said by the last row, with the press that asks again,
           // rather than by a note of its own above it.
           _tail(context),
