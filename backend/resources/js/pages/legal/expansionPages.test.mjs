@@ -468,3 +468,16 @@ test('the page reads right in Arabic, with every figure kept in order', async ()
         page.close();
     }
 });
+
+test('a place that has no answer in a whole part for two reasons says both, each beside its own subject', async () => {
+    const costs = async (given) => {
+        const text = await read('/legal/expansion/2', answers({ '/legal/expansion-studies/2/comparison': given }));
+
+        return text.slice(text.indexOf('Formation cost'), text.indexOf('What is taxed'));
+    };
+    const twoReasons = matrix();
+    twoReasons.data.dimensions[1].cells[OMAN].unavailable = unavailable('not_permitted');
+
+    assert.equal((await costs(matrix())).match(/No reviewed rules on file/g).length, 1, 'one reason is said once beside all of them');
+    assert.match(await costs(twoReasons), /No reviewed rules on file[\s\S]*Dissolution[\s\S]*Withheld/);
+});
