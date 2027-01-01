@@ -161,8 +161,7 @@ class _Kept extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          for (final (n, (key, name, about, within)) in parts.indexed) ...[
-            if (n > 0) const RowLine(),
+          for (final (key, name, about, within) in parts)
             FoldedPart(
               key: ValueKey('$key/${key == open}'),
               title: name,
@@ -171,12 +170,9 @@ class _Kept extends StatelessWidget {
               open: key == open,
               children: within,
             ),
-          ],
           // What an approval here does not do.
-          if (inLanguage(strings, disclaimer['en'], disclaimer['ar']) case final words?) ...[
-            const RowLine(),
+          if (inLanguage(strings, disclaimer['en'], disclaimer['ar']) case final words?)
             _Small(words),
-          ],
         ],
       ),
     );
