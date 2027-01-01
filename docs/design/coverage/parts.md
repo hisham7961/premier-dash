@@ -38,7 +38,7 @@ A part that only one page uses stands in the line of that page.
 | rs··· | `phonepart:Reach` | part | kit/draw/bars.dart, on 11 pages, not reached: no press led to it |  |
 | rs··j | `phonepart:Bodies` | part | kit/draw/bodies.dart, on 13 pages, not reached: no press led to it |  |
 | rs··· | `phonepart:MonthShelf` | part | kit/draw/books.dart, on 3 pages, not reached: no press led to it |  |
-| rs··j | `phonepart:BorderDrawing` | part | kit/draw/border.dart, on 2 pages, not reached: no press led to it |  |
+| rs··j | `phonepart:BorderDrawing` | part | kit/draw/border.dart, on 3 pages, not reached: no press led to it |  |
 | rs··· | `phonepart:CameAndWent` | part | kit/draw/came.dart, on 2 pages, not reached: its screen was not opened |  |
 | rs··· | `phonepart:CheckSkyline` | part | kit/draw/checks.dart, on 6 pages, not reached: no press led to it |  |
 | rs··· | `phonepart:CheckYears` | part | kit/draw/checks.dart, on 2 pages, not reached: its screen was not opened |  |
@@ -459,7 +459,7 @@ A part that only one page uses stands in the line of that page.
 | rs··j | `part:marks/GateLine` | part | components/marks/GateLine.vue, on 4 pages, not reached: no press led to it |  |
 | rs··j | `part:marks/HeldMark` | part | components/marks/HeldMark.vue, on 3 pages, not reached: no press led to it |  |
 | rs··j | `part:marks/Seal` | part | components/marks/Seal.vue, on 2 pages, not reached: no press led to it |  |
-| rs··j | `phonepart:AmongRows` | part | screens/legal/across_border.dart, on 2 pages, not reached: no press led to it |  |
+| rs··j | `phonepart:AmongRows` | part | screens/legal/across_border.dart, on 3 pages, not reached: no press led to it |  |
 | ····· | `phonepart:AsksBeforeLeaving` | part | screens/legal/act_sheet.dart, on 16 pages |  |
 | ····· | `phonepart:NoteBox` | part | screens/legal/act_sheet.dart, on 58 pages |  |
 | ····· | `phonepart:RefusalNote` | part | screens/legal/act_sheet.dart, on 249 pages |  |
