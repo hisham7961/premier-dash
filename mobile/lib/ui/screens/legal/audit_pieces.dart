@@ -107,6 +107,7 @@ class AuditRecordPage extends StatelessWidget {
     required this.builder,
     this.rows = 6,
     this.panel = false,
+    this.hasSides = false,
   });
 
   final String title;
@@ -117,6 +118,7 @@ class AuditRecordPage extends StatelessWidget {
   final Widget Function(BuildContext context, Map<String, dynamic> answer) builder;
   final int rows;
   final bool panel;
+  final bool hasSides;
 
   /// What the server answers, which is never empty, or an empty answer where there is no such thing.
   Future<Map<String, dynamic>> _read() async {
@@ -132,6 +134,7 @@ class AuditRecordPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) => AuditPage(
     title: title,
+    hasSides: hasSides,
     child: AsyncSection<Map<String, dynamic>>(
       rows: rows,
       panel: panel,
@@ -147,12 +150,12 @@ class AuditNotHere extends StatelessWidget {
   final String kind;
 
   @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.symmetric(vertical: 28),
-    child: StateBlock(
-      state: LoadState.empty,
+  Widget build(BuildContext context) => Tile(
+    rank: Rank.lead,
+    child: Blank(
       title: Strings.of(context)('legal.audit.$kind.notHere'),
       body: Strings.of(context)('legal.audit.$kind.notHereBody'),
+      sign: Signs.paper,
     ),
   );
 }

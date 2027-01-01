@@ -304,10 +304,13 @@ class _YearRows extends StatelessWidget {
           for (final year in years)
             EntryRow(
               name: stretchLabel(formats, year),
-              about: [
+              about: switch ([
                 for (final MapEntry(:key, :value) in said[year]!.entries)
                   if (value > 0 && !alike.contains(key)) counted(key, value),
-              ].join(strings.isArabic ? '، ' : ', '),
+              ]) {
+                [] => null,
+                final others => others.join(strings.isArabic ? '، ' : ', '),
+              },
               figure: Semantics(
                 label:
                     '${strings('legal.audit.col.found')}: '

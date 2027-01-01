@@ -1,4 +1,24 @@
 {
+  "phone:AuditCheckScreen": {
+    "rethought": {
+      "by": "mc1",
+      "on": "2027-01-01",
+      "question": "How much did this check find, since when, and what puts it right?",
+      "leads": "The number of findings open, and under it the months their records lie in as columns in the hue of how much they press",
+      "why": "The heading, its two chips and the advice became one black piece with the count and a piece that grips into it with what to do, coral where it should not wait; the state of the findings is a switch in sight and no longer a menu; amounts of one currency are drawn on one scale under each finding; two days of another period stand beside each other and the months they answer with have both amounts as bars; how it is checked is folded at the foot"
+    },
+    "seen": {
+      "by": "mc1",
+      "on": "2027-01-01"
+    },
+    "with": {
+      "phonetabs:Found.build": "Open, explained and no longer found are three places of one switch over the rows, each asked for when pressed",
+      "phonepart:FigureTable": {
+        "words": "Each month keeps its figures in words, and the two amounts set against each other are bars on one scale through all months",
+        "looked": "drawn with the answer for 2026 given by hand, after pressing the look of the other period"
+      }
+    }
+  },
   "phone:AuditPage": {
     "rethought": {
       "by": "mc1",
@@ -11,6 +31,20 @@
       "by": "mc1",
       "on": "2027-01-01"
     }
+  },
+  "phone:AuditRecordPage": {
+    "rethought": {
+      "by": "mc1",
+      "on": "2027-01-01",
+      "question": "Is the thing this link names still here?",
+      "leads": "What the record itself answers; where it is gone, one black piece that says so",
+      "why": "The frame waits with a dark leading piece in the shape of what comes, stands in two columns on a tablet, and says of a record that is gone that it is not here, on the leading piece and not as a line on the bare ground"
+    },
+    "seen": {
+      "by": "mc1",
+      "on": "2027-01-01"
+    },
+    "with": {}
   },
   "phone:AuditScreen": {
     "rethought": {
@@ -190,6 +224,17 @@
       "by": "mc1",
       "on": "2027-01-01",
       "why": "As wide as its words, and now 48 high for the thumb. On a signal it takes the ink of that ground; where asking once more is not what is waited for it is the quiet one."
+    },
+    "seen": {
+      "by": "mc1",
+      "on": "2027-01-01"
+    }
+  },
+  "phonepart:AuditNotHere": {
+    "rethought": {
+      "by": "mc1",
+      "on": "2027-01-01",
+      "why": "A record that is gone has the black piece of the page to itself, with the sign of a paper, where a grey block stood with empty room around it"
     },
     "seen": {
       "by": "mc1",
