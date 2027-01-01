@@ -489,42 +489,48 @@ class _HistoryState extends State<_History> {
           ])
             widget.words.sentence(strings, key),
         ], title: _t('howItWorks')),
-        Padding(
-          padding: EdgeInsets.fromLTRB(Tile.room.left, Space.four, Tile.room.right, 0),
-          child: Headline(
-            _t('history'),
-            beside: narrowed
-                ? WordLink(strings('legal.frame.clearFilters'), onPressed: () => _narrow(const {}))
-                : null,
+        // Before the first decision there is nothing to narrow.
+        if (!narrowed && listOf(widget.first['data']).isEmpty)
+          Tile(
+            title: _t('history'),
+            child: ProseText(_t('noHistory'), style: context.type.bodyMedium),
+          )
+        else ...[
+          Padding(
+            padding: EdgeInsets.fromLTRB(Tile.room.left, Space.four, Tile.room.right, 0),
+            child: Headline(
+              _t('history'),
+              beside: narrowed
+                  ? WordLink(
+                      strings('legal.frame.clearFilters'),
+                      onPressed: () => _narrow(const {}),
+                    )
+                  : null,
+            ),
           ),
-        ),
-        NarrowedBy(
-          said: {
-            for (final MapEntry(key: name, :value) in _filters.entries)
-              name: _said(strings, name, value),
-          },
-          onMore: _more,
-          onDrop: (name) => _narrow({..._filters, name: ''}),
-        ),
-        AsyncSection<Json>(
-          key: ValueKey(_filters.toString()),
-          initial: narrowed ? null : widget.first,
-          load: () => _page(1),
-          rows: 4,
-          builder: (context, answer) => listOf(answer['data']).isEmpty
-              ? Tile(
-                  child: ProseText(
-                    _t(narrowed ? 'noneMatch' : 'noHistory'),
-                    style: context.type.bodyMedium,
+          NarrowedBy(
+            said: {
+              for (final MapEntry(key: name, :value) in _filters.entries)
+                name: _said(strings, name, value),
+            },
+            onMore: _more,
+            onDrop: (name) => _narrow({..._filters, name: ''}),
+          ),
+          AsyncSection<Json>(
+            key: ValueKey(_filters.toString()),
+            initial: narrowed ? null : widget.first,
+            load: () => _page(1),
+            rows: 4,
+            builder: (context, answer) => listOf(answer['data']).isEmpty
+                ? Tile(child: ProseText(_t('noneMatch'), style: context.type.bodyMedium))
+                : PagedRows(
+                    first: answer,
+                    page: _page,
+                    row: _row,
+                    line: (_) => const SizedBox.shrink(),
                   ),
-                )
-              : PagedRows(
-                  first: answer,
-                  page: _page,
-                  row: _row,
-                  line: (_) => const SizedBox.shrink(),
-                ),
-        ),
+          ),
+        ],
       ],
     );
   }
