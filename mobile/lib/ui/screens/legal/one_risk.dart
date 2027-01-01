@@ -504,6 +504,12 @@ List<Widget> closingTold(BuildContext context, OneRisk one) {
       if (closure['you_lowered_it'] == true && one.desk.mayOblige) word('youLowered'),
       if (missing.isNotEmpty) word('missing', {'documents': formatsOf(context).list(missing)}),
     ]),
+    if (listOf(one.risk['required_closure_documents']) case final needed when needed.isNotEmpty)
+      Fact(
+        strings('legal.risk.form.neededToClose'),
+        formatsOf(context)
+            .list([for (final kind in needed) strings('legal.risk.evidenceKind.$kind')]),
+      ),
   ];
 }
 
