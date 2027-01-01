@@ -57,6 +57,7 @@ const agrees = computed(() => word(props.session.do_they_disagree === null ? 'ca
   <Tile v-if="session.state !== 'heard'" :title="word('title')"><NothingYet :text="word('notHeard')" /></Tile>
   <Tile v-else-if="short" :title="word('title')" hue="orchid" :wide="5" :grips="grips ?? {}">
     <p class="aside">{{ agrees }}</p>
+    <SaidLines :said="session.agreement_note" />
     <dl class="sides"><div v-for="side in sides" :key="side.says"><dt :class="{ 'is-for': side.isFor }">{{ isolateFigures(side.says) }}</dt><dd><span v-for="voice in side.voices" :key="voice.voice">{{ voice.title }}</span></dd></div></dl>
     <UiButton size="sm" @click="emit('read')">{{ word('read') }}</UiButton>
   </Tile>

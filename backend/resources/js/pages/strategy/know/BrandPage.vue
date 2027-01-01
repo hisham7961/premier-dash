@@ -77,7 +77,7 @@ const lands = computed(() => [...one.value.rights].sort((first, second) => Boole
     name: know.nameOf('roles', role.role), role: role.role === one.value.role ? null : know.nameOf('roles', role.role), says: word(role.withdrawn_at ? 'isWithdrawn' : role.is_proven ? 'isProven' : role.has_lapsed ? 'hasLapsed' : 'notProven'),
     about: [
         role.from || role.to ? word(role.from && role.to ? 'fromTo' : role.from ? 'from' : 'to', { from: formatDate(role.from, locale.value), to: formatDate(role.to, locale.value) }) : null,
-        role.is_proven && role.proof ? word('proof', { title: asWritten(inLocale(role.proof, 'title', locale.value)) }) : role.is_proven ? word('proofNotOpen') : null,
+        role.is_proven && role.proof ? word('proof', { title: asWritten(inLocale(role.proof, 'title', locale.value)) }) : role.is_proven ? word('proofNotOpen') : role.has_lapsed && !role.withdrawn_at && role.id !== unproven.value?.id ? word('proofLapsed') : null,
         role.stated_by ? word('saidBy', { name: asWritten(role.stated_by.name) }) : null,
         role.withdrawn_at ? word('withdrawn', { day: formatDateTime(role.withdrawn_at, locale.value) }) : null,
     ].filter(Boolean),
@@ -102,7 +102,7 @@ const lands = computed(() => [...one.value.rights].sort((first, second) => Boole
                   </template>
                 </template>
               </BrandLands>
-              <p v-if="alive.length === 0" class="quiet">{{ word('noRoles') }}</p>
+              <p v-if="lands.length === 0" class="quiet">{{ word('noRoles') }}</p>
               <p class="quiet">{{ word('rolesNote') }}</p>
             </template>
             <div class="acts">

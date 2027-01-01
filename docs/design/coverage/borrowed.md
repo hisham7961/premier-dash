@@ -5,9 +5,9 @@ Written by `node docs/design/coverage.mjs`. The look the owner settled (`SYSTEM.
 | What | Places in the source | Lines of the register that have it | Of these, built of the new parts already |
 |---|--:|--:|--:|
 | Ruled paper (`paper`) | 161 | 999 | 827 |
-| A flow in bands (`flow`) | 66 | 2431 | 1909 |
+| A flow in bands (`flow`) | 66 | 2433 | 1911 |
 | A heading that states the finding (`finding`) | 93 | 159 | 117 |
-| Any of the three | 320 | 2504 of 3966 | 1941 |
+| Any of the three | 320 | 2506 of 3968 | 1943 |
 
 ## Where mending reaches furthest
 
@@ -15,7 +15,7 @@ A place in a shared part goes from every surface at once.
 
 - flow, `kit/draw/drawing.dart:530`: a shape with edges that curve (1358 lines)
 - flow, `kit/draw/drawing.dart:531`: a shape with edges that curve (1358 lines)
-- flow, `components/ui/FirstShape.vue:43`: a shape with edges that curve (1050 lines)
+- flow, `components/ui/FirstShape.vue:43`: a shape with edges that curve (1052 lines)
 - paper, `kit/rows.dart:269`: a line between one row and the next (489 lines)
 - paper, `components/charts/ChartFrame.vue:152`: .drawn__table :is(th, td) has a line of its own (161 lines)
 - paper, `components/layout/LeadArea.vue:160`: .is-gripping.gripping--bay:not(.area--across) .area__facts > div + div has a line of its own (110 lines)
@@ -84,11 +84,11 @@ A place in a shared part goes from every surface at once.
 - finding, `components/strategy/know/AssetList.vue:116`: "Nobody can open it" (18 lines)
 - finding, `components/strategy/look/ResearchPlanned.vue:67`: "These words would be sent" (20 lines)
 - finding, `components/strategy/markets/PartnerNext.vue:43`: "Is this what it was taken for?" (18 lines)
-- finding, `components/strategy/plans/PlanFacts.vue:49`: "This version: {state}" (20 lines)
+- finding, `components/strategy/plans/PlanFacts.vue:51`: "This version: {state}" (20 lines)
 - finding, `components/strategy/plans/PlanTop.vue:40`: "The plan: {state}" (19 lines)
 - finding, `components/strategy/plans/ScenarioCases.vue:60`: "The last twelve months as they were and under each scenario" (18 lines)
 - flow, `components/Threads.vue:54`: a shape with edges that curve (30 lines)
-- flow, `components/ui/FirstShape.vue:43`: a shape with edges that curve (1050 lines)
+- flow, `components/ui/FirstShape.vue:43`: a shape with edges that curve (1052 lines)
 - finding, `components/workforce/arrange/ProblemList.vue:25`: "{n} things cannot be built like this" (28 lines)
 - flow, `kit/draw/border.dart:142`: a shape with edges that curve (2 lines)
 - flow, `kit/draw/border.dart:144`: a shape with edges that curve (2 lines)
@@ -1102,7 +1102,7 @@ Built of the new parts, and not finished:
 - `web:strategy.plan`: finding ×2, paper ×1, flow ×1; first components/strategy/plans/PlanTop.vue:40
 - `web:strategy.analysis`: paper ×4, finding ×1, flow ×1; first components/strategy/plans/PointRows.vue:45
 - `web:strategy.capitalOption`: paper ×1, flow ×1; first components/charts/ChartFrame.vue:152
-- `web:strategy.boardSession`: paper ×4, flow ×1; first components/strategy/board/BoardVoices.vue:99
+- `web:strategy.boardSession`: paper ×4, flow ×1; first components/strategy/board/BoardVoices.vue:100
 - `web:strategy.decision`: paper ×2, flow ×1; first components/strategy/board/DecisionContent.vue:128
 - `web:strategy.brief`: flow ×1, paper ×1; first components/ui/FirstShape.vue:43
 - `web:strategy.sources`: paper ×1, flow ×1; first components/strategy/fetch/ReadSites.vue:97
@@ -1953,7 +1953,7 @@ Built of the new parts, and not finished:
 
 And 1 that wait for their redesign.
 
-## Between the centers (650 of 1469 lines)
+## Between the centers (652 of 1471 lines)
 
 Built of the new parts, and not finished:
 
@@ -1963,7 +1963,7 @@ Built of the new parts, and not finished:
 - `tabs:ComingPart.days`: flow ×1; first components/ui/FirstShape.vue:43
 - `tabs:ResultPart.table.id`: flow ×1; first components/ui/FirstShape.vue:43
 - `tabs:DecisionPage.tab`: paper ×2, flow ×1; first components/strategy/board/DecisionContent.vue:128
-- `tabs:SessionPage.tab`: paper ×4, flow ×1; first components/strategy/board/BoardVoices.vue:99
+- `tabs:SessionPage.tab`: paper ×4, flow ×1; first components/strategy/board/BoardVoices.vue:100
 - `tabs:OpportunityPage.tab`: paper ×3, flow ×2; first components/strategy/chances/ChanceWork.vue:118
 - `tabs:ForecastsPage.which`: flow ×1, paper ×1; first components/ui/FirstShape.vue:43
 - `tabs:FindsPage.filters.strength`: flow ×1; first components/ui/FirstShape.vue:43
@@ -1990,7 +1990,9 @@ Built of the new parts, and not finished:
 - `dialog:Stacks.read@Stacks`: paper ×1, flow ×1; first components/charts/ChartFrame.vue:152
 - `dialog:Stacks.read@Stacks~2`: paper ×1, flow ×1; first components/charts/ChartFrame.vue:152
 - `dialog:strategy.board.inbox.putOff`: flow ×1; first components/ui/FirstShape.vue:43
+- `dialog:BoardInbox.putOff`: flow ×1; first components/ui/FirstShape.vue:43
 - `dialog:strategy.board.inbox.bring`: flow ×1; first components/ui/FirstShape.vue:43
+- `dialog:BoardInbox.bring`: flow ×1; first components/ui/FirstShape.vue:43
 - `dialog:strategy.board.inbox.acts.*`: flow ×1; first components/ui/FirstShape.vue:43
 - `dialog:BoardInbox.doIt`: flow ×1; first components/ui/FirstShape.vue:43
 - `dialog:strategy.fetch.lists.add`: flow ×1; first components/ui/FirstShape.vue:43
@@ -2121,7 +2123,7 @@ Built of the new parts, and not finished:
 - `part:strategy/board/BoardAnswer`: paper ×3, flow ×1; first components/strategy/board/BoardTurns.vue:33
 - `part:strategy/board/BoardInbox`: flow ×1; first components/ui/FirstShape.vue:43
 - `part:strategy/board/BoardMarks`: flow ×1; first components/ui/FirstShape.vue:43
-- `part:strategy/board/BoardVoices`: paper ×1, flow ×1; first components/strategy/board/BoardVoices.vue:99
+- `part:strategy/board/BoardVoices`: paper ×1, flow ×1; first components/strategy/board/BoardVoices.vue:100
 - `part:strategy/board/DecisionContent`: paper ×1, flow ×1; first components/strategy/board/DecisionContent.vue:128
 - `part:strategy/board/DecisionStanding`: flow ×1; first components/ui/FirstShape.vue:43
 - `part:strategy/chances/ChanceBasis`: flow ×1; first components/ui/FirstShape.vue:43
@@ -2170,7 +2172,7 @@ Built of the new parts, and not finished:
 - `part:strategy/plans/CapitalOptions`: paper ×1, flow ×1; first components/layout/LeadArea.vue:160
 - `part:strategy/plans/MarketFields`: flow ×1, paper ×1; first components/ui/FirstShape.vue:43
 - `part:strategy/plans/PlanAsks`: flow ×1; first components/ui/FirstShape.vue:43
-- `part:strategy/plans/PlanFacts`: finding ×1, flow ×1; first components/strategy/plans/PlanFacts.vue:49
+- `part:strategy/plans/PlanFacts`: finding ×1, flow ×1; first components/strategy/plans/PlanFacts.vue:51
 - `part:strategy/plans/PlanFrame`: flow ×1; first components/ui/FirstShape.vue:43
 - `part:strategy/plans/PlanLinks`: flow ×1; first components/ui/FirstShape.vue:43
 - `part:strategy/plans/PlanTop`: finding ×2, flow ×1; first components/strategy/plans/PlanTop.vue:40

@@ -66,13 +66,13 @@ const named = ({ kind, record_id: id }) => ({ kind, record_id: id });
 
 function putOff(one) {
     dialog.ask({
-        title: word('putOff'), body: word('putOffNote'), action: word('putOffDo'), said: word('isPutOff'), held: { note: one.note },
+        title: word('putOff'), about: sentenceOf(one.title, locale.value), body: word('putOffNote'), action: word('putOffDo'), said: word('isPutOff'), held: { note: one.note },
         fields: [{ key: 'put_off_until', type: 'date', label: word('until'), required: true }, { key: 'note', type: 'long', label: word('note') }],
         send: (body) => center.put('/inbox/marks', { ...named(one), ...body }),
     });
 }
 const bring = (one) => dialog.ask({
-    title: word('bring'), body: word('bringNote'), action: word('bringDo'), said: word('brought'),
+    title: word('bring'), about: sentenceOf(one.title, locale.value), body: word('bringNote'), action: word('bringDo'), said: word('brought'),
     fields: [{ key: 'as', type: 'choice', label: t('strategy.board.form.kind'), options: props.kinds, required: true }],
     send: (body) => center.post('/inbox/decisions', { ...named(one), ...body }),
 });
@@ -97,8 +97,8 @@ const rows = computed(() => entries.value.map((one) => ({
     share: Math.max(2, (waited(one) / longest.value) * 100),
     also: one.also.map((other) => word('also', { what: sentenceOf(other.title, locale.value) })),
 })));
-/** What is past its day comes before what is only grave. */
-const first = computed(() => rows.value.find(({ one }) => one.is_overdue) ?? rows.value[0] ?? null);
+/** What is past its day comes before what is only grave. The gravest of all stands on the first page, and a later one names none. */
+const first = computed(() => rows.value.find(({ one }) => one.is_overdue) ?? (meta.value?.current_page > 1 ? null : rows.value[0]) ?? null);
 const factsOf = (row) => [
     { key: 'kind', label: word('kind'), value: row.kind, sentence: true },
     { key: 'note', label: word('note'), value: row.one.note },

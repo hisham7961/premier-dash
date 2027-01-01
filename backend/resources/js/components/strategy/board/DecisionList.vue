@@ -61,7 +61,7 @@ const grid = useTellApart(columns, rows, { keep: ['title'] });
   <div class="questions">
   <Gripping v-if="live.length > 0" form="step" :rows="[176, 120]" beside-first>
     <template #lead="{ grips }"><Tile rank="lead" :title="word('along')" :wide="8" :grips="first ? grips : {}"><AlongDays :items="live" /></Tile></template>
-    <template v-if="first" #beside="{ grips }"><FirstToAnswer :title="first.state" :name="first.title" :says="first.one.decide_by ? `${word('by')} ${first.by}` : word('noDay')" :to="decisionAt(first.id)" :way="word('openIt')" :is-yours="canMove(first.one)" :grips="grips" /></template>
+    <template v-if="first" #beside="{ grips }"><FirstToAnswer :title="first.state" :name="first.title" :says="first.one.deferred_until ? first.by : first.one.decide_by ? `${word('by')} ${first.by}` : word('noDay')" :to="decisionAt(first.id)" :way="word('openIt')" :is-yours="canMove(first.one)" :grips="grips" /></template>
     <CountUnder v-if="untaken > 0" :title="word('untaken')" hue="amber" :count="untaken" :of="rows.filter(({ one }) => !isSettled(one)).length" />
   </Gripping>
   <PageComing v-else-if="isComing" state="loading" form="lead" :rows="[316]" />

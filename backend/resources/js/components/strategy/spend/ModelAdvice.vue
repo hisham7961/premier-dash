@@ -35,8 +35,11 @@ const all = computed(() => (advice.data.value?.data ?? []).map((one) => ({
     model: one.proposed?.id ?? null, name: one.proposed ? asWritten(inLocale(one.proposed, 'name', locale.value)) : null,
 })));
 const rows = computed(() => all.value.filter(({ model }) => model !== null));
-/** Works without a proposal, under the reason they share. */
-const others = computed(() => [...new Set(all.value.filter(({ model }) => model === null).map(({ why }) => why))].map((why) => ({ why, works: formatList(all.value.filter((one) => one.model === null && one.why === why).map(({ work }) => asWritten(work)), locale.value) })));
+/** Works without a proposal, under the reason they share, each with the model it asks now and how often that was right. */
+const others = computed(() => [...new Set(all.value.filter(({ model }) => model === null).map(({ why }) => why))].map((why) => ({ why, its: all.value.filter((one) => one.model === null && one.why === why) })).map(({ why, its }) => ({
+    why, works: formatList(its.map(({ work }) => asWritten(work)), locale.value),
+    asked: its.flatMap(({ id, work, sides }) => sides.map(({ role, name, says }) => ({ id, says: `${its.length > 1 ? `${asWritten(work)}. ` : ''}${[`${role}: ${name}`, says].filter(Boolean).join('. ')}` }))),
+})));
 
 const accepting = ref(null);
 function ask(row) {
@@ -63,7 +66,7 @@ async function accept() {
           <UiButton size="sm" variant="primary" @click="ask(row)">{{ say('accept') }}</UiButton>
         </li>
       </ul>
-      <p v-for="one in others" :key="one.why" class="others"><b>{{ isolateFigures(one.works) }}</b> {{ isolateFigures(one.why) }}</p>
+      <div v-for="one in others" :key="one.why" class="others"><p><b>{{ isolateFigures(one.works) }}</b> {{ isolateFigures(one.why) }}</p><small v-for="its in one.asked" :key="its.id">{{ isolateFigures(its.says) }}</small></div>
     </ResourceState>
     <ActDialog
       v-if="accepting" open :title="say('acceptTitle', { model: accepting.name })" :body="say('acceptBody')" :action="say('accept')" :busy="busy" :refusals="refusals"
@@ -87,7 +90,8 @@ async function accept() {
 .advice__scale { direction: ltr; position: relative; display: block; block-size: 8px; border-radius: var(--corner-pill); background: var(--ring-rest); }
 .advice__scale i { position: absolute; inset-block-start: 50%; inline-size: 18px; block-size: 18px; transform: translate(-50%, -50%); border-radius: 50%; background: var(--tile); box-shadow: inset 0 0 0 4px var(--rest-lit); }
 .is-proposed .advice__scale i { inline-size: 26px; block-size: 26px; background: var(--teal-hue); box-shadow: none; }
-.others { margin: var(--space-3) 0 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
+.others { display: grid; gap: var(--space-1); margin: var(--space-3) 0 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
+.others p { margin: 0; }
 .others b { font-weight: var(--weight-name); color: var(--text); }
 @media (min-width: 900px) { .advice li { grid-template-columns: 13rem minmax(0, 1fr) auto; } }
 </style>

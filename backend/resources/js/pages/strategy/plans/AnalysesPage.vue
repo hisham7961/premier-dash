@@ -52,7 +52,7 @@ const wants = computed(() => {
 const others = computed(() => list.rows.value.filter((one) => one !== wants.value));
 /** In a hand the bar holds three choices, so what begins an analysis stands in the head of the rows; while they come nothing keeps a row for it that would go again. */
 const narrow = useNarrow('row');
-const isInHead = computed(() => mayPrepare.value && narrow.value && !list.isFirst.value && (list.resource.data.value === null || others.value.length > 0));
+const isInHead = computed(() => mayPrepare.value && narrow.value && !list.isFirst.value && ((list.resource.data.value === null && !list.resource.error.value) || others.value.length > 0));
 const pages = computed(() => (list.meta.value?.last_page > 1 ? list.meta.value : null));
 </script>
 
@@ -79,8 +79,9 @@ const pages = computed(() => (list.meta.value?.last_page > 1 ? list.meta.value :
       <Tile v-else-if="others.length > 0" rank="lead" :title="word('title')" :wide="12"><template v-if="isInHead" #acts><UiButton size="sm" @click="begin()">{{ word('begin') }}</UiButton></template><AnalysisRows :analyses="others" /></Tile>
       <NothingHere v-else :list="list" :none="word('none')" :none-so="word('noneFound')" :opens-with="word('live')" />
       <TablePager v-if="pages" :meta="pages" :per-page-options="[pages.per_page]" @page="list.set({ page: $event })" />
-      <AnalysisKinds v-if="!wants || others.length > 0" :begin="mayPrepare ? begin : null" />
     </ResourceState>
+    <!-- What each kind is for does not rest on the list: it stands where the list does not come as well. -->
+    <AnalysisKinds v-if="!list.isFirst.value && (list.resource.error.value || (list.resource.data.value !== null && (!wants || others.length > 0)))" :begin="mayPrepare ? begin : null" />
     <LegalDialog :dialog="forms.dialog" />
   </StrategyPage>
 </template>
