@@ -166,7 +166,7 @@ class StandingLead extends StatelessWidget {
                 ),
               )
             else if (grip != null)
-              const SizedBox(height: Space.six),
+              AboveGrip(grip),
           ],
         );
       },
@@ -466,7 +466,7 @@ class LevelLead extends StatelessWidget {
                   ),
               ],
             ),
-            if (grip != null) const SizedBox(height: Space.six),
+            if (grip != null) AboveGrip(grip),
           ],
         );
       },

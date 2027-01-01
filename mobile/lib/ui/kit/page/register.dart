@@ -261,7 +261,14 @@ class _FindSheetState extends State<_FindSheet> {
 /// The last row of a register: the next page on its way, drawn as the rows it will be; what went wrong, with the
 /// press that asks again; or nothing, where that was the end.
 class MoreRows extends StatelessWidget {
-  const MoreRows({super.key, required this.isReading, this.says, this.onAgain, this.isEnd = false});
+  const MoreRows({
+    super.key,
+    required this.isReading,
+    this.says,
+    this.onAgain,
+    this.onMore,
+    this.isEnd = false,
+  });
 
   /// The next page is on its way.
   final bool isReading;
@@ -271,6 +278,10 @@ class MoreRows extends StatelessWidget {
 
   /// Null where asking again would not help: a page this reader may not read.
   final VoidCallback? onAgain;
+
+  /// Reads on. The next rows come by themselves when the reader nears them; who goes through the page by ear or by key
+  /// does not scroll, and presses here.
+  final VoidCallback? onMore;
 
   /// Every row there is stands above.
   final bool isEnd;
@@ -309,6 +320,13 @@ class MoreRows extends StatelessWidget {
             Shape(height: 34),
           ],
         ),
+      );
+    }
+
+    if (onMore case final more?) {
+      return Padding(
+        padding: const EdgeInsets.only(top: Space.two),
+        child: Act(Strings.of(context)('app.more'), onPressed: more, isWide: true),
       );
     }
 
