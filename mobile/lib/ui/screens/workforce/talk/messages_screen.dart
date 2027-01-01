@@ -126,7 +126,8 @@ class _MessagesScreenState extends State<MessagesScreen> {
         KeyedSubtree(
           key: _list,
           child: CenterList(
-            key: ValueKey('$_box $_only'),
+            // Of this office alone: [_list] outlives the choice of another, and would take its rows along.
+            key: ValueKey('${office.desk} $_box $_only'),
             title: '',
             start: {'kind': ?widget.start['kind']},
             isNarrowed: _only != null,
