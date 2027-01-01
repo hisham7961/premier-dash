@@ -7,6 +7,7 @@ import 'package:premier_dashboard/ui/screens/enterprise/files/file_screen.dart';
 import 'package:premier_dashboard/ui/screens/enterprise/files/files_screen.dart';
 
 import 'enterprise_screen.dart';
+import 'legal_screen.dart' show Asked;
 
 Map<String, dynamic> _both(String key, String name) => {
   'key': key,
@@ -125,6 +126,101 @@ void main() {
     expect(empty.says('Bring a file'), isFalse);
   });
 
+  testWidgets(
+    'a file that waits opens the page, and the lanes stand in the order they want a hand',
+    (tester) async {
+      Map<String, dynamic> source(int id, String name, {String? to, bool has = false}) => {
+        ..._source,
+        'id': id,
+        'name': name,
+        'covered_to': to,
+        'has_files': has,
+      };
+      final screen = await openEnterprise(
+        tester,
+        page: (auth, filters) => FilesScreen(auth: auth, filters: filters),
+        answers: {
+          _at: _list(
+            sources: [
+              source(1, 'Never brought'),
+              source(2, 'Brought to May', to: '2026-05-31', has: true),
+              source(3, 'Prices', has: true),
+              source(4, 'Brought to March', to: '2026-03-31', has: true),
+              source(5, 'Waiting'),
+            ],
+            files: [
+              _file({'source': source(5, 'Waiting')}),
+              _file({
+                'id': 8,
+                'name': 'prices.csv',
+                'source': source(3, 'Prices', has: true),
+                'state': _both('taken', 'Taken in'),
+                'from': null,
+                'to': null,
+                'rows': {'fresh': 5, 'refused': 1},
+              }),
+            ],
+          ),
+          '$_at/9': {'data': _file()},
+        },
+      );
+      final lanes = [
+        for (final id in [5, 4, 2, 3, 1])
+          tester.getTopLeft(find.byKey(ValueKey('source.$id'), skipOffstage: false)).dy,
+      ];
+      expect([...lanes]..sort(), lanes);
+      expect(screen.says('of 5 sources have a file taken in'), isTrue);
+      expect(screen.says('Names no days: the day it was brought'), isTrue);
+      expect(screen.says('5 new'), isTrue);
+      expect(screen.says('1 left out'), isTrue);
+      expect(screen.says('State: Taken in, where a row does not say otherwise.'), isTrue);
+
+      await screen.tap('See what it holds');
+      expect(screen.asked.last.path, endsWith('$_at/9'));
+    },
+  );
+
+  testWidgets(
+    'a source is added with what was answered, and older files are asked for behind the last',
+    (tester) async {
+      final screen = await openEnterprise(
+        tester,
+        page: (auth, filters) => FilesScreen(auth: auth, filters: filters),
+        answers: {
+          _at: (Asked question) => {
+            'data': {
+              ...(_list(
+                    files: [
+                      if (question.query['before'] == null)
+                        _file()
+                      else
+                        _file({'id': 8, 'name': 'february.sta'}),
+                    ],
+                  )['data']
+                  as Map<String, dynamic>),
+              'next': question.query['before'] == null ? 9 : null,
+            },
+          },
+          'POST $_at/sources': {'data': _source},
+        },
+      );
+      await screen.tap('Show older files');
+      expect(screen.asked.last.query['before'], '9');
+      expect(screen.says('march.sta'), isTrue);
+      expect(screen.says('february.sta'), isTrue);
+      expect(screen.says('Show older files'), isFalse);
+
+      await screen.tap('Add a source for files');
+      await tester.enterText(find.byType(TextField).first, 'The bank');
+      await tester.pump();
+      await screen.tap('Kind');
+      await screen.tap('Account at a bank');
+      await screen.tap('Add it');
+      final sent = screen.asked.singleWhere((one) => one.method == 'POST');
+      expect(sent.body, {'name': 'The bank', 'kind': 'bank_account', 'zone': 'Asia/Kuwait'});
+    },
+  );
+
   testWidgets('what is asked is confirmed and given a reason before it is taken in', (
     tester,
   ) async {
@@ -193,5 +289,58 @@ void main() {
     );
     expect(screen.says('لا يمكنك رؤية محتواه'), isTrue);
     expect(screen.says('500.250'), isFalse);
+  });
+
+  testWidgets('a file that went in says what became of its lines, and what was noticed in it', (
+    tester,
+  ) async {
+    final screen = await openEnterprise(
+      tester,
+      page: (auth, filters) => FileScreen(9, auth: auth, filters: filters),
+      answers: {
+        '$_at/9': {
+          'data': _file({
+            'state': _both('taken', 'Taken in'),
+            'may': ['undo'],
+            'rows': {'read': 9, 'fresh': 7, 'refused': 2},
+            'taken': {'by': 'Huda', 'at': '2026-04-01T09:00:00+00:00'},
+            'findings': [
+              {'code': 'columns_unused', 'level': 'says', 'text': 'Nothing is read from: total.'},
+            ],
+          }),
+        },
+      },
+    );
+    for (final said in [
+      'New',
+      'Left out',
+      'Huda',
+      'Nothing is read from: total.',
+      'Take it back',
+    ]) {
+      expect(screen.says(said), isTrue, reason: said);
+    }
+    expect(screen.says('Not taken in yet'), isFalse);
+  });
+
+  testWidgets('a file is left out only after it was asked once more by its name', (tester) async {
+    final screen = await openEnterprise(
+      tester,
+      page: (auth, filters) => FileScreen(9, auth: auth, filters: filters),
+      answers: {
+        '$_at/9': {'data': _file()},
+        'DELETE $_at/9': {
+          'data': _file({'state': _both('let_go', 'Left out'), 'may': <Object>[]}),
+        },
+      },
+    );
+    expect(screen.says('Not taken in yet'), isTrue);
+    await screen.tap('Do not take it in');
+    expect(screen.says('Leave "'), isTrue);
+    expect(screen.asked.where((one) => one.method == 'DELETE'), isEmpty);
+    await tester.tap(find.text('Do not take it in').last);
+    await tester.pumpAndSettle();
+    expect(screen.asked.where((one) => one.method == 'DELETE'), hasLength(1));
+    expect(screen.says('Take it in'), isFalse);
   });
 }
