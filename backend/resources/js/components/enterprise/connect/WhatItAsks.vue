@@ -31,10 +31,10 @@ const facts = computed(() => [
 
 <template>
   <div class="asks">
-    <div v-if="steps.length > 0" class="asks__way">
-      <p class="asks__of">{{ word('how') }}</p>
+    <div v-if="steps.length > 0 || connect.way_back" class="asks__way">
+      <p v-if="steps.length > 0" class="asks__of">{{ word('how') }}</p>
       <ol v-if="steps.length > 1" class="way"><li v-for="one in steps" :key="one">{{ isolateFigures(one) }}</li></ol>
-      <p v-else class="way__one">{{ isolateFigures(steps[0]) }}</p>
+      <p v-else-if="steps.length > 0" class="way__one">{{ isolateFigures(steps[0]) }}</p>
       <div v-if="connect.way_back" class="back">
         <p>{{ t('enterprise.center.steps.wayBack') }}</p>
         <p class="back__at"><code dir="ltr">{{ connect.way_back }}</code><CopyButton :text="connect.way_back" :label="t('enterprise.center.copy')" :copied="t('enterprise.center.copied')" /></p>

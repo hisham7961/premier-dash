@@ -12,6 +12,8 @@ const props = defineProps({
     against: { type: Boolean, default: false },
     /** Both sides stand beside it already: what they say is for whoever hears the page alone. */
     brief: { type: Boolean, default: false },
+    /** What stands beside it already, a name or two: what a line says of the same is for the ear alone, and a number or a day that stands nowhere else is written. */
+    beside: { type: Array, default: () => [] },
 });
 const { t, locale } = useI18n();
 const SUM = /^(-?\d+(?:\.\d+)?) ([A-Z]{3})$/;
@@ -26,6 +28,7 @@ const told = (value, beside) => {
 };
 const rows = computed(() => props.lines.map((one) => ({
     ...one, ours: told(one.ours, one.theirs), theirs: told(one.theirs, one.ours), says: sentenceOf(one.title, locale.value), share: one.percent === null ? null : formatPercent(String(one.percent), { locale: locale.value, decimals: 0 }),
+    isTold: props.brief || (props.beside.length > 0 && [one.ours, one.theirs].every((value) => value === null || props.beside.some((name) => String(name).toLowerCase() === String(value).toLowerCase()))),
     isOne: one.ours !== null && String(one.ours).toLowerCase() === String(one.theirs).toLowerCase(),
 })));
 </script>
@@ -36,7 +39,7 @@ const rows = computed(() => props.lines.map((one) => ({
       <UiIcon class="lines__mark" :name="against ? 'alert' : 'check'" :size="14" />
       <span class="sr-only">{{ t(against ? 'enterprise.links.speaksAgainst' : 'enterprise.links.speaksFor') }}</span>
       <span>{{ one.says }}<template v-if="one.share"> <bdi class="num">{{ one.share }}</bdi></template>{{ ' ' }}
-        <span v-if="one.ours !== null || one.theirs !== null" class="lines__what" :class="{ 'sr-only': brief, 'is-one': one.isOne }">
+        <span v-if="one.ours !== null || one.theirs !== null" class="lines__what" :class="{ 'sr-only': one.isTold, 'is-one': one.isOne }">
           <bdi>{{ one.ours ?? t('enterprise.links.nothing') }}</bdi><template v-if="!one.isOne"> / <bdi>{{ one.theirs ?? t('enterprise.links.nothing') }}</bdi></template>
         </span>
       </span>

@@ -77,6 +77,8 @@ const undo = () => dialog.ask({
   <EnterprisePage v-else :title="file.name" :whose="file.name">
     <FileShape v-if="explains" :file="file" :kinds="kinds.data.value.data.kinds" :busy="busy" :refusals="refusals" @look="again" @confirm="confirmShape" @let-go="letGo" @back="showsShape = false" />
     <div v-else class="file">
+      <!-- What the columns mean is the next step, and it cannot be said without the kinds of table there are. -->
+      <ResourceState v-if="isUnexplained && may('shape') && kinds.data.value === null && ['error', 'offline'].includes(kinds.state.value)" :resource="kinds" />
       <Gripping form="step" :wide="8" :rows="[200, 120]" aria-live="polite">
         <template #lead="{ grips }"><FileLines :file="file" :source-to="sourceTo" :grips="grips" /></template>
         <template #beside="{ grips }"><FileDecision :file="file" :busy="busy" :refusals="refusals" :explains="canExplain && !hasFirstLines" :grips="grips" @take="take" @look="again" @let-go="letGo" @undo="undo" @explain="showsShape = true" /></template>

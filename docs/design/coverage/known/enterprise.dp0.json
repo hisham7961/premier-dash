@@ -222,6 +222,11 @@
       "what": "^2026-(11-02|12-(03|04|08|10)) \"Nakhla Marketplace example\" stands under another name",
       "after": "^(الشركة|Company)$",
       "why": "The day of an order stands under its number and its shop at the station of the orders; past the third they unfold there, each with its own day."
+    },
+    {
+      "page": "^enterprise\\.consent$",
+      "what": "^\"(?:كل الأقسام|All sections)\" \\(button\\)$",
+      "why": "In a hand the areas of the center open from the pill \"Areas\" at the head of this page, and the pages of the area it belongs to from the one beside it."
     }
   ]
 }
