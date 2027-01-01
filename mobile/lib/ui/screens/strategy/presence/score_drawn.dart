@@ -388,6 +388,7 @@ class ScoreParts extends StatelessWidget {
     return RowPanel(
       title: _t(context, 'parts'),
       about: _t(context, 'subtitle'),
+      foot: ProseText(strings('strategy.parts.score.note'), style: context.type.bodySmall),
       children: [
         for (final (place, one) in of.parts.indexed)
           if (pointsText(strings, one['value']) case final value?)
@@ -436,7 +437,17 @@ class ScoreParts extends StatelessWidget {
                     spacing: Space.four,
                     crossAxisAlignment: WrapCrossAlignment.center,
                     children: [
-                      Text(_weight(context, part), style: context.type.bodySmall),
+                      Text(
+                        beside(Strings.of(context), [
+                          _weight(context, part),
+                          if (pointsText(Strings.of(context), part['contribution'])
+                              case final gives?)
+                            amidLine(
+                              Strings.of(context)('strategy.parts.score.gives', {'points': gives}),
+                            ),
+                        ]),
+                        style: context.type.bodySmall,
+                      ),
                       for (final (name, open) in way(part)) WordLink.on(name, onPressed: open),
                     ],
                   ),

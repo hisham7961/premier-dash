@@ -73,6 +73,35 @@ Map<String, dynamic> _match(int id, [Map<String, dynamic> over = const {}]) => {
 const _at = '/enterprise/companies/1';
 
 void main() {
+  testWidgets('a row of the queue says what both sides hold, where their names do not say it', (
+    tester,
+  ) async {
+    Map<String, dynamic> question(int id, String amount) => _match(id, {
+      'for': [
+        {
+          'code': 'same_amount',
+          'title': _said('Same amount'),
+          'ours': '$amount KWD',
+          'theirs': '$amount KWD',
+        },
+      ],
+    });
+    final screen = await openEnterprise(
+      tester,
+      page: (auth, filters) => MatchesScreen(auth: auth, filters: filters),
+      permissions: const ['enterprise.view', 'enterprise.match'],
+      answers: {
+        '$_at/matches': {
+          'data': [question(1, '410.500'), question(2, '77.250'), question(3, '18.125')],
+          'meta': {'page': 1, 'last_page': 1, 'total': 3},
+        },
+      },
+    );
+
+    expect(screen.says('77.250'), isTrue, reason: screen.lines.join('\n'));
+    expect(screen.says('18.125'), isTrue);
+  });
+
   testWidgets(
     'the queue answers in one go what goes together, and leaves out what something speaks against',
     (tester) async {

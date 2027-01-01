@@ -171,7 +171,7 @@ export default {
     once: '{n} مرة واحدة',
     levelBelow: 'أقل من، بالمئة',
     levelPercent: 'المبلغ المضاف، بالمئة',
-    level: 'أقل من {below}%: يُضاف {percent}%',
+    level: 'أقل من \u2066{below}%\u2069: يُضاف \u2066{percent}%\u2069',
     windowDay: 'يوم الأسبوع',
     windowFrom: 'من',
     windowTo: 'إلى',

@@ -135,7 +135,7 @@ class FoundRecords extends StatelessWidget {
     ];
 
     return RowPanel(
-      title: strings('legal.closing.checks.records'),
+      title: records.isEmpty ? null : strings('legal.closing.checks.records'),
       about: notes.isEmpty ? null : notes.join('\n'),
       foot: foot,
       children: [

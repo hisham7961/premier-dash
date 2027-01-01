@@ -730,4 +730,26 @@ void main() {
       [null, null, null, 365, 365, '365.5', '1e'],
     );
   });
+
+  testWidgets('a source that is held back says why where what is read could not be asked for', (
+    tester,
+  ) async {
+    final told = _copy(_told['sources/12']);
+    (told['data'] as Map<String, dynamic>).addAll({
+      'account': null,
+      'held_back_why': 'Its currency is not known.',
+      'held_back_why_ar': 'عملته غير معروفة.',
+    });
+    await openEnterprise(
+      tester,
+      page: (auth, filters) => SourceScreen(12, auth: auth, filters: filters),
+      permissions: _all,
+      size: const Size(390, 5000),
+      answers: _answers(over: {'$_at/sources/12/streams': 500, '$_at/sources/12': told}),
+    );
+    final said = _words(tester);
+    expect(said, contains('Its currency is not known.'));
+    expect(said, contains('Not read now'));
+    expect(said, contains('Try again'));
+  });
 }

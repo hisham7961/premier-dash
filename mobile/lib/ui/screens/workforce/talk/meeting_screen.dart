@@ -214,7 +214,8 @@ class _MeetingScreenState extends State<MeetingScreen> {
         if (withheld > 0) QuietLine(strings.plural('workforce.talk.meeting.withheld', withheld)),
       ],
       if (WhoTookPart.isFor(its)) Aside(WhoTookPart(its)),
-      if (hasBegun && agenda.isNotEmpty)
+      // Before it began the agenda grips into the table, unless something else does.
+      if (agenda.isNotEmpty && (hasBegun || asksMe.isNotEmpty || short != null))
         Aside(Tile(title: t('parts.agenda'), child: _Agenda(agenda))),
       if (papers.isNotEmpty)
         Aside(
@@ -304,6 +305,7 @@ class MeetingLead extends StatelessWidget {
       spacing: Space.one,
       children: [
         for (final line in [
+          if (seats.isEmpty) '${t('parts.who')}: ${strings('workforce.parts.nobody')}',
           ?usual,
           if (meeting['outcome'] == 'went_quiet') t('wentQuiet'),
           if (confirmed != null)

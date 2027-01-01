@@ -151,6 +151,71 @@
       "page": "^AuditComparisonScreen$",
       "what": "^POST /analytics/query$",
       "why": "The start of the app lies behind the page and its ranking asks this; nothing among the screens of the audit does"
+    },
+    {
+      "page": "^AuditCheckScreen$",
+      "what": "(الحالة موضَّحة ما يخص|الحالة موضَّحة لم تُوضَّح|\"الحالة مفتوحة\" is|الحالة لم تعد موجودة)",
+      "why": "The state of the findings was a menu heard together with the whole panel; it is a switch in sight now, and what is said where none is explained or gone stands under it as before"
+    },
+    {
+      "page": "^ClosingPeriodScreen$",
+      "what": "^وضعها الآن$",
+      "why": "How the period stands is the largest line of the black piece and needs no label before it"
+    },
+    {
+      "page": "^ClosingPeriodScreen$",
+      "what": "^\"جزء من الإقفال (السجل|قائمة الإقفال|الأرقام|التوقيع|المستندات)\"",
+      "why": "The five parts stand in sight as presses of their own, each heard by its name, in place of a menu that had to be opened"
+    },
+    {
+      "page": "^ClosingPeriodScreen$",
+      "what": "^عمل عليها Example accountant$",
+      "why": "Who has prepared the period stands under its part in the way the page leads with"
+    },
+    {
+      "page": "^ClosingPeriodScreen$",
+      "what": "متأخر:? كان مطلوباً قبل",
+      "why": "The day something was needed by stands as the figure at the end of its row, in coral with late under it"
+    },
+    {
+      "page": "^ClosingPeriodScreen$",
+      "what": "^\"ما طلبه المستشارون لا تُعتمد الفترة",
+      "why": "The piece on what advisers asked for was heard as one press; its name, its sentence and its rows are heard one by one now, each leading where it led"
+    },
+    {
+      "page": "^ClosingPeriodScreen$",
+      "what": "^\"(إدخال فواتير المورّدين وإشعاراتهم الدائنة|إصدار فواتير العملاء وإشعاراتهم الدائنة|تسجيل أسعار صرف الفترة|تسوية حسابات البنك والنقد|مراجعة الضريبة على مستندات الفترة|لا مستند بتاريخ الفترة بقي غير مُرحَّل) أتمّها Example accountant",
+      "why": "One person did these steps on one day, which is said once over them where they are counted as done; a step done by another says so itself"
+    },
+    {
+      "page": "^ClosingPeriodScreen$",
+      "what": "^2026-(10-22|11-10) \"أتمّها Example accountant\"$",
+      "why": "The day the steps were done is said once over all of them, since one person did them on that day"
+    },
+    {
+      "page": "^ClosingPeriodScreen$",
+      "what": "^\"ما وُقِّعت بناءً عليه\" \\(button\\)$",
+      "why": "Each approved version opens whole, with what it was signed on standing in it, so this is a heading within it and no second press"
+    },
+    {
+      "page": "^ClosingPeriodScreen$",
+      "what": "^(53645\\.182|15) KWD \"مجموعها KWD\"",
+      "why": "What the records of a check come to is the figure at the end of its row, with how many there are under its name"
+    },
+    {
+      "page": "^ClosingPeriodScreen$",
+      "what": "^(6595\\.201|22427\\.195|100647\\.077) KWD \"كشف البنك إلى جانب الدفاتر\"",
+      "why": "The same amount of the tax stands in the piece on the tax recorded in the books; the walk had read it under the heading before it"
+    },
+    {
+      "page": "^ClosingPeriodScreen$",
+      "what": "(مستندات ما زالت مسوّدة|اتفاق الدفاتر مع كشف البنك|توازن القيود المحاسبية) مفسَّر",
+      "why": "That a finding is explained is said with who explained it and on which day, and by its hue in the drawing over the rows; the press opens the same finding"
+    },
+    {
+      "page": "^ClosingPeriodScreen$",
+      "what": "^0 KWD \"(الوارد|كشف البنك إلى جانب الدفاتر)\"$",
+      "why": "What came in and went out of an account opens under its balance; a nought that stood beside each account is read there"
     }
   ]
 }

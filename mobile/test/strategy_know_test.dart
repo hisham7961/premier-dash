@@ -658,4 +658,92 @@ void main() {
       expect(screen.says('Stock is not open.'), isTrue);
     });
   });
+
+  group('a record that waits', () {
+    testWidgets('is refused on its own page with a reason, and the reason is sent', (tester) async {
+      final screen = await _open(
+        tester,
+        'strategy.brand',
+        at: const {'brand': '1'},
+        answers: {
+          '$_at/brands/1': _changed('brands-one', {'state': 'proposed'}),
+          'POST $_at/brands/decisions': {
+            'data': {
+              'done': [1],
+              'refused': <dynamic>[],
+            },
+          },
+        },
+      );
+      // Why it was found is said where it is asked, and nowhere else.
+      expect(screen.times('Sold in the last twelve months'), 1);
+      await screen.tap('It is not so');
+      expect(_sent(screen), isEmpty);
+      await screen.enter('Reason', 'We never sold it');
+      await screen.tap('Refuse');
+      expect(_sent(screen).single.body, {
+        'what': 'refuse',
+        'ids': [1],
+        'because': 'We never sold it',
+      });
+    });
+
+    testWidgets('says to who may only read that it waits and why it was found', (tester) async {
+      for (final (page, at, path, name) in const [
+        ('strategy.brand', {'brand': '1'}, 'brands/1', 'brands-one'),
+        ('strategy.brands', {'tab': 'offers', 'offer': '4'}, 'offers/4', 'offers-one'),
+        ('strategy.assets', {'asset': '1'}, 'assets/1', 'assets-one'),
+      ]) {
+        final screen = await _open(
+          tester,
+          page,
+          at: at,
+          answers: {
+            '$_at/profile/choices': _onlyReads(),
+            '$_at/$path': _changed(name, {
+              'state': 'proposed',
+              'why': [
+                {'text': 'It was named on a page.', 'text_ar': 'ذُكر في صفحة.'},
+              ],
+            }),
+          },
+        );
+        expect(screen.says('Waits for confirmation'), isTrue, reason: page);
+        expect(screen.lines, contains('It was named on a page.'), reason: page);
+        expect(screen.lines, isNot(contains('It is not so')), reason: page);
+      }
+    });
+
+    testWidgets('a version leads to the registers it holds nothing of', (tester) async {
+      final answer = centerAnswer('profile-versions-one');
+      ((answer['data'] as Map)['sections'] as Map)['brands'] = <dynamic>[];
+      final screen = await _open(
+        tester,
+        'strategy.knowledge',
+        at: const {'version': '1'},
+        answers: {'$_at/profile/versions/1': answer},
+      );
+      await screen.tap('Parts with nothing in them');
+      expect(screen.says('Open the list'), isTrue);
+    });
+
+    testWidgets('a company about which nothing waits says so once it has a version', (
+      tester,
+    ) async {
+      for (final (version, isSaid) in [
+        (null, false),
+        ({'id': 1, 'version': 1, 'made_at': '2026-11-30T08:00:00Z', 'made_by': null}, true),
+      ]) {
+        final answer = centerAnswer('profile');
+        final data = answer['data'] as Map;
+        data['version'] = version;
+        data['changes_since'] = {'count': 0, 'hidden': 0};
+        (data['how'] as Map)['waiting'] = {
+          for (final key in ((data['how'] as Map)['waiting'] as Map).keys) key: 0,
+        };
+        final screen = await _open(tester, 'strategy.knowledge', answers: {'$_at/profile': answer});
+        expect(screen.says('Nothing waits. Everything that was found has been decided.'), isSaid);
+      }
+    });
+  });
 }

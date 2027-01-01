@@ -64,8 +64,9 @@ class _Directory extends StatefulWidget {
 }
 
 class _DirectoryState extends State<_Directory> {
-  /// What the list says of all of them while nothing narrows it, and what the company does not know of itself.
-  final _whole = ValueNotifier<({List<Json> rivals, List<Object?> gaps})?>(null);
+  /// What the list says of all of them while nothing narrows it, and what the company does not know of itself. No
+  /// gaps at all: the list could not be read, and what was seen at them stands without it.
+  final _whole = ValueNotifier<({List<Json> rivals, List<Object?>? gaps})?>(null);
 
   /// Nobody was ever named: the register says so with the act itself, and no row repeats it.
   final _isFirstDay = ValueNotifier(false);
@@ -80,12 +81,18 @@ class _DirectoryState extends State<_Directory> {
   }
 
   Future<Json> _ask(Map<String, String> filters, int page) async {
-    final answer = await _reader.repository.rivals(filters, page);
+    final Json answer;
+    try {
+      answer = await _reader.repository.rivals(filters, page);
+    } on Exception {
+      if (mounted) _whole.value ??= (rivals: const [], gaps: null);
+      rethrow;
+    }
     // Asked for in every state only where the list opens on nothing.
     if (mounted && filters.length == 1 && filters['state'] == 'all') {
       _isFirstDay.value = rowsOf(answer['data']).isEmpty && !_reader.subject.isNarrowed;
     }
-    if (mounted && page == 1 && (filters.isEmpty || _whole.value == null)) {
+    if (mounted && page == 1 && (filters.isEmpty || _whole.value?.gaps == null)) {
       _whole.value = (
         rivals: rowsOf(answer['data']),
         gaps: listOf(mapOf(mapOf(answer['meta'])['readiness'])['gaps']),
@@ -95,14 +102,18 @@ class _DirectoryState extends State<_Directory> {
     return answer;
   }
 
-  /// The three changes that weighed most. That they could not be had takes nothing from the competitors.
-  Future<Json> _lately() async {
-    try {
-      return await _reader.repository.changes(const {'weight': 'material', 'per_page': '3'}, 1);
-    } on Exception {
-      return const {'is_refused': true};
-    }
-  }
+  /// The three changes that weighed most.
+  Future<Json> _lately() =>
+      _reader.repository.changes(const {'weight': 'material', 'per_page': '3'}, 1);
+
+  /// What leads, once the list has answered: with what was seen at them lately, and without it where that could
+  /// not be read.
+  Widget _led(Widget Function(BuildContext context, List<Json> rivals) builder) =>
+      ValueListenableBuilder(
+        valueListenable: _whole,
+        builder: (context, whole, _) =>
+            whole == null ? const LeadShape() : builder(context, whole.rivals),
+      );
 
   @override
   Widget build(BuildContext context) {
@@ -118,11 +129,13 @@ class _DirectoryState extends State<_Directory> {
         rows: 4,
         panel: true,
         load: _lately,
-        builder: (context, news) => ValueListenableBuilder(
-          valueListenable: _whole,
-          builder: (context, whole, _) =>
-              whole == null ? const LeadShape() : _leading(context, nearestOf(whole.rivals), news),
-        ),
+        // That it could not be read takes nothing from the competitors.
+        over: (_) => _led((_, rivals) {
+          final near = nearestOf(rivals);
+
+          return near.isEmpty ? const SizedBox.shrink() : _Nearest(near, reader: _reader);
+        }),
+        builder: (_, news) => _led((context, rivals) => _leading(context, rivals, news)),
       ),
       CenterList(
         title: t('title'),
@@ -184,10 +197,10 @@ class _DirectoryState extends State<_Directory> {
       ),
       ValueListenableBuilder(
         valueListenable: _whole,
-        builder: (context, whole, _) => whole == null || whole.gaps.isEmpty
+        builder: (context, whole, _) => whole == null || (whole.gaps ?? const []).isEmpty
             ? const SizedBox.shrink()
             : GapsNote(
-                whole.gaps,
+                whole.gaps!,
                 note: t('gapsNote'),
                 way: profile == null ? null : LinkLine(t('toProfile'), profile),
               ),
@@ -196,16 +209,17 @@ class _DirectoryState extends State<_Directory> {
   }
 
   /// Who stands nearest, and gripping into it what weighed most at them lately.
-  Widget _leading(BuildContext context, List<Near> near, Json news) {
+  Widget _leading(BuildContext context, List<Json> rivals, Json news) {
+    final near = nearestOf(rivals);
     final some = rowsOf(news['data']).take(3).toList();
     Widget? lead([Cuts? grip]) => near.isEmpty ? null : _Nearest(near, reader: _reader, grip: grip);
     Widget lately([Cuts? grip]) => LatelyChanged(some, reader: _reader, grip: grip);
     if (some.isEmpty) {
-      final quiet = news['is_refused'] == true
-          ? null
-          : ListNote(rivalSays(context, 'directory.noNews'));
-
-      return PartsBelow([?lead(), if (near.isNotEmpty) ?quiet]);
+      return PartsBelow([
+        ?lead(),
+        // Of nobody there is nothing to be seen.
+        if (rivals.isNotEmpty) ListNote(rivalSays(context, 'directory.noNews')),
+      ]);
     }
 
     return near.isNotEmpty && Gripping.isFor(context)
@@ -423,9 +437,10 @@ class _Rival extends StatelessWidget {
     ];
     final seen = [
       // A closeness is as good as what is known of it, so both stand in the row.
-      if (shareOf(fit['value']) != null)
-        if (shareText(fit['coverage']) case final share?)
-          strings('strategy.parts.coverage.says', {'share': share}),
+      if (shareOf(fit['value']) == null)
+        line('fit', t('noFit'))
+      else if (shareText(fit['coverage']) case final share?)
+        strings('strategy.parts.coverage.says', {'share': share}),
       if (items > 0) line('items', countOf(context, items)),
       if (changes > 0) line('changes', countOf(context, changes)),
       if (dayInRow(context, one['last_read_at']) case final day?)
