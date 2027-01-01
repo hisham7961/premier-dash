@@ -960,7 +960,7 @@ Counts of everything are in `web.md`.
 | | `phonepart:BudgetYears`* | part | in it | |
 | r···j | `phone:EnterpriseSettingsScreen` | screen | screens/enterprise/settings_screen.dart | empty |
 | r···j | `phone:SupplyRulesScreen` | screen | screens/enterprise/supply/supply_rules_screen.dart | empty, waiting |
-| r···j | `phone:CostRulesScreen` | screen | screens/enterprise/tech/cost_rules_screen.dart | empty, waiting |
+| r···j | `phone:CostRulesScreen` | screen | screens/enterprise/tech/cost_rules_screen.dart | empty, refused, waiting |
 | r···j | `phone:enterprise/tech/PlanScreen` | screen | screens/enterprise/tech/plan_screen.dart, not reached: no address and no press led to it | empty |
 | | `phonepart:Skyline`* | part | in it | |
 | r···j | `phone:enterprise/tech/PlansScreen` | screen | screens/enterprise/tech/plans_screen.dart | empty, waiting |
