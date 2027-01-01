@@ -374,6 +374,26 @@ void main() {
     expect(sideOf('Estimated'), TextAlign.end);
   });
 
+  testWidgets('Arabic figures of a list keep their column over words of any length', (tester) async {
+    await tester.show(
+      host(
+        locale: 'ar',
+        const RowPanel(
+          children: [
+            EntryRow(name: 'اعتُمد', figureText: '09:00', under: 'Owner'),
+            EntryRow(name: 'رُوجع', figureText: '10:30', under: 'Example outside accountant'),
+            EntryRow(name: 'فُتح', figureText: '11:45', under: 'Example accountant'),
+          ],
+        ),
+      ),
+    );
+    final edges = {
+      for (final hour in ['09:00', '10:30', '11:45'])
+        tester.getTopRight(find.text(hour)).dx.roundToDouble(),
+    };
+    expect(edges, hasLength(1), reason: '$edges');
+  });
+
   testWidgets('of less than one the places after the point are as large as the figure', (
     tester,
   ) async {

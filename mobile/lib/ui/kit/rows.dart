@@ -362,10 +362,15 @@ class EntryRow extends StatelessWidget {
     final isRight = Directionality.of(context) == TextDirection.rtl;
 
     final wide = _FigureColumn.of(context);
+    // Words under a figure that are longer than the column of the list would push that figure out of it.
+    final isLongUnder =
+        wide > 0 &&
+        under != null &&
+        widthOfFigure(context, under!, style: context.type.bodySmall) > wide;
     final end = figures == null
         ? null
         : _FigureLines(
-            crossAxisAlignment: figureText != null && isRight
+            crossAxisAlignment: figureText != null && isRight && !isLongUnder
                 ? CrossAxisAlignment.start
                 : CrossAxisAlignment.end,
             mainAxisSize: MainAxisSize.min,
