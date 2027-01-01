@@ -224,6 +224,9 @@ Every section but the first is one piece of the last round; its designer reads t
 
 ## For the closing
 
+- The marks of old clothes name parts of the kit that are meant (`Rose`, `Dial`, `Course`, `Passing`: "bands as thick as what they carry"; the lines of `DataTable`: "ruled paper"): settled once in the tool, by the part that draws them, and not page by page (the last judge of `rs0`, 1 January, 00:30; eleven lines of `rs0` want nothing else).
+- The walk of the web can go on in the other language after it pressed the language in the menu of the account (`/strategy/pipeline`, 53058219875): it takes the language back as it takes the ground back. A view that is kept seems lost on a page after the walk followed a link to another.
+- `AskPanel` leads the keyboard back by `cameFrom?.isConnected`; `lib/wayBack.js` is the way of `UiModal` and `DropMenu` now.
 - What was refused or sent back says the reviewer's own words beside that state, where the server sends them (`note`): done on the records of the workforce by the last judge of `rw0` (1 January, 00:20); the other records with a verdict, in the law, the strategy and the app, are looked over once for it.
 - A script of one's own over `dev.sh` opens its page with `bypassCSP: true` and answers for `/api/` alone; without the first the page is pictured without its tokens.
 - The desk's film anew; the pictures of the guide anew, each held against its words, and the line of `docs/v7/USER_GUIDE.md` that says the look is being worked on taken out.
