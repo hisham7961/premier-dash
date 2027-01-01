@@ -3196,7 +3196,7 @@
 {"id":"part:ui/RangeInput","kind":"part","name":"RangeInput","file":"components/ui/RangeInput.vue","center":"shared","why":"it is no part of a page","met":false},
 {"id":"part:ui/SecretInput","kind":"part","name":"SecretInput","file":"components/ui/SecretInput.vue","center":"entrance","why":"its page was not opened","met":false,"on":["login","password"]},
 {"id":"part:ui/StateScene","kind":"part","name":"StateScene","file":"components/ui/StateScene.vue","center":"shared","onPages":426},
-{"id":"part:ui/Untold","kind":"part","name":"Untold","file":"components/ui/Untold.vue","center":"shared","why":"its page has more to press than one visit presses","met":false,"onPages":12},
+{"id":"part:ui/Untold","kind":"part","name":"Untold","file":"components/ui/Untold.vue","center":"shared","why":"its page has more to press than one visit presses","met":false,"onPages":14},
 {"id":"part:workforce/ClosedOffice","kind":"part","name":"ClosedOffice","file":"components/workforce/ClosedOffice.vue","center":"shared"},
 {"id":"part:workforce/HeldNote","kind":"part","name":"HeldNote","file":"components/workforce/HeldNote.vue","center":"shared","why":"it is no part of a page","met":false},
 {"id":"part:workforce/WorkforceNav","kind":"part","name":"WorkforceNav","file":"components/workforce/WorkforceNav.vue","center":"shared","why":"it is no part of a page","met":false},
