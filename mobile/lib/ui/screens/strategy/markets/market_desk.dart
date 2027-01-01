@@ -324,7 +324,10 @@ class PaperField extends StatelessWidget {
     icon: Signs.search,
     onClear: paper == null ? null : () => onChanged(null),
     onTap: () async {
-      final chosen = await showSheet<Json>(context, PaperSheet(desk));
+      final chosen = await showSheet<Json>(
+        context,
+        _PaperChoice(desk, title: desk.t('form.paper')),
+      );
       if (chosen != null) onChanged(chosen);
     },
   );
@@ -332,16 +335,17 @@ class PaperField extends StatelessWidget {
 
 /// All papers that may prove something, by what kind of paper they are. The box for a word of it stands open over them, for
 /// nobody reads through eighty sentences to find one.
-class PaperSheet extends StatefulWidget {
-  const PaperSheet(this.desk, {super.key});
+class _PaperChoice extends StatefulWidget {
+  const _PaperChoice(this.desk, {required this.title});
 
   final MarketDesk desk;
+  final String title;
 
   @override
-  State<PaperSheet> createState() => _PaperSheetState();
+  State<_PaperChoice> createState() => _PaperChoiceState();
 }
 
-class _PaperSheetState extends State<PaperSheet> {
+class _PaperChoiceState extends State<_PaperChoice> {
   static final _address = RegExp(r'https?://[^\s\u2069]*[^\s\u2069.,،]');
 
   String _words = '';
@@ -358,7 +362,7 @@ class _PaperSheetState extends State<PaperSheet> {
   Widget build(BuildContext context) => SingleChildScrollView(
     padding: const EdgeInsets.fromLTRB(Space.five, 0, Space.five, Space.six),
     child: PartsBelow(spacing: Space.four, [
-      Text(_desk.t('form.paper'), style: context.type.titleLarge),
+      Text(widget.title, style: context.type.titleLarge),
       FindField(
         says: _desk.strings('search.title'),
         help: _desk.t('form.paperHint'),
@@ -399,7 +403,10 @@ class _PaperSheetState extends State<PaperSheet> {
   Widget _row(BuildContext context, Json one) {
     final said = _said(one);
     final on = one['happened_to'] ?? one['published_on'] ?? one['observed_at'];
-    final day = on is String ? _desk.formats.date(_desk.formats.dayOn(on)) : null;
+    final at = on is String ? DateTime.tryParse(_desk.formats.dayOn(on)) : null;
+    final day = at == null ? null : _desk.formats.date(_desk.formats.dayOn('$on'));
+    // The server writes the month out in its sentences.
+    final written = at == null ? '' : '${at.day} ${_desk.formats.monthName(at.month)} ${at.year}';
 
     return InkWell(
       borderRadius: BorderRadius.circular(Corner.inner),
@@ -410,7 +417,7 @@ class _PaperSheetState extends State<PaperSheet> {
           padding: const EdgeInsets.symmetric(vertical: Space.three),
           child: PartsBelow(spacing: Space.one, [
             ProseText(said, style: context.type.bodyLarge),
-            if (day != null && !_bare(said).contains(_bare(day)))
+            if (day != null && ![day, written].any((one) => _bare(said).contains(_bare(one))))
               Text(day, style: context.type.bodySmall),
           ]),
         ),

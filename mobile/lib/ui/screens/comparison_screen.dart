@@ -187,7 +187,10 @@ class _ComparisonScreenState extends State<ComparisonScreen> with Acts {
     return Scaffold(
       extendBody: true,
       appBar: HeadBar(title: ScreenTitle(_w('title'))),
-      bottomNavigationBar: doings.isEmpty ? null : ThumbBar(doings, isMain: mayRun),
+      // While one is under way another is refused, so the act is there and is not the one of the page.
+      bottomNavigationBar: doings.isEmpty
+          ? null
+          : ThumbBar(doings, isMain: mayRun && told?.run?['state'] != 'running'),
       body: Builder(
         builder: (context) => SectionedPage(
           key: _page,

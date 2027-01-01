@@ -211,6 +211,25 @@ void main() {
     });
   });
 
+  testWidgets('what is said of a thing that stands is changed under its row', (tester) async {
+    final screen = await openEnterprise(
+      tester,
+      page: (auth, filters) => HangsOnScreen(auth: auth, filters: filters),
+      center: _oneCompany,
+      answers: {
+        '$_at/continuity/things': _things(),
+        'PUT $_at/continuity/things/1': {'data': <String, Object>{}},
+      },
+    );
+    await screen.tap('Invented Pay');
+    await screen.tap('Actions');
+    await screen.tap('Change');
+    await screen.send('Save');
+    final sent = screen.asked.lastWhere((one) => one.method == 'PUT');
+    expect(sent.body, containsPair('bears_minutes', '1440'));
+    expect(sent.body, containsPair('lock_version', 3));
+  });
+
   testWidgets('whoever only reads is offered nothing to change', (tester) async {
     final screen = await openEnterprise(
       tester,
