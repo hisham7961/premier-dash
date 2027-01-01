@@ -1,4 +1,17 @@
 {
+  "phone:SetPasswordScreen": {
+    "rethought": {
+      "by": "mc0",
+      "on": "2027-01-01",
+      "question": "What am I about to tell this person, and what happens to them when I set it?",
+      "leads": "The password as it will be said aloud, one sign to a field with an empty field for each that is missing until it is long enough, under the name of the person and over what it ends",
+      "why": "A grey form with its warning in small print became one black piece that names the person, shows the password sign by sign for the call it is read out in, and says that every open session ends. What is wrong stands at the field and goes once it is changed; the act stands under the thumb."
+    },
+    "seen": {
+      "by": "mc0",
+      "on": "2027-01-01"
+    }
+  },
   "phone:SettingsScreen": {
     "rethought": {
       "by": "mc0",
