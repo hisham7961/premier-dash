@@ -541,7 +541,8 @@ class _EveryLine extends StatelessWidget {
               spacing: Space.two,
               children: [
                 Text(strings('whatIf.column.baseline'), style: context.type.bodySmall),
-                Figure(was, kind: kind, size: FigureSize.small, marked: false),
+                // What was may be measured or an estimate itself, so it says which.
+                Figure(was, kind: kind, size: FigureSize.small),
                 if (result.changes[line] case final change? when !_stays(line))
                   Figure(change, kind: kind, size: FigureSize.small, signed: true, marked: false),
                 // How far in percent as well, which the two sums beside each other do not say.
@@ -666,7 +667,11 @@ class _Around extends StatelessWidget {
       (hues) => hues.violet,
       child: RowPanel(
         title: strings('whatIf.around'),
-        about: strings('whatIf.line.net_profit'),
+        about: [
+          strings('whatIf.line.net_profit'),
+          if (curves.any((curve) => curve.points.any((point) => point.netProfit.isEstimate)))
+            strings('metric.estimate'),
+        ].join(strings.isArabic ? '، ' : ', '),
         children: [
           for (final (at, curve) in curves.indexed)
             FoldRow(

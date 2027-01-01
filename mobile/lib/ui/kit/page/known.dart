@@ -50,6 +50,7 @@ class Moved extends StatelessWidget {
                 decimals: previous.decimals,
                 style: quiet,
               ),
+              if (previous.isEstimate) EstimateMark(strings('metric.estimate')),
             ],
           ),
       ],
