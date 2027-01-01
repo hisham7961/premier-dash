@@ -49,7 +49,7 @@ import NoteLine from '../components/ui/NoteLine.vue';
 import { isolateFigures } from '../components/figureText.js';
 import { basisText, isAvailable, isEstimate, isRange, unavailableText } from '../lib/metric.js';
 import { whyMissing } from '../lib/figureNotes.js';
-import { untoldOf } from '../lib/untold.js';
+import { basesOf, untoldOf } from '../lib/untold.js';
 import { sayBasisAbove } from '../composables/useEstimates.js';
 import MetricNotes from '../components/MetricNotes.vue';
 import OpenableLink from '../components/legal/OpenableLink.vue';
@@ -66,7 +66,7 @@ import { useNarrow } from '../composables/useNarrow.js';
 import { useOpenable } from '../composables/useOpenable.js';
 import { usePanel } from '../composables/usePanel.js';
 import { useI18n } from '../i18n/index.js';
-import { formatDate, formatNumber } from '../lib/format.js';
+import { formatDate, formatList, formatNumber } from '../lib/format.js';
 import { formatDecimal, formatPercent } from '../lib/money.js';
 import { ageingRow } from '../lib/ageing.js';
 import DirectionMark from '../components/ui/DirectionMark.vue';
@@ -128,6 +128,7 @@ const unseenMargin = computed(() => (isAvailable(profit.value?.gross_margin_perc
 const isWithheld = (metric) => metric?.reason === 'not_permitted' && !isAvailable(metric);
 const seesLittle = computed(() => isAvailable(revenue.value?.net_invoiced_sales) && [profit.value?.net_profit, cash.value?.cash_position, capital.value?.receivables].every(isWithheld));
 const withheld = computed(() => untoldOf([
+    ...['credit_notes', 'ledger_revenue'].map((key) => ({ name: t(`finance.${key}`), metric: revenue.value?.[key] })),
     ...['net_profit', 'operating_profit', 'gross_profit', 'gross_margin_percent', 'cost_of_sales', 'operating_expenses', 'unclassified_expenses'].map((key) => ({ name: t(`finance.${key}`), metric: profit.value?.[key] })),
     { name: t('finance.cash_position'), metric: cash.value?.cash_position },
     ...['receivables', 'payables'].map((key) => ({ name: t(`finance.${key}`), metric: capital.value?.[key] })),
@@ -143,6 +144,10 @@ const sharedBasis = computed(() => {
     return said.length > 1 && new Set(said).size === 1 ? said[0] : null;
 });
 sayBasisAbove(sharedBasis);
+/** And where it is one alone, or they rest on different things, each basis with the figures it is of: a mark says it to a pointer and not to a finger. */
+const restsOn = computed(() => basesOf([revenue, profit, cash, capital].flatMap((band) => Object.entries(band.value ?? {})).filter(([key]) => key !== 'receivables_ageing')
+    .map(([key, metric]) => ({ name: t(`finance.${key}`), metric })), { t, locale: locale.value })
+    .map(({ why, names }) => isolateFigures(why === sharedBasis.value ? why : `${formatList(names, locale.value)}: ${why}`)));
 const ageing = computed(() => capital.value?.receivables_ageing ?? null);
 
 const bands = computed(() => ({ revenue: revenue.value, profitability: profit.value }));
@@ -555,7 +560,7 @@ watch(() => filters.query, () => { load(); if (opens('/cash-flow')) ahead.load()
                 </SheetPart>
 
                 <SheetPart>
-                    <NoteLine :notes="[...linesSay, sharedBasis && isolateFigures(sharedBasis)]" marked />
+                    <NoteLine :notes="[...linesSay, ...restsOn]" marked />
                     <MetricNotes
                         source="kpis"
                         :metrics="[
