@@ -273,11 +273,7 @@ class CaseTile extends StatelessWidget {
           if (about['place'] != null) isolated('${about['place']}'),
           strings.plural('enterprise.ties.days', idOf(one['days'])),
         ]),
-        // The side that is not there says which way the difference goes; the other one is the figure of the row.
-        if (one['expected'] == null || one['observed'] != null)
-          '${moneySay(strings, 'expected')}: ${amountSaid(strings, one['expected'])}',
-        if (one['observed'] == null || one['expected'] != null)
-          '${moneySay(strings, 'observed')}: ${amountSaid(strings, one['observed'])}',
+        ...sidesSaid(strings, one),
         if (one['waits_for_a_second'] == true) moneySay(strings, 'waitsForOther'),
       ].where((line) => line.isNotEmpty).join('\n'),
       onTap: onTap,
@@ -287,6 +283,15 @@ class CaseTile extends StatelessWidget {
     return isInPanel ? row : _inRoom(row);
   }
 }
+
+/// The two sides of a case beside its difference. Of a case with one side only, the one that is not there says which way the difference
+/// goes, and the other is the difference itself.
+List<String> sidesSaid(Strings strings, Json one) => [
+  if (one['expected'] == null || one['observed'] != null)
+    '${moneySay(strings, 'expected')}: ${amountSaid(strings, one['expected'])}',
+  if (one['observed'] == null || one['expected'] != null)
+    '${moneySay(strings, 'observed')}: ${amountSaid(strings, one['observed'])}',
+];
 
 /// A tie: the other side of it, why it stands, and what may be said about it.
 class TieTile extends StatelessWidget {

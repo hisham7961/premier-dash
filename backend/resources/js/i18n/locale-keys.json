@@ -4,9 +4,9 @@
         "resources/js/i18n/en.js",
         "mobile/lib/l10n/strings.dart"
     ],
-    "count": 37724,
+    "count": 37726,
     "web_count": 34286,
-    "handset_count": 24193,
+    "handset_count": 24195,
     "keys": [
         "abc.bandCount",
         "abc.basisMark",
@@ -7874,6 +7874,7 @@
         "enterprise.tech.built",
         "enterprise.tech.category",
         "enterprise.tech.categoryHint",
+        "enterprise.tech.chooseCost",
         "enterprise.tech.code",
         "enterprise.tech.codeHint",
         "enterprise.tech.costRules",
@@ -8001,6 +8002,7 @@
         "enterprise.terms.askTitle",
         "enterprise.terms.askUntil",
         "enterprise.terms.asked",
+        "enterprise.terms.askedMeans",
         "enterprise.terms.atLeast",
         "enterprise.terms.atMost",
         "enterprise.terms.beside",
