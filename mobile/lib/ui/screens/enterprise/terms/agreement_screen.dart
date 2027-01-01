@@ -86,7 +86,7 @@ class AgreementScreen extends StatelessWidget {
         const {'rebate', 'bonus', 'credit'}.contains(kind) &&
         !const {'draft', 'asked', 'dropped'}.contains(state);
     final waits = _isOnItsWay(one);
-    final hasDays = one['from'] != null || one['last_day'] != null;
+    final hasDays = one['from'] != null || one['last_day'] != null || one['notice_days'] != null;
     final Widget Function(Cuts?)? second = waits
         ? (grip) => _next(context, one, form, grip, approvals: approvals)
         : hasDays || form != null
@@ -255,10 +255,12 @@ class AgreementScreen extends StatelessWidget {
               child: Text(
                 [
                   // What waits says so in the piece of its next step.
-                  if (one['verified_by'] != null)
-                    '${termSay(strings, 'verifiedBy')}: ${isolated('${one['verified_by']}')}'
-                  else if (!_isOnItsWay(one))
+                  // What was replaced or has ended was verified once as well, so its state is said beside who did.
+                  if (!_isOnItsWay(one) &&
+                      (one['verified_by'] == null || mapOf(one['state'])['value'] != 'verified'))
                     wordOf(strings, one['state']),
+                  if (one['verified_by'] != null)
+                    '${termSay(strings, 'verifiedBy')}: ${isolated('${one['verified_by']}')}',
                   ?owes,
                 ].join('\n'),
                 style: context.type.bodySmall,

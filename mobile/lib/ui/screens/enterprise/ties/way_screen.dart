@@ -182,7 +182,13 @@ class _Way extends StatelessWidget {
 
     return Tile(
       title: sideName(strings, start),
-      about: isOnIt ? null : placeAndDay(context, start),
+      about: isOnIt
+          ? null
+          : together(strings, [
+              ...heldBackOf(strings, start),
+              placeAndDay(context, start),
+              if (reaches != null && start['amount'] != null) amountSaid(strings, start['amount']),
+            ]),
       rank: Rank.lead,
       grip: grip,
       child: Builder(
