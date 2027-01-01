@@ -4,8 +4,8 @@
         "resources/js/i18n/en.js",
         "mobile/lib/l10n/strings.dart"
     ],
-    "count": 37900,
-    "web_count": 34327,
+    "count": 37901,
+    "web_count": 34328,
     "handset_count": 24391,
     "keys": [
         "abc.bandCount",
@@ -6512,6 +6512,7 @@
         "enterprise.ground.nothingYet",
         "enterprise.ground.nothingYetBody",
         "enterprise.ground.noughtInDays",
+        "enterprise.ground.noughtKnown",
         "enterprise.ground.noughtNow",
         "enterprise.ground.ofBefore",
         "enterprise.ground.ofGoal",

@@ -32,7 +32,7 @@ export function hueOfFigure(key, taken = []) {
  * the block of lime by name, with `signal` as their figure; `needs` a part of sentences that waits although its name says it is read. `row` is a table of which a single row is told by its figures, and
  * `last` names parts that say only that nothing was found, or a single row whose figures the opening told: they follow what is read.
  * `within` says which figure lies in which, `{ part: whole }`; `begins` names the figure of today a line of the days to come starts from; `hues` gives a figure a colour of its own where a neighbour has taken the one of its matter; `quiet` names figures that are told in small and never as a block, for the drawing shows them already;
- * `currencies` one with a currency to a row, of which the figures `of` stand beside each other.
+ * `currencies` one with a currency to a row, of which the figures `of` stand beside each other; `isApart` where the second figure of a currency is in no sum of the first and is never drawn inside it.
  */
 export const OPENINGS = {
     'tower.alerts': { lead: 'open', signal: 'critical', waits: { of: 'alerts', said: 'critical', says: ['why'] }, drawn: { kind: 'of', tiles: ['high', 'nobody', 'put_off'] } },
@@ -68,7 +68,7 @@ export const OPENINGS = {
     'treasury.ahead': { begins: 'opening' },
     'treasury.committed': { register: 'by_kind', asks: 'commitments', says: ['who', 'amount', 'day'], bands: { of: 'by_kind', parts: ['late', 'this_month', 'next_month', 'later', 'no_day'], also: ['currency'], isOwn: true } },
     'treasury.outlook': { drawn: { kind: 'targets', of: 'outlooks', now: 'seen', goal: 'planned_whole', isPast: true }, waits: { of: 'outlooks', tone: 'watch', says: ['against_plan'] } },
-    'treasury.position': { waits: { of: 'companies', tone: 'act', name: 'enough' } },
+    'treasury.position': { isApart: true, waits: { of: 'companies', tone: 'act', name: 'enough' } },
     'treasury.payouts': { lead: 'payouts_coming', drawn: { kind: 'cut', of: 'ageing', other: 'figures' }, beside: ['settled'] },
     'treasury.movements': { lead: 'bank_net', drawn: { kind: 'sum', plus: ['received'], less: ['paid_from_bank'], other: 'figures' } },
     'treasury.refunds': { needs: 'look_at', signal: 'disputes_waiting', drawn: { kind: 'count', tile: 'payment_refunds' } },

@@ -48,7 +48,7 @@ export function sumOf({ of = null, by = null, counted = null, plus = [], less = 
         steps: others.filter(({ value }) => placeOf(value) !== 0).map(({ key, title, value, link }) => ({ key, title, value, link })), to: { title: goal.title, value: goal.value, link: goal.link ?? null },
     };
 
-    return own.steps.length > 0 && comesOut(own) ? { kind: 'steps', block: own, told: block ? [] : [...plus, ...less] } : null;
+    return own.steps.length > 0 && comesOut(own) ? { kind: 'steps', block: own, told: block ? [] : [...plus, ...less], also: block ? [] : [...plus, ...less].map((key) => tileOf(tiles, key)) } : null;
 }
 
 /** Rows that come on a day, the first of their days that is known; without those that have come already, or those that stand (`stands`) as the figure beside them says. */
@@ -67,14 +67,14 @@ export function amongOf({ within }, { lead, tiles }) {
     const all = tileOf(tiles, within);
     const [count, of] = [placeOf(lead?.value), placeOf(all?.value)];
 
-    return count > 0 && of !== null && count <= of ? { kind: 'among', tile: lead, whole: all.title, says: all.says ?? null, count, of, told: [within] } : null;
+    return count > 0 && of !== null && count <= of ? { kind: 'among', tile: lead, whole: all.title, says: all.says ?? null, count, of, told: [within], also: [{ ...all, says: null }] } : null;
 }
 
 /** One figure stands large and another of the same matter, a number of things, is drawn under it. */
 export function countOf({ tile }, { tiles }) {
     const own = tileOf(tiles, tile);
 
-    return own && placeOf(own.value) > 0 ? { kind: 'count', tile: own, told: [tile] } : null;
+    return own && placeOf(own.value) > 0 ? { kind: 'count', tile: own, told: [tile], also: [{ ...own, says: null }] } : null;
 }
 
 /** Days that turn into days: what lies in goods and with customers, less what suppliers wait, is how long money is out. */

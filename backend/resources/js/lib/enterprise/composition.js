@@ -201,7 +201,7 @@ const NAMED = {
         const tile = want.tile ? tiles.find(({ key }) => key === want.tile) : null;
         const [count, of] = want.tile ? [placeOf(tile?.value), placeOf(lead?.value)] : [placeOf(lead?.value), blocks.find(({ key }) => key === want.of)?.all ?? null];
 
-        return count !== null && of !== null && count > 0 && count <= of ? { kind: 'among', tile: tile ?? lead, whole: want.tile ? lead.title : blocks.find(({ key }) => key === want.of).title, count, of, told: tile ? [tile.key] : [] } : null;
+        return count !== null && of !== null && count > 0 && count <= of ? { kind: 'among', tile: tile ?? lead, whole: want.tile ? lead.title : blocks.find(({ key }) => key === want.of).title, count, of, told: tile ? [tile.key] : [], also: tile ? [{ ...tile, says: null }] : [] } : null;
     },
     of: (want, { lead, tiles }) => { const drawn = tiles.filter(({ key, value }) => want.tiles.includes(key) && placeOf(value) !== null); return placeOf(lead?.value) > 0 && drawn.length > 1 ? { kind: 'figures', tiles: drawn, of: lead.value, told: drawn.map(({ key }) => key) } : null; },
     parts: (want, { tiles }) => { const drawn = tiles.filter(({ key }) => want.tiles.includes(key)); return drawn.length === want.tiles.length && drawn.every(({ value }) => placeOf(value) !== null) && drawn.filter(({ value }) => placeOf(value) > 0).length > 1 ? { kind: 'parts', tiles: want.tiles.map((name) => drawn.find(({ key }) => key === name)), told: want.tiles } : null; },
@@ -307,7 +307,7 @@ export function composed(whole, view) {
     if (each !== null) {
         const currencies = each.rows.map((row) => ({ currency: row.key, title: row.cells[each.columns[0].key], tiles: figuresOfRow(each, row, hint.of).tiles.filter(({ value }) => (placeOf(value) ?? 0) !== 0) })).filter(({ tiles }) => tiles.length > 0);
 
-        return { opening: { currencies, figures: { title: each.title, tiles: currencies.flatMap(({ tiles }) => tiles) } }, rest: blocks };
+        return { opening: { currencies, figures: { title: each.title, tiles: currencies.flatMap(({ tiles }) => tiles) }, needs: null }, rest: blocks };
     }
     const head = full.filter(({ kind }) => kind !== 'said')[0] ?? null;
 
@@ -359,13 +359,13 @@ export function composed(whole, view) {
         if (filled.length === 0) return { opening: { isNought: true, figures, says: says.map(({ sentences }) => sentences[0].said) }, rest: after.filter((block) => !says.includes(block)) };
 
         // A few things noticed and nothing begun yet: each is said large with the act that begins it, over the way they would go.
-        if (first?.kind === 'table' && first.key === hint.asks && first.rows.length <= FEW_IDEAS) return { opening: { ideas: first, figures }, rest: after.filter((block) => block !== first) };
+        if (first?.kind === 'table' && first.key === hint.asks && isHere(first) && first.rows.length <= FEW_IDEAS) return { opening: { ideas: first, figures }, rest: after.filter((block) => block !== first) };
 
         return { opening: null, rest: [first, line, ...after.filter((block) => block !== first)] };
     }
 
     const currencies = byCurrency(tiles);
-    if (currencies !== null) return { opening: { currencies, figures, needs: asked }, rest: blocks.filter((block) => block !== figures && !(asked?.isWhole && block.key === asked.key)) };
+    if (currencies !== null) return { opening: { currencies, figures, needs: asked, isApart: hint.isApart === true }, rest: blocks.filter((block) => block !== figures && !(asked?.isWhole && block.key === asked.key)) };
 
     let lead = tiles.find(({ key }) => key === hint.lead) ?? tiles.find(({ value }) => isAvailable(value) && placeOf(value) !== 0) ?? tiles.find(({ value }) => isAvailable(value)) ?? tiles.find(({ value }) => isKnown(value));
     const drawn = drawingOf(lead, tiles, others, hint.drawn);

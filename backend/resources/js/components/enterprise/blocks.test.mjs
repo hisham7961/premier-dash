@@ -485,3 +485,23 @@ test('a part that is drawn whole at the head says why a figure of it is missing 
     const text = plain((await show(Drawing, { drawing: { kind: 'funnel', block, isWhole: true }, lead: { key: 'seen', value: null }, hue: 'teal' })).text());
     assert.match(text, /Nobody counts who asked/);
 });
+
+test('where figures are nought and one is not known, the page does not say that none of it is there, and says what is said of them', async () => {
+    const answer = (last) => {
+        const given = answerOf('figures');
+        const block = given.data.blocks.find(({ kind }) => kind === 'figures');
+        const nought = { state: 'ok', value: '0', unit: 'count' };
+        block.tiles = block.tiles.slice(0, 3).map((tile, at) => ({ ...tile, value: at === 2 ? last : nought, before: null, change: null, course: [], says: null }));
+        block.says = { key: 'invented', text: 'Only the paid orders are in it.', text_ar: 'فيها الطلبات المدفوعة وحدها.' };
+        given.data.blocks = [block];
+
+        return given;
+    };
+    const read = async (last) => { const page = await open(answer(last), { locale: 'en' }); const text = page.read(); page.close(); return text; };
+    const [partly, whole] = [await read({ state: 'unavailable', value: null, reason: 'x', detail: 'Nobody counts them.', detail_ar: 'لا يعدّها أحد.' }), await read({ state: 'ok', value: '0', unit: 'count' })];
+
+    assert.match(partly, /None of this, as far as it is known/);
+    assert.match(partly, /Nobody counts them/);
+    assert.match(whole, /None of this (?:now|in these days)/);
+    for (const text of [partly, whole]) assert.match(text, /Only the paid orders are in it/);
+});
