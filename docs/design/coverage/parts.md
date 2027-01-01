@@ -508,7 +508,7 @@ A part that only one page uses stands in the line of that page.
 | rs··· | `phonepart:BehindOwners` | part | screens/legal/company_behind.dart, on 3 pages, not reached: no press led to it |  |
 | rs··· | `phonepart:BooksPanel` | part | screens/legal/company_books.dart, on 2 pages |  |
 | rs··· | `phonepart:BookedLine` | part | screens/legal/company_books.dart, on 3 pages, not reached: its screen was not opened |  |
-| ····· | `phonepart:CompanyGrantRow` | part | screens/legal/company_grants.dart, on 2 pages, not reached: no press led to it |  |
+| rs··· | `phonepart:CompanyGrantRow` | part | screens/legal/company_grants.dart, on 2 pages, not reached: no press led to it |  |
 | ····· | `phonepart:legal/company_life_screen/CaseLead` | part | screens/legal/company_life_screen.dart, on 2 pages, not reached: no press led to it |  |
 | rs··· | `phonepart:MonthsPanel` | part | screens/legal/company_months.dart, on 2 pages |  |
 | rs··· | `phonepart:BooksYear` | part | screens/legal/company_months.dart, on 2 pages, not reached: its screen was not opened |  |
@@ -619,7 +619,7 @@ A part that only one page uses stands in the line of that page.
 | ····· | `phonepart:PanelRow` | part | screens/legal/paper_pieces.dart, on 17 pages |  |
 | ····· | `phonepart:WhoseLine` | part | screens/legal/paper_pieces.dart, on 2 pages |  |
 | ····· | `phonepart:FoldedParts` | part | screens/legal/paper_pieces.dart, on 16 pages |  |
-| ····· | `phonepart:FoldedPart` | part | screens/legal/paper_pieces.dart, on 14 pages |  |
+| ····· | `phonepart:FoldedPart` | part | screens/legal/paper_pieces.dart, on 13 pages |  |
 | ····· | `phonepart:Fact` | part | screens/legal/paper_pieces.dart, on 27 pages |  |
 | rs··· | `phonepart:QuoteText` | part | screens/legal/paper_pieces.dart, on 494 pages |  |
 | ····· | `phonepart:Counted` | part | screens/legal/paper_pieces.dart, not reached: it is on no screen that is known |  |

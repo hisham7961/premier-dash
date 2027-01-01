@@ -4940,7 +4940,7 @@
 {"id":"phonepart:PanelRow","kind":"part","name":"PanelRow","file":"screens/legal/paper_pieces.dart","center":"legal","onPages":17},
 {"id":"phonepart:WhoseLine","kind":"part","name":"WhoseLine","file":"screens/legal/paper_pieces.dart","center":"legal","on":["ComplianceRecordPage","PlainPage"]},
 {"id":"phonepart:FoldedParts","kind":"part","name":"FoldedParts","file":"screens/legal/paper_pieces.dart","center":"legal","onPages":16},
-{"id":"phonepart:FoldedPart","kind":"part","name":"FoldedPart","file":"screens/legal/paper_pieces.dart","center":"legal","onPages":14},
+{"id":"phonepart:FoldedPart","kind":"part","name":"FoldedPart","file":"screens/legal/paper_pieces.dart","center":"legal","onPages":13},
 {"id":"phonepart:Fact","kind":"part","name":"Fact","file":"screens/legal/paper_pieces.dart","center":"legal","onPages":27},
 {"id":"phonepart:QuoteText","kind":"part","name":"QuoteText","file":"screens/legal/paper_pieces.dart","center":"legal","onPages":494},
 {"id":"phonepart:ReadRow","kind":"part","name":"ReadRow","file":"screens/legal/paper_pieces.dart","center":"legal","within":"phone:ComplianceEntryScreen","on":["ComplianceEntryScreen"]},

@@ -863,9 +863,7 @@ class _Reading extends StatelessWidget {
   }
 
   Widget? _way(BuildContext context, Map<String, dynamic> row) {
-    final go = isUnderFirst && matter.shared('link') != null
-        ? null
-        : open(row['link'] as String?);
+    final go = isUnderFirst && matter.shared('link') != null ? null : open(row['link'] as String?);
 
     return go == null
         ? null
