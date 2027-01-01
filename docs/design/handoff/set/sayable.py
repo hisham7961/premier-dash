@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
-"""sayable.py phone|web ['^(PAGE|PAGE)$' or the KEY of a piece, as ml0] [--before=ROOT] [--after=ROOT] [--all] [--count] [--beside] [--reworded]
+"""sayable.py phone|web ['^(PAGE|PAGE)$' or the KEY of a piece, as ml0] [--before=ROOT] [--after=ROOT] [--all] [--count] [--beside] [--reworded] [--unread]
 What each page could say in the release before, in ANY state, and cannot say any more: read out of the two sources and not out of a walk.
 Of every page its file and all that it takes in are read (other pages are not), with every word of the dictionary they name, whole or by
 their own short ways to it (`t('empty')` for 'legal.cases.empty'). A sentence is named when the page now holds neither the same words in
 one of the two languages nor, unless --all, one sentence with nearly all of its words.
   -  these words stand on no page any more      ~  another page still says them      =  a shared part the page no longer takes in
   !  and the page's source now knows none of the fields that stood beside the sentence: look here first
+`--unread` names instead the fields of the server's answers the page read before and that nothing it takes in names any more: a figure, a day or a
+name that may stand nowhere now, though its sentence is said elsewhere (`-` no page reads it any more, `~` another still does). Run both.
 `--beside` prints the lines round it in both sources. Each line: the sentence, its key, and the line of the release before on which it was said; read there when it is said, and look whether the page now says what it says in that state."""
 import re,os,sys,json,glob,bisect,collections,subprocess,functools
 kind=sys.argv[1]; args=[a for a in sys.argv[2:] if not a.startswith('--')]; opt={a.split('=')[0]:(a.split('=')+[''])[1] for a in sys.argv[2:] if a.startswith('--')}
@@ -289,6 +291,34 @@ def beside(n,k,at):
         if 0<len(seen.get(x,()))<=12:
             for i in seen[x]: mark[i]+=1/len(seen[x])
     for i,_ in sorted(mark.most_common(3)): h,m,l=linesOf(n)[i]; print(f'        now {h.split("/")[-1]}:{m}: {re.sub(chr(32)+"+"," ",l.strip())[:170]}')
+if '--unread' in opt:
+    # the fields of the server's answers a page read before and that nothing it takes in names any more: a figure, a day or a name that may stand nowhere now
+    FIELD=re.compile((r"(?:\.|['\"])" if kind=='web' else r"['\"]")+r"([a-z][a-z0-9]*(?:_[a-z0-9]+)+)\b"); every=set()
+    # the Arabic twin of a field is read by its name alone: inLocale(row, 'title')
+    read=lambda x,now: x in now or (x.endswith('_ar') and x[:-3] in now)
+    for t in A.src.values(): every|=set(re.findall(r'\w{3,}',t))
+    found={}; count=collections.Counter()
+    for n,f in sorted(B.entry.items()):
+        if n not in A.entry or (want and not want.search(n)): continue
+        now=tokens(n); lines=[]
+        for g,a,b in ([(g,0,1<<40) for g in B.closure(f)] if B.js else B.reach(f,n.split('/')[-1])):
+            src=B.src[g]; first=src.count('\n',0,a)+1
+            for i,l in enumerate(src[a:b].split('\n')):
+                for x in FIELD.findall(l):
+                    if not read(x,now) and not any(x==y[0] for y in lines): lines.append((x,g,first+i,re.sub(r'\s+',' ',l.strip())[:210]))
+        found[n]=lines; count.update({x for x,*_ in lines})
+    for n,lines in found.items():
+        mine=[l for l in lines if want or count[l[0]]<8]
+        if not mine: continue
+        # a code that only chooses a colour or a mark is no field; what a shared part read stands in one line, for it is mostly a part the page took in and did not show
+        home=B.entry[n].rsplit('/',1)[0]; code=lambda x,l: re.search(r"['\"]"+x+r"['\"]\s*(?:=>|:|\|\||,?$|\)?: ?\()",l)
+        own=[m for m in mine if m[1].startswith(home+'/') and not code(m[0],m[3])]; rest=[m for m in mine if m not in own]
+        print(f'## {n}: {len(own)}'+(f' and {len(rest)} in shared parts or codes' if rest else ''))
+        for x,g,no,l in sorted(own,key=lambda l:(l[1],l[2])): print(f'  {"-" if x not in every else "~"} {x}  {g.split("/")[-1]}:{no}: {l}')
+        if rest and (want or '--all' in opt): print('  also: '+', '.join(f'{x} ({g.split("/")[-1]}:{no})' for x,g,no,l in sorted(rest,key=lambda l:(l[1],l[2]))))
+    if not want:
+        print('## Read no more on eight pages or more'); print('  '+', '.join(f'{x} {n}' for x,n in count.most_common() if n>=8))
+    print(f'{sum(1 for l in found.values() if l)} pages with {sum(map(len,found.values()))} fields',file=sys.stderr); sys.exit()
 reworded=[]; total=collections.Counter(); out=[]; shared=collections.Counter(g for f in set(B.entry.values()) for g in B.closure(f))
 for n,f in sorted(B.entry.items()):
     if n not in A.entry: out.append((n,[('!','the page itself','','')])); continue

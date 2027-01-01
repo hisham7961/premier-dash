@@ -92,6 +92,10 @@ test('two sources that disagree both stand there with their day, and a copy is c
     assert.ok(!text.includes('in_stock'));
 });
 
+test('how well a find fits says the day it was worked out', async () => {
+    assert.match((await open('finds/1')).text(), /As of Dec 24, 2026\./);
+});
+
 test('a find is refused with a reason, and joined and corrected by whoever may', async () => {
     const answer = { data: fixture('finds').data[0] };
     const page = await open('finds/1', { answers: { 'POST /finds/1/reject': answer, 'POST /finds/1/same-as': answer } });
