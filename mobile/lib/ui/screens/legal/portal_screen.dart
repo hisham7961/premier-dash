@@ -217,7 +217,12 @@ class _Start extends StatelessWidget {
       for (final row in requests)
         if (row['state'] != 'answered') row,
     ];
-    final first = reviews.firstOrNull;
+    // One whose record went, or whose assignment ran out, is open still and is no answer of theirs any more.
+    final first = reviews.where((row) => row['may_answer'] != false).firstOrNull;
+    final others = [
+      for (final row in reviews)
+        if (row != first) row,
+    ];
     final verdicts = saidIn(strings, mapOf(start['meta'])['verdicts']);
     void question(Json row) => _open(context, ReviewScreen(desk: desk, id: idOf(row['id'])));
 
@@ -231,14 +236,14 @@ class _Start extends StatelessWidget {
           : WantsAnswer(first, grip: grip, onOpen: () => question(first), note: verdicts),
       second: first == null ? null : (grip) => HouseLead(held, grip: grip, isFirst: false),
       // What they were given to read stands under what is wanted of them.
-      isUnderFirst: (at) => at == (reviews.length > 1 ? 2 : 1),
+      isUnderFirst: (at) => at == (others.isNotEmpty ? 2 : 1),
       under: [
-        if (reviews.length > 1)
+        if (others.isNotEmpty)
           RowPanel(
-            title: t('wants.then'),
+            title: t(first == null ? 'tabs.reviews' : 'wants.then'),
             children: [
               ShortList([
-                for (final row in reviews.skip(1)) AskedRow(row, onTap: () => question(row)),
+                for (final row in others) AskedRow(row, onTap: () => question(row)),
               ], first: 3),
             ],
           ),
@@ -456,8 +461,12 @@ class _PortalPartScreenState extends State<PortalPartScreen> {
   };
 
   Future<void> _press(Widget Function(Json meta) sheet) async {
-    final read = _section.currentState?.value;
-    if (read == null) return;
+    // To ask for something takes nothing from the list. What the other two need comes with it, so it is asked for again.
+    if (_section.currentState?.value == null && _part != PortalPart.requests) {
+      await _section.currentState?.refresh();
+      if (!mounted || _section.currentState?.value == null) return;
+    }
+    final read = _section.currentState?.value ?? const {};
 
     final done = await showSheet<Object>(context, sheet(mapOf(read['meta'])));
     if (done != null && mounted) await _section.currentState?.refresh();
@@ -606,7 +615,11 @@ class _PortalPartScreenState extends State<PortalPartScreen> {
               ),
               Tile(child: LogByDay(rows, adviser: me)),
             ]),
-      empty: Blank(title: strings('legal.adviser.log.none'), sign: _part.sign),
+      empty: Blank(
+        title: strings('legal.adviser.log.none'),
+        body: strings('legal.portal.log'),
+        sign: _part.sign,
+      ),
     );
   }
 

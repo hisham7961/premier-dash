@@ -14,6 +14,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../theme/app_theme.dart';
 import '../widgets/figure_text.dart';
+import '../widgets/primitives.dart' show AmountsWhole;
 import 'light.dart';
 import 'mark.dart';
 import 'signs.dart';
@@ -80,7 +81,7 @@ class NameText extends StatelessWidget {
   }
 
   @override
-  Widget build(BuildContext context) => Text(
+  Widget build(BuildContext context) => AmountsWhole.of(
     _isSentence(context) ? proseFromTheRight(name) : name,
     style: _style,
     maxLines: maxLines,
@@ -249,7 +250,8 @@ class _RowPanelState extends State<RowPanel> {
     beside: widget.beside,
     onOpen: widget.onOpen,
     rank: widget.rank,
-    gap: Space.one,
+    // Several lines of words want more room over the hairline than a title alone.
+    gap: widget.about == null ? Space.one : Space.two,
     padding: EdgeInsets.fromLTRB(
       18,
       // Rows alone bring their own room with them; words over them do not.
@@ -361,10 +363,15 @@ class EntryRow extends StatelessWidget {
     final isRight = Directionality.of(context) == TextDirection.rtl;
 
     final wide = _FigureColumn.of(context);
+    // Words under a figure that are longer than the column of the list would push that figure out of it.
+    final isLongUnder =
+        wide > 0 &&
+        under != null &&
+        widthOfFigure(context, under!, style: context.type.bodySmall) > wide;
     final end = figures == null
         ? null
         : _FigureLines(
-            crossAxisAlignment: figureText != null && isRight
+            crossAxisAlignment: figureText != null && isRight && !isLongUnder
                 ? CrossAxisAlignment.start
                 : CrossAxisAlignment.end,
             mainAxisSize: MainAxisSize.min,
@@ -372,7 +379,7 @@ class EntryRow extends StatelessWidget {
             children: [
               figureText != null && wide > 0 ? SizedBox(width: wide, child: figures) : figures,
               if (under != null)
-                Text(
+                AmountsWhole.of(
                   under!,
                   style: context.type.bodySmall?.copyWith(color: shades.text3),
                   textAlign: TextAlign.end,
@@ -406,7 +413,7 @@ class EntryRow extends StatelessWidget {
                   // Words of several lines begin under the state: beside it they would be a column of their own.
                   SizedBox(
                     width: state != null && words.contains('\n') ? double.infinity : null,
-                    child: Text(
+                    child: AmountsWhole.of(
                       isRight ? proseFromTheRight(words) : words,
                       style: context.type.bodySmall,
                     ),
@@ -517,7 +524,11 @@ class _RenderFigureLines extends RenderFlex {
   void stand({required bool isUnder}) {
     crossAxisAlignment = isUnder ? CrossAxisAlignment.start : beside;
     // What is said under the figure can take a second line, which begins or ends with the first.
-    if (lastChild case final RenderParagraph said when childCount > 1) {
+    RenderObject? last = childCount > 1 ? lastChild : null;
+    while (last is RenderProxyBox) {
+      last = last.child;
+    }
+    if (last case final RenderParagraph said) {
       said.textAlign = crossAxisAlignment == CrossAxisAlignment.end
           ? TextAlign.end
           : TextAlign.start;

@@ -27,6 +27,7 @@ import PageHeader from '../components/PageHeader.vue';
 import DateFilterSheet from '../components/DateFilterSheet.vue';
 import Bars from '../components/charts/Bars.vue';
 import FigureText from '../components/ui/FigureText.vue';
+import NoteLine from '../components/ui/NoteLine.vue';
 import NoteMark from '../components/ui/NoteMark.vue';
 import FewAndMuch from '../components/abc/FewAndMuch.vue';
 import Gripping from '../components/layout/Gripping.vue';
@@ -41,6 +42,7 @@ import { abc as api } from '../api/endpoints.js';
 import { useResource } from '../composables/useResource.js';
 import { useFilterStore } from '../stores/filters.js';
 import { theUsual } from '../lib/sameForAll.js';
+import { whyMissing } from '../lib/figureNotes.js';
 import { useI18n } from '../i18n/index.js';
 import { formatNumber } from '../lib/format.js';
 import { formatPercent } from '../lib/money.js';
@@ -121,6 +123,9 @@ const finding = computed(() => {
 const leadMetric = computed(() => (leading.value && leading.value.share !== null
     ? { state: 'ok', value: leading.value.share, decimals: 2 }
     : null));
+
+/** Why what a class or the whole brought is not known, each reason once. */
+const spreadSays = computed(() => whyMissing([...spread.value.map(({ label: name, contribution }) => ({ label: name, metric: contribution })), { label: t('abc.total'), metric: data.value?.net_total }], { t, locale: locale.value }));
 
 /** The classes that have a share of the whole, for the drawing. */
 const drawn = computed(() => spread.value.filter(({ share }) => share !== null).map((row) => ({ key: row.key, name: row.label, count: row.count, share: row.share, say: formatPercent(row.share, { locale: locale.value }) })));
@@ -236,7 +241,7 @@ watch(() => filters.analyticsQuery, reload, { deep: true });
                         <div class="top__who">
                             <p class="top__name"><OpenableLink v-if="addressOf(top)" :to="addressOf(top)">{{ label(top) }}</OpenableLink><template v-else>{{ label(top) }}</template></p>
                             <p class="top__share big"><FigureText :value="top.share" kind="percent" /></p>
-                            <p class="top__label"><FigureText :metric="top.contribution" /></p>
+                            <p class="top__label"><FigureText :metric="top.contribution" reason /></p>
                         </div>
                     </Piece>
                 </template>
@@ -252,6 +257,7 @@ watch(() => filters.analyticsQuery, reload, { deep: true });
                         </div>
                         <div class="spread--all"><dt><b>{{ t('abc.total') }}</b></dt><dd><FigureText :metric="data.net_total" /></dd></div>
                     </dl>
+                    <NoteLine class="spread__why" :notes="spreadSays" />
                 </Tile>
             </Gripping>
 
@@ -295,6 +301,7 @@ watch(() => filters.analyticsQuery, reload, { deep: true });
 .top__share { margin: 0; font-size: var(--type-6); line-height: var(--leading-tight); }
 .spread { display: grid; flex: 1; align-content: space-between; gap: var(--space-1); margin: 0; }
 .spread > div { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-3); padding-block: var(--space-1); }
+.spread__why { margin-block-start: var(--space-3); }
 .spread dt { display: grid; font-size: var(--type-1); }
 .spread dt b { font-weight: var(--weight-name); }
 .spread dt span, .spread__outside { font-size: var(--type-0); color: var(--text-3); }

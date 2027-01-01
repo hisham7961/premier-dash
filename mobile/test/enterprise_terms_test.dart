@@ -294,6 +294,13 @@ void main() {
     }
   });
 
+  testWidgets('a term that has ended says so beside who verified it', (tester) async {
+    final screen = await term(tester, _whole({'state': _word('ended', 'Ended')}));
+
+    expect(screen.says('Ended'), isTrue);
+    expect(screen.says('Second Person'), isTrue);
+  });
+
   testWidgets('a draft is changed box by box and keeps what was not touched', (tester) async {
     final screen = await term(
       tester,

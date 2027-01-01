@@ -3,6 +3,7 @@ library;
 
 import 'package:material_ui/material_ui.dart' show BuildContext;
 
+import '../../../core/formats.dart';
 import '../../../data/closing_repository.dart';
 import '../../../data/file_source.dart' show ChosenFile;
 import '../../../l10n/strings.dart';
@@ -121,6 +122,10 @@ class ClosingActs {
   Json get _may => mapOf(one['may']);
   Json? get _waiting => mapOrNull(one['waiting']);
   bool get _isYear => one['scope'] == 'year';
+
+  /// The days that are closed in it, by which a window names it.
+  String? get _period =>
+      Formats(strings.locale.languageCode).range('${one['period_start']}', '${one['period_end']}');
   String _signs(String key) => strings('$_signing.$key');
 
   // ─── Signing ───
@@ -228,6 +233,7 @@ class ClosingActs {
     _signs('takeBack'),
     () => FormSheet(
       title: _signs('takeBack'),
+      about: _period,
       action: _signs('takeBack'),
       body: strings(_takenBack['$about']!),
       danger: true,
@@ -244,6 +250,7 @@ class ClosingActs {
     _signs('reopen'),
     () => FormSheet(
       title: _signs('reopen'),
+      about: _period,
       action: _signs('reopen'),
       body: _signs('reopenBody'),
       danger: true,
@@ -611,6 +618,7 @@ class ClosingActs {
       said('remove'),
       () => FormSheet(
         title: said('removeTitle'),
+        about: isolated('${document['name']}'),
         action: said('remove'),
         body: said('removeBody'),
         danger: true,

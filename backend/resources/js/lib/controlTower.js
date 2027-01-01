@@ -50,9 +50,10 @@ export const amountsShown = (figures, companies) => AMOUNTS.filter(({ key, of })
  * The figures nobody has, under the reason they share: `[{ why, labels }]`.
  *
  * A part of the center that is turned off, an amount this reader may not see and a register nobody
- * wrote in all end here by name. Left out, each of them would read as nought.
+ * wrote in all end here by name. Left out, each of them would read as nought. `counts` are the counts of the
+ * duties, `{ key, name }`: one of them that is not known stands in no drawing, and is named here as well.
  */
-export function figuresMissing(figures, companies, { t, locale }) {
+export function figuresMissing(figures, companies, { t, locale }, counts = []) {
     const shown = new Set(amountsShown(figures, companies).map(({ key }) => key));
     const said = new Map();
 
@@ -61,6 +62,13 @@ export function figuresMissing(figures, companies, { t, locale }) {
 
         const why = unavailableText(figures[key], t, locale);
         said.set(why, [...(said.get(why) ?? []), t(`legal.tower.${label}`)]);
+    }
+
+    for (const { key, name } of counts) {
+        if (!figures[key] || hasFigure(figures[key])) continue;
+
+        const why = unavailableText(figures[key], t, locale);
+        said.set(why, [...(said.get(why) ?? []), name]);
     }
 
     return [...said].map(([why, labels]) => ({ why, labels }));

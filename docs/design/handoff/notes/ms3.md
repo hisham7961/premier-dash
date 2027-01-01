@@ -105,3 +105,23 @@
 - Records stand in two columns on a tablet. Where a company has no use of capital yet, where one is written is said once.
 - `sayable.py phone ms3` names no sentence and no field of its own for the piece.
 - Run 53091601434 is read: of its nine pages nothing is left without a reason and nothing was lost (`still.mjs … --phone --words`, for its words lie in `tmp/design/words`). Without `--words` two lines of CapitalOptionScreen are still named from an older walk: withdrawing was sent in this one.
+
+**Closed (1 January, ninth hand):** every list and every half of a page was drawn with its answer failing (500), for `onlooker`, and on the first day of a house (`pd_second`).
+- FindingScreen: the ways on (advice for the site, the site) are rows of a piece of their own; they went with the evidence before, when that did not come. A test holds it.
+- MentionScreen: while it is open, the line that opens earlier answers stands beside the corner, and takes the whole width once it is open.
+- AdviceScreen: the press that widens a list of one site stands on one line; the way to the steps is lime only for who may take the advice up.
+- First day: AdviceScreen, IncidentsScreen, RemediesScreen, PortfolioRecordsScreen, CapitalScreen and ForecastsScreen say it in one black piece, without filters over nothing (`firstStep` of `CenterList`). `strategy.group.phone.noneInUse` is said by no page any more: where records are only set aside the list says how many.
+- Seen as well: the filter by state of IncidentsScreen as a sheet, large letters on the lists, the lead of CapitalScreen with nothing asked for.
+
+**Closed (1 January, tenth hand):** GuardianScreen, GuardiansScreen and CompareScreen of several companies. The source of GuardianScreen and of CompareScreen with its four parts was read beside that of the release before, every `if`; GuardiansScreen was only laid anew.
+- Guardians: both pages stand in two columns on a tablet (`hasSides`, `Sides`): what was found with what comes next, and beside it the questions or the guardians. How the last look ended is said once where it leads.
+- CompareScreen: of a company with several books the reason why there is no margin over them was gone, and stands under the last of them. Where no company has a known share the vessels are as low as names to choose from (`Vessel.whole` is their usual height). "Where they sell" and the added up reports are called by name where they do not come.
+- On 1 January the last twelve months end after the last day the invented books were read, so CompareScreen shows "Not known" there by the clock and not by a fault; `?span=own&from=2025-12-01&to=2026-11-30` shows the vessels filled.
+
+**Known, and for the lead:** the server sends no forecast at all, and no word why, to a reader without the right to its figures (`ReadWithItsNeeds`); the app and the web then say that none was made yet, as the release before did.
+
+**The stop of 1 January 2027, 06:30 UTC.** All is joined. The next one begins here:
+- Read 53096466422 (eight pages) and 53098165776 (three), both the first window alone; then one proof of all pages in every window.
+- A judge over the eleven pages changed since the last one.
+- The code of both releases was read beside each other, state by state, for GuardianScreen and `strategy/group/CompareScreen` by their hand; what the hands before wrote of the others stands above. GuardiansScreen and every page not named there as read are open.
+- ForecastsScreen: a reader without the right is told that no forecast was made yet; the server sends no reason, before as well. Told to the lead for the report.

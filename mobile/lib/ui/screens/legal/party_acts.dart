@@ -11,6 +11,7 @@ import '../../../models/cross_border.dart';
 import '../../../models/json.dart';
 import '../../../models/papers.dart';
 import '../../../state/app_state.dart';
+import '../../widgets/primitives.dart' show isolated;
 import 'act_sheet.dart';
 import 'choosing.dart';
 import 'common_asks.dart';
@@ -271,6 +272,10 @@ class PartyActs {
     _link('revoke'),
     () => AskSheet(
       title: _link('revoke'),
+      about: strings('legal.crossBorder.link.between', {
+        'one': isolated(nameOf(strings, rowsOf(link['entities']).first) ?? ''),
+        'other': isolated(nameOf(strings, rowsOf(link['entities']).last) ?? ''),
+      }),
       body: _link('revokeIntro'),
       action: _link('revoke'),
       danger: true,

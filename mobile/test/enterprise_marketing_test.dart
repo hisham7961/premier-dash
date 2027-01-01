@@ -88,6 +88,29 @@ void main() {
     expect(screen.says('Write an experiment'), isFalse, reason: 'who may only read writes none');
   });
 
+  testWidgets('a new one can be written where the list did not come and where none is so narrow', (
+    tester,
+  ) async {
+    for (final answers in [
+      <String, Object>{'$_at/experiments': 500},
+      <String, Object>{
+        '$_at/experiments': {
+          'data': <Object>[],
+          'meta': {..._meta, 'total': 0},
+        },
+      },
+    ]) {
+      final screen = await openEnterprise(
+        tester,
+        page: (auth, filters) =>
+            ExperimentsScreen(auth: auth, filters: filters, start: const {'state': 'drafted'}),
+        permissions: _writing,
+        answers: answers,
+      );
+      expect(screen.says('Write an experiment'), isTrue, reason: '${answers.values}');
+    }
+  });
+
   testWidgets('one that was read tells its span and its limits', (tester) async {
     final screen = await openEnterprise(
       tester,
@@ -108,6 +131,24 @@ void main() {
     ]) {
       expect(screen.says(words), isTrue, reason: words);
     }
+  });
+
+  testWidgets('where one group alone has a share, its row says it', (tester) async {
+    final screen = await openEnterprise(
+      tester,
+      page: (auth, filters) => ExperimentScreen(5, auth: auth, filters: filters),
+      permissions: const ['enterprise.view'],
+      answers: {
+        '$_at/experiments/5': {
+          'data': {
+            ..._read,
+            'measured': {'rate_shown': '3.00', 'rate_left_out': null, 'difference': null},
+          },
+        },
+      },
+    );
+
+    expect(screen.says('Of a hundred: 3.00'), isTrue);
   });
 
   testWidgets('one that was ended before its planned day says so', (tester) async {

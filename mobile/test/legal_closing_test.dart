@@ -949,6 +949,136 @@ void main() {
       expect(page.asked.last.path, '$closingPath/11', reason: 'the period is read again');
     });
 
+    testWidgets('behind it waits for nobody, and the first of two is no approval yet', (
+      tester,
+    ) async {
+      Object standing(List<Map<String, dynamic>> steps, {Map<String, dynamic>? next}) =>
+          wholePeriod(
+            {...november, 'status': next == null ? 'approved' : 'in_review'},
+            readiness: {
+              'state': next == null ? 'approval_recorded' : 'review_recorded',
+              'holding_the_close': <Object>[],
+            },
+            approval: {
+              'standing': {...approvedOff, 'second': null},
+              'chain': [approvedOff],
+            },
+            may: {'request_review': false},
+            steps: steps,
+            next: next,
+          );
+      final unnamed = closingPart('review', 'done', {
+        'could': ['Somebody who could have'],
+      });
+
+      // Signed, and nobody is on record for the review: that it is done is all there is to say.
+      var page = await _period(
+        tester,
+        standing([
+          closingPart('prepare', 'done'),
+          unnamed,
+          closingPart('approve', 'done', {
+            'done_by': [
+              {'name': 'Example owner'},
+            ],
+          }),
+        ]),
+      );
+      expect(page.says('1 can'), isFalse, reason: '${page.lines}');
+      expect(page.says('Nobody can'), isFalse);
+      expect(page.says('Whose turn it is'), isFalse, reason: 'it is nobody\'s turn any more');
+      expect(
+        page.lines.where((line) => line == 'Done'),
+        hasLength(3),
+        reason: 'the two parts without a name, and the fold of the steps',
+      );
+
+      page = await _period(
+        tester,
+        standing(
+          [
+            unnamed,
+            closingPart('approve', 'now', {
+              'done_by': [
+                {'name': 'Example owner'},
+              ],
+            }),
+          ],
+          next: {
+            'act': 'sign_second',
+            'who': ['Example director'],
+          },
+        ),
+      );
+      expect(page.says('Example owner gave the first of two approvals.'), isTrue);
+      expect(page.says('Whose turn it is'), isTrue);
+    });
+
+    testWidgets('that may only be opened again says what that takes, and no turn', (tester) async {
+      final page = await _period(
+        tester,
+        wholePeriod(
+          {...november, 'status': 'approved'},
+          readiness: {'state': 'approval_recorded', 'holding_the_close': <Object>[]},
+          approval: {
+            'standing': {...approvedOff, 'second': null},
+            'chain': [approvedOff],
+          },
+          may: {'request_review': false, 'reopen': true},
+          next: null,
+        ),
+      );
+
+      expect(page.says('Whose turn it is'), isFalse, reason: '${page.lines}');
+      expect(page.says('Two approvers who did not prepare the period have to agree.'), isTrue);
+      expect(page.times('Open it again'), 1);
+    });
+
+    testWidgets('a single record keeps its amount where no sum was stated, and counts in threes', (
+      tester,
+    ) async {
+      final page = await _period(
+        tester,
+        wholePeriod(
+          november,
+          reconciliation: {
+            'findings': [
+              {
+                ...missingTax,
+                'affected': 1,
+                'amount': '1000.500',
+                'currency': null,
+                'evidence': [
+                  {
+                    'reference': 'EX/2026/001',
+                    'date': '2026-11-04',
+                    'amount': '1000.500',
+                    'currency': 'KWD',
+                    'decimals': 3,
+                    'values': [
+                      {
+                        'label': 'Entries',
+                        'label_ar': 'قيود',
+                        'value': '12500',
+                        'value_ar': '12500',
+                        'kind': 'count',
+                        'currency': null,
+                      },
+                    ],
+                  },
+                ],
+              },
+            ],
+          },
+        ),
+        part: 'Figures',
+      );
+      await page.tap('Invoices without tax');
+
+      expect(page.says('1,000.500'), isTrue, reason: '${page.lines}');
+      expect(page.says('12,500'), isTrue, reason: '${page.lines}');
+    });
+
     testWidgets('can be taken back by whoever the server says, with the reason', (tester) async {
       Object answer(List<Object> mayTakeBack) => wholePeriod(
         {...november, 'status': 'approved'},
@@ -1310,6 +1440,11 @@ void main() {
           ClosingPeopleScreen(auth: auth, filters: filters..setAvailable(_books)),
     );
     expect(page.times('Example owner'), 2, reason: '${page.lines}');
+    expect(
+      page.says('It opens nothing in another.'),
+      isTrue,
+      reason: 'what a permission for a time is stands before the first is given',
+    );
   });
 
   testWidgets('a part of the closing is given for one company and its days, by whoever may', (

@@ -4,6 +4,7 @@ library;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/formats.dart';
 import '../../../data/cross_border_repository.dart';
 import '../../../data/repositories.dart';
 import '../../../l10n/strings.dart';
@@ -13,6 +14,7 @@ import '../../../models/json.dart';
 import '../../../models/legal_products.dart' show plainDecimal;
 import '../../../models/papers.dart';
 import '../../../state/app_state.dart';
+import '../../widgets/primitives.dart' show isolated;
 import 'act_sheet.dart';
 import 'choosing.dart';
 import 'common_asks.dart';
@@ -281,6 +283,10 @@ class AgreementActs {
     _said('remove'),
     () => AskSheet(
       title: _said('removeTitle'),
+      about: together(strings, [
+        strings('legal.crossBorder.flow.${entry['kind']}'),
+        isolated(Formats(strings.locale.languageCode).date('${entry['on']}')),
+      ]),
       body: _said('removeIntro'),
       action: _said('remove'),
       danger: true,

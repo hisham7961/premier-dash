@@ -1267,6 +1267,68 @@ void main() {
     },
   );
 
+  testWidgets(
+    'a product with no file anywhere says so beside where it is sold, and an unknown country is none',
+    (tester) async {
+      Json line(Json? country, String? flag) => {
+        'company_id': 1,
+        'country': country,
+        'quantity': '61.0000',
+        'flag': flag,
+        'file': null,
+      };
+      final page = await _open(tester, _theProduct, {
+        '/legal/products/39': {
+          'data': {
+            ..._whole['data']! as Json,
+            'files': <Json>[],
+            'trade': {
+              'countries': [
+                line(const {'id': 2, 'code': 'AE', 'name': 'United Arab Emirates'}, 'no_file'),
+                line(null, null),
+              ],
+            },
+          },
+        },
+        '/legal/products/39/batches': _batches(),
+      });
+      expect(
+        page.lines,
+        contains(
+          'No market file yet, so this product is not recorded anywhere. That is not permission to sell it.',
+        ),
+      );
+      _inOrder(page, ['1', 'Countries it is sold to']);
+      expect(page.lines, isNot(contains('2')));
+    },
+  );
+
+  testWidgets('where every case is open the folded history stands only for who may record one', (
+    tester,
+  ) async {
+    Json withCases(List<Json> reports) => {
+      'data': {..._whole['data']! as Json, 'recalls': <Json>[], 'adverse_events': reports},
+    };
+    const open = {
+      'id': 5,
+      'reference': 'R-5',
+      'severity': 'serious',
+      'state': 'received',
+      'reported_on': '2026-11-02',
+    };
+    for (final (reports, permissions, stands) in [
+      (const [open], const ['legal.view'], isFalse),
+      (const [open], _owner, isTrue),
+      (const <Json>[], const ['legal.view'], isTrue),
+    ]) {
+      final page = await _open(tester, _theProduct, {
+        '/legal/products/39': withCases(reports),
+        '/legal/products/39/batches': _batches(),
+      }, permissions: permissions);
+      expect(page.lines.contains('Recalls and reports of harm'), stands);
+    }
+  });
+
   testWidgets('an account that does not track batches says so, and not that there are none', (
     tester,
   ) async {

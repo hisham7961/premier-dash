@@ -43,7 +43,7 @@ const answered = computed(() => data.value.rows.filter(({ cells }) => cells.some
 const beadsOf = (cell) => (typeof cell === 'number' && cell <= 24 ? cell : 0);
 
 /** What a cell shows: two that show the same are the same, whatever stands behind them. */
-const shown = (cell) => { const metric = metricOf(cell); return JSON.stringify([metric.state, metric.value ?? null, metric.currency ?? null]); };
+const shown = (cell) => { const metric = metricOf(cell); return JSON.stringify([metric.state, metric.value ?? null, metric.low ?? null, metric.high ?? null, metric.currency ?? null]); };
 const alike = (row) => new Set(row.cells.map(shown)).size === 1;
 const same = computed(() => answered.value.filter(alike));
 const differing = computed(() => answered.value.filter((row) => !alike(row)));

@@ -5,9 +5,11 @@ library;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/formats.dart';
 import '../../../l10n/strings.dart';
 import '../../../models/json.dart';
 import '../../../models/papers.dart';
+import '../../widgets/primitives.dart' show isolated;
 import 'act_sheet.dart';
 import 'choosing.dart';
 import 'common_asks.dart';
@@ -177,10 +179,21 @@ class SettlementActs {
     quiet: row != null,
   );
 
+  /// What changed the tax, and on which day.
+  String _changeCalled(Json event) {
+    final kind = mapOf(event['kind']);
+
+    return together(strings, [
+      inLanguage(strings, kind['label'], kind['label_ar']),
+      isolated(Formats(strings.locale.languageCode).date('${event['happened_on']}')),
+    ]);
+  }
+
   RecordAct takeBackChange(Json event) => RecordAct.asking(
     _said('event.takeBack'),
     () => AskSheet(
       title: _said('event.takeBack'),
+      about: _changeCalled(event),
       body: _said(
         event['take_back_needs_approval'] == true ? 'event.takeBackAsks' : 'event.takeBackBody',
       ),
@@ -196,6 +209,10 @@ class SettlementActs {
     _said('pay.takeBack'),
     () => AskSheet(
       title: _said('pay.takeBack'),
+      about: strings('legal.taxLedger.pay.line', {
+        'on': isolated(Formats(strings.locale.languageCode).date('${payment['paid_on']}')),
+        'reference': named(payment['reference']),
+      }),
       body: _said('pay.takeBackBody'),
       action: _said('pay.takeBack'),
       danger: true,
@@ -333,6 +350,7 @@ class SettlementActs {
     _said('entry.forget'),
     () => AskSheet(
       title: _said('entry.forget'),
+      about: entry['number'] == null ? null : isolated('${entry['number']}'),
       body: _said('entry.forgetBody'),
       action: _said('entry.forget'),
       danger: true,

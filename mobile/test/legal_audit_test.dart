@@ -306,7 +306,7 @@ Map<String, dynamic> _lookBack([Map<String, dynamic> over = const {}]) => {
       ],
     },
   ],
-  'withheld': <dynamic>[],
+  'withheld': over['withheld'] ?? <dynamic>[],
 };
 
 Map<String, Object> _years({Map<String, dynamic>? run}) => {
@@ -1046,6 +1046,14 @@ void main() {
       expect(screen.says('$usual, where nothing else is said.'), isTrue);
       expect(screen.says(other), isTrue);
 
+      // Two in three is the least that is the usual.
+      final bank = await shown([
+        for (var id = 1; id <= 4; id++) _line(id),
+        for (final id in [5, 6]) _line(id, {'note': other}),
+      ]);
+      expect(bank.times(usual), 1, reason: '${bank.lines}');
+      expect(bank.times(other), 2);
+
       // Two in four is not the usual, and one that says nothing would be read as saying the same.
       for (final lines in [
         [
@@ -1600,6 +1608,23 @@ void main() {
       expect(page.lines, contains('The year 2023'));
       expect(page.lines, contains('0 of 7 checks could be made in the books of First Trading'));
       expect(page.times('No record of these days is held.'), 1);
+    });
+
+    testWidgets('a year nothing is held for names the checks kept from the reader', (tester) async {
+      final page = await open(
+        tester,
+        _years(
+          run: _lookBack({
+            'withheld': [
+              {'check': 'payment_status', 'title': 'Payments of vendors', 'title_ar': 'دفعات'},
+            ],
+          }),
+        ),
+        page: (books) => AuditYearScreen(books: books, year: '2023'),
+      );
+
+      await page.tap('1 check is not open to your role');
+      expect(page.lines, contains('Payments of vendors'));
     });
 
     testWidgets('nobody having looked back is not a year with nothing in it', (tester) async {

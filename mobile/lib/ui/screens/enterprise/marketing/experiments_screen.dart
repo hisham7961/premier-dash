@@ -97,6 +97,10 @@ class ExperimentsScreen extends StatelessWidget {
                       ActBar(first: acts.write(), isStep: true),
                     ],
                   ),
+            stays: ({required isMissing}) => switch (acts?.write()) {
+              final write? => ActBar(others: [write], firm: false),
+              _ => null,
+            },
             together: (rows, _) => _All(rows, open: open, write: acts?.write()),
             row: (one) => const SizedBox.shrink(),
           ),

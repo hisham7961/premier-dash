@@ -1,6 +1,7 @@
 /// What a company hangs on, its plans and its procedures on the phone.
 library;
 
+import 'package:flutter/widgets.dart' show EditableText;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:premier_dashboard/ui/screens/enterprise/keep/hangs_on_screen.dart';
 import 'package:premier_dashboard/ui/screens/enterprise/keep/plan_screen.dart';
@@ -159,6 +160,25 @@ _Json _procedure(String day, [_Json over = const {}]) => {
     },
     ...over,
   },
+};
+
+final _undecided = {
+  'id': 3,
+  'kind': 'tabletop',
+  'kind_title': _say('Talked through'),
+  'on_day': '2026-05-01',
+  'outcome': 'partly',
+  'outcome_title': _say('Partly held'),
+  'played': 'The payer is gone for a day.',
+  'found': 'Nobody knew the number.',
+  'follows': null,
+  'took_minutes': null,
+  'recorded_by': 'Invented Owner',
+  'version': 1,
+  'decision': null,
+  'decided_by': null,
+  'papers': <Object>[],
+  'may_decide': true,
 };
 
 const _at = '/enterprise/companies/1';
@@ -322,6 +342,58 @@ void main() {
     expect(page.says('Write down a trial'), isTrue);
   });
 
+  testWidgets(
+    'what waits first takes nothing from a plan: its other answers stay, and that its day has come',
+    (tester) async {
+      Future<LegalScreen> open(_Json over) => openEnterprise(
+        tester,
+        page: (auth, filters) => PlanScreen(7, auth: auth, filters: filters),
+        center: _oneCompany,
+        answers: {
+          '$_at/continuity/plans/7': _plan({
+            'is_tried': true,
+            'exercises': [_undecided],
+            ...over,
+          }),
+        },
+      );
+
+      // A version waits for somebody else: what follows from the trial is still to be answered, under its row.
+      var page = await open({
+        'is_due': true,
+        'versions': [
+          _version(2, 'waiting', {'written_by': 'Second Writer'}),
+          _version(1, 'in_force'),
+        ],
+      });
+      expect(page.says('Version 2 waits for approval.'), isTrue);
+      expect(page.says('Written by Second Writer'), isTrue);
+      expect(page.says('The day to look at this plan again has come.'), isTrue);
+      expect(page.says('Decide'), isTrue);
+
+      // The trial waits, and the day to look again has come: the next version can be begun all the same.
+      page = await open({
+        'is_due': true,
+        'versions': [_version(1, 'in_force')],
+      });
+      expect(page.says('The day to look at this plan again has come.'), isTrue);
+      expect(page.says('Decide'), isTrue);
+      await page.tap('Actions');
+      expect(page.says('Write a new version'), isTrue);
+
+      // Nothing is in force: the draft keeps its reason and its acts beside the trial that waits.
+      page = await open({
+        'versions': [
+          _version(2, 'draft'),
+          _version(1, 'replaced', {'to': '2026-04-01'}),
+        ],
+      });
+      expect(page.says('Draft of version 2. A draft rules nothing.'), isTrue);
+      await page.tap('Actions');
+      expect(page.says('Ask for approval'), isTrue);
+    },
+  );
+
   testWidgets('a plan that ended says who ended it and why, and offers nothing', (tester) async {
     final page = await openEnterprise(
       tester,
@@ -343,6 +415,83 @@ void main() {
     for (final act in ['Ask for approval', 'Write down a trial', 'Actions']) {
       expect(page.says(act), isFalse, reason: act);
     }
+  });
+
+  testWidgets('a version that waits says who wrote it and for which days', (tester) async {
+    final screen = await openEnterprise(
+      tester,
+      page: (auth, filters) => ProcedureScreen(4, auth: auth, filters: filters),
+      center: _oneCompany,
+      answers: {
+        '$_at/procedures/4': _procedure('2026-05-15', {
+          'versions': [
+            _version(3, 'waiting', {
+              'title': 'Take back an order',
+              'from': '2026-06-01',
+              'written_by': 'Another Writer',
+              'decided_by': null,
+              'papers': null,
+            }),
+            _version(2, 'in_force', {'title': 'Take back an order', 'papers': null}),
+          ],
+        }),
+      },
+    );
+    expect(screen.says('Written by Another Writer'), isTrue);
+    expect(screen.says('no last day'), isTrue);
+  });
+
+  testWidgets('a draft can be read beside a day on which nothing held', (tester) async {
+    final screen = await openEnterprise(
+      tester,
+      page: (auth, filters) => ProcedureScreen(4, auth: auth, filters: filters),
+      center: _oneCompany,
+      answers: {
+        '$_at/procedures/4': _procedure('2024-05-15', {
+          'holds': null,
+          'followed': {'is_known': false, 'why': _say('Nothing is in force')},
+          'versions': [
+            _version(1, 'draft', {
+              'title': 'Take back an order',
+              'text': 'Within 3 days.',
+              'papers': null,
+            }),
+          ],
+        }),
+      },
+    );
+    expect(screen.says('Nothing is in force'), isTrue);
+    await screen.tap('Version 1');
+    expect(screen.says('Within 3 days.'), isTrue);
+  });
+
+  testWidgets('a draft beside a version that waits can still be changed while nothing holds', (
+    tester,
+  ) async {
+    final screen = await openEnterprise(
+      tester,
+      page: (auth, filters) => ProcedureScreen(4, auth: auth, filters: filters),
+      center: _oneCompany,
+      answers: {
+        '$_at/procedures/choices': _choices,
+        '$_at/procedures/4': _procedure('2026-05-15', {
+          'holds': null,
+          'followed': {'is_known': false, 'why': _say('No case was told')},
+          'versions': [
+            for (final (number, standing) in [(2, 'draft'), (1, 'waiting')])
+              _version(number, standing, {
+                'title': 'Take back an order',
+                'text': 'Within 3 days.',
+                'papers': null,
+              }),
+          ],
+        }),
+      },
+    );
+    expect(screen.says('No case was told'), isTrue);
+    await screen.tap('Change the draft');
+    expect(screen.says('Within 3 days.'), isTrue);
+    expect(find.byType(EditableText), findsWidgets);
   });
 
   testWidgets('approval is asked for with the state of the draft that was read', (tester) async {
