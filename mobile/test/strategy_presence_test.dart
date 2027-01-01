@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:premier_dashboard/ui/screens/strategy/presence/site_drawn.dart' show VisitDays;
 import 'package:premier_dashboard/ui/screens/strategy/strategy_modules.dart';
 import 'package:premier_dashboard/ui/widgets/metrics.dart' show TrendChart;
 
@@ -290,6 +291,39 @@ void main() {
   });
 
   group('one site', () {
+    testWidgets('leads with its answered visits, each on its day, and a finger reads another day', (
+      tester,
+    ) async {
+      final screen = await _open(
+        tester,
+        'strategy.presenceSite',
+        at: const {'site': '1', 'tab': 'answers'},
+      );
+      expect(screen.says('83%'), isTrue);
+      expect(screen.says('of 6 visits'), isTrue);
+      expect(screen.says('The site answered with an error of its own.'), isTrue);
+      expect(screen.says('1 of 1 answered'), isTrue);
+      expect(screen.says('0 of 1 answered'), isFalse);
+      final drawn = tester.getRect(find.byType(VisitDays));
+      // The fourth of the eight days from the first to the last is the one that was not answered.
+      await tester.tapAt(Offset(drawn.left + drawn.width * 3 / 7, drawn.top + 20));
+      await screen.settle();
+      expect(screen.says('0 of 1 answered'), isTrue);
+    });
+
+    testWidgets('says of a measure nobody is known for that it is not known, and only once', (
+      tester,
+    ) async {
+      final screen = await _open(
+        tester,
+        'strategy.presenceSite',
+        at: const {'site': '1', 'tab': 'beside'},
+      );
+      expect(screen.says('Not known of us or of them: pictures that have words'), isTrue);
+      expect(screen.times('Not known'), 1);
+      expect(screen.says('Quay Goods: 100%'), isTrue);
+    });
+
     testWidgets('a page that was not read says so of what it lacks', (tester) async {
       final answer = centerAnswer('presence-sites-one-pages');
       final page = (answer['data'] as List).first as Map<String, dynamic>;

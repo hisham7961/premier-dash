@@ -473,6 +473,61 @@ void main() {
     expect(page.lines, contains('Take it out'));
   });
 
+  testWidgets(
+    'over every company it says how many are owed, late and not known, and whose books cannot be read',
+    (tester) async {
+      Json company(int id, String name, int unknown, {int books = 1}) => {
+        'legal_entity_id': id,
+        'legal_entity': name,
+        'counts': {
+          'owed': 0,
+          'late': 0,
+          'not_known': unknown,
+          'books': books,
+          'books_closed': 0,
+          'register_is_on': true,
+          'as_of': null,
+        },
+      };
+      final page = await openLegalScreen(
+        tester,
+        LegalModule.taxLedger,
+        answers: {
+          '/legal/tax-settlements': {
+            'data': [
+              {..._unknown, 'id': 1, 'legal_entity_id': 1, 'legal_entity': 'First Trading'},
+            ],
+            'meta': {
+              'companies': [
+                company(1, 'First Trading', 1),
+                company(2, 'Second Trading', 0, books: 0),
+              ],
+              'turned_off_for': 0,
+              'total': 1,
+              'current_page': 1,
+              'last_page': 1,
+            },
+          },
+        },
+        permissions: [..._records, 'reports.view_combined'],
+        page: (auth, filters) => TaxLedgerScreen(
+          auth: auth,
+          filters: filters
+            ..setAvailable(const [
+              Company(id: 1, name: 'First Trading', displayName: 'First Trading'),
+              Company(id: 2, name: 'Second Trading', displayName: 'Second Trading'),
+            ])
+            ..legal.chooseEvery(),
+          now: DateTime.utc(2026, 9, 1),
+        ),
+      );
+
+      expect(page.lines, contains('In each of them: Taxes owed: 0, Late: 0.'));
+      expect(page.says('Still owed: Not known.'), isTrue);
+      expect(page.says('there are none to read: Second Trading.'), isTrue);
+    },
+  );
+
   testWidgets('a reader records nothing, and so does whoever only decides', (tester) async {
     for (final who in [_reads, _decides]) {
       final page = await _ledger(tester, [_balance()], permissions: who);

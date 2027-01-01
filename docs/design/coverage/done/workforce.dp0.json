@@ -59,7 +59,12 @@
         "why": "The answer is which doors are open, not a figure"
       }
     ],
-    "with": {}
+    "with": {},
+    "judged": {
+      "by": "judge-rw0",
+      "on": "2027-01-01",
+      "words": "Four offices are four doors with the name of the company under each and the act to close it, On stands large on teal for the whole centre, and five companies without an office are dashed doorways in one low piece. In a hand two doors share a row."
+    }
   },
   "web:workforce.trail": {
     "rethought": {
