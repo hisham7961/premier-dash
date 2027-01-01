@@ -172,7 +172,7 @@ class _Case extends StatelessWidget {
       title: caseName(context, about),
       about: together(strings, [
         titleIn(strings, one['kind']),
-        if (side != null) ...heldBackOf(strings, side),
+        if (side != null) ...heldBackOf(strings, side).map(amidLine),
         placeAndDay(context, about['key'] == null ? {'place': about['place']} : about),
       ]),
       rank: Rank.lead,
