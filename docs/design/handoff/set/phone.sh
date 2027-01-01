@@ -3,6 +3,7 @@
 # phone.sh KEY draw 'PAGES' [CORNERS] [NAME=VALUE …]    what the app is now, drawn: 4 s and a second or two a picture. It takes in what was changed since.
 #      PAGES    'tab:0,menu:nav.invoices,/legal/closing/2'       CORNERS  ar-dark-390 unless said (ar-light-390,en-dark-390,ar-light-360-1.5,ar-dark-1024)
 #      also     TAP='key:save|nav.finance' DRAG=700 TYPE=words AS=viewer HEIGHT=2400 SCALE=1.5 NAME=before-      (mobile/test/live_pages.dart says what each is)
+#      states   HOLD=offline, HOLD=loading, HOLD='error@/legal/entities$'      what comes back instead of the answers: of all, or of the addresses behind the @
 # phone.sh KEY tests test/a_test.dart …     runs files of tests in the app that is up, without a compiler of their own: prints what fails and how many passed (near-phone.py asks it)
 # phone.sh KEY stop                          ends it. End it before you hand in: it holds two gigabytes.
 # The pictures lie in /tmp/premier-v4/tmp/phone/KEY/pictures. SHOT_TOKENS names other tokens, FORGET=yes begins again from nothing (new assets, a new package).

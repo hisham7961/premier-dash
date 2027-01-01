@@ -1,0 +1,4 @@
+
+THE LOOKS OVER THE WHOLE WEB (31 December, 14:31, over 4300625e9; run 52982148812), fetched already into /tmp/premier-v4/tmp/design/looks/52982148812/:
+- `rw0.tsv`: how much of each block of the workforce holds nothing (201 lines; LEFT.md, "Of every page", says how such a block is judged and which were settled). Begin with the emptiest.
+- `look-access-1/access.md` and `look-access-2/access.md`: what axe found on 1,408 looks, 39 lines in all; what is on pages of the workforce is yours.

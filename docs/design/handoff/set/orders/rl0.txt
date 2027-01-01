@@ -1,0 +1,8 @@
+
+RUN 52953341949 (what the judge changed; 31 December, 11:06): parts 2, 3 and 4 of legal and the closing are done and can be read (`told.sh`). Its first part, legal.risks alone,
+was stopped by the lead at 13:56: the walk followed every combination of the choices of the register, for each of them is a link now, and had no end. The walk opens every choice and
+three combinations since then; legal.risks is asked again as RUN 52981367583.
+
+THE LOOKS OVER THE WHOLE WEB (31 December, 14:31, over 4300625e9; run 52982148812), fetched already into /tmp/premier-v4/tmp/design/looks/52982148812/:
+- `rl0.tsv`: how much of each block of the law holds nothing (360 lines; LEFT.md, "Of every page", says how such a block is judged and which were settled). Begin with the emptiest.
+- `look-access-1/access.md` and `look-access-2/access.md`: what axe found on 1,408 looks, 39 lines in all; what is on pages of the law is yours.
