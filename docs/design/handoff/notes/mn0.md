@@ -197,4 +197,4 @@
 - Mended beside it: an answered request says what it was asked for; where the contradictions did not come, the page says only of the changes that there are none.
 - Clean: `AlertScreen`, `EnterpriseSettingsScreen`, `ConflictScreen`, `AuthorityScreen`, `KeptScenarioScreen`, the frame. What `sayable.py` still names of these pages is said in other words or by a key put together.
 - None of these had a reason over it: the walk never came to those states.
-- **Left:** the parts of `ViewPage`, state by state. `hides.mjs --phone` without `--words` has nothing of these pages; it wants `--words`.
+- **Left:** the parts of `ViewPage`, state by state. Proof 53091301315 was still running and began before this. `hides.mjs` wants `--words` for these pages; its 42 lines without a trace were looked through by name: areas and prices the walk reached out of another area, and choices of sheets; none was opened on a page again.
