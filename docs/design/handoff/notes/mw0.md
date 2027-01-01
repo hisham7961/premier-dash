@@ -274,3 +274,10 @@ A word is taken out of `l10n` only after a look for its key in the whole app: `g
 - Back as well: title and department of who does a piece of work and who made a result; the count of a floor for whoever hears the page, and among the houses; the number of the version of a request that is decided elsewhere; that nobody invited joined a meeting that was called off, once. Of a meeting still to come it is not said, as settled before.
 - A request decided elsewhere no longer carries the sentence "you see it here so that you know it waits" once it was decided: it would be untrue; the button to the other centre stands.
 - Left: QuestionsScreen, `gone page` of `/workforce/academy/materials/add` (a walk that did not open it again), and on the tower what the next proof has to show as back.
+
+**Said in every state, read on 1 January 2027**
+
+- All pages of the AI employees were read beside the release before, state by state. What was lost is held by `mobile/test/workforce_told_in_every_state_test.dart`, one test for each.
+- The pattern of what gets lost: the first record of a list, drawn large, said less than its row (stage, priority, day, reason); a state was said only where the server gives a reason; a page with nothing on it dropped its acts and what holds without any record; one part that failed took known facts with it; the usual reason was left out of rows on pages whose heading does not say it.
+- So: `usualReason` belongs over every list of `ReviewRow`, and `reasonOfReview` into a piece that leads with one review.
+- Open, and not of this reading: `workforce_office_test.dart`, "a press on somebody goes to their floor", fails where the floor takes longer to be drawn than the test waits (1.2 s). `OfficeStage.goTo` finds no floor yet and only the finished drawing goes to whoever was chosen.
