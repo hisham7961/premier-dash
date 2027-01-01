@@ -23,10 +23,12 @@ defineProps({
 </template>
 
 <style scoped>
-.one { display: grid; gap: var(--space-4); }
+.one { container-type: inline-size; display: grid; gap: var(--space-4); }
 .one__name { margin: 0; font-size: var(--type-3); font-weight: var(--weight-name); line-height: var(--leading-head); overflow-wrap: anywhere; }
 .one__facts { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 136px), 1fr)); gap: var(--space-4) var(--space-5); margin: 0; }
+/* A sentence stands beside the figures where it finds the room, and under them where it does not. */
 .one__facts .is-long { grid-column: 1 / -1; }
+@container (min-width: 900px) { .one__facts .is-long { grid-column: span 4; } }
 /* A state in words of its own is wider than a figure, and its mark does not run over the next one. */
 @media (min-width: 380px) { .one__facts > div:has(.chip) { grid-column: span 2; } }
 .one__facts dt { color: var(--text-3); font-size: var(--type-0); line-height: var(--leading-head); }

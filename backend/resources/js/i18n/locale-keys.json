@@ -4,9 +4,9 @@
         "resources/js/i18n/en.js",
         "mobile/lib/l10n/strings.dart"
     ],
-    "count": 37855,
-    "web_count": 34298,
-    "handset_count": 24371,
+    "count": 37856,
+    "web_count": 34299,
+    "handset_count": 24372,
     "keys": [
         "abc.bandCount",
         "abc.basisMark",
@@ -7079,6 +7079,7 @@
         "enterprise.keep.reviewHint",
         "enterprise.keep.reviewLine",
         "enterprise.keep.reviewOn",
+        "enterprise.keep.ringKey",
         "enterprise.keep.rings.day",
         "enterprise.keep.rings.hour",
         "enterprise.keep.rings.month",
