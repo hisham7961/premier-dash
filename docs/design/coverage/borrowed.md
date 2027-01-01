@@ -203,7 +203,7 @@ A place in a shared part goes from every surface at once.
 - finding, `screens/purchase_orders_screen.dart:901`: "Your role does not include supplier pricing." (2 lines)
 - finding, `screens/reports_screen.dart:751`: "This report cannot be answered yet" (1 lines)
 - finding, `screens/strategy/board/war_room_screens.dart:205`: "Questions the board has heard" (2 lines)
-- flow, `screens/strategy/parts/charts.dart:2118`: a shape with edges that curve (2 lines)
+- flow, `screens/strategy/parts/charts.dart:2120`: a shape with edges that curve (2 lines)
 - flow, `screens/strategy/parts/charts.dart:768`: a shape with edges that curve (16 lines)
 - flow, `screens/strategy/parts/charts.dart:770`: a shape with edges that curve (16 lines)
 - finding, `screens/subscriptions_screen.dart:797`: "No movement can be measured yet" (1 lines)
@@ -1395,7 +1395,7 @@ Built of the new parts, and not finished:
 - `phonepart:PageCourse`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:Stone`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:Piles`: flow ×2; first kit/draw/drawing.dart:530
-- `phonepart:WebWays`: flow ×3; first screens/strategy/parts/charts.dart:2118
+- `phonepart:WebWays`: flow ×3; first screens/strategy/parts/charts.dart:2120
 - `phonepart:Barred`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:FitField`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:VerdictMark`: flow ×2; first kit/draw/drawing.dart:530
