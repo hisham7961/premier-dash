@@ -13283,6 +13283,8 @@ export default {
             full: 'Delivered',
         },
         toInvoice: 'To invoice',
+        openQuotes: 'Written in these days and not confirmed.',
+        showDrafts: 'Show the drafts',
         // What the endpoint says it listed, in its own words. Without it a register headed "Orders" that leaves
         // quotations and cancellations out invites them to be counted among what is shown.
         included: 'Listed here: {states}.',

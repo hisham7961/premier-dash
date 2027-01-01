@@ -10,7 +10,7 @@ Written anew on 1 January 2027, 01:15 UTC. `README.md` says what the redesign is
 
 ## The order from here
 
-1. The pieces to their end, each judged by others: app `ml3` (fourteen parts nobody has built, then its judges), `ms2 ms3 mc0 mc1`, the last judges of `ml1 ml2 ml4 mn0 mn1 mn2 ms1 mw2`; web `rw0`, then `dp0 rh0` and `dn3 rn0`.
+1. The pieces to their end, each judged by others: app `ml3` (fourteen parts nobody has built, then its judges), `ms2 ms3 mc0 mc1`, the last judges of `ml1 ml2 ml4 mn0 mn1 mn2 ms1 mw2`; web `dp0`, then `rh0`; `dn3`, then `rn0`; what is left of the app (`rp0`) last.
 2. `rp0`, what the judges named for every page, last of all: the web, then the app (`LEFT.md`, `rp0`).
 3. The proof of everything, and every line of it read.
 4. The closing, the report, the owner's review. Only then the owner's next task.

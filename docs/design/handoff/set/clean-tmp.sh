@@ -12,6 +12,12 @@ for d in $(find /tmp -maxdepth 1 -name 'mobile??????' ! -newermt "@$(( $(date +%
   case " $kept " in *" $(basename "$d") "*) continue;; esac
   [ "$(find "$d" -type f ! -name 'main.dart*.dill' | wc -l)" = 0 ] && { rm -rf "$d"; n=$((n+1)); }
 done
+# A run of tests that was cut off leaves its own folder (flutter_tools.XXXXXX, 300 MB each): those that no living process names are taken away.
+named=$( { cat /proc/[0-9]*/cmdline 2>/dev/null | tr '\0' ' '; ls -l /proc/[0-9]*/fd /proc/[0-9]*/cwd 2>/dev/null; } | grep -oE 'flutter_tools\.[A-Za-z0-9]{6}' | sort -u | tr '\n' ' ')
+for d in $(find /tmp -maxdepth 1 -name 'flutter_tools.??????' -mmin +15); do
+  case " $named " in *" $(basename "$d") "*) continue;; esac
+  rm -rf "$d"; n=$((n+1))
+done
 echo "taken away $n; $(df -h /tmp | awk 'END{print $4" free, "$5" full"}')"
 # What the app of a tree was built into each time it was started anew (.dart_tool/flutter_build/HASH, 150 MB each): only the last is used. Older than two hours, and not younger than the app that stands.
 m=0
