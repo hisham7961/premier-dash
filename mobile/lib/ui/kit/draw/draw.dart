@@ -7,6 +7,7 @@ export 'bodies.dart';
 export 'books.dart';
 export 'border.dart';
 export 'carry.dart';
+export 'checks.dart';
 export 'columns.dart';
 export 'current.dart';
 export 'dates.dart';
