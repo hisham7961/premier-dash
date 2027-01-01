@@ -15,3 +15,5 @@
 2. The hole beside a short piece on a tablet: page by page with `beneath:` of `Gripping`.
 3. `fits: true` for the sheets that hold little, the old sheet of `openBareSheet`, `Divider` between rows, the chip of `Choice`: as they stand in `LEFT.md`.
 4. The register (`mine.mjs rp0`) was not touched.
+
+**Left beside what stands above (from the hand-in):** windows that only add or change a record do not name it yet: receipt, refund step and proof in the tax ledger, product files, citing the text of a rule, withdrawing an explanation in the closing, connected accounts. The leads of payments, deliveries and suppliers do not stand where the list is empty. Falls, gauge and insights turn a name of the other script the right way round without a test; so does the lead of invoices. The picker of the hour and the windows that name their record were seen in no picture. Before a record number is held together at its strokes, `clean` in `tools/screens/tour-phone.mjs` has to take U+2060 out. Nobody has judged `rp0` yet; its proof is RUN 53098443356.
