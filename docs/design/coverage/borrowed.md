@@ -189,7 +189,7 @@ A place in a shared part goes from every surface at once.
 - finding, `screens/legal/jurisdiction_screen.dart:213`: "Percentages of something the platform cannot read" (1 lines)
 - finding, `screens/legal/jurisdictions_screen.dart:230`: "No place has that name." (1 lines)
 - finding, `screens/legal/jurisdictions_screen.dart:99`: "No country is on record yet" (1 lines)
-- finding, `screens/legal/own_books.dart:304`: "No entry is booked in these days." (2 lines)
+- finding, `screens/legal/own_books.dart:317`: "No entry is booked in these days." (2 lines)
 - finding, `screens/legal/portal_pieces.dart:248`: "These pages are closed to you now" (6 lines)
 - finding, `screens/legal/pricing_files_screen.dart:203`: "Files nobody has approved" (1 lines)
 - finding, `screens/legal/rule_version_screen.dart:624`: "Cases it has to pass" (1 lines)
@@ -998,7 +998,7 @@ Built of the new parts, and not finished:
 - `phonepart:OfficerMark`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:BegunCompanies`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:legal/one_case/CaseLead`: flow ×2; first kit/draw/drawing.dart:530
-- `phonepart:StatementsPanel`: finding ×1, flow ×2; first screens/legal/own_books.dart:304
+- `phonepart:StatementsPanel`: finding ×1, flow ×2; first screens/legal/own_books.dart:317
 - `phonepart:OwnChecks`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:RecordShape`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:ActRow`: flow ×2; first kit/draw/drawing.dart:530
