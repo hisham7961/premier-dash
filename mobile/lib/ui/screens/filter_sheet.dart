@@ -462,12 +462,12 @@ class _FilterSheetState extends State<_FilterSheet> {
 
   Future<void> _pickRange() async {
     final now = DateTime.now();
-    final picked = await showDateRangePicker(
-      context: context,
-      firstDate: DateTime(now.year - 5),
-      lastDate: now,
+    final picked = await pickDays(
+      context,
+      first: DateTime(now.year - 5),
+      last: now,
       // A range to begin with: the days still to choose are named in letters too faint to read.
-      initialDateRange:
+      held:
           _custom ??
           DateTimeRange(start: DateTime(now.year, now.month), end: DateUtils.dateOnly(now)),
     );

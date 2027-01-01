@@ -9,6 +9,7 @@ import '../../../../l10n/strings.dart';
 import '../../../../models/papers.dart';
 import '../../../kit/signs.dart';
 import '../../../widgets/primitives.dart';
+import '../../../kit/sheet.dart' show pickHour;
 import '../../legal/act_sheet.dart' show FormAsk, PressField;
 import '../../legal/compliance_pieces.dart' show PageAct;
 import '../../strategy/parts/asked_acts.dart';
@@ -32,14 +33,10 @@ FormAsk hourAsk(String name, String label, {String? hint, bool required = false}
           [final hour, final minute] => [int.tryParse(hour) ?? 8, int.tryParse(minute) ?? 0],
           _ => [8, 0],
         };
-        final chosen = await showTimePicker(
-          context: context,
-          initialTime: TimeOfDay(hour: hour, minute: minute),
-          // Written with 24 hours everywhere, and so it is asked for.
-          builder: (context, child) => MediaQuery(
-            data: MediaQuery.of(context).copyWith(alwaysUse24HourFormat: true),
-            child: child!,
-          ),
+        final chosen = await pickHour(
+          context,
+          title: label,
+          opensOn: TimeOfDay(hour: hour, minute: minute),
         );
         if (chosen == null) return;
         String two(int n) => n.toString().padLeft(2, '0');

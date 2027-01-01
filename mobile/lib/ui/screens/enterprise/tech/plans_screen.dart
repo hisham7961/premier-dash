@@ -129,22 +129,27 @@ class _Plans extends StatelessWidget {
           spacing: Space.two,
           children: [lead(null), _waiting(context, waits, null)],
         ),
-      RowPanel(
-        title: t('asWritten'),
-        foot: mayWrite ? ActBar(others: [_write(strings, its, meta)], firm: false) : null,
-        children: [
-          for (final one in listed) _row(context, one),
-          if (over.isNotEmpty)
-            FoldRow(
-              name: t('endedOnes'),
-              figureText: '${over.length}',
-              within: (context) => Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [for (final one in over) _row(context, one)],
+      if (listed.isEmpty && over.isEmpty)
+        mayWrite
+            ? ActBar(others: [_write(strings, its, meta)], firm: false)
+            : const SizedBox.shrink()
+      else
+        RowPanel(
+          title: t('asWritten'),
+          foot: mayWrite ? ActBar(others: [_write(strings, its, meta)], firm: false) : null,
+          children: [
+            for (final one in listed) _row(context, one),
+            if (over.isNotEmpty)
+              FoldRow(
+                name: t('endedOnes'),
+                figureText: '${over.length}',
+                within: (context) => Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [for (final one in over) _row(context, one)],
+                ),
               ),
-            ),
-        ],
-      ),
+          ],
+        ),
     ]);
   }
 
@@ -292,7 +297,7 @@ class _Plans extends StatelessWidget {
       if ((one['version'] as num? ?? 1) > 1) t('version', {'n': isolated('${one['version']}')}),
       if (one['since'] != null) t('sinceDay', {'day': dayIn(context, one['since'])}),
       if (one['until'] != null) t('untilDay', {'day': dayIn(context, one['until'])}),
-    ].join(' · ');
+    ].join(strings.isArabic ? '، ' : ', ');
 
     return FoldRow(
       name: '${one['name']}',

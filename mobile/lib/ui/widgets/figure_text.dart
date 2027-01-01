@@ -117,6 +117,19 @@ String figureRun(String amount, {String? currency, bool percent = false}) {
   return isolateFigure(body);
 }
 
+/// An amount and the code of its currency behind it, in a sentence: `8,300.000 KWD`, set apart or not.
+final _amountAndCode = RegExp('(\\d[\u2066-\u2069]*) ([\u2066-\u2069]*[A-Z]{3}(?![A-Za-z\\d]))');
+
+/// Words in which no amount is parted from its currency at the end of a line.
+///
+/// The space between the two becomes the one that never breaks, and this is done where the words are drawn: what the text says
+/// of itself, to whoever hears it and to whoever looks for it, stays as it was written.
+String amountsWhole(String text) =>
+    text.replaceAllMapped(_amountAndCode, (one) => '${one[1]}\u00A0${one[2]}');
+
+/// Whether [amountsWhole] holds anything of it together.
+bool holdsAmount(String text) => _amountAndCode.hasMatch(text);
+
 final _endingOfAddress = RegExp(r'(?<=^|\s)\.(?=[A-Za-z])');
 
 final _latin = RegExp('[A-Za-z]');

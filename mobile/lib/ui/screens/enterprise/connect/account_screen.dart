@@ -216,6 +216,11 @@ class _AccountScreenState extends State<AccountScreen> {
         .firstOrNull;
   }
 
+  /// The step that waits is the right itself, and its act stands there.
+  bool _renewsNext(AccountActs its, Json health) =>
+      _step(its, health) != null &&
+      const {'renew_the_right', 'widen_the_right'}.contains(codeOf(health['next']));
+
   /// Nothing waits, and when it was last read whole leads the piece beside.
   bool _isQuiet(AccountActs its, Json health) =>
       !its.isOver &&
@@ -462,7 +467,7 @@ class _AccountScreenState extends State<AccountScreen> {
                   news: right?['is_over'] == true ? News.critical : News.watch,
                 )
               : null,
-          beneath: presses && renew != null && !its.isOver && _step(its, health) == null
+          beneath: presses && renew != null && !its.isOver && !_renewsNext(its, health)
               ? ActBar(others: [renew])
               : null,
           goesOn: true,

@@ -117,7 +117,6 @@ class _PricesState extends State<_Prices> {
         if (standingOf(one) == 'proposed') one,
     ];
     final ends = _endsNext(rules);
-    final hasLead = rules.any((one) => standingOf(one) != 'over');
     final shown = [
       for (final one in rules)
         if (_store == null || storeOf(one) == _store) one,
@@ -149,25 +148,24 @@ class _PricesState extends State<_Prices> {
     }
 
     return Sides.led([
-      if (hasLead)
-        if ((waits.isNotEmpty || ends != null) && Gripping.isFor(context))
-          Gripping(
-            above: (grip) => _lead(context, grip, waits.isEmpty ? null : ends),
-            below: (grip) =>
-                waits.isEmpty ? _ending(context, ends!, grip) : _waiting(context, waits, grip),
-          )
-        else
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: Space.two,
-            children: [
-              _lead(context, null, waits.isEmpty ? null : ends),
-              if (waits.isNotEmpty)
-                _waiting(context, waits, null)
-              else if (ends != null)
-                _ending(context, ends, null),
-            ],
-          ),
+      if ((waits.isNotEmpty || ends != null) && Gripping.isFor(context))
+        Gripping(
+          above: (grip) => _lead(context, grip, waits.isEmpty ? null : ends),
+          below: (grip) =>
+              waits.isEmpty ? _ending(context, ends!, grip) : _waiting(context, waits, grip),
+        )
+      else
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: Space.two,
+          children: [
+            _lead(context, null, waits.isEmpty ? null : ends),
+            if (waits.isNotEmpty)
+              _waiting(context, waits, null)
+            else if (ends != null)
+              _ending(context, ends, null),
+          ],
+        ),
       if (_store != null)
         ScopeLine([
           ScopePick(
@@ -242,11 +240,14 @@ class _PricesState extends State<_Prices> {
           spacing: Space.three,
           children: [
             Text('$holds', style: FigureSize.lead.style(context)),
-            StoresOfRules(
-              widget.rules,
-              chosen: _store,
-              onChoose: (store) => setState(() => _store = _store == store ? null : store),
-            ),
+            if (widget.rules.every((one) => standingOf(one) == 'over'))
+              ProseText(t('noneMeans'), style: context.type.bodyMedium)
+            else
+              StoresOfRules(
+                widget.rules,
+                chosen: _store,
+                onChoose: (store) => setState(() => _store = _store == store ? null : store),
+              ),
             AboveGrip(
               grip,
               child: ends == null

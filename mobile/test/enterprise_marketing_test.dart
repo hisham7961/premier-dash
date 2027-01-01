@@ -88,6 +88,29 @@ void main() {
     expect(screen.says('Write an experiment'), isFalse, reason: 'who may only read writes none');
   });
 
+  testWidgets('a new one can be written where the list did not come and where none is so narrow', (
+    tester,
+  ) async {
+    for (final answers in [
+      <String, Object>{'$_at/experiments': 500},
+      <String, Object>{
+        '$_at/experiments': {
+          'data': <Object>[],
+          'meta': {..._meta, 'total': 0},
+        },
+      },
+    ]) {
+      final screen = await openEnterprise(
+        tester,
+        page: (auth, filters) =>
+            ExperimentsScreen(auth: auth, filters: filters, start: const {'state': 'drafted'}),
+        permissions: _writing,
+        answers: answers,
+      );
+      expect(screen.says('Write an experiment'), isTrue, reason: '${answers.values}');
+    }
+  });
+
   testWidgets('one that was read tells its span and its limits', (tester) async {
     final screen = await openEnterprise(
       tester,

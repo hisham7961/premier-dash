@@ -99,6 +99,25 @@ void main() {
     });
   });
 
+  testWidgets('with every rule over, what that means leads', (tester) async {
+    final screen = await openEnterprise(
+      tester,
+      page: (auth, filters) => PriceRulesScreen(auth: auth, filters: filters),
+      permissions: _reading,
+      answers: {
+        _at: {
+          'data': [
+            _rule(2, {'state': _word('ended', 'Ended')}),
+          ],
+          'meta': _meta(may: false),
+        },
+      },
+    );
+    expect(screen.says('In force'), isTrue);
+    expect(screen.says('Without a least price the audit still finds'), isTrue);
+    expect(screen.says('No longer in force'), isTrue);
+  });
+
   testWidgets('whoever only reads is offered nothing to press', (tester) async {
     final screen = await openEnterprise(
       tester,

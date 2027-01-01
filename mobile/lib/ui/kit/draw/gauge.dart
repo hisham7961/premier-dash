@@ -6,6 +6,7 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 
 import '../../../theme/app_theme.dart';
+import '../../widgets/figure_text.dart';
 import 'drawing.dart';
 
 class Gauge extends StatelessWidget {
@@ -67,7 +68,7 @@ class Gauge extends StatelessWidget {
                       child: FittedBox(
                         fit: BoxFit.scaleDown,
                         child: Text(
-                          written,
+                          inOwnOrder(written),
                           textDirection: TextDirection.ltr,
                           style: context.type.headlineMedium?.copyWith(
                             fontFeatures: tabular,
