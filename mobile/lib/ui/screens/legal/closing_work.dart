@@ -6,19 +6,18 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../l10n/strings.dart';
 import '../../../models/closing.dart';
-import '../../../models/compliance.dart' show Signal;
 import '../../../models/duties.dart' show saidOf;
 import '../../../models/json.dart';
 import '../../../models/papers.dart';
 import '../../kit/kit.dart';
+import '../../widgets/figure_text.dart' show inOwnOrder;
 import '../../widgets/primitives.dart';
 import 'act_sheet.dart';
 import 'closing_acts.dart';
 import 'closing_advice.dart';
 import 'closing_exceptions.dart';
 import 'common_asks.dart' show today;
-import 'compliance_pieces.dart' show StateChip;
-import 'market_pieces.dart' show NothingYet, RecordRow;
+import 'market_pieces.dart' show NothingYet;
 import 'paper_pieces.dart';
 import 'signing_pieces.dart' show askOver;
 import 'work_pieces.dart';
@@ -262,13 +261,32 @@ class _Missing extends StatelessWidget {
     final rows = [...rowsOf(mapOf(one['readiness'])['missing_data'])]
       ..sort((a, b) => _order(a).compareTo(_order(b)));
 
-    return Panel(
+    final open = [
+      for (final row in rows)
+        if (row['status'] == 'open') row,
+    ];
+    final settled = rows.skip(open.length).toList();
+    // Where something is still waited for, what is settled is counted and opens.
+    final isFolded = open.isNotEmpty && settled.length > 2;
+
+    return RowPanel(
       title: strings('legal.closing.missing.title'),
-      rows: [
-        if (rows.isEmpty) NothingYet(strings('legal.closing.missing.none')),
-        for (final row in rows) _question(context, strings, acts, row),
-      ],
+      about: rows.isEmpty ? strings('legal.closing.missing.none') : null,
       foot: may ? ActRow([acts.askFor]) : null,
+      children: [
+        for (final row in open) _question(context, strings, acts, row),
+        if (isFolded)
+          FoldRow(
+            name: strings('legal.closing.missing.state.answered'),
+            figureText: isolated(formatsOf(context).count(settled.length)),
+            within: (context) => Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [for (final row in settled) _question(context, strings, acts, row)],
+            ),
+          )
+        else
+          for (final row in settled) _question(context, strings, acts, row),
+      ],
     );
   }
 
@@ -283,17 +301,28 @@ class _Missing extends StatelessWidget {
     final work = mapOf(row['work']);
     final can = [...acts.settle(row), ?handOn(strings, desk.auth, work['hand_on'], title: title)];
 
-    return RecordRow(
-      title: title,
-      end: StateChip(
+    return EntryRow(
+      name: title,
+      // The day it is needed by is the figure of a question that waits.
+      figure: due == null
+          ? null
+          : Text(
+              inOwnOrder(day(due)),
+              style: EntryRow.figureStyle(context)
+                  ?.copyWith(color: late ? context.hues.coral.ink : null),
+            ),
+      under: due == null
+          ? null
+          : strings(late ? 'legal.lifecycle.late' : 'legal.closing.missing.due'),
+      state: NewsMark(
         holds ? said('holds') : said('state.${row['status']}'),
-        switch (row['status']) {
-          'open' => holds ? Signal.danger : Signal.warning,
-          'answered' => Signal.positive,
-          _ => Signal.none,
+        news: switch (row['status']) {
+          'open' => holds ? News.critical : News.watch,
+          'answered' => News.good,
+          _ => News.calm,
         },
       ),
-      lines: [
+      about: [
         said('neededFor', {
           'what': written(inLanguage(strings, row['affects'], row['affects_ar']) ?? ''),
         }),
@@ -301,17 +330,20 @@ class _Missing extends StatelessWidget {
           said('askedOf', {'who': named(who)}),
         if (work['stopped_because'] case final String why)
           strings('legal.inbox.stopped', {'reason': written(why)}),
-        if (due != null && !late) said('neededBy', {'date': day(due)}),
         if (row['answered_by'] != null)
           said('recordedBy', {'name': named(row['answered_by']), 'date': day(row['answered_at'])}),
-      ],
-      children: [
-        if (late) SaidText((text: said('late', {'date': day(due)}), tone: Urgency.danger)),
-        if (saidOf(strings, row['why_not']) case final why?)
-          SaidText((text: why, tone: Urgency.danger)),
-        if (row['answer'] case final answer? when '$answer'.trim().isNotEmpty) QuoteText('$answer'),
-        if (can.isNotEmpty) ActRow(can, done: (answer) => workDone(context, answer)),
-      ],
+      ].join('\n'),
+      beneath: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: Space.two,
+        children: [
+          if (saidOf(strings, row['why_not']) case final why?)
+            SaidText((text: why, tone: Urgency.danger)),
+          if (row['answer'] case final answer? when '$answer'.trim().isNotEmpty)
+            QuoteText('$answer'),
+          if (can.isNotEmpty) ActRow(can, done: (answer) => workDone(context, answer)),
+        ],
+      ),
     );
   }
 }
