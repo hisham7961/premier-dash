@@ -252,3 +252,6 @@ The map of the app offers somebody from outside their notices and their settings
 - Nothing owed has no word in a list; what nobody can tell has one, or the two would read alike.
 - Read line by line (1 January): every page of these centres in `sayable.py phone mb0 --beside` and `--unread`. What a figure is defined as is told where it was: a scope of definitions stands on home, sales, finance, stock, one item and reorder, in both languages (`MetricDefinitionBody`), and on no other page of either release; the tool names the others because they take in `metrics.dart`. The same holds for the account, the colour and the legal entity of a company.
 - A figure with `marked: false` has its mark somewhere else on the same closed piece, or it keeps its own: the rows of the budgets and what was before a scenario do.
+- A line under a figure of LeadTile names the hatching where a part of its drawing is an estimate and the figure is not. Where the figure is one, its own mark and its reasons say it.
+- A closed row says what sets it apart from its neighbours: the kind an account was given, the company at the head of a group. What is only its proof opens.
+- Subscriptions: what cannot be told yet of those who began is said also where the movement can be measured.

@@ -630,10 +630,7 @@ class _Supplier extends StatelessWidget {
                     for (final (name, metric) in each)
                       if (metric.isAvailable) Bar(name, metric.decimal),
                   ],
-                  measure: Measure(
-                    currency: known.currency,
-                    decimals: known.displayDecimals ?? 3,
-                  ),
+                  measure: Measure(currency: known.currency, decimals: known.displayDecimals ?? 3),
                 ),
               for (final (name, metric) in each)
                 if (!metric.isAvailable)
