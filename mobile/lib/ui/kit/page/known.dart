@@ -119,9 +119,11 @@ class _BasisState extends State<Basis> {
                               const SizedBox(width: Space.one + 1),
                               // Named as what they are: "Estimate: Actual" would say two things of one figure.
                               Expanded(
-                                child: Text(
-                                  '${strings('metric.estimated')}: $names',
-                                  style: small?.copyWith(color: shades.text3),
+                                child: Wrap(
+                                  children: [
+                                    for (final words in ['${strings('metric.estimated')}: ', names])
+                                      Text(words, style: small?.copyWith(color: shades.text3)),
+                                  ],
                                 ),
                               ),
                             ],
