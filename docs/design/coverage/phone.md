@@ -279,7 +279,7 @@ Counts of everything are in `web.md`.
 | | `phonetabs:ChangesPanel.build` | filter | in it | |
 | | `phonepart:ChangesPanel`, `phonepart:CasePanel` | part | in it | |
 | r···· | `phone:MonthScreen` | screen | screens/legal/company_months.dart, not reached: no address and no press led to it | empty |
-| ····· | `phone:EntrySheet` | sheet | screens/legal/company_months.dart, not reached: its screen was not opened | empty |
+| rs··· | `phone:EntrySheet` | sheet | screens/legal/company_months.dart, not reached: its screen was not opened | empty |
 | r···· | `phone:CompanyPartScreen` | screen | screens/legal/company_part_screen.dart | empty, waiting |
 | | `phonesheet:legal.bank.papers`, `phonesheet:legal.bank.answer` | sheet | in it | |
 | | `phonepart:BankRequests`, `phonepart:BooksFootprint`*, `phonepart:PartLacks`*, `phonepart:DividendsPanel`*, `phonepart:FormOfCompany`* | part | in it | |
