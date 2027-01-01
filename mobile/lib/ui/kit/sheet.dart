@@ -168,7 +168,8 @@ class ChoiceRow extends StatelessWidget {
   final String? about;
   final Widget? lead;
 
-  /// Several of them can hold: each has a ring that fills, so that it is seen before the first press.
+  /// Several of them can hold: each has a ring that fills, so that it is seen before the first press. The ring alone
+  /// says it, for ten that are chosen would be ten black pieces over the act they are chosen for.
   final bool isOfSeveral;
   final bool isChosen;
   final VoidCallback? onTap;
@@ -176,6 +177,7 @@ class ChoiceRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final shades = context.shades;
+    final isLit = isChosen && !isOfSeveral;
 
     return Semantics(
       container: true,
@@ -183,7 +185,7 @@ class ChoiceRow extends StatelessWidget {
       selected: isOfSeveral ? null : isChosen,
       checked: isOfSeveral ? isChosen : null,
       child: Material(
-        color: isChosen ? shades.bone : const Color(0x00000000),
+        color: isLit ? shades.bone : const Color(0x00000000),
         borderRadius: BorderRadius.circular(Corner.inner + 2),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
@@ -197,10 +199,11 @@ class ChoiceRow extends StatelessWidget {
                 children: [
                   ?lead,
                   if (isOfSeveral)
-                    Icon(
-                      isChosen ? Signs.checkCircle : Signs.circle,
-                      size: 20,
-                      color: isChosen ? shades.onBone : shades.text3,
+                    Container(
+                      width: 22,
+                      height: 22,
+                      decoration: bead(context, isChosen ? shades.bone : null, width: 1.5),
+                      child: isChosen ? Icon(Signs.check, size: 14, color: shades.onBone) : null,
                     ),
                   Expanded(
                     child: Column(
@@ -209,7 +212,7 @@ class ChoiceRow extends StatelessWidget {
                         NameText(
                           name,
                           style: context.type.bodyLarge?.copyWith(
-                            color: isChosen
+                            color: isLit
                                 ? shades.onBone
                                 : onTap == null
                                 ? shades.text3
@@ -220,13 +223,13 @@ class ChoiceRow extends StatelessWidget {
                           ProseText(
                             words,
                             style: context.type.bodySmall?.copyWith(
-                              color: isChosen ? shades.onBone.withValues(alpha: 0.72) : null,
+                              color: isLit ? shades.onBone.withValues(alpha: 0.72) : null,
                             ),
                           ),
                       ],
                     ),
                   ),
-                  if (isChosen && !isOfSeveral)
+                  if (isLit)
                     Icon(Signs.check, size: 20, color: shades.onBone)
                   else if (isRinged && !isChosen)
                     Container(
