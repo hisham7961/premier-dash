@@ -169,7 +169,7 @@ A place in a shared part goes from every surface at once.
 - flow, `screens/enterprise/keep/road_of_steps.dart:234`: a shape with edges that curve (4 lines)
 - flow, `screens/enterprise/links/thing_screen.dart:350`: a shape with edges that curve (1 lines)
 - flow, `screens/enterprise/threads.dart:217`: a shape with edges that curve (6 lines)
-- finding, `screens/enterprise/ties/cases_screen.dart:229`: "{n} open cases" (1 lines)
+- finding, `screens/enterprise/ties/cases_screen.dart:239`: "{n} open cases" (1 lines)
 - flow, `screens/enterprise/ties/money_way.dart:188`: a shape with edges that curve (1 lines)
 - finding, `screens/enterprise/tower/weights_screen.dart:77`: "There is no score with weights here." (1 lines)
 - finding, `screens/exports_screen.dart:302`: "You have not exported anything yet." (1 lines)
@@ -1799,7 +1799,7 @@ Built of the new parts, and not finished:
 - `phone:enterprise/terms/AgreementScreen`: paper ×1, flow ×2; first kit/rows.dart:184
 - `phone:enterprise/terms/AgreementsScreen`: paper ×1, flow ×2; first kit/rows.dart:184
 - `phone:enterprise/ties/CaseScreen`: paper ×1, flow ×2; first kit/rows.dart:184
-- `phone:enterprise/ties/CasesScreen`: finding ×1, paper ×1, flow ×2; first screens/enterprise/ties/cases_screen.dart:229
+- `phone:enterprise/ties/CasesScreen`: finding ×1, paper ×1, flow ×2; first screens/enterprise/ties/cases_screen.dart:239
 - `phone:MoneyScreen`: flow ×3; first screens/enterprise/ties/money_way.dart:188
 - `phone:TolerancesScreen`: paper ×1, flow ×2; first kit/rows.dart:184
 - `phone:WayScreen`: paper ×1, flow ×2; first kit/rows.dart:184
