@@ -142,7 +142,7 @@
     },
     {
       "page": "^enterprise.improvement.new$",
-      "what": ".",
+      "what": "^\\d? ?\"?(على الأقل|على الأكثر|التكلفة|العملة|At least|At most|Cost|What it costs|Currency|الخسارة تبدأ بعلامة ناقص|A loss begins with a minus|اتركها فارغة إن لم يعرفها أحد|Leave it empty)",
       "after": "^(ابدأ به|Begin it)$",
       "why": "The figures come once it is said that they can be given: least, most, cost and currency open under that card with their hints, and the form asks for them then."
     },
@@ -377,6 +377,11 @@
       "page": "^enterprise.improvement.new$",
       "what": "^PUT /companies/selection",
       "why": "The form is written for one company, which the bar names and lets change; several companies at once were a choice of the old frame and changed no box here."
+    },
+    {
+      "page": "^enterprise.(budgets|budget)$",
+      "what": "^\"?(لِـ|لـ|For)( \\*)?(\"|$)",
+      "why": "What a budget is for is asked and told as \"What it covers\": a box called \"For\" said nothing where the form names what is still needed."
     }
   ],
   "faults": [
@@ -385,6 +390,12 @@
       "kind": "code",
       "what": "cloud_hours",
       "why": "The name of a measure as the connected source counts it. The form offers it by this name, somebody chose it, and a translation would name another measure."
+    },
+    {
+      "page": "^enterprise.project_plan$",
+      "kind": "plural",
+      "what": "Of 1 items nothing is told",
+      "why": "The server writes this sentence under the share of a plan and counts one item with the word for several. No page may change what it says, and the calculation is not touched by the redesign."
     }
   ]
 }
