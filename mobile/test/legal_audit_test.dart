@@ -1838,6 +1838,8 @@ void main() {
 
     expect(page.says('12.500'), isTrue, reason: 'and its page leads with it');
     expect(page.lines, containsAll(['2 found', 'What it found', 'JE-7', '31 Mar 2026']));
+    // How it is made is the same every time, and is folded.
+    await page.tap('How it is checked');
     for (final said in [
       'Only the first ones are listed.',
       'The debits and the credits of each entry are added up.',

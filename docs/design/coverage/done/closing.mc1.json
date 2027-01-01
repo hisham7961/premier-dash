@@ -1,4 +1,18 @@
 {
+  "phone:AuditScreen": {
+    "rethought": {
+      "by": "mc1",
+      "on": "2027-01-01",
+      "question": "What is wrong in the books now, and what of it should not wait?",
+      "leads": "The number of open findings on black, over every check of the run as one column as high as what it found",
+      "why": "The menu of the three views became a switch in sight; the findings that should not wait left the long list for a coral block that grips into the lead; the others stand under how grave they are, on one scale, so no row repeats its state; the run, its days and its two acts are one piece; what was folded stays folded and counted. Books kept here choose their days in one pick, and checks that wait for the same reason share one row."
+    },
+    "seen": {
+      "by": "mc1",
+      "on": "2027-01-01"
+    },
+    "with": {}
+  },
   "phone:ClosingCleanChecksScreen": {
     "rethought": {
       "by": "mc1",
@@ -94,6 +108,28 @@
       "on": "2027-01-01"
     }
   },
+  "phone:legal/_FileSheet": {
+    "rethought": {
+      "by": "mc1",
+      "on": "2027-01-01",
+      "why": "Two menus became two switches with every choice in sight, which findings and which kind of file, over the one press that makes the file"
+    },
+    "seen": {
+      "by": "mc1",
+      "on": "2027-01-01"
+    }
+  },
+  "phonepart:AuditOutcomes": {
+    "rethought": {
+      "by": "mc1",
+      "on": "2027-01-01",
+      "why": "A panel for how grave it is instead of a mark in every row, bars on one scale, and the reasons of what could not be looked at said once"
+    },
+    "seen": {
+      "by": "mc1",
+      "on": "2027-01-01"
+    }
+  },
   "phonepart:CountInWords": {
     "rethought": {
       "by": "mc1",
@@ -132,6 +168,17 @@
       "by": "mc1",
       "on": "2027-01-01",
       "why": "The paragraph on how a check is made is the same every time it is read, so it lies folded under the records by its name and stood open on the bare ground before."
+    },
+    "seen": {
+      "by": "mc1",
+      "on": "2027-01-01"
+    }
+  },
+  "phonepart:RunProgress": {
+    "rethought": {
+      "by": "mc1",
+      "on": "2027-01-01",
+      "why": "How far the run is is a bar under its sentence, with the press that stops it below, in one piece of the kit"
     },
     "seen": {
       "by": "mc1",

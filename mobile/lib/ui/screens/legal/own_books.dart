@@ -454,7 +454,7 @@ class OwnChecks extends StatelessWidget {
               grip,
               child: Align(
                 alignment: AlignmentDirectional.centerStart,
-                child: Act(said('open'), after: Signs.onward, onPressed: onBooks),
+                child: Act(said('open'), onPressed: onBooks),
               ),
             ),
           ],
