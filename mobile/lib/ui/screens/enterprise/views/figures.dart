@@ -332,7 +332,7 @@ List<Widget> whyLine(BuildContext context, List<(String, Metric?)> figures) {
         news: News.calm,
         sign: Signs.help,
       ),
-    ]),
+    ], isInPiece: true),
   ];
 }
 
