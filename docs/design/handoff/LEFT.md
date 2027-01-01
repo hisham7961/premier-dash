@@ -137,6 +137,8 @@ Every section but the first is one piece of the last round; its designer reads t
 
 ## The app (`rp0`)
 
+- A sheet with several answers keeps its questions under the whole list where it uses `Choices`; where only the chosen answer asks something, the field belongs directly under that answer. `AnswerSheet` of the guardrails does it by hand; the other sheets were not looked at (the last judge of `ml2`, 1 January).
+- Of `ml2`, seen on a tablet but not laid beside the release before by picture: TextScreen, SubjectScreen, WhyScreen, WriteRuleScreen, ComplianceRunScreen, GuardianScreen. Its two last proofs (53072091892 and 53073645334) are not read yet.
 - Record numbers with strokes (INV/2026/90194) are parted at a stroke in narrow lines. `sideName` of the money ties keeps them whole with a word joiner; `NameText` and the registers do not yet, and `find.text` has to go on finding the name as it is (the judge of `mn1`).
 - `Gripping` on a tablet with a short piece beside a long one leaves a hole under it (the judges of `ml2` and `ms0`, 1 January). Since 01:00 the shorter column ends where the longer one does as long as no piece grows by more than half (`_RenderBeside._endTogether`, kit/tile.dart); where more is missing, what follows on the page belongs into `beneath:`, as MonitoringScreen has it. Every other page that grips a list is looked at once at 1024 (`grep -rln 'Gripping(' mobile/lib/ui/screens`).
 - Lines between rows are settled: rows are held apart by their own room, and the one line of a list stands under its head (`RowPanel`, `long_list_look_test`). The last that stood between rows in the app are gone since 1 January, 01:00; a single line that closes off a part stays. The names of `clothes.md` from older proofs say nothing any more.
