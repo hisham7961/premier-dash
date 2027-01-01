@@ -2235,6 +2235,7 @@ const Map<String, String> _en = {
       'What this needs is still on its way to the page. Press again in a moment.',
   'legal.frame.notCounted': 'Not known',
   'legal.frame.withNothing': 'Nothing on record here',
+  'legal.frame.inEach': 'In each of them: {counts}.',
   'legal.frame.openCompany': 'Open its own list',
   'legal.frame.turnedOffFor':
       '{n} companies are left out, because this part is turned off for them.',
@@ -17992,6 +17993,7 @@ const Map<String, String> _ar = {
   'legal.frame.notHereYet': 'ما يحتاجه هذا الزر لم يصل إلى الصفحة بعد. اضغط مرة أخرى بعد لحظة.',
   'legal.frame.notCounted': 'غير معروف',
   'legal.frame.withNothing': 'لا شيء مسجّل فيها',
+  'legal.frame.inEach': 'في كل منها: {counts}.',
   'legal.frame.openCompany': 'فتح قائمتها وحدها',
   'legal.frame.turnedOffFor': 'استُبعدت {n} شركة لأن هذا القسم متوقف لها.',
   'legal.frame.turnedOffForOne': 'استُبعدت شركة واحدة لأن هذا القسم متوقف لها.',
