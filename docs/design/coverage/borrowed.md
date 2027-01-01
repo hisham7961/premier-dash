@@ -4,10 +4,10 @@ Written by `node docs/design/coverage.mjs`. The look the owner settled (`SYSTEM.
 
 | What | Places in the source | Lines of the register that have it | Of these, built of the new parts already |
 |---|--:|--:|--:|
-| Ruled paper (`paper`) | 159 | 993 | 821 |
+| Ruled paper (`paper`) | 160 | 998 | 826 |
 | A flow in bands (`flow`) | 66 | 2405 | 1883 |
-| A heading that states the finding (`finding`) | 92 | 155 | 122 |
-| Any of the three | 317 | 2475 of 3963 | 1912 |
+| A heading that states the finding (`finding`) | 93 | 165 | 123 |
+| Any of the three | 319 | 2478 of 3963 | 1915 |
 
 ## Where mending reaches furthest
 
@@ -72,6 +72,7 @@ A place in a shared part goes from every surface at once.
 - finding, `components/enterprise/builder/PreviewResult.vue:41`: "{n} rows refused" (4 lines)
 - finding, `components/enterprise/connect/StorageOfAnAccount.vue:49`: "A reading waits for you" (1 lines)
 - finding, `components/enterprise/files/FirstLines.vue:47`: "The first lines, as they will be taken in" (1 lines)
+- finding, `components/enterprise/ViewPage.vue:197`: "Nothing is connected for this yet" (10 lines)
 - flow, `components/frame/CenterLight.vue:25`: a shape with edges that curve (5 lines)
 - finding, `components/legal/compliance/panels/ChangesPanel.vue:46`: "Changed texts nobody has read again" (4 lines)
 - finding, `components/legal/entity/ActivitiesPart.vue:87`: "All it does is licensed" (1 lines)
@@ -1700,7 +1701,7 @@ Built of the new parts, and not finished:
 
 And 35 that wait for their redesign.
 
-## Enterprise center (V7) (200 of 295 lines)
+## Enterprise center (V7) (203 of 295 lines)
 
 Built of the new parts, and not finished:
 
@@ -1716,7 +1717,7 @@ Built of the new parts, and not finished:
 - `web:enterprise.experiment`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:enterprise.project_plan`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:enterprise.alert`: flow ×1; first components/ui/FirstShape.vue:43
-- `web:enterprise.request`: flow ×1; first components/ui/FirstShape.vue:43
+- `web:enterprise.request`: paper ×1, flow ×1; first components/enterprise/opening/OpeningNeeds.vue:119
 - `web:enterprise.conflict`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:enterprise.file`: paper ×1, finding ×1, flow ×1; first components/enterprise/files/FileStatements.vue:62
 - `web:enterprise.connectors`: flow ×1; first components/ui/FirstShape.vue:43
@@ -1758,12 +1759,15 @@ Built of the new parts, and not finished:
 - `web:enterprise.questions`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:enterprise.authority`: flow ×1; first components/ui/FirstShape.vue:43
 - `part:enterprise/CompaniesOfTheCenter`: flow ×1; first components/ui/FirstShape.vue:43
-- `part:enterprise/ViewPage`: paper ×3, flow ×6; first components/enterprise/opening/OpeningDrawing.vue:283
+- `part:enterprise/ViewPage`: finding ×1, paper ×4, flow ×6; first components/enterprise/ViewPage.vue:197
 - `part:enterprise/keep/WriteProcedure`: paper ×1; first components/enterprise/keep/StepsAgainst.vue:31
-- `part:enterprise/opening/NoAnswer`: flow ×1; first components/ui/FirstShape.vue:43
+- `part:enterprise/opening/CurrenciesOpening`: paper ×1; first components/enterprise/opening/OpeningNeeds.vue:119
+- `part:enterprise/opening/NoAnswer`: paper ×1, flow ×1; first components/enterprise/opening/OpeningNeeds.vue:119
 - `part:enterprise/opening/OpeningDrawing`: paper ×2, flow ×4; first components/enterprise/opening/OpeningDrawing.vue:283
-- `part:enterprise/opening/RegisterOpening`: paper ×2, flow ×4; first components/enterprise/opening/OpeningDrawing.vue:283
-- `part:enterprise/opening/ViewOpening`: paper ×2, flow ×4; first components/enterprise/opening/OpeningDrawing.vue:283
+- `part:enterprise/opening/OpeningNeeds`: paper ×1; first components/enterprise/opening/OpeningNeeds.vue:119
+- `part:enterprise/opening/RegisterOpening`: paper ×3, flow ×4; first components/enterprise/opening/OpeningDrawing.vue:283
+- `part:enterprise/opening/UnknownOpening`: paper ×1; first components/enterprise/opening/OpeningNeeds.vue:119
+- `part:enterprise/opening/ViewOpening`: paper ×3, flow ×4; first components/enterprise/opening/OpeningDrawing.vue:283
 - `phone:AreaScreen`: paper ×1, flow ×2; first kit/rows.dart:267
 - `phone:BeginImprovementScreen`: paper ×1, flow ×2; first kit/rows.dart:267
 - `phone:ImprovementScreen`: paper ×1, flow ×2; first kit/rows.dart:267

@@ -92,7 +92,7 @@ function apartOf(row) {
 .worked__name { min-width: 0; font-size: var(--type-1); font-weight: var(--weight-name); line-height: var(--leading-body); overflow-wrap: anywhere; }
 .worked__state { grid-row: span 2; }
 .worked__day { color: var(--text-3); font-size: var(--type-0); }
-.worked__one { display: grid; align-content: start; gap: var(--space-4); min-block-size: 420px; padding: var(--space-5) var(--space-6) var(--space-6); border-radius: var(--corner-tile); background: linear-gradient(165deg, var(--fill-a), var(--fill-b)); color: var(--text); }
+.worked__one { display: flex; flex-direction: column; gap: var(--space-4); min-block-size: 420px; padding: var(--space-5) var(--space-6) var(--space-6); border-radius: var(--corner-tile); background: linear-gradient(165deg, var(--fill-a), var(--fill-b)); color: var(--text); }
 .worked__kind { margin: 0; min-block-size: 24px; }
 .worked__title { margin: 0; font-size: var(--type-5); font-weight: var(--weight-lead); line-height: var(--leading-head); overflow-wrap: anywhere; }
 .worked__title :deep(a) { color: inherit; text-decoration-color: var(--edge); text-underline-offset: 0.2em; }
@@ -103,7 +103,15 @@ function apartOf(row) {
 .worked__facts dd { margin: var(--space-1) 0 0; font-size: var(--type-1); font-weight: var(--weight-name); overflow-wrap: anywhere; }
 .worked__facts .worked__figure { font-size: var(--figure-middle); }
 .worked__none { margin: 0; color: var(--text-3); font-size: var(--type-0); line-height: var(--leading-body); }
-/* Twenty-five names run in a window of their own, so that what is read beside them and what follows stay in sight. */
-@media (min-width: 900px) { .worked :deep(.both__rows) { max-block-size: 72vh; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; } }
+/* Twenty-five names run in a window of their own, so that what is read beside them and what follows stay in sight: both pieces end on one line, what it is said large, and its facts at the foot. */
+@media (min-width: 900px) {
+    .worked :deep(.both__rows) { max-block-size: 64vh; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+    .worked > :deep(.both) { align-items: stretch; }
+    .worked > :deep(.both) > .both__reading { position: static; display: grid; }
+    .worked__reading { margin-block-start: var(--space-3); }
+    .worked__reading:first-of-type p { max-inline-size: 56ch; font-size: var(--type-3); line-height: var(--leading-read); }
+    .worked__facts { margin-block-start: auto; padding-block-start: var(--space-4); border-block-start: 1px solid var(--line); }
+}
+@media (max-width: 899px) { .worked { --both-row: 52px; } }
 @media (max-width: 640px) { .worked__one { min-block-size: 0; padding: var(--space-4); } .worked__title { font-size: var(--type-4); } }
 </style>

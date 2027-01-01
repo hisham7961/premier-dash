@@ -962,24 +962,24 @@
   },
   "web:enterprise.conflict": {
     "rethought": {
-      "by": "dn2",
-      "on": "2026-12-30",
+      "by": "rn0",
+      "on": "2027-01-01",
       "question": "Which of the two records is right?",
-      "leads": "The amount of each record, large and face to face on one scale, with what one of them lacks hatched",
-      "why": "The comparison was a grey table with the amount in it unformatted, and the answer waited in a window that named no record. The two records now stand against each other, only what differs is between them, and the three answers with what follows from each stand on lime beside them."
+      "leads": "The two amounts against each other on one scale, with what one of them lacks hatched, and under each who told it and when",
+      "why": "The comparison was a grey table and the answer waited in a window that named no record. The amounts stood under the names, the hours and the numbers of both records and came half a window down; they are the first thing now, at 390 as well, where one line holds each with its currency. The three answers with what follows from each stand beside them on lime, on graphite for whoever may not answer, and teal once it is settled."
     },
     "seen": {
-      "by": "dn2",
-      "on": "2026-12-30"
+      "by": "rn0",
+      "on": "2027-01-01"
     },
     "with": {
       "part:enterprise/trust/BothRecords": {
-        "words": "Each record under its own source and hour, the amount first; what may not be shown is named once and not in both columns",
-        "looked": "dn2 opened contradiction 1 of company 1 in Arabic and English, light and dark, at 1440 and 390"
+        "words": "The amounts over their bar, each record under its own end of it; what may not be shown is named once and not in both columns",
+        "looked": "rn0, with a contradiction given by hand (g-conflict.mjs): open, settled and for a reader without the right, Arabic and English, dark and light, 1440 and 390"
       },
       "part:enterprise/trust/ConflictAnswer": {
-        "words": "The answer left its window: each choice says what follows, the reason opens under the chosen one, and a settled one says who and why",
-        "looked": "dn2 looked at it open, settled and as a reader who may not decide, on contradictions 1 and 3"
+        "words": "Choosing an answer opens its reason and the button under it, in the same piece",
+        "looked": "rn0 pressed The other one is right at 1440 in Arabic and at 390 in English"
       }
     },
     "exceptions": [
@@ -987,12 +987,7 @@
         "what": "old clothes",
         "why": "The two amounts lead. The names of the two sources stand over them, because an amount without its source would answer nothing, and that puts it at the middle of the window."
       }
-    ],
-    "judged": {
-      "by": "judge-dn2",
-      "on": "2026-12-30",
-      "words": "48.500 against 41.250 on one scale with the missing part hatched, and the three answers with their consequences on lime beside it. Decided, the losing amount goes grey and the lime turns teal with who said it and why. At 390 the two sources stay side by side."
-    }
+    ]
   },
   "web:enterprise.connect": {
     "rethought": {
