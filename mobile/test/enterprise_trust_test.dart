@@ -94,6 +94,64 @@ void main() {
     });
   });
 
+  Map<String, dynamic> change(int id, String field, String figure) => {
+    'id': id,
+    'kind_title': _said('No longer told'),
+    'state_title': _said('Waits for somebody'),
+    'dataset_title': _said('Orders of a store'),
+    'source': 'Store of invention',
+    'day': '2026-05-${10 + id}',
+    'says': _said('$field is no longer told.'),
+    'mend': _said('Look at the source.'),
+    'touches': [
+      {'en': figure, 'ar': figure},
+    ],
+    'may_look': true,
+  };
+
+  testWidgets('each change names the figures that rest on it, and what to do also to who only reads', (
+    tester,
+  ) async {
+    final screen = await openEnterprise(
+      tester,
+      page: (auth, filters) => QuestionsScreen(auth: auth, filters: filters),
+      permissions: const ['enterprise.view', 'enterprise.view_trust'],
+      answers: {
+        '$_at/conflicts': _list([], may: false),
+        '$_at/drifts': _list([
+          change(1, 'Tax', 'Tax of the stores'),
+          change(2, 'The discount', 'Discounts of the stores'),
+        ], may: false),
+      },
+    );
+
+    for (final words in ['Tax of the stores', 'Discounts of the stores', 'Look at the source.']) {
+      expect(screen.says(words), isTrue, reason: '$words in ${screen.lines.join('\n')}');
+    }
+  });
+
+  testWidgets('where the changes did not come the contradictions stand, and what was settled with them', (
+    tester,
+  ) async {
+    final screen = await openEnterprise(
+      tester,
+      page: (auth, filters) => QuestionsScreen(auth: auth, filters: filters),
+      permissions: _may,
+      answers: {
+        '$_at/conflicts': _list([_conflict]),
+        '$_at/drifts': 500,
+      },
+    );
+
+    expect(screen.says('Orders of a store 1001'), isTrue, reason: screen.lines.join('\n'));
+    await screen.tap('Waits for an answer');
+    await screen.tap('Settled');
+    expect(
+      screen.asked.where((one) => one.query['state'] == 'settled').map((one) => one.path),
+      contains('$_at/conflicts'),
+    );
+  });
+
   testWidgets('a change is told beside what is usual there, and answered where it stands', (
     tester,
   ) async {

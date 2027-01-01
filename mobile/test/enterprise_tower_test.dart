@@ -275,6 +275,39 @@ void main() {
     expect(screen.says('Another score'), isFalse);
   });
 
+  testWidgets('a weight is said as it is kept, with the places after its point', (tester) async {
+    _Json kind(String key, String name, String weight) => {
+      'key': key,
+      'name': name,
+      'name_ar': name,
+      'version': 2,
+      'least_coverage': '50',
+      'parts': [
+        {'key': 'finance', 'name': 'Money', 'name_ar': 'المال', 'weight': weight},
+        {'key': 'law', 'name': 'The law', 'name_ar': 'القانون', 'weight': '3'},
+      ],
+      'history': <Object>[],
+      'proposal': null,
+    };
+    final screen = await openEnterprise(
+      tester,
+      page: (auth, filters) => WeightsScreen(auth: auth, filters: filters),
+      center: _oneCompany,
+      answers: {
+        _models: {
+          'data': [
+            kind('tower.health.goods', 'Sells goods', '2.5'),
+            kind('tower.health.services', 'Sells services', '0.25'),
+            kind('tower.priority', 'How soon it matters', '1.75'),
+          ],
+        },
+      },
+    );
+    for (final weight in ['2.5', '0.25', '1.75']) {
+      expect(screen.says(weight), isTrue, reason: weight);
+    }
+  });
+
   testWidgets('a request is read by whoever is asked, and one that has its answer waits no more', (
     tester,
   ) async {
