@@ -5,7 +5,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | Kind | Web | Phone | A line of its own | Done |
 |---|--:|--:|--:|--:|
 | Pages | 428 | 0 | 428 | 0 |
-| Rows of tabs | 92 | 30 | 65 | 0 |
+| Rows of tabs | 92 | 29 | 65 | 0 |
 | Dialogs and forms over a page | 717 | 0 | 343 | 1 |
 | Questions before an act | 155 | 6 | 81 | 0 |
 | Forms in a page | 56 | 20 | 36 | 4 |
@@ -18,12 +18,12 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | Kinds of file | 9 | 0 | 9 | 0 |
 | Letters and notices | 4 | 0 | 4 | 0 |
 | Phone screens | 0 | 455 | 455 | 3 |
-| Phone sheets | 0 | 254 | 131 | 0 |
+| Phone sheets | 0 | 255 | 133 | 0 |
 | Phone pickers | 0 | 11 | 6 | 0 |
-| Parts | 1734 | 1517 | 2129 | 5 |
+| Parts | 1734 | 1518 | 2129 | 5 |
 | Tables | 33 | 0 | 21 | 0 |
 | Drawings | 13 | 10 | 21 | 0 |
-| All | 3516 | 2318 | 3939 | 43 |
+| All | 3516 | 2319 | 3941 | 43 |
 
 14 that the release before had and this one has not.
 
@@ -44,7 +44,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | Strategy (`strategy`) | 77 | 137 | 348 | 468 |
 | AI workforce and virtual office (`workforce`) | 72 | 108 | 312 | 312 |
 | Enterprise center (V7) (`enterprise`) | 229 | 74 | 290 | 287 |
-| Settings and administration (`settings`) | 79 | 41 | 55 | 53 |
+| Settings and administration (`settings`) | 79 | 41 | 56 | 55 |
 | Between the centers (`shared`) | 461 | 4 | 1005 | 1471 |
 
 ## Entrance (34 lines, 4 surfaces within them)
