@@ -11,6 +11,7 @@ import FactValue from './FactValue.vue';
 import FreshNote from './FreshNote.vue';
 import SaidLines from './SaidLines.vue';
 import StatusChip from '../StatusChip.vue';
+import { formatDate } from '../../lib/format.js';
 import { sentenceOf } from '../../lib/strategy/words.js';
 import { useI18n } from '../../i18n/index.js';
 import { useOpenable } from '../../composables/useOpenable.js';
@@ -34,6 +35,8 @@ const to = computed(() => opens(props.card.link ?? null));
 /** Of what is not known a count of nought was never counted. */
 const holds = computed(() => Boolean(props.card.figure) || Boolean(props.card.count) || (props.card.count === 0 && props.card.state !== 'unknown'));
 const usual = useUsual();
+/** The day of it is the day of the page: an hour that came with it makes no other day. */
+const isOfTheDay = computed(() => usual.value.as_of !== null && formatDate(props.card.as_of, locale.value) === formatDate(usual.value.as_of, locale.value));
 /** Said where some of it is missing. That all is known goes without saying, but not for whoever only hears it. */
 const isWhole = computed(() => Number(props.card.coverage ?? 0) >= 100);
 </script>
@@ -51,7 +54,7 @@ const isWhole = computed(() => Number(props.card.coverage ?? 0) >= 100);
     <p v-if="asks" class="tower__asks">{{ asks }}</p>
     <footer v-if="card.as_of || (card.coverage !== null && card.coverage !== undefined)">
       <CoverageNote v-if="card.coverage !== null && card.coverage !== undefined" :class="{ 'sr-only': isWhole }" :percent="card.coverage" plain />
-      <FreshNote v-if="card.as_of" :class="{ 'sr-only': card.as_of === usual.as_of }" :as-of="card.as_of" />
+      <FreshNote v-if="card.as_of" :class="{ 'sr-only': isOfTheDay }" :as-of="card.as_of" />
     </footer>
   </article>
 </template>

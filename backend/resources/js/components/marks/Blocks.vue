@@ -11,6 +11,7 @@ import { wideAs } from '../charts/scale.js';
 import { turned } from './words.js';
 import { barOf } from '../../lib/pieces.js';
 import { formatDecimal } from '../../lib/money.js';
+import { comma } from '../../lib/bilingual.js';
 import { useI18n } from '../../i18n/index.js';
 import { fillOf } from '../charts/looks.js';
 
@@ -37,7 +38,7 @@ const drawn = computed(() => props.items.map((one, i) => {
 
     return { ...one, i, x, w, lines: turned(one.name, w + 2, { most: 3 }) ?? [one.name], fits: one.value !== null && wideAs(full(one.value), 8.4) < width.value, mid: x + w / 2, h, y: one.down ? line.value + 3 : line.value - h - 1, d: barOf(x, one.down ? line.value + 3 : line.value - h - 1, w, h, 20, 20) };
 }));
-const said = computed(() => `${props.label}: ${props.items.map((one) => `${one.name} ${one.value === null ? '–' : formatDecimal(String(one.value), { decimals: props.decimals, locale: locale.value })} ${props.currency}`).join('، ')}`);
+const said = computed(() => `${props.label}: ${props.items.map((one) => `${one.name} ${one.value === null ? '–' : formatDecimal(String(one.value), { decimals: props.decimals, locale: locale.value })} ${props.currency}`).join(comma(locale.value))}`);
 </script>
 
 <template>

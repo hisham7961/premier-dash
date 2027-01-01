@@ -108,6 +108,31 @@ test('several companies stand side by side, and one that is left out is named', 
     view.close();
 });
 
+test('beside each other a count stands by its sentence where the sentence does not say it, and a figure of the day of the page has no day of its own', async () => {
+    const group = read('group-office-tower'), card = group.data.companies[0].cards.find(({ key }) => key === 'rivals.changes');
+    card.count = 1472;
+    card.said = { key: 'x', text: 'Not judged by anybody.', text_ar: 'لم يبتّ فيها أحد.' };
+    const view = await open('/strategy?entities=7,8', { '/strategy/group/office/tower': group });
+    assert.match(view.text(), /1,472\s*Not judged by anybody\./);
+
+    card.said.text = 'Changes: 1,472.';
+    const again = await open('/strategy?entities=7,8', { '/strategy/group/office/tower': group });
+    assert.match(again.text(), /Changes: .?1,472/);
+    assert.doesNotMatch(again.text(), /1,472\s*Changes/);
+
+    const tower = read('office-tower'), [first] = tower.data.questions[0].cards;
+    first.as_of = `${tower.data.days.to}T07:10:00+00:00`;
+    const one = await open('/strategy?entity=7', { [`${AT}/tower`]: tower });
+    const days = one.all('span').filter(({ props }) => String(props.class ?? '').split(' ').includes('fresh'));
+    assert.deepEqual(days.filter((day) => day.text().includes('Dec 22')).map(({ props }) => props.class.includes('sr-only')), [true]);
+    assert.ok(days.some(({ props }) => !props.class.includes('sr-only')), 'a day of its own is still said');
+});
+
+test('a goal says in a word how it goes, beside how much of it is reached', async () => {
+    const view = await open('/strategy?entity=7');
+    assert.match(view.text(), /Shops open\s*On track\s*50\.0%/);
+});
+
 test('a brief says what it does not know, what changed since and which parts are closed', async () => {
     const view = await open('/strategy/briefings/9?entity=7');
     const text = view.text();

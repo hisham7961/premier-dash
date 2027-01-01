@@ -190,7 +190,9 @@ onMounted(() => {
     <PageBody>
         <PageHeader :title="t('targets.title')" />
 
-        <PageComing v-if="blocked || (state === 'loading' && !data)" :state="state" :rows="[196, 120]" @retry="load" />
+        <PageComing v-if="state === 'loading' && !data" :state="state" :rows="[196, 120]" @retry="load" />
+        <!-- Where the list does not come, a target can be set all the same. -->
+        <StateBlock v-else-if="blocked" :state="state" page @retry="load"><UiButton v-if="canManage" variant="secondary" @click="startCreate">{{ t('targets.setTarget') }}</UiButton></StateBlock>
         <StateBlock v-else-if="!rows.length" state="empty" :title="t('targets.empty')" :retryable="false"><UiButton v-if="canManage" variant="primary" @click="startCreate">{{ t('targets.setTarget') }}</UiButton></StateBlock>
 
         <template v-else>

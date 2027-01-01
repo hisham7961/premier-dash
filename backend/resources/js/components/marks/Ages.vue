@@ -10,6 +10,7 @@ import { usePointer } from '../charts/pointer.js';
 import { turned } from './words.js';
 import { barOf } from '../../lib/pieces.js';
 import { formatDecimal } from '../../lib/money.js';
+import { comma } from '../../lib/bilingual.js';
 import { useI18n } from '../../i18n/index.js';
 
 const props = defineProps({ items: { type: Array, required: true }, label: { type: String, required: true }, height: { type: Number, default: 150 }, named: { type: Boolean, default: true } });
@@ -32,7 +33,7 @@ const drawn = computed(() => props.items.map((one, i) => {
 
     return { ...one, lines: turned(one.short ?? one.name, slot.value - 2, { each: 6.4, most: 3 }) ?? [one.short ?? one.name], i, v, h, mid: px + w / 2, d: barOf(px, v < 0 ? floor.value + 2 : floor.value - h, w, h, v < 0 ? 3 : 16, v < 0 ? 12 : 5), said: v < 0 ? floor.value + h + 16 : floor.value - h - 7 };
 }));
-const said = computed(() => `${props.label}: ${props.items.map((one) => `${one.name} ${one.value === null || one.value === undefined ? '–' : short(one.value)}`).join('، ')}`);
+const said = computed(() => `${props.label}: ${props.items.map((one) => `${one.name} ${one.value === null || one.value === undefined ? '–' : short(one.value)}`).join(comma(locale.value))}`);
 </script>
 
 <template>

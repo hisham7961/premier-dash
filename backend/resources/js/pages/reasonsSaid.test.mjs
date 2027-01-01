@@ -147,3 +147,32 @@ test('a product says why it is not known how much of it moved, where no day sold
 
     for (const what of ['the sales', 'the deliveries']) assert.equal(times(text, `Nobody kept ${what}.`), 1, `${what}: ${text}`);
 });
+
+test('what an estimate of the statement rests on is said when it is one alone, and when two of them rest on different things', async () => {
+    const guess = (value, basis) => ({ state: 'estimated', value, currency: 'KWD', decimals: 3, basis, basis_ar: basis });
+    const all = { ...finance().data.profitability, unclassified_expenses: money('0.000') };
+    const one = await textOf('/finance', { '/finance': finance({ profitability: { ...all, cost_of_sales: guess('4.000', 'Two costs are not dated.') } }) });
+
+    assert.match(one, /Cost of sales \(books\): Two costs are not dated\./);
+    const two = await textOf('/finance', { '/finance': finance({ profitability: { ...all, cost_of_sales: guess('4.000', 'Two costs are not dated.'), operating_expenses: guess('5.000', 'One account has no kind.') } }) });
+    assert.match(two, /Cost of sales \(books\): Two costs are not dated\./);
+    assert.match(two, /Operating expenses[^:]*: One account has no kind\./);
+});
+
+test('who sees what was sold and nothing else is told by name that the books are withheld as well', async () => {
+    const no = unavailable('not_permitted', 'You may not see this.', 'لا يحق لك.');
+    const data = finance().data;
+    const shut = (band) => Object.fromEntries(Object.entries(band).map(([key, one]) => [key, one.state ? no : one]));
+    const text = await textOf('/finance', { '/finance': finance({ revenue: { net_invoiced_sales: money('1000.000'), credit_notes: money('1.000'), ledger_revenue: no }, profitability: shut(data.profitability), cash: { collections: money('10.000'), cash_position: no }, working_capital: shut(data.working_capital) }) });
+
+    assert.match(text, /You may not see this\.\s*Revenue per (the )?ledger/i);
+});
+
+test('a stock that was not read for every company says so beside its value, and not only behind a mark', async () => {
+    const unread = 'At least one of the accounts has never been read.';
+    const part = (value, over = {}) => ({ state: 'estimated', value, basis: unread, basis_ar: unread, ...over });
+    const text = await textOf('/inventory', { '/inventory': { data: { position: { stock_value: part('9.000', { currency: 'KWD', decimals: 3 }), estimated_stock_value: part('8.000', { currency: 'KWD', decimals: 3, basis: 'current_standard_cost', basis_ar: null }), quantity_on_hand: part('3'), products_in_stock: { state: 'ok', value: 2 } }, attention: {} }, meta: {} } });
+
+    assert.match(text, /Stock value, Quantity on hand: At least one of the accounts has never been read\./);
+    assert.equal(times(text, unread), 1);
+});
