@@ -18,7 +18,7 @@ import StateBlock from '../../StateBlock.vue';
 import Tile from '../../layout/Tile.vue';
 import UiSelect from '../../UiSelect.vue';
 import { asWritten, inLocale, inOneLine } from '../../../lib/bilingual.js';
-import { formatDate } from '../../../lib/format.js';
+import { dayOn, formatDate } from '../../../lib/format.js';
 import { isolateFigures } from '../../figureText.js';
 import { useNarrow } from '../../../composables/useNarrow.js';
 import { today } from '../../../lib/legalRisk.js';
@@ -71,7 +71,7 @@ const became = computed(() => {
 const along = computed(() => {
     const { id: key, state, from, until, ended_at: at, discipline_label: field } = held.value;
 
-    return [{ key, name: name(field), from, until: at ? at.slice(0, 10) : until, looks: state === 'not_begun' ? 'not_begun' : 'over', says: name(held.value.state_label) }];
+    return [{ key, name: name(field), from, until: at ? dayOn(at) : until, looks: state === 'not_begun' ? 'not_begun' : 'over', says: name(held.value.state_label) }];
 });
 const terms = computed(() => [
     { key: 'purpose', label: t('legal.adviser.engage.purpose'), value: held.value.purpose },

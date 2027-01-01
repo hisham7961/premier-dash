@@ -13,12 +13,12 @@ import '../../../../models/compliance.dart' show Signal;
 import '../../../../models/enterprise_view.dart';
 import '../../../../models/metric.dart';
 import '../../../../theme/app_theme.dart';
-import '../../../kit/kit.dart' show Bullet, Caution, News, Signs, StateLine;
+import '../../../kit/kit.dart'
+    show Bullet, Caution, EstimateMark, Figure, News, Signs, Space, StateLine;
 import '../../../widgets/figure_text.dart' show figureRun, isolateFigure;
 import '../../../widgets/figures.dart' show figureNotes;
-import '../../../widgets/metrics.dart' show MetricKind, MetricText;
+import '../../../widgets/metrics.dart' show MetricKind;
 import '../../../widgets/primitives.dart';
-import '../../legal/compliance_pieces.dart' show StateChip;
 
 String groundSay(Strings strings, String key, [Map<String, Object?>? args]) =>
     strings('enterprise.ground.$key', args);
@@ -91,6 +91,25 @@ String figureSaid(Strings strings, Metric? metric, {bool signed = false}) {
   return metric.isEstimate ? '$said (${strings('metric.estimate')})' : said;
 }
 
+/// Over these figures the word of an estimate has been said, beside its mark: each of them carries the mark alone, and
+/// says the word to whoever only hears the page.
+class EstimateSaid extends InheritedWidget {
+  const EstimateSaid({super.key, required super.child});
+
+  static bool isOver(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<EstimateSaid>() != null;
+
+  @override
+  bool updateShouldNotify(EstimateSaid old) => false;
+}
+
+/// Whether all that is known of some figures is estimated, and there are several: then it is said once for all.
+bool areEstimates(Iterable<Metric?> figures) {
+  final known = figures.where((one) => one?.isAvailable ?? false);
+
+  return known.length > 1 && known.every((one) => one!.isEstimate);
+}
+
 /// One figure. An estimate carries its mark; why there is none is for the part around it to say.
 class ViewFigure extends StatelessWidget {
   const ViewFigure(this.metric, {super.key, this.style, this.signed = false});
@@ -115,8 +134,24 @@ class ViewFigure extends StatelessWidget {
             ?.copyWith(color: PremierColors.of(context).muted),
       );
     }
+    // The mark alone never stands on a line of its own; with its word it may go under the figure.
+    Widget marked(Widget figure) => EstimateSaid.isOver(context)
+        ? Row(
+            mainAxisSize: MainAxisSize.min,
+            spacing: Space.one,
+            children: [
+              Flexible(child: figure),
+              EstimateMark(strings('metric.estimate'), isSignOnly: true),
+            ],
+          )
+        : Wrap(
+            spacing: Space.two,
+            runSpacing: Space.one,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [figure, EstimateMark(strings('metric.estimate'))],
+          );
     if (metric.currency != null && !metric.isRange) {
-      return MetricText(
+      final figure = Figure(
         metric.decimals == null
             ? Metric(
                 state: metric.state,
@@ -127,8 +162,12 @@ class ViewFigure extends StatelessWidget {
             : metric,
         kind: MetricKind.money,
         signed: signed,
+        tone: type?.color,
         style: type,
+        marked: false,
       );
+
+      return metric.isEstimate ? marked(figure) : figure;
     }
     final figure = Text(
       metric.isRange
@@ -137,14 +176,7 @@ class ViewFigure extends StatelessWidget {
       style: type,
     );
 
-    return metric.isEstimate
-        ? Wrap(
-            spacing: 8,
-            runSpacing: 4,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            children: [figure, StatusChip(strings('metric.estimate'))],
-          )
-        : figure;
+    return metric.isEstimate ? marked(figure) : figure;
   }
 }
 
@@ -213,14 +245,6 @@ class ToneMark extends StatelessWidget {
     );
   }
 }
-
-/// How well a source stands, in the words of the server's list and in ours for one that is new.
-StateChip coveredChip(Strings strings, String state) => StateChip(
-  carries.containsKey(state)
-      ? groundSay(strings, 'covered.$state')
-      : phoneSay(strings, 'unknownState'),
-  signalOf(carries[state]),
-);
 
 // ─── How long something is ───
 

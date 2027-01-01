@@ -7,7 +7,7 @@
  */
 import { countryName } from './countries.js';
 import { saidIn } from './bilingual.js';
-import { formatDate, formatList, formatNumber } from './format.js';
+import { dayOn, formatDate, formatList, formatNumber } from './format.js';
 import { monthOptions } from './entityForms.js';
 import { inLanguage, nameIn } from './legalRisk.js';
 import { placeName } from './legalPlaces.js';
@@ -176,7 +176,7 @@ export function behind(record, { t, locale }) {
 
 /** On an earlier day it is said only where it was known by then. */
 const knownToBeListed = (fact, { day = null }) => Boolean(fact.listed)
-    && (day ? Boolean(fact.listed.confirmed_at) && fact.listed.confirmed_at.slice(0, 10) <= day : fact.state === 'in_force');
+    && (day ? Boolean(fact.listed.confirmed_at) && dayOn(fact.listed.confirmed_at) <= day : fact.state === 'in_force');
 
 /**
  * One fact as a row that opens.

@@ -1,9 +1,11 @@
 /*
  * What the pages of the incidents share: which of them wants somebody first, and where each lies on one scale of days.
  */
+import { dayOn } from '../format.js';
+
 export const SEVERITIES = ['critical', 'high', 'medium', 'low'];
 const DAY = 86400000;
-const dayOf = (value) => Date.parse(`${value.slice(0, 10)}T00:00:00Z`);
+const dayOf = (value) => Date.parse(`${dayOn(value)}T00:00:00Z`);
 export const isLive = ({ state }) => ['open', 'taken'].includes(state);
 
 /** Those nobody has, the gravest first; of equally grave ones the one that has been open longest. */
@@ -39,13 +41,13 @@ export function lanesOf(incidents, now) {
  * `at` is the place of the day between the two, in percent. Of many days the first and the last ones stay; `more` says how many lie between them.
  */
 export function courseDays(incident, now, most = 5) {
-    const days = new Map([[incident.opened_at.slice(0, 10), []]]);
+    const days = new Map([[dayOn(incident.opened_at), []]]);
     for (const one of [...incident.history].sort((a, b) => a.at.localeCompare(b.at))) {
-        const day = one.at.slice(0, 10);
+        const day = dayOn(one.at);
         days.set(day, [...(days.get(day) ?? []), one]);
     }
     const all = [...days].map(([day, said]) => ({ day, said }));
-    const seen = incident.last_seen_at?.slice(0, 10);
+    const seen = incident.last_seen_at ? dayOn(incident.last_seen_at) : null;
     if (isLive(incident) && seen && seen > all.at(-1).day) all.push({ day: seen, said: [], isSeen: true });
     const from = dayOf(all[0].day);
     const until = Math.max(isLive(incident) ? dayOf(now) : dayOf(all.at(-1).day), from + DAY);

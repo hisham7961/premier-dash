@@ -143,10 +143,7 @@ class PartsHeld extends StatelessWidget {
                     children: [
                       NameText(one.name, style: type.bodyMedium),
                       for (final line in [if (!isWide) one.says, ?one.about])
-                        Text(
-                          line,
-                          style: type.bodySmall?.copyWith(color: context.shades.text2),
-                        ),
+                        Text(line, style: type.bodySmall?.copyWith(color: context.shades.text2)),
                     ],
                   ),
                 ),

@@ -98,8 +98,8 @@
     },
     {
       "page": "strategy\\.briefings",
-      "what": "\"a row\" to|^GET /strategy/companies/\\d+/office/(briefs/78|sent)\\?",
-      "why": "A row leads to its brief by its name, as a link of its own. The pages of what was sent are turned by the same two buttons, of which the tour pressed the first."
+      "what": "\"a row\" to /strategy/briefings/\\d+|^GET /strategy/companies/\\d+/office/(briefs/78|sent)\\?",
+      "why": "The whole row opens its brief, by a press and by Enter, at 1440 and at 390 as in the release before; the rows are newer ones, so the numbers differ. The pages of what was sent are turned by the same two buttons, of which the tour pressed the first."
     },
     {
       "page": "strategy\\.officer",

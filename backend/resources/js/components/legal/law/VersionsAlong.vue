@@ -6,6 +6,7 @@
 import { computed } from 'vue';
 import HoldsAlong from '../advisors/HoldsAlong.vue';
 import { asWritten } from '../../../lib/bilingual.js';
+import { dayOn } from '../../../lib/format.js';
 import { daysCovered } from '../../../lib/legalSources.js';
 import { inOneLine, said } from '../../../lib/legalDuty.js';
 import { today } from '../../../lib/legalRisk.js';
@@ -21,7 +22,7 @@ const props = defineProps({
 const { t, tn, locale } = useI18n();
 const isOver = (one) => Boolean(one.withdrawn_at || one.superseded_by_id || one.status === 'superseded');
 /** One that another replaced covers nothing past the day the other begins, though its own law named no last day. */
-const endOf = (one) => one.effective_to ?? one.withdrawn_at?.slice(0, 10) ?? props.versions.find(({ id }) => id === one.superseded_by_id)?.effective_from ?? null;
+const endOf = (one) => one.effective_to ?? (one.withdrawn_at ? dayOn(one.withdrawn_at) : null) ?? props.versions.find(({ id }) => id === one.superseded_by_id)?.effective_from ?? null;
 const items = computed(() => props.versions.map((one) => ({
     key: one.id,
     name: asWritten(one.version_label),

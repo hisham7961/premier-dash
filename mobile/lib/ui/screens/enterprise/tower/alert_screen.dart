@@ -15,6 +15,7 @@ import '../../../../models/metric.dart';
 import '../../../../models/papers.dart';
 import '../../../../state/app_state.dart';
 import '../../../kit/kit.dart';
+import '../../../widgets/choice_menu.dart' show legalEntityName;
 import '../../../widgets/figure_text.dart';
 import '../../../widgets/primitives.dart' show isolated;
 import '../../../widgets/states.dart';
@@ -37,13 +38,26 @@ News _newsOf(Object? severity) => switch (severity) {
   _ => News.calm,
 };
 
-class AlertScreen extends StatelessWidget {
+class AlertScreen extends StatefulWidget {
   const AlertScreen(this.alert, {super.key, required this.auth, required this.filters});
 
   /// Its key as an address has it.
   final String alert;
   final AuthController auth;
   final FiltersController filters;
+
+  @override
+  State<AlertScreen> createState() => _AlertScreenState();
+}
+
+class _AlertScreenState extends State<AlertScreen> {
+  /// Whose it is, as it was read last. Under another company the server has nothing by this name, and that it no longer
+  /// wants a hand would then be said of a matter that still does.
+  Json? _whose;
+
+  String get alert => widget.alert;
+  AuthController get auth => widget.auth;
+  FiltersController get filters => widget.filters;
 
   @override
   Widget build(BuildContext context) => EnterprisePage(
@@ -61,7 +75,10 @@ class AlertScreen extends StatelessWidget {
           // Closed, or never this reader's: the server does not say which, and asking again changes neither.
           load: () async {
             try {
-              return await repository.alert(alert);
+              final told = await repository.alert(alert);
+              _whose = subject.companies.single;
+
+              return told;
             } on ApiException catch (cause) {
               if (cause.status == 404) return null;
               rethrow;
@@ -75,6 +92,7 @@ class AlertScreen extends StatelessWidget {
                     auth: auth,
                     filters: filters,
                   ),
+                  of: _whose?['id'] == subject.companies.single['id'] ? null : _whose,
                 )
               : _Matter(
                   told,
@@ -89,9 +107,12 @@ class AlertScreen extends StatelessWidget {
 
 /// Nothing is left to stand here, and the way to what still wants a hand.
 class _Gone extends StatelessWidget {
-  const _Gone(this.way);
+  const _Gone(this.way, {this.of});
 
   final VoidCallback? way;
+
+  /// The company that has it, where another one is in view.
+  final Json? of;
 
   @override
   Widget build(BuildContext context) {
@@ -99,8 +120,13 @@ class _Gone extends StatelessWidget {
 
     return Tile(
       child: Blank(
-        title: strings('enterprise.tower.gone'),
-        sign: Signs.checkCircle,
+        title: of == null
+            ? strings('enterprise.tower.gone')
+            : strings('enterprise.ground.phone.ofAnother', {
+                'company': isolated(legalEntityName(strings, of!)),
+              }),
+        body: of == null ? null : strings('enterprise.ground.phone.ofAnotherSays'),
+        sign: of == null ? Signs.checkCircle : Signs.building,
         act: way == null
             ? null
             : Act(strings('enterprise.tower.toAll'), kind: ActKind.main, onPressed: way),

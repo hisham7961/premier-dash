@@ -17,7 +17,7 @@ import '../../widgets/primitives.dart' show isolated;
 import '../../widgets/states.dart';
 import 'act_sheet.dart' show formatsOf, openPage;
 import 'area_pieces.dart';
-import 'filing_pieces.dart' show Book, BookChoice, openReport;
+import 'filing_pieces.dart' show Book, BookChoice, hasBookChoice, openReport;
 import 'law_pieces.dart' show intoRule;
 import 'legal_modules.dart';
 import 'market_pieces.dart';
@@ -377,11 +377,16 @@ class TaxReports extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: Space.two,
       children: [
-        BookChoice(desk.desk, onOdoo: true),
         RowPanel(
           title: strings('legal.tax.reports.title'),
           about: strings('legal.tax.reports.body'),
           children: [
+            // Which books only these are opened on: nothing above them asks.
+            if (hasBookChoice(desk.desk, onOdoo: true))
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: Space.two),
+                child: BookChoice(desk.desk, onOdoo: true),
+              ),
             for (final report in reports)
               if (report.available) row(report),
             // What cannot be shown now is named together, and why once: usually it is one thing all are short of.
