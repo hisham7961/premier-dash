@@ -4,6 +4,7 @@ library;
 
 import 'dart:math' as math;
 
+import 'package:flutter/services.dart' show FilteringTextInputFormatter;
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/api_client.dart';
@@ -766,7 +767,13 @@ class _WordsFieldState extends State<WordsField> {
       focusNode: _focus,
       onChanged: widget.onChanged,
       minLines: widget.lines,
-      maxLines: widget.lines == 1 ? 1 : widget.lines + 6,
+      // One line of words grows with a long name, so that the whole of it is read; it takes no second line of its own.
+      maxLines: widget.lines > 1
+          ? widget.lines + 6
+          : widget.number || widget.isSecret
+          ? 1
+          : 3,
+      inputFormatters: widget.lines > 1 ? null : [FilteringTextInputFormatter.singleLineFormatter],
       obscureText: widget.isSecret && widget.lines == 1,
       autocorrect: !widget.isSecret,
       enableSuggestions: !widget.isSecret,
@@ -777,7 +784,7 @@ class _WordsFieldState extends State<WordsField> {
           ? TextInputType.multiline
           : widget.isSecret
           ? TextInputType.visiblePassword
-          : null,
+          : TextInputType.text,
       textDirection: widget.isSecret
           ? TextDirection.ltr
           : written.text.trim().isEmpty
