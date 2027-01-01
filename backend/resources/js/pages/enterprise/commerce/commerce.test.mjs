@@ -98,3 +98,16 @@ test('the drawing stands store by store on what holds and what waits, and one th
     assert.equal(endsNext([rule(1, { until: '2026-12-31' }), rule(2, { until: '2026-12-01' }), rule(3, { until: '2027-02-01' })], '2026-12-30').id, 1);
     assert.equal(endsNext([rule(1)], '2026-12-30'), null);
 });
+
+/** What a page says of how its list opens, by the classes of its head. */
+const headsOf = (page) => page.all('header').map((one) => JSON.stringify(one.props.class ?? '')).join(' ');
+
+test('where no rule is in force and none waits the list carries its own count, and where one is, the stores lead over it', async () => {
+    const over = await open({ [at]: { data: [rule(1, { state: word('ended', 'Ended') }), rule(2, { state: word('ended', 'Ended') })], meta } });
+    assert.match(headsOf(over), /reg__head--band/);
+    over.close();
+    const held = await open({ [at]: { data: [rule(1)], meta } });
+    assert.match(headsOf(held), /reg__line/);
+    assert.doesNotMatch(headsOf(held), /reg__head--band/);
+    held.close();
+});

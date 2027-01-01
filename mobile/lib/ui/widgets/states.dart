@@ -378,6 +378,7 @@ class AsyncSection<T> extends StatefulWidget {
     this.panel = false,
     this.shape,
     this.beside,
+    this.of,
     this.isFrame = false,
     this.grip,
     this.over,
@@ -389,6 +390,11 @@ class AsyncSection<T> extends StatefulWidget {
   /// The answer it stands beside, where the page is one that is asked for as a whole. When another one is
   /// here this asks again as well, and what it said stays on the screen meanwhile.
   final Object? beside;
+
+  /// What the question hangs on that the page itself is told: the company, the office, which of several lists. Where it is
+  /// another one the answer goes and this asks again, whatever key it carries: a [GlobalKey] outlives every choice. A plain
+  /// value, a text or a record, for it is told apart by `==`.
+  final Object? of;
 
   /// For a part that is left out while there is nothing in it: what it is about. Nothing is drawn
   /// while it loads, and a failure says which part is missing.
@@ -444,7 +450,17 @@ class AsyncSectionState<T> extends State<AsyncSection<T>>
   @override
   void didUpdateWidget(AsyncSection<T> oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (!identical(oldWidget.beside, widget.beside)) refresh();
+    if (oldWidget.of != widget.of) {
+      forgetAnswer();
+      if (widget.initial case final known?) {
+        _result = Loadable<T>().ready(known);
+        asksAnother();
+      } else {
+        refresh();
+      }
+    } else if (!identical(oldWidget.beside, widget.beside)) {
+      refresh();
+    }
   }
 
   /// Nothing is here, for the phone reaches nobody.

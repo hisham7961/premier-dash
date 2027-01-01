@@ -55,11 +55,20 @@ class _ContractWritingScreenState extends State<ContractWritingScreen> with Acts
       language == 'ar' ? clause.textAr : clause.text,
   ];
 
-  Set<String> _openIn(ClauseDraft clause) => {
-    for (final words in _wordsOf(clause))
-      for (final piece in atOpenPlaces(words))
-        if (piece.open) piece.words,
-  };
+  /// A place stands in each language of a clause. Where both leave as many open they are the same ones, named as the reader reads.
+  Set<String> _openIn(ClauseDraft clause) {
+    final open = [
+      for (final words in _wordsOf(clause))
+        {
+          for (final piece in atOpenPlaces(words))
+            if (piece.open) piece.words,
+        },
+    ];
+
+    return open.every((one) => one.length == open.first.length)
+        ? open.first
+        : {for (final one in open) ...one};
+  }
 
   bool _isUnwritten(ClauseDraft clause) => _wordsOf(clause).every((words) => words.trim().isEmpty);
 

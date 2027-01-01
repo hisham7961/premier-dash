@@ -55,6 +55,8 @@ const all = computed(() => (isWhole.value ? list.resource.data.value : whole.dat
 const total = computed(() => all.value?.meta?.total ?? null);
 const without = computed(() => none.data.value?.meta?.total ?? null);
 const isComing = computed(() => (none.data.value === null && !none.error.value) || (all.value === null && !whole.error.value));
+/** Whether a piece stands over the list, or will once its answers are here. */
+const isLed = computed(() => isComing.value || (total.value !== null && without.value !== null));
 
 const newest = computed(() => all.value?.data ?? []);
 const words = computed(() => wordsOf(newest.value));
@@ -127,7 +129,8 @@ function say(text) {
           </template>
         </component>
 
-        <Register class="under" opening="line" :label="word('noun')" :noun="word('noun')" :held="meta?.total ?? rows.length" :lenses="lenses" :on="on" @lens="choose">
+        <!-- Where how many have a word could not be had, nothing leads over the list, and its own head does. -->
+        <Register :class="{ under: isLed }" :opening="isLed ? 'line' : 'band'" :label="word('noun')" :noun="word('noun')" :held="meta?.total ?? rows.length" :lenses="lenses" :on="on" @lens="choose">
           <template #bar>
             <FilterBar><SearchField id="themes-search" :label="word('search')" :model-value="filters.search" @update:model-value="set({ search: $event })" /></FilterBar>
           </template>

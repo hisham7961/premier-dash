@@ -894,6 +894,63 @@ void main() {
     },
   );
 
+  testWidgets('a figure of a what if that is not there says why, once for all it holds for', (
+    tester,
+  ) async {
+    final screen = await _open(
+      tester,
+      'strategy.portfolioRecord',
+      at: const {'record': '3'},
+      answers: {
+        '$_group/records/3': _answer('group-records-3', (answer) {
+          final then = mapOf(answer['data'])['companies_then'] as List;
+          final option = ((then[0] as Map)['options'] as List)[0] as Map;
+          for (final key in const ['npv', 'payback']) {
+            (option['figures'] as Map)[key] = {
+              'state': 'unavailable',
+              'value': null,
+              'reason': 'data_not_available',
+              'detail': 'Nobody gave a rate to discount with.',
+              'detail_ar': 'لم يُعطَ معدل خصم.',
+            };
+          }
+        }),
+      },
+    );
+
+    expect(
+      screen.lines.where((one) => one.endsWith(': Nobody gave a rate to discount with.')),
+      hasLength(1),
+    );
+  });
+
+  testWidgets('a sheet over several companies names them under its title', (tester) async {
+    for (final (page, act) in const [
+      ('strategy.portfolio', 'Download'),
+      ('strategy.portfolioCapital', 'Lay in an order'),
+    ]) {
+      final screen = await _open(
+        tester,
+        page,
+        permissions: const [
+          ..._writes,
+          'strategy.view_finance',
+          'strategy.export',
+          'reports.export',
+        ],
+      );
+      final names = [
+        for (final one in rowsOf(mapOf(centerAnswer('center-companies')['data'])['companies']))
+          if (const [7, 9, 11, 12].contains(one['id'])) '${one['name']}',
+      ];
+      bool isOfAll(String line) => names.every(line.contains);
+      final before = screen.lines.where(isOfAll).length;
+      await screen.tap(act);
+
+      expect(screen.lines.where(isOfAll), hasLength(before + 1), reason: page);
+    }
+  });
+
   testWidgets('a step names the record it is taken with', (tester) async {
     final screen = await _open(tester, 'strategy.portfolioRecord', at: const {'record': '2'});
     final name = '${mapOf(centerAnswer('group-records-2')['data'])['name']}';

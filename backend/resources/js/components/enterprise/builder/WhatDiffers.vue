@@ -3,6 +3,7 @@
  * What differs in one version of a connector: under each kind of data its lines, the place by name and what is written
  * there. Where something stood before it, both are shown, the old one struck through.
  */
+import WrittenValue from './WrittenValue.vue';
 import { useI18n } from '../../../i18n/index.js';
 
 defineProps({
@@ -23,8 +24,8 @@ const word = (key) => t(`enterprise.builder.version.${key}`);
         <div v-for="row in set.rows" :key="row.key">
           <dt>{{ row.name }}<small v-if="!allNew">{{ row.change }}</small></dt>
           <dd>
-            <p v-if="row.before !== null"><span class="heard">{{ word('before') }}</span> <code class="gone" dir="ltr">{{ row.before }}</code></p>
-            <p v-if="row.now !== null"><span class="heard">{{ word('now') }}</span> <code dir="ltr">{{ row.now }}</code></p>
+            <div v-if="row.before !== null"><span class="heard">{{ word('before') }}</span> <WrittenValue :value="row.before" gone /></div>
+            <div v-if="row.now !== null"><span class="heard">{{ word('now') }}</span> <WrittenValue :value="row.now" /></div>
             <p v-if="row.isPart" class="part">{{ word('isPart') }}</p>
           </dd>
         </div>
@@ -43,8 +44,6 @@ dt { color: var(--text-2); }
 dt small { display: block; font-size: var(--type-0); color: var(--text-muted); }
 dd { min-inline-size: 0; margin: 0; }
 dd p { margin: 0; }
-code { font-size: var(--type-1); overflow-wrap: anywhere; text-align: start; }
-.gone { color: var(--text-muted); text-decoration: line-through; }
 .part { color: var(--text-muted); }
 .heard { position: absolute; overflow: hidden; width: 1px; height: 1px; clip-path: inset(50%); }
 </style>

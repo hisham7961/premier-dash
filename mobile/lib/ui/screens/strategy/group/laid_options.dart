@@ -325,7 +325,7 @@ class LaidOrder extends StatelessWidget {
                   : formatsOf(context).date(worked['rates_on'] as String?),
             ),
           ]),
-          AboveGrip(grip, child: SaidLines(worked['said'], isQuiet: true)),
+          AboveGrip(grip, isRead: true, child: SaidLines(worked['said'], isQuiet: true)),
         ],
       ),
     );

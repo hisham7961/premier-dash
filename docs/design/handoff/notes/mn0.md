@@ -180,3 +180,12 @@
 - Two tests hold the first two. **Expect in a proof:** "Nothing is connected for this yet" on `technology.recurring` is "Not known" with "Connect a service"; the sentence of each figure there is in the fold.
 - `RequestScreen` was looked at once more (447, 442, 427 in both languages): nothing to mend in the app.
 - Proof 53085890405 was still running; it was asked before this and before `NameText`.
+
+**Judged again 1 January 2027, 05:00 UTC:**
+
+- `marketing.overview` was the one view of 102 that led with the count of a register though its figures are known ("By account 2"). It leads with what is left after advertising now, the end of the steps, over what was ordered and what was spent on one scale (`Hint.lead` may name a block of steps; `Opening.isEnd`). **Expect in a proof:** "What was spent" is no heading there any more, the piece is called "Left after advertising"; "Spent on advertising" stands in that piece.
+- `QuestionInHand` says how sure it is ("Likely") over its reasons; the release before had it as a badge on the first row too.
+- `MatchesScreen`: where the list did not come, "Look again now" stands under the failure (`stays`).
+- `RegisterLine(act:)` draws its act only where there are cautions (`kit/page/register.dart`, `StateLine` with none is empty): a `CenterList(act:)` without `notes` loses it. Not mended here; `accounts_screen`, `cases_screen` and `advice_screens` are to be looked at, when their list fails and when it holds nothing.
+- Proof 53085890405 is read to its end: no gone line is without its reason. The reason `"."` of `AreaScreen` hides two lines without a trace there, both told by the server and on their own view. Of the older answers of `QuestionScreen` only what the walk asked in the areas beside it remains.
+- Kept scenarios are reached by `menu:nav.whatIf` with `TAP='name of it'`, the questions by their own words.

@@ -93,6 +93,7 @@ export const OPENINGS = {
     'technology.services': { lead: 'uptime', beside: ['down', 'watched'], hues: { errors: 'amber' }, quiet: ['services'], drawn: { kind: 'along', of: 'incidents', other: 'percent' } },
     'excellence.process': { drawn: 'map' },
     'excellence.plans': { row: 'plans', lead: 'actual', beside: ['planned', 'committed', 'free'], waits: { of: 'plans', tone: 'watch', says: ['standing', 'difference'] }, drawn: { kind: 'targets', of: 'plans', now: 'actual', goal: 'planned', isPast: true, other: 'figures' } },
+    'excellence.value': { drawn: { kind: 'worth', of: 'costs' } },
     'excellence.improvements': { register: 'improvements', asks: 'ideas', says: ['cause'], isCounted: true, drawn: { kind: 'cut', of: 'stages', whole: 'improvements' } },
     'excellence.hangs_on': { lead: 'most_by_one', quiet: ['things'], waits: { of: 'weak', says: ['share'] }, drawn: { table: 'things', by: 'share', says: 'share_of', isOfHundred: true, most: 8 } },
     'excellence.continuity': { lead: 'never_tried', signal: 'without', waits: { of: 'without' }, drawn: { kind: 'among', of: 'plans' } },
