@@ -131,7 +131,7 @@ A place in a shared part goes from every surface at once.
 - finding, `pages/legal/GuardrailPolicyForm.vue:234`: "Its name, and why it is needed" (1 lines)
 - finding, `pages/legal/IndustryCoveragePage.vue:69`: "Countries with approved rules about {activity}" (1 lines)
 - finding, `pages/legal/PortalPage.vue:102`: "Your signature cannot be taken yet" (1 lines)
-- finding, `pages/legal/PortalReviewPage.vue:192`: "You can no longer answer this" (1 lines)
+- finding, `pages/legal/PortalReviewPage.vue:195`: "You can no longer answer this" (1 lines)
 - finding, `pages/legal/PricingFilesPage.vue:66`: "Files nobody has approved" (1 lines)
 - finding, `pages/legal/RuleVersionPage.vue:146`: "Cases it has to pass" (1 lines)
 - finding, `pages/legal/ScenarioPage.vue:226`: "This scenario cannot be worked out as it stands" (1 lines)
@@ -161,8 +161,8 @@ A place in a shared part goes from every surface at once.
 - finding, `screens/dashboards_screen.dart:271`: "You are arranging this dashboard" (1 lines)
 - finding, `screens/definitions_screen.dart:83`: "{n} figures" (1 lines)
 - flow, `screens/enterprise/builder/builder_parts.dart:230`: a shape with edges that curve (3 lines)
-- flow, `screens/enterprise/connect/what_passes.dart:186`: a shape with edges that curve (3 lines)
-- flow, `screens/enterprise/connect/what_passes.dart:189`: a shape with edges that curve (3 lines)
+- flow, `screens/enterprise/connect/what_passes.dart:251`: a shape with edges that curve (3 lines)
+- flow, `screens/enterprise/connect/what_passes.dart:254`: a shape with edges that curve (3 lines)
 - flow, `screens/enterprise/hub/event_way.dart:135`: a shape with edges that curve (1 lines)
 - flow, `screens/enterprise/keep/road_of_steps.dart:232`: a shape with edges that curve (4 lines)
 - flow, `screens/enterprise/keep/road_of_steps.dart:234`: a shape with edges that curve (4 lines)
@@ -206,7 +206,7 @@ A place in a shared part goes from every surface at once.
 - flow, `screens/strategy/parts/charts.dart:2118`: a shape with edges that curve (2 lines)
 - flow, `screens/strategy/parts/charts.dart:768`: a shape with edges that curve (16 lines)
 - flow, `screens/strategy/parts/charts.dart:770`: a shape with edges that curve (16 lines)
-- finding, `screens/subscriptions_screen.dart:762`: "No movement can be measured yet" (1 lines)
+- finding, `screens/subscriptions_screen.dart:781`: "No movement can be measured yet" (1 lines)
 - finding, `screens/targets_screen.dart:116`: "No target has been set for this period." (5 lines)
 - flow, `screens/workforce/people/org_tree.dart:396`: a shape with edges that curve (2 lines)
 - flow, `screens/workforce/shell/office_doors.dart:106`: a shape with edges that curve (1 lines)
@@ -266,7 +266,7 @@ Built of the new parts, and not finished:
 - `phone:SearchScreen`: paper ×1, flow ×2; first kit/rows.dart:267
 - `phone:StatisticsScreen`: flow ×2; first kit/draw/drawing.dart:530
 - `phone:PanelScreen`: flow ×2; first kit/draw/drawing.dart:530
-- `phone:SubscriptionsScreen`: finding ×1, flow ×2; first screens/subscriptions_screen.dart:762
+- `phone:SubscriptionsScreen`: finding ×1, flow ×2; first screens/subscriptions_screen.dart:781
 - `phone:TargetsScreen`: finding ×1, flow ×2, paper ×1; first screens/targets_screen.dart:116
 - `phone:_TargetSheet`: paper ×1, flow ×2; first kit/rows.dart:267
 - `phonesheet:sheet`: flow ×2; first kit/draw/drawing.dart:530
@@ -620,7 +620,7 @@ Built of the new parts, and not finished:
 - `web:legal.crossing-document`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:legal.crossing-class`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:legal.pricing-file`: paper ×1, flow ×1; first components/layout/LeadArea.vue:150
-- `web:legal.portal.review`: finding ×1, flow ×1; first pages/legal/PortalReviewPage.vue:192
+- `web:legal.portal.review`: finding ×1, flow ×1; first pages/legal/PortalReviewPage.vue:195
 - `web:legal.portal.room`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:legal.filing.report`: paper ×1, flow ×1; first components/layout/LeadArea.vue:150
 - `web:legal.discovery.duties`: finding ×1, paper ×1, flow ×1; first pages/legal/WhatAppliesPage.vue:109
@@ -636,7 +636,7 @@ Built of the new parts, and not finished:
 - `web:legal.contractTexts`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:legal.product-recalls`: paper ×1, flow ×1; first components/layout/LeadArea.vue:150
 - `web:legal.product-reports`: paper ×1, flow ×1; first components/layout/LeadArea.vue:150
-- `web:legal.product-parties`: paper ×2, flow ×1; first pages/legal/ProductPartiesPage.vue:238
+- `web:legal.product-parties`: paper ×2, flow ×1; first pages/legal/ProductPartiesPage.vue:241
 - `web:legal.industry-coverage`: finding ×1, flow ×1; first pages/legal/IndustryCoveragePage.vue:69
 - `web:legal.supply-kinds`: paper ×1, flow ×1; first components/layout/LeadArea.vue:150
 - `web:legal.by-country`: paper ×5, flow ×1; first pages/legal/DealingsPage.vue:241
@@ -675,9 +675,9 @@ Built of the new parts, and not finished:
 - `web:legal.advisor`: paper ×1, flow ×1; first components/layout/LeadArea.vue:150
 - `web:legal.data-room`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:legal.controls.record`: paper ×2, flow ×1; first components/legal/compliance/NoticeList.vue:126
-- `web:legal.controls.requirement`: paper ×2, flow ×1; first pages/legal/ComplianceRequirementPage.vue:245
+- `web:legal.controls.requirement`: paper ×2, flow ×1; first pages/legal/ComplianceRequirementPage.vue:246
 - `web:legal.technology.record`: paper ×2, flow ×1; first components/legal/compliance/NoticeList.vue:126
-- `web:legal.technology.requirement`: paper ×2, flow ×1; first pages/legal/ComplianceRequirementPage.vue:245
+- `web:legal.technology.requirement`: paper ×2, flow ×1; first pages/legal/ComplianceRequirementPage.vue:246
 - `web:legal.controls.module`: finding ×1, paper ×5, flow ×1; first components/legal/compliance/panels/ChangesPanel.vue:46
 - `web:legal.technology.module`: finding ×1, paper ×5, flow ×1; first components/legal/compliance/panels/ChangesPanel.vue:46
 - `web:legal.status`: paper ×1, flow ×1; first components/layout/LeadArea.vue:150
@@ -723,7 +723,7 @@ Built of the new parts, and not finished:
 - `filter:RequirementsOfEvery`: flow ×1; first components/ui/FirstShape.vue:43
 - `panel:CasesPanel`: flow ×1; first components/ui/FirstShape.vue:43
 - `panel:ChangesPanel`: finding ×1, paper ×1, flow ×1; first components/legal/compliance/panels/ChangesPanel.vue:46
-- `panel:ControlsPanel`: paper ×1, flow ×1; first components/legal/compliance/panels/ControlsPanel.vue:253
+- `panel:ControlsPanel`: paper ×1, flow ×1; first components/legal/compliance/panels/ControlsPanel.vue:254
 - `filter:CostBudget`: flow ×1; first components/ui/FirstShape.vue:43
 - `panel:CostPanel`: flow ×1; first components/ui/FirstShape.vue:43
 - `panel:InvoicePanel`: flow ×1; first components/ui/FirstShape.vue:43
@@ -1771,7 +1771,7 @@ Built of the new parts, and not finished:
 - `phone:ConnectorsScreen`: paper ×1, flow ×3; first kit/rows.dart:267
 - `phone:enterprise/builder/VersionScreen`: flow ×3, paper ×1; first screens/enterprise/builder/builder_parts.dart:230
 - `phone:PriceRulesScreen`: paper ×1, flow ×2; first kit/rows.dart:267
-- `phone:AccountScreen`: flow ×4, paper ×1; first screens/enterprise/connect/what_passes.dart:186
+- `phone:AccountScreen`: flow ×4, paper ×1; first screens/enterprise/connect/what_passes.dart:251
 - `phone:CatalogueScreen`: paper ×1, flow ×2; first kit/rows.dart:267
 - `phone:ConnectScreen`: paper ×1, flow ×2; first kit/rows.dart:267
 - `phone:HoldersScreen`: paper ×1, flow ×2; first kit/rows.dart:267
@@ -1834,7 +1834,7 @@ Built of the new parts, and not finished:
 - `phonepart:RefusedOf`: paper ×1, flow ×2; first kit/rows.dart:267
 - `phonepart:WayThere`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:WhatItAsks`: flow ×2; first kit/draw/drawing.dart:530
-- `phonepart:enterprise/connect/WhatPasses`: flow ×4; first screens/enterprise/connect/what_passes.dart:186
+- `phonepart:enterprise/connect/WhatPasses`: flow ×4; first screens/enterprise/connect/what_passes.dart:251
 - `phonepart:RowsByDay`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:WhatItSays`: flow ×4; first screens/enterprise/keep/road_of_steps.dart:232
 - `phonepart:RoadOfSteps`: flow ×4; first screens/enterprise/keep/road_of_steps.dart:232

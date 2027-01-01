@@ -154,6 +154,16 @@ const panels = computed(() => module.value.panels.filter((name) => name in PANEL
 }));
 
 const opening = computed(() => panels.value.find(({ name }) => OPENS.has(name)) ?? (tool.value ? panels.value.find(({ name }) => name === 'changes') : null) ?? null);
+/** The days of an area whose opening matter does not draw them. A case has its own days in the list of cases. */
+const apart = computed(() => {
+    if (!opening.value || 'late' in opening.value.panel.props) return [];
+    const ofOthers = ({ subject }) => opening.value.name !== 'cases' || subject !== 'legal_case';
+
+    return [
+        { key: 'late', hue: 'coral', title: t('legal.compliance.due.passed'), rows: late.value.filter(ofOthers) },
+        { key: 'next', hue: 'amber', title: t('legal.compliance.due.next'), rows: ahead.value.filter(ofOthers) },
+    ].filter(({ rows }) => rows.length > 0);
+});
 const regime = computed(() => panels.value.find(({ name }) => name === 'regime') ?? null);
 /** A company with no registration of this kind is told so in one line under the answer, and not in a piece of its own. */
 const nothingOnFile = computed(() => module.value.panels.includes('registrations') && module.value.on_file.registrations.length === 0);
@@ -202,6 +212,9 @@ const askTheRules = () => actions.act('rules', () => api.askTheRules(entityId.va
       <component :is="opening.panel" v-if="opening" v-bind="opening.given">
         <ModuleApplies v-if="!tool" beside :module="module" :planned="planned" />
         <ListNotes :notes="alsoSaid" />
+        <TileGrid v-if="apart.length > 0">
+          <Tile v-for="one in apart" :key="one.key" :hue="one.hue" :title="one.title" :wide="apart.length > 1 ? 6 : 12"><DueRows :items="one.rows" :workspace="workspace" :entity="entityId" /></Tile>
+        </TileGrid>
       </component>
       <Gripping v-else-if="!tool" form="step" :wide="7" :rows="rowsOf" :stacked="Boolean(regime)">
         <template #lead="{ grips }">

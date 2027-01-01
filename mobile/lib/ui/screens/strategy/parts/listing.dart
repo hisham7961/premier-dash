@@ -510,7 +510,10 @@ class _CenterListState extends State<CenterList> {
                   Shape.rows(6),
                 ],
               ),
-        over: _filters.isEmpty && widget.scope.isEmpty
+        // What can be done with the register is not lost with its rows: the press stands over the words that they did not come,
+        // where the page does not hand it over for that by itself.
+        over:
+            _filters.isEmpty && widget.scope.isEmpty && (widget.act == null || widget.stays != null)
             ? null
             : (context) => _isOnePiece
                   ? Padding(

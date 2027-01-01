@@ -19,6 +19,7 @@ import ListNotes from '../../components/legal/ListNotes.vue';
 import NothingYet from '../../components/legal/NothingYet.vue';
 import PairRows from '../../components/legal/crossBorder/PairRows.vue';
 import Paper from '../../components/legal/Paper.vue';
+import PartyFacts from '../../components/legal/crossBorder/PartyFacts.vue';
 import Desk from '../../components/legal/Desk.vue';
 import RecordLead from '../../components/legal/RecordLead.vue';
 import RecordState from '../../components/legal/RecordState.vue';
@@ -151,15 +152,19 @@ const notes = computed(() => [
           <PairRows :rows="alone" :open="open" />
         </details>
         <template v-if="party" #side>
-          <Paper :title="t('legal.crossBorder.party.facts')" :subtitle="t('legal.crossBorder.party.factsNote')">
-            <template v-if="mayWrite" #actions><UiButton size="sm" variant="ghost" @click="acts.learn(party)">{{ t('legal.crossBorder.party.addFact') }}</UiButton></template>
-            <DatedRecords v-if="facts.length > 0" :records="facts" :may-write="mayWrite" @confirm="(fact) => acts.confirmFact(party, fact)" @end="(fact) => acts.endFact(party, fact)" />
-            <p v-else class="quiet">{{ t('legal.crossBorder.party.noFacts') }}</p>
-          </Paper>
+          <PartyFacts :party="party" :facts="facts" :acts="acts" :may-write="mayWrite" />
         </template>
       </Desk>
       <ListNotes :notes="notes" />
     </RecordState>
+    <!-- What is on record about the party does not wait for the two ledgers. -->
+    <Desk v-if="party && ledgers.blocked.value && ledgers.error.value?.status !== 404">
+      <Paper :title="t('legal.crossBorder.party.declaration')">
+        <template v-if="mayWrite" #actions><UiButton size="sm" variant="ghost" :loading="opening === 'party'" @click="acts.declare(party)">{{ t('legal.crossBorder.party.correct') }}</UiButton></template>
+        <DatedRecords :records="declaration" :may-write="mayWrite" @confirm="acts.confirm" @end="acts.end" />
+      </Paper>
+      <template #side><PartyFacts :party="party" :facts="facts" :acts="acts" :may-write="mayWrite" /></template>
+    </Desk>
 
     <ResourceState v-if="register.error.value && !ledgers.error.value" :resource="register" :rows="3" />
 
@@ -170,7 +175,6 @@ const notes = computed(() => [
 <style scoped>
 .basis { margin: 0 0 var(--space-1); font-size: var(--type-3); font-weight: var(--weight-name); line-height: var(--leading-head); }
 .acts { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-block-start: var(--space-2); }
-.quiet { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
 .ledger { --table-ground: transparent; --surface: transparent; --table-inset: 0; }
 .agree > summary { padding-block: var(--space-2); font-size: var(--type-1); font-weight: var(--weight-word); color: var(--text-muted); cursor: pointer; }
 .agree > summary:hover { color: var(--text); }

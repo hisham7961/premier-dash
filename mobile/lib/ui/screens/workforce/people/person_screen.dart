@@ -178,6 +178,17 @@ class _PersonScreenState extends State<PersonScreen> {
         if (part['from_on'] != null) (t('from'), dayOf(context, part['from_on'])),
         if (part['until_on'] != null) (t('until'), dayOf(context, part['until_on'])),
       ],
+      // One piece of work can be theirs in two ways: how many there are in all is not the sum of what leads the page.
+      if (const [
+            'in_hand',
+            'to_review',
+            'answered_for',
+          ].where((key) => idOf(one[key] ?? 0) > 0).length >
+          1)
+        (
+          t('openWork'),
+          strings.plural('workforce.phone.people.person.orders', idOf(one['open_orders'] ?? 0)),
+        ),
       if (leads.isNotEmpty) (t('departments'), leads.join(strings.isArabic ? '، ' : ', ')),
     ];
   }

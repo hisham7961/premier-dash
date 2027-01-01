@@ -75,11 +75,17 @@ const why = computed(() => {
     return t('legal.adviser.endedBy', { who: asWritten(by), at: formatDateTime(at, locale.value) });
 });
 /** How long is left of it, or in a word how it stands where that is no matter of days. */
+const daysFrom = (on) => Math.round((Date.parse(`${on}T00:00:00Z`) - Date.parse(`${meta.value.today}T00:00:00Z`)) / 86_400_000);
+const begins = computed(() => {
+    const days = daysFrom(held.value.from);
+
+    return days > 0 ? tn('legal.frame.dueIn', days) : null;
+});
 const left = computed(() => (stands.value
-    ? daysText(Math.round((Date.parse(`${held.value.until}T00:00:00Z`) - Date.parse(`${meta.value.today}T00:00:00Z`)) / 86_400_000), { t, tn })
+    ? daysText(daysFrom(held.value.until), { t, tn })
     : name(held.value.state_label)));
 const facts = computed(() => [
-    { key: 'from', label: t('legal.adviser.engage.from'), text: day(held.value.from), isWord: true },
+    { key: 'from', label: t('legal.adviser.engage.from'), text: held.value.state === 'not_begun' ? inOneLine([day(held.value.from), begins.value], locale.value) : day(held.value.from), isWord: true },
     // The last day is in the sentence under the answer, unless it ended before that.
     !['standing', 'ended'].includes(held.value.state) && { key: 'until', label: t('legal.adviser.engage.until'), text: day(held.value.until), isWord: true },
     held.value.given_by && { key: 'by', label: t('legal.adviser.engagedBy'), text: held.value.given_by, isWord: true },
@@ -225,6 +231,7 @@ const looking = ref(false);
         <BetweenUs :engagement="held" :today="meta.today" />
         <template v-if="requests.first" #beside="{ grips }">
           <Tile :rank="stands ? 'signal' : null" :title="t('legal.adviser.askFirst')" :grips="grips" :wide="12">
+            <p v-if="!hasRequests && stands" class="says says--quiet">{{ t('legal.adviser.requestsBody') }}</p>
             <div class="flat first"><RequestRows :requests="[requests.first]" :entity="entity" @changed="record.load()" /></div>
             <template v-if="stands" #foot><UiButton variant="primary" @click="dialog.ask(() => answer(requests.first))">{{ t('legal.adviser.answer.act') }}</UiButton></template>
           </Tile>
