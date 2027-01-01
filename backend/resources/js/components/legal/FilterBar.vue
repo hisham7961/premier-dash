@@ -86,6 +86,7 @@ onMounted(() => {
     if (typeof ResizeObserver === 'undefined' || !bar.value) return;
     sized = new ResizeObserver(measure);
     sized.observe(bar.value);
+    if (typeof MutationObserver === 'undefined') return;
     changed = new MutationObserver(measure);
     changed.observe(bar.value, { childList: true, characterData: true, subtree: true });
 });
