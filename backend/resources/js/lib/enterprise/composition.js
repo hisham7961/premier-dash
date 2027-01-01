@@ -182,6 +182,15 @@ const apart = (block, rows) => { const names = namesOf(block, block.rows), nameO
 /** The drawings a view asks for by name. Each gives nothing where what the server sent does not bear it, and the view is then drawn as any other. */
 const NAMED = {
     weave: (want, { blocks }) => { const woven = wovenOf(blocks.find(({ key }) => key === want.of), want); return woven && { kind: 'weave', ...woven, told: want.tiles ?? [] }; },
+    /** The same money under the names it takes in time, each with what it cost and what is left: one lane for each, on one scale. */
+    worth: (want, { tiles, blocks }) => {
+        const block = blocks.find(({ key }) => key === want.of);
+        const rows = block?.rows.map(({ key, cells }) => ({ key, title: cells.word, amount: cells.amount ?? null, cost: cells.cost ?? null, net: cells.net ?? null, count: cells.improvements ?? null, says: tiles.find((tile) => key === `word-${tile.key}`)?.says ?? null, word: key.replace(/^word-/, '') })) ?? [];
+        const known = rows.filter(({ amount }) => isKnown(amount));
+        const isOneMoney = known.every(({ amount, cost, net }) => [cost, net].every((one) => !isKnown(one) || one.currency === amount.currency) && amount.currency === known[0].amount.currency);
+
+        return known.length > 0 && isOneMoney && rows.length === tiles.length && rows.every(({ word }) => tiles.some(({ key }) => key === word)) ? { kind: 'worth', block, rows, isWhole: true, told: tiles.map(({ key }) => key) } : null;
+    },
     rose: (want, { blocks }) => { const block = blocks.find(({ key }) => key === want.of); return block && block.rows.filter(({ cells }) => placeOf(cells.value) !== null).length > 1 ? { kind: 'rose', block, told: [] } : null; },
     /** How the rows of a table stand, beside a figure that is about all of them. */
     stands: (want, { blocks }) => { const block = blocks.find(({ key }) => key === want.of); const stands = block ? standsOf(block) : null; return stands && stands.length > 1 ? { kind: 'stands', title: block.title, stands: stands.map(({ said, tone, rows }, at) => ({ key: String(at), title: said, tone, rows: apart(block, rows) })), told: [] } : null; },
@@ -365,8 +374,8 @@ export function composed(whole, view) {
         lead = { key: 'left', title: to.title, value: to.value, course: [], link: to.link ?? null };
         left = tiles.filter(({ value }) => placeOf(value) !== placeOf(to.value));
     }
-    // Nought asks for nobody: it is told among the others.
-    const named = left.find(({ key, value }) => key === hint.signal && placeOf(value) !== 0) ?? null;
+    // Nought asks for nobody, and neither does what nobody knows: both are told among the others.
+    const named = left.find(({ key, value }) => key === hint.signal && isKnown(value) && placeOf(value) !== 0) ?? null;
     const signal = needs ? null : named ?? left.find(isSignal) ?? null;
     /** The figure of what waits stands with its first rows, or with the sentence that is said of it. */
     const figure = needs !== null && (asked !== null || needs.key === hint.needs) && named !== null && isKnown(named.value) && placeOf(named.value) !== 0 ? named : null;

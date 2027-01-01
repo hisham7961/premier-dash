@@ -15,6 +15,7 @@ import PartBands from './PartBands.vue';
 import Posts from '../../marks/Posts.vue';
 import Split from '../../marks/Split.vue';
 import StandingByName from './StandingByName.vue';
+import WorthInTime from './WorthInTime.vue';
 import { ahead } from '../../../lib/ahead.js';
 import { hueOf } from '../../charts/looks.js';
 import { isolate, isolateFigures } from '../../figureText.js';
@@ -61,7 +62,8 @@ const say = (metric) => written(metric, { t, tn, locale: locale.value });
 const amount = (metric) => isolate(formatDecimal(metric.value, { decimals: placesOf(metric), locale: locale.value }));
 const cellOf = (metric) => say(metric) + (isEstimate(metric) ? ` (${t('metric.estimate')})` : '');
 /** A table is drawn by one of its columns, and that one gives the picture its name. */
-const title = computed(() => (props.drawing.title ? words(props.drawing.title) : block.value ? words(props.drawing.kind === 'table' ? ofBars.value.measure : block.value.title) : null));
+/** The five names are their own heading. */
+const title = computed(() => (props.drawing.kind === 'worth' ? null : props.drawing.title ? words(props.drawing.title) : block.value ? words(props.drawing.kind === 'table' ? ofBars.value.measure : block.value.title) : null));
 const label = computed(() => t('enterprise.ground.pictureOf', { title: title.value ?? props.lead.label }));
 const currency = computed(() => props.drawing.metric?.currency ?? props.lead.value?.currency ?? '');
 /** A cost in its own colour, the goods first; three that follow each other are never one. */
@@ -186,6 +188,11 @@ const table = computed(() => {
         rows: block.value.activities.map((one) => ({ id: one.key, name: words(one.title), number: isolate(formatNumber(one.number, { locale: locale.value })), takes: one.takes ? cellOf(one.takes) : '–' })),
     };
 
+    if (props.drawing.kind === 'worth') return {
+        columns: block.value.columns.map(({ key, title: name }) => ({ key, label: words(name) })),
+        rows: props.drawing.rows.map((row) => ({ id: row.key, word: words(row.title), amount: cellOf(row.amount), cost: cellOf(row.cost), net: cellOf(row.net), improvements: cellOf(row.count) })),
+    };
+
     if (props.drawing.kind === 'bands') return {
         columns: [{ key: 'name', label: words(block.value.columns[0].title) }, ...props.drawing.rows[0].parts.map(({ key, title: name }) => ({ key, label: words(name) }))],
         rows: props.drawing.rows.map((row) => ({ id: row.key, name: words(row.title), ...Object.fromEntries(row.parts.map(({ key, value }) => [key, cellOf(value)])) })),
@@ -223,6 +230,7 @@ const table = computed(() => {
       <ol v-if="marks.length > 0" class="drawn__marks"><li v-for="mark in marks" :key="mark.number"><b class="num">{{ mark.number }}</b>{{ ' ' }}<span class="figures">{{ formatDate(mark.day, locale) }}</span>{{ ' ' }}<OpenableName :to="mark.link">{{ isolateFigures(words(mark.said)) }}</OpenableName></li></ol>
     </template>
     <FunnelBlock v-else-if="drawing.kind === 'funnel'" :block="block" />
+    <WorthInTime v-else-if="drawing.kind === 'worth'" :rows="drawing.rows" :names="Object.fromEntries(block.columns.map(({ key, title: name }) => [key, words(name)]))" :lead="lead.key" :label="label" />
     <div v-else-if="drawing.kind === 'way'" class="drawn__way"><section v-for="one in drawing.ways" :key="one.key"><h3>{{ words(one.title) }}</h3><FunnelBlock :block="one" /><p v-if="one.says" class="drawn__says">{{ isolateFigures(words(one.says)) }}</p></section></div>
     <Weave v-else-if="woven" :names="300" :label="label" :groups="woven.groups" :states="woven.states" />
     <div v-else-if="drawing.kind === 'rose'" class="drawn__rose">
