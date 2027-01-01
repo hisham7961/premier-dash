@@ -14,6 +14,7 @@ import Gripping from '../../../components/layout/Gripping.vue';
 import NeedsYou from '../../../components/layout/NeedsYou.vue';
 import NothingYet from '../../../components/legal/NothingYet.vue';
 import OpenableLink from '../../../components/legal/OpenableLink.vue';
+import ResourceState from '../../../components/ResourceState.vue';
 import RefusalNote from '../../../components/legal/RefusalNote.vue';
 import SearchField from '../../../components/legal/SearchField.vue';
 import SegmentedTabs from '../../../components/SegmentedTabs.vue';
@@ -59,6 +60,9 @@ const orders = computed(() => [{ value: '', label: word('newest') }, { value: 'r
 /** Everything there is, whatever the list under it is narrowed to; of one research where the page was opened for that. */
 const lately = useStrategyResource((ask) => ask('/finds', { per_page: 100, ...(filters.value.run_id ? { run_id: filters.value.run_id } : {}) }), { also: () => filters.value.run_id });
 const all = computed(() => lately.data.value?.data ?? []);
+/** A page of a hundred is what is drawn: where there are more, what is counted here is of the latest alone and says so. */
+const inAll = computed(() => Math.max(all.value.length, lately.data.value?.meta?.total ?? 0));
+const isPart = computed(() => inAll.value > all.value.length);
 const nameOf = (one) => inLocale(one, 'name', locale.value);
 const ANSWERS = { confirmed: 'yes', suggested: 'waits' };
 const answerOf = ({ decision }) => ANSWERS[decision.code] ?? 'no';
@@ -77,9 +81,9 @@ const isBare = computed(() => lately.data.value !== null && all.value.length ===
 
 /** Enough to know which one to open. The page of a find says all of it. */
 const lines = (some, most) => [...new Set(some.flatMap((one) => sentencesOf(one, locale.value).slice(0, most)))].join(' ');
-const findOf = (one) => ({
+const findOf = (one, name) => ({
     id: one.id, to: `/strategy/finds/${one.id}`, as: said(one.kind, locale.value), state: said(one.decision, locale.value), answer: answerOf(one),
-    about: formatFacts([formatDate(one.found_on, locale.value), one.relevance === null ? null : word('known', { share: shareOf(one.coverage, locale.value) })], locale.value),
+    about: formatFacts([nameOf(one) === name ? null : nameOf(one), formatDate(one.found_on, locale.value), one.relevance === null ? null : word('known', { share: shareOf(one.coverage, locale.value) })].filter(Boolean), locale.value),
 });
 /** A place is met once, however often it was found: its fit and its reasons are the same each time, and what differs is as what it was found. */
 function placesOf(some, inAll) {
@@ -92,7 +96,7 @@ function placesOf(some, inAll) {
 
         return {
             key, name: nameOf(finds[0]), host: formatFacts([...new Set(finds.map(nameOf))].slice(1).concat(finds[0].host ?? []), locale.value), fit: finds[0].relevance === null ? null : pointsOf(finds[0].relevance, locale.value), isGuess: finds.some((one) => one.is_exploratory),
-            for: speaks ? word('for', { why: speaks }) : null, against: against ? word('against', { why: against }) : null, finds: finds.map(findOf),
+            for: speaks ? word('for', { why: speaks }) : null, against: against ? word('against', { why: against }) : null, finds: finds.map((one) => findOf(one, nameOf(finds[0]))),
         };
     });
 }
@@ -125,13 +129,14 @@ async function matchAgain() {
     <RefusalNote :reasons="refusals" />
 
     <Gripping v-if="isWaiting || all.length > 0" form="step" :rows="[176, 150]" :wide="8">
-      <template #lead="{ grips }"><Tile rank="lead" :title="word('field')" :wide="12" :grips="grips" :loading="isWaiting"><FitField :finds="field" :label="word('field')" :ends="[word('least'), word('mostly')]" :unknown="word('unknown')" :legend="legend" /></Tile></template>
-      <template #beside="{ grips }"><NeedsYou v-if="!isWaiting" :title="word('answers.waits')" :items="first" :nothing="word('noneWaits')" :grips="grips" :more="first.length > 0 ? { label: word('waiting'), to: { path: '/strategy/finds', query: { decision: 'suggested' } } } : null" /></template>
-      <Tile :title="word('counted')" hue="teal" :wide="12" :loading="isWaiting"><p class="yes"><b class="num">{{ count(yes) }}</b><span>{{ isolateFigures(word('ofFound', { all: count(all.length) })) }}</span></p><DotCount :count="yes" :of="all.length" :lines="3" /></Tile>
+      <template #lead="{ grips }"><Tile rank="lead" :title="word('field')" :period="isPart ? word('latestOf', { n: count(all.length), all: count(inAll) }) : null" :wide="12" :grips="grips" :loading="isWaiting"><FitField :finds="field" :label="word('field')" :ends="[word('least'), word('mostly')]" :unknown="word('unknown')" :legend="legend" /></Tile></template>
+      <template #beside="{ grips }"><NeedsYou v-if="!isWaiting" :title="word('answers.waits')" :items="first" :nothing="isPart ? word('noneOfLatest', { n: count(all.length) }) : word('noneWaits')" :grips="grips" :more="first.length > 0 || isPart ? { label: word('waiting'), to: { path: '/strategy/finds', query: { decision: 'suggested' } } } : null" /></template>
+      <Tile :title="word('counted')" hue="teal" :wide="12" :loading="isWaiting"><p class="yes"><b class="num">{{ count(yes) }}</b><span>{{ isolateFigures(word(isPart ? 'ofLatest' : 'ofFound', { all: count(all.length) })) }}</span></p><DotCount :count="yes" :of="all.length" :lines="3" /></Tile>
     </Gripping>
 
     <NothingYet v-if="isBare" :text="word('none')" :means="word('noneMeans')"><OpenableLink class="way" to="/strategy/research">{{ word('toResearch') }}</OpenableLink></NothingYet>
-    <CenterRegion v-else :title="word('title')" :resource="resource">
+    <!-- What narrows the list stands outside of its answer: where that fails, the narrowing it failed over can be taken away. -->
+    <CenterRegion v-else :title="word('title')">
       <div v-if="meta" class="tabs"><SegmentedTabs :options="tabs" :model-value="filters.strength" :aria-label="word('strength')" @update:model-value="set({ strength: $event })" /></div>
       <FilterBar class="filters" :hidden="[filters.kind, filters.closeness, filters.sort].filter(Boolean).length">
         <SearchField id="finds-search" :label="word('search')" :model-value="filters.search" @update:model-value="set({ search: $event })" />
@@ -143,12 +148,14 @@ async function matchAgain() {
         </template>
       </FilterBar>
       <p v-if="filters.run_id" class="note">{{ word('ofOneRun') }} <UiButton size="sm" variant="ghost" @click="set({ run_id: null })">{{ word('ofAll') }}</UiButton></p>
+      <ResourceState :resource="resource">
       <FoundPlaces v-if="list.rows.value.length > 0" :strengths="strengths" :out-of="word('outOf')" :unknown="word('noFit')" :guess="t('strategy.look.exploratory')" />
       <div v-else class="nothing">
         <p class="note">{{ isNarrowed ? t('strategy.parts.region.narrowed') : word('none') }}</p>
         <UiButton v-if="isNarrowed" size="sm" @click="clear()">{{ word('ofAll') }}</UiButton>
       </div>
       <TablePager v-if="meta && meta.last_page > 1" :meta="meta" @page="set({ page: $event })" @per-page="set({ per_page: $event })" />
+      </ResourceState>
     </CenterRegion>
   </StrategyPage>
 </template>

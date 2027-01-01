@@ -79,6 +79,7 @@ export function moveOf(one, locale, { leads = true } = {}) {
 
     return {
         id: one.id, name: (leads ? one.item : null) ?? one.about ?? said(one.kind, locale), to: leads ? `/strategy/watched/${one.item_id}` : null, says: sentenceOf(one.said, locale), weight: one.weight.code,
+        doubts: (one.doubts ?? []).map((doubt) => said(doubt, locale)).filter(Boolean),
         day: formatDate(one.observed_at, locale), was: measured ? before / most : null, is: measured ? now / most : null,
         before: measured ? written(one.before) : null, now: measured ? written(one.now) : null, change: measured ? formatPercent(one.percent, { locale, signed: true, decimals: Math.min(1, decimalsOf(one.percent, 0)) }) : null,
     };
