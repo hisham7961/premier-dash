@@ -1,6 +1,6 @@
 <script setup>
 /* One figure as a block of its colour: what it is, how much, how far it moved, and its course where it has one. */
-import { computed } from 'vue';
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import BigFigure from './BigFigure.vue';
 import ChangeBadge from '../../ChangeBadge.vue';
 import DotCount from '../../layout/DotCount.vue';
@@ -22,6 +22,17 @@ const count = computed(() => (unitOf(props.tile.value) === 'count' && placeOf(pr
 /** Less than half of one in a hundred fills no dot: the figure says it, and a hundred empty dots would say nought. */
 const share = computed(() => (unitOf(props.tile.value) === 'percent' && !(placeOf(props.tile.value) > 0 && placeOf(props.tile.value) < 0.5) ? placeOf(props.tile.value) : null));
 const course = computed(() => (props.tile.course ?? []).map((value) => (value === null ? null : Number(value))));
+
+/** In a piece with as much room under its figure as it is wide the hundred stand ten by ten. */
+const mark = ref(null);
+const across = ref(20);
+let watching = null;
+onMounted(() => {
+    if (!mark.value || share.value === null || typeof ResizeObserver === 'undefined') return;
+    watching = new ResizeObserver(() => { const { clientWidth: wide, clientHeight: high } = mark.value ?? {}; if (wide > 0) across.value = high >= wide + 12 ? 10 : 20; });
+    watching.observe(mark.value);
+});
+onBeforeUnmount(() => watching?.disconnect());
 </script>
 
 <template>
@@ -34,9 +45,9 @@ const course = computed(() => (props.tile.course ?? []).map((value) => (value ==
       <p><span>{{ part.tile.label }}</span> <strong class="big"><BigFigure :metric="part.tile.value" /></strong></p>
       <p v-if="part.tile.note" class="block-of__within">{{ isolateFigures(part.tile.note) }}</p>
     </div>
-    <div v-else class="block-of__mark" aria-hidden="true">
+    <div v-else ref="mark" class="block-of__mark" aria-hidden="true">
       <Tiny v-if="tile.hasCourse" :values="course" hue="chalk" :height="72" :most="440" />
-      <Hundred v-else-if="share !== null && share >= 0 && share <= 100" :value="tile.value.value" :label="tile.label" :across="20" />
+      <Hundred v-else-if="share !== null && share >= 0 && share <= 100" :value="tile.value.value" :label="tile.label" :across="across" />
       <DotCount v-else-if="count" :count="count" :lines="4" />
     </div>
   </Tile>
@@ -59,6 +70,8 @@ const course = computed(() => (props.tile.course ?? []).map((value) => (value ==
 .block-of__note { margin: var(--space-2) 0 0; font-size: var(--type-1); line-height: var(--leading-body); }
 .block-of__mark { margin-block-start: auto; padding-block-start: var(--space-3); }
 .block-of__mark:not(:has(> *)) { display: none; }
+/* A hundred dots stand at the foot of the room that is left. */
+.block-of__mark:has(> .hundred) { display: grid; flex: 1 1 auto; align-items: end; }
 /* A course takes the height its piece has left. */
 .block-of__mark:has(> .tiny) { display: grid; flex: 1 1 auto; max-block-size: 440px; }
 @container (min-width: 300px) { .block-of__figure--long { font-size: var(--type-5); } }

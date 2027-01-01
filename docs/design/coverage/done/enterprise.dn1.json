@@ -495,15 +495,15 @@
   },
   "web:enterprise.excellence": {
     "rethought": {
-      "by": "dn1",
-      "on": "2026-12-30",
+      "by": "rn0",
+      "on": "2027-01-01",
       "question": "Where does work wait, what hangs on one thing, and what is paid for and not used",
-      "leads": "Improvements how far each has come, beside what was seen and nobody follows; hangs on the share that goes through one, out of a hundred; continuity the plans nobody tried among all plans; procedures in force, waiting and in draft as one whole; today the open cases of each process out of its own; holdups where the time goes, and on the lime the cases that wait longest with what the usual wait is; recurring what renews along the days; capacity the seats used among those there are",
-      "why": "What was found and what was not found stood in the same size, a share without its hundred, and a plan never tried as a number alone. What was found comes first now, a part is seen in its whole, and the weak places are named on lime with how much goes through them. Today and hold ups no longer carry the same three sentences"
+      "leads": "Value the range of what the improvements are worth, its cost taken away under it on one scale, and the four later names of the same money; improvements how far each has come, beside what was seen and nobody follows; hangs on the share that goes through one, out of a hundred; continuity the plans nobody tried among all plans; procedures in force, waiting and in draft as one whole; today the open cases of each process out of its own; holdups where the time goes, and on the lime the cases that wait longest with what the usual wait is; recurring what renews along the days; capacity the seats used among those there are",
+      "why": "What was found and what was not found stood in the same size, a share without its hundred, and a plan never tried as a number alone. What was found comes first now, a part is seen in its whole, and the weak places are named on lime with how much goes through them. Today and hold ups no longer carry the same three sentences. The worth stood twice in two pieces and its cost in a table; companies beside each other said that two are wanted and had no way to choose them"
     },
     "seen": {
-      "by": "dn1",
-      "on": "2026-12-30"
+      "by": "rn0",
+      "on": "2027-01-01"
     }
   },
   "web:enterprise.integrations": {
@@ -526,20 +526,15 @@
   },
   "web:enterprise.marketing": {
     "rethought": {
-      "by": "dn1",
-      "on": "2026-12-30",
+      "by": "rn0",
+      "on": "2027-01-01",
       "question": "What is the advertising worth",
       "leads": "overview: what is left after advertising, as the way the money falls; campaigns: every campaign by what was spent on it and what it is said to bring; budget: what was spent against an even pace, day by day, beside what is left of the month and the plan with the part of it that is due by now; claims: what the stores say, over what the platforms claim, on one scale with its uncertain part hatched; funnel: the orders, with the steps at the platforms and on the site; creatives: the spending by format; customers: the new and the returning as parts of all; seasons: the next one, along the days; scaling: where another amount would bring most, or in one large sentence why it cannot be said yet, with the question to ask instead on the lime; experiments: that nothing has been tried yet, what the view will tell, and writing the first one on the lime; ahead: what is missing for a forecast",
-      "why": "Campaigns were counted by their state, which nobody asks. They lie on a sheet of cost and return now, so the dear one that brings little is seen at once, and the lime tells the one whose budget was moved sharply, what changed after it and that nothing is proven. Claims that are only a range are drawn as a range from the sure part to the most there can be, and the ways of counting an order are written as words, never as the codes of a platform."
+      "why": "Campaigns were counted by their state, which nobody asks. They lie on a sheet of cost and return now, so the dear one that brings little is seen at once, and the lime tells the one whose budget was moved sharply, what changed after it and that nothing is proven. Claims that are only a range are drawn as a range from the sure part to the most there can be, and the ways of counting an order are written as words, never as the codes of a platform.. What is left of a month nobody knows the spending of is no call for a hand and left the lime; the days of a figure fill its block"
     },
     "seen": {
-      "by": "dn1",
-      "on": "2026-12-30"
-    },
-    "judged": {
-      "by": "judge-dn1",
-      "on": "2026-12-30",
-      "words": "84,744 dinars left after advertising falls out of the sales as a stream, and nobody has to add it up. Campaigns lie by cost against return, so New people is seen at the far end at once with its doubled budget on the lime. The budget runs off its even pace day by day, and claims keep their unsure part hatched. The reader of marketing gets the spending in place of what is left."
+      "by": "rn0",
+      "on": "2027-01-01"
     }
   },
   "web:enterprise.request": {
@@ -599,38 +594,28 @@
   },
   "web:enterprise.technology": {
     "rethought": {
-      "by": "dn1",
-      "on": "2026-12-30",
+      "by": "rn0",
+      "on": "2027-01-01",
       "question": "What costs more than it should, and does it work",
-      "leads": "Projects the time they were up, over how the projects stand; services the same over the days on which something went wrong; clouds the cost day by day beside what seems not to be used; licences the seats that are used among those that are paid; interfaces the calls by source; where nothing is connected, the one step that would change it",
-      "why": "Seats paid and seats used were two bars that had to be subtracted, incidents a list under a percentage, and six figures nobody knows were six empty places. One picture says how many seats are idle, the incidents lie on their days, and what is not known is one line with its reasons folded under it"
+      "leads": "Projects the time they were up, over the projects themselves, each by its name under how it stands; services the same over the days on which something went wrong; clouds the cost day by day beside what seems not to be used; licences the seats that are used among those that are paid; interfaces the calls by source; where nothing is connected, the one step that would change it",
+      "why": "Seats paid and seats used were two bars that had to be subtracted, incidents a list under a percentage, and six figures nobody knows were six empty places. One picture says how many seats are idle, the incidents lie on their days, and what is not known is one line with its reasons folded under it. A project that was down is called by its name and no longer a share of them"
     },
     "seen": {
-      "by": "dn1",
-      "on": "2026-12-30"
-    },
-    "judged": {
-      "by": "judge-dn1",
-      "on": "2026-12-30",
-      "words": "Nine seats of twenty-five are lit and sixteen are dark, incidents hang on the days they happened, and calls stand by the source that made them. A project nothing is connected to asks for one step in place of six empty figures. Services keep their two outages quiet once they are over."
+      "by": "rn0",
+      "on": "2027-01-01"
     }
   },
   "web:enterprise.treasury": {
     "rethought": {
-      "by": "dn1",
-      "on": "2026-12-30",
+      "by": "rn0",
+      "on": "2027-01-01",
       "question": "Is the money that was promised here, and what of it needs me today",
       "leads": "Each view by its own answer: leaks what was not handed over, beside the cases by name; plan and outlook the budgets as bars with what lies beyond them in coral; ahead the money there is, as a line that begins with what is there today and shows the week it falls under nothing; committed what is bound by when it falls due; payouts what is on its way, cut by its age; movements the net out of what came and went; fees the costs added up; working capital the amounts it is made of, beside the days it takes to turn; position what may be used in each currency; refunds what was given back, beside the dispute that waits",
-      "why": "Most views were a figure and a list, and what makes the figure up stood in a table two screens lower. The figure is drawn from what the server tells of it, and no picture stands where the parts do not come to it. What waits stands on lime by its name, a budget without the company's name on a page of that company, and a table of one row is read as what it says"
+      "why": "Most views were a figure and a list, and what makes the figure up stood in a table two screens lower. The figure is drawn from what the server tells of it, and no picture stands where the parts do not come to it. What waits stands on lime by its name, a budget without the company's name on a page of that company, and a table of one row is read as what it says. The two kinds that were not handed over take the height of their piece, which had been more than half empty"
     },
     "seen": {
-      "by": "dn1",
-      "on": "2026-12-30"
-    },
-    "judged": {
-      "by": "judge-dn1",
-      "on": "2026-12-30",
-      "words": "Sixteen views, each with its own shape: budgets that run over in coral, cash that falls under nothing within a week from today, the steps from goods to what is tied up, days laid end to end. What may be used in two currencies now grips with the 5.8 million that are short, and failed payments are one dot of a hundred. No two currencies are added anywhere."
+      "by": "rn0",
+      "on": "2027-01-01"
     }
   },
   "web:enterprise.weights": {

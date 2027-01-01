@@ -4,8 +4,8 @@
         "resources/js/i18n/en.js",
         "mobile/lib/l10n/strings.dart"
     ],
-    "count": 37856,
-    "web_count": 34299,
+    "count": 37857,
+    "web_count": 34300,
     "handset_count": 24372,
     "keys": [
         "abc.bandCount",
@@ -5675,6 +5675,7 @@
         "enterprise.center.keeping.forgetSays",
         "enterprise.center.keeping.forgetTitle",
         "enterprise.center.keeping.forgetWarns",
+        "enterprise.center.keeping.forgets",
         "enterprise.center.keeping.forgotten",
         "enterprise.center.keeping.groups.found",
         "enterprise.center.keeping.groups.goods",
