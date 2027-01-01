@@ -861,6 +861,15 @@ void main() {
     },
   );
 
+  testWidgets('a step names the record it is taken with', (tester) async {
+    final screen = await _open(tester, 'strategy.portfolioRecord', at: const {'record': '2'});
+    final name = '${mapOf(centerAnswer('group-records-2')['data'])['name']}';
+    final before = screen.lines.where((one) => one == name).length;
+    await screen.tap('Set aside');
+
+    expect(screen.lines.where((one) => one == name), hasLength(before + 1));
+  });
+
   testWidgets('the companies of a record can be shown where its earlier state did not come', (
     tester,
   ) async {

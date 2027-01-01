@@ -504,7 +504,7 @@ class _Option extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Sides([
     leading(context, (grip) => _takes(context, grip), (grip) => _stands(context, grip)),
-    if (worked case final worked?) ProjectFigures(worked, title: _t(context, 'worked')),
+    if (worked case final worked?) Aside(ProjectFigures(worked, title: _t(context, 'worked'))),
     Aside(_known(context)),
     Aside(Tile(title: _t(context, 'evidence'), child: EvidenceList(mapOrNull(one['evidence'])))),
   ]);
