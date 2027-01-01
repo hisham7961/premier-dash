@@ -5,13 +5,13 @@
  */
 import { computed, ref } from 'vue';
 import { RouterLink } from 'vue-router';
+import OfficeClock from './OfficeClock.vue';
 import Tile from '../../layout/Tile.vue';
-import UiButton from '../../UiButton.vue';
 import UiIcon from '../../UiIcon.vue';
 import WhoFace from '../shared/WhoFace.vue';
 import { alongTheDay, hourIn, nextOf, partsOf } from '../../../lib/workforce/alongTheDay.js';
 import { asWritten, eachItsWay, saidIn } from '../../../lib/bilingual.js';
-import { clockOf, rhythmOf, standsAs, todayIn } from '../../../lib/workforce/ops.js';
+import { rhythmOf, standsAs, todayIn } from '../../../lib/workforce/ops.js';
 import { formatBucket, formatNumber } from '../../../lib/format.js';
 import { isolateFigures } from '../../figureText.js';
 import { useI18n } from '../../../i18n/index.js';
@@ -59,7 +59,6 @@ const after = computed(() => (waits.value.due.length > 0 ? waits.value.next : nu
 
 const pointed = ref(null);
 const told = computed(() => props.schedules.find(({ id }) => id === (pointed.value ?? props.lit)) ?? null);
-const clock = computed(() => [word('clock', { clock: clockOf(props.meta.zone, locale.value) }), props.meta.off_days === null ? word('noWeekend') : null].filter(Boolean).join(' '));
 </script>
 
 <template>
@@ -89,10 +88,7 @@ const clock = computed(() => [word('clock', { clock: clockOf(props.meta.zone, lo
     </div>
     <p v-if="key.length > 0" class="hours__key"><span v-for="look in key" :key="look" :class="`is-${look}`"><i class="hours__mark"><UiIcon :name="MARKS[look]" :size="12" /></i>{{ sayMark(look) }}</span></p>
     <template #foot>
-      <div class="hours__foot">
-        <p>{{ isolateFigures(clock) }} {{ isolateFigures(meta.quiet_hours ? word('quiet', meta.quiet_hours) : word('noQuiet')) }}</p>
-        <UiButton v-if="meta.may.includes('keep_quiet')" size="sm" variant="ghost" icon="dark" @click="$emit('quiet')">{{ word('setQuiet') }}</UiButton>
-      </div>
+      <OfficeClock :meta="meta" @quiet="$emit('quiet')"><template v-if="meta.last_page > 1">{{ ' ' }}{{ word('ofPage') }}</template></OfficeClock>
     </template>
   </Tile>
 </template>
@@ -129,8 +125,6 @@ const clock = computed(() => [word('clock', { clock: clockOf(props.meta.zone, lo
 .hours__now.is-late::before { inset-inline: auto 0; }
 .hours__key { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-4); padding-block-start: var(--space-4); font-size: var(--type-1); color: var(--text-2); }
 .hours__key > span { display: inline-flex; align-items: center; gap: var(--space-2); }
-.hours__foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-4); inline-size: 100%; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
-.hours__foot p { flex: 1 1 280px; }
 @container hours (max-width: 619px) {
     .hours__head { grid-template-columns: auto minmax(0, 1fr); }
     .hours__told { grid-column: 1 / -1; min-block-size: 0; }
