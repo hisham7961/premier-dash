@@ -180,4 +180,5 @@ KEPT: SupplyRulesScreen, enterprise/tech/PlansScreen, enterprise/tech/PlanScreen
 - `ExperimentScreen`: where one group alone has a share, its row says it.
 - `ProcedureScreen`: a version that waits or is to come says its days, who wrote it and who decided; a draft beside a day on which nothing held, and a version agreed for later while nothing holds, stand under "When it held".
 - Nothing was missing on `CasesScreen`, `MoneyScreen`, `TolerancesScreen`, `BudgetsOfCompanyScreen`.
+- Seen with answers made by hand, at 390: `CaseScreen` with a record that is gone (Arabic light, English dark), `ProcessesScreen` with a target that waits (Arabic light); the others rest on their tests. RUN 53096798359 holds these six with `BudgetScreen`, `AgreementsScreen`, `SupplyRulesScreen`; not read.
 - **Begin here:** not read so yet: `CostRulesScreen`, `LeakScreen`, `ExperimentsScreen`, `PriceRulesScreen`, `keep/PlanScreen`, `tech/PlanScreen`, `tech/PlansScreen`, `AccountScreen` (of `mn2`). Ask of each piece that draws a thing alone: is everything its row said before still said there?
