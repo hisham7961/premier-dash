@@ -207,7 +207,7 @@ A place in a shared part goes from every surface at once.
 - flow, `screens/strategy/parts/charts.dart:2118`: a shape with edges that curve (2 lines)
 - flow, `screens/strategy/parts/charts.dart:768`: a shape with edges that curve (16 lines)
 - flow, `screens/strategy/parts/charts.dart:770`: a shape with edges that curve (16 lines)
-- finding, `screens/subscriptions_screen.dart:741`: "No movement can be measured yet" (1 lines)
+- finding, `screens/subscriptions_screen.dart:762`: "No movement can be measured yet" (1 lines)
 - finding, `screens/targets_screen.dart:116`: "No target has been set for this period." (5 lines)
 - flow, `screens/workforce/people/org_tree.dart:396`: a shape with edges that curve (2 lines)
 - flow, `screens/workforce/shell/office_doors.dart:106`: a shape with edges that curve (1 lines)
@@ -267,7 +267,7 @@ Built of the new parts, and not finished:
 - `phone:SearchScreen`: paper ×1, flow ×2; first kit/rows.dart:178
 - `phone:StatisticsScreen`: flow ×2; first kit/draw/drawing.dart:530
 - `phone:PanelScreen`: flow ×2; first kit/draw/drawing.dart:530
-- `phone:SubscriptionsScreen`: finding ×1, flow ×2; first screens/subscriptions_screen.dart:741
+- `phone:SubscriptionsScreen`: finding ×1, flow ×2; first screens/subscriptions_screen.dart:762
 - `phone:TargetsScreen`: finding ×1, flow ×2, paper ×1; first screens/targets_screen.dart:116
 - `phone:_TargetSheet`: paper ×1, flow ×2; first kit/rows.dart:178
 - `phonesheet:sheet`: flow ×2; first kit/draw/drawing.dart:530
