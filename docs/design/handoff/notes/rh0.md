@@ -16,7 +16,7 @@ The five sentences `sayable.py` names for `consolidation.report` and `.group` ar
 
 **To look at it.** `pd_rh0` holds no readers. The world is in `pd_rh0_w`: `XDB=pd_rh0_w bash tools/dev.sh rh0 PORT`. This month is empty since the turn of the year: `--filters='{"range":"last_month"}'`.
 
-**1 January, 07:55 to 08:10 UTC, the third reader.** Read to their end, both sources beside each other: `legal.closing`, `.period` (all five of its parts), `.people`, `legal.audit` (open findings, years, the law of earlier periods, the checks of own books), `.year`, `.check`, `.comparison`, `.finding`. Every page of this piece's list has been read now.
+**1 January, 07:55 to 08:10 UTC, the third reader.** Read to their end, both sources beside each other: `legal.closing`, `.period` (all five of its parts), `.people`, `legal.audit` (open findings, years, the law of earlier periods, the checks of own books), `.year`, `.check`, `.comparison`, `.finding`. What the first reader named as not yet read (statistics, subscriptions, outlook, the builder, one customer, one supplier) is still open.
 
 What was lost or said falsely and is held by `closingPages.test.mjs` and `auditPages.test.mjs`, each test failing without its mending:
 
@@ -26,4 +26,4 @@ What was lost or said falsely and is held by `closingPages.test.mjs` and `auditP
 
 What they have in common: **a new lead or drawing is a new sentence**, and it is asked the same as the old ones: is it true of a list that goes on, of a count that stopped, of a thing nobody looked at?
 
-Two closed things: the dots of a check appear one after another, so a picture of the whole page taken at once may show half of them; `RecordBesideRule` draws a period as a low block also where its only finding has no amount by the rule (the table under it lists that finding).
+Two things to know: the dots of a check appear one after another, so a picture of the whole page taken at once may show half of them; `RecordBesideRule` draws a period as a low block also where its only finding has no amount by the rule (the table under it lists that finding).

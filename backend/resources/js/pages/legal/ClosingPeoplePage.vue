@@ -111,7 +111,7 @@ const mayTakeBack = computed(() => auth.can('admin.manage_users'));
             <p class="says">{{ word('needs') }}</p>
             <!-- Every company by its name, the short of approvers marked: the one pressed is drawn. -->
             <div v-if="books.length > 1" class="books" role="group" :aria-label="word('byCompany')">
-              <button v-for="row in books" :key="row.id" type="button" :aria-pressed="row.id === one.id" :class="{ 'is-short': isShort(row) }" @click="picked = row.id"><bdi>{{ row.name }}</bdi><template v-if="isShort(row)"><span class="sr-only"> {{ word('approve') }} {{ formatNumber(row.approvers, { locale }) }}</span><i aria-hidden="true" /></template></button>
+              <button v-for="row in books" :key="row.id" type="button" :aria-pressed="row.id === one.id" :class="{ 'is-short': isShort(row) }" @click="picked = row.id"><bdi>{{ row.name }}</bdi><template v-if="isShort(row)"><span class="sr-only">{{ ' ' }}{{ word('approve') }} {{ formatNumber(row.approvers, { locale }) }}</span><i aria-hidden="true" /></template></button>
             </div>
             <p v-if="isShort(one)" class="short">{{ tooFew(one) }}</p>
             <PartsOfPeople class="push" :holders="one.holders" :parts="PARTS" :is-short="isShort(one)" />
