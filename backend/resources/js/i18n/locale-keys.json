@@ -4,9 +4,9 @@
         "resources/js/i18n/en.js",
         "mobile/lib/l10n/strings.dart"
     ],
-    "count": 37740,
-    "web_count": 34287,
-    "handset_count": 24209,
+    "count": 37742,
+    "web_count": 34288,
+    "handset_count": 24210,
     "keys": [
         "abc.bandCount",
         "abc.basisMark",
@@ -7706,6 +7706,7 @@
         "enterprise.plan.keepMeans",
         "enterprise.plan.keepTitle",
         "enterprise.plan.kept",
+        "enterprise.plan.leftEmpty",
         "enterprise.plan.lenses.all",
         "enterprise.plan.lenses.approved",
         "enterprise.plan.lenses.asked",
@@ -27158,6 +27159,7 @@
         "strategy.know.decide.refuseDoneOne",
         "strategy.know.decide.refuseOf",
         "strategy.know.decide.title",
+        "strategy.know.decide.titlePage",
         "strategy.know.fact.about",
         "strategy.know.fact.also",
         "strategy.know.fact.ask",
