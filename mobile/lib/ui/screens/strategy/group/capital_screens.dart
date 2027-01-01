@@ -542,6 +542,9 @@ class _Option extends StatelessWidget {
                   Figure(need, size: FigureSize.lead)
                 else
                   Text(told(context, 'options.noNeed'), style: FigureSize.high.words(context)),
+                // Why there is none stands under it, and never behind the drawing.
+                if (!need.isAvailable)
+                  for (final note in notes) ProseText(note, style: context.type.bodySmall),
                 if (worst.isAvailable && '${worst.raw}' != '${need.raw}')
                   Text(
                     '${_t(context, 'needAtWorst')}: ${metricTold(context, one['need_at_worst'])}',
@@ -549,7 +552,6 @@ class _Option extends StatelessWidget {
                   ),
               ],
             ),
-            // Why there is no amount is never behind the drawing.
             if (worked case final worked?)
               ProjectCash(worked, isWithin: true, how: need.isAvailable ? notes : const [])
             else if ((sum('low'), sum('high')) case (final low?, final high?)
@@ -568,7 +570,7 @@ class _Option extends StatelessWidget {
                   ),
                 ),
               ),
-            if (worked == null || !need.isAvailable)
+            if (worked == null && need.isAvailable)
               for (final note in notes) ProseText(note, style: context.type.bodySmall),
             AboveGrip(
               grip,
