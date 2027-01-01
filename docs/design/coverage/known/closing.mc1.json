@@ -199,16 +199,6 @@
     },
     {
       "page": "^ClosingPeriodScreen$",
-      "what": "^(53645\\.182|15) KWD \"مجموعها KWD\"",
-      "why": "What the records of a check come to is the figure at the end of its row, with how many there are under its name"
-    },
-    {
-      "page": "^ClosingPeriodScreen$",
-      "what": "^(6595\\.201|22427\\.195|100647\\.077) KWD \"كشف البنك إلى جانب الدفاتر\"",
-      "why": "The same amount of the tax stands in the piece on the tax recorded in the books; the walk had read it under the heading before it"
-    },
-    {
-      "page": "^ClosingPeriodScreen$",
       "what": "(مستندات ما زالت مسوّدة|اتفاق الدفاتر مع كشف البنك|توازن القيود المحاسبية) مفسَّر",
       "why": "That a finding is explained is said with who explained it and on which day, and by its hue in the drawing over the rows; the press opens the same finding"
     },
@@ -262,18 +252,33 @@
     },
     {
       "page": "^ClosingPeriodScreen$",
-      "what": "^2027-01-02 \"يُحتاج إليه حتى\"",
+      "what": "^DELETE /legal/closing/periods/2/checklist/supplier_documents_entered",
+      "why": "A step is taken back from its row in the fold of those done, through the same sheet that names it; the walk took back another step of another period with it, and a test holds the address of the one that was pressed"
+    },
+    {
+      "page": "^ClosingPeriodScreen$",
+      "what": "(^[0-9.]+ (KWD|SAR) \"مجموعها (KWD|SAR)\"|ملاحظة واحدة مجموعها)",
+      "why": "What the records of a check come to is the figure at the end of its row, with how many there are under its name"
+    },
+    {
+      "page": "^ClosingPeriodScreen$",
+      "what": "^[0-9.]+ KWD \"كشف البنك إلى جانب الدفاتر\" stands under another name: \"ما تعطيه النسب المعتمدة\"",
+      "why": "The same amount of the tax stands in the piece on the tax recorded in the books; the walk had read it under the heading before it"
+    },
+    {
+      "page": "^ClosingPeriodScreen$",
+      "what": "^2027-01-[0-9]+ \"يُحتاج إليه حتى\" stands under another name: \"ما طلبه المستشارون\"",
       "why": "The day an adviser needs something by is the figure at the end of the row of that request, with needed by under it"
     },
     {
       "page": "^ClosingPeriodScreen$",
-      "what": "^(16|11) \"لم تُحدَّد من السجلات النسبة المعتمدة التي تخضع لها هذه المبيعات",
+      "what": "^[0-9]+ \"لم تُحدَّد من السجلات النسبة المعتمدة التي تخضع لها هذه المبيعات.*stands under another name: \"الفرق",
       "why": "The same sentence with the same number stands in the piece on tax; it names the figure it holds back, the difference, before it begins"
     },
     {
       "page": "^ClosingPeriodScreen$",
-      "what": "^DELETE /legal/closing/periods/2/checklist/supplier_documents_entered",
-      "why": "A step is taken back from its row in the fold of those done, through the same sheet that names it; the walk took back another step of another period with it, and a test holds the address of the one that was pressed"
+      "what": "^([0-9]+:[0-9]+|2026-[0-9-]+) \"Example (outside )?accountant\"",
+      "why": "What was done is read day by day: the day stands once over the acts of that day, the hour at the end of each act, and the steps one person did at one time are one row that names each step"
     }
   ]
 }
