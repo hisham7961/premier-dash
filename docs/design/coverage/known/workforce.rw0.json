@@ -387,6 +387,12 @@
       "page": "^workforce/cost/BudgetsScreen$",
       "what": "^POST /workforce/offices/1/costs/budgets/now\\?companies\\[\\]=1 sends .*\"paid_sources\":\\[\\]",
       "why": "The walk pressed the cross of Who may be paid before it saved. The window opens with the provider of the budget in it, as before, and a test holds that it is sent again"
+    },
+    {
+      "page": "^workforce\\.exercises$",
+      "what": "^\"ما يعرفه محلل المبيعات عندنا\" is \"المبيعات\" now$",
+      "after": "^جمع منهج",
+      "why": "In the window that puts a set together the sets to be known before it are boxes under what may be added, What comes before it, and no longer in the open part. Opened by hand: the box of this set is there and can be ticked"
     }
   ],
   "faults": [
