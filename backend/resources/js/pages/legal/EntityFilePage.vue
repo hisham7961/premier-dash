@@ -267,6 +267,9 @@ const ruled = computed(() => asks.value.places.flatMap((place) => place.duties.m
         </Paper>
       </template>
 
+      <AnswerLead v-if="needs.blocked.value" :label="t(looked || taken ? 'legal.fromFile.another' : 'legal.fromFile.choose')">
+        <PlainForm :action="t('legal.fromFile.look')" :fields="fields" :send="look" :about="`${entityId}-${holds}`" />
+      </AnswerLead>
       <ResourceState :resource="needs" :rows="6"><Gripping form="step" :rows="[110, 150]">
         <template #lead="{ grips }">
           <AnswerLead :label="t(looked || taken ? 'legal.fromFile.another' : 'legal.fromFile.choose')" :grips="grips">

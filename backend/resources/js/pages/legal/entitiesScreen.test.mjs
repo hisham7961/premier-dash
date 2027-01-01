@@ -34,6 +34,17 @@ test('the register is one page of the one legal section, open to whoever may rea
     assert.doesNotMatch(text, /Add a company/);
 });
 
+test('a company can be added, and one half entered is gone on with, where the list fails and where no company stands yet', async () => {
+    const failed = () => new Response('{}', { status: 500 });
+    const halfEntered = { data: { unfinished: [{ entity: { id: 4, name: 'Example Half Entered', name_ar: null }, parts: 6, gone_through: 1, next: null, started_by: null, last_at: '2026-12-20T09:00:00Z' }], companies: [] }, meta: { ways: [] } };
+
+    await visit('/legal/entities', { ...list(), '/legal/entities': failed }, {}, (page) => {
+        assert.equal(page.all('button').filter((one) => one.text().trim() === 'Add a company').length, 1);
+    });
+    await visit('/legal/entities', { ...list(), '/legal/entities': failed }, { permissions: READER }, (page) => assert.doesNotMatch(page.text(), /Add a company/));
+    inOrder(await visit('/legal/entities', { ...list(), '/legal/onboarding': halfEntered }), 'Started and not finished', 'Example Half Entered', 'Add a company');
+});
+
 test('companies that exist and companies that are planned are counted apart', async () => {
     const answers = list({ name: 'Example One' }, { name: 'Example Two' }, { name: 'Example Planned', kind: 'planned', source: 'planned', company_links: [] });
     const text = await visit('/legal/entities', answers);

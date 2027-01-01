@@ -137,6 +137,7 @@ const sameCompany = computed(() => alikeIn((row) => row.company?.name ?? ''));
       </SheetPart>
     </Sheet>
   </ResourceState>
+  <slot v-if="answer.blocked.value" />
 </template>
 
 <style scoped>

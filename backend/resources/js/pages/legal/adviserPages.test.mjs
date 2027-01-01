@@ -413,6 +413,29 @@ test('the list of advisers and the page of an engagement say where a signature s
     assert.doesNotMatch(await ours(engagement()), /This adviser cannot sign yet/);
 });
 
+test('an adviser who is engaged and cannot sign in yet says so in the list, beside what they are', async () => {
+    const row = adviser().data;
+    const held = { id: 4, state: 'standing', state_label: { name: 'In force', name_ar: 'سارٍ' }, discipline_label: { name: 'Tax', name_ar: 'الضرائب' }, from: '2026-10-01', until: '2027-03-31', entity: { id: 1, name: 'First Trading Company W.L.L.' }, waiting: { reviews: 0, requests: 0 } };
+    const open = { ...row.invitation, state: 'expired', state_label: { name: 'The link ran out', name_ar: 'انتهت صلاحية الرابط' }, accepted_at: null };
+    const list = await openPage('/legal/advisors', {
+        answers: { '/legal/entities': legalEntities(), '/legal/advisors': { data: [{ ...row, vouched: true, engagements: [held] }, { ...row, id: 42, name: 'Mona Example', engagements: [{ ...held, id: 5 }], invitation: open }], meta: { choices, invitation_days: 7, today: '2026-12-22' } } },
+    });
+    try {
+        assert.match(list.text(), /Mona Example[^]*External lawyer, the link ran out/i);
+        assert.equal(list.text().match(/The link ran out/gi).length, 1);
+    } finally {
+        list.close();
+    }
+});
+
+test('an engagement that has not begun says in how many days it does, and a single question says where its answer goes', async () => {
+    const ahead = engagement({ state: 'not_begun', state_label: { name: 'Not begun', name_ar: 'لم يبدأ' }, from: '2027-01-01' });
+    assert.match(await ours(ahead), /From\nJan 1, 2027, in 10 days/i);
+
+    const asked = { id: 5, state: 'open', state_label: { name: 'Open', name_ar: 'مفتوح' }, title: 'The bank letters', detail: null, needed_on: null, asked_by: 'Salem Example', asked_at: '2026-12-20T08:00:00Z', answer: null, answered_at: null, answered_by: null, closed_at: null, document: null, file: null, is_for_a_closing: false };
+    assert.match(await ours(engagement({ requests: [asked] })), /Your answer appears on their pages/);
+});
+
 test('a signature says who confirmed the account, or that it is older than the question', async () => {
     const signed = (over) => answered({ needs_a_signature: true, signed_as: 'Synthetic Institute, SYN-1', ...over });
     const confirmed = signed({ vouched: { by: 'Huda Example', at: '2026-12-21T08:00:00Z' } });

@@ -80,7 +80,7 @@ const notes = computed(() => [
             <p class="worst"><OpenableName :to="page(worst)"><bdi>{{ agreementName(worst, t) }}</bdi></OpenableName></p>
             <p>{{ lacking(worst) }}</p>
           </Tile>
-          <Tile v-else hue="teal" :title="t('legal.folder.lacks')" :wide="12" :grips="grips"><p class="worst">{{ t('legal.folder.complete') }}</p></Tile>
+          <Tile v-else-if="meta.to_review === 0" hue="teal" :title="t('legal.folder.lacks')" :wide="12" :grips="grips"><p class="worst">{{ t('legal.folder.complete') }}</p></Tile>
         </template>
       </Gripping>
 

@@ -67,6 +67,8 @@ const begun = useResource((signal) => entityRecord.onboardings(signal));
 if (mayWrite) begun.load();
 const waits = computed(() => mayWrite && (begun.blocked.value || (begun.data.value?.data.unfinished ?? []).length > 0));
 
+/** The act for a new company stands beside the search, or where its first row would. Elsewhere it stands at the head of the page. */
+const isAddHere = computed(() => list.isReady.value && (whole.value.length > 0 || search.value !== '' || !isNarrowed.value));
 const facts = computed(() => [
     { key: 'odoo', label: t('legal.folder.onOdoo'), metric: counted(onOdoo.value), kind: 'count' },
 ]);
@@ -92,8 +94,13 @@ const connections = computed(() => list.data.value?.meta?.scope?.connection_ids?
 
 <template>
   <LegalPage :title="t('legal.entities.title')" :subtitle="t('legal.entities.subtitle')" :follows="['place', 'form']">
+    <template v-if="mayWrite && !isAddHere" #actions><UiButton variant="primary" @click="add">{{ t('legal.entities.add') }}</UiButton></template>
     <ResourceState :resource="list" :rows="6">
       <template #coming="{ state, closed, again }"><PageComing :state="state" :told="closed" form="step" @retry="again" /></template>
+      <Tile v-if="waits && standing.length === 0" rank="signal" :title="t('legal.onboarding.unfinished')" :wide="12">
+        <StateBlock v-if="begun.blocked.value" :state="begun.state.value" @retry="begun.load" />
+        <OnboardingList v-else :answer="begun.data.value" />
+      </Tile>
       <LeadArea v-if="standing.length > 0" :form="waits ? 'step' : null" :rows="waits ? [84, 150] : undefined" :label="t('legal.entities.title')" :metric="counted(standing.length)" kind="count" :facts="facts">
         <template v-if="isDrawn" #default><p class="companies__what" aria-hidden="true">{{ t('legal.entities.onRecord') }}</p><Bars bare kind="number" hue="sky" :label="t('legal.entities.onRecord')" :items="recorded" :height="Math.max(120, recorded.length * 36)" /></template>
         <template v-if="waits || planned.length > 0" #beside="{ grips }">

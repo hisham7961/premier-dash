@@ -68,7 +68,9 @@ const blocks = computed(() => [
         <Tile v-for="block in blocks.slice(1)" :key="block.key" :hue="block.hue" :title="block.title"><ul class="cases"><li v-for="row in block.rows" :key="row.key"><bdi class="cases__name">{{ row.name }}</bdi><span v-if="row.days !== null" class="cases__far">{{ far(row.days) }}</span><span class="cases__facts"><bdi v-for="fact in row.facts" :key="fact">{{ fact }}</bdi></span></li></ul></Tile>
       </template>
     </Gripping>
+    <slot />
   </ResourceState>
+  <slot v-if="cases.blocked.value" />
 </template>
 
 <style scoped>

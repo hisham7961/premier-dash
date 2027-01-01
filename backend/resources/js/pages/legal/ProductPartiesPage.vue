@@ -156,6 +156,9 @@ const placeOf = (thing) => (thing.withheld || !thing.country_code ? null : count
 
 <template>
   <LegalPage :title="t('legal.products.tabs.parties')" :subtitle="t('legal.products.parties.subtitle')">
+    <template v-if="mayWrite && list.blocked.value" #actions>
+      <UiButton variant="primary" :loading="opening === 'party'" @click="addParty">{{ said('add') }}</UiButton>
+    </template>
     <ProductTabs>
       <FilterBar v-if="!meta.names_withheld && (parties.length > 0 || query.search)">
         <SearchField id="parties-search" :model-value="query.search" :label="t('app.search')" :placeholder="said('search')" @update:model-value="setFilter('search', $event)" />
