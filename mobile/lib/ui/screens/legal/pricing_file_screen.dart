@@ -84,6 +84,8 @@ class PricingFileScreen extends StatelessWidget {
     final mayStep = approval == null ? mayWrite : auth.may('tax.review_calculations');
     // It asks for this reader's hand only where a rule wants the file and nobody else is waited for.
     final isMine = draft && mayStep && rules.isNotEmpty && approval?['status'] != 'pending';
+    // What it was drawn up on has moved, so it is read afresh before anybody approves it.
+    final isStale = file['has_drifted'] == true && mayWrite;
 
     return [
       ...gripped(
@@ -112,6 +114,7 @@ class PricingFileScreen extends StatelessWidget {
                   style: context.type.bodyMedium,
                 ),
                 if (file['has_drifted'] == true) ProseText(said('drifted')),
+                if (isMine && isStale) ActRow([acts.change(file).leading]),
                 if (draft && rules.isEmpty) ProseText(said('noRules')),
                 if (draft)
                   ApprovalStep(
@@ -119,73 +122,71 @@ class PricingFileScreen extends StatelessWidget {
                     filters: filters,
                     approval: approval,
                     may: mayStep,
-                    ask: acts.ask(file),
-                    carryOut: acts.approve(file),
+                    ask: isMine && !isStale ? acts.ask(file).leading : acts.ask(file),
+                    carryOut: acts.approve(file, primary: !isStale),
                   ),
                 SmallWords([?inLanguage(strings, meta['note'], meta['note_ar'])]),
               ],
             ),
           ),
         ),
-      ),
-      Tile(
-        title: said('argument'),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            ..._argument(strings, file),
-            if ([
-                  if (mayWrite && file['state'] != 'superseded') acts.change(file),
-                  if (maySave) acts.save(file),
-                ]
-                case final offered when offered.isNotEmpty)
-              Padding(
-                padding: const EdgeInsets.only(top: Space.two),
-                child: ActRow(offered),
-              ),
-          ],
-        ),
-      ),
-      _Priced(
-        file,
-        open: (id) => CrossingScreen(auth: auth, entity: entity, about: 'documents', id: id),
-      ),
-      if (rules.isNotEmpty)
-        Aside(
-          RowPanel(
-            title: said('rules'),
-            children: [
-              for (final rule in rules)
-                EntryRow(
-                  name: named(titleOf(strings, rule)),
-                  about: [
-                    strings('legal.crossBorder.answer.ruleIn', {
-                      'place': nameOf(strings, file['jurisdiction']) ?? '',
-                      'v': named(rule['version_label']),
-                    }),
-                    strings('legal.crossBorder.answer.outcome.${rule['says']}'),
-                  ].join('\n'),
-                ),
-            ],
+        beneath: [
+          Tile(
+            title: said('argument'),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                ..._argument(strings, file),
+                if ([
+                      if (mayWrite && file['state'] != 'superseded') acts.change(file),
+                      if (maySave) acts.save(file),
+                    ]
+                    case final offered when offered.isNotEmpty)
+                  Padding(
+                    padding: const EdgeInsets.only(top: Space.two),
+                    child: ActRow(offered),
+                  ),
+              ],
+            ),
           ),
-        ),
-      if (versions.length > 1)
-        Aside(
-          RowPanel(
-            title: said('versions'),
-            children: [
-              for (final one in versions)
-                EntryRow(
-                  name: strings('legal.crossBorder.pricing.version', {'n': one['version']}),
-                  about: strings('legal.crossBorder.pricing.state.${one['state']}'),
-                  goesOn: one['id'] != file['id'],
-                  onTap: one['id'] == file['id']
-                      ? null
-                      : () => openAndReturn(context, _other(one['id'])),
-                ),
-            ],
+          _Priced(
+            file,
+            open: (id) => CrossingScreen(auth: auth, entity: entity, about: 'documents', id: id),
           ),
-        ),
+          if (rules.isNotEmpty)
+            RowPanel(
+              title: said('rules'),
+              children: [
+                for (final rule in rules)
+                  EntryRow(
+                    name: named(titleOf(strings, rule)),
+                    about: [
+                      strings('legal.crossBorder.answer.ruleIn', {
+                        'place': nameOf(strings, file['jurisdiction']) ?? '',
+                        'v': named(rule['version_label']),
+                      }),
+                      strings('legal.crossBorder.answer.outcome.${rule['says']}'),
+                    ].join('\n'),
+                  ),
+              ],
+            ),
+          if (versions.length > 1)
+            RowPanel(
+              title: said('versions'),
+              children: [
+                for (final one in versions)
+                  EntryRow(
+                    name: strings('legal.crossBorder.pricing.version', {'n': one['version']}),
+                    about: strings('legal.crossBorder.pricing.state.${one['state']}'),
+                    goesOn: one['id'] != file['id'],
+                    onTap: one['id'] == file['id']
+                        ? null
+                        : () => openAndReturn(context, _other(one['id'])),
+                  ),
+              ],
+            ),
+        ],
+      ),
     ];
   }
 
@@ -228,13 +229,14 @@ class PricingFileScreen extends StatelessWidget {
           _ => named(titleOf(strings, study)),
         },
       ),
-      fact(
-        'range',
-        low == null || high == null
-            ? null
-            : strings('legal.crossBorder.pricing.rangeText', {'low': low, 'high': high}),
-      ),
       // What the black piece says is not said again; what nobody stated is a gap in the argument.
+      if (!PriceInRange.isFor(file))
+        fact(
+          'range',
+          low == null || high == null
+              ? null
+              : strings('legal.crossBorder.pricing.rangeText', {'low': low, 'high': high}),
+        ),
       if (file['tested_result'] == null) fact('result', null),
       if (file['conclusion'] == null) fact('conclusion', null),
     ];
