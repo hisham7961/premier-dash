@@ -50,15 +50,11 @@ class _ModelsScreenState extends State<ModelsScreen> {
   );
 
   Widget _models(BuildContext context, Json answer) {
-    final strings = Strings.of(context);
     final kinds = rowsOf(answer['data']);
     final meta = mapOf(answer['meta']);
     if (kinds.every((one) => rowsOf(one['models']).isEmpty)) {
-      return StateBlock(
-        state: LoadState.empty,
-        title: qualitySay(strings, 'models.noneApproved'),
-        body: qualitySay(strings, 'models.noneMeans'),
-      );
+      // What each kind of work asks for is known before there is a model.
+      return ModelLevels(kinds, guarded: listOf(meta['never_cheaper']));
     }
     final shown =
         kinds.where((one) => ModelLevels.codeOf(one) == _kind).firstOrNull ??
