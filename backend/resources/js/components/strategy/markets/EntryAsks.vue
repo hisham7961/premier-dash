@@ -29,7 +29,7 @@ const ORDER = ['open', 'settled', 'not_needed'];
 const groups = computed(() => ORDER.map((state) => {
     const asks = props.entry.newest.asks.filter((ask) => ask.state.value === state);
     const notes = asks.map(({ note }) => note).filter(Boolean);
-    const shared = asks.length > 2 ? notes.find((note) => notes.filter((other) => other === note).length > asks.length / 2) ?? null : null;
+    const shared = asks.length > 2 && notes.length === asks.length ? notes.find((note) => notes.filter((other) => other === note).length > asks.length / 2) ?? null : null;
 
     return { state, shared, label: asks.length > 0 ? labelOf(asks[0].state, locale.value) : null, asks: asks.map((ask) => ({ key: ask.key, ask, name: labelOf(ask, locale.value), note: ask.note === shared ? null : ask.note })) };
 }).filter(({ asks }) => asks.length > 0));
