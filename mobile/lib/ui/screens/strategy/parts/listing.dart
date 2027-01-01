@@ -397,9 +397,9 @@ class _CenterListState extends State<CenterList> {
   /// panels of the page's own.
   bool get _isOnePiece => widget.leads == null && widget.together == null && widget.head == null;
 
-  /// The head of that panel.
+  /// The head of that panel. Its name, its picks and its count begin where the rows under them do.
   Widget _headOf(BuildContext context, Widget line) => Padding(
-    padding: const EdgeInsets.fromLTRB(18, 18, 18, 0),
+    padding: const EdgeInsets.fromLTRB(Space.four, 18, Space.four, 0),
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: Space.three,

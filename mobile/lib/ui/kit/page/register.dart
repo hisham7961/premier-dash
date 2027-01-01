@@ -90,6 +90,7 @@ class _RegisterLineState extends State<RegisterLine> {
         if (isOver && cautions.isNotEmpty)
           Padding(
             padding: const EdgeInsets.only(bottom: Space.two),
+            // In a piece it is a line of that piece, and begins where the picks and the rows do.
             child: StateLine(cautions, act: act, isInPiece: Ground.isUnder(context)),
           ),
         if (picks.isNotEmpty) ScopeLine(picks),
@@ -127,7 +128,7 @@ class _RegisterLineState extends State<RegisterLine> {
         if (_isOpen && !isOver && cautions.isNotEmpty)
           Padding(
             padding: const EdgeInsets.only(bottom: Space.two),
-            child: StateLine(cautions, inFull: true),
+            child: StateLine(cautions, inFull: true, isInPiece: Ground.isUnder(context)),
           ),
       ],
     );

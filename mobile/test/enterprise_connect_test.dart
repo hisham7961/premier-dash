@@ -141,10 +141,11 @@ void main() {
         );
         final said = _words(tester);
         if (name == 'changes') {
-          // A short page: every change stands on it by its name, and who made it.
+          // A short page: every change stands on it by its name, who made it and on which day.
           for (final one in _told['accounts/1']['data']['changes'] as List) {
             expect(said, contains('${one[locale == 'ar' ? 'label_ar' : 'label']}'), reason: name);
             if (one['by'] != null) expect(said, contains('${one['by']}'), reason: name);
+            expect(said, contains('${DateTime.parse('${one['at']}').day} '), reason: name);
           }
         } else {
           expect(said.length, greaterThan(150), reason: name);
