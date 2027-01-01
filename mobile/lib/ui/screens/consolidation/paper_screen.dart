@@ -261,6 +261,9 @@ class _PaperScreenState extends State<PaperScreen> {
         // What a paper stands as is what its page is opened for, whatever it is.
         state: statusOf(strings, paper['status']),
         metric: widget.kind == GroupPart.entries ? Metric.from(paper['total']) : null,
+        since: widget.kind == GroupPart.entries || paper['effective_from'] == null
+            ? null
+            : (_word('from'), isolated(formatsOf(context).date('${paper['effective_from']}'))),
         reading: paper['decided_by_another'] == null
             ? _word('means.$status')
             : said(strings, paper['decided_by_another']),
@@ -311,7 +314,7 @@ class _PaperScreenState extends State<PaperScreen> {
     ];
   }
 
-  /// From when it is in force, and who did what to it and said what.
+  /// Who did what to it and said what, and the day of an entry.
   Widget _facts(Json paper, String status) {
     final approval = mapOrNull(paper['approval']);
     String by(Object? name, Object? at, Object? note) =>
@@ -319,10 +322,12 @@ class _PaperScreenState extends State<PaperScreen> {
 
     return Tile(
       child: Pairs([
-        (
-          _word(widget.kind == GroupPart.entries ? 'on' : 'from'),
-          isolated(formatsOf(context).date('${paper['effective_from']}')),
-        ),
+        // The day of a structure, a policy or the accounts leads the page.
+        if (widget.kind == GroupPart.entries || paper['effective_from'] == null)
+          (
+            _word(widget.kind == GroupPart.entries ? 'on' : 'from'),
+            isolated(formatsOf(context).date('${paper['effective_from']}')),
+          ),
         (_word('prepared'), by(paper['prepared_by'], paper['prepared_at'], paper['note'])),
         if (approval != null)
           (_word('asked'), by(approval['asked_by'], approval['asked_at'], approval['note'])),

@@ -2,6 +2,8 @@
 /// written here: an account of the group at a time, and a company's accounts one press each.
 library;
 
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 
 import '../../../data/consolidation_repository.dart';
@@ -37,17 +39,28 @@ class ChartBody extends StatelessWidget {
     String word(String key) => strings('consolidation.chart.$key');
     final accounts = _accounts;
 
+    // The fullest of them has the whole bar, whatever it stands under.
+    final most = accounts.fold(1, (most, one) => math.max(most, countOf(one['placed'])));
+
     Widget row(Json account) {
       final name = _nameOf(strings, account);
-      final about = together(strings, [
-        asCell(strings, account['class']),
-        '${word('placedHere')}: ${isolated(formats.count(countOf(account['placed'])))}',
-      ]);
-      if (!editable) return EntryRow(name: name, about: about);
+      final placed = countOf(account['placed']);
+      final said = isolated(formats.count(placed));
+      final bar = Semantics(
+        label: '${word('placedHere')}: $said',
+        child: Bullet(
+          value: placed.toDouble(),
+          of: most.toDouble(),
+          color: _hueOf(codeOf(account['class']))(context.hues).hue,
+          high: 6,
+        ),
+      );
+      if (!editable) return EntryRow(name: name, figureText: said, beneath: bar);
 
       return FoldRow(
         name: name,
-        about: about,
+        figureText: said,
+        beneath: bar,
         within: (context) => Wrap(
           spacing: Space.two,
           runSpacing: Space.two,
@@ -67,6 +80,34 @@ class ChartBody extends StatelessWidget {
       );
     }
 
+    /// The first account of each kind has the name of the kind over it, which the others under it do not say again.
+    final kinds = <String, List<Json>>{};
+    for (final account in accounts) {
+      (kinds[codeOf(account['class'])] ??= []).add(account);
+    }
+    final rows = [
+      for (final held in kinds.values)
+        for (final (at, account) in held.indexed)
+          at > 0
+              ? row(account)
+              : Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.only(top: Space.three),
+                      child: Semantics(
+                        header: true,
+                        child: Text(
+                          asCell(strings, account['class']),
+                          style: context.type.bodySmall?.copyWith(color: context.shades.text2),
+                        ),
+                      ),
+                    ),
+                    row(account),
+                  ],
+                ),
+    ];
+
     return Tile(
       title: word('accounts'),
       about: accounts.isEmpty ? null : strings.plural('consolidation.chart.count', accounts.length),
@@ -79,9 +120,30 @@ class ChartBody extends StatelessWidget {
           : null,
       child: accounts.isEmpty
           ? Blank(title: word('none'), room: Room.row)
-          : ShortList([for (final account in accounts) row(account)], first: _first),
+          : Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: Space.two,
+              children: [
+                ShortList(rows, first: _first),
+                ProseText(
+                  word('placedNote'),
+                  style: context.type.bodySmall?.copyWith(color: context.shades.text2),
+                ),
+              ],
+            ),
     );
   }
+
+  /// What each kind of account is drawn in, as the web and the reports of the group have it.
+  static HueStep Function(Spectrum) _hueOf(String kind) => switch (kind) {
+    'asset' => (hues) => hues.azure,
+    'liability' => (hues) => hues.coral,
+    'equity' => (hues) => hues.violet,
+    'income' => (hues) => hues.teal,
+    'cost_of_sales' => (hues) => hues.amber,
+    'expense' => (hues) => hues.orchid,
+    _ => (hues) => hues.mute,
+  };
 
   /// As many accounts as are read at once.
   static const _first = 12;
