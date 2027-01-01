@@ -100,6 +100,8 @@ const aims = useStrategyResource((ask) => ask('/objectives'), afterTheTower);
 const AIM = { on_track: 'teal', ahead: 'aqua', reached: 'aqua', behind: 'coral', not_known: 'graphite' };
 const lines = computed(() => (aims.data.value?.data ?? []).flatMap(({ scorecard }) => scorecard?.lines ?? []).slice(0, 5).map((one) => ({ key: one.key, name: one.name, state: sentenceOf(one.state.label, locale.value), hue: AIM[one.state.value] ?? 'sky', reached: one.reached_percent?.value ?? null })));
 const board7 = useStrategyResource((ask) => ask('/decisions'), afterTheTower);
+/** A piece under the first window whose answer did not come is named, with the way to ask for it again. */
+const lost = computed(() => [[health, 'score'], [guard, 'openCases'], [board, 'stages'], [aims, 'reached'], [board7, 'decisions']].filter(([{ state }]) => ['error', 'offline'].includes(state.value)).map(([its, key]) => ({ its, name: t(`current.${key}`) })));
 const decisions = computed(() => (board7.data.value?.data ?? []).slice(0, 5).map((one) => ({ key: one.id, title: one.title?.[locale.value] ?? one.title?.en, state: inOneLine([sentenceOf(one.state_name, locale.value), one.severity ? t(`strategy.parts.severity.${one.severity}`) : null], locale.value), when: one.decide_by ? formatDate(one.decide_by, locale.value) : t('current.noDay'), isDated: Boolean(one.decide_by), hue: GRAVE.find(([key]) => key === one.severity)?.[1] ?? 'mute', to: one.link })));
 
 /* The books day by day, as the tower sent them. A day it does not know is a gap, and the sentence for it stands beneath. */
@@ -194,6 +196,7 @@ const about = computed(() => word('madeAt', { at: formatDateTime(tower.value.mad
         </Tile>
       </TileGrid>
 
+      <AlertBanner v-if="lost.length > 0" tone="warning" :body="word('lost', { names: formatList(lost.map(({ name }) => name), locale) })"><template #actions><UiButton size="sm" @click="lost.forEach(({ its }) => its.load())">{{ t('app.retry') }}</UiButton></template></AlertBanner>
       <p v-if="courses.length === 0 && !hasBeside" class="calm"><UiIcon name="info" :size="18" /><span><b>{{ word('linesTitle') }}</b> {{ isolateFigures(noLines) }}</span></p>
 
       <TileGrid>
