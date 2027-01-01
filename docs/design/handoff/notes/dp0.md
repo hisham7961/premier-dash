@@ -120,3 +120,10 @@ Fifty-four parts, dialogs and drawings were looked at by somebody who had not bu
 - Rows of which several can be chosen say so before the first press: `ChoiceRow(isOfSeveral: true)`.
 - `StepGraph` stands on the view `excellence.process` of `/enterprise/excellence`, not on `enterprise.processes`.
 - Left: the reason of an estimate in the budget file is twelve lines that name one source again and again, and that is the sentence of the server. The head of a contract being written names an open place twice, once in each language.
+
+**The judge of the feet** (1 January, night).
+
+- `ReachBar(hasSides: true)` where the page over it has two sides (`GroupPage`, the settings of a centre, a record with `hasSides`): its foot was 760 wide under a page of 1000 on a tablet.
+- `ChoiceRow(isOfSeveral: true)` says by its filled ring alone that it is chosen; the black ground is for the one of a sheet of choices.
+- To see a page of the app with a file in hand: a copy of `test/live_pages.dart` and `live_app.dart` of one's own, run by `phone.sh dp0 tests`, in which `FileSource.instance` hands over a file and a `POST …/look` goes to the server with curl (it keeps nothing). Answers by hand come from `SHOT_GIVE` there as well. Nothing of it is committed.
+- Whole with the reasons of this tree, nothing left: 52959847952, 52959906330, and of 52944939770 EntityFileScreen but for its page on a tablet and in large letters, which that walk did not open; it is asked for again.
