@@ -4,9 +4,9 @@
         "resources/js/i18n/en.js",
         "mobile/lib/l10n/strings.dart"
     ],
-    "count": 37823,
+    "count": 37825,
     "web_count": 34295,
-    "handset_count": 24310,
+    "handset_count": 24312,
     "keys": [
         "abc.bandCount",
         "abc.basisMark",
@@ -10746,6 +10746,7 @@
         "legal.books.readFile",
         "legal.books.refused",
         "legal.books.repeated",
+        "legal.books.rights.also",
         "legal.books.rights.answers",
         "legal.books.rights.body",
         "legal.books.rights.change",
@@ -10764,6 +10765,7 @@
         "legal.books.rights.giveBody",
         "legal.books.rights.giveSaid",
         "legal.books.rights.given",
+        "legal.books.rights.givenBy",
         "legal.books.rights.grants",
         "legal.books.rights.none",
         "legal.books.rights.noneClosed",
