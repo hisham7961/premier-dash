@@ -115,6 +115,17 @@
       "words": "0 of 1 is an empty bar and 1 of 4 done again an amber quarter, so bad and good are told apart by more than their hue; the name stands once for two measures of the same employee."
     }
   },
+  "part:workforce/quality/HowCounted": {
+    "rethought": {
+      "by": "rw0",
+      "on": "2027-01-01",
+      "why": "The way each measure is counted read as words in two columns, for the results already stand in the lead; only what the lead leaves out is added under them"
+    },
+    "seen": {
+      "by": "rw0",
+      "on": "2027-01-01"
+    }
+  },
   "part:workforce/quality/ResultInWhole": {
     "rethought": {
       "by": "rw0",

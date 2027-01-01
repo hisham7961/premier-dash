@@ -648,14 +648,14 @@
   "web:workforce.performance.item": {
     "rethought": {
       "by": "rw0",
-      "on": "2026-12-31",
-      "question": "How good is the work of this employee, and on how many results does that rest?",
-      "leads": "The measure that speaks for the employee, large, as so many of so many, with the others as counts one can see under it",
-      "why": "Of the seven facts beside it five often said that there was none of something, each with a name of its own; now what there is stands by name and what there is none of is said in one paragraph, so that the time of a run and the version are found at once."
+      "on": "2027-01-01",
+      "question": "How good is the work of this one employee?",
+      "leads": "the measure that speaks for it, its bars as tall as the room, with every other counted measure under it",
+      "why": "How each measure is counted came out of its fold and stands under the blue piece where nothing is unknown, so the work is as tall as its words; with few measures the first bars take the room that was empty"
     },
     "seen": {
       "by": "rw0",
-      "on": "2026-12-31"
+      "on": "2027-01-01"
     },
     "exceptions": [
       {
@@ -663,12 +663,7 @@
         "why": "An employee of whom nothing is counted yet is led by the sentence that says so and what would fill it, and has no figure to lift"
       }
     ],
-    "with": {},
-    "judged": {
-      "by": "judge-rw0",
-      "on": "2026-12-31",
-      "words": "2 of 2 accepted the first time as two wide bars, seven other measures under it; one with nothing counted yet, Faisal, is led by that sentence with the reasons beneath, and no nought is drawn."
-    }
+    "with": {}
   },
   "web:workforce.person": {
     "rethought": {
