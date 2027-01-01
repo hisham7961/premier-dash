@@ -81,7 +81,7 @@ const turn = async () => { if (await run(() => center.put('/sources/pause', { pa
       </Gripping>
 
       <div class="pair">
-        <div ref="detail" class="pair__way"><WaysToTheWeb :ways="now.adapters" :services="now.services" :may-manage="now.may_manage" :chosen="chosen" :waiting="isRead ? broken.map(({ key }) => key) : []" @changed="sources.load()" /></div>
+        <div ref="detail" class="pair__way"><WaysToTheWeb :ways="now.adapters" :services="now.services" :may-manage="now.may_manage" :chosen="chosen" :waiting="isRead ? broken.slice(0, 1).map(({ key }) => key) : []" @changed="sources.load()" /></div>
         <div class="pair__lists"><PublicLists :lists="now.lists" :known="now.known_lists" :may-manage="now.may_manage" @changed="sources.load()" /></div>
       </div>
     </ResourceState>

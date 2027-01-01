@@ -49,13 +49,13 @@ const { isSaid, usual } = useUsualState(() => rows.value);
 /** What most of them lack is said once. */
 const usualLack = computed(() => theUsual(rows.value.map(({ lacks }) => lacks)) ?? undefined);
 const notes = computed(() => [...usual.value, usualLack.value ? word('lacksMost', { what: usualLack.value }) : null].filter(Boolean));
-/** By kind, with the language most of a kind are written in. */
+/** By kind, with the language all of a kind are written in: where it is not known of one, it is said of none but those it is known of. */
 const byKind = (some) => {
     const all = new Map();
     for (const row of some) all.set(row.kindName, [...(all.get(row.kindName) ?? []), row]);
 
     return [...all].map(([name, pages]) => {
-        const tongues = new Set(pages.map(({ tongue }) => tongue).filter(Boolean));
+        const tongues = new Set(pages.map(({ tongue }) => tongue));
         const tongue = tongues.size === 1 ? [...tongues][0] : null;
 
         return { name, tongue, pages: pages.map((row) => ({ ...row, about: formatFacts([tongue ? null : row.tongue, row.more].filter(Boolean), locale.value) })) };
