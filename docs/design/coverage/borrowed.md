@@ -147,9 +147,9 @@ A place in a shared part goes from every surface at once.
 - finding, `pages/strategy/know/OnboardingPage.vue:118`: "Found, and waits for a word" (18 lines)
 - finding, `pages/strategy/presence/ChannelsPage.vue:55`: "A channel nobody can open" (17 lines)
 - finding, `pages/strategy/presence/ReputationPage.vue:67`: "Pages by the month they were found" (18 lines)
-- finding, `pages/SubscriptionsPage.vue:386`: "No movement can be measured yet" (1 lines)
-- finding, `pages/SubscriptionsPage.vue:438`: "Amounts no rate could convert" (1 lines)
-- finding, `pages/SubscriptionsPage.vue:481`: "Amounts no rate could convert" (1 lines)
+- finding, `pages/SubscriptionsPage.vue:388`: "No movement can be measured yet" (1 lines)
+- finding, `pages/SubscriptionsPage.vue:441`: "Amounts no rate could convert" (1 lines)
+- finding, `pages/SubscriptionsPage.vue:489`: "Amounts no rate could convert" (1 lines)
 - finding, `pages/workforce/academy/AcademyEmployeePage.vue:96`: "The test has begun" (20 lines)
 - finding, `pages/workforce/academy/TrialPage.vue:72`: "It is at work on them" (20 lines)
 - finding, `pages/workforce/quality/PerformancePage.vue:79`: "Nothing was counted yet" (21 lines)
@@ -245,7 +245,7 @@ Built of the new parts, and not finished:
 - `web:explorer`: paper ×2, flow ×2; first components/AnalysisView.vue:390
 - `web:insights`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:abc`: flow ×2, paper ×1; first components/abc/FewAndMuch.vue:47
-- `web:subscriptions`: finding ×3, paper ×1, flow ×1; first pages/SubscriptionsPage.vue:386
+- `web:subscriptions`: finding ×3, paper ×1, flow ×1; first pages/SubscriptionsPage.vue:388
 - `web:reports`: paper ×4, flow ×2; first pages/ReportsPage.vue:1148
 - `web:targets`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:exports`: flow ×1; first components/ui/FirstShape.vue:43
