@@ -107,6 +107,31 @@ class RecoveryHours extends StatelessWidget {
   }
 }
 
+/// The same strip where nobody waits: all of it is still to come.
+class NoHours extends StatelessWidget {
+  const NoHours({super.key});
+
+  @override
+  Widget build(BuildContext context) => ExcludeSemantics(
+    child: SizedBox(
+      height: 44,
+      child: CustomPaint(
+        size: Size.infinite,
+        painter: _Hours(
+          works: null,
+          now: null,
+          gone: context.hues.mute,
+          ahead: context.shades.text3,
+          ground: context.shades.edge,
+          bead: context.hues.lime.hue,
+          ink: context.shades.text,
+          isNone: true,
+        ),
+      ),
+    ),
+  );
+}
+
 class _Hours extends CustomPainter {
   const _Hours({
     required this.works,
@@ -116,7 +141,11 @@ class _Hours extends CustomPainter {
     required this.ground,
     required this.bead,
     required this.ink,
+    this.isNone = false,
   });
+
+  /// Nothing has begun, so nothing has gone by.
+  final bool isNone;
 
   /// As parts of the whole. Null where it is over.
   final double? works;
@@ -133,7 +162,7 @@ class _Hours extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final box = Rect.fromLTWH(0, (size.height - _high) / 2, size.width, _high);
     final whole = RRect.fromRectAndRadius(box, const Radius.circular(_high / 2));
-    final here = (now ?? 1) * size.width;
+    final here = (now ?? (isNone ? 0 : 1)) * size.width;
 
     canvas
       ..save()

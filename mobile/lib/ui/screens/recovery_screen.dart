@@ -197,7 +197,11 @@ class RecoveryScreen extends StatelessWidget {
             const SizedBox(height: Space.two),
             if (says)
               for (final line in _whatNow(context, row))
-                if (line.isNotEmpty) ProseText(line, style: context.type.titleMedium),
+                if (line.isNotEmpty)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: Space.two),
+                    child: ProseText(line, style: context.type.titleMedium),
+                  ),
             RecoveryHours(row),
             AboveGrip(
               grip,
