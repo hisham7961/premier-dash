@@ -111,7 +111,7 @@
 KEPT: SupplyRulesScreen, enterprise/tech/PlansScreen, enterprise/tech/PlanScreen.
 
 **Judged (1 January 2027):** the thirteen pages of improvements, missing money, price rules, what the company hangs on, plans, procedures, experiments, themes and processes, with their parts; they pass. Mended by the judge: `span()` says what is longer than two hours and no whole number of them as "11 hours 40 minutes"; `SpanLead` (`keep_parts.dart`) keeps a length on one line with large letters; `ForAndAgainst` is one lane as wide as its block; the words of a step keep clear of the turn of the road (`way_agreed.dart`); the month of a missing sum is said by its name.
-- Words are still wanted for `WhatItSays`, `SpanAxis`, `DaysOfTrial`, `ops/WhatPasses`, `ThoughtTold`, `DaysAsked` and `MatchTile`; the last two have no judge either. `connect/WhatPasses` is on the page of an account, which is of another piece.
+
 - **Expect in a proof:** "what comes next" of something settled, let go or dropped is "What came of it".
 
 **Judged (1 January 2027, the other fourteen):** budgets, rules of supply and of costs, plans of projects, agreements, cases, the money, its way, the accounts, with their parts; they pass. Mended by the judge:
@@ -120,7 +120,7 @@ KEPT: SupplyRulesScreen, enterprise/tech/PlansScreen, enterprise/tech/PlanScreen
 - The budget that waits is on lime alone, with a way to its version, and no row of the list. The state of a term that waits is said once. `TolerancesScreen` has two columns on a tablet.
 - `sidesSaid` (`money_parts.dart`): of a case with one side only the one that is not there. The name over its figure where a stage of the money has no room for both (`_named`).
 - **Expect in a proof:** "It waits for a second person." of a term is "It counts nowhere until then."; "Expected" of the first case is its figure.
-- Words are still wanted for `WhatItSays`, `SpanAxis`, `DaysOfTrial`, `ops/WhatPasses`, `ThoughtTold`.
+
 - The words of 53056315059 and 53058248813 (`still.mjs … --phone --words`) have been gone through for saves (none is gone) and for what is truly lost (the periods of a budget); most lines are days without their year, the usual state, rows that carry less because the heading or the drawing says it. Their reasons are still to be written, over the next proof.
 
 **Mended after the judges (1 January 2027):**
@@ -158,3 +158,10 @@ KEPT: SupplyRulesScreen, enterprise/tech/PlansScreen, enterprise/tech/PlanScreen
 - `BeginImprovementScreen` was looked at and left as it is.
 - **Expect in a proof:** the label of "Title" and "In short" of a version, and of most of a plan, under the path `folded`; "How it is done" as the words of a button is "Continue"; the kind and the title are no longer said in the row "What it is" once there is a title.
 - The three points of 02:55: the weights of a supplier open with the usual ones again, sent as they came, as in the release before and on the web (`SupplyRulesScreen`; the line of the save with other answers is to be gone in its next proof). `PUT continuity/things/1` of `HangsOnScreen` goes out under "Actions", "Change" of a thing that stands, and a test holds it; "Exclude" asked nothing first in the release before either. The sheet of a term with its passages (`term_form.dart`) differs from the release before by one line, the name of the term under its title: the 49 lines of `AgreementsScreen` are the passages the walk picked; compared in the source, not opened beside each other.
+
+**The last two parts (1 January 2027):** `connect/WhatPasses` (on `AccountScreen`, of `mn2`) and `DaysAsked` (in the row of a target on `ProcessesScreen`) have their words and were seen; both want a judge.
+- `WhatPasses`: the key is a piece of each thread as it is drawn (dots, gaps, ended half way, outline), for late, with gaps and not read share one hue. States by hand: the answer of `accounts/1/health` with other counts under `evidence` (`streams`, `well`, `late`, `with_holes`, `broken`, `halted`; what is missing to `streams` never came).
+- `DaysAsked`: the first and the last day stand under their own end and the sentence of both is for whoever hears the page; without a last day the line goes on behind what is known, and the sentence "From …" stays in the opened row. A target of one day says it in words. `TAP='المدة المعتادة'` opens the row with the answers of `po.mjs`.
+- **Expect in a proof:** "{from} to {to}" of an approved target with a last day is two days under the line (`ProcessesScreen`).
+- Both lists of `sayable.py` (`--beside`, `--unread`) gone through whole: nothing is lost. What they name is said through another helper (`t`, `_t`), is of plans alone (`within_minutes`: no procedure has it), or is drawn (an empty `SupplyRulesScreen` draws "As the bill says itself", the usual weights, and names the stores without a limit; the records under each amount of `MoneyScreen`).
+- `enterprise_what_if_test.dart` ("a question is tried …", "No bank is read.") failed in this tree, over files of another piece; not touched here.
