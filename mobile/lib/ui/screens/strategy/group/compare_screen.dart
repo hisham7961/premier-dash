@@ -132,7 +132,6 @@ class _CompareScreenState extends State<CompareScreen> {
         filters: widget.filters,
         subject: subject,
         current: 'portfolioCompare',
-        saysWho: false,
         parts: (context, desk) => [
           Sides([
             // Named by its days: what was read for others is not drawn under these.
