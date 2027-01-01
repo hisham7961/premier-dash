@@ -473,8 +473,8 @@ A part that only one page uses stands in the line of that page.
 | rs··j | `phonepart:DigestFact` | part | screens/legal/adviser_pieces.dart, on 3 pages, not reached: no press led to it |  |
 | rs··j | `phonepart:LinkOnce` | part | screens/legal/adviser_pieces.dart, on 8 pages, not reached: no press led to it |  |
 | rs··j | `phonepart:AnswerOffer` | part | screens/legal/answer_offer.dart, on 2 pages, not reached: no press led to it |  |
-| rs··· | `phonepart:AnswerRow` | part | screens/legal/answer_pieces.dart, on 3 pages |  |
-| rs··· | `phonepart:ApprovalChip` | part | screens/legal/approval_sheet.dart, on 3 pages |  |
+| rs··j | `phonepart:AnswerRow` | part | screens/legal/answer_pieces.dart, on 3 pages |  |
+| rs··j | `phonepart:ApprovalChip` | part | screens/legal/approval_sheet.dart, on 3 pages |  |
 | rs··j | `phonepart:RequestLine` | part | screens/legal/approval_sheet.dart, on 7 pages, not reached: no press led to it |  |
 | rs··j | `phonepart:legal/area_pieces/PartLead` | part | screens/legal/area_pieces.dart, on 83 pages, not reached: no press led to it |  |
 | rs··j | `phonepart:LeadCount` | part | screens/legal/area_pieces.dart, on 83 pages, not reached: no press led to it |  |
@@ -651,7 +651,7 @@ A part that only one page uses stands in the line of that page.
 | ····· | `phonepart:ViewPresses` | part | screens/legal/searched_list.dart, on 187 pages, not reached: no press led to it |  |
 | rs··· | `phonepart:SearchedList` | part | screens/legal/searched_list.dart, on 2 pages |  |
 | ····· | `phonepart:SearchField` | part | screens/legal/searched_list.dart, on 8 pages |  |
-| rs··· | `phonepart:NarrowedBy` | part | screens/legal/searched_list.dart, on 6 pages |  |
+| rs··j | `phonepart:NarrowedBy` | part | screens/legal/searched_list.dart, on 6 pages |  |
 | ····· | `phonepart:FoundList` | part | screens/legal/searched_list.dart, on 187 pages |  |
 | ····· | `phonepart:legal/PagedList` | part | screens/legal/searched_list.dart, on 6 pages, not reached: no press led to it |  |
 | ····· | `phonepart:HiddenByOpening` | part | screens/legal/searched_list.dart, on 96 pages, not reached: no press led to it |  |
@@ -731,13 +731,13 @@ A part that only one page uses stands in the line of that page.
 | ····· | `phonepart:StandsChip` | part | screens/strategy/group/group_frame.dart, on 5 pages |  |
 | rs··j | `phonepart:strategy/group/NothingYet` | part | screens/strategy/group/group_frame.dart, on 33 pages |  |
 | ····· | `phonepart:LaidOptions` | part | screens/strategy/group/laid_options.dart, on 5 pages, not reached: no press led to it |  |
-| rs··· | `phonepart:SourcesCard` | part | screens/strategy/guard/guard_words.dart, on 2 pages |  |
-| rs··· | `phonepart:GuardianQuestions` | part | screens/strategy/guard/guardian_parts.dart, on 2 pages, not reached: no press led to it |  |
-| rs··· | `phonepart:GuardianPast` | part | screens/strategy/guard/guardian_parts.dart, on 2 pages, not reached: no press led to it |  |
-| rs··· | `phonepart:strategy/guard/PartTile` | part | screens/strategy/guard/guardians_screens.dart, on 5 pages, not reached: no press led to it |  |
-| rs··· | `phonepart:SeverityCount` | part | screens/strategy/guard/guardians_screens.dart, on 2 pages |  |
-| rs··· | `phonepart:SourcesFold` | part | screens/strategy/guard/guardians_screens.dart, on 2 pages, not reached: no press led to it |  |
-| rs··· | `phonepart:OpenCounts` | part | screens/strategy/guard/guardians_screens.dart, on 2 pages |  |
+| rs··j | `phonepart:SourcesCard` | part | screens/strategy/guard/guard_words.dart, on 2 pages |  |
+| rs··j | `phonepart:GuardianQuestions` | part | screens/strategy/guard/guardian_parts.dart, on 2 pages, not reached: no press led to it |  |
+| rs··j | `phonepart:GuardianPast` | part | screens/strategy/guard/guardian_parts.dart, on 2 pages, not reached: no press led to it |  |
+| rs··j | `phonepart:strategy/guard/PartTile` | part | screens/strategy/guard/guardians_screens.dart, on 5 pages, not reached: no press led to it |  |
+| rs··j | `phonepart:SeverityCount` | part | screens/strategy/guard/guardians_screens.dart, on 2 pages |  |
+| rs··j | `phonepart:SourcesFold` | part | screens/strategy/guard/guardians_screens.dart, on 2 pages, not reached: no press led to it |  |
+| rs··j | `phonepart:OpenCounts` | part | screens/strategy/guard/guardians_screens.dart, on 2 pages |  |
 | rs··j | `phonepart:strategy/guard/ChangeRow` | part | screens/strategy/guard/incident_screen.dart, on 12 pages, not reached: no press led to it |  |
 | ····· | `phonepart:IncidentRow` | part | screens/strategy/guard/incidents_screen.dart, on 2 pages |  |
 | rs··j | `phonepart:DoorsLead` | part | screens/strategy/know/assets_drawn.dart, on 5 pages, not reached: no press led to it |  |
