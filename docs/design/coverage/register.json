@@ -1931,7 +1931,7 @@
 {"id":"part:enterprise/ViewContents","kind":"part","name":"ViewContents","file":"components/enterprise/ViewContents.vue","center":"enterprise","onPages":9},
 {"id":"part:enterprise/ViewFigure","kind":"part","name":"ViewFigure","file":"components/enterprise/ViewFigure.vue","center":"shared","why":"its page has more to press than one visit presses","met":false,"onPages":37},
 {"id":"part:enterprise/ViewPage","kind":"part","name":"ViewPage","file":"components/enterprise/ViewPage.vue","center":"enterprise","onPages":9},
-{"id":"part:enterprise/WhyMissing","kind":"part","name":"WhyMissing","file":"components/enterprise/WhyMissing.vue","center":"shared","onPages":12},
+{"id":"part:enterprise/WhyMissing","kind":"part","name":"WhyMissing","file":"components/enterprise/WhyMissing.vue","center":"shared","onPages":13},
 {"id":"part:enterprise/assure/BeginForm","kind":"part","name":"BeginForm","file":"components/enterprise/assure/BeginForm.vue","center":"enterprise","within":"web:enterprise.improvement.new","why":"no press led to it","met":false,"on":["enterprise.improvement.new"]},
 {"id":"part:enterprise/assure/FoundOut","kind":"part","name":"FoundOut","file":"components/enterprise/assure/FoundOut.vue","center":"enterprise","within":"web:enterprise.improvement","why":"its page was not opened","met":false,"on":["enterprise.improvement"]},
 {"id":"part:enterprise/assure/LeakAnswer","kind":"part","name":"LeakAnswer","file":"components/enterprise/assure/LeakAnswer.vue","center":"enterprise","within":"web:enterprise.leak","why":"its page was not opened","met":false,"on":["enterprise.leak"]},

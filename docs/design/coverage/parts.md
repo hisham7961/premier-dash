@@ -1372,7 +1372,7 @@ A part that only one page uses stands in the line of that page.
 | rs··j | `part:enterprise/ToneMark` | part | components/enterprise/ToneMark.vue, on 13 pages |  |
 | rs··j | `part:enterprise/ViewBlock` | part | components/enterprise/ViewBlock.vue, on 12 pages |  |
 | rs··j | `part:enterprise/ViewFigure` | part | components/enterprise/ViewFigure.vue, on 37 pages, not reached: its page has more to press than one visit presses |  |
-| rs··j | `part:enterprise/WhyMissing` | part | components/enterprise/WhyMissing.vue, on 12 pages |  |
+| rs··j | `part:enterprise/WhyMissing` | part | components/enterprise/WhyMissing.vue, on 13 pages |  |
 | rs··j | `part:enterprise/blocks/BarsBlock` | part | components/enterprise/blocks/BarsBlock.vue, on 12 pages |  |
 | rs··j | `part:enterprise/blocks/BesideBlock` | part | components/enterprise/blocks/BesideBlock.vue, on 12 pages |  |
 | rs··j | `part:enterprise/blocks/CohortsBlock` | part | components/enterprise/blocks/CohortsBlock.vue, on 12 pages, not reached: its page has more to press than one visit presses |  |
