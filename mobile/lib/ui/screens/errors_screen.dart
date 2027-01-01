@@ -322,7 +322,9 @@ class _Lead extends StatelessWidget {
         builder: (context) => Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            if (house.openTotal == 0)
+            // What somebody has taken on is still broken, and what came back is filed as resolved: with either of them
+            // here none of it may be said to be whole.
+            if (house.openTotal == 0 && house.groups.isEmpty && house.regressedTotal == 0)
               Text(strings('errors.empty'), style: FigureSize.head.words(context))
             else
               MergeSemantics(

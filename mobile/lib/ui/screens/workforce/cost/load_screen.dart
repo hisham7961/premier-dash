@@ -84,7 +84,13 @@ class LoadScreen extends StatelessWidget {
           LedPair(
             isBeside: true,
             above: lead,
-            below: (grip) => _Late(late, all: overdue, tap: tap, grip: grip),
+            below: (grip) => _Late(
+              late,
+              all: overdue,
+              isEveryOne: next.length == now['waiting'],
+              tap: tap,
+              grip: grip,
+            ),
           )
         else
           lead(null),
@@ -232,10 +238,19 @@ class _Stage extends StatelessWidget {
 
 /// The tasks whose day is over: how many, and by name those that have not begun.
 class _Late extends StatelessWidget {
-  const _Late(this.late, {required this.all, required this.tap, this.grip});
+  const _Late(
+    this.late, {
+    required this.all,
+    required this.isEveryOne,
+    required this.tap,
+    this.grip,
+  });
 
   final List<Json> late;
   final int all;
+
+  /// All that wait to begin were told. Only then it is known that the other late ones have begun.
+  final bool isEveryOne;
   final VoidCallback? Function(String link) tap;
   final Cuts? grip;
 
@@ -260,7 +275,7 @@ class _Late extends StatelessWidget {
               ShortList([
                 for (final one in late) WaitingOrder(one, tap: tap, isStaged: true),
               ], first: 2),
-            if (late.isNotEmpty && all > late.length)
+            if (isEveryOne && late.isNotEmpty && all > late.length)
               Text(
                 strings.plural('workforce.cost.load.lateBegun', all - late.length),
                 style: context.type.bodyMedium,
