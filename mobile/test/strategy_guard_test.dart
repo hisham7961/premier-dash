@@ -993,6 +993,17 @@ void main() {
       expect(approving.lines, contains('2 more remedies'), reason: 'the first stands over them');
     });
 
+    testWidgets('say of the state nobody chose which ones it shows, and not that it is all', (
+      tester,
+    ) async {
+      final screen = await _open(tester, 'strategy.remedies');
+      await screen.tap('State');
+
+      expect(screen.lines, contains('Going on'));
+      expect(screen.lines, contains('All'));
+      expect(screen.lines, isNot(contains('Show all')));
+    });
+
     testWidgets('of every state are counted once, for those not read yet are not known apart', (
       tester,
     ) async {

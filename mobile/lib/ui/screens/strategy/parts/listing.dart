@@ -297,6 +297,21 @@ class _CenterListState extends State<CenterList> {
     );
   }
 
+  /// A question the server answers by itself where nobody did: unanswered it says what the register opens with, for it
+  /// does not show everything then.
+  FormAsk _asOpened(FormAsk ask) => switch (widget.opening) {
+    final opening? when opening.name == ask.name && opening.value == null && ask.isChoice =>
+      FormAsk.choice(
+        ask.name,
+        ask.label,
+        ask.choices,
+        hint: ask.hint ?? opening.said,
+        required: ask.required,
+        emptyMeans: ask.emptyMeans,
+      ),
+    _ => ask,
+  };
+
   /// What narrows it, all in one sheet with the answers in sight.
   Future<void> _more(List<FormAsk> asks) async {
     final strings = Strings.of(context);
@@ -310,7 +325,7 @@ class _CenterListState extends State<CenterList> {
             if (asks.any((ask) => ask.name == name)) name: value,
         },
         send: (answers) async => answers,
-        asks: (_) => askedInSight(strings, asks),
+        asks: (_) => askedInSight(strings, [for (final ask in asks) _asOpened(ask)]),
       ),
     );
     if (answers != null && mounted) {
@@ -338,7 +353,7 @@ class _CenterListState extends State<CenterList> {
         title: ask.label,
         value: now ?? '',
         choices: [
-          ('', unnarrowed(strings, ask), null),
+          ('', unnarrowed(strings, _asOpened(ask)), null),
           ...ask.choices.where((one) => one.$1 == now),
           ...ask.choices.where((one) => one.$1 != now),
         ],
@@ -353,7 +368,7 @@ class _CenterListState extends State<CenterList> {
       fits: ask.choices.length < 8,
       builder: (sheet) => Choices<String>(
         choices: [
-          ('', unnarrowed(strings, ask), null),
+          ('', unnarrowed(strings, _asOpened(ask)), null),
           for (final (value, name, about) in ask.choices) (value, name, about),
         ],
         chosen: _filters[ask.name] ?? '',
