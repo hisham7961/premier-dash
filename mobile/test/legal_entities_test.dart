@@ -11,6 +11,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart' show ExpansionTile;
 import 'package:premier_dashboard/ui/kit/kit.dart' show AskedMarks, EntryRow;
 import 'package:premier_dashboard/ui/kit/kit.dart' as kit show Asked;
+import 'package:premier_dashboard/ui/screens/legal/companies_screen.dart';
+import 'package:premier_dashboard/ui/screens/legal/legal_modules.dart';
 
 import 'layout_fit.dart';
 import 'legal_company.dart';
@@ -50,6 +52,41 @@ void main() {
 
       page.inOrder(['Not formed yet', 'Dune Ventures', 'To be formed in']);
       expect(page.says('Nothing is due from them and no other count includes them.'), isTrue);
+    });
+
+    testWidgets('what is kept from an adviser from outside is neither nought nor missing', (
+      tester,
+    ) async {
+      final page = await openLegalScreen(
+        tester,
+        LegalModule.entities,
+        engagements: [
+          engagement({
+            'areas': ['corporate'],
+          }),
+        ],
+        page: (auth, filters) => CompaniesScreen(auth: auth, filters: filters),
+        answers: {
+          '/legal/entities': {
+            'data': [
+              for (final id in const [1, 2])
+                companyOf({
+                  'id': id,
+                  'kind': 'registered',
+                  'name': 'Company $id',
+                  'registration_number': null,
+                  'fact_count': null,
+                }),
+            ],
+            'meta': const <String, dynamic>{},
+          },
+        },
+      );
+
+      expect(page.lines, containsAll(['Company 1', 'Company 2']));
+      expect(page.says('Facts on record of each company'), isFalse);
+      expect(page.says('Not recorded'), isFalse);
+      expect(page.lines, isNot(contains('0')));
     });
 
     testWidgets('more than one Odoo system is said, and one is not', (tester) async {
