@@ -474,6 +474,8 @@ class _QuestionsState extends State<_Questions> {
 
   Map<String, String> _missing(Strings strings, String at) => {
     ...neededOf(strings, _asks(strings, at), _answers),
+    // The kinds of work are those of one employee: without one there is nothing to ask for.
+    if (at == 'who' && _who == null) 'who': strings('legal.frame.needed'),
     if (at == 'kind' &&
         !_isProject &&
         _chosen('method') == null &&
@@ -487,7 +489,7 @@ class _QuestionsState extends State<_Questions> {
   /// A question can be gone to once all before it are answered.
   bool _isOpen(Strings strings, String step) => _steps
       .take(_steps.indexOf(step))
-      .every((one) => _missing(strings, one).isEmpty && (one != 'who' || _who != null));
+      .every((one) => _missing(strings, one).isEmpty);
 
   Future<void> _next(Strings strings) async {
     final errors = _missing(strings, _at);
@@ -859,6 +861,14 @@ class _QuestionsState extends State<_Questions> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        if (_errors['who'] case final wrong?)
+          Semantics(
+            liveRegion: true,
+            child: Text(
+              wrong,
+              style: context.type.bodySmall?.copyWith(color: context.shades.critical),
+            ),
+          ),
         for (final MapEntry(key: room, value: some) in rooms.entries) ...[
           if (room.isNotEmpty)
             Padding(
