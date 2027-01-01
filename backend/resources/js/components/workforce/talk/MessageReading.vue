@@ -21,7 +21,8 @@ const props = defineProps({
     /** Somebody opened it. */
     isOpened: { type: Boolean, default: false },
 });
-const emit = defineEmits(['read']);
+/** `known`: the message itself, once it is there, for a list that does not hold it. */
+const emit = defineEmits(['read', 'known']);
 
 const { t, locale } = useI18n();
 const word = (key, values) => t(`workforce.talk.message.${key}`, values);
@@ -32,6 +33,7 @@ const may = computed(() => record.data.value?.data.may ?? []);
 const about = computed(() => thread.value[0]?.about ?? null);
 const name = computed(() => (about.value ? inLocale(about.value, 'title', locale.value) : null));
 const last = computed(() => thread.value.at(-1) ?? null);
+watch(thread, (all) => { const one = all.find(({ id }) => id === props.id); if (one) emit('known', one); }, { immediate: true });
 
 const read = new Set();
 watch([thread, () => props.isOpened], () => props.isOpened && thread.value.filter((one) => one.in_your_inbox && one.in_your_inbox.read_at === null && !read.has(one.id)).forEach((one) => {
