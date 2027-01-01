@@ -325,7 +325,9 @@ class _EveryProduct extends StatelessWidget {
 
         return [
           if (named.isNotEmpty)
-            strings('legal.products.unnamed', {'markets': together(strings, named)}),
+            strings('legal.products.unnamed', {'markets': together(strings, named)})
+          else if (total == 0)
+            strings('legal.products.allNote'),
           if (total > shown)
             strings('legal.products.marketsLeftOut', {
               'shown': formats.count(shown),

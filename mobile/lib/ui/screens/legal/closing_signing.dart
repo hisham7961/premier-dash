@@ -165,7 +165,8 @@ class _Shares extends StatelessWidget {
     return EntryRow(
       name: said(step),
       about: [
-        if (step == 'approve' && by.isNotEmpty) said('first', {'names': someOf(strings, by)}),
+        if (by.isNotEmpty)
+          said(step == 'approve' ? 'first' : 'done.$step', {'names': someOf(strings, by)}),
         if (((part['takes'] as num?) ?? 1) > 1 && by.isEmpty) said('takesTwo'),
         _whoIsLeft(context, strings, part),
         ?_kept(strings, part),

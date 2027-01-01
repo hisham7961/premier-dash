@@ -33,6 +33,7 @@ const word = (key, values) => t(`enterprise.keep.${key}`, values);
     </div>
     <div class="thing__share">
       <template v-if="row.one.share"><p class="thing__figure"><ViewFigure :metric="row.one.share" /></p><span v-if="row.share !== null" class="thing__bar" aria-hidden="true"><Stretch look="full" :hue="row.isCovered ? 'teal' : 'coral'" :round="4" :style="{ flex: `0 0 ${row.share}%` }" /></span><p>{{ row.shareOf }}</p></template>
+      <template v-else><p>{{ t('enterprise.ground.notKnown') }}</p><p class="thing__head">{{ word('goesThrough') }}</p></template>
     </div>
     <div class="thing__bears"><template v-if="row.bears"><p class="thing__figure">{{ row.bears }}</p><p class="thing__head">{{ word('withoutIt') }}</p></template><p v-else>{{ word('nobodySaid') }}</p></div>
     <div class="thing__acts">
@@ -46,7 +47,7 @@ const word = (key, values) => t(`enterprise.keep.${key}`, values);
 </template>
 
 <style scoped>
-.thing { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 3fr) minmax(0, 2fr) minmax(0, 3fr); align-items: start; gap: var(--space-3) var(--space-5); padding: var(--space-4) var(--space-3); border-radius: var(--corner-mark); transition: background var(--time-quick); }
+.thing { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 3fr) minmax(0, 2fr) minmax(0, 3fr); align-items: start; gap: var(--space-3) var(--space-5); margin-inline: calc(-1 * var(--space-3)); padding: var(--space-3); border-radius: var(--corner-mark); transition: background var(--time-quick); }
 .thing.is-near { background: var(--up); }
 .thing p { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); overflow-wrap: anywhere; }
 .thing .thing__name { font-size: var(--type-2); font-weight: var(--weight-name); color: var(--text); }
@@ -59,7 +60,7 @@ const word = (key, values) => t(`enterprise.keep.${key}`, values);
 .thing__acts { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: var(--space-1) var(--space-2); }
 @media (max-width: 900px) {
     .thing__head { position: static; inline-size: auto; block-size: auto; clip-path: none; }
-    .thing { grid-template-columns: repeat(2, minmax(0, 1fr)); padding-inline: 0; }
+    .thing { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .thing__what, .thing__acts { grid-column: 1 / -1; }
     .thing__acts { justify-content: flex-start; }
 }

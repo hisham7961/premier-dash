@@ -44,7 +44,7 @@ const says = (lane) => [lane.floors + lane.asked > 0 ? tn('enterprise.commerce.l
 .stores > * { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; align-items: center; }
 .stores__head { padding-inline: var(--space-3); font-size: var(--type-0); color: var(--text-2); }
 .stores__head b { font-weight: var(--weight-text); }
-.stores__axis { display: flex; justify-content: space-between; gap: var(--space-3); }
+.stores__axis { display: flex; justify-content: space-between; gap: var(--space-3); margin-inline-end: var(--space-5); }
 .stores__axis i { font-style: normal; }
 .stores button { min-block-size: 48px; margin: 0; padding: 0 var(--space-3); border: 0; border-radius: var(--corner-small); background: none; color: inherit; font: inherit; text-align: start; cursor: pointer; transition: background var(--time-quick), opacity var(--time-quick); }
 .stores button:hover { background: var(--up); }
@@ -65,8 +65,8 @@ const says = (lane) => [lane.floors + lane.asked > 0 ? tn('enterprise.commerce.l
 .stores__mark b:dir(rtl) { translate: 50% 0; }
 @media (max-width: 640px) {
   .stores, .stores--plain { grid-template-columns: minmax(0, 1fr) auto; }
-  /* The dots stand at the end of their row and have their name over them there; what the lines measure is said under it. */
-  .stores__head .stores__axis { grid-column: 1 / -1; }
+  /* The dots stand at the end of their row and have their name right over them; what the lines measure is said before it. */
+  .stores__head .stores__axis { grid-column: 1 / -1; grid-row: 1; }
   .stores__head > span:nth-child(2) { text-align: end; }
   .stores button { padding-block: var(--space-2); }
   .stores__dots { justify-content: flex-end; }

@@ -18,6 +18,7 @@ import '../../kit/kit.dart';
 import '../../widgets/primitives.dart';
 import '../../widgets/figures.dart';
 import '../../widgets/metrics.dart';
+import 'area_pieces.dart' show SmallWords;
 import 'expansion_words.dart' show dayOf, namesOf, wordsOf;
 import 'paper_pieces.dart';
 import 'place_parts.dart';
@@ -45,7 +46,6 @@ class ScenarioCompareScreen extends StatelessWidget {
 
     return SupposedFigures(
       child: RecordPage<Json>(
-        // That nothing is ranked is said under the lines, with the reason why.
         title: strings('legal.scenario.side.title'),
         load: () => ScenarioRepository(auth.api).sideBySide(ids),
         words: () async => const {},
@@ -212,8 +212,10 @@ class _Beside extends StatelessWidget {
                   ),
               _line(context, strings, line),
             ],
-            if (wordsOf(strings, beside, 'note') case final note?)
-              ProseText(note, style: context.type.bodySmall),
+            SmallWords([
+              strings('legal.scenario.side.subtitle'),
+              ?wordsOf(strings, beside, 'note'),
+            ]),
           ],
         ),
       ),
