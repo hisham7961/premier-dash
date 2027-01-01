@@ -315,8 +315,8 @@ class _PromisesState extends State<_Promises> {
             Text(
               [
                 if (lacks.isNotEmpty) t('lacks', {'names': lacks}),
-                t('draftsMean'),
-              ].join(' '),
+                t(isAsked || lacks.isNotEmpty ? 'askedMeans' : 'draftCounts'),
+              ].join('\n'),
               style: context.type.bodySmall,
             ),
             if (isAsked && widget.approvals != null)

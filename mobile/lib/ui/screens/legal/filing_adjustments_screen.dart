@@ -42,6 +42,7 @@ class FilingAdjustmentsScreen extends StatelessWidget {
   Widget build(BuildContext context) => LegalPage(
     module: LegalModule.filings,
     page: 'legal.filing.adjustments',
+    saysNoBooks: saidByLead,
     title: Strings.of(context)('legal.filing.tabs.adjustments'),
     auth: auth,
     filters: filters,
@@ -62,7 +63,7 @@ class FilingAdjustmentsScreen extends StatelessWidget {
       }
 
       return [
-        BookChoice(desk),
+        if (hasBookChoice(desk)) BookChoice(desk),
         AsyncSection<Json>(
           key: ValueKey(book.key),
           panel: true,
