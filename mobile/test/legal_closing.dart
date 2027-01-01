@@ -318,7 +318,7 @@ Map<String, dynamic> wholePeriod(
   Map<String, dynamic>? waiting,
   List<Object> versions = const [],
   List<Map<String, dynamic>>? steps,
-  Map<String, dynamic> next = const {
+  Map<String, dynamic>? next = const {
     'act': 'work',
     'who': ['Example accountant'],
   },
