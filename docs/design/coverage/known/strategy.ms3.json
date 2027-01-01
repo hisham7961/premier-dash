@@ -262,5 +262,12 @@
       "what": "^\"الحالة: المقترحة والجارية\"",
       "why": "The state stood in the pick and once more as a sign of what the list is narrowed by. It is one pick now, with the cross that takes it back."
     }
+  ],
+  "renamed": [
+    {
+      "before": "خط الأرز للتجارة م.م.ح اختر شركتين أو أكثر.",
+      "after": "خط الأرز للتجارة م.م.ح",
+      "why": "The sheet that keeps a choice still says under its last company that two are needed as soon as fewer are chosen; this walk had both companies chosen when it pressed Save, so the switch is called by the company alone."
+    }
   ]
 }
