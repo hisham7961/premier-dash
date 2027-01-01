@@ -208,3 +208,10 @@ The proof 53004202477 had not answered.
 - Two covered a loss. How many parties are on record stood nowhere, and neither did the count once a list with a lead is narrowed or shows All: `FindList` says it over the rows again (`isCountLed` where the lead says the count the list opened with). The day a harm was reported was written under the step Recorded, and a duty is counted from it: it has its own name under the product again. Tests hold both.
 - Fifteen reasons went out because they hid nothing any more, seven of them over forms and saves the walk now sends by itself (a standing, a version of a pack).
 - The nationalities of the owners in Change the question: the same list to its last name in both releases, pulled to its end by hand; the walk went through it in large letters and in English. It has no reason; the next proof shows it.
+
+**The last lines (1 January 2027, 04:00 UTC).**
+- What the reasons hide was read line by line (`hides.mjs`), the doubtful ones drawn in both releases. One more covered a loss: over all companies an engagement said its last day alone, and the first was only the edge of its lane. Each lane says both days in words again, one that was ended early as well; a test holds it, and its two reasons are gone from `known/`.
+- The task on a report of harm is sent as before: title, detail, who is responsible, the day. The form (`workSheet`) is the same code in both releases. The walk goes through a form of one name once in a run: in 53075855738 it filled in the same form on ProductRecallScreen (`product-recalls/1/tasks`) and not again here, in 53075717428 here, with the same body as the release before. Proven without ProductRecallScreen beside it, it is pressed here. A test fills in all four fields and holds the body.
+- The nationalities of the owners: Zimbabwe, one of the last names, was chosen and applied in both releases; the field reads Lebanon and Zimbabwe in both. A walk of this page alone names none of them.
+- SupplyKindsScreen: whole it says 1 of 85 in the lead, narrowed to those without a kind 84 recorded over the rows, in both languages.
+
