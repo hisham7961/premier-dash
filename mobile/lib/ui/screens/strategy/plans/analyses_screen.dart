@@ -8,7 +8,7 @@ import '../../../../l10n/strings.dart';
 import '../../../../models/json.dart';
 import '../../../../state/app_state.dart';
 import '../../../kit/kit.dart';
-import '../../../widgets/primitives.dart' show ProseText;
+import '../../../widgets/primitives.dart' show ProseText, isolated;
 import '../../../widgets/states.dart';
 import '../../legal/act_sheet.dart';
 import '../../../../models/papers.dart' hide valueText;
@@ -146,17 +146,23 @@ class _AnalysesScreenState extends State<AnalysesScreen> {
         isOpen: _count(one['points']) == 0,
         hue: _hueOfKind(codeOf(one['kind']), context.hues),
       ),
-      about: beside(Strings.of(context), [
-        if (_count(one['points']) == 0)
-          atStart(_t(context, 'pointsZero'))
-        else
-          sayMany(context, 'studies.points', one['points']),
-        if (waiting > 0) sayMany(context, 'studies.wait', waiting),
-        if (asSaid(mapOf(one['plan'])['name']) case final name?)
-          _t(context, 'ofPlan', {'name': name}),
-        // Those that are in use are the usual ones and say nothing of it.
-        if (codeOf(one['state']) == 'ended') codeSaid(context, one['state']),
-      ]),
+      about: [
+        beside(Strings.of(context), [
+          if (_count(one['points']) == 0)
+            atStart(_t(context, 'pointsZero'))
+          else
+            sayMany(context, 'studies.points', one['points']),
+          if (waiting > 0) sayMany(context, 'studies.wait', waiting),
+          if (asSaid(mapOf(one['plan'])['name']) case final name?)
+            _t(context, 'ofPlan', {'name': name}),
+          // Those that are in use are the usual ones and say nothing of it.
+          if (codeOf(one['state']) == 'ended') codeSaid(context, one['state']),
+        ]),
+        _t(context, 'begun', {
+          'name': asSaid(one['made_by']) ?? notKnown(context),
+          'at': isolated(moment(context, one['made_at']) ?? notKnown(context)),
+        }),
+      ].join('\n'),
       goesOn: true,
       onTap: desk.tap(context, '/strategy/analyses/${one['id']}'),
     );

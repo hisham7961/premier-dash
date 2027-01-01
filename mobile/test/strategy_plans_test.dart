@@ -1009,6 +1009,17 @@ void main() {
       expect(screen.lines, contains('Our products side by side'));
     });
 
+    testWidgets('each says who began it and when', (tester) async {
+      final screen = await _open(tester, 'strategy.analyses');
+
+      expect(
+        screen.lines.where(
+          (line) => line.contains('Begun by Dana Salem, ') && line.contains('15 Oct'),
+        ),
+        isNotEmpty,
+      );
+    });
+
     testWidgets('what a kind answers is said before a finger is on it', (tester) async {
       final screen = await _open(tester, 'strategy.analyses');
       expect(screen.says('What we are good at and what we lack'), isTrue);

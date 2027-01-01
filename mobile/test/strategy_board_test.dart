@@ -1071,6 +1071,12 @@ void main() {
         isTrue,
       );
     });
+
+    testWidgets('say why each was called', (tester) async {
+      final screen = await _open(tester, 'warRoom');
+
+      expect(screen.says('Why it was called: Somebody called it'), isTrue);
+    });
   });
 
   group('a meeting', () {

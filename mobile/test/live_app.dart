@@ -89,6 +89,9 @@ class LiveClient extends http.BaseClient {
   /// `error` and `forbidden` answer as the server does when it fails and when it refuses.
   String? hold;
 
+  /// The addresses [hold] is for, where it is not for every question.
+  RegExp? holdOnly;
+
   /// What was asked for since [hold] was set.
   final held = <String>{};
 
@@ -137,7 +140,7 @@ class LiveClient extends http.BaseClient {
       return http.StreamedResponse(const Stream.empty(), 405, request: request);
     }
 
-    if (hold case final state?) {
+    if (hold case final state? when holdOnly?.hasMatch(request.url.path) ?? true) {
       held.add(request.url.path);
       if (state == 'loading') return Completer<http.StreamedResponse>().future;
       if (_instead[state] case (final status, final body)) {
