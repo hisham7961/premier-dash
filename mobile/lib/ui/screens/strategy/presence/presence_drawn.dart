@@ -108,6 +108,8 @@ class SitesFound extends StatelessWidget {
     final quiet = context.type.bodySmall;
     final answered = mapOf(one['answered']);
     final share = shareText(answered['percent']);
+    final visits = (shareOf(answered['visits']) ?? 0).toInt();
+    final known = (shareOf(answered['known']) ?? 0).toInt();
     final press = open(one);
     final figure = FigureSize.head.style(context).copyWith(height: 1);
 
@@ -147,6 +149,12 @@ class SitesFound extends StatelessWidget {
             ],
           ),
           VisitLights(answered),
+          // The hatched lights have their word, for the share beside them leaves those visits out.
+          if (share != null && visits > known)
+            Text(
+              '${presenceSays(context, 'site.unknown')}: ${countOf(context, visits - known)}',
+              style: quiet,
+            ),
           isLast ? AboveGrip(grip, child: _findings(context, one)) : _findings(context, one),
         ],
       ),

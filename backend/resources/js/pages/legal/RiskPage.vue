@@ -38,7 +38,7 @@ import { useDialog } from '../../composables/useDialog.js';
 import { useRecordResource, useRecordId } from '../../composables/useLegalScope.js';
 import { useFineActs } from '../../components/legal/risk/useFineActs.js';
 import { useOpenable } from '../../composables/useOpenable.js';
-import { formatDate, formatDateRange, formatNumber } from '../../lib/format.js';
+import { dayOn, formatDate, formatDateRange, formatNumber } from '../../lib/format.js';
 import { choices, inLanguage, nameIn, titleOf } from '../../lib/legalRisk.js';
 import { termsInWords } from '../../lib/penaltyTerms.js';
 import { useAuthStore } from '../../stores/auth.js';
@@ -136,7 +136,7 @@ const plan = computed(() => [{ key: 'plan', label: t('legal.risk.form.plan'), va
 /** The cases that turn on it, each a way to its own record. */
 const cases = computed(() => risk.value.cases.map((one) => ({ key: one.id, name: `${t(`legal.risk.caseType.${one.type}`)}: ${t(`legal.risk.caseStage.${one.stage}`)}`, to: { name: 'legal.case', params: { case: one.id } } })));
 
-const closedOn = computed(() => (risk.value.is_closed ? risk.value.closed_at?.slice(0, 10) ?? null : null));
+const closedOn = computed(() => (risk.value.is_closed && risk.value.closed_at ? dayOn(risk.value.closed_at) : null));
 
 const facts = computed(() => {
     const one = risk.value;

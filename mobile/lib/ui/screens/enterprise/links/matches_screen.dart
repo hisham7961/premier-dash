@@ -53,6 +53,7 @@ class _MatchesScreenState extends State<MatchesScreen> {
     page: 'enterprise.matches',
     auth: widget.auth,
     filters: widget.filters,
+    hasSides: true,
     regions: (context, subject) {
       final strings = Strings.of(context);
       final things = ThingsRepository(subject.desk);
