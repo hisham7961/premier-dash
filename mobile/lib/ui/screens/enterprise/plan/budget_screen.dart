@@ -103,7 +103,7 @@ class BudgetScreen extends StatelessWidget {
               )
             else
               WhatItPlans(one),
-            if (grip != null) AboveGrip(grip),
+            if (grip != null) ...[const SizedBox(height: Space.two), AboveGrip(grip)],
           ],
         ),
       ),

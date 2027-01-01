@@ -318,7 +318,7 @@ class EntryRow extends StatelessWidget {
                   SizedBox(
                     width: state != null && words.contains('\n') ? double.infinity : null,
                     child: Text(
-                      isRight ? isolateFiguresInProse(words) : words,
+                      isRight ? proseFromTheRight(words) : words,
                       style: context.type.bodySmall,
                     ),
                   ),

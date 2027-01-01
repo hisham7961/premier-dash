@@ -243,7 +243,13 @@ class _WhoseState extends State<_Whose> {
               _all(context, read),
               if (acts != null) ActBar(others: [acts.end(read)], firm: false),
             ],
-            AboveGrip(grip, child: bar),
+            ?bar,
+            AboveGrip(
+              grip,
+              child: read == null && holds.isNotEmpty
+                  ? ProseText(t('chooseCost'), style: context.type.bodySmall)
+                  : null,
+            ),
           ],
         ),
       ),

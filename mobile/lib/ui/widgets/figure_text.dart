@@ -105,6 +105,21 @@ String figureRun(String amount, {String? currency, bool percent = false}) {
   return isolateFigure(body);
 }
 
+final _latin = RegExp('[A-Za-z]');
+final _endsOpen = RegExp(r'^[^A-Za-z]|[^A-Za-z0-9]$');
+final _fromTheRight = RegExp('[\u0590-\u08FF\uFB1D-\uFDFF\uFE70-\uFEFF]');
+
+/// What is said in lines from right to left, line by line. A line in Latin letters alone keeps at its own ends what is no letter: its full
+/// stop, a number before it. One that begins and ends with letters needs nothing for it, and stays as it was written.
+String proseFromTheRight(String text) => text
+    .split('\n')
+    .map(
+      (line) => !_fromTheRight.hasMatch(line) && _endsOpen.hasMatch(line) && _latin.hasMatch(line)
+          ? '\u2068$line\u2069'
+          : isolateFiguresInProse(line),
+    )
+    .join('\n');
+
 /// Every bare figure in a sentence, and in an Arabic one every Latin name of several words, isolated; one that is already
 /// isolated is left alone.
 ///
