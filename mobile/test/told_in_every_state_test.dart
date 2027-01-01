@@ -23,6 +23,7 @@ import 'package:premier_dashboard/ui/screens/customers_screen.dart';
 import 'package:premier_dashboard/ui/screens/filter_sheet.dart';
 import 'package:premier_dashboard/ui/screens/outlook_screen.dart';
 import 'package:premier_dashboard/ui/screens/what_if_screen.dart';
+import 'package:premier_dashboard/ui/screens/assistant_screen.dart';
 import 'package:premier_dashboard/ui/screens/budgets_screen.dart';
 import 'package:premier_dashboard/ui/screens/reorder_screen.dart';
 import 'package:premier_dashboard/ui/screens/list_screens.dart';
@@ -362,6 +363,23 @@ void main() {
       }, () => ReorderScreen(auth: auth, filters: filters));
 
       expect(says(const Strings(Locale('en'))('reorder.actionable', {'n': 3})), findsOneWidget);
+    });
+  });
+
+  group('assistant', () {
+    testWidgets('a conversation of which nothing may be seen can still be gone on with', (
+      tester,
+    ) async {
+      final words = const Strings(Locale('en'));
+      await open(tester, {
+        '/ai/conversations/5': (_) => {
+          'data': {'id': 5, 'title': '', 'title_withheld': true, 'messages': <Object>[]},
+          'meta': {'withheld': 2},
+        },
+      }, () => ConversationScreen(auth: auth, filters: filters, conversation: 5));
+
+      expect(says(words.plural('assistant.withheld', 2)), findsOneWidget);
+      expect(says(words('assistant.openerTitle')), findsOneWidget);
     });
   });
 
