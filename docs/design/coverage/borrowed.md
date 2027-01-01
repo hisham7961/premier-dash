@@ -6,8 +6,8 @@ Written by `node docs/design/coverage.mjs`. The look the owner settled (`SYSTEM.
 |---|--:|--:|--:|
 | Ruled paper (`paper`) | 161 | 999 | 827 |
 | A flow in bands (`flow`) | 66 | 2431 | 1909 |
-| A heading that states the finding (`finding`) | 91 | 158 | 116 |
-| Any of the three | 318 | 2504 of 3966 | 1941 |
+| A heading that states the finding (`finding`) | 92 | 159 | 117 |
+| Any of the three | 319 | 2504 of 3966 | 1941 |
 
 ## Where mending reaches furthest
 
@@ -64,6 +64,7 @@ A place in a shared part goes from every surface at once.
 - flow, `components/access/WhoAnswers.vue:41`: a shape with edges that curve (1 lines)
 - flow, `components/charts/Network.vue:112`: a shape with edges that curve (17 lines)
 - flow, `components/charts/Network.vue:122`: a shape with edges that curve (17 lines)
+- finding, `components/consolidation/ReportCompanies.vue:88`: "A company you do not hold" (1 lines)
 - flow, `components/current/river.js:47`: a shape with edges that curve (1 lines)
 - flow, `components/current/Rose.vue:28`: a shape with edges that curve (50 lines)
 - flow, `components/current/Shoal.vue:93`: a shape with edges that curve (1 lines)
@@ -115,7 +116,7 @@ A place in a shared part goes from every surface at once.
 - flow, `kit/draw/streams.dart:94`: a shape with edges that curve (10 lines)
 - flow, `lib/pieces.js:70`: a shape with edges that curve (39 lines)
 - flow, `lib/pieces.js:92`: a shape with edges that curve (53 lines)
-- finding, `pages/AccountKindsPage.vue:184`: "What was said before ({n})" (1 lines)
+- finding, `pages/AccountKindsPage.vue:188`: "What was said before ({n})" (1 lines)
 - finding, `pages/admin/BenchmarksPage.vue:295`: "No corpus is installed" (1 lines)
 - finding, `pages/admin/BenchmarksPage.vue:296`: "No model is enabled" (1 lines)
 - finding, `pages/admin/ErrorsPage.vue:354`: "The last {count} times" (1 lines)
@@ -401,7 +402,7 @@ Built of the new parts, and not finished:
 
 - `web:consolidation.line`: paper ×2, flow ×1; first components/layout/LeadArea.vue:160
 - `web:consolidation.part`: paper ×1, flow ×1; first components/layout/LeadArea.vue:160
-- `web:consolidation.report`: paper ×2, flow ×2; first components/layout/LeadArea.vue:160
+- `web:consolidation.report`: finding ×1, paper ×2, flow ×2; first components/consolidation/ReportCompanies.vue:88
 - `web:consolidation.entry`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:consolidation.structure`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:consolidation.policy`: flow ×1; first components/ui/FirstShape.vue:43
@@ -413,7 +414,7 @@ Built of the new parts, and not finished:
 - `web:consolidation.policies`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:consolidation.charts`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:consolidation.group`: paper ×1, flow ×1; first components/layout/LeadArea.vue:160
-- `web:account-kinds`: finding ×1, flow ×1; first pages/AccountKindsPage.vue:184
+- `web:account-kinds`: finding ×1, flow ×1; first pages/AccountKindsPage.vue:188
 - `web:consolidation`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:invoice`: paper ×1, flow ×1; first components/records/Sums.vue:56
 - `web:finance`: paper ×3, flow ×3; first components/layout/LeadArea.vue:160

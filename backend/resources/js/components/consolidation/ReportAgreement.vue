@@ -80,7 +80,7 @@ const lines = computed(() => (found.value.lines.off > 0
         <div class="hue-azure"><dt>{{ word('balance.assets') }}</dt><dd class="big"><FigureText :metric="found.balance.assets" :show-currency="false" /></dd></div>
         <span aria-hidden="true">−</span>
         <div class="hue-coral"><dt>{{ word('balance.liabilities') }}</dt><dd class="big"><FigureText :metric="found.balance.liabilities" :show-currency="false" /></dd></div>
-        <span aria-hidden="true">{{ agrees(found.balance) ? '=' : '≠' }}</span>
+        <span aria-hidden="true">{{ agrees(found.balance) ? '=' : found.balance.state.code === 'differs' ? '≠' : '?' }}</span>
         <div class="hue-violet"><dt>{{ word('balance.net_worth') }}</dt><dd class="big"><FigureText :metric="found.balance.net_worth" :show-currency="false" /></dd></div>
         <div v-if="!agrees(found.balance)" class="sum__off"><dt>{{ word('balance.difference') }}</dt><dd class="big"><FigureText :metric="found.balance.difference" :show-currency="false" reason tone="danger" /></dd></div>
       </dl>

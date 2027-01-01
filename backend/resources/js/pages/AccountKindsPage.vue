@@ -110,6 +110,8 @@ function standing(account) {
     return [{ word: isWaiting(account) ? now.state : now.name, hue: isWaiting(account) ? 'amber' : 'teal', rests: !isWaiting(account) }];
 }
 
+/* An account without a kind that this reader may not give one: the piece that asks for it does not stand, so it is said here. */
+const isLeftOpen = (account) => account.unknown > 0 && account.now.length === 0 && !account.mayPropose;
 const sendTo = (account, said) => (how, body) => api[{ approved: 'approve', refused: 'refuse', withdrawn: 'withdraw' }[how]](account.company_id, said.id, body);
 
 function propose(account) {
@@ -152,8 +154,9 @@ function propose(account) {
 
         <ListAndReading v-if="all.length > 0" v-model:chosen="chosen" :items="all" :label="t('accountKinds.title')" :key-of="(account) => account.key" :name-of="nameOf">
           <template #item="{ item }">
-            <RowLine :name="item.name" :mark="item.code" :also="item.postings > 0 ? tn('accountKinds.postings', item.postings) : null" :standing="standing(item)">
+            <RowLine :name="item.name" :mark="item.code" :also="item.postings > 0 ? tn('accountKinds.postings', item.postings) : null" :standing="standing(item)" :figure-label="item.unknown > 0 ? t('accountKinds.unknownIs') : null">
               <Share v-if="amountOf(item)" :of="size(item)" hue="coral" :is-open="item.unknown > 0"><FigureText :value="amountOf(item).amount" :currency="item.currency" :decimals="amountOf(item).decimals" /></Share>
+              <template v-if="isOfSeveral" #under><CompanyChip :company-id="item.company_id" size="sm" /></template>
             </RowLine>
           </template>
           <template #reading="{ item }">
@@ -163,8 +166,9 @@ function propose(account) {
                 <template v-if="isOfSeveral" #acts><CompanyChip :company-id="item.company_id" size="sm" /></template>
                 <p v-if="item.amount" class="read big"><FigureText :value="item.amount.amount" :currency="item.currency" :decimals="item.amount.decimals" /></p>
                 <p v-if="item.amount && item.unknown > 0 && item.unknown < item.postings" class="of">{{ t('accountKinds.ofWhichUnknown') }} <FigureText :value="item.unknown_amount.amount" :currency="item.currency" :decimals="item.unknown_amount.decimals" /></p>
-                <template v-if="item.postings > 0 || item.source_says !== null" #foot>
+                <template v-if="item.postings > 0 || item.source_says !== null || isLeftOpen(item)" #foot>
                   <p v-if="item.postings > 0" class="of">{{ t('accountKinds.posted', { postings: tn('accountKinds.postings', item.postings), from: day(item.first_on), to: day(item.last_on) }) }}</p>
+                  <p v-if="isLeftOpen(item)" class="of">{{ t('accountKinds.open') }}</p>
                   <p v-if="item.source_says !== null" class="of">{{ t('accountKinds.odooSays') }}</p>
                 </template>
               </Tile>

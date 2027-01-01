@@ -52,6 +52,7 @@ import { useFilterStore } from '../stores/filters.js';
 import { useI18n } from '../i18n/index.js';
 import { formatDate } from '../lib/format.js';
 import { moneyDecimals } from '../lib/money.js';
+import { basesOf } from '../lib/untold.js';
 
 const auth = useAuthStore();
 const { t, tn, locale } = useI18n();
@@ -112,7 +113,7 @@ const unclassifiedNote = computed(() => (unclassified.value === 0
     ? null
     : tn(switchedOn(query.include_internal_transfers) ? 'payments.unclassifiedShown' : 'payments.unclassifiedWithheld', unclassified.value)));
 
-const notes = computed(() => [unclassifiedNote.value, scopeNote.value, amountsNote.value]);
+const notes = computed(() => [unclassifiedNote.value, scopeNote.value, amountsNote.value, ...basesOf([{ name: t('records.collectedThisYear'), metric: collected.value }], { t, locale: locale.value }).map(({ why, names }) => `${names[0]}: ${why}`)]);
 
 /*
  * Note 6's company label. Money received is the figure the owner checks first and the one that most needs an owner: a
@@ -176,7 +177,7 @@ const stateOptions = computed(() => [
  * Both stand at the end of the row's second line rather than after the reference, where a long reference and a date
  * had already filled the line and pushed the word onto a third.
  */
-const goesOneWay = computed(() => rows.value.length > 1 && rows.value.every((row) => row.payment_type === rows.value[0].payment_type));
+const goesOneWay = computed(() => (Boolean(query.payment_type) || WAYS.length === 1 || WAYS.some(([way]) => ways.counts.value[way] === 0)) && rows.value.length > 1 && rows.value.every((row) => row.payment_type === rows.value[0].payment_type));
 const standingOf = (row) => [
     goesOneWay.value ? null : { word: t(row.payment_type === 'inbound' ? 'payments.inbound' : 'payments.outbound'), hue: row.payment_type === 'inbound' ? 'azure' : 'coral' },
     row.is_internal_transfer ? { word: t('payments.transfer'), rests: true } : null,
@@ -206,10 +207,8 @@ watch(() => filters.analyticsQuery, () => { ways.load(); cash.load(); byMonth.lo
     <PageBody>
         <PageHeader :title="t('payments.title')" />
 
-        <StateBlock v-if="blocked" :state="state" page @retry="load" />
 
         <Register
-            v-else
             :label="t('payments.title')"
             :noun="t('payments.title')"
             :held="meta?.total ?? null"
@@ -247,7 +246,7 @@ watch(() => filters.analyticsQuery, () => { ways.load(); cash.load(); byMonth.lo
 
             <ListAndReading
                 v-model:chosen="opened.open.value"
-                :items="rows"
+                :items="blocked ? [] : rows"
                 :label="t('payments.title')"
                 :name-of="(row) => row.number"
                 @reading="opened.reads"
@@ -272,7 +271,8 @@ watch(() => filters.analyticsQuery, () => { ways.load(); cash.load(); byMonth.lo
                 </template>
 
                 <template #nothing>
-                    <StateBlock v-if="state === 'loading'" state="loading" :rows="6" />
+                    <StateBlock v-if="blocked" :state="state" @retry="load" />
+                    <StateBlock v-else-if="state === 'loading'" state="loading" :rows="6" />
                     <NothingFound v-else :narrowed="isNarrowed" :nothing="t('payments.empty')" @all="letAll" />
                 </template>
 

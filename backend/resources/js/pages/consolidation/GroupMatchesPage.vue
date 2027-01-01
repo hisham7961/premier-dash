@@ -93,6 +93,8 @@ const rows = computed(() => listed.data.value?.data ?? []);
 const meta = computed(() => listed.data.value?.meta ?? null);
 /** Which pair is read beside the list. */
 const open = useInAddress('open');
+/* A document of a company this reader does not hold is not there at all: that is another thing than one without a number. */
+const numberOf = (document) => (document ? document.name ?? word('noNumber') : t('consolidation.notYours'));
 const nameOf = (match) => match.sold?.name ?? match.bought?.name ?? word('onePair');
 const differs = ({ difference }) => isAvailable(difference) && Number(difference.value) !== 0;
 
@@ -221,7 +223,7 @@ const settled = () => {
           </template>
           <template #item="{ item }">
             <span class="pair">
-              <span class="pair__names"><b><bdi>{{ item.sold?.name ?? word('noNumber') }}</bdi></b><UiIcon name="reconcile" :size="15" /><b><bdi>{{ item.bought?.name ?? word('noNumber') }}</bdi></b><UiIcon v-for="remark in (item.remarks ?? []).filter((one) => isOpen(one, item))" :key="remark.code" class="pair__ask" name="alert" :size="15" :label="said(remark, locale)" /><UiIcon v-if="ticked.includes(item.id)" name="done" :size="18" :label="word('chosen')" /></span>
+              <span class="pair__names"><b><bdi>{{ numberOf(item.sold) }}</bdi></b><UiIcon name="reconcile" :size="15" /><b><bdi>{{ numberOf(item.bought) }}</bdi></b><UiIcon v-for="remark in (item.remarks ?? []).filter((one) => isOpen(one, item))" :key="remark.code" class="pair__ask" name="alert" :size="15" :label="said(remark, locale)" /><UiIcon v-if="ticked.includes(item.id)" name="done" :size="18" :label="word('chosen')" /></span>
               <span class="pair__figure"><AmountCell :metric="(item.sold ?? item.bought)?.untaxed" /></span>
               <span class="pair__says">{{ said(item.basis, locale) }} <bdi>{{ formatFacts([...new Set([item.sold, item.bought].filter((one) => one?.on).map((one) => formatDate(one.on, locale)))], locale) }}</bdi></span>
               <span class="pair__gap" :class="{ 'pair__gap--open': differs(item) }"><template v-if="differs(item)">{{ word('difference') }} <AmountCell :metric="item.difference" signed :show-currency="false" /></template><template v-else-if="!item.difference">{{ word('noDifference') }}</template></span>
