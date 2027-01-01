@@ -670,8 +670,8 @@ Counts of everything are in `web.md`.
 | | `phonepart:PlansLead`*, `phonepart:PlansInTime`*, `phonepart:PlansCompared`* | part | in it | |
 | r···· | `phone:strategy/presence/AdviceScreen` | screen | screens/strategy/presence/advice_screens.dart | empty |
 | r···· | `phone:OneAdviceScreen` | screen | screens/strategy/presence/advice_screens.dart | empty |
-| ····· | `phone:ChannelsScreen` | screen | screens/strategy/presence/channel_screens.dart | empty |
-| ····· | `phone:ChannelScreen` | screen | screens/strategy/presence/channel_screens.dart | empty |
+| r···· | `phone:ChannelsScreen` | screen | screens/strategy/presence/channel_screens.dart | empty |
+| r···· | `phone:ChannelScreen` | screen | screens/strategy/presence/channel_screens.dart | empty |
 | r···· | `phone:FindingScreen` | screen | screens/strategy/presence/finding_screen.dart |  |
 | r···· | `phone:MentionScreen` | screen | screens/strategy/presence/mention_screen.dart | empty |
 | ····· | `phone:ReputationScreen` | screen | screens/strategy/presence/reputation_screens.dart | empty |
