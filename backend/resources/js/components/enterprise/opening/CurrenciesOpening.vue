@@ -48,7 +48,7 @@ const says = computed(() => sentenceOf(props.opening.figures.says, locale.value)
               <dd v-if="one.first.before || one.first.moved" class="currencies__before"><ChangeBadge v-if="one.first.moved" :percent="one.first.change" :said="one.first.moved" :favourable="one.first.welcome" :unjudged="one.first.welcome === null" /><span v-if="one.first.before" class="figures">{{ one.first.before }}</span></dd>
               <dd v-if="one.first.note" class="currencies__note">{{ isolateFigures(one.first.note) }}</dd>
               <template v-if="one.part">
-                <dd v-if="one.title" class="currencies__two" aria-hidden="true"><i class="hue-azure" :style="{ inlineSize: `${lengthOf(one.first.value, one.longest)}%` }" /><i class="hue-coral" :style="{ inlineSize: `${lengthOf(one.part.value, one.longest)}%` }" /></dd>
+                <dd v-if="one.title || opening.isApart" class="currencies__two" aria-hidden="true"><i class="hue-azure" :style="{ inlineSize: `${lengthOf(one.first.value, one.longest)}%` }" /><i class="hue-coral" :style="{ inlineSize: `${lengthOf(one.part.value, one.longest)}%` }" /></dd>
                 <dd v-else class="currencies__band" aria-hidden="true"><i :style="{ inlineSize: `${Math.min(100, one.long ?? 0)}%` }" /></dd>
                 <dt class="hue-coral currencies__part"><i aria-hidden="true" /><OpenableName :to="one.part.link">{{ one.part.label }}</OpenableName></dt>
                 <dd class="big currencies__second"><BigFigure :metric="one.part.value" /></dd>

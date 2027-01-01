@@ -365,7 +365,7 @@ export function composed(whole, view) {
     }
 
     const currencies = byCurrency(tiles);
-    if (currencies !== null) return { opening: { currencies, figures, needs: asked }, rest: blocks.filter((block) => block !== figures && !(asked?.isWhole && block.key === asked.key)) };
+    if (currencies !== null) return { opening: { currencies, figures, needs: asked, isApart: hint.isApart === true }, rest: blocks.filter((block) => block !== figures && !(asked?.isWhole && block.key === asked.key)) };
 
     let lead = tiles.find(({ key }) => key === hint.lead) ?? tiles.find(({ value }) => isAvailable(value) && placeOf(value) !== 0) ?? tiles.find(({ value }) => isAvailable(value)) ?? tiles.find(({ value }) => isKnown(value));
     const drawn = drawingOf(lead, tiles, others, hint.drawn);

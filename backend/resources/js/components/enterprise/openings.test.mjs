@@ -117,3 +117,11 @@ test('a course that leads names its lines and what was expected, also where it i
     assert.match(await told(Drawing, { drawing: { kind: 'course', block: two }, lead, hue: 'teal' }), /^.*One line.*Other line.*Show as|One line\s*Other line/);
     assert.match(await told(Drawing, { drawing: { kind: 'course', block: band }, lead, hue: 'teal' }), /Expected/);
 });
+
+test('what is missing below the least that has to be there is no part of what may be used, and is not drawn inside it', async () => {
+    const given = figures([tile('free_kwd', money('100', 'KWD')), tile('below_kwd', money('20', 'KWD')), tile('free_aed', money('50', 'AED')), tile('below_aed', money('10', 'AED'))]);
+    const drawn = async (view) => { const page = await show(Currencies, { opening: composed([given], view).opening }); const all = ['currencies__two', 'currencies__band'].map((name) => page.marks(name).length); page.close(); return all; };
+
+    assert.deepEqual(await drawn('treasury.position'), [2, 0]);
+    assert.deepEqual(await drawn('a.view'), [0, 2]);
+});
