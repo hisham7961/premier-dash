@@ -86,3 +86,10 @@ What is left:
 - RUN 53052833508: tower, approvals, approvals.one, academyEmployee, quality.item, results.item, office, and in the app cost/BudgetsScreen. RUN 53053372339: exercises. Their words are not read.
 - `part:workforce/gov/VersionChanges` with a changed level, permission and budget: only with an altered answer; the invented world has no such request.
 - What the frame takes at 390 belongs to rh0.
+
+The last judge (1 January 2027, UTC), 23 lines:
+- Mended: who asked stands with the four requests after the first (`approvals`); the lime piece of the tower has its one press in black; `SavingsPart` says a month in which nothing was finished in one sentence.
+- Goes back: `performance.item` with measures (`/workforce/performance/3`, desk): the blue piece The work is more than half empty beside a tall lead. How each is counted, or a drawing of its results, belongs under it.
+- Looked at with altered answers (`GET approvals/391`, `GET costs`); `rule.by` of a division is a name and no record.
+- Not looked at again, their older judgement stands: work.item, results.item, results, the first day, StepsOf, AdviceReasons, turnOnTitle, asideTitle, ask_for_yes, older, and in the app cost/BudgetsScreen.
+- RUN 53052833508 and 53053372339 are read: on approvals.one the heading over Open the lesson has its reason. Left without one: a saved view of approvals that differs in what the tour wrote, three lines of `exercises` and the office switch, and 19 of the app's BudgetsScreen, which was changed after that run and is asked for again.

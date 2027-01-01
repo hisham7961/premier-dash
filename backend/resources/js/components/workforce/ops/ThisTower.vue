@@ -16,8 +16,8 @@ import ResourceState from '../../ResourceState.vue';
 import RestsOn from './RestsOn.vue';
 import Tile from '../../layout/Tile.vue';
 import TileGrid from '../../layout/TileGrid.vue';
+import UiButton from '../../UiButton.vue';
 import UiIcon from '../../UiIcon.vue';
-import WayTo from '../shared/WayTo.vue';
 import WorkWay from './WorkWay.vue';
 import WrongNow from './WrongNow.vue';
 import { formatDateTime, formatNumber } from '../../../lib/format.js';
@@ -75,7 +75,7 @@ useWhileUnderWay(() => now.value !== null, () => { read.again(); staff.again(); 
               <DotCount :count="item.n" :lines="3" />
               <router-link v-for="other in yours.slice(1)" :key="other.key" :to="other.to" class="tower__also"><span>{{ other.kind }}</span> <strong class="num">{{ formatNumber(other.n, { locale }) }}</strong><DotCount :count="other.n" :lines="1" /></router-link>
             </template>
-            <template #acts="{ item }"><WayTo :to="item.to">{{ word('open') }}</WayTo></template>
+            <template #acts="{ item }"><UiButton variant="primary" :to="item.to">{{ word('open') }}</UiButton></template>
           </NeedsYou>
           <WrongNow v-else :wrong="wrong" :stands="stands" :grips="grips" />
         </template>

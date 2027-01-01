@@ -3428,7 +3428,7 @@
 {"id":"part:workforce/shared/StateMark","kind":"part","name":"StateMark","file":"components/workforce/shared/StateMark.vue","center":"shared","onPages":59},
 {"id":"part:workforce/shared/StepsDone","kind":"part","name":"StepsDone","file":"components/workforce/shared/StepsDone.vue","center":"shared","onPages":11},
 {"id":"part:workforce/shared/StopDialog","kind":"part","name":"StopDialog","file":"components/workforce/shared/StopDialog.vue","center":"shared","on":["workforce.work.item","workforce.office","workforce","not-found"]},
-{"id":"part:workforce/shared/WayTo","kind":"part","name":"WayTo","file":"components/workforce/shared/WayTo.vue","center":"shared","onPages":7},
+{"id":"part:workforce/shared/WayTo","kind":"part","name":"WayTo","file":"components/workforce/shared/WayTo.vue","center":"shared","on":["workforce.work.item","workforce.results.item","workforce.work","workforce.ask","workforce","not-found"]},
 {"id":"part:workforce/shared/WaysOut","kind":"part","name":"WaysOut","file":"components/workforce/shared/WaysOut.vue","center":"shared","onPages":19},
 {"id":"part:workforce/shared/WhoFace","kind":"part","name":"WhoFace","file":"components/workforce/shared/WhoFace.vue","center":"shared","onPages":72},
 {"id":"part:workforce/shared/WhoLine","kind":"part","name":"WhoLine","file":"components/workforce/shared/WhoLine.vue","center":"shared","onPages":43},
