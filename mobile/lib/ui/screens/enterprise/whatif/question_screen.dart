@@ -294,16 +294,20 @@ class _QuestionScreenState extends State<QuestionScreen> with Acts {
       ],
       scope: _scope(strings, told),
       pieces: [
-        if (refusals.isNotEmpty) RefusalNote(refusals),
-        KeyedSubtree(
+        // Why there is no answer stands where the answer would, and is in sight after the press.
+        Column(
           key: _head,
-          child: Gripping.isFor(context)
-              ? Gripping(above: head, below: below)
-              : Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  spacing: Space.two,
-                  children: [head(null), below(null)],
-                ),
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: Space.two,
+          children: [
+            if (refusals.isNotEmpty) RefusalNote(refusals),
+            if (Gripping.isFor(context))
+              Gripping(above: head, below: below)
+            else ...[
+              head(null),
+              below(null),
+            ],
+          ],
         ),
         for (final form in forms) form(null),
         ?_areas(strings, told),

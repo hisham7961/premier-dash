@@ -123,6 +123,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
           // The rules are about the figures of the whole business, which no adviser is asked about.
           if (!(widget.auth.fromOutside))
             IconButton(
+              key: const ValueKey('alert-rules'),
               tooltip: strings('notifications.rules'),
               icon: const Icon(Signs.tune, size: 20),
               onPressed: () => openPage<void>(context, AlertRulesScreen(auth: widget.auth)),

@@ -134,6 +134,22 @@ void main() {
       expect(page.says('late'), isFalse);
     });
 
+    testWidgets('with no company to file for, none can be opened and the first step is a company', (
+      tester,
+    ) async {
+      final page = await openLegalScreen(
+        tester,
+        LegalModule.filings,
+        answers: const {},
+        entities: legalEntities(const []),
+        permissions: _worksOnThem,
+      );
+
+      expect(page.lines, contains('No legal entity for these companies'));
+      expect(find.text('Entities'), findsOneWidget);
+      expect(find.text('Open a filing'), findsNothing);
+    });
+
     testWidgets('narrows to one stage, and what is next stays where it is', (tester) async {
       final page = await _register(
         tester,
@@ -517,6 +533,26 @@ void main() {
           {'decision': 'refuse', 'seen_digest': 'd' * 64, 'note': 'The name is wrong.'},
         ],
       ]);
+    });
+
+    testWidgets('what was signed is named over the signatures, and not where there is none', (
+      tester,
+    ) async {
+      final signed = await _filing(
+        tester,
+        wholeFiling(
+          1,
+          'approved',
+          over: {
+            'requests': [filingRequest(41, 'legal.filing.approve', 'approved')],
+          },
+        ),
+        view: 'signing',
+      );
+      _inOrder(signed, ['What has been signed', 'Final approval', 'Asked by']);
+
+      final none = await _filing(tester, wholeFiling(1, 'draft'), view: 'signing');
+      expect(none.says('What has been signed'), isFalse, reason: '${none.lines}');
     });
 
     testWidgets('is waited for by whoever may not give it', (tester) async {
@@ -1269,6 +1305,9 @@ void main() {
         );
         expect(none.says('Nothing recorded for this period'), isTrue);
         expect(none.says('Nothing is put back'), isTrue);
+        // What each side is for is said where nothing stands in it, too.
+        expect(none.says('Costs in the books that the rules do not accept as costs.'), isTrue);
+        expect(none.says('Income in the books that the rules do not tax.'), isTrue);
 
         final reader = await open(
           tester,

@@ -369,7 +369,7 @@ void main() {
         '/v1/orders',
         'limit: 100',
         'It is long: only the part that differs is shown.',
-        'Changed',
+        'Orders of a store: Place 1, changed',
       ]) {
         expect(screen.says(words), isTrue, reason: words);
       }

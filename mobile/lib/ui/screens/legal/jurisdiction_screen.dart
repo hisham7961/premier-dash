@@ -193,136 +193,140 @@ class _Place extends StatelessWidget {
     Widget lead([Cuts? grip]) =>
         _lead(context, strings, summary: summary, support: support, above: above, grip: grip);
 
+    final rest = [
+      AsyncSection<Json>(
+        key: ValueKey(day),
+        rows: 6,
+        panel: true,
+        title: strings('legal.place.rulesInForce'),
+        load: () => desk.rules.inForce(idOf(place['id']), day: day),
+        builder: (context, answer) => _Law(
+          desk: desk,
+          subjects: begun,
+          inForce: mapOf(answer['data']),
+          day: day,
+          above: above,
+        ),
+      ),
+      if (waits.isNotEmpty) ?missing?.call(),
+      if (unread.isNotEmpty)
+        RowPanel(
+          title: strings('legal.place.unreadShares'),
+          about: strings('legal.place.unreadSharesNote'),
+          children: [
+            for (final (subject, rule) in unread)
+              EntryRow(
+                name: isolated(titleIn(strings, rule) ?? ''),
+                about: together(strings, [
+                  saidOf(strings, subject['name']),
+                  strings('legal.place.takenOn', {'words': named(rule['words'])}),
+                ]),
+                goesOn: true,
+                onTap: intoRule(context, desk, rule['version_id']),
+              ),
+          ],
+        ),
+      // None of this, the drafts and the searches below is among what an engagement opens.
+      if (!desk.fromOutside) FormsOfPlace(desk: desk, place: idOf(place['id']), day: day),
+      if (parts.isNotEmpty)
+        RowPanel(
+          title: strings('legal.place.partsOfIt'),
+          children: [
+            for (final part in parts)
+              EntryRow(
+                name: isolated(nameOf(strings, part) ?? ''),
+                goesOn: true,
+                onTap: () => openPlace(context, desk, part['id']),
+              ),
+          ],
+        ),
+      _authorities(context, strings),
+      Tile(
+        padding: const EdgeInsets.symmetric(vertical: Space.two),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (!desk.fromOutside) ...[
+              PlaceWalks(desk: desk, place: place, walk: walk),
+              DraftsFromTexts(desk: desk, place: idOf(place['id'])),
+              SourcesLookedFor(desk: desk, place: place, kinds: _kinds),
+            ],
+            PublishedRates(desk: desk, place: idOf(place['id'])),
+            for (final (words, module) in [
+              ('legal.place.toSources', LegalModule.sources),
+              if (desk.opens('obligations')) ('legal.place.toCalendar', LegalModule.calendar),
+            ])
+              Padding(
+                padding: EdgeInsets.symmetric(horizontal: Tile.room.left),
+                child: EntryRow(
+                  name: strings(words),
+                  goesOn: true,
+                  onTap: () {
+                    final view = desk.filters.legal;
+                    view.setView(
+                      place: idOf(place['id']),
+                      activity: view.activity,
+                      asOf: view.asOf,
+                    );
+                    openPage<void>(context, module.screen(desk.auth, desk.filters));
+                  },
+                ),
+              ),
+          ],
+        ),
+      ),
+      Tile(
+        title: strings('legal.place.about'),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: Space.three,
+          children: [
+            Pairs([
+              for (final (label, value) in [
+                ('code', place['code']),
+                ('currency', place['currency_code']),
+                ('timezone', place['timezone']),
+                ('yearOpens', _yearOpens(context)),
+                ('notes', place['notes']),
+              ])
+                (
+                  strings('legal.place.$label'),
+                  value == null || '$value'.isEmpty
+                      ? strings('legal.shared.notRecorded')
+                      : isolated('$value'),
+                ),
+              // Whether anything filed here was ever accepted. What was invented says so.
+              if (mapOrNull(law['published']) case final published?)
+                for (final (label, of) in [
+                  ('legal.place.itsForms', 'forms'),
+                  ('legal.place.itsTaxonomies', 'taxonomies'),
+                ])
+                  (strings(label), saidOf(strings, published[of]) ?? ''),
+            ]),
+            if (desk.keepsSources) _keeping(context, strings),
+          ],
+        ),
+      ),
+      ExplainNotes([
+        strings('legal.place.howWord'),
+        strings('legal.place.howInForce'),
+        strings('legal.place.howRead'),
+      ], title: strings('legal.place.howItWorks')),
+    ];
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: Space.two,
       children: [
         if (off.isNotEmpty)
           NoteBox(tone: Urgency.warning, title: strings('legal.place.off.is'), lines: off),
-        if (second != null && Gripping.isFor(context))
-          Gripping(above: lead, below: second)
+        if (Gripping.isFor(context))
+          Gripping(above: lead, below: second, beneath: rest)
         else ...[
           lead(),
           ?second?.call(),
+          ...rest,
         ],
-        AsyncSection<Json>(
-          key: ValueKey(day),
-          rows: 6,
-          panel: true,
-          title: strings('legal.place.rulesInForce'),
-          load: () => desk.rules.inForce(idOf(place['id']), day: day),
-          builder: (context, answer) => _Law(
-            desk: desk,
-            subjects: begun,
-            inForce: mapOf(answer['data']),
-            day: day,
-            above: above,
-          ),
-        ),
-        if (waits.isNotEmpty) ?missing?.call(),
-        if (unread.isNotEmpty)
-          RowPanel(
-            title: strings('legal.place.unreadShares'),
-            about: strings('legal.place.unreadSharesNote'),
-            children: [
-              for (final (subject, rule) in unread)
-                EntryRow(
-                  name: isolated(titleIn(strings, rule) ?? ''),
-                  about: together(strings, [
-                    saidOf(strings, subject['name']),
-                    strings('legal.place.takenOn', {'words': named(rule['words'])}),
-                  ]),
-                  goesOn: true,
-                  onTap: intoRule(context, desk, rule['version_id']),
-                ),
-            ],
-          ),
-        // None of this, the drafts and the searches below is among what an engagement opens.
-        if (!desk.fromOutside) FormsOfPlace(desk: desk, place: idOf(place['id']), day: day),
-        if (parts.isNotEmpty)
-          RowPanel(
-            title: strings('legal.place.partsOfIt'),
-            children: [
-              for (final part in parts)
-                EntryRow(
-                  name: isolated(nameOf(strings, part) ?? ''),
-                  goesOn: true,
-                  onTap: () => openPlace(context, desk, part['id']),
-                ),
-            ],
-          ),
-        _authorities(context, strings),
-        Tile(
-          padding: const EdgeInsets.symmetric(vertical: Space.two),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              if (!desk.fromOutside) ...[
-                PlaceWalks(desk: desk, place: place, walk: walk),
-                DraftsFromTexts(desk: desk, place: idOf(place['id'])),
-                SourcesLookedFor(desk: desk, place: place, kinds: _kinds),
-              ],
-              PublishedRates(desk: desk, place: idOf(place['id'])),
-              for (final (words, module) in [
-                ('legal.place.toSources', LegalModule.sources),
-                if (desk.opens('obligations')) ('legal.place.toCalendar', LegalModule.calendar),
-              ])
-                Padding(
-                  padding: EdgeInsets.symmetric(horizontal: Tile.room.left),
-                  child: EntryRow(
-                    name: strings(words),
-                    goesOn: true,
-                    onTap: () {
-                      final view = desk.filters.legal;
-                      view.setView(
-                        place: idOf(place['id']),
-                        activity: view.activity,
-                        asOf: view.asOf,
-                      );
-                      openPage<void>(context, module.screen(desk.auth, desk.filters));
-                    },
-                  ),
-                ),
-            ],
-          ),
-        ),
-        Tile(
-          title: strings('legal.place.about'),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: Space.three,
-            children: [
-              Pairs([
-                for (final (label, value) in [
-                  ('code', place['code']),
-                  ('currency', place['currency_code']),
-                  ('timezone', place['timezone']),
-                  ('yearOpens', _yearOpens(context)),
-                  ('notes', place['notes']),
-                ])
-                  (
-                    strings('legal.place.$label'),
-                    value == null || '$value'.isEmpty
-                        ? strings('legal.shared.notRecorded')
-                        : isolated('$value'),
-                  ),
-                // Whether anything filed here was ever accepted. What was invented says so.
-                if (mapOrNull(law['published']) case final published?)
-                  for (final (label, of) in [
-                    ('legal.place.itsForms', 'forms'),
-                    ('legal.place.itsTaxonomies', 'taxonomies'),
-                  ])
-                    (strings(label), saidOf(strings, published[of]) ?? ''),
-              ]),
-              if (desk.keepsSources) _keeping(context, strings),
-            ],
-          ),
-        ),
-        ExplainNotes([
-          strings('legal.place.howWord'),
-          strings('legal.place.howInForce'),
-          strings('legal.place.howRead'),
-        ], title: strings('legal.place.howItWorks')),
       ],
     );
   }

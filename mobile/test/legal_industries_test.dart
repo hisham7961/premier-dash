@@ -589,6 +589,24 @@ void main() {
     answers: {'/legal/activity-coverage': _coverage, '/legal/choices/view': legalChoices()},
   );
 
+  testWidgets('before the first country one piece says so and leads to where one is added', (
+    tester,
+  ) async {
+    final page = await openLegalScreen(
+      tester,
+      LegalModule.industries,
+      page: (auth, filters) => IndustryCoverageScreen(auth: auth, filters: filters),
+      answers: {
+        '/legal/activity-coverage': {..._coverage, 'data': <Json>[]},
+        '/legal/choices/view': legalChoices(),
+      },
+    );
+
+    expect(page.times('No country is on record yet.'), 1);
+    expect(page.lines, isNot(contains('0')));
+    expect(find.text('Countries & places'), findsOneWidget);
+  });
+
   testWidgets('a country with nothing researched is listed like the others and says so', (
     tester,
   ) async {

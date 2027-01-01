@@ -40,6 +40,7 @@ class _RequestScreenState extends State<RequestScreen> {
     page: 'enterprise.request',
     auth: widget.auth,
     filters: widget.filters,
+    hasSides: true,
     regions: (context, subject) {
       final repository = TowerRepository(subject.desk);
 
@@ -97,19 +98,15 @@ class _Request extends StatelessWidget {
         waits == null ? _answered(context, grip) : _asks(context, waits!, grip);
     if (!hasWords) return beside(null);
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: Space.two,
-      children: [
-        if (Gripping.isFor(context))
-          Gripping(above: (grip) => _lead(context, one, grip), below: beside)
-        else ...[
-          _lead(context, one, null),
-          beside(null),
-        ],
-        ?_onlyTells(context, one),
-      ],
-    );
+    final tells = [?_onlyTells(context, one)];
+
+    return Gripping.isFor(context)
+        ? Gripping(above: (grip) => _lead(context, one, grip), below: beside, beneath: tells)
+        : Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: Space.two,
+            children: [_lead(context, one, null), beside(null), ...tells],
+          );
   }
 
   static bool _isUsual(Json line) => isLabelled(line, const {'Version'});

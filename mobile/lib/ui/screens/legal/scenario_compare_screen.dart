@@ -108,27 +108,36 @@ class _Beside extends StatelessWidget {
     final days = {for (final one in _scenarios) dayOf(strings, mapOf(one['definition'])['as_of'])};
     final why = _why(strings, answered, lines);
 
-    return Sides([
-      _differ(context, differing, hasOneDay: days.length == 1),
-      Aside(_same(context, same, day: days.length == 1 ? days.single : null)),
-      if (why.isNotEmpty)
-        Aside(
-          Tile(
-            padding: const EdgeInsets.symmetric(vertical: Space.two),
-            child: PartOfPlace(
-              name: strings('legal.scenario.side.why'),
-              child: Padding(
-                padding: EdgeInsets.fromLTRB(Tile.room.left, 0, Tile.room.right, Space.three),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  spacing: Space.three,
-                  children: [for (final one in why) ProseText(one, style: context.type.bodyMedium)],
+    // Line by line across the window: the more scenarios, the more of it they need. What is short follows it.
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: Space.two,
+      children: [
+        _differ(context, differing, hasOneDay: days.length == 1),
+        Sides([
+          _same(context, same, day: days.length == 1 ? days.single : null),
+          if (why.isNotEmpty)
+            Aside(
+              Tile(
+                padding: const EdgeInsets.symmetric(vertical: Space.two),
+                child: PartOfPlace(
+                  name: strings('legal.scenario.side.why'),
+                  child: Padding(
+                    padding: EdgeInsets.fromLTRB(Tile.room.left, 0, Tile.room.right, Space.three),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      spacing: Space.three,
+                      children: [
+                        for (final one in why) ProseText(one, style: context.type.bodyMedium),
+                      ],
+                    ),
+                  ),
                 ),
               ),
             ),
-          ),
-        ),
-    ]);
+        ]),
+      ],
+    );
   }
 
   String _label(Strings strings, Json line) => wordsOf(strings, line, 'label') ?? '';

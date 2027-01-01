@@ -18,6 +18,7 @@ import '../../kit/kit.dart';
 import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
 import 'act_sheet.dart' show formatsOf;
+import 'legal_modules.dart';
 import 'legal_view.dart';
 import 'market_pieces.dart';
 import 'searched_list.dart';
@@ -52,8 +53,13 @@ class IndustryCoverageScreen extends StatelessWidget {
             load: () => IndustriesRepository(auth.api).coverage(1, view),
             rows: 6,
             panel: true,
-            builder: (context, answer) =>
-                _Coverage(answer, activity: filters.legal.activity, view: view, auth: auth),
+            builder: (context, answer) => _Coverage(
+              answer,
+              activity: filters.legal.activity,
+              view: view,
+              auth: auth,
+              filters: filters,
+            ),
           );
         },
       ),
@@ -62,7 +68,13 @@ class IndustryCoverageScreen extends StatelessWidget {
 }
 
 class _Coverage extends StatelessWidget {
-  const _Coverage(this.first, {required this.activity, required this.view, required this.auth});
+  const _Coverage(
+    this.first, {
+    required this.activity,
+    required this.view,
+    required this.auth,
+    required this.filters,
+  });
 
   final Json first;
 
@@ -70,6 +82,7 @@ class _Coverage extends StatelessWidget {
   final String? activity;
   final Map<String, String> view;
   final AuthController auth;
+  final FiltersController filters;
 
   String _said(Strings strings, String key, [Map<String, Object?> args = const {}]) =>
       strings('legal.industries.coverage.$key', args);
@@ -88,6 +101,25 @@ class _Coverage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
+    if (_places.isEmpty) {
+      return Tile(
+        rank: Rank.lead,
+        child: Blank(
+          sign: Signs.map,
+          title: _said(strings, 'none'),
+          body: strings('legal.place.noneBody'),
+          act: auth.opensPage(LegalModule.jurisdictions.page)
+              ? Act(
+                  strings(LegalModule.jurisdictions.label),
+                  kind: ActKind.main,
+                  onPressed: () =>
+                      openAndReturn(context, LegalModule.jurisdictions.screen(auth, filters)),
+                )
+              : null,
+        ),
+      );
+    }
+
     final covered = _places.where(_isCovered).toList();
     final nowhere = [
       if (activity == null && _isWhole && _places.isNotEmpty)
@@ -118,14 +150,14 @@ class _Coverage extends StatelessWidget {
         ],
         Tile(
           title: _said(strings, isSaid ? 'noneApproved' : 'title'),
-          about: _places.isEmpty ? null : _said(strings, 'note'),
+          about: _said(strings, 'note'),
           child: PagedRows(
             key: ValueKey(activity),
             // Those with approved rules stand in the piece that leads, and are not listed again.
             first: {...first, 'data': others},
             page: (page) => IndustriesRepository(auth.api).coverage(page, view),
             notes: (_) => const [],
-            empty: _places.isEmpty ? ProseText(_said(strings, 'none')) : const SizedBox.shrink(),
+            empty: const SizedBox.shrink(),
             row: (place) => _row(place, isSaid: isSaid),
           ),
         ),
