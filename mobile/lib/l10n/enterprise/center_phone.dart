@@ -4,8 +4,7 @@ library;
 const Map<String, String> centerPhoneEn = {
   'enterprise.center.phone.howFarBack': 'What it can tell, and how far back',
   'enterprise.center.phone.stepOf': 'Step {n} of {all}',
-  'enterprise.center.phone.nothingStopped':
-      'Nothing is stopped. Everything reads by its rhythm.',
+  'enterprise.center.phone.nothingStopped': 'Nothing is stopped. Everything reads by its rhythm.',
   'enterprise.center.phone.today': 'Today',
   'enterprise.center.phone.beginAnother': 'Begin another account',
   'enterprise.center.phone.begun': 'Begun, not finished',
