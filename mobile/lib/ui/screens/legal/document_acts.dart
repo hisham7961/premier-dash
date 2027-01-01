@@ -11,12 +11,12 @@ import '../../../l10n/strings.dart';
 import '../../../models/compliance_forms.dart' show figureTyped;
 import '../../../models/json.dart';
 import '../../../models/papers.dart';
+import '../../kit/field.dart' show FindField;
 import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
 import 'act_sheet.dart';
 import 'paper_pieces.dart';
 import 'paper_words.dart';
-import 'searched_list.dart';
 
 /// What a person may write about a paper: its kind, its names, its number, its dates, whose it is.
 List<FormAsk> detailAsks(Strings strings, PaperWords words, Json answers, {bool fromFile = false}) {
@@ -207,10 +207,10 @@ class _PaperChooserState extends State<PaperChooser> {
                 spacing: 12,
                 children: [
                   Text(strings('legal.document.choice.choose'), style: theme.textTheme.titleLarge),
-                  SearchField(
-                    label: strings('legal.document.search'),
-                    hint: strings('legal.document.searchHint'),
-                    value: _q,
+                  FindField(
+                    says: strings('legal.document.search'),
+                    help: strings('legal.document.searchHint'),
+                    afterPause: true,
                     onChanged: (words) => setState(() => _q = words),
                   ),
                 ],

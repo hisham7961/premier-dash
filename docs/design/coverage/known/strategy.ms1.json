@@ -714,6 +714,116 @@
       "page": "^WatchlistsScreen$",
       "what": "^\"(عرض الكل|Show all)\" is \"(عرض كل السجلات|Show all entries)\" now$|^\"(الفترة: خلال 365 يوماً|مسح)\"$",
       "why": "The period is said once, on its pick, whose cross clears it; one press shows every entry."
+    },
+    {
+      "page": "^AssetScreen$",
+      "what": "^\"الأصول الرقمية\" is \"أعمالنا وعلاماتنا الأصول الرقمية\" now$",
+      "why": "The name of the open page in the row of pages is the second word of the pill over the page now: a press on it opens all pages of the center, where Our business and brands has this page with its name."
+    },
+    {
+      "page": "^(BrandScreen|OfferScreen)$",
+      "what": "^\"العلامات والمنتجات\" is \"أعمالنا وعلاماتنا العلامات والمنتجات\" now$",
+      "why": "The name of the open page in the row of pages is the second word of the pill over the page now: a press on it opens all pages of the center, where Our business and brands has this page with its name."
+    },
+    {
+      "page": "^AssetsScreen$",
+      "what": "^\"الأصول الرقمية\" is \"أعمالنا وعلاماتنا الأصول الرقمية\" now$",
+      "why": "The name of the open page in the row of pages is the second word of the pill over the page now: a press on it opens all pages of the center, where Our business and brands has this page with its name."
+    },
+    {
+      "page": "^(AssetsScreen|strategy/know/BrandsScreen)$",
+      "what": "^\"العلامات والمنتجات\" is \"ما يُحتسب\\. [^\"]*تُضاف[^\"]*\" now$",
+      "why": "Brands and products of the row of pages stands in the sheet of all pages of the center, one press on Our business and brands away. What it was held against is the note of the list, which only has the same two words in it."
+    },
+    {
+      "page": "^AssetScreen$",
+      "what": "^POST /strategy/companies/\\d+/assets/decisions\\?companies\\[\\]=\\d+ sends \\{\"because\":\"[^\"]*\",\"ids\":\\[1\\],\"what\":\"archive\"\\} and sent \\{\"because\":\"[^\"]*\",\"ids\":\\[7\\],\"what\":\"archive\"\\}$",
+      "why": "The walk opened asset 1, which leads the list of our places now, and in the release before asset 7. Archive sends the number of the asset that is open, the same word and the reason that was written, to the same address; asset 7 opened by hand has the same button."
+    },
+    {
+      "page": "^BrandScreen$",
+      "what": "^200 \"Lumenara Cleansing Milk ml\"$|^100 \"Lumenara Kids Sun Milk ml\"$|^What the company is to this brand: Exclusive distributor$",
+      "why": "Of Lumenara Skin, which the walk does not open now, for Orvanta leads the list. Lumenara opened by hand: Exclusive distributor is the largest word of the page under What the company is to this brand, and both milks stand under What is sold under it with 200 ml and 100 ml in their names."
+    },
+    {
+      "page": "^OfferScreen$",
+      "what": "^\"Refuse\" \\(button\\)$",
+      "why": "Do we sell this is a question on the lime now and Refuse is its second answer, It is not so, beside It is so. It sends the same refusal of the same offer to the same address."
+    },
+    {
+      "page": "^ResearchRunScreen$",
+      "what": "^عرض أقل$",
+      "after": "^عرض الكل",
+      "why": "All searches and all pages that were read stand in sight, each in its own piece, so there is no longer list to open and to shorten again."
+    },
+    {
+      "page": "^ResearchRunScreen$",
+      "what": "^Changes at competitors$",
+      "why": "A name in the row of pages: it stands in the sheet of all pages of the center under Market intelligence, which the pill over the page opens."
+    },
+    {
+      "page": "^ResearchRunScreen$",
+      "what": "^\"Finds\" is \"Open the finds of this research\" now$",
+      "why": "Finds was a name in the row of pages and stands in the sheet of all pages under Market intelligence. Open the finds of this research was there before as well and is the button on the lime."
+    },
+    {
+      "page": "^RivalAnswerScreen$",
+      "what": "^\"Watch more closely Chosen, step 1 of 3 Because of Marsoona[^\"]*\" is \"Marsoona[^\"]*\" now, without \"watch more closely chosen step of because\"$",
+      "why": "The link to the change is the sentence of the change alone. Watch more closely, Chosen, step 1 of 3 and Because of stand over it in the same piece and are no part of the link."
+    },
+    {
+      "page": "^RivalItemScreen$",
+      "what": "^\"(عرض الكل|Show all) \\(?12\\)?\" \\(button\\)$|^12 \"(عرض الكل|Show all)\" stands under another name: \"(كل قراءة بيومها|Every reading with its day)",
+      "why": "Prices over time is a line with the count 12 at its end; a press opens all twelve readings, each with its day, price, tax, delivery and what it rests on."
+    },
+    {
+      "page": "^RivalItemScreen$",
+      "what": "^\"(عرض أقل|Show fewer)\" \\(button\\)$",
+      "after": "^folded",
+      "why": "The line Prices over time that opened the twelve readings closes them again with the same press."
+    },
+    {
+      "page": "^RivalItemScreen$",
+      "what": "^\\*-1[02]-26 \"من KWD في إلى KWD في الأدنى KWD والأعلى KWD\" is 2026-12 now$",
+      "why": "The months stand under the columns of the drawing as before, October, November and December 26; the month that is chosen is written out beside its price over them."
+    },
+    {
+      "page": "^RivalScreen$",
+      "what": "^50 \"الأسواق المشتركة\" stands under another name: \"راقب سعر Tirazel Night Cream",
+      "after": "^folded",
+      "why": "Shared markets 50 is of Belquora, whom the walk does not open now. Belquora opened by hand: How close they are, What the result is made of, Shared markets 50 with its weight of 25."
+    },
+    {
+      "page": "^WatchlistScreen$",
+      "what": "^2026-12-14 \"آخر محاولة لا يتيح الموقع هذه الصفحة\"$|^2026-12-14 \"شوهد الزيارة القادمة حين يأتي دوره\"$|^2026-11-28 \"سعر تغيّر\"$|^2026-12-08 \"آخر محاولة النسخة المحفوظة هنا حديثة بما يكفي\"$",
+      "why": "The last try, the day a price changed and the day it was seen stand in the row of each thing that is followed, with their hour. A day of the last weeks goes without its year in a row."
+    },
+    {
+      "page": "^WatchlistScreen$",
+      "what": "^\"Halvenda Stores, everything new on the first page and in the list of their shops لم يُشاهد[^\"]*\" is \"Halvenda Stores, everything new on the first page and in the list of their shops لم يُشاهد[^\"]*\" now, without \"ي\"$",
+      "why": "The same row with the same words. Its days go without their year, so the walk, which cuts a long name, cuts it one letter elsewhere."
+    },
+    {
+      "page": "^strategy/know/BrandsScreen$",
+      "what": "^\"مسح\" \\(button\\)$",
+      "why": "What the list opens with, in use and waiting, stands on its own pick over the list, and the cross on that pick takes it away as Clear did; the cross is called Show everything."
+    },
+    {
+      "page": "^strategy/know/BrandsScreen$",
+      "what": "^\"(صندوق الشهر|واقي الشمس لومينارا|شامبو الأرغان من نديمار|كولاجين بحري من أورفانتا|كريم الليل من صحبارا|سيروم فيتامين سي من صحبارا)[^\"]* مؤكد [^\"]*\" is \"[^\"]*\" now, without \"مؤكد( منتج)?\"$",
+      "after": "^المنتجات والخدمات",
+      "why": "That a product is confirmed and that it is a product is the usual case and has no word; one that waits, was refused or was put away says so, and a service or a subscription plan names its kind. Brand, group, size, item code and barcode stand in the row as before."
+    },
+    {
+      "page": "^strategy/know/VersionScreen$",
+      "what": "^Consumers$",
+      "after": "^folded$",
+      "why": "The kind of customer is the name of its row under Customers, with what is said of it in the same row: Consumers, Families who buy for a month at a time."
+    },
+    {
+      "page": "^strategy/know/VersionScreen$",
+      "what": "^\"Goals 3 statements\\.\" \\(button\\)$|^\"(Identity|Activities|Brands|Products and services|Markets|Customers|Sales channels|Positioning|Limits|Exclusions|Digital assets|Other names|How the company works) \\d statements?\\.\" is \"",
+      "why": "Each part is a line under What is written in it with its name and the number of its statements at the end, and opens to them as before. What is counted is said once over them, in the drawing of the parts."
     }
   ]
 }

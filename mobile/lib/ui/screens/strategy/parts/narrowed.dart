@@ -18,7 +18,6 @@ class NarrowedAnswer extends StatefulWidget {
     super.key,
     required this.ask,
     required this.builder,
-    this.search,
     this.filters = const [],
     this.start = const {},
     this.holdsNothing,
@@ -35,8 +34,6 @@ class NarrowedAnswer extends StatefulWidget {
   )
   builder;
 
-  /// What the box for words is called. Null where it cannot be searched.
-  final String? search;
   final List<FormAsk> filters;
 
   /// What a link narrowed it to. What is no filter of the list above is kept as it is.
@@ -99,13 +96,6 @@ class _NarrowedAnswerState extends State<NarrowedAnswer> {
     crossAxisAlignment: CrossAxisAlignment.stretch,
     spacing: 10,
     children: [
-      if (widget.search case final label?)
-        SearchField(
-          label: label,
-          hint: '',
-          value: _filters['q'] ?? '',
-          onChanged: (words) => _set({..._filters, 'q': words}),
-        ),
       if (widget.filters.isNotEmpty && !_isNothing)
         NarrowedBy(
           said: {
