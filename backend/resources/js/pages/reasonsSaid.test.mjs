@@ -9,8 +9,8 @@ import { money, unavailable } from '../testing/legal.mjs';
 
 const NOT_MINE = { otherwise: { data: [], meta: {} } };
 const because = (what) => unavailable('data_not_available', `Nobody kept ${what}.`, `لم يُحفظ ${what}.`);
-const textOf = async (path, answers, locale = 'en') => {
-    const page = await openPage(path, { answers, locale, ...NOT_MINE });
+const textOf = async (path, answers, locale = 'en', rest = {}) => {
+    const page = await openPage(path, { answers, locale, ...NOT_MINE, ...rest });
     const text = page.text().replace(/[\u2066-\u2069]/g, '');
     page.close();
 
@@ -127,4 +127,23 @@ test('the dashboard says why there is nothing to hold what was sold against', as
     assert.equal(times(await textOf('/', against(because('the orders'))), 'Nobody kept the time before.'), 1);
     // Where neither is known for one reason it stands in the place of the figure, and not a second time under it.
     assert.equal(times(await textOf('/', against(because('the time before'))), 'Nobody kept the time before.'), 1);
+});
+
+test('a product says why it is not known how much of it moved, where no day sold is drawn to say it under', async () => {
+    const says = (id, type) => ({ id, label: id, label_ar: id, value_type: type, unit: null });
+    const text = await textOf('/products/1', {
+        '/products/1': {
+            data: {
+                id: 1, name: 'Invented scale', sku: 'X-1', type: 'consu', unit: 'Units', list_price: '1.000', currency: 'KWD', currency_decimals: 3, active: true, source: { companies: [] }, selling_companies: [],
+                performance: {
+                    state: 'ok', reason: null, metrics: ['revenue'], definitions: [says('revenue', 'money'), says('qty_delivered', 'quantity'), says('order_count', 'count')],
+                    period: { revenue: because('the sales'), qty_delivered: because('the deliveries'), order_count: because('the sales') }, previous: {}, change: {},
+                    comparison: { mode: 'previous_period', mode_label: { en: 'Previous period', ar: 'الفترة السابقة' }, range: null, comparable_length: true }, trend: { grain: 'day', metrics: ['revenue'], points: [] },
+                },
+            },
+            meta: finance().meta,
+        },
+    }, 'en', { permissions: ['dashboard.view', 'products.view', 'sales.view', 'inventory.view'] });
+
+    for (const what of ['the sales', 'the deliveries']) assert.equal(times(text, `Nobody kept ${what}.`), 1, `${what}: ${text}`);
 });
