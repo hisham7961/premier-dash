@@ -89,12 +89,18 @@ List<Json> subjectsIn(Json comparison) => [
       if (subject['group'] == group) subject,
 ];
 
-/// What a place comes to on a subject in a word, or why nothing is said there.
-String answerIn(Strings strings, Json cell) => isAnswered(cell) && answerFor(cell) != null
-    ? strings(
-        'legal.expansion.answer.${cell['dimension']}.${mapOf(cell['for_this_study'])['outcome']}',
-      )
-    : nothingIn(strings, cell);
+/// What a place comes to on a subject in a word, or why nothing is said there. Where the rules answer for each form of
+/// company and nobody for the place, it is that.
+String answerIn(Strings strings, Json cell) => switch (cell) {
+  _ when !isAnswered(cell) => nothingIn(strings, cell),
+  _ when answerFor(cell) != null => strings(
+    'legal.expansion.answer.${cell['dimension']}.${mapOf(cell['for_this_study'])['outcome']}',
+  ),
+  _ when formsIn(cell).isNotEmpty || contestedForms(strings, cell) != null => strings(
+    'legal.expansion.byForm',
+  ),
+  _ => nothingIn(strings, cell),
+};
 
 /// The names of the subjects none of [places] has an answer to, those the rules would state apart
 /// from those somebody would have to look up.

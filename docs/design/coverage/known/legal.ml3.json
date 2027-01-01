@@ -138,6 +138,31 @@
       "page": "MonthScreen",
       "what": "^(What the papers show|ما تبيّنه المستندات|Noted as missing|ما سُجّل أنه ناقص)$",
       "why": "The three headings are two now: What this month lacks and What is there; each row says what it is"
+    },
+    {
+      "page": "^CompanyLifeScreen$",
+      "what": "^\"لم تنتهِ في الواقع\"",
+      "why": "A step that is finished is corrected from its row; that it did not end after all is the last of the answers in the same sheet, under the one that holds now."
+    },
+    {
+      "page": "^EntityAccessScreen$",
+      "what": "^كل من يصل إلى سجلات هذا الكيان القانوني، وكيف يصل إليها\\.$",
+      "why": "What the page is for stands under the row of the company that opens it, and the page itself opens on how many reach its records and by which way."
+    },
+    {
+      "page": "^RelatedPartyScreen$",
+      "what": "^قيود (لا تتطابق|هذا الطرف)$|^0 \"Cedarline (Medical Supplies Trading|Holding) Company ",
+      "why": "Where neither side recorded anything with the other, the page leads with that sentence and not with a nought under a name of entries; with one entry there the count and its name lead as before."
+    },
+    {
+      "page": "^legal/OnboardingScreen$",
+      "what": "^\"بدأ إدخالها ولم يكتمل ",
+      "why": "A company left half entered is a lime piece with its parts as marks, and it is gone on with by the button Continue in it and no longer by pressing the whole row."
+    },
+    {
+      "page": "^CompanyPartScreen$",
+      "what": "^هوية الشركة$",
+      "why": "The press on the company opens the part that lacks the first thing, named in the head of its page; the part that says who the company is has the same words in its own head."
     }
   ]
 }

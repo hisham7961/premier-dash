@@ -266,24 +266,24 @@ Counts of everything are in `web.md`.
 | rs··j | `phone:AskSheet` | sheet | screens/legal/choosing.dart, not reached: its screen was not opened |  |
 | rs··j | `phone:ReadySheet` | sheet | screens/legal/choosing.dart, not reached: its screen was not opened | empty |
 | rs··j | `phone:_ChooseSheet` | sheet | screens/legal/choosing.dart, not reached: its screen was not opened | empty, waiting |
-| r···· | `phone:CompaniesScreen` | screen | screens/legal/companies_screen.dart | empty |
-| r···· | `phone:BookScreen` | screen | screens/legal/company_books.dart, not reached: no address and no press led to it | empty, refused |
-| r···· | `phone:CompanyDayScreen` | screen | screens/legal/company_day_screen.dart | empty |
+| r···j | `phone:CompaniesScreen` | screen | screens/legal/companies_screen.dart | empty |
+| r···j | `phone:BookScreen` | screen | screens/legal/company_books.dart, not reached: no address and no press led to it | empty, refused |
+| r···j | `phone:CompanyDayScreen` | screen | screens/legal/company_day_screen.dart | empty |
 | | `phonesheet:legal.onADay.link` | picker | in it | |
 | | `phonetabs:CompanyDayScreen.build` | tabs | in it | |
 | ····· | `phone:BoxSheet` | sheet | screens/legal/company_forms.dart, not reached: its screen was not opened | empty, sending, refused |
 | ····· | `phone:_ChoiceSheet` | sheet | screens/legal/company_forms.dart, not reached: its screen was not opened | empty, sending, refused |
 | r···j | `phone:CompanyLawSearchScreen` | screen | screens/legal/company_law_search_screen.dart | empty |
-| r···· | `phone:CompanyLifeScreen` | screen | screens/legal/company_life_screen.dart | empty, refused, waiting |
+| r···j | `phone:CompanyLifeScreen` | screen | screens/legal/company_life_screen.dart | empty, refused, waiting |
 | | `phonesheet:Timeline.Happening` | sheet | in it | |
 | | `phonetabs:ChangesPanel.build` | filter | in it | |
 | | `phonepart:ChangesPanel`, `phonepart:CasePanel` | part | in it | |
-| r···· | `phone:MonthScreen` | screen | screens/legal/company_months.dart, not reached: no address and no press led to it | empty |
-| rs··· | `phone:EntrySheet` | sheet | screens/legal/company_months.dart, not reached: its screen was not opened | empty |
-| r···· | `phone:CompanyPartScreen` | screen | screens/legal/company_part_screen.dart | empty, waiting |
+| r···j | `phone:MonthScreen` | screen | screens/legal/company_months.dart, not reached: no address and no press led to it | empty |
+| rs··j | `phone:EntrySheet` | sheet | screens/legal/company_months.dart, not reached: its screen was not opened | empty |
+| r···j | `phone:CompanyPartScreen` | screen | screens/legal/company_part_screen.dart | empty, waiting |
 | | `phonesheet:legal.bank.papers`, `phonesheet:legal.bank.answer` | sheet | in it | |
 | | `phonepart:BankRequests`, `phonepart:BooksFootprint`*, `phonepart:PartLacks`*, `phonepart:DividendsPanel`*, `phonepart:FormOfCompany`* | part | in it | |
-| r···· | `phone:CompanyPage` | screen | screens/legal/company_pieces.dart | empty |
+| r···j | `phone:CompanyPage` | screen | screens/legal/company_pieces.dart | empty |
 | | `phonetabs:CompanyPage.build` | tabs | in it | |
 | r···j | `phone:ComplianceAreaScreen` | screen | screens/legal/compliance_area_screen.dart | empty, waiting |
 | | `phonesheet:filters.apply@compliance_register` | sheet | in it | |
@@ -337,10 +337,10 @@ Counts of everything are in `web.md`.
 | r···j | `phone:DutyScreen` | screen | screens/legal/duty_screen.dart | empty, sending, refused |
 | r···j | `phone:EngagementScreen` | screen | screens/legal/engagement_screen.dart | empty |
 | | `phonepart:AssignedPart` | part | in it | |
-| r···· | `phone:EntitiesComparedScreen` | screen | screens/legal/entities_compared_screen.dart | empty, sending, refused |
+| r···j | `phone:EntitiesComparedScreen` | screen | screens/legal/entities_compared_screen.dart | empty, sending, refused |
 | r···j | `phone:EntitiesScreen` | screen | screens/legal/entities_screen.dart | empty |
 | | `phonepart:CompanyOverview`* | part | in it | |
-| r···· | `phone:EntityAccessScreen` | screen | screens/legal/entity_access_screen.dart | empty |
+| r···j | `phone:EntityAccessScreen` | screen | screens/legal/entity_access_screen.dart | empty |
 | | `phonesheet:title@adviser_acts`*, `phonesheet:title@adviser_acts~2`* | sheet | in it | |
 | | `phonepart:SignInField`* | part | in it | |
 | r···j | `phone:EntityFileScreen` | screen | screens/legal/entity_file_screen.dart | empty, sending, refused |
@@ -411,7 +411,7 @@ Counts of everything are in `web.md`.
 | | `phonepart:RunCourse`* | part | in it | |
 | r···j | `phone:legal/OfficerScreen` | screen | screens/legal/officer_screen.dart | refused, waiting |
 | | `phonepart:OfficerHours`*, `phonepart:OperationLine`*, `phonepart:SuggestionsInTurn`*, `phonepart:SuggestionLists`* | part | in it | |
-| r···· | `phone:legal/OnboardingScreen` | screen | screens/legal/onboarding_screen.dart | empty, sending, refused |
+| r···j | `phone:legal/OnboardingScreen` | screen | screens/legal/onboarding_screen.dart | empty, sending, refused |
 | r···j | `phone:OnboardingStepsScreen` | screen | screens/legal/onboarding_steps_screen.dart | empty |
 | | `phonetabs:OnboardingStepsScreen.Scaffold` | tabs | in it | |
 | r···j | `phone:OtherTaxesScreen` | screen | screens/legal/other_taxes_screen.dart | empty, refused, waiting |
@@ -450,7 +450,7 @@ Counts of everything are in `web.md`.
 | | `phonesheet:legal.redaction.choose`* | sheet | in it | |
 | | `phonepart:PaperLeaf`* | part | in it | |
 | r···j | `phone:RelatedPartiesScreen` | screen | screens/legal/related_parties_screen.dart | empty, refused, waiting |
-| r···· | `phone:RelatedPartyScreen` | screen | screens/legal/related_party_screen.dart | empty, refused |
+| r···j | `phone:RelatedPartyScreen` | screen | screens/legal/related_party_screen.dart | empty, refused |
 | rs··j | `phone:EstimateSheet` | sheet | screens/legal/risk_acts.dart, not reached: its screen was not opened | empty, sending, refused, waiting |
 | rs··j | `phone:RuleSheet` | sheet | screens/legal/risk_rule.dart, not reached: its screen was not opened | empty, sending, refused |
 | r···j | `phone:RiskScreen` | screen | screens/legal/risk_screen.dart | empty |
