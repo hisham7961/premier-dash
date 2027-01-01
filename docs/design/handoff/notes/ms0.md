@@ -367,3 +367,9 @@
 - Sixteen pages and `WayThreads`, `CashDip`, `FormerAnswers` were laid beside the release before (390 in both languages and grounds, 360 with large letters, 1024) and every reason written since 31 December, 21:05 was held against its page. One covered a loss: a critical message under "What was sent to me" no longer said in its row whether nobody had answered yet. It says so again under its name (`_sentRow`), a test holds it, and the two reasons tell what stands now.
 - BriefingScreen: the list under the lime is called "What waits after it", as on the tower.
 - `FormerAnswers` has no record in `pd_ms0`: `former_answers` of a market entry was filled by hand to look at it and emptied again.
+
+**The closing of 1 January (proof 53063157211, every window)**
+- All 48 lines are settled. One was a real loss: on OfficerScreen the third office of the officer had no link, because `who-works-on` answers an office of a company outside the chosen ones without its name (`name: ''`). `BehindIt` (`workforce/parts/behind_it.dart`, shared by all centres) takes the name from the offices the reader knows, else says "An office", and the link stands.
+- DecisionScreen in large letters and on the tablet was not walked by that proof: what lies fetched there is of 31 December, 20:40, before the sentence under The options came back. It stands in all three (drawn at 390, 360 with 1.5, 834); the last proof has both windows.
+- A reason for words names both languages; the days, figures and names of the English walk have the reason of their Arabic twin.
+- The part `LookFirst` of the decision center is called `strategy/board/LookFirst` in the register since the reputation has one of that name; its words went with it. `FoundMonths` and `strategy/presence/LookFirst` are parts of ReputationScreen: their words are of `ms2`, though `mine.mjs ms0` names them.

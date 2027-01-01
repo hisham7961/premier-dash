@@ -88,7 +88,42 @@ class AmountPartsScreen extends StatelessWidget {
     );
   }
 
-  /// The amount, its whole length in one bar: under it each part takes its piece of the same length.
+  /// What each part comes to, where they can be laid end to end: every one has a figure in the money of the whole, and
+  /// none runs past it. Empty where they cannot.
+  static List<double> _laid(Json made, Metric whole) {
+    final amounts = [for (final part in rowsOf(made['parts'])) Metric.from(part['amount'])];
+    final sizes = amounts.map(_sized).toList();
+    final fits =
+        sizes.length > 1 &&
+        sizes.every((size) => size > 0) &&
+        amounts.every((amount) => amount.currency == whole.currency) &&
+        sizes.fold(0.0, (a, b) => a + b) <= _sized(whole) * 1.0001;
+
+    return fits ? sizes : const [];
+  }
+
+  /// The amount as one length, cut where one part ends and the next begins. Under it each part has its place in the same
+  /// length. What the parts leave open, because not all of them are listed, stays empty.
+  Widget _length(BuildContext context, Json made, Metric whole) {
+    final sizes = _laid(made, whole);
+    if (sizes.isEmpty) return _step(context, whole, of: _sized(whole), high: 28);
+    final left = _sized(whole) - sizes.fold(0.0, (a, b) => a + b);
+    int share(double size) => (size / _sized(whole) * 1000).ceil();
+
+    return Row(
+      spacing: 3,
+      children: [
+        for (final (index, part) in rowsOf(made['parts']).indexed)
+          Expanded(
+            flex: share(sizes[index]),
+            child: _step(context, Metric.from(part['amount']), of: sizes[index], high: 28),
+          ),
+        if (left > _sized(whole) * 0.001) Spacer(flex: share(left)),
+      ],
+    );
+  }
+
+  /// The amount and what it is made of in one look.
   Widget _whole(BuildContext context, Json made, Metric whole, Cuts? grip) {
     final strings = Strings.of(context);
     final all = _open(context, made['link']);
@@ -104,7 +139,7 @@ class AmountPartsScreen extends StatelessWidget {
           spacing: Space.three,
           children: [
             Figure(whole, size: whole.isRange ? FigureSize.high : FigureSize.lead),
-            if (_sized(whole) > 0) _step(context, whole, of: _sized(whole), high: 28),
+            if (_sized(whole) > 0) _length(context, made, whole),
             SmallWords([
               isolated(nameOf(strings, company) ?? ''),
               saidOf(strings, made['note']),
@@ -123,13 +158,7 @@ class AmountPartsScreen extends StatelessWidget {
     final strings = Strings.of(context);
     final parts = rowsOf(made['parts']);
     final more = (made['more'] as num?)?.toInt() ?? 0;
-    final sizes = [for (final part in parts) _sized(Metric.from(part['amount']))];
-    // Steps only where every part has a figure in one money, and none runs past the whole.
-    final isStairs =
-        parts.length > 1 &&
-        sizes.every((size) => size > 0) &&
-        parts.every((part) => Metric.from(part['amount']).currency == whole.currency) &&
-        sizes.fold(0.0, (a, b) => a + b) <= _sized(whole) * 1.0001;
+    final sizes = _laid(made, whole);
 
     return Tile(
       grip: grip,
@@ -143,7 +172,7 @@ class AmountPartsScreen extends StatelessWidget {
               _part(
                 context,
                 part,
-                step: isStairs
+                step: sizes.isNotEmpty
                     ? _step(
                         context,
                         Metric.from(part['amount']),
@@ -227,15 +256,36 @@ class AmountPartsScreen extends StatelessWidget {
       null => Text(words, style: context.type.bodyMedium),
     };
 
+    final named = SmallWords([strings('legal.tower.madeOf.$label')]);
+    final what = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        if (withheld != null) SmallWords([withheld]),
+        if (counted && count > 0)
+          line(strings.plural('legal.tower.madeOf.lineCount', count), block['link']),
+        for (final row in rows)
+          line(isolated(titleOf(strings, row) ?? strings('legal.calendar.withheld')), row['to']),
+        if (!counted && count > rows.length)
+          SmallWords([strings.plural('legal.tower.madeOf.unnamed', count - rows.length)]),
+      ],
+    );
+
     return [
-      SmallWords([strings('legal.tower.madeOf.$label'), ?withheld]),
-      if (counted && count > 0)
-        line(strings.plural('legal.tower.madeOf.lineCount', count), block['link']),
-      for (final row in rows)
-        line(isolated(titleOf(strings, row) ?? strings('legal.calendar.withheld')), row['to']),
-      if (!counted && count > rows.length)
-        SmallWords([strings.plural('legal.tower.madeOf.unnamed', count - rows.length)]),
-      const SizedBox(height: Space.two),
+      Padding(
+        padding: const EdgeInsets.only(bottom: Space.two),
+        // What it is stands at the edge and the records beside it; with large letters over them.
+        child: MediaQuery.textScalerOf(context).scale(1) > 1.3
+            ? Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [named, what])
+            : Row(
+                crossAxisAlignment: CrossAxisAlignment.baseline,
+                textBaseline: TextBaseline.alphabetic,
+                spacing: Space.three,
+                children: [
+                  Expanded(flex: 2, child: named),
+                  Expanded(flex: 5, child: what),
+                ],
+              ),
+      ),
     ];
   }
 }

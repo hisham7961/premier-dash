@@ -73,11 +73,15 @@ NewsMark turnMark(Strings strings, Object? word) =>
     NewsMark(told(strings, word), news: _news[codeOf(word)] ?? News.calm);
 
 /// A fact of an event in words, without an amount's money.
-String factSaid(BuildContext context, Json fact) {
+String factSaid(BuildContext context, Json fact, {bool isInRow = false}) {
   final formats = formatsOf(context);
 
   return switch (fact['kind']) {
     _ when fact['words'] != null => told(Strings.of(context), fact['words']),
+    'day' when isInRow => isolated(formats.dayInList('${fact['value']}').replaceAll(' ', '\u00A0')),
+    'moment' when isInRow => isolated(
+      formats.momentInList('${fact['value']}').replaceFirst(' ', '\u00A0'),
+    ),
     'day' => isolated(formats.date('${fact['value']}')),
     'moment' => isolated(formats.dateTime('${fact['value']}')),
     'amount' when fact['currency'] != null => isolated(

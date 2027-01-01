@@ -32,7 +32,11 @@ class StreamsOf extends StatelessWidget {
     this.isOfOne = false,
     this.now,
     this.grip,
+    this.saidAbove,
   });
+
+  /// Why it is as it is, where the page has said it in the same window and it is the only source there.
+  final String? saidAbove;
 
   /// What the server told of its kinds, where the page has read it and says over them until when all of it is complete and
   /// why it is not read. The kinds then stand in the piece of the page, with no ground of their own.
@@ -119,7 +123,7 @@ class StreamsOf extends StatelessWidget {
       if (stands != null && !isOnTheWay) '${t('whyNot')}: ${told(strings, stands)}',
       ?shared.upTo,
       if (shared.rhythm != null) t('allRead', {'every': shared.rhythm}),
-      ?shared.why,
+      if (shared.why != saidAbove) ?shared.why,
     ];
 
     if (this.now != null) {
@@ -488,14 +492,15 @@ class RunsOf extends StatelessWidget {
       none: (_, {required isNarrowed}) => t(isNarrowed ? 'noneFits' : 'none'),
       leads: whose == null && !isPart
           ? null
-          : (context, rows, its) => Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              spacing: Space.two,
-              children: [
-                if (rows.isNotEmpty && whose != null) _LastReadings(rows, whose: whose!),
-                RowPanel(children: [_line(its.line), for (final run in rows) _run(context, run)]),
-              ],
-            ),
+          : (context, rows, its) {
+              final list = RowPanel(
+                children: [_line(its.line), for (final run in rows) _run(context, run)],
+              );
+
+              return rows.isEmpty || whose == null
+                  ? list
+                  : Sides.led([_LastReadings(rows, whose: whose!), list]);
+            },
       row: (run) => _run(context, run),
     );
   }
@@ -506,6 +511,27 @@ class RunsOf extends StatelessWidget {
     String t(String key, [Map<String, Object?>? args]) => centerSay(strings, 'runs.$key', args);
     final came = mapOf(run['rows']);
     int n(String key) => idOf(came[key]);
+    final how = formats.facts([
+      told(strings, run['mode']),
+      if (run['from'] != null) isolated(formats.dayInList('${run['from']}')),
+      if (run['to'] != null) isolated(formats.dayInList('${run['to']}')),
+    ]);
+    // What came of it stands behind how it was read, and both are one line.
+    final what = codeOf(run['state']) == 'queued'
+        ? null
+        : formats.facts([
+            n('seen') == 0
+                ? amidLine(t('nothingNew'))
+                : amidLine(
+                    t('rows', {
+                      'seen': formats.count(n('seen')),
+                      'fresh': formats.count(n('fresh')),
+                      'changed': formats.count(n('changed')),
+                    }),
+                  ),
+            if (n('refused') > 0) strings.plural('enterprise.center.runs.refused', n('refused')),
+            if (n('gone') > 0) strings.plural('enterprise.center.runs.gone', n('gone')),
+          ]);
     final acts = [
       if (listOf(run['may']).contains('stop'))
         sureAct(
@@ -520,31 +546,20 @@ class RunsOf extends StatelessWidget {
         sureAct(t('goOn'), about: run['id'], send: () => of.goOnRun(run), done: t('wentOn')),
     ];
 
+    final when = isolated(
+      formats.momentInList('${run['ended_at'] ?? run['began_at'] ?? run['asked_at']}'),
+    );
+    // In large letters a moment beside the words leaves them half a line: it heads them instead, in every row alike.
+    final isLarge = MediaQuery.textScalerOf(context).scale(1) > 1.2;
+
     return EntryRow(
       name: told(strings, run['dataset']),
       // One that came to its end is the usual one, and what came of it says so.
       state: codeOf(run['state']) == 'whole' ? null : runMark(strings, run['state']),
-      figureText: isolated(
-        formats.momentInList('${run['ended_at'] ?? run['began_at'] ?? run['asked_at']}'),
-      ),
+      figureText: isLarge ? null : when,
       about: [
-        formats.facts([
-          told(strings, run['mode']),
-          if (run['from'] != null) isolated(formats.dayInList('${run['from']}')),
-          if (run['to'] != null) isolated(formats.dayInList('${run['to']}')),
-        ]),
-        if (codeOf(run['state']) != 'queued')
-          formats.facts([
-            n('seen') == 0
-                ? t('nothingNew')
-                : t('rows', {
-                    'seen': formats.count(n('seen')),
-                    'fresh': formats.count(n('fresh')),
-                    'changed': formats.count(n('changed')),
-                  }),
-            if (n('refused') > 0) strings.plural('enterprise.center.runs.refused', n('refused')),
-            if (n('gone') > 0) strings.plural('enterprise.center.runs.gone', n('gone')),
-          ]),
+        if (isLarge) when,
+        what == null ? how : '$how: $what',
         if (run['why'] != null) told(strings, run['why']),
       ].join('\n'),
       beneath: acts.isEmpty ? null : Ways(acts),

@@ -274,6 +274,8 @@ class SiteKnown extends StatelessWidget {
 
     return RowPanel(
       title: presenceSays(context, 'phone.known'),
+      // What we do there and what we never do is said of every site, for whoever asks how the figures came about.
+      foot: Text(t('subtitle'), style: context.type.bodySmall),
       children: [
         for (final MapEntry(key: why, value: moments) in failed.entries)
           EntryRow(
@@ -618,7 +620,7 @@ class SiteBeside extends StatelessWidget {
     return PartsBelow(spacing: Space.two, [
       RowPanel(
         title: t('beside'),
-        about: said ?? t('besideSubtitle'),
+        about: [?said, t('besideSubtitle')].join('\n'),
         foot: open.isEmpty
             ? null
             : Text(

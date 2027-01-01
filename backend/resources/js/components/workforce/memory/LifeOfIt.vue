@@ -6,7 +6,7 @@
 import { computed } from 'vue';
 import OpenableName from '../../OpenableName.vue';
 import Stretch from '../../marks/Stretch.vue';
-import { formatDate, formatDateTime, formatNumber } from '../../../lib/format.js';
+import { dayOn, formatDate, formatDateTime, formatNumber } from '../../../lib/format.js';
 import { isolateFigures } from '../../figureText.js';
 import { useI18n } from '../../../i18n/index.js';
 
@@ -43,7 +43,7 @@ const lanes = computed(() => lives.value.map((life) => ({
     held: { insetInlineStart: `${place(life.from)}%`, inlineSize: `${Math.max(1.5, place(life.to) - place(life.from))}%` },
     ahead: life.until && { insetInlineStart: `${place(today)}%`, inlineSize: `${place(life.until) - place(today)}%` },
 })));
-const told = computed(() => [...Map.groupBy(props.item.use?.last ?? [], (one) => one.at.slice(0, 10))].map(([on, some]) => ({ on, n: some.length, at: place(at(some[0].at)) })));
+const told = computed(() => [...Map.groupBy(props.item.use?.last ?? [], (one) => dayOn(one.at))].map(([on, some]) => ({ on, n: some.length, at: place(at(some[0].at)) })));
 const now = computed(() => place(today));
 const its = computed(() => lives.value.find(({ isThis }) => isThis));
 /** Where its band ends, and what that day is called. */

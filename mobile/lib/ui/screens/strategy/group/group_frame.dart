@@ -230,7 +230,8 @@ class InViewLine extends StatelessWidget {
           ),
         if (how.isNotEmpty)
           Caution(title: told(context, 'phone.method'), points: how, news: News.calm),
-      ]);
+        // Where one alone is left of those that were chosen, why stands there at once.
+      ], inFull: desk.companies.length < 2);
     },
   );
 }

@@ -25,7 +25,7 @@ import UiField from '../../components/UiField.vue';
 import UiInput from '../../components/UiInput.vue';
 import UiTextArea from '../../components/UiTextArea.vue';
 import { asWritten, inLocale } from '../../lib/bilingual.js';
-import { formatDate, formatDateTime, formatList } from '../../lib/format.js';
+import { dayOn, formatDate, formatDateTime, formatList } from '../../lib/format.js';
 import { isolateFigures } from '../../components/figureText.js';
 import { legal as api } from '../../api/endpoints.js';
 import { counted, today } from '../../lib/legalRisk.js';
@@ -62,7 +62,7 @@ const over = computed(() => access.value.grants.filter((grant) => !grant.stands 
 const purposeOf = (row) => row.purpose ?? t('legal.access.notRecorded');
 const untilOf = (row) => (row.expires_at ? formatDate(row.expires_at, locale.value) : t('legal.access.noEnd'));
 /** Whoever has a last day, the nearest first, and how far off it is. */
-const leaving = computed(() => standing.value.filter(({ expires_at: on }) => on).map((row) => ({ key: String(row.id), name: nameOf(row.person), days: daysTo(row.expires_at.slice(0, 10), today()) })).sort((a, b) => a.days - b.days));
+const leaving = computed(() => standing.value.filter(({ expires_at: on }) => on).map((row) => ({ key: String(row.id), name: nameOf(row.person), days: daysTo(dayOn(row.expires_at), today()) })).sort((a, b) => a.days - b.days));
 const write = (days) => (days === 0 ? t('legal.record.endsToday') : tn(days > 0 ? 'legal.frame.dueIn' : 'legal.frame.dueAgo', Math.abs(days)));
 const ofKinds = computed(() => [...new Set(standing.value.map(({ kind }) => kind))].map((key) => ({ key, label: kindName(key), metric: counted(standing.value.filter(({ kind }) => kind === key).length) })));
 /**
