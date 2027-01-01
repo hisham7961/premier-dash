@@ -108,7 +108,7 @@ List<AmountBar> barsOf(Reading reading) {
 }
 
 /// Duties by what they are read under, each with how it would fall: `yes`, `unknown`, `no`.
-typedef DutyRow = ({String name, Map<String, int> falls});
+typedef DutyRow = ({String name, Map<String, int> falls, bool isSame});
 
 const _sides = {'only_first': 0, 'only_second': 1};
 
@@ -136,6 +136,7 @@ List<DutyRow> dutiesDrawn(Reading reading) {
               ),
             },
             falls: {effect == 'not_settled' ? 'unknown' : 'yes': count},
+            isSame: effect == 'both',
           ),
     ];
   }
@@ -159,6 +160,7 @@ List<DutyRow> dutiesDrawn(Reading reading) {
       (
         name: byPlace ? reading.placeOf(key) : labelOf(strings, subjects['$key'], '${key ?? ''}'),
         falls: falls,
+        isSame: false,
       ),
   ]..sort((a, b) => all(b.falls) - all(a.falls));
 }
@@ -184,6 +186,16 @@ class ScenarioLead extends StatelessWidget {
     final bars = barsOf(reading);
     final duties = bars.isEmpty ? dutiesDrawn(reading) : const <DutyRow>[];
     final reason = figure == null ? null : whyNot(strings, lead['figure']);
+    final also = [
+      for (final one in rowsOf(lead['also'])) ?inLanguage(strings, one['en'], one['ar']),
+    ];
+    // For a branch beside a company the server counts each line of the drawing in a sentence of its own: it stands over
+    // its dots, and not a second time above them.
+    final isNamed =
+        bars.isEmpty &&
+        answer['scenario_type'] == 'new_branch' &&
+        also.isNotEmpty &&
+        also.length == duties.where((row) => !row.isSame).length;
     final hasReliefs = listOf(mapOf(answer['optimization'])['options']).isNotEmpty;
 
     return Tile(
@@ -211,13 +223,12 @@ class ScenarioLead extends StatelessWidget {
                   final why? => ProseText(why, style: context.type.bodyMedium),
                   null => null,
                 },
-                for (final one in rowsOf(lead['also']))
-                  if (inLanguage(strings, one['en'], one['ar']) case final words?)
-                    ProseText(words, style: context.type.bodyMedium),
+                if (!isNamed)
+                  for (final words in also) ProseText(words, style: context.type.bodyMedium),
               ],
             ),
             for (final (at, bar) in bars.indexed) _bar(context, bar, _hues[at % _hues.length]),
-            if (duties.isNotEmpty) _duties(context, duties),
+            if (duties.isNotEmpty) _duties(context, duties, isNamed ? also : const []),
             FractionallySizedBox(
               widthFactor: grip == null ? 1 : 0.46,
               alignment: AlignmentDirectional.centerStart,
@@ -269,7 +280,8 @@ class ScenarioLead extends StatelessWidget {
     ],
   );
 
-  Widget _duties(BuildContext context, List<DutyRow> rows) {
+  /// [said] are the sentences that count the rows, in their order, where there are any.
+  Widget _duties(BuildContext context, List<DutyRow> rows, List<String> said) {
     final strings = reading.strings;
     String says(String look) => strings('legal.scenario.applies.$look');
     const looks = ['yes', 'unknown', 'no'];
@@ -287,12 +299,12 @@ class ScenarioLead extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: Space.three,
       children: [
-        for (final row in rows)
+        for (final (at, row) in rows.indexed)
           Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             spacing: Space.one,
             children: [
-              Text(row.name, style: context.type.bodyMedium),
+              Text(said.elementAtOrNull(at) ?? row.name, style: context.type.bodyMedium),
               CountDots(
                 [
                   for (final look in used)

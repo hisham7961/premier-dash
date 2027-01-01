@@ -728,7 +728,9 @@ void main() {
           'label': 'What would be asked for',
           'figure': null,
           'statement': '1 duty depends on the choice',
-          'also': <Object>[],
+          'also': [
+            {'en': 'On a branch only: 1.', 'ar': 'على الفرع وحده: 1.'},
+          ],
           'beside': <Object>[],
         },
         'comparisons': [
@@ -775,6 +777,9 @@ void main() {
       },
     );
 
+    // What counts a line of the drawing is its name there, and is not said a second time over it.
+    expect(page.times('On a branch only: 1.'), 1);
+    expect(page.reads(['1 duty depends on the choice', 'On a branch only: 1.']), isTrue);
     expect(page.reads(['What would be asked for', '1 duty depends on the choice']), isTrue);
     expect(
       page.reads(['Register the branch', 'Branch', 'Owed', 'Separate company', 'Not owed']),
