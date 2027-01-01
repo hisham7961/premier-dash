@@ -345,6 +345,48 @@
       "page": "^workforce\\.performance\\.item$",
       "what": "is no column of the table \"Versions\" any more",
       "why": "The versions of an employee are lines and no table: the number and state of each, its results at the end and a bar as long as its share of them"
+    },
+    {
+      "page": "^workforce/cost/BudgetsScreen$",
+      "what": "^هذا الشهر$|^This month$",
+      "why": "Each budget in force is drawn by its month: the heading says when all of them open again and the bar carries Today, so the word This month is not written over every bar"
+    },
+    {
+      "page": "^workforce/cost/BudgetsScreen$",
+      "what": "^بقي # USD حتى # \\.$|^# USD left until # \\.$|^\\d{4}-\\d\\d-\\d\\d USD \"(بقي USD حتى|USD left until)\"$",
+      "why": "What is left stands large beside the name of each budget, and the day all of them open again once under In force, where the release before said it under every bar. Seen at 390 and at 360 with large letters"
+    },
+    {
+      "page": "^workforce/cost/BudgetsScreen$",
+      "what": "^# USD للتشغيل الواحد$|^0\\.5 USD \"(التشغيل الواحد|هذا أقصى ما يأخذه كل تشغيل|One run)\"$",
+      "why": "The limit for one run stands with its sentence in the budget of the whole office, once it is opened: One run, 0.50 USD, each run may take up to this. Opened by hand in both languages; the release before said the amount twice"
+    },
+    {
+      "page": "^workforce/cost/BudgetsScreen$",
+      "what": "^0\\.055 USD \"(من|This month)\"$",
+      "why": "0.000 of 0.055 USD is one line under the bar of Finance and no longer a large figure with its limit beside it"
+    },
+    {
+      "page": "^workforce/cost/BudgetsScreen$",
+      "what": "^\"التعلّم والأداء\" is \"التعلّم والأداء التكاليف\" now$|^\"Learning and Performance\" is \"Learning and Performance Costs\" now$",
+      "why": "The way to the other pages is one button: it names the group and the page in it, where the group and the row of its pages stood apart"
+    },
+    {
+      "page": "^workforce/cost/BudgetsScreen$",
+      "what": "^ميزانية جديدة: القسم: المنتجات والمشتريات$",
+      "after": "^تغيير",
+      "why": "The window is called Change this budget; whose it is and what it allows now stand right under its title"
+    },
+    {
+      "page": "^workforce/cost/BudgetsScreen$",
+      "what": "^\"أيها (The day in one page|سلطان، مدير العمليات)\"",
+      "after": "^تغيير",
+      "why": "For and Which one wait under Its other terms. Pressed by hand in both releases: a project gives The day in one page, an AI employee gives Sultan, as before"
+    },
+    {
+      "page": "^workforce/cost/BudgetsScreen$",
+      "what": "^POST /workforce/offices/1/costs/budgets/now\\?companies\\[\\]=1 sends .*\"paid_sources\":\\[\\]",
+      "why": "The walk pressed the cross of Who may be paid before it saved. The window opens with the provider of the budget in it, as before, and a test holds that it is sent again"
     }
   ],
   "faults": [
