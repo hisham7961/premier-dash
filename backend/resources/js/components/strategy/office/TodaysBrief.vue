@@ -40,7 +40,7 @@ const waitsFirst = computed(() => today.value.brief && isMute.value && today.val
       <!-- No brief yet: how it comes leads. What is critical and what waits stand under it only where there is something of it. -->
       <template v-if="!today.brief">
         <NothingYet shape="paper" :text="word('briefing.none')"><WriteBrief leads @written="read.load()" /></NothingYet>
-        <GraveEvents v-if="today.grave.length > 0" :events="today.grave" :looked="today.looked" @done="read.load()" />
+        <GraveEvents :events="today.grave" :looked="today.looked" @done="read.load()" />
         <WaitingList class="today__waits" :waiting="today.waiting" />
       </template>
       <!-- A brief that says nothing to this reader does not lead: what waits does, and the brief stands as low as its words. -->
