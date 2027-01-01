@@ -98,6 +98,11 @@
       "page": "^CashFlowScreen$",
       "what": "^\"90 (?:يوماً|days)\"$",
       "why": "The span in force is marked as chosen and is no press; each of the others asks at once."
+    },
+    {
+      "page": "CashFlowScreen",
+      "what": "-12-29 \"من إلى\" stands under another name: \"اختيار النطاق\"",
+      "why": "The days the forecast covers stand in full, from and to, at the foot of its first piece. The choice of how many days stands beside them, and the reader of the pages names the day by it."
     }
   ]
 }
