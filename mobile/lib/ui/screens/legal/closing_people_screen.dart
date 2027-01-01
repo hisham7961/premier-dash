@@ -42,6 +42,7 @@ class ClosingPeopleScreen extends StatelessWidget {
       title: Strings.of(context)('legal.closing.people.title'),
       auth: auth,
       filters: filters,
+      hasSides: true,
       regions: (context, _) => [
         AsyncSection<Json>(
           load: desk.closing.people,
@@ -149,7 +150,11 @@ class _People extends StatelessWidget {
                 AboveGrip(
                   grip,
                   child: ProseText(
-                    strings('legal.closing.people.line', {'n': formatsOf(context).count(_enough)}),
+                    byItsNumber(
+                      strings('legal.closing.people.line', {
+                        'n': formatsOf(context).count(_enough),
+                      }),
+                    ),
                     style: context.type.bodySmall,
                   ),
                 )
@@ -255,10 +260,14 @@ class _People extends StatelessWidget {
   /// Everybody with a part in one company, those with the most parts first, and how they came to it where it is not their role.
   Widget _holders(BuildContext context, Strings strings, Json company) {
     String said(String key) => strings('legal.closing.people.$key');
-    final ways = <String, Map<int, String>>{};
+    // Two of one name stay two: the count beside the company counts them so.
+    final ways = <(String, int), Map<int, String>>{};
     for (final (index, part) in _parts.indexed) {
+      final met = <String, int>{};
       for (final one in rowsOf(mapOf(company['holders'])[part])) {
-        (ways['${one['name']}'] ??= {})[index] = '${one['how']}';
+        final name = '${one['name']}';
+        final nth = met.update(name, (n) => n + 1, ifAbsent: () => 1);
+        (ways[(name, nth)] ??= {})[index] = '${one['how']}';
       }
     }
     String parts(Iterable<int> held) =>
@@ -287,7 +296,7 @@ class _People extends StatelessWidget {
       children: [
         PartsHeld(
           [
-            for (final MapEntry(key: name, value: held) in all)
+            for (final MapEntry(key: (name, _), value: held) in all)
               Holder(name, held.keys.toSet(), about: about(held), says: parts(held.keys)),
           ],
           parts: [for (final part in _parts) said(part)],

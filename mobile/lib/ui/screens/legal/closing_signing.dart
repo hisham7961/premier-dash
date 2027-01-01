@@ -164,6 +164,8 @@ class _Shares extends StatelessWidget {
 
     return EntryRow(
       name: said(step),
+      // The way in the lead shows by its hue alone which part it is the turn of: here it is said.
+      state: part['state'] == 'now' ? NewsMark(said('state.now'), news: News.calm) : null,
       about: [
         if (by.isNotEmpty)
           said(step == 'approve' ? 'first' : 'done.$step', {'names': someOf(strings, by)}),

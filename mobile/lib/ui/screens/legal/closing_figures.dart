@@ -495,7 +495,8 @@ class _Tax extends StatelessWidget {
           strings,
           basis: true,
         ))
-          note.text,
+          // True of some of them alone, it says of which.
+          note.all ? note.text : '${formatsOf(context).list(note.labels)}: ${note.text}',
       if (shutToo == null)
         ..._whyMissing(context, [
           (said('estimate'), estimate),
