@@ -253,17 +253,21 @@ class CoverageLine extends StatelessWidget {
           // A figure without its days and its tax is not a figure.
           line(
             [
-              if (told.view.isOfDays)
-                if (told.days case final days?) daysSaid(formats, days),
-              if (told.against case final days? when told.againstIs != null)
-                strings
-                    .or('enterprise.ground.against.${told.againstIs}Days', '{days}')
-                    .replaceAll('{days}', daysSaid(formats, days)),
-              strings.or('enterprise.ground.tax.${told.taxBasis}', ''),
-              told.currency == null
-                  ? groundSay(strings, 'eachItsOwn')
-                  : groundSay(strings, 'inCurrency', {'currency': isolated(told.currency!)}),
-            ].where((words) => words.isNotEmpty).join(groundSay(strings, 'apart')),
+                  if (told.view.isOfDays)
+                    if (told.days case final days?) daysSaid(formats, days),
+                  if (told.against case final days? when told.againstIs != null)
+                    strings
+                        .or('enterprise.ground.against.${told.againstIs}Days', '{days}')
+                        .replaceAll('{days}', daysSaid(formats, days)),
+                  strings.or('enterprise.ground.tax.${told.taxBasis}', ''),
+                  told.currency == null
+                      ? groundSay(strings, 'eachItsOwn')
+                      : groundSay(strings, 'inCurrency', {'currency': isolated(told.currency!)}),
+                ]
+                .where((words) => words.isNotEmpty)
+                .indexed
+                .map((one) => one.$1 == 0 ? one.$2 : amidLine(one.$2))
+                .join(groundSay(strings, 'apart')),
           ),
           if (told.coverage.isNotEmpty) ...[
             const Divider(),

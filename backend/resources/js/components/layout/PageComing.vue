@@ -42,8 +42,10 @@ const coming = ref(null);
 useFillsDown(coming);
 /** Heights that go up and down like any year does. They measure nothing, and nothing in the piece says they do. */
 const POSTS = [46, 64, 38, 34, 88, 40, 70, 84, 62, 52, 58, 44];
-/** What stands beside and under the lead in each composition. */
-const others = computed(() => (props.form === 'step' ? 2 : 3));
+/** A first window of one row (`:rows="[430]"` or `[430, 0]`) has nothing under the piece beside its lead, and is as high as that row says. */
+const isOneRow = computed(() => Boolean(props.rows) && !props.rows[1]);
+/** What stands under the piece beside the lead, or under the lead itself. */
+const others = computed(() => (isOneRow.value ? 0 : props.form === 'step' ? 1 : 2));
 </script>
 
 <template>
@@ -69,7 +71,7 @@ const others = computed(() => (props.form === 'step' ? 2 : 3));
   <div v-else-if="state === 'loading'" ref="coming" class="coming state--loading" aria-busy="true" role="status" :aria-label="t('states.loading')">
     <Gripping :form="form" :wide="wide" :reach="reach" :rows="rows">
       <template #lead="{ grips }">
-        <Piece hue="ink" class="coming__lead" :grips="grips" aria-hidden="true">
+        <Piece hue="ink" class="coming__lead" :grips="grips" aria-hidden="true" :style="isOneRow ? { minBlockSize: `var(--coming-lead, ${rows[0]}px)`, '--coming-posts': '96px' } : null">
           <i class="coming__name" /><i class="coming__figure" /><i class="coming__line" />
           <template v-if="words"><i v-for="n in 3" :key="n" class="coming__bar" :style="{ inlineSize: `${92 - n * 14}%`, '--n': n }" /></template>
           <div v-else class="coming__posts"><i v-for="(high, n) in POSTS" :key="n" :style="{ blockSize: `${high}%`, '--n': n }" /></div>
@@ -78,7 +80,7 @@ const others = computed(() => (props.form === 'step' ? 2 : 3));
       <template #beside="{ grips }">
         <Piece class="coming__beside" :grips="grips" aria-hidden="true"><i class="coming__name" /><i class="coming__line" /><i class="coming__bar" /><i class="coming__bar coming__bar--short" /></Piece>
       </template>
-      <Piece v-for="n in others - 1" :key="n" class="coming__small" aria-hidden="true" :style="{ '--n': n * 3 }"><i class="coming__name" /><i class="coming__figure coming__figure--small" /><i class="coming__bar" /></Piece>
+      <Piece v-for="n in others" :key="n" class="coming__small" aria-hidden="true" :style="{ '--n': n * 3 }"><i class="coming__name" /><i class="coming__figure coming__figure--small" /><i class="coming__bar" /></Piece>
     </Gripping>
     <TileGrid>
       <Piece class="coming__wide" aria-hidden="true"><i class="coming__name" /><i v-for="n in 4" :key="n" class="coming__bar" :style="{ inlineSize: `${100 - n * 14}%`, '--n': n }" /></Piece>
@@ -105,7 +107,7 @@ const others = computed(() => (props.form === 'step' ? 2 : 3));
 .coming .coming__bar--short { inline-size: 58%; }
 .coming__wide { grid-column: 1 / -1; }
 .coming__wide .coming__bar { margin: 0; }
-.coming__posts { display: flex; flex: 1 1 200px; align-items: end; gap: var(--space-2); margin-block-start: var(--space-4); }
+.coming__posts { display: flex; flex: 1 1 var(--coming-posts, 200px); align-items: end; gap: var(--space-2); margin-block-start: var(--space-4); }
 .coming__posts i { flex: 1 1 0; border-radius: var(--corner-mark); }
 /* What stands beside keeps clear of the lead under its tongue, and in a bay the lead of the piece that rises. */
 .is-gripping.gripping--step .coming__beside > .coming__bar { inline-size: calc(100% - var(--reach)); margin-inline-start: auto; }

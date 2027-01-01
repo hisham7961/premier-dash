@@ -127,13 +127,15 @@ class PartsHeld extends StatelessWidget {
           ExcludeSemantics(
             child: Align(
               alignment: AlignmentDirectional.centerEnd,
-              child: columns((index) => Text(parts[index], style: quiet)),
+              child: columns(
+                (index) => Text(parts[index], style: quiet, textAlign: TextAlign.center),
+              ),
             ),
           ),
         for (final one in holders)
           Semantics(
             container: true,
-            label: [one.name, one.says, ?one.about].join('. '),
+            label: {one.name, one.says, ?one.about}.join('. '),
             excludeSemantics: true,
             child: Row(
               children: [
@@ -142,7 +144,7 @@ class PartsHeld extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       NameText(one.name, style: type.bodyMedium),
-                      for (final line in [if (!isWide) one.says, ?one.about])
+                      for (final line in {if (!isWide) one.says, ?one.about})
                         Text(line, style: type.bodySmall?.copyWith(color: context.shades.text2)),
                     ],
                   ),

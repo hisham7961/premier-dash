@@ -68,5 +68,5 @@ export const enterpriseRoutes = () => EVERY_PAGE.map((page) => ({
     path: page.to,
     name: page.id,
     component: page.component,
-    meta: { label: page.name, page, ...(page.within ? { within: page.within } : {}) },
+    meta: { label: page.name, page, ...(page.within ? { within: page.within } : {}), ...(page.passing ? { passing: true } : {}) },
 }));

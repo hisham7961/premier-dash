@@ -44,7 +44,9 @@ class _FilesSetAsideScreenState extends State<FilesSetAsideScreen> {
     return inLanguage(Strings.of(context), both['text'], both['text_ar']) ?? '';
   }
 
-  String _at(Object? moment) => isolated(formatsOf(context).momentInList('$moment'));
+  /// A day and its hour, which go into the next line together.
+  String _at(Object? moment) =>
+      isolated(formatsOf(context).momentInList('$moment').replaceAll(' ', '\u00a0'));
 
   /// A scanner by its name and its version, without the number of its definitions.
   static String _engine(Object? name, Object? version) =>
@@ -90,8 +92,14 @@ class _FilesSetAsideScreenState extends State<FilesSetAsideScreen> {
     final rest = rowsOf(first['data']);
 
     Widget lead(Cuts? grip) => _scanner(scanner, grip, found: (first['found'] as int?) ?? 0);
-    Widget waits(Cuts? grip) =>
-        asked == null ? _nothing(grip, off: off) : _asks(asked, least, grip);
+    Widget waits(Cuts? grip) => asked == null
+        ? _nothing(
+            grip,
+            off: off,
+            read: rest.length,
+            hasMore: ((meta['total'] as num?) ?? 0) > rest.length,
+          )
+        : _asks(asked, least, grip);
     final warning = scanner['warning'] == null
         ? null
         : StateLine([Caution(title: _said(scanner['warning']), isGrave: true)]);
@@ -174,17 +182,27 @@ class _FilesSetAsideScreenState extends State<FilesSetAsideScreen> {
       ? _w('nameless', {'type': '${row['extension'] ?? ''}'.toUpperCase()})
       : isolated('${row['name']}');
 
-  Widget _nothing(Cuts? grip, {required bool off}) => Tile(
-    grip: grip,
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: Space.two,
-      children: [
-        BesideGrip(grip, child: Headline(_w(off ? 'noneOff' : 'none'))),
-        ProseText(_w('subtitle'), style: context.type.bodySmall),
-      ],
-    ),
-  );
+  /// No file to decide about. Where some were found before, they stand under it, so that it is not said that there
+  /// never was one; where more of them are still to be read, it is said of how many it holds.
+  Widget _nothing(Cuts? grip, {required bool off, required int read, required bool hasMore}) =>
+      Tile(
+        grip: grip,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: Space.two,
+          children: [
+            BesideGrip(
+              grip,
+              child: Headline(switch (read) {
+                0 => _w(off ? 'noneOff' : 'none'),
+                _ when hasMore => _w('noneOfLast', {'n': formatsOf(context).count(read)}),
+                _ => _w('noneWaits'),
+              }),
+            ),
+            ProseText(_w('subtitle'), style: context.type.bodySmall),
+          ],
+        ),
+      );
 
   /// What is known of one: the file and its size, where it came in and by whom, and what found it.
   List<(String, Object)> _known(Json row) {

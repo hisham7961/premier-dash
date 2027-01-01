@@ -160,8 +160,23 @@ class RegisterLook {
         figures.firstOrNull ??
         main.where((one) => one.type == 'day').firstOrNull;
     final rest = others.where((one) => !main.contains(one) && one != figure).toList();
+    // Where the rows open, a whole paragraph in each of them waits there: a list of names is looked through first.
+    bool isParagraph(ColumnOf column) {
+      if (rest.isEmpty || column.type != 'words') return false;
+      final lengths = [
+        for (final row in block.rows) ?cellSaid(context, column, row.cells[column.key])?.length,
+      ];
+
+      return lengths.isNotEmpty && lengths.fold(0, (sum, one) => sum + one) > lengths.length * 140;
+    }
+
+    final long = main.where((one) => one != figure && isParagraph(one)).toList();
+    rest.insertAll(0, long);
     // One thing alone is not hidden behind a press.
-    final told = [...main.where((one) => one != figure), if (rest.length == 1) rest.first];
+    final told = [
+      ...main.where((one) => one != figure && !long.contains(one)),
+      if (rest.length == 1) rest.first,
+    ];
 
     return RegisterLook._(
       figure: figure,

@@ -29,4 +29,29 @@
 
 **Not seen on PortfolioScreen:** four companies and a find where they meet (only `strategy_group_test.dart` draws them; the answers are `tools/screens/fixtures/strategy/group-overview.json` and `group-ground.json`, given by `SHOT_GIVE`), a reader without rights, the first day.
 
-**Thought of for ForecastsScreen, not begun:** the next month of each figure between its bounds with what came in of the months before (web: `ForecastLead`, `ForecastTrust`; no scale holds two lengths of days), the figure chosen on the black piece; what every row agrees on (said on, rests on) once at the foot.
+**Stands as well (1 January, third hand):** ForecastsScreen (`guard/forecasts_screen.dart`, drawn in `guard/forecasts_drawn.dart`) and PortfolioRecordsScreen (`group/records_screens.dart`).
+
+**Settled**
+- `Reaches` and `SaidReach` in the kit (`kit/draw/reaches.dart`) draw the forecasts; a centre paints nothing of its own.
+- Forecasts: one figure at a time, chosen from "How good they were"; the one that last came in outside its range leads until another is chosen. Only forecasts of one length stand in one drawing (`SaidMonths`), the last six of them. Whole months are named as months. What leads is not said again under "Months ahead".
+- Records: `ChangedLast` leads with the first row of the answer, `TiedCompanies` draws whose it is. A row names companies only where they are not all of those in view.
+
+**To look at:** `/strategy/forecasts` (`TAP='Collected payments'`: bounds that reach under nought), `/strategy/portfolio/records?entities=1%2C2` (`&set_aside=1&kind=scenario` narrowed).
+
+**Expect in the proof:** of the forecasts the sentence under the name of the page (it is the purpose of the page now), two days said as one month, "Compared: 2, Within the range: 2" said as "2 of 2 within the range", "Said on" and the method behind the row, the other figures behind the choice. Of the records "In this view" with the names (head of the page), and the companies in rows where they are all of those in view.
+
+**Not seen:** no forecast at all and no record at all (the first is held by a test), three and more companies on the thread, a reader without rights (held by a test).
+
+**Stands as well (1 January, fourth hand):** PortfolioRecordScreen (`group/record_screen.dart`, drawn in `group/record_drawn.dart`), and with it `LaidOptions` (`group/laid_options.dart`).
+
+**Settled**
+- Each kind leads with its own matter; `_stands` grips into it and is on lime only where the record goes on from here and the reader may take it there. What changed since a proposal comes between them on amber.
+- `LaidOrder` is the order with its sum alone and stands on any piece (it is meant for the lead of CapitalScreen); `LaidOptions(isOrderAbove: true)` is what belongs to it: ties, where the money goes, why. `RunsOut` draws it; `value` of `Bullet` is where a step ends and not how long it is.
+- `StageBar(isNamedAbove: true)` where the word of the step stands over it.
+- A reason that holds for the cash of several companies is said once with their names.
+
+**To look at:** `/strategy/portfolio/records/1`, `/2`, `/3` with `?entities=1%2C2` (a choice, a what if, working together). An order that was proposed is not in `pd_ms3`: start the app with `SHOT_GIVE=/records/12=…/tools/screens/fixtures/strategy/group-records-2.json` (`-3` and `-4` are the fuller what if and working together; `/records/2/versions=…-one-versions.json` with them).
+
+**Expect in the proof:** "In this view" with the names (head of the page), the facts Kind and Written (title and foot of the black piece), the sentence on what a what if adds and on ties to other companies (behind "How to read it"), "How it was before" folded, the cards of `CompareCards` with their names to press (side by side now), "Left after it" and "Points of 100" as one line of the row.
+
+**Not seen:** an order kept and not proposed yet (leads with `LaidOrder`; the case has no fixture), one where nothing is left to lay, a reader without rights. The sheets of a step do not name the record under their title (`group_forms.dart`).

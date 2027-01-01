@@ -100,7 +100,12 @@ String reasonOf(BuildContext context, Json reason) {
   final strings = Strings.of(context);
   final words = saidBy(strings, reason['title']) ?? '';
   final [ours, theirs] = [
-    for (final side in const ['ours', 'theirs']) besides(context, reason[side]?.toString()),
+    for (final side in const ['ours', 'theirs'])
+      // A sum and its currency go into the next line together.
+      besides(
+        context,
+        reason[side]?.toString(),
+      )?.replaceAllMapped(RegExp(r'(\d) (?=[A-Z]{3}\b)'), (found) => '${found[1]}\u00a0'),
   ];
   if (ours == null && theirs == null) return words;
   final nothing = linkSay(strings, 'nothing');

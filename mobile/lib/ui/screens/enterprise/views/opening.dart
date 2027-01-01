@@ -83,6 +83,7 @@ class ViewOpening extends StatelessWidget {
             spacing: Space.three,
             children: [
               ...parts(context),
+              if (opening.lead != null) ...whyEstimated(context, opening),
               for (final one in says.take(math.max(0, says.length - 1)))
                 ProseText(one, style: context.type.bodySmall),
               // The last words alone stand beside what grips in: what is over them keeps the whole width.
@@ -627,6 +628,12 @@ class _BesideEachOther extends StatelessWidget {
               ],
             ),
           ),
+        // What lies beneath is without this question, and so are its reasons.
+        ...whyLine(context, [
+          for (final one in block.things)
+            if (question.values[one.key]?.isEstimate ?? false)
+              (one.title.of(Strings.of(context)), question.values[one.key]),
+        ]),
       ],
     );
   }
@@ -680,6 +687,12 @@ class _Matter extends StatelessWidget {
         for (final said in long) ProseText(said),
         if (short.isNotEmpty)
           ProseText(short.join(groundSay(strings, 'apart')), style: context.type.bodySmall),
+        // The register beneath is without this row, and its foot without the reasons of it.
+        ...whyLine(context, [
+          for (final column in table.columns.skip(1))
+            if (column.type == 'figure' && (figureOf(row.cells[column.key])?.isEstimate ?? false))
+              (column.title.of(strings), figureOf(row.cells[column.key])),
+        ]),
       ],
     );
   }
@@ -721,6 +734,14 @@ class _Told extends StatelessWidget {
         );
 }
 
+/// What the figures of an answer rest on that are estimates, and what a range is, in one line that opens. It stands on the piece of the
+/// figure that leads and speaks for all of them by name; where no figure leads it stands under the figures themselves.
+/// Why one is not known lies with its name.
+List<Widget> whyEstimated(BuildContext context, Opening opening) => whyLine(context, [
+  for (final one in [?opening.lead, ...opening.alike, ?opening.signal, ...opening.others])
+    if (one.value.isEstimate || one.value.isRange) (one.title.of(Strings.of(context)), one.value),
+]);
+
 /// The figures that do not lead: those that are known in the colour of their matter, two to a line, and folded by
 /// name what is not known, with why.
 class OtherFigures extends StatelessWidget {
@@ -748,6 +769,7 @@ class OtherFigures extends StatelessWidget {
     ];
     final hues = huesOf(blocks);
     final names = [for (final one in opening.unknown) one.title.of(strings)];
+    final why = opening.lead == null ? whyEstimated(context, opening) : const <Widget>[];
 
     final figures = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -758,8 +780,9 @@ class OtherFigures extends StatelessWidget {
             for (final (at, one) in blocks.indexed)
               Span(Wide.pair, child: _block(context, one, hues[at])),
           ]),
-        if (rows.isNotEmpty || (names.isNotEmpty && opening.lead != null))
+        if (rows.isNotEmpty || why.isNotEmpty || (names.isNotEmpty && opening.lead != null))
           RowPanel(
+            foot: why.firstOrNull,
             children: [
               ...figureRows(context, rows),
               if (names.isNotEmpty && opening.lead != null)
