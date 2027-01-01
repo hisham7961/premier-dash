@@ -548,6 +548,184 @@
       "page": "strategy/presence/PresenceScreen$",
       "what": "^\"الحالة: مفتوح\"$",
       "why": "The state was chosen over the findings and once more in the sheet of all filters; the pill over the findings is the one that is left."
+    },
+    {
+      "page": "^PartnerScreen$",
+      "what": "^(\"The form on their page\" \\(held down\\)|\"https://dalmira\\.example/\" \\(held down\\)|09:00 \"Owner\"|100 \"من\"|100% \"المعروف مما يُحتسب\"|2026-11-14 \"Owner\"|2026-11-14 \"شوهدت على https dalmira example contact في\"|26\\.5 \"من\"|GET /strategy/companies/1/partners/23\\?companies\\[\\]=1)$",
+      "why": "Another record was opened: the release before began with Dalmira, and the list begins now with a partner nobody has answered. Both releases were walked over Dalmira as well, and there the score, how much is known, the days, the addresses to take down and the same question to the server stand, as before."
+    },
+    {
+      "page": "^PartnerScreen$",
+      "what": "^(15 \"الوزن يضيف\"|4 \"الوزن يضيف\"|7\\.5 \"الوزن يضيف\")$",
+      "after": "^folded",
+      "why": "Another record was opened: the release before began with Dalmira, and the list begins now with a partner nobody has answered. Both releases were walked over Dalmira as well, and there every part of the score has its weight and what it adds under the same fold."
+    },
+    {
+      "page": "^PartnerScreen$",
+      "what": "^(Calls on two hundred pharmacies in Oman\\.|Dalmira Pharma Distribution|Owner، #|Pharmacies|Seen at a visit\\.|Skin care وFood supplements|The form on their page|They carry Tirazel Care\\.|They sell a competitor of ours as well|Twelve people on the road|https://dalmira\\.example/|الاسم الآخر|المخاطر|دالميرا لتوزيع المستلزمات|شوهدت على https://dalmira\\.example/contact في #|صاحب القرار|عُمان|مؤكد|ما يعيق ذلك|موزّع|نموذج تواصل|يعملون لصالح منافس أيضاً\\.)$",
+      "why": "Another record was opened: the release before began with Dalmira, and the list begins now with a partner nobody has answered. Both releases were walked over Dalmira as well, and there its name, standing, risk, contact, what it handles and who settled each point are said, as before."
+    },
+    {
+      "page": "^PartnerScreen$",
+      "what": "^(الوزن # ، يضيف #)$",
+      "after": "^folded",
+      "why": "Another record was opened: the release before began with Dalmira, and the list begins now with a partner nobody has answered. Both releases were walked over Dalmira as well, and there every part of the score has its weight and what it adds under the same fold."
+    },
+    {
+      "page": "^PartnerScreen$",
+      "what": "^(استبعاد دالميرا لتوزيع المستلزمات من الآن فصاعداً|دالميرا لتوزيع المستلزمات ليست ما ظُن أنها هو)$",
+      "after": "^إجراءات",
+      "why": "Another record was opened: the release before began with Dalmira, and the list begins now with a partner nobody has answered. Both releases were walked over Dalmira as well, and there its exclusion is asked for by name in the same sheet, as before."
+    },
+    {
+      "page": "^PartnerScreen$",
+      "what": "^(2 \"حُسم من من النقاط\" is 0|25 \"تعمل في أسواقنا\" is 50|30 \"الوزن يضيف\" stands|40 \"الوزن يضيف\" stands)",
+      "why": "Another record was opened: the release before began with Dalmira, and the list begins now with a partner nobody has answered. Both releases were walked over Dalmira as well, and there two points are settled and the parts of the score have the figures they had; of the other partner no point is settled and no part adds anything."
+    },
+    {
+      "page": "^PartnerScreen$",
+      "what": "^\"إجابة\"$|^\"إجابة\" is \"غير معروف شركة مسجلة إجابة\"",
+      "why": "A point is answered by pressing its row, which reads out what is known of it, what it asks and Answer, where a bare Answer stood ten times under the points."
+    },
+    {
+      "page": "^MarketScreen$",
+      "what": "^(-11572 KWD \"ما يمكننا بيعه هناك\"|-18610 KWD \"ما يمكننا بيعه هناك\"|1\\.2% \"التضخم\"|2026-12-01 \"البحرين النسخة\"|GET /strategy/companies/1/markets/1/facts\\?companies\\[\\]=1&in_words=1&page=1|GET /strategy/companies/1/markets/1/offers\\?companies\\[\\]=1|GET /strategy/companies/1/markets/1/series\\?companies\\[\\]=1&measure=inflation|GET /strategy/companies/1/markets/1\\?companies\\[\\]=1)$",
+      "why": "Another record was opened: the release before began with Bahrain and the walk begins now with Kuwait. Both releases were walked over Bahrain as well, and there inflation, the paper on a shop window with its lowest and its net cash, and the same questions to the server stand."
+    },
+    {
+      "page": "^MarketScreen$",
+      "what": "^(1\\.2% \"البحرين\")$",
+      "after": "^ما يستند إليه",
+      "why": "Another record was opened: the release before began with Bahrain and the walk begins now with Kuwait. Both releases were walked over Bahrain as well, and there the sheet of what inflation rests on says the same."
+    },
+    {
+      "page": "^MarketScreen$",
+      "what": "^(التضخم|لا يوجد له بعد سعر أو لغة أو طريقة دفع خاصة بهذا المكان\\.|لم يبحث أحد في هذا في مركز الامتثال\\.|لم يُبحث بعد|لم يُكتب شيء بالكلمات بعد\\.)$",
+      "why": "Another record was opened: the release before began with Bahrain and the walk begins now with Kuwait. Both releases were walked over Bahrain as well, and there the same sentences are said where nothing is written yet."
+    },
+    {
+      "page": "^MarketScreen$",
+      "what": "^(Owner|البحرين|التضخم في البحرين كما ورد في عرض\\.|ما يستند إليه: التضخم)$",
+      "after": "^ما يستند إليه",
+      "why": "Another record was opened: the release before began with Bahrain and the walk begins now with Kuwait. Both releases were walked over Bahrain as well, and there the sheet of what inflation rests on says the same."
+    },
+    {
+      "page": "^MarketScreen$",
+      "what": "^(\"دراسات الدخول ⁨A shop window in Bahrain⁩ مسودة ⁨البحرين⁩، ال|1 \"البحرين النسخة\" stands under another name: \"الثلاثاء\"|10 \"نقاط\" stands under another name: \"الخميس\")",
+      "why": "Another record was opened: the release before began with Bahrain and the walk begins now with Kuwait. Both releases were walked over Bahrain as well, and there the paper on a shop window is a row of Papers on going in, with its state, its version and the ten points that are open, and leads to its page."
+    },
+    {
+      "page": "^MarketScreen$",
+      "what": "^(\"البحرين تبيع الشركة هناك متابَع سبب وجوده في القائمة)",
+      "why": "The card of the market itself was pressed as a link; its name and standing open the lead, and why it is on the list stands in About this market."
+    },
+    {
+      "page": "^MarketScreen$",
+      "what": "^(\"التضخم\" \\(button\\)|\"التضخم\" is \"التضخم في البحرين|\"على مر السنوات لكل مصدر رسم خاص به\\. الرقم المعروض التضخم)",
+      "why": "The list that chose whose years to show is gone with its card. Of inflation in Bahrain one number is on record and no year beside it, so nothing is drawn over the years; the number is pressed for what it rests on."
+    },
+    {
+      "page": "^MarketScreen$",
+      "what": "^(\"دراسات الدخول A shop window in Bahrain مسودة)",
+      "why": "Another record was opened: the release before began with Bahrain and the walk begins now with Kuwait. Both releases were walked over Bahrain as well, and there the paper is a row under the heading Papers on going in, with its state, version, day, both amounts, that the money does not come back within its months, and its open points."
+    },
+    {
+      "page": "^ChannelScreen$",
+      "what": "^(10 \"قُرئ من من الأسطر\"|10 KWD \"KWD محسوب على أيام\"|20 \"قُرئ من من الأسطر\"|20 \"محسوب على يوماً\"|2026-01-31 \"السطر لا يمكن قراءة اليوم على وجه اليقين اكتبه هكذا\"|2026-10-29 \"من إلى\"|2026-12-06 \"من إلى\"|2026-12-08 \"أحضره Owner في\"|21 \"قُرئ من من الأسطر\"|22 \"السطر لا يمكن قراءة اليوم على وجه اليقين اكتبه هكذا\"|32060 \"محسوب على يوماً\"|35 KWD \"KWD محسوب على أيام\"|980 \"محسوب على يوماً\")$",
+      "after": "^إحصاءاتنا نحن",
+      "why": "Another record was opened: the release before began on this phone with the channel nobody can open, whose statistics were brought, and the walk begins now with the one that can be read. Both releases were walked over the first as well, and there what was brought stands with its days, who brought it, its sums and the lines that could not be read."
+    },
+    {
+      "page": "^ChannelScreen$",
+      "what": "^(\"درجة الثقة: منخفضة\" \\(button\\)|0 \"الجودة وغير الراضين منها\"|0 \"السعر وغير الراضين منها\"|0 \"طريقة الاستخدام وغير الراضين منها\"|1 \"التوصيل وغير الراضين منها\" stands under another name: \"من\"|1 \"الجودة وغير الراضين منها\" stands under another name: \"من\"|1 \"الخدمة وغير الراضين منها\" stands under another name: \"من\"|2\\.8 \"متوسط التقييم من وعدد المقيّمين\"|20% \"السعر وغير الراضين منها\"|20% \"راضٍ وغير راضٍ\"|20% \"طريقة الاستخدام وغير الراضين منها\"|3 \"التوصيل وغير الراضين منها\"|4 \"متوسط التقييم من وعدد المقيّمين\"|40% \"التوصيل وغير الراضين منها\"|40% \"الجودة وغير الراضين منها\"|40% \"الخدمة وغير الراضين منها\"|40% \"غير راضٍ وراضٍ\"|5 \"العربية تعليقات\"|5 \"حروف لاتينية تعليقات\"|5 \"لم يُقرأ سوى هذه أصوات قليلة لا تمثل الجميع\"|5 \"متوسط التقييم من وعدد المقيّمين\"|60% \"التوصيل وغير الراضين منها\"|60% \"الجودة وغير الراضين منها\"|60% \"غير راضٍ وراضٍ\"|80% \"راضٍ وغير راضٍ\")$",
+      "after": "^ما يكتبه الناس",
+      "why": "Another record was opened: the release before began on this phone with the channel nobody can open, whose statistics were brought, and the walk begins now with the one that can be read. Both releases were walked over the first as well, and there what people write stands with each language, the shares of those content and not, and the topics."
+    },
+    {
+      "page": "^ChannelScreen$",
+      "what": "^(\"https://www\\.instagram\\.com/p/invented22/\" \\(held down\\)|\"https://www\\.instagram\\.com/p/invented24/\" \\(held down\\)|\"https://www\\.instagram\\.com/p/invented26/\" \\(held down\\)|\"https://www\\.instagram\\.com/p/invented28/\" \\(held down\\)|\"https://www\\.instagram\\.com/p/invented30/\" \\(held down\\)|\"https://www\\.instagram\\.com/p/invented32/\" \\(held down\\)|\"https://www\\.instagram\\.com/p/invented34/\" \\(held down\\)|\"https://www\\.instagram\\.com/p/invented36/\" \\(held down\\)|\"https://www\\.instagram\\.com/p/invented38/\" \\(held down\\)|\"https://www\\.instagram\\.com/p/invented40/\" \\(held down\\)|\"https://www\\.instagram\\.com/p/invented42/\" \\(held down\\)|\"https://www\\.instagram\\.com/p/invented44/\" \\(held down\\)|\"https://www\\.instagram\\.com/p/invented46/\" \\(held down\\)|\"https://www\\.instagram\\.com/p/invented48/\" \\(held down\\)|\"https://www\\.instagram\\.com/p/invented50/\" \\(held down\\)|\"https://www\\.instagram\\.com/p/invented52/\" \\(held down\\)|\"https://www\\.instagram\\.com/p/invented54/\" \\(held down\\)|\"https://www\\.instagram\\.com/p/invented56/\" \\(held down\\)|\"https://www\\.instagram\\.com/p/invented58/\" \\(held down\\)|\"https://www\\.instagram\\.com/p/invented60/\" \\(held down\\)|1048 KWD \"الأرقام الإعجابات من جدولك من وصل إليهم من جدولك والإنفاق على الإعلان KWD من جدولك\"|1122 \"الأرقام الإعجابات من جدولك ومن وصل إليهم من جدولك\"|1196 KWD \"الأرقام الإعجابات من جدولك من وصل إليهم من جدولك والإنفاق على الإعلان KWD من جدولك\"|1270 \"الأرقام الإعجابات من جدولك ومن وصل إليهم من جدولك\"|1344 KWD \"الأرقام الإعجابات من جدولك من وصل إليهم من جدولك والإنفاق على الإعلان KWD من جدولك\"|1418 \"الأرقام الإعجابات من جدولك ومن وصل إليهم من جدولك\"|1492 KWD \"الأرقام الإعجابات من جدولك من وصل إليهم من جدولك والإنفاق على الإعلان KWD من جدولك\"|1566 \"الأرقام الإعجابات من جدولك ومن وصل إليهم من جدولك\"|1640 KWD \"الأرقام الإعجابات من جدولك من وصل إليهم من جدولك والإنفاق على الإعلان KWD من جدولك\"|1714 \"الأرقام الإعجابات من جدولك ومن وصل إليهم من جدولك\"|1788 KWD \"الأرقام الإعجابات من جدولك من وصل إليهم من جدولك والإنفاق على الإعلان KWD من جدولك\"|1862 \"الأرقام الإعجابات من جدولك ومن وصل إليهم من جدولك\"|1936 KWD \"الأرقام الإعجابات من جدولك من وصل إليهم من جدولك والإنفاق على الإعلان KWD من جدولك\"|2010 \"الأرقام الإعجابات من جدولك ومن وصل إليهم من جدولك\"|2026-10-29 \"غير معروف\"|2026-10-31 \"غير معروف\"|2084 KWD \"الأرقام الإعجابات من جدولك من وصل إليهم من جدولك والإنفاق على الإعلان KWD من جدولك\"|2158 \"الأرقام الإعجابات من جدولك ومن وصل إليهم من جدولك\"|2232 KWD \"الأرقام الإعجابات من جدولك من وصل إليهم من جدولك والإنفاق على الإعلان KWD من جدولك\"|2306 \"الأرقام الإعجابات من جدولك ومن وصل إليهم من جدولك\"|3\\.5 KWD \"الأرقام الإعجابات من جدولك من وصل إليهم من جدولك والإنفاق على الإعلان KWD من جدولك\"|30 KWD \"الأرقام الإعجابات من جدولك من وصل إليهم من جدولك والإنفاق على الإعلان KWD من جدولك\"|32 \"الأرقام الإعجابات من جدولك ومن وصل إليهم من جدولك\"|34 KWD \"الأرقام الإعجابات من جدولك من وصل إليهم من جدولك والإنفاق على الإعلان KWD من جدولك\"|36 \"الأرقام الإعجابات من جدولك ومن وصل إليهم من جدولك\"|38 KWD \"الأرقام الإعجابات من جدولك من وصل إليهم من جدولك والإنفاق على الإعلان KWD من جدولك\"|40 \"الأرقام الإعجابات من جدولك ومن وصل إليهم من جدولك\"|42 KWD \"الأرقام الإعجابات من جدولك من وصل إليهم من جدولك والإنفاق على الإعلان KWD من جدولك\"|44 \"الأرقام الإعجابات من جدولك ومن وصل إليهم من جدولك\"|46 KWD \"الأرقام الإعجابات من جدولك من وصل إليهم من جدولك والإنفاق على الإعلان KWD من جدولك\"|48 \"الأرقام الإعجابات من جدولك ومن وصل إليهم من جدولك\"|50 KWD \"الأرقام الإعجابات من جدولك من وصل إليهم من جدولك والإنفاق على الإعلان KWD من جدولك\"|52 \"الأرقام الإعجابات من جدولك ومن وصل إليهم من جدولك\"|54 KWD \"الأرقام الإعجابات من جدولك من وصل إليهم من جدولك والإنفاق على الإعلان KWD من جدولك\"|56 \"الأرقام الإعجابات من جدولك ومن وصل إليهم من جدولك\"|58 KWD \"الأرقام الإعجابات من جدولك من وصل إليهم من جدولك والإنفاق على الإعلان KWD من جدولك\"|60 \"الأرقام الإعجابات من جدولك ومن وصل إليهم من جدولك\"|62 KWD \"الأرقام الإعجابات من جدولك من وصل إليهم من جدولك والإنفاق على الإعلان KWD من جدولك\"|64 \"الأرقام الإعجابات من جدولك ومن وصل إليهم من جدولك\"|66 KWD \"الأرقام الإعجابات من جدولك من وصل إليهم من جدولك والإنفاق على الإعلان KWD من جدولك\"|68 \"الأرقام الإعجابات من جدولك ومن وصل إليهم من جدولك\"|900 KWD \"الأرقام الإعجابات من جدولك من وصل إليهم من جدولك والإنفاق على الإعلان KWD من جدولك\"|974 \"الأرقام الإعجابات من جدولك ومن وصل إليهم من جدولك\")$",
+      "after": "^المنشورات",
+      "why": "Another record was opened: the release before began on this phone with the channel nobody can open, whose statistics were brought, and the walk begins now with the one that can be read. Both releases were walked over the first as well, and there each post of the table stands by its day with all its numbers, and its address can be taken down."
+    },
+    {
+      "page": "^ChannelScreen$",
+      "what": "^(https://www\\.instagram\\.com/cedarline\\.invented/|إنستغرام|تعذرت قراءتها: لا توجد صفحة على هذا العنوان\\.|غير موجود)$",
+      "why": "Another record was opened: the release before began on this phone with the channel nobody can open, whose statistics were brought, and the walk begins now with the one that can be read. Both releases were walked over the first as well, and there its name, why it cannot be read and the same question to the server stand."
+    },
+    {
+      "page": "^ChannelScreen$",
+      "what": "^(# \\. محسوب على: # يوماً|# KWD\\. محسوب على: # أيام|comments\\.csv|figures\\.csv|أحضره Owner في #|أرقام الحساب أو منشوراته|السطر # : لا يمكن قراءة اليوم على وجه اليقين\\. اكتبه هكذا: # \\.|المصدر: Comments of last month|المصدر: Statistics of the account|تعليقات الناس|قُرئ # من # من الأسطر|من # إلى #)$",
+      "after": "^إحصاءاتنا نحن",
+      "why": "Another record was opened: the release before began on this phone with the channel nobody can open, whose statistics were brought, and the walk begins now with the one that can be read. Both releases were walked over the first as well, and there what was brought stands with its days, who brought it, its sums and the lines that could not be read."
+    },
+    {
+      "page": "^ChannelScreen$",
+      "what": "^(التقييم|التوصيل # ، وغير الراضين منها: #|الجودة # ، وغير الراضين منها: #|الخدمة # ، وغير الراضين منها: #|السعر # ، وغير الراضين منها: #|العربية، # تعليقات|حروف لاتينية، # تعليقات|طريقة الاستخدام # ، وغير الراضين منها: #|لم يُقرأ سوى # \\. هذه أصوات قليلة لا تمثل الجميع\\.|ما تتحدث عنه|متوسط التقييم # من # ، وعدد المقيّمين #|مجاميع فقط\\. لا يُحفظ تعليق ولا اسم\\.|نبرتها)$",
+      "after": "^ما يكتبه الناس",
+      "why": "Another record was opened: the release before began on this phone with the channel nobody can open, whose statistics were brought, and the walk begins now with the one that can be read. Both releases were walked over the first as well, and there what people write stands with each language, the shares of those content and not, and the topics."
+    },
+    {
+      "page": "^ChannelScreen$",
+      "what": "^(https://www\\.instagram\\.com/p/invented22/|https://www\\.instagram\\.com/p/invented30/|https://www\\.instagram\\.com/p/invented40/|https://www\\.instagram\\.com/p/invented50/|https://www\\.instagram\\.com/p/invented60/|الأرقام: الإعجابات # \\(من جدولك\\) ومن وصل إليهم # \\(من جدولك\\)|الأرقام: الإعجابات # \\(من جدولك\\)، من وصل إليهم # \\(من جدولك\\) والإنفاق على الإعلان # KWD \\(من جدولك\\)|منشور بلا كلمات)$",
+      "after": "^المنشورات",
+      "why": "Another record was opened: the release before began on this phone with the channel nobody can open, whose statistics were brought, and the walk begins now with the one that can be read. Both releases were walked over the first as well, and there each post of the table stands by its day with all its numbers, and its address can be taken down."
+    },
+    {
+      "page": "^ChannelScreen$",
+      "what": "^(GET /strategy/companies/1/presence/channels/4\\?companies\\[\\]=1)$",
+      "why": "Another record was opened: the release before began on this phone with the channel nobody can open, whose statistics were brought, and the walk begins now with the one that can be read. Both releases were walked over the first as well, and there its name, why it cannot be read and the same question to the server stand."
+    },
+    {
+      "page": "^ChannelScreen$",
+      "what": "^(\"إحصاءاتنا نحن\" is \"إحصاءاتنا\")",
+      "why": "The part is called Our statistics, with one word less."
+    },
+    {
+      "page": "^ChannelScreen$",
+      "what": "^(How often it publishes|وتيرة النشر)$",
+      "why": "The heading gave way to the figure itself, posts a week, large in the lead over the days of the week."
+    },
+    {
+      "page": "^ChannelScreen$",
+      "what": "^(1 \"How to use it and Something else\" stands|1 \"طريقة الاستخدام وموضوع آخر\" stands|How to use it # and Something else #|طريقة الاستخدام # وموضوع آخر #)",
+      "why": "Each topic stands by its dot with its name and its count, How to use it 1 and Something else 1, where one sentence joined them."
+    },
+    {
+      "page": "^ChannelScreen$",
+      "what": "^(1 \"Friday and Wednesday\" stands|1 \"الاثنين والسبت\" stands|1 \"الجمعة والأربعاء\" stands|Friday # and Wednesday #|الاثنين # والسبت #|الجمعة # والأربعاء #)",
+      "why": "The days it posts on are the columns of the lead, each day of the week by its name with its count over it, and are read out as such."
+    },
+    {
+      "page": "^ChannelScreen$",
+      "what": "^\"طريقة الاستعمال يوتيوب فُتح|^Opened$",
+      "why": "Name, network and state were one card to be held. The name leads with the network and the address, which can be taken down; that it could be opened is the usual and is said only of one that could not."
+    },
+    {
+      "page": "^ChannelScreen$",
+      "what": "^(2 \"Shown on none of posts It is not known\"|2 \"لا يظهر في أي من المنشورات وعددها فهو غير معروف\")",
+      "why": "That likes and comments are shown on none of the 2 posts is said once under them and not under each."
+    },
+    {
+      "page": "^ChannelScreen$",
+      "what": "^(\"القنوات\" is \"معرفة السوق القنوات\")",
+      "why": "The name of the page over it is pressed together with that of its area and opens the pages of the area."
+    },
+    {
+      "page": "^ChannelScreen$",
+      "what": "^(GET /strategy/companies/1/presence/findings\\?companies\\[\\]=1&page=1&state=open)",
+      "why": "Asked by Digital presence, which the walk passed through over the sheet of all pages, for what to mend first; the channel asks for nothing of it."
+    },
+    {
+      "page": "^ChannelScreen$",
+      "what": "^(40% \"غير راضٍ وراضٍ\" stands|60% \"غير راضٍ وراضٍ\" stands)",
+      "after": "^ما يكتبه الناس",
+      "why": "Content and not content each have their share with their word on the band."
+    },
+    {
+      "page": "^ChannelScreen$",
+      "what": "^(\"المواضيع العملاء وآراؤهم\" is|\"المواضيع طريقة الاستخدام\" is|\"المواضيع ما وراء الكواليس\" is|\"المواضيع موضوع آخر\" is)",
+      "after": "^المنشورات",
+      "why": "The pill carries the topic chosen after its name while the posts are narrowed to it; the walk met it again once it was taken back."
     }
   ]
 }
