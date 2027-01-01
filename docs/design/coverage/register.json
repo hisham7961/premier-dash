@@ -3654,7 +3654,7 @@
 {"id":"phone:AuditRecordPage","kind":"screen","name":"AuditRecordPage","file":"screens/legal/audit_pieces.dart","center":"closing","states":["empty"],"on":["AuditRecordPage"]},
 {"id":"phone:AuditScreen","kind":"screen","name":"AuditScreen","file":"screens/legal/audit_screen.dart","center":"closing","left":21,"states":["empty","sending","refused"],"on":["AuditScreen"]},
 {"id":"phone:legal/_FileSheet","kind":"sheet","name":"legal/_FileSheet","file":"screens/legal/audit_screen.dart","center":"closing","why":"its screen was not opened","met":false,"states":["loading","error","forbidden","offline","old","sending","refused"],"on":["legal/_FileSheet"]},
-{"id":"phone:AuditYearScreen","kind":"screen","name":"AuditYearScreen","file":"screens/legal/audit_year_screen.dart","center":"closing","why":"no address and no press led to it","met":false,"on":["AuditYearScreen"]},
+{"id":"phone:AuditYearScreen","kind":"screen","name":"AuditYearScreen","file":"screens/legal/audit_year_screen.dart","center":"closing","why":"no address and no press led to it","met":false,"states":["empty"],"on":["AuditYearScreen"]},
 {"id":"phone:_LookBackSheet","kind":"sheet","name":"_LookBackSheet","file":"screens/legal/audit_year_screen.dart","center":"closing","why":"its screen was not opened","met":false,"states":["sending","refused"],"on":["_LookBackSheet"]},
 {"id":"phone:CalendarScreen","kind":"screen","name":"CalendarScreen","file":"screens/legal/calendar_screen.dart","center":"legal","states":["empty","refused"],"on":["CalendarScreen"]},
 {"id":"phone:legal/CaseScreen","kind":"screen","name":"legal/CaseScreen","file":"screens/legal/case_screen.dart","center":"legal","states":["empty"],"on":["legal/CaseScreen"]},
