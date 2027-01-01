@@ -705,6 +705,9 @@ class _Bucket extends StatelessWidget {
     final name = formats.date(bucket.bucket);
     final state = isMarked && _Buckets._isShort(bucket)
         ? NewsMark(strings('cashFlow.short'), news: News.critical)
+        // It stays above zero only as long as nothing is assumed, and that is told before it is opened.
+        : isSupposing && !_Buckets._isShort(bucket) && (supposed?.decimal?.negative ?? false)
+        ? NewsMark(strings('cashFlow.onlyWithAssumptions'), news: News.watch)
         : null;
     final moved = Padding(
       padding: const EdgeInsets.only(top: Space.one),
@@ -775,7 +778,7 @@ class _Way extends StatelessWidget {
             ),
           ),
           Text(words, style: quiet),
-          Flexible(child: Figure(metric, style: quiet, marked: false)),
+          Flexible(child: Figure(metric, style: quiet)),
         ],
       ),
     );

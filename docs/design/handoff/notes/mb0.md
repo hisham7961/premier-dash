@@ -255,3 +255,12 @@ The map of the app offers somebody from outside their notices and their settings
 - A line under a figure of LeadTile names the hatching where a part of its drawing is an estimate and the figure is not. Where the figure is one, its own mark and its reasons say it.
 - A closed row says what sets it apart from its neighbours: the kind an account was given, the company at the head of a group. What is only its proof opens.
 - Subscriptions: what cannot be told yet of those who began is said also where the movement can be measured.
+
+## ma0 read beside the release before (1 January, second reading)
+- Read, code beside code and state by state: home; finance with invoices, payments, one of each, and account kinds; cash flow with planned cash; every page of the consolidation (groups, a group, its reports, lines, parts, matches, entries, papers, versions, structure, policies, chart, contacts, drafts); dashboards; the explorer; insights and decisions; statistics and its panel; subscriptions; concentration; exports; reports; targets; definitions; search.
+- Read from code, not from pictures: only home was drawn and looked at again. The other pages were opened by tests, not by eye.
+- What these states say is held by `told_every_day_test`, `told_in_every_state_test`, `consolidation_test` and `subscriptions_test`.
+- A total or an owner's part that could not be worked out tells why once, over the others (`whyMissing` in `group_pieces.dart`).
+- What no rate could convert is told apart for the book and for the renewals. They leave out different contracts.
+- A dashboard keeps the card of a course with one day alone. Only a course of two days or more is drawn into the figure it belongs to.
+- Open: on home at 360 with 1.5 the names "Payables" and "Receivables" still break in the pillars (`kit/draw/fields.dart`); the rows under them name both whole.
