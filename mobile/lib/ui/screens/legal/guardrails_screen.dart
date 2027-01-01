@@ -96,7 +96,10 @@ class _Now extends StatelessWidget {
     final next =
         [...here, ...elsewhere].where((one) => answersTo(one).isNotEmpty).firstOrNull ??
         here.firstOrNull;
-    final grips = next != null && Gripping.isFor(context);
+    // Where two columns stand and more waits in this company, the matter to answer stands over what waits with it, beside the gate.
+    final isOverTheRest =
+        here.any((one) => one != next) && MediaQuery.sizeOf(context).width >= Sides.window;
+    final grips = next != null && !isOverTheRest && Gripping.isFor(context);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -116,7 +119,10 @@ class _Now extends StatelessWidget {
             )
           else ...[
             _lead(context, strings, here, null),
-            if (next != null) _first(context, strings, next, null),
+            if (next != null)
+              isOverTheRest
+                  ? Aside(_first(context, strings, next, null))
+                  : _first(context, strings, next, null),
           ],
           for (final (title, rows) in [
             (t('waitingHere'), here),
