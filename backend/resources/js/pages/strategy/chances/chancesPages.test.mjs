@@ -132,6 +132,16 @@ test('a new version is tried on the server part by part and kept only when someb
     page.close();
 });
 
+test('while a version is written it says who answers for it and until when it holds, and that the paper no longer holds', async () => {
+    const paper = fixture('-papers-one');
+    const shown = { ...paper.data.shown, people: [{ id: 5, name: 'Sara' }], content: { ...paper.data.shown.content, responsible_id: 5, until: '2027-03-31' } };
+    const page = await open('papers/1', { answers: { '/papers/1': { ...paper, data: { ...paper.data, shown, out_of_date: { text: 'Its figures ended in November.', text_ar: 'انتهت أرقامها في نوفمبر.' }, opportunity: { ...paper.data.opportunity, stage: { value: 'simulate', label: 'Simulate', label_ar: 'المحاكاة' } } } } } });
+    await page.click('Write a new version');
+    const text = page.text();
+    for (const words of ['Nothing is kept yet.', 'Its figures ended in November.', 'Answers for it', 'Sara', 'Holds until', 'Mar 31, 2027']) assert.ok(text.includes(words), `${words} in ${text}`);
+    page.close();
+});
+
 test('a part the server refuses stays open with the reason at its field, and the draft is as it was', async () => {
     const page = await open('papers/3', { answers: { 'POST /7/papers/try': refused(422, 'invalid', 'No.', { 'content.tax.text': ['Say it in short.'] }) } });
     await page.click('Write a new version');
