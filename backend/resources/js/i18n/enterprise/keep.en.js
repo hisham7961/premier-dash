@@ -24,7 +24,7 @@ export default {
     notAgreed: 'not agreed', nothingAtAll: 'nothing at all', lasts: { minutes: { one: '1 minute', other: '{n} minutes' }, hours: { one: '1 hour', other: '{n} hours' }, days: { one: '1 day', other: '{n} days' } },
 
     plansSay: 'What people do when something is gone. A plan holds once somebody else approved it, and is worth what trying it showed.',
-    forWhat: 'For the day {what} is gone', ownedBy: '{name} answers for it', lastTried: 'Last tried on {day}: {how}', waits: 'A version waits for approval.', hasDraft: 'It has a draft.',
+    planSteps: { written: 'Written', agreed: 'Approved', tried: 'Tried' }, forWhat: 'For the day {what} is gone', ownedBy: '{name} answers for it', lastTried: 'Last tried on {day}: {how}', waits: 'A version waits for approval.', hasDraft: 'It has a draft.',
     noPlans: 'No plan is written yet.', noPlansNoThings: 'A plan is for something you hang on. Say first what that is.',
     planTitle: 'Write a plan', planMeans: 'It is a draft. People carry it out, and nothing of it is started from here.', keepDraft: 'Save the draft', draftKept: 'The draft is saved.', planName: 'Name of the plan', planFor: 'For the day this is gone', owner: 'Who answers for it', ownerHint: 'Decides what follows from each trial.',
     says: 'What the plan is', saysHint: 'In a few sentences: how work goes on without it.', steps: 'What is done, in this order', addStep: 'Add a step', stepText: 'Step', stepWho: 'Who', stepWithin: 'Within (minutes)', within: 'within {span}',

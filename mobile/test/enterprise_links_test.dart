@@ -5,6 +5,7 @@ library;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:premier_dashboard/state/app_state.dart';
+import 'package:premier_dashboard/ui/screens/enterprise/links/match_parts.dart' show QuestionInHand;
 import 'package:premier_dashboard/ui/screens/enterprise/links/match_screen.dart';
 import 'package:premier_dashboard/ui/screens/enterprise/links/matches_screen.dart';
 import 'package:premier_dashboard/ui/screens/enterprise/links/thing_screen.dart';
@@ -100,6 +101,40 @@ void main() {
 
     expect(screen.says('77.250'), isTrue, reason: screen.lines.join('\n'));
     expect(screen.says('18.125'), isTrue);
+  });
+
+  testWidgets('the question asked first says how sure it is, over what speaks for it', (
+    tester,
+  ) async {
+    await openEnterprise(
+      tester,
+      page: (auth, filters) => MatchesScreen(auth: auth, filters: filters),
+      permissions: const ['enterprise.view', 'enterprise.match'],
+      answers: {
+        '$_at/matches': {
+          'data': [_match(1), _match(2)],
+          'meta': {'page': 1, 'last_page': 1, 'total': 2},
+        },
+      },
+    );
+
+    expect(
+      find.descendant(of: find.byType(QuestionInHand), matching: find.text('Likely')),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('where the queue could not be read it can still be looked for once more', (
+    tester,
+  ) async {
+    final screen = await openEnterprise(
+      tester,
+      page: (auth, filters) => MatchesScreen(auth: auth, filters: filters),
+      permissions: const ['enterprise.view', 'enterprise.match'],
+      answers: const {'$_at/matches': 500},
+    );
+
+    expect(screen.says('Look again now'), isTrue, reason: screen.lines.join('\n'));
   });
 
   testWidgets(

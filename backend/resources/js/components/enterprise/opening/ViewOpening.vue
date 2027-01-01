@@ -154,7 +154,7 @@ const form = computed(() => (stands.value ? 'step' : 'plain'));
 .opening__facts dd { margin: var(--space-1) 0 0; font-size: var(--type-4); }
 .opening__facts .opening__small, .opening__small { margin: var(--space-1) 0 0; color: var(--text-3); font-size: var(--type-0); line-height: var(--leading-body); }
 .opening__drawing { margin-block-start: auto; padding-block-start: var(--space-5); }
-.opening__drawing:has(.long, .drawn__each--tall) { flex: 1 1 auto; }
+.opening__drawing:has(.long, .drawn__each--tall, .grows, .standing) { flex: 1 1 auto; }
 .opening__facts :deep(a) { color: inherit; text-decoration-color: var(--edge); text-underline-offset: 0.3em; }
 .opening__out { margin: 0; font-size: var(--type-6); font-weight: var(--weight-lead); line-height: var(--leading-tight); }
 .opening__turned { margin: var(--space-1) 0 0; font-size: var(--type-1); line-height: var(--leading-body); }

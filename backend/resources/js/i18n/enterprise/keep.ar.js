@@ -27,7 +27,7 @@ export default {
     },
 
     plansSay: 'ما يفعله الأشخاص حين يغيب شيء. تسري الخطة بعد أن يوافق عليها شخص آخر، وقيمتها بقدر ما أظهرته تجربتها.',
-    forWhat: 'ليوم يغيب فيه {what}', ownedBy: 'المسؤول عنها: {name}', lastTried: 'آخر تجربة في {day}: {how}', waits: 'توجد نسخة بانتظار الموافقة.', hasDraft: 'لها مسودة.',
+    planSteps: { written: 'مكتوبة', agreed: 'معتمدة', tried: 'مُجرَّبة' }, forWhat: 'ليوم يغيب فيه {what}', ownedBy: 'المسؤول عنها: {name}', lastTried: 'آخر تجربة في {day}: {how}', waits: 'توجد نسخة بانتظار الموافقة.', hasDraft: 'لها مسودة.',
     noPlans: 'لم تُكتب أي خطة بعد.', noPlansNoThings: 'الخطة تكون لشيء تعتمدون عليه. حدّد أولاً ما هو.',
     planTitle: 'كتابة خطة', planMeans: 'هي مسودة. ينفذها الأشخاص، ولا يبدأ شيء منها من هنا.', keepDraft: 'حفظ المسودة', draftKept: 'حُفظت المسودة.', planName: 'اسم الخطة', planFor: 'ليوم يغيب فيه هذا', owner: 'المسؤول', ownerHint: 'يقرر ما يترتب على كل تجربة.',
     says: 'ما هي الخطة', saysHint: 'في جمل قليلة: كيف يستمر العمل من دونه.', steps: 'ما يُفعل، بهذا الترتيب', addStep: 'إضافة خطوة', stepText: 'الخطوة', stepWho: 'من', stepWithin: 'خلال (بالدقائق)', within: 'المهلة: {span}',
