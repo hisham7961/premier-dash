@@ -628,7 +628,29 @@ class _RenderBeside extends RenderBox
       data.offset = Offset(isRight ? own + gap : 0, top);
       down[column] = top + child.size.height;
     }
+    _endTogether(own, down);
     size = constraints.constrain(Size(all, math.max(down[0], down[1])));
+  }
+
+  /// What a piece may be higher than what it holds, so that it ends where the one beside it does. Where more is missing the
+  /// page has something to put there ([Gripping.beneath]), and a piece is not blown up to fill a hole.
+  static const double _room = 0.5;
+
+  void _endTogether(double own, List<double> down) {
+    final missing = (down[0] - down[1]).abs();
+    final short = down[0] < down[1] ? 0 : 1;
+    final last = getChildrenAsList()
+        .where(
+          (child) => (child.parentData! as _BesideData).column == short && child.size.height > 0,
+        )
+        .lastOrNull;
+    if (last == null || missing < 1 || missing > last.size.height * _room) return;
+    final high = last.size.height + missing;
+    last.layout(
+      BoxConstraints(minWidth: own, maxWidth: own, minHeight: high),
+      parentUsesSize: true,
+    );
+    down[short] = math.max(down[0], down[1]) - high + last.size.height;
   }
 
   @override
