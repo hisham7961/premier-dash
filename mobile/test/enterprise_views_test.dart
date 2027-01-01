@@ -283,10 +283,8 @@ void main() {
 
       final lead = find.byType(ViewOpening);
       final said = screen.lines.join('\n');
-      Finder inLead(String words) => find.descendant(
-        of: lead,
-        matching: find.textContaining(words, findRichText: true),
-      );
+      Finder inLead(String words) =>
+          find.descendant(of: lead, matching: find.textContaining(words, findRichText: true));
       expect(inLead('Contribution'), findsWidgets, reason: said);
       expect(inLead('Net sales'), findsWidgets, reason: said);
     });
