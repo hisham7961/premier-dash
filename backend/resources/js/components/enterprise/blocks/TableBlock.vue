@@ -44,7 +44,7 @@ const view = inject('enterprise.view', null);
 const sorts = inject('enterprise.sorts', null);
 /** A column orders the rows where the server says so of the column and of the view; where the view's orders are not known the column is taken at its word. */
 const ordersBy = (column) => question !== null && column.sort !== null && (sorts?.value == null || sorts.value.includes(column.sort));
-const isTight = inject('enterprise.tight', null);
+const [isTight, isPhone] = [inject('enterprise.tight', null), useNarrow()];
 
 /** A sort is named as it is usual for its column, days and figures from the top, and with a minus turned round. */
 const FROM_THE_TOP = ['figure', 'day', 'moment'];
@@ -207,7 +207,6 @@ const ofOne = computed(() => (isOne.value ? props.block.columns.slice(1).filter(
     return !(type === 'figure' && toldAbove?.value.some((tile) => tile.key === key && isAvailable(cell) && tile.value?.value === cell.value));
 }).map((column) => ({ ...column, label: sentenceOf(column.title, locale.value), isLong: ['words', 'state'].includes(column.type) && (textOf(column, props.block.rows[0].cells[column.key]) ?? '').length > (column.type === 'state' ? A_CHIP : A_LINE) })) : []));
 /** Rows that are worked through one by one are read beside their list, where there is room for both; names with a long reading each open in its place on a phone. */
-const isPhone = useNarrow();
 const isWorked = computed(() => view !== null && (isTight?.value === false ? READ_ONE_BY_ONE : isPhone.value ? NAMES_ON_A_PHONE : []).includes(`${view}/${props.block.key}`));
 const orders = computed(() => props.block.columns.filter(ordersBy).flatMap((column) => {
     const [title, isTop] = [sentenceOf(column.title, locale.value), FROM_THE_TOP.includes(column.type)];
