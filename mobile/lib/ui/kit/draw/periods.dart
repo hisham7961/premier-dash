@@ -284,7 +284,7 @@ class CellStacks extends StatefulWidget {
     required this.says,
     required this.unknown,
     required this.counts,
-    this.most = 16,
+    this.most = 32,
   });
 
   final List<CellColumn> columns;
@@ -391,7 +391,7 @@ class _Cells extends Painted {
   /// How high one cell stands with the room over it.
   final double each;
 
-  static double eachOf(int rows) => (128 / rows).clamp(8.0, 16.0);
+  static double eachOf(int rows) => (144 / rows).clamp(4.5, 16.0);
 
   static Color fillOf(CellKind kind, Spectrum hues, Shades shades) =>
       kind.fill?.call(hues) ?? shades.text.withValues(alpha: 0.28);
@@ -436,7 +436,7 @@ class _Cells extends Painted {
       var foot = floor;
       for (final (place, count) in one.cells.indexed) {
         for (var n = 0; n < (count / per).ceil(); n++) {
-          final block = cell(foot, each - 3);
+          final block = cell(foot, each - (each < 8 ? 1.5 : 3));
           if (kinds[place].isHatched) {
             hatch(canvas, block, color: faint(hues.hatch), step: 4);
           } else {
