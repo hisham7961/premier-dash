@@ -5,16 +5,16 @@ Written by `node docs/design/coverage.mjs`. The look the owner settled (`SYSTEM.
 | What | Places in the source | Lines of the register that have it | Of these, built of the new parts already |
 |---|--:|--:|--:|
 | Ruled paper (`paper`) | 162 | 970 | 797 |
-| A flow in bands (`flow`) | 66 | 2399 | 1860 |
+| A flow in bands (`flow`) | 66 | 2398 | 1859 |
 | A heading that states the finding (`finding`) | 93 | 156 | 123 |
-| Any of the three | 321 | 2469 of 3957 | 1889 |
+| Any of the three | 321 | 2468 of 3956 | 1888 |
 
 ## Where mending reaches furthest
 
 A place in a shared part goes from every surface at once.
 
-- flow, `kit/draw/drawing.dart:528`: a shape with edges that curve (1326 lines)
-- flow, `kit/draw/drawing.dart:529`: a shape with edges that curve (1326 lines)
+- flow, `kit/draw/drawing.dart:528`: a shape with edges that curve (1325 lines)
+- flow, `kit/draw/drawing.dart:529`: a shape with edges that curve (1325 lines)
 - flow, `components/ui/FirstShape.vue:43`: a shape with edges that curve (1050 lines)
 - paper, `kit/rows.dart:178`: a line between one row and the next (465 lines)
 - paper, `components/charts/ChartFrame.vue:152`: .drawn__table :is(th, td) has a line of its own (161 lines)
@@ -93,8 +93,8 @@ A place in a shared part goes from every surface at once.
 - flow, `kit/draw/border.dart:166`: a shape with edges that curve (2 lines)
 - flow, `kit/draw/carry.dart:101`: a shape with edges that curve (1 lines)
 - flow, `kit/draw/carry.dart:92`: a shape with edges that curve (1 lines)
-- flow, `kit/draw/drawing.dart:528`: a shape with edges that curve (1326 lines)
-- flow, `kit/draw/drawing.dart:529`: a shape with edges that curve (1326 lines)
+- flow, `kit/draw/drawing.dart:528`: a shape with edges that curve (1325 lines)
+- flow, `kit/draw/drawing.dart:529`: a shape with edges that curve (1325 lines)
 - flow, `kit/draw/flow.dart:210`: a shape with edges that curve (1 lines)
 - flow, `kit/draw/flow.dart:212`: a shape with edges that curve (1 lines)
 - flow, `kit/draw/pattern.dart:105`: a shape with edges that curve (2 lines)
@@ -1048,7 +1048,7 @@ Built of the new parts, and not finished:
 
 And 92 that wait for their redesign.
 
-## Strategy (433 of 481 lines)
+## Strategy (432 of 480 lines)
 
 Built of the new parts, and not finished:
 
@@ -1157,7 +1157,6 @@ Built of the new parts, and not finished:
 - `phone:GapScreen`: paper ×1, flow ×2; first kit/rows.dart:178
 - `phone:MarketListsPage`: flow ×2; first kit/draw/drawing.dart:528
 - `phone:MarketRecordPage`: flow ×2; first kit/draw/drawing.dart:528
-- `phone:strategy/markets/PaperSheet`: flow ×2; first kit/draw/drawing.dart:528
 - `phone:MarketsScreen`: paper ×1, flow ×2; first kit/rows.dart:178
 - `phone:MarketScreen`: paper ×1, flow ×2; first kit/rows.dart:178
 - `phone:PartnersScreen`: paper ×1, flow ×2; first kit/rows.dart:178
@@ -1203,7 +1202,7 @@ Built of the new parts, and not finished:
 - `phonesheet:look_words.PageAct`: flow ×2; first kit/draw/drawing.dart:528
 - `phonesheet:choose`: paper ×1, flow ×4; first kit/rows.dart:178
 - `phonesheet:Comparison.why`: paper ×1, flow ×4; first kit/rows.dart:178
-- `phonesheet:PaperField.build`: flow ×2; first kit/draw/drawing.dart:528
+- `phonesheet:form.paper`: flow ×2; first kit/draw/drawing.dart:528
 - `phonesheet:BriefActs.RoundAct`: flow ×2; first kit/draw/drawing.dart:528
 - `phonesheet:write.title`: flow ×2; first kit/draw/drawing.dart:528
 - `phonesheet:write.on`: flow ×2; first kit/draw/drawing.dart:528
@@ -1505,7 +1504,7 @@ Built of the new parts, and not finished:
 - `web:workforce.quality`: paper ×4, flow ×1; first pages/workforce/quality/QualityPage.vue:139
 - `web:workforce.performance`: finding ×1, paper ×1, flow ×1; first pages/workforce/quality/PerformancePage.vue:79
 - `web:workforce.models`: paper ×1, flow ×1; first components/workforce/quality/ModelEvidence.vue:66
-- `phone:workforce/academy/PaperSheet`: flow ×2; first kit/draw/drawing.dart:528
+- `phone:PaperSheet`: flow ×2; first kit/draw/drawing.dart:528
 - `phone:AcademyScreen`: paper ×1, flow ×2; first kit/rows.dart:178
 - `phone:AddPaperScreen`: flow ×2; first kit/draw/drawing.dart:528
 - `phone:ExercisesScreen`: paper ×1, flow ×2; first kit/rows.dart:178
