@@ -151,3 +151,11 @@ Fifty-four parts, dialogs and drawings were looked at by somebody who had not bu
 - `paper/letters`: all digits are tabular, for the commas of 5,547,107.168 were drawn into its digits. `BundledTable::$words` reads a code in its words on paper alone.
 - To press after typing in the app: a copy of `test/live_pages.dart` with a `type:` among the presses, run by `phone.sh dp0 tests`; nothing of it is committed.
 - Proof 53077104740: finance whole. Read but without reasons: `RedactedCopyScreen` 7, `OnboardingStepsScreen` 4, `GuardrailsScreen` 2 and `DocumentsScreen` of the app, and 3 in the frame of the workforce. First to be asked of `DocumentsScreen`: whether its search over all companies still sends `q`, for the walk no longer pressed it.
+
+**The judge of the reasons left** (1 January, 04:30).
+
+- The reasons of proof 53077104740 are written: `DocumentsScreen`, `OnboardingStepsScreen`, `GuardrailsScreen`, `CenterSettingsScreen` and the frame of the workforce have nothing left. The search of the papers was sent by hand in the app, for one company and for all of them: it still asks with the words and answers.
+- `RedactedCopyScreen` says again, in its lead and until something is taken out, that a copy is a new document and the original stays as it is; each sheet of the paper is heard with its name. Its English phone was not opened by that walk, so the page is asked for once more.
+- The foot of the settings of the centre was seen after a change, on a phone and on a tablet: the count, Save and Undo, as wide as the page.
+- The three old lists are empty: `workforce.approvals`, `enterprise.commerce`, `legal.risks` and the guardrail policy want nothing any more, and the whole of the web's workforce is whole (466 of 466). The searches of the office and of the law bring the same finds in both releases, counted by hand.
+- Left in the answers of other pieces, fetched on 31 December and mended or proven since by them or not: `legal.filing.form`, `legal.letter`, `legal.controls.requirement`, `legal.technology.requirement` (the day of the next look stands in the forms, seen for `legal.controls.requirement`), `enterprise.case`, `enterprise.money.way`, `enterprise.project_plans`.

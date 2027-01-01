@@ -144,15 +144,19 @@ class _PaperWords extends StatelessWidget {
       ],
     );
 
-    return SelectableText.rich(
-      shown,
-      textDirection: directionOf(words),
-      style: _onPaper(context),
-      // What was marked is acted on from the foot of the page. It is not offered to be copied.
-      contextMenuBuilder: null,
-      onSelectionChanged: (marked, _) => onMarked(
-        marked.isValid ? _onOneLine(marked.textInside(shown.toPlainText())) : '',
-        () => _endOf(context, marked),
+    // Heard with its name: a sheet of words alone would be a field of nothing.
+    return Semantics(
+      label: Strings.of(context)('legal.redaction.words'),
+      child: SelectableText.rich(
+        shown,
+        textDirection: directionOf(words),
+        style: _onPaper(context),
+        // What was marked is acted on from the foot of the page. It is not offered to be copied.
+        contextMenuBuilder: null,
+        onSelectionChanged: (marked, _) => onMarked(
+          marked.isValid ? _onOneLine(marked.textInside(shown.toPlainText())) : '',
+          () => _endOf(context, marked),
+        ),
       ),
     );
   }
