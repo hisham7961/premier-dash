@@ -9,6 +9,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:premier_dashboard/models/center_settings.dart';
 import 'package:premier_dashboard/models/papers.dart' show rowsOf;
 import 'package:premier_dashboard/ui/screens/legal/account_roles_screen.dart';
+import 'package:premier_dashboard/ui/screens/legal/act_sheet.dart' show RefusalNote;
 import 'package:premier_dashboard/ui/screens/legal/legal_modules.dart';
 import 'package:premier_dashboard/ui/screens/legal/legal_records.dart';
 
@@ -620,6 +621,72 @@ void main() {
   });
 
   // ─── What each account is for ───
+
+  testWidgets('a role several accounts have asks which of them, a long chart is read in parts and a refusal stands on '
+      'the board', (tester) async {
+    final page = await openLegalScreen(
+      tester,
+      LegalModule.audit,
+      page: (auth, filters) => AccountRolesScreen(auth: auth, filters: filters, companyId: 1),
+      permissions: const ['legal.view', 'admin.view', 'admin.manage_settings'],
+      answers: {
+        '/admin/account-roles': {
+          'data': {
+            'company_id': 1,
+            'company_name': 'First Trading',
+            'accounts': [
+              for (var at = 1; at <= 3; at++)
+                _account(310 + at, 'Capital of partner $at', 'equity', 'owner_capital'),
+              for (var at = 1; at <= 40; at++) _account(600 + at, 'Costs $at', 'expense'),
+            ],
+            'books_kept_here': <Object>[],
+          },
+          'meta': {
+            'roles': [
+              for (final (id, label) in const [
+                ('owner_capital', "Owners' capital"),
+                ('dividends', 'Dividends'),
+              ])
+                {
+                  'id': id,
+                  'label': label,
+                  'label_ar': label,
+                  'description': 'What $label means.',
+                  'description_ar': 'معنى الدور.',
+                  'groups': ['equity'],
+                  'opens_with': null,
+                },
+            ],
+            'named': 3,
+          },
+        },
+        'PATCH /admin/account-roles/311': {'data': <String, dynamic>{}},
+        'PATCH /admin/account-roles/312': 422,
+      },
+    );
+
+    // Forty are drawn, and the rest when they are asked for.
+    expect(page.says('Costs 37'), isTrue);
+    expect(page.says('Costs 38'), isFalse);
+    await page.tap('Load more');
+    expect(page.says('Costs 40'), isTrue);
+
+    Future<void> moveTo(String account, String role) async {
+      // The accounts that have the role name it too; the first is its field on the board.
+      await page.tap("Owners' capital", first: true);
+      await page.tap(account);
+      await page.tap('What $role means.');
+    }
+
+    await moveTo('Capital of partner 1', 'Dividends');
+    expect(_written(page).single.path, '/admin/account-roles/311');
+    expect(_written(page).single.body, {'role': 'dividends'});
+    expect(find.byType(RefusalNote), findsNothing);
+
+    await moveTo('Capital of partner 2', 'Dividends');
+    expect(_written(page).last.path, '/admin/account-roles/312');
+    expect(find.byType(RefusalNote), findsOneWidget);
+  });
 
   testWidgets('an account is offered the roles its part of the chart allows, and gives one back', (
     tester,

@@ -186,7 +186,7 @@ class PricingActs {
     ),
   );
 
-  RecordAct approve(Json file) => RecordAct.asking(
+  RecordAct approve(Json file, {bool primary = true}) => RecordAct.asking(
     _said('approve'),
     () => AskSheet(
       title: _said('approve'),
@@ -198,7 +198,7 @@ class PricingActs {
         }),
       ),
     ),
-    primary: true,
+    primary: primary,
   );
 
   /// Made by the server from what this reader is shown, and handed to the phone to open or keep.
