@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""sayable.py phone|web ['^(PAGE|PAGE)$'] [--before=ROOT] [--after=ROOT] [--all] [--count] [--beside] [--reworded]
+"""sayable.py phone|web ['^(PAGE|PAGE)$' or the KEY of a piece, as ml0] [--before=ROOT] [--after=ROOT] [--all] [--count] [--beside] [--reworded]
 What each page could say in the release before, in ANY state, and cannot say any more: read out of the two sources and not out of a walk.
 Of every page its file and all that it takes in are read (other pages are not), with every word of the dictionary they name, whole or by
 their own short ways to it (`t('empty')` for 'legal.cases.empty'). A sentence is named when the page now holds neither the same words in
@@ -9,6 +9,11 @@ one of the two languages nor, unless --all, one sentence with nearly all of its 
 `--beside` prints the lines round it in both sources. Each line: the sentence, its key, and the line of the release before on which it was said; read there when it is said, and look whether the page now says what it says in that state."""
 import re,os,sys,json,glob,bisect,collections,subprocess,functools
 kind=sys.argv[1]; args=[a for a in sys.argv[2:] if not a.startswith('--')]; opt={a.split('=')[0]:(a.split('=')+[''])[1] for a in sys.argv[2:] if a.startswith('--')}
+if args and re.fullmatch(r'[a-z]{2}\d+',args[0]):
+    # a piece of the work: the pages it made, as `mine.mjs --map` knows them
+    of=json.loads(subprocess.run(['node',os.path.join(os.path.dirname(os.path.abspath(__file__)),'mine.mjs'),'--map'],capture_output=True,text=True).stdout)
+    names=[k.split(':',1)[1] for k,v in of.items() if v==args[0] and k.split(':',1)[0]==('web' if kind=='web' else 'phone')]
+    args[0]='^('+'|'.join(re.escape(n) for n in names)+')$' if names else '(?!)'
 want=re.compile(args[0]) if args else None
 ROOT={'before':opt.get('--before') or '/tmp/premier-v4/wt/before','after':opt.get('--after') or os.getcwd()}
 STR=r"""'(?:[^'\\\n]|\\.)*'|"(?:[^"\\\n]|\\.)*\""""
