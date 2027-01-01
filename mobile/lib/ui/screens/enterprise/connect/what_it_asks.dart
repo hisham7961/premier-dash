@@ -90,7 +90,7 @@ class WhatItAsks extends StatelessWidget {
                         vertical: Space.one + 2,
                       ),
                       child: Text(
-                        '$one',
+                        inParts(context, '$one'),
                         textDirection: TextDirection.ltr,
                         style: context.type.bodySmall?.copyWith(color: context.shades.text),
                       ),

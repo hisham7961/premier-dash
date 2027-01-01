@@ -116,6 +116,8 @@ String figureRun(String amount, {String? currency, bool percent = false}) {
   return isolateFigure(body);
 }
 
+final _endingOfAddress = RegExp(r'(?<=^|\s)\.(?=[A-Za-z])');
+
 final _latin = RegExp('[A-Za-z]');
 final _endsOpen = RegExp(r'^[^A-Za-z]|[^A-Za-z0-9]$');
 final _fromTheRight = RegExp('[\u0590-\u08FF\uFB1D-\uFDFF\uFE70-\uFEFF]');
@@ -152,7 +154,13 @@ String isolateFiguresInProse(String text) {
   var depth = 0;
 
   void flush() {
-    out.write(plain.toString().replaceAllMapped(pieces, (m) => _fence(m[0]!)));
+    out.write(
+      plain
+          .toString()
+          // The point an ending of an address begins with (".example.com") stays in front of it.
+          .replaceAllMapped(_endingOfAddress, (m) => '\u200E${m[0]}')
+          .replaceAllMapped(pieces, (m) => _fence(m[0]!)),
+    );
     plain.clear();
   }
 

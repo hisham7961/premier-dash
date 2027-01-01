@@ -174,6 +174,60 @@ void main() {
     expect(screen.says('Being written'), isFalse);
   });
 
+  testWidgets('where several wait for this reader, all of them stand clear of what is in force', (
+    tester,
+  ) async {
+    await openEnterprise(
+      tester,
+      page: (auth, filters) => ConnectorsScreen(auth: auth, filters: filters),
+      permissions: _may,
+      answers: {
+        '$_at/versions': {
+          'data': [
+            _version('waiting'),
+            {
+              ..._version('waiting'),
+              'id': 8,
+              'names': {'en': 'Second of two', 'ar': 'متجر 8'},
+              'because': 'The last thing said of it',
+            },
+            _version('in_force'),
+          ],
+          'meta': {'sees_writing': false, 'may_write': false},
+        },
+      },
+    );
+    final last = tester.getRect(find.textContaining('The last thing said of it'));
+    final next = tester.getRect(find.text('In force'));
+    expect(last.bottom, lessThan(next.top));
+    expect(tester.getRect(find.text('Open Approvals')).top, greaterThan(last.bottom));
+  });
+
+  testWidgets('a version that can be gone on from says where the next one is written', (
+    tester,
+  ) async {
+    for (final (may, isSaid) in [
+      (const ['go_on'], true),
+      (const <String>[], false),
+    ]) {
+      final screen = await openEnterprise(
+        tester,
+        page: (auth, filters) => VersionScreen(2, auth: auth, filters: filters),
+        permissions: _may,
+        answers: {
+          '$_at/versions/2': {
+            'data': {
+              ..._version('in_force', may: may),
+              'asks': <String, Object>{},
+              'difference': <Object>[],
+            },
+          },
+        },
+      );
+      expect(screen.says('The next version is written on a wide screen'), isSaid);
+    }
+  });
+
   testWidgets('a version says whom it asks and what is new, and stops only on a yes', (
     tester,
   ) async {

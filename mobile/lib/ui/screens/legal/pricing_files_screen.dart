@@ -91,9 +91,10 @@ class _Files extends StatelessWidget {
       context,
       PricingFileScreen(auth: auth, filters: filters, entity: entity, id: idOf(id)),
     );
+    // It is what a page without a file is for, and runs its whole width there.
     final draw = mayWrite
-        ? ActRow([
-            PricingActs(context, auth, filters, entity).draft(period),
+        ? ActRow(fill: files.isEmpty, [
+            PricingActs(context, auth, filters, entity).draft(period, primary: files.isEmpty),
           ], done: (answer) async => open(mapOf(answer)['id']))
         : null;
     final note = inLanguage(strings, meta['note'], meta['note_ar']);

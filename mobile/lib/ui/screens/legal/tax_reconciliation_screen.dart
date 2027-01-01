@@ -246,7 +246,8 @@ class _Owed extends StatelessWidget {
     final why = whyMissing(strings, [...owed.figures, ...?paid?.figures]).difference(told);
 
     return Tile(
-      block: (hues) => isOwed ? hues.coral : hues.sky,
+      // What nobody can tell has no colour of its own.
+      block: isKnown ? (hues) => isOwed ? hues.coral : hues.sky : null,
       grip: grip,
       child: Builder(
         builder: (context) {
@@ -461,7 +462,7 @@ class _Purchases extends StatelessWidget {
           EntryRow(
             name: strings('metric.unavailable'),
             about: [
-              unknown.map((one) => one.name).join(strings.isArabic ? '، ' : ', '),
+              '${together(strings, amidLines(unknown.map((one) => one.name)))}.',
               ...eachSentenceOnce(why),
             ].join('\n'),
           ),
