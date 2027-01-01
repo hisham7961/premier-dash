@@ -425,7 +425,12 @@ class _Body extends StatelessWidget {
                           held.indexOf(one),
                         )),
                         name: one.name,
-                        about: _whereOf(strings, one.first, isShort: true),
+                        // Two of one name are told apart by their company and their account before either is opened.
+                        about: _whereOf(
+                          strings,
+                          one.first,
+                          isShort: matters.where((other) => other.name == one.name).length < 2,
+                        ),
                         within: (context) => _Reading(one, open: open),
                       ),
                   ],

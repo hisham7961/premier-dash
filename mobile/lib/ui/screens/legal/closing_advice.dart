@@ -7,17 +7,16 @@ library;
 import 'package:material_ui/material_ui.dart';
 
 import '../../../l10n/strings.dart';
-import '../../../models/compliance.dart' show Signal;
 import '../../../models/duties.dart' show saidOf;
 import '../../../models/json.dart';
 import '../../../models/papers.dart';
+import '../../kit/kit.dart';
+import '../../widgets/figure_text.dart' show inOwnOrder;
 import '../../widgets/primitives.dart';
 import 'act_sheet.dart';
-import 'adviser_pieces.dart' show wantedBy;
 import 'closing_acts.dart';
-import 'compliance_pieces.dart' show StateChip;
+import 'common_asks.dart' show today;
 import 'legal_links.dart';
-import 'market_pieces.dart' show RecordRow;
 import 'paper_pieces.dart';
 import 'work_pieces.dart';
 
@@ -41,15 +40,15 @@ class ClosingAdvice extends StatelessWidget {
     final (rows, offered) = (_asked(one), _offered(one));
     String said(String key) => strings('legal.closing.advice.$key');
 
-    return Panel(
+    return RowPanel(
       title: said('title'),
-      note: rows.any((row) => row['state'] == 'open')
+      about: rows.any((row) => row['state'] == 'open')
           ? said('note')
           : rows.isEmpty
           ? said('none')
           : null,
-      rows: [for (final row in rows) _request(context, strings, acts, row)],
       foot: offered.isEmpty ? null : ActRow([acts.awaitRequest(offered)]),
+      children: [for (final row in rows) _request(context, strings, acts, row)],
     );
   }
 
@@ -57,20 +56,34 @@ class ClosingAdvice extends StatelessWidget {
     final waits = row['state'] == 'open';
     final needed = row['needed_on'];
 
-    return RecordRow(
-      title: acts.calledRequest(row),
-      quiet: row['is_title_withheld'] == true,
-      end: StateChip(
+    final open = legalLink(context, row['link'] as String?, auth: desk.auth, filters: desk.filters);
+    final late = needed != null && '$needed'.compareTo(today) < 0;
+    final work = mapOrNull(row['work']);
+
+    return EntryRow(
+      name: acts.calledRequest(row),
+      state: NewsMark(
         waits
             ? strings('legal.closing.missing.holds')
             : saidOf(strings, row['state_said']) ?? '${row['state']}',
-        switch (row['state']) {
-          'open' => Signal.danger,
-          'withdrawn' => Signal.none,
-          _ => Signal.positive,
+        news: switch (row['state']) {
+          'open' => News.critical,
+          'withdrawn' => News.calm,
+          _ => News.good,
         },
       ),
-      lines: [
+      // The day an open one is needed by is its figure, as it is of what others were asked for.
+      figure: waits && needed != null
+          ? Text(
+              inOwnOrder(isolated(formatsOf(context).date('$needed'))),
+              style: EntryRow.figureStyle(context)
+                  ?.copyWith(color: late ? context.hues.coral.ink : null),
+            )
+          : null,
+      under: waits && needed != null
+          ? strings(late ? 'legal.lifecycle.late' : 'legal.closing.missing.due')
+          : null,
+      about: [
         acts.askedByAdviser(row),
         if (row['is_title_withheld'] == true) strings('legal.closing.advice.withheld'),
         if (row['answered_by'] != null)
@@ -78,14 +91,19 @@ class ClosingAdvice extends StatelessWidget {
             'who': named(row['answered_by']),
             'date': isolated(formatsOf(context).date('${row['answered_at'] ?? ''}')),
           }),
-      ],
-      onTap: legalLink(context, row['link'] as String?, auth: desk.auth, filters: desk.filters),
-      children: [
-        if (waits && needed != null)
-          wantedBy(context, 'legal.adviser.neededOn', needed as Object, waits: true),
-        if (mapOrNull(row['work']) case final work?) WorkHeld(work, auth: desk.auth, bare: true),
-        if (row['may_untie'] == true) ActRow([acts.awaitNoLonger(row)]),
-      ],
+      ].join('\n'),
+      goesOn: open != null,
+      onTap: open,
+      beneath: work == null && row['may_untie'] != true
+          ? null
+          : Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: Space.two,
+              children: [
+                if (work != null) WorkHeld(work, auth: desk.auth, bare: true),
+                if (row['may_untie'] == true) ActRow([acts.awaitNoLonger(row)]),
+              ],
+            ),
     );
   }
 }

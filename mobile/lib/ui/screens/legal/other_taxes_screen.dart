@@ -364,9 +364,9 @@ class _WorkedOut extends StatelessWidget {
           name: said('afterCredits'),
           figure: Figure(after, size: FigureSize.dense),
         ),
-      if (figureNotes([('', base), ('', estimated)], strings, basis: true) case final notes
-          when notes.isNotEmpty)
-        SmallWords([for (final note in notes) note.text]),
+      if (figureNotes([(said('base'), base), (said('estimated'), estimated)], strings, basis: true)
+          case final notes when notes.isNotEmpty)
+        SmallWords([for (final note in notes) note.said(strings)]),
     ];
 
     return RowPanel(

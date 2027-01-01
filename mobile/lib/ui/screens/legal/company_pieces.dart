@@ -327,8 +327,7 @@ class RecordFold extends StatelessWidget {
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
     final aside = row.aside;
-    // A share, a day or a number stands at the end. A word that tells what somebody is stands with the rest that is told.
-    final isFigure = aside != null && aside.length < 16 && aside.contains(RegExp('[0-9]'));
+    final isFigure = aside != null && standsAtTheEnd(aside);
     final about = [
       if (aside != null && !isFigure) isolated(aside),
       ?row.about?.ifAny,

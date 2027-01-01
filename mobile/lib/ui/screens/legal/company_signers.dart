@@ -20,10 +20,12 @@ import 'paper_pieces.dart';
 
 const _marks = <String, Mark>{'in_force': Mark.good, 'not_yet': Mark.info};
 
-/// One authority as a row that opens: who holds it, what it covers and until when.
+/// One authority as a row that opens: who holds it, as what, until when and up to which amount. What it covers lies inside.
 RecordRow signerRow(Strings strings, Json one) {
   final over = !isRunning(one);
   final limit = mapOrNull(one['limit']);
+  final upTo = amountText(limit?['amount'], limit?['currency']);
+  final to = dayIn(strings, one['to']);
 
   return RecordRow(
     record: one,
@@ -33,6 +35,9 @@ RecordRow signerRow(Strings strings, Json one) {
     about: together(strings, [
       strings('legal.decision.gives.${one['kind']}'),
       one['role'] as String?,
+      if (upTo != null)
+        '${amidLine(strings('legal.decision.limit'))} ${upTo.replaceAll(' ', '\u00a0')}',
+      if (to != null && !over) strings('legal.closing.history.until', {'date': to}),
     ]),
     standing: (
       label: nameOf(strings, one['state_name']) ?? '${one['state']}',
@@ -42,12 +47,9 @@ RecordRow signerRow(Strings strings, Json one) {
       (label: strings('legal.decision.covers'), value: one['scope'] as String?),
       (label: strings('legal.decision.signs'), value: nameOf(strings, one['signs_name'])),
       (label: strings('legal.decision.jointly'), value: one['jointly_with'] as String?),
-      (
-        label: strings('legal.decision.limit'),
-        value: amountText(limit?['amount'], limit?['currency']),
-      ),
+      (label: strings('legal.decision.limit'), value: upTo),
       (label: strings('legal.decision.form.from'), value: dayIn(strings, one['from'])),
-      (label: strings('legal.decision.form.to'), value: dayIn(strings, one['to'])),
+      (label: strings('legal.decision.form.to'), value: to),
       (label: strings('legal.decision.delegator'), value: one['delegator'] as String?),
       // A term that ends one day has not ended for that reason yet.
       if (over && one['ended_because'] != null)

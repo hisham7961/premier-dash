@@ -75,7 +75,12 @@ const columns = computed(() => [
 <template>
   <EnterprisePage :title="t('enterprise.hub.pages.follows')" :subtitle="word('subtitle')">
     <ResourceState :resource="answer" :rows="10" page>
-      <Gripping v-if="rows.length > 0" form="step" :wide="chosen.length > 0 ? 8 : 9" :rows="[150, 60]">
+      <!-- Where nobody chose otherwise that is the whole answer, and the drawing of the usual rule has the width to itself. -->
+      <Tile v-if="rows.length > 0 && chosen.length === 0" rank="lead" :title="word('kindsFact')" :wide="12">
+        <p class="whose__says whose__says--all">{{ isolateFigures(word('allUsual', { n: n(rows.length) })) }}</p>
+        <Abacus :label="word('sets')" :things="rows.map(({ id }) => ({ key: id }))" :rows="beads" :row="40" />
+      </Tile>
+      <Gripping v-else-if="rows.length > 0" form="step" :wide="8" :rows="[150, 60]">
         <template #lead="{ grips }">
           <Tile rank="lead" :title="word('kindsFact')" :wide="12" :grips="grips">
             <p class="count"><FigureText :value="rows.length" kind="count" /></p>
@@ -83,12 +88,9 @@ const columns = computed(() => [
           </Tile>
         </template>
         <template #beside="{ grips }">
-          <Tile :hue="chosen.length > 0 ? 'graphite' : 'teal'" :title="word('whose')" :wide="12" :grips="grips" class="whose">
-            <template v-if="chosen.length > 0">
-              <p class="whose__says">{{ isolateFigures(word('someChosen', { n: n(rows.length), chosen: n(chosen.length) })) }}</p>
-              <ul class="whose__kinds"><li v-for="row in chosen" :key="row.id"><span>{{ say(row.type, locale) }}</span><UiButton v-if="mayChoose" size="sm" :aria-label="`${word('back')}: ${say(row.type, locale)}`" @click="back(row)">{{ word('back') }}</UiButton></li></ul>
-            </template>
-            <p v-else class="whose__says">{{ isolateFigures(word('allUsual', { n: n(rows.length) })) }}</p>
+          <Tile hue="graphite" :title="word('whose')" :wide="12" :grips="grips" class="whose">
+            <p class="whose__says">{{ isolateFigures(word('someChosen', { n: n(rows.length), chosen: n(chosen.length) })) }}</p>
+            <ul class="whose__kinds"><li v-for="row in chosen" :key="row.id"><span>{{ say(row.type, locale) }}</span><UiButton v-if="mayChoose" size="sm" :aria-label="`${word('back')}: ${say(row.type, locale)}`" @click="back(row)">{{ word('back') }}</UiButton></li></ul>
           </Tile>
         </template>
       </Gripping>
@@ -112,6 +114,7 @@ const columns = computed(() => [
 <style scoped>
 .count { margin: 0 0 var(--space-3); font-size: var(--type-6); font-weight: var(--weight-lead); line-height: var(--leading-tight); }
 .whose__says { margin: var(--space-2) 0 0; max-inline-size: 24ch; font-size: var(--type-4); font-weight: var(--weight-lead); line-height: var(--leading-head); }
+.whose__says--all { max-inline-size: none; margin-block: var(--space-3) var(--space-5); font-size: var(--type-5); text-wrap: balance; }
 .whose__kinds { display: grid; gap: var(--space-2); margin: var(--space-4) 0 0; padding: 0; list-style: none; font-size: var(--type-2); }
 .whose__kinds li { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); }
 .kind { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; column-gap: var(--space-2); }
