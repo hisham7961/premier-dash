@@ -80,6 +80,32 @@
       "page": "^GuardrailsScreen$",
       "what": "^\"أي مكان\" is \"المكان أي مكان\" now",
       "why": "The field says its name before what is chosen in it. In the sheet it opens, any place is the first choice, ticked."
+    },
+    {
+      "page": "^EntityFileScreen$",
+      "what": "^(اختر ملفاً|Choose a file)$",
+      "why": "Choosing is the first of the three steps named over the field, and the field itself is called File; the words of a card around it are not said a third time."
+    },
+    {
+      "page": "^EntityFileScreen$",
+      "what": "^(بداية السريان|المصدر|ما يستند إليه|الموضوع|المرجع|نهاية السريان|رقم المستند|الشركة|True since|True until|Source|Rests on|Subject|Reference|Document number|Company)$",
+      "why": "The columns of a file stand as two sentences, those of every row and those that hold only where they apply, each naming all of its columns, and no longer as a row for each under a fold."
+    },
+    {
+      "page": "^EntityFileScreen$",
+      "what": "^\"(ما ينبغي أن يقوله الملف|What the file has to say) ",
+      "why": "What a file has to say stands open under the piece that leads while a file is still looked for, so there is nothing to press; once it was read it is a line that opens."
+    },
+    {
+      "page": "^EntityFileScreen$",
+      "what": "^\"(المساهمون|المستفيدون الحقيقيون|المديرون|الحسابات البنكية|المستشارون والمسؤولون|الأنشطة المرخصة|النشاط الفعلي|دول العملاء|دول الموردين|عدد الموظفين|التصنيف الضريبي|الإقامة الضريبية|العنوان المسجل|الرخص|الشهادات|الأطراف ذات العلاقة|Shareholders|Beneficial owners|Directors|Bank accounts|Advisers and responsible officers|Licensed activities|Number of employees|Tax classification|Tax residency|Registered address|Licences|Certificates|Related parties) .*\" \\(button\\)$",
+      "after": "folded",
+      "why": "Each kind of record is still a row that opens under What each kind of record says; the columns it needs stand after the word Needs, so that the button has a longer name."
+    },
+    {
+      "page": "^EntityFileScreen$",
+      "what": "^\"(ما يقوله كل نوع من السجلات|الالتزامات|التزامات تصفها القواعد هنا) .*\" is \"",
+      "why": "The row that opens goes by its name alone, and the sentence about it is the first thing within."
     }
   ]
 }
