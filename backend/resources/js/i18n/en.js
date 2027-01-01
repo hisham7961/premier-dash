@@ -15402,6 +15402,7 @@ export default {
             changeBody: 'Only how it looks in Premier changes. Nothing is sent to Odoo.',
             nameHint: 'Leave it empty to use its name in Odoo: {name}.',
             readOn: 'Read on {on}',
+            neverRead: 'Not read yet',
             outOf: { one: '1 company is taken out of Premier.', other: '{n} companies are taken out of Premier.' },
             accountUnknown: 'No Odoo account',
             inAccount: {

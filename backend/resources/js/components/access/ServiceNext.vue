@@ -28,17 +28,20 @@ const { t } = useI18n();
   <div class="next">
     <p v-if="!inRow" class="next__stands">{{ service.standing }}</p>
     <p dir="auto">{{ service.why ?? service.does }}</p>
+    <!-- What is wrong with it does not take the place of what it is for. -->
+    <p v-if="service.why" class="next__quiet" dir="auto">{{ service.does }}</p>
     <p v-if="refused" class="next__wrong" role="alert">{{ refused }}</p>
     <p v-if="tried" role="status" :class="{ next__wrong: !tried.ok }">{{ tried.says }}</p>
     <div class="next__acts">
       <UiButton v-if="!service.isSetUp" variant="primary" :aria-label="`${t('admin.integrations.setUp')}: ${service.name}`" @click="$emit('write')">{{ t('admin.integrations.setUp') }}</UiButton>
       <template v-else>
-        <UiButton v-if="service.takesReports && service.isOn" :variant="service.state === 'on' ? 'secondary' : 'primary'" :loading="busy === 'verify'" @click="$emit('verify')">{{ t('admin.integrations.verify') }}</UiButton>
+        <UiButton v-if="service.takesReports" :variant="service.isOn && service.state !== 'on' ? 'primary' : 'secondary'" :loading="busy === 'verify'" @click="$emit('verify')">{{ t('admin.integrations.verify') }}</UiButton>
         <UiButton :aria-label="`${t('app.edit')}: ${service.name}`" @click="$emit('write')">{{ t('app.edit') }}</UiButton>
         <UiSwitch :model-value="service.isOn" :label="t(service.takesReports ? 'admin.integrations.enabled' : 'admin.integrations.signInEnabled')" :disabled="busy === 'enabled'" @update:model-value="$emit('toggle', $event)" />
       </template>
     </div>
-    <p v-if="service.isSetUp && service.isOn" class="next__quiet">{{ service.takesReports ? t('admin.integrations.verifySends') : t('admin.integrations.errors.needs_a_real_sign_in') }}</p>
+    <!-- An address can be tried before it is turned on, and is better tried then. -->
+    <p v-if="service.isSetUp && (service.isOn || service.takesReports)" class="next__quiet">{{ service.takesReports ? t('admin.integrations.verifySends') : t('admin.integrations.errors.needs_a_real_sign_in') }}</p>
   </div>
 </template>
 

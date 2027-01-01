@@ -4,8 +4,8 @@
         "resources/js/i18n/en.js",
         "mobile/lib/l10n/strings.dart"
     ],
-    "count": 37882,
-    "web_count": 34309,
+    "count": 37883,
+    "web_count": 34310,
     "handset_count": 24391,
     "keys": [
         "abc.bandCount",
@@ -1780,6 +1780,7 @@
         "admin.companies.lastRead",
         "admin.companies.name",
         "admin.companies.nameHint",
+        "admin.companies.neverRead",
         "admin.companies.outOf.one",
         "admin.companies.outOf.other",
         "admin.companies.readOn",
