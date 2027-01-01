@@ -156,7 +156,10 @@ class _ThingsState extends State<_Things> {
         ? _bare(context, bare, grip)
         : null;
 
-    return Sides.led([
+    // What is critical stands under what is missed first, and the rest beside both.
+    Widget placed(String? weight, Widget panel) => weight == 'critical' ? panel : Aside(panel);
+
+    return Sides([
       if ((asked.isNotEmpty || bare.isNotEmpty) && Gripping.isFor(context))
         Gripping(above: (grip) => lead(context, grip), below: (grip) => below(context, grip)!)
       else
@@ -206,16 +209,21 @@ class _ThingsState extends State<_Things> {
                 if (one['weight'] == weight) one,
             ]
             case final its when its.isNotEmpty)
-          RowPanel(
-            title: weight == null
-                ? t('weightUnsaid')
-                : saidBy(strings, its.first['weight_title']) ?? t('weights.$weight'),
-            children: [for (final one in its) _thing(context, one)],
+          placed(
+            weight,
+            RowPanel(
+              title: weight == null
+                  ? t('weightUnsaid')
+                  : saidBy(strings, its.first['weight_title']) ?? t('weights.$weight'),
+              children: [for (final one in its) _thing(context, one)],
+            ),
           ),
       if (acts.isNotEmpty)
-        Tile(
-          title: t('addTitle'),
-          child: ActBar(first: acts.last, others: [acts.first], firm: false),
+        Aside(
+          Tile(
+            title: t('addTitle'),
+            child: ActBar(first: acts.last, others: [acts.first], firm: false),
+          ),
         ),
     ]);
   }

@@ -258,15 +258,22 @@ void main() {
 
     await page.tap('Partial');
     page.inOrder([
+      'How complete the books are',
+      'Partial',
       'Rent is expected here and is not there.',
-      'Expected in this month',
-      '1000 Bank',
-      'What the papers show',
-      'Differs',
-      'Debit balance at the end of 31 Mar 2026',
-      'Noted as missing',
+      'What this month lacks',
       'One invoice has not come.',
       'Noted by First Clerk',
+      '1000 Bank',
+      'Differs',
+    ]);
+    // What the paper says of the account lies in its row.
+    await page.tap('1000 Bank');
+    page.inOrder([
+      '1000 Bank',
+      'Differs',
+      'Debit balance at the end of 31 Mar 2026',
+      'Expected in this month',
     ]);
     for (final act in const ['Settle', 'Accept as missing', 'Approve as complete']) {
       expect(page.lines, isNot(contains(act)));

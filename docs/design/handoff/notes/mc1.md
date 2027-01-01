@@ -14,7 +14,9 @@
 
 **Stands as well** (sixth part): AuditComparisonScreen with the view of past periods (`AuditComparisons`, `_StartSheet`) and AuditDutiesScreen with `DutyYears`; the drawings `PastPeriods` and `CellStacks` in `kit/draw/periods.dart`, `DutyCells` over them. `AuditLead`, `AuditList`, `AuditRows`, `AuditRowTile`, `ReasonRow` and the `Counted` of the audit are gone. Seen: both languages and grounds, 360 with 1.5, a tablet, the sheet, a rule opened, the finding behind it. Not seen, only held by tests: nobody has compared yet, a comparison under way, amounts withheld, a tax of several companies, a year its rules asked nothing in.
 
-**Untouched:** AuditFindingScreen (with `_ExplainSheet`). It gives AuditRecordPage no `panel: true, hasSides: true` yet; `AuditFact`, `AuditNote(s)` are the old parts and go with it (`RecordLink` is shared). ClosingPeriodScreen still has no words in the register for its parts.
+**Stands as well** (seventh part): AuditFindingScreen with `_ExplainSheet` (`audit_finding_screen.dart`: `_Apart` says what leads, `_Lead`, `_Said`, `_HowFound`). `AuditFact`, `AuditNote(s)`, `SeverityChip` and `severityTone` of the audit are gone. Seen: both languages and grounds, 360 with 1.5, a tablet, both sheets, twelve kinds of finding, one explained, one gone, one with a request in hand. Not seen, only held by tests: an explanation that stands no more, names and values kept from a reader, a reader who may do nothing.
+
+**Untouched:** the four parts of ClosingPeriodScreen named above; it still has no words in the register, nor have `SignatureRow`, `askOver`, `DayField` and the `LeftOut` of `each_company.dart`, which stand on it.
 
 **To be seen, or to get a reason, when the proof answers**
 - The line of a permission for a time (`CompanyGrantRow`) also stands on `person_permissions_screen.dart`, which was not looked at after it changed. "Counts now" is no longer said there: the lane shows it. That wants a reason on both pages.
@@ -42,6 +44,9 @@
 - A rule of one duty says it in its own line; only one of several is a fold. What was found about it is a `WordLink` under it.
 - The counts of the latest comparison are in the lead and not in its row; those of an only year are in the key of the drawing and not in its row.
 
+- A finding's two amounts are drawn against each other only where the server states what lies between them (`_Apart`: compared whole, to the last place). Without that they are read as rows. The amount goes by the name the books have for it and is not said again.
+- What a finding has come to grips into its lead: a request in hand, then an explanation that stands (sky, with the way to take it back), else what to do (lime while it is open and this reader may act).
+
 **How to look:** `/legal/closing`, `/legal/closing/7` (an act waits), `/2` (held by eight things), `/1` (approved, and changed since), `?view=figures|documents|signing|history`. A name of a class is used once in the whole app: `BookShelf` is the skills' own.
 
 **Not looked at yet:** the finger and the table of the shelf, several companies at once, the first day of a house (`pd_first`; the list with nothing in it was seen with an answer by hand), the sheets of the period after the move of its acts.
@@ -53,3 +58,5 @@ A past period: `/legal/audit?entity=1` with `TAP='legal.audit.view.periods|legal
 The years before: `/legal/audit?entity=1` with `TAP='legal.audit.view.years|2025'`; a check by its name from the first view; its other period with `SHOT_GIVE=/checks/ledger_revenue_agreement=FILE`.
 
 Past periods: `TAP='legal.audit.view.periods|legal.audit.law.subject.sales_tax'` for a tax; for the duties `…|legal.audit.law.subject.duties|2026`. The comparison of the duties (number 3) was begun by hand in `pd_mc1` and is in no other house: `POST /legal/entities/1/audit-runs` with `{"subject":"duties","from":"2022-01-01","to":"2026-12-31"}` makes it. The walk of a proof reaches the page of a year only where it begins one itself.
+
+One finding: `/legal/audit/findings/114?entity=1` (two balances), `/1843` (an entry), `/43` (a series of numbers), `/243` (explained), `/20` (gone), `/1845` (a request in hand, made by hand in `pd_mc1` and in no other house).

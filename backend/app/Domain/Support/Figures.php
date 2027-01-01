@@ -122,8 +122,8 @@ final class Figures
      *
      * After an Arabic letter the hyphens of a date stop holding it together, and 2026-11-01 is
      * drawn back to front. The web client does the same to what it is sent (`figureText.js`); this
-     * is for text that is drawn here, on a printed page. An address and the name of a file are kept whole for the same
-     * reason. What is already fenced is left alone.
+     * is for text that is drawn here, on a printed page. An address, the name of a file and a
+     * mark of letters and digits (BNK1) are kept whole for the same reason. What is already fenced is left alone.
      */
     public static function inSentence(string $text): string
     {
@@ -132,7 +132,7 @@ final class Figures
         foreach ($parts as $index => $part) {
             // The odd ones are what the split kept: already fenced.
             if ($index % 2 === 0) {
-                $parts[$index] = (string) preg_replace('/https?:\/\/[^\s،؛]*[^\s،؛.,:]|\b[\w-]+\.(?:csv|xlsx|pdf|json|xml|zip|html)\b|[+\-−]?\d(?:[\d.,:\/–-]*\d)?(?:\s?%)?(?:\s[A-Z]{3}\b)?/u', self::LRI.'$0'.self::PDI, $part);
+                $parts[$index] = (string) preg_replace('/https?:\/\/[^\s،؛]*[^\s،؛.,:]|\b[\w-]+\.(?:csv|xlsx|pdf|json|xml|zip|html)\b|(?<![A-Za-z0-9])(?=[A-Za-z0-9_\/-]*[A-Za-z])(?=[A-Za-z0-9_\/-]*\d)[A-Za-z0-9][A-Za-z0-9_\/-]*[A-Za-z0-9]|[+\-−]?\d(?:[\d.,:\/–-]*\d)?(?:\s?%)?(?:\s[A-Z]{3}\b)?/u', self::LRI.'$0'.self::PDI, $part);
             }
         }
 

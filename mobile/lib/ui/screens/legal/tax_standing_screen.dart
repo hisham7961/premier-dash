@@ -100,7 +100,9 @@ class _StandingState extends State<_Standing> {
     final mayConclude = !rests && meta['may_conclude'] == true;
     Future<void> done(Object what) => settled(context, what);
 
-    if (answers.isEmpty) return _nothing(acts, mayAsk: mayAsk, done: done);
+    if (answers.isEmpty) {
+      return _nothing(acts, asOf: meta['as_of'], mayAsk: mayAsk, done: done);
+    }
 
     final open = answers.where(_isOpen).length;
     final read = _read(answers);
@@ -202,11 +204,16 @@ class _StandingState extends State<_Standing> {
   /// Before the first question: the two that can be asked, each a press, and the act that asks.
   Widget _nothing(
     StandingActs acts, {
+    required Object? asOf,
     required bool mayAsk,
     required Future<void> Function(Object) done,
   }) {
     final strings = Strings.of(context);
     final why = strings('legal.taxRegister.standing.noneWhy');
+    // None was asked up to this day: a day chosen in the past says nothing of what was asked since.
+    final day = asOf == null
+        ? null
+        : '${strings('legal.shared.asOf')} ${formatsOf(context).date('$asOf')}';
 
     return Sides(
       gripped(
@@ -221,7 +228,7 @@ class _StandingState extends State<_Standing> {
             ),
           ),
           beneath: [QuestionsToAsk(mayAsk ? acts : null, done: done)],
-          foot: mayAsk ? null : why,
+          foot: day == null ? (mayAsk ? null : why) : (mayAsk ? day : '$day\n$why'),
         ),
         below: !mayAsk
             ? null
