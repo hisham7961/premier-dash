@@ -863,7 +863,7 @@ class _MonthMarks extends CustomPainter {
       final high = state == 'differs' ? size.height : size.height * 0.55;
       final mark = RRect.fromRectAndRadius(
         Rect.fromLTWH(at * step, size.height - high, math.max(1.5, step - 3), high),
-        const Radius.circular(4),
+        const Radius.circular(Corner.pill),
       );
       switch (state) {
         case 'agrees':
