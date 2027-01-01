@@ -47,6 +47,8 @@ section { margin-block-end: 9mm; }
 /* What rises over its first line is room of its own, or it is printed at the foot of the sheet before. */
 h2 { margin-block-end: 1.5mm; padding-block-start: 1.5mm; font-size: 14pt; font-weight: 600; line-height: 1.35; break-after: avoid; }
 section > .note { break-after: avoid; }
+/* A heading asks for the room of its notes, the head of its table and a row, or it goes over the page with them. */
+section:has(> table) > h2 { padding-block-end: 30mm; margin-block-end: -28.5mm; break-inside: avoid; }
 table + .note { margin-block-start: 2mm; }
 table { width: 100%; margin-block-start: 3mm; border-collapse: separate; border-spacing: 0; }
 table ~ table { margin-block-start: 8mm; }
