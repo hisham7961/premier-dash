@@ -288,7 +288,6 @@ def beside(n,k,at):
     for i,_ in sorted(mark.most_common(3)): h,m,l=linesOf(n)[i]; print(f'        now {h.split("/")[-1]}:{m}: {re.sub(chr(32)+"+"," ",l.strip())[:170]}')
 reworded=[]; total=collections.Counter(); out=[]; shared=collections.Counter(g for f in set(B.entry.values()) for g in B.closure(f))
 for n,f in sorted(B.entry.items()):
-    if want and not want.search(n): continue
     if n not in A.entry: out.append((n,[('!','the page itself','','')])); continue
     now=set(); bags=[]
     saysNow,ways=saysA[n]
@@ -327,14 +326,16 @@ if '--reworded' in opt: sys.exit()
 often=collections.defaultdict(list)
 for n,lines in out:
     for l in lines: often[l[2]].append((n,l))
-many={k:v for k,v in often.items() if len(v)>=8 and not want}
-if many:
+many={k:v for k,v in often.items() if len(v)>=8}
+if want: print(f'({len(many)} sentences that are gone from eight pages or more at once are listed by a run over all pages)')
+if many and not want:
     print(f'## On many pages: {len(many)}'); by=collections.defaultdict(list)
     for k,v in many.items(): by[v[0][1][3].split(':')[0]].append((v,k))
     for g,ls in sorted(by.items()):
         print(f'  {g}')
         for v,k in sorted(ls,key=lambda x:int(x[0][0][1][3].split(':')[1] or 0)): print(f'    {v[0][1][0]} {v[0][1][3].split(":")[-1]}: "{v[0][1][1]}"  {k}  on {len(v)}: {", ".join(n for n,_ in v[:3])}')
 for n,lines in out:
+    if want and not want.search(n): continue
     lines=[l for l in lines if l[2] not in many]
     if not lines: continue
     by=collections.defaultdict(list)
