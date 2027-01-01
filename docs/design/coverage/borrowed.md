@@ -4,10 +4,10 @@ Written by `node docs/design/coverage.mjs`. The look the owner settled (`SYSTEM.
 
 | What | Places in the source | Lines of the register that have it | Of these, built of the new parts already |
 |---|--:|--:|--:|
-| Ruled paper (`paper`) | 162 | 972 | 799 |
-| A flow in bands (`flow`) | 66 | 2401 | 1864 |
+| Ruled paper (`paper`) | 162 | 975 | 802 |
+| A flow in bands (`flow`) | 66 | 2401 | 1869 |
 | A heading that states the finding (`finding`) | 93 | 156 | 123 |
-| Any of the three | 321 | 2471 of 3959 | 1893 |
+| Any of the three | 321 | 2471 of 3955 | 1898 |
 
 ## Where mending reaches furthest
 
@@ -16,7 +16,7 @@ A place in a shared part goes from every surface at once.
 - flow, `kit/draw/drawing.dart:528`: a shape with edges that curve (1328 lines)
 - flow, `kit/draw/drawing.dart:529`: a shape with edges that curve (1328 lines)
 - flow, `components/ui/FirstShape.vue:43`: a shape with edges that curve (1050 lines)
-- paper, `kit/rows.dart:178`: a line between one row and the next (467 lines)
+- paper, `kit/rows.dart:178`: a line between one row and the next (470 lines)
 - paper, `components/charts/ChartFrame.vue:152`: .drawn__table :is(th, td) has a line of its own (161 lines)
 - paper, `components/layout/LeadArea.vue:150`: .is-gripping.gripping--bay:not(.area--across) .area__facts > div + div has a line of its own (110 lines)
 - flow, `lib/pieces.js:92`: a shape with edges that curve (53 lines)
@@ -546,7 +546,7 @@ Built of the new parts, and not finished:
 
 And 3 that wait for their redesign.
 
-## Legal: audit and closing (50 of 78 lines)
+## Legal: audit and closing (50 of 74 lines)
 
 Built of the new parts, and not finished:
 
@@ -561,6 +561,9 @@ Built of the new parts, and not finished:
 - `phone:_StartSheet`: flow ×2; first kit/draw/drawing.dart:528
 - `phone:AuditComparisonScreen`: flow ×2; first kit/draw/drawing.dart:528
 - `phone:AuditDutiesScreen`: paper ×1, flow ×2; first kit/rows.dart:178
+- `phone:AuditFindingScreen`: paper ×1, flow ×2; first kit/rows.dart:178
+- `phone:CorrectionSheet`: flow ×2; first kit/draw/drawing.dart:528
+- `phone:_ExplainSheet`: flow ×2; first kit/draw/drawing.dart:528
 - `phone:AuditRecordPage`: flow ×2; first kit/draw/drawing.dart:528
 - `phone:AuditScreen`: finding ×3, flow ×2, paper ×1; first screens/legal/audit_comparison_screen.dart:83
 - `phone:legal/_FileSheet`: flow ×2; first kit/draw/drawing.dart:528
@@ -574,6 +577,8 @@ Built of the new parts, and not finished:
 - `phone:ClosingScreen`: paper ×1, flow ×2; first kit/rows.dart:178
 - `phonesheet:AuditComparisons._compare`: finding ×1, flow ×2; first screens/legal/audit_comparison_screen.dart:83
 - `phonesheet:AuditStanding.showAct`: flow ×2, paper ×1; first kit/draw/drawing.dart:528
+- `phonetabs:CorrectionSheet.ActSheet`: paper ×1, flow ×2; first kit/rows.dart:178
+- `phoneform:audit_finding_screen`: paper ×1, flow ×2; first kit/rows.dart:178
 - `phonepart:AuditComparisons`: finding ×1, flow ×2; first screens/legal/audit_comparison_screen.dart:83
 - `phonepart:DutyCells`: flow ×2; first kit/draw/drawing.dart:528
 - `phonepart:DutyYears`: flow ×2; first kit/draw/drawing.dart:528
@@ -591,7 +596,7 @@ Built of the new parts, and not finished:
 - `phonepart:FoundRecords`: paper ×1, flow ×2; first kit/rows.dart:178
 - `phonepart:HowChecked`: flow ×2; first kit/draw/drawing.dart:528
 
-And 10 that wait for their redesign.
+And 5 that wait for their redesign.
 
 ## Legal and compliance (540 of 851 lines)
 
