@@ -676,7 +676,7 @@ Counts of everything are in `web.md`.
 | r···· | `phone:MentionScreen` | screen | screens/strategy/presence/mention_screen.dart | empty |
 | ····· | `phone:ReputationScreen` | screen | screens/strategy/presence/reputation_screens.dart | empty |
 | ····· | `phone:BrandScoreScreen` | screen | screens/strategy/presence/score_screen.dart |  |
-| ····· | `phone:strategy/presence/PresenceScreen` | screen | screens/strategy/presence/site_screens.dart | empty |
+| r···· | `phone:strategy/presence/PresenceScreen` | screen | screens/strategy/presence/site_screens.dart | empty |
 | ····· | `phone:strategy/presence/SiteScreen` | screen | screens/strategy/presence/site_screens.dart | empty |
 | r···j | `phone:RivalChangesScreen` | screen | screens/strategy/rivals/ahead_screens.dart | empty |
 | r···j | `phone:EffectScreen` | screen | screens/strategy/rivals/ahead_screens.dart | empty |
