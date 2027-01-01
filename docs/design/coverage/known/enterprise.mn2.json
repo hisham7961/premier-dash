@@ -202,11 +202,6 @@
     },
     {
       "page": "^enterprise/builder/VersionScreen$",
-      "what": "^2026-1[12]-\\d\\d \"(Example head of connections|Owner)\" is \\*-1[12]-\\d\\d now",
-      "why": "Who wrote it and who decided stand with their day, without the running year."
-    },
-    {
-      "page": "^enterprise/builder/VersionScreen$",
       "what": "^[01] \"الآن \\{",
       "why": "A value that holds several things stands line by line, each name with what it becomes, and no brackets; the figure is in it as before."
     },

@@ -234,7 +234,7 @@ class _AccountScreenState extends State<AccountScreen> {
     String? at(String key) => evidence[key] == null
         ? null
         // The day keeps its month beside it where the corner leaves a short line.
-        : isolated(formats.momentInList('${evidence[key]}').replaceFirst(' ', '\u00A0'));
+        : isolated(formats.dateTime('${evidence[key]}').replaceFirst(' ', '\u00A0'));
     final never = isBeginning ? null : t('never');
     final step = _step(its, health);
     final acts = [
