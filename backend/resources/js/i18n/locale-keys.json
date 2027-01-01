@@ -4,9 +4,9 @@
         "resources/js/i18n/en.js",
         "mobile/lib/l10n/strings.dart"
     ],
-    "count": 37814,
+    "count": 37815,
     "web_count": 34294,
-    "handset_count": 24299,
+    "handset_count": 24300,
     "keys": [
         "abc.bandCount",
         "abc.basisMark",
@@ -32065,6 +32065,7 @@
         "users.copyPassword",
         "users.create",
         "users.deactivate",
+        "users.deactivateBody",
         "users.deactivated",
         "users.deactivated.done",
         "users.edit",
