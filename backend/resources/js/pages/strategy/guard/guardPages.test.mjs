@@ -80,6 +80,17 @@ test('what was put off is said beside nothing open, and an answer a reader may n
     view.close();
 });
 
+test('a guardian says up to when the data of its last look reaches, and nothing where nobody knows', async () => {
+    const revenue = fixture('guard-guardians-revenue').data;
+    const view = await open('/strategy/guardians/revenue?entity=7');
+    assert.match(view.text(), /Data as of Aug 5, 2026/);
+    view.close();
+
+    const without = await open('/strategy/guardians/revenue?entity=7', { [`${AT}/guardians/revenue`]: { data: { ...revenue, latest: { ...revenue.latest, data_as_of: null } } } });
+    assert.doesNotMatch(without.text(), /Data as of/);
+    without.close();
+});
+
 test('where the center stands still for a company the page says from when it is', async () => {
     const view = await open('/strategy/guardians?entity=7', { [AT]: { data: { ...fixture('guard').data, is_working: false } } });
     assert.match(view.text(), /The center is not working for this company now/);

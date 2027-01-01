@@ -22,29 +22,30 @@ import 'record_trail.dart';
 const _recent = 15;
 
 class ClosingPast extends StatelessWidget {
-  const ClosingPast({super.key, required this.desk, required this.one});
+  const ClosingPast({super.key, required this.desk, required this.one, this.beside = const []});
 
   final Desk desk;
   final Json one;
+
+  /// What the page knows of the period besides.
+  final List<Widget> beside;
 
   @override
   Widget build(BuildContext context) {
     final versions = rowsOf(one['versions']);
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: Space.two,
-      children: [
-        if (versions.isNotEmpty) _Versions(versions, desk: desk, one: one),
-        AsyncSection<Json>(
-          // Whatever was done to the period since is one more line of it.
-          key: ValueKey('${one['status']}/${chainOf(mapOf(one['readiness'])).length}'),
-          rows: 6,
-          load: () => desk.closing.history(idOf(one['id'])),
-          builder: (context, answer) => _Trail(answer),
-        ),
-      ],
-    );
+    return Sides([
+      // What was approved is short, and everything that was done is long.
+      if (versions.isNotEmpty) Aside(_Versions(versions, desk: desk, one: one)),
+      AsyncSection<Json>(
+        // Whatever was done to the period since is one more line of it.
+        key: ValueKey('${one['status']}/${chainOf(mapOf(one['readiness'])).length}'),
+        rows: 6,
+        load: () => desk.closing.history(idOf(one['id'])),
+        builder: (context, answer) => _Trail(answer),
+      ),
+      for (final piece in beside) Aside(piece),
+    ]);
   }
 }
 

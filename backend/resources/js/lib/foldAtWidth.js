@@ -6,7 +6,8 @@
  *
  * All of it holds for what stood in the bar then. Where something else stands in it now, a stage less or a shorter name, it is tried anew.
  *
- * @returns {{ fold: (width: number, held?: string) => void, hasRoom: (width: number, held?: string) => boolean }} `hasRoom` is asked while it is folded
+ * @returns {{ fold: (width: number, held?: string) => void, hasRoom: (width: number, held?: string) => boolean, stood: () => void }}
+ *          `hasRoom` is asked while it is folded, and `stood` told once what was opened again holds in one line: what falls later is not held against it
  */
 export function foldAtWidth() {
     const tooNarrow = new Map();
@@ -24,6 +25,9 @@ export function foldAtWidth() {
             tried = { width, held };
 
             return true;
+        },
+        stood() {
+            tried = null;
         },
     };
 }

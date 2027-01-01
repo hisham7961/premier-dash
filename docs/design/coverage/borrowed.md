@@ -5,16 +5,16 @@ Written by `node docs/design/coverage.mjs`. The look the owner settled (`SYSTEM.
 | What | Places in the source | Lines of the register that have it | Of these, built of the new parts already |
 |---|--:|--:|--:|
 | Ruled paper (`paper`) | 159 | 993 | 821 |
-| A flow in bands (`flow`) | 66 | 2406 | 1883 |
+| A flow in bands (`flow`) | 66 | 2405 | 1883 |
 | A heading that states the finding (`finding`) | 92 | 155 | 122 |
-| Any of the three | 317 | 2476 of 3961 | 1912 |
+| Any of the three | 317 | 2475 of 3963 | 1912 |
 
 ## Where mending reaches furthest
 
 A place in a shared part goes from every surface at once.
 
-- flow, `kit/draw/drawing.dart:530`: a shape with edges that curve (1333 lines)
-- flow, `kit/draw/drawing.dart:531`: a shape with edges that curve (1333 lines)
+- flow, `kit/draw/drawing.dart:530`: a shape with edges that curve (1332 lines)
+- flow, `kit/draw/drawing.dart:531`: a shape with edges that curve (1332 lines)
 - flow, `components/ui/FirstShape.vue:43`: a shape with edges that curve (1050 lines)
 - paper, `kit/rows.dart:267`: a line between one row and the next (489 lines)
 - paper, `components/charts/ChartFrame.vue:152`: .drawn__table :is(th, td) has a line of its own (161 lines)
@@ -93,8 +93,8 @@ A place in a shared part goes from every surface at once.
 - flow, `kit/draw/border.dart:166`: a shape with edges that curve (2 lines)
 - flow, `kit/draw/carry.dart:101`: a shape with edges that curve (1 lines)
 - flow, `kit/draw/carry.dart:92`: a shape with edges that curve (1 lines)
-- flow, `kit/draw/drawing.dart:530`: a shape with edges that curve (1333 lines)
-- flow, `kit/draw/drawing.dart:531`: a shape with edges that curve (1333 lines)
+- flow, `kit/draw/drawing.dart:530`: a shape with edges that curve (1332 lines)
+- flow, `kit/draw/drawing.dart:531`: a shape with edges that curve (1332 lines)
 - flow, `kit/draw/flow.dart:210`: a shape with edges that curve (1 lines)
 - flow, `kit/draw/flow.dart:212`: a shape with edges that curve (1 lines)
 - flow, `kit/draw/pattern.dart:105`: a shape with edges that curve (2 lines)
@@ -156,8 +156,8 @@ A place in a shared part goes from every surface at once.
 - flow, `screens/access_gates.dart:82`: a shape with edges that curve (1 lines)
 - flow, `screens/access_gates.dart:85`: a shape with edges that curve (1 lines)
 - flow, `screens/access_gates.dart:89`: a shape with edges that curve (1 lines)
-- flow, `screens/account_pieces.dart:457`: a shape with edges that curve (1 lines)
-- flow, `screens/comparison_screen.dart:753`: a shape with edges that curve (1 lines)
+- flow, `screens/account_pieces.dart:472`: a shape with edges that curve (1 lines)
+- flow, `screens/comparison_screen.dart:758`: a shape with edges that curve (1 lines)
 - finding, `screens/dashboards_screen.dart:271`: "You are arranging this dashboard" (1 lines)
 - finding, `screens/definitions_screen.dart:83`: "{n} figures" (1 lines)
 - flow, `screens/enterprise/builder/builder_parts.dart:230`: a shape with edges that curve (3 lines)
@@ -189,7 +189,7 @@ A place in a shared part goes from every surface at once.
 - finding, `screens/legal/jurisdiction_screen.dart:213`: "Percentages of something the platform cannot read" (1 lines)
 - finding, `screens/legal/jurisdictions_screen.dart:230`: "No place has that name." (1 lines)
 - finding, `screens/legal/jurisdictions_screen.dart:99`: "No country is on record yet" (1 lines)
-- finding, `screens/legal/own_books.dart:304`: "No entry is booked in these days." (2 lines)
+- finding, `screens/legal/own_books.dart:317`: "No entry is booked in these days." (2 lines)
 - finding, `screens/legal/portal_pieces.dart:248`: "These pages are closed to you now" (6 lines)
 - finding, `screens/legal/pricing_files_screen.dart:203`: "Files nobody has approved" (1 lines)
 - finding, `screens/legal/rule_version_screen.dart:624`: "Cases it has to pass" (1 lines)
@@ -598,7 +598,7 @@ Built of the new parts, and not finished:
 
 And 5 that wait for their redesign.
 
-## Legal and compliance (540 of 849 lines)
+## Legal and compliance (539 of 847 lines)
 
 Built of the new parts, and not finished:
 
@@ -998,7 +998,7 @@ Built of the new parts, and not finished:
 - `phonepart:OfficerMark`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:BegunCompanies`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:legal/one_case/CaseLead`: flow ×2; first kit/draw/drawing.dart:530
-- `phonepart:StatementsPanel`: finding ×1, flow ×2; first screens/legal/own_books.dart:304
+- `phonepart:StatementsPanel`: finding ×1, flow ×2; first screens/legal/own_books.dart:317
 - `phonepart:OwnChecks`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:RecordShape`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:ActRow`: flow ×2; first kit/draw/drawing.dart:530
@@ -1052,7 +1052,7 @@ Built of the new parts, and not finished:
 - `phonepart:WorkRow`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:WorkTurn`: flow ×2; first kit/draw/drawing.dart:530
 
-And 91 that wait for their redesign.
+And 90 that wait for their redesign.
 
 ## Strategy (440 of 487 lines)
 
@@ -1507,7 +1507,7 @@ Built of the new parts, and not finished:
 - `web:workforce.skills`: finding ×1, flow ×1; first pages/workforce/skills/SkillsPage.vue:65
 - `web:workforce.work`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:workforce.results`: paper ×1, flow ×1; first pages/workforce/work/ResultsPage.vue:83
-- `web:workforce.day`: paper ×2, flow ×1; first components/workforce/ops/DayAhead.vue:45
+- `web:workforce.day`: paper ×2, flow ×1; first components/workforce/ops/DayAhead.vue:49
 - `web:workforce.schedules`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:workforce.health`: paper ×2, flow ×1; first components/workforce/ops/RunningWay.vue:66
 - `web:workforce.meetings`: flow ×1; first components/ui/FirstShape.vue:43
@@ -1700,13 +1700,13 @@ Built of the new parts, and not finished:
 
 And 35 that wait for their redesign.
 
-## Enterprise center (V7) (200 of 289 lines)
+## Enterprise center (V7) (200 of 295 lines)
 
 Built of the new parts, and not finished:
 
 - `web:enterprise.connect`: paper ×2, finding ×1, flow ×1; first pages/enterprise/connect/ConnectPage.vue:222
 - `web:enterprise.improvement`: flow ×1; first components/ui/FirstShape.vue:43
-- `web:enterprise.connector.writing`: paper ×2, finding ×1, flow ×1; first components/enterprise/builder/ProposedLines.vue:69
+- `web:enterprise.connector.writing`: paper ×2, finding ×1, flow ×1; first components/enterprise/builder/ProposedLines.vue:70
 - `web:enterprise.connector.version`: finding ×1, flow ×1; first pages/enterprise/builder/VersionPage.vue:168
 - `web:enterprise.provider`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:enterprise.account`: paper ×2, finding ×2, flow ×3; first components/enterprise/builder/PreviewResult.vue:55
@@ -1758,12 +1758,12 @@ Built of the new parts, and not finished:
 - `web:enterprise.questions`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:enterprise.authority`: flow ×1; first components/ui/FirstShape.vue:43
 - `part:enterprise/CompaniesOfTheCenter`: flow ×1; first components/ui/FirstShape.vue:43
-- `part:enterprise/ViewPage`: paper ×3, flow ×6; first components/enterprise/opening/OpeningDrawing.vue:284
+- `part:enterprise/ViewPage`: paper ×3, flow ×6; first components/enterprise/opening/OpeningDrawing.vue:283
 - `part:enterprise/keep/WriteProcedure`: paper ×1; first components/enterprise/keep/StepsAgainst.vue:31
 - `part:enterprise/opening/NoAnswer`: flow ×1; first components/ui/FirstShape.vue:43
-- `part:enterprise/opening/OpeningDrawing`: paper ×2, flow ×4; first components/enterprise/opening/OpeningDrawing.vue:284
-- `part:enterprise/opening/RegisterOpening`: paper ×2, flow ×4; first components/enterprise/opening/OpeningDrawing.vue:284
-- `part:enterprise/opening/ViewOpening`: paper ×2, flow ×4; first components/enterprise/opening/OpeningDrawing.vue:284
+- `part:enterprise/opening/OpeningDrawing`: paper ×2, flow ×4; first components/enterprise/opening/OpeningDrawing.vue:283
+- `part:enterprise/opening/RegisterOpening`: paper ×2, flow ×4; first components/enterprise/opening/OpeningDrawing.vue:283
+- `part:enterprise/opening/ViewOpening`: paper ×2, flow ×4; first components/enterprise/opening/OpeningDrawing.vue:283
 - `phone:AreaScreen`: paper ×1, flow ×2; first kit/rows.dart:267
 - `phone:BeginImprovementScreen`: paper ×1, flow ×2; first kit/rows.dart:267
 - `phone:ImprovementScreen`: paper ×1, flow ×2; first kit/rows.dart:267
@@ -1901,7 +1901,7 @@ Built of the new parts, and not finished:
 - `phone:screens/BrandsScreen`: flow ×2; first kit/draw/drawing.dart:530
 - `phone:_BrandSheet`: flow ×2; first kit/draw/drawing.dart:530
 - `phone:_RuleSheet`: flow ×2; first kit/draw/drawing.dart:530
-- `phone:ComparisonScreen`: flow ×3, paper ×1; first screens/comparison_screen.dart:753
+- `phone:ComparisonScreen`: flow ×3, paper ×1; first screens/comparison_screen.dart:758
 - `phone:DataQualityScreen`: paper ×1, flow ×2; first kit/rows.dart:267
 - `phone:ErrorsScreen`: paper ×1, flow ×2; first kit/rows.dart:267
 - `phone:FilesSetAsideScreen`: flow ×2; first kit/draw/drawing.dart:530
@@ -1924,7 +1924,7 @@ Built of the new parts, and not finished:
 
 And 1 that wait for their redesign.
 
-## Between the centers (649 of 1471 lines)
+## Between the centers (649 of 1469 lines)
 
 Built of the new parts, and not finished:
 
@@ -2166,7 +2166,7 @@ Built of the new parts, and not finished:
 - `part:workforce/memory/TermsPart`: paper ×1, flow ×1; first components/workforce/memory/TermsDrawn.vue:40
 - `part:workforce/ops/ComingLine`: flow ×1; first components/ui/FirstShape.vue:43
 - `part:workforce/ops/ComingPart`: flow ×1; first components/ui/FirstShape.vue:43
-- `part:workforce/ops/DayAhead`: paper ×1; first components/workforce/ops/DayAhead.vue:45
+- `part:workforce/ops/DayAhead`: paper ×1; first components/workforce/ops/DayAhead.vue:49
 - `part:workforce/ops/HealthOf`: paper ×2, flow ×1; first components/workforce/ops/RunningWay.vue:66
 - `part:workforce/ops/RunningWay`: paper ×2; first components/workforce/ops/RunningWay.vue:66
 - `part:workforce/ops/ThisTower`: paper ×1, flow ×1; first components/layout/LeadArea.vue:150

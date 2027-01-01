@@ -11,6 +11,7 @@ import RowList from '../../legal/RowList.vue';
 import UiButton from '../../UiButton.vue';
 import { isolateFigures } from '../../figureText.js';
 import { sentenceOf } from '../../../lib/strategy/words.js';
+import { linesOfValue } from '../../../lib/enterprise/valueLines.js';
 import { useI18n } from '../../../i18n/index.js';
 
 const props = defineProps({ lines: { type: Array, required: true }, /** For the names of the steps they belong to. */ steps: { type: Array, required: true }, busy: { type: Boolean, default: false }, mayWrite: { type: Boolean, default: false } });
@@ -24,9 +25,9 @@ watch(() => props.lines, () => { chosen.value = []; });
 const all = computed({ get: () => waiting.value.length > 0 && chosen.value.length === waiting.value.length, set: (on) => { chosen.value = on ? waiting.value.map(({ id }) => id) : []; } });
 /** In the order of the steps; what belongs to none of them stands last. */
 const byStep = (lines) => [...props.steps, null].map((step) => ({ key: step?.key ?? 'none', name: step ? say(step.name) : null, lines: lines.filter((one) => (step ? one.step === step.key : !props.steps.some(({ key }) => key === one.step))) })).filter((one) => one.lines.length > 0);
-const written = (value) => (typeof value === 'string' ? value : JSON.stringify(value));
+const written = (value) => linesOfValue(value, locale.value).map(({ key, text }) => (key ? `${key}: ${text}` : text));
 const stood = computed(() => props.lines.filter(({ state }) => state === 'stood'));
-const settled = computed(() => props.lines.filter(({ state }) => !['waiting', 'stood'].includes(state)).map((one) => ({ key: one.id, name: say(one.where), about: [written(one.value), say(one.because)], state: say(one.state_label), tone: one.state === 'taken' ? 'positive' : 'neutral' })));
+const settled = computed(() => props.lines.filter(({ state }) => !['waiting', 'stood'].includes(state)).map((one) => ({ key: one.id, name: say(one.where), about: [...written(one.value), say(one.because)], state: say(one.state_label), tone: one.state === 'taken' ? 'positive' : 'neutral' })));
 </script>
 
 <template>

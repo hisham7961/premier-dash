@@ -30,8 +30,11 @@ const { t, locale } = useI18n();
 const opens = useOpenable();
 
 const money = (metric) => (isAvailable(metric) ? figure(formatDecimal(String(metric.value), { decimals: metric.decimals ?? props.decimals, locale: locale.value }), metric.currency) : null);
-const passed = (period) => (period?.days_total == null ? null : period.is_complete ? t('budgets.periodComplete') : t('budgets.daysElapsed', { elapsed: period.days_elapsed, total: period.days_total }));
+/** Days that have not begun are not said to have passed. */
+const passed = (period) => (period?.days_total == null || period.is_future ? null : period.is_complete ? t('budgets.periodComplete') : t('budgets.daysElapsed', { elapsed: period.days_elapsed, total: period.days_total }));
 
+/** The share of the plan reached, in the server's own percent: earned of a plan for revenue, spent of a plan for costs. */
+const shareOf = (one) => [one.achievement_percent, one.consumption_percent].find(isAvailable)?.value ?? null;
 const rows = computed(() => props.entry.periods.map((one) => ({
     key: one.id,
     name: formatDateRange(one.period?.start, one.period?.end, locale.value),
@@ -42,6 +45,7 @@ const rows = computed(() => props.entry.periods.map((one) => ({
     said: [
         t(`budgets.status.${one.status}`, {}, one.status),
         money(one.actual) === null ? null : t('budgets.reached', { actual: money(one.actual), plan: money(one.budget) ?? '—' }),
+        shareOf(one) === null ? null : t('budgets.ofPlan', { percent: shareOf(one) }),
         money(one.expected_to_date) === null || one.period?.is_complete ? null : `${t('budgets.expectedToDate')} ${money(one.expected_to_date)}`,
         passed(one.period),
     ].filter(Boolean),

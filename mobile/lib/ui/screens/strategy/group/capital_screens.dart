@@ -201,7 +201,11 @@ class _CapitalScreenState extends State<CapitalScreen> {
       // Where an order is laid that order leads, and this is what it was laid of.
       rank: isLaid ? Rank.usual : Rank.lead,
       grip: grip,
-      title: told(context, 'capital.asked'),
+      // Where all of them stand alike the head says how, for no row does.
+      title: switch ({for (final one in rows) one['state']}) {
+        final states when states.length == 1 => told(context, 'states.${states.single}'),
+        _ => told(context, 'capital.asked'),
+      },
       child: AskedFor(
         rows,
         grip: grip,
@@ -500,7 +504,7 @@ class _Option extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Sides([
     leading(context, (grip) => _takes(context, grip), (grip) => _stands(context, grip)),
-    if (worked case final worked?) ProjectFigures(worked, title: _t(context, 'worked')),
+    if (worked case final worked?) Aside(ProjectFigures(worked, title: _t(context, 'worked'))),
     Aside(_known(context)),
     Aside(Tile(title: _t(context, 'evidence'), child: EvidenceList(mapOrNull(one['evidence'])))),
   ]);

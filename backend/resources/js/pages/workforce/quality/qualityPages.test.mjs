@@ -235,6 +235,18 @@ test('a finding of which no work came says so and why', async () => {
     }
 });
 
+test('whoever sees all offices is told that none holds a role twice, and nobody else is told of it', async () => {
+    const answers = { [`${HERE}/quality/advice`]: advice(), [`${HERE}/quality/advice/carried-out`]: { data: [] } };
+    const page = await open('/workforce/performance/advice', { ...answers, '/workforce/center/advice/sharing': { data: [] } });
+    all(page, /No role is held twice with little work\. Nothing was carried out about an advice yet\./);
+    assert.equal(/Between your offices/.test(read(page)), false);
+    page.close();
+
+    const reader = await open('/workforce/performance/advice', { ...answers, [`${HERE}/quality/advice`]: advice([]) });
+    assert.equal(/No role is held twice/.test(read(reader)), false);
+    reader.close();
+});
+
 test('advice says what speaks for it and leads to where it is decided, and only whoever may change staff is led there', async () => {
     const answers = { [`${HERE}/quality/advice`]: advice(), [`${HERE}/quality/advice/carried-out`]: carriedOut(), '/workforce/center/advice/sharing': sharing() };
     const page = await open('/workforce/performance/advice', answers);
