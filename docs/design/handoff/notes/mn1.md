@@ -193,6 +193,6 @@ KEPT: SupplyRulesScreen, enterprise/tech/PlansScreen, enterprise/tech/PlanScreen
 - **Begin here:** read RUN 53096798359 (still waiting for a machine at 06:01), then whatever `proof.sh --kept mn1` has. `BudgetScreen` is named in `still.mjs` by a proof of 05:10 for a sentence that is back since.
 
 **The stop of 1 January 2027, 06:30 UTC.** Put back by the lead: while no version of a procedure holds, its page says why nothing is known of how it is followed, and a draft beside a version that waits can be changed; each has a test, neither was drawn. The next one begins here:
-- Read 53096798359 and 53098680176; then one proof of all pages in every window, and a judge over what changed since the last one.
+- 53096798359 is read: seven of its nine pages are whole in the first window and every save is sent; ProcedureScreen and ExperimentScreen were not reached again, as in 53092715133: find out why. Read 53098680176; then one proof of all pages in every window, and a judge over what changed since the last one.
 - Still without a judge: DaysAsked on ProcessesScreen, `enterprise/connect/WhatPasses` on AccountScreen.
 - The code of both releases was read beside each other for every page but AccountsScreen, BudgetScreen, AgreementsScreen, SupplyRulesScreen, HangsOnScreen, BeginImprovementScreen, ImprovementScreen, ThemesScreen, WriteProcedureScreen and PlansScreen of keep. Of AccountScreen StreamsOf, SourcesFound and the rows of runs and refusals are open.
