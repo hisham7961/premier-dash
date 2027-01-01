@@ -241,7 +241,12 @@ class _ProjectScreenState extends State<ProjectScreen> {
     return RowPanel(
       title: t('result'),
       children: [
-        ResultRow(answer.isEmpty ? made : {...made, 'first_line': null}, tap: tap, isOwn: true),
+        ResultRow(
+          answer.isEmpty ? made : {...made, 'first_line': null},
+          tap: tap,
+          isOwn: true,
+          isWithin: true,
+        ),
         for (final one in answer)
           if (inLanguage(strings, one['text'], one['text_ar']) case final said?)
             Padding(
