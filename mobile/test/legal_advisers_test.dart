@@ -335,6 +335,42 @@ void main() {
     expect(page.reads([en('legal.adviser.staysClosed'), 'Cases and risks']), isTrue);
   });
 
+  testWidgets('a request that is finished with and has no answer says that nobody answered', (
+    tester,
+  ) async {
+    final page = await openLegalScreen(
+      tester,
+      LegalModule.advisors,
+      permissions: looksAfterAdvisers,
+      page: (auth, filters) => RequestScreen(
+        desk: Desk(auth: auth, filters: filters, entity: _entity),
+        id: 21,
+        engagement: 4,
+      ),
+      answers: {
+        '$_engaged/4': {
+          'data': _given({
+            'reviews': const <Json>[],
+            'notes': const <Json>[],
+            'documents': const <Json>[],
+            'requests': [
+              {
+                ...request(),
+                'state': 'closed',
+                'state_label': {'name': 'Finished with', 'name_ar': 'انتهى أمره'},
+                'answered_at': null,
+                'taken_back_because': null,
+              },
+            ],
+          }),
+          'meta': {'choices': choices, 'verdicts': worded(whatAVerdictIs, 'رأي لا يحسم شيئاً.')},
+        },
+      },
+    );
+
+    expect(page.says('Nobody has answered yet.'), isTrue);
+  });
+
   testWidgets(
     'the work on a request says of its reason and its day only what the request does not',
     (tester) async {
