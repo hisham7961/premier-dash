@@ -36,7 +36,7 @@ class SeenPage extends StatelessWidget {
     final (came, taken) = (idOf(page['came']), idOf(page['taken']));
     final refusedAll = idOf(page['refused_all']);
     final (rows, refused) = (rowsOf(page['rows']), rowsOf(page['refused']));
-    final sum = t('sum', {
+    final sum = strings.plural('enterprise.builder.preview.sum', came, {
       'came': formats.count(came),
       'taken': formats.count(taken),
       'refused': formats.count(refusedAll),

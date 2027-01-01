@@ -4,9 +4,9 @@
         "resources/js/i18n/en.js",
         "mobile/lib/l10n/strings.dart"
     ],
-    "count": 37724,
-    "web_count": 34286,
-    "handset_count": 24193,
+    "count": 37727,
+    "web_count": 34287,
+    "handset_count": 24194,
     "keys": [
         "abc.bandCount",
         "abc.basisMark",
@@ -5305,6 +5305,9 @@
         "enterprise.builder.preview.refused.other",
         "enterprise.builder.preview.refusedOne",
         "enterprise.builder.preview.sum",
+        "enterprise.builder.preview.sum.one",
+        "enterprise.builder.preview.sum.other",
+        "enterprise.builder.preview.sumOne",
         "enterprise.builder.preview.undescribed",
         "enterprise.builder.preview.unknownWords",
         "enterprise.builder.preview.untold",

@@ -116,6 +116,8 @@ String figureRun(String amount, {String? currency, bool percent = false}) {
   return isolateFigure(body);
 }
 
+final _endingOfAddress = RegExp(r'(?<=^|\s)\.(?=[A-Za-z])');
+
 /// Every bare figure in a sentence, and in an Arabic one every Latin name of several words, isolated; one that is already
 /// isolated is left alone.
 ///
@@ -137,7 +139,13 @@ String isolateFiguresInProse(String text) {
   var depth = 0;
 
   void flush() {
-    out.write(plain.toString().replaceAllMapped(pieces, (m) => _fence(m[0]!)));
+    out.write(
+      plain
+          .toString()
+          // The point an ending of an address begins with (".example.com") stays in front of it.
+          .replaceAllMapped(_endingOfAddress, (m) => '\u200E${m[0]}')
+          .replaceAllMapped(pieces, (m) => _fence(m[0]!)),
+    );
     plain.clear();
   }
 
