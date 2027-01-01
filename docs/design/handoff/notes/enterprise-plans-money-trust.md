@@ -8,5 +8,5 @@ Read to their end beside the release before: cases, case, money, money.way, tole
 - Settled: `WhereItGoes` says by `isTold` whether it told what was approved; where it did not, the budget does.
 - Settled: on `questions` each half stands without the other (`isShort`); what is expected of the data on `authority` is asked for by itself.
 - Looked at and no loss: the end of a plan is sent (held by a test now), what an estimate of a budget rests on stands under its figures (`WhyMissing` in `WhereItGoes`).
-- Open: "All sections" on `agreements` at 390 is a word of the shared frame (`i18n/en.js`, `sections`) and was not looked at in a browser.
+- Looked at and no loss: "All sections" on `agreements` at 390 is the button of the frame that is called "Areas" now (`CenterNav`), at the same place and for the same pages.
 - The failed states: `node /tmp/premier-v4/tmp/shots/rh0m/lost.mjs`.
