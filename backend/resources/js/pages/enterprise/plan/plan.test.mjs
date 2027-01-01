@@ -145,3 +145,19 @@ test('a period of a budget nobody can say anything of says why, unless the figur
 
     for (const what of ['the summer', 'the autumn', 'the year']) assert.equal(text.split(`Nobody kept ${what}.`).length, 2, `${what}: ${text}`);
 });
+
+test('what an approved budget comes to is said where its outlook does not answer, and what a version came to that holds no longer stays in its row', async () => {
+    const one = budget(1);
+    const page = await open('/1', { '/enterprise/companies/7/budgets/1': { data: full(one, periods(['1000', '1000', '1000', '1000'])), meta: { may_plan: true } }, '/enterprise/companies/7/budgets/1/outlooks': () => { throw new Error('this does not answer'); } });
+    try {
+        says(page, 'Amount of the year', '4,000', 'Try again');
+    } finally {
+        page.close();
+    }
+    const list = await open('', { '/enterprise/companies/7/budgets': { data: [budget(1, { total: '3500.000000', state: word('replaced', 'Replaced by a later version') })], meta: { may_plan: true, by_hand: [], not_yours: 0 } } });
+    try {
+        says(list, '3,500');
+    } finally {
+        list.close();
+    }
+});

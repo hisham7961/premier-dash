@@ -10,6 +10,8 @@ import DayLine from '../../DayLine.vue';
 import DotCount from '../../layout/DotCount.vue';
 import FunnelBlock from '../blocks/FunnelBlock.vue';
 import LongBars from './LongBars.vue';
+import WhyMissing from '../WhyMissing.vue';
+import { figuresOf } from '../../../lib/enterprise/blocks.js';
 import OpenableName from '../../OpenableName.vue';
 import PartBands from './PartBands.vue';
 import Posts from '../../marks/Posts.vue';
@@ -162,6 +164,8 @@ const isMany = computed(() => beside.value.length > 6 && props.drawing.kind !== 
 const besideUnit = computed(() => (block.value?.whole ?? ofBars.value?.bars.find(({ value }) => placeOf(value) !== null)?.value ?? (props.drawing.title ? props.drawing.tiles[0].value : props.lead.value)));
 
 /** To the last digit, for whoever reads a figure out of the picture. */
+/** What is drawn here whole has no part of its own under it: why a figure of it is missing, and what an estimate of it rests on, is said under the drawing. Long bars say it themselves. */
+const resting = computed(() => (props.drawing.isWhole && !liesDown.value && !lies.value ? figuresOf(block.value).map(({ title, metric }) => ({ label: words(title) ?? t('enterprise.ground.unnamed'), metric })) : []));
 const table = computed(() => {
     if (props.drawing.kind === 'course') return {
         columns: [{ key: 'step', label: t(`enterprise.ground.every.${block.value.every}`) }, ...lines.value.map(({ key, name }) => ({ key, label: name }))],
@@ -256,6 +260,7 @@ const table = computed(() => {
     <span v-else-if="drawing.kind === 'percent'" class="drawn__reach" :class="`hue-${hue}`" aria-hidden="true"><i :style="{ inlineSize: `${Math.max(0.5, placeOf(lead.value))}%` }" /></span>
     <DotCount v-else-if="drawing.kind === 'dots'" :count="placeOf(lead.value)" :lines="8" />
     <p v-if="block?.says && drawing.isWhole" class="drawn__says">{{ isolateFigures(words(block.says)) }}</p>
+    <WhyMissing v-if="resting.length > 0" :figures="resting" />
     <AsTable v-if="table" v-bind="table" />
   </div>
 </template>

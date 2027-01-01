@@ -14,6 +14,9 @@ import TemplateRow from '../../../components/workforce/studio/TemplateRow.vue';
 import UiButton from '../../../components/UiButton.vue';
 import WorkforcePage from '../../../components/workforce/WorkforcePage.vue';
 import WorkforceRegion from '../../../components/workforce/WorkforceRegion.vue';
+import Piece from '../../../components/layout/Piece.vue';
+import OpenableName from '../../../components/OpenableName.vue';
+import OpenableLink from '../../../components/legal/OpenableLink.vue';
 import { inLocale } from '../../../lib/bilingual.js';
 import { useDialog } from '../../../composables/useDialog.js';
 import { useI18n } from '../../../i18n/index.js';
@@ -75,7 +78,15 @@ const make = () => dialog.ask(async () => {
       <template #empty><UiButton v-if="may && which === 'open'" @click="make">{{ word('make') }}</UiButton></template>
       <ListAndReading v-model:chosen="open" :items="resource.data.value.data" :label="t('workforce.studio.pages.templates')" :name-of="(one) => own(one, 'title')" @reading="(id) => { shown = id; }">
         <template #item="{ item }"><TemplateRow :one="item" /></template>
-        <template #reading><ResourceState :resource="read" :rows="6"><TemplateRead v-if="told" :key="told.id" :told="told" :choices="choices" /></ResourceState></template>
+        <template #reading="{ item }">
+          <ResourceState :resource="read" :rows="6"><TemplateRead v-if="told" :key="told.id" :told="told" :choices="choices" /></ResourceState>
+          <!-- What the list knows of it, and its ways, do not wait for its terms. -->
+          <Piece v-if="item && !told && read.error.value" as="section" class="still" :aria-label="own(item, 'title')">
+            <h2><OpenableName :to="`/workforce/studio/templates/${item.id}`">{{ own(item, 'title') }}</OpenableName></h2>
+            <p v-if="own(item, 'about')">{{ own(item, 'about') }}</p>
+            <OpenableLink v-if="item.may.includes('begin')" :to="{ path: '/workforce/studio/new', query: { from: `template:${item.id}` } }" :aria-label="`${word('begin')}: ${own(item, 'title')}`">{{ word('begin') }}</OpenableLink>
+          </Piece>
+        </template>
       </ListAndReading>
     </WorkforceRegion>
     <LegalDialog :dialog="dialog" />
@@ -83,6 +94,9 @@ const make = () => dialog.ask(async () => {
 </template>
 
 <style scoped>
+.still { display: grid; justify-items: start; gap: var(--space-2); margin-block-start: var(--space-2); }
+.still > * { margin: 0; }
+.still h2 { font-size: var(--type-4); line-height: var(--leading-head); }
 /* Which ones are read and what makes a new one stand on one line. */
 .which { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-4); }
 </style>

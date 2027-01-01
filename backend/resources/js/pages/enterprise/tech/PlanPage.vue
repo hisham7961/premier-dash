@@ -82,6 +82,8 @@ const way = useApprovalsWay();
 const MOST = 3;
 const unseen = computed(() => (plan.value?.state.value === 'holds' ? items.value.filter((one) => one.needs.value === 'seen' && !one.seen && !one.is_done) : []));
 const unnamed = computed(() => (plan.value?.state.value === 'holds' ? items.value.filter((one) => one.shown_by.length === 0 && !one.is_done) : []));
+/** Nothing would ever show these, whatever becomes of the plan: whoever answers it is told before it holds. */
+const nameless = computed(() => items.value.filter((one) => one.shown_by.length === 0));
 const waits = computed(() => (plan.value?.approval_id ? 'answer' : unseen.value.length > 0 ? 'seen' : unnamed.value.length > 0 ? 'named' : null));
 const facts = computed(() => [
     { key: 'why', label: word('why'), value: plan.value.why }, { key: 'version', label: word('state'), value: line([say(plan.value.state.title), word('version', { n: plan.value.version })]), sentence: true },
@@ -143,7 +145,7 @@ const calledAt = (one) => calledBy(word('seenAct'), `${word('seenAct')}: ${asWri
           <template v-if="mayAct" #acts="{ row }"><UiButton v-if="!row.one.seen" size="sm" variant="secondary" :aria-label="calledAt(row.one)" @click="see(row.one)">{{ word('seenAct') }}</UiButton></template>
         </RowList>
         <p v-if="stepsOfAll" class="unnamed">{{ word('atEveryItem', { steps: stepsOfAll }) }}</p>
-        <p v-if="unnamed.length > 0" class="unnamed">{{ word('nothingShowsAt', { items: line(unnamed.map(({ code }) => code)) }) }}</p>
+        <p v-if="nameless.length > 0" class="unnamed">{{ word('nothingShowsAt', { items: line(nameless.map(({ code }) => code)) }) }}</p>
       </Tile>
     </ResourceState>
     <LegalDialog :dialog="dialog" />

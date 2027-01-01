@@ -417,3 +417,23 @@ test('how long something is kept is sent as it was typed, so that the server ref
     assert.deepEqual(sent.map((one) => one.days), [365, 365.5, '1e', null]);
     page.close();
 });
+
+test('an account nothing waits for still says since when it does not answer and until when it rests', async () => {
+    const id = ACCOUNTS['Ends soon'];
+    const health = structuredClone(TOLD[`accounts/${id}/health`]);
+    Object.assign(health.data, { why: { code: 'not_here', en: 'No source of this account belongs to this company.', ar: 'لا مصدر من هذا الحساب ينتمي إلى هذه الشركة.' }, next: null });
+    Object.assign(health.data.evidence, { whole_at: '2026-12-20T08:00:00Z', failing_since: '2026-12-21T08:00:00Z', resting_until: '2026-12-26T08:00:00Z' });
+    const page = await open(`${HERE}/accounts/${id}`, { [`${at}accounts/${id}/health`]: health });
+    assert.match(read(page), /Dec 21, 2026/);
+    assert.match(read(page), /Dec 26, 2026/);
+    await page.close();
+});
+
+test('a source whose readings do not come still says that it is held back and why', async () => {
+    const source = structuredClone(TOLD['sources/12']);
+    Object.assign(source.data, { held_back_at: '2026-12-20T08:00:00Z', held_back_why: 'Two shops of one name are being told apart.', held_back_why_ar: 'يجري التمييز بين متجرين باسم واحد.' });
+    const broken = () => new Response('{"message":"broken"}', { status: 500 });
+    const page = await open(`${HERE}/sources/12`, { [`${at}sources/12`]: source, [`${at}sources/12/streams`]: broken });
+    assert.match(read(page), /Two shops of one name are being told apart/);
+    await page.close();
+});

@@ -110,10 +110,10 @@ const facts = computed(() => {
         { key: 'whole', label: word('whole'), value: at(its.whole_at) ?? (its.is_elsewhere ? null : never), sentence: true },
         { key: 'failing', label: word('failing'), value: at(its.failing_since), sentence: true },
         { key: 'resting', label: word('resting'), value: at(its.resting_until), sentence: true },
-    ].filter(({ value }) => value !== null);
+    ].filter(({ key, value }) => value !== null && !(isQuiet.value && ['answered', 'whole'].includes(key)));
 });
 
-/** Nothing waits: when it was last read whole leads the piece beside, and is said nowhere else. */
+/** Nothing waits: when it was last read whole leads the piece beside, and is said nowhere else. Since when it does not answer, and until when it rests, stay under where it stands. */
 const isQuiet = computed(() => !isOver.value && !health.value.next && health.value.evidence.whole_at !== null);
 
 /** What leads on where it stands, by the step the server names: an act, or the page or the part where it is done. */
@@ -177,7 +177,7 @@ const parts = computed(() => PARTS.map((value) => ({ value, label: partLabel(val
             <p v-if="why" class="why">{{ isBeginning ? say(health.state, locale) : isolateFigures(why) }}</p>
             <StepsDone v-if="isBeginning" class="drawn" :steps="life.steps" />
             <WhatPasses v-else class="drawn" :from="provider" :to="readFor" :its="health.evidence" />
-            <template v-if="!isQuiet && facts.length > 0" #foot><FactList class="facts" :facts="facts" /></template>
+            <template v-if="facts.length > 0" #foot><FactList class="facts" :facts="facts" /></template>
           </Tile>
         </template>
         <template #beside="{ grips }">

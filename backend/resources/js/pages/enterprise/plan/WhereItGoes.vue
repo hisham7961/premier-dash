@@ -105,7 +105,7 @@ const keep = () => dialog.ask({
         </ResourceState>
       </Tile>
     </template>
-    <template #beside="{ grips }"><slot name="beside" :grips="grips" /></template>
+    <template #beside="{ grips }"><slot name="beside" :grips="grips" :is-told="isAvailable(tile('planned')?.value)" /></template>
   </Gripping>
   <TileGrid v-if="isDrawn || others.length > 0" class="under">
     <Tile v-if="isDrawn" :title="word('byPeriod')" :wide="others.length > 0 ? 7 : 12">
