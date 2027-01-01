@@ -106,3 +106,11 @@
 - `EnterprisePage`: a company whose work is stopped, seen (`state: stopped` in `/enterprise/center`).
 - **To look at a failed answer:** a file called `x.500.json` in `SHOT_GIVE` answers with that number once `live_app.dart` takes the number out of the name; that change and a `type:WORDS` among the presses were made for the look and taken back. The files lie in `/tmp/premier-v4/tmp/shots/mn0/q` (`give-failed.txt`, `center-paused.json`).
 - **Left:** the first day of a house (`pd_first`), a closed question, a thing that was joined, more than 50 changes; the kept one on a tablet and its sheets; on a tablet `QuestionsScreen` leaves the place under its lime piece empty, and so does `CenterSwitch` under the count of the companies (shared by the centres). In Arabic the request 447 shows `enterprise_keep.minutes` (PHP).
+
+**Closed 1 January 2027, 02:00** (proof 53070074046 was still queued; whoever comes next reads it with `told.sh`, then `still.mjs … --phone --words`):
+
+- `ThingScreen`: one that went into another says so on lime and opens the other one; no nought of records and no "nobody decided" beside it. `AlertScreen`: "Put off until 8 Jan 2027" beside the state, and in the rows only where those who saw it differ. `MatchScreen`: an answered question says its answer once. Two tests hold the first two.
+- The line of the areas ("Areas" is "Areas Enterprise Control Tower") has one reason for the fifteen pages, in `known/shared.phone.json`.
+- **Seen by hand now:** an answered match, a joined thing, 120 changes over three pages, the sheet "I have looked", a matter somebody has and one put off, the page sheet and the filters of a view, both sheets of a file, a kept scenario on a tablet and in English at 390, its sheets, the centre off (`pd_first`) and on with nothing (`pd_second`: authority, questions, matches, commerce, weights, what-if).
+- **Watch in the proof:** `MatchesScreen`, `POST matches/several` with one ticked: an older walk did not press it here (`enterprise_links_test` does). `AreaScreen`, `POST views/commerce.leaks/file`.
+- The Arabic line of days on a matter that is overdue (`DaysAround`, kit): the name stands at the reading side, and so under "Today" and not under its bead.
