@@ -994,7 +994,7 @@
     {
       "page": "^ExpansionStudyScreen$",
       "what": "^PUT /legal/jurisdictions/1/research/formation_cost\\?",
-      "why": "Record what was found, with the formation cost chosen, sends to the same address: two tests press the form from this page to Save, one for the formation cost with its amounts and its place, one with an assumption and an official text, and hold every field that is sent."
+      "why": "Record what was found, with the formation cost chosen, sends the same fields to the same address, pressed to its end on this page in both releases on 1 January; two tests press the form from this page to Save, one for the formation cost with its amounts and its place, one with an assumption and an official text, and hold every field that is sent."
     }
   ]
 }
