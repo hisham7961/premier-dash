@@ -98,6 +98,7 @@ class MentionScreen extends StatelessWidget {
           Wrap(
             spacing: Space.three,
             runSpacing: Space.one,
+            crossAxisAlignment: WrapCrossAlignment.center,
             children: [
               codedChip(context, one['nature'], signalOfNature),
               if (codedOf(strings, one['kind']) case final kind?)
@@ -137,10 +138,15 @@ class MentionScreen extends StatelessWidget {
               presenceSays(context, 'seenOnce', {'day': dayOf(context, first)}),
               style: context.type.bodySmall,
             ),
-          // What is read has the whole width: why, and who had answered before. Whose answer it is now stands under it.
-          FormerAnswers(one['answered_before']),
+          // What is read has the whole width: why, and who had answered before. Whose answer it is now stands under it, and
+          // while nobody has answered, the line that opens what was answered before.
+          if (state != 'open') FormerAnswers(one['answered_before']),
           if (one['because'] case final String why) QuoteText(why),
-          AboveGrip(grip, isRead: true, child: DecidedNote(one)),
+          AboveGrip(
+            grip,
+            isRead: true,
+            child: state == 'open' ? FormerAnswers(one['answered_before']) : DecidedNote(one),
+          ),
         ]),
       ),
     );
