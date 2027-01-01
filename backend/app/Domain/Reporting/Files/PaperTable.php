@@ -138,6 +138,10 @@ final class PaperTable
             $classes[$at] = $class === '' && $at > 0 && (self::areWorkedOut($of) || (($types[$at] ?? '') === 'number' && self::isMostlyFigures($of))) ? 'num' : $class;
         }
 
+        if ($this->isDrawn && ($this->keys()[0] ?? '') === 'scenario' && $first !== [] && count($first) < self::ROWS * 2) {
+            return $this->turned($handle, $headers, $first);
+        }
+
         $this->isASum = $mixed === false ? null : static fn (array $cells, int $index): ?bool => $index === $mixed && is_numeric($cells[$index]) ? ($cells[$money] ?? '') !== '' : null;
 
         $isOfFigures = ($this->keys()[0] ?? '') === 'figure' && in_array('value', $this->keys(), true);
@@ -151,6 +155,8 @@ final class PaperTable
         $count = 0;
         $whose = null;
         $part = null;
+        // A heading waits for what it heads.
+        $held = '';
 
         foreach (self::again($first, $rows) as $row) {
             if (++$count > $atMost) {
@@ -160,7 +166,7 @@ final class PaperTable
             // As it is. On a printed page nothing is taken for a formula, and a mark against that would be read.
             // The hour of a day that has none is not said.
             $cells = array_map(static fn ($value): string => (string) preg_replace('/^(\d{4}-\d\d-\d\d) 00:00:00$/', '$1', Figures::plain((string) $value)), array_values($row));
-            $cells = $this->shortened($cells);
+            $cells = $this->shortened($this->inWords($cells));
 
             if ($count === 1 && ! $isStatement && ! $isOfFigures && ! $this->leads && ! $this->isPaper()) {
                 $place = (int) ftell($handle);
@@ -168,6 +174,8 @@ final class PaperTable
             }
 
             if ($count === 1 || ($isGrouped && $cells[0] !== $whose)) {
+                fwrite($handle, self::afterAll($held));
+                $held = '';
                 fwrite($handle, ($count === 1 ? '' : '</tbody></table>').self::head($headers, $classes, $isGrouped ? $cells[0] : null, $drawn === null ? null : $headers[$drawn], ! $isStatement && ! $isOfFigures, $this->width->place()));
                 $whose = $cells[0];
             }
@@ -189,13 +197,31 @@ final class PaperTable
                 $this->openAtAGlance($cells);
             }
 
-            fwrite($handle, $this->row($cells, $classes, $isGrouped, $isStatement, $drawn));
+            $row = $this->row($cells, $classes, $isGrouped, $isStatement, $drawn);
+
+            if (str_starts_with($row, '<tr class="part">')) {
+                [$row, $held] = [$held, $row];
+            } else {
+                [$row, $held] = [$held.$row, ''];
+            }
+
+            fwrite($handle, $row);
         }
 
+        fwrite($handle, self::afterAll($held));
+
         if ($count === 0) {
-            // One table alone tells by its columns what would have stood there; one of several says it in a line.
-            fwrite($handle, $this->isDrawn ? self::head($headers, $classes, isInFives: false).'</tbody></table>'
-                : '<p class="note">'.($this->isArabic() ? 'لا صفوف هنا.' : 'No rows here.').'</p>');
+            // One table alone tells by its columns what would have stood there, in a line where no sheet is wide enough for
+            // their headings; one of several says it in a line as well.
+            fwrite($handle, match (true) {
+                ! $this->isDrawn => '<p class="note">'.($this->isArabic() ? 'لا صفوف هنا.' : 'No rows here.').'</p>',
+                $this->width->isWiderThanASheet() => '<p class="note">'.($this->isArabic() ? 'ما يُقال في كل صف: ' : 'What is said in each row: ').implode($this->isArabic() ? '، ' : ', ', array_map(static fn (string $header): string => '<bdi>'.e($header).'</bdi>', $headers)).'.</p>',
+                default => self::head($headers, $classes, isInFives: false).'</tbody></table>',
+            });
+
+            if ($this->isDrawn && $this->width->isWiderThanASheet()) {
+                $this->width->forget();
+            }
 
             return 0;
         }
@@ -328,6 +354,65 @@ final class PaperTable
             preg_match('/^[-+]?\d[\d,.]*%?$/', $value) === 1 => '<bdi dir="ltr">'.e($value).'</bdi>',
             default => '<bdi>'.PageWidth::breakable($value).'</bdi>',
         };
+    }
+
+    /**
+     * A few suppositions held against each other: a row for each figure and a column for each of them, for side by side
+     * their figures need two metres of paper. What is measured begins each group of rows.
+     *
+     * @param  resource  $handle
+     * @param  list<string>  $headers
+     * @param  list<list<string|int|null>>  $rows
+     */
+    private function turned($handle, array $headers, array $rows): int
+    {
+        $keys = $this->keys();
+        $rows = array_map(fn (array $row): array => $this->shortened(array_map(static fn ($value): string => (string) preg_replace('/^(\d{4}-\d\d-\d\d)\.\.(\d{4}-\d\d-\d\d)$/', '$1 – $2', Figures::plain((string) $value)), array_values($row))), $rows);
+        $classes = ['', ...array_fill(0, count($rows), 'num')];
+        $this->headers = ['', ...array_column($rows, 0)];
+        $this->isUnder = [];
+        $this->width->table($this->headers);
+        fwrite($handle, str_replace('<table class="', '<table class="turned ', self::head($this->headers, $classes, isInFives: false, place: $this->width->place())));
+
+        foreach (array_slice($headers, 1, null, true) as $at => $header) {
+            $cells = [$header, ...array_column($rows, $at)];
+
+            if (implode('', array_slice($cells, 1)) !== '' || preg_match(self::REMARK, $keys[$at] ?? '') !== 1) {
+                $row = $this->row($cells, $classes, false, false, null);
+                $isNew = preg_match('/_measured$|^break_even_revenue$|^cash_/', $keys[$at] ?? '') === 1;
+                fwrite($handle, $isNew ? (string) preg_replace('/^<tr(?: class="([^"]*)")?>/', '<tr class="new $1">', $row) : $row);
+            }
+        }
+
+        $this->alike = [];
+        fwrite($handle, '</tbody></table>'.$this->shares(false, false, 1));
+
+        return count($rows);
+    }
+
+    /** A line of a statement that heads nothing is said of what stands over it, and stays with it. */
+    private static function afterAll(string $held): string
+    {
+        return $held === '' ? '' : '<tr class="last">'.mb_substr($held, mb_strlen('<tr class="part">'));
+    }
+
+    /**
+     * A code whose words are known is read in them. A file for a program keeps it.
+     *
+     * @param  list<string>  $cells
+     * @return list<string>
+     */
+    private function inWords(array $cells): array
+    {
+        foreach ((array) ($this->meta['words'] ?? []) as $key => $words) {
+            $at = array_search($key, $this->keys(), true);
+
+            if ($at !== false && isset($cells[$at])) {
+                $cells[$at] = (string) ($words[$cells[$at]] ?? $cells[$at]);
+            }
+        }
+
+        return $cells;
     }
 
     /**

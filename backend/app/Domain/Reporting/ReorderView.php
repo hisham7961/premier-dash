@@ -93,7 +93,8 @@ final class ReorderView
      *     types: list<string>,
      *     headers: list<string>,
      *     rows: Generator,
-     *     notes: list<string>
+     *     notes: list<string>,
+     *     words: array<string, array<string, string>>
      * }
      */
     public function build(array $recommendations, array $decisions, array $companyNames, string $locale): array
@@ -110,6 +111,14 @@ final class ReorderView
             ),
             'rows' => self::rows($recommendations, $decisions, $companyNames, $arabic),
             'notes' => self::notes($recommendations, $arabic),
+            // In Arabic the word stands in every file already.
+            'words' => ['risk' => [
+                ReorderRecommendation::OUT_OF_STOCK => 'Out of stock',
+                ReorderRecommendation::CRITICAL => 'Critical',
+                ReorderRecommendation::AT_RISK => 'At risk',
+                ReorderRecommendation::ADEQUATE => 'Adequate',
+                ReorderRecommendation::NOT_ASSESSABLE => 'Could not be assessed',
+            ]],
         ];
     }
 

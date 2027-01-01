@@ -348,6 +348,16 @@ void main() {
       expect(asked.query, containsPair('of', 'sighting'));
       expect(asked.query, containsPair('id', isNotEmpty));
     });
+
+    testWidgets('says once how what was seen is told', (tester) async {
+      final screen = await _open(
+        tester,
+        'strategy.rival',
+        at: const {'party': '1', 'tab': 'evidence'},
+      );
+      const note = 'With the day it was seen and what it rests on.';
+      expect(screen.lines.where((line) => line.contains(note)), hasLength(1));
+    });
   });
 
   group('the comparisons', () {

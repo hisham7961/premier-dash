@@ -163,6 +163,8 @@ void main() {
       ];
       expect(order, isNot(contains(-1)), reason: '$order');
       expect(order, [...order]..sort());
+      // Who does it is told with what they are.
+      expect(screen.lines, contains('Financial analyst'));
     });
 
     testWidgets('shows no progress the server does not tell', (tester) async {
@@ -586,6 +588,24 @@ void main() {
         expect(screen.says('It is closed to you.'), isTrue);
       },
     );
+
+    testWidgets('says who made it with their title and department', (tester) async {
+      final told = kept('work')['$_office/results/9'];
+      final screen = await open(
+        tester,
+        _result,
+        answers: {
+          '$_office/results/9': withData(told, {
+            'who': {
+              ...mapOf(mapOf(mapOf(told)['data'])['who']),
+              'department': {'id': 2, 'name': 'Finance', 'name_ar': 'المالية'},
+            },
+          }),
+        },
+      );
+
+      expect(screen.says('Financial analyst, Finance'), isTrue);
+    });
 
     testWidgets('is made into a file only for whoever may', (tester) async {
       final screen = await open(
