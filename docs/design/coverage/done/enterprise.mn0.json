@@ -364,6 +364,15 @@
       "by": "judge-mn0",
       "on": "2027-01-01",
       "words": "One piece under the lead names the assumption nobody has tried, six per cent more or fewer pieces, before any line of the answer is read."
+    },
+    "rethought": {
+      "by": "mn0",
+      "on": "2027-01-01",
+      "why": "What speaks against the result grips into it and is read before the levers, the gravest first with its sign: in the release before it stood under the tables, where a good figure had been believed already."
+    },
+    "seen": {
+      "by": "mn0",
+      "on": "2027-01-01"
     }
   },
   "phonepart:CaseLane": {
@@ -387,6 +396,15 @@
       "by": "judge-mn0",
       "on": "2027-01-01",
       "words": "The figure that decides with the careful case at its near end and the hopeful at the far one, the days and for whom beneath."
+    },
+    "rethought": {
+      "by": "mn0",
+      "on": "2027-01-01",
+      "why": "The middle case is the one large figure, and careful and hopeful are the two ends of one band under it: three columns of equal weight made the reader look for the one that counts."
+    },
+    "seen": {
+      "by": "mn0",
+      "on": "2027-01-01"
     }
   },
   "phonepart:CourseLately": {
@@ -442,6 +460,15 @@
       "by": "judge-mn0",
       "on": "2027-01-01",
       "words": "Four lines of an answer under each other share the scale of the money, while the pieces sold stand without a bar since they are counted otherwise."
+    },
+    "rethought": {
+      "by": "mn0",
+      "on": "2027-01-01",
+      "why": "Every line of the three cases is a figure over its own band, whole as far as all cases go and hatched between the outer ones; figures that share a measure share a scale, and a nought is one line of words."
+    },
+    "seen": {
+      "by": "mn0",
+      "on": "2027-01-01"
     }
   },
   "phonepart:QuestionInHand": {
@@ -475,6 +502,17 @@
       "by": "judge-mn0",
       "on": "2027-01-01",
       "words": "Two circles read at the size of a dot in the lanes and at the head of a question alike; the overlap is lit, and the word Likely stands beside it once."
+    }
+  },
+  "phonepart:SourcesTold": {
+    "rethought": {
+      "by": "mn0",
+      "on": "2027-01-01",
+      "why": "A source that lacks something stands first with its word and the last day it told of; what the sound ones share is one line over them, so a row is a name and a day, and the same source told twice in the same words is one row."
+    },
+    "seen": {
+      "by": "mn0",
+      "on": "2027-01-01"
     }
   },
   "phonepart:TableRowTile": {
@@ -552,6 +590,17 @@
       "words": "Looked at in heads, rows and blocks: places and currency quiet, a range in words, the estimate marked with hatching and its word."
     }
   },
+  "phonepart:WhatMoves": {
+    "rethought": {
+      "by": "mn0",
+      "on": "2027-01-01",
+      "why": "Each value is a hatched stretch between a tenth less and a tenth more on one scale with a stroke at the middle case, so the widest is seen before a figure is read; four stand first, and the company all of them are of is said once over them."
+    },
+    "seen": {
+      "by": "mn0",
+      "on": "2027-01-01"
+    }
+  },
   "phonepart:enterprise/links/Compared": {
     "rethought": {
       "by": "mn0",
@@ -625,6 +674,32 @@
       "by": "judge-mn0",
       "on": "2027-01-01",
       "words": "Most of it goes through one, on lime in the ink of the block with its circle: read without a second colour on the signal."
+    }
+  },
+  "phonesheet:view_file._asking": {
+    "rethought": {
+      "by": "mn0",
+      "on": "2027-01-01",
+      "question": "As what do I want this page, and if regularly, when?",
+      "leads": "The kinds of the file, all in sight; for a planned one how often it comes.",
+      "why": "The three kinds of a file lie open and take one press in place of a list that opens; a planned file asks first when it comes, says day and hour back in one sentence, and folds its name and kind, which have their usual answer."
+    },
+    "seen": {
+      "by": "mn0",
+      "on": "2027-01-01"
+    }
+  },
+  "phonesheet:view_filters.ChoiceCell": {
+    "rethought": {
+      "by": "mn0",
+      "on": "2027-01-01",
+      "question": "Which days is this page to be of, and what beside them?",
+      "leads": "The days, with what they are compared with under them.",
+      "why": "Days and what they are compared with are asked in sight, with whatever the page itself can be narrowed by; currency and tax hold for the whole app and wait in one fold that says what they are set to, and no currency reads as each its own."
+    },
+    "seen": {
+      "by": "mn0",
+      "on": "2027-01-01"
     }
   }
 }

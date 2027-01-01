@@ -148,7 +148,10 @@ class ViewPage extends StatelessWidget {
           ViewBlockCard(
             block,
             key: ValueKey(block.key),
-            isHeaded: opening?.register?.key != block.key || block != opening?.rest.first,
+            isHeaded:
+                opening?.by != null ||
+                opening?.register?.key != block.key ||
+                block != opening?.rest.first,
           ),
         if (told.withheld.isNotEmpty)
           ProseText(

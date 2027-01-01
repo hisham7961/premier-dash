@@ -52,6 +52,10 @@ class ViewOpening extends StatelessWidget {
         question.title.of(strings),
         (context) => [_BesideEachOther(opening.beside!)],
       ),
+      Opening(by: (final column, final rows)?) => (
+        column.title.of(strings),
+        (context) => [_ByRow(opening.register!, column, rows)],
+      ),
       Opening(:final register?) => (
         register.title.of(strings),
         (context) => _register(context, register),
@@ -104,13 +108,19 @@ class ViewOpening extends StatelessWidget {
   /// What is said of the answer, under it.
   List<String> _says(Strings strings) => [
     for (final one in [
-      opening.lead?.says,
+      if (!_isSaidAtOnce) opening.lead?.says,
       if (opening.lead != null) opening.figures?.says,
-      opening.register?.says,
+      // Where a column of it leads, what is said of the register stands at its own head.
+      if (opening.by == null) opening.register?.says,
       opening.said?.says,
     ])
       if (one?.of(strings) case final says? when says.isNotEmpty) says,
   ];
+
+  /// What is said of the figure stands right under it where other figures or a course follow: at the foot it would be
+  /// read as said of the last of them.
+  bool get _isSaidAtOnce =>
+      opening.lead != null && (opening.course != null || opening.alike.isNotEmpty);
 
   /// Whether the figures are only called what every page calls them: then the piece has the name of its figure.
   bool get _isPlain => switch (opening.figures?.title) {
@@ -133,11 +143,16 @@ class ViewOpening extends StatelessWidget {
           _Large(lead.value),
         ],
       ),
-      if (around.isNotEmpty)
+      if (around.isNotEmpty || _isSaidAtOnce && (lead.says?.of(strings) ?? '').isNotEmpty)
         Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           spacing: Space.one,
-          children: around,
+          children: [
+            ...around,
+            if (_isSaidAtOnce)
+              if (lead.says?.of(strings) case final says? when says.isNotEmpty)
+                ProseText(says, style: context.type.bodySmall),
+          ],
         ),
       if (opening.course case final course?) ...[
         Column(
@@ -388,6 +403,121 @@ ColumnOf? _tells(TableBlock table, RowOf row) => [
         column,
 ].firstOrNull;
 
+/// One column of a register as the answer. Counts lie on one scale. Money does not: each currency is a strip of its
+/// own, divided by what it is for, with the largest of it in figures. Nothing is added up.
+class _ByRow extends StatelessWidget {
+  const _ByRow(this.table, this.column, this.rows);
+
+  final TableBlock table;
+  final ColumnOf column;
+  final List<RowOf> rows;
+
+  static final _order = <HueStep Function(Spectrum hues)>[
+    (hues) => hues.coral,
+    (hues) => hues.amber,
+    (hues) => hues.sky,
+    (hues) => hues.violet,
+    (hues) => hues.teal,
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+    final name = table.columns.first;
+    Metric valueOf(RowOf row) => figureOf(row.cells[column.key])!;
+    String nameOf(RowOf row) => cellSaid(context, name, row.cells[name.key]) ?? '';
+    final currencies = {for (final row in rows) ?valueOf(row).currency};
+    if (currencies.isEmpty) {
+      return InHue(
+        (hues) => hues.coral,
+        child: Bars([
+          for (final row in rows)
+            Bar(nameOf(row), valueOf(row).decimal, onTap: context.opens(row.link)),
+        ]),
+      );
+    }
+    final kinds = {for (final row in rows) nameOf(row)}.toList();
+    HueStep Function(Spectrum hues) hueOf(String kind) =>
+        _order[kinds.indexOf(kind) % _order.length];
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: Space.three,
+      children: [
+        for (final currency in currencies)
+          _strip(context, [
+            for (final row in rows)
+              if (valueOf(row).currency == currency)
+                (name: nameOf(row), value: valueOf(row), hue: hueOf(nameOf(row))(context.hues).hue),
+          ]),
+        if (kinds.length > 1)
+          Wrap(
+            spacing: Space.three,
+            runSpacing: Space.one,
+            children: [
+              for (final kind in kinds)
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  spacing: Space.one,
+                  children: [
+                    HueMark(hueOf(kind)),
+                    Flexible(child: Text(kind, style: context.type.bodySmall)),
+                  ],
+                ),
+            ],
+          ),
+        // Said once for whoever wonders why there is no single figure.
+        ProseText(groundSay(strings, 'eachItsOwn'), style: context.type.bodySmall),
+      ],
+    );
+  }
+
+  Widget _strip(BuildContext context, List<({String name, Metric value, Color hue})> parts) {
+    final strings = Strings.of(context);
+    final largest = parts.reduce((a, b) => placeOf(a.value)! >= placeOf(b.value)! ? a : b);
+    final whole = parts.fold<double>(0, (sum, one) => sum + placeOf(one.value)!);
+
+    return Semantics(
+      label: [for (final one in parts) '${one.name}: ${figureSaid(strings, one.value)}']
+          .join(strings.isArabic ? '، ' : ', '),
+      excludeSemantics: true,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: Space.one,
+        children: [
+          NameAndFigure(
+            least: 0,
+            way: Directionality.of(context),
+            children: [
+              Text(largest.name, style: context.type.bodySmall),
+              ViewFigure(largest.value, style: FigureSize.head.style(context)),
+            ],
+          ),
+          Row(
+            spacing: 2,
+            children: [
+              for (final one in parts)
+                Expanded(
+                  // What is there is seen, however little of the whole it is.
+                  flex: math.max(8, (placeOf(one.value)! / whole * 1000).round()),
+                  child: SizedBox(
+                    height: 14,
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        color: one.hue,
+                        borderRadius: BorderRadius.circular(Corner.mark),
+                      ),
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 class _Large extends StatelessWidget {
   const _Large(this.value);
 
@@ -619,7 +749,7 @@ class OtherFigures extends StatelessWidget {
     final hues = huesOf(blocks);
     final names = [for (final one in opening.unknown) one.title.of(strings)];
 
-    return Column(
+    final figures = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: Space.two,
       children: [
@@ -656,6 +786,9 @@ class OtherFigures extends StatelessWidget {
           ),
       ],
     );
+
+    // The lead has said the word beside its mark.
+    return opening.lead?.value.isEstimate ?? false ? EstimateSaid(child: figures) : figures;
   }
 
   Widget _block(BuildContext context, TileOf one, HueStep Function(Spectrum hues) hue) {
