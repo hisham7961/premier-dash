@@ -888,7 +888,7 @@ class FoldedParts extends StatelessWidget {
 }
 
 /// One part of a card behind the line that names it.
-class FoldedPart extends StatelessWidget {
+class FoldedPart extends StatefulWidget {
   const FoldedPart({
     super.key,
     required this.title,
@@ -897,6 +897,7 @@ class FoldedPart extends StatelessWidget {
     this.inset = 18,
     this.rows = false,
     this.open = false,
+    this.isSaidKept = true,
   });
 
   final String title;
@@ -912,6 +913,16 @@ class FoldedPart extends StatelessWidget {
   /// The children are rows of a panel, which stand clear of the edges themselves.
   final bool rows;
 
+  /// What is said of it goes on standing under its name while it is open. Not where the first thing it opens to says the same.
+  final bool isSaidKept;
+
+  @override
+  State<FoldedPart> createState() => _FoldedPartState();
+}
+
+class _FoldedPartState extends State<FoldedPart> {
+  late bool _isOpen = widget.open;
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -919,13 +930,18 @@ class FoldedPart extends StatelessWidget {
     return ExpansionTile(
       shape: const Border(),
       collapsedShape: const Border(),
-      initiallyExpanded: open,
-      tilePadding: EdgeInsets.symmetric(horizontal: inset, vertical: 2),
-      childrenPadding: rows ? EdgeInsets.zero : EdgeInsets.fromLTRB(inset, 0, inset, 14),
+      initiallyExpanded: widget.open,
+      onExpansionChanged: widget.isSaidKept ? null : (isOpen) => setState(() => _isOpen = isOpen),
+      tilePadding: EdgeInsets.symmetric(horizontal: widget.inset, vertical: 2),
+      childrenPadding: widget.rows
+          ? EdgeInsets.zero
+          : EdgeInsets.fromLTRB(widget.inset, 0, widget.inset, 14),
       expandedCrossAxisAlignment: CrossAxisAlignment.stretch,
-      title: Text(title, style: theme.textTheme.titleMedium),
-      subtitle: said == null ? null : ProseText(said!, style: theme.textTheme.bodySmall),
-      children: children,
+      title: Text(widget.title, style: theme.textTheme.titleMedium),
+      subtitle: widget.said == null || (_isOpen && !widget.isSaidKept)
+          ? null
+          : ProseText(widget.said!, style: theme.textTheme.bodySmall),
+      children: widget.children,
     );
   }
 }
