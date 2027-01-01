@@ -226,7 +226,7 @@ class TiedCompanies extends StatelessWidget {
         builder: (context) {
           final hue = InHue.of(context);
           Widget thread({required bool isThere}) => Expanded(
-            child: Container(height: 3, color: isThere ? hue.hue : const Color(0x00000000)),
+            child: isThere ? Container(height: 3, color: hue.hue) : const SizedBox(height: 3),
           );
 
           return Row(
