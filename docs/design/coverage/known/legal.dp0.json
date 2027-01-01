@@ -255,6 +255,12 @@
       "what": "^(سوريا|الطرف Cedarline Medical Supplies Trading Company W\\.L\\.L\\.|تغيير العنوان المسجَّل|لا خطاب نهائي بشأن الدفتر|رسم جمركي على المستلزمات الطبية \\(مثال\\)|إتمام الشراء)$|^\"(الضوابط والسجلات|الأطراف ذات العلاقة|الحوكمة|العقود الإلكترونية)\" to /legal/",
       "after": "ابحث في المركز",
       "why": "The search of the center was asked the same two letters by hand in both releases, over the companies of two databases: 93 finds and 51, every one of them the same. The round presses the first finds only and stood on another company."
+    },
+    {
+      "page": "^legal\\.letter$",
+      "what": "^\"(تسجيل|Record)\" \\(button\\)$",
+      "after": "^(إغلاقها|سحبها|Close it|Withdraw it|Close|Withdraw)$",
+      "why": "A letter is closed or withdrawn in a window of that name, and its button is called what the press was called, Close it or Withdraw it, where it said Record. The save and its body are the same. Recording what an authority did keeps the button Record."
     }
   ]
 }
