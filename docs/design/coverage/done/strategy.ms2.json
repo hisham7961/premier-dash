@@ -1,4 +1,32 @@
 {
+  "phone:ChannelScreen": {
+    "rethought": {
+      "by": "ms2",
+      "on": "2027-01-01",
+      "question": "How often does this channel speak, and when did it last?",
+      "leads": "Posts a week over the seven days they fall on",
+      "why": "Five tabs became three under a leading pair; the last post stands on lime with the look, comments lie beside the brought figures"
+    },
+    "seen": {
+      "by": "ms2",
+      "on": "2027-01-01"
+    },
+    "with": {}
+  },
+  "phone:ChannelsScreen": {
+    "rethought": {
+      "by": "ms2",
+      "on": "2027-01-01",
+      "question": "Do our channels speak, and can anybody open them?",
+      "leads": "Each channel as the run of its last weeks, lit for those with a post",
+      "why": "The rows with chips became runs of weeks; a channel that is not there grips in on lime with its reason and the way to its address"
+    },
+    "seen": {
+      "by": "ms2",
+      "on": "2027-01-01"
+    },
+    "with": {}
+  },
   "phone:EntryScreen": {
     "rethought": {
       "by": "ms2",
@@ -158,6 +186,61 @@
       "on": "2027-01-01"
     },
     "with": {}
+  },
+  "phonepart:BroughtFigures": {
+    "rethought": {
+      "by": "ms2",
+      "on": "2027-01-01",
+      "why": "The figures of the account are rows, with where the table came from once under them"
+    },
+    "seen": {
+      "by": "ms2",
+      "on": "2027-01-01"
+    }
+  },
+  "phonepart:ChannelBeside": {
+    "rethought": {
+      "by": "ms2",
+      "on": "2027-01-01",
+      "why": "Cards turned one by one became a line for each measure with every competitor on it"
+    },
+    "seen": {
+      "by": "ms2",
+      "on": "2027-01-01"
+    }
+  },
+  "phonepart:ChannelLead": {
+    "rethought": {
+      "by": "ms2",
+      "on": "2027-01-01",
+      "why": "The weekdays were a line of text and are columns now under the posts a week"
+    },
+    "seen": {
+      "by": "ms2",
+      "on": "2027-01-01"
+    }
+  },
+  "phonepart:ChannelRuns": {
+    "rethought": {
+      "by": "ms2",
+      "on": "2027-01-01",
+      "why": "The list of channels is one black piece, those that speak first and the silent one over its answer"
+    },
+    "seen": {
+      "by": "ms2",
+      "on": "2027-01-01"
+    }
+  },
+  "phonepart:ChannelShut": {
+    "rethought": {
+      "by": "ms2",
+      "on": "2027-01-01",
+      "why": "A red chip became the reason in words, its address, its last look and the one act that helps"
+    },
+    "seen": {
+      "by": "ms2",
+      "on": "2027-01-01"
+    }
   },
   "phonepart:EntryLead": {
     "rethought": {
@@ -357,6 +440,17 @@
       "on": "2026-12-31"
     }
   },
+  "phonepart:LastPost": {
+    "rethought": {
+      "by": "ms2",
+      "on": "2027-01-01",
+      "why": "The day of the last post and the longest silence left the table of facts to stand with Look now"
+    },
+    "seen": {
+      "by": "ms2",
+      "on": "2027-01-01"
+    }
+  },
   "phonepart:MarketLanes": {
     "rethought": {
       "by": "ms2",
@@ -454,6 +548,17 @@
     "seen": {
       "by": "ms2",
       "on": "2026-12-31"
+    }
+  },
+  "phonepart:OursAmongTheirs": {
+    "rethought": {
+      "by": "ms2",
+      "on": "2027-01-01",
+      "why": "Our bar with a stroke for each competitor, taken out of the page of a site for the channels too"
+    },
+    "seen": {
+      "by": "ms2",
+      "on": "2027-01-01"
     }
   },
   "phonepart:PageOfSite": {
@@ -610,6 +715,17 @@
       "on": "2026-12-31"
     }
   },
+  "phonepart:ReactionsShown": {
+    "rethought": {
+      "by": "ms2",
+      "on": "2027-01-01",
+      "why": "A dot for each post that shows the reaction; why some are hidden is said once at the foot"
+    },
+    "seen": {
+      "by": "ms2",
+      "on": "2027-01-01"
+    }
+  },
   "phonepart:SeenMark": {
     "rethought": {
       "by": "ms2",
@@ -718,6 +834,39 @@
     "seen": {
       "by": "ms2",
       "on": "2026-12-31"
+    }
+  },
+  "phonepart:WeekRun": {
+    "rethought": {
+      "by": "ms2",
+      "on": "2027-01-01",
+      "why": "Two figures in a sentence became a run of weeks, hatched where nothing could be read"
+    },
+    "seen": {
+      "by": "ms2",
+      "on": "2027-01-01"
+    }
+  },
+  "phonepart:WhatItPublishes": {
+    "rethought": {
+      "by": "ms2",
+      "on": "2027-01-01",
+      "why": "Topics and forms are a dot for each post with a key, and one kind alone is a word"
+    },
+    "seen": {
+      "by": "ms2",
+      "on": "2027-01-01"
+    }
+  },
+  "phonepart:WhatPeopleWrite": {
+    "rethought": {
+      "by": "ms2",
+      "on": "2027-01-01",
+      "why": "How people sound is one band in teal and coral, what they speak of a bar for each theme"
+    },
+    "seen": {
+      "by": "ms2",
+      "on": "2027-01-01"
     }
   },
   "phonepart:WhyThere": {

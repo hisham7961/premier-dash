@@ -107,7 +107,8 @@ class MarkedLine extends StatelessWidget {
       spacing: 8,
       children: [
         Padding(
-          padding: const EdgeInsets.only(top: 3),
+          // On the middle of the first line, however large the letters are.
+          padding: EdgeInsets.only(top: MediaQuery.textScalerOf(context).scale(22) / 2 - 8),
           child: Semantics(
             label: means,
             child: UprightIcon(icon, size: 16, color: color ?? PremierColors.of(context).muted),

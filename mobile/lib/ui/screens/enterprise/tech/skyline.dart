@@ -8,6 +8,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../l10n/strings.dart';
 import '../../../../models/metric.dart';
+import '../../../widgets/figure_text.dart';
 import '../../../widgets/primitives.dart';
 import '../../../kit/kit.dart';
 import 'tech_parts.dart';
@@ -423,12 +424,12 @@ class Skyline extends StatelessWidget {
     TextScaler scaler,
   ) {
     final name = TextPainter(
-      text: TextSpan(text: one.name, style: small),
+      text: TextSpan(text: inOwnOrder(one.name), style: small),
       textDirection: TextDirection.ltr,
       textScaler: scaler,
     )..layout();
     final words = Text(
-      one.name,
+      inOwnOrder(one.name),
       style: small,
       textDirection: TextDirection.ltr,
       maxLines: 1,

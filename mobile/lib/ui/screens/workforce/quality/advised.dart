@@ -11,7 +11,7 @@ import '../../../../data/workforce/workforce_desk.dart';
 import '../../../../l10n/strings.dart';
 import '../../../../models/json.dart';
 import '../../../../models/papers.dart';
-import '../../../kit/kit.dart' show ChoiceRow;
+import '../../../kit/kit.dart' show ChoiceRow, Space;
 import '../../../widgets/primitives.dart';
 import '../../legal/act_sheet.dart' show NoteBox, refusalsOf, sayDone;
 import '../parts/asking.dart' show QuietLine;
@@ -118,6 +118,7 @@ class WhichWork extends StatelessWidget {
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: Space.one,
       children: [
         QuietLine(qualitySay(strings, 'advice.whichHint')),
         for (final one in orders)

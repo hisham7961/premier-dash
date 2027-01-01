@@ -166,6 +166,7 @@ class _CostScreenState extends State<CostScreen> {
             onWay: (way) => setState(() => _way = way),
             tap: (link) => _tap(context, office, link),
             act: may.contains('file') ? _takeAFile(context, costs, now) : null,
+            isNothing: sizeOf(mapOf(now['spent'])['total']) == 0,
           ),
           if (isNow) Aside(_Outlook(mapOf(now['outlook']), limits: limits)),
           if (mapOrNull(now['division']) case final division?)
@@ -486,9 +487,13 @@ class _WhereItWent extends StatelessWidget {
     required this.way,
     required this.onWay,
     required this.tap,
+    required this.isNothing,
     this.act,
   });
 
+  /// Nothing was spent in the month, which the lead of the page says: one low piece holds the two choices, and no line says
+  /// it again.
+  final bool isNothing;
   final CostRepository costs;
   final String? month;
   final String way;
@@ -517,7 +522,7 @@ class _WhereItWent extends StatelessWidget {
     return AsyncSection<Json>(
       key: ValueKey(way),
       called: t('title'),
-      rows: 4,
+      rows: isNothing ? 1 : 4,
       load: () => costs.by(way, month),
       builder: (context, answer) {
         final rows = rowsOf(answer['rows']);
@@ -531,6 +536,21 @@ class _WhereItWent extends StatelessWidget {
           for (final part in costParts)
             if (all.any((one) => sizeOf(one[part]) > 0)) part: 1,
         };
+
+        if (rows.isEmpty && isNothing) {
+          return Tile(
+            title: t('title'),
+            child: Wrap(
+              spacing: Space.two,
+              runSpacing: Space.two,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                choose,
+                if (act case final act?) IntrinsicWidth(child: ActBar(first: act, firm: false)),
+              ],
+            ),
+          );
+        }
 
         return RowPanel(
           title: t('title'),

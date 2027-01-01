@@ -95,6 +95,17 @@ String isolateFigure(String figure) {
   return '$lri$figure$pdi';
 }
 
+final _setApart = RegExp('[\u2066-\u2068][^\u2066-\u2069]*\u2069');
+final _arabicWords = RegExp('[\u0600-\u06ff]');
+final _signed = RegExp('(?<![\u2066-\u2068])[+\\-−]\\d(?:[\\d.,]*\\d)?(?:\\s?%)?');
+
+/// What stands in a line that is laid from left to right, in the order of its own language: `9 أغسطس`, and `+1.3 نقطة` with its
+/// sign before its number. Words of Arabic that are not set apart already make a run of their own of it, and anything else is
+/// handed back as it came.
+String inOwnOrder(String text) => _arabicWords.hasMatch(text.replaceAll(_setApart, ''))
+    ? '\u2068${text.replaceAllMapped(_signed, (one) => isolateFigure(one[0]!))}$pdi'
+    : text;
+
 /// An amount, its per-cent sign and its currency code as one isolated run.
 ///
 /// The code goes after the amount — `463,332.392 KWD` — which is how the server writes it in
