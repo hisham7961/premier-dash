@@ -313,7 +313,7 @@ class _OnTheirTablesState extends State<OnTheirTables> {
             if (busy.isNotEmpty)
               LayoutBuilder(
                 builder: (context, room) {
-                  final across = (room.maxWidth / 44).floor().clamp(4, 12);
+                  final across = (room.maxWidth / 44).floor().clamp(4, 16);
 
                   return Wrap(
                     runSpacing: Space.three,
