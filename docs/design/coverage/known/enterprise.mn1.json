@@ -412,6 +412,17 @@
       "what": "^\"فترة بعد فترة: .*\" is \"",
       "after": "^النسخة ",
       "why": "The head of the block that could be pressed is the line Period by period, which opens the same table under it."
+    },
+    {
+      "page": "^enterprise/keep/PlansScreen$",
+      "what": "^\"The day .*\" is \".*\" now, without \"(لم تجرب قط )?المسؤول عنها .*\"$",
+      "why": "One person answers for most of the plans and most were never tried: both are said once under the list, and a row says its own person or state where it is another."
+    },
+    {
+      "page": "^enterprise/keep/PlansScreen$",
+      "what": "^\"ما يُفعل، بهذا الترتيب .*\" is \"",
+      "after": "^كتابة خطة ",
+      "why": "The steps written so far stand under the heading What is done, in this order, each as a line of its own that opens it again."
     }
   ]
 }
