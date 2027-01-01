@@ -13,7 +13,7 @@ import { formatDate, formatFacts } from '../../../lib/format.js';
 import { isolateFigures } from '../../figureText.js';
 import { labelOf } from '../../../lib/strategy/chances.js';
 import { onSignal } from '../../../lib/signal.js';
-import { pointsOf, sentenceOf, shareOf } from '../../../lib/strategy/words.js';
+import { pointsOf, sentenceOf, sentencesOf, shareOf } from '../../../lib/strategy/words.js';
 import { useI18n } from '../../../i18n/index.js';
 
 const props = defineProps({
@@ -27,7 +27,9 @@ const word = (key, values) => t(`strategy.chances.pipeline.${key}`, values);
 const title = computed(() => (props.chosen.as === 'asked' ? labelOf(props.chosen.one.stage, locale.value) : word(props.chosen.as)));
 const one = computed(() => props.chosen.one);
 const value = computed(() => pointsOf(one.value.score.value, locale.value));
-const about = computed(() => formatFacts([labelOf(one.value.type, locale.value), one.value.country ? countryName(one.value.country, locale.value) : null].filter(Boolean), locale.value));
+const about = computed(() => formatFacts([labelOf(one.value.type, locale.value), one.value.country ? countryName(one.value.country, locale.value) : null, one.value.reopened ? word('reopened') : null].filter(Boolean), locale.value));
+/** In whose hands it is. Of what was only just found, that nobody has it goes without saying. */
+const whose = computed(() => (one.value.owner ? word('of', { name: asWritten(one.value.owner.name) }) : one.value.stage.value === 'discover' ? null : word('nobody')));
 </script>
 
 <template>
@@ -39,6 +41,8 @@ const about = computed(() => formatFacts([labelOf(one.value.type, locale.value),
       <template v-if="value !== null"><ProgressBar class="first__known" :percent="one.score.coverage" :height="8" aria-hidden="true" /><p>{{ isolateFigures(t('strategy.parts.coverage.says', { share: shareOf(one.score.coverage, locale) })) }}</p></template>
       <p v-else>{{ isolateFigures(sentenceOf(one.score.why_none, locale) ?? t('strategy.chances.priority.none')) }}</p>
       <p v-if="one.next_step" class="first__next">{{ isolateFigures(word(one.next_step_on ? 'nextOn' : 'next', { step: asWritten(one.next_step), day: one.next_step_on ? formatDate(one.next_step_on, locale) : null })) }}</p>
+      <p v-if="whose">{{ isolateFigures(whose) }}</p>
+      <p v-for="line in sentencesOf(one.blockers, locale)" :key="line" class="first__stops">{{ isolateFigures(word('inTheWay', { what: line })) }}</p>
     </div>
   </Tile>
 </template>

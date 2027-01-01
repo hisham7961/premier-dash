@@ -12,6 +12,7 @@ import ChanceLook from './ChanceLook.vue';
 import ChanceWay from './ChanceWay.vue';
 import FoldedPart from '../../legal/FoldedPart.vue';
 import Gripping from '../../layout/Gripping.vue';
+import NoteLine from '../../ui/NoteLine.vue';
 import NothingYet from '../../legal/NothingYet.vue';
 import ResourceState from '../../ResourceState.vue';
 import RowList from '../../legal/RowList.vue';
@@ -71,9 +72,13 @@ const isNarrowed = computed(() => list.isNarrowed.value || isOneCountry.value);
         <router-link v-for="part in ended.filter(({ hasMore }) => hasMore)" :key="`all-${part.key}`" class="all" :to="{ query: { ...$route.query, view: 'list', stage: part.key } }">{{ part.name }}: {{ word('allOf', { n: count(part.total) }) }}</router-link>
       </FoldedPart>
     </template>
-    <template v-else>
+    <template v-if="filled.length === 0">
       <NothingYet :text="isNarrowed ? t('strategy.parts.region.narrowed') : word('none')"><UiButton v-if="list.isNarrowed.value" size="sm" @click="list.clear()">{{ word('showAll') }}</UiButton></NothingYet>
-      <Tile v-if="list.meta.value" :title="t('strategy.chances.look.title')" :wide="12"><ChanceLook :look="list.meta.value.look" :may-ask="mayWrite" @asked="list.resource.load()" /></Tile>
+    </template>
+    <!-- Without a way to draw, what stood on it is still said: what is left out, which stages are empty, and when the center looked last. -->
+    <template v-if="!isOnTheWay && list.meta.value">
+      <NoteLine :notes="[list.meta.value.withheld ? t('strategy.parts.region.withheld') : null, filled.length > 0 && vacant ? word('vacant', { stages: vacant }) : null]" />
+      <Tile :title="t('strategy.chances.look.title')" :wide="12"><ChanceLook :look="list.meta.value.look" :may-ask="mayWrite" @asked="list.resource.load()" /></Tile>
     </template>
   </ResourceState>
 </template>

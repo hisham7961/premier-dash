@@ -108,7 +108,7 @@ const isTheEnd = computed(() => ['abandoned', 'outcome_review'].includes(props.o
         <template #default="{ answer }"><RowList v-if="answer.data.reviews.length > 0" :rows="reviews(answer)" /><p v-else class="note">{{ word('noReviews') }}</p></template>
       </CenterRegion></div>
     </div>
-    <p v-if="follow.data.value" class="note">{{ follow.data.value.data.withheld ? t('strategy.parts.region.withheld') : word('noMeasures') }}</p>
+    <p v-if="follow.data.value" class="note">{{ follow.data.value.data.withheld ? t('strategy.parts.region.withheld') : word('noMeasures') }} <OpenableLink v-if="follow.data.value.data.paper_version" class="way" :to="`/strategy/papers/${follow.data.value.data.paper_version.paper_id}?version=${follow.data.value.data.paper_version.version}`">{{ word('toPaper') }}</OpenableLink></p>
   </template>
   <WorkBehind :tasks="one.tasks" />
   <LegalDialog :dialog="dialog" />

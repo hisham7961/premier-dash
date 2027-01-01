@@ -34,8 +34,8 @@ const rows = computed(() => list.rows.value.map((one) => ({
     id: one.id, one, name: inLocale(one, 'title', locale.value), state: labelOf(one.stage, locale.value), tone: STAGE_TONES[one.stage.value] ?? 'neutral',
     value: pointsOf(one.score.value, locale.value), known: shareOf(one.score.coverage, locale.value), priority: priorityOf(one.score, { t, locale: locale.value }),
     about: formatFacts([labelOf(one.type, locale.value), one.country ? countryName(one.country, locale.value) : null, one.reopened ? word('reopened') : null].filter(Boolean), locale.value),
-    blockers: sentencesOf(one.blockers, locale.value), next: one.next_step ? asWritten(one.next_step) : one.owner ? word('noStep') : null,
-    with: formatFacts([one.owner ? asWritten(one.owner.name) : one.next_step ? word('nobodyYet') : null, one.deferred_until ? word('deferred', { day: day(one.deferred_until) }) : one.next_step ? day(one.next_step_on) : null].filter(Boolean), locale.value),
+    blockers: sentencesOf(one.blockers, locale.value), next: one.next_step ? asWritten(one.next_step) : one.owner || one.deferred_until ? word('noStep') : null,
+    with: formatFacts([one.owner ? asWritten(one.owner.name) : one.next_step || one.deferred_until ? word('nobodyYet') : null, one.deferred_until ? word('deferred', { day: day(one.deferred_until) }) : one.next_step ? day(one.next_step_on) : null].filter(Boolean), locale.value),
 })));
 /** A row whose place in the order says no more than the lines under the list. */
 const isUsual = (row) => row.value === null && row.priority === unscored.value && row.known === usualKnown.value && row.blockers.length === 0;
