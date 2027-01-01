@@ -689,6 +689,36 @@
       "what": "^\"(?:الفترة آخر 30 يوماً|المقارنة بلا مقارنة)\" \\(button\\)$",
       "after": "^التصفية",
       "why": "Period and Comparison are the first two fields of the sheet of the filters, each with what it stands at in it: last 30 days, and no comparison. Opened on the view of what looks missing, Comparison has its three choices."
+    },
+    {
+      "page": "^EnterpriseSettingsScreen$",
+      "what": "^\"(ضمن هذا المجال أيضاً إيقاف القراءة|Also in this area Stop reading)\" \\(button\\)$",
+      "why": "The way to Stop reading is there for the same readers: a row under Set elsewhere with a sentence of what it does. Before, the name of the card was read with its only row."
+    },
+    {
+      "page": "^EnterpriseSettingsScreen$",
+      "what": "^\"(إعدادات المركز|Settings of the center)\" is \"(الإعدادات وروابط أخرى|Settings and other links) (إعدادات المركز|Settings of the center)\" now",
+      "why": "The press at the head that opens settings and other links says with it which page is open."
+    },
+    {
+      "page": "^MatchScreen$",
+      "what": "^The same name$",
+      "why": "Why the two may be one was said twice, as The same name under the title and as Same name under what speaks for it; it stands once, under what speaks for it."
+    },
+    {
+      "page": "^enterprise/trust/QuestionsScreen$",
+      "what": "^Nobody has looked yet$",
+      "why": "That nobody has looked is what waiting for somebody to look says once beside the number of them."
+    },
+    {
+      "page": "^enterprise/trust/QuestionsScreen$",
+      "what": "^(Figures that rest on it: (Parcels sent|Spent on advertising),|\\d+ \"Figures that rest on it (Parcels sent|Spent on advertising) )",
+      "why": "The figures that rest on a source are said once under the source, in its opened row, and all of them by name instead of ten being counted."
+    },
+    {
+      "page": "^AlertScreen$",
+      "what": "^\"Not fulfilled, and confirmed: .*\" \\(button\\)$",
+      "why": "The matter and who has it are the piece at the head; the way to where it is kept is the link at the foot of it, called by what it does (the same in Arabic)."
     }
   ]
 }

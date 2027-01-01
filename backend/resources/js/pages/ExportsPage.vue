@@ -168,7 +168,7 @@ onMounted(async () => {
     <PageBody>
         <PageHeader :title="t('exports.title')" />
 
-        <PageComing v-if="blocked || (state === 'loading' && !data)" :state="state" :rows="[96, 200]" @retry="load" />
+        <PageComing v-if="state === 'loading' && !data" :state="state" :rows="[96, 200]" @retry="load" />
 
         <template v-else>
             <Gripping form="step" :rows="[84, 210]">
@@ -208,7 +208,9 @@ onMounted(async () => {
                 </template>
             </Gripping>
 
-            <StateBlock v-if="!recent.length" state="empty" :title="t('exports.empty')" :retryable="false" />
+            <!-- Where the list does not come, a new file can still be asked for over it. -->
+            <StateBlock v-if="blocked" :state="state" @retry="load" />
+            <StateBlock v-else-if="!recent.length" state="empty" :title="t('exports.empty')" :retryable="false" />
             <Tile v-else-if="others.length" :wide="12" :title="t('exports.title')" :period="formatNumber(others.length, { locale })">
                 <ul class="rows">
                     <li v-for="row in others" :key="row.id" class="row" :class="`row--${row.status}`">
