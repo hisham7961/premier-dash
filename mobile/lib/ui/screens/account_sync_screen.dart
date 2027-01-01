@@ -300,7 +300,7 @@ class _AccountSyncScreenState extends State<AccountSyncScreen> with Acts {
               Text(saidBoth(strings, blocking['reason_text']), style: context.type.bodyMedium),
               Text(_w('setupOnTheWeb'), style: context.type.bodySmall),
             ],
-            AccountHealthNote(health, isTitleSaid: blocking == null),
+            AccountHealthNote(health, isTitleSaid: blocking == null, leads: leads),
             if (days != null)
               Text(
                 '${strings('odoo.key')}: ${days < 0 ? strings('odoo.keyExpired') : strings.plural('odoo.keyDays', days)}',

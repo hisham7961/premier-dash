@@ -464,6 +464,7 @@ class _Standing extends StatelessWidget {
     final at = health.checkedAt;
     final first = account.initialSyncCompletedAt;
     final asked = [
+      ?stateBeside(strings, health, leads),
       // Said already where the state itself leads and is that nobody has looked.
       if (at != null)
         strings('odoo.lastAsked', {'when': isolated(formats.dateTime(at))})
@@ -639,9 +640,10 @@ class _Holds extends StatelessWidget {
                 ? null
                 : NewsMark(strings('odoo.companyInactive'), news: News.watch),
           ),
-        if (error case final failure?)
-          _Refused(failure, called: strings('odoo.holds'), onAgain: onAgain)
-        else if (held == null)
+        if (error case final failure?) ...[
+          _Refused(failure, called: strings('odoo.holds'), onAgain: onAgain),
+          Text(strings('odoo.removalNotHere'), style: context.type.bodySmall),
+        ] else if (held == null)
           const Padding(
             padding: EdgeInsets.symmetric(vertical: Space.four),
             child: Shape(height: 20),
@@ -768,7 +770,8 @@ class _RestsOn extends StatelessWidget {
     return FoldRow(
       lead: const SignMark(Signs.link),
       name: strings('odoo.host.title'),
-      about: host.address,
+      // A host nobody can reach says so before it is opened.
+      about: [?host.address, if (host.reachable == false && reach.isNotEmpty) reach].join('\n'),
       state: !host.approved
           ? NewsMark(strings('odoo.host.notApproved'), news: News.watch)
           : host.approvedByAPerson

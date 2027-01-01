@@ -372,10 +372,9 @@ class ClosingActs {
     return FormSheet(
       title: inLanguage(strings, step['label'], step['label_ar']) ?? '',
       action: said('markDone'),
-      body: [
-        ?inLanguage(strings, step['evidence'], step['evidence_ar']),
-        if (wouldGiveUp(one)) said('countsAsPreparing'),
-      ].join(' '),
+      body: inLanguage(strings, step['evidence'], step['evidence_ar']),
+      // What it takes from whoever presses stands beside the button.
+      follows: wouldGiveUp(one) ? said('countsAsPreparing') : null,
       asks: (_) => [
         FormAsk.words('evidence_reference', said('reference'), hint: said('referenceHint')),
         FormAsk.words('note', said('note'), lines: 2),
@@ -390,8 +389,9 @@ class ClosingActs {
 
   FormSheet undo(Json step) => FormSheet(
     title: strings('legal.closing.work.undoTitle'),
+    about: inLanguage(strings, step['label'], step['label_ar']),
     action: strings('legal.closing.work.undo'),
-    body: strings('legal.closing.work.undoBody'),
+    follows: strings('legal.closing.work.undoBody'),
     send: (_) => _api.undo(_id, '${step['key']}'),
   );
 
