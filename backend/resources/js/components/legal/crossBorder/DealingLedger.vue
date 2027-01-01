@@ -52,7 +52,7 @@ const addressOf = (row) => (row.what === 'document' ? { path: `/legal/cross-bord
             <p v-if="row.reference"><bdi>{{ row.reference }}</bdi></p>
             <p v-if="row.reverses" class="back">{{ t('legal.crossBorder.party.reverses') }}</p>
           </div>
-          <p class="amount"><FigureText :metric="row.amount" /></p>
+          <p class="amount"><FigureText :metric="row.amount" reason /></p>
         </li>
       </ul>
     </li>

@@ -151,3 +151,13 @@ test('what is in force is a sheet of subjects and places, and what is being prep
 
     assert.match(text, /Law on record\s*3[\s\S]*Versions being prepared 1\s*Tax on sales \(example\)\s*Example 1, 2027\.01, From Jan 1, 2027, Draft\s*1 of 4 rules ready/);
 });
+
+test('where what is on record does not answer, a pack is still brought in and what is being prepared still stands', async () => {
+    const answers = { '/legal/packs': () => new Response('{}', { status: 500 }), '/legal/packs/in-hand': { data: [hand(1)], meta: { total: 1 } } };
+    const text = await visit('/legal/rules', answers, { permissions: KEEPS }, async (page) => {
+        await page.click('Bring in a file');
+        assert.match(page.text(), /\.json|Choose a file/i, 'the form opens');
+    });
+
+    assert.match(text, /Try again[\s\S]*Versions being prepared 1\s*Tax on sales \(example\)\s*Example 1, 2027\.01/);
+});

@@ -1,7 +1,7 @@
 <script setup>
 /*
- * Two records that contradict each other. Each is headed by whoever told it and when; the amount stands first and large with its two lengths
- * from the middle outward, and every other matter they differ in lies on a broken thread between them. What this reader may not see is named once.
+ * Two records that contradict each other. The two amounts stand first and large over their two lengths from the middle outward, and under each
+ * whoever told it and when; every other matter they differ in lies on a broken thread between them. What this reader may not see is named once.
  */
 import { computed } from 'vue';
 import Facing from '../../marks/Facing.vue';
@@ -80,13 +80,16 @@ const places = (field) => placesOf(props.conflict.currency, field.counts, field.
 .records__key { overflow-wrap: anywhere; }
 .is-counts .records__key { justify-self: end; }
 .is-other .records__key { justify-self: start; }
-.records__row--lead p { font-size: var(--type-6); font-weight: var(--weight-figure); line-height: var(--leading-tight); }
+/* The two amounts are the answer: they stand first with what lies between them, and whose each is, with its hour and number, under its own. Heard, the two sources come before what they say. */
+.records__row--lead { order: -2; padding-block: 0 var(--space-3); }
+.records :deep(.facing) { order: -1; margin-block-end: var(--space-2); }
+.records .records__one { order: -3; }
+.records__row--lead p { white-space: nowrap; font-size: var(--type-6); font-weight: var(--weight-figure); line-height: var(--leading-tight); }
 .records__row--lead .is-back { color: var(--text-3); }
 .records__row--lead .records__none { font-size: var(--type-4); }
 .records__field { display: grid; gap: var(--space-1); }
 .records__field i { block-size: 4px; border-radius: var(--corner-pill); background: linear-gradient(90deg, var(--coral-hue) 38%, transparent 38% 62%, var(--coral-hue) 62%); }
 .records__none { color: var(--text-2); }
-.records :deep(.facing) { margin-block-end: var(--space-4); }
 .hidden { margin-block-start: var(--space-4); }
 @media (max-width: 760px) {
     .records__row { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-areas: 'mid mid' 'counts other'; gap: var(--space-2) var(--space-4); }
@@ -95,7 +98,10 @@ const places = (field) => placesOf(props.conflict.currency, field.counts, field.
     .is-counts .records__key { justify-self: start; }
     .is-other { text-align: end; }
     .is-other .records__key { justify-self: end; }
-    .records__row--lead p { font-size: var(--type-5); }
+    .records { margin-block-start: 0; }
+    .records__row--lead { grid-template-areas: 'counts other' 'mid mid'; gap: var(--space-1) var(--space-4); padding-block-end: 0; }
+    .records__row--lead p { font-size: var(--type-4); }
+    .records__row--lead .records__mid { text-align: start; }
     .records__field { grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: var(--space-3); }
 }
 </style>

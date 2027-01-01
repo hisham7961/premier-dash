@@ -447,32 +447,27 @@ class _Reach extends StatelessWidget {
               ways,
               says: formats.list([for (final (name, n, _) in ways) '$name ${formats.count(n)}']),
             ),
-            AboveGrip(
-              grip,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                spacing: Space.one,
-                children: [
-                  for (final (name, n, hue) in ways)
-                    Row(
-                      spacing: Space.two,
-                      children: [
-                        HueMark(hue),
-                        Expanded(child: Text(name, style: context.type.bodySmall)),
-                        Text(formats.count(n), style: context.type.bodySmall),
-                      ],
-                    ),
-                  if (shut > 0)
-                    Padding(
-                      padding: const EdgeInsets.only(top: Space.one),
-                      child: ProseText(
-                        strings.plural('legal.access.shut', shut),
-                        style: context.type.bodySmall?.copyWith(color: context.shades.text3),
-                      ),
-                    ),
-                ],
-              ),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: Space.one,
+              children: [
+                for (final (name, n, hue) in ways)
+                  Row(
+                    spacing: Space.two,
+                    children: [
+                      HueMark(hue),
+                      Expanded(child: Text(name, style: context.type.bodySmall)),
+                      Text(formats.count(n), style: context.type.bodySmall),
+                    ],
+                  ),
+              ],
             ),
+            if (shut > 0)
+              ProseText(
+                strings.plural('legal.access.shut', shut),
+                style: context.type.bodySmall?.copyWith(color: context.shades.text3),
+              ),
+            if (grip != null) AboveGrip(grip),
           ],
         ),
       ),

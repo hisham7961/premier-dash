@@ -5,7 +5,7 @@
       "on": "2027-01-01",
       "question": "How much did this check find, since when, and what puts it right?",
       "leads": "The number of findings open, and under it the months their records lie in as columns in the hue of how much they press",
-      "why": "The heading, its two chips and the advice became one black piece with the count and a piece that grips into it with what to do, coral where it should not wait; the state of the findings is a switch in sight and no longer a menu; amounts of one currency are drawn on one scale under each finding; two days of another period stand beside each other and the months they answer with have both amounts as bars; how it is checked is folded at the foot"
+      "why": "What nearly every finding says stands once over the list and only the others keep their own words under their names. The heading, its two chips and the advice became one black piece with the count and a piece that grips into it with what to do, coral where it should not wait; the state of the findings is a switch in sight and no longer a menu; amounts of one currency are drawn on one scale under each finding; two days of another period stand beside each other and the months they answer with have both amounts as bars; how it is checked is folded at the foot"
     },
     "seen": {
       "by": "mc1",
@@ -17,11 +17,6 @@
         "words": "Each month keeps its figures in words, and the two amounts set against each other are bars on one scale through all months",
         "looked": "drawn with the answer for 2026 given by hand, after pressing the look of the other period"
       }
-    },
-    "judged": {
-      "by": "judge-mc1",
-      "on": "2027-01-01",
-      "words": "Fifteen open ones stand over the months of the records they name, so one sees that it happens every month and most in November; what puts it right is a coral block with no button, rightly, for the act is on each finding. The three states are a switch, and nothing of the list was lost."
     }
   },
   "phone:AuditComparisonScreen": {
@@ -237,35 +232,35 @@
       "on": "2027-01-01",
       "question": "Can this period be closed, what still holds it, and whose turn is it?",
       "leads": "The state in one word over the three parts of a closing with who holds each; the next act, or what holds the period counted by kind, grips into it",
-      "why": "In a window the facts and what others owe stand beside the rows of the open part"
+      "why": "In a window the facts of the period stand under the shorter of the two leading pieces, so that no hole is left beside the taller, and what others owe stands beside the rows of the open part; everything done is read by days; a version is not called standing where the lead says that its approval does not"
     },
     "seen": {
       "by": "mc1",
       "on": "2027-01-01"
     },
     "with": {
-      "phonepart:ClosingWork": "The steps are counted in beads and those done fold; what others were asked for has its day as the figure of the row, coral once it is late, and more than two answered ones fold while something waits",
-      "phonepart:ClosingAdvice": "What advisers asked for keeps its rows of before, each with its work; it was looked at and not laid out anew",
-      "phonepart:ClosingExceptions": "What the period is closed without keeps its rows of before, with the act that asks two approvers; it was looked at and not laid out anew",
+      "phonepart:ClosingWork": "The steps are counted in beads, stand at the edge of their piece with a ring or a tick before each, and those done fold; what others were asked for has its day as the figure of the row, coral once it is late",
+      "phonepart:ClosingAdvice": "A request of an adviser is a row with the day it is needed by as its figure, the work on it under it and the way to the engagement at its end",
+      "phonepart:ClosingExceptions": "What the period is closed without is a row each: waiting in amber, run out in coral, accepted in a quiet word, with who can still say yes and the act under it",
       "phonepart:ClosingFigures": {
         "words": "Every check is a column by what it found and whether somebody explained it; each account is a balance on one scale whose movement opens; bank and books stand over each other with what lies between in amber; amounts of tax that are nought have no bar",
         "looked": "mc1, with ?view=figures of periods 7 and 2, Arabic light and English dark at 390, and by the choice Figures in the tests"
       },
       "phonepart:ClosingPast": {
-        "words": "Each approved version is a row that opens, the latest open from the start with what it was signed on at once and no fold inside it; the history of acts under it is as it was",
-        "looked": "mc1, with ?view=history of period 1, Arabic light at 390"
+        "words": "Each approved version opens in its row; what was done stands under its day, the hour and who did it at the end of each act, and the steps one person did at one time are one row that names every one",
+        "looked": "mc1, with ?view=history of period 1: Arabic dark and English light at 390, Arabic light at 360 with letters of 1.5, and at 1024"
       },
       "phonepart:ClosingPapers": {
         "words": "The step a document shows leads under its name; without any, one low piece says what belongs there with the act that attaches it",
-        "looked": "mc1, with ?view=documents of period 7, where nothing is attached; a list of documents is held by a test alone"
+        "looked": "mc1, with ?view=documents of period 2 with two documents, at 1024 in both languages, and of period 7 where nothing is attached"
       },
       "phonepart:ClosingSignatures": {
-        "words": "Who does what names only the parts still to be done, since the lead draws the others; then what was signed, then the package with why it cannot be made in its foot",
-        "looked": "mc1, with ?view=signing of period 7, Arabic light at 390"
+        "words": "Who does what names only the parts still to be done; a signature says first whether it covers the period as it stands now, then who gave it and who asked for it; then the package",
+        "looked": "mc1, with ?view=signing of period 1, whose signatures cover an earlier state, in both languages at 390 and at 360 with letters of 1.5"
       },
       "phonesheet:Step._tick": {
         "words": "the sheet of one step asks what shows it, or names the step that is taken back, with what follows beside the button",
-        "looked": "by pressing a step that is open, and one that is done, in Arabic on black"
+        "looked": "by pressing a step that is open, and one that is done, in Arabic on black and on chalk"
       }
     }
   },

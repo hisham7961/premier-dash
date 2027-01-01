@@ -693,7 +693,7 @@ class _Incident extends StatelessWidget {
                   'name': named(step['by']),
                   'at': isolated(moment(context, step['at']) ?? notKnown(context)),
                 }),
-                isolated(sentence(context, step['said']) ?? ''),
+                sentenceApart(context, step['said']) ?? '',
                 about: step['note'] as String?,
               ),
           ]),

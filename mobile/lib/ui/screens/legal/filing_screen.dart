@@ -649,11 +649,15 @@ class _Signatures extends StatelessWidget {
       rows: [
         if (requests.isEmpty) NothingYet(said('none')) else _SubHead(said('title')),
         for (final row in requests)
-          SignatureRow(
-            row,
-            words: 'legal.filing.signing',
-            name: said(_signedAs(row)),
-            stands: row['operation'] == sendingAct ? null : row['stands'] == true,
+          // Its rows stand at the edge of the words over them, as every row of this piece does.
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 18),
+            child: SignatureRow(
+              row,
+              words: 'legal.filing.signing',
+              name: said(_signedAs(row)),
+              stands: row['operation'] == sendingAct ? null : row['stands'] == true,
+            ),
           ),
       ],
     );

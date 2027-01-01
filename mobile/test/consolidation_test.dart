@@ -680,6 +680,33 @@ void main() {
     ], isEmpty);
   });
 
+  testWidgets('a total that could not be worked out says why, once', (tester) async {
+    const why = 'There is no rate to turn USD into KWD on 16 January 2026.';
+    const whose = 'Who holds the rest of one company is not written down.';
+    final page = await _open(
+      tester,
+      '$_page/reports/7',
+      answers: {
+        _group: {'data': _groupOf()},
+        '$_group/reports/7': {
+          'data': _report({
+            'totals': [
+              _total('assets', 'Assets', 'الأصول', unavailable('missing_exchange_rate', why)),
+              _total('liabilities', 'Liabilities', 'الالتزامات', unavailable('no_rate', why)),
+              _total('result', 'Result', 'النتيجة', money('812.500')),
+            ],
+            'owners': {
+              'result': {'group': money('800.000'), 'outside': unavailable('unknown', whose)},
+            },
+          }),
+        },
+      },
+    );
+
+    expect(page.says(why), isTrue);
+    expect(page.says(whose), isTrue);
+  });
+
   testWidgets('a report of a group that was put away is read, and not worked out again', (
     tester,
   ) async {
@@ -843,6 +870,49 @@ void main() {
       });
     });
 
+    testWidgets('whoever ticks several reads what each came to and what is open about it', (
+      tester,
+    ) async {
+      final page = await _open(
+        tester,
+        '$_page/matches',
+        answers: {
+          _group: {'data': _groupOf()},
+          '$_group/matches': _pairs([
+            _pairOf(5, _seen.first),
+            _pairOf(6, _seen.last, {
+              'difference': money('1.250'),
+              'remarks': [_notKnown],
+            }),
+          ]),
+          '$_group/matches/contacts': _contacts(const []),
+        },
+      );
+      expect(page.says('${_notKnown['en']}'), isTrue, reason: 'on the closed row');
+
+      await page.tap(en('consolidation.matches.choose'));
+      expect(page.says('62.000'), isTrue);
+      expect(page.says('1.250'), isTrue);
+      expect(page.says('${_notKnown['en']}'), isTrue);
+    });
+
+    testWidgets('two papers in two currencies are not read as two that agree', (tester) async {
+      final page = await _open(
+        tester,
+        '$_page/matches',
+        answers: {
+          _group: {'data': _groupOf()},
+          '$_group/matches': _pairs([
+            _pairOf(5, _seen.first),
+            _pairOf(6, _seen.last, {'difference': null}),
+          ]),
+          '$_group/matches/contacts': _contacts(const []),
+        },
+      );
+
+      expect(page.says(en('consolidation.matches.noDifference')), isTrue, reason: 'its closed row');
+    });
+
     testWidgets('several are verified each with what was shown of it, and one that lost a document '
         'is not among them', (tester) async {
       final page = await _open(
@@ -977,6 +1047,47 @@ void main() {
       expect(page.says(word('noneOpen')), isTrue);
     });
   }
+
+  testWidgets('a company that left the group says so before it is opened', (tester) async {
+    final paper = {
+      'id': 12,
+      'number': 1,
+      'status': _word('approved', 'Approved', 'معتمد'),
+      'effective_from': '2026-01-01',
+      'prepared_by': 'First Person',
+      'members': [
+        {
+          'company': _basalt,
+          'ownership': '80.5',
+          'control': _word('controlled', 'controlled by the group', 'تسيطر عليها المجموعة'),
+          'method': _word('full', 'taken in full', 'تُضم بالكامل'),
+          'joined_on': '2025-06-01',
+          'left_on': '2026-02-14',
+          'investment': null,
+          'basis': null,
+        },
+      ],
+      'rulings': <Json>[],
+    };
+    final page = await _open(
+      tester,
+      '$_page/structures',
+      answers: {
+        _group: {
+          'data': _groupOf({
+            'governs': {'structure': paper, 'policy': null, 'chart': null},
+          }),
+        },
+        '$_group/structures': {
+          'data': [paper],
+          'meta': {'current_page': 1, 'last_page': 1, 'per_page': 50, 'total': 1},
+        },
+        '$_group/structures/12': {'data': paper},
+      },
+    );
+
+    expect(page.says('${en('consolidation.structure.left').split('{').first}14 Feb 2026'), isTrue);
+  });
 
   testWidgets('a part and a rate say of which days they are', (tester) async {
     final line = {

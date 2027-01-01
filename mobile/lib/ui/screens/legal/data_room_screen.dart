@@ -202,7 +202,9 @@ class _Room {
               ),
             if (why != null) ProseText(why, style: context.type.bodyMedium),
             if (room['ended_reason'] case final reason?) QuoteText('$reason'),
-            AboveGrip(grip, child: ProseText(isolated('${room['purpose'] ?? ''}'), style: small)),
+            if ('${room['purpose'] ?? ''}' case final what when what.isNotEmpty)
+              ProseText(isolated(what), style: small),
+            if (grip != null) AboveGrip(grip),
           ],
         );
       },

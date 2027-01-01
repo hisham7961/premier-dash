@@ -135,3 +135,12 @@
 - `documents`: where no paper in view has an end, the column of ends is not there.
 - 53028611592 is read. `monitoring` is whole. On `closing.period` it names five lines of the window that asks to close without something (Arabic, desk): the press failed for the walk under Figures; the window was opened beside the release before and holds all five. No reason; the page is asked again.
 - The five reasons of 20:12 were held against the open pages (`agreement`, `related-party`, `pricing-file`, `rule` 101, `documents`) and hold. In the app the two of `RisksScreen` (the folds of its form) and `ApprovalsScreen` (what a request is about leads its sheet) were seen in the app and hold.
+
+## The law pages of the web, state by state (hand 1)
+
+- All 72 pages were read against the release before. Where a list does not answer, its acts stand in the head of the page: packs, a place, sources, decisions.
+- A reason stands with its figure: the base of sales and the reader's own currency on the tax position, a record of the dealings, the cost of being late.
+- A place without an answer in a whole part says so once only where the reason is one for all of its rows.
+- No written reason was taken out: none was found that hides nothing.
+- Settled as no loss: a refused tax working has no lines; the connections keep each act of the release before; a closed line of the trade keeps its sentence.
+- To compare with an older state, copy the file. `git stash` is one pile for every tree.

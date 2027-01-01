@@ -131,6 +131,10 @@ const askAgain = () => { waiting.load(); list.resource.load(); };
 
 <template>
   <LegalPage :title="t('legal.case.title')" :subtitle="t('legal.case.subtitle')" entity several :follows="['place', 'form']">
+    <!-- Where neither the days nor the list came, the page is one sentence, and a case can be opened all the same. -->
+    <template v-if="mayWrite && !every && isWithout" #actions>
+      <UiButton variant="primary" @click="opening = true">{{ t('legal.case.open') }}</UiButton>
+    </template>
     <ResourceState :resource="waiting">
       <template #coming="{ state, closed }"><PageComing style="--coming-lead: 300px" :state="state" :told="closed" form="plain" @retry="askAgain" /></template>
       <DayLead

@@ -261,21 +261,16 @@ class _QuestionScreenState extends State<QuestionScreen> with Acts {
       for (final one in rowsOf(told['notes'])) saidIn(strings, one),
       saidIn(strings, told['about']),
     ].where((one) => one.isNotEmpty).toList();
+    // What was worked out from other values is not the answer to these.
+    final keeps = isOld
+        ? ProseText(whatIfSay(strings, 'changed'))
+        : Act(whatIfSay(strings, 'keep'), onPressed: _keep);
     final head = cases != null
         ? (Cuts? grip) => CasesLead(
             cases,
             grip: grip,
             about: [saidIn(strings, told['title']), ?daysOfKept(strings, worked!)].join(' '),
-            act: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                // What was worked out from other values is not the answer to these.
-                if (isOld)
-                  ProseText(whatIfSay(strings, 'changed'))
-                else
-                  Act(whatIfSay(strings, 'keep'), onPressed: _keep),
-              ],
-            ),
+            act: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [keeps]),
           )
         : (Cuts? grip) => _QuestionLead(
             told,
@@ -320,6 +315,14 @@ class _QuestionScreenState extends State<QuestionScreen> with Acts {
             ],
           ],
         ),
+        // An answer without the three cases leads nothing, and is kept all the same.
+        if (worked != null && cases == null) ...[
+          Tile(
+            title: whatIfSay(strings, 'result'),
+            child: Align(alignment: AlignmentDirectional.centerStart, child: keeps),
+          ),
+          if (against != null) AgainstIt(against),
+        ],
         for (final form in forms) form(null),
         ?_areas(strings, told),
         if (worked != null)
@@ -364,7 +367,8 @@ class _QuestionScreenState extends State<QuestionScreen> with Acts {
     Json told,
     String? day,
   ) {
-    final isAsked = _worked == null;
+    // The question leads until an answer with its cases does.
+    final isAsked = _worked == null || CasesOf.of(rowsOf(_worked!['blocks'])) == null;
     // The first of the whole stands on the question itself for as long as it leads.
     final whole = leversOf(told)
         .skip(isAsked && _QuestionLead.leadsWithALever(_form, told) ? 1 : 0)

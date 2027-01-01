@@ -325,6 +325,26 @@
       "page": "^DataRoomScreen$",
       "what": "^2026-\\d\\d-\\d\\d \"(وضعه )?Owner\"$",
       "why": "The log of a room stands under its days now: the day is written once over what was done on it and each line keeps who did it and the hour. Who put a paper in and on which day is still said whole inside the row of that paper."
+    },
+    {
+      "page": "^CompanyLifeScreen$",
+      "what": "^\".* لا أحد يتولاها لم تبدأ\" is ",
+      "why": "What the steps ahead have in common, not begun and nobody has them, is said once with how many they are, and is not repeated in the row of each; the row keeps its name and opens as before."
+    },
+    {
+      "page": "^CompanyLifeScreen$",
+      "what": "^\".* تمت\" is .* without \"تمت\"",
+      "why": "A step that is done says the day it ended and has its full mark on the way drawn over the list; the word Done beside that day said it a second time."
+    },
+    {
+      "page": "^CompanyLifeScreen$",
+      "what": "^\"ما تغيَّر في السجل .*\" is \"ما تغيَّر في السجل\"",
+      "why": "The way to what changed in the record is a row by its name; what each entry says now and said before, and who wrote it, is read on the page it opens."
+    },
+    {
+      "page": "^RelatedPartyScreen$",
+      "what": "جهة الاتصال في الدفاتر|أحد كياناتك القانونية شركة خط الأرز",
+      "why": "What a choice is set to stands in the same box in the words of the choice, with the name of the box over it; who the party is in the books is asked and sent as before."
     }
   ],
   "renamed": [
