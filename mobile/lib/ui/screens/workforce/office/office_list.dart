@@ -12,7 +12,6 @@ import '../../../kit/kit.dart' hide Figure, SignMark;
 import '../../../office/office_session.dart';
 import '../../../widgets/primitives.dart';
 import '../../legal/compliance_pieces.dart';
-import '../../legal/searched_list.dart' show SearchField;
 import '../parts/faced_row.dart';
 import '../parts/who.dart' show Somebody;
 import 'office_pieces.dart';
@@ -82,11 +81,10 @@ class _OfficeListState extends State<OfficeList> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: Space.two,
         children: [
-          SearchField(
-            label: strings('workforce.phone.office.find'),
-            hint: officeSay(strings, 'list.search'),
-            value: _term,
-            onChanged: (term) => setState(() => _term = term),
+          FindField(
+            says: strings('workforce.phone.office.find'),
+            help: officeSay(strings, 'list.search'),
+            onChanged: (term) => setState(() => _term = term.trim()),
           ),
           if (rows.isEmpty)
             QuietWords(officeSay(strings, _term.isEmpty ? 'list.nobody' : 'list.notFound'))

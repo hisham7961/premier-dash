@@ -263,6 +263,27 @@ void main() {
       });
     });
 
+    testWidgets('another office has its own, and those of the one before are gone', (tester) async {
+      final told = mapOf(kept('talk')['$office/messages']);
+      final screen = await _open(
+        tester,
+        _messages,
+        also: {
+          '/workforce/offices/22/messages': {...told, 'data': <Object>[]},
+        },
+      );
+      final first = '${mapOf(rowsOf(told['data']).first['from'])['name']}';
+      expect(screen.says(first), isTrue, reason: first);
+
+      await screen.tap('First Trading');
+      await screen.tap('Second Retail');
+      expect(
+        screen.asked.where((one) => one.path.endsWith('/workforce/offices/22/messages')),
+        isNotEmpty,
+      );
+      expect(screen.says(first), isFalse);
+    });
+
     testWidgets('whoever may not give work is not offered to ask for it', (tester) async {
       final told = mapOf(kept('talk')['$office/messages']);
       final screen = await _open(

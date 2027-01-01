@@ -94,7 +94,8 @@ class _UserFormScreenState extends State<UserFormScreen> {
     final was = widget.existing;
     if (was == null) {
       return [_name, _username, _email, _password].any((one) => one.text.isNotEmpty) ||
-          _companyIds.isNotEmpty;
+          _companyIds.isNotEmpty ||
+          _roleId != null;
     }
 
     return _name.text != was.name ||
@@ -123,9 +124,8 @@ class _UserFormScreenState extends State<UserFormScreen> {
       if (!existing.impliesEveryCompany) {
         _companyIds.addAll(existing.companies.map((c) => c.id));
       }
-    } else {
-      _roleId = widget.options.roles.isEmpty ? null : widget.options.roles.first.id;
     }
+    // A new account has no role until somebody gives it one: the first of the list is the owner's.
   }
 
   @override
@@ -299,7 +299,7 @@ class _UserFormScreenState extends State<UserFormScreen> {
 
   String _called(int? role) => switch (widget.options.roles.where((one) => one.id == role)) {
     final found when found.isNotEmpty => found.first.label(arabic: Strings.of(context).isArabic),
-    _ => Strings.of(context)('users.noRole'),
+    _ => Strings.of(context)(_isEdit ? 'users.noRole' : 'users.chooseRole'),
   };
 
   /// The pass as it will be carried: who, as what, in which companies, and by what they come in. What is missing keeps
@@ -349,7 +349,9 @@ class _UserFormScreenState extends State<UserFormScreen> {
               ),
               const SizedBox(height: Space.four),
               _PassLine(
-                onTap: _atName.requestFocus,
+                onTap: name.isNotEmpty && !_isEdit && _roleId == null
+                    ? _chooseRole
+                    : _atName.requestFocus,
                 lead: Initial(name, size: 72),
                 before: before(name != was?.name, isolated(was?.name ?? '')),
                 child: Column(
@@ -365,7 +367,9 @@ class _UserFormScreenState extends State<UserFormScreen> {
                     ),
                     Text(
                       _called(_roleId),
-                      style: context.type.titleSmall?.copyWith(color: context.hues.orchid.ink),
+                      style: context.type.titleSmall?.copyWith(
+                        color: _roleId == null ? context.shades.text3 : context.hues.orchid.ink,
+                      ),
                     ),
                     if (before(_roleId != was?.role?.id, _called(was?.role?.id)) case final words?)
                       Text(words, style: context.type.bodySmall),

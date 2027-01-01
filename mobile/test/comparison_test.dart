@@ -149,4 +149,82 @@ void main() {
     expect(find.text('Agrees'), findsNothing);
     expect(find.text('Odoo did not answer'), findsOneWidget);
   });
+
+  Map<String, dynamic> told(Map<String, dynamic> run, List<Map<String, dynamic>> rows) => {
+    'account': account,
+    'accounts': accounts,
+    'run': {'id': 4, 'state': 'complete', 'units_done': 3, 'units_total': 3, ...run},
+    'measures': [
+      {'key': 'sales_total', 'label': 'Sales totals', 'unit': 'money'},
+    ],
+    'summary': {
+      for (final status in ['agrees', 'differs', 'source_unavailable'])
+        status: rows.where((row) => row['status'] == status).length,
+    },
+    'rows': rows,
+  };
+
+  testWidgets(
+    'where both sides agree the two are drawn as one, and no figure is called the largest',
+    (tester) async {
+      await open(
+        tester,
+        told(const {}, [_row('2026-01-01', 'agrees', odoo: '10.000000', mirror: '10.000000')]),
+      );
+
+      expect(lead(tester).how, BooksAre.one);
+      expect(find.text('1 period agrees'), findsOneWidget);
+      expect(find.text('Largest difference'), findsNothing);
+    },
+  );
+
+  testWidgets('one under way says how far it is, and one that failed says why', (tester) async {
+    await open(
+      tester,
+      told(const {'state': 'running', 'units_done': 1}, [_row('2026-02-01', 'differs')]),
+    );
+    expect(find.text('Running'), findsOneWidget);
+    expect(find.text('${isolated('1')} of ${isolated('3')} units compared'), findsOneWidget);
+    await tester.pumpWidget(const SizedBox());
+
+    await open(
+      tester,
+      told(
+        const {'state': 'failed', 'note': 'Odoo did not answer in time.'},
+        [_row('2026-02-01', 'source_unavailable')],
+      ),
+    );
+    expect(find.text('Failed'), findsOneWidget);
+    expect(find.text('Odoo did not answer in time.'), findsOneWidget);
+    expect(lead(tester).how, BooksAre.never);
+  });
+
+  testWidgets('a run without a row of these companies says so and compares nothing', (
+    tester,
+  ) async {
+    await open(tester, told(const {}, const []));
+
+    expect(lead(tester).how, BooksAre.never);
+    expect(find.byType(Digits), findsNothing);
+    expect(find.text('What was compared'), findsNothing);
+  });
+
+  testWidgets('an amount this reader may not see is withheld with its reason', (tester) async {
+    await open(
+      tester,
+      told(const {}, [
+        {
+          ..._row('2026-02-01', 'differs', odoo: '125.500000', mirror: '100.000000'),
+          'withheld_because': {'en': 'You may not see what is owed.', 'ar': 'لا يحق لك.'},
+        },
+      ]),
+    );
+
+    expect(find.textContaining('You may not see what is owed.'), findsOneWidget);
+    expect(
+      find.byWidgetPredicate((one) => one is Digits && '${one.value}' == '125.500000'),
+      findsNothing,
+    );
+    expect(find.text('Largest difference'), findsNothing);
+  });
 }
