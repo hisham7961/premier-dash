@@ -55,7 +55,6 @@ class TolerancesScreen extends StatelessWidget {
           key: ValueKey('${subject.desk}'),
           rows: 6,
           panel: true,
-          called: moneySay(strings, 'mayPass'),
           load: money.tolerances,
           builder: (context, told) => _MayPass(told, acts: acts, opens: opens),
         ),
