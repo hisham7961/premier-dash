@@ -130,6 +130,7 @@ class Side:
             for n,fs in seen.items():
                 for f in fs: s.entry[n if len(fs)==1 else os.path.dirname(f).replace('ui/screens/','').replace('ui/screens','')+'/'+n]=f
         s.isEntry=set(s.entry.values())
+        s.by={}
         # a file that leads to many pages knows their titles and says none of their words
         s.hubs={f for f in s.src if f not in s.isEntry and sum(1 for p in s.links(f) if p in s.isEntry)>=4}
     @functools.lru_cache(None)
@@ -190,7 +191,7 @@ class Side:
             head=re.sub(r'^(?:@\w+(?:\([^)]*\))?\s*)+','',body)
             m=re.match(r'(?:abstract |sealed |final |base |interface |mixin )*(?:class|mixin|enum|extension type|extension|typedef)\s+(\w+)',head) or re.match(r'(?:const |final |late |var )*(?:[\w<>?,.\[\]() ]+?\s)??(?:get )?(\w+)\s*(?:<[^>(]*>)?\s*[(=;{]',head) 
             name=m.group(1) if m else ''
-            members=set(re.findall(r'(?:^  |\s)(?:get )?(\w+)\s*(?:\(|=>|\{)',body)) if head.startswith('extension') else set()
+            members=set(re.findall(r'^  (?:static )?(?:[\w<>?,.\[\]() ]+?\s)?(?:get |set )?(\w+)\s*(?:<[^>(]*>)?\s*(?:\(|=>|\{)',body,re.M))-{'if','for','switch','while','return','catch','super','assert','else','when','await','yield','throw','build','const','final'} if head.startswith('extension') else set()
             out.append([name,a,b,head.strip()=='' ,members,frozenset(re.findall(r'\b[A-Za-z_]\w*\b',body))])
         s.made[f]=out; return out
     @functools.lru_cache(None)
@@ -214,8 +215,8 @@ class Side:
         if not hasattr(s,'names'):
             s.names=collections.defaultdict(list); s.wide=collections.defaultdict(list)
             for g in s.src:
-                # a file that leads to many pages and draws nothing knows their titles and says none of their words
-                if g.startswith(('data/','state/','l10n/')) or (g not in s.isEntry and 'Widget build(' not in s.src[g] and len(set(re.findall(r'\b\w+Screen\b',s.src[g]))&s.screens)>=4): continue
+                # the lists of all pages know their titles and say none of their words
+                if g.startswith(('data/','state/','l10n/')) or re.search(r'(?:models/\w+_pages|/\w+_modules)\.dart$',g): continue
                 for p in s.pieces(g):
                     if p[0]: s.names[p[0]].append((g,p))
                     if p[4]: s.wide[g].append(p)
@@ -229,8 +230,8 @@ class Side:
             for x in p[5]:
                 if x!=name and x in s.screens: continue
                 for h,q in know.get(x,()):
-                    if (h,q[1]) in seen or h not in near or (x.startswith('_') and h!=g and os.path.dirname(h)!=os.path.dirname(g)): continue
-                    seen.add((h,q[1])); go.append((h,q))
+                    if (h,q[1]) in seen or h not in near or (x.startswith('_') and h!=g and h not in s.hands[g] and g not in s.hands[h]): continue
+                    seen.add((h,q[1])); go.append((h,q)); s.by[(name,h,q[0])]=(g,p[0])
             for h in near:
                 for q in s.wide.get(h,()):
                     if (h,q[1]) not in seen and q[4]&p[5]-{'call','toString'}: seen.add((h,q[1])); go.append((h,q))
