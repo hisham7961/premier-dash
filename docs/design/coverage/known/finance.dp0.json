@@ -7,7 +7,7 @@
     },
     {
       "page": "consolidation/PaperScreen",
-      "what": "^(\")?(سارٍ من|In force from)|(سارٍ من|In force from)(\")?$",
+      "what": "^\"?(سارٍ من|In force from)\"?( .{6,20})?$",
       "why": "The day from which a structure, a policy or the accounts of a group hold leads the page on the black piece, under the same words, and no longer stands among who prepared and who approved it."
     }
   ]
