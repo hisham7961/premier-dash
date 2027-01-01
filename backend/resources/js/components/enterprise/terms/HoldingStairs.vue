@@ -47,9 +47,11 @@ const years = computed(() => {
 <style scoped>
 .stairs { --words: 40%; container-type: inline-size; direction: ltr; }
 .stairs ol { display: grid; gap: var(--space-1); margin: 0; padding: 0; list-style: none; }
-.stairs li { display: grid; grid-template-columns: minmax(0, 1fr) var(--words); align-items: center; transition: opacity var(--time-quick); }
+.stairs li { display: grid; grid-template-columns: minmax(0, 1fr) var(--words); align-items: center; }
 .stairs li.is-step:not(:first-child) { padding-block-start: 0; }
-.stairs li.is-far { opacity: .45; }
+/* What is not looked at steps back in its bar. Its words stay to be read. */
+.stairs__track { transition: opacity var(--time-quick); }
+.stairs .is-far .stairs__track { opacity: .45; }
 .stairs__track { display: block; }
 .stairs__track i { display: block; block-size: 28px; background: linear-gradient(90deg, var(--hue-deep), var(--hue)); border-start-end-radius: var(--corner-mark); border-end-end-radius: var(--corner-mark); }
 .is-endless i { mask-image: linear-gradient(90deg, #000 60%, transparent); }

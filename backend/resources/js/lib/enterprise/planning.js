@@ -4,7 +4,8 @@
  */
 import { computed } from 'vue';
 import { useRoute } from 'vue-router';
-import { formatDate, formatMonthRange } from '../format.js';
+import { inOneLine } from '../bilingual.js';
+import { dayOn, formatDate, formatMonthRange } from '../format.js';
 import { formatDecimal } from '../money.js';
 import { sentenceOf } from '../strategy/words.js';
 import { useI18n } from '../../i18n/index.js';
@@ -47,7 +48,7 @@ export function usePlanningWords() {
     const word = (key, values) => t(`enterprise.plan.${key}`, values);
     const say = (one) => sentenceOf(one, locale.value);
     const inWords = ({ en, ar }) => (locale.value === 'ar' ? ar : en) ?? en;
-    const day = (value) => formatDate(value?.slice(0, 10), locale.value);
+    const day = (value) => formatDate(value ? dayOn(value) : null, locale.value);
     const span = ([from, to]) => formatMonthRange(from, to, locale.value);
     const choices = (list) => (list ?? []).map(({ value, title }) => ({ value, label: typeof title === 'string' ? title : title.en ? inWords(title) : say(title) }));
 
@@ -57,7 +58,7 @@ export function usePlanningWords() {
         toneOf: (one) => TONES[one.state.value] ?? 'neutral',
         amount: (value, { currency, decimals }) => `${formatDecimal(value, { decimals, locale: locale.value })} ${currency}`,
         /** What a budget is for, on one line. */
-        titled: (one) => [inWords(one.figure), one.scope.value === 'company' ? null : inWords(one.label)].filter(Boolean).join(' · '),
+        titled: (one) => inOneLine([inWords(one.figure), one.scope.value === 'company' ? null : inWords(one.label)], locale.value),
         /** Who wrote it, asked and answered, each a sentence of its own. */
         signed: (one) => [
             one.was_there ? word('wasThere') : one.written_by ? word('writtenBy', { name: one.written_by }) : null,

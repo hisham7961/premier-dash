@@ -188,10 +188,8 @@ class _ComparisonState extends State<_Comparison> {
       );
 
       return Gripping.isFor(context)
-          ? PartsBelow(spacing: Space.two, [
-              front == null ? lead(null) : Gripping(above: lead, below: next),
-              numbers,
-            ])
+          // In two columns the numbers stand under whichever of the two ends higher.
+          ? Gripping(above: lead, below: front == null ? null : next, beneath: [numbers])
           : Sides.led([lead(null), if (front != null) next(null), numbers]);
     },
   );

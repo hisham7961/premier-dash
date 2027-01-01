@@ -892,7 +892,10 @@ void main() {
 
     await page.tap('Which ones');
     expect(
-      page.reads(['Invoice register', 'Would wait for a person']) && page.says('10 Dec 2026'),
+      page.reads([
+        'Invoice register',
+        'Would wait for a person\nAs things are: Would go ahead\n10 Dec 2026',
+      ]),
       isTrue,
     );
     expect(

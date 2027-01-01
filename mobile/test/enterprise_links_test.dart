@@ -240,4 +240,34 @@ void main() {
     // What may be done about a decision stands under it, in sight.
     expect(screen.says('تراجع'), isTrue);
   });
+
+  testWidgets('one that went into another leads on to that one, and says no count of its own', (
+    tester,
+  ) async {
+    final screen = await openEnterprise(
+      tester,
+      page: (auth, filters) => ThingScreen(41, auth: auth, filters: filters),
+      permissions: const ['enterprise.view', 'enterprise.match'],
+      answers: {
+        '$_at/things/41': {
+          'data': {
+            'id': 41,
+            'kind': 'product',
+            'name': _said('Rose cream'),
+            'lock_version': 4,
+            'joined_into': 7,
+            'questions': <Object>[],
+            'parts': <Object>[],
+            'changes': <Object>[],
+          },
+        },
+      },
+    );
+    for (final words in ['Rose cream', 'This one became part of another.', 'Open that one']) {
+      expect(screen.says(words), isTrue, reason: words);
+    }
+    for (final words in ['Records that belong to it', 'Nobody has decided anything about it']) {
+      expect(screen.says(words), isFalse, reason: words);
+    }
+  });
 }

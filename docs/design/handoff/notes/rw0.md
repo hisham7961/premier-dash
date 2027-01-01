@@ -115,4 +115,9 @@ The four that were left of it (1 January 2027, 01:20 UTC):
 - `office`: pressed by hand on a desk in Arabic (legal room and its people, products, executive office, cold chain, meeting room): every name and state of the 69 lines that was looked for is there. They come from one window of an older walk; 53064105358 asks for the office again and its part was not ready.
 - `messages.one`, `performance.item`, `quality.item`, `rooms`, and `ResultScreen` of 53064105358 are read and whole.
 - `ResultCard`, `ReviewNote` stay, as the lead wrote for everybody: a named test holds them, and no test is taken out.
-- Left: the number of the version on `rooms` is 1.9 times the largest size (129 px, `.stands__number`); it fills the blue piece, and `clothes.md` names it.
+
+The judge after that (1 January 2027, 02:00 UTC), 5 lines: rooms, performance.item, HowCounted, messages.one, quality.item:
+- Mended: on `rooms` the blue piece draws the desks (`DotCount`, a ring is a free one) where the number of the version stood at 129 px; `ops/TowersBeside`, the warning is read on its ground (it was 4 to 1); the first figure of `performance.item` in a hand begins 4 px sooner.
+- Runs 53059936017, 53062096844 and 53064105358 are read to their end: `still.mjs workforce '^workforce'` names nothing. What one window of the walk missed on `office` and `messages` was pressed by hand in this tree, the management view and the window of a message in both releases; ids of work differ by world (60 is 72 here).
+- Two reasons that took every change of a save now name all that is sent and only what differs.
+- The app was not drawn anew: the disk was full. BudgetsScreen and ResultScreen were judged by the pictures drawn after their last change.

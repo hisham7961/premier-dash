@@ -21,7 +21,6 @@ import '../parts/lights.dart';
 import '../parts/said.dart';
 import '../parts/statement.dart';
 import 'presence_words.dart';
-import 'site_drawn.dart' show OursAmongTheirs;
 
 String _t(BuildContext context, String key, [Map<String, Object?>? args]) =>
     presenceSays(context, 'channels.$key', args);
@@ -259,7 +258,8 @@ class ChannelShut extends StatelessWidget {
               alignment: AlignmentDirectional.centerStart,
               child: Act(
                 _t(context, 'toAssets'),
-                kind: ActKind.main,
+                // The signal is for a step this reader can take.
+                kind: reader.mayManage ? ActKind.main : ActKind.usual,
                 after: Signs.onward,
                 onPressed: assets,
               ),
@@ -528,6 +528,15 @@ class ChannelBeside extends StatelessWidget {
       return Tile(title: _t(context, 'beside'), child: ProseText(_t(context, 'noPeer')));
     }
     final notKnown = strings('strategy.parts.notKnown');
+    // Who was never read through has no lane, and is named once under all of them.
+    final read = [
+      for (final peer in peers)
+        if (mapOrNull(peer['rhythm']) != null || rowsOf(peer['reactions']).isNotEmpty) peer,
+    ];
+    final unread = [
+      for (final peer in peers)
+        if (!read.contains(peer)) nameOfPlace(strings, peer),
+    ];
     Json? sameOf(Json peer, Json ours) =>
         rowsOf(peer['reactions'])
             .where((one) => one['format'] == ours['format'] && one['metric'] == ours['metric'])
@@ -535,91 +544,85 @@ class ChannelBeside extends StatelessWidget {
 
     Widget measure(
       String name,
-      String? Function(Json rhythm) said, {
-      num? Function(Json rhythm)? at,
+      String? Function(Json rhythm) said,
+      num? Function(Json rhythm) at, {
       num? most,
     }) {
       T? of<T>(Json one, T? Function(Json rhythm) told) => switch (mapOrNull(one['rhythm'])) {
         final rhythm? => told(rhythm),
         null => null,
       };
-      final ours = of(channel, said) ?? notKnown;
-      final values = at == null
-          ? null
-          : [
-              for (final one in [channel, ...peers]) of(one, at),
-            ];
 
-      return EntryRow(
-        name: name,
-        figureText: at == null ? null : ours,
-        about: [
-          if (at == null) '${_t(context, 'ours')}: $ours',
-          for (final peer in peers)
-            '${nameOfPlace(strings, peer)}: ${of(peer, said) ?? amidLine(notKnown)}',
-        ].join('\n'),
-        beneath: values == null
-            ? null
-            : OursAmongTheirs(values, most: most ?? values.nonNulls.fold<num>(1, math.max)),
-      );
+      return _LanesBeside(name, most: most, [
+        for (final one in [channel, ...read])
+          (
+            name: one == channel ? _t(context, 'ours') : nameOfPlace(strings, one),
+            value: of(one, at),
+            said: of(one, said) ?? notKnown,
+            about: null,
+          ),
+      ]);
     }
 
-    Widget reaction(Json ours) {
-      final theirs = [
-        for (final peer in peers)
-          if (sameOf(peer, ours) case final row) (peer, row?['compares'] == true ? row : null),
-      ];
-      final values = [ours['middle'], for (final (_, row) in theirs) row?['middle']].map(shareOf);
-
-      return EntryRow(
-        name: presenceSays(context, 'metrics.${ours['metric']}'),
-        figureText: countOf(context, ours['middle']),
-        under: _t(context, 'middle'),
-        about: [
-          beside(strings, [
-            presenceSays(context, 'formats.${ours['format']}'),
-            ?sentenceOf(strings, ours['said']),
-          ]),
-          for (final (peer, row) in theirs)
-            '${nameOfPlace(strings, peer)}: ${row == null ? amidLine(_t(context, 'tooFew')) : [countOf(context, row['middle']), ?sentenceOf(strings, row['said'])].join('. ')}',
-        ].join('\n'),
-        beneath: OursAmongTheirs([...values], most: values.nonNulls.fold<num>(1, math.max)),
-      );
-    }
+    Widget reaction(Json ours) => _LanesBeside(
+      presenceSays(context, 'metrics.${ours['metric']}'),
+      about: beside(strings, [
+        presenceSays(context, 'formats.${ours['format']}'),
+        amidLine(_t(context, 'middle')),
+      ]),
+      [
+        (
+          name: _t(context, 'ours'),
+          value: shareOf(ours['middle']),
+          said: countOf(context, ours['middle']),
+          about: sentenceOf(strings, ours['said']),
+        ),
+        for (final peer in read)
+          if (sameOf(peer, ours) case final row)
+            (
+              name: nameOfPlace(strings, peer),
+              value: row?['compares'] == true ? shareOf(row?['middle']) : null,
+              said: row?['compares'] == true ? countOf(context, row?['middle']) : notKnown,
+              about: row?['compares'] == true
+                  ? sentenceOf(strings, row?['said'])
+                  : _t(context, 'tooFew'),
+            ),
+      ],
+    );
 
     return PartsBelow(spacing: Space.two, [
       RowPanel(
         title: _t(context, 'beside'),
         about: _t(context, 'besideSubtitle'),
+        foot: unread.isEmpty
+            ? null
+            : Text('$notKnown: ${unread.map(isolated).join(strings.isArabic ? '، ' : ', ')}'),
         children: [
           measure(
             _t(context, 'inTheMiddle'),
             (rhythm) => valueText(strings, rhythm['a_week']),
-            at: (rhythm) => shareOf(rhythm['a_week']),
+            (rhythm) => shareOf(rhythm['a_week']),
           ),
           measure(
             _t(context, 'weeks'),
             (rhythm) => weeksSaid(context, rhythm),
-            at: (rhythm) =>
-                _count(rhythm['weeks_with_a_post']) / math.max(1, _count(rhythm['weeks'])),
+            (rhythm) => _count(rhythm['weeks_with_a_post']) / math.max(1, _count(rhythm['weeks'])),
             most: 1,
           ),
           measure(
             _t(context, 'pause'),
             (rhythm) => pauseSaid(context, rhythm),
-            at: (rhythm) => shareOf(rhythm['longest_pause_days']),
+            (rhythm) => shareOf(rhythm['longest_pause_days']),
           ),
           for (final ours in rowsOf(channel['reactions']))
             if (peers.any((peer) => sameOf(peer, ours)?['compares'] == true)) reaction(ours),
-          measure(
-            _t(context, 'topics'),
-            (rhythm) => countsOf(
-              context,
-              rhythm['topics'],
-              (key) => presenceSays(context, 'topics.$key'),
-              most: 3,
-            ),
-          ),
+          _TopicsBeside([
+            for (final one in [channel, ...read])
+              (
+                one == channel ? _t(context, 'ours') : nameOfPlace(strings, one),
+                mapOf(mapOf(one['rhythm'])['topics']),
+              ),
+          ]),
         ],
       ),
       RowPanel(
@@ -641,6 +644,127 @@ class ChannelBeside extends StatelessWidget {
         ],
       ),
     ]);
+  }
+}
+
+/// One channel on a measure: ours first, then theirs by name.
+typedef _OnLane = ({String name, num? value, String said, String? about});
+
+/// One measure, a lane for each channel under the other on one scale, so that the eye sees who is ahead and by how much.
+class _LanesBeside extends StatelessWidget {
+  const _LanesBeside(this.name, this.lanes, {this.about, this.most});
+
+  final String name;
+  final String? about;
+  final List<_OnLane> lanes;
+  final num? most;
+
+  @override
+  Widget build(BuildContext context) {
+    final all = most ?? lanes.map((one) => one.value).nonNulls.fold<num>(0, math.max);
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: Space.three),
+      child: PartsBelow(spacing: Space.three, [
+        PartsBelow(spacing: 0, [
+          Semantics(header: true, child: Text(name, style: context.type.titleSmall)),
+          if (about case final about?) Text(about, style: context.type.bodySmall),
+        ]),
+        for (final (at, one) in lanes.indexed)
+          MergeSemantics(
+            child: PartsBelow(spacing: Space.one, [
+              NameAndFigure(
+                least: 0,
+                way: Directionality.of(context),
+                children: [
+                  Text(
+                    isolated(one.name),
+                    style: at == 0 ? context.type.labelLarge : context.type.bodyMedium,
+                  ),
+                  Text(
+                    one.said,
+                    style: one.value == null ? context.type.bodySmall : context.type.labelLarge,
+                  ),
+                ],
+              ),
+              Bullet(
+                value: one.value?.toDouble(),
+                of: all == 0 ? 1 : all.toDouble(),
+                color: at == 0 ? context.hues.teal.hue : context.shades.text3,
+                high: Space.two,
+              ),
+              if (one.about case final about?) Text(about, style: context.type.bodySmall),
+            ]),
+          ),
+      ]),
+    );
+  }
+}
+
+/// What each channel speaks of: its posts as one band, a topic in the same hue on every one of them.
+class _TopicsBeside extends StatelessWidget {
+  const _TopicsBeside(this.channels);
+
+  final List<(String, Json)> channels;
+
+  @override
+  Widget build(BuildContext context) {
+    final series = context.hues.series;
+    final topics = {for (final (_, held) in channels) ...held.keys}.toList();
+    HueStep hueOf(String topic) => series[topics.indexOf(topic) % series.length];
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: Space.three),
+      child: PartsBelow(spacing: Space.three, [
+        Semantics(header: true, child: Text(_t(context, 'topics'), style: context.type.titleSmall)),
+        for (final (at, (name, held)) in channels.indexed)
+          MergeSemantics(
+            child: PartsBelow(spacing: Space.one, [
+              Text(
+                isolated(name),
+                style: at == 0 ? context.type.labelLarge : context.type.bodyMedium,
+              ),
+              if (held.isEmpty)
+                Text(Strings.of(context)('strategy.parts.notKnown'), style: context.type.bodySmall)
+              else ...[
+                Row(
+                  spacing: 2,
+                  children: [
+                    for (final MapEntry(key: topic, value: n) in held.entries)
+                      if (_count(n) > 0)
+                        Expanded(
+                          flex: _count(n),
+                          child: Container(
+                            height: Space.two,
+                            decoration: bead(context, hueOf(topic).hue),
+                          ),
+                        ),
+                  ],
+                ),
+                Wrap(
+                  spacing: Space.four,
+                  children: [
+                    for (final MapEntry(key: topic, value: n) in held.entries)
+                      Row(
+                        mainAxisSize: MainAxisSize.min,
+                        spacing: Space.two,
+                        children: [
+                          Beads(size: Space.three, [(hueOf(topic), Bead.done)]),
+                          Flexible(
+                            child: Text(
+                              '${presenceSays(context, 'topics.$topic')} ${isolated(countOf(context, n))}',
+                              style: context.type.bodySmall,
+                            ),
+                          ),
+                        ],
+                      ),
+                  ],
+                ),
+              ],
+            ]),
+          ),
+      ]),
+    );
   }
 }
 

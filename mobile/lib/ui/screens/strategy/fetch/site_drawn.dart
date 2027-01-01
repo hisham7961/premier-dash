@@ -6,6 +6,7 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/formats.dart';
 import '../../../../models/duties.dart' show saidOf;
 import '../../../../models/json.dart';
 import '../../../../models/papers.dart';
@@ -40,10 +41,10 @@ class _VisitsByDayState extends State<VisitsByDay> {
   /// The oldest day first. As many of the last as have room beside each other.
   static const int _most = 12;
 
-  Map<String, List<Json>> get _days {
+  Map<String, List<Json>> _daysBy(Formats formats) {
     final found = <String, List<Json>>{};
     for (final one in widget.visits) {
-      if (one['at'] case final String at) found.putIfAbsent(at.substring(0, 10), () => []).add(one);
+      if (one['at'] case final String at) found.putIfAbsent(formats.dayOn(at), () => []).add(one);
     }
     final keys = found.keys.toList()..sort();
     if (keys.isEmpty) return const {};
@@ -68,7 +69,7 @@ class _VisitsByDayState extends State<VisitsByDay> {
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
     final formats = formatsOf(context);
-    final days = _days;
+    final days = _daysBy(formats);
     if (days.isEmpty) return const SizedBox.shrink();
     final chosen = days[_day]?.isNotEmpty ?? false ? _day! : days.keys.last;
     final high = days.values.map((all) => all.length).reduce(math.max);

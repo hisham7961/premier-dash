@@ -227,7 +227,7 @@
       "on": "2027-01-01",
       "question": "How is the office laid out now, and who sits where?",
       "leads": "the arrangement in force with its count of rooms and desks, the open draft on the lime beside it, the building under them",
-      "why": "In a hand somebody's desk stands under their name and Another desk at the end of the first line, some 70 px where it was 140; the words Desk and Change are heard and no longer printed in every row"
+      "why": "In a hand somebody's desk stands under their name and Another desk at the end of the first line, some 70 px where it was 140; the words Desk and Change are heard and no longer printed in every row. On a desk the blue piece draws every desk as a dot, a ring where nobody sits, where the number of the version stood large"
     },
     "seen": {
       "by": "rw0",
@@ -240,7 +240,18 @@
       "dialog:workforce.arrange.sets.rename": "The name in both languages side by side",
       "dialog:workforce.arrange.sets.copyTitle": "The other office first, then the name it gets there",
       "dialog:workforce.arrange.sets.removeTitle": "One sentence says what stays, and the button is the red one"
-    }
+    },
+    "judged": {
+      "by": "judge-rw0",
+      "on": "2027-01-01",
+      "words": "Both floors lead with everybody at their desk; the blue piece beside them has a dot for each of the 31 desks and a ring for the six that are free, and only the open draft is lime. In a hand a name, Another desk and the desk under it are two lines. Seen in both grounds and languages beside the release before, at 1920 too"
+    },
+    "exceptions": [
+      {
+        "what": "old clothes",
+        "why": "The house as it is drawn leads, with who sits where; the first figure is a count of the list under it"
+      }
+    ]
   },
   "web:workforce.rooms.arrange": {
     "rethought": {

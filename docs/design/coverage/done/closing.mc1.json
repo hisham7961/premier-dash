@@ -1,4 +1,31 @@
 {
+  "phone:AuditPage": {
+    "rethought": {
+      "by": "mc1",
+      "on": "2027-01-01",
+      "question": "How far apart are the tax on record and the rule of that period, and who puts it right?",
+      "leads": "The difference on black, and under it both amounts on one scale: what is recorded whole, what the rule gives hatched, the gap in amber",
+      "why": "The period is the name of the page and no longer a heading over it. Three amounts in a grey list became the figure and its two bars; what is to be done came from the foot of the page to the piece that grips into the lead, and gives way there to who has it once it was asked for. What it was read from, the rules, how sure it is and that this is no audit opinion are one piece at the end. Without amounts the finding says what it is in words, and a role that may not see them is told so."
+    },
+    "seen": {
+      "by": "mc1",
+      "on": "2027-01-01"
+    }
+  },
+  "phone:AuditScreen": {
+    "rethought": {
+      "by": "mc1",
+      "on": "2027-01-01",
+      "question": "What is wrong in the books now, and what of it should not wait?",
+      "leads": "The number of open findings on black, over every check of the run as one column as high as what it found",
+      "why": "The menu of the three views became a switch in sight; the findings that should not wait left the long list for a coral block that grips into the lead; the others stand under how grave they are, on one scale, so no row repeats its state; the run, its days and its two acts are one piece; what was folded stays folded and counted. Books kept here choose their days in one pick, and checks that wait for the same reason share one row."
+    },
+    "seen": {
+      "by": "mc1",
+      "on": "2027-01-01"
+    },
+    "with": {}
+  },
   "phone:ClosingCleanChecksScreen": {
     "rethought": {
       "by": "mc1",
@@ -81,6 +108,19 @@
       }
     }
   },
+  "phone:CorrectionSheet": {
+    "rethought": {
+      "by": "mc1",
+      "on": "2027-01-01",
+      "why": "It names the period or the check it is about under its title, and what the press does, a task and nothing sent to Odoo, stands beside the button and not over the boxes.",
+      "question": "What should be done about it, and by when?",
+      "leads": "The words of the task, in the first box, under the name of what is to be put right"
+    },
+    "seen": {
+      "by": "mc1",
+      "on": "2027-01-01"
+    }
+  },
   "phone:OwnFindingScreen": {
     "rethought": {
       "by": "mc1",
@@ -88,6 +128,201 @@
       "question": "What is wrong in the books this company keeps here, and how is it put right?",
       "leads": "The amount or the number found over a dot for every record read",
       "why": "Nobody answers for a finding here, so what is to be done stands on sky beside the lead and not on lime, where it was a loose sentence at the end of the page; the records are drawn on one scale and the way of checking is folded under them."
+    },
+    "seen": {
+      "by": "mc1",
+      "on": "2027-01-01"
+    }
+  },
+  "phone:_DaysSheet": {
+    "rethought": {
+      "by": "mc1",
+      "on": "2027-01-01",
+      "question": "Over which days are these books checked?",
+      "leads": "The first and the last day, one under the other",
+      "why": "The two days stood as fields over the answer and asked again at each change; they are chosen together behind one pick and asked for once"
+    },
+    "seen": {
+      "by": "mc1",
+      "on": "2027-01-01"
+    }
+  },
+  "phone:legal/_FileSheet": {
+    "rethought": {
+      "by": "mc1",
+      "on": "2027-01-01",
+      "why": "Two menus became two switches with every choice in sight, which findings and which kind of file, over the one press that makes the file",
+      "question": "Which findings do I take with me, and as what?",
+      "leads": "Which findings, as three choices beside each other"
+    },
+    "seen": {
+      "by": "mc1",
+      "on": "2027-01-01"
+    }
+  },
+  "phonepart:AuditButton": {
+    "rethought": {
+      "by": "mc1",
+      "on": "2027-01-01",
+      "why": "As wide as its words, and now 48 high for the thumb. On a signal it takes the ink of that ground; where asking once more is not what is waited for it is the quiet one."
+    },
+    "seen": {
+      "by": "mc1",
+      "on": "2027-01-01"
+    }
+  },
+  "phonepart:AuditOutcomes": {
+    "rethought": {
+      "by": "mc1",
+      "on": "2027-01-01",
+      "why": "A panel for how grave it is instead of a mark in every row, bars on one scale, and the reasons of what could not be looked at said once"
+    },
+    "seen": {
+      "by": "mc1",
+      "on": "2027-01-01"
+    }
+  },
+  "phonepart:AuditStanding": {
+    "rethought": {
+      "by": "mc1",
+      "on": "2027-01-01",
+      "why": "On the page of a past period it is the foot of the piece that says how the finding was made, and no longer a line between two pieces. Where the other pages of the audit still lay it between pieces it goes with them."
+    },
+    "seen": {
+      "by": "mc1",
+      "on": "2027-01-01"
+    }
+  },
+  "phonepart:CheckSkyline": {
+    "rethought": {
+      "by": "mc1",
+      "on": "2027-01-01",
+      "why": "New: every check of a run as one column, by how grave and how much it found, hatched where it could not be made, its name and figure under the finger"
+    },
+    "seen": {
+      "by": "mc1",
+      "on": "2027-01-01"
+    }
+  },
+  "phonepart:CountInWords": {
+    "rethought": {
+      "by": "mc1",
+      "on": "2027-01-01",
+      "why": "A count with its word at the size of the lead grows by a fifth at most, because the Arabic word for findings broke in its middle at one and a half times the text on 360 points."
+    },
+    "seen": {
+      "by": "mc1",
+      "on": "2027-01-01"
+    }
+  },
+  "phonepart:FoundChecks": {
+    "rethought": {
+      "by": "mc1",
+      "on": "2027-01-01",
+      "why": "New: the checks of one gravity in one piece with their counts on the scale of the page, the block of what should not wait as well"
+    },
+    "seen": {
+      "by": "mc1",
+      "on": "2027-01-01"
+    }
+  },
+  "phonepart:FoundLead": {
+    "rethought": {
+      "by": "mc1",
+      "on": "2027-01-01",
+      "why": "Three pages that say what a check found or read open alike: the amount, or the number where the currencies differ, over one dot for each record read, so that two in three and one in fifty look different at once."
+    },
+    "seen": {
+      "by": "mc1",
+      "on": "2027-01-01"
+    }
+  },
+  "phonepart:FoundRecords": {
+    "rethought": {
+      "by": "mc1",
+      "on": "2027-01-01",
+      "why": "The records stand with their amounts on one scale where they share a currency, and what every record repeated, its journal or its reason, is said once over them."
+    },
+    "seen": {
+      "by": "mc1",
+      "on": "2027-01-01"
+    }
+  },
+  "phonepart:HowChecked": {
+    "rethought": {
+      "by": "mc1",
+      "on": "2027-01-01",
+      "why": "The paragraph on how a check is made is the same every time it is read, so it lies folded under the records by its name and stood open on the bare ground before."
+    },
+    "seen": {
+      "by": "mc1",
+      "on": "2027-01-01"
+    }
+  },
+  "phonepart:OwnChecks": {
+    "rethought": {
+      "by": "mc1",
+      "on": "2027-01-01",
+      "why": "The answer stands on black with the entries it was read from, the checks grip into it, and those that wait for the same reason share one row"
+    },
+    "seen": {
+      "by": "mc1",
+      "on": "2027-01-01"
+    }
+  },
+  "phonepart:RequestList": {
+    "rethought": {
+      "by": "mc1",
+      "on": "2027-01-01",
+      "why": "Whoever has the task leads each request, with its state and its day on the same line; the words it was asked in, and what was done about it, stand under that. It can grip into a lead, and is on lime where a task in it is this reader's to finish."
+    },
+    "seen": {
+      "by": "mc1",
+      "on": "2027-01-01"
+    }
+  },
+  "phonepart:RunProgress": {
+    "rethought": {
+      "by": "mc1",
+      "on": "2027-01-01",
+      "why": "How far the run is is a bar under its sentence, with the press that stops it below, in one piece of the kit"
+    },
+    "seen": {
+      "by": "mc1",
+      "on": "2027-01-01"
+    }
+  },
+  "phonepart:SaidBy": {
+    "rethought": {
+      "by": "mc1",
+      "on": "2027-01-01",
+      "why": "One quiet line with a name and a day, looked at and kept: it stands under the words somebody wrote, and beside the state once the task is done."
+    },
+    "seen": {
+      "by": "mc1",
+      "on": "2027-01-01"
+    }
+  },
+  "phonesheet:AuditStanding.showAct": {
+    "rethought": {
+      "by": "mc1",
+      "on": "2027-01-01",
+      "why": "The sheet an act of the audit opens from, asking for a correction or finishing a task: it answers yes once the server took it, and the page under it is asked again. Looked at with the correction of a quarter.",
+      "question": "What does the server want to be told before this act?",
+      "leads": "The name of the act and, for a correction, of what it is about"
+    },
+    "seen": {
+      "by": "mc1",
+      "on": "2027-01-01"
+    }
+  },
+  "phonetabs:CorrectionSheet.ActSheet": {
+    "rethought": {
+      "by": "mc1",
+      "on": "2027-01-01",
+      "why": "The boxes stand in the order of thinking: what, then who where somebody in particular may be asked, then the day; only the first is needed, and the press waits for it.",
+      "question": "What, who and by when?",
+      "leads": "What should be done, the only box that has to be filled"
     },
     "seen": {
       "by": "mc1",

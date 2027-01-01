@@ -238,6 +238,130 @@
       "page": "^enterprise.processes$",
       "what": "^POST /enterprise/companies/1/operations/processes",
       "why": "The form sends the same parts; what is folded and was not filled by the tour goes empty, as it goes where nobody fills it."
+    },
+    {
+      "page": "^enterprise.(agreements|agreement|things_we_need|plans|plan|procedure|procedure.new|procedure.writing)$",
+      "what": "^\"(الشركات المعروضة: .*|اليوم|أمس|آخر (7 أيام|(14|30|60|90|180|365) يوماً)|هذا الأسبوع|الأسبوع الماضي|الشهر حتى تاريخه|هذا الشهر|الشهر الماضي|هذا الربع|الربع الماضي|السنة حتى تاريخها|هذه السنة|السنة الماضية|مخصص|كل الشركات|Cedarline (Medical Supplies|Trading FZ|Laboratories)|تطبيق|إلغاء)\" \\(button\\)|^\"(غير )?شامل الضريبة\" \\(tab\\)|^\"عملة التقارير\" \\(choice\\)|^(7 \"آخر أيام\"|(14|30|60|90|180|365) \"آخر يوماً\")|^الفترة$|^الافتراضية — |^تغيير الشركات التي تشملها الأرقام$|^\"(اليوم|إلغاء|كل الشركات|الشركات المعروضة: [^\"]*)\" is \"",
+      "why": "What is written here belongs to one company and follows neither the days, the currency nor the tax of the figures. That company is chosen in the command bar."
+    },
+    {
+      "page": "^enterprise.agreements$",
+      "what": "^(ما كُتب في العقد رقماً|What is written in a contract as a number)",
+      "why": "What the page is for stands behind the mark at the end of the row of pages, word for word."
+    },
+    {
+      "page": "^enterprise.agreements$",
+      "what": "^(متحقق منه|Verified)$",
+      "why": "Every term under the heading In force was verified, so the heading says it once. The page of the term says who verified it."
+    },
+    {
+      "page": "^enterprise.agreements$",
+      "what": "^(مستبعد)$",
+      "why": "The fold at the foot is called Dropped and names what lies in it, so no row repeats the word."
+    },
+    {
+      "page": "^enterprise.agreements$",
+      "what": "^2026-(11-02|12-02) \"",
+      "why": "The day all of them hold from is said once beside the heading In force. The day of a draft stands on its own page."
+    },
+    {
+      "page": "^enterprise.budget$",
+      "what": "^(نظرة سريعة|At a glance)$",
+      "why": "The figures under that heading are the lead of the page now, drawn on one scale under Where it is going."
+    },
+    {
+      "page": "^enterprise.budget$",
+      "what": "^(غير معروف|Not known)$|^the column \"(تبدأ في|على الأكثر|Begins|At most)\" of the table",
+      "why": "A period is named by its months, so the day it begins is not said twice. The column At most held nothing but Not known in every row."
+    },
+    {
+      "page": "^enterprise.budget$",
+      "what": "^(2026|11|01|2026-11-01) \"|^2480000 (USD )?\"(مبلغ السنة|Planned)\"",
+      "why": "The day stands as a day under Holds from, and the amount of the year stands once, beside the bar of what was planned."
+    },
+    {
+      "page": "^enterprise.budgets$",
+      "what": "^(ما يخططه شخص ويعتمده شخص آخر|What one person plans and another approves)",
+      "why": "What the page is for stands behind the mark at the end of the row of pages, word for word."
+    },
+    {
+      "page": "^enterprise.budgets$",
+      "what": "^(28600|2480000|186000) \"",
+      "why": "The amount stands on the lane of its budget in the lead, beside its name, and is not said again in the row under it."
+    },
+    {
+      "page": "^enterprise.budgets?$",
+      "what": "^(عندها فقط يمكن فصل الفرق|من ميزانية الفترة|عندما يذهب من الميزانية)|^\"(التنبيه عند نسبة|هل ننبّه عندما تُستهلك بسرعة؟)\"",
+      "after": "^كتابة مراجعة",
+      "why": "The warnings and the pieces seldom change with a revision: they lie folded in the same window under Can be added, which names each with the value it has."
+    },
+    {
+      "page": "^enterprise.procedure.new$",
+      "what": "^(اكتبه هنا، أو اختر مستنداً أدناه|Write it here, or choose a paper below)|^\"(المستند|Paper)\" \\(choice\\)",
+      "why": "Where its words stand is asked first, Here or In a paper, and only the field of the answer follows, so both can no longer be filled."
+    },
+    {
+      "page": "^enterprise.procedure.new$",
+      "what": "^\"(النوع|Kind) \\*\" \\(choice\\)",
+      "why": "The five kinds stand open beside each other, each with what it is for, and are chosen by one press."
+    },
+    {
+      "page": "^enterprise.procedure.new$",
+      "what": "^باسمها هناك",
+      "after": "^إضافة خطوة$",
+      "why": "What a source calls the step lies folded in the row of the step under Can be added, with the same hint."
+    },
+    {
+      "page": "^enterprise.project_plan$",
+      "what": "^(لم يُذكر ما يُثبته|Nothing was named that would show it)",
+      "why": "Said once under the items, with the code of every item it is true of."
+    },
+    {
+      "page": "^enterprise.project_plan$",
+      "what": "^[23] \"(البنود|Items)\"",
+      "why": "The items are houses in the lead and rows under it, all in sight, so the heading does not count them."
+    },
+    {
+      "page": "^enterprise.project_plan$",
+      "what": "^\"سجّل مشاهدته\"",
+      "why": "The act stands on lime for the item that waits for it, and once in the row of each item nobody has said was seen."
+    },
+    {
+      "page": "^enterprise.project_plans$",
+      "what": "^(ما يُقاس عليه كل مشروع|What each project is measured against)",
+      "why": "What the page is for stands behind the mark at the end of the row of pages, word for word."
+    },
+    {
+      "page": "^enterprise.project_plans$",
+      "what": "^(0|60)% \"|^\"Cedarline Medical Supplies\" is ",
+      "why": "How far a project is stands on its lane in the lead, beside the name of its plan. The company is chosen in the command bar."
+    },
+    {
+      "page": "^enterprise.agreements$",
+      "what": "^\"الجمل: 3\" \\(button\\)",
+      "why": "The whole text of the contract opens beside what was found in it, and the count of its sentences stands over them as words: there is nothing left to unfold."
+    },
+    {
+      "page": "^enterprise.procedure.new$",
+      "what": "^\"(الخطوة لدى المصدر|لا بد منها)\"",
+      "after": "^إضافة خطوة$",
+      "why": "Both seldom change, so they lie folded in the row of the step under Can be added, which says that a step must be done unless it is told otherwise."
+    },
+    {
+      "page": "^enterprise.procedure.new$",
+      "what": "^POST /enterprise/companies/1/procedures",
+      "why": "The text and the paper exclude each other, as the server asks, so a procedure written here no longer sends the number of a paper beside its own words."
+    },
+    {
+      "page": "^enterprise.(procedure.new|budget|budgets|agreements|agreement|project_plan|project_plans|things_we_need|plans|plan|procedure|procedure.writing)$",
+      "what": "^PUT /companies/selection|^\"Cedarline Medical Supplies\" is ",
+      "why": "The choice of several companies changes no figure here and left the page. The one company a record belongs to is chosen in the command bar."
+    },
+    {
+      "page": "^enterprise.budget$",
+      "what": "^ما زال مطلوباً: العدد|^\"(هل تخطط العدد أيضاً: |العدد، نوفمبر 2026)|^(80|2026-11|2027-10) \"",
+      "after": "^(كتابة مراجعة|من ميزانية)",
+      "why": "Whether pieces are planned as well lies folded in the window of a revision under Can be added. Said yes to, the field of the pieces follows and is asked for as before."
     }
   ]
 }

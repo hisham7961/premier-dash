@@ -174,6 +174,11 @@ void main() {
       expect(screen.says(words), isTrue, reason: words);
     }
     expect(screen.says('46.000'), isFalse, reason: 'two currencies were added');
+    expect(
+      screen.asked.where((one) => one.path == '$_at/cases'),
+      hasLength(1),
+      reason: 'the lead that comes with the answer had the list asked again',
+    );
     expect(screen.says('Compare now'), isFalse);
   });
 

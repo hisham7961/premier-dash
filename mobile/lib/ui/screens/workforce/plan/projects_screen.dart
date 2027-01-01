@@ -284,9 +284,11 @@ String _whose(Strings strings, Json project) => switch (Somebody.from(project['r
 
 String? _due(BuildContext context, Json project) => project['due_on'] == null
     ? null
-    : chiefSay(Strings.of(context), 'list.due', {
-        'day': isolated(formatsOf(context).dayInList(project['due_on'] as String?)),
-      });
+    : amidLine(
+        chiefSay(Strings.of(context), 'list.due', {
+          'day': isolated(formatsOf(context).dayInList(project['due_on'] as String?)),
+        }),
+      );
 
 String _howFar(Strings strings, Json project, {bool isAlone = false}) => together(strings, [
   isAlone ? stepsOfProject(strings, project) : amidLine(stepsOfProject(strings, project)),

@@ -8,6 +8,7 @@ import 'package:premier_dashboard/core/formats.dart';
 import 'package:premier_dashboard/l10n/strings.dart';
 import 'package:premier_dashboard/models/audit.dart';
 import 'package:premier_dashboard/state/app_state.dart';
+import 'package:premier_dashboard/ui/kit/kit.dart' show Bullet;
 import 'package:premier_dashboard/ui/screens/legal/audit_check_screen.dart';
 import 'package:premier_dashboard/ui/screens/legal/audit_comparison_screen.dart';
 import 'package:premier_dashboard/ui/screens/legal/audit_duties_screen.dart';
@@ -608,14 +609,20 @@ void main() {
       final page = await open(tester, {_books: _now()});
 
       expect(page.lines, contains('12'));
-      expect(page.says('3 of them should not wait. 2 are new since the run before.'), isTrue);
+      expect(page.says('3 of them should not wait.'), isTrue);
+      expect(page.says('2 are new since the run before.'), isTrue);
       expect(page.says('3 of 7 checks could be made'), isTrue);
       expect(
         page.lines.indexOf('Check payment_status'),
         lessThan(page.lines.indexOf('Check possible_duplicates')),
         reason: 'the urgent one comes first',
       );
-      expect(page.lines, containsAll(['Open 9', '2 new', '1 explained']));
+      expect(page.lines, containsAll(['Worth a look', '9', '2 new, 1 explained']));
+      expect(
+        find.bySemanticsLabel(RegExp('Open: 9')),
+        findsOneWidget,
+        reason: 'whoever hears the row is told what the figure counts',
+      );
       expect(page.says('0 new'), isFalse, reason: 'a check with nothing new does not say so');
       expect(page.lines, contains('None of this is reported as right.'));
       expect(page.lines, contains('Check bank_statements and Check fixed_assets'));
@@ -839,7 +846,8 @@ void main() {
       );
 
       expect(page.lines, contains('1 more company of this entity is not open to you.'));
-      await _choose(page, 'Company', 'Second Trading');
+      await page.tap('${_company['name']}');
+      await page.tap('Second Trading');
       expect(page.lines, contains('4'));
       expect(_sent(page).last.query['company_id'], '7');
     });
@@ -880,8 +888,8 @@ void main() {
       });
 
       await page.tap('Download');
-      await _choose(page, 'Which findings', 'Explained');
-      await _choose(page, 'Kind of file', 'PDF');
+      await page.tap('Explained');
+      await page.tap('PDF');
       await page.tap('Download');
 
       expect(_sent(page, 'POST').single.body, {
@@ -1357,7 +1365,7 @@ void main() {
       tester,
     ) async {
       final page = await open(tester, _years(run: _lookBack()));
-      await _choose(page, 'Show', 'Past years');
+      await page.tap('Past years');
 
       expect(
         [
@@ -1409,7 +1417,7 @@ void main() {
           'اختر 40 سنة على الأكثر.',
         ),
       });
-      await _choose(page, 'Show', 'Past years');
+      await page.tap('Past years');
 
       expect(page.lines, contains('Nobody has looked back yet'));
       await page.tap('Look back');
@@ -1514,7 +1522,7 @@ void main() {
           'meta': _meta(),
         },
       });
-      await _choose(listed, 'Show', 'Law of past periods');
+      await listed.tap('Law of past periods');
       expect(listed.says('None of the 3 periods could be compared.'), isTrue);
     });
 
@@ -1579,7 +1587,7 @@ void main() {
 
       left = 3;
       final asked = await open(tester, answers);
-      await _choose(asked, 'Show', 'Law of past periods');
+      await asked.tap('Law of past periods');
       await asked.tap('Compare past periods');
       await asked.tap('Compare past periods');
       expect(
@@ -1738,7 +1746,7 @@ void main() {
         'POST $_periods': {'data': _comparison(), 'meta': _meta()},
         '$_periods/9': _ofDuties(),
       });
-      await _choose(screen, 'Show', 'Law of past periods');
+      await screen.tap('Law of past periods');
       await screen.tap('Compare past periods');
       await _choose(screen, 'What to compare', 'What the law of each year asked for');
       expect(screen.lines, isNot(contains('How long is a period')));
@@ -1748,6 +1756,92 @@ void main() {
       final sent = _sent(screen, 'POST').single.body! as Map<String, dynamic>;
       expect(sent, containsPair('subject', 'duties'));
       expect(sent, isNot(contains('frequency')));
+    });
+
+    testWidgets('a finding leads with how far its two amounts lie apart', (tester) async {
+      final screen = await open(tester, {'$_periods/9': _compared()}, page: page);
+      await screen.tap('Q3 2025');
+
+      expect(screen.lines, contains('Q3 2025'), reason: 'the page is called by its period');
+      expect(
+        screen.lines,
+        containsAllInOrder([
+          'Difference',
+          '87.500 KWD',
+          'Tax on record',
+          '500.000 KWD',
+          'By the rule',
+          '412.500 KWD',
+          'The tax on record differs from the rule in force then.',
+          'What to do',
+          'How it was found',
+          'Sales of the period',
+          '10,000.000 KWD',
+          'Rules used',
+          'How sure this is',
+          'These are checks on what is recorded. They are not an audit opinion.',
+        ]),
+      );
+      final bars = tester.widgetList<Bullet>(find.byType(Bullet)).toList();
+      expect([for (final bar in bars) bar.value], [500, 412.5]);
+      expect(
+        [for (final bar in bars) bar.isNotYet],
+        [false, true],
+        reason: 'a rule’s is worked out',
+      );
+      expect([for (final bar in bars) bar.gapTo], everyElement(500));
+    });
+
+    testWidgets('amounts a role may not see are said to be withheld, and none is drawn', (
+      tester,
+    ) async {
+      final screen = await open(tester, {
+        '$_periods/9': _compared(
+          may: false,
+          over: {
+            'findings': [
+              _differs({
+                'figures': <String, dynamic>{},
+                'figures_state': 'not_permitted',
+                'figures_reason': 'Your role does not show these amounts.',
+              }),
+            ],
+          },
+        ),
+      }, page: page);
+      await screen.tap('Q3 2025');
+
+      expect(screen.lines, contains('Your role does not show these amounts.'));
+      expect(find.byType(Bullet), findsNothing);
+      expect(screen.lines, isNot(contains('Ask for it to be put right')));
+    });
+
+    testWidgets('what is in somebody’s hands says whose before what is to be done', (tester) async {
+      final screen = await open(tester, {
+        '$_periods/9': _compared(
+          over: {
+            'findings': [
+              _differs({
+                'requests': [_request],
+              }),
+            ],
+          },
+        ),
+      }, page: page);
+      await screen.tap('Q3 2025');
+
+      expect(
+        screen.lines,
+        containsAllInOrder([
+          'What has been asked for',
+          'The bookkeeper',
+          'Under way',
+          'By 15 Jan 2027',
+          'Match it to its payment.',
+          'What to do',
+          'Ask for it to be put right',
+        ]),
+      );
     });
 
     testWidgets('a finding of theirs becomes a task from its own page', (tester) async {
@@ -1826,11 +1920,14 @@ void main() {
     );
 
     expect(page.says('1 check found something'), isTrue);
+    expect(page.says('Together 12.500 KWD'), isTrue, reason: 'its row says what it comes to');
     await page.tap('Entries that do not balance');
 
+    expect(page.says('12.500'), isTrue, reason: 'and its page leads with it');
     expect(page.lines, containsAll(['2 found', 'What it found', 'JE-7', '31 Mar 2026']));
+    // How it is made is the same every time, and is folded.
+    await page.tap('How it is checked');
     for (final said in [
-      'Together 12.500 KWD',
       'Only the first ones are listed.',
       'The debits and the credits of each entry are added up.',
       'Correct the entry and bring its month in again.',
@@ -1939,8 +2036,8 @@ void main() {
       ),
     };
     const views = {
-      'en': {'': 'Show', 'years': 'Past years', 'periods': 'Law of past periods'},
-      'ar': {'': 'العرض', 'years': 'السنوات السابقة', 'periods': 'قانون الفترات السابقة'},
+      'en': {'years': 'Past years', 'periods': 'Law of past periods'},
+      'ar': {'years': 'السنوات السابقة', 'periods': 'قانون الفترات السابقة'},
     };
 
     Future<LegalScreen> at(
@@ -1961,7 +2058,7 @@ void main() {
         textScale: textScale,
         brightness: brightness,
       );
-      if (view != null) await _choose(screen, views[locale]!['']!, views[locale]![view]!);
+      if (view != null) await screen.tap(views[locale]![view]!);
 
       return screen;
     }
