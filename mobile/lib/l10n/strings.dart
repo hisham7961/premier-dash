@@ -24041,7 +24041,6 @@ const Map<String, String> _ar = {
   'users.companyCountTwo': 'شركتان',
   'users.companyCountFew': '{n} شركات',
   'users.companyCount': '{n} شركة',
-  'users.companyCountMany': '{n} شركةً',
   'users.usualRole': 'من لم يُذكر دوره فدوره {name}.',
   'users.allCompanies': 'عرض كل الشركات',
   'users.fewerCompanies': 'عرض أقل',

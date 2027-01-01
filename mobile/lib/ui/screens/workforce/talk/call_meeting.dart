@@ -372,7 +372,7 @@ class _QuestionsState extends State<_Questions> {
           ),
         ),
         // The places before the table stay whole over the piece that grips in.
-        if (grip != null) const SizedBox(height: CutCorner.cut - Space.one),
+        if (grip != null) AboveGrip(grip),
       ],
     ),
   );

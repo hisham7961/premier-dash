@@ -94,54 +94,53 @@ class _Watched extends StatelessWidget {
       if (blind.isNotEmpty) ([Cuts? grip]) => _unseen(context, blind, grip),
     ];
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: Space.two,
-      children: [
-        if (parts.isNotEmpty && Gripping.isFor(context))
-          Gripping(above: (grip) => _lead(context, grip), below: parts.first)
-        else ...[
-          _lead(context, null),
-          if (parts.isNotEmpty) parts.first(),
-        ],
-        for (final part in parts.skip(1)) part(),
-        if (clean.isNotEmpty) _list(context, strings('legal.monitoring.nothing'), clean, null),
-        if (never.isNotEmpty) _never(context, never),
-        RowPanel(
-          title: strings('legal.monitoring.alsoOnRecord'),
-          children: [
-            for (final pass in passes)
-              EntryRow(
-                name: _passName(strings, pass),
-                goesOn: true,
-                onTap: () => _open(context, pass),
-              ),
-          ],
-        ),
-        RowPanel(
-          children: [
-            if (meta['may_change'] == true)
-              EntryRow(
-                name: strings('legal.monitoring.howOften'),
-                goesOn: true,
-                onTap: () =>
-                    openAndReturn(context, LegalModule.settings.screen(desk.auth, desk.filters)),
-              ),
-            FoldRow(
-              name: strings('legal.monitoring.howItWorks'),
-              within: (context) => Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                spacing: Space.two,
-                children: [
-                  for (final how in const ['howRead', 'howNew', 'howTold'])
-                    ProseText(strings('legal.monitoring.$how'), style: context.type.bodyMedium),
-                ],
-              ),
+    final rest = [
+      for (final part in parts.skip(1)) part(),
+      if (clean.isNotEmpty) _list(context, strings('legal.monitoring.nothing'), clean, null),
+      if (never.isNotEmpty) _never(context, never),
+      RowPanel(
+        title: strings('legal.monitoring.alsoOnRecord'),
+        children: [
+          for (final pass in passes)
+            EntryRow(
+              name: _passName(strings, pass),
+              goesOn: true,
+              onTap: () => _open(context, pass),
             ),
-          ],
-        ),
-      ],
-    );
+        ],
+      ),
+      RowPanel(
+        children: [
+          if (meta['may_change'] == true)
+            EntryRow(
+              name: strings('legal.monitoring.howOften'),
+              goesOn: true,
+              onTap: () =>
+                  openAndReturn(context, LegalModule.settings.screen(desk.auth, desk.filters)),
+            ),
+          FoldRow(
+            name: strings('legal.monitoring.howItWorks'),
+            within: (context) => Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: Space.two,
+              children: [
+                for (final how in const ['howRead', 'howNew', 'howTold'])
+                  ProseText(strings('legal.monitoring.$how'), style: context.type.bodyMedium),
+              ],
+            ),
+          ),
+        ],
+      ),
+    ];
+
+    // On a tablet the list is far longer than the count, so what follows stands under whichever ends higher.
+    return parts.isNotEmpty && Gripping.isFor(context)
+        ? Gripping(above: (grip) => _lead(context, grip), below: parts.first, beneath: rest)
+        : Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: Space.two,
+            children: [_lead(context, null), if (parts.isNotEmpty) parts.first(), ...rest],
+          );
   }
 
   List<Json> _those(bool Function(Json look) test) => [

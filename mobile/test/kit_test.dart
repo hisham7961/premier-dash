@@ -148,11 +148,14 @@ void main() {
             const EntryRow(name: 'القرار', figureText: '9 أغسطس 2026'),
             EntryRow(name: 'الموعد', figureText: isolated('10 أغسطس 2026')),
             const EntryRow(name: 'المبلغ', figureText: '980.000'),
+            EntryRow(name: 'الخصم', figureText: '${isolated('+1.3')} نقطة'),
           ],
         ),
       ),
     );
 
+    // A number set apart before its Arabic word is no reason to leave the two in the order of English.
+    expect(find.text(isolated('${isolated('+1.3')} نقطة')), findsOneWidget);
     // Apart from what is set from left to right, once, whoever gave it so.
     expect(find.text(isolated('9 أغسطس 2026')), findsOneWidget);
     expect(find.text(isolated('10 أغسطس 2026')), findsOneWidget);
@@ -238,6 +241,50 @@ void main() {
       expect(names.toSet(), hasLength(1));
     });
   }
+
+  testWidgets('a figure under its name begins where the name begins', (tester) async {
+    tester.view
+      ..physicalSize = const Size(330, 800)
+      ..devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    const long = 'Revenue per customer, counted by the orders they placed in those months';
+    await tester.show(
+      host(
+        locale: 'en',
+        const RowPanel(
+          children: [
+            EntryRow(name: 'Orders', figureText: '1,448,855.450 KWD'),
+            EntryRow(name: long, figureText: '72.5', under: 'Before 38.2 (6 Nov 2026)'),
+          ],
+        ),
+      ),
+    );
+    final (name, figure) = (find.text(long), find.text('72.5'));
+    expect(tester.getTopLeft(figure).dy, greaterThanOrEqualTo(tester.getBottomLeft(name).dy));
+    expect(tester.getTopLeft(figure).dx, tester.getTopLeft(name).dx);
+  });
+
+  testWidgets('of less than one the places after the point are as large as the figure', (
+    tester,
+  ) async {
+    for (final (amount, runs) in [('0.03', 1), ('12.03', 2), ('0.00', 2)]) {
+      await tester.show(
+        host(
+          Builder(
+            // Each anew, for one that changes runs to its new value.
+            key: ValueKey(amount),
+            builder: (context) => Digits(
+              Decimal.tryParse(amount),
+              decimals: 2,
+              style: FigureSize.high.style(context),
+            ),
+          ),
+        ),
+      );
+      final told = tester.widget<Text>(find.byType(Text)).textSpan! as TextSpan;
+      expect(told.children, hasLength(runs), reason: amount);
+    }
+  });
 
   testWidgets('the line under a head keeps clear of the button in the cut corner', (tester) async {
     await tester.show(
