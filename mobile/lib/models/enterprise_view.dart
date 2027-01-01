@@ -168,7 +168,8 @@ class UnreadBlock extends ViewBlock {
 
 class TileOf {
   TileOf(Json raw)
-    : title = _title(raw),
+    : key = _wordOf(raw['key']) ?? '',
+      title = _title(raw),
       value = _figure(raw['value']),
       before = figureOf(raw['before']),
       change = figureOf(raw['change']),
@@ -180,6 +181,7 @@ class TileOf {
       link = _wordOf(raw['link']),
       says = Told.from(raw['says']);
 
+  final String key;
   final Told title;
   final Metric value;
   final Metric? before;
@@ -410,7 +412,8 @@ class TableBlock extends ViewBlock {
       ],
       page = _count(raw['page']),
       pages = _count(raw['pages']),
-      all = _count(raw['all']),
+      // A list that has no pages does not say how many there are: those it holds are all of them.
+      all = raw['all'] == null ? _rows(raw, 'rows').length : _count(raw['all']),
       sums = {
         for (final MapEntry(:key, :value) in mapOf(raw['sums']).entries) key: ?figureOf(value),
       } {

@@ -38,3 +38,10 @@ test('a lead that is drawn from an answer of its own has its place as one black 
     assert.equal(page.root.props['aria-busy'], 'true');
     assert.equal(page.root.props.role, 'status');
 });
+
+test('a count that will not come has no place kept for it, and one that was had stays', async () => {
+    const hides = (page) => /display":\s*"none/.test(styleOf(head(page)));
+    assert.equal(hides(await register({ held: null })), false, 'not asked for yet: its place stands');
+    assert.equal(hides(await register({ held: null, lost: true })), true);
+    assert.equal(hides(await register({ held: 72, lost: true })), false, 'the count of before is still true of before');
+});

@@ -1,0 +1,56 @@
+{
+  "phone:InventoryScreen": {
+    "rethought": {
+      "by": "mb0",
+      "on": "2026-12-31",
+      "question": "What is the stock worth, and what of it has to be dealt with today?",
+      "leads": "The value of the stock over the layers of its categories, with how many products it is; the batch past its day grips into it on lime",
+      "why": "What is past its day left the list of what expires soon and stands on lime with product, batch, day and quantity, and its press opens the batches already narrowed to those that are over; the days ahead hold only what still has days. The number of products moved into the lead. The other three figures of the position, among them the estimate that repeats the value, lie folded in one row with what they mean, where two pieces stood. Dots for the products without a least quantity are drawn only where some are watched."
+    },
+    "seen": {
+      "by": "mb0",
+      "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-mb0",
+      "on": "2026-12-31",
+      "words": "10.58 million over seven layers from nutrition to devices, one batch over for 12 days on lime with its 1,178 pieces and its press, two running out as bars from today, 65 products without a threshold named as unwatched; at 360 in large letters the layers keep name and worth on one line."
+    }
+  },
+  "phone:StockScreen": {
+    "rethought": {
+      "by": "mb0",
+      "on": "2026-12-31",
+      "question": "Where does a product lie, how much of it is left, and which batch is past its day?",
+      "leads": "The warehouses as shelves, a box for each product on them; on the batches the days until the next one ends",
+      "why": "The three views left a sheet and stand on the black piece; the warehouses are pressed on their shelves and no longer picked from a list; the batch past its day was only found by opening the batches and lies on lime now. A row lost its four small labels: it says what is on hand and draws in one bar in which warehouse that is and what of it is reserved; its worth, its shelves and its counts open under it. A batch is led by its days and no more by its quantity."
+    },
+    "seen": {
+      "by": "mb0",
+      "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-mb0",
+      "on": "2026-12-31",
+      "words": "The two warehouses as shelves of crates, a press on a shelf keeps its rows, and the batch that has expired stands on lime with Show them. A row carries one bar of both places with what is reserved hatched; opened it says each place with its last count and batches, then on hand, free, reserved and worth. The search has a button of its own beside the keyboard's."
+    }
+  },
+  "phone:screens/ProductsScreen": {
+    "rethought": {
+      "by": "mb0",
+      "on": "2026-12-31",
+      "question": "What do we sell, at what price, and how much of that price does the cost take?",
+      "leads": "The dearest product by its price, over the first twenty-five as columns filled with what they cost",
+      "why": "It was a list of names and prices in the order of the alphabet. The cost, which the answer always carried for whoever may see it, is drawn into each price and stands under it; the dearest comes first and the order is one pick; the finger names each column and its product opens from there."
+    },
+    "seen": {
+      "by": "mb0",
+      "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-mb0",
+      "on": "2026-12-31",
+      "words": "Twenty-five prices as columns with the cost lying in them, hatched where no cost was recorded; the dearest is named over them and opens, and each row says price and cost at its end."
+    }
+  }
+}

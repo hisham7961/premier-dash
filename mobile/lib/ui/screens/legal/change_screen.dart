@@ -9,11 +9,9 @@ import 'package:material_ui/material_ui.dart';
 import '../../../l10n/strings.dart';
 import '../../../models/duties.dart';
 import '../../../models/json.dart';
-import '../../../models/metric.dart';
 import '../../../models/papers.dart';
 import '../../../models/sources.dart';
 import '../../kit/kit.dart';
-import '../../widgets/figures.dart';
 import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
 import 'act_sheet.dart';
@@ -157,7 +155,7 @@ class _Change {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           spacing: Space.four,
           children: [
-            ProseText(howItDiffers(strings, change['size']), style: FigureSize.high.style(context)),
+            ProseText(howItDiffers(strings, change['size']), style: FigureSize.high.words(context)),
             if (passages.isEmpty)
               ProseText(_w('noPlaces'))
             else
@@ -249,7 +247,7 @@ class _Change {
           stands: together(strings, [
             for (final row in work.take(1)) ...[
               row['holder'] == null ? strings('legal.duty.work.unheld') : named(row['holder']),
-              saidOf(strings, row['state']),
+              if (saidOf(strings, row['state']) case final state?) amidLine(state),
             ],
           ]),
           child: within([for (final row in work) WorkHeld(row, auth: desk.auth)]),
@@ -525,8 +523,6 @@ class _Cost extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
-    final small = Theme.of(context).textTheme.bodySmall;
-    final name = strings('legal.change.costOf', {'name': named(nameOf(strings, entity))});
 
     return ConstrainedBox(
       constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * 0.88),
@@ -537,19 +533,10 @@ class _Cost extends StatelessWidget {
           panel: true,
           load: () => desk.law.impact(change, entity: idOf(entity['id'])),
           builder: (context, answer) {
-            final figure = mapOf(answer['figure']);
-
-            return Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              spacing: Space.two,
-              children: [
-                LeadFigure(
-                  label: name,
-                  metric: Metric.from(figure['total']),
-                  scope: [ProseText(costScope(context, figure), style: small)],
-                ),
-                CostParts(figure, rules: rules),
-              ],
+            return CostParts(
+              mapOf(answer['figure']),
+              rules: rules,
+              whose: strings('legal.change.costOf', {'name': named(nameOf(strings, entity))}),
             );
           },
         ),

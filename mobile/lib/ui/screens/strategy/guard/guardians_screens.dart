@@ -4,22 +4,23 @@ library;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/money.dart';
 import '../../../../l10n/strings.dart';
-import '../../../../models/compliance.dart' show Signal;
 import '../../../../models/json.dart';
 import '../../../../models/papers.dart' hide valueText;
 import '../../../../state/app_state.dart';
-import '../../../../theme/app_theme.dart';
+import '../../../kit/kit.dart' hide Choice, Statement;
 import '../../../widgets/primitives.dart';
 import '../../../widgets/states.dart';
 import '../../legal/act_sheet.dart';
 import '../../legal/compliance_pieces.dart';
-import '../../legal/paper_pieces.dart' show QuoteText;
 import '../parts/asked_acts.dart';
+import '../parts/lights.dart';
 import '../parts/record.dart';
 import '../parts/said.dart';
 import '../strategy_page.dart';
 import 'guard_words.dart';
+import 'guardian_parts.dart';
 import 'watching_form.dart';
 
 class GuardiansScreen extends StatelessWidget {
@@ -37,7 +38,6 @@ class GuardiansScreen extends StatelessWidget {
       final desk = GuardDesk(auth, filters, subject);
 
       return [
-        ProseText(say(context, 'guardians.subtitle'), style: Theme.of(context).textTheme.bodySmall),
         AsyncSection<Json>(
           load: desk.repository.standing,
           rows: 8,
@@ -49,6 +49,7 @@ class GuardiansScreen extends StatelessWidget {
   );
 }
 
+/// What is open leads, a dot for each and a way to those of each weight, and where to begin grips into it.
 class _Standing extends StatelessWidget {
   const _Standing(this.now, {required this.desk});
 
@@ -57,128 +58,226 @@ class _Standing extends StatelessWidget {
 
   bool get _isWithheld => (shareOf(now['withheld']) ?? 0) > 0;
 
-  @override
-  Widget build(BuildContext context) {
-    final late = [
-      for (final one in rowsOf(now['guardians']))
-        if (one['is_late'] == true) one,
-    ].length;
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: Space.two,
-      children: [
-        if (now['is_working'] != true)
-          NoteBox(tone: Urgency.warning, lines: [say(context, 'guardians.paused')]),
-        if (late > 0)
-          NoteBox(
-            tone: Urgency.warning,
-            title: sayMany(context, 'guardians.late', late),
-            lines: [say(context, 'guardians.lateBody')],
-          ),
-        _now(context),
-        if (_begins) _beginWith(context),
-        if (rowsOf(now['in_part']) case final seen when seen.isNotEmpty)
-          RowsCard(
-            title: say(context, 'guardians.inPart'),
-            note: say(context, 'guardians.inPartNote'),
-            rows: [for (final one in seen) PartTile(one)],
-          ),
-        RowsCard(
-          title: say(context, 'guardians.list'),
-          rows: [
-            for (final one in _gravestFirst(now['guardians']))
-              if (one['is_connected'] != true) _guardian(context, one),
-          ],
-        ),
-        if (rowsOf(now['guardians']).any((one) => one['is_connected'] == true))
-          RowsCard(
-            title: say(context, 'guardians.connected'),
-            note: say(context, 'guardians.connectedNote'),
-            rows: [
-              for (final one in _gravestFirst(now['guardians']))
-                if (one['is_connected'] == true) _guardian(context, one),
-            ],
-          ),
-        SourcesCard(
-          rowsOf(now['sources']),
-          title: say(context, 'guardians.sources'),
-          note: say(context, 'guardians.sourcesNote'),
-        ),
-      ],
-    );
-  }
-
   bool get _begins {
     final all = rowsOf(now['begin_with']);
 
     return all.length > 1 || all.any((one) => rowsOf(one['with']).isNotEmpty);
   }
 
-  /// What to begin with, and what may belong to it.
-  Widget _beginWith(BuildContext context) => RowsCard(
-    title: say(context, 'guardians.begin'),
-    note: say(context, 'guardians.beginNote'),
-    rows: [
-      for (final one in rowsOf(now['begin_with']))
-        RowTile(
-          title: isolated(sentence(context, one['title']) ?? ''),
-          chips: [SeverityChip('${one['severity']}')],
-          lines: [
-            sentence(context, one['because_said']),
-            if (rowsOf(one['with']) case final others when others.isNotEmpty)
-              '${say(context, 'guardians.with')}: ${together(Strings.of(context), [for (final other in others) isolated(sentence(context, other['title']) ?? '')])}',
-          ],
-          onTap: desk.tap(context, '/strategy/incidents/${one['id']}'),
-        ),
-    ],
-  );
+  @override
+  Widget build(BuildContext context) {
+    final guardians = _gravestFirst(now['guardians']);
+    final late = guardians.where((one) => one['is_late'] == true).length;
+    final books = [
+      for (final one in guardians)
+        if (one['is_connected'] != true) one,
+    ];
+    final connected = [
+      for (final one in guardians)
+        if (one['is_connected'] == true) one,
+    ];
+    final seen = rowsOf(now['in_part']);
+    Widget list([Cuts? grip]) => _list(context, say(context, 'guardians.list'), books, grip: grip);
+    final below = _begins ? ([Cuts? grip]) => _beginWith(context, grip) : list;
 
-  Widget _now(BuildContext context) {
-    final theme = Theme.of(context).textTheme;
-    final open = totalOf(now['open']);
-
-    return SectionCard(
-      title: say(context, 'guardians.open'),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: 6,
-        children: [
-          if (open > 0) ...[
-            Text(countOf(context, open), style: theme.headlineMedium),
-            OpenCounts(now['open'], desk: desk),
-          ] else if (now['last_look_at'] == null)
-            ProseText(say(context, 'guardians.neverLooked'), style: theme.titleMedium)
-          // What is withheld is open as well: nothing is not said beside it.
-          else if (!_isWithheld)
-            ProseText(say(context, 'guardians.nothingOpen'), style: theme.titleMedium),
-          if (putOffOf(context, now['put_off']) case final words?)
-            ProseText(words, style: theme.bodySmall),
-          if (_isWithheld)
-            ProseText(
-              sayMany(context, 'guardians.withheld', now['withheld']),
-              style: theme.bodySmall,
-            ),
-          if (desk.tap(context, '/strategy/incidents') case final open?)
-            LinkLine(say(context, 'pages.incidents'), open),
-          FactRow(
-            say(context, 'guardians.lastLook'),
-            value: moment(context, now['last_look_at']) ?? say(context, 'guardians.never'),
-          ),
-          FactRow(
-            say(context, 'guardians.dataAsOf'),
-            value: moment(context, now['data_as_of']) ?? notKnown(context),
-          ),
-          FactRow(
-            say(context, 'guardians.remedies'),
-            value: countOf(context, now['remedies_going']),
-          ),
-          if (desk.tap(context, '/strategy/remediation') case final open?)
-            LinkLine(say(context, 'pages.remediation'), open),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: Space.two,
+      children: [
+        if (Gripping.isFor(context))
+          Gripping(above: (grip) => _now(context, grip), below: below)
+        else ...[
+          _now(context, null),
+          below(),
         ],
+        if (now['is_working'] != true || late > 0)
+          StateLine([
+            if (now['is_working'] != true)
+              Caution(title: say(context, 'guardians.paused'), isGrave: true),
+            if (late > 0)
+              Caution(
+                title: sayMany(context, 'guardians.late', late),
+                body: say(context, 'guardians.lateBody'),
+                isGrave: true,
+              ),
+          ]),
+        if (_begins) list(),
+        if (connected.isNotEmpty)
+          _list(
+            context,
+            say(context, 'guardians.connected'),
+            connected,
+            about: say(context, 'guardians.connectedNote'),
+          ),
+        if (seen.isNotEmpty)
+          RowPanel(
+            title: say(context, 'guardians.inPart'),
+            about: say(context, 'guardians.inPartNote'),
+            children: [for (final one in seen) PartTile(one)],
+          ),
+        RowPanel(
+          children: [
+            EntryRow(
+              name: say(context, 'guardians.remedies'),
+              figureText: countOf(context, now['remedies_going']),
+              goesOn: desk.tap(context, '/strategy/remediation') != null,
+              onTap: desk.tap(context, '/strategy/remediation'),
+            ),
+            SourcesFold(
+              rowsOf(now['sources']),
+              title: say(context, 'guardians.sources'),
+              note: say(context, 'guardians.sourcesNote'),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+
+  Widget _now(BuildContext context, Cuts? grip) {
+    final open = totalOf(now['open']);
+    final kinds = <(String, int, HueStep Function(Spectrum))>[
+      for (final (severity, count) in openOf(now['open']))
+        (gravity(context, severity), count, (hues) => hueOfGravity(severity, hues) ?? hues.mute),
+    ];
+
+    return Tile(
+      title: say(context, 'guardians.open'),
+      rank: Rank.lead,
+      grip: grip,
+      child: Builder(
+        builder: (context) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: Space.three,
+          children: [
+            if (open > 0) ...[
+              Figure(counted(open), kind: MetricKind.count, size: FigureSize.lead),
+              if (open <= 240)
+                CountDots(
+                  kinds,
+                  says: together(Strings.of(context), [
+                    for (final (name, count, _) in kinds) '$name: ${countOf(context, count)}',
+                  ]),
+                ),
+              OpenCounts(now['open'], desk: desk),
+            ] else if (now['last_look_at'] == null)
+              LargeSentence(say(context, 'guardians.neverLooked'), style: context.type.titleLarge)
+            // What is withheld is open as well: nothing is not said beside it.
+            else if (!_isWithheld)
+              LeadWord(say(context, 'guardians.nothingOpen')),
+            if (_isWithheld)
+              ProseText(
+                sayMany(context, 'guardians.withheld', now['withheld']),
+                style: open > 0 ? context.type.bodySmall : context.type.titleLarge,
+              ),
+            if (putOffOf(context, now['put_off']) case final words?)
+              ProseText(words, style: context.type.bodySmall),
+            // Where nobody looked yet the sentence above has said it.
+            if (!_isFirstDay || open > 0)
+              ProseText(
+                [
+                  '${say(context, 'guardians.lastLook')}: ${isolated(moment(context, now['last_look_at']) ?? say(context, 'guardians.never'))}',
+                  '${say(context, 'guardians.dataAsOf')}: ${isolated(moment(context, now['data_as_of']) ?? notKnown(context))}',
+                ].join('\n'),
+                style: context.type.bodySmall,
+              ),
+            AboveGrip(
+              grip,
+              child: switch (desk.tap(context, '/strategy/incidents')) {
+                // Without a head that grips in it still begins at the edge of the text.
+                final open? => Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: WordLink.on(say(context, 'pages.incidents'), onPressed: open),
+                ),
+                null => null,
+              },
+            ),
+          ],
+        ),
       ),
     );
   }
+
+  /// What to begin with, the gravest in full with what may belong to it, and the next ones as rows.
+  Widget _beginWith(BuildContext context, [Cuts? grip]) {
+    final all = rowsOf(now['begin_with']);
+    final first = all.first;
+    final open = desk.tap(context, '/strategy/incidents/${first['id']}');
+    final others = [
+      for (final other in rowsOf(first['with'])) isolated(sentence(context, other['title']) ?? ''),
+    ];
+
+    return Tile(
+      rank: desk.mayPrepare && open != null ? Rank.signal : Rank.usual,
+      grip: grip,
+      child: Builder(
+        builder: (context) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: Space.three,
+          children: [
+            BesideGrip(
+              grip,
+              child: Semantics(header: true, child: Headline(say(context, 'guardians.begin'))),
+            ),
+            SeverityChip('${first['severity']}'),
+            LargeSentence(
+              isolated(sentence(context, first['title']) ?? ''),
+              style: context.type.titleLarge,
+            ),
+            // That the others may follow from it is said with their number by the line that opens them.
+            if (sentence(context, first['because_said']) case final why?
+                when first['because'] != 'others_may_follow' || others.length <= 3)
+              ProseText(why, style: context.type.bodyMedium),
+            if (open != null)
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: Act(
+                  say(context, 'guardians.openFirst'),
+                  kind: desk.mayPrepare ? ActKind.main : ActKind.usual,
+                  onPressed: open,
+                ),
+              ),
+            if (others.length > 3)
+              FoldRow(
+                name: sayMany(context, 'guardians.withIt', others.length),
+                within: (context) => Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  spacing: Space.two,
+                  children: [for (final one in others) ProseText(one)],
+                ),
+              )
+            else if (others.isNotEmpty)
+              ProseText(_with(context, others), style: context.type.bodySmall),
+            for (final one in all.skip(1))
+              EntryRow(
+                name: isolated(sentence(context, one['title']) ?? ''),
+                lead: PointLight(hueOfGravity(one['severity'], context.hues)),
+                about: [
+                  switch (sentence(context, one['because_said'])) {
+                    final why? => '${gravity(context, '${one['severity']}')}. $why',
+                    null => gravity(context, '${one['severity']}'),
+                  },
+                  // Many are counted here and named on the page of the incident they may follow from.
+                  if (rowsOf(one['with']) case final some when some.isNotEmpty)
+                    some.length > 3
+                        ? sayMany(context, 'guardians.withIt', some.length)
+                        : _with(context, [
+                            for (final other in some)
+                              isolated(sentence(context, other['title']) ?? ''),
+                          ]),
+                ].join('\n'),
+                goesOn: true,
+                onTap: desk.tap(context, '/strategy/incidents/${one['id']}'),
+              ),
+            ProseText(say(context, 'guardians.beginNote'), style: context.type.bodySmall),
+          ],
+        ),
+      ),
+    );
+  }
+
+  String _with(BuildContext context, List<String> others) =>
+      '${say(context, 'guardians.with')}: ${together(Strings.of(context), others)}';
 
   /// Whose finds are the gravest comes first, and among equals the order of the server stays.
   List<Json> _gravestFirst(Object? guardians) {
@@ -193,22 +292,106 @@ class _Standing extends StatelessWidget {
     ];
   }
 
-  Widget _guardian(BuildContext context, Json one) {
+  Widget _list(BuildContext context, String name, List<Json> all, {String? about, Cuts? grip}) {
+    // Those nobody turned on and that never looked have nothing to tell apart, and neither have those that looked
+    // with the others and have nothing open: a line each with their names.
+    List<Json> several(bool Function(Json one) isSuch) {
+      final such = all.where(isSuch).toList();
+
+      return such.length > 2 ? such : const [];
+    }
+
+    final idle = several(
+      (one) => one['is_on'] != true && one['looked_at'] == null && openOf(one['open']).isEmpty,
+    );
+    final calm = several(
+      (one) =>
+          one['is_on'] == true &&
+          one['is_late'] != true &&
+          openOf(one['open']).isEmpty &&
+          _isAsTheRest(context, one) &&
+          putOffOf(context, one['put_off']) == null,
+    );
+    // When most of them look again is said once over the list, and in a row only where it differs.
+    final looks = <String, int>{};
+    for (final one in all) {
+      if (nextLook(context, one) case final next?) looks[next] = (looks[next] ?? 0) + 1;
+    }
+    final most = looks.entries.fold<MapEntry<String, int>?>(
+      null,
+      (most, one) => one.value > (most?.value ?? 2) ? one : most,
+    );
+    final next = most?.key;
+    final head = [?about, if (next != null) '${say(context, 'guardians.next')}: $next'];
+    Widget row(Json one) => _guardian(context, one, usual: next);
+    Widget ofOneKind(String says, List<Json> such) => FoldRow(
+      name: say(context, says),
+      about: together(Strings.of(context), [
+        for (final one in such) sentence(context, one['name']) ?? '',
+      ]),
+      figureText: countOf(context, such.length),
+      isAboutKept: false,
+      within: (context) => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [for (final one in such) row(one)],
+      ),
+    );
+
+    return Tile(
+      grip: grip,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          BesideGrip(
+            grip,
+            child: Semantics(
+              header: true,
+              child: Headline(name, about: head.isEmpty ? null : head.join('\n')),
+            ),
+          ),
+          for (final one in all)
+            if (!idle.contains(one) && !calm.contains(one)) row(one),
+          if (calm.isNotEmpty)
+            ofOneKind(_isWithheld ? 'guardians.nothingYouSee' : 'guardians.nothing', calm),
+          if (idle.isNotEmpty) ofOneKind('guardians.off', idle),
+        ],
+      ),
+    );
+  }
+
+  bool get _isFirstDay => now['last_look_at'] == null;
+
+  /// It looked when the page says the last look was, and to its end.
+  bool _isAsTheRest(BuildContext context, Json one) {
+    final ran = mapOrNull(one['last_run']);
+    final looked = moment(context, one['looked_at']);
+
+    return looked != null &&
+        looked == moment(context, now['last_look_at']) &&
+        (ran == null || ran['state'] == 'done');
+  }
+
+  /// One guardian: a light for each thing it found, and what differs from the look the page opens with.
+  Widget _guardian(BuildContext context, Json one, {String? usual}) {
     final ran = mapOrNull(one['last_run']);
     final isOn = one['is_on'] == true;
     final looked = moment(context, one['looked_at']);
+    final found = openOf(one['open']);
+    // On the first day the page has said over the rows that nobody looked.
+    final isTold = _isFirstDay && looked == null && ran == null;
 
-    return RowTile(
-      title: sentence(context, one['name']) ?? '',
-      chips: [
-        if (!isOn) StateChip(say(context, 'guardians.off'), Signal.none),
-        if (isOn && one['is_late'] == true)
-          StateChip(say(context, 'guardians.lateOne'), Signal.warning),
-        for (final (severity, count) in openOf(one['open'])) SeverityCount(severity, count),
-      ],
-      lines: [
-        sentence(context, one['objective']),
-        if (totalOf(one['open']) == 0)
+    return EntryRow(
+      name: sentence(context, one['name']) ?? '',
+      figureText: found.isEmpty ? null : countOf(context, totalOf(one['open'])),
+      state: !isOn
+          ? NewsMark(say(context, 'guardians.off'), news: News.calm)
+          : one['is_late'] == true
+          ? NewsMark(say(context, 'guardians.lateOne'), news: News.watch)
+          : null,
+      about: [
+        // What it is there for heads its own page; beside what it found, the finds tell more.
+        if (found.isEmpty) ?sentence(context, one['objective']),
+        if (found.isEmpty && !isTold)
           say(
             context,
             looked == null
@@ -217,10 +400,20 @@ class _Standing extends StatelessWidget {
                 ? 'guardians.nothingYouSee'
                 : 'guardians.nothing',
           ),
-        putOffOf(context, one['put_off']),
-        '${say(context, 'guardians.last')}: ${together(Strings.of(context), [isolated(looked ?? say(context, 'guardians.never')), if (ran != null && ran['state'] != 'done') sentence(context, ran['state_said'])])}',
-        if (nextLook(context, one) case final next?) '${say(context, 'guardians.next')}: $next',
-      ],
+        ?putOffOf(context, one['put_off']),
+        if (!isTold && !_isAsTheRest(context, one))
+          '${say(context, 'guardians.last')}: ${together(Strings.of(context), [isolated(looked ?? say(context, 'guardians.never')), if (ran != null && ran['state'] != 'done') ?sentence(context, ran['state_said'])])}',
+        if (nextLook(context, one) case final next? when next != usual)
+          '${say(context, 'guardians.next')}: $next',
+      ].join('\n'),
+      beneath: found.isEmpty
+          ? null
+          : Wrap(
+              spacing: Space.four,
+              runSpacing: Space.one,
+              children: [for (final (severity, count) in found) SeverityCount(severity, count)],
+            ),
+      goesOn: true,
       onTap: desk.tap(context, '/strategy/guardians/${one['key']}'),
     );
   }
@@ -234,10 +427,14 @@ class PartTile extends StatelessWidget {
   final VoidCallback? onTap;
 
   @override
-  Widget build(BuildContext context) => RowTile(
-    title: isolated(sentence(context, part['title']) ?? ''),
-    chips: [SeverityChip('${part['severity']}')],
-    lines: [sentence(context, part['said']), sentence(context, part['guardian_name'])],
+  Widget build(BuildContext context) => EntryRow(
+    name: isolated(sentence(context, part['title']) ?? ''),
+    lead: PointLight(hueOfGravity(part['severity'], context.hues)),
+    about: [
+      '${gravity(context, '${part['severity']}')}. ${sentence(context, part['guardian_name']) ?? ''}',
+      ?sentence(context, part['said']),
+    ].join('\n'),
+    goesOn: onTap != null,
     onTap: onTap,
   );
 }
@@ -251,6 +448,7 @@ String? nextLook(BuildContext context, Json one) => one['is_on'] != true
     ? say(context, 'guardians.heard')
     : isolated(moment(context, one['next_look_at']) ?? notKnown(context));
 
+/// How many there are of one weight, beside its light.
 class SeverityCount extends StatelessWidget {
   const SeverityCount(this.severity, this.count, {super.key});
 
@@ -258,15 +456,33 @@ class SeverityCount extends StatelessWidget {
   final int count;
 
   @override
-  Widget build(BuildContext context) => StateChip(
-    '${gravity(context, severity)} ${isolated(countOf(context, count))}',
-    switch (severity) {
-      // The colours of the mark on a row.
-      'critical' => Signal.danger,
-      'high' => Signal.warning,
-      'medium' => Signal.info,
-      _ => Signal.none,
-    },
+  Widget build(BuildContext context) => Row(
+    mainAxisSize: MainAxisSize.min,
+    spacing: Space.two,
+    children: [
+      PointLight(hueOfGravity(severity, context.hues), size: Space.two),
+      Text(
+        '${gravity(context, severity)} ${isolated(countOf(context, count))}',
+        style: context.type.labelLarge,
+      ),
+    ],
+  );
+}
+
+/// Which data were looked at, behind one line that says how many they are.
+class SourcesFold extends StatelessWidget {
+  const SourcesFold(this.sources, {super.key, required this.title, this.note});
+
+  final List<Json> sources;
+  final String title;
+  final String? note;
+
+  @override
+  Widget build(BuildContext context) => FoldRow(
+    name: title,
+    about: note,
+    figureText: countOf(context, sources.length),
+    within: (context) => SourcesCard(sources, title: null),
   );
 }
 
@@ -279,7 +495,7 @@ class OpenCounts extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Wrap(
-    spacing: 12,
+    spacing: Space.four,
     children: [
       for (final (severity, count) in openOf(open))
         Semantics(
@@ -287,7 +503,7 @@ class OpenCounts extends StatelessWidget {
           child: InkWell(
             onTap: desk.tap(context, '/strategy/incidents?severity=$severity'),
             child: ConstrainedBox(
-              constraints: const BoxConstraints(minHeight: 44, minWidth: 44),
+              constraints: const BoxConstraints(minHeight: 48, minWidth: 48),
               child: Align(widthFactor: 1, heightFactor: 1, child: SeverityCount(severity, count)),
             ),
           ),
@@ -342,144 +558,193 @@ class _Guardian extends StatelessWidget {
     crossAxisAlignment: CrossAxisAlignment.stretch,
     spacing: Space.two,
     children: [
-      PageHead(
-        title: sentence(context, one['name']) ?? '',
-        lines: [sentence(context, one['objective'])],
-      ),
-      if (!_isOn)
-        NoteBox(
-          tone: Urgency.warning,
-          lines: [_t(context, 'offBody'), ?costOfADay(context, one['costs'])],
-        )
-      else if (one['is_late'] == true)
-        NoteBox(
-          tone: Urgency.warning,
-          title: say(context, 'guardians.lateOne'),
-          lines: [say(context, 'guardians.lateBody')],
-        ),
-      _standing(context),
-      _questions(context),
+      if (Gripping.isFor(context))
+        Gripping(above: (grip) => _lead(context, grip), below: (grip) => _next(context, grip))
+      else ...[
+        _lead(context, null),
+        _next(context, null),
+      ],
+      GuardianQuestions(one),
       _learned(context),
       _watches(context),
-      if (_latest case final look?)
-        SourcesCard(rowsOf(look['sources']), title: _t(context, 'sources')),
-      ..._history(context),
+      GuardianPast(one, desk: desk),
     ],
   );
 
-  Widget _standing(BuildContext context) {
+  /// What it is there for and what its last look found, over its looks so far.
+  Widget _lead(BuildContext context, Cuts? grip) {
+    final look = _latest;
+    final runs = rowsOf(one['runs']);
+    final last = runs.firstOrNull;
+    num? foundIn(Json run) {
+      final counts = mapOf(run['counts']);
+
+      return (shareOf(counts['withheld']) ?? 0) > 0 ||
+              !const {'done', 'partly'}.contains(run['state'])
+          ? null
+          : shareOf(counts['found']) ?? 0;
+    }
+
+    final course = [
+      for (final run in runs.reversed)
+        Plot(moment(context, run['started_at']) ?? notKnown(context), switch (foundIn(run)) {
+          final n? => Decimal.tryParse('$n'),
+          null => null,
+        }),
+    ];
+
+    return Tile(
+      title: sentence(context, one['name']) ?? '',
+      about: sentence(context, one['objective']),
+      rank: Rank.lead,
+      grip: grip,
+      child: Builder(
+        builder: (context) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: Space.three,
+          children: [
+            LeadWord(
+              last == null
+                  ? say(context, 'guardians.notKnown')
+                  : foundIn(last) == null
+                  ? (shareOf(mapOf(last['counts'])['withheld']) ?? 0) > 0
+                        ? _t(context, 'countedWithheld')
+                        : sentence(context, last['state_said']) ?? notKnown(context)
+                  : sayMany(context, 'guardian.countedOf', foundIn(last)),
+            ),
+            // Looks whose finds this reader may not see are no course.
+            if (course.where((one) => one.value != null).length > 1)
+              InHue(
+                (hues) => hues.amber,
+                child: Course(course, says: _t(context, 'looksSoFar'), isDated: true),
+              ),
+            // One that never looked has no days to name, and the word above says so.
+            if (last != null || look != null)
+              ProseText(
+                '${_t(context, 'looked')}: ${spanOf(context, look?['days']) ?? notKnown(context)}',
+                style: context.type.bodySmall,
+              ),
+            AboveGrip(
+              grip,
+              child: last == null && look == null
+                  ? null
+                  : ProseText(
+                      '${_t(context, 'dataAsOf')}: ${isolated(moment(context, look?['data_as_of']) ?? notKnown(context))}',
+                      style: context.type.bodySmall,
+                    ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  /// When it looks again, or that it does not, with the act that makes it look now.
+  Widget _next(BuildContext context, Cuts? grip) {
     final look = _latest;
     final mayLook = desk.mayPrepare && _isOn && one['is_waiting_to_look'] != true;
+    final isLate = _isOn && one['is_late'] == true;
 
-    return SectionCard(
-      title: _t(context, 'standing'),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          FactRow(_t(context, 'state'), value: _t(context, _isOn ? 'on' : 'off')),
-          FactRow(
-            _t(context, 'last'),
-            value: look == null
-                ? say(context, 'guardians.never')
-                : _t(context, 'lastBy', {
-                    'day': isolated(moment(context, look['started_at']) ?? ''),
-                    'why': sentence(context, look['because_said']) ?? '',
-                  }),
-          ),
-          if (look != null && look['state'] != 'done') SaidLines(look['state_said'], isQuiet: true),
-          if (nextLook(context, one) case final next?) FactRow(_t(context, 'next'), value: next),
-          FactRow(
-            _t(context, 'looked'),
-            value: spanOf(context, look?['days']) ?? notKnown(context),
-          ),
-          FactRow(
-            _t(context, 'dataAsOf'),
-            value: moment(context, look?['data_as_of']) ?? notKnown(context),
-          ),
-          if (desk.tap(context, '/strategy/incidents?guardian=$_key') case final open?)
-            LinkLine(_t(context, 'incidents'), open),
-          if (mayLook)
-            ActBar(
-              firm: false,
-              first: pressAct(
-                _t(context, 'look'),
-                send: () => desk.repository.look(_key),
-                done: _t(context, 'looks'),
+    return Tile(
+      rank: mayLook ? Rank.signal : Rank.usual,
+      block: mayLook || _isOn && !isLate ? null : (hues) => hues.amber,
+      grip: grip,
+      child: Builder(
+        builder: (context) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: Space.three,
+          children: [
+            BesideGrip(
+              grip,
+              child: Semantics(
+                header: true,
+                child: Headline(_t(context, _isOn ? 'next' : 'state')),
               ),
             ),
+            LargeSentence(
+              nextLook(context, one) ?? _t(context, 'off'),
+              style: context.type.headlineSmall,
+            ),
+            if (!_isOn) ProseText(_t(context, 'offBody')),
+            if (!_isOn)
+              if (costOfADay(context, one['costs']) case final cost?) ProseText(cost),
+            if (isLate)
+              ProseText(
+                '${say(context, 'guardians.lateOne')}. ${say(context, 'guardians.lateBody')}',
+              ),
+            ProseText(
+              '${_t(context, 'last')}: ${look == null ? say(context, 'guardians.never') : _t(context, 'lastBy', {'day': isolated(moment(context, look['started_at']) ?? ''), 'why': sentence(context, look['because_said']) ?? ''})}',
+              style: context.type.bodySmall,
+            ),
+            if (look != null && look['state'] != 'done')
+              SaidLines(look['state_said'], isQuiet: true),
+            if (mayLook)
+              ActBar(
+                first: pressAct(
+                  _t(context, 'look'),
+                  send: () => desk.repository.look(_key),
+                  done: _t(context, 'looks'),
+                ),
+              ),
+            if (desk.tap(context, '/strategy/incidents?guardian=$_key') case final open?)
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: WordLink.on(_t(context, 'incidents'), onPressed: open),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  /// What came of its remedies, a dot each. What none of them came to is said to whoever hears the page.
+  Widget _came(BuildContext context, Json remedies) {
+    const hues = <String, HueStep Function(Spectrum)>{
+      'reached': _teal,
+      'partly': _sky,
+      'missed': _amber,
+      'worse': _coral,
+      'unknown': _mute,
+    };
+    int of(String how) => (shareOf(remedies[how]) ?? 0).toInt();
+    final said = [
+      for (final how in hues.keys)
+        if (of(how) > 0) (how, _t(context, 'cameAs.$how'), of(how)),
+    ];
+
+    return EntryRow(
+      name: _t(context, 'came'),
+      figureText: countOf(context, said.fold<int>(0, (sum, one) => sum + one.$3)),
+      beneath: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: Space.two,
+        children: [
+          CountDots(
+            [for (final (how, name, count) in said) (name, count, hues[how]!)],
+            unsure: {
+              for (final (at, one) in said.indexed)
+                if (one.$1 == 'unknown') at,
+            },
+            says: _t(context, 'cameOf', {
+              for (final how in hues.keys) how: countOf(context, of(how)),
+            }),
+          ),
+          DrawingKey([
+            for (final (how, name, count) in said)
+              ('$name ${isolated(countOf(context, count))}', hues[how]!(context.hues).hue),
+          ]),
         ],
       ),
     );
   }
 
-  /// What the last look came to for each question and why, and from which point on something is told.
-  Widget _questions(BuildContext context) {
-    final checks = rowsOf(_latest?['checks']);
+  static HueStep _teal(Spectrum hues) => hues.teal;
+  static HueStep _sky(Spectrum hues) => hues.sky;
+  static HueStep _amber(Spectrum hues) => hues.amber;
+  static HueStep _coral(Spectrum hues) => hues.coral;
+  static HueStep _mute(Spectrum hues) => hues.mute;
 
-    (String, Signal, String?) resultOf(Json question) {
-      if (question['is_asked'] != true) return (_t(context, 'leftOut'), Signal.none, null);
-      if (question['set_aside'] == true) return (_t(context, 'setAside'), Signal.warning, null);
-
-      return switch (checks.where((one) => one['question'] == question['key']).firstOrNull) {
-        final check? => (
-          sentence(context, check['state_said']) ?? '',
-          signalOfCheck(check['state']),
-          sentence(context, check['why']),
-        ),
-        null => (_t(context, 'notLooked'), Signal.none, null),
-      };
-    }
-
-    String limit(Json one) {
-      final name = sentence(context, one['name']) ?? '';
-      final said = '$name: ${valueText(Strings.of(context), one['value']) ?? notKnown(context)}';
-      final usual = valueText(Strings.of(context), one['usual']);
-
-      return '${one['value']}' == '${one['usual']}' || usual == null
-          ? said
-          : '$said (${_t(context, 'usual', {'value': usual})})';
-    }
-
-    return RowsCard(
-      title: _t(context, 'questions'),
-      note: _t(context, 'questionsNote'),
-      head: [
-        // What held the whole look back stands above the questions, which were then not asked.
-        for (final held in checks)
-          if (held['question'] == null)
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                spacing: 4,
-                children: [
-                  StateChip(
-                    sentence(context, held['state_said']) ?? '',
-                    signalOfCheck(held['state']),
-                  ),
-                  SaidLines(held['why']),
-                ],
-              ),
-            ),
-      ],
-      rows: [
-        for (final question in rowsOf(_settings['questions']))
-          if (resultOf(question) case (final words, final signal, final why))
-            RowTile(
-              title: sentence(context, question['name']) ?? '',
-              chips: [StateChip(words, signal)],
-              lines: [
-                why,
-                rowsOf(question['limits']).isEmpty
-                    ? '${_t(context, 'limitsOf')}: ${_t(context, 'noLimits')}'
-                    : '${_t(context, 'limitsOf')}: '
-                          '${together(Strings.of(context), [for (final one in rowsOf(question['limits'])) limit(one)])}',
-              ],
-            ),
-      ],
-    );
-  }
-
+  /// What it learned: which of its incidents were in place, and what came of the remedies.
   Widget _learned(BuildContext context) {
     final learned = mapOf(one['learned']);
     final remedies = mapOf(learned['remedies']);
@@ -489,51 +754,59 @@ class _Guardian extends StatelessWidget {
         .firstOrNull;
     final told = mapOrNull(one['forecasts']);
 
-    return SectionCard(
+    final hasCome = remedies.values.any((count) => (shareOf(count) ?? 0) > 0);
+    final toForecasts = told == null ? null : desk.tap(context, '/strategy/forecasts');
+
+    return RowPanel(
       title: _t(context, 'learned'),
-      subtitle: _t(context, 'learnedNote'),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          if (suggestion != null) ...[_suggestion(context, suggestion), const SizedBox(height: 8)],
-          FactRow(
-            _t(context, 'judged'),
-            value: judged > 0 ? countOf(context, judged) : _t(context, 'judgedNone'),
+      about: _t(context, 'learnedNote'),
+      children: [
+        if (suggestion != null) _suggestion(context, suggestion),
+        if (judged > 0) ...[
+          EntryRow(
+            name: _t(context, 'rightShare'),
+            about: '${_t(context, 'judged')}: ${countOf(context, judged)}',
+            figureText: shareIn(context, learned['right_percent']),
+            beneath: switch (shareOf(learned['right_percent'])) {
+              final right? => InHue(
+                (hues) => hues.teal,
+                child: ShareDots(right.toDouble(), says: _t(context, 'rightShare')),
+              ),
+              null => null,
+            },
           ),
-          if (judged > 0) ...[
-            FactRow(_t(context, 'rightShare'), value: shareIn(context, learned['right_percent'])),
-            FactRow(_t(context, 'falseAlarms'), value: countOf(context, learned['false_alarms'])),
-            FactRow(_t(context, 'known'), value: countOf(context, learned['known'])),
-            FactRow(
-              _t(context, 'notWorthIt'),
-              value: countOf(context, learned['not_worth_it'] ?? 0),
-            ),
-          ],
-          FactRow(
-            _t(context, 'came'),
-            value: remedies.values.any((count) => (shareOf(count) ?? 0) > 0)
-                ? _t(context, 'cameOf', {
-                    for (final how in const ['reached', 'partly', 'missed', 'worse', 'unknown'])
-                      how: countOf(context, remedies[how] ?? 0),
-                  })
-                : _t(context, 'cameNone'),
+          // Only what was said of one: what nobody said of any follows from how many were judged.
+          if ([
+                for (final (word, key) in const [
+                  ('falseAlarms', 'false_alarms'),
+                  ('known', 'known'),
+                  ('notWorthIt', 'not_worth_it'),
+                ])
+                  if ((shareOf(learned[key]) ?? 0) > 0)
+                    (_t(context, word), countOf(context, learned[key])),
+              ]
+              case final said when said.isNotEmpty)
+            Pairs(said),
+        ] else
+          EntryRow(name: _t(context, 'judged'), about: _t(context, 'judgedNone')),
+        if (hasCome)
+          _came(context, remedies)
+        else
+          EntryRow(name: _t(context, 'came'), about: _t(context, 'cameNone')),
+        if (told != null)
+          EntryRow(
+            name: _t(context, 'forecasts'),
+            about: told['off_on_average'] == null
+                ? sayMany(context, 'guardian.forecastsFew', told['checked'])
+                : _t(context, 'forecastsSaid', {
+                    'percent': shareIn(context, told['off_on_average']),
+                    'checked': countOf(context, told['checked']),
+                    'within': countOf(context, told['within']),
+                  }),
+            goesOn: toForecasts != null,
+            onTap: toForecasts,
           ),
-          if (told != null) ...[
-            FactRow(
-              _t(context, 'forecasts'),
-              value: told['off_on_average'] == null
-                  ? sayMany(context, 'guardian.forecastsFew', told['checked'])
-                  : _t(context, 'forecastsSaid', {
-                      'percent': shareIn(context, told['off_on_average']),
-                      'checked': countOf(context, told['checked']),
-                      'within': countOf(context, told['within']),
-                    }),
-            ),
-            if (desk.tap(context, '/strategy/forecasts') case final open?)
-              LinkLine(_t(context, 'forecastsTo'), open),
-          ],
-        ],
-      ),
+      ],
     );
   }
 
@@ -595,122 +868,49 @@ class _Guardian extends StatelessWidget {
     final set = _settings;
     final told = [for (final person in rowsOf(one['told_to'])) named(person['name'])];
 
-    return SectionCard(
-      title: _t(context, 'watches'),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          for (final (label, value) in [
-            ('often', oftenOf(context, set)),
-            (
-              'hears',
-              set['hears_changes'] == true
-                  ? _t(context, 'hearsYes', {'hours': countOf(context, set['rest_hours'])})
-                  : _t(context, 'hearsNo'),
-            ),
-            ('tells', gravity(context, '${set['tells_from']}')),
-            ('told', told.isEmpty ? _t(context, 'toldAll') : together(Strings.of(context), told)),
-            ('tasks', _t(context, set['opens_tasks'] == true ? 'tasksYes' : 'tasksNo')),
-            ('aDay', _budget(context, set)),
-            ('quiet', sayMany(context, 'guardian.quietDays', set['quiet_days'])),
-            ('sensitivity', say(context, 'sensitivities.${set['sensitivity']}')),
-            ('back', countOf(context, set['look_back_days'])),
-            ('ahead', countOf(context, set['horizon_days'])),
-            ('priority', say(context, 'priorities.${set['priority']}')),
-          ])
-            FactRow(_t(context, label), value: value),
-          if (costOfADay(context, one['costs']) case final cost?)
-            ProseText(cost, style: Theme.of(context).textTheme.bodySmall),
-          if (desk.mayAdminister) ...[
-            const SizedBox(height: 6),
-            ActBar(firm: false, first: watchingAct(context, one, desk: desk)),
-            const SizedBox(height: 6),
-            ProseText(_t(context, 'limitsOnTheWeb'), style: Theme.of(context).textTheme.bodySmall),
-          ],
-        ],
-      ),
-    );
-  }
-
-  String _who(BuildContext context, Json change) =>
-      say(context, change['by'] == null ? 'incident.byCenter' : 'incident.by', {
-        'name': named(change['by']),
-        'at': isolated(moment(context, change['at']) ?? notKnown(context)),
-      });
-
-  List<Widget> _history(BuildContext context) {
-    final asked = [
-      for (final change in rowsOf(one['proposals']))
-        if (change['state'] != 'suggested') change,
-    ];
-    final versions = rowsOf(one['versions']);
-    String changes(Json one) => sentencesOf(Strings.of(context), one['changes']).join('\n');
-
-    return [
-      if (asked.isNotEmpty)
-        RowsCard(
-          title: _t(context, 'asked'),
-          rows: [
-            for (final change in asked)
-              RowTile(
-                title: changes(change),
-                chips: [
-                  StateChip(
-                    sentence(context, change['state_said']) ?? '',
-                    signalOfProposal(change['state']),
+    return RowPanel(
+      children: [
+        FoldRow(
+          name: _t(context, 'watches'),
+          about: oftenOf(context, set),
+          within: (context) => Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: Space.three,
+            children: [
+              Pairs([
+                for (final (label, value) in [
+                  ('often', oftenOf(context, set)),
+                  (
+                    'hears',
+                    set['hears_changes'] == true
+                        ? _t(context, 'hearsYes', {'hours': countOf(context, set['rest_hours'])})
+                        : _t(context, 'hearsNo'),
                   ),
-                ],
-                lines: [_who(context, change)],
-                children: [
-                  if (change['because'] case final String because) QuoteText(because),
-                  if (change['state'] == 'proposed')
-                    if (desk.toDecisions(context) case final open?)
-                      LinkLine(say(context, 'work.toDecisions'), open),
-                ],
-              ),
-          ],
+                  ('tells', gravity(context, '${set['tells_from']}')),
+                  (
+                    'told',
+                    told.isEmpty ? _t(context, 'toldAll') : together(Strings.of(context), told),
+                  ),
+                  ('tasks', _t(context, set['opens_tasks'] == true ? 'tasksYes' : 'tasksNo')),
+                  ('aDay', _budget(context, set)),
+                  ('quiet', sayMany(context, 'guardian.quietDays', set['quiet_days'])),
+                  ('sensitivity', say(context, 'sensitivities.${set['sensitivity']}')),
+                  ('back', countOf(context, set['look_back_days'])),
+                  ('ahead', countOf(context, set['horizon_days'])),
+                  ('priority', say(context, 'priorities.${set['priority']}')),
+                ])
+                  (_t(context, label), value),
+              ]),
+              if (costOfADay(context, one['costs']) case final cost? when _isOn)
+                ProseText(cost, style: context.type.bodySmall),
+              if (desk.mayAdminister)
+                ProseText(_t(context, 'limitsOnTheWeb'), style: context.type.bodySmall),
+            ],
+          ),
         ),
-      RowsCard(
-        title: _t(context, 'runs'),
-        empty: _t(context, 'noRuns'),
-        most: 5,
-        rows: [for (final run in rowsOf(one['runs'])) _run(context, run)],
-      ),
-      if (versions.isNotEmpty)
-        RowsCard(
-          title: _t(context, 'versions'),
-          rows: [
-            for (final version in versions)
-              RowTile(
-                title: changes(version),
-                lines: [_who(context, version)],
-                children: [if (version['because'] case final String because) QuoteText(because)],
-              ),
-          ],
-        ),
-    ];
-  }
-
-  Widget _run(BuildContext context, Json run) {
-    final counts = mapOf(run['counts']);
-
-    return RowTile(
-      title: isolated(moment(context, run['started_at']) ?? notKnown(context)),
-      chips: [
-        StateChip(sentence(context, run['state_said']) ?? '', switch (run['state']) {
-          'held' => Signal.warning,
-          'partly' || 'running' => Signal.info,
-          _ => Signal.none,
-        }),
-      ],
-      lines: [
-        sentence(context, run['because_said']),
-        spanOf(context, run['days']),
-        // A look that was held back asked nothing, and none found is not said of it.
-        if ((shareOf(counts['withheld']) ?? 0) > 0)
-          _t(context, 'countedWithheld')
-        else if (const {'done', 'partly'}.contains(run['state']))
-          sayMany(context, 'guardian.countedOf', counts['found'] ?? 0),
+        if (_latest case final look?)
+          SourcesFold(rowsOf(look['sources']), title: _t(context, 'sources')),
+        if (desk.mayAdminister) ActBar(firm: false, first: watchingAct(context, one, desk: desk)),
       ],
     );
   }

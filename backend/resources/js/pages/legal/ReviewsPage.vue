@@ -3,7 +3,10 @@
 import { computed, ref } from 'vue';
 import { useRouter } from 'vue-router';
 import ActForm from '../../components/legal/ActForm.vue';
+import DotCount from '../../components/layout/DotCount.vue';
 import LeadArea from '../../components/layout/LeadArea.vue';
+import PageComing from '../../components/layout/PageComing.vue';
+import FigureText from '../../components/ui/FigureText.vue';
 import DataTable from '../../components/DataTable.vue';
 import LegalPage from '../../components/legal/LegalPage.vue';
 import LegalRegister from '../../components/legal/LegalRegister.vue';
@@ -18,6 +21,7 @@ import { formatDateRange, formatDateTime, formatNumber } from '../../lib/format.
 import { isolateFigures } from '../../components/figureText.js';
 import { said } from '../../lib/legalDuty.js';
 import { counted } from '../../lib/legalRisk.js';
+import { useComing } from '../../composables/useComing.js';
 import { useFollowing } from '../../composables/useBooks.js';
 import { useLegalEntity } from '../../composables/useLegalScope.js';
 import { useLegalList } from '../../composables/useLegalList.js';
@@ -43,10 +47,11 @@ const columns = computed(() => [
     ...(rows.value.some((row) => isSaid(stateOf(row))) ? [{ key: 'state', label: words('state') }] : []),
 ]);
 
-/** The latest that came to an end leads: what it concludes, and how much it found open and could not find out. Of a conclusion that is withheld neither is known here. */
+/** The latest that came to an end leads: what it concludes, and how much it found open (dots) and could not find out (rings, for nobody knows). Of a conclusion that is withheld neither is known here. */
 const latest = computed(() => (meta.value?.current_page > 1 ? null : rows.value.find(({ conclusion }) => conclusion) ?? null));
+const isComing = useComing(resource);
 const about = (key) => t(`legal.workspace.review.${key}`);
-const found = computed(() => (latest.value.conclusion.withheld ? [] : ['open', 'because'].map((key) => ({ key, label: about(key), kind: 'count', metric: counted(latest.value.conclusion[key]?.length) }))));
+const found = computed(() => (latest.value.conclusion.withheld ? [] : ['open', 'because'].map((key) => ({ key, label: about(key), count: latest.value.conclusion[key]?.length ?? 0 }))));
 
 const asking = ref(false);
 const fields = computed(() => {
@@ -67,8 +72,17 @@ const open = ({ data }) => router.push(reviewPage(data));
 <template>
   <LegalPage :title="t('legal.workspace.title')" :subtitle="t('legal.workspace.subtitle')" entity>
     <WorkspaceTabs />
-    <LeadArea v-if="latest" :label="about('label')" :period="formatDateTime(latest.asked_at, locale)" :statement="said(latest.conclusion, locale)" :finding="said(latest.conclusion.about, locale)" :facts="found" :to="reviewPage(latest)" />
-    <LegalRegister :list="list" :opening="latest ? 'line' : 'band'" :noun="words('title')" :notes="latest ? [] : [words('body')]" :none="words('none')" :nothing="words('noneBody')">
+    <LeadArea v-if="latest" :label="about('label')" :period="formatDateTime(latest.asked_at, locale)" :statement="said(latest.conclusion, locale)" :finding="said(latest.conclusion.about, locale)" :to="reviewPage(latest)">
+      <dl v-if="found.length > 0" class="found">
+        <div v-for="{ key, label, count } in found" :key="key">
+          <dt>{{ label }}</dt>
+          <dd><FigureText :metric="counted(count)" kind="count" /></dd>
+          <dd v-if="count > 0"><DotCount :count="key === 'open' ? count : 0" :of="count" hue="amber" large :most="30" /></dd>
+        </div>
+      </dl>
+    </LeadArea>
+    <PageComing v-else-if="isComing" state="loading" form="lead" words :rows="[240]" />
+    <LegalRegister :list="list" :opening="latest || isComing ? 'line' : 'band'" :noun="words('title')" :notes="latest || isComing ? [] : [words('body')]" :none="words('none')" :nothing="words('noneBody')">
       <template v-if="meta" #acts><UiButton variant="primary" @click="asking = true">{{ words('ask') }}</UiButton></template>
       <template #default>
         <DataTable :columns="columns" :rows="rows" :row-to="reviewPage">
@@ -99,5 +113,11 @@ const open = ({ data }) => router.push(reviewPage(data));
 </template>
 
 <style scoped>
+.found { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--space-5); margin: 0; }
+.found > div { display: grid; grid-template-rows: subgrid; grid-row: span 3; }
+.found dt { align-self: end; }
+.found dt { font-size: var(--type-1); color: var(--text-2); }
+.found dd { margin: var(--space-1) 0 0; }
+.found dd:first-of-type { font-size: var(--figure-middle); font-weight: var(--weight-figure); }
 .under { padding-block-end: var(--space-4); }
 </style>

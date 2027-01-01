@@ -469,19 +469,25 @@ void main() {
       /*
        * The screen opens on the item breakdown, which is what the owner's note of this round
        * asked for and what the web opens on too, so neither of the other two endpoints has
-       * been asked yet. The point of this test is unchanged: the batch list is a view that
-       * has to be chosen, and `/inventory/lots` is asked only once it is.
+       * been asked for its list yet. The point of this test is unchanged: the batch list is a
+       * view that has to be chosen. What is asked of `/inventory/lots` before is the one batch
+       * that is longest past its day, which stands over the rows of the other two views.
        */
       expect(client.calls.any((call) => call.$2.path.endsWith('/inventory/by-item')), isTrue);
-      expect(client.calls.any((call) => call.$2.path.endsWith('/inventory/lots')), isFalse);
+      Iterable<Map<String, String>> batches() => client.calls
+          .where((call) => call.$2.path.endsWith('/inventory/lots'))
+          .map((call) => call.$2.queryParameters);
+      expect(batches(), hasLength(1));
+      expect(batches().single['expired_only'], '1');
+      expect(batches().single['per_page'], '1');
 
       await _chooseBatches(tester);
 
-      final lots = client.calls.where((call) => call.$2.path.endsWith('/inventory/lots'));
+      final lots = batches().where((asked) => asked['per_page'] != '1');
       expect(lots, isNotEmpty);
       // Soonest first: the list exists to find what is about to go out of date.
-      expect(lots.first.$2.queryParameters['sort'], 'expiry');
-      expect(lots.first.$2.queryParameters['direction'], 'asc');
+      expect(lots.first['sort'], 'expiry');
+      expect(lots.first['direction'], 'asc');
     });
 
     testWidgets('a batch past its date says so in words, not only in a colour', (tester) async {

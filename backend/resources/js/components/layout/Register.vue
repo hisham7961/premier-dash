@@ -17,10 +17,11 @@
  * something about, with the press that turns the register into them. A lens is a narrowing the server itself knows; one
  * whose count nobody can state honestly carries none rather than a guess.
  *
- * A list opens in one of five ways (`opening`), by what it is asked for:
+ * A list opens in one of six ways (`opening`), by what it is asked for:
  *
  *     corner   the count, the drawing beside it, a `second` figure at the end and the exception gripping into the corner under it
  *     across   the figures in one line with the exception in the corner above, and under them one drawing over the whole width
+ *     beside   the count, the drawing next to it as high as it needs to be, and the exception next to both: for a drawing that says all there is to say
  *     blocks   no great drawing: the `second` figure is a block of its matter, beside it the count and what it is made of, then the exception
  *     band     nothing to draw: the count and what narrows the list stand on one low piece, and the rows begin under it
  *     line     no piece at all: another piece of the page leads already, so the name and the count stand in one line over the bar
@@ -64,7 +65,7 @@ const props = defineProps({
     exception: { type: Object, default: null },
     /** The matter of the leading piece: black, unless a page has one block of colour lead (customers: orchid). */
     hue: { type: String, default: 'ink' },
-    /** `corner`, `across`, `blocks`, `band` or `line`: how the head is laid out. */
+    /** `corner`, `across`, `beside`, `blocks`, `band` or `line`: how the head is laid out. */
     opening: { type: String, default: 'corner' },
     /** The matter of the second figure where it is a block of its own. */
     secondHue: { type: String, default: 'azure' },
@@ -72,6 +73,8 @@ const props = defineProps({
     coming: { type: Boolean, default: false },
     /** Whether anything of the head is still to come. In a hand, where nobody knows how high it will stand, the rows wait for it. */
     awaits: { type: Boolean, default: false },
+    /** The list could not be had: its count will not come, and no place is kept for it. */
+    lost: { type: Boolean, default: false },
     /** How high the head stands at a desk once all of it is there: so high is its place while it is coming. */
     stands: { type: Number, default: null },
     /** What the drawing in the head is of: one line above it. */
@@ -101,7 +104,8 @@ const isNone = computed(() => props.held === 0);
 /** The rows say in the whole window that there are none (`StateBlock`), and the count does not say it again. */
 const isSaid = ref(false);
 provide('register.nothing', isSaid);
-const isBare = () => isNone.value && isSaid.value;
+/** Nor does the head wait for a count that will not come: what went wrong says so under it. */
+const isBare = () => (props.lost && !counted.value) || (isSaid.value && (isNone.value || (!counted.value && !props.coming)));
 const isBlocks = computed(() => props.opening === 'blocks');
 const isBand = computed(() => props.opening === 'band');
 /* What narrows the rows is drawn anew where the head turns from one shape into the other: the field that was in use stays in use. */
@@ -115,7 +119,7 @@ const isTall = () => !isNone.value && !isBlocks.value && !isBand.value && Boolea
 const isCounted = computed(() => props.exception !== null && props.exception.held !== null && props.exception.held !== undefined);
 /** The place of the exception, kept while its count is on its way. */
 const isAwaited = computed(() => props.exception !== null && !isCounted.value && props.coming);
-const hasSecond = () => !isNone.value && Boolean(slots.second || (props.coming && !isBand.value));
+const hasSecond = () => !isNone.value && Boolean(slots.second || (props.coming && !isBand.value && props.opening !== 'beside'));
 /** The exception stands in the corner of the head, and is a press where it narrows the list. */
 const grips = () => isTall() && (isCounted.value || isAwaited.value) && (props.opening === 'across' || hasSecond());
 /** Its corner is taken out for the round button where it is tall enough to have one. */
@@ -262,6 +266,8 @@ html[data-theme='dark'] .is-wide .reg__on { background: linear-gradient(var(--fi
 :is(.reg__head--tall, .reg__head--blocks):not(.is-wide) .reg__block { flex-direction: row; align-items: center; justify-content: flex-start; gap: var(--space-5); min-block-size: 76px; padding-block: var(--space-2); }
 
 .reg__head--corner .reg__lead { grid-template: 'held drawing' auto 'second drawing' auto / minmax(180px, 220px) minmax(0, 1fr); min-block-size: 292px; }
+/* Where nothing waits in its corner it is as high as what it draws: few dots make a low head. */
+.is-wide.reg__head--corner:not(.reg__head--waits, .reg__head--kept, :has(.reg__second)) .reg__lead { min-block-size: 208px; }
 .reg__head--corner .reg__held { grid-area: held; }
 .reg__head--corner .reg__drawing { grid-area: drawing; }
 .reg__head--corner .reg__second { grid-area: second; align-self: end; }
@@ -285,6 +291,14 @@ html[data-theme='dark'] .is-wide .reg__on { background: linear-gradient(var(--fi
 .reg__head--across .reg__notes { grid-area: notes; padding-block: 0; }
 .is-wide.reg__head--across.reg__head--grips :is(.reg__held > *, .reg__notes) { max-inline-size: calc(100% - 330px); }
 .is-wide.reg__head--across.reg__head--grips .reg__wait { position: absolute; inset-block-start: 0; inset-inline-end: 0; block-size: 128px; }
+
+/* The count at the start and the drawing next to it: the head is as high as what is drawn, and the exception stands whole beside it. */
+.reg__head--beside .reg__lead { grid-template: 'held drawing' auto / minmax(132px, auto) minmax(0, 1fr); column-gap: var(--space-7); padding-block: var(--space-4); }
+.reg__head--beside .reg__held { grid-area: held; }
+.reg__head--beside .reg__drawing { grid-area: drawing; }
+.is-wide.reg__head--beside:has(> .reg__wait) .reg__lead { flex: 1 1 0; }
+.is-wide.reg__head--beside .reg__wait { inline-size: 280px; }
+.is-wide.reg__head--beside .reg__count--wait { font-size: var(--figure-great); }
 
 /* A block of its matter, the count beside it, and what wants somebody: three pieces of three widths. */
 .reg__matter { flex: 5 1 20rem; min-block-size: 168px; padding: var(--space-4) var(--space-5); }
@@ -332,6 +346,10 @@ html[data-theme='dark'] .is-wide .reg__on { background: linear-gradient(var(--fi
     .reg__head--tall .reg__acts { position: static; grid-column: 1 / -1; }
     .reg__show { grid-area: show; display: grid; place-items: center; align-self: center; inline-size: 44px; block-size: 44px; padding: 0; border: 0; border-radius: var(--corner-pill); background: var(--up); color: var(--text); }
     .reg__show[aria-expanded='true'] { background: var(--bone); color: var(--on-bone); }
+    /* Of one figure alone the word stands beside it, as on the block under it. */
+    .reg__head--tall .reg__lead:not(:has(> .reg__second)) { grid-template: 'count noun show' auto 'drawing drawing drawing' auto 'notes notes notes' auto / auto minmax(0, 1fr) auto; align-items: center; padding-block: var(--space-2); }
+    .reg__head--tall .reg__lead:not(:has(> .reg__second)) .reg__held > .reg__noun { grid-area: noun; }
+    .reg__head--tall .reg__lead:not(:has(> .reg__second)) .reg__held > .reg__count { grid-area: count; margin-block-start: 0; }
     .reg__matter { flex: 1 1 100%; min-block-size: 0; padding: var(--space-3) var(--space-4); }
     .reg__matter :deep(.hf__figure) { margin: 0; font-size: var(--type-5); }
     .reg__head--blocks .reg__lead { padding-block: var(--space-3); }

@@ -33,6 +33,7 @@ import 'package:premier_dashboard/theme/app_theme.dart';
 import 'package:premier_dashboard/ui/kit/bar.dart' show PlaceKey;
 import 'package:premier_dashboard/ui/kit/kit.dart'
     show RegisterLine, RoundAct, ScopePick, Signs, StateLine;
+import 'package:premier_dashboard/ui/screens/center/title_of_whom.dart';
 import 'package:premier_dashboard/ui/screens/legal/legal_modules.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -341,7 +342,7 @@ class LegalScreen {
 
   /// The same for a word that is not drawn by a `Text` of its own: the name or the answer of a choice.
   static String _bare(String said) =>
-      said.replaceAll(RegExp('[\u2066-\u2069]'), '').replaceAll('\u00A0', ' ');
+      said.replaceAll(RegExp('[\u200b\u2066-\u2069]'), '').replaceAll('\u00A0', ' ');
 
   Iterable<Text> get _texts => tester.widgetList<Text>(find.byType(Text));
 
@@ -367,6 +368,8 @@ class LegalScreen {
     // Its answer is not a line of the page — a test that asks what a page says while the server has
     // refused it would otherwise read the company the reader picked as a thing the page told them.
     for (final one in tester.widgetList<ScopePick>(find.byType(ScopePick))) _bare(one.label),
+    for (final one in tester.widgetList<TitleOfWhom>(find.byType(TitleOfWhom)))
+      _bare(one.whose.label),
   ];
 
   bool says(String words) => lines.any((line) => line.contains(words));
@@ -405,6 +408,8 @@ class LegalScreen {
     (widget) =>
         widget is Text && _plain(widget) == label ||
         widget is ScopePick && widget.label == label ||
+        // Whose records are read stands under the name of the page, and is pressed there.
+        widget is Tooltip && (widget.message?.startsWith('$label: ') ?? false) ||
         // The bar writes the name of the place that is read, and draws the others by their signs.
         widget is PlaceKey && widget.place.name == label ||
         // A round button is a sign, and says what it does to whoever hears the page or rests on it.
@@ -467,9 +472,11 @@ class LegalScreen {
     await settle();
   }
 
-  Future<void> tap(String label) async {
-    final found = _saying(label);
-    expect(found, findsWidgets, reason: 'nothing to press says "$label"');
+  /// The last that says it, or the [first].
+  Future<void> tap(String label, {bool first = false}) async {
+    final every = _saying(label);
+    expect(every, findsWidgets, reason: 'nothing to press says "$label"');
+    final found = first ? every.first : every;
     // What is in view is pressed where it stands: a day of a calendar would be moved out of its month.
     if (found.last.hitTestable().evaluate().isEmpty) {
       await tester.ensureVisible(found.last);

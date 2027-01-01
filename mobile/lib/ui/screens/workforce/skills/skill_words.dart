@@ -3,9 +3,9 @@
 library;
 
 import '../../../../l10n/strings.dart';
+import '../../../../models/papers.dart';
 import '../../../kit/kit.dart';
 import '../parts/states.dart';
-import '../../../../models/papers.dart';
 
 /// The shelves of the library in their order. One this app does not know comes after them.
 const skillShelves = ['finance', 'trade', 'law', 'strategy', 'connected', 'work'];

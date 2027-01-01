@@ -8,6 +8,7 @@ import '../../../../l10n/strings.dart';
 import '../../../../models/json.dart';
 import '../../../../models/papers.dart';
 import '../../../../theme/app_theme.dart';
+import '../../../kit/kit.dart' show RowSides;
 import '../../../widgets/primitives.dart';
 import '../../../widgets/states.dart';
 import '../../legal/act_sheet.dart';
@@ -16,6 +17,7 @@ import '../../legal/paper_pieces.dart' show QuoteText;
 import '../../strategy/parts/words.dart' show countOf;
 import '../ops/ops_words.dart' show clockName;
 import '../parts/asking.dart';
+import '../parts/faced_row.dart' show UsualLine, usualOf;
 import '../parts/moments.dart';
 import '../parts/states.dart';
 import '../parts/who.dart';
@@ -132,9 +134,16 @@ class RunSteps extends StatelessWidget {
       return parts.isEmpty ? null : '${t('gaveLead')}: ${formatsOf(context).list(parts)}';
     }
 
+    // What most of the steps say is said once under them.
+    final usual = usualOf<Object>([for (final step in steps) step['state']]);
+    String? ended(Json step) =>
+        step['ended_at'] == null ? null : momentOf(context, step['ended_at']);
+    final usually = usualOf([for (final step in steps) ended(step)]);
+    final hasUsual = usual != null && usual != 'waiting';
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: Space.two,
+      spacing: Space.three,
       children: [
         for (final step in steps)
           Column(
@@ -150,16 +159,17 @@ class RunSteps extends StatelessWidget {
                       : null,
                 ),
               ),
-              Align(
-                alignment: AlignmentDirectional.centerStart,
-                child: StateMark(StateOf.step, step['state'], why: step['why']),
-              ),
+              if (!hasUsual || step['state'] != usual || step['why'] != null)
+                Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: StateMark(StateOf.step, step['state'], why: step['why']),
+                ),
               if (gave(step) case final words?) QuietLine(words),
               if (step['is_closed_to_you'] == true) QuietLine(t('closed')),
               if (together(strings, [
-                    if (step['ended_at'] != null)
-                      momentOf(context, step['ended_at'])
-                    else if (step['began_at'] != null)
+                    if (ended(step) case final at?) ...[
+                      if (at != usually) at,
+                    ] else if (step['began_at'] != null)
                       t('began', {'when': momentOf(context, step['began_at'])}),
                     if ((step['tries'] as num? ?? 0) > 1)
                       strings.plural('workforce.work.step.tries', (step['tries'] as num).toInt()),
@@ -171,6 +181,8 @@ class RunSteps extends StatelessWidget {
                 QuietLine(words),
             ],
           ),
+        if (hasUsual || usually != null)
+          UsualLine([if (hasUsual) stateWord(strings, StateOf.step, usual), ?usually]),
       ],
     );
   }
@@ -204,23 +216,35 @@ class RunsBefore extends StatelessWidget {
   }
 }
 
-/// The work around one piece of it: what it is a part of, its parts, what it waits for and what waits for it.
+/// The work around one piece of it: what it is a part of, its parts, what it waits for and what waits for it. A piece
+/// that is two of these at once stands once, under what it is.
 class AroundIt extends StatelessWidget {
   const AroundIt(this.order, {super.key, required this.tap});
 
   final Json order;
   final Tap tap;
 
-  /// By how much each matters to whoever wonders why it stands where it does.
-  static List<(String, List<Json>)> groupsOf(Json order) => [
+  /// By how much each matters to whoever wonders why it stands where it does: what the pieces are to this one, and them.
+  static List<(List<String>, List<Json>)> groupsOf(Json order) {
+    final (rowOf, isTo) = (<int, Json>{}, <int, List<String>>{});
     for (final (name, rows) in [
       ('needs', rowsOf(order['needs'])),
       ('parent', [?mapOrNull(order['parent'])]),
       ('children', rowsOf(order['children'])),
       ('holds_up', rowsOf(order['holds_up'])),
-    ])
-      if (rows.isNotEmpty) (name, rows),
-  ];
+    ]) {
+      for (final row in rows) {
+        rowOf.putIfAbsent(idOf(row['id']), () => row);
+        (isTo[idOf(row['id'])] ??= []).add(name);
+      }
+    }
+    final groups = <String, (List<String>, List<Json>)>{};
+    for (final MapEntry(:key, :value) in isTo.entries) {
+      (groups[value.join('_')] ??= (value, [])).$2.add(rowOf[key]!);
+    }
+
+    return [...groups.values];
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -230,11 +254,17 @@ class AroundIt extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: Space.two,
       children: [
-        for (final (name, rows) in groupsOf(order))
+        for (final (names, rows) in groupsOf(order))
           RowsCard(
-            title: workSay(strings, 'around.$name'),
+            title: strings.or(
+              'workforce.phone.work.around.${names.join('_')}',
+              [for (final name in names) workSay(strings, 'around.$name')]
+                  .join(strings.isArabic ? '، ' : ', '),
+            ),
             most: 6,
-            rows: [for (final one in rows) OrderRow(lineOf(strings, one), tap: tap)],
+            rows: [
+              for (final one in rows) RowSides(18, child: OrderRow(lineOf(strings, one), tap: tap)),
+            ],
           ),
       ],
     );

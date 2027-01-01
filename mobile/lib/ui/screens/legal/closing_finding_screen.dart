@@ -2,6 +2,8 @@
 /// has answered for it.
 library;
 
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/formats.dart';
@@ -10,12 +12,12 @@ import '../../../l10n/strings.dart';
 import '../../../models/compliance.dart' show Signal;
 import '../../../models/json.dart';
 import '../../../models/papers.dart';
-import '../../../theme/app_theme.dart';
+import '../../kit/kit.dart';
 import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
 import 'act_sheet.dart';
-import 'audit_pieces.dart' show FactValue;
 import 'closing_acts.dart';
+import 'closing_found.dart';
 import 'compliance_pieces.dart' show StateChip;
 import 'legal_links.dart';
 import 'market_pieces.dart' show PlainPage, RecordRow;
@@ -114,25 +116,6 @@ String? findingAnswer(Strings strings, Formats formats, Json finding) {
       : strings('legal.closing.checks.before', {'what': written('${before['explanation']}')});
 }
 
-/// Which check it is, and how much it found.
-Widget _head(Strings strings, Json finding) => RecordHead(
-  title: inLanguage(strings, finding['label'], finding['label_ar']) ?? '',
-  lines: [
-    strings.plural('legal.closing.checks.found', (finding['affected'] as num?)?.toInt() ?? 0),
-    findingWorth(strings, finding),
-  ],
-);
-
-/// The records behind it, as far as they were kept.
-List<Widget> _records(Strings strings, Json finding) => [
-  if (rowsOf(finding['evidence']) case final evidence when evidence.isNotEmpty)
-    Panel(
-      title: strings('legal.closing.checks.records'),
-      note: finding['evidence_capped'] == true ? strings('legal.closing.checks.capped') : null,
-      rows: [for (final row in evidence) _Record(row)],
-    ),
-];
-
 /// What a check found in a company's own books, as the page behind it read it. Nobody answers for it
 /// here: that is done where a period is closed.
 class OwnFindingScreen extends StatelessWidget {
@@ -143,15 +126,34 @@ class OwnFindingScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
-    String? words(String key) => inLanguage(strings, finding[key], finding['${key}_ar']);
+    final toDo = inLanguage(strings, finding['remediation'], finding['remediation_ar']);
+    Widget doing(Cuts? grip) => Tile(
+      grip: grip,
+      block: (hues) => hues.sky,
+      child: Builder(
+        builder: (context) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: Space.three,
+          children: [
+            BesideGrip(grip, child: Headline(strings('legal.audit.check.toDo'))),
+            ProseText(toDo!, style: context.type.bodyLarge),
+          ],
+        ),
+      ),
+    );
 
     return PlainPage(
       title: strings('legal.closing.checks.title'),
+      hasSides: true,
       regions: (context) => [
-        _head(strings, finding),
-        ..._records(strings, finding),
-        ProseText(words('method') ?? '', style: Theme.of(context).textTheme.bodySmall),
-        if (words('remediation') case final said?) ProseText(said),
+        if (toDo == null)
+          FoundLead(finding)
+        else
+          Gripping(
+            above: (grip) => FoundLead(finding, grip: grip),
+            below: doing,
+          ),
+        FoundRecords(finding, foot: HowChecked(finding)),
       ],
     );
   }
@@ -177,9 +179,11 @@ class ClosingFindingScreen extends StatelessWidget {
 
     return PlainPage(
       title: strings('legal.closing.checks.title'),
+      hasSides: true,
       regions: (context) => [
         AsyncSection<Json>(
           load: () => desk.closing.period(period),
+          panel: true,
           rows: 4,
           builder: (context, one) {
             final findings = rowsOf(mapOf(mapOf(one['readiness'])['reconciliation'])['findings']);
@@ -189,12 +193,9 @@ class ClosingFindingScreen extends StatelessWidget {
 
             // It was put right in the books while somebody was reading about it.
             return finding == null
-                ? Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 28),
-                    child: StateBlock(
-                      state: LoadState.empty,
-                      title: strings('legal.closing.checks.clean'),
-                    ),
+                ? Tile(
+                    rank: Rank.lead,
+                    child: Blank(title: strings('legal.closing.checks.clean'), sign: Signs.check),
                   )
                 : _Finding(finding, desk: desk, one: one);
           },
@@ -214,7 +215,6 @@ class _Finding extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
-    final small = Theme.of(context).textTheme.bodySmall;
     final acts = ClosingActs(context, desk, one);
     final given = mapOrNull(finding['explanation']);
     final may = mapOf(one['may'])['work'] == true && finding['finding_digest'] != null;
@@ -231,137 +231,117 @@ class _Finding extends StatelessWidget {
     );
     String said(String key) => strings('legal.closing.checks.$key');
 
+    final answer = findingAnswer(strings, formatsOf(context), finding);
+    final toDo = inLanguage(strings, finding['remediation'], finding['remediation_ar']);
+    final isOpen = given == null;
+
+    // What was found holds the signature until it is put right in the books or answered for here.
+    Widget answering(Cuts? grip) => Tile(
+      rank: isOpen && may ? Rank.signal : Rank.usual,
+      grip: grip,
+      child: Builder(
+        builder: (context) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: Space.three,
+          children: [
+            BesideGrip(
+              grip,
+              child: Headline(isOpen ? strings('legal.audit.check.toDo') : said('explained')),
+            ),
+            if (isOpen) ...[
+              Text(said('holds'), style: FigureSize.head.words(context)),
+              if (toDo != null) ProseText(toDo, style: context.type.bodyMedium),
+              ProseText(said('explainBody'), style: context.type.bodySmall),
+            ] else
+              QuoteText('${given['explanation']}'),
+            if (answer != null) ProseText(answer, style: context.type.bodySmall),
+            if (may)
+              ActRow([
+                isOpen ? acts.explain(finding).leading : acts.explain(finding),
+                if (!isOpen) acts.withdraw(finding),
+              ], done: (_) => SectionedPage.refresh(context)),
+          ],
+        ),
+      ),
+    );
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: Space.two,
       children: [
-        _head(strings, finding),
-        Panel(
-          title: said('explanation'),
-          note: given == null ? said('explainBody') : null,
-          rows: [
-            if (given != null || finding['explained_before'] != null)
-              PanelRow(
-                children: [
-                  if (given != null) QuoteText('${given['explanation']}'),
-                  ProseText(
-                    findingAnswer(strings, formatsOf(context), finding) ?? '',
-                    style: small,
-                  ),
-                ],
-              ),
-          ],
-          foot: may
-              ? ActRow([
-                  acts.explain(finding),
-                  if (given != null) acts.withdraw(finding),
-                ], done: (_) => SectionedPage.refresh(context))
-              : null,
+        Gripping(
+          above: (grip) => FoundLead(finding, grip: grip),
+          below: answering,
         ),
-        ..._records(strings, finding),
-        ProseText(inLanguage(strings, finding['method'], finding['method_ar']) ?? '', style: small),
-        if (audit != null) LinkText(said('inTheAudit'), onTap: audit),
+        FoundRecords(
+          finding,
+          foot: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              HowChecked(finding),
+              if (audit != null) EntryRow(name: said('inTheAudit'), goesOn: true, onTap: audit),
+            ],
+          ),
+        ),
       ],
     );
   }
 }
 
-/// One record a check found: a document with its day, its amount and what was compared in it, or a
-/// setting in words.
-class _Record extends StatelessWidget {
-  const _Record(this.row);
-
-  final Json row;
-
-  @override
-  Widget build(BuildContext context) {
-    final strings = Strings.of(context);
-    final theme = Theme.of(context);
-    final name = Text(
-      isolated(inLanguage(strings, row['title'], row['title_ar']) ?? '${row['reference'] ?? ''}'),
-      style: theme.textTheme.bodyLarge,
-    );
-    final amount = row['amount'] ?? row['total'] ?? row['residual'] ?? row['difference'];
-    final about =
-        inLanguage(strings, row['detail'], row['detail_ar']) ??
-        inLanguage(strings, row['note'], row['note_ar']);
-
-    return PanelRow(
-      children: [
-        amount == null
-            ? name
-            : FigureRow(
-                start: name,
-                end: MoneyText(
-                  amount,
-                  currency: row['currency'] as String?,
-                  decimals: (row['decimals'] as num?)?.toInt(),
-                  style: theme.textTheme.bodyLarge,
-                ),
-              ),
-        if (row['date'] case final day?)
-          Text(isolated(formatsOf(context).date('$day')), style: theme.textTheme.bodySmall),
-        if (about != null) ProseText(about, style: theme.textTheme.bodySmall),
-        // A value kept for a permission of its own is not in a close, whoever reads it.
-        for (final value in rowsOf(row['values']))
-          if (value['value'] != null)
-            FigureRow(
-              start: Text(
-                inLanguage(strings, value['label'], value['label_ar']) ?? '',
-                style: theme.textTheme.bodySmall,
-              ),
-              end: FactValue(
-                value: inLanguage(strings, value['value'], value['value_ar']),
-                kind: '${value['kind']}',
-                currency: value['currency'] as String?,
-                decimals: value['decimals'],
-                style: theme.textTheme.bodyMedium,
-              ),
-            ),
-      ],
-    );
-  }
-}
-
-/// The checks that found nothing: what each read, and how.
+/// The checks that found nothing: how many records each of them read, on one scale. Pressed, a check says how it is made.
 class ClosingCleanChecksScreen extends StatelessWidget {
   const ClosingCleanChecksScreen({super.key, required this.checks});
 
   final List<Json> checks;
 
+  static int _read(Json check) => (check['examined'] as num?)?.toInt() ?? 0;
+
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
-    final theme = Theme.of(context);
+    final most = checks.map(_read).fold(0, math.max);
 
     return PlainPage(
       title: strings('legal.closing.checks.title'),
       regions: (context) => [
-        Panel(
+        Tile(
           title: strings('legal.closing.checks.clean'),
-          note: strings.plural('legal.closing.checks.counted', checks.length),
-          rows: [
-            for (final check in checks)
-              PanelRow(
+          rank: Rank.lead,
+          child: InHue(
+            (hues) => hues.teal,
+            child: Builder(
+              builder: (context) => Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: Space.three,
                 children: [
-                  Text(
-                    inLanguage(strings, check['label'], check['label_ar']) ?? '',
-                    style: theme.textTheme.titleMedium?.copyWith(fontSize: TypeStep.two),
-                  ),
-                  ProseText(
-                    strings.plural(
-                      'legal.closing.checks.examined',
-                      (check['examined'] as num?)?.toInt() ?? 0,
-                    ),
-                    style: theme.textTheme.bodySmall,
-                  ),
-                  ProseText(
-                    inLanguage(strings, check['method'], check['method_ar']) ?? '',
-                    style: theme.textTheme.bodySmall,
+                  CountInWords(strings.plural('legal.closing.checks.counted', checks.length)),
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      for (final check in checks)
+                        FoldRow(
+                          name: inLanguage(strings, check['label'], check['label_ar']) ?? '',
+                          about: strings.plural('legal.closing.checks.examined', _read(check)),
+                          beneath: most == 0
+                              ? null
+                              : ExcludeSemantics(
+                                  child: Bullet(
+                                    value: _read(check).toDouble(),
+                                    of: most.toDouble(),
+                                    high: Space.two,
+                                  ),
+                                ),
+                          within: (context) => ProseText(
+                            inLanguage(strings, check['method'], check['method_ar']) ?? '',
+                            style: context.type.bodyMedium,
+                          ),
+                        ),
+                    ],
                   ),
                 ],
               ),
-          ],
+            ),
+          ),
         ),
       ],
     );

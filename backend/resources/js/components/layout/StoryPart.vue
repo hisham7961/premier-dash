@@ -43,4 +43,13 @@ const heading = useId();
     .part { grid-template-columns: 220px minmax(0, 1fr); }
     .part__head { position: sticky; inset-block-start: var(--frame-bar); align-self: start; }
 }
+@container story (min-width: 640px) {
+    .story--across .part { grid-template-columns: minmax(0, 1fr); align-content: start; gap: var(--space-2); padding: var(--space-6) 0 0; padding-inline-end: var(--space-5); }
+    .story--across .part:last-child { padding-inline-end: 0; }
+    .story--across .part::before { inset-block: 6px auto; inset-inline: 5px -5px; inline-size: auto; block-size: 4px; }
+    .story--across .part:last-child::before { inset-inline-end: 0; }
+    .story--across .part--open::before { background: repeating-linear-gradient(90deg, var(--hatch) 0 6px, transparent 6px 12px); }
+    .story--across .part::after { inset-block-start: 0; }
+    .story--across .part__head { position: static; }
+}
 </style>

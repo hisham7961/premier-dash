@@ -34,8 +34,6 @@ class ViewPicker extends StatefulWidget {
     required this.auth,
     required this.filters,
     required this.follows,
-    this.before = const [],
-    this.notes = const [],
     this.within,
   });
 
@@ -43,12 +41,8 @@ class ViewPicker extends StatefulWidget {
   final FiltersController filters;
   final Set<ViewPart> follows;
 
-  /// What else is chosen for the page, on the same line, and what is said about it.
-  final List<ScopePick> before;
-  final List<String> notes;
-
-  /// The line the choice stands in, where it is the only one of its page. What is to be known about it goes under that line.
-  final Widget Function(Widget pick)? within;
+  /// The line the choice stands in, where that is the page's own. What is to be known about it goes under that line.
+  final Widget Function(ScopePick pick)? within;
 
   @override
   State<ViewPicker> createState() => _ViewPickerState();
@@ -260,14 +254,13 @@ class _ViewPickerState extends State<ViewPicker> with Acts {
       onClear: words.isEmpty ? null : _clear,
     );
     final notes = [
-      ...widget.notes,
       // A part of a country leaves out what is recorded for the whole of it.
       if (place != null && country?['id'] != place['id'])
         strings('legal.view.partOnly', {'country': named(nameOf(strings, country))}),
     ];
 
     return switch (widget.within) {
-      null => ScopeLine([...widget.before, pick], notes: notes),
+      null => ScopeLine([pick], notes: notes),
       final line => Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [

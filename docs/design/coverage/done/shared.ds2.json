@@ -1254,18 +1254,18 @@
   },
   "part:strategy/guard/WatchLanes": {
     "rethought": {
-      "by": "ds2",
-      "on": "2026-12-30",
-      "why": "Each guardian is a lane from its last look over now to its next; one that is behind has the hue of what is watched, and its finds end the lane as dots"
+      "by": "rs0",
+      "on": "2026-12-31",
+      "why": "What a guardian is for takes both lines beside its lane, so that the row is as high as its words and the whole field of seven is seen on one screen less."
     },
     "seen": {
-      "by": "ds2",
-      "on": "2026-12-30"
+      "by": "rs0",
+      "on": "2026-12-31"
     },
     "judged": {
-      "by": "judge-ds2",
-      "on": "2026-12-30",
-      "words": "From the last look to the next with 'now' as one line through all lanes; how late one is shows as length and in amber. 'Something changed, and it will look again soon' is a sentence of its own under its lane."
+      "by": "judge-rs0",
+      "on": "2027-01-01",
+      "words": "The post for now stands at the same place in every lane, a full dot behind it and a ring before it, and what the guardian is for is read beside it at 1440 and over it at 390."
     }
   },
   "part:strategy/plans/AnalysisFirst": {

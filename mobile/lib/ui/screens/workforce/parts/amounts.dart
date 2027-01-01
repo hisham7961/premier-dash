@@ -6,10 +6,11 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../l10n/strings.dart';
 import '../../../../models/papers.dart';
-import '../../../../theme/app_theme.dart';
+import '../../../kit/kit.dart' hide openPage;
 import '../../../widgets/primitives.dart';
-import '../../legal/compliance_pieces.dart' show FactRow;
 import '../../strategy/parts/words.dart' show countOf;
+import '../cost/cost_drawings.dart';
+import '../cost/cost_words.dart' show digitsFor, sizeOf;
 
 /// The steps done of the steps that are known. Where nobody has counted them it says that.
 class StepsDone extends StatelessWidget {
@@ -55,8 +56,8 @@ String levelTold(Strings strings, Object? level, {bool isShort = false}) =>
     ? strings('workforce.parts.level.names.$level')
     : '${strings('workforce.parts.level.names.$level')}. ${strings('workforce.parts.level.means.$level')}';
 
-/// What was used of a limit, in money or in a count: tokens, pages, minutes, attempts. No limit set is not
-/// one that is used up.
+/// A limit and what is used of it: whose it is with what is left of it, how much of how much, and the bar with today
+/// on it. What nobody has counted has no bar.
 class LimitLine extends StatelessWidget {
   const LimitLine(
     this.label, {
@@ -66,8 +67,11 @@ class LimitLine extends StatelessWidget {
     this.currency,
     this.decimals,
     this.isEstimated = false,
-    this.says,
-    this.beneath,
+    this.estimated,
+    this.state,
+    this.today,
+    this.isTodayNamed = false,
+    this.left,
   });
 
   final String label;
@@ -80,102 +84,137 @@ class LimitLine extends StatelessWidget {
   final String? currency;
   final int? decimals;
 
-  /// What was used is worked out beforehand and not settled yet.
+  /// What was used is worked out beforehand and not settled yet, all of it or as much as [estimated] says.
   final bool isEstimated;
+  final Object? estimated;
 
-  /// Words in place of the amounts, for a limit nothing is counted against: each run has the whole of it.
-  final String? says;
-  final Widget? beneath;
+  /// The word of the server: `room`, `near` or `used_up`.
+  final Object? state;
+
+  /// How much of the month is over, in hundred parts, and whether the line of today carries its word.
+  final double? today;
+  final bool isTodayNamed;
+
+  /// What is left of it, in words.
+  final String? left;
 
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
-    final colors = PremierColors.of(context);
-    final theme = Theme.of(context).textTheme;
     String t(String key) => strings('workforce.parts.limit.$key');
     final (spent, most) = (double.tryParse('$used'), double.tryParse('$limit'));
-    final isOver = spent != null && most != null && spent >= most;
-    Widget amount(Object? value, TextStyle? style) => currency == null
-        ? Text(countOf(context, value), style: style)
-        : MoneyText(value, currency: currency, decimals: decimals, style: style);
+    final isOver = state == 'used_up' || spent != null && most != null && spent >= most;
+    final quiet = context.type.bodySmall?.copyWith(color: context.shades.text2);
+    Widget amount(Object? value) => currency == null
+        ? Text(countOf(context, value), style: quiet)
+        : MoneyText(value, currency: currency, decimals: decimals, style: quiet);
+    final told = isOver ? t('over') : left;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
-      spacing: 4,
+      spacing: Space.one,
       children: [
-        FigureRow(
-          start: Text(label, style: theme.bodySmall),
-          end: isOver
-              ? Text(
-                  t('over'),
-                  style: theme.bodySmall?.copyWith(
-                    color: colors.negative,
-                    fontWeight: FontWeight.w500,
-                  ),
-                )
-              : const SizedBox.shrink(),
-        ),
-        if (says case final words?)
-          ProseText(words, style: theme.titleMedium)
-        else
-          Wrap(
-            spacing: 6,
-            crossAxisAlignment: WrapCrossAlignment.center,
+        MergeSemantics(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: Space.one,
             children: [
-              if (used == null)
-                Text(t('unknown'), style: theme.bodyMedium?.copyWith(color: colors.muted))
-              else
-                amount(used, theme.titleMedium),
-              if (limit == null)
-                Text(t('none'), style: theme.bodySmall)
-              else ...[
-                Text(t('of'), style: theme.bodySmall),
-                amount(limit, theme.bodySmall),
-              ],
-              if (used != null && isEstimated) Text(t('estimated'), style: theme.bodySmall),
+              NameAndFigure(
+                least: told == null
+                    ? 0
+                    : widthOfFigure(context, told, style: context.type.titleSmall),
+                way: Directionality.of(context),
+                children: [
+                  Text(label, style: context.type.titleSmall),
+                  if (told != null)
+                    Text(
+                      told,
+                      style: context.type.titleSmall?.copyWith(
+                        color: isOver ? context.hues.coral.ink : null,
+                      ),
+                    )
+                  else
+                    const SizedBox.shrink(),
+                ],
+              ),
+              Wrap(
+                spacing: Space.one,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  if (used == null) Text(t('unknown'), style: quiet) else amount(used),
+                  if (limit == null)
+                    Text(t('none'), style: quiet)
+                  else ...[
+                    Text(t('of'), style: quiet),
+                    amount(limit),
+                  ],
+                  if (isEstimated) EstimateMark(t('estimated')),
+                  if (state == 'near')
+                    NewsMark(strings('workforce.cost.limits.near'), news: News.watch),
+                ],
+              ),
             ],
           ),
-        if (says == null && spent != null && most != null && most > 0)
-          ExcludeSemantics(
-            child: ProgressBar(
-              percent: spent / most * 100,
-              height: 6,
-              showsTheWhole: true,
-              tone: isOver ? colors.negative : null,
-            ),
+        ),
+        if (spent != null && most != null && most > 0)
+          LimitBar(
+            used: spent,
+            limit: most,
+            estimated: isEstimated ? spent : double.tryParse('$estimated'),
+            state: isOver ? 'used_up' : state,
+            today: today,
+            isNamed: isTodayNamed,
           ),
-        ?beneath,
       ],
     );
   }
 }
 
-/// What something cost as it is known: charged, estimated and held for calls under way, each by itself and
-/// never one for another, and together as the server adds them up.
+/// What something cost as it is known: charged, estimated and held for calls under way on one band, each by itself and
+/// never one for another, and under it how much each of them is.
 class SpentParts extends StatelessWidget {
-  const SpentParts(this.spent, {super.key, this.currency = 'USD', this.decimals});
+  const SpentParts(this.spent, {super.key, this.currency = 'USD', this.decimals, this.high = 28});
 
-  /// `{charged, estimated, held, total}`, decimal texts.
+  /// `{charged, estimated, held}`, decimal texts.
   final Json spent;
   final String currency;
   final int? decimals;
+  final double high;
 
   @override
   Widget build(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
+    spacing: Space.three,
     children: [
-      for (final part in const ['charged', 'estimated', 'held', 'total'])
-        if (spent[part] case final Object amount)
-          FactRow(
-            Strings.of(context)('workforce.phone.spent.$part'),
-            child: MoneyText(
-              amount,
-              currency: currency,
-              decimals: decimals,
-              style: part == 'total' ? Theme.of(context).textTheme.titleMedium : null,
-            ),
-          ),
+      PartsBar(
+        spent,
+        most: [for (final part in costParts) sizeOf(spent[part])].fold(0, (sum, one) => sum + one),
+        high: high,
+      ),
+      PartsKey(
+        spent,
+        currency: currency,
+        digits: decimals ?? digitsFor([for (final part in costParts) spent[part]]),
+      ),
     ],
+  );
+}
+
+/// One of what is counted: a whole disc where it holds, a ring where it does not or not yet.
+class CountedDisc extends StatelessWidget {
+  const CountedDisc(this.color, {super.key, this.isWhole = true, this.size = 11});
+
+  final Color color;
+  final bool isWhole;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) => DecoratedBox(
+    decoration: ShapeDecoration(
+      color: isWhole ? color : null,
+      shape: CircleBorder(side: BorderSide(color: color, width: 2)),
+    ),
+    child: SizedBox.square(dimension: size),
   );
 }

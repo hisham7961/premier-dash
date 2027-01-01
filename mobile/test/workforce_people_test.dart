@@ -6,8 +6,10 @@ import 'package:material_ui/material_ui.dart';
 import 'package:premier_dashboard/data/workforce/staff_repository.dart';
 import 'package:premier_dashboard/data/workforce/workforce_desk.dart';
 import 'package:premier_dashboard/models/json.dart';
+import 'package:premier_dashboard/models/compliance.dart' show rowsOf;
 import 'package:premier_dashboard/state/app_state.dart';
 import 'package:premier_dashboard/ui/screens/workforce/people/employees_screen.dart';
+import 'package:premier_dashboard/ui/screens/workforce/people/org_tree.dart';
 import 'package:premier_dashboard/ui/screens/workforce/people/organisation_screen.dart';
 import 'package:premier_dashboard/ui/screens/workforce/people/people_screen.dart';
 import 'package:premier_dashboard/ui/screens/workforce/people/person_screen.dart';
@@ -34,7 +36,12 @@ const _office = '/workforce/offices/21';
 
 final _answers = <String, Object>{
   '$_office/departments': departmentsAnswer,
+  '$_office/organisation': organisationAnswer,
   '$_office/employees': employeesAnswer,
+  // Nobody has a desk yet, so that no team leads the list.
+  '$_office/now': const {
+    'data': {'figures': <Object>[]},
+  },
   '$_office/deployments/12': {'data': wholeEmployee},
   '$_office/people': peopleAnswer,
   '$_office/colleagues/7': wholePerson(),
@@ -180,6 +187,9 @@ void main() {
             '$_office/departments': {
               'data': {'may': <String>[], 'departments': <Object>[], 'could_open': <Object>[]},
             },
+            '$_office/organisation': {
+              'data': {'nodes': <Object>[], 'empty': <Object>[]},
+            },
           },
           'No department is open in this office yet.',
         ),
@@ -233,7 +243,9 @@ void main() {
       expect(employees.says('AI employee, Accountant'), isTrue);
 
       final people = await open(tester, 'people');
-      expect(people.says('Colleague, Head of accounts'), isTrue);
+      // The page is that of the colleagues; whoever hears it is told so with each of them.
+      expect(people.says('Colleagues'), isTrue);
+      expect(find.bySemanticsLabel(RegExp('Colleague, Head of accounts')), findsOneWidget);
     });
   });
 
@@ -592,6 +604,139 @@ void main() {
     });
   });
 
+  testWidgets('whoever is in the office leads the list, by what they are at', (tester) async {
+    final screen = await open(
+      tester,
+      'employees',
+      answers: {
+        '$_office/now': {
+          'data': {
+            'counts': {'employees': 2},
+            'figures': [
+              {
+                'id': 'd12',
+                'being': 'ai',
+                'name': 'Basma',
+                'name_ar': 'بسمة',
+                'state': 'waiting_answer',
+              },
+              {
+                'id': 'd13',
+                'being': 'ai',
+                'name': 'Rakan',
+                'name_ar': 'راكان',
+                'state': 'available',
+              },
+              {'id': 'u7', 'being': 'human', 'name': 'Huda', 'name_ar': 'هدى', 'state': 'unknown'},
+            ],
+          },
+        },
+      },
+    );
+    for (final said in const [
+      'In the office now',
+      '2',
+      'Waits for an answer',
+      'Basma',
+      'Available',
+      'Rakan',
+    ]) {
+      expect(screen.says(said), isTrue, reason: said);
+    }
+    expect(screen.says('Huda'), isFalse);
+  });
+
+  testWidgets(
+    'where the office did not come its place says so and asks again, and the rows stand',
+    (tester) async {
+      var asked = 0;
+      final screen = await open(
+        tester,
+        'employees',
+        answers: {
+          '$_office/now': (Asked _) async => ++asked <= 1
+              ? 500
+              : {
+                  'data': {
+                    'counts': {'employees': 1},
+                    'figures': [
+                      {'id': 'd12', 'being': 'ai', 'name': 'Basma', 'state': 'available'},
+                    ],
+                  },
+                },
+        },
+      );
+      expect(screen.says('In the office now'), isTrue);
+      expect(screen.says('Layla'), isTrue);
+      expect(screen.says('Basma'), isFalse);
+
+      await screen.tap('Try again');
+      expect(screen.says('Basma'), isTrue);
+
+      // Whoever may not see it is told nothing of it.
+      final closed = await open(tester, 'employees', answers: {'$_office/now': 403});
+      expect(closed.says('In the office now'), isFalse);
+      expect(closed.says('Layla'), isTrue);
+    },
+  );
+
+  testWidgets('where the measures did not come their place says so, and the team stands', (
+    tester,
+  ) async {
+    const office = {
+      'data': {
+        'counts': {'employees': 1},
+        'figures': [
+          {'id': 'd12', 'being': 'ai', 'name': 'Basma', 'state': 'available'},
+        ],
+      },
+    };
+    final screen = await open(
+      tester,
+      'employees',
+      pages: const {..._pages, 'workforce.performance': 'open'},
+      answers: {'$_office/now': office, '$_office/performance': 500},
+    );
+    expect(screen.says('Basma'), isTrue);
+    expect(screen.says('Quality to watch'), isTrue);
+    expect(screen.says('Try again'), isTrue);
+
+    final closed = await open(
+      tester,
+      'employees',
+      pages: const {..._pages, 'workforce.performance': 'open'},
+      answers: {'$_office/now': office, '$_office/performance': 403},
+    );
+    expect(closed.says('Basma'), isTrue);
+    expect(closed.says('Quality to watch'), isFalse);
+  });
+
+  testWidgets('the rows after the first page are reached to the last one', (tester) async {
+    final screen = await open(
+      tester,
+      'employees',
+      size: const Size(390, 700),
+      answers: {
+        '$_office/employees': (Asked one) {
+          final page = int.parse(one.query['page'] ?? '1');
+
+          return {
+            'data': [
+              for (var at = page * 10; at < page * 10 + 10; at++)
+                {...employeeRow, 'id': at, 'name': 'Employee $at', 'name_ar': 'موظف $at'},
+            ],
+            'meta': {'current_page': page, 'last_page': 3, 'total': 30, 'per_page': 10},
+          };
+        },
+      },
+    );
+    expect(screen.says('Employee 39'), isFalse);
+    for (var at = 0; at < 6; at++) {
+      await screen.readOn();
+    }
+    expect(screen.says('Employee 39'), isTrue);
+  });
+
   testWidgets('an answer of the office that was left is dropped', (tester) async {
     final late = Completer<Object>();
     final screen = await open(
@@ -599,6 +744,9 @@ void main() {
       'employees',
       answers: {
         '$_office/employees': (Asked _) => late.future,
+        '/workforce/offices/22/now': const {
+          'data': {'figures': <Object>[]},
+        },
         '/workforce/offices/22/employees': {
           ...employeesAnswer,
           'data': [
@@ -635,6 +783,63 @@ void main() {
       expect([for (final (_, one) in tree) one['id']], [3]);
     });
 
+    test('counts everybody under somebody once, and finds the way up from anyone', () {
+      final teams = Teams([
+        {'id': 'u1', 'under': null},
+        {'id': 'u2', 'under': null},
+        {'id': 'd1', 'under': 'u2'},
+        {'id': 'd2', 'under': 'd1'},
+        {'id': 'd3', 'under': 'gone'},
+        {'id': 'd4', 'under': 'd5'},
+        {'id': 'd5', 'under': 'd4'},
+      ]);
+      expect(teams.tops.map((one) => one['id']), ['u2', 'u1', 'd3']);
+      expect(teams.below('u2'), 2);
+      expect(teams.over('d2').map((one) => one['id']), ['u2', 'd1']);
+      expect(teams.below('d4'), 1);
+    });
+
+    testWidgets('goes into a team and back up, and says which place nobody has', (tester) async {
+      final screen = await open(tester, 'organisation');
+      expect(screen.says('Nobody leads Treasury'), isTrue);
+      expect(screen.says('2 under them'), isTrue);
+
+      await screen.tap('Layla');
+      expect(screen.says('1 under them'), isTrue);
+      await screen.tap('Huda');
+      expect(screen.says('2 under them'), isTrue);
+    });
+
+    testWidgets('names whoever leads a department nobody leads, and keeps the rest of it', (
+      tester,
+    ) async {
+      final wanted = {
+        'data': {
+          ...departmentsAnswer['data'] as Map<String, dynamic>,
+          'departments': [
+            {...rowsOf(mapOf(departmentsAnswer['data'])['departments']).first, 'lead': null},
+          ],
+        },
+      };
+      final screen = await open(
+        tester,
+        'department',
+        answers: {'$_office/departments': wanted, 'PUT $_office/departments/4': departmentsAnswer},
+      );
+      expect(screen.says('Nobody leads it'), isTrue);
+
+      // Those who could lead it stand over the rows of those who work in it.
+      await tester.tap(find.textContaining('Layla').first);
+      await screen.settle();
+      expect(screen.says('Who leads Finance'), isTrue);
+      await screen.tap('Fill');
+      final sent = screen.asked.singleWhere((one) => one.method == 'PUT').body as Map;
+      expect(sent['lead_deployment_id'], 12);
+      expect(sent['manager_user_id'], isNotNull);
+      expect(sent['name_en'], 'Finance');
+      expect(sent['lock_version'], 3);
+    });
+
     testWidgets('gets a department of its own under another', (tester) async {
       final screen = await open(
         tester,
@@ -642,7 +847,7 @@ void main() {
         answers: {'POST $_office/departments': departmentsAnswer},
       );
 
-      await screen.tap('Add a department of our own');
+      await screen.act('Add a department of our own');
       await screen.enter('Name of the department, in English', 'Stores');
       await screen.enter('Name of the department, in Arabic', 'المخازن');
       await screen.tap('Add a department of our own');
@@ -661,7 +866,7 @@ void main() {
         answers: {'POST $_office/departments/4/close': departmentsAnswer},
       );
 
-      await screen.tap('Close the department');
+      await screen.act('Close the department');
       expect(screen.says('Close Finance?'), isTrue);
       await screen.tap('Where they go');
       await screen.tap('Treasury');
@@ -670,6 +875,63 @@ void main() {
         'lock_version': 3,
         'to_department_id': 5,
       });
+    });
+  });
+
+  group('the colleagues', () {
+    testWidgets('stand under the word they said, and say their own among them', (tester) async {
+      final screen = await open(
+        tester,
+        'people',
+        answers: {
+          '$_office/people': {
+            'data': {
+              'may': ['take_in'],
+              'people': [
+                colleagueRow(),
+                {
+                  ...colleagueRow(),
+                  'id': 4,
+                  'standing': null,
+                  'standing_until': null,
+                  'may': <String>[],
+                },
+              ],
+            },
+          },
+          'PUT $_office/people/3/standing': {'data': colleagueRow()},
+        },
+      );
+      expect(screen.says('Has not said whether they are there'), isTrue);
+      expect(screen.says('All of them:'), isFalse);
+      expect(screen.says('Take in a colleague'), isTrue);
+
+      await screen.tap('Whether I am there');
+      await screen.tap('Busy');
+      await screen.tap('Available');
+      await screen.tap('Say it');
+      expect(screen.asked.singleWhere((one) => one.method == 'PUT').body, {
+        'standing': 'available',
+        'until': null,
+      });
+    });
+
+    testWidgets('who left stand behind one press, and are asked for only then', (tester) async {
+      final screen = await open(
+        tester,
+        'people',
+        answers: {
+          '$_office/people': (Asked one) async => {
+            'data': {
+              'may': <String>[],
+              'people': [if (one.query['former'] == null) colleagueRow()],
+            },
+          },
+        },
+      );
+      expect(screen.asked.where((one) => one.query['former'] != null), isEmpty);
+      await screen.tap('Former');
+      expect(screen.says('Nobody has left this office.'), isTrue);
     });
   });
 
@@ -797,7 +1059,10 @@ void main() {
         'done': 'The first half',
       });
       expect(screen.says('This stayed'), isTrue);
-      expect(screen.says('Work that is not open to you: It is being written.'), isTrue);
+      // Each by its name, and why right under it.
+      final stayed = screen.lines.indexOf('Work that is not open to you');
+      expect(stayed, isNonNegative);
+      expect(screen.lines[stayed + 1], 'It is being written.');
     });
 
     testWidgets('who only reaches the office can be taken in from their page', (tester) async {

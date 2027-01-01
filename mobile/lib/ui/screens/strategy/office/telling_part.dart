@@ -230,6 +230,12 @@ class _RhythmState extends State<_Rhythm> with Acts {
         say(context, 'kinds.${widget.kind}');
     final isOn = _set['is_on'] == true;
     final hue = _hueOfRhythm(widget.kind, context.hues);
+    // One that is told of is changed by its row, one that is not is turned on by it.
+    final press = busy
+        ? null
+        : isOn
+        ? () => act(() => _change(name).form!(context))
+        : () => _turn(isOn: true);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -243,16 +249,13 @@ class _RhythmState extends State<_Rhythm> with Acts {
                 label: isOn ? '${strings('app.edit')}: $name' : name,
                 value: isOn ? _when : null,
                 excludeSemantics: true,
+                onTap: press,
                 child: EntryRow(
                   name: name,
                   about: isOn ? _when : null,
                   lead: PointLight(isOn ? hue ?? context.hues.teal : null),
-                  // One that is told of is changed by its row, one that is not is turned on by it.
-                  onTap: busy
-                      ? null
-                      : isOn
-                      ? () => act(() => _change(name).form!(context))
-                      : () => _turn(isOn: true),
+                  goesOn: isOn,
+                  onTap: press,
                 ),
               ),
             ),

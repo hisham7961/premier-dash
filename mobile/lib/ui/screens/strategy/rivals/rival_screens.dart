@@ -10,10 +10,12 @@ import '../../../../models/compliance.dart' show Signal;
 import '../../../../models/json.dart';
 import '../../../../models/papers.dart';
 import '../../../../state/app_state.dart';
+import '../../../kit/kit.dart';
 import '../../../widgets/primitives.dart';
 import '../../legal/act_sheet.dart';
 import '../../legal/compliance_pieces.dart';
 import '../../legal/paper_pieces.dart' show QuoteText;
+import '../parts/asked_beside.dart';
 import '../parts/asking.dart';
 import '../parts/listing.dart';
 import '../parts/record.dart';
@@ -23,9 +25,21 @@ import '../parts/statement.dart';
 import '../strategy_page.dart';
 import 'ahead_screens.dart';
 import 'rival_words.dart';
+import 'rivals_changed.dart';
+import 'rivals_drawn.dart';
 import 'rivals_screen.dart' show kindAsked;
 
-const _tabs = ['overview', 'items', 'prices', 'offers', 'changes', 'evidence'];
+const _tabs = [
+  'overview',
+  'fit',
+  'who',
+  'pages',
+  'items',
+  'prices',
+  'offers',
+  'changes',
+  'evidence',
+];
 
 /// Every side of them but their prices, which are counted by their items.
 const _sides = ['product', 'marketing', 'customers', 'market', 'technology', 'claims'];
@@ -69,6 +83,7 @@ class _RivalScreenState extends State<RivalScreen> {
   @override
   Widget build(BuildContext context) => StrategyPage(
     page: 'strategy.rival',
+    hasSides: true,
     auth: widget.auth,
     filters: widget.filters,
     regions: (context, subject) {
@@ -76,57 +91,203 @@ class _RivalScreenState extends State<RivalScreen> {
 
       return [
         RecordSection(
+          shape: const LeadShape(),
           load: () => reader.repository.rival(widget.id),
-          builder: (context, rival) => PartsBelow([
-            _Head(rival, reader: reader),
-            CenterTabs(
-              tabs: [for (final tab in _tabs) (tab, rivalSays(context, 'one.tabs.$tab'))],
-              value: _tab,
-              onChanged: _go,
+          // What moved last and how their prices lie beside ours. The record stands without either.
+          builder: (context, rival) => Sides.led([
+            AskedBeside(
+              record: rival,
+              load: () => reader.repository.changes(const {'per_page': '3'}, 1, rival: widget.id),
+              builder: (context, moved) => AskedBeside(
+                record: rival,
+                load: () => reader.repository.beside(rivals: ['${widget.id}']),
+                builder: (context, prices) => _opening(context, reader, rival, moved, prices),
+              ),
             ),
-            // Named by the part, so that nothing chosen in one is taken for the other.
-            KeyedSubtree(
-              key: ValueKey('$_tab $_start'),
-              child: PartsBelow(_part(context, reader, rival)),
-            ),
+            _folds(context, reader, rival),
           ]),
         ),
       ];
     },
   );
 
-  List<Widget> _part(BuildContext context, RivalReader reader, Json rival) => switch (_tab) {
-    'items' || 'prices' => [
-      _Items(reader, rival: rival, shows: _tab, start: _start),
-      if (reader.mayJudge) const _EnteredOnTheWeb(),
-    ],
-    'offers' => [
-      _Items(reader, rival: rival, shows: 'offers', start: _start),
-      _Sightings(reader, rival: rival, only: 'marketing'),
-      if (reader.mayJudge) const _EnteredOnTheWeb(),
-    ],
-    'changes' => [
-      ChangeList(reader, rival: idOf(rival['id']), start: _start),
-      OutlookList(reader, rival: idOf(rival['id'])),
-    ],
-    'evidence' => [
-      _Sightings(reader, rival: rival, start: _start),
-      if (reader.mayJudge) const _EnteredOnTheWeb(),
-    ],
-    _ => _overview(context, reader, rival),
-  };
+  /// What changed at them last, and gripping into it their prices beside ours.
+  Widget _opening(
+    BuildContext context,
+    RivalReader reader,
+    Json rival,
+    Beside moved,
+    Beside prices,
+  ) {
+    final pairs = pairsOf(rowsOf(mapOf(prices.said?['data'])['rows']));
+    // Of whom nothing on offer is known there is nothing to lay beside ours, and no place to keep.
+    final waits = (shareOf(rival['items']) ?? 0) > 0 ? prices.place(context, height: 120) : null;
+    Widget lead([Cuts? grip]) => _Head(
+      rival,
+      reader: reader,
+      moved: moved,
+      grip: grip,
+      comparesBelow: pairs.isNotEmpty || waits != null,
+    );
+    Widget below([Cuts? grip]) =>
+        PricesBesideOurs(pairs, of: widget.id, reader: reader, grip: grip, instead: waits);
+    if (pairs.isEmpty && waits == null) return lead();
 
-  List<Widget> _overview(BuildContext context, RivalReader reader, Json rival) {
+    return Gripping.isFor(context)
+        ? Gripping(share: 0.4, above: lead, below: below)
+        : Sides([lead(), Aside(below())]);
+  }
+
+  /// Everything else that is known of them, each part under its name with how much lies in it.
+  Widget _folds(BuildContext context, RivalReader reader, Json rival) {
+    final strings = Strings.of(context);
+    String t(String key) => rivalSays(context, key);
+    num count(String side) =>
+        rowsOf(rival['dimensions'])
+            .where((one) => one['value'] == side)
+            .fold<num>(0, (sum, one) => sum + (shareOf(one['count']) ?? 0));
+    final seen = _sides.fold<num>(0, (sum, side) => sum + (side == 'product' ? 0 : count(side)));
+    final fit = pointsText(strings, mapOf(rival['fit'])['value']);
+    final items = shareOf(rival['items']) ?? 0;
+    final pages = rowsOf(rival['pages']);
+    final disputed = listOf(mapOf(rival['terms'])['disputed']);
+    final range = _tab == 'prices' || _tab == 'offers' ? _tab : 'items';
+    FoldRow fold(
+      String tab,
+      String name, {
+      String? about,
+      String? figure,
+      NewsMark? state,
+      required WidgetBuilder within,
+    }) {
+      final isOpen = _tab == tab || (tab == 'items' && range != 'items');
+
+      return FoldRow(
+        key: ValueKey('$tab $isOpen ${isOpen ? _start : ''}'),
+        name: name,
+        about: about,
+        state: state,
+        figureText: figure,
+        isOpen: isOpen,
+        within: within,
+      );
+    }
+
+    return PartsBelow([
+      RowPanel(
+        children: [
+          fold(
+            'items',
+            t('items.titles.items'),
+            figure: countOf(context, items),
+            within: (context) => PartsBelow([
+              CenterTabs(
+                tabs: [
+                  for (final tab in const ['items', 'prices', 'offers']) (tab, t('one.tabs.$tab')),
+                ],
+                value: range,
+                onChanged: _go,
+              ),
+              KeyedSubtree(
+                key: ValueKey('$range $_start'),
+                child: PartsBelow(_part(context, reader, rival, range)),
+              ),
+            ]),
+          ),
+          fold(
+            'changes',
+            t('one.tabs.changes'),
+            about: t('ahead.title'),
+            within: (context) => PartsBelow(_part(context, reader, rival, 'changes')),
+          ),
+          fold(
+            'evidence',
+            t('seen.title'),
+            about: t('seen.note'),
+            figure: countOf(context, seen),
+            within: (context) => PartsBelow([
+              _KnownSides(rival, onOpen: _go),
+              ..._part(context, reader, rival, 'evidence'),
+            ]),
+          ),
+        ],
+      ),
+      RowPanel(
+        children: [
+          fold(
+            'fit',
+            t('overview.fit'),
+            // That it is of before stands with the figure it is about.
+            about: fit == null
+                ? t('overview.noFit')
+                : sentenceOf(strings, mapOf(rival['fit'])['out_of_date']),
+            figure: fit,
+            within: (context) => PartsBelow(_closeness(context, rival)),
+          ),
+          fold(
+            'who',
+            t('overview.who'),
+            about: beside(strings, [
+              codedOf(strings, rival['kind']),
+              if (rival['scope'] case final String scope) isolated(scope),
+            ]),
+            // Two answers that wait to be settled are known before anything is opened.
+            state: disputed.isEmpty
+                ? null
+                : NewsMark(
+                    rivalSays(context, 'overview.twoAnswers', {
+                      'said': beside(strings, [
+                        for (final term in disputed) _answersOn(strings, rival, '$term'),
+                      ]),
+                    }),
+                    news: News.watch,
+                  ),
+            within: (context) => _Who(rival, reader: reader),
+          ),
+          fold(
+            'pages',
+            t('read.title'),
+            about: pages.isEmpty ? t('directory.noPage') : null,
+            figure: pages.isEmpty ? null : countOf(context, pages.length),
+            within: (context) => _Pages(rival, reader: reader),
+          ),
+        ],
+      ),
+    ]);
+  }
+
+  List<Widget> _part(BuildContext context, RivalReader reader, Json rival, String tab) =>
+      switch (tab) {
+        'items' || 'prices' => [
+          _Items(reader, rival: rival, shows: tab, start: _start),
+          if (reader.mayJudge) const _EnteredOnTheWeb(),
+        ],
+        'offers' => [
+          _Items(reader, rival: rival, shows: 'offers', start: _start),
+          _Sightings(reader, rival: rival, only: 'marketing'),
+          if (reader.mayJudge) const _EnteredOnTheWeb(),
+        ],
+        'changes' => [
+          ChangeList(reader, rival: idOf(rival['id']), start: _start),
+          OutlookList(reader, rival: idOf(rival['id'])),
+        ],
+        _ => [
+          _Sightings(reader, rival: rival, start: _start),
+          if (reader.mayJudge) const _EnteredOnTheWeb(),
+        ],
+      };
+
+  List<Widget> _closeness(BuildContext context, Json rival) {
     String t(String key) => rivalSays(context, 'overview.$key');
     final fit = mapOrNull(rival['fit']);
 
     return [
-      _Who(rival, reader: reader),
       if (fit == null)
         NoteBox(lines: [t('noFit')])
       else ...[
         ScoreCard(
-          title: t('fit'),
+          // The line it opened from has the same name.
+          title: '',
           score: {...fit, 'blockers': const <Object?>[]},
           partName: (key) =>
               codedOf(
@@ -136,16 +297,8 @@ class _RivalScreenState extends State<RivalScreen> {
               key,
           confidence: mapOrNull(rival['confidence']),
         ),
-        // It stands with the figure it is about, before what the figure means.
-        if (fit['out_of_date'] != null)
-          NoteBox(
-            tone: Urgency.warning,
-            lines: [?sentenceOf(Strings.of(context), fit['out_of_date'])],
-          ),
         ListNote(t('fitNote')),
       ],
-      _KnownSides(rival, onOpen: _go),
-      _Pages(rival, reader: reader),
     ];
   }
 }
@@ -160,10 +313,23 @@ class _EnteredOnTheWeb extends StatelessWidget {
 
 /// Whether they are followed, since when it has been said, and what may be decided about them.
 class _Head extends StatelessWidget {
-  const _Head(this.rival, {required this.reader});
+  const _Head(
+    this.rival, {
+    required this.reader,
+    required this.moved,
+    required this.comparesBelow,
+    this.grip,
+  });
 
   final Json rival;
   final RivalReader reader;
+
+  /// What changed at them last.
+  final Beside moved;
+
+  /// Their prices stand under this and lead to the comparison themselves.
+  final bool comparesBelow;
+  final Cuts? grip;
 
   @override
   Widget build(BuildContext context) {
@@ -204,55 +370,108 @@ class _Head extends StatelessWidget {
     final mayRead = reader.mayManage && _isFollowed(rival) && rowsOf(rival['pages']).isNotEmpty;
     final judges = reader.mayJudge && state != 'merged';
 
-    return SectionCard(
-      title: name,
-      subtitle: codedOf(strings, rival['kind']),
-      child: PartsBelow(spacing: 10, [
-        Wrap(children: [codedChip(context, rival['state'], signalOfRival)]),
-        if (rival['state_because'] case final String why) QuoteText(why),
-        if (mapOrNull(rival['our_company']) case final ours?)
-          ProseText(t('ourCompany', {'name': _nameOf(strings, ours)})),
-        if (twins.isNotEmpty) ProseText(t('twins')),
-        for (final twin in twins)
-          if (reader.tap(context, '/strategy/competitors/${twin['id']}') case final open?)
-            LinkLine(isolated('${twin['name']}'), open)
-          else
-            ProseText(isolated('${twin['name']}')),
-        ActBar(
-          first: judges && state != 'confirmed'
-              ? PageAct(t('confirm'), (_) async {
-                  await reader.repository.decide(id, 'confirm');
+    final last = rowsOf(moved.said?['data']).firstOrNull;
+    final effect = last == null
+        ? null
+        : reader.tap(context, '/strategy/changes?change=${last['id']}');
 
-                  return null;
-                })
-              : null,
-          others: [
-            if (mayRead)
-              PageAct(rivalSays(context, 'one.readNow'), (_) async {
-                final answer = await reader.repository.readNow(id);
-
-                return sentenceOf(strings, answer['said']);
-              }),
-            if (judges) ...[
-              if (_isFollowed(rival)) decide('exclude', 'excludeNote'),
-              if (state == 'suggested') decide('reject', 'rejectNote', danger: true),
-              if (twins.isNotEmpty)
-                decide(
-                  'merge',
-                  'mergeNote',
-                  danger: true,
-                  more: [
-                    FormAsk.choice('into', t('into'), [
-                      for (final twin in twins)
-                        ('${twin['id']}', isolated('${twin['name']}'), twin['domain'] as String?),
-                    ], required: true),
-                  ],
+    return Tile(
+      rank: Rank.lead,
+      grip: grip,
+      padding: Tile.room.copyWith(bottom: grip == null ? null : 62 + Space.three),
+      child: Builder(
+        builder: (context) => PartsBelow(spacing: Space.three, [
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Semantics(
+                header: true,
+                child: ProseText(
+                  name,
+                  style: last == null ? context.type.headlineSmall : context.type.titleMedium,
                 ),
+              ),
+              ProseText(
+                beside(strings, [
+                  codedOf(strings, rival['kind']),
+                  if (state != 'confirmed') codedOf(strings, rival['state']),
+                ]),
+                style: context.type.bodySmall,
+              ),
             ],
-          ],
-        ),
-        if (compare != null) LinkLine(rivalSays(context, 'one.compare'), compare),
-      ]),
+          ),
+          if (last != null) ...[
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(strings('strategy.phone.rivals.last'), style: context.type.labelLarge),
+                Text(
+                  sentenceRow(strings, sentenceOf(strings, last['said']) ?? ''),
+                  textAlign: readersEdge(context),
+                  style: context.type.headlineSmall,
+                ),
+                ProseText(seenOf(context, last), style: context.type.bodySmall),
+              ],
+            ),
+            ?PriceMoved.of(context, last),
+            if (effect != null) LinkLine(rivalSays(context, 'changes.effect'), effect),
+          ] else if (moved.said != null)
+            ProseText(rivalSays(context, 'changes.none'))
+          else if (moved.place(context, height: 96) case final waits?)
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(strings('strategy.phone.rivals.last'), style: context.type.labelLarge),
+                waits,
+              ],
+            ),
+          if (state != 'confirmed')
+            if (rival['state_because'] case final String why) QuoteText(why),
+          if (mapOrNull(rival['our_company']) case final ours?)
+            ProseText(t('ourCompany', {'name': _nameOf(strings, ours)})),
+          if (twins.isNotEmpty) ProseText(t('twins')),
+          for (final twin in twins)
+            if (reader.tap(context, '/strategy/competitors/${twin['id']}') case final open?)
+              LinkLine(isolated('${twin['name']}'), open)
+            else
+              ProseText(isolated('${twin['name']}')),
+          ActBar(
+            first: judges && state != 'confirmed'
+                ? PageAct(t('confirm'), (_) async {
+                    await reader.repository.decide(id, 'confirm');
+
+                    return null;
+                  })
+                : null,
+            others: [
+              if (mayRead)
+                PageAct(rivalSays(context, 'one.readNow'), (_) async {
+                  final answer = await reader.repository.readNow(id);
+
+                  return sentenceOf(strings, answer['said']);
+                }),
+              if (judges) ...[
+                if (_isFollowed(rival)) decide('exclude', 'excludeNote'),
+                if (state == 'suggested') decide('reject', 'rejectNote', danger: true),
+                if (twins.isNotEmpty)
+                  decide(
+                    'merge',
+                    'mergeNote',
+                    danger: true,
+                    more: [
+                      FormAsk.choice('into', t('into'), [
+                        for (final twin in twins)
+                          ('${twin['id']}', isolated('${twin['name']}'), twin['domain'] as String?),
+                      ], required: true),
+                    ],
+                  ),
+              ],
+            ],
+          ),
+          if (compare != null && !comparesBelow)
+            LinkLine(rivalSays(context, 'one.compare'), compare),
+        ]),
+      ),
     );
   }
 }
@@ -290,7 +509,8 @@ class _Who extends StatelessWidget {
     );
 
     return SectionCard(
-      title: t('who'),
+      // The line it opened from has the same name.
+      title: '',
       child: PartsBelow(spacing: 0, [
         FactRow(t('kind'), value: codedOf(strings, kind)),
         if (isSaid)
@@ -489,7 +709,8 @@ class _Pages extends StatelessWidget {
     }
 
     return RowsCard(
-      title: t('title'),
+      // The line it opened from has the same name.
+      title: '',
       note: t('note'),
       empty: t('none'),
       most: 8,
@@ -511,6 +732,7 @@ class _Pages extends StatelessWidget {
                 actAsking(
                   t('leave'),
                   title: t('leaveTitle'),
+                  about: isolated('${page['address']}'),
                   body: t('leaveNote'),
                   danger: true,
                   send: (_) async {
@@ -583,7 +805,8 @@ class _Items extends StatelessWidget {
     return PartsBelow(spacing: 8, [
       ListNote(t('notes.$shows')),
       CenterList(
-        title: t('titles.$shows'),
+        // The line it opened from has the same name.
+        title: shows == 'items' ? '' : t('titles.$shows'),
         search: t('search'),
         start: {...start, 'q': ?start['words']},
         ask: (filters, page) =>
@@ -619,50 +842,52 @@ class _Items extends StatelessWidget {
       'value': value ?? strings('strategy.parts.notKnown'),
     });
     final prices = mapOf(one['prices']);
-    final gone = dayOf(context, one['gone_since']);
+    final gone = dayInRow(context, one['gone_since']);
     final last = gone == null
-        ? line('last', dayOf(context, one['last_seen_on']))
+        ? line('last', dayInRow(context, one['last_seen_on']))
         : t('goneSince', {'day': gone});
     final ours = t(one['is_beside_ours'] == true ? 'besideOurs' : 'besideNone');
     Widget price(String key, String kind) =>
         FactRow(t('columns.$key'), child: RivalPrice(mapOrNull(prices[kind]), isPlain: true));
 
-    return RowTile(
-      title: _nameOf(strings, one),
-      lines: [
-        [
-          ?sentenceOf(strings, one['kind_label']),
-          ?sentenceOf(strings, mapOf(one['size'])['said']),
-          ?codedOf(strings, one['period']),
-        ].join('. '),
-        ...switch (shows) {
-          'items' => [
-            if (one['category'] case final String category) isolated(category),
-            ours,
-            line('first', dayOf(context, one['first_seen_on'])),
-            last,
-          ],
-          'prices' => [last],
-          _ => [
-            line('until', dayOf(context, mapOf(prices['offer'])['valid_until']) ?? t('noEnd')),
-            ours,
-          ],
-        },
-      ],
+    final asked = mapOrNull(prices[shows == 'offers' ? 'offer' : 'list']);
+
+    return EntryRow(
+      name: _nameOf(strings, one),
+      about: beside(strings, [
+        sentenceOf(strings, one['kind_label']),
+        sentenceOf(strings, mapOf(one['size'])['said']),
+        codedOf(strings, one['period']),
+        if (one['category'] case final String category) isolated(category),
+      ]),
+      figureText: moneyOf(asked?['amount']),
+      goesOn: true,
       onTap: reader.tap(
         context,
         '/strategy/competitors/${rival['id']}?tab=$shows&item=${one['id']}',
       ),
-      children: [
-        if (shows != 'items') ...[price('list', 'list'), price('offer', 'offer')],
-        if (shows == 'prices')
-          for (final kind in const ['from', 'to'])
-            if (mapOrNull(prices[kind]) case final some?)
-              FactRow(
-                rivalSays(context, 'words.price_kinds.$kind'),
-                child: RivalPrice(some, isPlain: true),
-              ),
-      ],
+      beneath: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          for (final said in [
+            if (shows != 'prices') ours,
+            if (shows == 'items') line('first', dayInRow(context, one['first_seen_on'])),
+            if (shows != 'offers')
+              last
+            else
+              line('until', dayInRow(context, mapOf(prices['offer'])['valid_until']) ?? t('noEnd')),
+          ])
+            ProseText(said, style: context.type.bodySmall),
+          if (shows != 'items') ...[price('list', 'list'), price('offer', 'offer')],
+          if (shows == 'prices')
+            for (final kind in const ['from', 'to'])
+              if (mapOrNull(prices[kind]) case final some?)
+                FactRow(
+                  rivalSays(context, 'words.price_kinds.$kind'),
+                  child: RivalPrice(some, isPlain: true),
+                ),
+        ],
+      ),
     );
   }
 }
@@ -790,6 +1015,7 @@ class RivalItemScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) => StrategyPage(
     page: 'strategy.rival',
+    hasSides: true,
     auth: auth,
     filters: filters,
     regions: (context, subject) {
@@ -806,13 +1032,26 @@ class RivalItemScreen extends StatelessWidget {
 
             return {...one, 'rival': whose};
           },
-          builder: (context, one) => PartsBelow(_parts(context, reader, one)),
+          builder: (context, one) {
+            final offers = [
+              for (final match in rowsOf(one['matches']))
+                if (mapOf(match['state'])['value'] != 'refused') '${match['offer_key']}',
+            ];
+            if (offers.isEmpty) return Sides.led(_parts(context, reader, one, null));
+
+            // How far apart they are is worked out for the offers it is laid beside.
+            return AskedBeside(
+              record: one,
+              load: () => reader.repository.beside(offers: offers, rivals: ['$rival']),
+              builder: (context, prices) => Sides.led(_parts(context, reader, one, prices)),
+            );
+          },
         ),
       ];
     },
   );
 
-  List<Widget> _parts(BuildContext context, RivalReader reader, Json one) {
+  List<Widget> _parts(BuildContext context, RivalReader reader, Json one, Beside? prices) {
     final strings = Strings.of(context);
     String t(String key, [Map<String, Object?>? args]) => rivalSays(context, 'item.$key', args);
     final whose = mapOf(one['rival']);
@@ -824,66 +1063,176 @@ class RivalItemScreen extends StatelessWidget {
     final history = historyOf(readings);
     final matches = rowsOf(one['matches']);
 
-    return [
-      SectionCard(
-        title: _nameOf(strings, one),
-        child: PartsBelow(spacing: 0, [
-          if (open != null) LinkLine(_nameOf(strings, whose), open),
-          for (final (key, value) in [
-            ('kind', sentenceOf(strings, one['kind_label'])),
-            ('brand', one['brand'] as String?),
-            ('category', one['category'] as String?),
-            ('size', sentenceOf(strings, mapOf(one['size'])['said']) ?? t('noSize')),
-            ('period', codedOf(strings, one['period'])),
-            ('gtin', mapOf(one['identifiers'])['gtin'] as String?),
-            ('features', features.isEmpty ? t('noFeatures') : beside(strings, features)),
-            ('limits', beside(strings, words(one['limits']))),
-            (
-              'seen',
-              t('fromTo', {
-                'from': dayOf(context, one['first_seen_on']),
-                'to': dayOf(context, one['last_seen_on']),
-              }),
-            ),
-          ])
-            if (value != null && value.isNotEmpty) FactRow(t(key), value: value),
+    final pairs = [
+      for (final pair in pairsOf(rowsOf(mapOf(prices?.said?['data'])['rows'])))
+        if ('${mapOf(pair.cell['item'])['id']}' == '$id') pair,
+    ];
+    final waits = [
+      for (final match in matches)
+        if (mapOf(match['state'])['value'] == 'suggested' && reader.mayJudge) match,
+    ];
+    final asked = waits.firstOrNull;
+    final settled = [
+      for (final match in matches)
+        if (match != asked) match,
+    ];
+    final now = readings.lastOrNull;
+    // An offer of the last day stands beside the list price and never under its word.
+    final onOffer = readings
+        .where((one) => one['kind'] == 'offer' && one['seen_on'] == now?['seen_on'])
+        .lastOrNull;
+
+    Widget lead([Cuts? grip]) => Tile(
+      rank: Rank.lead,
+      grip: grip,
+      padding: Tile.room.copyWith(bottom: grip == null ? null : 62 + Space.three),
+      child: Builder(
+        builder: (context) => PartsBelow(spacing: Space.three, [
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Semantics(
+                header: true,
+                child: ProseText(_nameOf(strings, one), style: context.type.titleLarge),
+              ),
+              if (open != null)
+                LinkLine(_nameOf(strings, whose), open)
+              else
+                ProseText(_nameOf(strings, whose), style: context.type.bodySmall),
+            ],
+          ),
           if (dayOf(context, one['gone_since']) case final day?) ProseText(t('gone', {'day': day})),
-          if (webAddress(one['address']) case final address?)
-            FactRow(t('address'), child: AddressLine(address)),
+          // How far it lies from ours answers first; the day and the course of the price follow.
+          for (final (at, pair) in pairs.indexed)
+            PairLane(
+              pair,
+              widest: widestOf(pairs),
+              name: strings('strategy.phone.rivals.besideOffer', {
+                'name': _nameOf(strings, pair.offer),
+              }),
+              isLed: at == 0,
+            ),
+          ?prices?.place(context, height: 56),
+          if (now == null)
+            ProseText(t('noPrices'))
+          else if (history == null || byMonth(history.readings).length < 2)
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(moneyOf(now['amount']) ?? '', style: FigureSize.high.style(context)),
+                ProseText(
+                  beside(strings, [
+                    sentenceOf(strings, now['kind_label']),
+                    if (dayOf(context, now['seen_on']) case final day?)
+                      rivalSays(context, 'price.seen', {'day': day}),
+                  ]),
+                  style: context.type.bodySmall,
+                ),
+              ],
+            ),
+          if (history != null)
+            PriceLine(
+              title: t('listPrices'),
+              readings: history.readings,
+              method: [if (history.isConverted) rivalSays(context, 'chart.converted')],
+            ),
+          if (onOffer != null)
+            NameAndFigure(
+              least: 90,
+              way: Directionality.of(context),
+              children: [
+                Text(sentenceOf(strings, onOffer['kind_label']) ?? ''),
+                Text(moneyOf(onOffer['amount']) ?? '', style: context.type.titleMedium),
+              ],
+            ),
         ]),
       ),
-      RowsCard(
-        title: t('prices'),
-        note: t('pricesNote'),
-        empty: t('noPrices'),
-        most: 8,
-        head: [
-          if (history != null)
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 0, 16, 14),
-              child: PriceLine(
-                title: t('listPrices'),
-                readings: history.readings,
-                method: [if (history.isConverted) rivalSays(context, 'chart.converted')],
+    );
+    Widget question([Cuts? grip]) => Tile(
+      rank: Rank.signal,
+      grip: grip,
+      padding: Tile.room.copyWith(top: grip == null ? null : 0),
+      child: Builder(
+        builder: (context) => PartsBelow(spacing: Space.two, [
+          BesideGrip(
+            grip,
+            child: Text(strings('strategy.phone.rivals.same'), style: context.type.titleSmall),
+          ),
+          MatchTile(asked!, reader: reader, isOpened: false, isAsked: true),
+        ]),
+      ),
+    );
+
+    return [
+      if (asked == null)
+        lead()
+      else if (Gripping.isFor(context))
+        Gripping(above: lead, below: question)
+      else
+        Sides([lead(), Aside(question())]),
+      if (settled.isNotEmpty || judges || matches.isEmpty)
+        RowsCard(
+          title: t('matches'),
+          note: t('matchesNote'),
+          empty: t('noMatches'),
+          rows: [for (final match in settled) MatchTile(match, reader: reader, isOpened: false)],
+          foot: [
+            if (judges)
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: Space.three),
+                child: ActBar(firm: false, first: _lay(context, reader)),
               ),
+          ],
+        ),
+      RowPanel(
+        children: [
+          if (readings.isNotEmpty)
+            FoldRow(
+              name: t('prices'),
+              about: t('pricesNote'),
+              figureText: countOf(context, readings.length),
+              within: (context) => PartsBelow(spacing: 0, [
+                for (final price in readings.reversed) _reading(context, reader, one, price),
+              ]),
+            ),
+          FoldRow(
+            name: strings('strategy.phone.rivals.about'),
+            about: beside(strings, [
+              sentenceOf(strings, one['kind_label']),
+              if (one['brand'] case final String brand) isolated(brand),
+              sentenceOf(strings, mapOf(one['size'])['said']),
+            ]),
+            within: (context) => PartsBelow(spacing: Space.two, [
+              Pairs([
+                for (final (key, value) in [
+                  ('kind', sentenceOf(strings, one['kind_label'])),
+                  ('brand', one['brand'] as String?),
+                  ('category', one['category'] as String?),
+                  ('size', sentenceOf(strings, mapOf(one['size'])['said']) ?? t('noSize')),
+                  ('period', codedOf(strings, one['period'])),
+                  ('gtin', mapOf(one['identifiers'])['gtin'] as String?),
+                  ('features', features.isEmpty ? t('noFeatures') : beside(strings, features)),
+                  ('limits', beside(strings, words(one['limits']))),
+                  (
+                    'seen',
+                    t('fromTo', {
+                      'from': dayOf(context, one['first_seen_on']),
+                      'to': dayOf(context, one['last_seen_on']),
+                    }),
+                  ),
+                ])
+                  if (value != null && value.isNotEmpty) (t(key), value),
+              ]),
+              if (webAddress(one['address']) case final address?) AddressLine(address),
+            ]),
+          ),
+          if (reader.mayJudge)
+            const Padding(
+              padding: EdgeInsets.symmetric(vertical: Space.three),
+              child: _EnteredOnTheWeb(),
             ),
         ],
-        rows: [for (final price in readings.reversed) _reading(context, reader, one, price)],
       ),
-      RowsCard(
-        title: t('matches'),
-        note: t('matchesNote'),
-        empty: t('noMatches'),
-        rows: [for (final match in matches) MatchTile(match, reader: reader, isOpened: false)],
-        foot: [
-          if (judges)
-            Padding(
-              padding: const EdgeInsets.all(12),
-              child: ActBar(firm: false, first: _lay(context, reader)),
-            ),
-        ],
-      ),
-      if (reader.mayJudge) const _EnteredOnTheWeb(),
     ];
   }
 
@@ -905,7 +1254,7 @@ class RivalItemScreen extends StatelessWidget {
           strings('strategy.parts.evidence.open'),
           () => showEvidence(
             context,
-            what: '$kind, $day',
+            what: beside(strings, [kind, day]),
             load: () => reader.repository.evidence(rival, 'price', price['id']),
           ),
         ),

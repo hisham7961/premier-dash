@@ -47,6 +47,21 @@ enum FigureSize {
     lead => context.type.displaySmall!,
     hero => context.type.displayLarge!,
   };
+
+  /// The same size for an answer of words: a state, a day, how far off it is. A line of Arabic keeps room for what
+  /// stands over its letters, a damma on a hamza or a tanwin on an alif, clear of the line above it; digits stand closer.
+  /// Its letters are not set closer: the signs that keep a figure in its order would take that room as well, the line
+  /// would begin past the edge of what stands over it, and with digits in it it would be measured narrower than it is
+  /// drawn, so that its last word fell onto a line of its own.
+  TextStyle words(BuildContext context) {
+    final type = style(context);
+
+    return Strings.of(context).isArabic
+        ? type.copyWith(height: leads ? _linesOfArabic : null, letterSpacing: 0)
+        : type;
+  }
+
+  static const _linesOfArabic = 1.5;
 }
 
 /// A count or a quantity in digits, with the fraction it has: two and a half kilograms are no whole
@@ -99,6 +114,8 @@ class Figure extends StatelessWidget {
           color: context.shades.text3,
           fontSize: math.min(TypeStep.two, type.fontSize ?? TypeStep.two),
           fontWeight: FontWeight.w400,
+          // Digits of a large size stand closer; these are words.
+          letterSpacing: 0,
         ),
       );
     }
@@ -184,6 +201,9 @@ class Digits extends StatefulWidget {
   State<Digits> createState() => _DigitsState();
 }
 
+/// A digit that is not nought.
+final _counts = RegExp('[1-9]');
+
 class _DigitsState extends State<Digits> with SingleTickerProviderStateMixin {
   AnimationController? _run;
   Decimal? _from;
@@ -240,8 +260,10 @@ class _DigitsState extends State<Digits> with SingleTickerProviderStateMixin {
     final size = style.fontSize ?? TypeStep.two;
     final quiet = context.shades.text3;
     final point = text.indexOf('.');
-    // Where a figure leads, what is after the point stands back.
-    final parts = size >= TypeStep.five && point > 0
+    // Where a figure leads, what is after the point stands back. Of less than one it is all there is: 0.03.
+    final isUnderOne =
+        point > 0 && !_counts.hasMatch(text.substring(0, point)) && _counts.hasMatch(text);
+    final parts = size >= TypeStep.five && point > 0 && !isUnderOne
         ? [
             TextSpan(text: text.substring(0, point)),
             TextSpan(
@@ -277,6 +299,8 @@ class _DigitsState extends State<Digits> with SingleTickerProviderStateMixin {
       semanticsLabel: passing == null ? null : '$settled$unit${code == null ? '' : ' $code'}',
       maxLines: widget.mayFold ? null : 1,
       softWrap: widget.mayFold,
+      // Folded it is as wide as its longer line, so that whoever sets it at an edge finds it there.
+      textWidthBasis: widget.mayFold ? TextWidthBasis.longestLine : null,
     );
   }
 }

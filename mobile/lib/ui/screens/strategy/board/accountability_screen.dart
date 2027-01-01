@@ -31,6 +31,7 @@ class AccountabilityScreen extends StatelessWidget {
     page: 'strategy.accountability',
     auth: auth,
     filters: filters,
+    hasSides: true,
     regions: (context, subject) {
       final desk = BoardDesk(auth: auth, filters: filters, subject: subject);
 
@@ -100,13 +101,15 @@ class AccountabilityScreen extends StatelessWidget {
         ),
       Aside(_HeldTrue(rowsOf(all['accounts']), desk: desk)),
       Aside(_marks(context, words, rowsOf(all['marks']), calibrations, desk)),
-      Aside(
-        RowPanel(
-          title: word('lessons'),
-          about: lessons.isEmpty ? words('work.noLessons') : word('lessonsNote'),
-          children: [if (lessons.isNotEmpty) LessonRows(lessons, desk: desk, leads: true)],
+      // One that waits for a word stands above: then it is not said that none is written down.
+      if (lessons.isNotEmpty || !asks.any((ask) => ask.$2))
+        Aside(
+          RowPanel(
+            title: word('lessons'),
+            about: lessons.isEmpty ? words('work.noLessons') : word('lessonsNote'),
+            children: [if (lessons.isNotEmpty) LessonRows(lessons, desk: desk, leads: true)],
+          ),
         ),
-      ),
     ]);
   }
 
@@ -351,7 +354,9 @@ class _CarriedOut extends StatelessWidget {
                           // Where all of it is nought, the count over it has said so.
                           case final none
                       when none.isNotEmpty && none.length < counts.length + ways.length)
-                    words.strings('strategy.phone.account.none', {'what': words.list(none)}),
+                    words.strings('strategy.phone.account.none', {
+                      'what': words.list([none.first, ...none.skip(1).map(amidLine)]),
+                    }),
                 ])
                 case final said when said.isNotEmpty)
               ProseText(said),
@@ -485,16 +490,18 @@ class _HeldTrue extends StatelessWidget {
                 final value? => isolated(value),
                 null => null,
               },
-              about: words.line([
-                beside(words.strings, [
-                  for (final count in counts)
-                    words('account.count', {
-                      'what': words.named(count['name']),
-                      'n': words.count(count['count']),
-                    }),
+              about: byItsNumber(
+                words.line([
+                  beside(words.strings, [
+                    for (final count in counts)
+                      words('account.count', {
+                        'what': words.named(count['name']),
+                        'n': words.count(count['count']),
+                      }),
+                  ]),
+                  words.said(one['why_none']),
                 ]),
-                words.said(one['why_none']),
-              ]),
+              ),
               beneath: counts.isEmpty
                   ? null
                   : _Lights([

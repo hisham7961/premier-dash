@@ -5,6 +5,7 @@
  */
 import { computed } from 'vue';
 import { useRoute } from 'vue-router';
+import PageComing from '../../../components/layout/PageComing.vue';
 import WhoWorksOn from '../../../components/workforce/shared/WhoWorksOn.vue';
 import ChanceBasis from '../../../components/strategy/chances/ChanceBasis.vue';
 import ChanceHistory from '../../../components/strategy/chances/ChanceHistory.vue';
@@ -45,8 +46,9 @@ const dialog = useDialog(again);
 /** The form of a name about this one, asked for by a part of the page. */
 const ask = (name, ...about) => dialog.ask(() => forms[name](one.value, ...about), name);
 
-/** In a hand what else can be done to it stands under what it says. */
+/** In a hand what else can be done to it stands behind one mark beside the way back. */
 const isNarrow = useNarrow('row');
+const mayJoin = computed(() => !one.value.is_settled || (one.value.twins ?? []).length > 0);
 const TABS = ['picture', 'basis', 'money', 'work', 'history'];
 const shown = computed(() => TABS.filter((name) => name !== 'money' || one.value?.may.see_money));
 const tab = computed(() => (shown.value.includes(route.query.tab) ? route.query.tab : 'picture'));
@@ -57,10 +59,13 @@ const about = computed(() => [formatFacts([...new Set([labelOf(one.value.type, l
 
 <template>
   <RecordState page :resource="chance" :title="word('missing')" :body="word('missingBody')">
+    <template #coming="{ state: comes, closed, again }"><PageComing :state="comes" :told="closed" form="step" :wide="8" :rows="[230, 300]" words @retry="again" /></template>
     <StrategyPage v-if="one" :title="inLocale(one, 'title', locale)" :subtitle="about">
-      <template v-if="written.may.prepare && !isNarrow" #actions>
-        <DecisionBar :acts="steps.others.value" :act="steps.act" @done="again" />
-        <UiButton v-if="!one.is_settled || (one.twins ?? []).length > 0" size="sm" variant="ghost" @click="ask('join')">{{ t('strategy.chances.form.join') }}</UiButton>
+      <template v-if="written.may.prepare" #actions>
+        <DecisionBar :acts="steps.others.value" :act="steps.act" :menu="isNarrow" @done="again">
+          <template v-if="isNarrow && mayJoin" #more="{ close }"><button type="button" @click="close(); ask('join')">{{ t('strategy.chances.form.join') }}</button></template>
+        </DecisionBar>
+        <UiButton v-if="!isNarrow && mayJoin" size="sm" variant="ghost" @click="ask('join')">{{ t('strategy.chances.form.join') }}</UiButton>
       </template>
       <WhoWorksOn kind="opportunity" :which="one.id" />
       <div class="tabs"><SegmentedTabs :options="tabs" :model-value="tab" :aria-label="word('view')" @update:model-value="$router.replace(at($event))" /></div>
@@ -69,10 +74,6 @@ const about = computed(() => [formatFacts([...new Set([labelOf(one.value.type, l
       <ChancePapers v-else-if="tab === 'money'" :one="one" />
       <ChanceWork v-else-if="tab === 'work'" :one="one" @ask="ask" />
       <ChanceHistory v-else :one="one" />
-      <div v-if="written.may.prepare && isNarrow" class="acts">
-        <DecisionBar :acts="steps.others.value" :act="steps.act" @done="again" />
-        <UiButton v-if="!one.is_settled || (one.twins ?? []).length > 0" size="sm" variant="ghost" @click="ask('join')">{{ t('strategy.chances.form.join') }}</UiButton>
-      </div>
       <LegalDialog :dialog="dialog" />
     </StrategyPage>
   </RecordState>
@@ -80,5 +81,4 @@ const about = computed(() => [formatFacts([...new Set([labelOf(one.value.type, l
 
 <style scoped>
 .tabs { max-width: 100%; overflow-x: auto; }
-.acts { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
 </style>

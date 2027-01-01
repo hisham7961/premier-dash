@@ -23,6 +23,7 @@ import ReportsOfTheGroup from '../../../components/strategy/group/ReportsOfTheGr
 import ResourceState from '../../../components/ResourceState.vue';
 import StrategyPage from '../../../components/strategy/StrategyPage.vue';
 import Tile from '../../../components/layout/Tile.vue';
+import UiButton from '../../../components/UiButton.vue';
 import UiField from '../../../components/UiField.vue';
 import UiSelect from '../../../components/UiSelect.vue';
 import { SPANS, callsBy, daysIn } from '../../../lib/strategy/group.js';
@@ -71,6 +72,8 @@ const earnsWith = (id) => formatList(models.value.filter(({ company_ids: ids }) 
 const lacks = (one) => lacksOf(one, { label: (key) => word(`figures.${key}`), t, locale: locale.value });
 /** Why a company has no figure at all stands where they would be. */
 const whyOf = (one) => (one.state !== 'told' ? sentenceOf(one.said, locale.value) : lacks(one).map(({ text }) => text).join(' ') || null);
+/** No company has figures of these days, and where they sold has none either for the same reason: what leads has said it for both. */
+const isSaidAbove = computed(() => { const why = [...new Set([...rows.value.map((one) => (booksOf(one).length > 0 ? null : whyOf(one))), ...(regions.data.value?.data ?? []).map((one) => (one.state === 'told' ? null : sentenceOf(one.said, locale.value)))])]; return rows.value.length > 1 && why.length === 1 && why[0] !== null; });
 const holds = computed(() => rows.value.some((one) => booksOf(one).length > 0));
 const told = computed(() => performance.data.value?.data.find(({ state }) => state === 'told') ?? null);
 /** What the figures are held against, and which figure of a company is missing where others are there. */
@@ -88,7 +91,7 @@ const own = computed(() => [{ key: 'from', type: 'date', label: word('from'), re
 <template>
   <StrategyPage is-part :title="t('strategy.group.pages.portfolioCompare')" :subtitle="word('subtitle')">
     <GroupHead>
-      <FilterBar>
+      <FilterBar slim class="asked">
         <UiField :label="word('days')" for-id="compare-span"><UiSelect id="compare-span" :options="spans" :model-value="span" @update:model-value="set({ span: $event === 'year' ? null : $event, from: null, to: null })" /></UiField>
         <UiField v-if="models.length > 0" :label="word('model')" for-id="compare-model"><UiSelect id="compare-model" v-model="model" :options="modelChoices" /></UiField>
       </FilterBar>
@@ -99,12 +102,12 @@ const own = computed(() => [{ key: 'from', type: 'date', label: word('from'), re
       <ResourceState :resource="performance" :rows="6">
         <template #coming="{ state, closed, again }"><PageComing :state="state" :told="closed ?? {}" form="plain" :wide="7" :rows="[460, 0]" @retry="again" /></template>
         <Gripping :form="holds ? 'step' : 'plain'" :wide="7" :rows="[460, 0]">
-          <template #lead="{ grips }"><Tile rank="lead" :title="word('did')" :period="told ? formatDateRange(told.days.from, told.days.to, locale) : null" :wide="12" :grips="grips"><CompaniesEarn :rows="rows" :called="called" :note-of="earnsWith" :why-of="whyOf" /></Tile></template>
+          <template #lead="{ grips }"><Tile rank="lead" :title="word('did')" :period="told ? formatDateRange(told.days.from, told.days.to, locale) : null" :wide="12" :grips="grips"><CompaniesEarn :rows="rows" :called="called" :note-of="earnsWith" :why-of="whyOf"><template v-if="span !== 'own'" #way><UiButton variant="primary" @click="set({ span: 'own' })">{{ word('chooseDays') }}</UiButton></template></CompaniesEarn></Tile></template>
           <template v-if="holds" #beside="{ grips }"><Tile :title="word('holds')" :wide="12" :grips="grips"><CompaniesHold :rows="rows" :called="called" /></Tile></template>
         </Gripping>
       </ResourceState>
       <GroupNotes :scope="scope" :also="notes" />
-      <CenterRegion :title="word('regions')" :subtitle="word('regionsNote')" :resource="regions"><template #default="{ answer }"><RegionsBeside :rows="answer.data" :called="called" /></template></CenterRegion>
+      <CenterRegion v-if="!isSaidAbove" :title="word('regions')" :subtitle="word('regionsNote')" :resource="regions"><template #default="{ answer }"><RegionsBeside :rows="answer.data" :called="called" /></template></CenterRegion>
     </template>
     <CenterRegion :title="word('ahead')" :subtitle="word('aheadNote')" :resource="ahead" :rows="6">
       <template v-if="!narrow" #actions><AheadFilters :figure="figure" :months="months" @choose="set" /></template>
@@ -116,6 +119,18 @@ const own = computed(() => [{ key: 'from', type: 'date', label: word('from'), re
 </template>
 
 <style scoped>
-.own { max-width: 34rem; }
+/* The two days and what shows them are one row on a desk; in a hand the days share theirs. */
+.own { max-width: 48rem; grid-template-columns: minmax(0, 1fr) auto; align-items: end; }
+.own :deep(> *) { grid-column: 1; }
+.own :deep(> .plain__foot) { grid-area: 1 / 2; }
+@media (max-width: 719px) {
+    .own { grid-template-columns: minmax(0, 1fr); }
+    .own :deep(> .plain__foot) { grid-area: auto; }
+    .own :deep(.fields) { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-2); }
+}
+/* In a hand the choice of the days and of who is shown is one button at the end of the row of the pages; opened, or with a choice in sight, it has a row of its own. */
+@media (max-width: 640px) {
+    .asked.filters--folded:not(.is-open, :has(.filters__chosen)) { z-index: 1; place-content: end; block-size: 0; margin-block-start: calc(-1 * var(--space-3)); }
+}
 .which { margin-block-end: var(--space-4); }
 </style>

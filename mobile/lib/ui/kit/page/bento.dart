@@ -93,6 +93,17 @@ class Bento extends StatelessWidget {
 class Sides extends StatelessWidget {
   const Sides(this.pieces, {super.key, this.gap = Space.two});
 
+  /// The first piece says what the page is about, and all others stand beside it.
+  Sides.led(List<Widget> pieces, {super.key, this.gap = Space.two})
+    : pieces = [...pieces.take(1), for (final one in pieces.skip(1)) Aside(one, key: _keyOf(one))];
+
+  /// A piece that has a key keeps what it holds beside the lead as well, where another comes to stand before it: a list
+  /// is not asked for a second time.
+  static Key? _keyOf(Widget piece) => switch (piece.key) {
+    final key? => ValueKey(key),
+    null => null,
+  };
+
   /// From where on there is room for two: as much as two phones take.
   static const double from = 680;
 
@@ -110,21 +121,91 @@ class Sides extends StatelessWidget {
     builder: (context, room) {
       Widget column(Iterable<Widget> own) =>
           Column(crossAxisAlignment: CrossAxisAlignment.stretch, spacing: gap, children: [...own]);
-      if (room.maxWidth < from) return column(pieces);
+      // With nothing to stand beside it, what the page is about has the whole width.
+      if (room.maxWidth < from || !pieces.any((one) => one is Aside)) return column(pieces);
 
-      return Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        spacing: gap,
-        children: [
-          Expanded(
-            flex: room.maxWidth < uneven ? 6 : 7,
-            child: column(pieces.where((one) => one is! Aside)),
-          ),
-          Expanded(flex: room.maxWidth < uneven ? 6 : 5, child: column(pieces.whereType<Aside>())),
-        ],
+      final own = [...pieces.where((one) => one is! Aside)];
+
+      return _Beside(
+        lead: room.maxWidth < uneven ? 6 / 12 : 7 / 12,
+        gap: gap,
+        nothing: gap * (own.length - 1),
+        way: Directionality.of(context),
+        children: [column(own), column(pieces.whereType<Aside>())],
       );
     },
   );
+}
+
+/// Two columns from the head of the page. Whether the first has anything to say may be known only once its answer is
+/// there: a lead that turns out to be nothing leaves no empty half behind, and what stood beside it takes its place.
+class _Beside extends MultiChildRenderObjectWidget {
+  const _Beside({
+    required this.lead,
+    required this.gap,
+    required this.nothing,
+    required this.way,
+    required super.children,
+  });
+
+  /// How much of the room the first has.
+  final double lead;
+  final double gap;
+
+  /// As high as the first is where none of its pieces draws anything.
+  final double nothing;
+  final TextDirection way;
+
+  @override
+  RenderObject createRenderObject(BuildContext context) => _RenderBeside(lead, gap, nothing, way);
+
+  @override
+  void updateRenderObject(BuildContext context, covariant _RenderBeside renderObject) =>
+      renderObject
+        ..lead = lead
+        ..gap = gap
+        ..nothing = nothing
+        ..way = way
+        ..markNeedsLayout();
+}
+
+class _RenderBeside extends RenderBox
+    with
+        ContainerRenderObjectMixin<RenderBox, _Place>,
+        RenderBoxContainerDefaultsMixin<RenderBox, _Place> {
+  _RenderBeside(this.lead, this.gap, this.nothing, this.way);
+
+  double lead;
+  double gap;
+  double nothing;
+  TextDirection way;
+
+  @override
+  void setupParentData(RenderBox child) {
+    if (child.parentData is! _Place) child.parentData = _Place();
+  }
+
+  @override
+  void performLayout() {
+    final wide = constraints.maxWidth;
+    final (first, second) = (firstChild!, lastChild!);
+    final own = (wide - gap) * lead;
+    first.layout(BoxConstraints.tightFor(width: own), parentUsesSize: true);
+    final isNothing = first.size.height <= nothing;
+    final rest = isNothing ? wide : wide - gap - own;
+    second.layout(BoxConstraints.tightFor(width: rest), parentUsesSize: true);
+    final isLtr = way == TextDirection.ltr;
+    (first.parentData! as _Place).offset = Offset(isLtr ? 0 : wide - own, 0);
+    (second.parentData! as _Place).offset = Offset(isLtr ? wide - rest : 0, 0);
+    size = constraints.constrain(Size(wide, math.max(first.size.height, second.size.height)));
+  }
+
+  @override
+  void paint(PaintingContext context, Offset offset) => defaultPaint(context, offset);
+
+  @override
+  bool hitTestChildren(BoxHitTestResult result, {required Offset position}) =>
+      defaultHitTestChildren(result, position: position);
 }
 
 /// A piece of [Sides] that stands beside the others.

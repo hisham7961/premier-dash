@@ -26,7 +26,7 @@ const notes = computed(() => [
 <template>
   <div class="seen" role="status">
     <span v-if="seen.came > 0" class="bar" aria-hidden="true"><i v-if="seen.taken > 0" class="bar__taken" :style="{ flexGrow: seen.taken }" /><i v-if="seen.refused_all > 0" class="bar__refused" :style="{ flexGrow: seen.refused_all }" /></span>
-    <p class="sum">{{ word('sum', { came: number(seen.came), taken: number(seen.taken), refused: number(seen.refused_all) }) }} <template v-if="seen.goes_on">{{ word('goesOn') }}</template></p>
+    <p class="sum">{{ tn('enterprise.builder.preview.sum', seen.came, { came: number(seen.came), taken: number(seen.taken), refused: number(seen.refused_all) }) }} <template v-if="seen.goes_on">{{ word('goesOn') }}</template></p>
     <p class="quiet">{{ word(seen.asked === 'account' ? 'askedAccount' : seen.asked ? 'askedOnce' : 'askedNobody') }}</p>
     <section v-for="row in seen.rows" :key="row.key" class="row">
       <h4><bdi>{{ row.key }}</bdi></h4>

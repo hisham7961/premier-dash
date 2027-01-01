@@ -10,12 +10,12 @@ import '../../../../core/formats.dart';
 import '../../../../core/money.dart' show Decimal;
 import '../../../../l10n/strings.dart';
 import '../../../../models/compliance.dart' show Signal;
-import '../../../../models/papers.dart' show Urgency, inLanguage;
+import '../../../../models/papers.dart' show inLanguage;
 import '../../../../models/cross_border.dart' show percentText;
-import '../../../../theme/app_theme.dart';
-import '../../../widgets/primitives.dart';
-import '../../legal/act_sheet.dart' show NoteBox;
-import '../../legal/compliance_pieces.dart';
+import '../../../kit/kit.dart';
+import '../../../widgets/primitives.dart' show ProseText, isolated;
+import '../../legal/compliance_pieces.dart' show StateChip;
+import 'lights.dart';
 
 /// A sentence of the server in the reader's language: `{key, text, text_ar}`, one that carries it under
 /// `said`, as a gap does, or plain words somebody wrote, which stay in the language they were written in.
@@ -105,12 +105,9 @@ class SaidLines extends StatelessWidget {
       spacing: isQuiet ? 3 : 6,
       children: [
         if (title case final words?)
-          Text(
-            words,
-            style: theme.titleSmall?.copyWith(
-              color: isInTheWay ? PremierColors.of(context).negative : null,
-            ),
-          ),
+          isInTheWay
+              ? NewsMark(words, news: News.critical, size: TypeStep.one)
+              : Text(words, style: theme.titleSmall),
         for (final line in lines)
           ProseText(line, style: isQuiet ? theme.bodySmall : theme.bodyMedium),
       ],
@@ -127,6 +124,16 @@ Signal signalOfStanding(Object? standing) => switch (standing) {
   _ => Signal.none,
 };
 
+/// The same as a hue: teal from the books of the company, sky for what somebody said or what stands on a public page, amber
+/// for an estimate, coral where the sources disagree. What was only concluded, and what nobody knows, is an outline.
+HueStep? hueOfGround(Object? standing, Spectrum hues) => switch (standing) {
+  'verified_internal' => hues.teal,
+  'conflicting' => hues.coral,
+  'estimated' => hues.amber,
+  'owner_stated' || 'observed_public' => hues.sky,
+  _ => null,
+};
+
 class StandingChip extends StatelessWidget {
   const StandingChip(this.standing, {super.key});
 
@@ -140,7 +147,17 @@ class StandingChip extends StatelessWidget {
   );
 }
 
-/// How much something presses, for whatever waits and whatever was found.
+/// How much something presses, as a hue. Null is a point nothing is told of here.
+HueStep? hueOfGravity(Object? severity, Spectrum hues) => switch (severity) {
+  'critical' => hues.coral,
+  'high' => hues.amber,
+  'medium' => hues.sky,
+  null => null,
+  _ => hues.teal,
+};
+
+/// How much something presses, for whatever waits and whatever was found: the light every list of the center has for it,
+/// and its word. On a block of colour the light takes the ink of the block.
 class SeverityChip extends StatelessWidget {
   const SeverityChip(this.severity, {super.key});
 
@@ -148,33 +165,81 @@ class SeverityChip extends StatelessWidget {
   final String severity;
 
   @override
-  Widget build(BuildContext context) =>
-      StateChip(Strings.of(context)('strategy.parts.severity.$severity'), switch (severity) {
-        'critical' => Signal.danger,
-        'high' => Signal.warning,
-        'medium' => Signal.info,
-        _ => Signal.none,
-      });
+  Widget build(BuildContext context) => Row(
+    mainAxisSize: MainAxisSize.min,
+    spacing: Space.two,
+    children: [
+      PointLight(hueOfGravity(severity, context.hues), size: Space.two),
+      Flexible(
+        child: Text(
+          Strings.of(context)('strategy.parts.severity.$severity'),
+          style: context.type.labelLarge,
+        ),
+      ),
+    ],
+  );
 }
 
-/// How sure a result is, and why, behind the word. `{level, because: [{text, text_ar}]}`.
-class ConfidenceNote extends StatelessWidget {
+/// How sure a result is, in steps and in its word, and why behind a press. `{level, because: [{text, text_ar}]}`.
+class ConfidenceNote extends StatefulWidget {
   const ConfidenceNote(this.confidence, {super.key});
 
   final Map<String, dynamic> confidence;
 
   @override
+  State<ConfidenceNote> createState() => _ConfidenceNoteState();
+}
+
+class _ConfidenceNoteState extends State<ConfidenceNote> {
+  bool _isOpen = false;
+
+  @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
-    final level = '${confidence['level'] ?? 'unknown'}';
+    final level = '${widget.confidence['level'] ?? 'unknown'}';
     final title = strings('strategy.parts.confidence.says', {
       'level': strings('strategy.parts.confidence.$level'),
     });
-    final because = sentencesOf(strings, confidence['because']);
+    final because = sentencesOf(strings, widget.confidence['because']);
 
-    return because.isEmpty
-        ? Text(title, style: Theme.of(context).textTheme.bodyMedium)
-        : Folded(bare: true, title: title, children: [for (final line in because) ProseText(line)]);
+    final says = Row(
+      spacing: Space.two,
+      children: [
+        SureSteps(level),
+        Flexible(child: Text(title, style: context.type.bodyMedium)),
+        if (because.isNotEmpty)
+          Icon(_isOpen ? Signs.up : Signs.down, size: 18, color: context.shades.text3),
+      ],
+    );
+    if (because.isEmpty) return says;
+
+    return Unfold(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          MergeSemantics(
+            child: Semantics(
+              button: true,
+              expanded: _isOpen,
+              child: InkWell(
+                onTap: () => setState(() => _isOpen = !_isOpen),
+                borderRadius: BorderRadius.circular(Corner.small),
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(minHeight: Space.seven),
+                  child: says,
+                ),
+              ),
+            ),
+          ),
+          if (_isOpen)
+            Padding(
+              padding: const EdgeInsets.only(bottom: Space.two),
+              child: quietly(context, because),
+            ),
+        ],
+      ),
+    );
   }
 }
 
@@ -192,29 +257,29 @@ class Freshness extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
-    final colors = PremierColors.of(context);
     final day = asOf == null
         ? strings('strategy.parts.fresh.unknown')
         : strings('strategy.parts.fresh.asOf', {
             'day': Formats(strings.locale.languageCode).date(asOf),
           });
 
-    return Text(
-      !_isOld
-          ? day
-          : strings(
-              stale == 'corrected'
-                  ? 'strategy.parts.evidence.corrected'
-                  : 'strategy.parts.fresh.old',
-              {'when': day},
-            ),
-      style: Theme.of(context).textTheme.bodySmall
-          ?.copyWith(color: _isOld ? colors.warning : colors.muted),
+    if (!_isOld) {
+      return Text(day, style: context.type.bodySmall?.copyWith(color: context.shades.text2));
+    }
+
+    return NewsMark(
+      strings(
+        stale == 'corrected' ? 'strategy.parts.evidence.corrected' : 'strategy.parts.fresh.old',
+        {'when': day},
+      ),
+      news: News.watch,
+      sign: Signs.clock,
     );
   }
 }
 
-/// How much of what counts is known, as a bar with its share in words. An unknown share is no nought.
+/// How much of what counts is known, as a bar with its share in words: whole as far as it is known and hatched beyond, for
+/// what is not known is no nought.
 class Coverage extends StatelessWidget {
   const Coverage(this.percent, {super.key, this.isPlain = false});
 
@@ -242,7 +307,22 @@ class Coverage extends StatelessWidget {
       spacing: 6,
       children: [
         says,
-        ExcludeSemantics(child: ProgressBar(percent: known.toDouble())),
+        ExcludeSemantics(
+          child: Stack(
+            children: [
+              const Positioned.fill(
+                child: Hatched(radius: BorderRadius.all(Radius.circular(Corner.pill))),
+              ),
+              FractionallySizedBox(
+                widthFactor: (known / 100).clamp(0, 1).toDouble(),
+                child: Container(
+                  height: Space.two,
+                  decoration: bead(context, InHue.of(context).hue),
+                ),
+              ),
+            ],
+          ),
+        ),
       ],
     );
   }
@@ -254,7 +334,8 @@ String nothingHere(Strings strings, {required bool isNarrowed, String? otherwise
     ? strings('strategy.parts.region.narrowed')
     : otherwise ?? strings('strategy.parts.region.empty');
 
-/// That part of a region is not open to this reader, and that part of it is old. Nothing where neither is so.
+/// That part of a region is not open to this reader, and that part of it is old, each in one line with its sign. Nothing
+/// where neither is so.
 class RegionNotes extends StatelessWidget {
   const RegionNotes({super.key, this.isWithheld = false, this.isStale = false});
 
@@ -262,13 +343,23 @@ class RegionNotes extends StatelessWidget {
   final bool isStale;
 
   @override
-  Widget build(BuildContext context) => !isWithheld && !isStale
-      ? const SizedBox.shrink()
-      : NoteBox(
-          tone: isStale ? Urgency.warning : null,
-          lines: [
-            if (isStale) Strings.of(context)('strategy.parts.fresh.region'),
-            if (isWithheld) Strings.of(context)('strategy.parts.region.withheld'),
-          ],
-        );
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    spacing: Space.one,
+    children: [
+      if (isStale)
+        NewsMark(
+          Strings.of(context)('strategy.parts.fresh.region'),
+          news: News.watch,
+          sign: Signs.clock,
+          size: TypeStep.one,
+        ),
+      if (isWithheld)
+        NewsMark(
+          Strings.of(context)('strategy.parts.region.withheld'),
+          sign: Signs.lock,
+          size: TypeStep.one,
+        ),
+    ],
+  );
 }

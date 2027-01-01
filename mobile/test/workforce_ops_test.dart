@@ -71,6 +71,7 @@ Map<String, Object> _answers() => {
         'as_of': '2026-12-22T09:00:00+00:00',
       },
     },
+  '$office/now': kept('office')['$office/now']!,
   ...kept('ops'),
 };
 
@@ -132,7 +133,7 @@ void main() {
     _answers,
     permissions: const ['workforce.view', 'workforce.schedule', 'workforce.administer'],
     latin: RegExp(
-      r'Compare the prices of three rivals|Cash of the next month|The week of sales|Call the landlord|Read the price lists|Renew the licence|A second shop|What the new rule means|Work of Omar Adel|Nura Salem, version 3|Huda Nasser|Omar Adel|Nura Salem|[A-Z][a-z]+ [A-Z][a-z]+|KWD|Not before the audit|\bHN\b',
+      r'Compare the prices of three rivals|Cash of the next month|The week of sales|Call the landlord|Read the price lists|Renew the licence|A second shop|What the new rule means|Work of Omar Adel|Nura Salem, version 3|Huda Nasser|Omar Adel|Nura Salem|[A-Z][a-z]+ [A-Z][a-z]+|KWD|Not before the audit|\bHN\b|\bSH\b',
     ),
   );
 
@@ -168,7 +169,7 @@ void main() {
 
       expect(
         screen.lines.indexWhere((line) => line == 'Needs somebody now'),
-        lessThan(screen.lines.indexWhere((line) => line == 'At work')),
+        lessThan(screen.lines.indexWhere((line) => line == 'AI employees')),
       );
       // What only the reader can answer stands before all else.
       expect(
@@ -176,7 +177,12 @@ void main() {
         lessThan(screen.lines.indexWhere((line) => line == 'Compare the prices of three rivals')),
       );
       expect(screen.says('It waits for your answer.'), isTrue);
-      expect(screen.lines.where((line) => RegExp(r'^For (\d+|an?) ').hasMatch(line)), isNotEmpty);
+      expect(
+        screen.lines.where(
+          (line) => RegExp(r'\bfor (\d+|an?) ', caseSensitive: false).hasMatch(line),
+        ),
+        isNotEmpty,
+      );
       await screen.tap('Read it and decide');
       expect(screen.asked.last.path, startsWith('$office/'));
       expect(screen.asked.any((one) => one.path.startsWith('$office/approvals/')), isTrue);
@@ -206,11 +212,11 @@ void main() {
         isNotEmpty,
       );
       // As many lines as the number said, that included which the reader may not see.
-      expect(screen.says('3 at the moment'), isTrue);
+      expect(screen.lines, contains('3'));
       expect(screen.says('Compare the prices of three rivals'), isTrue);
       expect(screen.says('Cash of the next month'), isTrue);
       expect(screen.says('Work you may not see'), isTrue);
-      expect(screen.says('These are all 3.'), isTrue);
+      expect(screen.says('Load more'), isFalse);
     });
 
     testWidgets('says what nobody counted, and never as nought', (tester) async {
@@ -246,9 +252,9 @@ void main() {
       );
 
       expect(screen.says('You may not see reviews.'), isTrue);
-      expect(screen.says('Not known'), isTrue);
+      expect(screen.says('At work: Not known'), isTrue);
       final asked = screen.asked.length;
-      await screen.tap('At work');
+      await screen.tap('AI employees');
       expect(screen.asked.length, asked, reason: 'what is not known leads to no list');
     });
 
@@ -335,7 +341,8 @@ void main() {
       await screen.tap('Load more');
       expect(screen.times('Work 2'), 1);
       expect(screen.says('Work 3'), isTrue);
-      expect(screen.says('These are all 3.'), isTrue);
+      expect(screen.lines, contains('3'));
+      expect(screen.says('Load more'), isFalse);
     });
   });
 
@@ -374,24 +381,73 @@ void main() {
       // Today is asked for by no date, for it is another one once it is over.
       expect(screen.asked.last.query, isEmpty);
     });
+
+    testWidgets('that is over says at its foot that the day after it is not kept', (tester) async {
+      const why = 'What was set for the day after is not kept.';
+      final screen = await open(
+        tester,
+        _day,
+        answers: {
+          '$office/day': (Asked one) => withData(kept('ops')['$office/day'], {
+            'day': one.query['on'] ?? '2026-12-22',
+            'is_over': one.query['on'] != null,
+            if (one.query['on'] != null) ...{
+              'tomorrow': null,
+              'why_no_tomorrow': {'key': 'not_kept', 'en': why, 'ar': why},
+            },
+          }),
+        },
+      );
+      expect(screen.lines, contains('Tomorrow'));
+
+      await screen.tap('The day before');
+      expect(screen.says('The day after it: what was set for the day after is not kept.'), isTrue);
+      expect(screen.says(why), isFalse);
+      expect(screen.lines, isNot(contains('Tomorrow')));
+      expect(screen.says('It went wrong three times.'), isTrue);
+    });
   });
 
   group('the schedules', () {
     testWidgets('are read as sentences, with the days on which nothing comes', (tester) async {
+      LastAnswers.now = () => DateTime.utc(2026, 12, 22, 9);
       final screen = await open(tester, _schedules);
       expect(
-        screen.lines.where((line) => line.contains(', Kuwait Time, Layla prepares')),
+        screen.lines.where((line) => line.contains(', Kuwait Time, Omar prepares')),
         isNotEmpty,
+        reason: 'the one that waits to be turned on',
       );
+      expect(screen.says('Every working day'), isTrue);
+      expect(screen.says('Every quarter'), isTrue);
       expect(screen.says('Quiet from 22:00 until 06:00'), isTrue);
 
       await screen.tap('The days ahead');
       expect(screen.says('Tuesday, '), isTrue);
-      expect(screen.says('Nothing comes on this day.'), isTrue);
       expect(screen.says('18:00'), isTrue);
+      await tester.tap(find.byKey(const ValueKey('day:2026-12-24')));
+      await screen.settle();
+      expect(screen.says('Thursday, '), isTrue);
+      expect(screen.says('Nothing comes on this day.'), isTrue);
       await screen.tap('Events');
       expect(screen.says('A law changed'), isTrue);
       expect(screen.says('Work you may not see'), isTrue);
+    });
+
+    testWidgets('open with the hours of the day, what was missed and what waits', (tester) async {
+      LastAnswers.now = () => DateTime.utc(2026, 12, 22, 9);
+      final screen = await open(tester, _schedules);
+      expect(screen.says('Missed their last time'), isTrue);
+      expect(screen.says('Nobody looked at that time.'), isTrue);
+      expect(screen.says('Waits to be turned on'), isTrue);
+      expect(screen.says('Due and not begun'), isFalse, reason: '18:00 is still to come');
+
+      await tester.tap(find.byKey(const ValueKey('hour:08:00')));
+      await screen.settle();
+      expect(screen.says('Every Sunday, Layla'), isTrue);
+
+      LastAnswers.now = () => DateTime.utc(2026, 12, 22, 16);
+      final later = await open(tester, _schedules);
+      expect(later.says('Due and not begun'), isTrue);
     });
 
     testWidgets('offer what would fit, and say at once what stands there', (tester) async {
@@ -402,6 +458,7 @@ void main() {
           'POST $office/schedules': const {'data': <String, Object>{}},
         },
       );
+      await screen.tap('A rhythm that would fit');
       expect(screen.says('Set already'), isTrue);
 
       await screen.tap('Use this');
@@ -473,6 +530,18 @@ void main() {
           'priority': 'normal',
         },
       ]);
+    });
+
+    testWidgets('ask for no kinds of work before it is said whose they are', (tester) async {
+      final screen = await open(tester, _adding);
+      await screen.tap('Continue');
+      await screen.tap('Continue');
+      expect(screen.says('Question 2 of 5'), isTrue, reason: 'nobody was chosen yet');
+      expect(screen.says('This is needed first.'), isTrue);
+      expect(screen.asked.where((one) => one.path == '$office/methods'), isEmpty);
+      await screen.tap('Layla');
+      expect(screen.says('This is needed first.'), isFalse);
+      expect(screen.says('What is done each time?'), isTrue);
     });
 
     testWidgets('begin a project where the Chief of Staff plans what comes again', (tester) async {

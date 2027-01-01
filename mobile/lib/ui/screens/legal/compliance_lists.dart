@@ -301,9 +301,26 @@ class _RequirementsCardState extends State<RequirementsCard> {
 /// What is asked of every company the reader may open: how each of them stands, and then what is
 /// asked, by who asks, each line naming the company it is asked of.
 class RequirementsOfEvery extends StatefulWidget {
-  const RequirementsOfEvery(this.desk, {super.key, this.workspace, this.area, required this.view});
+  const RequirementsOfEvery(
+    this.desk, {
+    super.key,
+    this.workspace,
+    this.area,
+    required this.view,
+    this.first,
+    this.isListAlone = false,
+  });
+
+  /// How many are read at first.
+  static const opensOn = 50;
 
   final ComplianceDesk desk;
+
+  /// The answer it opens with, where the page has asked for it already.
+  final Json? first;
+
+  /// The page has said over it what is asked of each company.
+  final bool isListAlone;
 
   /// All the areas of a workspace, or the one [area].
   final String? workspace;
@@ -319,7 +336,7 @@ class RequirementsOfEvery extends StatefulWidget {
 class _RequirementsOfEveryState extends State<RequirementsOfEvery> {
   final _section = GlobalKey<AsyncSectionState<Json>>();
   String _status = '';
-  int _most = 50;
+  int _most = RequirementsOfEvery.opensOn;
 
   /// Asks for others. The ones on screen stay until those arrive.
   void _ask(VoidCallback change) {
@@ -330,6 +347,7 @@ class _RequirementsOfEveryState extends State<RequirementsOfEvery> {
   @override
   Widget build(BuildContext context) => AsyncSection<Json>(
     key: _section,
+    initial: widget.first,
     load: () => widget.desk.repository.requirements(
       workspace: widget.workspace,
       area: widget.area,
@@ -349,27 +367,28 @@ class _RequirementsOfEveryState extends State<RequirementsOfEvery> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: Space.two,
         children: [
-          EachCompany(
-            meta,
-            title: strings('legal.compliance.askedOfEvery'),
-            desk: widget.desk.center,
-            without: strings('legal.compliance.requirement.nothingHere'),
-            drawn: (counts) => askedAsDots(mapOf(counts['by_status']), says: ''),
-            figures: [
-              for (final (status, tone) in const [
-                ('not_met', Urgency.danger),
-                ('blocked', Urgency.warning),
-                ('needs_review', Urgency.warning),
-                ('unknown', null),
-                ('met', null),
-              ])
-                (
-                  label: wordFor(strings, words['statuses'], status),
-                  count: (counts) => mapOf(counts['by_status'])[status],
-                  tone: tone,
-                ),
-            ],
-          ),
+          if (!widget.isListAlone)
+            EachCompany(
+              meta,
+              title: strings('legal.compliance.askedOfEvery'),
+              desk: widget.desk.center,
+              without: strings('legal.compliance.requirement.nothingHere'),
+              drawn: (counts) => askedAsDots(mapOf(counts['by_status']), says: ''),
+              figures: [
+                for (final (status, tone) in const [
+                  ('not_met', Urgency.danger),
+                  ('blocked', Urgency.warning),
+                  ('needs_review', Urgency.warning),
+                  ('unknown', null),
+                  ('met', null),
+                ])
+                  (
+                    label: wordFor(strings, words['statuses'], status),
+                    count: (counts) => mapOf(counts['by_status'])[status],
+                    tone: tone,
+                  ),
+              ],
+            ),
           RequirementsCard(
             widget.desk,
             rows,

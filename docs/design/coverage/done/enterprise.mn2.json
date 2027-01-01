@@ -1,0 +1,583 @@
+{
+  "phone:AccountScreen": {
+    "rethought": {
+      "by": "mn2",
+      "on": "2026-12-31",
+      "question": "Does what this provider sends still arrive, and if not, what do I do?",
+      "leads": "The state in large words over threads that run from the provider through the account to its company, cut where a kind of data broke off; the next step grips in on lime, or the last whole reading on teal",
+      "why": "The dropdown of five parts became the days of what is read on the page and four rows that say what they hold before each opens a page of its own; what can be done with the account stands behind the mark by its name"
+    },
+    "seen": {
+      "by": "mn2",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonepart:RightOfAccount": {
+        "words": "Until when the right holds leads over a bar of its term; limits and connector follow in one piece each",
+        "looked": "opened from its row and by its address, on an account without a stored right"
+      },
+      "phonepart:StorageOfAccount": {
+        "words": "The storage that waits is asked for on lime beside the lead, decided ones are rows with their act in sight",
+        "looked": "opened by its own test, no account of the invented world names a storage"
+      },
+      "phonepart:WordsNobodyKnows": {
+        "words": "Unchanged in what it says; it stands after what is read and only for whoever keeps the connection",
+        "looked": "opened by the test of a word nobody described"
+      }
+    },
+    "judged": {
+      "by": "judge-mn2",
+      "on": "2027-01-01",
+      "words": "Four threads run from the provider through the account into the company, so Healthy is seen and not only read; the last reading that came to its end grips in on teal. Right, version, limits and proofs are on a page behind a row that says no right is kept; readings have their own dots."
+    }
+  },
+  "phone:CatalogueScreen": {
+    "rethought": {
+      "by": "mn2",
+      "on": "2026-12-31",
+      "question": "Can the system I work with be connected, and what would it tell me?",
+      "leads": "how many can be connected of all that are known, each a socket in the row of its area, on black; what was begun and not finished grips into it on lime",
+      "why": "Seven framed lists with four lines a row became one board of sockets that is pressed to narrow the list; search and area moved from two boxes over the page into one line of the list; what most providers ask and how far they are proven is said once under it; three of an area are read and the rest unfolds."
+    },
+    "seen": {
+      "by": "mn2",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonepart:SocketMark": "a filled dot can be connected, a ring is plugged in, an outline is not there yet",
+      "phonepart:SocketRow": "an area with its sockets, pressed to make the list about it, the others step back",
+      "phonepart:SocketKey": "what each look means with its count, in the foot that the lime piece grips"
+    },
+    "judged": {
+      "by": "judge-mn2",
+      "on": "2027-01-01",
+      "words": "53 of 68 in the figure, every provider a socket in the row of its area, two begun ones in lime rings and on lime right under it; fifteen grey cards of chips before. The count of connected accounts is the server's. At 360 with large text the areas stand over their sockets, and on a tablet the list stands beside the board."
+    }
+  },
+  "phone:ConnectScreen": {
+    "rethought": {
+      "by": "mn2",
+      "on": "2026-12-31",
+      "question": "What do I do now to connect this account, and how far is it until it reads by itself?",
+      "leads": "which step of how many, over the whole way as one cable from socket to socket that answers the finger; the step in hand grips into it on lime with its one act",
+      "why": "Eight boxes of steps under each other became one drawing on black and one lime step; what the right asks stands under its act and once more in the sheet beside the key; done steps are rows with their act at the end, later ones one line that opens; a source that is nobody's is given on the step itself."
+    },
+    "seen": {
+      "by": "mn2",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonepart:WayThere": "The numbers before the titles and the words Done, Now, Waits and Later over groups became one cable: plugged, lit, with a clock, in outline; a finger reads each step, and at rest it tells where the way ends."
+    },
+    "judged": {
+      "by": "judge-mb0",
+      "on": "2026-12-31",
+      "words": "Steps two, four and six of seven on one cable, done ones teal and plugged, the one in hand on lime with its single press; the last step says what reading will do. In large letters the pieces stand under each other, on a tablet the steps already done lie beside."
+    }
+  },
+  "phone:ConnectorsScreen": {
+    "rethought": {
+      "by": "mn2",
+      "on": "2027-01-01",
+      "question": "What do the connectors we wrote ourselves bring, and does one of them wait for me?",
+      "leads": "The version that waits for this reader, on lime with the way to what it asks; under it each connector in force as a cable with a strand to every kind of data it reads",
+      "why": "Five panels of rows became one drawing: a connector is a plug, its kinds of data are the strands, in dashes where nobody has said yes. What waits stands first only for whoever decides. Being written says at its foot that it is done on the web; earlier versions are folded; before the first one the page says what it is for and leads to what is ready."
+    },
+    "seen": {
+      "by": "mn2",
+      "on": "2027-01-01"
+    },
+    "judged": {
+      "by": "judge-mn2",
+      "on": "2027-01-01",
+      "words": "The version that waits for this reader is a plug in dashes on lime with why it was written and what it would read; those in force are teal plugs with whole strands. Approvals stay one press away, earlier ones are folded. It was four cards of label and chips."
+    }
+  },
+  "phone:EventScreen": {
+    "rethought": {
+      "by": "mn2",
+      "on": "2026-12-31",
+      "question": "What is this one, how did we come to know of it, and what came of it?",
+      "leads": "The amount it is about, and under it its way drawn in time from where it happened to a thread for everybody who heard",
+      "why": "Three boxes of labels became one black piece: the amount leads, when and how it came are stops on one drawn way, and who heard grips into it in the hue of how it ended, on lime with the act in the first window where this reader has to help"
+    },
+    "seen": {
+      "by": "mn2",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonepart:EventWay": {
+        "words": "The two rows of a box named How it came became a drawing from left to right, whose threads are whole where something came of it and broken where not",
+        "looked": "mn2, on events 13, 14, 28 and 30 of company 1, two of them with answers given for a message, a failure and a stop"
+      },
+      "phonepart:HeardBy": {
+        "words": "Whoever heard is named with the state and the failures beside the name and what came of it under it; the state is said once where all agree",
+        "looked": "mn2, on event 14 of company 1 as it is and with one set aside and one under way"
+      }
+    },
+    "judged": {
+      "by": "judge-mn2",
+      "on": "2027-01-01",
+      "words": "A dispute of 59.530 KWD with its day to answer by, then its way in time: it happened, was read, was told, and forks to who heard. With two that failed the strands break in red and lime offers to play it again; with all done it is teal and quiet."
+    }
+  },
+  "phone:EventsScreen": {
+    "rethought": {
+      "by": "mn2",
+      "on": "2026-12-31",
+      "question": "What happened at the connected sources, and does any of it wait for me?",
+      "leads": "How many events there are, each a dot over its day in the hue of how grave it is, open while nothing came of it",
+      "why": "The two boxes of health, the button to what follows and the boxed list became one black drawing of the days with how all of it is worked off gripping into it; the events stand under their day, and what most of them say is said once at the foot"
+    },
+    "seen": {
+      "by": "mn2",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonepart:EventDays": {
+        "words": "A drawing of dots took the place of a list one had to count; the finger reads a day with its sources, and one press keeps the list to that day",
+        "looked": "mn2, on the events of company 1 and 5 with phone.sh draw; the link of its day pressed by key:events.day and in enterprise_hub_test"
+      },
+      "phonepart:EventRow": {
+        "words": "The box to tick became a ring in the hue of how grave the event is, the money stands at the end, and the usual gravity and outcome are left to the foot of the list",
+        "looked": "mn2, on the events of company 1, two rings filled by key:pick.32 and key:pick.28"
+      },
+      "phonepart:HubHealth": {
+        "words": "Two chips in two boxes became one piece: teal while all is worked off, lime with the way to those set aside where this reader can play them again, amber or coral for anybody else",
+        "looked": "mn2, fine with the answer of the server, set aside with an answer given by hand, behind and nothing yet in the tests"
+      }
+    },
+    "judged": {
+      "by": "judge-mn2",
+      "on": "2027-01-01",
+      "words": "Thirty-six events stacked as dots over their days, so the last day stands out at once with its thirteen; the amber ones are warnings, a ring is one nobody took up. One set aside turns the second piece to lime with the press that shows it. Two columns on a tablet since this look."
+    }
+  },
+  "phone:FileScreen": {
+    "rethought": {
+      "by": "mn2",
+      "on": "2027-01-01",
+      "question": "What is in this file, and may it go in?",
+      "leads": "The lines of the file as strokes under their count, and the decision on lime gripping into them",
+      "why": "Twelve label and value rows became one drawing of its lines by what becomes of them; confirmations, reason and both answers stand in one piece; who brought, took in and took back is a course in time"
+    },
+    "seen": {
+      "by": "mn2",
+      "on": "2027-01-01"
+    },
+    "with": {
+      "phonesheet:undoTitle": {
+        "words": "Taking back names the file, says what goes and what stays, and asks why",
+        "looked": "opened in the app on a file that went in, 390 Arabic light"
+      },
+      "phonesheet:given": {
+        "words": "What the table does not say itself, asked in a sheet from a piece of its own",
+        "looked": "read in the code; no invented file asks for it"
+      },
+      "phoneform:file_screen": {
+        "words": "Each thing to be confirmed is a row with a ring, then the reason, and only then the act can be pressed",
+        "looked": "drawn with an answer given by hand, and a test presses it through"
+      },
+      "phonesheet:letGoTitle": {
+        "words": "Leaving a file out is asked once more by its name, since the server deletes it then",
+        "looked": "opened in the app on a file that asks, 390 Arabic dark; a test sends it"
+      },
+      "phonepart:FileLines": {
+        "words": "The black piece of a file: its count, a stroke for its lines, and what becomes of each kind",
+        "looked": "seen waiting, taken in and taken back, 390, 360 in large letters and on the tablet"
+      }
+    },
+    "judged": {
+      "by": "judge-mn2",
+      "on": "2027-01-01",
+      "words": "A statement of 640 lines as strokes: new in lime outlines, there already grey, twelve left out red, and the decision under it. A table whose columns nobody explained turns coral, says it is done on a wider screen, and keeps only the act that can be taken here."
+    }
+  },
+  "phone:FilesScreen": {
+    "rethought": {
+      "by": "mn2",
+      "on": "2027-01-01",
+      "question": "Which file waits for me, and up to which day is each source brought?",
+      "leads": "The file that waits, on lime, holding on to the lanes of all sources over the same days",
+      "why": "The list of files with a source list far under it became one lane a source, drawn to today; the next file to bring comes from the source furthest behind; that a file went in is said once at the foot"
+    },
+    "seen": {
+      "by": "mn2",
+      "on": "2027-01-01"
+    },
+    "with": {
+      "phonesheet:source.open": "Opened from the foot of the lanes: name, kind, currency and zone, as before",
+      "phonesheet:bring.title": "What it is about and the file come first; what it holds and its letters wait in a fold, for they are recognised by themselves",
+      "phonepart:ReachLanes": {
+        "words": "A lane for each source, in the order they want a hand; what it is and bringing its next file open under it",
+        "looked": "opened in the app on the lane of the bank, 390 Arabic"
+      },
+      "phonepart:NextFile": {
+        "words": "Lime for a file that waits, sky while one is worked on, else the source furthest behind",
+        "looked": "seen with the invented files and with an answer in which none waits"
+      }
+    },
+    "judged": {
+      "by": "judge-mn2",
+      "on": "2027-01-01",
+      "words": "The file that waits is on lime with See what it holds, over lanes that show up to which day each of six sources was brought; the gap of the shelf count since 16 November is visible. Where nothing waits the source furthest behind takes the place and its button the lime."
+    }
+  },
+  "phone:FollowsScreen": {
+    "rethought": {
+      "by": "mn2",
+      "on": "2026-12-31",
+      "question": "What does each kind of event set off in this company, and did anybody change it?",
+      "leads": "Twenty kinds over four lines of beads, a line for each effect, so that what sets off much, little or nothing is a shape",
+      "why": "A list of twenty rows of five lines became one drawing read by the finger, whose choice it is grips into it, and the kinds that set off the same stand together under what they set off; a kind opens its form from its row, and going back to the usual stands with those that were changed"
+    },
+    "seen": {
+      "by": "mn2",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonepart:KindsSetOff": {
+        "words": "New: every kind keeps its place on all lines, the gravest first where the reader begins, and the finger names the kind and how grave it usually is",
+        "looked": "mn2, on what follows for company 1 and, with two kinds changed in the given answer, for company 5"
+      }
+    },
+    "judged": {
+      "by": "judge-mn2",
+      "on": "2027-01-01",
+      "words": "Twenty kinds as beads on four lines, sixteen for the guardians, three that the AI employees may take up; touching one names it. The kinds lie together by what they set off, so a sentence of effects is read once for three rows. The row opens the form of two picks."
+    }
+  },
+  "phone:HoldersScreen": {
+    "rethought": {
+      "by": "mn2",
+      "on": "2026-12-31",
+      "question": "Who can see or do what in the center for this company, and who holds what is sensitive?",
+      "leads": "How many hold a right beside the owners, and each of them as one line of all twenty-six rights, filled where it is theirs and amber where it is sensitive",
+      "why": "The same six names stood under each of twenty-six rights: the people lead now and open on their rights by name; in the list the usual holders are said once, a right says only by whom it differs, and its meaning opens under it. Owners grip in on their own block; the sensitive ones are one press away"
+    },
+    "seen": {
+      "by": "mn2",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonesheet:enterprise.center.holders.shownN": "The rights of one person, what may be seen and done apart, and those that are not theirs after them",
+      "phonepart:RightMark": {
+        "words": "One right as a mark: whole, amber where sensitive, a ring where it is not held",
+        "looked": "drawn in the lines of the people and in the sheet of one"
+      }
+    },
+    "judged": {
+      "by": "judge-mn2",
+      "on": "2027-01-01",
+      "words": "Eight people, each a line of all 26 rights, sensitive ones in amber: who holds nearly everything and who holds three is told before a name is read. Before it was a wall of names repeated under each right. Owners stand apart on violet."
+    }
+  },
+  "phone:HostsScreen": {
+    "rethought": {
+      "by": "mn2",
+      "on": "2026-12-31",
+      "question": "Which servers of our own may be asked, and which still wait for a second person?",
+      "leads": "How many of the named servers may be asked, over each server drawn as its way to the one gate and through it",
+      "why": "The rows of names, states and dates became ways through a gate: open goes through, waiting is held, turned away ends there. The first one this reader can decide grips in on lime with its purpose, who named it, how long it waits and the answer; the others hold the same under their row. The rule of the second person moved from the head to the place where a server is named."
+    },
+    "seen": {
+      "by": "mn2",
+      "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-mn2",
+      "on": "2027-01-01",
+      "words": "A server is a way that stops at a clock or goes through a tick; 1 of 3 may be asked. The one that waited 54 days grips in with Approve and Decline side by side and what follows from yes below. Company five, where none is approved, says 0 and keeps the same order."
+    }
+  },
+  "phone:KeepingScreen": {
+    "rethought": {
+      "by": "mn2",
+      "on": "2026-12-31",
+      "question": "How long is what came from the providers kept, which kinds end sooner, and how is one person taken out of all of it?",
+      "leads": "Without an end, or how many kinds end, over one line for each of the thirty-two kinds by what they are about: it runs to the edge, and is cut in amber where somebody chose its days; forgetting a person grips in on lime",
+      "why": "Thirty-two rows said without an end and as usual, each with a menu for one act: that is said once now, the kinds stand folded by what they are about and a group opens by itself where an end holds. A row is pressed to change its days, and what is deleted then is said beside the button; what stays in any case is at the foot"
+    },
+    "seen": {
+      "by": "mn2",
+      "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-mn2",
+      "on": "2027-01-01",
+      "words": "Without an end is the largest thing, and 32 lines by six groups show that no kind is cut. Thirty-two rows saying the same two words are now six folds with the usual said once over them. Forgetting a person, far below before, is the one act."
+    }
+  },
+  "phone:ProviderScreen": {
+    "rethought": {
+      "by": "mn2",
+      "on": "2026-12-31",
+      "question": "What would this one tell me, and can I connect it?",
+      "leads": "each kind of data as a bar that ends at today and goes as far back as the provider allows, on black; the first step grips into it on lime, or bringing a file where nothing can be connected",
+      "why": "Seven boxes of one shape became the drawing, the step and what it asks; New and Goes back were two lines under every kind and are now a heading over those that agree and a figure; the form moved from the foot of the page to the first window; an account that was begun is gone on with before another is opened."
+    },
+    "seen": {
+      "by": "mn2",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonepart:HowFarBack": "Two lines of words under each kind of data became one bar per kind on the same days, all ending at today on the right in both languages."
+    },
+    "judged": {
+      "by": "judge-mb0",
+      "on": "2026-12-31",
+      "words": "An invented shop and Google Ads: each kind of data a bar that ends today, 60, 365 and 1,100 days, its length at the end of the line now; Begin on lime with the promise that nothing is asked of the provider, then where the right is given step by step."
+    }
+  },
+  "phone:SeenPage": {
+    "rethought": {
+      "by": "mn2",
+      "on": "2026-12-31",
+      "question": "Is this page of rows what I expected of the account?",
+      "leads": "a dot for every row that came, those that do not fit in coral, and the sentence that counts them",
+      "why": "Every field of every row was a line of label and value; now the first record stands open as pairs and the others fold, whether it is right is asked under that first record, and the places that held nothing or were not understood are folded at the foot."
+    },
+    "seen": {
+      "by": "mn2",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phoneform:connect_parts": "The key, its last day and the settings are asked as before; what to give and what never stands over the box, that it is kept encrypted beside the button."
+    },
+    "judged": {
+      "by": "judge-mn2",
+      "on": "2027-01-01",
+      "words": "Drawn with the answer of a try: one record open in pairs, a person's name held back in words, the total to its sixth decimal, and what was not understood folded with what lies in it. Both languages and grounds hold it without a table."
+    }
+  },
+  "phone:StopsScreen": {
+    "rethought": {
+      "by": "mn2",
+      "on": "2026-12-31",
+      "question": "What is not being read now, who stopped it, and how do I stop or start it?",
+      "leads": "Every account as a mark, read, not read or not known, with how many are read; the stop that holds grips in on lime with its reason, its age and the way to let it go on, or the brake itself where nothing is stopped",
+      "why": "The button that asked four things first became the choices themselves, from one account to every company, each opening its question already answered; the until date waits folded as until somebody lets it go on. The accounts are listed with those that stand still first, and what was stopped before is a line of days, each stop as long as it lasted"
+    },
+    "seen": {
+      "by": "mn2",
+      "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-mn2",
+      "on": "2027-01-01",
+      "words": "Nothing is stopped, then sixteen filled marks of eighteen accounts; the brake is four widths and one for every company, each opening one sheet whose button is red and whose sentence says running readings end after their page. Before, two buttons stood on an empty page."
+    }
+  },
+  "phone:enterprise/builder/VersionScreen": {
+    "rethought": {
+      "by": "mn2",
+      "on": "2027-01-01",
+      "question": "May this version be let in: whom does it ask, with which right and for what, and what of it is not as it was?",
+      "leads": "Its server as the plug of a cable with a strand to every question it is asked, and the right it is asked with in the foot; whose the decision is grips in, on lime where it is this reader's",
+      "why": "Servers, rights and questions were three rows of a list and are one drawing now. The state, who wrote and who decided stand with what can be done. Over a hundred differences in one list became a strip by weight: servers, questions and rights first and open where they are few, the meanings counted and opened by the kind of data, and a value that holds several things line by line. Each try has the bar of the rows that fitted."
+    },
+    "seen": {
+      "by": "mn2",
+      "on": "2027-01-01"
+    },
+    "judged": {
+      "by": "judge-mn2",
+      "on": "2027-01-01",
+      "words": "Servers, questions and rights, the three things an approver has to weigh, are one drawing; white strands in dashes until it is in force. The try shows 37 fitted and 3 not as one bar. 130 changes are a strip by weight with the servers and rights first, values line by line."
+    }
+  },
+  "phone:enterprise/connect/SourceScreen": {
+    "rethought": {
+      "by": "mn2",
+      "on": "2026-12-31",
+      "question": "Until when is what this source tells complete, and when is it read next?",
+      "leads": "The moment up to which every kind that is read is complete, over the days of each kind on one line of time",
+      "why": "The four facts that stood first are folded under the source itself with their values said. The kinds moved into the black piece under the moment they are all complete up to; the next reading, or what stands in its way, grips in on teal or amber, and a source that comes by file leads to the files. Readings and what was not taken in share one switch with its count, where two long lists lay on the bare ground."
+    },
+    "seen": {
+      "by": "mn2",
+      "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-mn2",
+      "on": "2027-01-01",
+      "words": "Complete up to 31 December with its hour leads over four bars of the same days, and amber says in one sentence why it is not read now. Number, currency and zone are folded. Readings and what was not taken in share one switch, their pick now inside the piece of the rows."
+    }
+  },
+  "phone:enterprise/hub/MessagesScreen": {
+    "rethought": {
+      "by": "mn2",
+      "on": "2026-12-31",
+      "question": "Do the providers still tell us by themselves, and is anything they tell lost on the way?",
+      "leads": "How many messages came, on threads that run through the days to the door of each source, whole where it lets in and broken where not",
+      "why": "Boxes of addresses and boxes of messages under each other became one black drawing in which each source is a thread with its messages on it; what is in the way grips into it with the step that ends it, and the messages stand under their days, their usual outcome and source said once at the foot"
+    },
+    "seen": {
+      "by": "mn2",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonepart:ThreadsAtDoors": {
+        "words": "All sources share the same days, so that a silence is seen as long as it was; the finger on one thread reads that day over all of them",
+        "looked": "mn2, with given answers for companies 1 and 5 (SHOT_GIVE), no message and none set aside as well"
+      },
+      "phonepart:DoorLane": {
+        "words": "State, last message and what is wrong stay in sight over the thread; what it tells of, the secret before and the acts open under it, where a menu of three dots held them",
+        "looked": "mn2, opened by key:door.9 at 360 with letters at 1.5, and its pause by the word"
+      },
+      "phonepart:NextAtDoors": {
+        "words": "What a reader had to find in the rows is said in its order: a secret that is missing, what was set aside, what was turned away, who went quiet; lime only where this reader can have it worked off",
+        "looked": "mn2, lime with two set aside, amber with a secret that waits, teal with nothing in the way; key:messages.aside pressed"
+      }
+    },
+    "judged": {
+      "by": "judge-mn2",
+      "on": "2027-01-01",
+      "words": "Each source is a thread to its door: whole where it lets in, broken where no address or no secret is, twelve turned away said beside the clock that was off. What is in the way is named in amber. The states stood cut in large letters and the list on bare ground; both put right."
+    }
+  },
+  "phonepart:Cable": {
+    "rethought": {
+      "by": "mn2",
+      "on": "2027-01-01",
+      "why": "A plug and a strand to each end: what a connector reads, and what its server is asked. In dashes where nobody has said yes, out of its plug where it is used no more; each line draws its own piece, so it holds at any size of letters."
+    },
+    "seen": {
+      "by": "mn2",
+      "on": "2027-01-01"
+    },
+    "judged": {
+      "by": "judge-mn2",
+      "on": "2027-01-01",
+      "words": "Plug and strands bend cleanly in both reading directions, teal when in force, in dashes when it waits; with four strands at 390 and large letters no strand crosses a word."
+    }
+  },
+  "phonepart:RowsByDay": {
+    "rethought": {
+      "by": "mn2",
+      "on": "2026-12-31",
+      "why": "Events and messages are read the same way, so one piece sets both under their days, and what more than half of the rows agree on is said at its foot in place of in every row"
+    },
+    "seen": {
+      "by": "mn2",
+      "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-mn2",
+      "on": "2027-01-01",
+      "words": "Two rows a thing under a day said once, and the state and source that most share at the foot. It carries the name of the list and its pick since this look, so nothing of a list lies outside its piece."
+    }
+  },
+  "phonepart:SocketMark": {
+    "rethought": {
+      "by": "mn2",
+      "on": "2026-12-31",
+      "why": "A state said in words on every row became one mark: filled can be connected, a ring is plugged in, an outline is not there; the gaps of a provider use the same outline."
+    },
+    "seen": {
+      "by": "mn2",
+      "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-mn2",
+      "on": "2027-01-01",
+      "words": "Filled teal can be connected, a lime ring is begun, an outline is not yet: three looks that stay apart on black and white and are named with their counts under the board."
+    }
+  },
+  "phonepart:SourceEntry": {
+    "rethought": {
+      "by": "mn2",
+      "on": "2026-12-31",
+      "why": "One source as a row of the list and as the matter of the step: the same words in both, and only the button is larger where the page asks for it."
+    },
+    "seen": {
+      "by": "mn2",
+      "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-mn2",
+      "on": "2027-01-01",
+      "words": "Name, kind, currency and zone in two lines, then Change and Take back as words under the bars; three dots hid both before."
+    }
+  },
+  "phonepart:SourcesFound": {
+    "rethought": {
+      "by": "mn2",
+      "on": "2026-12-31",
+      "why": "A chip and four lines a source became its name, its company and one quiet line; only one that is nobody's or held back has a state, and the one the step is about stands on lime and not in the list."
+    },
+    "seen": {
+      "by": "mn2",
+      "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-mn2",
+      "on": "2027-01-01",
+      "words": "What an account holds stands source by source in one piece each, with how far it is complete said over its kinds and not in each of them."
+    }
+  },
+  "phonepart:WayThere": {
+    "rethought": {
+      "by": "mn2",
+      "on": "2027-01-01",
+      "why": "The steps of connecting are one cable from socket to socket: done is plugged in, the one in hand is lit, somebody else's has a clock, the later ones are outlines"
+    },
+    "seen": {
+      "by": "mn2",
+      "on": "2027-01-01"
+    },
+    "judged": {
+      "by": "judge-mn2",
+      "on": "2027-01-01",
+      "words": "Eight steps on one cable, done ones plugged, the one that waits for a second person a clock in amber and the third in hand larger on lime; the thumb reads any step and its sentence below."
+    }
+  },
+  "phonepart:Ways": {
+    "rethought": {
+      "by": "mn2",
+      "on": "2027-01-01",
+      "why": "Quiet acts stand in sight as words, or as rows where they are the choices of a piece, in place of a menu behind one mark; a refusal is said under them"
+    },
+    "seen": {
+      "by": "mn2",
+      "on": "2027-01-01"
+    },
+    "judged": {
+      "by": "judge-mn2",
+      "on": "2027-01-01",
+      "words": "Quiet acts as words 48 points high under the thing they belong to, or as rows with an arrow on the lime of the stops; a refusal is said right under them."
+    }
+  },
+  "phonepart:WhatItAsks": {
+    "rethought": {
+      "by": "mn2",
+      "on": "2026-12-31",
+      "why": "One paragraph of the provider's way became numbered steps on a line, the rights to give stand as pills, and what is never given has its own heading."
+    },
+    "seen": {
+      "by": "mn2",
+      "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-mn2",
+      "on": "2027-01-01",
+      "words": "Numbered steps on a line, the rights as pills that wrap whole, and what is never to be given last; the same piece before a provider is begun and while its key is asked for."
+    }
+  },
+  "phonepart:WhyWritten": {
+    "rethought": {
+      "by": "mn2",
+      "on": "2027-01-01",
+      "why": "The reason somebody gave stands in their own words and the direction of their language, quieter than the name over it, on both pages alike."
+    },
+    "seen": {
+      "by": "mn2",
+      "on": "2027-01-01"
+    },
+    "judged": {
+      "by": "judge-mn2",
+      "on": "2027-01-01",
+      "words": "The writer's own sentence with name and day under it, kept in the language it was typed in and set from its own side; on the list and on the version alike."
+    }
+  }
+}

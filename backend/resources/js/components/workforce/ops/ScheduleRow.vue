@@ -81,7 +81,7 @@ const acts = computed(() => (props.offers ? props.schedule.may.filter((act) => [
       <span v-for="one in became" :key="one.of" class="turn__whole turn__became"><OpenableName :to="one.to"><bdi :class="{ 'sr-only': one.isCalledSo }">{{ one.name }}</bdi><StateMark v-if="one.isCalledSo" :of="one.of" :state="one.state" /></OpenableName> <StateMark v-if="one.state && !one.isCalledSo" :of="one.of" :state="one.state" /></span>
     </template>
     <template #end>
-      <dl class="turn__times">
+      <dl class="turn__times" :class="{ 'turn__times--next': lastIsUsual && last }">
         <div :class="`is-${next.look}`">
           <dt class="sr-only">{{ word('next') }}</dt>
           <dd><b class="num">{{ next.hour }}</b><small :class="{ 'sr-only': next.look === 'none' }"><span v-if="next.look === 'due'" class="sr-only">{{ t('workforce.ops.health.due') }}: </span>{{ isolateFigures(next.says) }}</small></dd>
@@ -118,7 +118,11 @@ const acts = computed(() => (props.offers ? props.schedule.may.filter((act) => [
 .is-due small { color: var(--amber-ink); }
 .turn__came { display: flex; align-items: center; gap: var(--space-1); font-size: var(--type-1); font-weight: var(--weight-name); color: var(--text); }
 .turn__came :deep(svg) { flex: none; }
-@container rows (max-width: 35.99rem) { .turn__act { min-inline-size: 0; } .turn__times { flex: 1 1 0; min-inline-size: 0; } }
+@container rows (max-width: 35.99rem) { .turn__act { min-inline-size: 0; } .turn__times { flex: 1 1 0; min-inline-size: 0; }
+    /* Only the hour is seen of it: its day stands beside it. */
+    .turn__times--next { grid-template-columns: minmax(0, 1fr); }
+    .turn__times--next > :first-child dd { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--space-3); }
+}
 .turn__came.is-danger { color: var(--coral-ink); }
 .turn__came.is-warning { color: var(--amber-ink); }
 .turn__came.is-success :deep(svg) { color: var(--teal-ink); }

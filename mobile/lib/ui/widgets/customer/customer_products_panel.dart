@@ -6,16 +6,13 @@
 /// does this customer actually take" stops being a question answered by opening invoices one at a
 /// time and keeping a tally by hand.
 ///
-/// ## It is a disclosure, not a card that loads itself
+/// ## It asks when it is first looked at
 ///
 /// A distributor's biggest customer has thousands of invoice lines behind this answer, and the
-/// customer screen is one `ListView` with its children written out — so every child is built the
-/// moment the screen opens, whether or not it is on the glass. A panel that fetched on build
-/// would run the whole aggregation for a reader who opened the customer to read a phone number.
-/// So the request is made on the first tap and the answer is then kept: `maintainState` holds the
-/// subtree while the card is shut, so looking at an invoice and coming back does not fetch again.
-/// That is the same lazy-on-first-use behaviour `CustomerDetailPage.vue` gives the web's fourth
-/// tab, and the same number of taps: one.
+/// customer screen builds all it holds the moment it opens, whether or not it is on the glass. So
+/// the screen builds this part only once its name has been pressed, and keeps it from then on:
+/// looking at an invoice and coming back does not fetch again. That is the same lazy-on-first-use
+/// behaviour `CustomerDetailPage.vue` gives the web's fourth tab, and the same number of taps: one.
 ///
 /// ## Which invoices, and why the control exists
 ///
@@ -47,7 +44,7 @@ import '../../../core/money.dart';
 import '../../../l10n/strings.dart';
 import '../../../models/customer_products.dart';
 import '../../../state/app_state.dart';
-import '../../../theme/app_theme.dart';
+import '../../kit/kit.dart' hide Figure;
 import '../company_chip.dart';
 import '../metrics.dart';
 import '../primitives.dart';
@@ -77,10 +74,6 @@ class CustomerProductsPanel extends StatefulWidget {
 
 class _CustomerProductsPanelState extends State<CustomerProductsPanel>
     with FollowsReading<CustomerProductsPanel> {
-  /// Whether the reader has ever opened the card. The request is made on the first tap and the
-  /// subtree is kept afterwards; see the note at the top of this file.
-  bool _opened = false;
-
   String _basis = 'all_time';
 
   Loadable<CustomerProducts> _result = Loadable<CustomerProducts>();
@@ -95,30 +88,20 @@ class _CustomerProductsPanelState extends State<CustomerProductsPanel>
   void initState() {
     super.initState();
     widget.filters.addListener(_filtersChanged);
-    // §15: a business that calls these Items or Services reads its own word in the heading. The
-    // shell fetches the profile, and this redraws the heading if the answer lands while the
-    // customer is open. It does not re-fetch anything — only the word around the list changed.
-    widget.auth.terminology.addListener(_redraw);
+    _load();
   }
 
   @override
   void dispose() {
     widget.filters.removeListener(_filtersChanged);
-    widget.auth.terminology.removeListener(_redraw);
     super.dispose();
   }
 
-  void _redraw() {
-    if (mounted) setState(() {});
-  }
-
   /// The period moved, which matters to this panel only while it is on the period basis — but the
-  /// request is remade either way once the card has been opened. The alternative is remembering,
-  /// per basis, whether the answer in hand was fetched under the current range, which is state to
-  /// get wrong for the sake of one query the server answers off the same aggregate.
-  void _filtersChanged() {
-    if (_opened) _load();
-  }
+  /// request is remade either way. The alternative is remembering, per basis, whether the answer in
+  /// hand was fetched under the current range, which is state to get wrong for the sake of one query
+  /// the server answers off the same aggregate.
+  void _filtersChanged() => _load();
 
   @override
   Future<void> refresh() => _load();
@@ -154,47 +137,17 @@ class _CustomerProductsPanelState extends State<CustomerProductsPanel>
   }
 
   @override
-  Widget build(BuildContext context) {
-    final strings = Strings.of(context);
-    final colors = PremierColors.of(context);
-    final theme = Theme.of(context);
-
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 12),
-      child: SectionCard(
-        // No title of its own: the disclosure below is this card's heading, so the word is not
-        // printed twice with a chevron between the two copies.
-        padding: const EdgeInsets.fromLTRB(16, 2, 16, 2),
-        child: ExpansionTile(
-          tilePadding: EdgeInsets.zero,
-          childrenPadding: const EdgeInsets.only(bottom: 10),
-          // Keeps the answer while the card is shut. Without it the subtree is discarded on every
-          // collapse and the aggregation runs again on the next tap.
-          maintainState: true,
-          title: Text(
-            // The catalogue's own plural through the registry, not a label of this panel's own:
-            // a business that renames products renames them here too, in one place.
-            widget.auth.terminology.term(
-              'products',
-              strings('products.title'),
-              arabic: strings.isArabic,
-            ),
-            style: theme.textTheme.titleMedium,
-          ),
-          subtitle: Text(
-            strings('customers.products.intro'),
-            style: theme.textTheme.bodySmall?.copyWith(color: colors.subtle),
-          ),
-          onExpansionChanged: (open) {
-            if (!open || _opened) return;
-            setState(() => _opened = true);
-            _load();
-          },
-          children: [if (_opened) _body(context)],
-        ),
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      Text(
+        Strings.of(context)('customers.products.intro'),
+        style: context.type.bodySmall?.copyWith(color: context.shades.text2),
       ),
-    );
-  }
+      const SizedBox(height: Space.two),
+      _body(context),
+    ],
+  );
 
   Widget _body(BuildContext context) {
     final strings = Strings.of(context);
@@ -211,7 +164,7 @@ class _CustomerProductsPanelState extends State<CustomerProductsPanel>
     }
 
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         // Figures that are real and are the previous question's. Drawn above them and never
         // instead of them, which is the rule `AsyncView` applies on every screen that fetches.
@@ -220,9 +173,7 @@ class _CustomerProductsPanelState extends State<CustomerProductsPanel>
           const SizedBox(height: 10),
         ],
         _basisControl(context),
-        const SizedBox(height: 10),
-        ..._notes(context, answer),
-        const SizedBox(height: 6),
+        const SizedBox(height: Space.two),
         if (answer.rows.isEmpty)
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 8),
@@ -237,7 +188,7 @@ class _CustomerProductsPanelState extends State<CustomerProductsPanel>
         else ...[
           for (final row in answer.rows)
             _ProductRow(row: row, answer: answer, filters: widget.filters),
-          const Divider(height: 18),
+          const SizedBox(height: Space.two),
           FigureRow(
             start: Text(
               strings('customers.products.total'),
@@ -248,51 +199,36 @@ class _CustomerProductsPanelState extends State<CustomerProductsPanel>
             end: MetricText(answer.total, strong: true),
           ),
         ],
+        const SizedBox(height: Space.two),
+        ..._notes(context, answer),
       ],
     );
   }
 
-  /// Which invoices the list is about. Two choices and a label, as a row of chips — the control
-  /// the customer list uses for its own two views, so the gesture is the one already learned.
+  /// Which invoices the list is about: both choices in sight, and what they are about for whoever hears them.
   Widget _basisControl(BuildContext context) {
     final strings = Strings.of(context);
-    final colors = PremierColors.of(context);
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          strings('customers.products.basisLabel'),
-          style: Theme.of(context).textTheme.bodySmall?.copyWith(color: colors.muted),
-        ),
-        const SizedBox(height: 6),
-        Wrap(
-          spacing: 8,
-          runSpacing: 6,
-          children: [
-            for (final option in const ['all_time', 'period'])
-              ChoiceChip(
-                label: Text(
-                  strings(
-                    option == 'period'
-                        ? 'customers.products.basisPeriod'
-                        : 'customers.products.basisAllTime',
-                  ),
-                ),
-                selected: option == _basis,
-                onSelected: (_) {
-                  if (option == _basis) return;
-                  setState(() => _basis = option);
-                  _load();
-                },
-              ),
-          ],
-        ),
-      ],
+    return Semantics(
+      container: true,
+      label: strings('customers.products.basisLabel'),
+      child: Segments<String>(
+        isWide: true,
+        choices: [
+          ('all_time', strings('customers.products.basisAllTime')),
+          ('period', strings('customers.products.basisPeriod')),
+        ],
+        chosen: _basis,
+        onChoose: (option) {
+          if (option == _basis) return;
+          setState(() => _basis = option);
+          _load();
+        },
+      ),
     );
   }
 
-  /// The sentences under the control: which invoices are being read, what they are read from, and
+  /// The sentences under the list: which invoices are being read, what they are read from, and
   /// on which tax basis — then whatever this particular answer has to admit about itself.
   ///
   /// Assembled rather than one sentence per combination, because the parts are independently true:
@@ -327,6 +263,7 @@ class _CustomerProductsPanelState extends State<CustomerProductsPanel>
       // missing from it.
       if (answer.linesWithoutProduct > 0)
         strings('customers.products.withoutProduct', {'count': figure(answer.linesWithoutProduct)}),
+      if (_knowsNoUnit(answer)) strings('customers.products.unitsNotKnown'),
       // "The top 100 of 340", only where the list was actually cut.
       if (answer.isTruncated)
         strings('customers.products.showing', {
@@ -336,11 +273,8 @@ class _CustomerProductsPanelState extends State<CustomerProductsPanel>
     ];
 
     return [
-      for (final note in notes)
-        Padding(
-          padding: const EdgeInsets.only(bottom: 4),
-          child: Text(note, style: style),
-        ),
+      // One quiet paragraph: how the list is counted is read once.
+      Text(notes.join(' '), style: style),
       // The refusal sentence, where an answer with rows still carries one. Drawn in the tone that
       // says something did not go as asked; the sentence carries the whole meaning on its own, so
       // a reader who cannot see the colour loses nothing.
@@ -373,9 +307,14 @@ class _CustomerProductsPanelState extends State<CustomerProductsPanel>
   }
 }
 
+/// Whether no row knows its unit. That is said once under them, and not on every one.
+bool _knowsNoUnit(CustomerProducts answer) =>
+    answer.rows.length > 1 &&
+    answer.rows.every((row) => row.units.isEmpty && row.quantity.meta['units_unknown'] == true);
+
 /// One product: what it is, what it came to, and how much of it they took.
 ///
-/// Three lines rather than a table. A phone has no room for six columns, and the one figure a
+/// A name with its worth and share, a bar and one quiet line rather than a table. A phone has no room for six columns, and the one figure a
 /// reader of this list is looking for — what this product is worth to the business — belongs
 /// beside the name rather than four columns away from it.
 class _ProductRow extends StatelessWidget {
@@ -416,16 +355,12 @@ class _ProductRow extends StatelessWidget {
         : const <Widget>[];
 
     final facts = <String>[
-      ?_quantityText(strings, row),
-      if (row.sharePercent != null)
-        strings('customers.products.shareValue', {
-          'share': _percentText(strings, formats, row.sharePercent!),
-        }),
+      ?_quantityText(strings, row, saysUnit: !_knowsNoUnit(answer)),
       if (row.lastInvoiceDate != null)
         strings('customers.products.lastTakenOn', {
           // Isolated in Arabic, never forced left to right: a localised date carries an Arabic
           // month name, and `Formats` says in as many words what forcing the run does to it.
-          'date': _isolate(strings, formats.date(row.lastInvoiceDate)),
+          'date': _isolate(strings, formats.dayInList(row.lastInvoiceDate)),
         }),
     ];
 
@@ -435,6 +370,8 @@ class _ProductRow extends StatelessWidget {
     final refusal = row.value.isAvailable
         ? null
         : row.value.reasonText(strings.isArabic, strings.or, strings('metric.unavailable'));
+
+    final quiet = theme.textTheme.bodySmall?.copyWith(color: colors.muted, fontSize: TypeStep.zero);
 
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 7),
@@ -451,62 +388,50 @@ class _ProductRow extends StatelessWidget {
                   // ".Sterile Gauze 10cm". The direction is taken from the name itself.
                   row.name,
                   textDirection: directionOf(row.name),
+                  textAlign: strings.isArabic ? TextAlign.right : TextAlign.left,
                   style: theme.textTheme.titleSmall,
                 ),
               ),
               const SizedBox(width: 10),
-              if (row.value.isAvailable)
-                MoneyText(
-                  row.value.raw,
-                  currency: row.value.currency ?? answer.currency,
-                  // The server's precision for this figure, with the answer's reporting currency
-                  // behind it. Never a literal: a Kuwaiti dinar has three places and a dirham two.
-                  decimals: moneyDecimals([row.value.decimals, answer.currencyDecimals]),
-                  style: theme.textTheme.bodyLarge?.copyWith(
-                    fontSize: TypeStep.one,
-                    fontWeight: FontWeight.w500,
-                  ),
-                )
-              else
-                Text(
-                  strings('metric.unavailable'),
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: colors.muted,
-                    fontSize: TypeStep.zero,
-                  ),
-                ),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  if (row.value.isAvailable)
+                    MoneyText(
+                      row.value.raw,
+                      currency: row.value.currency ?? answer.currency,
+                      // The server's precision for this figure, with the answer's reporting currency
+                      // behind it. Never a literal: a Kuwaiti dinar has three places and a dirham two.
+                      decimals: moneyDecimals([row.value.decimals, answer.currencyDecimals]),
+                      style: theme.textTheme.bodyLarge?.copyWith(
+                        fontSize: TypeStep.one,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    )
+                  else
+                    Text(strings('metric.unavailable'), style: quiet),
+                  if (row.sharePercent != null)
+                    Text(
+                      strings('customers.products.shareValue', {
+                        'share': _percentText(strings, formats, row.sharePercent!),
+                      }),
+                      style: quiet,
+                    ),
+                ],
+              ),
             ],
           ),
-          if (row.sku != null || chips.isNotEmpty) ...[
-            const SizedBox(height: 4),
-            Wrap(
-              spacing: 6,
-              runSpacing: 4,
-              crossAxisAlignment: WrapCrossAlignment.center,
-              children: [
-                if (row.sku != null)
-                  Text(
-                    // A stock code is Latin whichever language the screen is in.
-                    row.sku!,
-                    textDirection: TextDirection.ltr,
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      color: colors.muted,
-                      fontSize: TypeStep.zero,
-                    ),
-                  ),
-                ...chips,
-              ],
-            ),
+          if (double.tryParse('${row.sharePercent}') case final double share) ...[
+            const SizedBox(height: 6),
+            InHue((hues) => hues.amber, child: Bullet(value: share, of: 100, high: 6)),
           ],
-          if (facts.isNotEmpty) ...[
-            const SizedBox(height: 3),
-            FactsLine(
-              facts,
-              style: theme.textTheme.bodySmall?.copyWith(
-                color: colors.muted,
-                fontSize: TypeStep.zero,
-              ),
-            ),
+          if (chips.isNotEmpty) ...[
+            const SizedBox(height: 4),
+            Wrap(spacing: 6, runSpacing: 4, children: chips),
+          ],
+          if (row.sku != null || facts.isNotEmpty) ...[
+            const SizedBox(height: 4),
+            FactsLine([?row.sku, ...facts], style: quiet),
           ],
           if (refusal != null) ...[
             const SizedBox(height: 3),
@@ -531,7 +456,7 @@ class _ProductRow extends StatelessWidget {
   ///
   /// Null where there is nothing to say, so the caller can leave the clause out entirely instead
   /// of joining an empty one into the line.
-  static String? _quantityText(Strings strings, CustomerProductLine row) {
+  static String? _quantityText(Strings strings, CustomerProductLine row, {required bool saysUnit}) {
     if (!row.value.isAvailable && !row.quantity.isAvailable && row.units.isEmpty) return null;
 
     if (!row.quantity.isAvailable) {
@@ -566,8 +491,10 @@ class _ProductRow extends StatelessWidget {
     final unit = row.units.length == 1 ? row.units.first : null;
     final figure = switch (unit) {
       final unit? => '$shown $unit',
-      null when row.quantity.meta['units_unknown'] == true =>
+      null when saysUnit && row.quantity.meta['units_unknown'] == true =>
         '$shown (${strings('metric.unitUnknown')})',
+      // Where no unit is known that is said once at the foot, and here the number says what it is.
+      null when !saysUnit => '${strings('orders.quantity')}: $shown',
       null => shown,
     };
 

@@ -6,6 +6,7 @@
  */
 import { computed } from 'vue';
 import CenterRegister from '../CenterRegister.vue';
+import CountUnder from './CountUnder.vue';
 import FactList from '../../legal/FactList.vue';
 import FilterBar from '../../legal/FilterBar.vue';
 import FirstToAnswer from './FirstToAnswer.vue';
@@ -23,7 +24,7 @@ import UiField from '../../UiField.vue';
 import UiIcon from '../../UiIcon.vue';
 import UiSelect from '../../UiSelect.vue';
 import { AT_ONCE, behindTheDoor, decisionAt } from '../../../lib/strategy/board.js';
-import { formatDate } from '../../../lib/format.js';
+import { formatDate, formatNumber } from '../../../lib/format.js';
 import { isolateFigures } from '../../figureText.js';
 import { sentenceOf } from '../../../lib/strategy/words.js';
 import { useAct } from '../../../composables/useAct.js';
@@ -106,13 +107,14 @@ const factsOf = (row) => [
 
 <template>
   <div class="inbox">
-    <Gripping v-if="meta?.counts && Object.values(meta.counts.by_severity).some((count) => count > 0)" form="step" :rows="[250]" beside-first>
+    <Gripping v-if="meta?.counts && Object.values(meta.counts.by_severity).some((count) => count > 0)" form="step" :rows="[176, 120]" beside-first>
       <template #lead="{ grips }">
         <Tile rank="lead" :title="word('byGravity')" :wide="8" :grips="first ? grips : {}"><GravityField :counts="meta.counts.by_severity" :model-value="filters.severity || null" @update:model-value="set({ severity: $event ?? '' })" /></Tile>
       </template>
       <template v-if="first" #beside="{ grips }">
-        <FirstToAnswer :title="first.one.is_overdue ? word('late') : word('gravest')" :name="first.name" :says="first.when" :more="meta.counts.overdue > 0 ? tn('strategy.board.inbox.overdue', meta.counts.overdue) : ''" :to="first.one.link" :way="word('openIt')" :is-yours="first.one.is_yours" :grips="grips" />
+        <FirstToAnswer :title="first.one.is_overdue ? word('late') : word('gravest')" :name="first.name" :says="first.when" :to="first.one.link" :way="word('openIt')" :is-yours="first.one.is_yours" :grips="grips" />
       </template>
+      <CountUnder v-if="first && meta.counts.overdue > 0" :title="word('late')" hue="coral" :count="meta.counts.overdue" :says="tn('strategy.board.inbox.overdue', meta.counts.overdue)" />
     </Gripping>
     <PageComing v-else-if="isComing" state="loading" form="lead" :rows="[316]" />
     <CenterRegister opening="line" :label="word('title')" :list="list" :per-page="[10, 25, 50]" :lacks="[meta?.could_not_say, meta?.more].filter(Boolean)">

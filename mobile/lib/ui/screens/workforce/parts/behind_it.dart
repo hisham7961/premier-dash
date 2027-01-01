@@ -13,10 +13,12 @@ import '../../../../models/json.dart';
 import '../../../../models/papers.dart';
 import '../../../../state/app_state.dart';
 import '../../../../theme/app_theme.dart';
+import '../../../kit/kit.dart' show RowPanel;
 import '../../../widgets/primitives.dart' show ProseText, isolated;
-import '../../legal/compliance_pieces.dart' show LinkLine, RowsCard;
+import '../../legal/compliance_pieces.dart' show FirstFew, LinkLine;
 import '../workforce_links.dart';
 import 'asking.dart' show QuietLine;
+import 'faced_row.dart';
 import 'states.dart';
 import 'who.dart';
 
@@ -98,68 +100,136 @@ class _BehindItState extends State<BehindIt> {
     final strings = Strings.of(context);
     String t(String key) => strings('workforce.parts.worksOn.$key');
 
+    final rows = widget.tasks == null
+        ? [for (final alike in _alike()) _somebody(context, strings, alike)]
+        : [for (final one in _found) _task(context, strings, one)];
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: Space.two,
       children: [
         widget.child,
-        RowsCard(
-          title: t(widget.tasks == null ? 'title' : 'inHand'),
+        FirstFew(
+          count: rows.length,
           most: 5,
-          rows: [for (final one in _found) _row(context, strings, one)],
+          builder: (context, shown, more) => RowPanel(
+            title: t(widget.tasks == null ? 'title' : 'inHand'),
+            children: [...rows.take(shown), ...more],
+          ),
         ),
       ],
     );
   }
 
-  Widget _row(BuildContext context, Strings strings, Json one) {
-    final isTask = widget.tasks != null;
-    final who = isTask ? mapOf(one['who']) : one;
-    final office = isTask ? one['office_id'] : mapOf(one['office'])['id'];
+  /// The same employee by name and title in several offices, as an officer of the product is, is one row that names the
+  /// offices. Whoever has work of their own here stands alone.
+  Iterable<List<Json>> _alike() {
+    final rows = <Object, List<Json>>{};
+    for (final (at, one) in _found.indexed) {
+      final key = one['work'] == null ? (one['name'], one['title']) : at;
+      (rows[key] ??= []).add(one);
+    }
+
+    return rows.values;
+  }
+
+  VoidCallback? _tap(Object? link, Object? office) => link is! String
+      ? null
+      : workforceLink(
+          context,
+          '${link.split('?').first}?office=$office',
+          auth: widget.auth,
+          filters: widget.filters,
+        );
+
+  /// Who it is, in which office, and what they did about it. That they are AI employees is said by the head of the
+  /// panel, and by the face for whoever hears it.
+  Widget _somebody(BuildContext context, Strings strings, List<Json> alike) {
+    final one = alike.first;
+    final who = Somebody.from(one);
+    String? office(Json one) =>
+        inLanguage(strings, mapOf(one['office'])['name'], mapOf(one['office'])['name_ar']);
+    VoidCallback? opens(Json one) => _tap(one['to'], mapOf(one['office'])['id']);
     final work = mapOrNull(one['work']);
-    VoidCallback? tap(Object? link) => link is! String
-        ? null
-        : workforceLink(
-            context,
-            '${link.split('?').first}?office=$office',
-            auth: widget.auth,
-            filters: widget.filters,
-          );
+    final title = inLanguage(strings, work?['title'], work?['title_ar']);
+
+    return FacedRow(
+      name: isolated(who?.name(strings) ?? strings('workforce.parts.nobody')),
+      who: who,
+      goesOn: alike.length == 1 && opens(one) != null,
+      onTap: alike.length == 1 ? opens(one) : null,
+      lines: [
+        if (who?.title(strings) case final title?) isolated(title),
+        if (alike.length == 1)
+          if (office(one) case final name?) isolated(name),
+      ],
+      children: [
+        if (alike.length > 1)
+          for (final each in alike)
+            if ((office(each) ?? _officeElsewhere(strings, each), opens(each)) case (
+              final name,
+              final open,
+            ))
+              open == null ? QuietLine(isolated(name)) : LinkLine(isolated(name), open),
+        if (work != null) ...[
+          const SizedBox(height: Space.one),
+          if (title != null) ProseText(isolated(title), style: context.type.labelLarge),
+          StateMark(StateOf.order, work['stage']),
+          _ways(strings, work, mapOf(one['office'])['id']),
+        ],
+      ],
+    );
+  }
+
+  /// An office of a company the page does not look at comes without its name: the offices this reader may open know it,
+  /// and where they were not asked for yet the way there stands all the same.
+  String _officeElsewhere(Strings strings, Json one) {
+    final id = mapOf(one['office'])['id'];
+    final known = widget.filters.workforce.offices
+        .where((its) => '${its['id']}' == '$id')
+        .firstOrNull;
+
+    return inLanguage(strings, known?['name'], known?['name_ar']) ??
+        strings('workforce.quality.advice.anOffice');
+  }
+
+  /// A task is known by its title, the one it has in the list above; whoever has it follows.
+  Widget _task(BuildContext context, Strings strings, Json one) {
+    final who = Somebody.from(one['who']);
+    final (office, work) = (one['office_id'], mapOf(one['work']));
     final task = (widget.tasks ?? const <Json>[])
         .where((of) => of['id'] == one['task'])
         .firstOrNull;
     final title =
-        inLanguage(strings, work?['title'], work?['title_ar']) ??
+        inLanguage(strings, work['title'], work['title_ar']) ??
         (task?['title'] is String ? task!['title'] as String : null);
+    final named = together(strings, [
+      if (who != null) isolated(who.name(strings)) else strings('workforce.parts.nobody'),
+      if (who?.title(strings) case final title?) isolated(title),
+    ]);
+    final opens = _tap(who?.to, office);
 
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 10, 16, 10),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: 4,
-        children: [
-          WhoLine(who, size: 32, onTap: tap(who['to'])),
-          if (!isTask)
-            QuietLine(
-              isolated(
-                inLanguage(
-                      strings,
-                      mapOf(one['office'])['name'],
-                      mapOf(one['office'])['name_ar'],
-                    ) ??
-                    '',
-              ),
-            ),
-          if (work != null) ...[
-            if (title != null) ProseText(isolated(title)),
-            StateMark(StateOf.order, work['stage']),
-            if (tap(work['to']) case final open?)
-              LinkLine(strings('workforce.parts.worksOn.openWork'), open),
-            if (tap(work['result']) case final open?)
-              LinkLine(strings('workforce.parts.worksOn.openResult'), open),
-          ],
-        ],
-      ),
+    return FacedRow(
+      name: title == null ? named : isolated(title),
+      who: who,
+      // A task without a title of its own is called by whoever has it, and the row leads to them.
+      goesOn: title == null && opens != null,
+      onTap: title == null ? opens : null,
+      states: [if (work['stage'] != null) StateMark(StateOf.order, work['stage'])],
+      lines: [if (title != null && opens == null) named],
+      children: [
+        if (title != null && opens != null) LinkLine(named, opens),
+        _ways(strings, work, office),
+      ],
     );
   }
+
+  Widget _ways(Strings strings, Json work, Object? office) => Wrap(
+    spacing: Space.four,
+    children: [
+      for (final (word, link) in [('openWork', work['to']), ('openResult', work['result'])])
+        if (_tap(link, office) case final open?)
+          IntrinsicWidth(child: LinkLine(strings('workforce.parts.worksOn.$word'), open)),
+    ],
+  );
 }

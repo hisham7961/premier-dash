@@ -15,6 +15,8 @@ const props = defineProps({
     hold: { type: Object, required: true },
     /** On a block of colour: the name and the act, and what is told of it opens. */
     short: Boolean,
+    /** Who lifts it stands once under all of them. */
+    lifterSaid: Boolean,
 });
 defineEmits(['lift']);
 
@@ -40,15 +42,15 @@ const lines = computed(() => {
   <li class="hold" :class="{ 'hold--short': short }">
     <div class="hold__words">
       <p class="hold__name">
-        <strong>{{ nameOf(hold.scope, locale) }}</strong>
-        <OpenableName v-if="called && hold.about.to" :to="hereOf(hold.about.to)"><bdi>{{ called }}</bdi></OpenableName><bdi v-else-if="called">{{ called }}</bdi>
+        <OpenableName v-if="called && hold.about.to" class="hold__called" :to="hereOf(hold.about.to)"><bdi>{{ called }}</bdi></OpenableName><bdi v-else-if="called" class="hold__called">{{ called }}</bdi>
+        <span :class="{ hold__called: !called }">{{ nameOf(hold.scope, locale) }}</span>
       </p>
       <p class="hold__state"><span>{{ nameOf(hold.kind, locale) }}</span> <StateMark of="hold" :state="hold.state" :class="{ 'sr-only': short && hold.state === 'rests' }" /></p>
       <p v-if="hold.why"><bdi>{{ hold.why }}</bdi></p>
       <details v-if="short && lines.length > 0"><summary>{{ word('details') }}</summary><p v-for="one in lines" :key="one">{{ isolateFigures(one) }}</p></details>
       <template v-else><p v-for="one in lines" :key="one" class="hold__quiet">{{ isolateFigures(one) }}</p></template>
       <p v-if="hold.lifted_why" class="hold__quiet"><bdi>{{ hold.lifted_why }}</bdi></p>
-      <p v-if="hold.state !== 'lifted' && hold.may.length === 0" class="hold__quiet">{{ word(hold.office_id === null ? 'liftedElsewhere' : hold.lifting_takes_a_reason ? 'liftedByWhoGoverns' : 'liftedByOthers') }}</p>
+      <p v-if="hold.state !== 'lifted' && hold.may.length === 0 && !lifterSaid" class="hold__quiet">{{ word(hold.office_id === null ? 'liftedElsewhere' : hold.lifting_takes_a_reason ? 'liftedByWhoGoverns' : 'liftedByOthers') }}</p>
     </div>
     <UiButton v-if="hold.may.includes('lift')" size="sm" :aria-label="`${word('lift')}: ${heldAs(hold, locale)}`" @click="$emit('lift')">{{ word('lift') }}</UiButton>
   </li>
@@ -59,6 +61,7 @@ const lines = computed(() => {
 .hold__words { flex: 1 1 260px; min-width: 0; font-size: var(--type-1); line-height: var(--leading-body); }
 .hold p { margin: 0; overflow-wrap: anywhere; }
 .hold__name, .hold__state { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2); }
+.hold__called { font-weight: var(--weight-name); }
 .hold .hold__quiet { font-size: var(--type-1); color: var(--text-muted); }
 .hold--short + .hold--short { border-block-start: 1px solid currentColor; }
 .hold--short .hold__name { font-size: var(--type-2); }

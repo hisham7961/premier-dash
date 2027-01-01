@@ -81,7 +81,15 @@ useWindowName(() => [tabShown.value, props.title, route?.meta?.label && Object.k
 .head__title { margin: 0; }
 .head__subtitle { flex: 1 1 320px; }
 /* On a phone a few words about a record share the row of the way back. A sentence takes a row of its own. */
-@media (max-width: 640px) { .head:has(.trail) .head__subtitle { flex-basis: auto; min-inline-size: 0; } }
+@media (max-width: 640px) { .head:has(.trail) .head__subtitle { flex-basis: auto; min-inline-size: 0; }
+    /* So does the act that stands out with the menu of the others (`DecisionBar`, `menu`). */
+    .head:has(.trail) .head__side:has(> .decide--menu) { order: 1; flex-wrap: nowrap; }
+    .head:has(.trail):has(.head__side > .decide--menu) .head__subtitle:not(.head__subtitle--brief) { order: 2; flex-basis: 100%; }
+    .head:has(.trail):has(.head__side > :is(.decide--menu, .drop:only-child)) .head__subtitle--brief { flex: 1 1 0; }
+    /* One menu alone shares that row as well, and what is told of the record has the next one whole, unless it is a few words. */
+    .head:has(.trail) .head__side:has(> .drop:only-child) { order: 1; }
+    .head:has(.trail):has(.head__side > .drop:only-child) .head__subtitle:not(.head__subtitle--brief) { order: 2; flex-basis: 100%; }
+}
 .head__side {
     display: flex;
     align-items: center;

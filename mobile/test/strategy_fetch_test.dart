@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:premier_dashboard/core/formats.dart';
+import 'package:premier_dashboard/models/papers.dart' show asTyped;
 import 'package:premier_dashboard/ui/screens/strategy/strategy_modules.dart';
 
 import 'legal_screen.dart';
@@ -308,9 +310,12 @@ void main() {
       expect(screen.lines, contains('No browser is set up on this server.'));
       expect(screen.lines, contains('31'));
       expect(screen.lines, contains('rival.example.test'));
-      expect(screen.lines, contains('1 page, last read: 1 Jun 2026, 11:00'));
+      // A row says its day without the year while that year runs, and with it afterwards.
+      final read = asTyped(const Formats('en').momentInList('2026-06-01T08:00:00Z'));
+      expect(read, anyOf('1 Jun, 11:00', '1 Jun 2026, 11:00'));
+      expect(screen.lines, contains('1 page, last read: $read'));
 
-      await tester.tap(find.text('Coverage, price and last answers').at(4));
+      await screen.tap('Search service');
       await screen.settle();
       expect(screen.lines, contains('0.005 USD for each search'));
       expect(screen.lines, contains('3 of 50 searches today'));
@@ -424,13 +429,15 @@ void main() {
   group('one site', () {
     testWidgets('tells its own rules from those that hold everywhere', (tester) async {
       final screen = await _open(tester, 'strategy.site', at: const {'host': '5'});
+      await screen.tap('Rules');
+      await screen.tap('Each visit by itself');
 
       expect(screen.lines, contains('Read, and followed'));
       expect(screen.lines, contains('As for every site'));
       expect(screen.lines, contains('0 days'));
       expect(screen.lines, contains('12'));
       expect(screen.lines, contains('It speaks of itself.'));
-      expect(screen.lines, contains('The site answered 503'));
+      expect(screen.says('The site answered 503'), isTrue);
     });
 
     testWidgets('is opened again, and says why the server would not', (tester) async {

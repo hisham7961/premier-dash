@@ -3,12 +3,16 @@
 # held against the release before. Nothing of it runs here, so go on with the next page meanwhile.
 #   proof.sh KEY 'PAGES'      takes the design branch into wt/KEY, joins wt/KEY into the design branch, pushes, dispatches; prints RUN
 #                             PAGES as 'legal:^legal\.(risk|risks)$', 'phone/legal:^Risk', 'sales customers', several with a space between
+#                             Where all of them are of the app, each is pressed through in the first window alone: what is lost is known within a quarter of an hour (told.sh RUN, then still.mjs, writes.mjs, left.py with --words). With WINDOWS=all before
+#                             it every window, state and reader is opened, as for pages of the web: once for a piece, when it is done.
 #   proof.sh --wait RUN       waits up to nine minutes for it and fetches what came; ends with 75 while it goes on (a run takes 15 to 30)
 #   proof.sh --join KEY       hands over without a proof
+#   proof.sh --kept KEY       asks now for the pages of KEY that were kept: fewer than eight screens of the app (four pages of the web) wait for the next hand-over (kept.py)
 # Its last line is PROOF.SH HAS ENDED (n), whatever became of it: 0 handed over, 3 or 4 something to put right, 75 try again later. Whoever lets it run beside other work looks for that line.
 # What comes lies in /tmp/premier-v4/tmp/design/away: pictures in after-design[-phone]/CENTER/pictures and before[-phone]/pictures, and
 # whole.md, faults.md, clothes.md and the sheets in found/PART. After writing reasons into known/ look again without opening anything:
 #   PROOF_HOME=/tmp/premier-v4/tmp/design/away node tools/screens/prove.mjs CENTER --compare --only='^(…)$'      (in your own tree)
+bash /tmp/premier-v4/tools/again.sh --asked $PPID && exec bash /tmp/premier-v4/tools/again.sh bash "$0" "$@"   # it answers within four minutes, done or not
 set -uo pipefail
 S=/tmp/premier-v4; T=$S/tools; R=repos/hisham7961/premier-dash
 if [ "${1:-}" = --wait ]; then
@@ -20,8 +24,21 @@ if [ "${1:-}" = --wait ]; then
   done
   gh api "$R/actions/runs/$2/jobs?per_page=100" --jq '.jobs[]|select(.name|startswith("Proof"))|[.status,.conclusion,.name]|@tsv'; echo "It goes on. Ask again later."; exit 75
 fi
+ask() {
+  since=$(date -u +%Y-%m-%dT%H:%M:%SZ); REF=claude/optimistic-ramanujan-uwm3kg
+  local windows=${WINDOWS:-first} word; for word in $pages; do [[ $word == phone/* ]] || windows=${WINDOWS:-all}; done
+  gh api -X POST $R/actions/workflows/ci.yml/dispatches -f ref=$REF -f 'inputs[only]=proof' -f "inputs[pages]=$pages" -f "inputs[windows]=$windows" || exit 2
+  # A run is called by what was asked, so nobody waits for another's.
+  for i in $(seq 20); do sleep 5; run=$(PAGES="proof $pages" gh api "$R/actions/runs?branch=$REF&event=workflow_dispatch&per_page=30" --jq "[.workflow_runs[]|select(.created_at>=\"$since\" and .display_title[0:90]==env.PAGES[0:90])][0].id // empty"); [ -n "$run" ] && break; done
+  mkdir -p $S/tmp/design; echo "$(date -u +%H:%M) $key $run $pages" >> $S/tmp/design/proofs.txt
+  echo "RUN ${run:-not found: look with gh api $R/actions/runs}  $pages  (windows: $windows)"
+}
+if [ "${1:-}" = --kept ]; then
+  key=$2; pages=$(python3 $T/kept.py "$key" --now); [ -n "$pages" ] || { echo "Nothing of $key is kept: every page that was handed over has its proof."; exit 0; }
+  ask; exit 0
+fi
 only=; [ "${1:-}" = --join ] && { only=yes; shift; }
-key=$1; pages=${2:-}; W=$S/wt/$key
+key=$1; pages=${*:2}; W=$S/wt/$key   # said as one word or as several
 [ -d "$W" ] && { [ -n "$only" ] || [ -n "$pages" ]; } || { sed -n 2,13p "$0"; exit 2; }
 [ -z "$(git -C "$W" status --porcelain)" ] || { echo "Commit first; this is open in wt/$key:"; git -C "$W" status --short | head; exit 4; }
 take_in() {
@@ -44,6 +61,8 @@ WAIT=90 bash $T/sync.sh; [ $? != 3 ] || exit 3
 cd "$W"
 # What others have joined is taken in and looked at before anybody is held up; only the joining itself goes one at a time.
 take_in || exit 3
+# A merge that keeps one side whole takes back everybody's work, and nothing else would say so.
+python3 docs/design/handoff/set/setback.py claude/premier-design-system..HEAD || { echo "Not joined: this merge let others' work go. How it is put right stands at the head of docs/design/handoff/set/setback.py; run this again then."; exit 3; }
 # What the pipeline asks of every joining and one machine answers in seconds: evidence, names of tests, words of codes.
 side=$(mktemp -d); trap 'ended=$?; rm -rf "$side"; echo "PROOF.SH HAS ENDED ($ended)"' EXIT
 (python3 tools/v4/record.py --all 2>&1 | grep -v 'nothing wrong' > "$side/1") &
@@ -93,9 +112,5 @@ HELD=1 bash $T/dship.sh 9>&- || { ended=$?; [ $ended = 3 ] && exit 3; exit 4; }
 exec 9>&-
 [ -n "$only" ] && exit 0
 node $T/asked.mjs "$pages" || { echo "It is joined and pushed, and nothing is being proven: put these names right and run this again (a page of the web is called CENTER.name, a page of the app by its class, with its folder where two have the same class)."; exit 5; }
-since=$(date -u +%Y-%m-%dT%H:%M:%SZ); REF=claude/optimistic-ramanujan-uwm3kg
-gh api -X POST $R/actions/workflows/ci.yml/dispatches -f ref=$REF -f 'inputs[only]=proof' -f "inputs[pages]=$pages" || exit 2
-# A run is called by what was asked, so nobody waits for another's.
-for i in $(seq 20); do sleep 5; run=$(PAGES="proof $pages" gh api "$R/actions/runs?branch=$REF&event=workflow_dispatch&per_page=30" --jq "[.workflow_runs[]|select(.created_at>=\"$since\" and .display_title[0:90]==env.PAGES[0:90])][0].id // empty"); [ -n "$run" ] && break; done
-echo "$(date -u +%H:%M) $key $run $pages" >> $S/tmp/design/proofs.txt
-echo "RUN ${run:-not found: look with gh api $R/actions/runs}"
+pages=$(python3 $T/kept.py "$key" "$pages"); [ -n "$pages" ] || exit 0
+ask

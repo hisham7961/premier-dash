@@ -18,6 +18,7 @@ import '../parts/listing.dart';
 import '../parts/said.dart';
 import '../parts/words.dart' show beside;
 import '../strategy_page.dart';
+import 'first_page.dart';
 import 'plans_words.dart';
 
 String _t(BuildContext context, String key, [Map<String, Object?>? args]) =>
@@ -47,51 +48,65 @@ class _AnalysesScreenState extends State<AnalysesScreen> {
   /// The kind the finger holds: it is read in the lead, and the list under it has no other.
   late String? _kind = analysisKinds.contains(widget.at['kind']) ? widget.at['kind'] : null;
 
+  /// What leads and the list under it both begin with the first page of all that are in use.
+  final _firstPage = FirstPage();
+
   @override
   Widget build(BuildContext context) => StrategyPage(
     page: 'strategy.analyses',
+    hasSides: true,
     auth: widget.auth,
     filters: widget.filters,
     regions: (context, subject) {
       final desk = PlansDesk(widget.auth, widget.filters, subject);
+      final company = subject.desk.at('');
 
       return [
-        // What leads is of all that are in use, however the list under it is narrowed.
-        AsyncSection<Json>(
-          shape: const LeadShape(),
-          load: () => desk.repository.analyses(const {}, 1),
-          builder: (context, answer) => _first(context, rowsOf(answer['data']), desk),
-        ),
-        CenterList(
-          key: ValueKey(_kind),
-          title: _t(context, 'title'),
-          ask: desk.repository.analyses,
-          start: {
-            'kind': ?_kind,
-            if (widget.at['state'] == 'ended' || widget.at['state'] == 'all')
-              'state': widget.at['state']!,
-          },
-          filters: [
-            FormAsk.choice('kind', _t(context, 'kind'), [
-              for (final kind in analysisKinds) (kind, say(context, 'kinds.$kind.name'), null),
-            ]),
-            FormAsk.choice('state', _t(context, 'state'), [
-              ('ended', _t(context, 'ended'), null),
-              ('all', Strings.of(context)('app.all'), null),
-            ]),
-          ],
-          opening: Opening('state', all: 'all', said: _t(context, 'live')),
-          none: (_, {required isNarrowed}) => _t(context, isNarrowed ? 'noneFound' : 'noneInUse'),
-          row: (one) => Padding(
-            padding: const EdgeInsets.symmetric(horizontal: Space.four),
-            child: _row(context, one, desk),
+        // On a tablet the list stands beside what leads.
+        Sides.led([
+          // What leads is of all that are in use, however the list under it is narrowed.
+          AsyncSection<Json>(
+            shape: const LeadShape(),
+            load: () => _firstPage.of(company, desk.repository.analyses, const {}, 1),
+            builder: (context, answer) => _first(context, rowsOf(answer['data']), desk),
           ),
-          notes: (_) => [
-            _t(context, 'subtitle'),
-            _t(context, 'inUseOnly'),
-            if (desk.mayPrepare) _t(context, 'beginOnTheWeb'),
-          ],
-        ),
+          CenterList(
+            key: ValueKey(_kind),
+            title: _t(context, 'title'),
+            ask: (filters, page) => _firstPage.of(company, desk.repository.analyses, filters, page),
+            start: {
+              'kind': ?_kind,
+              if (widget.at['state'] == 'ended' || widget.at['state'] == 'all')
+                'state': widget.at['state']!,
+            },
+            filters: [
+              FormAsk.choice('kind', _t(context, 'kind'), [
+                for (final kind in analysisKinds) (kind, say(context, 'kinds.$kind.name'), null),
+              ]),
+              FormAsk.choice('state', _t(context, 'state'), [
+                ('ended', _t(context, 'ended'), null),
+                ('all', Strings.of(context)('app.all'), null),
+              ]),
+            ],
+            opening: Opening('state', all: 'all', said: _t(context, 'live')),
+            none: (_, {required isNarrowed}) => isNarrowed
+                ? _t(context, 'noneFound')
+                : [
+                    _t(context, 'noneInUse'),
+                    // Where nothing is in use yet, what begins the first one is said in sight.
+                    if (desk.mayPrepare) _t(context, 'beginOnTheWeb'),
+                  ].join(' '),
+            row: (one) => Padding(
+              padding: const EdgeInsets.symmetric(horizontal: Space.four),
+              child: _row(context, one, desk),
+            ),
+            notes: (_) => [
+              _t(context, 'subtitle'),
+              _t(context, 'inUseOnly'),
+              if (desk.mayPrepare) _t(context, 'beginOnTheWeb'),
+            ],
+          ),
+        ]),
       ];
     },
   );
@@ -236,6 +251,7 @@ class _Sides extends StatelessWidget {
                   spacing: Space.one,
                   children: [
                     Text(say(context, 'kinds.$read.name'), style: context.type.titleMedium),
+                    ProseText(say(context, 'kinds.$read.for')),
                     Text(
                       _inUse(context, inUse(read)),
                       style: context.type.bodySmall?.copyWith(color: context.shades.text2),
@@ -244,7 +260,6 @@ class _Sides extends StatelessWidget {
                 ),
               ),
             ),
-            if (chosen != null) ProseText(say(context, 'kinds.$read.for')),
           ],
         ),
       ),

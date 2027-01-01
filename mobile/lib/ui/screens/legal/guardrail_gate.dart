@@ -67,7 +67,7 @@ class AtTheGate extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: Space.four,
         children: [
-          Text(says, style: FigureSize.high.style(context)),
+          Text(says, style: FigureSize.high.words(context)),
           Gate(at, isTried: isTried, isPlan: isPlan),
           for (final (index, words) in because.nonNulls.where((one) => one.isNotEmpty).indexed)
             ProseText(
@@ -234,7 +234,10 @@ class _LaneState extends State<_Lane> {
               null,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [for (final one in widget.met) _operation(context, strings, one)],
+                children: [
+                  for (final one in widget.met)
+                    _operation(context, strings, one, isPolicySaid: policies.length == 1),
+                ],
               ),
             ),
         ],
@@ -257,7 +260,13 @@ class _LaneState extends State<_Lane> {
     );
   }
 
-  Widget _operation(BuildContext context, Strings strings, ({Json operation, Json answer}) one) {
+  /// [isPolicySaid]: every one of them meets the same policy, which stands over them.
+  Widget _operation(
+    BuildContext context,
+    Strings strings,
+    ({Json operation, Json answer}) one, {
+    required bool isPolicySaid,
+  }) {
     final policy = mapOrNull(one.answer['policy']);
     final speaks = AllAtTheGate.speaks(one.answer);
 
@@ -266,7 +275,10 @@ class _LaneState extends State<_Lane> {
       about: together(strings, [
         if (listOf(one.operation['answers']).length > 1)
           namesOf(context, rowsOf(one.answer['companies'])),
-        policy == null ? strings('legal.guardrail.noPolicy') : named(policyTitle(strings, policy)),
+        if (!isPolicySaid)
+          policy == null
+              ? strings('legal.guardrail.noPolicy')
+              : named(policyTitle(strings, policy)),
       ]),
       goesOn: speaks,
       onTap: speaks ? () => _open(one) : null,

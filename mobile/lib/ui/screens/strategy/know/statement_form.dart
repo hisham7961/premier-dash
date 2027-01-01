@@ -128,7 +128,11 @@ class StatementForm {
         FormAsk.choice('risk', _label('riskLevel'), words.optionsOf('risk_levels')),
       if (of == 'limits' && _money.contains(kind)) ...[
         FormAsk.words('amount', _label('amount'), number: true),
-        FormAsk.words('currency', _label('currency'), hint: _label('currencyHint')),
+        FormAsk.words(
+          'currency',
+          strings('strategy.markets.form.currency'),
+          hint: _label('currencyHint'),
+        ),
       ],
       if (of == 'positioning' && kind != null && !isPriceLevel ||
           const ['limits', 'operations', 'goals'].contains(of) ||
@@ -258,6 +262,9 @@ Future<Json?> askStatement(
       body: corrects ? t('correctBody') : null,
       action: t(corrects ? 'correct' : 'add'),
       asks: form.asks,
+      // What it says comes first, and whether a search may name it is settled in sight; how it is told
+      // apart and what it rests on may be said later.
+      mayWait: const {'by', 'measure', 'priority', 'rests_on'},
       held: form.held,
       settle: StatementForm.settle,
       wrong: form.wrong,

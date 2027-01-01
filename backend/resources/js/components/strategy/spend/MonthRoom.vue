@@ -2,7 +2,7 @@
 /*
  * The money of the month as one room: what is left is full, what has gone is hollow, and what is expected to go before the month ends is
  * hatched. Where nothing may be paid the whole room is hatched. Under it the days of the month, a column for what each cost and a dot for the
- * free pages it read; the days to come are only their marks.
+ * free pages it read; the days to come are only their marks. A month in which no day has either yet says so in one line.
  *
  *     <MonthRoom :money :days="[{ day, cost, pages }]" :days-left />     as `/budget` answers
  */
@@ -32,13 +32,15 @@ const drawn = computed(() => props.days.map((one) => ({
     says: `${formatDate(one.day, locale.value)}: ${formatFacts([figure(formatDecimal(one.cost, { decimals: props.money.spent.decimals, locale: locale.value }), 'USD'), tn('strategy.spend.room.pages', one.pages)], locale.value)}`,
 })));
 const hasCost = computed(() => most.value.cost > 0);
+const hasDays = computed(() => hasCost.value || most.value.pages > 0);
 const ends = computed(() => (props.days.length > 0 ? [formatNumber(1, { locale: locale.value }), formatNumber(props.days.length + props.daysLeft, { locale: locale.value })] : []));
 </script>
 
 <template>
   <figure class="room">
     <div class="room__whole" :class="{ 'is-shut': !room && !money.is_allowed, 'is-open': !room && money.is_allowed }" aria-hidden="true"><template v-if="room"><i :style="{ inlineSize: `${room.gone}%` }" /><i v-if="room.due > 0" class="is-due" :style="{ inlineSize: `max(5px, ${room.due}%)` }" /><i class="is-left" /></template></div>
-    <template v-if="drawn.length > 0">
+    <p v-if="drawn.length > 0 && !hasDays" class="room__title">{{ word('noDay') }}</p>
+    <template v-else-if="drawn.length > 0">
       <p class="room__title">{{ hasCost ? t('strategy.spend.days.title') : word('readOnly') }}</p>
       <ol :class="{ 'has-cost': hasCost }" :aria-label="t('strategy.spend.days.label')">
         <li v-for="one in drawn" :key="one.day" :title="one.says"><span v-if="hasCost" class="room__column" aria-hidden="true"><i v-if="one.tall" :style="{ blockSize: one.tall }" /></span><b aria-hidden="true"><i v-if="one.dot" :style="{ inlineSize: one.dot, blockSize: one.dot }" /></b><span class="sr-only">{{ isolateFigures(one.says) }}</span></li>

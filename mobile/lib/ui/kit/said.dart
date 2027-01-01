@@ -41,7 +41,16 @@ class Caution {
 /// One line for everything that is to be known before the figures are read. It cannot be put away. A touch says
 /// each of them in full; a screen reader hears them in full at once.
 class StateLine extends StatefulWidget {
-  const StateLine(this.cautions, {super.key, this.act, this.inFull = false});
+  const StateLine(
+    this.cautions, {
+    super.key,
+    this.act,
+    this.inFull = false,
+    this.isInPiece = false,
+  });
+
+  /// At the foot of a piece it is a line of that piece: no box of its own, and its sign at the edge of the text.
+  final bool isInPiece;
 
   /// Said in full without a touch, though nothing in it is grave.
   final bool inFull;
@@ -68,30 +77,45 @@ class _StateLineState extends State<StateLine> {
     final tone = first.news.of(shades);
     final mayFold = !widget.inFull && !cautions.any((one) => one.isGrave);
     final inFull = _isOpen || !mayFold;
+    // Beside large letters the act would leave the words a column of one word a line, so it follows them, as in [Blank].
+    final isBeside = MediaQuery.textScalerOf(context).scale(10) <= 12;
+    final does = widget.act == null ? null : IntrinsicWidth(child: widget.act);
 
     return Semantics(
       container: true,
       liveRegion: first.isGrave,
       child: Material(
-        color: shades.tile,
+        color: widget.isInPiece ? shades.tile.withValues(alpha: 0) : shades.tile,
         clipBehavior: Clip.antiAlias,
-        borderRadius: BorderRadius.circular(22),
+        borderRadius: BorderRadius.circular(widget.isInPiece ? Corner.mark : 22),
         child: InkWell(
           onTap: mayFold ? () => setState(() => _isOpen = !_isOpen) : null,
           child: AnimatedSize(
             duration: MediaQuery.disableAnimationsOf(context) ? Duration.zero : Time.base,
             curve: spring,
             alignment: AlignmentDirectional.topStart,
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: Space.four, vertical: 11),
+            child: Container(
+              // The whole line is pressed, so it is as high as a finger, also with small words alone in it.
+              constraints: const BoxConstraints(minHeight: 48),
+              alignment: AlignmentDirectional.centerStart,
+              padding: EdgeInsets.symmetric(
+                horizontal: widget.isInPiece ? 0 : Space.four,
+                vertical: 11,
+              ),
               child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
+                // One line beside a button that is higher than it stands in the middle of it.
+                crossAxisAlignment: does != null && isBeside && !inFull
+                    ? CrossAxisAlignment.center
+                    : CrossAxisAlignment.start,
                 children: [
-                  Padding(
-                    padding: const EdgeInsets.only(top: 1),
-                    child: Icon(first.sign ?? first.news.sign, size: 18, color: tone),
-                  ),
-                  const SizedBox(width: 10),
+                  // What has no sign begins at the edge, and leaves no gap for one.
+                  if (first.sign ?? first.news.sign case final sign?) ...[
+                    Padding(
+                      padding: const EdgeInsets.only(top: 1),
+                      child: Icon(sign, size: 18, color: tone),
+                    ),
+                    const SizedBox(width: 10),
+                  ],
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -123,11 +147,17 @@ class _StateLineState extends State<StateLine> {
                                 ),
                               ),
                           ],
+                        if (does != null && !isBeside)
+                          Padding(
+                            padding: const EdgeInsets.only(top: Space.two),
+                            child: does,
+                          ),
                       ],
                     ),
                   ),
-                  if (widget.act != null) ...[const SizedBox(width: Space.two), widget.act!],
-                  if (widget.act == null && mayFold)
+                  // As wide as its words, as in [Blank]: a row of acts knows no end of its own.
+                  if (does != null && isBeside) ...[const SizedBox(width: Space.two), does],
+                  if (does == null && mayFold)
                     Padding(
                       padding: const EdgeInsetsDirectional.only(start: Space.two),
                       child: Icon(_isOpen ? Signs.up : Signs.down, size: 18, color: shades.text3),
@@ -166,17 +196,36 @@ class Blank extends StatelessWidget {
   Widget build(BuildContext context) {
     final shades = context.shades;
     if (room == Room.row) {
+      // Beside large letters the act would leave the words no line to stand on, so it follows them.
+      final isBeside = MediaQuery.textScalerOf(context).scale(10) <= 12;
+      // As wide as its words: a row of acts would otherwise take all the room there is, and there is no end to it.
+      final does = act == null ? null : IntrinsicWidth(child: act);
+
       return Padding(
         padding: const EdgeInsets.symmetric(vertical: Space.three),
-        child: Row(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          spacing: Space.two,
           children: [
-            Icon(sign, size: 18, color: shades.text3),
-            const SizedBox(width: Space.two + 2),
-            Expanded(
-              child: Text(body == null ? title : '$title. $body', style: context.type.bodyMedium),
+            Row(
+              children: [
+                Icon(sign, size: 18, color: shades.text3),
+                const SizedBox(width: Space.two + 2),
+                Expanded(
+                  child: body == null
+                      ? Text(title, style: context.type.bodyMedium)
+                      : Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(title, style: context.type.titleSmall),
+                            Text(body!, style: context.type.bodySmall),
+                          ],
+                        ),
+                ),
+                if (isBeside && does != null) ...[const SizedBox(width: Space.two), does],
+              ],
             ),
-            // As wide as its words: a row of acts would otherwise take all the room there is, and there is no end to it.
-            if (act != null) IntrinsicWidth(child: act),
+            if (!isBeside) ?does,
           ],
         ),
       );
@@ -316,3 +365,17 @@ class Again extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Act(words, sign: Signs.sync, onPressed: onPressed);
 }
+
+/// Words in which a number goes into the next line together with the word before it, and never alone.
+///
+/// A number set apart (`isolated`) is let go of by the space that should hold it: it loses its marks here, which a bare
+/// number does not need. Whatever else is set apart, a name or a day, stays as it is.
+/// One that was set apart twice, by who wrote the number and by who wrote the line, loses both pairs.
+String byItsNumber(String words) => words.replaceAllMapped(
+  RegExp(
+    '(?<=[^ ]) (?:[\u2066-\u2068]{2}($_bareNumber)\u2069{2}|[\u2066-\u2068]($_bareNumber)\u2069|(?=[0-9]))',
+  ),
+  (its) => '\u00a0${its[1] ?? its[2] ?? ''}',
+);
+
+const _bareNumber = '[0-9]+(?:[.,][0-9]+)*';

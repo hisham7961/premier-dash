@@ -3,13 +3,13 @@
 /// (`may`), and a result that is decided elsewhere has no button here.
 library;
 
+import '../../../../core/api_client.dart' show ApiException;
 import '../../../../data/workforce/chief_repository.dart';
 import '../../../../data/workforce/orders_repository.dart';
 import '../../../../l10n/strings.dart';
 import '../../../../models/json.dart';
 import '../../../../models/papers.dart';
 import '../../../widgets/primitives.dart';
-import '../../../../core/api_client.dart' show ApiException;
 import '../../legal/act_sheet.dart';
 import '../../legal/choosing.dart' show severalAsk;
 import '../../legal/compliance_pieces.dart' show PageAct;
@@ -56,6 +56,7 @@ List<(String, PageAct)> projectActs(
           if (!isBlank(value)) key: value,
       });
   final number = {'number': proposed?['number']};
+  final name = isBlank(project['title']) ? null : isolated('${project['title']}');
   List<(String, String, String?)> parts(Iterable<Json> steps) => [
     for (final one in steps) ('${one['key']}', partTitle(strings, one), null),
   ];
@@ -75,6 +76,7 @@ List<(String, PageAct)> projectActs(
     'ask_for_yes' => askAct(
       t(which),
       title: t(which),
+      record: name,
       body: t('askBody'),
       asks: () async =>
           (_) => [noteAsk('note', t('note'), required: false)],
@@ -84,6 +86,7 @@ List<(String, PageAct)> projectActs(
     'refuse' => askAct(
       t(which),
       title: t(which),
+      record: name,
       danger: true,
       goesOn: true,
       asks: () async =>
@@ -94,6 +97,7 @@ List<(String, PageAct)> projectActs(
     'cancel' => askAct(
       t(which),
       title: t(which),
+      record: name,
       body: t('cancelBody'),
       danger: true,
       goesOn: true,
@@ -105,6 +109,7 @@ List<(String, PageAct)> projectActs(
     'without' => askAct(
       t(which),
       title: t(which),
+      record: name,
       body: t('withoutBody'),
       asks: () async =>
           (_) => [
@@ -130,6 +135,7 @@ List<(String, PageAct)> projectActs(
     'decide_no' => askAct(
       t(which),
       title: t(which),
+      record: name,
       danger: true,
       asks: () async =>
           (_) => [noteAsk('note', t('noWhy'))],
@@ -139,6 +145,7 @@ List<(String, PageAct)> projectActs(
     'decide_yes' => askAct(
       t(which),
       title: t(which),
+      record: name,
       body: t('yesBody'),
       asks: () async {
         final people = await whomChoices(strings, work);
@@ -165,6 +172,7 @@ List<(String, PageAct)> projectActs(
     'outcome' => askAct(
       t(which),
       title: t(which),
+      record: name,
       body: project['expected_outcome'] as String?,
       held: {
         'outcome': mapOf(project['outcome'])['key'],

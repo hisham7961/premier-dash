@@ -77,6 +77,8 @@ class OrderRow {
     this.companyId,
     this.companyName,
     this.lineCount,
+    this.invoiceStatus,
+    this.deliveryStatus,
   });
 
   final int id;
@@ -95,6 +97,10 @@ class OrderRow {
   final String? companyName;
   final int? lineCount;
 
+  /// How far it is on its way to the money and to the customer, in the words of the books. Null where nothing was said.
+  final String? invoiceStatus;
+  final String? deliveryStatus;
+
   factory OrderRow.from(Map<String, dynamic> map) => OrderRow(
     id: map['id'] as int,
     name: '${map['number'] ?? map['id']}',
@@ -108,6 +114,8 @@ class OrderRow {
     companyId: map['company_id'] as int?,
     companyName: map['salesperson'] as String?,
     lineCount: map['item_count'] as int?,
+    invoiceStatus: map['invoice_status'] as String?,
+    deliveryStatus: map['delivery_status'] as String?,
   );
 }
 
@@ -203,6 +211,9 @@ class ProductRow {
     this.companyId,
     this.stockState,
     this.lowStockThreshold,
+    this.cost,
+    this.costCurrency,
+    this.costCurrencyDecimals,
   });
 
   final int id;
@@ -232,6 +243,11 @@ class ProductRow {
   final String? stockState;
   final String? lowStockThreshold;
 
+  /// What it costs, for a reader who may see it. Null for the others, and where the companies in view disagree.
+  final String? cost;
+  final String? costCurrency;
+  final int? costCurrencyDecimals;
+
   factory ProductRow.from(Map<String, dynamic> map) => ProductRow(
     id: map['id'] as int,
     name: '${map['name'] ?? map['id']}',
@@ -246,6 +262,9 @@ class ProductRow {
     companyId: map['company_id'] as int?,
     stockState: map['stock_state'] as String?,
     lowStockThreshold: map['low_stock_threshold']?.toString(),
+    cost: map['cost']?.toString(),
+    costCurrency: map['cost_currency'] as String?,
+    costCurrencyDecimals: map['cost_currency_decimals'] as int?,
   );
 }
 

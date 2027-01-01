@@ -1,0 +1,336 @@
+{
+  "phone:ForcePasswordScreen": {
+    "rethought": {
+      "by": "mb0",
+      "on": "2026-12-31",
+      "question": "Why am I asked for a new password, and what must it have?",
+      "leads": "The reason in one line and the three fields in the order they are thought of, on the pane of the door",
+      "why": "It left the plain page with a head and stands at the door like every step before one is in. The name stays over each box, each password has its eye, two that differ are told apart before anything is sent, and what the server refuses is said at the field it is about. Who is asked and the way to sign out stand at the foot."
+    },
+    "seen": {
+      "by": "mb0",
+      "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-mb0",
+      "on": "2026-12-31",
+      "words": "Why, then the present password, the new one with its least length under it and the new one again, each with its eye; the letter has come round its bow, and whoever is asked stands over the way out."
+    }
+  },
+  "phone:LockScreen": {
+    "rethought": {
+      "by": "mb0",
+      "on": "2026-12-31",
+      "question": "Why is it shut, and what opens it?",
+      "leads": "The same door with one lime act that asks for the finger or the face",
+      "why": "It asks by itself once and then waits: whoever put the question away sees that nothing was confirmed and presses the one act again. Whoever is not the reader finds the way out quietly at the foot, and nothing of the figures stands behind it."
+    },
+    "seen": {
+      "by": "mb0",
+      "on": "2026-12-31"
+    },
+    "with": {},
+    "judged": {
+      "by": "judge-mb0",
+      "on": "2026-12-31",
+      "words": "The letter fills two thirds and one press under the thumb opens; the refusal says to try again or to come in with the password. The icon in the middle of an empty page is gone"
+    }
+  },
+  "phone:LoginScreen": {
+    "rethought": {
+      "by": "mb0",
+      "on": "2026-12-31",
+      "question": "Is this my house, and how do I get in?",
+      "leads": "The letter of the house, written by its own current, and under it the pane with the name, the password and one lime act",
+      "why": "The door says whose house it is before it asks for anything: the greeting and the day stand under the letter, the pane rises from the foot where the thumb is. A refused password is said at the password and the field is taken up again; what concerns all of it, an ended session or no connection, stands over the fields. The language can be changed before anybody is in."
+    },
+    "seen": {
+      "by": "mb0",
+      "on": "2026-12-31"
+    },
+    "with": {},
+    "judged": {
+      "by": "judge-mb0",
+      "on": "2026-12-31",
+      "words": "The letter of the house runs into the pane where two fields and one lime press stand; the names stay over the boxes, the refusal stands under the title, and on a tablet the letter has the page beside the pane."
+    }
+  },
+  "phone:SecondFactorScreen": {
+    "rethought": {
+      "by": "mb0",
+      "on": "2026-12-31",
+      "question": "Does my password alone open this account, and which devices are in it?",
+      "leads": "The two gates before the account, drawn: with the second one a single thread gets in, without it that gate stands open",
+      "why": "A chip and three grey boxes became the drawing of the gates with its state in words. What is still in hand grips into it: a key for each recovery code left, and the piece turns lime once none is left or no second factor is on. Each device has its sign-out at the end of its own row. A new key and new codes stand on black, two codes beside each other."
+    },
+    "seen": {
+      "by": "mb0",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonetabs:SecondFactorScreen.build": "The three faces of the page, how it stands, the new authenticator and the new codes, each drawn in both languages",
+      "phonepart:TwoGates": {
+        "words": "The drawing of the two gates, open and shut",
+        "looked": "mb0, drawn with the second factor on, off and with no code left"
+      }
+    },
+    "judged": {
+      "by": "judge-mb0",
+      "on": "2026-12-31",
+      "words": "Two gates, one of them with nobody in it, show that a password alone gets in; the press that shuts the second is on lime, then six devices with their last use and all 132 behind one line."
+    }
+  },
+  "phone:SetupScreen": {
+    "rethought": {
+      "by": "mb0",
+      "on": "2026-12-31",
+      "question": "Which server does this app belong to?",
+      "leads": "The address field, under a letter that no current has reached yet",
+      "why": "The sign of a server in the middle of an empty page went; the letter is there in hairlines until it is known where its current comes from, and it comes nearer while the address is tried. The example stands under the field and what is wrong takes its place there."
+    },
+    "seen": {
+      "by": "mb0",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phoneform:setup_screen": "One field for the address with its example under it, and connecting on lime"
+    },
+    "judged": {
+      "by": "judge-mb0",
+      "on": "2026-12-31",
+      "words": "One field with https already in it and an example under it; a wrong address is said there, and the letter is still an empty outline because nothing is connected"
+    }
+  },
+  "phone:ShellScreen": {
+    "rethought": {
+      "by": "mb0",
+      "on": "2026-12-31",
+      "question": "Where am I, whose figures are these, and where is everything else?",
+      "leads": "Four places under the thumb and beside them the map of the whole house; on the map the places and the four centers as blocks of their own colour and light",
+      "why": "A long list of names under each other became a map: the open place is ringed, each big center has the pattern that is its own on the web, what waits in the legal center is told by a dot on the bar and as a number on its block, and the pages stand in two columns under their group. The field at the foot, where the thumb is, finds every page by its name in either language, those inside the centers too with where they stand, and carries the same words on into the records."
+    },
+    "seen": {
+      "by": "mb0",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonesheet:filters.companies": {
+        "words": "Whose figures are shown now leads on black with the company's own mark; the others stand under it with theirs and one press goes over. What adding them up means stands with the choice that adds them up, and not over all of them.",
+        "looked": "mb0 pressed the name at the head of Sales, in both languages and on both grounds"
+      },
+      "phonepart:PlaceBar": {
+        "words": "Four places and the map in a black bar over the foot of the page; the open one is lime. A dot stands on the map while matters wait in the legal center, and whoever hears the page is told how many.",
+        "looked": "mb0 drew it over Home at 390 with the dot on the map; navigation_test.dart holds its names at one and a half times the size"
+      },
+      "phonepart:AskDisc": {
+        "words": "The assistant is a round button of its own beside the places and in the rail, so that a question is never behind the map; without the right to ask it is not there.",
+        "looked": "mb0 saw it over the bar of a phone and in the rail of a tablet"
+      },
+      "phonepart:PlaceKey": {
+        "words": "Sign over name, as high as a thumb needs; it tells whether it is chosen and what waits behind it in words as well as in colour.",
+        "looked": "mb0 went from Home to Sales and to the map with it"
+      },
+      "phonepart:WhoseMark": {
+        "words": "The first letter on the company's own colour, the same colour its chip has in every list, so a company is known before its name is read. Several together have a sign and no letter, since none of them leads.",
+        "looked": "mb0 saw it in the head, in the rail and at each row of the sheet"
+      },
+      "phonepart:WhoseKey": {
+        "words": "Whose figures these are stands at the head of every place with its mark and the days; a stroke takes the next company and a press opens all of them.",
+        "looked": "mb0 pressed it at 390; the stroke is held by frame_test.dart in both directions"
+      },
+      "phonepart:Dock": {
+        "words": "From 1024 on the places stand in a rail at the start with the assistant and the company at its foot, and the page has the whole height.",
+        "looked": "mb0 drew it at 1024 in both languages, with the dot on the map"
+      },
+      "phonepart:WaitingCount": {
+        "words": "How many wait, on the block of the center they wait in, in letters of one width; nothing stands there while nothing waits.",
+        "looked": "mb0 opened the map with 83 waiting in the invented data"
+      },
+      "phonepart:CompanySwitch": {
+        "words": "It chooses what the filter chooses, through the same controller, and the page stays where it is. Whoever has one company sees no switch.",
+        "looked": "mb0 opened it from Sales; frame_test.dart chooses with it"
+      }
+    },
+    "judged": {
+      "by": "judge-mb0",
+      "on": "2026-12-31",
+      "words": "Map and switch of companies at 390, in large letters and on a tablet: the open place ringed, four centers in their own light, 83 on the law, the search under the thumb; the company in view on black, the others as rows. A sheet of any page covers the rail now."
+    }
+  },
+  "phone:StopRecoveryScreen": {
+    "rethought": {
+      "by": "mb0",
+      "on": "2026-12-31",
+      "question": "Somebody is getting into my account: how do I stop them?",
+      "leads": "What it is for in one sentence and the three things that prove whose account it is, under a current held where it stands",
+      "why": "The other proof stands under the first and not among the acts, and what is refused is said at its field. Once it is stopped the answer of the server is the head of the page, the letter is whole again, and one act leads to signing in."
+    },
+    "seen": {
+      "by": "mb0",
+      "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-mb0",
+      "on": "2026-12-31",
+      "words": "Opened from the refusal of an account in recovery: what it is for in three lines, name, password, six cells and the other proof under them, a grey press until all stand there; at 360 in large letters the letter gives way, on a tablet it stands beside the pane."
+    }
+  },
+  "phone:TwoFactorScreen": {
+    "rethought": {
+      "by": "mb0",
+      "on": "2026-12-31",
+      "question": "The password was right: which six digits let me in now?",
+      "leads": "Six cells for the six digits, with the keyboard up, under the letter whose current has come half way and goes on with each digit",
+      "why": "One bare box became a cell for each digit, filled by typing, by pasting the whole code or by the phone's own offer, and the sixth sends it as on the web. The way back to signing in is the round button at the top and the system's own gesture, where it was the last of four lines. A refused code is said at the cells, a locked account over them."
+    },
+    "seen": {
+      "by": "mb0",
+      "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-mb0",
+      "on": "2026-12-31",
+      "words": "Six cells with the first lit, the recovery code under them and the lost phone in a fold that leads to a link; the current ends before Good evening at 360 with one and a half times the letters, where it ran through its last letter."
+    }
+  },
+  "phone:UnreachedScreen": {
+    "rethought": {
+      "by": "mb0",
+      "on": "2026-12-31",
+      "question": "Is it me or the server, and am I still signed in?",
+      "leads": "The letter that its current does not reach, and under it that the server is not answering",
+      "why": "A crossed cloud in an empty page became the current itself, cut short before the letter and nearer to it while it is asked again. When it was asked last and at which address stand at the foot, so whoever waits sees that somebody goes on asking. Asking again is lime, signing in anew is quiet."
+    },
+    "seen": {
+      "by": "mb0",
+      "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-mb0",
+      "on": "2026-12-31",
+      "words": "Says that one is still signed in, that it asks again by itself and when it last did; the threads stop before the letter, which is what happened"
+    }
+  },
+  "phone:UpdateScreen": {
+    "rethought": {
+      "by": "mb0",
+      "on": "2026-12-31",
+      "question": "Why does it show me nothing, and which side has to move?",
+      "leads": "The letter cut in two, and the number of the app beside the number of the server with the older one marked",
+      "why": "Two numbers in one small grey line became two pieces side by side that say which of them is behind, since that is what whoever helps asks first. The cut letter says at a glance that two halves do not fit. Nothing is signed out and asking again stays the one act."
+    },
+    "seen": {
+      "by": "mb0",
+      "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-mb0",
+      "on": "2026-12-31",
+      "words": "The letter is cut across its stem, and the two versions stand beside each other, this app older and the server newer, over one lime press; in English with large letters the stream stops before the greeting."
+    }
+  },
+  "phone:WayBackScreen": {
+    "rethought": {
+      "by": "mb0",
+      "on": "2026-12-31",
+      "question": "What do I need now, and how far am I on the way back into my account?",
+      "leads": "The step one is at, named large with three marks over it, while the letter fills with its current from step to step",
+      "why": "One long page under one title became steps that are each named for what they ask: the link, brought by one touch out of the clipboard, the password, the new authenticator, the codes. Before its hour the hour itself leads, with the way to stop a recovery beside looking again. The key and the codes stand on black, and wrong digits are said at their field."
+    },
+    "seen": {
+      "by": "mb0",
+      "on": "2026-12-31"
+    },
+    "with": {},
+    "judged": {
+      "by": "judge-mb0",
+      "on": "2026-12-31",
+      "words": "One box for the link with a press that pastes it, and Continue grey until something stands there; the way out for whoever did not ask is at the foot. Seen in both languages, large letters, and on a tablet with the letter beside the pane."
+    }
+  },
+  "phoneform:login_screen": {
+    "rethought": {
+      "by": "mb0",
+      "on": "2026-12-31",
+      "why": "Two fields named over themselves, filled by the keys of the device and its own store of passwords; the return key goes from the name to the password and from there in. What is wrong is said at the field it belongs to.",
+      "question": "What do I type, and what was wrong with it?",
+      "leads": "The two fields under each other with the one lime act right below them"
+    },
+    "seen": {
+      "by": "mb0",
+      "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-mb0",
+      "on": "2026-12-31",
+      "words": "The two fields of the way in, tabbed from one to the other, each with its name outside the box so that it is there while one writes"
+    }
+  },
+  "phoneform:way_back_screens": {
+    "rethought": {
+      "by": "mb0",
+      "on": "2026-12-31",
+      "why": "Each field keeps its name over the box, the link has a touch that pastes it, the code a cell for each digit, and the act wakes only once everything it needs is there.",
+      "question": "What proves that this account is mine?",
+      "leads": "The field the step cannot do without, with its name over it"
+    },
+    "seen": {
+      "by": "mb0",
+      "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-mb0",
+      "on": "2026-12-31",
+      "words": "The link alone in the first step, and for the stop the same fields as signing in, in the same order; checked filled in and empty in both languages"
+    }
+  },
+  "phonepart:DoorBack": {
+    "rethought": {
+      "by": "mb0",
+      "on": "2026-12-31",
+      "why": "A page at the door that was gone into has its way back at the top, beside the name of what is under way or over the word of the house, where no head of a page stands."
+    },
+    "seen": {
+      "by": "mb0",
+      "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-mb0",
+      "on": "2026-12-31",
+      "words": "Turned with the reading, 44 wide, on the code, the way back and the stop; the words that stood under the act before are heard on it"
+    }
+  },
+  "phonepart:InRecovery": {
+    "rethought": {
+      "by": "mb0",
+      "on": "2026-12-31",
+      "why": "Under the refusal of an account that is being recovered both ways out stand under each other over the whole width: on with the link first, and the quiet one that stops it."
+    },
+    "seen": {
+      "by": "mb0",
+      "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-mb0",
+      "on": "2026-12-31",
+      "words": "Between the refusal and the fields stand both ways on, the link one was given and stopping it, so nobody types a password into an account that is closed; seen in both languages, large and on a tablet."
+    }
+  },
+  "phonepart:LostBoth": {
+    "rethought": {
+      "by": "mb0",
+      "on": "2026-12-31",
+      "why": "It is folded under the second step and says that it is, with an arrow that turns; opened it tells whom to go to first and then offers the link as a button over the whole width."
+    },
+    "seen": {
+      "by": "mb0",
+      "on": "2026-12-31"
+    },
+    "with": {},
+    "judged": {
+      "by": "judge-mb0",
+      "on": "2026-12-31",
+      "words": "Opens under its question on the page of the code, says whom to ask and that nobody helps themselves, and ends in the one way on: a link for this account"
+    }
+  }
+}

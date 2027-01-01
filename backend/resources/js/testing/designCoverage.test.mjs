@@ -11,12 +11,14 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, utimesSync, writeFileSync
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
+import { fileURLToPath } from 'node:url';
 import { keepFound, needs, repeated, takeIn, together } from '../../../../docs/design/coverage.mjs';
 import { closes, keysIn, phone, phoneNames } from '../../../../docs/design/surfaces.mjs';
-import { comparedAll, explainedHere, written } from '../../../../tools/screens/compare.mjs';
+import { comparedAll, explainedHere, tonguesIn, written } from '../../../../tools/screens/compare.mjs';
 import { looks, parts, telephones } from '../../../../tools/screens/proof/parts.mjs';
 import { compared, explained, flat, lost } from '../../../../tools/screens/tour/compared.mjs';
-import { fileName, keep, keptBefore } from '../../../../tools/screens/tour/kept.mjs';
+import { fileName, filesOf, keep, keptBefore } from '../../../../tools/screens/tour/kept.mjs';
+import { itinerary } from '../../../../tools/screens/tour/pages.mjs';
 import { recordOf, saysOf } from '../../../../tools/screens/tour/phone-says.mjs';
 import { paired, read, sizeIn } from '../../../../tools/screens/tour/sheets.mjs';
 
@@ -89,6 +91,14 @@ test('a name that was changed on purpose is no loss, and one that was not is', (
     assert.equal(lost(explained(compared(page(), after), 'budgets', [{ page: 'cash-flow', what: 'Plan an amount', why: 'it is part of the bar of acts now' }]).open), 1);
 });
 
+test('a sentence that was given another name on one page is still said where it stands as it was', () => {
+    const says = (...lines) => ({ ...page(), things: lines.map((n) => ({ kind: 'word', part: 'page', in: '', n })), presses: [] });
+    const renamed = [{ before: 'Only one of these can be charged', after: 'Fines that exclude each other' }];
+    assert.equal(lost(compared(says('Only one of these can be charged'), says('Only one of these can be charged'), { renamed })), 0);
+    assert.equal(lost(compared(says('Only one of these can be charged'), says('Fines that exclude each other'), { renamed })), 0);
+    assert.deepEqual(kindsOf(compared(says('Only one of these can be charged'), says('Nothing is known'), { renamed })), ['word']);
+});
+
 test('a reason that names the press holds for what that press brought, and for nothing else', () => {
     const found = { gone: [{ kind: 'word', what: 'Decisions', by: ['Search the center'] }, { kind: 'word', what: 'Decisions' }, { kind: 'word', what: 'Decisions', by: ['Filters'] }] };
     const { open, told } = explained(found, 'legal', [{ page: 'legal', what: '^Decisions$', after: '^Search the center$', why: 'the records are found by the same search under the names of their registers' }]);
@@ -124,6 +134,26 @@ test('which companies a walk chose on its way is the walk\'s matter, and whether
     assert.match(between(switched, walk(press('More', [read('/orders', 1), read('/orders/more', 1)]))).join(), /^gone PUT \/companies\/selection/, 'the switch itself is still looked for');
 });
 
+test('which of many rows was pressed for all of them is the walk\'s matter, and whether a press still asks and sends is the page\'s', () => {
+    const press = (name, asks) => ({ path: [name], asks, things: [] });
+    const [read, send] = [(id, more = '') => ({ method: 'GET', to: `/orders/${id}?companies[]=1${more}` }), (id, sent = '{}') => ({ method: 'POST', to: `/orders/${id}/take?companies[]=1`, sent })];
+    const between = (was, is) => comparedAll([page({ asks: [], presses: was })], [page({ asks: [], presses: is })])[0].asks.filter(({ kind }) => !['added', 'later'].includes(kind)).map(({ kind, what }) => `${kind} ${what}`);
+    const was = [press('Open', [read(4)]), press('Take', [send(4)])];
+    assert.deepEqual(between(was, [press('Open', [read(7)]), press('Take', [send(7)])]), [], 'the first row is another one now');
+    assert.deepEqual(between(was, [press('Open', [read(7)])]), ['gone POST /orders/4/take?companies[]=1 with {}'], 'nothing takes any of them');
+    assert.deepEqual(between(was, [press('Take', [send(7)])]), ['gone GET /orders/4?companies[]=1, by a press'], 'nothing opens any of them');
+    assert.deepEqual(between(was, [press('Open', [read(7, '&page=2')]), press('Take', [send(4, '{"by":1}')])]), ['gone GET /orders/4?companies[]=1, by a press', 'changed POST /orders/4/take?companies[]=1 sends {"by":1} and sent {}'], 'something else is asked and sent');
+});
+
+test('what a page asks that a press leads to is that page\'s own, and what the press sends is not', () => {
+    const leads = (...asks) => page({ asks: [], presses: [{ path: ['The next one'], form: 'page OrderScreen', told: 'elsewhere', things: [], asks }] });
+    const [read, send] = [{ method: 'GET', to: '/orders/4' }, { method: 'POST', to: '/orders/4/seen', sent: '{}' }];
+    const between = (was, is) => comparedAll([was], [is])[0].asks.filter(({ kind }) => !['added', 'later'].includes(kind)).map(({ kind, what }) => `${kind} ${what}`);
+    assert.deepEqual(between(leads(read), page({ asks: [], presses: [] })), []);
+    assert.deepEqual(between(leads(read, send), page({ asks: [], presses: [] })), ['gone POST /orders/4/seen with {}']);
+    assert.deepEqual(between(page({ asks: [], presses: [{ path: ['The next one'], things: [], asks: [read] }] }), leads(read)), [], 'and a page may say now what a form said');
+});
+
 test('a form many pages share is looked for where it was gone through', () => {
     const shared = { path: ['Period'], over: 'Period', form: 'aa', asks: [], things: [at('act', { n: 'Last month', role: 'button' })] };
     const [one, other] = [page({ presses: [...page().presses, shared] }), page({ name: 'budgets', address: '/budgets' })];
@@ -132,10 +162,21 @@ test('a form many pages share is looked for where it was gone through', () => {
     assert.deepEqual(comparedAll([one, other], [after[0], other]).filter(({ whole }) => !whole).map((each) => each.page), ['cash-flow'], 'and is missed where nobody went through it');
 });
 
+test('what a shared form opens in its turn is looked for where that was gone through, on a third page as well', () => {
+    const [period, days] = [{ path: ['Period'], form: 'aa', asks: [], things: [at('act', { n: 'Custom', role: 'button' })] }, { form: 'bb', asks: [], things: [at('field', { n: 'First day', role: 'text' })] }];
+    const called = (name, ...presses) => page({ name, address: `/${name}`, presses: [...page().presses, ...presses] });
+    const elsewhere = (form) => ({ ...form, things: [], told: 'elsewhere' });
+    const before = ['cash-flow', 'budgets', 'payments'].map((name) => called(name, period, { ...days, path: ['Period', 'Custom'] }));
+    const after = [called('cash-flow', elsewhere(period)), called('budgets', period, elsewhere({ ...days, path: ['Period', 'Custom'] })), called('payments', elsewhere(period), { ...days, path: ['Choose the days'] })];
+    assert.deepEqual(comparedAll(before, after).filter(({ whole }) => !whole).map((each) => each.page), []);
+    assert.deepEqual(comparedAll(before.slice(0, 2), after.slice(0, 2)).filter(({ whole }) => !whole).map((each) => each.page), ['cash-flow', 'budgets'], 'and is missed on both where nobody went through it');
+});
+
 test('a page that is not there any more is said', () => {
     const [found] = comparedAll([page()], []);
     assert.equal(found.whole, false);
     assert.match(written([found]), /Gone/);
+    assert.match(written([found, { ...found, page: 'budgets', whole: true }]), /^Asked for: budgets cash-flow$/m, 'a page that is whole is named as well');
 });
 
 test('words are compared bare, and Arabic as it is written with and without its marks', () => {
@@ -283,10 +324,53 @@ test('two releases of a page of the app are compared, and what a press opens bel
     assert.deepEqual(page.gone.map(({ what }) => what), ['Money without a day is left out']);
 });
 
+test('a page of the app that was gone through in two languages loses a thing once, and what one language alone lost is missed', () => {
+    const say = (n, more) => ({ kind: 'word', part: 'page', in: '', n, ...more });
+    const said = (language, things, more) => ({ name: 'CashFlowScreen', address: '/CashFlowScreen', file: 'mobile/lib/ui/screens/cash_flow_screen.dart', reader: 'owner', language, width: 'phone', asks: [], presses: [], rounds: [], things, ...more });
+    const words = [['Cash now', 'النقد الآن'], ['What is due', 'المستحق'], ['The days ahead', 'الأيام القادمة'], ['Money without a day', 'مبالغ بلا موعد']];
+    const tongues = { words: new Map(words.map(([en, ar]) => [flat(en), new Set([flat(ar)])])), back: new Map(words.map(([en, ar]) => [flat(ar), new Set([flat(en)])])), others: new Set(words.map(([, ar]) => flat(ar))) };
+    const was = ([en, ar]) => [said('ar', [say(words[0][1]), say(ar), say(words[1][1]), say(words[2][1]), say(words[3][1])]), said('en', [say(words[0][0]), say(en), say(words[1][0]), say(words[2][0]), say(words[3][0])])];
+    const names = ['Palm Coast Pharmacy', 'صيدلية ساحل النخيل'];
+    const open = (after, reasons = [], before = was(names)) => comparedAll(before, after, { reasons, tongues }).filter(({ page }) => page === 'CashFlowScreen').flatMap(({ language, gone }) => gone.map(({ what }) => `${language} ${what}`));
+    const less = (pages, ...those) => pages.map((one) => ({ ...one, things: one.things.filter(({ n }) => !those.includes(n)) }));
+
+    assert.deepEqual(open(was(names)), []);
+    assert.deepEqual(open(less(was(names), 'المستحق', 'What is due')), ['ar المستحق'], 'it is counted in the language that is read first');
+    assert.deepEqual(open(less(was(names), 'المستحق', 'What is due'), [{ page: 'CashFlowScreen', what: '^المستحق$', why: 'it leads the page as its figure now' }]), [], 'and one reason is enough');
+    assert.deepEqual(open(less(was(names), 'What is due')), ['en What is due'], 'what English alone lost has no reason from Arabic');
+
+    // No dictionary has the name of a customer: it is known by what stands before and after it, and at the end of a page by nothing.
+    const why = [{ page: 'CashFlowScreen', what: '^صيدلية ساحل النخيل$', why: 'each customer stands in the row of their own day' }];
+    assert.deepEqual(open(less(was(names), ...names), why), []);
+    const last = was(names).map((one) => ({ ...one, things: [...one.things.filter(({ n }) => !names.includes(n)), say(one.language === 'en' ? names[0] : names[1])] }));
+    assert.deepEqual(open(less(last, ...names), why, last), ['en Palm Coast Pharmacy']);
+
+    // The dictionary is the app's: a page of the web is asked in each of its languages.
+    const web = (pages) => pages.map((one) => ({ ...one, file: undefined }));
+    assert.deepEqual(open(web(less(was(names), ...names)), why, web(was(names))), ['en Palm Coast Pharmacy']);
+});
+
+test('the app says every text of its dictionary in both languages, and each is found from the other', () => {
+    const { words, back, others } = tonguesIn(fileURLToPath(new URL('../../../../mobile/lib/l10n', import.meta.url)));
+    assert.ok(words.size > 8000, `${words.size} texts were read`);
+    assert.ok([...words.values()].every((those) => [...those].every((one) => others.has(one) && back.has(one))));
+    assert.ok(words.get(flat('Load more')).has(flat('عرض المزيد')));
+    assert.equal(tonguesIn('/nowhere'), null);
+});
+
 test('a page that a press leads to is told under its own name, and the press says where it leads', () => {
     const record = recordOf(stopped([{ path: [], asks: [], layer: 'page', classes: ['CashFlowScreen'], tree: handset() }, { path: ['Plan an amount'], asks: [], told: 'elsewhere', form: 'page PlanScreen', classes: ['PlanScreen'] }]), 'phone');
     assert.equal(record.presses[0].to, '/PlanScreen');
     assert.deepEqual(record.forms, ['page CashFlowScreen']);
+});
+
+test('a page that is opened once more is taken out of the run whole, with every stop that only led to it', () => {
+    const at = (page, width, more = {}) => ({ address: `/${page}`, page, stop: page, reader: 'owner', language: 'ar', width, things: [], ...more });
+    const led = (stop, page, width) => ({ stop, led: page, reader: 'owner', language: 'ar', width });
+    const told = [at('CallMeetingScreen', 'large'), led('CallMeetingScreen', 'CallMeetingScreen', 'large'), led('CallMeetingScreen', 'CallMeetingScreen', 'tablet'), led('Meetings', 'MeetingsScreen', 'large')];
+    // What the windows beside it say, and the stops of other pages, stay: they are not opened again.
+    assert.deepEqual(filesOf(told, [told[0]]), ['owner.CallMeetingScreen.ar.large.json', 'owner.menu-CallMeetingScreen.ar.large.json']);
+    assert.deepEqual(filesOf(told, []), []);
 });
 
 test('what the release before said is kept small and comes back as it was', () => {
@@ -322,6 +406,18 @@ test('no two surfaces of the app share a name, and two releases call the same cl
         assert.equal(alone('PlanScreen', 'screens/plans/plan_screen.dart'), 'PlanScreen');
         assert.equal(both('PlanScreen', 'screens/plans/plan_screen.dart'), 'plans/PlanScreen');
         assert.equal(both('PlansScreen', 'screens/plans/plans_screen.dart'), 'PlansScreen');
+        // One that has another file, or another folder, in the release after is called the same in both.
+        write('before', 'ways/all_screens.dart', 'WayScreen');
+        write('before', 'streets/way_screen.dart', 'WayScreen');
+        write('before', 'ways/all_screens_too.dart', 'StepScreen');
+        write('after', 'ways/way_screen.dart', 'WayScreen');
+        write('after', 'streets/way_screen.dart', 'WayScreen');
+        write('after', 'steps/step_screen.dart', 'StepScreen');
+        const [was, is] = [phoneNames(join(folder, 'before'), [join(folder, 'after')]), phoneNames(join(folder, 'after'))];
+        assert.equal(was('WayScreen', 'screens/ways/all_screens.dart'), 'ways/WayScreen');
+        assert.equal(is('WayScreen', 'screens/ways/way_screen.dart'), 'ways/WayScreen');
+        assert.equal(was('StepScreen', 'screens/ways/all_screens_too.dart'), 'StepScreen');
+        assert.equal(is('StepScreen', 'screens/steps/step_screen.dart'), 'StepScreen');
     } finally {
         rmSync(folder, { recursive: true, force: true });
     }
@@ -392,6 +488,11 @@ test('pages that are proven on many machines are dealt out once each, and what n
     assert.deepEqual(telephones('device sales device/ios').map(({ system }) => system), ['android', 'ios']);
     assert.deepEqual([parts('device', app), telephones('legal:page-2$')], [[], []]);
     assert.deepEqual(parts('device/ios legal:page-2$', app).map(({ center }) => center), ['legal']);
+    // For each window the app is made ready anew, which takes as long as going through some screens: more of them go together than pages of the web.
+    const many = ['page', 'screen'].flatMap((kind) => Array.from({ length: 30 }, (_, at) => ({ kind, name: `${kind}-${at}`, center: 'strategy' })));
+    const [web, phone] = ['strategy', 'phone/strategy'].map((asked) => parts(asked, many));
+    assert.deepEqual([web, phone].map((some) => some.reduce((sum, { pages }) => sum + pages, 0)), [30, 30]);
+    assert.ok(phone.length < web.length, `${phone.length} parts of the app, ${web.length} of the web`);
     assert.throws(() => telephones('device/desk'));
     // So is what both releases are looked at for besides what they say.
     assert.deepEqual(looks('look/speed device legal look/access').map(({ look, part }) => `${look} ${part}`), ['speed 1/1', 'access 1/2', 'access 2/2']);
@@ -402,4 +503,33 @@ test('pages that are proven on many machines are dealt out once each, and what n
     // Which looks do without the release before is said twice: where the trees are laid out, and where they are served.
     const alone = ['.github/workflows/ci.yml', 'tools/screens/looks/look.sh'].map((file) => readFileSync(new URL(`../../../../${file}`, import.meta.url), 'utf8').match(/look }}' in ([a-z|]+)\) ;; \*\)|case \$what in ([a-z|]+)\) ;; \*\)/));
     assert.deepEqual(alone.map((met) => met?.[1] ?? met?.[2]), ['access|guide|room', 'access|guide|room']);
+});
+
+test('every choice of a page is opened, and of what several choices show together a few', () => {
+    // A register whose choices are links: each view of it leads to itself with one choice more.
+    const keys = { severity: ['none', 'high'], likelihood: ['rare', 'likely'], determination: ['open', 'determined'], found: ['quarter', 'year'], owner: ['nobody', 'me'], state: ['late', 'due'] };
+    const placeOf = (address) => {
+        const said = [...new URL(address, 'http://here').searchParams].filter(([key]) => !['entity', 'office'].includes(key)).sort();
+
+        return { name: 'risks', page: 'risks', office: null, view: said.map(([key]) => key).join('&'), exact: said.map(([key, value]) => (/^\d+$/.test(value) ? key : `${key}=${value}`)).join('&') };
+    };
+    const route = itinerary({ placeOf }, 2);
+    const queue = [route.take('/risks', 'the router')];
+    for (const { address } of queue) {
+        for (const [key, values] of Object.entries(keys)) for (const value of values) {
+            const url = new URL(address, 'http://here');
+            url.searchParams.set(key, value);
+            const one = route.take(url.pathname + url.search, address);
+            if (one) queue.push(one);
+        }
+    }
+    const opened = queue.map(({ address }) => address);
+
+    for (const [key, values] of Object.entries(keys)) for (const value of values) assert.ok(opened.includes(`/risks?${key}=${value}`), `${key} is ${value}`);
+    assert.equal(opened.length, 1 + 12 + 3);
+    // Another view of the page is not a choice in this one, and has choices of its own; a record in it is opened as well.
+    const one = route.take('/risks?view=map', '/risks?severity=none');
+    assert.ok(one);
+    assert.ok(route.take('/risks?view=map&country=KW', one.address));
+    assert.ok(route.take('/risks?view=map&risk=7', one.address));
 });

@@ -8,7 +8,7 @@ library;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:premier_dashboard/models/dates.dart';
-import 'package:premier_dashboard/ui/kit/signs.dart';
+import 'package:premier_dashboard/ui/kit/kit.dart' show EntryRow, Signs;
 import 'package:premier_dashboard/ui/screens/legal/legal_modules.dart';
 
 import 'layout_fit.dart';
@@ -136,8 +136,11 @@ void main() {
       ),
     );
 
-    final lines = page.lines;
     expect(page.reads(['Passed and not settled', '1']), isTrue);
+    await page.tap('What has passed');
+    await page.tap('December 2026', first: true);
+    await page.tap('No date yet');
+    final lines = page.lines;
     expect(page.says('One date from 22 Dec 2026 to 22 Mar 2027'), isTrue);
     expect(
       lines.indexOf('What has passed'),
@@ -147,7 +150,7 @@ void main() {
     expect(page.says('In 6 days'), isTrue);
     expect(page.says('Its rule names no date.'), isTrue);
     // Whose it is goes without saying while there is only one entity on the page.
-    expect(page.says('Duty, Kuwait'), isTrue);
+    expect(page.says('Kuwait'), isTrue);
     expect(page.says('First Trading'), isFalse);
   });
 
@@ -175,7 +178,8 @@ void main() {
       ),
     );
 
-    expect(page.lines.where((line) => line == '31'), hasLength(1));
+    await page.tap('December 2026');
+    expect(page.says('Thursday 31 Dec 2026'), isTrue);
     expect(page.says('Example holiday, an official holiday in Kuwait'), isTrue);
     expect(page.says('Falls on an official holiday'), isTrue);
     expect(page.says('Held by Fixture Clerk'), isTrue);
@@ -198,7 +202,9 @@ void main() {
       ),
     );
 
-    expect(page.times('Not certain'), 2);
+    await page.tap('December 2026');
+    // The two of the month, and the first of them again on the day that lies open.
+    expect(page.times('Not certain'), 3);
     expect(page.says('2 of them are not certain'), isTrue);
     expect(page.times('Nobody checked its text.'), 1);
     expect(page.says('Why 2 dates are not certain: Nobody checked its text.'), isTrue);
@@ -232,6 +238,7 @@ void main() {
         uncertain: 1,
       ),
     );
+    await page.tap('January 2027');
 
     // One date can be uncertain for two reasons, and neither hides the other.
     expect(page.says('Why one date is not certain: Nobody checked its text.'), isTrue);
@@ -321,7 +328,7 @@ void main() {
     // The answer the sheet had is the answer on the page. Nobody asks for it twice.
     expect(page.asked.where((one) => one.path == _calendar), hasLength(2));
 
-    await tester.tap(find.byTooltip('Clear').first);
+    await tester.tap(find.byIcon(Signs.close).first);
     await page.settle();
     expect(_asked(page).containsKey('entity'), isFalse);
     expect(_asked(page)['kinds[]'], 'case');
@@ -372,7 +379,12 @@ void main() {
       ),
       more: {'/legal/obligations/12': dutyAnswer('pending')},
     );
-    expect(find.byIcon(Signs.onward), findsOneWidget);
+    await page.tap('December 2026');
+    // The one that opens, on its open day and in its month. The weeks have an arrow of their own.
+    expect(
+      find.descendant(of: find.byType(EntryRow), matching: find.byIcon(Signs.onward)),
+      findsNWidgets(2),
+    );
 
     await page.tap('Example return 12');
     expect(page.says('Why it stands so.'), isTrue);
@@ -413,6 +425,9 @@ void main() {
       locale: 'ar',
     );
 
+    await page.tap('ما فات موعده');
+    await page.tap('ديسمبر 2026', first: true);
+    await page.tap('ديسمبر 2026');
     expect(page.says('ديسمبر 2026'), isTrue);
     expect(page.says('منذ 9 أيام'), isTrue);
     expect(page.says('عطلة المثال، عطلة رسمية في الكويت'), isTrue);

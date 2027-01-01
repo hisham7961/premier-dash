@@ -29,7 +29,9 @@ import 'package:premier_dashboard/core/secure_store.dart';
 import 'package:premier_dashboard/l10n/strings.dart';
 import 'package:premier_dashboard/state/app_state.dart';
 import 'package:premier_dashboard/theme/app_theme.dart';
+import 'package:premier_dashboard/ui/screens/legal/approval_sheet.dart';
 import 'package:premier_dashboard/ui/screens/legal/approvals_screen.dart';
+import 'package:premier_dashboard/ui/screens/legal/request_words.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class _FakeStore extends SecureStore {
@@ -154,6 +156,7 @@ class _Client extends http.BaseClient {
                   ...(queue['data'] as List).first as Map<String, dynamic>,
                   'payload': withheld ? null : {'rate': '5', 'unit': 'percent'},
                   'summary': [
+                    if (!withheld) ...?((queue['data'] as List).first as Map)['states'] as List?,
                     if (!withheld)
                       {
                         'label': {'en': 'What it states', 'ar': 'ما تنصّ عليه'},
@@ -281,11 +284,15 @@ void main() {
         _queue([_row(mayDecide: false, isMine: true, secondPerson: true, qualified: false)]),
       );
 
-      // The sentence the server's per-row answer implies, and no Open button to a sheet whose
-      // buttons would all be absent.
+      // The sentence the server's per-row answer implies, and no decision offered on the row.
       expect(hasText(tester, 'needs a second person'), isTrue);
       expect(find.text('Read and decide'), findsNothing);
-      expect(find.text('Open'), findsOneWidget, reason: 'their own request can still be withdrawn');
+
+      // Their own request can still be withdrawn, and its row leads to where that is done.
+      await tester.tap(find.text('Put a reviewed rule version in force'));
+      await tester.pumpAndSettle();
+      expect(find.text('Withdraw'), findsOneWidget);
+      expect(find.text('Approve'), findsNothing);
     });
 
     testWidgets('says so when the authority is somebody else entirely', (tester) async {
@@ -301,6 +308,44 @@ void main() {
 
       expect(find.text('Nothing is waiting'), findsOneWidget);
       expect(hasText(tester, 'needs an authorised decision'), isTrue);
+    });
+  });
+
+  group('What a request comes to', () {
+    Map<String, dynamic> line(String label, [String kind = 'text']) => {
+      'label': {'en': label, 'ar': label},
+      'kind': kind,
+      'text': {'en': label, 'ar': label},
+    };
+
+    test('the matter, whose it is and what becomes of it come before the facts', () {
+      final decided = decidedOf([
+        line('Obligation'),
+        line('Version'),
+        line('For'),
+        line('Place'),
+        line('Amount', 'money'),
+        line('To be replaced with'),
+        line('Reason given', 'typed'),
+        line('Until', 'day'),
+      ]);
+      Object? en(Map<String, dynamic>? one) => (one?['label'] as Map?)?['en'];
+
+      expect(en(decided.what), 'Obligation');
+      expect(en(decided.whose), 'For');
+      expect(en(decided.amount), 'Amount');
+      expect(decided.becomes.map(en), ['To be replaced with']);
+      expect(decided.why.map(en), ['Reason given']);
+      expect(decided.facts.map(en), ['Until']);
+      expect(decided.usual.map(en), ['Version', 'Place']);
+    });
+
+    test('a label nobody knows here is never folded, and no line is lost', () {
+      final lines = [line('About'), line('Something new'), line('Version'), line('For')];
+      final decided = decidedOf(lines);
+
+      expect(decided.facts, [lines[1], lines[2]]);
+      expect(decided.usual, isEmpty);
     });
   });
 
@@ -324,6 +369,37 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.textContaining('rate: 5'), findsWidgets);
     });
+
+    testWidgets(
+      'a request that says only what kind of thing it is about is called as in the list',
+      (tester) async {
+        await open(
+          tester,
+          _queue([
+            {
+              ..._row(),
+              'about': {'en': 'FY2026-Q2', 'ar': 'FY2026-Q2'},
+              'states': [
+                {
+                  'label': {'en': 'About', 'ar': 'بشأن'},
+                  'kind': 'text',
+                  'text': {'en': 'Quarter', 'ar': 'ربع سنة'},
+                },
+              ],
+            },
+          ]),
+        );
+        final sheet = find.byType(ApprovalSheet);
+        await tester.tap(find.text('Read and decide'));
+        await tester.pumpAndSettle();
+
+        final own = find.descendant(of: sheet, matching: find.textContaining('FY2026-Q2'));
+        final kind = find.descendant(of: sheet, matching: find.text('Quarter'));
+        expect(own, findsOneWidget);
+        expect(kind, findsOneWidget);
+        expect(tester.getTopLeft(own).dy, lessThan(tester.getTopLeft(kind).dy));
+      },
+    );
 
     testWidgets('its history says in words why an attempt was turned down', (tester) async {
       await open(tester, _queue([_row()]));

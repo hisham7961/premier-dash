@@ -1,0 +1,719 @@
+{
+  "reasons": [
+    {
+      "page": "^strategy/group/CompareScreen$",
+      "what": "(السابق|التالي|The one before|The next one)|^# \"(من|was)\"|^\\S+ \"(من|was)\"",
+      "why": "The companies stood on cards of which one was seen at a time. They stand side by side now as vessels, so nothing has to be turned over; the one that is pressed opens under them."
+    },
+    {
+      "page": "^strategy/group/CompareScreen$",
+      "what": "^\"(كل الشركات|عمولات|بيع البضائع|All of them|Commission|Sells goods|\\d+ (أشهر|شهراً|months)|# (أشهر|شهراً|months))\"|^\\S+ \"(أشهر|شهراً|months)\"",
+      "why": "What the companies earn with and how many months are looked at are two picks that say their name and what is chosen; each opens its choices in a sheet, where all of them lay in a row before."
+    },
+    {
+      "page": "^strategy/group/CompareScreen$",
+      "what": "(نحو|About) .*(الأرجح|most likely)|(المعروف حتى|Known up to)|-(06|12)-2[56]|How to read it|كيف يُقرأ|صافي الربح|net_profit|(متوسط|التنعيم الأسّي|The mean of the last measured)|(510263|433152|3120791|053441)",
+      "why": "What a company expects is a run of its months, those measured solid and those to come hatched, with the sum and the span it most likely lies in as figures of their own names. The day it is known up to, the measured and expected periods and the way it was worked out are said once under it. Six months and the net profit are the next choices of the two picks, one press deeper than the tour goes."
+    },
+    {
+      "page": "^strategy/group/CompareScreen$",
+      "what": "(التسويات|Adjustments|ما بينها بعد استبعاده|Between them,? taken out|\"الشركات\"|\"Companies\"|يشمل|ما تبلغه معاً|What they come to together|^\"?Holds)|(مجموعة خط الأرز|Cedarline group)|\"(الأصول|الالتزامات|حقوق الملكية|صافي الأصول|الإيرادات|مجمل الربح|المصروفات|النتيجة|اكتمل|من النتيجة لمالكين من خارج المجموعة|من صافي القيمة لمالكين من خارج المجموعة)\"",
+      "why": "The newest finished report stands open with its figures and the others open at one press on their line, so the same figures are not repeated under each. What the companies had before anything between them was taken out is said beside a total only where something was taken out or adjusted; where nothing was, it is the total itself."
+    },
+    {
+      "page": "^strategy/group/CompareScreen$",
+      "what": "(الشركات المعروضة|In this view|اختر شركتين أو أكثر|Choose two companies)|^GET /strategy/companies/\\d+/profile|^GET /strategy/group/ahead",
+      "why": "Which companies are in view stands once in the head of the page and once in one line under the piece that leads; their choice opens from the head with the same words. The addresses belong to that choice and to the pages behind a company, and are asked when they are opened."
+    },
+    {
+      "page": "^strategy/group/CompareScreen$",
+      "what": "^\"(عدة شركات|العروض المحفوظة|الأرقام|Several companies|Saved views|Figures|رجوع)",
+      "why": "The pages of the centre stand behind one button that names the group and the open page, and the kept views behind the round sign beside it; both hold the same as before."
+    },
+    {
+      "page": "^strategy/group/CompareScreen$",
+      "what": "(Cedarline Medical Supplies|Cedarline Trading FZ|شركة خط الأرز|خط الأرز للتجارة|الربح من كل من الإيرادات|Profit of each in revenue|\"(الكويت|الإمارات العربية المتحدة|عُمان|بلا بلد|المملكة العربية السعودية)\")",
+      "why": "The company that is pressed stands open in every part under the piece that leads and the others open at one press, so its figures and its countries are told once and not again on each card."
+    },
+    {
+      "page": "^RivalScreen$",
+      "what": "^\"(نظرة عامة|التغييرات|ما شوهد)",
+      "why": "The record has no tabs any more: what leads is the last change, and each part is a line with how much lies in it that opens at one press. The overview is the page itself."
+    },
+    {
+      "page": "^(RivalChangesScreen|EffectScreen|RivalAnswerScreen)$",
+      "what": "^(\"(Expansion|التوسع|Markets|الأسواق|Gaps|الفجوات|Digital presence|الحضور الرقمي|Channels|القنوات|Reputation|السمعة|Brand score|درجة العلامة|Competitors|المنافسون|Comparisons|المقارنات|Changes at competitors|تغيّرات المنافسين|Research|البحث|Finds|النتائج|Watchlists|قوائم المتابعة)\" \\(button\\)|(Expansion|التوسع|Markets|الأسواق|Gaps|الفجوات|Digital presence|الحضور الرقمي|Channels|القنوات|Reputation|السمعة|Brand score|درجة العلامة|Competitors|المنافسون|Comparisons|المقارنات|Changes at competitors|تغيّرات المنافسين|Research|البحث|Finds|النتائج|Watchlists|قوائم المتابعة))$",
+      "why": "The row of the pages of Market intelligence over a change of a competitor: each of them is one press away, by the same name, in the sheet of all pages behind the name of the group at the top."
+    },
+    {
+      "page": "^EffectScreen$",
+      "what": "^(القراءة السابقة|Previous reading|The reading before)$|\"(القراءة السابقة|Previous reading|The reading before)\" stands under another name",
+      "why": "The day of the reading before stands in the sentence under the change: seen on its day, and before that on this one."
+    },
+    {
+      "page": "^EffectScreen$",
+      "what": "^(عرضنا|Our offer)$",
+      "why": "The offer of ours is named over the two prices themselves, as beside our product by its name, and no longer as a line of its own."
+    },
+    {
+      "page": "^RivalChangesScreen$",
+      "what": "^(\"(عوامل التصفية|Filters)\" \\(button\\)|عوامل التصفية|Filters)$",
+      "why": "All four things the changes are narrowed by, weight, side, from and to, stand on the line over them by their names, each a pick with its own sheet; a button for all of them together has nothing left to show."
+    },
+    {
+      "page": "^RivalChangesScreen$",
+      "what": "^(اختيار التاريخ|إدخال التاريخ|Select date|Enter date)$|^\"(الإلغاء|حسنًا|Cancel|OK|إلغاء)\" \\(button\\)$|\"(الثلاثاء|الإلغاء|حسنًا)\" (is \\d+ now|stands under another name)|^\"[^\"]*\" cannot be pressed now",
+      "why": "The first and the last day of the changes are picked in the calendar of the app, with its own words, in place of the window of the system; the years are its list. The days told as not to be pressed are those of another calendar, of the task made out of a change, which begins with today."
+    },
+    {
+      "page": "^(RivalsScreen|strategy/know/BrandsScreen)$",
+      "what": "^\"(نطاق العرض كل ما هو مسجل|Shown for Everything on record)\" is \"(نطاق العرض|Shown for)\" now",
+      "why": "What the page is shown for stands behind the mark with the funnel beside the pages of the group. That everything on record is shown is the usual case and has no word; another choice is named in its sheet."
+    },
+    {
+      "page": "^RivalsScreen$",
+      "what": "^\"(تيرازيل كير يقدّم عرضاً على|شركة مرسونة لتجارة وتوزيع|Tirazel Care has Tirazel Bright Serum|Marsoona Beauty and Health Supplies)[^\"]*\" is \"",
+      "why": "The weighty changes at competitors lie one behind the other on the lime piece: the front one says its days in full and draws both prices, the one behind it shows its sentence and Open, and its days stand on the page of the change it leads to."
+    },
+    {
+      "page": "WatchlistScreen",
+      "what": "^(قيد المتابعة|Being followed|Followed)$",
+      "why": "That a list is being followed is the usual state and has no word any more; a list that rests, was stopped or is only suggested says so under its name, and Actions offers to pause or to stop it."
+    },
+    {
+      "page": "WatchlistScreen",
+      "what": "^(المتابَع|What is followed)$",
+      "why": "What the list follows is the first piece of the page now, under the name of the list itself, and needs no heading of its own over its rows."
+    },
+    {
+      "page": "WatchlistScreen",
+      "what": "^(صفحات هذا الشهر|Pages this month)$",
+      "why": "The count stands on the line of the rules of the list with its whole sentence, 'Pages read this month: 4 of 400', and the short label over the same sentence went."
+    },
+    {
+      "page": "ResearchScreen",
+      "what": "^(الإنجليزية|العربية) و(الكويت|البحرين)$|^(English|Arabic) and (Kuwait|Bahrain)$",
+      "why": "The language and the country of a search that was sent stand under its words as before, with a comma between them (الإنجليزية، الكويت; English, Kuwait) in place of 'and': they are two facts and no pair."
+    },
+    {
+      "page": "ResearchScreen",
+      "what": "^(20\\d\\d-1[0-2]-\\d\\d|09:00|18:00) \"(مجاني|Free)\"",
+      "why": "The day and the hour a search went out are the heading over all that went out together, 'Words that were sent' > 26 December 2026, 09:00, and no longer the last line of each row; that it cost nothing stands in the row that opens."
+    },
+    {
+      "page": "ResearchRunScreen",
+      "what": "^بحث\\. (العربية|الإنجليزية) و(البحرين|الكويت)\\. جرى البحث\\. # نتائج$|^Search\\. (Arabic|English) and (Bahrain|Kuwait)\\. Searched\\. # (hits|finds|results)$",
+      "why": "One line said four things of a search. Its row has the language and the country under the words that were sent, how many it brought at the end, and 'A search. It was made' with where each word is from in the row that opens."
+    },
+    {
+      "page": "AssetScreen",
+      "what": "^POST /strategy/companies/\\d+/assets/decisions\\?companies\\[\\]=\\d+ sends \\{\"because\":\"[^\"]*\",\"ids\":\\[6\\],\"what\":\"archive\"\\} and sent ",
+      "why": "The same request about another address: the first that nobody can open leads the list of our places, so the tour opens number 6 and archives it, where it opened number 7 before. What is sent is the reason, the number and 'archive', as it was."
+    },
+    {
+      "page": "^KnowledgeScreen$",
+      "what": "^(تقديري|التكاليف|المواقع|المخزون|الموردون|Estimated|Costs|Sites|Stock|Suppliers)$",
+      "after": "^(للتأكيد|To confirm)$",
+      "why": "What kind of statement it is and how sure it is stand in one line under what it says, with whose word it is and the day it was found ('التكاليف، تقديري، من التكاليف في الدفاتر، وُجد في 28 ديسمبر'), and no longer as words of their own."
+    },
+    {
+      "page": "^KnowledgeScreen$",
+      "what": "^(عوامل التصفية|Filters)$|^\"(عوامل التصفية|Filters|تطبيق|Apply|مسح|Clear)\" \\(button\\)$|^\"(قسم الملف الأسواق|المصدر (مستنتج من الدفاتر|شخص|ملف|صفحة عامة))\" is \"|^\"?الحالة: ينتظر التأكيد\"?$",
+      "why": "The state, the part of the profile and the source stand over the statements as three picks of their own names, each with its sheet of the same choices (all of them pressed in this walk too); a choice takes hold at once, so there is nothing to apply, and the cross on a pick or 'Show all' takes it away again."
+    },
+    {
+      "page": "^KnowledgeScreen$",
+      "what": "^(عرض المزيد|Load more)$|^\"(عرض المزيد|Load more)\" \\(button\\)$",
+      "why": "The next 25 statements come by themselves as the reader nears the end of those that are here; where they cannot be had the button stands at the foot again."
+    },
+    {
+      "page": "^KnowledgeScreen$",
+      "what": "^(الموضوع|الاسم بالإنجليزية|الاسم بالعربية|Subject|Name in English|Name in Arabic)$|^\"(الموضوع|الموضوع الاسم القانوني)\" \\(button\\)$|^\"(الاسم بالإنجليزية|الاسم بالعربية)\" \\(text\\)$|^\"(الاسم القانوني|الاسم التجاري|الشكل القانوني|عملة الدفاتر|مصدر الدخل)\" is \"|^POST /strategy/companies/\\d+/facts\\?companies\\[\\]=\\d+ sends .*\"section\":\"markets\".* and sent .*\"section\":\"identity\"",
+      "why": "'Add' inside Identity opens the same form of the same source: the subject with its five choices, and for a name the box in English and the one in Arabic (opened by hand on 31 December). The walk pressed the 'Add' of Markets this time, which asks for a country, and sent that."
+    },
+    {
+      "page": "^KnowledgeScreen$",
+      "what": "^(إجراءات|Actions)$|^\"(إجراءات|Actions)\" \\(button\\)$",
+      "why": "Under Actions of a statement in the profile stood 'Open' alone. The statement opens where it stands now and holds that one press itself, beside 'What it rests on'."
+    },
+    {
+      "page": "^KnowledgeScreen$",
+      "what": "^(أحد العاملين في الشركة|Somebody of the company)$|^GET /strategy/companies/\\d+/profile/evidence\\?companies\\[\\]=\\d+&key=model&section=identity",
+      "why": "'What it rests on' of a statement in the profile is pressed under the statement once it is opened, and asks and shows the same: Owner, stated by the company, somebody of the company, its words and its day (opened for 'مصدر الدخل' under Identity on 31 December)."
+    },
+    {
+      "page": "^KnowledgeScreen$",
+      "what": "^\"[^\"]+ (أفادت به الشركة|من سجلات الشركة|مستنتج من حقائق أخرى) [^\"]*\"( \\(button\\)$| is \")",
+      "after": "^(للتأكيد|المصدر|مسألتان تختلف فيهما|مسح|\\S*35\\S* بياناً)",
+      "why": "The row of a statement in the list. The statements lie by the part of the profile, whose name and whose usual source and day are said once at its head; the row has what the statement says, its state, and only what differs from the head. All 35 rows the walk names were looked for and are there."
+    },
+    {
+      "page": "^KnowledgeScreen$",
+      "what": "^GET /strategy/companies/\\d+/facts/(2|38)\\?companies\\[\\]=\\d+, by a press$",
+      "why": "A row of the list opens its statement by its number, as before; the walk opened 18, 33, 4 and 43 this time, for the rows lie by their part of the profile."
+    },
+    {
+      "page": "^(KnowledgeScreen|FactScreen|strategy/know/VersionScreen)$",
+      "what": "^GET /strategy/companies/\\d+/assets\\?companies\\[\\]=\\d+&page=1&state=alive, by a press$",
+      "why": "Asked by the page of our digital assets, which was opened from here by the row of pages; that page is one press away in the sheet behind the name of the group, by the same name."
+    },
+    {
+      "page": "^FactScreen$",
+      "what": "^\"[^\"]+\"( \\(button\\)$| is \")",
+      "after": "(الدولة عُمان|Country Oman)",
+      "why": "The countries to choose from when a market is corrected. The sheet is the one that 'Add' under Markets opens, where the walk read all 250 of them this time, now with a search over them; it does not read the same sheet twice."
+    },
+    {
+      "page": "^FactScreen$",
+      "what": "^\"(تبيع فيها|تخطط للبيع فيها)\" is \"",
+      "after": "(هل الشركة موجودة)",
+      "why": "The two answers to whether the company is there stand in the choice of 'Correct' as before; the walk had read them under 'Add' in Markets."
+    },
+    {
+      "page": "^FactScreen$",
+      "what": "^\"ما قيل هنا من قبل كل البيانات عن الأمر نفسه",
+      "why": "The line of what was said before says how many there are as well, and opens the same."
+    },
+    {
+      "page": "^strategy/know/VersionScreen$",
+      "what": "^(الأفراد|Individuals|People)$",
+      "after": "^folded$",
+      "why": "The kind of customer is the name of its row under Customers, with what is said of it in the same row: 'الأفراد، أسر تشتري حاجة الشهر دفعة واحدة'."
+    },
+    {
+      "page": "^strategy/know/VersionScreen$",
+      "what": "^60000 KWD \"(ما تغيّر منذ الإصدار|What changed since version)\" stands under another name: \"(ميزانية النمو|Growth budget)\"$",
+      "why": "The amount stands under Limits by its own name, the growth budget, and no longer under the heading of what changed."
+    },
+    {
+      "page": "^strategy/know/VersionScreen$",
+      "what": "^2026-10-17 \"(حتى|As of)\"$",
+      "why": "The day most statements of a part are of is said once at the head of the part, and in a row only where it is another."
+    },
+    {
+      "page": "^KnowledgeScreen$",
+      "what": "^\"من 87\\.195 KWD إلى 419\\.666 KWD|^\"بيع البضائع، عمولات",
+      "why": "The whole sentence is the name of its row in the list that waits, as before; that it is approximate and where the money comes from are the line under it, and the name of its part the head over it."
+    },
+    {
+      "page": "^BrandScreen$",
+      "what": "^GET /strategy/companies/\\d+/brands/2\\?",
+      "why": "The first row of the list is Orvanta now, so the walk opens it and not Lumenara. Lumenara itself, opened by hand, says the same: its row asks for brand 2 as before."
+    },
+    {
+      "page": "^BrandScreen$",
+      "what": "^Lumenara Skin(: (موزع حصري|Exclusive distributor))?$|^(لومينارا|اسم آخر|Other name)$",
+      "why": "The first row of the list is Orvanta now, so the walk opens it and not Lumenara. Lumenara itself, opened by hand, says the same: its name stands under our role, and the name in the other language is the first line of Its details, under the products."
+    },
+    {
+      "page": "^BrandScreen$",
+      "what": "^(منذ|Since) #$|^(الصفة|Role): (موزع حصري|Exclusive distributor)$|^صفة الشركة في هذه العلامة: موزع حصري$|^موزع حصري، الكويت$|^Exclusive distributor, Kuwait$",
+      "why": "The first row of the list is Orvanta now, so the walk opens it and not Lumenara. Lumenara itself, opened by hand, says the same: Exclusive distributor is the largest word of the page with Kuwait under it, and since when stands in the piece below, which says that nothing proves it."
+    },
+    {
+      "page": "^BrandScreen$",
+      "what": "^\\\"[^\\\"]*(LUM-050|TBL-107|TBL-108)\\\" \\(button\\)$|^50 \\\"(واقي الشمس لومينارا مل|Lumenara Sun Fluid ml)\\\"$|^the link to /OfferScreen was called \\\"(واقي الشمس لومينارا|Lumenara Sun Fluid)",
+      "why": "The first row of the list is Orvanta now, so the walk opens it and not Lumenara. Lumenara itself, opened by hand, says the same: its three products are the rows of What is sold under it, each with its code, and each opens its own page."
+    },
+    {
+      "page": "^BrandScreen$",
+      "what": "^(9|10) \\\"(السطر من price list csv|Line of price list csv)\\\"$",
+      "why": "The first row of the list is Orvanta now, so the walk opens it and not Lumenara. Lumenara itself, opened by hand, says the same: the lines of the price list are under What it rests on, which holds four of them."
+    },
+    {
+      "page": "^BrandScreen$",
+      "what": "^(مؤكد|Confirmed)$",
+      "why": "A brand that is confirmed is the usual case and has no word; one that waits, was refused or was put away says so at its head."
+    },
+    {
+      "page": "^BrandScreen$",
+      "what": "^2024-01-01 \\\"(منذ|Since)\\\" stands under another name",
+      "why": "The first row of the list is Orvanta now, so the walk opens it and not Lumenara. Lumenara itself, opened by hand, says the same: since 1 January 2024 stands in the piece about its role; the walk read the same day under Orvanta, where it is the first day of the role."
+    },
+    {
+      "page": "^strategy/know/BrandsScreen$",
+      "what": "^\\\"[^\\\"]+ (مؤكد|Confirmed) [^\\\"]*(المنتجات|Products)[^\\\"]*\\\" is \\\"",
+      "why": "The row of a brand is its name, our role with its country and the number of its products as its figure, each read by itself. Confirmed is the usual case and has no word; whether the role is proven leads the page of the brand and the piece on lime."
+    },
+    {
+      "page": "^strategy/know/BrandsScreen$",
+      "what": "^the link to /BrandScreen was called \\\"(لومينارا|Lumenara)[^\\\"]*\\\" and is \\\"Orvanta|^0 \\\"(المنتجات العناوين|Products in it Addresses|Products Addresses)\\\"$",
+      "why": "Orvanta, whose role nobody has said yet, is the first row now and its link is the first the walk reads; Lumenara is a row below it. A brand with no address says nothing of addresses."
+    },
+    {
+      "page": "^strategy/know/BrandsScreen$",
+      "what": "(ينتظر التأكيد|Waits to be confirmed|Waiting to be confirmed|Waits)( منتج| Product)?[^\\\"]*\\\" is \\\"[^\\\"]*\\\" now, without \\\"|^the link to /OfferScreen was called \\\"Crescent Antigen Kit",
+      "after": "^(المنتجات والخدمات|Products and services)",
+      "why": "That it waits to be confirmed is said once over the rows, beside Choose all on this page: every row with a box waits. A product is the usual kind and has no word, a service says that it is one."
+    },
+    {
+      "page": "^strategy/know/BrandsScreen$",
+      "what": "^(منتج|Product)[،,] (Devices|Diagnostics)$|^(30|50|400) \\\"(منتج|Product) [^\\\"]*\\\" stands under another name|^50 \\\"(اختير|Chosen)\\\" stands under another name",
+      "after": "^(المنتجات والخدمات|Products and services)",
+      "why": "The size is part of the name of a product and stands in it; the line under the name begins with the brand or the group, for a product is the usual kind and has no word. How many were chosen is said over the rows as before."
+    },
+    {
+      "page": "^strategy/know/BrandsScreen$",
+      "what": "^\\\"(عرض المزيد|Load more)\\\" \\(button\\)$",
+      "why": "The next products come by themselves as the reader nears the end of those that are here; where they cannot be had the button stands at the foot again."
+    },
+    {
+      "page": "^strategy/know/BrandsScreen$",
+      "what": "^POST /strategy/companies/\\d+/offers/decisions\\?companies\\[\\]=\\d+ sends \\{\\\"ids\\\":\\[36\\],\\\"what\\\":\\\"confirm\\\"\\} and sent \\{\\\"ids\\\":\\[36,57,",
+      "why": "The first yes on the page is that of the one product on lime and sends its number. Choose all on this page and Confirm send all fifty as before, seen in the same walk."
+    },
+    {
+      "page": "^(strategy/know/BrandsScreen|AssetsScreen|strategy/fetch/SourcesScreen)$",
+      "what": "^GET /strategy/(companies/\\d+/(brands|assets)|center/sources/sites)\\?companies\\[\\]=\\d+&page=1&(q|search)=[^&]+(&state=(alive|all))?, by a press$",
+      "why": "What is looked for is asked when the word is sent from the sheet of Search, with the same words to the same address, as seen in the walk under 'typed and sent'."
+    },
+    {
+      "page": "^(strategy/know/BrandsScreen|strategy/fetch/SourcesScreen)$",
+      "what": "^(عوامل التصفية|Filters)$|^\\\"(عوامل التصفية|Filters)\\\" \\(button\\)$",
+      "why": "Everything the list can be narrowed by stands over it by its own name, each a pick with its sheet, so no button gathers them."
+    },
+    {
+      "page": "^strategy/fetch/SourcesScreen$",
+      "what": "^\\\"(تطبيق|Apply|مسح|Clear)\\\" \\(button\\)$",
+      "after": "^(عوامل التصفية|Filters)",
+      "why": "A choice in the sheet of a pick takes hold at once, and the cross on the pick takes it away again."
+    },
+    {
+      "page": "^(strategy/know/BrandsScreen|AssetsScreen)$",
+      "what": "^\\\"(مسح|Clear)\\\"$",
+      "why": "Each thing the list is narrowed by is cleared by the cross on its own pick, where one button of the sheet cleared all of them."
+    },
+    {
+      "page": "^AssetsScreen$",
+      "what": "^\\\"(اللغة|Language) (الألمانية|German)\\\" is \\\"(الألمانية|German)\\\" now$",
+      "why": "The languages lie in a sheet that has Language as its title, so a choice is called by its own name alone."
+    },
+    {
+      "page": "^strategy/fetch/SourcesScreen$",
+      "what": "tax\\.example\\.gov.{0,3} (يُقرأ|Read|Is read|Being read)",
+      "why": "That a site is read is the usual state and has no word; one that is paused, shut out or left alone after errors says so. The row opens the site as before."
+    },
+    {
+      "page": "^strategy/fetch/SourcesScreen$",
+      "what": "^PUT /strategy/center/sources/adapters/model\\?.* with \\{\\\"is_on\\\":true\\}$",
+      "why": "Turn on lies in the opened line of each way and sends the key of that way; the walk pressed it on the official statistics, and the line of the model has the same press."
+    },
+    {
+      "page": "^RivalScreen$",
+      "what": "^Sells to the same homes, by other ways\\.$|^\\\"Belquora [^\\\"]*\\\" is \\\"|^هل تريد إيقاف متابعة Belquora؟$|^Stop following Belquora\\?$",
+      "why": "The walk opens the first of the list, which is the competitor nearest to us now and no longer Belquora, who is only named. Of each it says who it is and why somebody set its kind under Who they are, and asks by its own name before it is followed no more."
+    },
+    {
+      "page": "^RivalScreen$",
+      "what": "^2026-11-01 \\\"(حدّده Owner في|Set by Owner on)\\\" is 2026-10-19 now$|^25% \\\"(المعروف مما يُحتسب|Known of what counts)\\\" is 60% now$|^50 \\\"(الأسواق المشتركة|Shared markets)\\\" is 100 now$",
+      "why": "The walk opens the first of the list, which is the competitor nearest to us now and no longer Belquora, who is only named. The day its kind was set, how much is known and how many markets are shared are those of the one that is open."
+    },
+    {
+      "page": "^RivalScreen$",
+      "what": "^GET /strategy/companies/\\d+/(rivals/6(/items)?|rival-changes|rival-outlooks)\\?companies\\[\\]=\\d+(&gone=1)?(&page=1)?(&rival=6)?(&state=all)?(, by a press)?$|^PATCH /strategy/companies/\\d+/rivals/6\\?companies\\[\\]=\\d+ with \\{\\\"because\\\":\\\"Sells to the same homes, by other ways\\.\\\",\\\"kind\\\":\\\"indirect\\\"\\}$",
+      "why": "The walk opens the first of the list, which is the competitor nearest to us now and no longer Belquora, who is only named. The same is asked and sent for number 4, seen in the same walk; all outlooks are asked for only where none is current, as before."
+    },
+    {
+      "page": "^RivalScreen$",
+      "what": "^(لم يكن هناك عرض سارٍ حين شوهدت أسعارهم آخر مرة|لا يمكن قول شيء عما قد يلي بعد\\. يحتاج ذلك إلى قراءات على مدى عدة أشهر|No offer was running when their prices were last seen|Nothing can be said yet of what may come\\. It takes readings over several months)\\.$",
+      "why": "The walk opens the first of the list, which is the competitor nearest to us now and no longer Belquora, who is only named. Of that one an offer and an outlook are known. The two sentences stand in the same places of a competitor of whom nothing is known, on the lists of its offers and of what may come."
+    },
+    {
+      "page": "^RivalScreen$",
+      "what": "^\\\"ما لم يعد معروضاً( إظهاره أيضاً)?\\\" is \\\"ما لم يعد يُشاهد",
+      "why": "The choice says no longer seen, for that is what is known: nobody saw the item on the last visit. It narrows by the same and asks the same."
+    },
+    {
+      "page": "^RivalScreen$",
+      "what": "^(لا توجد نتيجة بعد\\.|لم يُرَ منتج ولا خدمة\\.|لم يُرَ سعر\\.|لم يُرَ مكان ولا منفذ بيع\\.|لم تُرَ أرقام نشروها\\.|ما يُعرف عن عروض الطرفين قليل\\.|لم يُشاهد شيء بعد غير العروض والأسعار\\.)$|^لم يُشاهد أي تغيير بعد\\. يحتاج",
+      "why": "The walk opens the first of the list, which is the competitor nearest to us now and no longer Belquora, who is only named. Of that one a score, products, prices and a change were seen. Of Belquora one sentence at its head says that nothing was seen yet and what would fill the page, where each part said it for itself."
+    },
+    {
+      "page": "^RivalScreen$",
+      "what": "^(عوامل التصفية|Filters)$|^\\\"(عوامل التصفية|Filters)\\\" \\(button\\)$",
+      "after": "^(ما يقدّمونه|What they offer)",
+      "why": "What the offers can be narrowed by stands over them by its own name, each a pick with its sheet."
+    },
+    {
+      "page": "^RivalsScreen$",
+      "what": "^GET /strategy/companies/\\d+/rivals\\?companies\\[\\]=\\d+&page=1(&state=all)?&words=[^&]+, by a press$",
+      "why": "The name or the address that is looked for is sent from the sheet of Search, with the same words to the same address, as seen in the walk under 'typed and sent'."
+    },
+    {
+      "page": "^RivalsScreen$",
+      "what": "^\\\"(المقارنات|Comparisons)\\\"$",
+      "why": "The pages of the group stand in one sheet behind the button at the head, Comparisons among them, and no longer in a row on the page as well."
+    },
+    {
+      "page": "^RivalsScreen$",
+      "what": "^\\\"(مسح|Clear)\\\"$|^(عوامل التصفية|Filters)$|^\\\"(عوامل التصفية|Filters)\\\" \\(button\\)$",
+      "why": "What the competitors can be narrowed by stands over them as picks of their own names, and the cross on a pick takes its choice away."
+    },
+    {
+      "page": "^RivalsScreen$",
+      "what": "^\"(توكيلاو|تونس|تونغا|تيمور - ليشتي|جامايكا|جبل طارق|جزر آلاند|جزر البهاما|جزر القمر|جزر المارتينيك|جزر المالديف|جزر الولايات المتحدة النائية|جزر بيتكيرن|جزر توركس وكايكوس|جزر سليمان|جزر فارو|جزر فوكلاند|جزر فيرجن الأمريكية|جزر فيرجن البريطانية|جزر كايمان|جزر كوك|جزر كوكوس \\(كيلينغ\\)|جزر مارشال|جزر ماريانا الشمالية|جزر والس وفوتونا|جزيرة بوفيه|جزيرة كريسماس|جزيرة مان|جزيرة نورفولك|جزيرة هيرد وجزر ماكدونالد|جمهورية أفريقيا الوسطى|جمهورية الدومينيكان|جنوب أفريقيا|جنوب السودان|جورجيا|جورجيا الجنوبية وجزر ساندويتش الجنوبية|جيبوتي|جيرسي|دومينيكا|رواندا|روسيا|رومانيا|روينيون|زامبيا|زيمبابوي|ساحل العاج|ساموا)\"$",
+      "why": "The names of the countries stood in the sheet of the filters and in the form of a new competitor. Both have the whole list still, with a search over it, and the walk reads its beginning in the one and all of it in the other."
+    },
+    {
+      "page": "^RivalsScreen$",
+      "what": "^(أهم ما تغيّر لديهم|What weighed most at them lately)$|^\\\"(Halvenda Stores|شركة مرسونة|تيرازيل كير) ?[^\\\"]*(يذكر مكاناً جديداً|يقدّم عرضاً)[^\\\"]*\\\"( \\(button\\)$| is \\\")",
+      "why": "The three weighty changes lie one behind the other on the lime piece, What changed at them, 1 of 3: the front one with its two prices, the next under it, and the shop of Halvenda third, one press further."
+    },
+    {
+      "page": "^RivalsScreen$",
+      "what": "^0 \\\"(عروض شوهدت|Items seen)\\\"$|^\\\"[^\\\"]*(عروض شوهدت: 0|Items seen: 0)[^\\\"]*\\\" is \\\"",
+      "why": "Fifteen of the nineteen are only named. They stand under a heading of their own, Named only, which says once that nothing of theirs was seen, no page is followed and no closeness was counted; the row has the name, the kind and the countries."
+    },
+    {
+      "page": "^RivalsScreen$",
+      "what": "^[\\d.]+%? \\\"(مدى القرب من والمعروف|How close of and known)\\\"( stands under another name|$)|^30 \\\"(تغييرات مهمة يوماً لا يوجد|Weighty changes days none)\\\" stands under another name",
+      "why": "How close a competitor is stands as the figure of its row, and how much of it is known in the lead for the one that is pressed on the drawing and on the page of each. A row without a weighty change in 30 days says nothing of it."
+    },
+    {
+      "page": "^RivalsScreen$",
+      "what": "^\\\"[^\\\"]*(مدى القرب|How close): [\\d.]+[^\\\"]*\\\" is \\\"|^the link to /RivalScreen was called \\\"⁨?Belquora",
+      "why": "The four of whom something was seen come first, in the order of their closeness: the figure at the end of the row, then kind, countries and address, then what was seen. Belquora stands among those that are only named, below them."
+    },
+    {
+      "page": "^strategy/rivals/CompareScreen$",
+      "what": "^(5\\.25|2\\.4) KWD \\\"(شوهد|Seen)\\\"$",
+      "after": "^(سعر عرض|Price of an offer)$",
+      "why": "The price as it was recorded, with its day, stands in the opened row of our product, under the price for 100 ml that is compared. The walk did not open the rows once more after it had chosen the price of an offer; by hand it is there."
+    },
+    {
+      "page": "^strategy/rivals/CompareScreen$",
+      "what": "^GET /strategy/companies/\\d+/rival-comparisons\\?companies\\[\\]=\\d+&price=offer, by a press$",
+      "why": "Price of an offer is chosen in the sheet of the pick Price and asks the same, seen in the walk behind that pick."
+    },
+    {
+      "page": "^strategy/rivals/CompareScreen$",
+      "what": "^(عوامل التصفية|Filters)$|^\\\"(عوامل التصفية|Filters)\\\" \\(button\\)$",
+      "after": "^(العروض المتقابلة|Offers that match|Matched offers)",
+      "why": "What the matched offers are narrowed by stands over them by its own name, each a pick with its sheet."
+    },
+    {
+      "page": "^strategy/rivals/CompareScreen$",
+      "what": "^1 \\\"(الأسعار القابلة للمقارنة ويلزم على الأقل لمعرفة موقعك|Prices that can be compared and needed at least to know where you stand)\\\"$",
+      "why": "How many prices of each product can be compared stands in the row of the product; how many are needed is said in the opened row once and not for each product before it is opened."
+    },
+    {
+      "page": "^ResearchScreen$",
+      "what": "^\\\"بحث عن مصنّع، 4 ديسمبر 2026 [^\\\"]*\\\" \\(button\\)$",
+      "why": "The search for a manufacturer is a row under the day it went out on, with what it was for as its name and its four finds as its figure; it opens the same page, seen opened by hand."
+    },
+    {
+      "page": "^ResearchScreen$",
+      "what": "^POST /strategy/companies/\\d+/views\\?companies\\[\\]=\\d+ sends \\{\\\"name\\\":\\\"\\\",\\\"page\\\":\\\"strategy\\.knowledge\\\",\\\"view\\\":\\{\\}\\} and sent \\{\\\"name\\\":\\\"\\\",\\\"page\\\":\\\"strategy\\.research\\\",\\\"view\\\":\\{\\}\\}$",
+      "why": "Keep this view stands in the frame of every page of the centre and sends the page it is pressed on; the walk pressed it once, on the statements."
+    },
+    {
+      "page": "^ResearchRunScreen$",
+      "what": "^12 \\\"(الخطوات المنجزة من|عرض الكل|Steps done of|Show all)\\\" stands under another name",
+      "why": "That all twelve steps are done is what Finished says; how many are done is said while some are left. The steps themselves are in sight, six searches and the pages that were read, each piece with its count."
+    },
+    {
+      "page": "^FindsScreen$",
+      "what": "^\\\"(الترتيب|Order)( الأكثر ملاءمة أولاً| Best first| Best match first)?\\\" \\(button\\)$",
+      "after": "^(عوامل التصفية|Filters)",
+      "why": "The order is the last pick over the list, past the edge of a narrow screen until the line is pushed along; pressed by hand it opens Newest first and Best match first, and asks the same."
+    },
+    {
+      "page": "^FindsScreen$",
+      "what": "^0 \\\"(مُستبعد|Left out|Ruled out)\\\"$",
+      "why": "How many finds are ruled out stands on the choice above the list, and the rows that are ruled out lie together under that heading, so the word is not said on each row as well."
+    },
+    {
+      "page": "^FindsScreen$",
+      "what": "^GET /strategy/companies/\\d+/finds\\?companies\\[\\]=\\d+&page=1&search=[^&]+, by a press$",
+      "why": "What is looked for is asked when the word is sent from the sheet of Search, with the same words to the same address."
+    },
+    {
+      "page": "^WatchedScreen$",
+      "what": "^(التغييرات|Changes)$|^(لا يُعاد كتابة شيء فيها|Nothing in it is written again)\\.$|^(لم يتغير منذ أول مشاهدة|It has not changed since it was first seen)\\.$",
+      "why": "The list of the changes stands where there is one, with its note. Without any the lead says it once: that it has not changed since the first look where a value was seen, that nothing was read yet where none was."
+    },
+    {
+      "page": "^WatchedScreen$",
+      "what": "^10 \\\"(الصفحات وعمليات البحث حتى الآن المتوقع شهرياً نحو من الصفحات|Pages and searches so far expected a month about pages)\\\" stands under another name",
+      "why": "How many pages a month are expected stands in the sentence on how often its page is read, When we look, as part of the same thought."
+    },
+    {
+      "page": "^WatchlistScreen$",
+      "what": "^(اسمه كما تكتبه الصفحة|Its name as the page writes it)\\.$|^\\\"(هذا المنتج وحده من الصفحة|Only this product of the page)\\\" \\(text\\)$",
+      "after": "^(متابعة شيء جديد|Follow something new)",
+      "why": "To follow one product of a page alone is an answer that can wait: it is the first name on the line What can be added later in the same form, and the field with its note opens there."
+    },
+    {
+      "page": "^WatchlistScreen$",
+      "what": "^PUT /strategy/companies/\\d+/watchlists/2\\?companies\\[\\]=\\d+ sends \\{\\\"about\\\":\\\"company\\\",\\\"countries\\\":\\[\\\"KW\\\"\\],\\\"follows_suggestions\\\":false,",
+      "why": "The form of the list opens with what is kept, and this list takes no suggestions (false in the records). The walk turned the switch on before it saved in the release before and left it as it was here; the switch stands in the form as before."
+    },
+    {
+      "page": "^FindScreen$",
+      "what": "^(مصنّع|اسم الموقع|قاله مصدر واحد|ovantra\\.example\\. شوهد في #)$|^\"Ovantra Health مصنّع مُستبعد بانتظار الرد( تعذّر تنفيذ هذا\\. حاول مرة أخرى بعد قليل\\.)?\" \\((held down|text)\\)|^GET /strategy/companies/\\d+/finds/25\\?",
+      "why": "The list leads with the best find that waits, so the walk opens that one and not find 25. Find 25 opened by hand beside the release before says all of it: its kind and that it is left out over its name, the name of the site under what the pages say with the source and its day, and its address is held down to be copied; the word of a press that failed stands under Confirm."
+    },
+    {
+      "page": "^FindScreen$",
+      "what": "^2026-12-04 \"(حتى|عُثر عليه في|آخر مشاهدة)\" is 2026-12-01 now$|^2026-10-17 \"ovantra example شوهد في\" stands under another name: \"حتى\"$",
+      "why": "The days of the find that is opened: find 25 says until 4 December under its score and 17 October beside its source, as before; the walk opens another find, whose days are its own."
+    },
+    {
+      "page": "^RivalItemScreen$",
+      "what": "^8\\.4 KWD \"(شوهد على صفحة عامة|Sahbara Vitamin C Serum ml KWD|الكويت)\"|^2026-10-17 \"حتى\"$|^(Sahbara Vitamin C Serum # ml وSahbara Vitamin C Serum # ml|لم يتحقق منه أحد|العلامة نفسها\\. الاسمان متطابقان في المعنى\\. الحجم والعبوة نفسهما\\.|درجة الثقة: متوسطة)$|^\"⁨?Halvenda Stores⁩?\" \\(link\\)$|^the link to /RivalScreen was called \"⁨?Halvenda Stores⁩?\"",
+      "why": "The comparison leads with another product now, so the walk opens item 1 and not item 5. Item 5 opened by hand beside the release before has its price of 8.400 with its days, the link to the competitor, and on the lime both names, that nobody checked it, why it is held for the same, and how sure that is."
+    },
+    {
+      "page": "^RivalItemScreen$",
+      "what": "^PUT /strategy/companies/\\d+/rival-matches\\?.*sends \\{\"item\":1,\"offer\":\"offer:1\",\"verdict\":\"exact\"\\} and sent \\{\"item\":5,\"offer\":\"offer:1\",\"verdict\":\"(exact|substitute)\"\\}",
+      "why": "The same is sent for the item that is open. On item 5 It is the same is the button on the lime, and Substitute and Not the same lie in the sheet of its actions; pressed by hand, Substitute is sent."
+    },
+    {
+      "page": "^OfferScreen$",
+      "what": "^(ينتظر التأكيد|سبب الاقتراح)$|^\"تأكيد\" \\(button\\)$",
+      "why": "The same product: what waits asks its question on the lime under the price, Do we sell this, with the reason it was proposed for as its answer in one line, and the two answers It is so and It is not so in place of Confirm and Refuse."
+    },
+    {
+      "page": "^OfferScreen$",
+      "what": "^\"نطاق العرض كل ما هو مسجل\" is \"نطاق العرض\" now$",
+      "why": "The pick Shown for over the list of the products says its name while nothing is chosen, and what is chosen once something is; everything recorded is its first choice, as before."
+    },
+    {
+      "page": "^OfferScreen$",
+      "what": "^GET /strategy/companies/\\d+/brands\\?companies\\[\\]=\\d+&page=1&state=alive$",
+      "why": "On the way here the part Products and services reads the brands as well, for its lead draws what the products are carried under; the same address the part Brands read before, by the same right."
+    },
+    {
+      "page": "^RivalItemScreen$",
+      "what": "^8\\.4 KWD \"بقي عند KWD من إلى\"$|^بقي عند # KWD من # إلى # \\.$|^2026-(10-19|12-17) KWD \"بقي عند KWD من إلى\" stands under another name|^(لم تُذكر ميزات|الصفحة|https://halvenda\\.example/|halvenda\\.example)$|^\"https://halvenda\\.example/\" \\(held down\\)$|^\"ما يؤيده halvenda\\.example شوهد على صفحة عامة|^\"\" \\(text\\)$|^GET /strategy/companies/\\d+/rivals/1(/items/5|/evidence)?\\?",
+      "why": "Of item 5 of Halvenda, which the walk does not open now. Opened by hand: its price stands under the lead as kept from 19 October to 17 December, What it is opens to its kind, size, features not said, days and page, and What it rests on of a price asks for the evidence and shows the site, the words and the address, which can be held down."
+    },
+    {
+      "page": "^RivalItemScreen$",
+      "what": "^\\*-1[012]-26 \"كل نقطة هي آخر قراءة في شهرها والشهر الذي لا قراءة فيه يبقى فراغاً\"$",
+      "why": "A price that never moved is one sentence with its first and last day in place of a level line over three months; each reading stands with its own day in the prices over time."
+    },
+    {
+      "page": "^strategy/group/CompareScreen$",
+      "what": "^\\d+(\\.\\d+)? AED \"وكان\"$",
+      "after": "^آخر (ثلاثة أشهر كاملة|شهر كامل)",
+      "why": "The company that is pressed is read under the vessels, and the walk does not press the second one again after it chose other days. Pressed by hand after the last three months, Cedarline Trading says of its profit, its revenue, its cash and what it is owed and owes what each was before, in its own currency."
+    },
+    {
+      "page": "^strategy/group/CompareScreen$",
+      "what": "^2026-12-30 \"قُرئت دفاتر هذه الشركة حتى وهذه الأيام تمتد بعده\"$",
+      "why": "Up to when the books were read is said once for the company that is read and once under where they sell for all it is true of, in place of once on every card."
+    },
+    {
+      "page": "^strategy/group/CompareScreen$",
+      "what": "^GET /strategy/group/(performance|regions)\\?companies\\[\\]=\\d+&entities=1,2&from=2026-1[02]-01&to=2026-12-31, by a press$",
+      "why": "The last three months and the last month are choices in the sheet of the pick that says how many months are looked at; the walk presses both there and the same two addresses are asked with the same days."
+    },
+    {
+      "page": "^strategy/fetch/SiteScreen$",
+      "what": "^\"عرض أقل\" \\(button\\)$",
+      "after": "^folded",
+      "why": "The visits lay open on the page with a press for more and one for fewer; all of them lie now in the row Each visit by itself, which says how many there are and closes at the same press that opened it."
+    },
+    {
+      "page": "^strategy/fetch/SiteScreen$",
+      "what": "^2026-12-31 \"آخر نجاح\" stands under another name",
+      "why": "When the site was last read stands in the first piece as a sentence, Last read on, with its hour, under the days of the visits."
+    },
+    {
+      "page": "^RivalChangesScreen$",
+      "what": "^\"الجانب (المنتجات والخدمات|الميزات والتقنية|ما يقوله العملاء|ما يُقال عنهم)\" is \"الجانب\" now$",
+      "why": "The side is a pick on the line over the changes. Once one is chosen the pick carries its name alone, first on the line and with a cross to take it back; all seven sides stand in its sheet, and each narrows the list as before."
+    },
+    {
+      "page": "^RivalChangesScreen$",
+      "what": "^\"أبرز ما يميزك رُوجع بعد التنفيذ تيرازيل كير يعرض الآن Tirazel Bright Serum 30 ml\\. اختاره O|^\"راقب عن قرب اختير شركة مرسونة .*\" is \"شركة مرسونة|^2027-01-20 \"يُراجع في\" stands under another name: \"مراجعته في\"$|^2026-12-04 \"اختاره Owner في\" stands under another name",
+      "after": "^ردودنا",
+      "why": "The answer that is to be looked at next leads Our answers: its day largest, then what was chosen, for which change, why, and who chose it on which day. The others are rows of their name, state, change and last day, and a press opens the answer, where who chose it, when and why stand on its course of days."
+    },
+    {
+      "page": "^AssetsScreen$",
+      "what": "^20\\d\\d-\\d\\d-\\d\\d \"(قُرئ ولا جديد|الصفحة لم تعد موجودة|تعذرت القراءة)\"( is \\*-\\d\\d-\\d\\d now)?$|^the link to /AssetScreen was called ",
+      "why": "The day a page was read and what came of it close its row as before, for all six of the invented company; the two that could not be read and the one that is gone lead the page as well, with the same day, so the first link to a page is now one of those."
+    },
+    {
+      "page": "^BrandScreen$",
+      "what": "^POST /strategy/companies/\\d+/brands/decisions\\?companies\\[\\]=\\d+ sends \\{\"because\":\"[^\"]*\",\"ids\":\\[\\d+\\],\"what\":\"archive\"\\} and sent ",
+      "why": "Archiving sends the brand whose page is open and the reason that was written, to the same address; the walk opened the page of another brand."
+    },
+    {
+      "page": "^strategy/know/BrandsScreen$",
+      "what": "^POST /strategy/companies/\\d+/offers/decisions\\?companies\\[\\]=\\d+ sends \\{\"ids\":\\[\\d+\\],\"what\":\"(confirm|refuse)\"\\} and sent ",
+      "why": "One offer is answered on its own row and several with the box over the list that ticks all; the walk pressed the row first. Both send the ids that are ticked to the same address."
+    },
+    {
+      "page": "^CoverageScreen$",
+      "what": "^20\\d\\d-\\d\\d-\\d\\d \"(آخر نجاح|قُرئ ولم يتغير|جرى البحث)\"$",
+      "why": "When a thing was last seen stands in its row as Seen: with the day and the hour, and what the last try came to beside it; one that was tried later says that try with its own day."
+    },
+    {
+      "page": "^FindsScreen$",
+      "what": "^20\\d\\d-\\d\\d-\\d\\d \".* عُثر عليه في\"$",
+      "why": "The finds of one site stand together under its name; the row opens on each of them with its kind, its answer and the day it was found on, and leads to its page. The walk opened one of these rows."
+    },
+    {
+      "page": "^ResearchScreen$",
+      "what": "^20\\d\\d-\\d\\d-\\d\\d \"بحث عن [^\"]*\" stands under another name: \"\"$",
+      "why": "Each search is a row of what it was for with its day beneath, 1 December 2026, and its finds as its figure; Search for is said once over the list."
+    },
+    {
+      "page": "^RivalAnswerScreen$",
+      "what": "^20\\d\\d-\\d\\d-\\d\\d \"مراجعته في\" stands under another name: \"يُراجع في\"$|^\"راقب عن قرب اختير، الخطوة 1 من 3 .*\" is ",
+      "why": "The day an answer is looked at again leads its page under is looked at on; the answer that was chosen, its step and the change it is for stand there too, and the walk held the link to that change against it."
+    },
+    {
+      "page": "^RivalChangesScreen$",
+      "what": "^20\\d\\d-\\d\\d-\\d\\d \"(شوهد|شوهد وقبله في)\"( is \\*-\\d\\d-\\d\\d now)?$",
+      "why": "All 25 changes stand in the list with the day each was seen on and the day before it, laid side by side in both releases one by one; the weightiest leads the page as well, so the days are counted in another order."
+    },
+    {
+      "page": "^RivalChangesScreen$",
+      "what": "^20\\d\\d-\\d\\d-\\d\\d \"اختاره Owner في\"$|^20\\d\\d-\\d\\d-\\d\\d \"يُراجع في\" stands under another name: \"مراجعته في\"$",
+      "after": "^ردودنا",
+      "why": "The answer that is to be looked at next leads Our answers: its day largest, then what was chosen, for which change, why, and who chose it on which day. The others are rows of their name, state, change and last day, and a press opens the answer, where who chose it, when and why stand on its course of days."
+    },
+    {
+      "page": "^RivalItemScreen$",
+      "what": "^20\\d\\d-\\d\\d-\\d\\d \"حتى\"$",
+      "after": "^ما يستند إليه",
+      "why": "What a price rests on opens from the link in its own row, as before, with the days it was so from and to; the walk did not press it again."
+    },
+    {
+      "page": "^RivalItemScreen$",
+      "what": "^20\\d\\d-\\d\\d-\\d\\d KWD \"بقي عند KWD من إلى\" stands under another name: ",
+      "why": "That the price stayed at 8.400 KWD from 16 October to 14 December stands as the same sentence, at the head of the page."
+    },
+    {
+      "page": "^RivalItemScreen$",
+      "what": "^GET /strategy/companies/\\d+/rivals/\\d+(/items/\\d+)?\\?companies\\[\\]=\\d+$|^GET /strategy/companies/\\d+/rivals/\\d+/evidence\\?companies\\[\\]=\\d+&id=\\d+&of=price, by a press$",
+      "why": "The page asks for the rival and the item at the same addresses for the item it is opened on. Each of the eight prices has its link What it rests on, which asks for that price; the walk of this release did not press one."
+    },
+    {
+      "page": "^RivalScreen$",
+      "what": "^20\\d\\d-\\d\\d-\\d\\d \"حدّده Owner في\" is 20\\d\\d-\\d\\d-\\d\\d now$",
+      "why": "Who said how a rival stands to us, and on which day, stands under Where they stand as before; the walk opened the page of another rival, whose day is another."
+    },
+    {
+      "page": "^RivalsScreen$",
+      "what": "^20\\d\\d-\\d\\d-\\d\\d \"آخر قراءة\" stands under another name: ",
+      "why": "When a rival was last read closes its row as before; the day of the newest change leads the page and is the same one."
+    },
+    {
+      "page": "^strategy/fetch/SourcesScreen$",
+      "what": "^20\\d\\d-\\d\\d-\\d\\d \"((صفحتان|صفحة واحدة|صفحات) آخر قراءة|آخر نجاح|ردّ الموقع بخطأ من جهته)\"",
+      "why": "All twelve sites stand under Sites with how many pages are read of each and the day and the hour of the last reading, the same line as before, held against it one by one. In the release before they were read under the heading of the way over them."
+    },
+    {
+      "page": "^strategy/group/CompareScreen$",
+      "what": "\"كيف كان أداؤها\" is -?\\d+(\\.\\d+)?% now$",
+      "after": "^آخر (ثلاثة أشهر كاملة|شهر كامل)",
+      "why": "The figures of each company for the days that are chosen stand under the vessels for the one that is pressed; the walk chose other days and did not press the companies again, so it held the first percentage of the page against them."
+    },
+    {
+      "page": "^strategy/group/CompareScreen$",
+      "what": "^GET /strategy/group/(performance|regions)\\?companies\\[\\]=\\d+&entities=1,2&from=20\\d\\d-\\d\\d-01&to=20\\d\\d-\\d\\d-\\d\\d, by a press$",
+      "why": "The last whole month and the last three are choices in the sheet of the days, worked out as before; a test chooses one and holds the two days that are asked for."
+    },
+    {
+      "page": "^strategy/fetch/SiteScreen$",
+      "what": "^20\\d\\d-\\d\\d-\\d\\d \"صفحة\"$",
+      "why": "The row of each page says when it was visited, 26 December, 09:00, without the year that runs; every visit stands with its day and hour under Each visit as well."
+    },
+    {
+      "page": "^KnowledgeScreen$",
+      "what": "^20\\d\\d-\\d\\d-\\d\\d \"وُجد في\"( stands under another name: .*)?$",
+      "why": "The row of each statement ends with where it was found and on which day, as before: found on 28 December, without the year that runs. The walk ends before it has opened every narrowed list, where the same rows stand."
+    },
+    {
+      "page": "^KnowledgeScreen$",
+      "what": "^20\\d\\d-\\d\\d-\\d\\d \"(حتى|عن|Owner)\"$",
+      "why": "Until when a statement holds, of which day it is and who wrote a version stand in its row without the year that runs, so the full day is counted less often."
+    },
+    {
+      "page": "^KnowledgeScreen$",
+      "what": "^27 \"اختير\"$",
+      "why": "The box over what waits to be confirmed ticks every row and says how many are chosen, as before; the walk pressed it in the whole list and not again after the filter was cleared."
+    },
+    {
+      "page": "^KnowledgeScreen$",
+      "what": "^(تقديري|التكاليف|المواقع|المخزون|الموردون)$",
+      "after": "عرض المزيد",
+      "why": "Behind Show more of the whole list, whose rows and parts are as before; the walk of this release did not press it again after Show all."
+    },
+    {
+      "page": "^KnowledgeScreen$",
+      "what": "^\"من \\d+\\.\\d+ KWD إلى \\d+\\.\\d+ KWD، والسعر الأوسط ",
+      "why": "The span of the prices of the company stands in full in the row of its statement and opens it; what stands beneath is where it was found, shorter than before."
+    },
+    {
+      "page": "^KnowledgeScreen$",
+      "what": "^POST /strategy/companies/\\d+/facts/decisions\\?companies\\[\\]=\\d+ sends \\{\"decisions\":\\[\\{\"id\":\\d+,\"is_so\":true\\}\\]\\} and sent ",
+      "why": "One statement is answered in its row and several with the box over them, to the same address; a test ticks two and holds both."
+    },
+    {
+      "page": "^FactScreen$",
+      "what": "^\"هوية الشركة والمعرفة\" is \"أعمالنا وعلاماتنا هوية الشركة والمعرفة\" now$",
+      "why": "The way back to what is known is the button that names the group and the page, as on every page of the centre."
+    },
+    {
+      "page": "^strategy/know/VersionScreen$",
+      "what": "^20\\d\\d-\\d\\d-\\d\\d \"حتى\"$",
+      "why": "Until when a statement holds stands in its row under What was written in it, without the year that runs."
+    },
+    {
+      "page": "^WatchlistsScreen$",
+      "what": "^(قوائمك|Your lists)$",
+      "why": "The lists stand first on the page, in the piece that says how they stand, and need no heading that names them."
+    },
+    {
+      "page": "^WatchlistsScreen$",
+      "what": "^\"(عوامل التصفية|Filters)\" \\(button\\)$|^(عوامل التصفية|Filters)$",
+      "why": "Period, weight and kind stand over the changes by their own names, each a pick with its sheet, so no button gathers them."
+    },
+    {
+      "page": "^WatchlistsScreen$",
+      "what": "^\\d+ \"(الشركة كلها|لم يُشاهد منذ|The whole company)[^\"]*\" stands under another name",
+      "why": "How many things a list holds is the figure at the end of its row, and how they stand the line under its name with who looks after it: 3 items; cannot be followed (1) and not seen for too long (2)."
+    },
+    {
+      "page": "^WatchlistsScreen$",
+      "what": "^20\\d\\d-\\d\\d-\\d\\d \"(صفحات قُرئت|شوهد المشاهدة|Pages read|Seen Seen)[^\"]*\" stands under another name|^18:00 \"شوهد المشاهدة السابقة\"$",
+      "why": "The last change of a list closes its row, Last change: 28 November, 18:00, and a change says when it was seen and when before that in its own row, both without the year that runs."
+    },
+    {
+      "page": "^WatchlistsScreen$",
+      "what": "^\"(Shops beside us|ما يُقال عن|The maker of the bottles|الاقتراحات|Suggestions) .*\" is ",
+      "why": "A list says how its things stand, who looks after it, its last change and how many it holds; that it is of the whole company is said once for all, and how many pages it read this month and may read stands under What it reads, a line for each list."
+    },
+    {
+      "page": "^WatchlistsScreen$",
+      "what": "^\"(ما تغيّر|What changed) .*\" is ",
+      "why": "A change is a row of its own under the heading What changed, with the same sentence, weight and thing."
+    },
+    {
+      "page": "^WatchlistsScreen$",
+      "what": "^the link to /WatchlistScreen was called ",
+      "why": "The same list by the same name; what stands under it is shorter, as said of its row."
+    },
+    {
+      "page": "^WatchlistsScreen$",
+      "what": "^\"(ما يؤيده|What supports it) .*",
+      "why": "What a change rests on opens from its row as before: the words that were read, the price, where they were seen and until when they held."
+    },
+    {
+      "page": "^WatchlistsScreen$",
+      "what": "^\"اللغات العربية\" is ",
+      "why": "The languages of a new list are chosen in the same sheet; the walk held the rules of the list, folded under them, against it."
+    },
+    {
+      "page": "^WatchlistsScreen$",
+      "what": "^\"(عرض الكل|Show all)\" is \"(عرض كل السجلات|Show all entries)\" now$|^\"(الفترة: خلال 365 يوماً|مسح)\"$",
+      "why": "The period is said once, on its pick, whose cross clears it; one press shows every entry."
+    }
+  ]
+}

@@ -34,9 +34,12 @@ String turnOf(BuildContext context, Json row) {
 /// "Nothing found" is said only of a look that finished. What it could not see is said beside what
 /// it found, because the two must never read alike.
 class LookResult extends StatelessWidget {
-  const LookResult(this.look, {super.key, this.brief = false});
+  const LookResult(this.look, {super.key, this.brief = false, this.isNewSaid = false});
 
   final Json look;
+
+  /// All of what stands around it is new and that is said once over it, so no line repeats it.
+  final bool isNewSaid;
 
   /// The findings and the gaps are listed in full elsewhere.
   final bool brief;
@@ -58,7 +61,7 @@ class LookResult extends StatelessWidget {
           NewsMark(saidOf(strings, look['state']) ?? ''),
         if (!brief)
           for (final finding in rowsOf(look['findings'])) ...[
-            ProseText(findingLine(strings, finding), style: small),
+            _Counted(finding, isNewSaid: isNewSaid),
             for (final said in saidOfEach(strings, finding)) ProseText(said, style: small),
           ],
         if (isOneSentence(look)) ProseText(emptyHanded(strings, look), style: small),
@@ -67,6 +70,46 @@ class LookResult extends StatelessWidget {
         if (!brief && gaps > 0)
           NewsMark(strings.plural('legal.monitoring.couldNotSee', gaps), news: News.watch),
       ],
+    );
+  }
+}
+
+/// What was found in a few words, with how many at the end of the line and under it how many of them are new.
+class _Counted extends StatelessWidget {
+  const _Counted(this.finding, {required this.isNewSaid});
+
+  final Json finding;
+  final bool isNewSaid;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+    final small = context.type.bodySmall;
+    final fresh = (finding['how_many_new'] as num?)?.toInt() ?? 0;
+    final news = switch (fresh) {
+      0 => null,
+      _ when isWhollyNew(finding) => isNewSaid ? null : strings('legal.monitoring.allNew'),
+      _ => strings('legal.monitoring.newOfThem', {'new': formatsOf(context).count(fresh)}),
+    };
+
+    return MergeSemantics(
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.baseline,
+        textBaseline: TextBaseline.alphabetic,
+        spacing: Space.three,
+        children: [
+          Expanded(
+            child: ProseText(
+              [saidOf(strings, finding['what']) ?? '', ?news].join('\n'),
+              style: small,
+            ),
+          ),
+          Text(
+            formatsOf(context).count((finding['how_many'] as num?)?.toInt() ?? 0),
+            style: context.type.labelMedium?.copyWith(color: context.shades.text),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -157,13 +200,13 @@ class LookInFull extends StatelessWidget {
                 else
                   heading,
                 if (isUnfinished(look))
-                  Text(saidOf(strings, look['state']) ?? '', style: FigureSize.high.style(context))
+                  Text(saidOf(strings, look['state']) ?? '', style: FigureSize.high.words(context))
                 else if (isOneSentence(look))
-                  Text(emptyHanded(strings, look), style: FigureSize.high.style(context)),
+                  Text(emptyHanded(strings, look), style: FigureSize.high.words(context)),
                 if (why != null) ProseText(why, style: context.type.bodyLarge),
+                if (before.length > 1) _course(context),
                 for (final finding in rowsOf(look['findings'])) _finding(context, finding),
                 if (withheld > 0) ProseText(strings.plural('legal.monitoring.withheld', withheld)),
-                if (before.length > 1) _course(context),
                 if (grip != null) const SizedBox(height: Space.six),
               ],
             ),
@@ -210,12 +253,21 @@ class LookInFull extends StatelessWidget {
     final strings = Strings.of(context);
     final looks = [look, ...before].take(24).toList().reversed;
     String day(Json one) => isolated(formatsOf(context).date(one['started_at'] as String?));
+    // A look that did not come to its end and has nothing to show found nothing that anybody could count.
+    int? found(Json one) => isUnfinished(one) && foundBy(one) == 0 ? null : foundBy(one);
 
     return Course(
-      [for (final one in looks) Plot(day(one), Decimal.tryParse(foundBy(one)))],
-      says: [for (final one in looks) '${day(one)}: ${formatsOf(context).count(foundBy(one))}']
-          .join(strings.isArabic ? '، ' : ', '),
+      [
+        for (final one in looks)
+          Plot(day(one), found(one) == null ? null : Decimal.tryParse(found(one)!)),
+      ],
+      says: [
+        for (final one in looks)
+          '${day(one)}: '
+              '${found(one) == null ? strings('metric.unavailable') : formatsOf(context).count(found(one))}',
+      ].join(strings.isArabic ? '، ' : ', '),
       high: 52,
+      isDated: true,
     );
   }
 

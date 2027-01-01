@@ -24,7 +24,7 @@ const props = defineProps({
 /** How many open steps the lead names. The checklist has them all. */
 const MOST = 4;
 const { t, tn, locale } = useI18n();
-const { nameOf, downName, sign, turnDown } = useClosingActs(computed(() => props.one));
+const { nameOf, downName, its, sign, turnDown } = useClosingActs(computed(() => props.one));
 
 const readiness = computed(() => props.one.readiness);
 const waiting = computed(() => props.one.waiting);
@@ -123,7 +123,7 @@ const facts = computed(() => {
     const { next_filing: filing, opened_at: at, opened_by: by, version } = props.one;
 
     return [
-        filing && { key: 'filing', label: t('legal.closing.filing'), value: day(filing.due_on), note: inLocale(filing, 'title', locale.value) },
+        filing && !filingLeads.value && { key: 'filing', label: t('legal.closing.filing'), value: day(filing.due_on), note: inLocale(filing, 'title', locale.value) },
         version > 1 && { key: 'version', label: t('legal.closing.versions.label'), value: formatNumber(version, { locale: locale.value }) },
         { key: 'reviewer', label: t('legal.closing.signing.reviewer'), value: readiness.value.approval.reviewer?.name ?? t('legal.closing.signing.nobody') },
         { key: 'opened', label: t('legal.closing.opened'), value: by ? t('legal.closing.openedBy', { date: day(at), name: asWritten(by) }) : day(at), sentence: true },
@@ -141,6 +141,8 @@ const readyToAsk = computed(() => mayAsk.value !== null && readiness.value.holdi
 
 /** What holds it stands on a block of its own beside it, wherever this reader has nothing to answer first. */
 const isHeld = computed(() => !mayAnswer.value && !readyToAsk.value && readiness.value.holding_the_close.length > 0);
+/** Nothing waits and nothing holds it: the next filing has the piece beside the lead, and is not said again among the facts. */
+const filingLeads = computed(() => !mayAnswer.value && !readyToAsk.value && !isHeld.value);
 /** The steps that are still open, by name, those the books themselves hold first: what stands between today and the review. */
 const openSteps = computed(() => (isHeld.value ? readiness.value.checklist.items.filter(({ complete }) => !complete)
     .sort((a, b) => Number(Boolean(b.held_by)) - Number(Boolean(a.held_by))) : []));
@@ -155,13 +157,14 @@ const act = computed(() => {
 const word = (stage) => t(`legal.closing.signing.ask${stage === 'review' ? 'Review' : 'Approval'}`);
 
 const ask = (stage) => ({
-    title: word(stage), action: word(stage), said: t('legal.closing.signing.askedSaid'),
+    title: word(stage), about: its(), action: word(stage), said: t('legal.closing.signing.askedSaid'),
     body: [t(`legal.closing.signing.${stage}Asked`), stage === 'approval' && props.one.scope === 'year' && t('legal.closing.signing.yearAsked')].filter(Boolean).join(' '),
     send: () => api.ask(props.one.id, stage),
 });
 
 const reopen = () => ({
     title: t('legal.closing.signing.reopen'),
+    about: its(),
     action: t('legal.closing.signing.reopen'),
     body: t('legal.closing.signing.reopenBody'),
     said: t('legal.closing.signing.reopenSaid'),
@@ -182,7 +185,7 @@ const reopen = () => ({
           <li v-for="step in openSteps.slice(0, MOST)" :key="step.key" :class="{ 'is-held': step.held_by }"><bdi>{{ isolateFigures(inLocale(step, 'label', locale)) }}</bdi></li>
           <li v-if="openSteps.length > MOST" class="open__rest">{{ t('look.others') }} {{ formatNumber(openSteps.length - MOST, { locale }) }}</li>
         </ul>
-        <TheWay class="push" :parts="one.steps ?? []" :steps="readiness.checklist.items" :reviewer="readiness.approval.reviewer?.name ?? null" />
+        <TheWay class="push way" :parts="one.steps ?? []" :steps="readiness.checklist.items" :reviewer="readiness.approval.reviewer?.name ?? null" />
       </Tile>
     </template>
     <template #beside="{ grips }">
@@ -196,7 +199,8 @@ const reopen = () => ({
           <UiButton v-if="mayAnswer" variant="secondary" @click="dialog.ask(turnDown(waiting))">{{ downName(waiting.stage) }}</UiButton>
         </div>
       </Tile>
-      <Tile v-else-if="isHeld" hue="coral" :grips="grips" :title="tn('legal.closing.why.holding', readiness.holding_the_close.length)">
+      <Tile v-else-if="isHeld" hue="coral" :grips="grips" :title="t('legal.closing.why.holds')">
+        <p class="follows">{{ isolateFigures(tn('legal.closing.why.holding', readiness.holding_the_close.length)) }}</p>
         <ul class="holds push"><li v-for="kind in holds" :key="kind.key"><b>{{ formatNumber(kind.n, { locale }) }}</b>{{ kind.name }}</li></ul>
       </Tile>
       <Tile v-else-if="one.next_filing" hue="sky" :grips="grips" :title="t('legal.closing.filing')">
@@ -231,6 +235,7 @@ const reopen = () => ({
 .open .open__rest { color: var(--text-2); }
 .open .open__rest::before { visibility: hidden; }
 .push { margin-block-start: auto; padding-block-start: var(--space-5); }
+.push.way { flex: 1 0 auto; margin-block-start: 0; }
 .follows { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); }
 .next { display: flex; flex-wrap: wrap; gap: var(--space-2); }
 .holds { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-5); margin-block-end: 0; padding-inline: 0; list-style: none; font-size: var(--type-1); }

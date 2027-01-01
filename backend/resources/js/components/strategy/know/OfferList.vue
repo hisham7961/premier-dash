@@ -4,6 +4,7 @@
  * are two pieces, and in each the goods lie together by what they are, so that a whole kind is ticked in one press.
  */
 import { computed, useId } from 'vue';
+import DecideBeside from './DecideBeside.vue';
 import DecideChosen from './DecideChosen.vue';
 import FilterBar from '../../legal/FilterBar.vue';
 import ListNotes from '../../legal/ListNotes.vue';
@@ -25,12 +26,15 @@ import { useKnow, useOpened } from '../../../composables/useKnow.js';
 import { useStrategyList } from '../../../composables/useStrategyList.js';
 import { useUsualState } from '../../../composables/useUsualState.js';
 
+/** Whether what narrows the list stands over it. Where it is narrowed already it always does. */
+defineProps({ narrows: { type: Boolean, default: true } });
 const { t, locale } = useI18n();
 const know = useKnow();
 const ids = useId();
 const opened = useOpened('offer');
 const list = useStrategyList((ask, params) => ask('/offers', params), ['state', 'q', 'kind'], { opens: { state: 'all' } });
 const { busy, refusals, decide } = useDecisions(() => list.resource.load());
+const isNarrowed = computed(() => Object.entries(list.filters.value).some(([key, value]) => value && !(key === 'state' && value === 'all')));
 const word = (key, more) => t(`strategy.know.offers.${key}`, more);
 
 const filters = computed(() => [
@@ -61,18 +65,20 @@ defineExpose({ reload: () => list.resource.load() });
 
 <template>
   <div class="list">
-    <FilterBar>
+    <FilterBar v-if="narrows || isNarrowed">
       <SearchField :id="`${ids}-q`" :label="word('search')" :model-value="list.filters.value.q" @update:model-value="list.set({ q: $event })" />
       <UiField v-for="one in filters" :key="one.key" :label="one.label" :for-id="`${ids}-${one.key}`"><UiSelect :id="`${ids}-${one.key}`" :options="one.options" :model-value="list.filters.value[one.key]" @update:model-value="list.set({ [one.key]: $event })" /></UiField>
     </FilterBar>
     <ResourceState :resource="list.resource">
       <NothingHere v-if="list.rows.value.length === 0" :list="list" :none="word('none')" :none-so="word('noneSo')" :opens-with="word('alive')" />
       <template v-else>
-        <DecideChosen v-if="mayDecide" :count="chosen.length" :waiting="list.rows.value.filter((one) => one.state === 'proposed').length" :is-all="isAll" :busy="busy" :refusals="refusals" @all="all" @confirm="decide('/offers', chosen, 'confirm', { is_public: $event })" @refuse="decide('/offers', chosen, 'refuse')" />
-        <Tile v-for="group in groups" :key="group.key" :title="group.name" :wide="12">
-          <template v-if="group.key !== 'waits'" #acts><span class="many num">{{ formatNumber(group.count, { locale }) }}</span></template>
-          <TickShelves :shelves="group.shelves" :choose="word('choose')" :chosen="chosen" :may="mayDecide" @tick="tick" />
-        </Tile>
+        <DecideBeside>
+          <template v-if="mayDecide" #word><DecideChosen :is-part="list.meta.value?.last_page > 1" :count="chosen.length" :waiting="list.rows.value.filter((one) => one.state === 'proposed').length" :is-all="isAll" :busy="busy" :refusals="refusals" @all="all" @confirm="decide('/offers', chosen, 'confirm', { is_public: $event })" @refuse="decide('/offers', chosen, 'refuse')" /></template>
+          <Tile v-for="group in groups" :key="group.key" :title="group.name" :wide="12">
+            <template v-if="group.key !== 'waits' || !mayDecide" #acts><span class="many num">{{ formatNumber(group.count, { locale }) }}</span></template>
+            <TickShelves :shelves="group.shelves" :choose="word('choose')" :chosen="chosen" :may="mayDecide" @tick="tick" />
+          </Tile>
+        </DecideBeside>
         <ListNotes v-if="usual.length > 0" :notes="usual" />
       </template>
       <TablePager v-if="list.meta.value?.last_page > 1" :meta="list.meta.value" :per-page-options="[list.meta.value.per_page]" @page="list.set({ page: $event })" />

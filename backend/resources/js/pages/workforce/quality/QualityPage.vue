@@ -59,7 +59,9 @@ const facts = computed(() => {
 
     return kinds.length > 1 ? kinds.map(([key, name, kind]) => ({ key, label: word(name), kind: 'count', metric: counted(now.value.waiting[key]), to: reviews(`state=waiting&kind=${kind}`), tone: key === 'third_look' ? 'warning' : null })) : [];
 });
-const lately = computed(() => isolateFigures(word('inDays', { n: now.value.days })));
+/** What goes on after the name of a piece is no sentence of its own. */
+const goesOn = (said) => isolateFigures(amidLine(said).replace(/\.$/, ''));
+const lately = computed(() => goesOn(word('inDays', { n: now.value.days })));
 /** Nothing waits, was judged, checked or found: no result has come yet. */
 const isBare = computed(() => now.value.waiting.all + now.value.given.all + now.value.checks.length + now.value.needs_a_look.length + issues.value.length === 0);
 const checks = computed(() => now.value.checks.map((one) => ({ ...one, id: one.key })));
@@ -100,10 +102,10 @@ const issues = computed(() => now.value.issues);
         </LeadArea>
 
         <TileGrid>
-          <Tile :title="word('checks')" :wide="needs.length > 0 || !waits ? 7 : 12" :period="checks.length > 0 ? isolateFigures(tn('workforce.quality.overview.results', now.results, { days: now.days })) : null">
+          <Tile :title="word('checks')" :wide="needs.length > 0 || !waits ? 7 : 12" :period="checks.length > 0 ? goesOn(tn('workforce.quality.overview.results', now.results, { days: now.days })) : null">
             <p v-if="checks.length === 0" class="note">{{ word('noChecks') }}</p>
             <template v-else>
-              <div class="tests"><DotCount :count="holding.length" :of="checks.length" hue="teal" large /><p v-if="failing.length === 0" class="held">{{ word('noneFailed') }}</p></div>
+              <div class="tests"><DotCount :count="holding.length" :of="checks.length" hue="teal" large :most="60" /><p v-if="failing.length === 0" class="held">{{ word('noneFailed') }}</p></div>
               <DataTable v-if="failing.length > 0" :columns="checkColumns" :rows="failing" :most="8">
                 <template #cell-name="{ row }"><span class="named">{{ inLocale(row, 'name', locale) }}<small>{{ inLocale(row, 'how', locale) }}</small></span></template>
                 <template #cell-failed="{ row }"><strong>{{ count(row.failed) }}</strong></template>
@@ -132,14 +134,17 @@ const issues = computed(() => now.value.issues);
 .parts { display: flex; flex-direction: column; gap: var(--space-4); }
 .parts > * { min-width: 0; }
 .note { margin: var(--space-2) 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
-.held { margin: 0; font-size: var(--type-3); line-height: var(--leading-head); font-weight: var(--weight-name); }
+.held { margin: 0; font-size: var(--type-5); line-height: var(--leading-head); font-weight: var(--weight-name); }
 .also { display: grid; gap: var(--space-2); margin: var(--space-3) 0 0; padding: 0; list-style: none; font-size: var(--type-1); }
 .also li { padding-block-start: var(--space-2); border-block-start: 1px solid currentColor; }
 .named { display: grid; }
 .named small { font-size: var(--type-0); line-height: var(--leading-body); color: var(--text-3); white-space: normal; }
-.tests { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); margin-block-end: var(--space-3); }
+/* What the dots come to stands beside them where there is room, so the piece is as low as one row of them. */
+.tests { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3) var(--space-6); margin-block-end: var(--space-3); }
+.tests > :first-child { flex: 2 1 320px; min-inline-size: 0; }
+.tests .held { flex: 1 1 200px; text-wrap: balance; }
 .found { display: grid; margin: 0; padding: 0; list-style: none; }
-.found li { display: grid; grid-template-columns: auto minmax(0, 1fr) minmax(0, 7rem); align-items: center; gap: var(--space-4); padding-block: var(--space-3); font-size: var(--type-2); }
+.found li { display: grid; grid-template-columns: auto minmax(0, 1fr) minmax(6rem, 1fr); align-items: center; gap: var(--space-4); padding-block: var(--space-3); font-size: var(--type-2); }
 .found li + li { border-block-start: 1px solid var(--line); }
 .found b { min-inline-size: 1.4em; font-size: var(--type-5); line-height: var(--leading-tight); font-weight: var(--weight-figure); font-variant-numeric: tabular-nums; }
 </style>

@@ -5,13 +5,13 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../l10n/strings.dart';
 import '../../../../models/papers.dart';
-import '../../../kit/fold.dart' show FoldRow;
+import '../../../kit/kit.dart' show ChoiceRow, FoldRow, NamedField;
 import '../../legal/act_sheet.dart';
 import '../../legal/compliance_pieces.dart' show LinkLine;
 import '../../legal/form_asks.dart';
+import '../../strategy/parts/words.dart' show countOf;
 import '../parts/states.dart';
 import '../skills/skill_words.dart' show standingOf;
-import '../../strategy/parts/words.dart' show countOf;
 import 'step_asks.dart';
 
 /// The skills of an employee. One that cannot be used here now says why, and what a skill reads is given with
@@ -149,17 +149,40 @@ class OpenDepartment extends StatelessWidget {
   Future<void> _ask(BuildContext context) async {
     final strings = Strings.of(context);
     String word(String key) => studioSay(strings, 'department.$key');
+    final shut = [
+      for (final one in departments)
+        if (one['open'] != true) one,
+    ];
     final id = await showSheet<Object>(
       context,
+      // There are ten at most, so all that can be opened stand in sight, and the only one that is left is chosen.
       FormSheet(
         title: word('title'),
-        body: word('body'),
+        held: {if (shut.length == 1) 'key': shut.single['key']},
+        follows: word('body'),
         action: word('open'),
         asks: (_) => [
-          FormAsk.choice('key', word('which'), [
-            for (final one in departments)
-              if (one['open'] != true) ('${one['key']}', ownWords(strings, one) ?? '', null),
-          ], required: true),
+          FormAsk.own(
+            'key',
+            word('which'),
+            (value, onChanged, error) => NamedField(
+              word('which'),
+              wrong: error,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  for (final one in shut)
+                    ChoiceRow(
+                      ownWords(strings, one) ?? '${one['key']}',
+                      isRinged: true,
+                      isChosen: value == one['key'],
+                      onTap: () => onChanged(one['key']),
+                    ),
+                ],
+              ),
+            ),
+            required: true,
+          ),
         ],
         send: (answers) => open('${answers['key']}'),
       ),

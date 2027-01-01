@@ -152,11 +152,6 @@
       "why": "What the column named stands under the name of the row or beside it, and is not said again over it."
     },
     {
-      "page": "strategy\\.(rivals|rival|rivalsCompare|rivalsChanges|presence|presenceSite|presenceAdvice|brandScore|channels|reputation|brands|brand|assets|knowledge|sources|readPage|watchlists|watchlist|watched|research|run|finds|find|coverage|exclusions|gaps|budget|accountability)",
-      "what": "^(GET|POST) /strategy/companies/.* by a press$|with \\{\"because\":\"Written by the tour|sends \\{.*Written by the tour|\"instead_of\"",
-      "why": "The tour presses the first of the ways of a page and stops at the same number of presses as before. The drawing now holds ways of its own, so it comes to other records first; every one of the ways it took before is still on the page."
-    },
-    {
       "page": "strategy\\.assets",
       "what": "\"(النوع|Kind|رسمي أو يخص بائعاً|Official or reseller)\" \\(choice\\)|^(كلاهما|Both)$|does not offer \"(كل اللغات|كل الجمهور|Every language|Every audience)\"",
       "why": "These choices stand under More filters, where they are used less, and the count beside it says how many of them are set."
@@ -1155,6 +1150,187 @@
       "page": "strategy\\.research",
       "what": "^\\S+ \"(عدد النتائج|الوقت|Results|Number of results|When)\"$",
       "why": "The words that were sent stand under the search they belong to: how many finds and which day are said once for the search, and no more beside each of its words."
+    },
+    {
+      "page": "strategy\\.(assets|exclusions|knowledge|presence|reputation|rivalsChanges)$",
+      "what": "^POST /strategy/companies/1/views\\?companies\\[\\]=1 sends \\{\"name\"",
+      "why": "Keeping a view is asked behind the star of the bar on each of these pages and sends the name of the page it stands on (KeptMark). The tour keeps one view a walk, and on the brands it was the first."
+    },
+    {
+      "page": "strategy\\.assets$",
+      "what": "^GET /strategy/companies/1/(assets/7|offers)\\?.*by a press$",
+      "why": "The name of a tile on the board opens the record of that place (AssetRecord), and the products stand under the brands; the tour opens the first record of its board, which is another one."
+    },
+    {
+      "page": "strategy\\.assets$",
+      "what": "^POST /strategy/companies/1/assets/decisions\\?.*\"what\":\"archive\"",
+      "why": "Archive stands in the head of an opened record (AssetRecord, registerActs), asks for its reason and sends the same words; the tour opened a record that waits for a yes."
+    },
+    {
+      "page": "strategy\\.brand$",
+      "what": "^GET /strategy/companies/1/offers/4\\?.*by a press$",
+      "why": "A product of the brand is a link to its own record under the brands; the tour follows the first of them and no second."
+    },
+    {
+      "page": "strategy\\.brands$",
+      "what": "^GET /strategy/companies/1/(offers/23|brands/2)\\?.*by a press$",
+      "why": "Each brand and each product is a link in its shelf and opens its record; the tour followed the first of a shelf, which has another number than the first row of the table had."
+    },
+    {
+      "page": "strategy\\.brands$",
+      "what": "^GET /strategy/companies/1/(offers|brands)\\?companies\\[\\]=1(&(kind=app|q=ar|state=(all|confirmed)))*, by a press$",
+      "why": "Kind, state and the words of the search narrow both lists as before (BrandList, OfferList); which of the choices the tour tries first follows from the order they stand in."
+    },
+    {
+      "page": "strategy\\.brands$",
+      "what": "^POST /strategy/companies/1/offers\\?companies\\[\\]=1 sends \\{\"kind\":\"product\"",
+      "why": "The form for a product opens with its kind and its two names; family, category, the numbers, the unit and the rest are folded under them, and what is left empty is not sent."
+    },
+    {
+      "page": "strategy\\.brands$",
+      "what": "^(الفئة|رمز الصنف|الوحدة)$",
+      "after": "^a row$",
+      "why": "The record of a product names its category, its code and its unit where it has them (OfferRecord); one that has none of the three takes no line for them, and the tour opened such a one."
+    },
+    {
+      "page": "strategy\\.budget$",
+      "what": "^POST /strategy/center/research/ceilings with ",
+      "why": "\"Add a ceiling\" stands under the shared ceilings with the same fields and sends them to the same address (EveryCompany, ceilingFields); the tour spent its presses on the budgets over it."
+    },
+    {
+      "page": "strategy\\.budget$",
+      "what": "^60 USD \"(الحد|The limit)\"$",
+      "why": "The shared ceiling leads its line under \"Shared ceilings\" as 60.00 USD a month; the head of the column is gone with the table of one row."
+    },
+    {
+      "page": "strategy\\.knowledge$",
+      "what": "^GET /strategy/companies/1/(evidence-imports|profile/(draft|versions(/2)?))\\?companies\\[\\]=1, by a press$",
+      "why": "The tables that were brought and the versions of the profile are two tabs of this page at addresses of their own (BroughtTables, ProfileVersions, VersionRecord) and ask the same when they open."
+    },
+    {
+      "page": "strategy\\.knowledge$",
+      "what": "^GET /strategy/companies/1/profile/evidence\\?companies\\[\\]=1&key=(model|name|position:value_proposition)&section=(identity|positioning)&version=2, by a press$",
+      "why": "What a statement rests on opens from its own line in the profile and in an opened version (SectionStatements, evidenceAt); the tour opened that of other lines."
+    },
+    {
+      "page": "strategy\\.presence$",
+      "what": "^GET /strategy/companies/1/presence/sites/1(/pages)?\\?companies\\[\\]=1, by a press$",
+      "why": "A site of ours is a link in the list of the presence and opens its own page, which asks for the site and for its pages."
+    },
+    {
+      "page": "strategy\\.presenceSite$",
+      "what": "^GET /strategy/companies/1/presence/sites/[12]/pages\\?companies\\[\\]=1&kind=other, by a press$",
+      "why": "The pages of a site are still narrowed by their kind (SitePages); the tour chose another kind in that choice."
+    },
+    {
+      "page": "strategy\\.presenceSite$",
+      "what": "^لا شيء يطابق عوامل التصفية هذه\\.$",
+      "after": "^النوع$",
+      "why": "Said when no page of the site is of the kind that was chosen; the tour chose a kind this site has pages of."
+    },
+    {
+      "page": "strategy\\.presenceSite$",
+      "what": "^the table \"(إلى جانب المنافسين|Beside competitors)\" had 10 rows and has 3$",
+      "why": "Three measures differ and have a lane for each site; those in which all are alike and those nobody shows are named in two lines under them (BesideLanes, same and unknown)."
+    },
+    {
+      "page": "strategy\\.rival$",
+      "what": "^GET /strategy/companies/1/rivals/2/items(/5)?\\?(beside_ours=0&)?companies\\[\\]=1(&gone=1)?(&kind=app)?(&words=ar)?, by a press$",
+      "why": "What they offer is the second tab of the competitor, with the same four choices (words, kind, beside ours, no longer seen) and a record behind each name (RivalItems, RivalItem); the tour walks it on the first competitor it opens."
+    },
+    {
+      "page": "strategy\\.rival$",
+      "what": "^GET /strategy/companies/1/rivals/2/evidence\\?companies\\[\\]=1&id=37&of=price, by a press$",
+      "why": "What a price rests on opens from the line of that price in the record of the offer (RivalItem, PriceLines); the tour opened that of another price."
+    },
+    {
+      "page": "strategy\\.rival$",
+      "what": "^POST /strategy/companies/1/rivals/2/items(/5/prices)?\\?companies\\[\\]=1 sends \\{\"(kind|amount)\"",
+      "why": "Both forms open with the boxes that must be filled; where it was seen, the seller, the place, the features and the limits are folded under them, and what is left empty is not sent (useRivalForms)."
+    },
+    {
+      "page": "strategy\\.rival$",
+      "what": "^PATCH /strategy/companies/1/rivals/2\\?companies\\[\\]=1 with \\{\"because\":\"They sell ours beside their own\\.\",\"kind\":\"indirect\"\\}$",
+      "why": "\"Correct the kind\" stands in the head of \"Who they are to us\" with the kind and its reason and sends them to the same address."
+    },
+    {
+      "page": "strategy\\.rival$",
+      "what": "^What is not known yet$",
+      "after": "^folded$",
+      "why": "What is not known of a competitor stands open under \"What we know of each side\", a line for each side with what was not seen, and is folded no longer."
+    },
+    {
+      "page": "strategy\\.rival$",
+      "what": "^(1 \"خيارات أخرى\"|\"خيارات أخرى 1\"|2026-1[02]-1[46] \"من إلى\")$",
+      "why": "A mark for how many choices are set and the two ends of a span of days in the filter of the changes: the filter is the same, and the tour set it fewer times."
+    },
+    {
+      "page": "strategy\\.rival$",
+      "what": "^(8\\.4 KWD \"السعر\"|30 \"ما يستند إليه Sahbara Vitamin C Serum ml\")$",
+      "why": "The price of Sahbara Vitamin C Serum 30 ml stands in the record of that offer, and what it rests on behind the magnifier beside it; it is said once there and in the comparison, no more in a column of its own."
+    },
+    {
+      "page": "strategy\\.rival$",
+      "what": "^\"متابعة صفحة\"$",
+      "why": "\"Follow a page\" stands once, in the head of the pages that are read; the empty state no longer repeats it."
+    },
+    {
+      "page": "strategy\\.rivals$",
+      "what": "^\"إزالة إثيوبيا\" \\(button\\)$",
+      "after": "إضافة منافس",
+      "why": "The mark that takes a country out of the choice again, inside the form for a competitor; the tour ticked another country."
+    },
+    {
+      "page": "strategy\\.rivals$",
+      "what": "^0 \"Items seen\"$",
+      "why": "A competitor of whom nothing was seen says so in words and takes no nought."
+    },
+    {
+      "page": "strategy\\.rivalsChanges$",
+      "what": "^GET /strategy/companies/1/rival-changes\\?companies\\[\\]=1&dimension=claims, by a press$",
+      "why": "Which side a change belongs to is still a choice of the filter (ChangeList, side) and asks with the same word; the tour took another side."
+    },
+    {
+      "page": "strategy\\.rivalsChanges$",
+      "what": "^POST /strategy/companies/1/rival-responses\\?companies\\[\\]=1 sends \\{\"because\"",
+      "why": "An answer is chosen with the same form from a change and from what may come next (ResponseChoices): it names the one it was opened from, and the tour opened it from the second."
+    },
+    {
+      "page": "strategy\\.rivalsCompare$",
+      "what": "^GET /strategy/companies/1/rival-comparisons\\?companies\\[\\]=1(&offers\\[\\]=offer:6)?&price=list(&rivals\\[\\]=2)?, by a press$",
+      "why": "Our offers, their names and the kind of price are the three choices of the comparison as before and stand in its address; the tour took another kind of price first."
+    },
+    {
+      "page": "strategy\\.rivalsCompare$",
+      "what": "هل هذان غير متطابقين؟|لن يُقارنا بعد ذلك، ولن يُقترحا مرة أخرى\\.|يُحفظ مع القرار لمن يرجع إليه لاحقاً\\.|^\"السبب \\*\" \\(long text\\)$",
+      "after": "غير مطابق$",
+      "why": "\"Not a match\" stands at each pair that is suggested and opens this same question with its reason (MatchRows, refuse); the tour pressed it on another list of pairs."
+    },
+    {
+      "page": "strategy\\.rivalsCompare$",
+      "what": "^\"غير مطابق\"$|^PUT /strategy/companies/1/rival-matches\\?companies\\[\\]=1 with \\{\"item\":5,\"offer\":\"offer:1\",\"verdict\":\"substitute\"\\}$",
+      "why": "Exact, substitute and not a match stand at each pair that waits and send the pair with the verdict (MatchRows); a pair that is settled offers only the verdicts it does not have."
+    },
+    {
+      "page": "strategy\\.(assets|reputation|rivalsChanges)$",
+      "what": "^\"(خيارات أخرى|More filters)\"",
+      "why": "In a hand every choice of the list is behind one press called \"Filters\"; where some stood open beside it before it was \"More filters\"."
+    },
+    {
+      "page": "strategy\\.channels$",
+      "what": "^\"(العروض المحفوظة\" \\(button\\)|الشركة\" \\(choice\\))$",
+      "why": "The star for kept views and the choice of the company stand in the bar over the channels, at the place they have on every page of the centre."
+    },
+    {
+      "page": "strategy\\.(brandScore|rivals)$",
+      "what": "^\"مسح الكل\" cannot be pressed now$",
+      "after": "^كل ما هو مسجل$",
+      "why": "In the window of the days nothing is chosen any more after \"all that is recorded\", so there is nothing left to clear."
+    },
+    {
+      "page": "strategy\\.knowledge$",
+      "what": "^\"قسم الملف \\*\"$",
+      "why": "The part of the profile a statement belongs to is asked in the form for a statement and is filled in already where the form is opened from inside a part."
     }
   ],
   "faults": [

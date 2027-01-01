@@ -750,6 +750,8 @@ void main() {
       'with_subdomains': false,
     });
 
+    // Who named it and what can be done with it stand under its line.
+    await screen.tap('law.example.test');
     await screen.tap('Take it off');
     expect(screen.says('What was found there stays.'), isTrue);
     await screen.tap('Take it off');
@@ -788,7 +790,7 @@ void main() {
       },
     );
     expect(screen.lines, containsAll(['Every subject', 'Every language', 'None']));
-    expect(screen.lines, contains('Its public bodies'));
+    expect(screen.says('Tax on sales, its public bodies'), isTrue);
     expect(screen.says('Asked by Example owner'), isTrue);
 
     await screen.tap('Change');

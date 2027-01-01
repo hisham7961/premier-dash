@@ -8,6 +8,7 @@ library;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:premier_dashboard/models/papers.dart';
+import 'package:premier_dashboard/ui/kit/kit.dart' show FoldRow;
 import 'package:premier_dashboard/ui/screens/legal/legal_modules.dart';
 import 'package:premier_dashboard/ui/screens/legal/legal_records.dart';
 import 'package:premier_dashboard/ui/screens/legal/risk_forecast.dart';
@@ -44,6 +45,27 @@ Future<LegalScreen> _register(
   textScale: textScale,
 );
 
+/// Opens every line that holds more under it, so that a test reads all there is on the page. What it needs from outside is
+/// asked for only by whoever opens it, and has a test of its own.
+Future<void> _unfold(WidgetTester tester, LegalScreen page) async {
+  final folds = find.byWidgetPredicate(
+    (widget) =>
+        widget is FoldRow &&
+        !widget.isOpen &&
+        !const {
+          'What this page needs from outside',
+          'ما تحتاجه هذه الصفحة من خارج المنصة',
+        }.contains(widget.name),
+  );
+  for (var at = 0; at < folds.evaluate().length; at++) {
+    final name = find.descendant(of: folds.at(at), matching: find.byType(Text)).first;
+    await tester.ensureVisible(name);
+    await tester.pump();
+    await tester.tap(name);
+    await page.settle();
+  }
+}
+
 /// Opens the one risk of the register by pressing it.
 Future<LegalScreen> _risk(
   WidgetTester tester,
@@ -78,6 +100,7 @@ void main() {
     for (final sum in ['10,356.000', '12,292.000', '5,236.000']) {
       expect(page.says(sum), isFalse, reason: sum);
     }
+    await _unfold(tester, page);
     expect(page.says('No approved rule states the penalty for 2 of them'), isTrue);
     expect(page.says('1 left out until somebody confirms it'), isTrue);
   });
@@ -162,6 +185,7 @@ void main() {
       },
     );
 
+    await _unfold(tester, page);
     expect(page.says('Only one of these can be charged'), isTrue);
     expect(page.reads(['Charged by the month', '300.000']), isTrue);
     expect(page.says('1,036.000'), isFalse);
@@ -190,7 +214,7 @@ void main() {
     expect(page.says('KWD'), isFalse);
     expect(page.asked.any((one) => one.path.endsWith('/penalty-forecast')), isFalse);
     // Nobody who may not write is offered to.
-    expect(find.byType(FloatingActionButton), findsNothing);
+    expect(find.text('Record a risk'), findsNothing);
   });
 
   testWidgets('a figure nobody can give says why, and is not a nought', (tester) async {
@@ -275,6 +299,32 @@ void main() {
     expect(imposed.says('Estimate'), isFalse);
     // What was imposed is not worked out again from a rule.
     expect(imposed.says('Work it out from a rule'), isFalse);
+  });
+
+  testWidgets('what is held up is asked for first, and stands on the page once', (tester) async {
+    Map<String, Object?> task(int id, String title, String state) => {
+      'id': id,
+      'title': title,
+      'state': state,
+      'is_live': true,
+      'responsible': 'Second reader',
+      'target_on': '2027-01-0$id',
+    };
+    final page = await _risk(
+      tester,
+      oneRisk({
+        'may_promote_to': <String>[],
+        'corrective_actions': [
+          task(1, 'Pay the difference', 'open'),
+          task(2, 'Ask for the notice', 'blocked'),
+        ],
+      }),
+    );
+
+    int at(String words) => page.lines.indexWhere((line) => line.contains(words));
+    expect(at('Ask for the notice'), lessThan(at('About this risk')));
+    expect(at('About this risk'), lessThan(at('Pay the difference')));
+    expect(page.times('Ask for the notice'), 1);
   });
 
   testWidgets('a proposal nobody confirmed cannot be confirmed from here, and says what it is', (
@@ -426,8 +476,32 @@ void main() {
     expect(page.says('The return and the ledger differ.'), isTrue);
   });
 
+  testWidgets('a correction sends what was changed and why, and nothing else', (tester) async {
+    Object? sent;
+    final page = await _register(
+      tester,
+      more: {
+        'POST $risksPath/1/corrections': (Asked asked) {
+          sent = asked.body;
+
+          return (200, oneRisk());
+        },
+        '$risksPath/1': oneRisk(),
+        ...aroundRisk(1),
+      },
+    );
+    await page.tap('Tax was paid short');
+    await page.tap('Correct or complete');
+    await page.enter('Title, in English', 'Tax was paid late');
+    await page.enter('Why it is being changed', 'The ledger was read again.');
+    await page.tap('Save');
+
+    expect(sent, {'title': 'Tax was paid late', 'reason': 'The ledger was read again.'});
+  });
+
   testWidgets('in Arabic nothing is left in English and no figure drifts', (tester) async {
     final page = await _register(tester, locale: 'ar');
+    await _unfold(tester, page);
     expect(page.says('غرامات قد تُفرض'), isTrue);
     expect(page.driftingFigures(), isEmpty);
     expect(

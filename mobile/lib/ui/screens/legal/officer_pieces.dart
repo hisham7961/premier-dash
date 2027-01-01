@@ -9,11 +9,11 @@ import '../../../models/compliance.dart' show Signal;
 import '../../../models/duties.dart' show saidOf;
 import '../../../models/json.dart';
 import '../../../models/papers.dart';
+import '../../kit/kit.dart';
 import '../../widgets/primitives.dart';
 import 'act_sheet.dart';
 import 'compliance_pieces.dart' show StateChip;
 import 'paper_pieces.dart';
-import 'searched_list.dart' show FoundList;
 
 /// That the legal officer made a record, or moved it on: when, what it was doing, and the run it was
 /// in. What it makes is a draft or a suggestion, so how the record stood when it left it is said too.
@@ -53,70 +53,45 @@ class OfficerMark extends StatelessWidget {
   }
 }
 
-/// The rows of a list under their name, or the one of them a link was about, alone until the reader
-/// asks for the others.
-class LedList extends StatefulWidget {
-  const LedList({
-    super.key,
-    required this.title,
-    required this.rows,
-    required this.row,
-    this.note,
-    this.foot = const [],
-    this.followed,
-  });
+/// When it works, drawn: the hours of a day from left to right with its own standing over the others, or the days of
+/// a week where it works on one of them. The words beside it say the same.
+class OfficerHours extends StatelessWidget {
+  const OfficerHours({super.key, required this.hour, this.weekday});
 
-  final String title;
-  final String? note;
-  final List<Json> rows;
-  final Widget Function(Json row) row;
+  final int hour;
 
-  /// What the list leaves out, a line for each.
-  final List<String> foot;
-
-  /// The number of the row a link named.
-  final int? followed;
-
-  @override
-  State<LedList> createState() => _LedListState();
-}
-
-class _LedListState extends State<LedList> {
-  bool _all = false;
+  /// Sunday is nought. Null where it works every day.
+  final int? weekday;
 
   @override
   Widget build(BuildContext context) {
-    final strings = Strings.of(context);
-    final one = _all || widget.followed == null
-        ? null
-        : widget.rows.where((row) => row['id'] == widget.followed).firstOrNull;
+    final (own, all) = weekday == null ? (hour, 24) : (weekday!, 7);
 
-    if (one != null) {
-      return FoundList(
-        title: widget.title,
-        all: strings('legal.inbox.showAll'),
-        onAll: () => setState(() => _all = true),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [const Divider(), widget.row(one)],
+    return ExcludeSemantics(
+      child: SizedBox(
+        height: 56,
+        child: Directionality(
+          textDirection: TextDirection.ltr,
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            spacing: Space.one,
+            children: [
+              for (var at = 0; at < all; at++)
+                Expanded(
+                  child: SizedBox(
+                    height: at == own ? 56 : 14,
+                    child: DecoratedBox(
+                      decoration: bead(
+                        context,
+                        at == own ? context.hues.aqua.hue : context.hues.mute.hue,
+                      ),
+                    ),
+                  ),
+                ),
+            ],
+          ),
         ),
-      );
-    }
-
-    return Panel(
-      title: widget.title,
-      note: widget.note,
-      rows: [for (final row in widget.rows) widget.row(row)],
-      foot: widget.foot.isEmpty
-          ? null
-          : Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              spacing: 4,
-              children: [
-                for (final line in widget.foot)
-                  ProseText(line, style: Theme.of(context).textTheme.bodySmall),
-              ],
-            ),
+      ),
     );
   }
 }
@@ -164,9 +139,18 @@ class OperationLine extends StatelessWidget {
   }
 }
 
-/// What a page says before anybody relies on it.
+/// What a page says before anybody relies on it, at the foot of the piece that says what it was made from.
 class FootNote extends StatelessWidget {
   const FootNote(this.words, {super.key});
+
+  /// The facts of [above] in one piece with what is to be known of them.
+  static Widget under(String? words, Widget above) => words == null
+      ? above
+      : Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: Space.four,
+          children: [above, FootNote(words)],
+        );
 
   final String? words;
 

@@ -3,12 +3,12 @@
         {
             "page": "^workforce\\.results$",
             "what": "^\"?(النوع|أُعدت من|أُعدت حتى|Kind|Made from|Made until)\"? \\((choice|date)",
-            "why": "On a phone the filters open from one button, and these stand in the same sheet behind More filters, one press further"
+            "why": "In a hand one button, Filters, lays out the search, the state, the kind and the two days of making together: opened at 390, where all of them stand with their choices"
         },
         {
             "page": "^workforce\\.work$",
             "what": "^\"?(مصدره|الترتيب حسب|Where it comes from|In the order of)\"? \\((choice|date)",
-            "why": "On a phone the filters open from one button, and these stand in the same sheet behind More filters, one press further"
+            "why": "In a hand one button, Filters, lays out how it stands, who has it, where it comes from and the order together on the list of the work"
         },
         {
             "page": "^workforce\\.organisation$",
@@ -76,7 +76,7 @@
         {
             "page": "^workforce\\.mine$",
             "what": "^(لا عمل بين يديك\\.|لم يُعتذر عن أي عمل\\.|لا شيء متوقف\\.)$",
-            "why": "A kind with nothing in it says 0 beside its name in the ink piece and opens no empty list"
+            "why": "Kinds with nothing in them are named together in one line at the foot of the ink piece, after Nothing in, each still to be pressed; seen as a colleague with one kind of five and as a manager with four"
         },
         {
             "page": "^workforce\\.work$",
@@ -433,12 +433,6 @@
             "why": "The words bend with the number beside them, one proposed schedule and two proposed schedules, as the server counts them; the link is the same"
         },
         {
-            "page": "^workforce\\.(work)$",
-            "what": "( to /(workforce|legal|strategy)/|إجمالاً|عاجل|^E[A-Z]$|^صفحة # من #$|محللة العملاء|مراقبة تكاليف الذكاء الاصطناعي|^فشل$|رفضت المراجعة النتيجة|^GET /workforce/offices/\\d+/tasks\\?.*part=open)",
-            "after": "البحث عن عمل",
-            "why": "After Show all work the list is all 71 pieces in three pages with their state, people and links; the tour had chosen the office first and its press on the search did not come to pass, which was tried by hand in both languages"
-        },
-        {
             "page": "^workforce\\.(work\\.item)$",
             "what": "^POST /workforce/offices/\\d+/orders/59/(redirect|reassign|cancel)",
             "why": "The windows that redirect, hand on and call off a piece of work open from its head and hold every field; with this one the tour ended before it pressed them, on others of the same page they are sent"
@@ -708,8 +702,8 @@
         },
         {
             "page": "^workforce\\.costs$",
-            "what": "(محجوز لطلبات جارية|Held for calls under way|محاسَب عليه|Charged)",
-            "why": "What is held stands beside Charged and Estimated in the lead with its nought; a column of Where it went in which no row has anything is left out, and comes back with the first amount."
+            "what": "(محجوز لطلبات جارية|Held for calls under way)|\"(محاسَب عليه|Charged) \\(USD\\)\"|^(المحاسَب عليه هو ما أصدر المزوّدون فاتورته|Charged is what providers billed)",
+            "why": "Charged and Estimated stand under the band of the lead. Held for calls under way has a piece and a name there as soon as an amount is held, and so has a column of Where it went; what the three words mean stands behind What these figures say and leave out."
         },
         {
             "page": "^workforce\\.costs$",

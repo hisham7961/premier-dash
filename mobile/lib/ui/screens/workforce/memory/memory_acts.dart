@@ -41,6 +41,9 @@ List<FormAsk> _says(Strings strings) => [
   ),
 ];
 
+/// What may stay as it is: the kind, what it is about, the words and whose they are decide.
+const _wait = {'confidence', 'visibility', 'known_as', 'applies_to', 'observed_on', 'valid_until'};
+
 List<FormAsk> _more(Strings strings, Json answers) => [
   pickAsk(
     'known_as',
@@ -84,6 +87,7 @@ PageAct addAct(Strings strings, MemoryRepository memory, Json meta) {
     body: _say(strings, keeps ? 'addBody' : 'proposeBody'),
     action: _say(strings, keeps ? 'save' : 'send'),
     held: const {'layer': 'company'},
+    mayWait: _wait,
     asks: () async =>
         (answers) => [
           ..._says(strings),
@@ -129,12 +133,17 @@ PageAct addAct(Strings strings, MemoryRepository memory, Json meta) {
 const _order = ['approve', 'correct', 'refuse', 'end', 'hold', 'release', 'forget'];
 
 /// What may be done with [item], as its own address gives it.
-List<PageAct> itemActs(Strings strings, MemoryRepository memory, Json item) {
+List<PageAct> itemActs(Strings strings, MemoryRepository memory, Json item) => [
+  for (final (_, act) in namedItemActs(strings, memory, item)) act,
+];
+
+/// The same, each with what the server calls it.
+List<(String, PageAct)> namedItemActs(Strings strings, MemoryRepository memory, Json item) {
   final may = listOf(item['may']);
 
   return [
     for (final name in _order)
-      if (may.contains(name)) _act(strings, memory, item, name),
+      if (may.contains(name)) (name, _act(strings, memory, item, name)),
   ];
 }
 
@@ -229,6 +238,7 @@ PageAct _act(Strings strings, MemoryRepository memory, Json item, String name) {
     },
     action: name == 'correct' ? _say(strings, keeps ? 'save' : 'send') : null,
     danger: const {'refuse', 'end', 'forget', 'release'}.contains(name),
+    mayWait: name == 'correct' ? _wait : const {},
     held: switch (name) {
       'approve' => {'kind': item['kind'], 'valid_until': item['valid_until']},
       'correct' => {

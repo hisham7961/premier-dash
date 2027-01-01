@@ -114,7 +114,7 @@ class _PapersInTimeState extends State<PapersInTime> {
                 first == null
                     ? _desk.many('phone.papers.count', widget.papers.length)
                     : _desk.many('papers.lies', _daysOf(first)!),
-                style: FigureSize.lead.style(context),
+                style: FigureSize.lead.words(context),
               ),
               if (lanes.isNotEmpty)
                 Directionality(
@@ -142,7 +142,9 @@ class _PapersInTimeState extends State<PapersInTime> {
                           for (final state in const ['waiting', 'draft', 'approved'])
                             if (widget.papers.where((one) => wordOf(one['review']) == state).length
                                 case final count when count > 0)
-                              '${_desk.t('papers.states.$state')} ${isolated(_desk.count(count))}',
+                              byItsNumber(
+                                '${_desk.t('papers.states.$state')} ${isolated(_desk.count(count))}',
+                              ),
                         ])
                       : beside(_desk.strings, [
                           isolated('${held['name']}'),

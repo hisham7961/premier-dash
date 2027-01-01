@@ -8,7 +8,10 @@ library;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:premier_dashboard/data/file_source.dart' show ChosenFile;
+import 'package:premier_dashboard/l10n/strings.dart';
 import 'package:premier_dashboard/ui/screens/legal/legal_modules.dart';
+import 'package:premier_dashboard/ui/screens/legal/portal_pieces.dart'
+    show LeftUntil, WishRow, leftUntil;
 import 'package:premier_dashboard/ui/screens/legal/portal_screen.dart';
 
 import 'layout_fit.dart';
@@ -76,11 +79,27 @@ void main() {
       },
     );
 
-    expect(page.reads([en('legal.portal.lead.label'), whatAVerdictIs]), isTrue);
+    // The question leads: how far its day is, what it is about, who asked, what an answer settles, and the way to it.
+    expect(
+      page.reads([
+        en('legal.portal.wants.title'),
+        leftUntil(const Strings(Locale('en')), '2026-12-28')!.text,
+        'Value added tax of the third quarter',
+        'A return',
+        'Is the tax on the two imports treated as it should be?',
+        'Asked by Reem Example',
+        'Wanted by 28 Dec 2026',
+        whatAVerdictIs,
+        en('legal.portal.wants.act'),
+      ]),
+      isTrue,
+    );
     expect(page.says('Value added tax of the third quarter'), isTrue);
     // One part of the center was opened, and every other one is said to be closed.
     expect(page.lines, contains(en('legal.modules.correspondence')));
     expect(page.lines, isNot(contains(en('legal.modules.risks'))));
+    // What may be opened to them is folded, and the fold counts both sides of it.
+    await page.tap(en('legal.portal.scope'));
     expect(page.reads([en('legal.adviser.opens'), 'Documents and letters']), isTrue);
     expect(page.reads([en('legal.adviser.staysClosed'), 'Cases and risks']), isTrue);
     expect(page.reads([en('legal.portal.contacts'), en('legal.portal.contactsNote')]), isTrue);
@@ -110,6 +129,35 @@ void main() {
     expect(page.says('The bank asks for the renewed licence'), isTrue);
     expect(page.says('To draft the reply.'), isTrue);
     expect(page.says('Reem Example on'), isFalse, reason: 'who gave it is for the business');
+  });
+
+  testWidgets('a report handed over as a file is taken from its row, where a copy may be', (
+    tester,
+  ) async {
+    Json report(int id, {required bool copies}) => {
+      ...given(),
+      'id': id,
+      'kind': 'report',
+      'kind_label': named('A report', 'تقرير'),
+      'subject_id': 40 + id,
+      'copies': copies,
+      'to': null,
+    };
+    final page = await _start(
+      tester,
+      answers: {
+        _portal: start(
+          more: {
+            'assigned': [report(1, copies: true), report(2, copies: false)],
+          },
+        ),
+        '$_portal/reports/41/file': const <String, dynamic>{},
+      },
+    );
+
+    expect(page.times(en('legal.portal.papers.take')), 1);
+    await page.tap(en('legal.portal.papers.take'));
+    expect(page.asked.map((one) => one.path), contains('$_portal/reports/41/file'));
   });
 
   testWidgets('a page about the whole entity is offered where it was given by its name', (
@@ -164,16 +212,16 @@ void main() {
   testWidgets(
     'a room that was assigned says what cannot be prevented, and hands over what may go',
     (tester) async {
-      Json paper(int id, String title, {int? left}) => {
+      Json paper(int id, String title, {int? left, bool opens = true}) => {
         'id': id,
         'title': title,
         'title_ar': null,
         'version': 1,
         'issued_on': null,
         'downloads_left': left,
-        'opens': true,
+        'opens': opens,
       };
-      Future<LegalScreen> enter({required bool takes}) => _start(
+      Future<LegalScreen> enter({required bool takes, List<Json>? papers}) => _start(
         tester,
         page: '/legal/portal/rooms/3?entity=1',
         answers: {
@@ -184,7 +232,8 @@ void main() {
               'purpose': 'To consider a loan',
               'closes_at': '2027-01-20T20:59:59Z',
               'may_take_copies': takes,
-              'documents': [paper(11, 'Trade licence', left: 2), paper(12, 'Bank statement')],
+              'documents':
+                  papers ?? [paper(11, 'Trade licence', left: 2), paper(12, 'Bank statement')],
             },
             'meta': {
               'limits': worded('Whoever opens a paper can photograph it.', 'يمكن تصويره.'),
@@ -194,14 +243,73 @@ void main() {
         },
       );
 
+      // What cannot be prevented stands over the papers, and each paper says what may be done with it.
       var page = await enter(takes: true);
-      expect(page.says('Whoever opens a paper can photograph it.'), isTrue);
+      expect(
+        page.reads([
+          en('legal.portal.room.before'),
+          'Whoever opens a paper can photograph it.',
+          'Every opening is recorded.',
+          en('legal.portal.tabs.papers'),
+          'Trade licence',
+          'Version 1',
+          '2 copies left',
+          en('legal.portal.papers.take'),
+          'Bank statement',
+          'Version 1',
+          en('legal.portal.room.inABrowser'),
+        ]),
+        isTrue,
+      );
       expect(page.times(en('legal.portal.papers.take')), 1);
       expect(page.times(en('legal.portal.room.inABrowser')), 1);
 
+      // Where none may be taken, that they are read on the web holds for all of them and is said once, over them.
       page = await enter(takes: false);
+      expect(
+        page.reads([
+          'Whoever opens a paper can photograph it.',
+          'Every opening is recorded.',
+          en('legal.portal.tabs.papers'),
+          en('legal.portal.room.allInABrowser'),
+          'Trade licence',
+          'Version 1',
+          '2 copies left',
+          'Bank statement',
+          'Version 1',
+        ]),
+        isTrue,
+      );
       expect(page.times(en('legal.portal.papers.take')), 0);
-      expect(page.times(en('legal.portal.room.inABrowser')), 2);
+      expect(page.times(en('legal.portal.room.allInABrowser')), 1);
+      expect(page.times(en('legal.portal.room.inABrowser')), 0);
+
+      // One that cannot be opened now says so and offers nothing; one whose copies are gone is still read on the web.
+      page = await enter(
+        takes: true,
+        papers: [
+          paper(11, 'Trade licence', left: 2, opens: false),
+          paper(12, 'Bank statement', left: 0),
+        ],
+      );
+      expect(
+        page.reads([
+          'Trade licence',
+          'Version 1',
+          '2 copies left',
+          en('legal.portal.room.shut'),
+          'Bank statement',
+          'Version 1',
+          en('legal.portal.room.noneLeft'),
+          en('legal.portal.room.inABrowser'),
+        ]),
+        isTrue,
+      );
+      expect(page.times(en('legal.portal.papers.take')), 0);
+
+      // A room with nothing in it says that, under the name of what would stand there.
+      page = await enter(takes: true, papers: const []);
+      expect(page.reads([en('legal.portal.tabs.papers'), en('legal.portal.room.empty')]), isTrue);
     },
   );
 
@@ -295,6 +403,153 @@ void main() {
     expect(page.lines, isNot(contains(en('legal.modules.correspondence'))));
   });
 
+  testWidgets('a list says whose it is to whoever is engaged by more than one', (tester) async {
+    final second = engagement({
+      'id': 5,
+      'entity': {
+        'id': 2,
+        'name': 'Second Trading Company W.L.L.',
+        'name_ar': 'شركة الثانية للتجارة ذ.م.م',
+      },
+    });
+
+    for (final list in const ['reviews', 'requests', 'notes', 'documents', 'activity']) {
+      final part = switch (list) {
+        'documents' => 'papers',
+        'activity' => 'log',
+        _ => list,
+      };
+      for (final (engagements, times) in [
+        ([engagement()], 0),
+        ([engagement(), second], 1),
+      ]) {
+        final page = await _start(
+          tester,
+          page: '/legal/portal/$part',
+          engagements: engagements,
+          answers: {
+            '$_portal/$list': {'data': const <Json>[], 'meta': const <String, dynamic>{}},
+          },
+        );
+        expect(page.times('First Trading Company W.L.L.'), times, reason: '$part $times');
+      }
+    }
+  });
+
+  testWidgets('a report they were given says what it came to, and is taken along where it may be', (
+    tester,
+  ) async {
+    const about = 'What expires or falls due over the next year.';
+    const columns = [
+      {'key': 'due_on', 'type': 'date', 'label': 'Date', 'label_ar': 'التاريخ'},
+      {'key': 'days_left', 'type': 'number', 'label': 'Days left', 'label_ar': 'الأيام المتبقية'},
+      {'key': 'event', 'type': 'text', 'label': 'What happens', 'label_ar': 'ما يحدث'},
+      {'key': 'title', 'type': 'text', 'label': 'Entry', 'label_ar': 'القيد'},
+      {'key': 'module', 'type': 'text', 'label': 'Area', 'label_ar': 'المجال'},
+    ];
+    Json report(String key, String name) => {
+      'key': key,
+      'label': name,
+      'label_ar': name,
+      'about': about,
+      'about_ar': about,
+      'columns': columns,
+      'statuses': const <Json>[],
+    };
+    List<Object?> line(String title, int left, String area) => [
+      '2027-03-01',
+      left,
+      {'en': 'Expires on', 'ar': 'ينتهي في'},
+      {'en': title, 'ar': title},
+      {'en': area, 'ar': area},
+    ];
+    const contracts = 'Contract management';
+    Future<LegalScreen> open({required bool takes}) => _start(
+      tester,
+      page: '/legal/portal/reports?report=dates',
+      engagements: [
+        engagement({
+          'areas': ['reports'],
+          'pages': ['report:registers', 'report:dates'],
+          'pages_to_take': [if (takes) 'report:dates'],
+          'permissions': ['legal.view', 'reports.export'],
+        }),
+      ],
+      answers: {
+        '/legal/jurisdictions': {'data': const <Json>[]},
+        '/legal/entities/1/compliance-reports': {
+          'data': {
+            'reports': [report('registers', 'Registers'), report('dates', 'Dates to meet')],
+            'saved': const <Json>[],
+          },
+          'meta': {
+            'formats': ['csv', 'pdf'],
+            'may_package': false,
+          },
+        },
+        '/legal/entities/1/compliance-reports/dates': {
+          'data': {
+            'dataset': 'dates',
+            'columns': columns,
+            'rows': [
+              line('Office lease', -3, contracts),
+              line('Hosting agreement', 60, contracts),
+              line('Trade licence', 60, 'Licences and permits'),
+              line('Cleaning agreement', 60, contracts),
+            ],
+          },
+          'meta': {'total': 6, 'undated': 2, 'withheld': 0},
+        },
+      },
+    );
+
+    var page = await open(takes: true);
+    expect(page.reads(['Dates to meet', en('filters.title'), '6 lines', about]), isTrue);
+    // What was read is counted by its day, and what was not read yet is said beside it.
+    expect(
+      page.reads([
+        '${en('legal.portal.reports.behind')} 1',
+        '${en('legal.portal.reports.ahead')} 3',
+        '${en('legal.portal.reports.further')} 2',
+        'First Trading Company W.L.L.',
+        en('legal.portal.reports.take'),
+        en('legal.portal.reports.takeNote'),
+        'CSV',
+        'PDF',
+        'Office lease',
+      ]),
+      isTrue,
+    );
+    // The piece says what they are, and whoever hears a button alone is told the whole of it.
+    for (final format in ['CSV', 'PDF']) {
+      expect(
+        find.bySemanticsLabel(en('legal.compliance.report.take', {'format': format})),
+        findsOneWidget,
+      );
+    }
+    // What most of the lines share stands under them, and only the one that differs says its own.
+    expect(page.reads(['Hosting agreement', 'Expires on 1 Mar']), isTrue);
+    expect(page.lines.where((one) => one.contains('licences and permits')), hasLength(1));
+    expect(page.times(en('legal.adviser.assign.unless', {'what': 'contract management'})), 1);
+    expect(
+      page.says(const Strings(Locale('en')).plural('legal.compliance.report.undated', 2)),
+      isTrue,
+    );
+
+    page = await open(takes: false);
+    expect(page.lines, isNot(contains(en('legal.portal.reports.take'))));
+    expect(page.says(en('legal.compliance.report.take', {'format': 'CSV'})), isFalse);
+    expect(page.lines, isNot(contains('CSV')));
+    expect(
+      page.reads([
+        'First Trading Company W.L.L.',
+        en('legal.adviser.assign.toRead'),
+        'Office lease',
+      ]),
+      isTrue,
+    );
+  });
+
   // ─── What they are asked ───
 
   testWidgets('an answer goes with the version that was read, and settles nothing', (tester) async {
@@ -381,7 +636,17 @@ void main() {
       },
     );
     expect(page.says(en('legal.portal.sign.none')), isFalse);
-    expect(page.reads([en('legal.portal.sign.body'), 'Example Bar Association', waits]), isTrue);
+    // The part is named, then that they cannot sign yet, on which licence they would, what that means, and what it waits for.
+    expect(
+      page.reads([
+        en('legal.portal.sign.title'),
+        en('legal.portal.cannotSign'),
+        'Example Bar Association',
+        en('legal.portal.sign.body'),
+        waits,
+      ]),
+      isTrue,
+    );
   });
 
   testWidgets(
@@ -519,6 +784,90 @@ void main() {
         containsPair('title', 'The customs papers of July'),
       ),
     );
+  });
+
+  testWidgets('how far the day is stands under what was asked, however long its name is', (
+    tester,
+  ) async {
+    const long = 'The signed count of everything that lay in both stores at the end of the month';
+    // The first of them leads the page, so the rows begin with the second.
+    final asked = [
+      request({'id': 20, 'title': 'It leads'}),
+      request(),
+      request({'id': 22, 'title': long}),
+    ];
+    await _start(
+      tester,
+      page: '/legal/portal/requests',
+      answers: {
+        _portal: start(requests: asked),
+        '$_portal/requests': {'data': asked, 'meta': <String, Object?>{}},
+      },
+    );
+
+    for (final title in const ['The customs papers of July', long]) {
+      final name = find.textContaining(title).last;
+      final row = find.ancestor(of: name, matching: find.byType(WishRow));
+      final days = find.descendant(of: row, matching: find.byType(LeftUntil));
+
+      expect(tester.getTopLeft(days).dy, greaterThan(tester.getBottomLeft(name).dy));
+      expect(tester.getTopLeft(days).dx, tester.getTopLeft(name).dx);
+    }
+  });
+
+  testWidgets('what they wait for stands by its day, the one needed first above', (tester) async {
+    final asked = [
+      request({'id': 20, 'title': 'Needed last', 'needed_on': '2027-01-05'}),
+      request({'id': 21, 'title': 'Needed first', 'needed_on': '2027-01-03'}),
+      request({'id': 22, 'title': 'Needed then', 'needed_on': '2027-01-04'}),
+    ];
+    final page = await _start(
+      tester,
+      page: '/legal/portal/requests',
+      answers: {
+        _portal: start(requests: asked),
+        '$_portal/requests': {'data': asked, 'meta': <String, Object?>{}},
+      },
+    );
+
+    expect(
+      [
+        for (final line in page.lines)
+          if (line.startsWith('Needed ') && !line.startsWith('Needed by')) line,
+      ],
+      const ['Needed first', 'Needed then', 'Needed last'],
+    );
+  });
+
+  testWidgets('what was recorded shortly after midnight is of the new day', (tester) async {
+    final page = await _start(
+      tester,
+      page: '/legal/portal/log',
+      answers: {
+        '$_portal/activity': {
+          'data': [
+            // 00:14 on the 22nd by the clock of the business, and 23:41 on the evening before.
+            for (final (at, moment) in const [
+              '2026-12-21T21:14:00Z',
+              '2026-12-21T20:41:00Z',
+            ].indexed)
+              {
+                'id': 90 - at,
+                'action': 'legal.document.downloaded',
+                'by': 'Reader',
+                'at': moment,
+                'area': null,
+                'area_label': null,
+                'why': null,
+              },
+          ],
+          'meta': {'total': 2, 'per_page': 50, 'current_page': 1, 'last_page': 1},
+        },
+      },
+    );
+
+    final done = en('admin.audit.actions.legal.document.downloaded');
+    expect(page.reads(['22 Dec', done, '00:14', '21 Dec', done, '23:41']), isTrue);
   });
 
   testWidgets('what was answered is closed by whoever asked for it', (tester) async {
@@ -663,7 +1012,7 @@ void main() {
       },
     );
     // The business reads that it waits for the adviser, and the adviser that it waits for them.
-    expect(page.lines, contains(en('legal.portal.reviews.yours')));
+    expect(page.lines, contains(en('legal.portal.wants.title')));
     expect(page.says('Waits for an answer'), isFalse);
     // And the period has the name it has on every other page.
     // The harness reads a line as a person reads it, so a space that will not break reads as a space.
@@ -715,6 +1064,9 @@ void main() {
           'data': [
             for (final (at, action) in const [
               'advisor.request_opened',
+              'advisor.assigned',
+              'advisor.assignment_ended',
+              'legal.document.words_read',
               'legal.task.opened',
               'legal.document.recorded',
               'legal.document.downloaded',
@@ -730,7 +1082,7 @@ void main() {
                 'why': null,
               },
           ],
-          'meta': {'total': 5, 'per_page': 50, 'current_page': 1, 'last_page': 1},
+          'meta': {'total': 8, 'per_page': 50, 'current_page': 1, 'last_page': 1},
         },
       },
     );
@@ -739,6 +1091,42 @@ void main() {
     expect(page.lines, contains(en('admin.audit.actions.legal.task.opened')));
     expect(page.says(en('legal.adviser.log.other')), isFalse);
   });
+
+  testWidgets(
+    'the days of the log say how many lines they hold, and that older ones are not drawn',
+    (tester) async {
+      final page = await _start(
+        tester,
+        page: '/legal/portal/log',
+        answers: {
+          '$_portal/activity': {
+            'data': [
+              for (var at = 0; at < 14; at++)
+                {
+                  'id': 90 - at,
+                  'action': 'legal.document.downloaded',
+                  'by': at < 12 ? 'Reader' : 'Owner',
+                  'at': at < 12 ? '2026-12-21T08:00:00Z' : '2026-12-20T08:00:00Z',
+                  'area': null,
+                  'area_label': null,
+                  'why': null,
+                },
+            ],
+            'meta': {'total': 46, 'per_page': 14, 'current_page': 1, 'last_page': 4},
+          },
+        },
+      );
+
+      expect(page.says(en('legal.timeline.cut', {'shown': '14', 'total': '46'})), isTrue);
+      expect(page.lines, contains('12'), reason: 'more dots than there is room for are counted');
+      expect(
+        page.times(en('admin.audit.actions.legal.document.downloaded')),
+        2,
+        reason: 'what was done again and again on one day stands once, with how often',
+      );
+      expect(page.says('12 times'), isTrue);
+    },
+  );
 
   // ─── In both languages, and in large type ───
 

@@ -363,8 +363,8 @@ void main() {
     final before = screen.times('Quiet Studio');
     await screen.tap('Load more');
     expect(screen.asked.last.query['page'], '2');
-    // On its lane, and over its answers.
-    expect(screen.times('Quiet Studio'), before + 2);
+    // On its lane, among the names one steps to, and over its answers.
+    expect(screen.times('Quiet Studio'), before + 3);
     expect(screen.lines, isNot(contains('Load more')));
   });
 
@@ -496,6 +496,42 @@ void main() {
       'detail': mapOf(fact['said'])['text'],
       'for': 4,
     });
+  });
+
+  testWidgets('of a brief with one point a question is asked in words of one\u2019s own as well', (
+    tester,
+  ) async {
+    final brief = _whole();
+    final data = mapOf(brief['data']);
+    final section = rowsOf(data['sections']).firstWhere((one) => rowsOf(one['facts']).isNotEmpty);
+    data['sections'] = [
+      {
+        ...section,
+        'facts': [
+          {...rowsOf(section['facts']).first, 'figure': null},
+        ],
+      },
+    ];
+    final screen = await _open(
+      tester,
+      'strategy.brief',
+      at: {'brief': '9'},
+      answers: {
+        '$_at/briefs/9': brief,
+        'POST $_at/briefs/9/decisions': {'data': <String, dynamic>{}},
+      },
+    );
+
+    await tester.tap(find.byTooltip('Actions'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Follow up').last);
+    await tester.pumpAndSettle();
+    await _choose(screen, 'What should come of it?', 'A question for a decision');
+    await screen.enter('What has to be decided', 'Do we call them first?');
+    await _choose(screen, 'What kind of decision', 'Investment');
+    await screen.tap('Send it on');
+    expect(_sent(screen).single.path, '$_at/briefs/9/decisions');
+    expect(_sent(screen).single.body, {'kind': 'investment', 'question': 'Do we call them first?'});
   });
 
   testWidgets('words of a model say who wrote them, and why there are none', (tester) async {
@@ -792,6 +828,8 @@ void main() {
 
       await screen.tap('What was sent to me');
       expect(screen.asked.last.path, '$_at/sent');
+      // Which day a brief is about stands in its row, before it is opened.
+      expect(screen.says('It is about 20 December 2026.'), isTrue);
       final way = rowsOf(
         rowsOf(centerAnswer('office-sent')['data'])
             .firstWhere((one) => rowsOf(one['deliveries']).isNotEmpty)['deliveries'],
@@ -800,6 +838,30 @@ void main() {
       expect(screen.lines, contains('Choose how I am told'));
     },
   );
+
+  testWidgets('a critical message says in its row whether nobody has answered yet', (tester) async {
+    final sent = jsonDecode(jsonEncode(centerAnswer('office-sent'))) as Json;
+    final one = rowsOf(sent['data']).first;
+    Json told(int id, String title, String titleAr) => {
+      ...one,
+      'id': id,
+      'type': 'strategy_brief_critical',
+      'title': title,
+      'title_ar': titleAr,
+      'body': 'The site stopped answering.',
+      'body_ar': 'توقف الموقع عن الاستجابة.',
+    };
+    sent['data'] = [
+      told(2, 'Nobody answered yet: Example', 'لم يستجب أحد بعد: مثال'),
+      told(1, 'Something at Example needs you now', 'أمر في مثال يحتاج إليك الآن'),
+    ];
+    final screen = await _open(tester, 'strategy.briefings', answers: {'$_at/sent': sent});
+
+    await screen.tap('What was sent to me');
+    expect(screen.lines.where((one) => one == 'The site stopped answering.'), hasLength(2));
+    expect(screen.says('Nobody answered yet: Example'), isTrue);
+    expect(screen.says('Something at Example needs you now'), isTrue);
+  });
 
   testWidgets('what is off, not open and not there are told apart', (tester) async {
     for (final (answer, words) in [

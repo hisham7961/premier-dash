@@ -6,18 +6,20 @@ import 'dart:math';
 
 import 'package:material_ui/material_ui.dart';
 
-import '../../../../data/workforce/talk_repository.dart';
 import '../../../../core/formats.dart';
+import '../../../../data/workforce/talk_repository.dart';
 import '../../../../l10n/strings.dart';
 import '../../../../models/duties.dart' show saidOf;
 import '../../../../models/json.dart';
 import '../../../../models/papers.dart';
+import '../../../kit/kit.dart' as kit show Choice;
+import '../../../kit/kit.dart' show LookOf, Space;
 import '../../../widgets/primitives.dart';
+import '../../legal/act_sheet.dart' show FormAsk, formatsOf;
 import '../../legal/choosing.dart' show Choice, Finder;
 import '../../legal/compliance_form.dart' show MomentField;
 import '../../legal/compliance_pieces.dart';
 import '../../legal/paper_pieces.dart' show LinkText;
-import '../../legal/act_sheet.dart' show FormAsk, formatsOf;
 import '../parts/asking.dart';
 import '../parts/moments.dart';
 import '../parts/states.dart';
@@ -82,6 +84,33 @@ FormAsk momentAsk(String name, String label, {bool required = false, String? hin
     error: error,
   ),
   required: required,
+);
+
+/// What something is, out of a few that all stand in sight: the questions beneath follow from it.
+FormAsk kindAsk(String name, String label, List<(String, String)> kinds) => FormAsk.own(
+  name,
+  label,
+  (value, onChanged, error) => Builder(
+    builder: (context) => Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: Space.two,
+      children: [
+        Text(label, style: context.type.labelLarge?.copyWith(color: context.shades.text2)),
+        Wrap(
+          spacing: Space.two,
+          runSpacing: Space.one,
+          children: [
+            for (final (key, words) in kinds)
+              Semantics(
+                inMutuallyExclusiveGroup: true,
+                child: kit.Choice(words, isOn: key == value, onChange: (_) => onChanged(key)),
+              ),
+          ],
+        ),
+      ],
+    ),
+  ),
+  required: true,
 );
 
 /// What [momentAsk] keeps, as the instant it is, and back.
@@ -221,7 +250,7 @@ class RefLines extends StatelessWidget {
 /// What came out of work that was asked for: the lines of its result, what they rest on and what stayed not known.
 /// Without a result it says how the work stands, and never that there is one.
 class CameOut extends StatelessWidget {
-  const CameOut(this.came, {super.key, this.order, required this.tap});
+  const CameOut(this.came, {super.key, this.order, required this.tap, this.isOfSeveral = false});
 
   /// `came_out` or `gave`, or null while nothing counts yet.
   final Json? came;
@@ -229,6 +258,9 @@ class CameOut extends StatelessWidget {
   /// The work it belongs to: `{stage, to, why}`.
   final Json? order;
   final Tap tap;
+
+  /// Where the results of several works stand under one another, each says its first line and folds the rest.
+  final bool isOfSeveral;
 
   @override
   Widget build(BuildContext context) {
@@ -249,23 +281,34 @@ class CameOut extends StatelessWidget {
     }
     if (came['withheld'] == true) return QuietLine(t('withheld'));
     final (sources, unknown) = (_many(came['sources']), _many(came['unknown']));
-    final lines = [for (final one in rowsOf(came['lines'])) ?saidOf(strings, one)];
+    // Two figures that say the same say it once.
+    final lines = {for (final one in rowsOf(came['lines'])) ?saidOf(strings, one)};
     final open = tap(came['to'] as String?);
 
     return FirstFew(
       count: lines.length,
-      most: 4,
+      most: isOfSeveral ? 1 : 4,
       builder: (context, shown, more) => Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: 4,
         children: [
-          for (final line in lines.take(shown)) ProseText(line),
+          for (final (at, line) in lines.take(shown).indexed)
+            ProseText(
+              line,
+              style: context.type.bodyMedium?.copyWith(
+                color: at == 0 ? context.shades.text : context.shades.text2,
+              ),
+            ),
           ...more,
           for (final line in [
-            sources > 0 ? strings.plural('workforce.talk.came.sources', sources) : t('noSources'),
+            [
+              sources > 0 ? strings.plural('workforce.talk.came.sources', sources) : t('noSources'),
+              if (came['as_of'] != null)
+                amidLine(
+                  strings('workforce.parts.when.asOf', {'when': momentOf(context, came['as_of'])}),
+                ),
+            ].join(strings.isArabic ? '، ' : ', '),
             if (unknown > 0) strings.plural('workforce.talk.came.unknown', unknown),
-            if (came['as_of'] != null)
-              strings('workforce.parts.when.asOf', {'when': momentOf(context, came['as_of'])}),
           ])
             QuietLine(line),
           if (open != null) LinkLine(t('open'), open),

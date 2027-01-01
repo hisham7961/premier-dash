@@ -33,7 +33,7 @@ const employees = computed(() => [{ value: '', label: word('everyEmployee') }, .
     </template>
     <p v-if="list.filters.value.knowledge_id" class="only">{{ word('only') }} <UiButton size="sm" @click="list.set({ knowledge_id: null })">{{ t('workforce.memory.list.showAll') }}</UiButton></p>
     <WorkforceRegion plain quiet :title="t('workforce.memory.parts.reads')" :resource="list.resource" :rows="6" :is-empty="(answer) => answer.data.length === 0" :empty="list.isNarrowed.value ? t('workforce.memory.list.noneSo') : word('none')">
-      <ReadsOfDay :reads="list.rows.value" />
+      <ReadsOfDay :reads="list.rows.value" :of="Number(list.filters.value.knowledge_id) || null" />
     </WorkforceRegion>
     <template v-if="list.meta.value && list.meta.value.last_page > 1" #foot><TablePager :meta="list.meta.value" :per-page-options="[25, 50]" @page="list.set({ page: $event })" @per-page="list.set({ per_page: $event })" /></template>
   </Register>

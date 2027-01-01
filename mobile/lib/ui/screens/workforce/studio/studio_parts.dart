@@ -11,14 +11,14 @@ import '../../../../state/app_state.dart';
 import '../../../kit/kit.dart' hide Choice, FormStep;
 import '../../../widgets/primitives.dart';
 import '../../../widgets/states.dart';
-import '../academy/academy_words.dart' show Quiet;
 import '../../legal/act_sheet.dart' show FormAsk;
 import '../../legal/compliance_pieces.dart';
 import '../../strategy/parts/words.dart' show countOf;
+import '../academy/academy_words.dart' show Quiet;
 import '../parts/asking.dart';
+import '../parts/ways_out.dart';
 import '../workforce_links.dart';
 import 'step_asks.dart';
-import '../parts/ways_out.dart';
 
 /// Opens a page from this one and reads this one again once the reader is back: what was done there shows.
 Future<void> thenAgain(BuildContext context, Future<Object?> Function() go) async {
@@ -107,7 +107,8 @@ class MarkedLine extends StatelessWidget {
       spacing: 8,
       children: [
         Padding(
-          padding: const EdgeInsets.only(top: 3),
+          // On the middle of the first line, however large the letters are.
+          padding: EdgeInsets.only(top: MediaQuery.textScalerOf(context).scale(22) / 2 - 8),
           child: Semantics(
             label: means,
             child: UprightIcon(icon, size: 16, color: color ?? PremierColors.of(context).muted),

@@ -36,27 +36,27 @@
       "filter:AssetList": "Search, state and what to stand by, the rest folded, between the doors and the list."
     },
     "judged": {
-      "by": "judge-ds1",
-      "on": "2026-12-30",
-      "words": "Six doors, three of them crossed out: one sees before reading how many addresses are ours and still open. The record puts the address large on black with whose it is, and a page of another seller says that it is read and never counted for us. When it was read and how often stand beside it, with who entered it and on which day."
+      "by": "judge-rs0",
+      "on": "2027-01-01",
+      "words": "Six addresses are six doors, three of them open in teal and three crossed in coral, parted into sites and accounts. The account that is gone is named on the lime with its day, and the rows below repeat neither."
     }
   },
   "web:strategy.brand": {
     "rethought": {
-      "by": "ds1",
-      "on": "2026-12-29",
+      "by": "rs0",
+      "on": "2026-12-31",
       "question": "What are we to this brand, and what proves it?",
       "leads": "the role over a field for each country it holds for, full where a document proves it, with since when, by whose word and the way to change it in the field",
-      "why": "Role, country and missing proof stood three times in one window, in the head, in a list under it and in what waits. The list went into the fields of the head, what is known of the brand moved under its goods, and both sides end at the same height."
+      "why": "Role, country and missing proof stood three times in one window, in the head, in a list under it and in what waits. The list went into the fields of the head, what is known of the brand moved under its goods, and both sides end at the same height. The lime names no role that the head has said: with one role it says what is missing, with several only the place that has no document."
     },
     "seen": {
-      "by": "ds1",
-      "on": "2026-12-29"
+      "by": "rs0",
+      "on": "2026-12-31"
     },
     "judged": {
-      "by": "judge-ds1",
-      "on": "2026-12-30",
-      "words": "The role stands large over the field of its country, hatched because no document proves it, and the lime tile asks for exactly that document. Products are tiles with kind, category and code in one line. Each of the four forms is offered once, at the head of the list it adds to, and ending a role says that it stays on record."
+      "by": "judge-rs0",
+      "on": "2027-01-01",
+      "words": "Exclusive distributor is the largest word and Kuwait a hatched field under it, for nobody has named the paper that proves it; the lime asks for that paper and nothing else. Goods, addresses and what it rests on follow without a table."
     }
   },
   "web:strategy.brandScore": {
@@ -75,32 +75,38 @@
       "tabs:BrandScorePage.days": "30 days, 90 days or a year at the head of the course they belong to."
     },
     "judged": {
-      "by": "judge-ds1",
-      "on": "2026-12-30",
-      "words": "The score of 62.2 is called the last one, over six petals that show what it is made of, and what could not be judged is grouped by its reason and not by its name. The trend stands beside it with thirty, ninety or all days, and the lime tile holds the single thing that stands in the way. Nobody can take the open petals for bad ones."
+      "by": "judge-rs0",
+      "on": "2027-01-01",
+      "words": "62.2 of 17 December leads over six petals, all hatched because none is known today, with one reason said once for three of them. The lime names the site that turns everybody away and leads to it; the button for the evidence stands clear of the note."
     }
   },
   "web:strategy.brands": {
     "rethought": {
-      "by": "ds1",
-      "on": "2026-12-29",
+      "by": "rs0",
+      "on": "2027-01-01",
       "question": "What do we sell under each brand, and what are we to it?",
-      "leads": "the brands side by side under the search, each with its role, its countries, a mark for every product and the hatched foot of a role nobody proves",
-      "why": "The field had a table under it that said the same names, roles and counts again, with a nought in most rows. The field is the register now: what is searched for is what is drawn, and a brand that waits is ticked in its own tile. The products lie together by what they are, so a whole kind is ticked in one press instead of fifty rows."
+      "leads": "the brands side by side, each with its role, its countries and a mark for every product; on the goods, what waits lies in shelves by kind with the word about it beside them",
+      "why": "Over the goods stood a strip of lime as wide as the page with a count in its heading and one box to tick. The word stands beside the shelves now, keeps in sight while the list runs on, names the matter and leads with how many; on a phone it stands over them."
     },
     "seen": {
-      "by": "ds1",
-      "on": "2026-12-29"
+      "by": "rs0",
+      "on": "2027-01-01"
     },
     "with": {
       "tabs:BrandsPage.tab": "Brands, and products and services, over what they change.",
       "filter:BrandList": "Search and state between the drawing and the table.",
       "filter:OfferList": "Search, kind and state over what waits; what waits and what is confirmed are two lists, so no row says its state."
     },
+    "exceptions": [
+      {
+        "what": "old clothes",
+        "why": "What leads is a name: the first brand with what it is to us, and its goods as balls; the count of them is written under those."
+      }
+    ],
     "judged": {
-      "by": "judge-ds1",
-      "on": "2026-12-30",
-      "words": "Each brand is a tile with a ball for every product sold under it and what the company is to it in which country; the foot is hatched where the role rests on nothing, also on a phone beside the name. The map of countries is three short lines. Under the second tab fifty products wait, one opens on black with what was paid and what we ask kept apart, and confirm is the one full button."
+      "by": "judge-rs0",
+      "on": "2027-01-01",
+      "words": "Four brands stand beside each other with a ball for every product and the hatch under those nobody has proven; the one without a role is the lime. On the goods, fifty of them in shelves by kind, the word about what is ticked is there at the head and at the foot."
     }
   },
   "web:strategy.budget": {
@@ -126,72 +132,78 @@
       "dialog:strategy.spend.advice.acceptTitle": "The model by its name, and that the others stay behind it."
     },
     "judged": {
-      "by": "judge-ds1",
-      "on": "2026-12-30",
-      "words": "What is left of 40 USD is the largest figure and also a filled band, the days of the month under it with cost above the line and free pages under it; the budget that waits is approved or refused where it is read, and what may be taken is five measures beside it."
+      "by": "judge-rs0",
+      "on": "2027-01-01",
+      "words": "40 USD left as one broad azure bar, with what is foreseen as a hatched sliver at its end, and its worth in dinars; the 15 that are asked for stand on lime with yes and no."
     }
   },
   "web:strategy.channels": {
     "rethought": {
-      "by": "ds1",
-      "on": "2026-12-30",
+      "by": "rs0",
+      "on": "2026-12-31",
       "question": "Do our channels publish, and which of them cannot be seen?",
       "leads": "a lane of weeks for each channel, lit where something was published and hatched red where it could not be read",
       "why": "Looked at anew: with two channels the lanes are the whole page, the one that has gone stands on the signal with the day it was last tried, and where all can be read the lanes take the full width instead of an empty tile beside them."
     },
     "seen": {
-      "by": "ds1",
-      "on": "2026-12-30"
+      "by": "rs0",
+      "on": "2026-12-31"
     },
     "with": {
       "dialog:strategy.presence.channels.bringTitle": "What is in the table, where it is from and the file, in this order; what is left out is said before the file is chosen."
     },
     "judged": {
-      "by": "judge-ds1",
-      "on": "2026-12-30",
-      "words": "Two lanes say everything: Instagram hatched in red because no page stands at its address, YouTube with one lit week of eight. The signal carries the channel that is gone as its title, with the reason and the way to its address. Opened, a channel leads with its rhythm by weekday, our own figures name the table they came from, and what is known of no post is said once under the posts."
-    }
+      "by": "judge-rs0",
+      "on": "2027-01-01",
+      "words": "The weeks with a post are lit out of eight, and the channel whose address leads nowhere is hatched in coral instead of showing nought; that same channel is the lime with its address and the last look."
+    },
+    "exceptions": [
+      {
+        "what": "old clothes",
+        "why": "What leads is a lane of weeks for each channel, lit where something was published; how many posts a week that comes to stands under its lane, so on a phone the first large figure follows the drawing."
+      }
+    ]
   },
   "web:strategy.coverage": {
     "rethought": {
-      "by": "ds1",
-      "on": "2026-12-29",
+      "by": "rs0",
+      "on": "2027-01-01",
       "question": "How much of what we follow do we really see?",
       "leads": "how many were seen on time of all, as the one large figure over a column of balls for each standing",
-      "why": "The figure was a sentence like the others and the balls were beads in a tall black piece. A press on a column is the one filter now, the lanes have the first day and today over them, and what nobody is to look at stands as names at the end, because no day is missed there."
+      "why": "Since when the pages read are counted was read as part of the heading of that block. It stands under the count it belongs to, and the heading is the two words alone."
     },
     "seen": {
-      "by": "ds1",
-      "on": "2026-12-29"
+      "by": "rs0",
+      "on": "2027-01-01"
     },
     "with": {
       "filter:CoveragePage": "A press on a column leaves only what is in it, and the press that takes it off stands over the list."
     },
     "judged": {
-      "by": "judge-ds1",
-      "on": "2026-12-30",
-      "words": "How many of the followed things were seen in time is said large out of all, columns split them by how they stand and can be pressed, and every one of them is a lane that ends today."
+      "by": "judge-rs0",
+      "on": "2027-01-01",
+      "words": "None of six was seen on time, and the circles over each reason say why before a row is read: half full for too long ago, hatched for shut out. Under it every thread ends where somebody last looked."
     }
   },
   "web:strategy.exclusions": {
     "rethought": {
-      "by": "ds1",
-      "on": "2026-12-30",
-      "question": "What must research never open or name, who said so, and may it come back?",
-      "leads": "what is left out, each word or site struck through by its hatch, with the reason and the way back beside it",
-      "why": "Looked at anew in both languages, dark and on the phone: the register is itself the piece that leads, leaving something out is one press on the signal, and the count by kind stands under it. There is no second list and no table to empty."
+      "by": "rs0",
+      "on": "2026-12-31",
+      "question": "What is kept out of our searches, and why?",
+      "leads": "The words, sites and activities that are held out, struck through, by their kind",
+      "why": "What leaving something out does is drawn beside them: a thread for each that ends before the gate, over the one act that adds another."
     },
     "seen": {
-      "by": "ds1",
-      "on": "2026-12-30"
+      "by": "rs0",
+      "on": "2026-12-31"
     },
     "with": {
       "dialog:strategy.look.exclusions.add": "What it is, its name and the reason."
     },
     "judged": {
-      "by": "judge-ds1",
-      "on": "2026-12-30",
-      "words": "What is left out stands in columns by its kind with who did it and on which day, and an act at the end of each line that lets it in again; the lime tile says what leaving out means and holds the only button that adds."
+      "by": "judge-rs0",
+      "on": "2027-01-01",
+      "words": "Names that are left out are stamped on a hatched ground with the reason and who gave it; on the lime two threads end before a closed gate, which says what leaving out does."
     }
   },
   "web:strategy.find": {
@@ -261,15 +273,15 @@
   },
   "web:strategy.knowledge": {
     "rethought": {
-      "by": "ds1",
-      "on": "2026-12-30",
+      "by": "rs0",
+      "on": "2027-01-01",
       "question": "What do we know of ourselves, and what waits for a word?",
-      "leads": "each part of the profile as a run of blocks in the hue of who says so; pressing one reads its statements under the drawing, and the part with something open is read first",
-      "why": "Under the drawing thirteen folded tiles named the same parts with the same counts again. The drawing is the list of contents now, what is not known is said with the part it is about, and what waits to be confirmed lies in shelves by what it is about, so that a shelf is ticked whole and its source is said once."
+      "leads": "each part of the profile as a run of blocks in the hue of who says so; of what waits, how many on the lime beside the shelves; of the versions, how many changes no version holds yet",
+      "why": "What waits was narrowed in a row of its own and its count was a heading. The choices stand in the row of the parts, on a phone as one button at its end, the count is a figure, and the lead of the versions begins with how many changes it holds while the lime says what making one does."
     },
     "seen": {
-      "by": "ds1",
-      "on": "2026-12-30"
+      "by": "rs0",
+      "on": "2027-01-01"
     },
     "with": {
       "tabs:KnowledgePage.tab": "Known, to confirm with its number, versions and files.",
@@ -283,10 +295,16 @@
       "dialog:strategy.know.fact.askTitle": "What to find out and until when.",
       "dialog:strategy.know.versions.makeTitle": "One note, and over it what a version changes."
     },
+    "exceptions": [
+      {
+        "what": "old clothes",
+        "why": "The files and the statements of one part begin with a name: a table is known by what it is called and whether it was read, a statement by its words, and a count of them answers nobody."
+      }
+    ],
     "judged": {
-      "by": "judge-ds1",
-      "on": "2026-12-30",
-      "words": "The eleven parts stand as violet cells with their counts, the two that sources dispute hatched in amber, and the lime tile says what waits in its order; pressing a part opens its statements right under it. A company with nothing written shows 0% over empty hatched parts and where to begin."
+      "by": "judge-rs0",
+      "on": "2027-01-01",
+      "words": "Fourteen parts of the profile with a stone for every statement, the disputed ones hatched, beside what waits. The next version leads with its three changes, old words struck through over new; whoever makes none reads the version in use beside it and no invitation."
     }
   },
   "web:strategy.presence": {
@@ -305,30 +323,30 @@
       "filter:PresenceList": "State, severity and nature stay in one bar over the findings, and what is typed stands first where there is something to type."
     },
     "judged": {
-      "by": "judge-ds1",
-      "on": "2026-12-30",
-      "words": "The dial says 62.2 once and the line beside it only out of how much and of which day. Every site has its visits as lights: coral stubs where it did not answer, hatching where nobody went. What presses is listed by gravity two and two, and a finding opened leads with the sentence while its four readings with their days stand beside it. The oldest site at nought is seen at once."
+      "by": "judge-rs0",
+      "on": "2027-01-01",
+      "words": "A column for each visit of ours, full where the site answered, a coral ball where it did not, hatched where nobody can tell. The lime is the failing site with its sentence, nine findings stand by weight under it, and without a site the page leads to the profile."
     }
   },
   "web:strategy.presenceAdvice": {
     "rethought": {
-      "by": "ds1",
-      "on": "2026-12-30",
+      "by": "rs0",
+      "on": "2027-01-01",
       "question": "Which advice should be taken up first, and what is it worth against its effort?",
       "leads": "the advice as rings and beads in a field of weight against effort, with the first to take up on the signal",
-      "why": "Two pieces of advice stand beside each other under their priority, so that all of it is read with the field in two windows. The one to take up first is named so on the signal, with its priority over it and the sentence under it."
+      "why": "How much a piece of advice weighs was a heading with a figure in it, in the field, on the signal, over the rows and on its own page. It is a word in all four now: first, second and third priority, as the goals of the profile say it."
     },
     "seen": {
-      "by": "ds1",
-      "on": "2026-12-30"
+      "by": "rs0",
+      "on": "2027-01-01"
     },
     "with": {
       "steps:AdviceRecord": "The steps stand beside the advice, each with its number large, and what is supposed to come of them under them."
     },
     "judged": {
-      "by": "judge-ds1",
-      "on": "2026-12-30",
-      "words": "The field sorts six pieces of advice by what they are worth and cost, and the key under it now says ring and ball. The first to take up is named on the lime with its priority; the drafts and tasks hold in both languages."
+      "by": "judge-rs0",
+      "on": "2027-01-01",
+      "words": "A field with work from left to right and weight from top to foot: what is small work and weighs much is found without reading. The lime names the one to begin with, those taken up stand under it with their day, and the steps of each stand beside its two answers."
     }
   },
   "web:strategy.presenceSite": {
@@ -350,10 +368,16 @@
       "dialog:strategy.presence.advice.giveTitle": "Who does it and until when, and it may be nobody yet."
     },
     "judged": {
-      "by": "judge-ds1",
-      "on": "2026-12-30",
-      "words": "Before, a sentence and two rows of buttons came first. Now the visits do, sentence and address at their foot, and the gravest finding beside them. Pages by kind, and on the phone the bars keep their scale."
-    }
+      "by": "judge-rs0",
+      "on": "2027-01-01",
+      "words": "Fourteen visits over two months as posts on their days under 100 %, with the sentence that nothing is known between them; the wrong price of the night cream is named on lime with both amounts."
+    },
+    "exceptions": [
+      {
+        "what": "old clothes",
+        "why": "Every visit of ours is a block in the hue of the answer, and that field leads; in a hand the count of visits is written under it"
+      }
+    ]
   },
   "web:strategy.readPage": {
     "rethought": {
@@ -375,36 +399,42 @@
   },
   "web:strategy.reputation": {
     "rethought": {
-      "by": "ds1",
-      "on": "2026-12-29",
+      "by": "rs0",
+      "on": "2026-12-31",
       "question": "Who speaks of us, and is there something to look into?",
       "leads": "a ball for each page that names us on the month it was found, amber where there is something to ask, and how many those are",
       "why": "One page in half a year filled a post to the ceiling, and nothing told that there was a question in it. A page is a ball now that can be counted, and from nine in a month on the months are posts with a scale; what is a question and what is a fact stand side by side."
     },
     "seen": {
-      "by": "ds1",
-      "on": "2026-12-29"
+      "by": "rs0",
+      "on": "2026-12-31"
     },
     "with": {
       "dialog:strategy.presence.mentions.addTitle": "One field, the address, and over it what is kept of the page and what is not."
     },
     "judged": {
-      "by": "judge-ds1",
-      "on": "2026-12-30",
-      "words": "A single amber ball in October is all that asks for an answer, and the field shows it at a glance without calling it a crisis. Question and fact have lanes of their own. The page behind it leads with the words found, keeps the signs weak where they are weak, lists seven readings with their prices, and hands what the law must say to the compliance centre."
-    }
+      "by": "judge-rs0",
+      "on": "2027-01-01",
+      "words": "One amber ball in the month a page was found, with the sentence that it counts finds and not talk; the two pages that name us stand below in columns by what there is to ask."
+    },
+    "exceptions": [
+      {
+        "what": "old clothes",
+        "why": "What leads is a ball for each page that names us over the month it was found; how many of them have something to ask is counted under the months, after the drawing on a phone."
+      }
+    ]
   },
   "web:strategy.research": {
     "rethought": {
-      "by": "ds1",
-      "on": "2026-12-30",
+      "by": "rs0",
+      "on": "2026-12-31",
       "question": "What did each search bring, what may be looked for next, and what left the house?",
       "leads": "the last searches as columns of what each one found, with the next one to begin on the signal",
       "why": "A row for each thing looked for, so one sees what was sought how often and never found. The words that may leave stand in four columns under where each is from, and every way to search with how it stands is behind a fold that says so."
     },
     "seen": {
-      "by": "ds1",
-      "on": "2026-12-30"
+      "by": "rs0",
+      "on": "2026-12-31"
     },
     "with": {
       "filter:ResearchPage": "Kind and state over the searches.",
@@ -412,22 +442,28 @@
       "form:ResearchPlanned": "The words that would be sent, what they may cost beside the button, and what was held back."
     },
     "judged": {
-      "by": "judge-ds1",
-      "on": "2026-12-30",
-      "words": "Columns say what each search brought, the next one is on the lime, and the ways to search count themselves in dots beside it. The words that were sent lie folded under them."
-    }
+      "by": "judge-rs0",
+      "on": "2027-01-01",
+      "words": "Each search is a column of what it found, empty rings for the three that found nothing; a new one tells on lime that its words are shown before they are sent."
+    },
+    "exceptions": [
+      {
+        "what": "old clothes",
+        "why": "What leads is a drawing: the balls each of the last searches found, and its count stands under them, so that the figure is read after the column it names."
+      }
+    ]
   },
   "web:strategy.rival": {
     "rethought": {
-      "by": "ds1",
-      "on": "2026-12-29",
+      "by": "rs0",
+      "on": "2026-12-31",
       "question": "Where do they stand to us, and what did they do last?",
       "leads": "what their nearness is made of, a petal for each part, as large as the piece allows",
       "why": "Kind, standing, countries, field and address are one line under the name, and to stop following stands with the other acts there, where three rows stood before the first figure. An item of theirs opens with the course of its price; what most readings say of tax and place is said once over them."
     },
     "seen": {
-      "by": "ds1",
-      "on": "2026-12-29"
+      "by": "rs0",
+      "on": "2026-12-31"
     },
     "with": {
       "tabs:CompetitorPage.tab": "Five instead of six: what they offer and what it costs is one list. An address of the prices leads there.",
@@ -440,44 +476,56 @@
       "dialog:strategy.rivals.seen.add": "The act stands in the head of what was seen; words of others are given in quotation marks and how they came to us in one quiet line."
     },
     "judged": {
-      "by": "judge-ds1",
-      "on": "2026-12-30",
-      "words": "One rose answers how close they are: five petals as wide as their weight, two of them hatched because nothing is known, and 94.6 in the middle. Beside it the dots of what was seen of each side. Range, offers, changes and sightings are four quiet tabs; an item draws its price over its days and lists each reading with tax and delivery. The six forms ask only what one can have seen oneself, the rest folded."
-    }
+      "by": "judge-rs0",
+      "on": "2027-01-01",
+      "words": "How near they are is a ring of five shares, four of them hatched with what is missing said at each; following a page of theirs is offered once, and in a hand the acts are one mark beside the company."
+    },
+    "exceptions": [
+      {
+        "what": "old clothes",
+        "why": "What leads is the rose of how close this competitor is, and its score stands in the middle of the rose, half a phone down although the drawing begins right under the parts."
+      }
+    ]
   },
   "web:strategy.rivals": {
     "rethought": {
-      "by": "ds1",
-      "on": "2026-12-29",
+      "by": "rs0",
+      "on": "2026-12-31",
       "question": "Who takes customers from us, and what did they change this week?",
       "leads": "how near each of them stands to us, on one half circle round us",
       "why": "The bar of nearness in every row repeated the drawing over it and left; the figure stands there with how much of it is known. What was seen, the last reading and what moved are one cell, so four columns are left; those only named are names under the list."
     },
     "seen": {
-      "by": "ds1",
-      "on": "2026-12-29"
+      "by": "rs0",
+      "on": "2026-12-31"
     },
     "with": {
       "dialog:strategy.rivals.directory.name": "The act stands in the head; the form opens in the kind of competitor and where they sell, in the order they are asked.",
       "tabs:CompetitorsPage.filters.state": "The states are the lenses over the list, with the search and the kind in one bar beside them."
     },
     "judged": {
-      "by": "judge-ds1",
-      "on": "2026-12-30",
-      "words": "The half circle puts each rival as near to us as its score says and leaves the fifteen nobody worked out as hollow rings on a hatched outer band, so nearness is never guessed. The lime tile takes the one fall that matters, 18.60 percent, as two bars. The list keeps four columns, names the merely named by kind, and on a phone fit and moves stand at the far edge. Adding a rival tells its consequence beside the button; without the right the whole page is the closed gate."
-    }
+      "by": "judge-rs0",
+      "on": "2027-01-01",
+      "words": "We stand in the middle of a half circle and four rivals at their distance of 100, the fifteen not worked out on its rim; the strongest change, 18.6 % under the list price, has both prices on the lime."
+    },
+    "exceptions": [
+      {
+        "what": "old clothes",
+        "why": "What leads is the field of how near each competitor stands; their points are listed under the field that shows them."
+      }
+    ]
   },
   "web:strategy.rivalsChanges": {
     "rethought": {
-      "by": "ds1",
-      "on": "2026-12-30",
+      "by": "rs0",
+      "on": "2026-12-31",
       "question": "What moved at them, when, and what does it mean for us?",
       "leads": "the line of what moved over time, prices that fell under it and those that rose on it",
       "why": "The changes hang on a thread of their days, full where something weighed much; between the price before and after lies a bar as long as it moved, all on one measure. A change that is opened is one large sentence with its course under it, and the answers to choose from are compared under two heads."
     },
     "seen": {
-      "by": "ds1",
-      "on": "2026-12-30"
+      "by": "rs0",
+      "on": "2026-12-31"
     },
     "with": {
       "tabs:ChangesPage.view": "What changed, what may follow and our answers, over the page.",
@@ -488,22 +536,28 @@
       "dialog:ResponseChoices.actsOn@ResponseChoices~2": "The same form from an outlook."
     },
     "judged": {
-      "by": "judge-ds1",
-      "on": "2026-12-30",
-      "words": "The line of time shows in one look which prices fell and which rose. −18.6% has lost its idle nought. The opened change, an outlook and an answer read as sentences in Arabic and in English, from the side of each."
-    }
+      "by": "judge-rs0",
+      "on": "2027-01-01",
+      "words": "Every change hangs on one line of days, up or down by its percent and hatched where it is an offer for a time; whose prices moved most often is a short ranking in sky beside it."
+    },
+    "exceptions": [
+      {
+        "what": "old clothes",
+        "why": "What leads is the line of what moved at them and on which day; the change that weighed most is written in large on the signal under it, once a phone has shown the line."
+      }
+    ]
   },
   "web:strategy.rivalsCompare": {
     "rethought": {
-      "by": "ds1",
-      "on": "2026-12-29",
+      "by": "rs0",
+      "on": "2026-12-31",
       "question": "Where are they cheaper than us, and by how much?",
       "leads": "our price as the line down the middle, and each of theirs as far from it as it lies",
       "why": "Which offers and which competitors is behind one press beside the two switches, so the drawing begins the page on a phone too. The pairs are lines and no grey boxes, the average nobody knows is said once under all offers, and of what belongs together only that which waits for a look stands on ground of its own."
     },
     "seen": {
-      "by": "ds1",
-      "on": "2026-12-29"
+      "by": "rs0",
+      "on": "2026-12-31"
     },
     "with": {
       "tabs:ComparisonsPage.view": "Prices or what belongs together, over the page.",
@@ -511,10 +565,16 @@
       "filter:MatchList": "Two choices over the pairs; a pair is our offer and theirs facing each other with the sign of what they are to each other."
     },
     "judged": {
-      "by": "judge-ds1",
-      "on": "2026-12-30",
-      "words": "Our price is the white upright and theirs lean away from it, coral where cheaper and teal where dearer, so the serum at 27.2 percent below is read before any number. The basis, 100 ml on both sides, stands beside the drawing and in every row. Pairs nobody checked are paler and say so, those with nothing alike are one line of names, and the ways at the end of the rows stand on one edge."
-    }
+      "by": "judge-rs0",
+      "on": "2027-01-01",
+      "words": "Our price is one white post and theirs are bars to the cheaper or the dearer side, pale where nobody checked the pair; the filters, opened in a hand, take the whole line under the two parts."
+    },
+    "exceptions": [
+      {
+        "what": "old clothes",
+        "why": "What leads is our price as a line and each of theirs at its distance with its percent beside it; the furthest of them is written in large on the signal under that drawing."
+      }
+    ]
   },
   "web:strategy.run": {
     "rethought": {
@@ -553,9 +613,9 @@
       "dialog:strategy.fetch.ways.*.name": "The service, its key and its price; without a price nothing is asked."
     },
     "judged": {
-      "by": "judge-ds1",
-      "on": "2026-12-30",
-      "words": "Seven ways to the web as roads: the free ones run through to their ball, the browser that is not set up breaks off hatched in red and is the signal with its button, the paid ones lie as thin grey lines. Sites below carry a bar for the pages read of each."
+      "by": "judge-rs0",
+      "on": "2027-01-01",
+      "words": "Seven lanes to the web tell ready, broken and off apart without reading; stopped, all seven turn amber and the lime offers to go on. The three counts of the last day fill the piece beside them, where half of it stood empty."
     }
   },
   "web:strategy.watched": {

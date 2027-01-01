@@ -101,6 +101,17 @@ class Formats {
     return '$firstStrongIsolate$from – $to$popDirectionalIsolate';
   }
 
+  /// The day something lies on, as `2026-12-31`: a moment by the clock in view, and a day, or what a clock on a wall showed, as
+  /// it is written. A moment that is cut after its tenth letter is the day in London, which is a day early here until three in
+  /// the morning.
+  String dayOn(Object? on) {
+    final said = '${on ?? ''}';
+    final at = said.length > 10 ? DateTime.tryParse(said) : null;
+    if (at == null || !at.isUtc) return said.length > 10 ? said.substring(0, 10) : said;
+
+    return clock.there(at).toIso8601String().substring(0, 10);
+  }
+
   String date(String? iso) {
     final parsed = _parse(iso);
     if (parsed == null) return '—';
@@ -113,11 +124,39 @@ class Formats {
     return _latinDigits(DateFormat('d MMM', locale).format(parsed));
   }
 
-  /// A day in a row of a list: without its year where that is the one that runs. The year would break the quiet line of the
-  /// row in two and say the same in every row; a day of another year keeps it.
-  String dayInList(String? iso) => _parse(iso)?.year == toBusiness(DateTime.now()).year
+  /// Whether a day is read rightly without its year: it lies in the one that runs, or within two months of today on the other
+  /// side of its turn. A day of this year that could be taken for such a one, ten months away, keeps its year.
+  static bool goesWithoutYear(DateTime? day, {DateTime? today}) {
+    if (day == null) return false;
+    final now = today ?? toBusiness(DateTime.now());
+    final apart = DateTime.utc(
+      day.year,
+      day.month,
+      day.day,
+    ).difference(DateTime.utc(now.year, now.month, now.day)).inDays.abs();
+    return apart <= (day.year == now.year ? 300 : 60);
+  }
+
+  /// A day in a row of a list: without its year where nobody needs it ([goesWithoutYear]). The year would break the quiet line
+  /// of the row in two and say the same in every row; a day of another year keeps it.
+  String dayInList(String? iso) => goesWithoutYear(_parse(iso))
       ? '$firstStrongIsolate${dateShort(iso)}$popDirectionalIsolate'
       : date(iso);
+
+  /// Days from one to another in a line that has little room: without the year where neither needs it.
+  String? rangeInList(String? startIso, String? endIso) {
+    if (!goesWithoutYear(_parse(startIso)) || !goesWithoutYear(_parse(endIso))) {
+      return range(startIso, endIso);
+    }
+    final (from, to) = (dateShort(startIso), dateShort(endIso));
+
+    return '$firstStrongIsolate${from == to ? from : '$from – $to'}$popDirectionalIsolate';
+  }
+
+  /// A moment in a row of a list: its day as [dayInList] writes it, and the hour.
+  String momentInList(String? iso) => goesWithoutYear(_parse(iso))
+      ? '$firstStrongIsolate${dateShort(iso)}${arabic ? '،' : ','} ${time(iso)}$popDirectionalIsolate'
+      : dateTime(iso);
 
   /// A month of the year by its number, as "April".
   String monthName(int month) => DateFormat('MMMM', locale).format(DateTime(2000, month));
@@ -126,13 +165,18 @@ class Formats {
 
   /// A moment by the clock of the place it was written for: `2026-12-23T06:00:00+03:00` is six
   /// o'clock there, wherever this phone is and whatever clock the business keeps.
-  String dateTimeThere(String iso) =>
-      _moment(DateTime.tryParse(iso.replaceFirst(RegExp(r'(Z|[+-]\d{2}:?\d{2})$'), 'Z')));
+  ///
+  /// [isInList] leaves its year out where nobody needs it, as [momentInList] does.
+  String dateTimeThere(String iso, {bool isInList = false}) {
+    final at = DateTime.tryParse(iso.replaceFirst(RegExp(r'(Z|[+-]\d{2}:?\d{2})$'), 'Z'));
 
-  String _moment(DateTime? at) {
+    return _moment(at, hasYear: !isInList || !goesWithoutYear(at));
+  }
+
+  String _moment(DateTime? at, {bool hasYear = true}) {
     if (at == null) return '—';
     final comma = arabic ? '،' : ',';
-    return _latinDigits(DateFormat('d MMM y$comma HH:mm', locale).format(at));
+    return _latinDigits(DateFormat('d MMM${hasYear ? ' y' : ''}$comma HH:mm', locale).format(at));
   }
 
   String time(String? iso) {

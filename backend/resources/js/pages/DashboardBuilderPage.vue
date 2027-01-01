@@ -614,7 +614,7 @@ async function destroy() {
 
         <!-- The dashboard's own settings, and the things that are done to a whole dashboard. -->
         <UiModal :open="settingsOpen" :title="t('builder.settings')" @close="settingsOpen = false">
-            <div class="config">
+            <div class="of-tile">
                 <UiField :label="t('builder.name')" :error="errors.name?.[0]" for-id="dash-name" required>
                     <UiInput id="dash-name" v-model="form.name" :invalid="Boolean(errors.name)" />
                 </UiField>
@@ -659,7 +659,7 @@ async function destroy() {
 
         <!-- A new dashboard, from a template or from nothing: what each brings is seen before it is chosen. -->
         <UiModal :open="createOpen" :size="fromPattern ? 'md' : 'lg'" :title="t('builder.create')" @close="createOpen = false">
-            <div class="config">
+            <div class="of-tile">
                 <div class="choices" :class="{ 'choices--one': fromPattern }" role="group" :aria-label="t('builder.template')">
                     <component
                         :is="fromPattern ? 'div' : 'button'" v-for="(template, index) in templates" v-show="!fromPattern || template.key === newForm.template" :key="template.key" class="choice"
@@ -703,7 +703,7 @@ async function destroy() {
 .start :deep(.tile__foot) { display: flex; align-items: center; gap: var(--space-3); }
 .start__count { margin-inline-end: auto; font-size: var(--type-1); color: var(--text-2); }
 
-.canvas.bench :deep(.bench__piece) { padding: var(--space-3); background: var(--ground); }
+.canvas.bench :deep(.bench__piece) { container-type: inline-size; padding: var(--space-3); background: var(--ground); }
 .canvas__said { flex: 1 1 320px; margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
 .canvas__said b { font-weight: var(--weight-name); color: var(--text); }
 .kinds { display: grid; gap: var(--space-1); }
@@ -729,11 +729,13 @@ async function destroy() {
 .grid__cell--h3 { grid-row: span 3; }
 .grid__cell.is-held { opacity: 0.35; }
 .cells-move { transition: transform var(--time-base) var(--spring); }
+/* Between what can be added and the settings of a part, the dashboard itself may be narrower than its window. */
+@container (max-width: 640px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .grid__cell--w3 { grid-column: 1 / -1; } }
 @media (max-width: 1100px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .grid__cell--w3 { grid-column: 1 / -1; } }
 @media (max-width: 640px) { .grid { grid-template-columns: minmax(0, 1fr); grid-auto-rows: auto; } .grid__cell { grid-column: 1 / -1; grid-row: auto; } }
 @media (prefers-reduced-motion: reduce) { .cells-move { transition: none; } }
 
-.config { display: grid; gap: var(--space-4); }
+.of-tile { display: grid; gap: var(--space-4); }
 .config__row { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: var(--space-4); }
 .config__hint, .asked { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
 .asked { font-size: var(--type-2); }

@@ -29,6 +29,7 @@ import StrategyPage from '../../../components/strategy/StrategyPage.vue';
 import Tile from '../../../components/layout/Tile.vue';
 import UiButton from '../../../components/UiButton.vue';
 import UiField from '../../../components/UiField.vue';
+import UiSelect from '../../../components/UiSelect.vue';
 import { asWritten, inLocale } from '../../../lib/bilingual.js';
 import { formatDate, formatFacts, formatList, formatNumber } from '../../../lib/format.js';
 import { labelOf, listIn, moneyOf } from '../../../lib/strategy/rivals.js';
@@ -36,6 +37,7 @@ import { isolateFigures } from '../../../components/figureText.js';
 import { sentenceOf } from '../../../lib/strategy/words.js';
 import { useComing } from '../../../composables/useComing.js';
 import { useI18n } from '../../../i18n/index.js';
+import { useNarrow } from '../../../composables/useNarrow.js';
 import { useStrategyResource } from '../../../composables/useStrategyView.js';
 
 const { t, locale } = useI18n();
@@ -85,6 +87,8 @@ const deepest = computed(() => {
 const paidNowhere = computed(() => { const all = offered.value.filter(({ cells }) => cells.length > 0).flatMap(({ row }) => row.realized.map(({ figure }) => figure)); return all.length > 0 && all.every((one) => one?.state === 'unavailable') ? all[0] : null; });
 const count = (value) => formatNumber(value, { locale: locale.value });
 const views = computed(() => ['prices', 'matches'].map((value) => ({ value, label: word(`views.${value}`) })));
+/** In a small window which of their prices is asked for stands with the other choices, behind one button. */
+const narrow = useNarrow('row');
 const prices = computed(() => ['list', 'offer'].map((value) => ({ value, label: t(`strategy.rivals.words.price_kinds.${value}`) })));
 const showOne = (key) => ({ path: route.path, query: { ...route.query, offer: key } });
 const reaches = computed(() => [word('reaches', { n: count(pairs.value.length), below: count(pairs.value.filter(({ percent }) => Number(percent) < 0).length) }), pairs.value.some(({ isUnchecked }) => isUnchecked) ? word('unchecked') : null].filter(Boolean).join(' '));
@@ -96,9 +100,10 @@ const reaches = computed(() => [word('reaches', { n: count(pairs.value.length), 
     <div class="chosen">
       <SegmentedTabs class="tabs" :options="views" :model-value="view" :aria-label="word('view')" @update:model-value="set({ view: $event === 'matches' ? 'matches' : null, offer: null, page: null, state: null, verdict: null })" />
       <template v-if="view === 'prices' && meta">
-        <SegmentedTabs :options="prices" :model-value="asked.price" :aria-label="word('priceKind')" @update:model-value="set({ price: $event === 'offer' ? 'offer' : null })" />
-        <FilterBar class="narrow" :hidden="(inFull ? 0 : offers.length) + rivals.length">
+        <SegmentedTabs v-if="!narrow" :options="prices" :model-value="asked.price" :aria-label="word('priceKind')" @update:model-value="set({ price: $event === 'offer' ? 'offer' : null })" />
+        <FilterBar class="narrow" :hidden="(inFull ? 0 : offers.length) + rivals.length + (narrow && asked.price === 'offer' ? 1 : 0)">
           <template #more>
+            <UiField v-if="narrow" :label="word('priceKind')" for-id="compare-price"><UiSelect id="compare-price" :options="prices" :model-value="asked.price" @update:model-value="set({ price: $event === 'offer' ? 'offer' : null })" /></UiField>
             <UiField v-if="!inFull" :label="word('chooseOffers')" for-id="compare-offers"><PickSeveral id="compare-offers" v-model="offers" :options="optionsOf(meta.offers_to_choose, 'key')" /></UiField>
             <UiField :label="word('chooseRivals')" for-id="compare-rivals"><PickSeveral id="compare-rivals" v-model="rivals" :options="optionsOf(meta.rivals_to_choose, 'id')" /></UiField>
           </template>
@@ -155,6 +160,10 @@ const reaches = computed(() => [word('reaches', { n: count(pairs.value.length), 
 .tabs { max-width: 100%; }
 .back { justify-self: start; width: fit-content; }
 .chosen { position: relative; z-index: 2; display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); }
+/* One row on a phone: the two pages of it, and one mark for whatever they are narrowed by. */
+/* Opened in a hand, what narrows the comparison takes the whole line under the parts of the page. */
+@media (max-width: 640px) { .narrow:has(details[open]) { flex: 1 0 100%; } }
+@media (max-width: 640px) { .narrow :deep(.filters__word) { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); } }
 .narrow { position: static; }
 .offers__rest { display: grid; gap: var(--space-1); }
 .note { margin: 0; max-width: 60rem; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }

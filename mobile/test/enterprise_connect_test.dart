@@ -8,6 +8,7 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:premier_dashboard/models/compliance_forms.dart' show wholeTyped;
+import 'package:premier_dashboard/ui/kit/kit.dart' hide Asked;
 import 'package:premier_dashboard/ui/screens/enterprise/connect/account_screen.dart';
 import 'package:premier_dashboard/ui/screens/enterprise/connect/catalogue_screen.dart';
 import 'package:premier_dashboard/ui/screens/enterprise/connect/connect_parts.dart';
@@ -18,10 +19,10 @@ import 'package:premier_dashboard/ui/screens/enterprise/connect/keeping_screen.d
 import 'package:premier_dashboard/ui/screens/enterprise/connect/provider_screen.dart';
 import 'package:premier_dashboard/ui/screens/enterprise/connect/source_screen.dart';
 import 'package:premier_dashboard/ui/screens/enterprise/connect/stops_screen.dart';
-import 'package:premier_dashboard/ui/screens/legal/compliance_pieces.dart' show RowTile;
+import 'package:premier_dashboard/ui/screens/enterprise/connect/what_passes.dart';
 
 import 'enterprise_screen.dart';
-import 'legal_screen.dart' show Asked, LegalScreen;
+import 'legal_screen.dart' show Asked;
 
 final _told = jsonDecode(
   File('../backend/resources/js/testing/enterpriseConnect.json').readAsStringSync(),
@@ -57,6 +58,34 @@ Widget _account(int id, dynamic auth, dynamic filters, [String? part]) =>
     AccountScreen(id, auth: auth, filters: filters, part: part);
 
 void main() {
+  testWidgets(
+    'in large letters a right breaks after a low line alone, and a sentence keeps its own points',
+    (tester) async {
+      Future<String> said(double scale) async {
+        late String words;
+        await tester.pumpWidget(
+          MediaQuery(
+            data: MediaQueryData(textScaler: TextScaler.linear(scale)),
+            child: Builder(
+              builder: (context) {
+                words = inParts(context, 'امنح read_all_orders، من admin.shop.example. ثم 1.5');
+                return const SizedBox.shrink();
+              },
+            ),
+          ),
+        );
+        return words;
+      }
+
+      const may = '\u200e\u200b';
+      expect(await said(1), 'امنح read_all_orders، من admin.shop.example. ثم 1.5');
+      expect(
+        await said(1.5),
+        'امنح read_${may}all_${may}orders، من admin.${may}shop.${may}example. ثم 1.5',
+      );
+    },
+  );
+
   for (final locale in const ['en', 'ar']) {
     for (final brightness in Brightness.values) {
       testWidgets('every state of an account is said in words, in $locale and ${brightness.name}', (
@@ -111,7 +140,15 @@ void main() {
           answers: _answers(),
         );
         final said = _words(tester);
-        expect(said.length, greaterThan(150), reason: name);
+        if (name == 'changes') {
+          // A short page: every change stands on it by its name, and who made it.
+          for (final one in _told['accounts/1']['data']['changes'] as List) {
+            expect(said, contains('${one[locale == 'ar' ? 'label_ar' : 'label']}'), reason: name);
+            if (one['by'] != null) expect(said, contains('${one['by']}'), reason: name);
+          }
+        } else {
+          expect(said.length, greaterThan(150), reason: name);
+        }
         expect(_code.firstMatch(said)?.group(0), isNull, reason: name);
         expect(tester.takeException(), isNull, reason: name);
       }
@@ -180,6 +217,93 @@ void main() {
     final next = find.widgetWithText(FilledButton, 'Change the right');
     expect(next, findsOneWidget);
   });
+
+  testWidgets('each other part of an account says what it holds and opens on a page of its own', (
+    tester,
+  ) async {
+    final screen = await openEnterprise(
+      tester,
+      page: (auth, filters) => _account(1, auth, filters),
+      permissions: _all,
+      size: const Size(390, 5000),
+      answers: _answers(),
+    );
+    bool asksFor(String what) => screen.asked.any((one) => one.path.endsWith(what));
+    expect((asksFor('/runs'), asksFor('/refused-rows')), (false, false));
+
+    await tester.tap(find.text('Readings'));
+    await tester.pumpAndSettle();
+    expect(asksFor('/runs'), isTrue);
+    final last = (_told['runs?account=1']['data'] as List).first;
+    final said = _words(tester);
+    expect(said, contains('${last['dataset']['en']}'));
+    expect(said, contains('${last['state']['en']}'));
+    // How it was read stands before what came of it, on one line.
+    expect(
+      said.replaceAll(RegExp('[\u2066-\u2069]'), ''),
+      contains('${last['mode']['en']}: ${last['rows']['seen']} seen, ${last['rows']['fresh']} new'),
+    );
+    expect(said, contains('Avenues store'));
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets(
+    'what passes is counted as the server counts it, and a step of others is not on lime',
+    (tester) async {
+      final health = _copy(_told['accounts/1/health']);
+      (health['data'] as Map<String, dynamic>).addAll({
+        'next': {
+          'code': 'look_at_the_run',
+          'en': 'Open the last reading.',
+          'ar': 'افتح آخر قراءة.',
+        },
+      });
+      (health['data']['evidence'] as Map<String, dynamic>).addAll({
+        'streams': 9,
+        'well': 4,
+        'late': 2,
+        'with_holes': 0,
+        'broken': 1,
+        'halted': 0,
+      });
+      for (final (permissions, rank) in [
+        (_all, Rank.signal),
+        (const ['enterprise.view'], Rank.usual),
+      ]) {
+        await openEnterprise(
+          tester,
+          page: (auth, filters) => _account(1, auth, filters),
+          permissions: permissions,
+          size: const Size(390, 5000),
+          answers: _answers(viewer: permissions != _all, over: {'$_at/accounts/1/health': health}),
+        );
+        final kinds = find.byType(WhatPasses);
+        for (final (word, count) in const [
+          ('Complete', '4'),
+          ('Late', '2'),
+          ('Broke off', '1'),
+          ('Nothing came yet', '2'),
+        ]) {
+          final one = find.ancestor(
+            of: find.descendant(of: kinds, matching: find.text(word)),
+            matching: find.byType(Row),
+          );
+          expect(
+            tester
+                .widgetList<Text>(find.descendant(of: one.first, matching: find.byType(Text)))
+                .any((it) => (it.data ?? '').contains(count)),
+            isTrue,
+            reason: word,
+          );
+        }
+        final step = find.ancestor(
+          of: find.text('Open the last reading.'),
+          matching: find.byType(Tile),
+        );
+        expect(tester.widget<Tile>(step.first).rank, rank);
+      }
+    },
+  );
 
   testWidgets('a right is typed covered, sent once, and stands in no form afterwards', (
     tester,
@@ -259,8 +383,7 @@ void main() {
     );
     // Nobody knows how often it was read, so no rhythm is told of it.
     expect(_words(tester), isNot(contains('Read: ')));
-    final row = find.widgetWithText(RowTile, 'Orders of a store');
-    await tester.tap(find.descendant(of: row, matching: find.byTooltip('Actions')));
+    await tester.tap(find.text('Orders of a store'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Do not read it any more'));
     await tester.pumpAndSettle();
@@ -308,6 +431,99 @@ void main() {
       expect(said, isNot(contains('5 Dec 2026')));
       expect(said, isNot(contains('23 Dec 2026, 07:59')));
       expect(said, contains('Everything there is was read.'));
+    },
+  );
+
+  testWidgets(
+    'a source is complete up to the kind that is furthest behind, and says when it is read next',
+    (tester) async {
+      Map<String, dynamic> streams({Object? why, String? late, int aside = 0}) {
+        final told = _copy(_told['sources/12/streams']);
+        final first = (told['data'] as List).first as Map<String, dynamic>;
+        told
+          ..['data'] = [
+            for (final (nth, to) in ['2026-12-22T11:00:00Z', late].indexed)
+              {
+                ...first,
+                'next_at': '2026-12-2${4 + nth}T09:00:00Z',
+                'coverage': {
+                  ...first['coverage'] as Map<String, dynamic>,
+                  'state': {'code': 'whole', 'en': 'Complete', 'ar': 'مكتمل'},
+                  'to': to,
+                  'to_there': null,
+                  'kept_aside': nth == 0 ? aside : 0,
+                },
+              },
+          ]
+          ..['why_not'] = why;
+
+        return told;
+      }
+
+      Future<String> open(
+        Map<String, dynamic> streams, {
+        Map<String, Object?> source = const {},
+      }) async {
+        final told = _copy(_told['sources/12']);
+        (told['data'] as Map<String, dynamic>).addAll(source);
+        await openEnterprise(
+          tester,
+          page: (auth, filters) => SourceScreen(12, auth: auth, filters: filters),
+          permissions: _all,
+          size: const Size(390, 5000),
+          answers: _answers(over: {'$_at/sources/12/streams': streams, '$_at/sources/12': told}),
+        );
+
+        return _words(tester);
+      }
+
+      var said = await open(streams(late: '2026-12-20T11:00:00Z', aside: 3));
+      expect(said, contains('Complete up to'));
+      expect(find.textContaining('20 Dec 2026'), findsWidgets);
+      expect(said, contains('Next reading'));
+      expect(said, contains('24 Dec 2026'));
+      expect(said, contains('Not taken in 3'));
+
+      said = await open(streams());
+      expect(said, contains('Not everything has come yet'));
+      expect(said, isNot(contains('Complete up to\n')));
+
+      // What stands in the way takes the place of the next time, with what holds it back and whose account it is unsaid.
+      said = await open(
+        streams(why: {'code': 'stopped', 'en': 'Somebody stopped it.', 'ar': 'أوقفه شخص.'}),
+        source: {
+          'account': null,
+          'held_back_why': 'Its currency is not known.',
+          'held_back_why_ar': 'عملته غير معروفة.',
+        },
+      );
+      for (final words in [
+        'Not read now',
+        'Somebody stopped it.',
+        'Its currency is not known.',
+        'another company',
+      ]) {
+        expect(said, contains(words));
+      }
+      expect(said, isNot(contains('Next reading')));
+
+      // What comes by hand leads to where files are brought.
+      said = await open({
+        'data': <Object>[],
+        'why_not': {'code': 'brought_by_hand', 'en': 'It comes with files.', 'ar': 'يأتي بملفات.'},
+      });
+      expect(said, contains('It comes with files.'));
+      expect(said, contains('Bring it by file'));
+
+      await tester.tap(find.text('The source itself'));
+      await tester.pumpAndSettle();
+      final source = _told['sources/12']['data'] as Map<String, dynamic>;
+      for (final fact in ['key', 'currency', 'zone']) {
+        expect(_words(tester), contains('${source[fact]}'), reason: fact);
+      }
+      await tester.tap(find.text('Not taken in'));
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
     },
   );
 
@@ -477,7 +693,7 @@ void main() {
     await screen.tap('Everything');
     await screen.enter('Why', 'Something is wrong with what comes in');
     await screen.send('Stop for every company');
-    await _actOf(screen, 'Let it go on');
+    await screen.tap('Let it go on');
     await screen.send('Let it go on');
     final sent = [
       for (final one in screen.asked)
@@ -513,11 +729,4 @@ void main() {
       [null, null, null, 365, 365, '365.5', '1e'],
     );
   });
-}
-
-/// What may be done about a row stands behind the mark at its end.
-Future<void> _actOf(LegalScreen screen, String act) async {
-  await screen.tester.tap(find.byTooltip('Actions').first);
-  await screen.settle();
-  await screen.tap(act);
 }

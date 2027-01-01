@@ -8,6 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:premier_dashboard/models/json.dart';
 import 'package:premier_dashboard/models/papers.dart';
+import 'package:premier_dashboard/ui/kit/kit.dart' show Columns;
 import 'package:premier_dashboard/ui/screens/workforce/quality/advice_screen.dart';
 import 'package:premier_dashboard/ui/screens/workforce/quality/models_screen.dart';
 import 'package:premier_dashboard/ui/screens/workforce/quality/performance_of_screen.dart';
@@ -16,7 +17,6 @@ import 'package:premier_dashboard/ui/screens/workforce/quality/quality_screen.da
 import 'package:premier_dashboard/ui/screens/workforce/quality/review_screen.dart';
 import 'package:premier_dashboard/ui/screens/workforce/quality/reviews_screen.dart';
 import 'package:premier_dashboard/ui/screens/workforce/quality/rules_screen.dart';
-import 'package:premier_dashboard/ui/widgets/metrics.dart' show TrendChart;
 
 import 'legal_screen.dart';
 import 'workforce_answers.dart' show wholeEmployee;
@@ -63,7 +63,7 @@ void main() {
 
   testWidgets('a count of the overview opens the reviews it counts', (tester) async {
     final screen = await open(tester, _pages['quality']!);
-    await screen.tap('Contradictions');
+    await screen.tap('Contradictions 1');
 
     expect(find.byType(ReviewsScreen), findsOneWidget);
     expect(
@@ -150,7 +150,10 @@ void main() {
   testWidgets('a figure without a value is not known, and never nought', (tester) async {
     final screen = await open(tester, _review(41));
 
-    expect(screen.says('Not known'), isTrue);
+    // It stands under what is not known, by its name and with the reason nobody knows it.
+    expect(screen.says('What is not known'), isTrue);
+    expect(screen.says('Delivery cost'), isTrue);
+    expect(screen.says('No cost is recorded.'), isTrue);
     expect(screen.lines.where((line) => RegExp(r'^0(\.0+)? KWD$').hasMatch(line)), isEmpty);
     expect(screen.lines, contains('1,250.500 KWD'));
   });
@@ -164,10 +167,14 @@ void main() {
       );
       final names = [for (final one in staff) '${mapOf(one['who'])['name']}'];
 
-      expect([
-        for (final line in screen.lines)
-          if (names.contains(line)) line,
-      ], names);
+      // First those whose work fell short, then everybody: both as the server gave them.
+      final from = screen.lines.indexOf('What was counted');
+      final short = [...screen.lines.take(from).where(names.contains)];
+      expect(short, [...names.where(short.contains)]);
+      expect(screen.lines.skip(from).where(names.contains), names);
+      for (final name in names) {
+        await screen.tap(name);
+      }
       expect(
         screen.lines.any(
           (line) =>
@@ -189,10 +196,10 @@ void main() {
       mapOf((kept('quality')['$office/performance/12']! as Map)['data'])['months'],
     );
     final last = months.last['method_version'];
-    final chart = tester.widget<TrendChart>(find.byType(TrendChart));
+    final chart = tester.widget<Columns>(find.byType(Columns));
 
-    expect(chart.points.length, months.where((one) => one['method_version'] == last).length);
-    expect(chart.points.length, lessThan(months.length));
+    expect(chart.plots.length, months.where((one) => one['method_version'] == last).length);
+    expect(chart.plots.length, lessThan(months.length));
     expect(screen.says('Earlier months were counted in another way'), isTrue);
     expect(screen.says('1 month is not shown, because it counts work you may not open'), isTrue);
   });
@@ -247,6 +254,42 @@ void main() {
     expect(screen.says('Never handed to a cheaper model to save money'), isTrue);
   });
 
+  testWidgets('a kind of work that is pressed is told under the rails', (tester) async {
+    final screen = await open(tester, _pages['models']!);
+    // The first kind a model is good enough for is told until another is pressed.
+    expect(screen.says('96.6%'), isTrue);
+
+    await tester.tap(find.byKey(const ValueKey('kind:law')));
+    await screen.settle();
+    expect(screen.says('96.6%'), isFalse);
+    expect(screen.says('81.6%'), isTrue);
+    expect(screen.says('0 of 30 cases asked'), isTrue);
+  });
+
+  testWidgets('before a model is approved the rails say what each kind of work asks for', (
+    tester,
+  ) async {
+    final models = kept('quality')['$office/quality/models']! as Map;
+    final screen = await open(
+      tester,
+      _pages['models']!,
+      answers: {
+        '$office/quality/models': {
+          ...models,
+          'data': [
+            for (final one in models['data'] as List) {...one as Map, 'models': <Object>[]},
+          ],
+        },
+      },
+    );
+
+    expect(screen.says('No model is approved yet'), isTrue);
+    expect(screen.says('The work that needs none goes on.'), isTrue);
+    expect(screen.says('Never handed to a cheaper model to save money'), isTrue);
+    expect(screen.says('95%'), isTrue);
+    expect(screen.says('proves nothing'), isFalse);
+  });
+
   testWidgets('what offices could share is only asked for whoever may change the staff', (
     tester,
   ) async {
@@ -265,6 +308,29 @@ void main() {
       screen.asked.map((one) => one.path),
       isNot(contains('/workforce/center/advice/sharing')),
     );
+    expect(screen.says('No role is held twice with little work.'), isFalse);
+  });
+
+  testWidgets('that the offices hold no role twice is said to whoever it was asked for', (
+    tester,
+  ) async {
+    final screen = await open(
+      tester,
+      _pages['advice']!,
+      answers: {
+        '$office/quality/advice': {
+          'data': <Object>[],
+          'meta': {
+            'days': 90,
+            'may': ['change_staff'],
+          },
+        },
+        '/workforce/center/advice/sharing': {'data': <Object>[]},
+      },
+    );
+
+    expect(screen.says('Nothing speaks for a change now.'), isTrue);
+    expect(screen.says('No role is held twice with little work.'), isTrue);
   });
 
   testWidgets('the advice a history led to stands first, however old it is', (tester) async {

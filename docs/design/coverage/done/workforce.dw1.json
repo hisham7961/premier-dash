@@ -20,21 +20,27 @@
   },
   "web:workforce.academyEmployee": {
     "rethought": {
-      "by": "dw1",
-      "on": "2026-12-29",
+      "by": "rw0",
+      "on": "2026-12-31",
       "question": "What may this employee do, what has it still to show, and what follows if it is tested now?",
-      "leads": "Its face in a ring of its exercises, each a part by its last answer, beside the skills it may use and those it may not; on the signal, the test with what it is made of",
-      "why": "Folded boxes hid every exercise and the button stood far from what it does. Exercises lie open by skill, those that are missing first, with the right answer one press away; the last test is a piece with its reason"
+      "leads": "Its face in a ring of its exercises, each a part by its last answer, beside the skills it may use, or in large letters that it may use none yet; on the signal, the test with what it is made of",
+      "why": "Folded boxes hid every exercise and the button stood far from what it does. Exercises lie open by skill, those that are missing first; the last test is a piece with its reason. That it may use no skill yet was a quiet line in the lead and is its answer now."
     },
     "seen": {
-      "by": "dw1",
-      "on": "2026-12-29"
+      "by": "rw0",
+      "on": "2026-12-31"
     },
     "with": {},
+    "exceptions": [
+      {
+        "what": "old clothes",
+        "why": "The page is led by a face in the ring of its exercises and by a word; its first figure, how many exercises a test has, belongs to the test under them"
+      }
+    ],
     "judged": {
-      "by": "judge-dw1",
-      "on": "2026-12-30",
-      "words": "The face stands in a ring with one part for every exercise: whole for Khalid, one coral part for Lina, and the missing skill comes first under it. The button to test says what it takes: 22 exercises, 365 days, version 1. Whoever is not here gets a sentence and the way back"
+      "by": "judge-rw0",
+      "on": "2027-01-01",
+      "words": "Tariq and Yousef stand in a ring of hollow pieces, one for each exercise, with No skill yet written large and the skills still to be shown as outlines; Test now is the black press on lime with 16 exercises and 365 days. Protections are open rows, no folded boxes."
     }
   },
   "web:workforce.employee.look": {
@@ -58,15 +64,15 @@
   },
   "web:workforce.exercises": {
     "rethought": {
-      "by": "dw1",
-      "on": "2026-12-30",
-      "question": "What does this office ask of its employees, and what is the right answer?",
-      "leads": "The exercise that waits for approval on the signal: the question, the one right answer as its figure, and how it was worked out",
-      "why": "The right answer was folded behind a line. Question, answer and reckoning are one piece now in the order somebody checks them, and what has to be known stands beside them by its points"
+      "by": "rw0",
+      "on": "2026-12-31",
+      "question": "Which question does this office ask of an employee before it works, and what is the one right answer?",
+      "leads": "The exercise that waits for approval on lime, with its right answer as a large figure across from the question",
+      "why": "The answer stood under the question on a piece two thirds empty and both lists had a heading, a sentence and a button over them; now question and answer face each other, the act stands in the bar, and what has to be known is one piece of its own beside them. In a hand the draft comes first and adding another stands at the end of the list."
     },
     "seen": {
-      "by": "dw1",
-      "on": "2026-12-30"
+      "by": "rw0",
+      "on": "2026-12-31"
     },
     "with": {
       "filter:NarrowBy": "One row of choices over the list, the same on every list of the academy",
@@ -79,44 +85,47 @@
       "dialog:useExerciseActs.box": "The question before what a right answer holds"
     },
     "judged": {
-      "by": "judge-dw1",
-      "on": "2026-12-30",
-      "words": "The right answer of the draft, 700.000, is the figure on lime and its reckoning stands open below; skill, kind, role and version follow as one sentence. What a customer analyst has to know keeps its own column, and on a phone comes after the exercises."
+      "by": "judge-rw0",
+      "on": "2027-01-01",
+      "words": "Question and answer stand across a thin line from each other, the draft on lime with 700.000 and Approve in black, the one in use on white with 276.667 KWD; what an analyst has to know lies in one narrower piece at the side."
     }
   },
   "web:workforce.feedback": {
     "rethought": {
-      "by": "dw1",
-      "on": "2026-12-29",
-      "question": "What did people say of the results, and what is to come of it?",
-      "leads": "The remark in the words of whoever said it, large, and on the signal what it can become with the button that answers it",
-      "why": "Remark, answer and links stood in one row of two columns. A remark is read by itself beside the list, with the result it is about, and what became of it stands in its place once it is answered"
+      "by": "rw0",
+      "on": "2026-12-31",
+      "question": "What did somebody say of a result, and what is to be made of it?",
+      "leads": "The remark in the words of whoever said it, large on orchid, with the employee and the result it was said of on the same piece",
+      "why": "Whom it is about was a piece of its own that stood half empty, and what a remark can become was a paragraph; now the result stands beside the words, and the four things it can become are four presses on lime that open the answer with that chosen."
     },
     "seen": {
-      "by": "dw1",
-      "on": "2026-12-29"
+      "by": "rw0",
+      "on": "2026-12-31"
     },
     "with": {
-      "dialog:workforce.academy.remarks.act.title": "Whether it is right as two cards that say what follows, then what becomes of it as four; an exercise goes straight on to its form",
+      "dialog:workforce.academy.remarks.act.title": {
+        "words": "It names the remark under its title, and opens with yes and the chosen outcome when one of the four was pressed",
+        "looked": "rw0 pressed A correction it remembers in English light at 1440"
+      },
       "dialog:workforce.academy.exercises.add": "The exercise begins with what the remark was about, the books of the invented company beside it"
     },
     "judged": {
-      "by": "judge-dw1",
-      "on": "2026-12-30",
-      "words": "What somebody said is the largest text, on orchid, with the result it is about under it; lime asks what comes of it. One already answered shows what it became, by whom and the way there. With no remark at all the page says where the buttons for one are found"
+      "by": "judge-rw0",
+      "on": "2026-12-31",
+      "words": "The table is too long to be read in a meeting, large on orchid with Khalid beside it; a press on A correction it remembers opened the window with yes and that outcome already chosen. A colleague reads that nobody has said anything yet."
     }
   },
   "web:workforce.lesson": {
     "rethought": {
-      "by": "dw1",
-      "on": "2026-12-30",
-      "question": "What was expected, what came, and did the advice cause it?",
-      "leads": "Before, expected and came on one scale with the difference under them; on the signal the step that moves the lesson on",
-      "why": "Five boxes of words of one weight became a drawing and a thread: advised, decided, whether it was the cause, the better way. A part nobody answered yet hangs on a broken thread"
+      "by": "rw0",
+      "on": "2026-12-31",
+      "question": "What did we expect, what came, and does this lesson hold?",
+      "leads": "The difference between what was expected and what came, over its bars, under the one line that says what moves the lesson on.",
+      "why": "The four steps of the thought stand side by side on one thread instead of under each other, the unanswered one with a broken thread, so the page ends where it was only half read before; who wrote and settled it stays beside."
     },
     "seen": {
-      "by": "dw1",
-      "on": "2026-12-30"
+      "by": "rw0",
+      "on": "2026-12-31"
     },
     "with": {
       "dialog:workforce.academy.lessons.act.reviewTitle": "Whether the advice was the cause as cards, why one thinks so, then what to do next time",
@@ -126,28 +135,28 @@
       "dialog:workforce.academy.lessons.act.changeTitle": "In the order it is told: what was noticed, why, what to do, what should come of it"
     },
     "judged": {
-      "by": "judge-dw1",
-      "on": "2026-12-30",
-      "words": "Before 40, expected 55, came 61 per cent on one scale and +6 points beside them is the answer the page was made for; the thread from advice over decision and cause to the better way breaks where nobody answered. The step that moves it on, propose or review, lies on lime"
+      "by": "judge-rw0",
+      "on": "2027-01-01",
+      "words": "An evening delivery nobody has measured: lime says to write what came of it and then review, and the four steps run across with the three that are not written as open rings on a dotted line; no figure is invented for the bars."
     }
   },
   "web:workforce.lessons": {
     "rethought": {
-      "by": "dw1",
-      "on": "2026-12-29",
+      "by": "rw0",
+      "on": "2026-12-31",
       "question": "What did the office learn from what came of its advice, and which lesson waits?",
-      "leads": "What was expected against what came as bars, in every line of the list and large in the lesson beside it",
-      "why": "Figures stood as three words in a row. They are drawn on one scale now, a lesson is read and moved on beside its list, and a draft says that nothing is known yet"
+      "leads": "By how much what came differs from what was expected, large beside the name of what was measured, over the bars of both on one scale.",
+      "why": "The difference stood last, under three bars, and the thread of the lesson was a tall column half empty. The difference leads now and the thread runs across: advised, decided, whether it was the cause, the better way, so a whole lesson is read in the first window beside its list."
     },
     "seen": {
-      "by": "dw1",
-      "on": "2026-12-29"
+      "by": "rw0",
+      "on": "2026-12-31"
     },
     "with": {},
     "judged": {
-      "by": "judge-dw1",
-      "on": "2026-12-30",
-      "words": "The bars of one row now share a scale and an edge, so 2 days against 3 and 61 per cent against 55 are read without the figures. The state is chosen and a lesson written on the same line; the first lesson stands beside the list on lime with what to do next."
+      "by": "judge-rw0",
+      "on": "2026-12-31",
+      "words": "Three lessons on the left each with its two bars, the ended one read beside them down to who settled it; the last, a draft, shows no bar and no nought. An office without a lesson offers to write one."
     }
   },
   "web:workforce.look": {
@@ -214,15 +223,15 @@
   },
   "web:workforce.rooms": {
     "rethought": {
-      "by": "dw1",
-      "on": "2026-12-29",
-      "question": "Who sits where, and what does the office keep by hand?",
-      "leads": "The house with everybody at their desk; beside it the version that holds and, on lime, the draft that waits",
-      "why": "The house and its pieces stay as they are; seen again in four windows and both languages, and they hold"
+      "by": "rw0",
+      "on": "2027-01-01",
+      "question": "How is the office laid out now, and who sits where?",
+      "leads": "the arrangement in force with its count of rooms and desks, the open draft on the lime beside it, the building under them",
+      "why": "In a hand somebody's desk stands under their name and Another desk at the end of the first line, some 70 px where it was 140; the words Desk and Change are heard and no longer printed in every row"
     },
     "seen": {
-      "by": "dw1",
-      "on": "2026-12-29"
+      "by": "rw0",
+      "on": "2027-01-01"
     },
     "with": {
       "tabs:HousePlan.floor": "The whole house or one floor, over the picture",
@@ -231,11 +240,6 @@
       "dialog:workforce.arrange.sets.rename": "The name in both languages side by side",
       "dialog:workforce.arrange.sets.copyTitle": "The other office first, then the name it gets there",
       "dialog:workforce.arrange.sets.removeTitle": "One sentence says what stays, and the button is the red one"
-    },
-    "judged": {
-      "by": "judge-dw1",
-      "on": "2026-12-30",
-      "words": "Both floors stand one above the other with everybody's face at their desk, a large 20 on blue with who published it, and on lime the draft that waits with the button to go on. Below, who sits where and what is kept by hand; in dark the house is lit as in the evening."
     }
   },
   "web:workforce.rooms.arrange": {
@@ -270,23 +274,29 @@
   },
   "web:workforce.rooms.versions": {
     "rethought": {
-      "by": "dw1",
-      "on": "2026-12-29",
-      "question": "How did the office stand before, and do we want it back?",
-      "leads": "The version in force across the whole width, every earlier one by its number with what made it",
-      "why": "The versions stay as they are; two of them lie side by side once they are compared"
+      "by": "rw0",
+      "on": "2026-12-31",
+      "question": "How is the office arranged now, what brought it here, and can I go back?",
+      "leads": "The floor that the arrangement in force changed, drawn from above with the changed room outlined, and beside it on blue its number, who made it and what it changed in the one before",
+      "why": "The form for two versions stood first and said nothing until filled. Now the house in force leads, drawn. A comparison opens over the list, with the way back at the plan of the earlier one, and what is in force becomes one line. The versions stand under what brought them about, said once, and a dot for each desk shows how the office grew."
     },
     "seen": {
-      "by": "dw1",
-      "on": "2026-12-29"
+      "by": "rw0",
+      "on": "2026-12-31"
     },
     "with": {
       "tabs:VersionsPage.floor": "The floor whose two pictures are compared"
     },
+    "exceptions": [
+      {
+        "what": "late",
+        "why": "On a phone the drawn floor leads and the number of the version stands under it"
+      }
+    ],
     "judged": {
-      "by": "judge-dw1",
-      "on": "2026-12-30",
-      "words": "Version in force across the full width on blue, the others two to a row by large number with what made them. Two chosen lay both plans side by side under one choice of floor with what changed in words; on a phone both buttons of a version share one row."
+      "by": "judge-rw0",
+      "on": "2026-12-31",
+      "words": "The Finance room is ringed on the plan of the ground floor beside a blue 20; versions 10 and 18 laid beside each other say under the plans, a row a room, in what each differs. An office of one version shows its three desks and the way to arrange it."
     }
   },
   "web:workforce.skill": {
@@ -332,24 +342,24 @@
   },
   "web:workforce.skills": {
     "rethought": {
-      "by": "dw1",
-      "on": "2026-12-29",
-      "question": "What can the employees of this office do, and what is in the way?",
-      "leads": "The library on its shelves: a skill is a book, the taller the more of the office have it, an empty cover where nobody has it yet, amber where something is in the way",
-      "why": "Six tables told of 73 skills that nearly all are ready and only read. The shelves show at a glance what is held and what is not; under them a skill says only what is out of the usual, and pressing a shelf leaves that one"
+      "by": "rw0",
+      "on": "2026-12-31",
+      "question": "What can the AI employees of this office do, what is nobody able to do yet, and what waits for me to read it?",
+      "leads": "Every skill as a column on its shelf by field, as high as the number who have it, with the empty and the hindered ones among them",
+      "why": "The orchid piece held a count and nothing under it on half of its room; a dot for each skill says now how much of all of them nobody has. The shelves stay the way into the list, which is narrowed by the field that is pressed."
     },
     "seen": {
-      "by": "dw1",
-      "on": "2026-12-29"
+      "by": "rw0",
+      "on": "2026-12-31"
     },
     "with": {
       "filter:SkillsPage": "Search, kind, department and what it leaves behind stand over the list; a shelf of the drawing narrows by its kind too",
       "tabs:SkillsPage.filters.stands": "All, ready, something missing, not permitted and not on, each with its count, over the shelves"
     },
     "judged": {
-      "by": "judge-dw1",
-      "on": "2026-12-30",
-      "words": "Six shelves hold 73 skills as books, tall where many have them, empty covers for the 32 nobody has, amber for the two that miss something. Six tables of the same words are gone. The kinds, five tabs with counts and the choices of department and effect narrow it, on a handset behind one sign"
+      "by": "judge-rw0",
+      "on": "2026-12-31",
+      "words": "Six shelves with 73 skills as columns, fourteen across departments all hollow, and 32 that nobody has as filled dots among all; three wait on lime. A reader without the right loses the lime and keeps the shelves."
     }
   },
   "web:workforce.studio": {

@@ -34,6 +34,7 @@ import 'package:premier_dashboard/ui/screens/assistant_screen.dart';
 import 'package:premier_dashboard/ui/screens/files_set_aside_screen.dart';
 import 'package:premier_dashboard/ui/screens/legal/tax_settings_screen.dart';
 import 'package:premier_dashboard/ui/screens/recoveries_screen.dart';
+import 'package:premier_dashboard/ui/screens/search_screen.dart';
 import 'package:premier_dashboard/ui/screens/shell_screen.dart';
 import 'package:premier_dashboard/ui/screens/users_screen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -461,6 +462,86 @@ void main() {
       expect(inSheet('Overview'), findsNothing);
       expect(inSheet('Records'), findsOneWidget);
       expect(inSheet('Tools'), findsOneWidget);
+    });
+  });
+
+  group('The rail of a wider window', () {
+    testWidgets('is heard whole beside its page: every place and whose figures are read', (
+      tester,
+    ) async {
+      final heard = tester.ensureSemantics();
+      await open(tester, size: const Size(1024, 1200));
+
+      expect(find.byType(Dock), findsOneWidget);
+      for (final label in ['Home', 'Sales', 'Finance', 'Inventory', 'More']) {
+        expect(
+          find.semantics.byLabel(RegExp('^$label\n')),
+          findsOne,
+          reason: '$label is drawn on the rail and not heard',
+        );
+      }
+      expect(find.semantics.byLabel(RegExp('^Companies shown')), findsWidgets);
+      heard.dispose();
+    });
+  });
+
+  group('The map', () {
+    testWidgets('is pressed on the bar for what waits, and says how many', (tester) async {
+      await open(tester);
+      expect(find.bySemanticsLabel(RegExp('wait for you')), findsNothing);
+      auth.legalWaiting.value = 7;
+      await tester.pump();
+      expect(find.bySemanticsLabel(RegExp('^More\n(.*\n)?7 wait for you')), findsOneWidget);
+    });
+
+    testWidgets('tells nobody of what waits where they may not go', (tester) async {
+      await open(tester, without: ['legal.view']);
+      auth.legalWaiting.value = 7;
+      await tester.pump();
+      expect(find.bySemanticsLabel(RegExp('wait for you')), findsNothing);
+    });
+
+    testWidgets('finds a page inside a center by its name and says where it stands', (
+      tester,
+    ) async {
+      await open(tester, also: ['finance.view_tax', 'tax.view_registrations']);
+      await openMore(tester);
+      await tester.enterText(
+        find.descendant(
+          of: find.byType(DraggableScrollableSheet),
+          matching: find.byType(EditableText),
+        ),
+        'tax settings',
+      );
+      await tester.pump();
+
+      expect(inSheet('Overview'), findsNothing);
+      expect(inSheet('Legal & Compliance Center'), findsOneWidget);
+      await tester.tap(inSheet('Tax settings'));
+      await tester.pumpAndSettle(const Duration(milliseconds: 80));
+      expect(find.byType(TaxSettingsScreen), findsOneWidget);
+    });
+
+    testWidgets('carries the words that were typed on into the records', (tester) async {
+      await open(tester);
+      await openMore(tester);
+      await tester.enterText(
+        find.descendant(
+          of: find.byType(DraggableScrollableSheet),
+          matching: find.byType(EditableText),
+        ),
+        'Cedar',
+      );
+      await tester.pump();
+      await tester.tap(inSheet('Look for “Cedar” in the records'));
+      await tester.pumpAndSettle(const Duration(milliseconds: 80));
+
+      expect(find.byType(SearchScreen), findsOneWidget);
+      final field = find.descendant(
+        of: find.byType(SearchScreen),
+        matching: find.byType(EditableText),
+      );
+      expect(tester.widget<EditableText>(field).controller.text, 'Cedar');
     });
   });
 

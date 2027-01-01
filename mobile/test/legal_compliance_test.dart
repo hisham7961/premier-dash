@@ -689,6 +689,18 @@ void main() {
       expect(writesOf(page).single.path, endsWith('/compliance-requirements/derivation'));
     });
 
+    testWidgets('an area that is not there says so, and does not ask to try again', (tester) async {
+      final page = await openLegalScreen(
+        tester,
+        LegalModule.controls,
+        page: areaOf('licences_permits'),
+        answers: {..._areaAnswers(), _area: 404},
+      );
+
+      expect(page.says('It may have been removed, or the link may be old.'), isTrue);
+      expect(page.says('Something went wrong') || page.says('Try again'), isFalse);
+    });
+
     testWidgets('an area the server refuses shows a refusal and none of its words', (tester) async {
       final page = await openLegalScreen(
         tester,
@@ -734,6 +746,32 @@ void main() {
 
       await page.tap('Mark as No longer used');
       expect(writesOf(page).single.body, {'status': 'retired'});
+    });
+
+    testWidgets('a document is attached to the entry with what it shows', (tester) async {
+      final page = await openLegalScreen(
+        tester,
+        LegalModule.controls,
+        page: _entry,
+        permissions: writer,
+        answers: {
+          ...choices,
+          '$of/compliance-records/5': recordPage(),
+          'POST $of/compliance-records/5/evidence': {'data': <String, dynamic>{}},
+        },
+      );
+
+      await page.tap('Evidence');
+      await page.tap('Add');
+      expect(page.lines, contains('Attach a document'));
+      await page.tap('Document');
+      await page.tap('Hosting agreement');
+      await page.enter('What it shows', 'The permit as it hangs on the wall.');
+      await page.tap('Save');
+
+      final sent = writesOf(page).single;
+      expect(sent.path, '$of/compliance-records/5/evidence');
+      expect(sent.body, {'legal_document_id': 7, 'note': 'The permit as it hangs on the wall.'});
     });
 
     testWidgets('a withheld value says so, and a form cannot write over it', (tester) async {
@@ -899,7 +937,7 @@ void main() {
       inOrder(page, const [
         'Documents it was judged by',
         'A document is needed to call it met.',
-        'Look again on',
+        'Next review',
       ]);
       expect(page.times('A document is needed to call it met.'), 1, reason: 'and nowhere else');
 
@@ -957,7 +995,7 @@ void main() {
       expect(page.says('1 reached no usable list, so nothing was compared.'), isTrue);
       expect(page.says('Finding no similar name on a list does not clear anybody.'), isTrue);
       expect(page.says('No list is on file, so no name can be compared.'), isTrue);
-      expect(page.lines, contains('Not compared'));
+      expect(page.lines.expand((line) => line.split('\n')), contains('Not compared'));
       expect(
         page.lines[page.lines.indexOf('Similar names waiting for a person') + 1],
         isNot('0'),
@@ -986,10 +1024,11 @@ void main() {
       );
 
       inOrder(page, const [
+        'Similar names waiting for a person',
+        '71%',
         'Similar names to decide',
         'Customer or supplier',
         'Exemple Trading, EX-9',
-        'Likeness: 71%',
       ]);
       await page.tap('Decide');
       expect(page.says('Spelling alone decides nothing.'), isTrue);

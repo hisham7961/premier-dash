@@ -64,3 +64,6 @@ export function eachItsWay(title) {
 
     return rest && first(head) && first(rest) && isArabic(head) !== isArabic(rest) ? `${head}\u2068${rest}\u2069` : title;
 }
+
+/** A Latin name that ends with a full stop ("Example W.L.L."), where only its text can be given, as in the list of a browser: the mark after it keeps the stop at its own end in a line that is read from the right. */
+export const endsItsWay = (name) => (/^\P{Script=Arabic}*\p{Script=Latin}\P{Script=Arabic}*[^\p{L}\p{N}\s]$/u.test(name ?? '') ? `${name}\u200e` : name);

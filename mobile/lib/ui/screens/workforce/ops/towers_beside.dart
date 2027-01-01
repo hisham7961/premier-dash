@@ -7,11 +7,9 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../core/formats.dart' show PlaceClock;
 import '../../../../data/workforce/ops_repository.dart';
 import '../../../../l10n/strings.dart';
-import '../../../../models/compliance.dart' show Signal;
 import '../../../../models/json.dart';
 import '../../../../models/papers.dart';
-import '../../../../theme/app_theme.dart';
-import '../../../kit/signs.dart';
+import '../../../kit/kit.dart' hide openPage;
 import '../../../widgets/office_time.dart';
 import '../../../widgets/old_note.dart';
 import '../../../widgets/primitives.dart';
@@ -23,17 +21,16 @@ import '../cost/cost_words.dart' show digitsFor;
 import '../memory/memory_words.dart' show WarnLine;
 import '../parts/asking.dart' show QuietLine;
 import '../parts/moments.dart';
-import '../parts/said_mark.dart';
 import 'health_words.dart' show clockStands;
+import 'ops_drawings.dart';
 import 'ops_parts.dart';
 import 'ops_words.dart';
 
-/// How an office runs, in the order of the web. Here a nought is told: beside other offices one that is left out
-/// reads as not known.
+/// How an office runs, in the order of the web; how much is open stands in the lead. Here a nought is told: beside other
+/// offices one that is left out reads as not known.
 const besideEachOther = [
   'employees.at_work',
   'employees.busy',
-  'work.open',
   'work.in_review',
   'work.done_today',
 ];
@@ -78,6 +75,11 @@ class _TowersBesideState extends State<TowersBeside> {
       final stands = clockStands(context, mapOf(now['clock']));
       final hasMore = _pages < ((meta['last_page'] as num?) ?? 1);
 
+      final counted = [
+        for (final office in offices)
+          if (office['counts'] != null) office,
+      ];
+
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: Space.two,
@@ -85,18 +87,48 @@ class _TowersBesideState extends State<TowersBeside> {
           OldNote(answer),
           // One clock looks after all of them, so it is said once and before any of their numbers.
           if (stands != null) NoteBox(tone: Urgency.danger, lines: [stands]),
-          if (offices.isEmpty) QuietLine(opsSay(strings, 'beside.none')),
-          for (final office in offices)
-            OfficeTime(
-              clock: PlaceClock.of(
-                widget.offices.where((one) => one['id'] == office['id']).firstOrNull?['clock'],
-              ),
-              child: _Office(office, tap: widget.tap, isWatched: stands == null),
+          if (offices.isEmpty)
+            Tile(
+              child: Blank(sign: Signs.layers, title: opsSay(strings, 'beside.none')),
             ),
-          if (hasMore && _isAsking)
-            const Center(child: PressedMark())
-          else if (hasMore)
-            Builder(builder: (within) => LinkLine(strings('app.more'), () => _more(within))),
+          Sides([
+            if (counted.isNotEmpty)
+              Tile(
+                rank: Rank.lead,
+                title: opsPhone(strings, 'openAtAll'),
+                child: OfficesWay(
+                  counted,
+                  open: (office) => widget.tap('/workforce/tower?office=${office['id']}'),
+                ),
+              ),
+            if (offices.isNotEmpty)
+              Aside(
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  spacing: Space.two,
+                  children: [
+                    for (final office in offices)
+                      OfficeTime(
+                        clock: PlaceClock.of(
+                          widget.offices
+                              .where((one) => one['id'] == office['id'])
+                              .firstOrNull?['clock'],
+                        ),
+                        child: _Office(office, tap: widget.tap, isWatched: stands == null),
+                      ),
+                    if (hasMore)
+                      Builder(
+                        builder: (within) => Act(
+                          strings('app.more'),
+                          isWide: true,
+                          isUnderWay: _isAsking,
+                          onPressed: () => _more(within),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+          ]),
           QuietLine(opsSay(strings, 'beside.counted', {'when': momentOf(context, meta['as_of'])})),
           const EachMinute(),
         ],
@@ -105,6 +137,7 @@ class _TowersBesideState extends State<TowersBeside> {
   );
 }
 
+/// One office: what needs somebody there as numbers, each a way to its list in that office, how it runs, and what today cost.
 class _Office extends StatelessWidget {
   const _Office(this.office, {required this.tap, required this.isWatched});
 
@@ -124,58 +157,46 @@ class _Office extends StatelessWidget {
     final counts = mapOrNull(office['counts']);
     final held = mapOrNull(office['held']);
     final needs = counts == null ? const <String>[] : needsNow(counts);
-    final wrong = [
-      for (final key in needs)
-        if (toneOfCount(key) != null) key,
-    ];
-    final waits = [
-      for (final key in needs)
-        if (toneOfCount(key) == null) key,
-    ];
+    final isWrongThere = needs.any((key) => toneOfCount(key) != null);
+    final small = context.type.bodySmall?.copyWith(color: context.shades.text2);
 
-    return RowsCard(
+    return Tile(
       title: isolated(inLanguage(strings, office['name'], office['name_ar']) ?? ''),
-      note: [
+      about: [
         if (office['kind'] == 'group') t('group'),
         clockName(strings, office['clock']),
       ].join(strings.isArabic ? '، ' : ', '),
-      rows: [
-        if (held != null)
-          _Line(
-            child: Column(
+      onOpen: switch (counts == null ? null : _there('/workforce/tower')) {
+        final open? => (_) => open(),
+        _ => null,
+      },
+      openSays: opsPhone(strings, 'itsTower'),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: Space.three,
+        children: [
+          if (held != null)
+            Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
-              spacing: 4,
+              spacing: Space.one,
               children: [
                 WarnLine(t('held.${held['scope']}.${held['kind']}')),
                 Builder(builder: (context) => SinceWhen(since: held['since'])),
               ],
             ),
-          ),
-        if (counts == null)
-          _Line(
-            child: ProseText(
-              saidIn(strings, office['why']) ?? t('notKnown'),
-              style: Theme.of(context).textTheme.titleSmall,
-            ),
-          )
-        else ...[
-          if (wrong.isEmpty)
-            _Line(
-              child: isWatched
-                  ? SaidMark(t('nothingWrong'), Signal.positive, Signs.check)
+          if (counts == null)
+            Text(saidIn(strings, office['why']) ?? t('notKnown'), style: context.type.bodyMedium)
+          else ...[
+            if (needs.isNotEmpty) CountGrid(needs, counts, tap: _there, isToned: true),
+            if (!isWrongThere)
+              isWatched
+                  ? Text(t('nothingWrong'), style: small)
                   : FactRow(t('wrong'), value: t('notKnown'), quiet: true),
-            ),
-          for (final key in [...wrong, ...waits])
-            CountLine(key, countIn(counts, key), tap: _there, tone: toneOfCount(key), how: false),
-          _Line(child: _Beside(counts, tap: _there)),
-          _Line(child: _cost(context, strings, t)),
+            _Beside(counts, tap: _there),
+            _cost(context, strings, t),
+          ],
         ],
-      ],
-      foot: [
-        if (counts != null)
-          if (_there('/workforce/tower') case final open?)
-            LinkLine(opsPhone(strings, 'itsTower'), open),
-      ],
+      ),
     );
   }
 
@@ -253,14 +274,4 @@ class _Beside extends StatelessWidget {
       ],
     );
   }
-}
-
-class _Line extends StatelessWidget {
-  const _Line({required this.child});
-
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) =>
-      Padding(padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10), child: child);
 }

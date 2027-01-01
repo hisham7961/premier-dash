@@ -15,7 +15,7 @@ import '../../../models/compliance.dart';
 import '../../../models/compliance_forms.dart';
 import '../../../models/duties.dart' show saidOf;
 import '../../../models/json.dart';
-import '../../../models/papers.dart' show calledApart;
+import '../../../models/papers.dart' show amidLine, amidLines, calledApart;
 import '../../../theme/app_theme.dart';
 import '../../kit/field.dart' show FindField;
 import '../../kit/fold.dart' show FoldRow;
@@ -283,7 +283,7 @@ class _QuestionSheetState extends State<QuestionSheet> with Acts {
                 name: strings('legal.frame.mayWait'),
                 about: isWrong
                     ? null
-                    : formatsOf(context).list([for (final one in waits) one.label]),
+                    : formatsOf(context).list(amidLines([for (final one in waits) one.label])),
                 within: (context) => Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   spacing: Space.three,
@@ -436,13 +436,14 @@ class _AmountField extends StatelessWidget {
   final String? error;
 
   @override
-  Widget build(BuildContext context) => Row(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    spacing: 8,
-    children: [
-      Expanded(
-        flex: 5,
-        child: WordsField(
+  Widget build(BuildContext context) {
+    final money = Strings.of(context)('legal.compliance.form.currency');
+
+    return FieldsBeside([
+      (
+        label,
+        5,
+        WordsField(
           label: label,
           value: '${amount['amount'] ?? ''}',
           number: true,
@@ -451,16 +452,17 @@ class _AmountField extends StatelessWidget {
           onChanged: (written) => onChanged({...amount, 'amount': written}),
         ),
       ),
-      Expanded(
-        flex: 3,
-        child: WordsField(
-          label: Strings.of(context)('legal.compliance.form.currency'),
+      (
+        money,
+        3,
+        WordsField(
+          label: money,
           value: '${amount['currency'] ?? ''}',
           onChanged: (written) => onChanged({...amount, 'currency': written.trim().toUpperCase()}),
         ),
       ),
-    ],
-  );
+    ]);
+  }
 }
 
 /// A day and an hour, in the time of the business or of the office in view, wherever this phone is.
@@ -639,7 +641,10 @@ String stepTerms(Strings strings, Json step, {String? who}) => [
   ?who,
   if (step['due_offset_days'] case final days?)
     strings.plural('legal.compliance.workflow.afterDays', countOf(days)),
-  if (step['needs_approval'] == true) strings('legal.compliance.workflow.needsApproval'),
+  if (step['needs_approval'] == true)
+    who == null && step['due_offset_days'] == null
+        ? strings('legal.compliance.workflow.needsApproval')
+        : amidLine(strings('legal.compliance.workflow.needsApproval')),
 ].join(strings.isArabic ? '، ' : ', ');
 
 /// One or several of a list, chosen from a sheet that can be searched where the list is long.

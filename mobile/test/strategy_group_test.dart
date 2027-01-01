@@ -142,10 +142,10 @@ void main() {
     final scope = mapOf(centerAnswer('group-overview')['scope']);
 
     expect(screen.asked.last.query['entities'], '7,9,11,12');
-    expect(screen.lines, contains('In this view'));
     for (final one in rowsOf(scope['companies'])) {
       expect(screen.says('${one['name']}'), isTrue);
     }
+    await screen.tap('One company is not in this view · How to read it');
     for (final said in [
       mapOf(rowsOf(scope['left_out']).single['said'])['text'],
       for (final one in rowsOf(scope['said'])) one['text'],
@@ -206,7 +206,7 @@ void main() {
     expect(screen.lines, isNot(contains('Late work')));
     await screen.tap('Not known about any of them');
     expect(screen.lines, contains('Late work'));
-    expect(screen.says('Rosalie Trading: No plan is in force.'), isTrue);
+    expect(screen.lines, contains('No plan is in force.'));
   });
 
   testWidgets('a company without a profile is not one that sells nowhere', (tester) async {
@@ -398,17 +398,64 @@ void main() {
     final rows = rowsOf(centerAnswer('group-performance')['data']);
 
     expect(screen.lines, containsAll(['How they did', 'Profit of each 100 in revenue']));
+    // The first of them is read, and how it moved is said once beside it.
+    expect(screen.says('33.56%'), isTrue);
     expect(screen.says('18.03%'), isTrue);
+    expect(screen.says('230,880.000'), isTrue);
     for (final row in rows.where((row) => row['state'] != 'told')) {
       expect(screen.says('${mapOf(row['said'])['text']}'), isTrue);
     }
+    // Who is not in it, and what holds for all of them, is one line that opens.
+    await screen.tap('One company is not in this view · How to read it');
     expect(screen.says('Each company\'s own. There is none of all together.'), isTrue);
     expect(screen.says('The 4 largest of 11 countries.'), isTrue);
     // A chart is said in words as well.
-    expect(screen.says('in September 2026, most likely between'), isTrue);
-    expect(screen.lines, contains('Holds'));
-    expect(screen.lines, contains('Formal consolidation'));
+    expect(screen.lines, contains('September 2026'));
+    expect(screen.says('Most likely between'), isTrue);
+
+    // One with two books is read book by book, and nothing is drawn or added over them.
+    // Two of the vessels stand empty, and say why once they are pressed.
+    expect(screen.times('Not known'), 2);
+    await screen.tap('Harbour Dubai', first: true);
+    expect(screen.says('230,880.000'), isFalse, reason: 'the other one is read now');
+    expect(screen.times('Harbour Riyadh'), greaterThan(1));
+
+    // Of one nobody knows anything about there is a reason, and no nought.
+    await screen.tap('Quiet Studio', first: true);
+    final why = mapOf(
+      mapOf(mapOf(mapOf(rows[2]['figures'])['net_profit'])['figure'])['metric'],
+    )['detail'];
+    // Once where it is read, and once in each part that has nothing of it, for all it is true of.
+    expect(screen.times('$why'), 3);
+    await screen.tap('Rosalie Trading', first: true);
+
+    expect(screen.says('Holds: '), isTrue);
+    // The newest stands open, one before it opens in its place.
+    await screen.tap(screen.lines.firstWhere((line) => line.startsWith('Formal consolidation, ')));
     expect(screen.says('Some figures were missing when it was made.'), isTrue);
+  });
+
+  testWidgets('what is not known yet still says what it was', (tester) async {
+    final answer = _answer('group-performance', (answer) {
+      for (final figure in mapOf(rowsOf(answer['data'])[0]['figures']).values) {
+        mapOf(mapOf(figure)['figure'])['metric'] = {
+          'state': 'unavailable',
+          'value': null,
+          'reason': 'not_covered',
+          'detail': 'These days go on after the books.',
+        };
+      }
+    });
+    final screen = await _open(
+      tester,
+      'strategy.portfolioCompare',
+      answers: {'$_group/performance': answer},
+    );
+
+    // The first of them is read: what it earned and what it had in hand a year before.
+    expect(screen.says('582,900.000'), isTrue);
+    expect(screen.says('198,120.000'), isTrue);
+    expect(screen.says('688,020.000'), isFalse);
   });
 
   testWidgets('other days ask again, and days that are not over are a sentence', (tester) async {
@@ -436,6 +483,7 @@ void main() {
                 ),
       },
     );
+    await screen.tap('12 months');
     await screen.tap('Last whole month');
 
     final days = wholeMonths(1, DateTime.now().toUtc());
@@ -648,8 +696,9 @@ void main() {
     expect(screen.says('19,800.000'), isTrue);
     expect(screen.says('25,550.000'), isTrue);
     expect(screen.lines, containsAll(['If it goes worse', 'As planned', 'If it goes better']));
-    expect(screen.says('Later money is counted at 9% a year'), isTrue);
     expect(screen.says('Rent: the plan has nothing for month 24'), isTrue);
+    await screen.tap('How it is worked out');
+    expect(screen.says('Later money is counted at 9% a year'), isTrue);
   });
 
   testWidgets('a step that sounds like money says that none moves, and a refusal stands there', (

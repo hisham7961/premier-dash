@@ -51,7 +51,7 @@ const waits = computed(() => [
         <UiButton v-if="mine.may_ask_for_one" variant="primary" :loading="asks.busy.value" @click="ask">{{ word('ask') }}</UiButton>
       </StateBlock>
       <div v-else-if="mine" class="mine">
-        <Gripping form="step" :wide="8" :rows="[200, 160]" stacked>
+        <Gripping form="step" :wide="8" :rows="[waits.length > 0 ? 200 : 116, 160]" stacked>
           <template #lead="{ grips }"><AssistantTalk :assistant="mine.assistant" :is-ready="mine.context !== null" :speaks-freely="mine.speaks_freely" :grips="grips" /></template>
           <template #beside="{ grips }"><WaitsForMe :waits="waits" :grips="grips" /></template>
           <Tile :title="word('limits')"><ul class="mine__limits"><li v-for="one in mine.limits" :key="one.en">{{ saidIn(one, locale) }}</li></ul></Tile>
@@ -65,5 +65,7 @@ const waits = computed(() => [
 <style scoped>
 .mine { display: flex; flex-direction: column; gap: var(--space-3); }
 .mine > * { min-width: 0; }
-.mine__limits { display: grid; gap: var(--space-2); margin: 0; padding: 0; list-style: none; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); overflow-wrap: anywhere; }
+.mine__limits { display: grid; flex: 1 1 auto; margin: 0; padding: 0; list-style: none; font-size: var(--type-2); line-height: var(--leading-body); font-weight: var(--weight-name); overflow-wrap: anywhere; }
+.mine__limits li { display: grid; align-content: center; min-block-size: 44px; }
+.mine__limits li + li { border-block-start: 1px solid var(--line); }
 </style>

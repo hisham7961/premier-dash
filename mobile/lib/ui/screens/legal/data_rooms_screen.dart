@@ -9,12 +9,11 @@ import '../../../models/json.dart';
 import '../../../models/legal_view.dart';
 import '../../../models/papers.dart';
 import '../../../state/app_state.dart';
-import '../../../theme/app_theme.dart';
-import '../../widgets/primitives.dart';
+import '../../kit/kit.dart' hide daysOf;
+import '../../widgets/primitives.dart' show ProseText;
 import '../../widgets/states.dart';
 import 'act_sheet.dart';
 import 'adviser_pieces.dart';
-import 'compliance_pieces.dart';
 import 'data_room_acts.dart';
 import 'data_room_screen.dart';
 import 'each_company.dart';
@@ -75,7 +74,7 @@ class _DataRoomsScreenState extends State<DataRoomsScreen> {
       entity: true,
       several: true,
       follows: const {ViewPart.form},
-      floatingAction: MainButton(
+      mainAct: MainButton(
         strings('legal.room.make.title'),
         () => _desk == null || _rooms?.currentState?.value == null ? null : () => _make(context),
       ),
@@ -107,10 +106,10 @@ class _DataRoomsScreenState extends State<DataRoomsScreen> {
                             (label: strings(words), count: (counts) => counts[count], tone: tone),
                         ],
                       ),
-                      _list(context, desk, first, page),
+                      _list(context, desk, first, page, const {}),
                     ],
                   )
-                : _list(context, desk, first, page),
+                : _ofOne(context, desk, first, page),
           ),
           // Clear of the button that floats over the last row.
           const SizedBox(height: 50),
@@ -119,50 +118,110 @@ class _DataRoomsScreenState extends State<DataRoomsScreen> {
     );
   }
 
-  Widget _list(BuildContext context, Desk desk, Json first, Future<Json> Function(int page) page) {
+  /// The rooms of one company: what is open now by what closes first, what waits for somebody, and the rest.
+  Widget _ofOne(BuildContext context, Desk desk, Json first, Future<Json> Function(int page) page) {
+    final strings = Strings.of(context);
+    final meta = mapOf(first['meta']);
+    final rooms = rowsOf(first['data']);
+    final open = [
+      for (final room in rooms)
+        if (room['state'] == 'open') room,
+    ]..sort((a, b) => '${a['until']}'.compareTo('${b['until']}'));
+    final waiting = [
+      for (final room in rooms)
+        if (room['waits_for_approval'] == true && room['state'] != 'open') room,
+    ];
+    final told = {
+      for (final room in [...open, ...waiting]) idOf(room['id']),
+    };
+    if (rooms.isEmpty) return _list(context, desk, first, page, const {});
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: Space.two,
+      children: [
+        HeldTogether(
+          above: (grip) => _OpenNow(
+            open,
+            today: '${meta['today'] ?? ''}',
+            grip: grip,
+            row: (room) => _room(context, desk, room, isStateTold: true),
+          ),
+          below: waiting.isEmpty
+              ? null
+              : (grip) => HeldPart(
+                  grip: grip,
+                  // Who may agree alone can open it now. For anybody else it waits for another person.
+                  rank: meta['agrees_alone'] == true ? Rank.signal : Rank.usual,
+                  title: strings('legal.adviser.waitsForApproval'),
+                  children: [
+                    for (final room in waiting) _room(context, desk, room, isStateTold: true),
+                  ],
+                ),
+        ),
+        if (told.length < rooms.length || ((meta['last_page'] as num?) ?? 1) > 1)
+          _list(context, desk, first, page, told),
+      ],
+    );
+  }
+
+  /// The rooms but for those that are [told] already.
+  Widget _list(
+    BuildContext context,
+    Desk desk,
+    Json first,
+    Future<Json> Function(int page) page,
+    Set<int> told,
+  ) {
     final strings = Strings.of(context);
     String t(String key) => strings('legal.room.$key');
 
     if (rowsOf(first['data']).isEmpty) {
-      return Padding(
-        padding: const EdgeInsets.symmetric(vertical: 28),
-        child: StateBlock(
-          state: LoadState.empty,
-          body: t(widget.document == null ? 'none' : 'noneWithPaper'),
+      return Tile(
+        rank: desk.every ? Rank.usual : Rank.lead,
+        child: Builder(
+          builder: (context) => Text(
+            t(widget.document == null ? 'none' : 'noneWithPaper'),
+            style: context.type.headlineMedium?.copyWith(fontSize: TypeStep.four, height: 1.4),
+          ),
         ),
       );
     }
 
-    return Card(
-      clipBehavior: Clip.antiAlias,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
-            child: ProseText(
-              t(widget.document == null ? 'subtitle' : 'withPaper'),
-              style: Theme.of(context).textTheme.bodySmall,
-            ),
-          ),
-          PagedRows(first: first, page: page, row: (row) => _room(context, desk, row)),
-        ],
-      ),
+    return RowPanel(
+      title: told.isEmpty ? strings('legal.modules.dataRoom') : t('others'),
+      about: widget.document != null
+          ? t('withPaper')
+          : desk.every
+          ? t('subtitle')
+          : null,
+      children: [
+        PagedRows(
+          first: first,
+          page: page,
+          row: (row) =>
+              told.contains(idOf(row['id'])) ? const SizedBox.shrink() : _room(context, desk, row),
+        ),
+      ],
     );
   }
 
-  Widget _room(BuildContext context, Desk desk, Json row) {
+  Widget _room(BuildContext context, Desk desk, Json row, {bool isStateTold = false}) {
     final strings = Strings.of(context);
     final papers = (row['papers'] as num?)?.toInt() ?? 0;
     final links = (row['links_standing'] as num?)?.toInt() ?? 0;
+    final waits = row['waits_for_approval'] == true && row['released_at'] == null;
 
-    return RowTile(
-      title: isolated('${row['name'] ?? ''}'),
-      company: desk.whose(strings, row),
-      quiet: const {'over', 'ended'}.contains(row['state']),
-      chips: [roomState(strings, row, waits: row['waits_for_approval'] == true)],
-      lines: [
-        isolated('${row['recipient'] ?? ''}'),
+    return EntryRow(
+      name: '${row['name'] ?? ''}',
+      state: isStateTold
+          ? null
+          : waits
+          ? NewsMark(strings('legal.adviser.waitsForApproval'), news: News.watch)
+          : NewsMark(nameOf(strings, row['state_label']) ?? '', isQuiet: true),
+      about: [
+        ?desk.whose(strings, row),
+        '${row['recipient'] ?? ''}',
         daysOf(context, row),
         together(strings, [
           papers == 0
@@ -173,8 +232,84 @@ class _DataRoomsScreenState extends State<DataRoomsScreen> {
                 ? strings('legal.room.noLinkOpens')
                 : strings.plural('legal.room.linkCount', links),
         ]),
-      ],
+      ].join('\n'),
+      goesOn: true,
       onTap: () => _open(context, desk, row),
     );
   }
+}
+
+/// Which rooms somebody outside can come into today, the one that closes first by the days it has left.
+class _OpenNow extends StatelessWidget {
+  const _OpenNow(this.open, {required this.today, required this.row, this.grip});
+
+  /// By the day they close, the first of them first.
+  final List<Json> open;
+
+  /// The day it is where the rooms are.
+  final String today;
+  final Widget Function(Json room) row;
+  final Cuts? grip;
+
+  @override
+  Widget build(BuildContext context) => Tile(
+    rank: Rank.lead,
+    grip: grip,
+    child: Builder(
+      builder: (context) {
+        final strings = Strings.of(context);
+        final formats = formatsOf(context);
+        final next = open.firstOrNull;
+        final now = DateTime.tryParse(today);
+        final from = DateTime.tryParse('${next?['from']}');
+        final until = DateTime.tryParse('${next?['until']}');
+        final left = now == null || until == null ? null : until.difference(now).inDays;
+
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: Space.four,
+          children: [
+            Headline(
+              strings('legal.room.openNow'),
+              beside: Text(formats.count(open.length), style: FigureSize.head.style(context)),
+            ),
+            if (next == null)
+              Text(
+                strings('legal.room.noneOpen'),
+                style: context.type.headlineMedium?.copyWith(fontSize: TypeStep.four, height: 1.4),
+              )
+            else ...[
+              if (left != null && left >= 0)
+                Text(
+                  left == 0
+                      ? strings('legal.room.closesInZero')
+                      : strings.plural('legal.room.closesIn', left),
+                  style: context.type.headlineLarge,
+                ),
+              if (from != null && until != null && until.isAfter(from))
+                InHue(
+                  (hues) => hues.sky,
+                  child: LifeLine(
+                    from: from,
+                    to: until,
+                    on: now,
+                    starts: formats.date('${next['from']}'),
+                    ends: formats.date('${next['until']}'),
+                  ),
+                ),
+              // One that is held here stands with its days, the others under it.
+              for (final room in open) row(room),
+            ],
+            AboveGrip(
+              grip,
+              child: ProseText(
+                strings('legal.room.subtitle'),
+                style: context.type.bodySmall?.copyWith(color: context.shades.text3),
+              ),
+            ),
+          ],
+        );
+      },
+    ),
+  );
 }

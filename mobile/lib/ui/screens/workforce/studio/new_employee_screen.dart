@@ -8,31 +8,31 @@ import 'dart:convert';
 
 import 'package:material_ui/material_ui.dart';
 
-import '../../../kit/kit.dart' hide Choice, FormStep;
-import '../quality/advised.dart';
 import '../../../../data/workforce/studio_repository.dart';
 import '../../../../l10n/strings.dart';
 import '../../../../models/json.dart';
 import '../../../../models/papers.dart';
 import '../../../../state/app_state.dart';
+import '../../../kit/kit.dart' hide Choice, FormStep;
 import '../../../widgets/primitives.dart';
 import '../../../widgets/states.dart';
 import '../../legal/act_sheet.dart';
 import '../../legal/compliance_pieces.dart' show PageAct;
 import '../../strategy/parts/words.dart' show countOf;
 import '../academy/academy_words.dart' show Point, Quiet;
+import '../memory/memory_words.dart' show anywhere;
 import '../parts/amounts.dart' show levelTold;
-import '../parts/questions.dart' show AskHead;
-import '../skills/skill_drawings.dart' show BookShelf, BookStands;
-import 'studio_drawings.dart' show LevelSteps;
 import '../parts/foot.dart';
+import '../parts/questions.dart' show AskHead;
 import '../parts/who.dart';
+import '../quality/advised.dart';
+import '../skills/skill_drawings.dart' show BookShelf, BookStands;
 import '../workforce_page.dart';
 import 'begin_with.dart';
 import 'step_asks.dart';
+import 'studio_drawings.dart' show LevelSteps;
 import 'studio_parts.dart';
 import 'version_screen.dart';
-import '../memory/memory_words.dart' show anywhere;
 
 /// What `?from=role:cfo` begins with, by the name the server has for it.
 const _sentAs = {

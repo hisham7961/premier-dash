@@ -101,6 +101,9 @@ function isSaid(words, there) {
 
 const cut = (text, length = 90) => (text.length > length ? `${text.slice(0, length)}…` : text);
 
+/** A line, with the thing it speaks of: for whoever looks the same thing up in another language, and in no file. */
+const about = (thing, line) => Object.defineProperty(line, 'of', { value: thing });
+
 /**
  * @param {object} before what a page said, as `telling.mjs` took it down
  * @param {object|null} after the same page after, or null where it was not opened
@@ -120,8 +123,8 @@ export function compared(before, after, { renamed = [], around: round = [], form
     const framed = new Set(frame ? [] : poolOf(before, { frame: true }).map(what));
     const isNews = (one) => one.part !== 'frame' || !framed.has(what(one));
     const there = indexOf([...ownAfter.filter(isNews), ...around.filter((one) => one.part !== 'frame' || !framed.has(what(one))).map(({ round, ...one }) => one)], after);
-    const gone = (one, what) => found.gone.push({ kind: one.kind, what, in: one.in || undefined, ...(one.at ? { by: one.at } : {}), now: elsewhere(one) ?? undefined });
-    const changed = (one, what) => found.changed.push({ kind: one.kind, what, in: one.in || undefined, ...(one.at ? { by: one.at } : {}) });
+    const gone = (one, what) => found.gone.push(about(one, { kind: one.kind, what, in: one.in || undefined, ...(one.at ? { by: one.at } : {}), now: elsewhere(one) ?? undefined }));
+    const changed = (one, what) => found.changed.push(about(one, { kind: one.kind, what, in: one.in || undefined, ...(one.at ? { by: one.at } : {}) }));
     /** What was seen at once and lies behind a press now. */
     const lies = (one, now) => { if (one.at === null && now?.at) found.hidden.push({ kind: one.kind, what: cut(one.v ? `${one.v} ${one.n}` : one.n), behind: now.at }); };
     const count = (list, key) => { const counts = new Map(); for (const one of list) { const at = key(one); counts.set(at, { one: counts.get(at)?.one ?? one, times: (counts.get(at)?.times ?? 0) + 1 }); } return counts; };
@@ -162,14 +165,15 @@ export function compared(before, after, { renamed = [], around: round = [], form
         });
         let has = 0;
         while (has < times && (fitting.length > 200 || take(one))) has++;
-        if (has < times) found.less.push({ kind: 'figure', what: said, before: times, after: has });
+        if (has < times) found.less.push(about(one, { kind: 'figure', what: said, before: times, after: has }));
     }
 
     /* Words and what waits behind a mark: said anywhere on the page. */
     for (const { one } of count(mine.filter(({ kind }) => kind === 'word' || kind === 'note'), ({ n }) => flat(n)).values()) {
         const words = name(one.n);
         if (!/\p{L}{2}/u.test(words)) continue;
-        const now = isSaid(words, there);
+        // What was given another name on one page may well stand on another as it was.
+        const now = isSaid(words, there) ?? (words === flat(one.n) ? null : isSaid(flat(one.n), there));
         if (now) lies(one, now); else gone(one, cut(one.n, 160));
     }
 
@@ -204,7 +208,7 @@ export function compared(before, after, { renamed = [], around: round = [], form
         lies(one, same.find(({ at }) => at === null) ?? same[0]);
         if (!one.off && same.every(({ off, kind }) => off && PRESSED.has(kind))) changed(one, `"${cut(one.n)}" cannot be pressed now`);
         const all = alike.get(flat(one.n)).times;
-        if (same.length < all && (times === all || !exactly.has(exact(one.n)))) found.less.push({ kind: 'act', what: `"${cut(one.n)}"`, before: all, after: same.length });
+        if (same.length < all && (times === all || !exactly.has(exact(one.n)))) found.less.push(about(one, { kind: 'act', what: `"${cut(one.n)}"`, before: all, after: same.length }));
     }
 
     /* Fields: by name, and what can be chosen in them. */
@@ -218,7 +222,7 @@ export function compared(before, after, { renamed = [], around: round = [], form
         if (same.length > 0) lies(one, same.find(({ at }) => at === null) ?? same[0]);
         if (missing.length > 0) changed(one, `"${cut(one.n)}" does not offer ${missing.slice(0, 6).map((choice) => `"${cut(choice, 40)}"`).join(', ')}${missing.length > 6 ? ` and ${missing.length - 6} more` : ''} any more`);
         if (one.asked && same.length > 0 && same.every(({ asked }) => !asked)) changed(one, `"${cut(one.n)}" had to be filled in, and has not to now`);
-        if (same.length > 0 && same.length < times) found.less.push({ kind: 'field', what: `"${cut(one.n)}"`, before: times, after: same.length });
+        if (same.length > 0 && same.length < times) found.less.push(about(one, { kind: 'field', what: `"${cut(one.n)}"`, before: times, after: same.length }));
     }
 
     /* Tables: by their columns. One may have become a list, whose rows say the same. */
@@ -265,10 +269,17 @@ export function formsOf(records) {
     for (const { presses = [], rounds } of records) for (const { form, told, path } of presses) {
         if (!form || told || forms.has(form)) continue;
         const within = presses.filter((other) => path.every((way, at) => other.path[at] === way));
-        forms.set(form, { things: within.flatMap(({ things }) => things.map(({ round, ...one }) => ({ ...one, ...(round === undefined ? {} : { also: [...(one.also ?? []), rounds[round]] }) }))), asks: within.flatMap(({ asks }) => asks) });
+        const opens = within.filter((other) => other.told === 'elsewhere' && other.form).map((other) => other.form);
+        forms.set(form, { things: within.flatMap(({ things }) => things.map(({ round, ...one }) => ({ ...one, ...(round === undefined ? {} : { also: [...(one.also ?? []), rounds[round]] }) }))), asks: within.flatMap(({ asks }) => asks), opens });
     }
+    // What a form opens in its turn, and what was gone through on a third page, is reached through it as well.
+    const reached = (form, seen = new Set()) => { for (const next of forms.get(form)?.opens ?? []) if (next !== form && !seen.has(next)) reached(next, seen.add(next)); return [...seen].filter((one) => forms.has(one)); };
 
-    return forms;
+    return new Map([...forms].map(([form, own]) => {
+        const all = [own, ...reached(form).map((one) => forms.get(one))];
+
+        return [form, { things: all.flatMap(({ things }) => things), asks: all.flatMap(({ asks }) => asks) }];
+    }));
 }
 
 const companiesIn = (to) => [...to.matchAll(/companies\[\]=(\d+)/g)].map(([, id]) => id).join();
@@ -316,7 +327,9 @@ export function askedOf(before, after, forms = new Map(), around = []) {
         const shared = (record.presses ?? []).filter(({ form, path }) => form && path).map(({ path }) => path);
         const first = new Set((record.asks ?? []).map(({ to }) => bare(to)));
         const isShared = (path) => path !== null && shared.some((way) => way.every((one, at) => path[at] === one));
-        return [...(record.presses ?? []).flatMap(({ asks, path }) => (isShared(path) ? asks.filter((one) => !isRead(one) || !first.has(bare(one.to))) : asks)), ...(record === after ? [...sharedOf(record, forms).flatMap(({ asks }) => asks), ...around] : [])];
+        // What a page asks that a press leads to is that page's, and is looked for there. The press itself is looked for as the link it is.
+        const leads = (form) => record === before && String(form ?? '').startsWith('page ');
+        return [...(record.presses ?? []).flatMap(({ asks, path, form }) => (leads(form) ? asks.filter((one) => !isRead(one)) : isShared(path) ? asks.filter((one) => !isRead(one) || !first.has(bare(one.to))) : asks)), ...(record === after ? [...sharedOf(record, forms).flatMap(({ asks }) => asks), ...around] : [])];
     };
     const [readBefore, readAfter] = [later(before).filter(isRead), later(after).filter(isRead)].map((all) => new Set(all.map((one) => `${one.method} ${one.to}`)));
     for (const [key, count] of was) {
@@ -326,12 +339,18 @@ export function askedOf(before, after, forms = new Map(), around = []) {
         } else if (is.get(key) !== count) found.push({ kind: is.get(key) > count ? 'more' : 'less', what: key, before: count, after: is.get(key) });
     }
     for (const [key, count] of is) if (!was.has(key) && ![...was.keys()].some((one) => bare(one) === bare(key) && !is.has(one))) found.push({ kind: 'added', what: key, after: count, ...(readBefore.has(key) ? { was: 'by a press' } : {}) });
-    for (const key of readBefore) if (!readAfter.has(key) && !is.has(key)) found.push({ kind: 'gone', what: `${key}, by a press` });
+    // Of rows that are drawn alike one is pressed for all, and which of them that is was the walk's own matter: the same request, for another record.
+    const rowOf = (key) => key.replace(/\/\d+(?=[/? ]|$)/g, '/#');
+    const others = (all, had) => new Set([...all].filter((key) => !had(key) && rowOf(key) !== key).map(rowOf));
+    const otherRead = others(readAfter, (key) => readBefore.has(key) || was.has(key));
+    for (const key of readBefore) if (!readAfter.has(key) && !is.has(key)) found.push(otherRead.has(rowOf(key)) ? { kind: 'later', what: `${key} is asked by a press now for another record` } : { kind: 'gone', what: `${key}, by a press` });
     // What would have been written: the address and all that is sent.
     const sent = (record) => new Map(later(record).filter((one) => !isRead(one)).map((one) => [`${one.method} ${one.to} ${one.sent ?? ''}`, one]));
     const [wrote, writes] = [sent(before), sent(after)];
+    const otherSent = others(writes.keys(), (key) => wrote.has(key));
     for (const [key, one] of wrote) {
         if (writes.has(key)) continue;
+        if (otherSent.has(rowOf(key))) { found.push({ kind: 'later', what: `${one.method} ${one.to} is sent for another record` }); continue; }
         const same = [...writes.values()].find((other) => other.method === one.method && other.to === one.to && ![...wrote.keys()].includes(`${other.method} ${other.to} ${other.sent ?? ''}`));
         found.push({ kind: same ? 'changed' : 'gone', what: `${one.method} ${one.to}${same ? ` sends ${cut(same.sent ?? 'nothing', 160)} and sent ${cut(one.sent ?? 'nothing', 160)}` : one.sent ? ` with ${cut(one.sent, 160)}` : ''}` });
     }
@@ -359,7 +378,7 @@ export function explained(found, page, reasons = []) {
     for (const [kind, all] of Object.entries(found)) {
         open[kind] = all.filter((one) => {
             const reason = here.find((each) => patternOf(each.what).test(one.what) && (!each.after || (one.by ?? []).some((way) => patternOf(each.after).test(way))));
-            if (reason) told.push({ ...one, found: kind, why: reason.why });
+            if (reason) told.push(about(one.of, { ...one, found: kind, why: reason.why }));
             return !reason;
         });
     }
@@ -369,3 +388,97 @@ export function explained(found, page, reasons = []) {
 
 /** How many of what was found speak against a page being whole. What lies behind a press or is new does not. */
 export const lost = ({ gone, changed, less, asks }) => gone.length + changed.length + less.length + asks.filter(({ kind }) => kind !== 'added' && kind !== 'later').length;
+
+/** A thing by what it is and where it stands, whichever copy of it is asked. */
+const markOf = ({ kind, v, to, n, at }) => JSON.stringify([kind, v ?? to ?? '', n, at ?? null]);
+
+/** Whether two things of one language are the same one to whoever reads. */
+const isSame = (one, other) => one.kind === other.kind && (one.kind === 'link' ? place(one.to) === place(other.to) : flat(one.n) === flat(other.n) && (one.kind !== 'figure' || one.v === other.v));
+
+/**
+ * Two records of one page in two languages, held beside each other in their order: which thing of the one stands for which of the other.
+ * A figure is known by itself, a link by where it leads, and words by the dictionary: `words` holds the texts of the first language, each
+ * with what the second says for it, and `others` every text of the second. What no dictionary has, a name or a sentence with a name in it, is
+ * the same where what stands right before it and right after it is. Null where the two are too long to be held beside each other.
+ *
+ * @returns {{ get: (thing: object) => object|undefined }|null}
+ */
+export function twinsOf(record, other, { words = new Map(), others = new Set() } = {}) {
+    const [mine, theirs] = [poolOf(record), poolOf(other)], wide = theirs.length + 1;
+    if (mine.length * wide > 30_000_000) return null;
+    const fit = (one, two) => {
+        if (one.kind !== two.kind || (one.at?.length ?? 0) !== (two.at?.length ?? 0) || one.role !== two.role || one.type !== two.type) return 0;
+        if (one.kind === 'figure') return one.v === two.v ? 3 : 0;
+        if (one.kind === 'link') return place(one.to) === place(two.to) ? 3 : 0;
+        const [said, meant] = [flat(one.n), flat(two.n)];
+        if (said === meant) return 3;
+        const known = words.get(said);
+
+        return known?.has(meant) ? 4 : others.has(meant) || known ? 0 : 1;
+    };
+    // The best of every rest of the two, from their ends.
+    const best = new Uint16Array((mine.length + 1) * wide), fits = new Uint8Array(mine.length * wide);
+    for (let a = mine.length - 1; a >= 0; a -= 1) for (let b = theirs.length - 1; b >= 0; b -= 1) {
+        const here = fit(mine[a], theirs[b]);
+        fits[a * wide + b] = here;
+        best[a * wide + b] = Math.max(best[(a + 1) * wide + b], best[a * wide + b + 1], here > 0 ? here + best[(a + 1) * wide + b + 1] : 0);
+    }
+    const twins = new Map();
+    /** What lies beside each other without a gap, of which only what lies between two that are sure is sure itself. */
+    let run = [];
+    const close = () => {
+        const sure = run.map(({ here }) => here > 1);
+        run.forEach(({ a, b, here }, at) => { if ((here > 1 || (sure.indexOf(true) < at && sure.lastIndexOf(true) > at)) && !twins.has(markOf(mine[a]))) twins.set(markOf(mine[a]), theirs[b]); });
+        run = [];
+    };
+    for (let a = 0, b = 0; a < mine.length && b < theirs.length;) {
+        const here = fits[a * wide + b], now = best[a * wide + b];
+        if (here > 0 && now === here + best[(a + 1) * wide + b + 1]) { run.push({ a, b, here }); a += 1; b += 1; continue; }
+        close();
+        if (now === best[(a + 1) * wide + b]) a += 1; else b += 1;
+    }
+    close();
+
+    return { get: (thing) => twins.get(markOf(thing)) };
+}
+
+/**
+ * What is missing in one language and not in the other is not missing. A page is made of the same parts in both, so each open line is
+ * looked up where the page was gone through in the other language: there the same thing went with the reason somebody wrote, or stands open
+ * and is counted once, or is said as before, and then the part that says it is found here under the words it has now.
+ *
+ * @param {object} open what no reason explains in this language
+ * @param {{ open: object, told: object[] }} other the same page in the other language
+ * @param {{ was: object, is: object, otherWas: object, otherIs: object }} records this page and the other, before and now
+ * @returns {{ open: object, told: object[] }}
+ */
+export function asInTheOther(open, other, { was, is, otherWas, otherIs }, { words, others, back }) {
+    const before = twinsOf(was, otherWas, { words, others }), now = twinsOf(otherIs, is, { words: back, others: new Set(words.keys()) });
+    const told = [], rest = {};
+    const there = [...Object.values(other.open).flat().map((line) => ({ line, why: null })), ...other.told.map((line) => ({ line, why: line.why }))];
+    const said = poolOf(otherIs);
+    const isSaidAs = (thing, one) => thing.kind === one.kind && (thing.kind === 'figure' ? thing.v === one.v || (/^(?:\*|\d{4})-/.test(one.v) && thing.v.includes('*') !== one.v.includes('*') && thing.v.slice(-6) === one.v.slice(-6))
+        : thing.kind === 'link' ? place(thing.to) === place(one.to) : ` ${flat(thing.n)} `.includes(` ${flat(one.n)} `));
+    const whyOf = (line) => {
+        if (!line.of) {
+            const same = there.find((each) => !each.line.of && each.line.kind === line.kind && each.line.what === line.what);
+            return same ? same.why ?? 'It stands open in the other language, and is counted there.' : null;
+        }
+        const twin = before?.get(line.of);
+        if (!twin) return null;
+        const same = there.find((each) => each.line.of && isSame(each.line.of, twin));
+        if (same) return same.why ?? 'It stands open in the other language, and is counted there.';
+        if (flat(twin.n) === '' && twin.kind !== 'figure') return null;
+        // What says it and nothing else comes before a sentence that has it in it.
+        const part = said.filter((thing) => isSaidAs(thing, twin)).sort((one, two) => one.n.length - two.n.length).map((thing) => now?.get(thing)).find(Boolean);
+
+        return part ? `The other language says it as before, and the same part stands here: "${cut(part.n)}".` : null;
+    };
+    for (const [kind, all] of Object.entries(open)) rest[kind] = !['gone', 'changed', 'less', 'asks'].includes(kind) ? all : all.filter((line) => {
+        const why = kind === 'asks' && ['added', 'later'].includes(line.kind) ? null : whyOf(line);
+        if (why) told.push(about(line.of, { ...line, found: kind, why }));
+        return !why;
+    });
+
+    return { open: rest, told };
+}

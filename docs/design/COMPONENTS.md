@@ -20,6 +20,7 @@
 | `LeadArea nothing`, `list.isFirst` | a lead whose answer is a word with nothing drawn or beside it; and of `useLegalList`, `useStrategyList` and `useWorkforceList`, that nothing was ever written: `LegalRegister` and `CenterRegister` then have no head, no filter and no report, and the page leaves its own lead of nought out | slot `begin` |
 | `ui/Untold` | what the figures of one part do not say: the reason once and under it the names it holds for. A drawing leaves out what has no figure and it is named here; a block of colour whose figure is withheld is a plain piece; that nothing waits is never said where the figure it hangs on is withheld | `groups` from `untoldOf(items, { t, locale, least })` in `lib/untold.js` |
 | `legal/FoldedPart` | the same matter once more in words, behind its name | |
+| `marks/DotLine` | so many things on one line of a list, a dot for each and all rows on one measure; what a row has more than the one it follows is lit. `count added most lit`; its figure stands beside it | |
 | `marks/Stretch` | one bar in a box its parent gives it: `full` holds, `open` is an estimate or waits, `inked` the same in the ink of the block it stands on, `unknown`, `empty`, and `rest` is what a full one is measured against. For a page's own drawing that needs hatching; a whole chart is one of `CHARTS.md` | `look hue round` |
 | `marks/WayAround` | a way that leaves a road, runs beside it and comes back, as broad as what went along it (`from`, `broad` of a box 96 wide); it turns with the reading, and the words stand beside it | |
 | `marks/Facing` | two amounts that ought to be one, from the middle outward on one scale: what the shorter one lacks is hatched, a side nobody told is an outline. `one other hue gap`; `--facing` is its height. The amounts stand beside it | |
@@ -31,6 +32,8 @@
 | `marks/AgreedWay` | the way a process runs as it was agreed: its steps, what is work and what is waiting between them, and the agreed times as brackets over the stretch they hold for; runs down the page where it is narrow. See its own comment for the props | |
 | `marks/Gates` | gates open as far as was allowed, on one measure for a currency; `asked` is hatched, null leaves the least slit. `gates` `[{ key, name, says, open, asked }]`, `label`, `v-model` | |
 | `marks/Fan` | what one thing reaches: a thread to each of its ends, each by its name. `ends` `[{ key, name, isCode }]`, `hue`, `look="waits"` where nothing passes yet (broken threads, open sockets). What they come from stands before it on the page: the connectors of one's own, a version and a writing | |
+| `marks/KnownRing` | how far something is known: a petal for each question, set by the part it asks after, full once it is settled, with a bead where something found waits for a word; the count stands in the middle, and a petal opens its question. `petals` `[{ key, part, partName, name, stands, state, waits, isNow }]`, `done of label`, `@open` | |
+| `marks/OpenThreads` | what could still be said, beside the place it is said in: `n` broken threads out of one point that end open at the other edge. It names nothing: the page does, next to it. `n`, `hue` |
 | `marks/DayThreads` | A few days of one matter as beads at their places, each with a thread to the column of words that tells it. `days` `[{ day, at, middle, isSeen }]` in percent; the columns stand on the page |
 | `marks/Strokes` | the lines of one paper, a stroke each, by what became of them, with the names and figures of the parts under them. `parts` `[{ key, name, n, figure, hue, look }]` (`full`, `open`, `empty`; `figure` null for what is left over and not counted), `beside` for counts that are no lines of it, `each-says` for a paper with several lines to a stroke; it takes the height its piece leaves | |
 | `marks/Passing` | what passes through one gate: a thread for each thing, whole, late, with gaps, cut or never come. `kinds` `[{ key, hue, count, look }]`; its words stand beside it on the page | |
@@ -39,7 +42,7 @@
 | `enterprise/opening/*` | the first window of a view of the connected companies, set out from the blocks the server gives: `lib/enterprise/composition.js` says which, `matters.js` what a single view needs besides | `opening` of `composed(blocks, view)` |
 | `ListAndReading`, `enterprise/SplitView` | a list, and the chosen one in full beside it; under 1080 the chosen one leads, what waits stands under it and the names follow. `told` names the rows a lead above has told already: the list opens on the first of the others | |
 | `Workbench`, `FormAndEffect` | what is built, and what it comes to | |
-| `Register`, `RecordHead`, `Sheet`, `SheetPart` | many rows (`opening="line"`: name and count in one line, where another piece of the page leads); the head of one record, with `#course` for one drawing under its figure and `#beside` for sentences beside it (in the legal centre by `legal/RecordLead`); a paper and its parts | |
+| `Register`, `RecordHead`, `Sheet`, `SheetPart` | many rows (`opening="line"`: name and count in one line, where another piece of the page leads; `opening="beside"`: the count at the start, a drawing next to it and the exception next to both, for a drawing that needs no more than its own height); the head of one record, with `#course` for one drawing under its figure and `#beside` for sentences beside it (in the legal centre by `legal/RecordLead`); a paper and its parts | |
 
 A tile `hue` makes the whole piece a block of that matter; `tint` only gives its sign the hue. What stands on a block writes with `--on` and never with a hue of its own.
 
@@ -158,7 +161,8 @@ So **twelve files decide how nine pages in ten look**: `SideNav`, `TopBar`, `Cen
 |---|---|
 | `workforce/WorkforceRegion` | A panel with its states; what stands in it has no ground of its own |
 | `workforce/shared/LineRows`, `OneLine` | Rows of people, work, requests and times, with the face down the edge |
-| `workforce/shared/LeadTile` | How a record opens: face, state as the largest word, acts; on the signal where it waits for its reader |
+| `workforce/shared/LeadTile` | How a record opens: face, state as the largest word, acts; on the signal where it waits for its reader. No page carries it |
+| `workforce/shared/ResultCard`, `ReviewNote` | A result in one piece with what a review said of it, the verdict by its sign and word. No page carries them |
 | `workforce/shared/FleetNow` | The faces of everybody at work, by state |
 | `workforce/shared/HowGood` | Quality on a gauge against its goal, or as dots |
 | `workforce/shared/WayTo` | An act that is a way to another page |

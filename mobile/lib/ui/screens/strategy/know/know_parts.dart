@@ -11,7 +11,7 @@ import '../../../../models/compliance.dart' show Signal;
 import '../../../../models/json.dart';
 import '../../../../models/papers.dart';
 import '../../../../state/app_state.dart';
-import '../../../../theme/app_theme.dart';
+import '../../../kit/kit.dart';
 import '../../../widgets/primitives.dart';
 import '../../../widgets/states.dart';
 import '../../legal/act_sheet.dart';
@@ -20,6 +20,7 @@ import '../../legal/paper_pieces.dart' show QuoteText;
 import '../parts/said.dart';
 import '../strategy_links.dart';
 import '../strategy_page.dart';
+import '../parts/words.dart' show PartsBelow;
 import 'know_words.dart';
 
 /// Whose profile a page reads, in which words, and the way to other pages.
@@ -59,12 +60,14 @@ class KnowPage extends StatelessWidget {
     required this.filters,
     required this.parts,
     this.title,
+    this.hasSides = true,
   });
 
   final String page;
   final AuthController auth;
   final FiltersController filters;
   final String? title;
+  final bool hasSides;
   final List<Widget> Function(BuildContext context, KnowDesk desk) parts;
 
   @override
@@ -73,6 +76,7 @@ class KnowPage extends StatelessWidget {
     auth: auth,
     filters: filters,
     title: title,
+    hasSides: hasSides,
     regions: (context, subject) {
       final repository = KnowRepository(subject.desk);
 
@@ -81,6 +85,8 @@ class KnowPage extends StatelessWidget {
           load: repository.choices,
           rows: 6,
           panel: true,
+          // Every page of what we know opens on its black piece.
+          shape: const LeadShape(),
           builder: (context, lists) => Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             spacing: Space.two,
@@ -107,62 +113,6 @@ Signal signalOfRow(Object? state) => switch (state) {
   'confirmed' => Signal.positive,
   _ => Signal.none,
 };
-
-/// What a record is, how it stands, why it was found, and what can be done with it.
-class RecordHead extends StatelessWidget {
-  const RecordHead({
-    super.key,
-    required this.name,
-    this.about,
-    required this.chips,
-    this.why,
-    this.children = const [],
-  });
-
-  final String name;
-  final String? about;
-  final List<Widget> chips;
-  final Object? why;
-  final List<Widget> children;
-
-  @override
-  Widget build(BuildContext context) => SectionCard(
-    title: isolated(name),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 12,
-      children: [
-        if (about case final words? when words.isNotEmpty)
-          ProseText(words, style: Theme.of(context).textTheme.bodyMedium),
-        Wrap(spacing: 8, runSpacing: 6, children: chips),
-        SaidLines(why, title: Strings.of(context)('strategy.know.record.why')),
-        ...children,
-      ],
-    ),
-  );
-}
-
-/// Labels with what they say. One that says nothing is left out.
-class FactsCard extends StatelessWidget {
-  const FactsCard({super.key, required this.title, required this.facts, this.note});
-
-  final String title;
-  final String? note;
-  final List<(String, String?)> facts;
-
-  @override
-  Widget build(BuildContext context) => SectionCard(
-    title: title,
-    subtitle: note,
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        for (final (label, value) in facts)
-          if (value != null && value.isNotEmpty) FactRow(label, value: value),
-      ],
-    ),
-  );
-}
 
 /// What became of a row of a register: each change with who made it, when and why.
 class ChangeHistory extends StatelessWidget {
@@ -210,15 +160,16 @@ class ChangeHistory extends StatelessWidget {
     String t(String key, [Map<String, Object?>? args]) =>
         strings('strategy.know.history.$key', args);
 
-    return RowsCard(
-      title: t('title'),
-      empty: t('none'),
-      most: 5,
-      rows: [
-        for (final one in rowsOf(changes))
-          RowTile(
-            title: words.nameOf('changes', one['what']) ?? '',
-            lines: [
+    final all = rowsOf(changes);
+    if (all.isEmpty) return ProseText(t('none'));
+
+    // The row that opens it is called the history and says how many there are.
+    return FewRows(most: 5, isUnderHead: false, [
+      for (final one in all)
+        PartsBelow(spacing: 0, [
+          EntryRow(
+            name: words.nameOf('changes', one['what']) ?? '',
+            about: [
               for (final MapEntry(key: column, :value) in mapOf(one['changes']).entries)
                 // A number of another record says nothing to a reader.
                 if (!RegExp(r'_id$|^needs$|^proof').hasMatch(column))
@@ -228,12 +179,12 @@ class ChangeHistory extends StatelessWidget {
                       'from': _written(column, moved['from']),
                       'to': _written(column, moved['to']),
                     }),
-              words.byAndAt(one['by'], one['at']),
-            ],
-            children: [if (one['because'] case final String why) QuoteText(why)],
+              ?words.byAndAt(one['by'], one['at']),
+            ].join('\n'),
           ),
-      ],
-    );
+          if (one['because'] case final String why) QuoteText(why),
+        ]),
+    ]);
   }
 }
 
@@ -242,6 +193,9 @@ Future<void> askWhy(
   BuildContext context, {
   required String title,
   required Future<void> Function(String because) send,
+
+  /// What it is done to, by name: the page it was opened from lies under the sheet.
+  String? about,
   String? body,
   String? done,
   bool danger = true,
@@ -251,6 +205,7 @@ Future<void> askWhy(
     context,
     FormSheet(
       title: title,
+      about: about,
       body: body,
       action: title,
       danger: danger,
@@ -280,6 +235,7 @@ Widget registerActs(KnowDesk desk, String register, Json one, {List<PageAct> mor
   final strings = desk.strings;
   final id = idOf(one['id']);
   final done = strings('strategy.parts.decision.done');
+  final name = register == 'assets' ? desk.words.nameOfAsset(one) : desk.words.named(one);
   PageAct at(String label, Future<void> Function() act) => PageAct(label, (_) async {
     await act();
 
@@ -297,6 +253,7 @@ Widget registerActs(KnowDesk desk, String register, Json one, {List<PageAct> mor
           (context) => askWhy(
             context,
             title: strings('strategy.know.decide.refuse'),
+            about: name,
             send: (because) =>
                 desk.repository.decide(register, [id], isSo: false, because: because),
           ),
@@ -311,6 +268,7 @@ Widget registerActs(KnowDesk desk, String register, Json one, {List<PageAct> mor
           (context) => askWhy(
             context,
             title: strings('strategy.know.record.archive'),
+            about: name,
             body: strings('strategy.know.record.archiveBody'),
             send: (because) => desk.repository.keep(register, id, 'archive', because: because),
           ),
@@ -458,6 +416,8 @@ class _ChosenState extends State<Chosen> with Acts {
               controlAffinity: ListTileControlAffinity.leading,
               contentPadding: EdgeInsets.zero,
               title: Text(t('all')),
+              // The rows leave their state out where a box stands before them; here it is said once.
+              subtitle: Text(strings('strategy.phone.know.boxWaits')),
               value: ids.length == open.length,
               onChanged: busy ? null : (on) => setState(() => _ticked = on! ? {...open} : {}),
             ),

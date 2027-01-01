@@ -8,8 +8,10 @@ library;
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:premier_dashboard/models/papers.dart' show amidLine;
 import 'package:premier_dashboard/models/records.dart' show Company;
 import 'package:premier_dashboard/state/app_state.dart' show FiltersController;
+import 'package:premier_dashboard/ui/screens/legal/advice_screens.dart';
 import 'package:premier_dashboard/ui/screens/legal/adviser_screen.dart';
 import 'package:premier_dashboard/ui/screens/legal/data_room_screen.dart';
 import 'package:premier_dashboard/ui/screens/legal/engagement_screen.dart';
@@ -266,6 +268,60 @@ void main() {
     expect(page.reads([en('legal.adviser.staysClosed'), 'Cases and risks']), isTrue);
   });
 
+  testWidgets(
+    'the work on a request says of its reason and its day only what the request does not',
+    (tester) async {
+      final asked = request();
+      Future<LegalScreen> open(Json work) => openLegalScreen(
+        tester,
+        LegalModule.advisors,
+        permissions: looksAfterAdvisers,
+        page: (auth, filters) => RequestScreen(
+          desk: Desk(auth: auth, filters: filters, entity: _entity),
+          id: 21,
+          engagement: 4,
+        ),
+        answers: {
+          '$_engaged/4': {
+            'data': _given({
+              'requests': [
+                {
+                  ...asked,
+                  'work': {
+                    'id': 9,
+                    'what': {
+                      'en': 'Answer what an adviser asked for',
+                      'ar': 'الرد على ما طلبه المستشار',
+                    },
+                    'detail': asked['detail'],
+                    'holder': 'Reem Example',
+                    'asked_by': 'Salem Example',
+                    'asked_at': '2026-12-21T08:00:00Z',
+                    'target_on': asked['needed_on'],
+                    'state': {'code': 'open', 'en': 'Not started', 'ar': 'لم يبدأ'},
+                    ...work,
+                  },
+                },
+              ],
+              for (final part in ['reviews', 'notes', 'documents']) part: const <Json>[],
+            }),
+            'meta': {'choices': choices, 'verdicts': worded(whatAVerdictIs, 'رأي لا يحسم شيئاً.')},
+          },
+        },
+      );
+      final by = en('legal.duty.work.by', {'date': '27 Dec 2026'});
+
+      var page = await open(const {});
+      expect(page.reads([en('legal.workOn.title'), 'Reem Example', 'Not started']), isTrue);
+      expect(page.times('${asked['detail']}'), 1);
+      expect(page.says(by), isFalse);
+
+      page = await open(const {'detail': 'Ask the carrier first.', 'target_on': '2026-12-26'});
+      expect(page.says('Ask the carrier first.'), isTrue);
+      expect(page.says(en('legal.duty.work.by', {'date': '26 Dec 2026'})), isTrue);
+    },
+  );
+
   Future<LegalScreen> theirPage(
     WidgetTester tester,
     List<Json> rows, {
@@ -291,6 +347,36 @@ void main() {
     },
   );
 
+  testWidgets('an engagement that is over says as well that nobody wrote a note', (tester) async {
+    final page = await theirPage(
+      tester,
+      const [],
+      more: {
+        '$_engaged/4': {
+          'data': engagement({
+            'state': 'ended',
+            'state_label': named('Ended', 'انتهى'),
+            'ended_at': '2026-12-20T10:00:00Z',
+            'ended_by': 'Huda Example',
+            for (final list in const ['reviews', 'requests', 'notes', 'documents'])
+              list: const <Json>[],
+          }),
+          'meta': const <String, Object?>{},
+        },
+      },
+    );
+
+    expect(
+      page.reads([
+        en('legal.adviser.notes'),
+        en('legal.adviser.notesBody'),
+        en('legal.adviser.note.none'),
+      ]),
+      isTrue,
+    );
+    expect(page.says(en('legal.adviser.note.write')), isFalse);
+  });
+
   testWidgets(
     'an engagement says what the adviser sees, and that it is nothing until it is given',
     (tester) async {
@@ -303,10 +389,33 @@ void main() {
       ]);
       expect(page.says('The bank asks for the renewed licence'), isTrue);
       expect(page.says('To draft the reply.'), isTrue);
-      expect(page.says(en('legal.adviser.assign.toRead')), isTrue);
+      // Behind its kind on one line, so it begins small.
+      expect(page.says(amidLine(en('legal.adviser.assign.toRead'))), isTrue);
       expect(page.says(en('legal.adviser.assign.overOne')), isTrue);
     },
   );
+
+  testWidgets('what was given for one thing stands together, and each is taken back by its name', (
+    tester,
+  ) async {
+    final page = await theirPage(tester, [
+      given(),
+      given({'id': 22, 'title': 'The lease'}),
+      given({'id': 23, 'title': 'The licence', 'purpose': 'To renew it.'}),
+    ]);
+
+    expect(page.times('To draft the reply.'), 1);
+    expect(page.times('To renew it.'), 1);
+    expect(
+      page.lines.indexOf('To draft the reply.'),
+      lessThan(page.lines.indexOf('The bank asks for the renewed licence')),
+    );
+
+    await page.tap('The lease');
+    await page.tap(en('legal.adviser.assign.takeBack'));
+    expect(page.says(en('legal.adviser.assign.takeBackBody')), isTrue);
+    expect(page.times('The lease'), 2, reason: 'the window names what it takes back');
+  });
 
   testWidgets('a record is given by its name, for a purpose, to read or to take away', (
     tester,
@@ -447,8 +556,9 @@ void main() {
         },
       },
     );
-    expect(page.reads([en('legal.adviser.vouch.title'), 'A signature rests on it.']), isTrue);
-    expect(page.says(en('legal.adviser.vouch.none')), isTrue);
+    // What is missing stands under its name, and why it matters at the foot.
+    expect(page.reads([en('legal.adviser.vouch.title'), en('legal.adviser.vouch.none')]), isTrue);
+    expect(page.says('A signature rests on it.'), isTrue);
     expect(page.times(linked), 1);
     expect(page.lines, isNot(contains(en('legal.adviser.vouch.takeBack'))));
 
@@ -484,6 +594,47 @@ void main() {
       'reason': 'The number was not theirs.',
     });
     expect(page.lines, contains(en('legal.adviser.vouch.act')));
+  });
+
+  testWidgets('a standing somebody here was shown is written down with every answer it needs', (
+    tester,
+  ) async {
+    final page = await adviserPage(tester, oneAdviser(), {
+      '/legal/jurisdictions': {
+        'data': const [
+          {'id': 1, 'code': 'KW', 'level': 'country', 'name': 'Kuwait', 'name_ar': 'الكويت'},
+        ],
+      },
+      'POST $_people/41/credentials': (201, {'data': adviser(), 'meta': const <String, Object?>{}}),
+    });
+    String t(String key) => en('legal.adviser.licence.$key');
+
+    await page.tap(t('record'));
+    await page.tap(en('legal.adviser.engage.field'));
+    await page.tap('Law');
+    await page.tap(t('place'));
+    await page.tap('Kuwait');
+    await page.enter(t('body'), 'The bar of the example');
+    await page.enter(t('numberLabel'), 'EX-7');
+    await page.tap(t('from'));
+    await page.tap('Take this day');
+    await page.enter(t('what'), 'The card itself.');
+    await page.tap(en('legal.frame.mayWait'));
+    await page.enter(t('bodyAr'), 'نقابة المثال');
+    await page.tap(t('save'));
+
+    expect(
+      page.sent('POST', '$_people/41/credentials'),
+      allOf(
+        containsPair('discipline', 'law'),
+        containsPair('jurisdiction_id', isNotNull),
+        containsPair('body', 'The bar of the example'),
+        containsPair('body_ar', 'نقابة المثال'),
+        containsPair('number', 'EX-7'),
+        containsPair('valid_from', isNotNull),
+        containsPair('attested_on', 'The card itself.'),
+      ),
+    );
   });
 
   testWidgets('whoever let them in reads why somebody else says it, and what ended the last word', (
@@ -538,8 +689,11 @@ void main() {
         (line) => line.contains(en('legal.adviser.vouch.missing')),
       );
       expect(page.times(en('legal.adviser.vouch.missing')), 1);
-      expect(missing, greaterThan(page.lines.indexOf('Salem Example')));
-      expect(missing, lessThan(page.lines.indexOf('Hana Example')));
+      // The step an account stands on is the head over those who stand on it.
+      final invited = page.lines.indexOf(en('legal.adviser.signs.invited'));
+      expect(missing, greaterThan(page.lines.indexOf('Noor Example')));
+      expect(page.lines.indexOf('Salem Example'), allOf(greaterThan(missing), lessThan(invited)));
+      expect(page.lines.indexOf('Hana Example'), greaterThan(invited));
     },
   );
 
@@ -784,6 +938,8 @@ void main() {
     expect(page.times(why), 1);
     expect(page.lines.skipWhile((line) => !line.contains('Noor Example')), contains(why));
 
+    // What can be done with a link lies under its row.
+    await page.tap('Noor Example');
     await page.tap(en('legal.room.link.takeBack'));
     await page.tap(en('legal.room.link.takeBack'));
     expect(page.didAsk('$_rooms/3/links/8/revocation'), isTrue);

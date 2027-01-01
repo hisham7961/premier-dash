@@ -11,7 +11,7 @@ import ResultValue from './ResultValue.vue';
 import SinceWhen from '../shared/SinceWhen.vue';
 import WhoLine from '../shared/WhoLine.vue';
 import { formatDate, formatNumber } from '../../../lib/format.js';
-import { inLocale, inOneLine, saidIn } from '../../../lib/bilingual.js';
+import { comma, inLocale, inOneLine, saidIn } from '../../../lib/bilingual.js';
 import { isolateFigures } from '../../figureText.js';
 import { useNarrow } from '../../../composables/useNarrow.js';
 import { useI18n } from '../../../i18n/index.js';
@@ -48,7 +48,7 @@ const part = computed(() => (props.drawn && !props.drawn.isTime && props.drawn.r
       <p class="opens__label">{{ isolateFigures(saidIn(leading.label, locale)) }}</p>
       <p class="opens__value big"><ResultValue :value="leading" /></p>
       <p v-if="leading.as_of" class="opens__label">{{ isolateFigures(`${word('asOf')} ${formatDate(leading.as_of, locale)}`) }}</p>
-      <div v-if="leading.was" class="opens__was"><Pair :now="leading.value" :before="leading.was.value" :hue="leading.hue" :open="leading.estimated" /><p>{{ word('before') }} <ResultValue :value="leading.was" />{{ ' ' }}<span v-if="leading.was.as_of">{{ isolateFigures(day(leading.was.as_of)) }}</span></p></div>
+      <div v-if="leading.was" class="opens__was"><Pair :now="leading.value" :before="leading.was.value" :hue="leading.hue" :open="leading.estimated" /><p>{{ word('before') }} <ResultValue :value="leading.was" /><template v-if="leading.was.as_of">{{ comma(locale) }}</template><span v-if="leading.was.as_of">{{ isolateFigures(day(leading.was.as_of)) }}</span></p></div>
     </div>
     <div v-if="isFigureFirst" class="opens__who"><WhoLine :who="result.who" :size="44" /><SinceWhen :on="result.at" /></div>
     <div v-if="lines.length > 0" class="opens__lines"><p v-for="(line, at) in lines" :key="at" :class="{ 'opens__first': at === 0 && !leading }">{{ say(line) }}</p></div>

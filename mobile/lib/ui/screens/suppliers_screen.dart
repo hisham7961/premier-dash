@@ -12,6 +12,9 @@
 /// optional furniture.
 library;
 
+import 'dart:math' as math;
+
+import 'package:flutter/services.dart' show Clipboard, ClipboardData;
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/money.dart';
@@ -20,18 +23,10 @@ import '../../l10n/strings.dart';
 import '../../models/metric.dart';
 import '../../models/records.dart' hide Page;
 import '../../models/ask_about.dart';
+import '../../models/papers.dart' show amidLine;
 import '../../state/app_state.dart';
-import '../../theme/app_theme.dart';
-import '../kit/figure.dart' show Figure;
-import '../kit/page/register.dart' show FindPick;
-import '../kit/rows.dart' show EntryRow;
-import '../kit/said.dart' show Caution;
-import '../kit/signs.dart';
-import '../kit/head.dart';
-import '../kit/panes.dart';
-import '../kit/passage.dart';
+import '../kit/kit.dart';
 import '../widgets/company_chip.dart';
-import '../widgets/metrics.dart';
 import '../widgets/own_page.dart';
 import '../widgets/primitives.dart';
 import '../widgets/states.dart';
@@ -39,6 +34,7 @@ import 'ask_sheet.dart';
 import 'filter_sheet.dart';
 import 'list_screens.dart';
 import 'purchase_orders_screen.dart';
+import 'record_detail_screens.dart';
 
 class SuppliersScreen extends StatefulWidget {
   const SuppliersScreen({super.key, required this.auth, required this.filters});
@@ -52,9 +48,14 @@ class SuppliersScreen extends StatefulWidget {
 
 class _SuppliersScreenState extends State<SuppliersScreen> {
   final _list = GlobalKey<PagedListState<SupplierRow>>();
-  final _search = TextEditingController();
 
   String _term = '';
+
+  /// What they are measured by: what was ordered from them in the period, or what is owed to them today. It sets the
+  /// order of the rows and the figure each of them leads with.
+  bool _byOwed = false;
+
+  bool get _canSeePayables => widget.auth.user?.can('finance.view_payables') ?? false;
 
   @override
   void initState() {
@@ -65,7 +66,6 @@ class _SuppliersScreenState extends State<SuppliersScreen> {
   @override
   void dispose() {
     widget.filters.removeListener(_reload);
-    _search.dispose();
     super.dispose();
   }
 
@@ -78,11 +78,66 @@ class _SuppliersScreenState extends State<SuppliersScreen> {
     _reload();
   }
 
+  void _measure(bool byOwed) {
+    if (byOwed == _byOwed) return;
+    setState(() => _byOwed = byOwed);
+    _reload();
+  }
+
+  Future<void> _open(SupplierRow supplier) => openPage(
+    context,
+    SupplierDetailScreen(
+      auth: widget.auth,
+      filters: widget.filters,
+      id: supplier.id,
+      title: supplier.name,
+    ),
+  );
+
+  /// How many were ordered from, and for the first of them the two sides beside each other: what was ordered, and what
+  /// is still owed.
+  Widget _lead(BuildContext context, List<SupplierRow> rows, int total, Cuts? grip) {
+    final strings = Strings.of(context);
+    final (from, to) = widget.filters.window();
+
+    return LeadTile(
+      name: strings('suppliers.title'),
+      about: Formats(strings.locale.languageCode).range('$from', '$to'),
+      metric: Metric(state: MetricState.ok, raw: total),
+      kind: MetricKind.count,
+      matter: (hues) => hues.amber,
+      grip: grip,
+      drawing: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: Space.three,
+        children: [
+          if (_canSeePayables)
+            Segments<bool>(
+              isWide: true,
+              choices: [(false, strings('suppliers.ordered')), (true, strings('suppliers.owed'))],
+              chosen: _byOwed,
+              onChoose: _measure,
+            ),
+          _BothSides(
+            rows.take(MediaQuery.sizeOf(context).width >= Sides.window ? 10 : 5).toList(),
+            hasOwed: _canSeePayables,
+            onOpen: _open,
+          ),
+        ],
+      ),
+      foot: Builder(
+        builder: (context) => ProseText(
+          strings('suppliers.orderedIs'),
+          style: context.type.bodySmall?.copyWith(color: context.shades.text2),
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
     final formats = Formats(Localizations.localeOf(context).languageCode);
-    final canSeePayables = widget.auth.user?.can('finance.view_payables') ?? false;
 
     return Scaffold(
       appBar: HeadBar(
@@ -93,114 +148,190 @@ class _SuppliersScreenState extends State<SuppliersScreen> {
         key: _list,
         emptyText: strings('suppliers.empty'),
         counts: (context, total) => strings.plural('suppliers.counted', total),
-        // The search is a pick with its field in a sheet, and the two sentences that change what the figures
-        // mean are the one line that opens: they were two grey paragraphs between the head of the page and the
-        // first supplier, read once by everybody and after that only scrolled past.
+        order: strings(_byOwed ? 'suppliers.byOwed' : 'suppliers.byOrdered'),
+        lead: _lead,
         picks: [
           FindPick(term: _term, says: strings('suppliers.searchPlaceholder'), onFind: _onSearch),
         ],
         cautions: (context, meta) => [
           Caution(
-            title: strings('suppliers.title'),
+            title: strings('suppliers.scopeTitle'),
             body: strings('suppliers.scopeNote'),
             sign: Signs.building,
-          ),
-          Caution(
-            title: strings('suppliers.committed'),
-            body: strings('suppliers.committedNote'),
-            sign: Signs.info,
           ),
         ],
         fetch: (page) => widget.auth.records.suppliers({
           'page': page,
           'per_page': 25,
-          'sort': 'committed',
+          'sort': _byOwed ? 'payable' : 'committed',
           'direction': 'desc',
           if (_term.isNotEmpty) 'search': _term,
           ...widget.filters.query,
         }),
-        // The name leads, where they are and how many orders is the quiet line, what the business committed to
-        // them is the figure and what is still open stands under it. The companies a supplier deals with are a
-        // row of their own below, because a supplier is a counterparty and not a document: the same one
-        // commonly sells to several of the owner's companies, so there is no single company the row belongs to.
-        itemBuilder: (context, supplier) => EntryRow(
-          name: supplier.name,
-          about: formats.facts([
-            ?supplier.place(formats),
-            strings('suppliers.ordersCount', {'count': formats.count(supplier.orders)}),
-          ]),
-          figure: Column(
-            crossAxisAlignment: CrossAxisAlignment.end,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Figure(supplier.committed, style: EntryRow.figureStyle(context)),
-              if (canSeePayables && supplier.openPayable.isAvailable)
-                Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      strings('suppliers.openPayable'),
-                      style: context.type.bodySmall?.copyWith(
-                        fontSize: TypeStep.zero,
-                        color: context.shades.text3,
-                      ),
-                    ),
-                    const SizedBox(width: Space.one + 1),
-                    Figure(
-                      supplier.openPayable,
-                      style: context.type.bodySmall?.copyWith(
-                        fontSize: TypeStep.zero,
-                        color: context.shades.text3,
-                      ),
-                      marked: false,
-                    ),
-                  ],
-                ),
-            ],
-          ),
-          // Capped at three with a count for the rest: a supplier who deals with every company would otherwise
-          // push the row's own facts off the bottom of it.
-          beneath:
-              companyChipsVisible(widget.filters.available, widget.filters.companyIds) &&
-                  supplier.companyIds.isNotEmpty
-              ? Wrap(
-                  spacing: Space.two,
-                  runSpacing: Space.one,
-                  crossAxisAlignment: WrapCrossAlignment.center,
-                  children: [
-                    for (final id in supplier.companyIds.take(3))
-                      CompanyChip(
-                        companyId: id,
-                        companies: widget.filters.available,
-                        dense: true,
-                        labelled: false,
-                      ),
-                    if (supplier.companyIds.length > 3)
-                      Text(
-                        '+${supplier.companyIds.length - 3}',
-                        style: context.type.bodySmall?.copyWith(fontSize: TypeStep.zero),
-                      ),
-                  ],
-                )
-              : null,
-          goesOn: true,
-          onTap: () => openPage(
-            context,
-            SupplierDetailScreen(
-              auth: widget.auth,
-              filters: widget.filters,
-              id: supplier.id,
-              title: supplier.name,
+        // The name and the figure the rows are ordered by; under them where they are, how many orders were placed with
+        // them, and the other of the two figures. The companies a supplier deals with are a row of their own below,
+        // because a supplier is a counterparty and not a document: the same one commonly sells to several of the
+        // owner's companies, so there is no single company the row belongs to.
+        itemBuilder: (context, supplier) {
+          final other = _byOwed ? supplier.committed : supplier.openPayable;
+          final isSaid =
+              (_byOwed || _canSeePayables) &&
+              other.isAvailable &&
+              double.parse('${other.decimal}') != 0;
+
+          return EntryRow(
+            name: supplier.name,
+            about: formats.facts([
+              ?supplier.place(formats),
+              strings.plural('purchases.counted', supplier.orders),
+            ]),
+            figure: Figure(
+              _byOwed ? supplier.openPayable : supplier.committed,
+              style: EntryRow.figureStyle(context),
             ),
-          ),
-        ),
+            under: !isSaid
+                ? null
+                : strings(_byOwed ? 'suppliers.orderedShort' : 'suppliers.owedShort', {
+                    'amount': formats.money(other.decimal, decimals: other.displayDecimals ?? 3),
+                  }),
+            // Capped at three with a count for the rest: a supplier who deals with every company would otherwise
+            // push the row's own facts off the bottom of it.
+            beneath:
+                companyChipsVisible(widget.filters.available, widget.filters.companyIds) &&
+                    supplier.companyIds.isNotEmpty
+                ? Wrap(
+                    spacing: Space.two,
+                    runSpacing: Space.one,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: [
+                      for (final id in supplier.companyIds.take(3))
+                        CompanyChip(
+                          companyId: id,
+                          companies: widget.filters.available,
+                          dense: true,
+                          labelled: false,
+                        ),
+                      if (supplier.companyIds.length > 3)
+                        Text(
+                          '+${supplier.companyIds.length - 3}',
+                          style: context.type.bodySmall?.copyWith(fontSize: TypeStep.zero),
+                        ),
+                    ],
+                  )
+                : null,
+            goesOn: true,
+            onTap: () => _open(supplier),
+          );
+        },
       ),
     );
   }
 }
 
-/// One supplier: committed to date beside the period, then what is still open, then the
-/// documents that make up the figures.
+/// Suppliers one under another, each with two bars that begin at the middle: what was ordered grows to where the reader
+/// begins, what is owed to where they end, both on one scale. The figures stand in the rows; a press opens the supplier.
+class _BothSides extends StatelessWidget {
+  const _BothSides(this.suppliers, {required this.hasOwed, required this.onOpen});
+
+  final List<SupplierRow> suppliers;
+  final bool hasOwed;
+  final void Function(SupplierRow supplier) onOpen;
+
+  static double _of(Metric metric) =>
+      metric.isAvailable ? math.max(0, double.tryParse('${metric.decimal}') ?? 0) : 0;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+    final formats = Formats(strings.locale.languageCode);
+    final most = suppliers.fold<double>(
+      0,
+      (most, one) => [most, _of(one.committed), if (hasOwed) _of(one.openPayable)].reduce(math.max),
+    );
+    if (most == 0) return const SizedBox.shrink();
+    String said(Metric metric) =>
+        '${formats.money(metric.decimal, decimals: metric.displayDecimals ?? 3)} ${metric.currency}';
+
+    Widget bar(double value, HueStep hue, {required bool isFirst}) => Align(
+      alignment: isFirst && hasOwed
+          ? AlignmentDirectional.centerEnd
+          : AlignmentDirectional.centerStart,
+      child: Once(
+        builder: (context, far) => FractionallySizedBox(
+          widthFactor: (value / most * far).clamp(0.012, 1),
+          child: Container(
+            height: Space.four,
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: isFirst && hasOwed
+                    ? AlignmentDirectional.centerEnd
+                    : AlignmentDirectional.centerStart,
+                end: isFirst && hasOwed
+                    ? AlignmentDirectional.centerStart
+                    : AlignmentDirectional.centerEnd,
+                colors: [hue.deep, hue.hue],
+              ),
+              borderRadius: BorderRadiusDirectional.horizontal(
+                start: isFirst ? const Radius.circular(Corner.mark) : Radius.zero,
+                end: isFirst && hasOwed ? Radius.zero : const Radius.circular(Corner.mark),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    return Semantics(
+      container: true,
+      label: strings('suppliers.boughtAndOwed'),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          for (final one in suppliers)
+            Semantics(
+              button: true,
+              label:
+                  '${one.name}, ${strings('suppliers.ordered')} ${said(one.committed)}'
+                  '${hasOwed && one.openPayable.isAvailable ? ', ${strings('suppliers.owed')} ${said(one.openPayable)}' : ''}',
+              excludeSemantics: true,
+              onTap: () => onOpen(one),
+              child: RowTouch(
+                padding: const EdgeInsets.symmetric(vertical: Space.one),
+                onTap: () => onOpen(one),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  spacing: Space.one,
+                  children: [
+                    NameText(
+                      one.name,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      textAlign: hasOwed ? TextAlign.center : null,
+                      style: context.type.bodySmall,
+                    ),
+                    Row(
+                      children: [
+                        Expanded(child: bar(_of(one.committed), context.hues.amber, isFirst: true)),
+                        if (hasOwed) ...[
+                          Container(width: 2, height: Space.five, color: context.shades.line),
+                          Expanded(
+                            child: bar(_of(one.openPayable), context.hues.coral, isFirst: false),
+                          ),
+                        ],
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+/// One supplier: what the business owes them beside what they still have to bring, as two pillars on one line; what is
+/// asked of them grips into it with their number. Then how old what is owed is, the period, and the papers.
 class SupplierDetailScreen extends StatelessWidget {
   const SupplierDetailScreen({
     super.key,
@@ -217,14 +348,6 @@ class SupplierDetailScreen extends StatelessWidget {
   /// `SupplierRow.id`.
   final String id;
   final String title;
-
-  static const _agingKeys = [
-    'current',
-    'overdue_1_30',
-    'overdue_31_60',
-    'overdue_61_90',
-    'overdue_90_plus',
-  ];
 
   @override
   Widget build(BuildContext context) {
@@ -246,354 +369,511 @@ class SupplierDetailScreen extends StatelessWidget {
           ],
         ),
         body: AsyncView<Map<String, dynamic>>(
+          skeleton: const PageShape(hasDrawing: true),
           load: () => auth.records.supplier(id, filters.query),
-          builder: (context, data, state) {
-            if (data.isEmpty) {
-              return StateBlock(state: LoadState.empty, body: strings('suppliers.empty'));
-            }
-
-            final lifetime = (data['lifetime'] as Map?)?.cast<String, dynamic>() ?? const {};
-            final window = (data['window'] as Map?)?.cast<String, dynamic>() ?? const {};
-            final aging = (data['aging'] as Map?)?.cast<String, dynamic>();
-            final open = (data['open_commitments'] as Map?)?.cast<String, dynamic>();
-            final formats = Formats(Localizations.localeOf(context).languageCode);
-
-            return ListView(
-              padding: pageRoom(context),
-              children: [
-                _Facts(data: data, lifetime: lifetime, filters: filters),
-                const SizedBox(height: 12),
-                MetricGrid(
-                  children: [
-                    MetricTile(
-                      label: strings('suppliers.lifetimeCommitted'),
-                      metric: Metric.from(lifetime['committed']),
-                      dense: true,
-                    ),
-                    MetricTile(
-                      label: strings('suppliers.periodCommitted'),
-                      metric: Metric.from(window['committed']),
-                      dense: true,
-                    ),
-                    MetricTile(
-                      label: strings('suppliers.periodBilled'),
-                      metric: Metric.from(window['billed']),
-                      dense: true,
-                    ),
-                    MetricTile(
-                      label: strings('suppliers.periodPaid'),
-                      metric: Metric.from(window['paid']),
-                      dense: true,
-                    ),
-                    MetricTile(
-                      label: strings('suppliers.openPayable'),
-                      metric: Metric.from(data['open_payable']),
-                      dense: true,
-                    ),
-                  ],
-                ),
-                if (open != null) ...[
-                  const SizedBox(height: 12),
-                  SectionCard(
-                    title: strings('suppliers.openCommitments'),
-                    subtitle: strings('suppliers.committedNote'),
-                    child: Column(
-                      children: [
-                        _OpenLine(
-                          label: strings('suppliers.awaitingReceipt'),
-                          caption: strings('suppliers.ordersCount', {
-                            'count': formats.count(open['orders_awaiting_receipt'] as int? ?? 0),
-                          }),
-                          metric: Metric.from(open['awaiting_receipt']),
-                        ),
-                        _OpenLine(
-                          label: strings('suppliers.awaitingBill'),
-                          caption: strings('suppliers.ordersCount', {
-                            'count': formats.count(open['orders_awaiting_bill'] as int? ?? 0),
-                          }),
-                          metric: Metric.from(open['awaiting_bill']),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-                if (aging != null) ...[
-                  const SizedBox(height: 12),
-                  SectionCard(
-                    title: strings('suppliers.aging'),
-                    child: Column(
-                      children: [
-                        for (final key in _agingKeys)
-                          if (aging[key] != null)
-                            Padding(
-                              padding: const EdgeInsets.symmetric(vertical: 5),
-                              child: Row(
-                                children: [
-                                  Expanded(
-                                    child: Text(
-                                      strings('aging.$key'),
-                                      style: Theme.of(context).textTheme.bodySmall,
-                                    ),
-                                  ),
-                                  MetricText(Metric.from(aging[key])),
-                                ],
-                              ),
-                            ),
-                      ],
-                    ),
-                  ),
-                ],
-                const SizedBox(height: 12),
-                _Documents(
-                  title: strings('suppliers.recentOrders'),
-                  rows: (data['recent_orders'] as List?) ?? const [],
-                  leading: (row) => '${row['number'] ?? ''}',
-                  trailingAmount: (row) => row['amount_total'],
-                  currency: (row) => row['currency'] as String?,
-                  caption: (row) => formats.date(row['date'] as String?),
-                  onTap: (row) => row['id'] is int
-                      ? () => openPage(
-                          context,
-                          PurchaseOrderDetailScreen(
-                            auth: auth,
-                            id: row['id'] as int,
-                            title: '${row['number'] ?? ''}',
-                            // Only so the header knows whether a company label earns its place.
-                            filters: filters,
-                          ),
-                        )
-                      : null,
-                ),
-                _Documents(
-                  title: strings('suppliers.recentBills'),
-                  rows: (data['recent_bills'] as List?) ?? const [],
-                  leading: (row) => '${row['number'] ?? ''}',
-                  trailingAmount: (row) => row['amount_total'],
-                  currency: (row) => row['currency'] as String?,
-                  caption: (row) => formats.date(row['invoice_date'] as String?),
-                ),
-                if (data['payables_unavailable_reason'] == null)
-                  _Documents(
-                    title: strings('suppliers.recentPayments'),
-                    rows: (data['recent_payments'] as List?) ?? const [],
-                    leading: (row) => '${row['reference'] ?? ''}',
-                    trailingAmount: (row) => row['amount'],
-                    currency: (row) => row['currency'] as String?,
-                    caption: (row) => formats.date(row['date'] as String?),
-                  ),
-              ],
-            );
-          },
+          builder: (context, data, state) => data.isEmpty
+              ? StateBlock(state: LoadState.empty, body: strings('suppliers.empty'))
+              : _Supplier(auth: auth, filters: filters, data: data),
         ),
       ),
     );
   }
 }
 
-/// One open-commitment line: a figure, and how many orders are behind it.
-class _OpenLine extends StatelessWidget {
-  const _OpenLine({required this.label, required this.caption, required this.metric});
+Map<String, dynamic> _mapOf(Object? value) =>
+    value is Map ? value.cast<String, dynamic>() : const {};
 
-  final String label;
-  final String caption;
-  final Metric metric;
+bool _isSome(Metric metric) => metric.isAvailable && !(metric.decimal?.isZero ?? true);
+
+class _Supplier extends StatelessWidget {
+  const _Supplier({required this.auth, required this.filters, required this.data});
+
+  final AuthController auth;
+  final FiltersController filters;
+  final Map<String, dynamic> data;
+
+  static const _ages = [
+    'current',
+    'overdue_1_30',
+    'overdue_31_60',
+    'overdue_61_90',
+    'overdue_90_plus',
+  ];
 
   @override
   Widget build(BuildContext context) {
-    final colors = PremierColors.of(context);
+    final open = _mapOf(data['open_commitments']);
+    final awaited = open['orders_awaiting_receipt'] as int? ?? 0;
 
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 6),
-      child: Row(
-        children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(label, style: Theme.of(context).textTheme.bodyMedium),
-                Text(
-                  caption,
-                  style: Theme.of(context).textTheme.bodySmall?.copyWith(color: colors.muted),
+    return PageBody(
+      hasSides: true,
+      pieces: [
+        Sides([
+          if (awaited == 0)
+            _lead(context, open, null)
+          else if (Gripping.isFor(context))
+            Gripping(
+              above: (grip) => _lead(context, open, grip),
+              below: (grip) => _awaited(context, awaited, grip),
+            )
+          else ...[
+            _lead(context, open, null),
+            _awaited(context, awaited, null),
+          ],
+          ?_owed(context, open),
+          Aside(_period(context)),
+          Aside(_toDate(context)),
+          Aside(_Papers(auth: auth, filters: filters, data: data)),
+          _facts(context),
+        ]),
+      ],
+    );
+  }
+
+  Widget _lead(BuildContext context, Map<String, dynamic> open, Cuts? grip) {
+    final strings = Strings.of(context);
+    final formats = Formats(strings.locale.languageCode);
+    final chips = companyHeaderChips(filters, data);
+    final owed = Metric.from(data['open_payable']);
+    final last = _mapOf(data['lifetime'])['last_order_at'] as String?;
+
+    return Tile(
+      rank: Rank.lead,
+      grip: grip,
+      title: strings('suppliers.betweenUs'),
+      about: formats.facts([data['city'] as String?, data['country_name'] as String?]),
+      child: Builder(
+        builder: (context) {
+          final quiet = context.type.bodySmall?.copyWith(color: context.shades.text2);
+
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (chips.isNotEmpty)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: Space.three),
+                  child: Wrap(spacing: Space.two, runSpacing: Space.one, children: chips),
                 ),
-              ],
-            ),
-          ),
-          MetricText(metric),
-        ],
+              _TwoPillars([
+                (strings('suppliers.owedNow'), owed, context.hues.coral),
+                (
+                  strings('suppliers.dueHere'),
+                  Metric.from(open['awaiting_receipt']),
+                  context.hues.amber,
+                ),
+              ]),
+              const SizedBox(height: Space.two),
+              AboveGrip(
+                grip,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    if (last != null)
+                      Text(
+                        '${strings('suppliers.lastOrder')}: ${isolated(formats.dayInList(last))}',
+                        style: quiet,
+                      ),
+                    if (data['payables_unavailable_reason'] case final String why)
+                      ProseText(why, style: quiet),
+                  ],
+                ),
+              ),
+            ],
+          );
+        },
       ),
     );
   }
-}
 
-class _Facts extends StatelessWidget {
-  const _Facts({required this.data, required this.lifetime, required this.filters});
-
-  final Map<String, dynamic> data;
-  final Map<String, dynamic> lifetime;
-
-  /// Only so the card can decide whether a company label earns its place — the rule in
-  /// `company_chip.dart` needs the reader's grant and their current selection.
-  final FiltersController filters;
-
-  @override
-  Widget build(BuildContext context) {
+  /// The orders whose goods are not all here, and the number to ask about them. It is copied: nothing calls or writes.
+  Widget _awaited(BuildContext context, int orders, Cuts? grip) {
     final strings = Strings.of(context);
-    final formats = Formats(Localizations.localeOf(context).languageCode);
-    final colors = PremierColors.of(context);
+    final (reach, says) = switch ((data['phone'], data['email'])) {
+      (final String phone, _) when phone.isNotEmpty => (phone, 'suppliers.copyPhone'),
+      (_, final String email) when email.isNotEmpty => (email, 'suppliers.copyEmail'),
+      _ => (null, ''),
+    };
 
-    final chips = companyHeaderChips(filters, data);
-    final contacts = data['contacts'] as int? ?? 0;
-    final facts = <(String, String?)>[
-      (strings('suppliers.email'), data['email'] as String?),
-      (strings('suppliers.phone'), data['phone'] as String?),
-      (strings('suppliers.vat'), data['vat'] as String?),
-      // Only worth a line when there is more than the head contact: "1" tells a reader
-      // nothing they did not already assume.
-      (strings('suppliers.contacts'), contacts > 1 ? formats.count(contacts) : null),
-      (strings('suppliers.firstOrder'), formats.date(lifetime['first_order_at'] as String?)),
-      (strings('suppliers.lastOrder'), formats.date(lifetime['last_order_at'] as String?)),
-      (strings('suppliers.lifetimeOrders'), formats.count(lifetime['orders'] as int? ?? 0)),
-    ].where((fact) => fact.$2 != null && fact.$2!.isNotEmpty).toList();
-
-    return SectionCard(
-      // Not the name: the screen is already titled with it, and a card headed with the
-      // same words twice tells the reader nothing the second time.
-      title: strings('details.title'),
-      subtitle: formats.facts([data['city'] as String?, data['country_name'] as String?]),
-      child: Column(
-        children: [
-          /*
-           * Note 6, at the top of the record. A supplier is a commercial identity rather than a
-           * row, so it has as many companies as deal with it — a distributor that supplies two
-           * of the owner's companies is one supplier with two chips, which is §25's "which of my
-           * companies buy from this supplier" said as a glance rather than as a sentence.
-           *
-           * The company is NOT also listed in the facts above: this card's facts are the
-           * supplier's own particulars — its email, its tax number, when it first sold to the
-           * business — and `recordSourceRows` is not called here, so without these chips this
-           * screen named no company at all.
-           */
-          if (chips.isNotEmpty) ...[
-            // Aligned rather than given the whole `Column` a cross-axis alignment: the fact
-            // rows below have laid out under the default for as long as this card has existed,
-            // and nothing about a row of chips is worth re-laying them out for.
-            Align(
-              alignment: AlignmentDirectional.centerStart,
-              child: Wrap(spacing: 6, runSpacing: 4, children: chips),
-            ),
-            const SizedBox(height: 10),
-          ],
-          for (final (label, value) in facts)
-            Padding(
-              padding: const EdgeInsets.symmetric(vertical: 4),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
+    return Tile(
+      rank: reach == null ? Rank.usual : Rank.signal,
+      grip: grip,
+      child: Builder(
+        builder: (context) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: Space.two,
+          children: [
+            BesideGrip(grip, child: Headline(strings('purchases.toCome'))),
+            Text(strings.plural('purchases.counted', orders), style: context.type.headlineMedium),
+            if (reach != null)
+              Wrap(
+                spacing: Space.three,
+                runSpacing: Space.two,
+                crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
-                  Expanded(
-                    child: Text(
-                      label,
-                      style: Theme.of(context).textTheme.bodySmall?.copyWith(color: colors.muted),
-                    ),
+                  Act(
+                    strings(says),
+                    kind: ActKind.main,
+                    sign: Signs.copy,
+                    onPressed: () async {
+                      await Clipboard.setData(ClipboardData(text: reach));
+                      if (context.mounted) toast(context, strings('app.copied'));
+                    },
                   ),
-                  // Two to one: an email or a tax number needs the room, and a label
-                  // never does. Each value reads in its own direction.
-                  Expanded(
-                    flex: 2,
-                    child: Text(
-                      breakable(value!),
-                      textAlign: TextAlign.end,
-                      textDirection: directionOf(value),
-                      style: Theme.of(context).textTheme.bodySmall,
-                    ),
+                  Text(
+                    reach,
+                    textDirection: TextDirection.ltr,
+                    style: context.type.titleSmall?.copyWith(fontFeatures: tabular),
                   ),
                 ],
               ),
-            ),
-        ],
+          ],
+        ),
       ),
     );
   }
-}
 
-/// A list of documents under a heading. Each row carries its own currency code: the tiles
-/// above are converted to one reporting currency and these are not, so a 1.3M dirham bill
-/// sitting under a 640K dinar total has to say which is which.
-class _Documents extends StatelessWidget {
-  const _Documents({
-    required this.title,
-    required this.rows,
-    required this.leading,
-    required this.trailingAmount,
-    required this.currency,
-    required this.caption,
-    this.onTap,
-  });
-
-  final String title;
-  final List<dynamic> rows;
-  final String Function(Map<String, dynamic> row) leading;
-  final Object? Function(Map<String, dynamic> row) trailingAmount;
-  final String? Function(Map<String, dynamic> row) currency;
-  final String? Function(Map<String, dynamic> row) caption;
-  final VoidCallback? Function(Map<String, dynamic> row)? onTap;
-
-  @override
-  Widget build(BuildContext context) {
+  /// How old what is owed is, and what will be owed next: the goods that came and were not billed yet.
+  Widget? _owed(BuildContext context, Map<String, dynamic> open) {
     final strings = Strings.of(context);
+    final aging = _mapOf(data['aging']);
+    final held = [
+      for (final key in _ages)
+        if (aging[key] != null)
+          if (Metric.from(aging[key]) case final metric when !(metric.decimal?.isZero ?? false))
+            (key, metric),
+    ];
+    final toBill = Metric.from(open['awaiting_bill']);
+    final orders = open['orders_awaiting_bill'] as int? ?? 0;
+    if (held.isEmpty && orders == 0) return null;
+    final known = held.where((one) => one.$2.isAvailable).firstOrNull?.$2;
 
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 12),
-      child: SectionCard(
-        title: title,
-        child: rows.isEmpty
-            ? Text(strings('suppliers.noDocuments'), style: Theme.of(context).textTheme.bodySmall)
-            : Column(
-                children: [
-                  for (final raw in rows.whereType<Map>())
-                    Builder(
-                      builder: (context) {
-                        final row = raw.cast<String, dynamic>();
-                        final tap = onTap?.call(row);
-                        final body = Padding(
-                          padding: const EdgeInsets.symmetric(vertical: 6),
-                          child: Row(
-                            children: [
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(
-                                      leading(row),
-                                      style: Theme.of(context).textTheme.bodyMedium,
-                                    ),
-                                    Text(
-                                      caption(row) ?? '',
-                                      style: Theme.of(context).textTheme.bodySmall,
-                                    ),
-                                  ],
-                                ),
-                              ),
-                              MoneyText(
-                                trailingAmount(row),
-                                currency: currency(row),
-                                decimals: moneyDecimals([row['currency_decimals']]),
-                                style: Theme.of(context).textTheme.bodyMedium,
-                              ),
-                            ],
-                          ),
-                        );
-
-                        return tap == null
-                            ? body
-                            : InkWell(
-                                onTap: tap,
-                                borderRadius: BorderRadius.circular(Corner.mark),
-                                child: body,
-                              );
+    return Tile(
+      title: held.isEmpty ? null : strings('suppliers.aging'),
+      child: Builder(
+        builder: (context) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: Space.two,
+          children: [
+            if (held.isNotEmpty)
+              Parts(
+                [
+                  for (final (key, metric) in held)
+                    (
+                      strings('aging.$key'),
+                      metric.isAvailable ? metric.decimal : null,
+                      switch (key) {
+                        'current' => context.hues.mute.hue,
+                        'overdue_1_30' => context.hues.amber.hue,
+                        _ => context.hues.coral.hue,
                       },
                     ),
                 ],
+                says: strings('suppliers.aging'),
+                measure: Measure(currency: known?.currency, decimals: known?.displayDecimals ?? 3),
               ),
+            if (orders > 0)
+              EntryRow(
+                name: strings('suppliers.awaitingBill'),
+                about: strings.plural('purchases.counted', orders),
+                figure: Figure(toBill, style: EntryRow.figureStyle(context)),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  /// What was ordered, billed and paid in the days chosen, on one scale.
+  Widget _period(BuildContext context) {
+    final strings = Strings.of(context);
+    final formats = Formats(strings.locale.languageCode);
+    final window = _mapOf(data['window']);
+    final range = _mapOf(window['range']);
+    final each = [
+      (strings('suppliers.did.ordered'), Metric.from(window['committed'])),
+      (strings('suppliers.did.billed'), Metric.from(window['billed'])),
+      (strings('suppliers.did.paid'), Metric.from(window['paid'])),
+    ];
+    final known = each.map((one) => one.$2).where((one) => one.isAvailable).firstOrNull;
+
+    return Tile(
+      title: strings('suppliers.inPeriod'),
+      about: formats.range(range['start'] as String?, range['end'] as String?),
+      child: Builder(
+        builder: (context) => InHue(
+          (hues) => hues.amber,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: Space.two,
+            children: [
+              if (each.any((one) => _isSome(one.$2)))
+                Bars(
+                  [
+                    for (final (name, metric) in each)
+                      if (metric.isAvailable) Bar(name, metric.decimal),
+                  ],
+                  measure: Measure(
+                    currency: known?.currency,
+                    decimals: known?.displayDecimals ?? 3,
+                  ),
+                )
+              else
+                Blank(title: strings('suppliers.empty'), room: Room.row),
+              for (final (name, metric) in each)
+                if (!metric.isAvailable)
+                  EntryRow(
+                    name: name,
+                    figure: Figure(metric, style: EntryRow.figureStyle(context)),
+                  ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  static DateTime? _day(Object? iso) => iso is String ? DateTime.tryParse(iso)?.toUtc() : null;
+
+  /// All that was ordered since the first order, with the days of the orders that are known here.
+  Widget _toDate(BuildContext context) {
+    final strings = Strings.of(context);
+    final formats = Formats(strings.locale.languageCode);
+    final lifetime = _mapOf(data['lifetime']);
+    final from = _day(lifetime['first_order_at']);
+    final to = Formats.toBusiness(DateTime.now());
+
+    return Tile(
+      block: (hues) => hues.amber,
+      child: Builder(
+        builder: (context) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: Space.two,
+          children: [
+            Headline(
+              strings('suppliers.toDate'),
+              about: strings.plural('purchases.counted', lifetime['orders'] as int? ?? 0),
+            ),
+            Figure(Metric.from(lifetime['committed']), size: FigureSize.high),
+            if (from != null && to.isAfter(from))
+              LifeLine(
+                from: from,
+                to: to,
+                on: to,
+                happened: {
+                  from,
+                  ?_day(lifetime['last_order_at']),
+                  for (final row in _rowsOf(data['recent_orders'])) ?_day(row['date']),
+                }.toList(),
+                starts:
+                    '${strings('suppliers.firstOrder')}\n${formats.date(lifetime['first_order_at'] as String?)}',
+                ends: strings('customers.now'),
+              ),
+            ProseText(
+              strings('suppliers.orderedIs'),
+              style: context.type.bodySmall?.copyWith(color: context.shades.text2),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _facts(BuildContext context) {
+    final strings = Strings.of(context);
+    final contacts = data['contacts'] as int? ?? 0;
+    final facts = <(String, String?)>[
+      (strings('suppliers.phone'), data['phone'] as String?),
+      (strings('suppliers.email'), data['email'] as String?),
+      (strings('suppliers.vat'), data['vat'] as String?),
+      // Only worth a line when there is more than the head contact: "1" tells a reader
+      // nothing they did not already assume.
+      (strings('suppliers.contacts'), contacts > 1 ? '$contacts' : null),
+    ].where((fact) => fact.$2 != null && fact.$2!.isNotEmpty).toList();
+    if (facts.isEmpty) return const SizedBox.shrink();
+
+    return Tile(
+      title: strings('details.title'),
+      child: Pairs([
+        for (final (label, value) in facts)
+          (label, Text(breakable(value!), textDirection: directionOf(value))),
+      ]),
+    );
+  }
+}
+
+List<Map<String, dynamic>> _rowsOf(Object? rows) => [
+  for (final row in (rows as List? ?? const []).whereType<Map>()) row.cast<String, dynamic>(),
+];
+
+/// Two amounts that face each other, each on its own pillar and both on one scale: the higher one is as high as the
+/// drawing.
+class _TwoPillars extends StatelessWidget {
+  const _TwoPillars(this.each);
+
+  static const _high = 116.0;
+
+  final List<(String, Metric, HueStep)> each;
+
+  static double _of(Metric metric) =>
+      metric.isAvailable ? math.max(0, double.tryParse('${metric.decimal}') ?? 0) : 0;
+
+  @override
+  Widget build(BuildContext context) {
+    final most = each.fold<double>(0, (most, one) => math.max(most, _of(one.$2)));
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        IntrinsicHeight(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            spacing: Space.two,
+            children: [
+              for (final (name, metric, hue) in each)
+                Expanded(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Text(
+                        name,
+                        style: context.type.bodySmall?.copyWith(color: context.shades.text2),
+                      ),
+                      const SizedBox(height: Space.one),
+                      FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: AlignmentDirectional.centerStart,
+                        child: Figure(metric, size: FigureSize.head),
+                      ),
+                      const SizedBox(height: Space.two),
+                      if (most > 0)
+                        ExcludeSemantics(
+                          child: Once(
+                            builder: (context, far) => Container(
+                              height: math.max(3, _of(metric) / most * _high * far),
+                              decoration: BoxDecoration(
+                                gradient: LinearGradient(
+                                  begin: Alignment.topCenter,
+                                  end: Alignment.bottomCenter,
+                                  colors: [hue.lit, hue.hue, hue.deep],
+                                ),
+                                borderRadius: const BorderRadius.vertical(
+                                  top: Radius.circular(Corner.inner),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+            ],
+          ),
+        ),
+        Container(height: 2, color: context.shades.text3),
+      ],
+    );
+  }
+}
+
+/// The orders, the bills and the payments, one kind at a time. Each row carries its own currency code: the figures
+/// above are converted to one reporting currency and these are not, so a 1.3M dirham bill sitting under a 640K dinar
+/// total has to say which is which.
+class _Papers extends StatefulWidget {
+  const _Papers({required this.auth, required this.filters, required this.data});
+
+  final AuthController auth;
+  final FiltersController filters;
+  final Map<String, dynamic> data;
+
+  @override
+  State<_Papers> createState() => _PapersState();
+}
+
+class _PapersState extends State<_Papers> {
+  var _shown = 'orders';
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+    final formats = Formats(strings.locale.languageCode);
+    final data = widget.data;
+    final today = Formats.apiDate(DateTime.now());
+    final rows = _rowsOf(data['recent_$_shown']);
+
+    /// What is said of a paper beside its day: only what is not the usual course.
+    String? says(Map<String, dynamic> row) => switch (_shown) {
+      'orders' => formats.facts([
+        formats.dayInList(row['date'] as String?),
+        if (row['receipt_status'] case 'partial' || 'pending')
+          amidLine(strings('purchases.receipt.${row['receipt_status']}')),
+      ]),
+      'bills' => switch (row['due_date']) {
+        final String due when !(Decimal.tryParse('${row['amount_residual']}')?.isZero ?? true) =>
+          strings(due.compareTo(today) < 0 ? 'customers.lateSince' : 'customers.dueOn', {
+            'date': formats.dayInList(due),
+          }),
+        _ => formats.dayInList(row['invoice_date'] as String?),
+      },
+      _ => formats.dayInList(row['date'] as String?),
+    };
+    Widget? opened(Map<String, dynamic> row) => row['id'] is! int
+        ? null
+        : switch (_shown) {
+            'orders' => PurchaseOrderDetailScreen(
+              auth: widget.auth,
+              id: row['id'] as int,
+              title: '${row['number'] ?? ''}',
+              // Only so the header knows whether a company label earns its place.
+              filters: widget.filters,
+            ),
+            'bills' => RecordDetailScreen.invoice(
+              auth: widget.auth,
+              id: row['id'] as int,
+              title: '${row['number'] ?? ''}',
+              filters: widget.filters,
+            ),
+            _ => null,
+          };
+
+    return Tile(
+      child: Builder(
+        builder: (context) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: Space.two,
+          children: [
+            Semantics(
+              container: true,
+              label: strings('suppliers.papers'),
+              child: Segments<String>(
+                isWide: true,
+                choices: [
+                  ('orders', strings('nav.orders')),
+                  ('bills', strings('suppliers.bills')),
+                  if (data['payables_unavailable_reason'] == null)
+                    ('payments', strings('suppliers.recentPayments')),
+                ],
+                chosen: _shown,
+                onChoose: (value) => setState(() => _shown = value),
+              ),
+            ),
+            if (rows.isEmpty) Blank(title: strings('suppliers.noDocuments'), room: Room.row),
+            for (final row in rows)
+              EntryRow(
+                name: '${row[_shown == 'payments' ? 'reference' : 'number'] ?? ''}',
+                about: says(row),
+                figure: Digits(
+                  Decimal.tryParse('${row[_shown == 'payments' ? 'amount' : 'amount_total']}'),
+                  currency: row['currency'] as String?,
+                  decimals: moneyDecimals([row['currency_decimals']]),
+                  style: EntryRow.figureStyle(context),
+                  mayFold: true,
+                ),
+                goesOn: opened(row) != null,
+                onTap: opened(row) == null ? null : () => openPage(context, opened(row)!),
+              ),
+          ],
+        ),
       ),
     );
   }

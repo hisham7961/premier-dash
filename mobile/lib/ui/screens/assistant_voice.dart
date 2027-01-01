@@ -15,8 +15,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/voice.dart';
 import '../../l10n/strings.dart';
-import '../../theme/app_theme.dart';
-import '../kit/signs.dart';
+import '../kit/kit.dart';
 
 class RecordingBar extends StatelessWidget {
   const RecordingBar({
@@ -38,49 +37,58 @@ class RecordingBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
-    final theme = Theme.of(context);
 
-    return Container(
-      margin: const EdgeInsets.fromLTRB(12, 0, 12, 8),
-      padding: const EdgeInsetsDirectional.fromSTEB(12, 8, 6, 8),
-      decoration: BoxDecoration(
-        color: PremierColors.of(context).negative.withValues(alpha: 0.12),
-        border: Border.all(color: PremierColors.of(context).negative),
-        borderRadius: BorderRadius.circular(Corner.inner),
-      ),
-      child: Semantics(
-        liveRegion: true,
-        label: strings('assistant.recording'),
-        child: Row(
-          children: [
-            _Pulse(level: level),
-            const SizedBox(width: 10),
-            Text(
-              strings('assistant.recording'),
-              style: theme.textTheme.bodyMedium?.copyWith(
-                color: PremierColors.of(context).negative,
-                fontWeight: FontWeight.w500,
+    // While somebody is heard nothing else on the page wants the hand: the clock and what moves with the voice lead,
+    // and both ways out stand under them.
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(12, 0, 12, 8),
+      child: Tile(
+        block: (hues) => hues.coral,
+        child: Builder(
+          builder: (context) => Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: Space.three,
+            children: [
+              Semantics(
+                liveRegion: true,
+                label: strings('assistant.recording'),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Text(strings('assistant.recording'), style: context.type.titleSmall),
+                    ),
+                    _Pulse(level: level),
+                    const SizedBox(width: Space.three),
+                    Text(
+                      elapsedFor(seconds),
+                      // A clock is digits and a colon, which read the same way in both languages and
+                      // must not be flipped by an Arabic page.
+                      textDirection: TextDirection.ltr,
+                      style: context.type.headlineMedium?.copyWith(
+                        fontFeatures: const [FontFeature.tabularFigures()],
+                      ),
+                    ),
+                  ],
+                ),
               ),
-            ),
-            const SizedBox(width: 8),
-            Text(
-              elapsedFor(seconds),
-              // A clock is digits and a colon, which read the same way in both languages and
-              // must not be flipped by an Arabic page.
-              textDirection: TextDirection.ltr,
-              style: theme.textTheme.bodyMedium?.copyWith(
-                color: PremierColors.of(context).negative,
-                fontFeatures: const [FontFeature.tabularFigures()],
+              Row(
+                spacing: Space.two,
+                children: [
+                  Expanded(
+                    child: FilledButton.icon(
+                      onPressed: onStop,
+                      icon: const Icon(Signs.stop, size: 20),
+                      label: Text(strings('assistant.recordingStop')),
+                    ),
+                  ),
+                  TextButton(
+                    onPressed: onCancel,
+                    child: Text(strings('assistant.recordingCancel')),
+                  ),
+                ],
               ),
-            ),
-            const Spacer(),
-            TextButton(onPressed: onCancel, child: Text(strings('assistant.recordingCancel'))),
-            IconButton(
-              tooltip: strings('assistant.recordingStop'),
-              onPressed: onStop,
-              icon: Icon(Signs.stop, size: 26, color: PremierColors.of(context).negative),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
@@ -95,25 +103,29 @@ class _Pulse extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Floored, so the dot never disappears entirely during a pause in speech — a reader who
+    // Floored, so the columns never disappear entirely during a pause in speech — a reader who
     // stops to think must not be shown an indicator that looks switched off.
-    final scale = 0.7 + (level.clamp(0.0, 1.0) * 0.6);
+    final heard = level.clamp(0.0, 1.0);
+    const shape = [0.35, 0.6, 0.85, 1.0, 0.75, 0.9, 0.5, 0.3];
 
-    return SizedBox(
-      width: 18,
-      height: 18,
-      child: Center(
-        child: AnimatedScale(
-          scale: scale,
-          duration: const Duration(milliseconds: 120),
-          child: Container(
-            width: 11,
-            height: 11,
-            decoration: BoxDecoration(
-              color: PremierColors.of(context).negative,
-              shape: BoxShape.circle,
-            ),
-          ),
+    return ExcludeSemantics(
+      child: SizedBox(
+        height: 32,
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          spacing: 3,
+          children: [
+            for (final one in shape)
+              AnimatedContainer(
+                duration: const Duration(milliseconds: 120),
+                width: 4,
+                height: 6 + 26 * heard * one,
+                decoration: BoxDecoration(
+                  color: context.shades.text,
+                  borderRadius: const BorderRadius.all(Radius.circular(2)),
+                ),
+              ),
+          ],
         ),
       ),
     );
@@ -158,9 +170,6 @@ class TranscriptNote extends StatelessWidget {
       decoration: BoxDecoration(
         color: (odd ? PremierColors.of(context).warning : PremierColors.of(context).info)
             .withValues(alpha: 0.12),
-        border: Border.all(
-          color: odd ? PremierColors.of(context).warning : PremierColors.of(context).info,
-        ),
         borderRadius: BorderRadius.circular(Corner.inner),
       ),
       child: Text(

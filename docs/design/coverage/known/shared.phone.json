@@ -1,0 +1,84 @@
+{
+  "reasons": [
+    {
+      "page": ".*Screen",
+      "what": "^\"غير شامل الضريبة\" is \"شامل الضريبة\" now$|^\"Excluding tax\" is \"Including tax\" now$",
+      "after": "^(الشركات المعروضة|Companies shown|Showing companies): ",
+      "why": "In the sheet of the days, the companies and the tax the one of two that is chosen is said as chosen and is no press any more, for pressing it did nothing; the other one is the press."
+    },
+    {
+      "page": ".*Screen",
+      "what": "^(الفترة|Period)$",
+      "after": "^(الشركات المعروضة|Companies shown|Showing companies): ",
+      "why": "The periods in the sheet of the days, the companies and the tax stand in three groups with a name each: up to today, periods that have ended, the last days. The one name over all of them went with that; every period is there."
+    },
+    {
+      "page": ".*Screen",
+      "what": "^\"\\d{1,2} \\S+ \\d{4}( – \\d{1,2} \\S+ \\d{4})?\" is \"(فترة مخصّصة|تاريخ البدء)",
+      "after": "^(فترة مخصّصة|الشركات المعروضة: .*)$",
+      "why": "The days somebody chose by hand stand on their own press with what they are before them: a period of one's own, and then the days."
+    },
+    {
+      "page": ".*Screen",
+      "what": "^GET /(dashboard|sales|finance|inventory)\\?companies\\[\\]=1&currency=AED&range=last_30_days&tax_basis=including_tax, by a press$",
+      "why": "The home of the app asks anew with what is chosen in the sheet of the days, the companies and the tax, whichever page the sheet was opened from. The tour had chosen the figures with tax before it pressed Apply in the first release, and those without tax now: it asks the same four things with the other choice."
+    },
+    {
+      "page": ".*Screen",
+      "what": "^(اختيار التاريخ|Select date)$",
+      "why": "The calendar is headed by what the day is for, or by the words of the app for choosing a day, in place of the words of the system."
+    },
+    {
+      "page": ".*Screen",
+      "what": "^\\d{4} \"(حسنًا|الإلغاء)\" stands under another name: \"",
+      "after": "^folded$",
+      "why": "The years of the calendar are the same list. The tour takes down the nearest words with each of them, and those are Pick this day and Cancel in the words of the app now, where the system had words of its own."
+    },
+    {
+      "page": ".*Screen",
+      "what": "^\"(حسنًا|الإلغاء)\" \\(button\\)$",
+      "why": "These are the two buttons of the calendar of the system, and no other part of the app ever used these words. The calendar has the words of the app now: Pick this day, or what the day is for, and Cancel."
+    },
+    {
+      "page": ".*Screen",
+      "what": "^\"(رجوع|Back)\"$",
+      "why": "A page has one way back, and it is there. The tour takes it down once more each time a press changes what stands around it, so how often it is counted says nothing of the page."
+    },
+    {
+      "page": ".*Screen",
+      "what": "^(قائمة منبثقة|Popup menu)$",
+      "why": "The name the system gives a menu that opens over the page, and no words of the app. The same choices open from the foot of the page now, in a sheet that has the name of what is chosen."
+    },
+    {
+      "page": ".*Screen",
+      "what": "^\\d{3} \"HTTP\"$|^HTTP #$",
+      "why": "An answer that came without words is told in the words of the app, by what it means for the reader, and no longer by the number of the protocol."
+    },
+    {
+      "page": ".*Screen",
+      "what": "^(تنبيه|Alert)$",
+      "why": "The name the system gives a dialog that opens over the page, and no words of the app. What is asked stands in a sheet that has the question as its name."
+    },
+    {
+      "page": ".*Screen",
+      "what": "^GET /(dashboard|sales|finance|inventory)\\?companies\\[\\]=1&range=today&tax_basis=excluding_tax, by a press$",
+      "why": "The home of the app asks anew with what is chosen in the sheet of the days, the companies and the tax, whichever page the sheet was opened from. The walk had touched another choice of the sheet before it pressed Apply in the first release; a sheet nobody changed asks nothing. What Apply asks for each choice is held by the tests of the sheet."
+    },
+    {
+      "page": ".*Screen",
+      "what": "^\"\" \\(long text\\)$",
+      "after": "^(اسأل|Ask)$",
+      "why": "A question that could not be sent keeps its words in the field. The walk calls that field by the subject over it now, and had no name for it before."
+    },
+    {
+      "page": "^(AskScreen|CallMeetingScreen|CostLinesScreen|CostScreen|CountScreen|DayScreen|DepartmentScreen|EmergencyScreen|EmployeeScreen|EmployeesScreen|ExercisesScreen|GiveWorkScreen|LoadScreen|MeetingScreen|MeetingsScreen|MemoryItemScreen|MemoryScreen|MessageScreen|MineScreen|ModelsScreen|MyAssistantScreen|NewEmployeeScreen|OfficeApprovalScreen|OfficeApprovalsScreen|OfficeSettingsScreen|OrderScreen|OrganisationScreen|PeopleScreen|PerformanceOfScreen|PerformanceScreen|PersonScreen|PlanVersionScreen|PreferencesScreen|ProjectScreen|ProjectsScreen|PublicKnowledgeScreen|QualityRulesScreen|QualityScreen|ResultScreen|ResultsScreen|ReviewsScreen|ScheduleScreen|SchedulesScreen|SetScheduleScreen|SkillScreen|SkillsScreen|TrailScreen|WorkScreen|workforce/(cost/BudgetsScreen|gov/GovernanceScreen|office/OfficeScreen|ops/HealthScreen|ops/TowerScreen|parts/QuestionsScreen|quality/AdviceScreen|quality/ReviewScreen|talk/MessagesScreen))$",
+      "what": "^(\"(الأداء|Performance)\" to /PerformanceScreen|\"(الأكاديمية|Academy)\" to /AcademyScreen|\"(الإعدادات|Settings)\" to /OfficeSettingsScreen|\"(الإيقاف والطوارئ|Pause and stop)\" to /EmergencyScreen|\"(الاستوديو|Studio)\" to /StudioScreen|\"(الاعتمادات|Approvals)\" to /OfficeApprovalsScreen|\"(التكاليف|Costs)\" to /CostScreen|\"(الجودة|Quality)\" to /QualityScreen|\"(الدروس|Lessons)\" to /LessonsScreen|\"(الذاكرة|Memory)\" to /MemoryScreen|\"(الرسائل|Messages)\" to /workforce/talk/MessagesScreen|\"(الزملاء|Colleagues)\" to /PeopleScreen|\"(العمل|Work)\" to /WorkScreen|\"(الغرف والمقاعد|Rooms and desks)\" to /RoomsScreen|\"(القوالب|Templates)\" to /TemplatesScreen|\"(المشاريع|Projects)\" to /ProjectsScreen|\"(المقر الافتراضي|Virtual Headquarters)\" to /workforce/office/OfficeScreen|\"(المهارات|Skills)\" to /SkillsScreen|\"(المواعيد الدورية|Schedules)\" to /SchedulesScreen|\"(النتائج|Results)\" to /ResultsScreen|\"(النماذج|Models)\" to /ModelsScreen|\"(الهيكل التنظيمي|Organisation)\" to /OrganisationScreen|\"(برج التحكم|Control tower)\" to /workforce/ops/TowerScreen|\"(سجل الإجراءات|Trail)\" to /TrailScreen|\"(سلامة التشغيل|Health)\" to /workforce/ops/HealthScreen|\"(عملي|My work)\" to /MineScreen|\"(ما يجوز للموظفين|What employees may do)\" to /workforce/gov/GovernanceScreen|\"(مدير المكتب التنفيذي|Chief of Staff)\" to /AskScreen|\"(مساعدي|My assistant)\" to /MyAssistantScreen|\"(مظهري|My appearance)\" to /MyLookScreen|\"(موظفو الذكاء الاصطناعي|AI employees)\" to /EmployeesScreen)$",
+      "why": "The pages of the centre of the AI employees stood as tabs in a row over every page. One button names the open page now and opens the sheet of all pages of the centre (CenterNav), made from the same list and the same rights: each page is there by this name."
+    },
+    {
+      "page": ".*Screen",
+      "what": "^\"(عرض المزيد|Load more)\" \\(button\\)$",
+      "why": "The next rows of a list come by themselves as the reader nears the last one, and all of them at once in a window as tall as the walk's. The press stands at the foot as long as more are to come, for whoever does not scroll."
+    }
+  ]
+}

@@ -220,6 +220,7 @@ List<PageAct> actsOf(BoardDesk desk, BoardWords words, Json one) {
     bool danger = false,
   }) => asksAbout(
     words('decision.$label'),
+    about: danger ? isolated(words.said(one['title']) ?? '') : null,
     body: body == null ? null : words('decision.$body'),
     said: words('decision.$said'),
     danger: danger,
@@ -392,12 +393,6 @@ class DecisionNext extends StatelessWidget {
             SaidLines(one['waits_for']),
             if (lacks.isNotEmpty && hasOptions) SaidLines(lacks, title: word('lacks')),
             if (prepares && isWritten && !hasOptions) ProseText(word('writeFirst')),
-            if (first != null || others.isNotEmpty)
-              ActBar(
-                firm: first != null,
-                first: first ?? others.first,
-                others: first == null ? others.sublist(1) : others,
-              ),
             if (version['decided_note'] case final String note when note.isNotEmpty) ...[
               Text(
                 word('decidedNote', {
@@ -407,6 +402,12 @@ class DecisionNext extends StatelessWidget {
               ),
               QuoteText(note),
             ],
+            if (first != null || others.isNotEmpty)
+              ActBar(
+                firm: first != null,
+                first: first ?? others.first,
+                others: first == null ? others.sublist(1) : others,
+              ),
           ],
         ),
       ),

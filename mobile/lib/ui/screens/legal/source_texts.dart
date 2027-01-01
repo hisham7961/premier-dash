@@ -96,7 +96,10 @@ class SourceTexts extends StatelessWidget {
             ProseText(
               together(strings, [
                 if (text['status'] == 'accepted') saidOf(strings, said['status']),
-                howChecked(strings, text),
+                // How it was compared is a sentence of its own that may begin with a name; the state alone goes on small.
+                comparison == null
+                    ? amidLine(howChecked(strings, text))
+                    : howChecked(strings, text),
               ]),
               style: small,
             ),

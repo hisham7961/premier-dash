@@ -12,9 +12,11 @@ for i in 1 2 3; do git fetch -q origin "+refs/heads/$REF:$O" 2>/dev/null && { go
 [ -n "${HELD:-}" ] || { exec 9> $S/tmp/design.lock; flock -w "${WAIT:-540}" 9 || { echo "Others are joining here; what another machine joined is taken in later."; exit 75; }; }
 n=$(git rev-list --count --no-merges HEAD..$O); [ "$(git rev-list --count HEAD..$O)" = 0 ] && exit 0
 [ -z "$(git status --porcelain)" ] || { echo "Something lies open in wt/design; what another machine joined is taken in later."; exit 75; }
-if git merge --ff-only -q $O 2>/dev/null; then echo "wt/design has what another machine joined: $n commits, $(git log -1 --format='%h %s' | cut -c1-80)"; exit 0; fi
+# A tool that was mended on another machine is in use here with the commits it came in: a new file under the old name, so that whoever runs the old one now runs it to its end.
 was=$(git rev-parse HEAD)
-if HELD=1 bash $S/tools/join.sh origin; then exit 0; fi
+tools() { git diff --name-only --diff-filter=AM "$was" HEAD -- docs/design/handoff/set | while read -r f; do t=$S/tools/${f#docs/design/handoff/set/}; mkdir -p "$(dirname "$t")"; cp "$f" "$t.new" && { [ "${t##*.}" != sh ] || chmod +x "$t.new"; } && mv -f "$t.new" "$t"; done; }
+if git merge --ff-only -q $O 2>/dev/null; then tools; echo "wt/design has what another machine joined: $n commits, $(git log -1 --format='%h %s' | cut -c1-80)"; exit 0; fi
+if HELD=1 bash $S/tools/join.sh origin; then tools; exit 0; fi
 git merge --abort 2>/dev/null
 # What stands only here is the joining of a piece whose commits its own tree still has. Anything else is the lead's, and nothing is taken away from him.
 for c in $(git rev-list --no-merges $O..$was); do

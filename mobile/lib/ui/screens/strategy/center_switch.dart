@@ -87,21 +87,18 @@ class CenterSwitch extends StatelessWidget {
     Widget lead([Cuts? grip]) => _whole(context, rows, grip);
     Widget among([Cuts? grip]) => _among(context, rows, grip);
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: Space.two,
-      children: [
-        if (rows.isEmpty)
-          lead()
-        else if (Gripping.isFor(context))
-          Gripping(above: lead, below: among, share: 0.57)
-        else ...[
-          lead(),
-          among(),
-        ],
-        _each(context, rows),
+    // On a tablet every company stands beside the switch of all of them, where half the window was empty.
+    return Sides([
+      if (rows.isEmpty)
+        lead()
+      else if (Gripping.isFor(context))
+        Gripping(above: lead, below: among, share: 0.57)
+      else ...[
+        lead(),
+        among(),
       ],
-    );
+      Aside(_each(context, rows)),
+    ]);
   }
 
   /// The word that says whether it is on, since when and by whom, and what being off means.
@@ -170,7 +167,7 @@ class CenterSwitch extends StatelessWidget {
               grip,
               child: Text(_say(strings, 'companies'), style: context.type.titleMedium),
             ),
-            Text(said, style: FigureSize.high.style(context)),
+            Text(said, style: FigureSize.high.words(context)),
             ExcludeSemantics(
               child: Wrap(
                 spacing: Space.two,

@@ -53,23 +53,15 @@ const open = () => run(async () => {
     <ResourceState :resource="read" :rows="6">
       <div class="office">
         <MeetingRoom v-if="chosen !== null" :id="chosen" @ended="read.load()" @leave="set({ meeting: null })"><Tile v-if="earlier.length > 0" :title="word('earlier')" :wide="5"><RowList bare :rows="earlier" /></Tile></MeetingRoom>
-        <!-- Nobody met yet: the way in is all there is, and it has the window. -->
-      <StateBlock v-if="meetings.length === 0" state="empty" shape="reading" :title="word('start')" :body="word('startBody')" :retryable="false">
-        <form class="start" @submit.prevent="open">
+        <!-- Nobody is met now: the way in leads. It has the window where nobody met yet, stands over the meetings that are over, and steps back under one that is read. -->
+        <StateBlock v-if="running === null" state="empty" :shape="meetings.length === 0 ? 'reading' : null" :leads="meetings.length > 0 && chosen === null" :stays="chosen !== null" :title="word('start')" :body="word('startBody')" :retryable="false">
+          <form class="start" @submit.prevent="open">
           <UiField :label="word('language')" for-id="meeting-language"><UiSelect id="meeting-language" v-model="language" :options="languages" /></UiField>
           <UiButton type="submit" variant="primary" :loading="busy">{{ word('open') }}</UiButton>
         </form>
         <RefusalNote :reasons="refusals" />
         <WriteBrief v-if="hasNoBrief" @written="open" />
       </StateBlock>
-      <CenterRegion v-else-if="running === null" :title="word('start')" :subtitle="word('startBody')">
-          <form class="start" @submit.prevent="open">
-            <UiField :label="word('language')" for-id="meeting-language"><UiSelect id="meeting-language" v-model="language" :options="languages" /></UiField>
-            <UiButton type="submit" variant="primary" :loading="busy">{{ word('open') }}</UiButton>
-          </form>
-          <RefusalNote :reasons="refusals" />
-          <WriteBrief v-if="hasNoBrief" @written="open" />
-        </CenterRegion>
         <CenterRegion v-if="chosen === null && earlier.length > 0" :title="word('earlier')"><RowList :rows="earlier" /></CenterRegion>
       </div>
     </ResourceState>

@@ -32,18 +32,18 @@ void main() {
             GlobalWidgetsLocalizations.delegate,
           ],
           theme: AppTheme.light(),
-          home: Scaffold(floatingActionButton: MainButton('Open a case', () => act)),
+          home: Scaffold(bottomNavigationBar: MainButton('Open a case', () => act)),
         ),
       );
       await tester.pumpAndSettle();
 
-      await tester.tap(find.byType(MainButton));
+      await tester.tap(find.text('Open a case'));
       await tester.pump();
       expect(find.text(words), findsOneWidget);
       expect(opened, 0);
 
       act = () => opened++;
-      await tester.tap(find.byType(FloatingActionButton), warnIfMissed: false);
+      await tester.tap(find.text('Open a case'), warnIfMissed: false);
       await tester.pumpAndSettle();
       expect(opened, 1);
     });

@@ -539,12 +539,6 @@
     },
     {
       "page": "legal.jurisdiction",
-      "what": ".",
-      "after": "^(صحّح|إيقاف|إزالة|أضف جهة|تسجيل أسعار صرف|اكتب قاعدة|عرض الكل \\(7\\))$",
-      "why": "Each act of a place opens the dialog it opened, with the same fields, hints and warnings. The round presses an act of the same name once, at another place. Pressed by hand on Jebel Ali and Bahrain: correct, switch off, remove, add an authority, record rates, write a rule; what need not be filled stands under one line that names it."
-    },
-    {
-      "page": "legal.jurisdiction",
       "what": "\"(تسجيل أسعار صرف|إزالة|العملة|إيقاف|أضف جهة|الرمز \\*)\"",
       "why": "The same act of the same place, which the round counted at more places before; each was pressed by hand on two of them."
     },
@@ -557,12 +551,6 @@
       "page": "legal.monitoring",
       "what": "the column \"|the table \"|\"(الفحص القادم|Next look)\" stands",
       "why": "The table of what is watched is a list to choose from: each subject by name with what its last look found and the day of the next, all sixteen of them, and the one chosen is read beside it."
-    },
-    {
-      "page": "legal.monitoring",
-      "what": ".",
-      "after": "^a row$",
-      "why": "The subject chosen says every how long it is looked at, the day of the next look, and that none has been yet. Read by hand on the changes of the law, whose row the round pressed before; it presses another one now."
     },
     {
       "page": "legal.monitoring",
@@ -591,20 +579,8 @@
     },
     {
       "page": "legal.sources",
-      "what": ".",
-      "after": "^أضف مصدراً$",
-      "why": "The dialog that adds a source opens from the head of the list with every field and hint it had; opened by hand over the whole list and over the list of one country."
-    },
-    {
-      "page": "legal.sources",
       "what": "^(لا نص|No text)$|\"Add a source\"|/legal/sources\\?jurisdiction_id=22",
       "why": "Places with nothing on record are named together with the word that says so, and no more in rows that said 'no text'. The list narrowed to one of them opens from that place by 'its official sources', at the same address."
-    },
-    {
-      "page": "legal.change",
-      "what": ".",
-      "after": "^(كم يكلّف|إسناده إلى شخص آخر|خذ به)",
-      "why": "What a change costs a company, handing the work to somebody else, and taking or leaving a proposal stand on the page. Each was pressed by hand: the dialogs have the fields they had, and the cost is asked of the same address and answered in the row of that company."
     },
     {
       "page": "legal.change",
@@ -612,14 +588,8 @@
       "why": "Taking a proposal and leaving it are named after the proposal, and leaving it asks for the reason, once for each; pressed by hand."
     },
     {
-      "page": "legal.governance",
-      "what": ".",
-      "after": "^كتابة قرار$",
-      "why": "Writing a decision down asks for its kind first, and with the kind stand all the fields it had: title, who and how, day, number, term, words, notice, agenda, those present, quorum, signatories, papers. Read by hand after choosing the first kind, with a line to add in each part."
-    },
-    {
       "page": "legal.(controls|technology).requirement",
-      "what": ".",
+      "what": "^\"ما الذي يثبته\" \\(",
       "after": "^(تسجيل تقييم|تعديل|بدء خطوات|طلب مراجعة|تسجيل أنه متوقف|ربط ضابط|إرفاق مستند)",
       "why": "The acts of a requirement stand beside what they change and open the dialogs they opened. All seven were pressed by hand on a requirement of the law, with the same fields and hints; a dialog marks what is asked for."
     },
@@ -630,7 +600,7 @@
     },
     {
       "page": "legal.controls.module|legal.technology.module",
-      "what": ".",
+      "what": "^\"(التفاصيل|بتفصيل أكثر|يستحق في|يُراجَع مجدداً في|المسؤول|المستند الذي يستند إليه|المراجعة التالية|مزوّد التوقيع|تُقدَّم منذ|الأسواق التي تشملها|حتى|منذ|نوع الحساب|تاريخ القبول|درجة الحساسية|الجهات التي تُشارَك معها)\" \\(|^\"(بيانات (الهوية|الاتصال|مالية ودفع|الجهاز والاستخدام|الدخول|وظيفية|صحية|حيوية|أطفال)|سجل المشتريات|الموقع الجغرافي)\" \\(checkbox\\)$|^(البيانات التي تعالجها|غير مدوَّن)$|^\"الدولة\" does not offer ",
       "after": "^(إضافة|إضافة متطلب|تسجيل الجواب)$",
       "why": "What an entry need not have is folded under one line of the dialog that names each such field: country, who answers for it, the paper behind it, the kinds of data and the rest. They were counted by hand in the dialogs of a developer account, a system that decides by itself and a requirement; the choices are the same lists, which come after the dialog has opened."
     },
@@ -657,7 +627,7 @@
     },
     {
       "page": "legal.technology.record",
-      "what": ".",
+      "what": "^\"(يتضمن خصائص ذكاء اصطناعي|موجّه للأطفال|المراجعة التالية)\" \\(",
       "after": "^إضافة$",
       "why": "The dialog of an app has the three fields under the line that names what need not be filled; read by hand on this entry."
     },

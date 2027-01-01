@@ -45,6 +45,7 @@ class _StrategySettingsScreenState extends State<StrategySettingsScreen> {
 
     return StrategyPage(
       page: 'strategy.settings',
+      hasSides: true,
       auth: widget.auth,
       filters: widget.filters,
       regions: (context, subject) => [

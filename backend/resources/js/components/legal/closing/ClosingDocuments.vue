@@ -71,6 +71,7 @@ async function attach() {
 
 const remove = (row) => ({
     title: t('legal.closing.documents.removeTitle'),
+    about: row.withheld ? t('legal.closing.documents.withheld') : row.name,
     action: t('legal.closing.documents.remove'),
     body: t('legal.closing.documents.removeBody'),
     danger: true,

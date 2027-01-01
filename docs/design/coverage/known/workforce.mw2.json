@@ -1,0 +1,655 @@
+{
+  "reasons": [
+    {
+      "page": "^(QualityScreen|ReviewsScreen|workforce/quality/ReviewScreen|QualityRulesScreen|PerformanceScreen|PerformanceOfScreen|workforce/quality/AdviceScreen|ModelsScreen|MemoryScreen|MemoryItemScreen|PreferencesScreen|PublicKnowledgeScreen)$",
+      "what": "^\"(الأكاديمية|إجراءات)\" is \"الأكاديمية الأوراق: ",
+      "why": "In the sheet of all pages the academy stands with the sentence that says what it is for."
+    },
+    {
+      "page": "^(ReviewsScreen|MemoryScreen|PublicKnowledgeScreen)$",
+      "what": "^\"?(عوامل التصفية|تطبيق|إلغاء|مسح)\"?( \\(button\\))?$",
+      "why": "The sheet of filters is gone: each filter is one pick in the line over the list, holds as soon as it is chosen, and is let go at the pick itself."
+    },
+    {
+      "page": "^(MemoryScreen|PreferencesScreen|PublicKnowledgeScreen)$",
+      "what": "^إجراءات$",
+      "after": "إجراءات",
+      "why": "The menu of a row had this name. What it held stands in sight: on the row of a term and on a preference, and in the opened book."
+    },
+    {
+      "page": "^MemoryItemScreen$",
+      "what": "^(معتمد|يخص)$",
+      "why": "Approved is the usual state and is said at each version; whose the item is stands in the name of the black piece, behind its kind."
+    },
+    {
+      "page": "^MemoryItemScreen$",
+      "what": "^(الإصدارات|ما بُني عليه|من اطّلع عليه)$",
+      "why": "Three headings over nothing: that it was never corrected, that nothing was made from it and that nobody was told are one line at the foot of what is known of it. Where there is something the heading stands."
+    },
+    {
+      "page": "^MemoryItemScreen$",
+      "what": "^\"المصدر نوع المصدر .* is \"فتح السجل\" now$",
+      "why": "The way to the source is a press on its own words and no longer the whole panel around them."
+    },
+    {
+      "page": "^MemoryScreen$",
+      "what": "^(20\\d\\d-\\d\\d-\\d\\d) \".*لوحظ في",
+      "why": "The day an item was seen stands at the end of its row, without the words before it; the arches say that each lies on the day it was seen."
+    },
+    {
+      "page": "^MemoryScreen$",
+      "what": "^4 \"عناصر معتمدة",
+      "why": "The count of a layer is the figure of its row under the arches."
+    },
+    {
+      "page": "^MemoryScreen$",
+      "what": "^(الطبقات الخمس|اكتب ما تريد أن تعرف عنه\\.|اختر من يسأل وعن ماذا\\.)$",
+      "why": "The layers are the arches and the rows under them, with those of the reader and of everybody under Kept elsewhere; the two forms ask in the name of their field what the sentence asked for."
+    },
+    {
+      "page": "^ModelsScreen$",
+      "what": "^(الأجوبة الصحيحة|غير معروف|عمله بعد المراجعة|لم يُراجَع بعد|المدة المعتادة|إلى أين تذهب البيانات|تكلفة الحالة|آخر تقييم)$",
+      "why": "Of a model that was never evaluated these six are unknown for one reason, said once in the sentence at the foot of its evidence; each stands with its value as soon as the model was evaluated."
+    },
+    {
+      "page": "^ModelsScreen$",
+      "what": "^ما يقوم عليه ذلك$",
+      "why": "The piece with the evidence carries the name of the kind of work it is about."
+    },
+    {
+      "page": "^ModelsScreen$",
+      "what": "^\"نوع العمل |^\"(القانون والضرائب|المالية|البحث الخارجي|البيانات|أعمال أخرى)\" is \"",
+      "why": "The field for the kind of work became the rails themselves: a press on one tells its evidence, and it says its bound with its name."
+    },
+    {
+      "page": "^PerformanceOfScreen$",
+      "what": "^(المقاييس|التكلفة|النماذج المستخدمة)$",
+      "why": "What is measured is the lead under the name of the employee; that no model was used and nothing was paid is one line of The work, and each has its name there where there was any."
+    },
+    {
+      "page": "^PerformanceOfScreen$",
+      "what": "^(شهراً بشهر|الأشهر المنتهية، كما حُسبت وقتها\\.|ما وجدته المراجعات)$",
+      "why": "Headings over nothing: that no month was counted and that no review found anything are one line at the foot. With a month or a finding the heading stands."
+    },
+    {
+      "page": "^PerformanceOfScreen$",
+      "what": "^(معتمد، النتائج: #|متحقق منه|العدد أقل من أن تُحسب منه نسبة\\. الأعداد معروضة\\.)$",
+      "why": "The version is a fact of The work beside its results; counted in full is the usual way and not said at each measure, From a sample is; that the counts stand alone is said once at the foot of the lead with the number it needs."
+    },
+    {
+      "page": "^PerformanceScreen$",
+      "what": "^(the link to /PerformanceOfScreen was called )?\"⁨?[^\"]+⁩? موظف ذكاء اصطناعي،",
+      "why": "A row opens to the measures of the employee and the way to their page; the department stands over its rows and the open tasks lie over the faces."
+    },
+    {
+      "page": "^QualityRulesScreen$",
+      "what": "عرض الكل|^\"عرض أقل\"|^إن لم يُجتز: ",
+      "why": "The checks lie in three folds by what happens when one does not hold, the count beside each; all of them are named without opening."
+    },
+    {
+      "page": "^QualityScreen$",
+      "what": "^0 \"|^لم يُجتز: # ، أُجري: #$|^\"(منجزة وسُحبت لنظرة ثانية|تناقضات|تعذّر الحكم) 0\" ",
+      "why": "A count of nought is left out; the line stands as soon as there is one. The states and verdicts are picks on the page of the reviews."
+    },
+    {
+      "page": "^QualityScreen$",
+      "what": "^ما ينتظرك أولاً، ثم الأقدم انتظاراً\\.$",
+      "why": "What waits for the reader stands on lime by itself, so the list says that the longest waiting come first."
+    },
+    {
+      "page": "^QualityScreen$",
+      "what": "\"عرض الكل|بانتظار المراجعة ",
+      "why": "The first who wait stand with the face of their maker, the row opens the review, and the link at the foot leads to all that wait."
+    },
+    {
+      "page": "^(QualityScreen|ReviewsScreen)$",
+      "what": "\"(طُلبت|رُوجعت) في\"",
+      "why": "The day stands at the end of the row under the heading of its state, without the words before it; a list of reviews says in its record when it was asked for and when it was reviewed."
+    },
+    {
+      "page": "^workforce/quality/AdviceScreen$",
+      "what": "^(بين مكاتبك|أدوار تحتفظ بها عدة مكاتب كل على حدة وتستخدمها قليلاً\\.|لا يوجد دور مكرر قليل العمل\\.|ما نُفذ|ما جرى بشأن التوصيات، مع ما دعا إليها حينها\\.)$",
+      "why": "With nothing between the offices and nothing carried out these were two panels that said none. The black piece says all of it in one text: nothing speaks for a change, no role is held twice with little work, nothing was carried out yet; each has its own piece and heading as soon as there is something in it."
+    },
+    {
+      "page": "^workforce/quality/ReviewScreen$",
+      "what": "^(أنجزه|النتيجة، الإصدار #|باختصار)$",
+      "why": "Who made it is a face with name and role over the number of the result; the result is drawn at the head and needs no heading that says so."
+    },
+    {
+      "page": "^ReviewsScreen$",
+      "what": "^\"[^\"]+ (بانتظار المراجعة|مقبولة|مرفوضة|أُعيدت|لم تعد مطلوبة) (قبل اعتمادها|.*أنجزه: )",
+      "why": "A row of two lines: the title with its day, under it who made it and for whom it waits. Its state is the heading over it and the usual reason is said once there; a press opens the same review."
+    },
+    {
+      "page": "^MemoryScreen$",
+      "what": "^\"(الشركة|الأقسام|الموظفون) .*(معتمد|معتمدة|معتمدان)",
+      "why": "A layer is a row under the arches with the number of what is in use as its figure; a press lists it as before."
+    },
+    {
+      "page": "^PreferencesScreen$",
+      "what": "^\"تغيير\" is \"موعد الموجز تغيير\" now",
+      "why": "The act stands on the preference itself and says to whoever hears it which one it changes."
+    },
+    {
+      "page": "^workforce/quality/ReviewScreen$",
+      "what": "^(المصروفات التشغيلية|مصروفات غير معروفة الصنف|المصروفات التشغيلية باستثناء الإهلاك|قيود المصروفات): |^(القيمة|العملة): ",
+      "why": "The summary repeated the figures of the result as sentences. Each figure stands once with its value, its day, what it was before and that it is estimated, the first of them as the lead; its currency stands beside it."
+    },
+    {
+      "page": "^QualityRulesScreen$",
+      "what": "^\"لأجل (أعمال أخرى|البيانات)\" is \"",
+      "why": "The choice is called by its own word under the field that asks what the line is for."
+    },
+    {
+      "page": "^(AskScreen|PlanVersionScreen|ProjectScreen|ProjectsScreen|CostScreen|CostLinesScreen|LoadScreen|workforce/cost/BudgetsScreen|SchedulesScreen|ScheduleScreen|SetScheduleScreen|workforce/ops/HealthScreen|QualityScreen|ReviewsScreen|workforce/quality/ReviewScreen|QualityRulesScreen|PerformanceScreen|PerformanceOfScreen|workforce/quality/AdviceScreen|ModelsScreen|PreferencesScreen|MemoryScreen|MemoryItemScreen|PublicKnowledgeScreen)$",
+      "what": "^\"(التعلّم والأداء|الحوكمة والرقابة|مركز العمليات)\" is \"\\1 (التكاليف|الجودة|الأداء|الذاكرة|المشاريع|المواعيد الدورية)\" now$",
+      "why": "The button to the pages of the centre names the page it stands on beside its group: the same button, the same sheet of all pages behind it."
+    },
+    {
+      "page": "^AskScreen$",
+      "what": "^23 \"عرض الكل\"$|^\"عرض الكل \\(23\\)\" \\(button\\)$|^\"عرض أقل\" \\(button\\)$",
+      "why": "All that can be asked stands by matter now, in six rows that name every one of theirs while they are shut; none is left out, so nothing has to be unrolled to reach the rest."
+    },
+    {
+      "page": "^AskScreen$",
+      "what": "^\"اكتب ما تريد معرفته أو حسمه، وسترى الخطة قبل أن يبدأ أي شيء\\. ما الذي تحتاج إليه؟ مثلاً",
+      "why": "The same box for the request stands on the black piece under its question 'What do you need?'. What happens with it is said beside the button, and the examples are three presses under the box."
+    },
+    {
+      "page": "^AskScreen$",
+      "what": "^POST /workforce/offices/\\d+/ask\\?companies\\[\\]=\\d+ sends \\{\"known\":\\{\"playbook\":\"[a-z_]+\"\\},\"request\":\"[^\"]*\"\\} and sent \\{\"known\":\\{\"playbook\":\"[a-z_]+\"\\},\"request\":\"[^\"]*\"\\}$",
+      "why": "The same request for a way that is ready to be asked: the walk pressed the first of them, and 'The beginning of the day' is first now where it was the launch of a brand. Name and key of the one pressed go out as before."
+    },
+    {
+      "page": "^CostLinesScreen$",
+      "what": "^2026-12-\\d\\d \"(محاسَب عليه|تقديري)\"$",
+      "why": "The day of a payment stands in its row beside who made it; that an amount was charged is said once for all rows, and only an estimated one carries its word."
+    },
+    {
+      "page": "^CostLinesScreen$",
+      "what": "^2026-12 \"قائمة منبثقة\" stands under another name: \"الشهر\"$",
+      "why": "The month is the same pick, called by its name instead of 'popup menu'."
+    },
+    {
+      "page": "^CostScreen$",
+      "what": "^2026-12 \"قائمة منبثقة\" stands under another name: \"الشهر\"$",
+      "why": "The month is the same pick at the head of the page, called by its name instead of 'popup menu'."
+    },
+    {
+      "page": "^CostLinesScreen$",
+      "what": "^the link to /OrderScreen was called \".*\" and is \"فتح العمل\"$|^\"[^\"]+ USD (محاسَب عليه|تقديري) [^\"]*\" is \"ديسمبر 2026\" now$",
+      "why": "A paid request opens under its row with its provider, its model and what it used, and 'Open the work' there leads to the same piece of work."
+    },
+    {
+      "page": "^CostLinesScreen$",
+      "what": "^\"نوع المبلغ كلها\" is \"نوع المبلغ\" now$",
+      "why": "The pick of the kind of amount says its name alone while nothing is narrowed; 'all' is the first line in it."
+    },
+    {
+      "page": "^CostLinesScreen$",
+      "what": "^0\\.025 USD \"المتوقع USD\"$",
+      "why": "What one request was expected to cost stands in its opened row, once for each request that had an estimate."
+    },
+    {
+      "page": "^CostLinesScreen$",
+      "what": "^POST /workforce/offices/\\d+/views\\?companies\\[\\]=\\d+ sends \\{\"name\":\"\",\"page\":\"workforce\\.materials\",\"view\":\\{\\}\\} and sent \\{\"name\":\"\",\"page\":\"workforce\\.costs\\.lines\"",
+      "why": "The sheet of kept views is the same on every page of the centre and the walk saved from it once, on another page. On this page it sends the name of this page, workforce.costs.lines, as before."
+    },
+    {
+      "page": "^workforce/cost/BudgetsScreen$",
+      "what": "^POST /workforce/offices/\\d+/views\\?companies\\[\\]=\\d+ sends \\{\"name\":\"\",\"page\":\"workforce\\.materials\",\"view\":\\{\\}\\} and sent \\{\"name\":\"\",\"page\":\"workforce\\.costs\\.budgets\"",
+      "why": "The sheet of kept views is the same on every page of the centre and the walk saved from it once, on another page. On this page it sends the name of this page, workforce.costs.budgets, as before."
+    },
+    {
+      "page": "^CostScreen$",
+      "what": "^1 USD \"(تقديري|محاسَب عليه) USD الطلبات\"$|^3 USD \"محاسَب عليه USD الطلبات\"$|^الطلبات$|^\"(المالية|التجارة) [\\d.]+ USD محاسَب عليه: [^\"]*\" \\(button\\)$|^\"المنتجات والمشتريات [^\"]*\" is \"المنتجات والمشتريات طلب واحد، تقديري [^\"]*\" now",
+      "why": "Each row of Where it went says its requests in words under its name ('3 requests', 'one request') and its amount once, and is pressed as before; whether it was charged or estimated is the filling of its bar, explained by the key."
+    },
+    {
+      "page": "^CostScreen$",
+      "what": "^الأكاديمية$",
+      "why": "The learning office is one of the pages behind the button of the centre at the head; it was a chip in the row of pages."
+    },
+    {
+      "page": "^CostScreen$",
+      "what": "^(التقديري|محجوز لطلبات جارية|# دقائق|ينتظر ميزانية)$|^0 USD \"محجوز لطلبات جارية\"",
+      "why": "Charged and estimated stand under the bar of the month with their amounts; what is held for requests under way joins them as soon as it is more than nothing. The minutes of work stand in the line of requests, and what waits for a budget has its piece only where something waits."
+    },
+    {
+      "page": "^CostScreen$",
+      "what": "^بقي # USD حتى # \\.$|^2027-01-01 USD \"بقي USD حتى\"$",
+      "why": "Each limit says what is left of it; the day all of them open again is the same and is said once with them, 'opens again on'."
+    },
+    {
+      "page": "^CostScreen$",
+      "what": "^[\\d.]+ USD \"(التقديري|ينتظر ميزانية|بقي USD حتى|محاسَب عليه USD الطلبات)\" stands under another name: ",
+      "why": "The same amount on the same page: the parts of the month stand under its bar, the limits with what is left of each, and the amount of a department at the end of its row."
+    },
+    {
+      "page": "^CostScreen$",
+      "what": "^لم يُنفق شيء في هذا الشهر\\.$|^Nothing was spent in this month\\.$",
+      "why": "Said once: the black piece at the head says that nothing was spent in the month, and Where it went below it keeps its choice and its file without repeating it."
+    },
+    {
+      "page": "^LoadScreen$",
+      "what": "^20 \"عرض الكل\"$|^\"عرض (الكل \\(20\\)|أقل)\" \\(button\\)$|^\"[^\"]+ نشط( بحدود)? يتسع لـ: \\d+ جارية: \\d+، تنتظر: \\d+ [^\"]*\" \\(button\\)$",
+      "why": "All twenty stand at once as faces, grouped by how much room they have, so none has to be unrolled. A face is pressed and tells name, state, what runs, what waits and the skills, with the way to the employee."
+    },
+    {
+      "page": "^LoadScreen$",
+      "what": "^\"عرض الكل \\(9\\)\" \\(button\\)$|^أين تقف المهام المفتوحة$",
+      "why": "The black piece counts the open work by where it stands and leads to all nine that wait with 'Show all (9)' under it."
+    },
+    {
+      "page": "^LoadScreen$",
+      "what": "^الأكاديمية$",
+      "why": "The learning office is one of the pages behind the button of the centre at the head; it was a chip in the row of pages."
+    },
+    {
+      "page": "^LoadScreen$",
+      "what": "^تنتظر ميزانية$|^0 \"تنتظر ميزانية\" stands",
+      "why": "Nothing waits for a budget, and a place where nothing stands is not drawn; it has its row of beads as soon as one piece of work stands there."
+    },
+    {
+      "page": "^ModelsScreen$",
+      "what": "^الأكاديمية$",
+      "why": "The learning office is one of the pages behind the button of the centre at the head; it was a chip in the row of pages."
+    },
+    {
+      "page": "^MemoryScreen$",
+      "what": "^\"[^\"]+\" is \"[^\"]+ \\d{1,2} ديسمبر [^\"]+\" now(, without \"(الشركة|قس|قاله|لوحظ|المحفوظ)[^\"]*\")?$",
+      "why": "The same row with the day it was seen at its end beside the name. Whose it is heads the rows, and that a person said it is said once at their foot; the kind stays in the row."
+    },
+    {
+      "page": "^MemoryScreen$",
+      "what": "^\"نص مُزال لم يعد سارياً [^\"]*\" is \"ملاحظة\" now$|^\"المحفوظ في الذاكرة نص مُزال[^\"]*\" is \"المحفوظ\" now$",
+      "why": "What was taken out stands in the list under All as 'Text removed' with its kind and its day, and opens its own page, where it says that the text is gone."
+    },
+    {
+      "page": "^MemoryScreen$",
+      "what": "^\"الموظف جابر\" is \"الموظف\" now$",
+      "after": "جابر",
+      "why": "The choice of an employee narrows the list at once and is then the pressed mark over it, with its cross; the walk had closed it again."
+    },
+    {
+      "page": "^MemoryScreen$",
+      "what": "^2026-12-28 \"استُخدم في عمل طارق السحابي عن طريق فهد\"$",
+      "why": "The readings of a day stand together under that day, and each says for whose work and through whom it was read; the day is not repeated in every one."
+    },
+    {
+      "page": "^PerformanceScreen$",
+      "what": "^GET /workforce/offices/\\d+/performance\\?companies\\[\\]=\\d+&days=180, by a press$",
+      "why": "The days are chosen in a sheet of their own and ask with the same name and number: the walk of this release sent exactly this question from 'the last 180 days'. The comparison leaves out what stands behind a sheet."
+    },
+    {
+      "page": "^PerformanceOfScreen$",
+      "what": "^GET /workforce/offices/\\d+/performance/\\d+\\?companies\\[\\]=\\d+&(days|version|with_version)=\\d+, by a press$",
+      "why": "The days, the version and who stands beside it are each chosen in a sheet and ask with the same names as before: the walk of this release sent all three. The comparison leaves out what stands behind a sheet."
+    },
+    {
+      "page": "^PerformanceOfScreen$",
+      "what": "^\"[^\"]+ موظف ذكاء اصطناعي، [^\"]+\" \\(link\\)$",
+      "why": "The employee is the head of the black piece, by face, name, role and department, and leads to their page as before; that it is an AI employee is the mark on the face."
+    },
+    {
+      "page": "^PerformanceOfScreen$",
+      "what": "^(2026-10-01|2026-12-29|20) \"لا تُقاس إلا نتائج العمل",
+      "why": "From which day to which it is counted, and that under twenty no share is given, is told once at the lead; the long sentence about what is measured stands behind the days."
+    },
+    {
+      "page": "^PlanVersionScreen$",
+      "what": "^\\d \"(مصاريف الشهر|توقع السيولة|ما على العملاء|نظرة ثانية على الأرقام)\"$",
+      "why": "The steps follow each other on one line from what begins at once to the end, so their order is seen and no longer numbered."
+    },
+    {
+      "page": "^PlanVersionScreen$",
+      "what": "^نتيجة واحدة$",
+      "why": "What the plan ends in is said by the last step on its line."
+    },
+    {
+      "page": "^PlanVersionScreen$",
+      "what": "^\"ما ينقص مصاريف الشهر [^\"]*\" \\(link\\)$",
+      "why": "What is missing is a piece of its own on the plan: the part, the role nobody holds and what the result will say of it, and under it 'Show the employees' leads where the row led."
+    },
+    {
+      "page": "^PlanVersionScreen$",
+      "what": "^1 \"الإصدار من الخطة\"$",
+      "why": "Which version it is stands once, on the black piece at the head."
+    },
+    {
+      "page": "^ProjectScreen$",
+      "what": "^نتيجة واحدة$",
+      "why": "What the plan ends in is said by its last step."
+    },
+    {
+      "page": "^ProjectScreen$",
+      "what": "^منذ البداية$",
+      "why": "'What it has cost' is the heading, and what a project cost is always counted from its beginning."
+    },
+    {
+      "page": "^ProjectScreen$",
+      "what": "^[^\"،]+، (طُلبت مراجعة|صدرت نتيجة|صدرت مراجعة)$",
+      "why": "Each event of the project stands in 'How it came here' by what happened with its day; the name of whoever did it stands at it or at the step that it belongs to."
+    },
+    {
+      "page": "^ProjectScreen$",
+      "what": "^(09:0[01]|2026-12-25) \"(في النهاية|في)\"( stands under another name: \"منذ\")?$",
+      "why": "When it ended is told at the head, 'since' with day and hour, and each step says the day and the hour it was done."
+    },
+    {
+      "page": "^ProjectScreen$",
+      "what": "^2026-12-27 \"من هدى النخيل إلى طارق السحابي\"$",
+      "why": "A message in the list says its day without the year of today and its hour, with from whom and to whom as before."
+    },
+    {
+      "page": "^ProjectScreen$",
+      "what": "^\"ضغط السيولة في نهاية العام بانتظار قرار منذ [^\"]*\" \\(link\\)$|^\"المراجعة المالية للشهر الماضي قيد التنفيذ منذ [^\"]*\" is \"مدير المكتب التنفيذي\" now$",
+      "why": "What was heard here as one link was the lead of the page with the Chief of Staff in it, who led to their own page. The state, since when and the steps are the lead now; the Chief of Staff stands with face and name under what was asked, and leads to the same page."
+    },
+    {
+      "page": "^ProjectScreen$",
+      "what": "^\"النتيجة 1 [^\"]*\" \\(button\\)$",
+      "why": "The joined result stands open on the page with its state, its day and all that it found; what it rests on is the fold under it, so there is no row to be pressed first."
+    },
+    {
+      "page": "^ProjectScreen$",
+      "what": "^(61818\\.405 KWD|3|5) \".*\" stands under another name: ",
+      "why": "The figures a result rests on stand in the fold 'What it rests on', each with what it was before beside it."
+    },
+    {
+      "page": "^ProjectsScreen$",
+      "what": "^2026-12-30 \"مطلوب بحلول\"$|^2027-01-27 \"مطلوب بحلول\"$|^2026-12-14 \"مطلوب بحلول\"$",
+      "why": "By when it is wanted stands in the row behind who asked for it, without the year where it is clear."
+    },
+    {
+      "page": "^ProjectsScreen$",
+      "what": "^\"?(عوامل التصفية|تطبيق|إلغاء|مسح)\"?( \\(button\\))?$",
+      "why": "Which projects are shown is a pick on the line of the list that answers at once: mine alone is one press, the cross on it takes it back. A sheet with one question and its own buttons is no longer needed."
+    },
+    {
+      "page": "^ProjectsScreen$",
+      "what": "^\"[^\"]+\" is \"(قيد التنفيذ: 1|زميل [^\"]+)\" now",
+      "why": "The same row with the face of who asked at its edge, the state and how many of its steps are done; why it stands where it does is said over the rows it is true of, and not in each."
+    },
+    {
+      "page": "^ProjectsScreen$",
+      "what": "^0 \"(المفتوحة|المنتهية)\"$|^\"(المفتوحة|المنتهية) \\(0\\)\"$|^GET /workforce/offices/\\d+/projects\\?companies\\[\\]=\\d+&search=Written by the tour to be compared&state=(open|over), by a press$",
+      "why": "The search for a project stands on the line of the list and sends the same words with open or over; the walk sent it for the open ones. A list in which nothing was found shows no counts of nought."
+    },
+    {
+      "page": "^PublicKnowledgeScreen$",
+      "what": "^\"\" \\(text\\)$",
+      "after": "بانتظار الاعتماد",
+      "why": "The box for the words had no name; it is the pick 'Search by words' now, with a named box and its button."
+    },
+    {
+      "page": "^PublicKnowledgeScreen$",
+      "what": "^GET /workforce/center/public-knowledge\\?companies\\[\\]=\\d+&page=1(&q=Written by the tour to be compared(&state=replaced)?, by a press)?$",
+      "why": "The words are asked from 'Search by words' on the line of the list, together with the standing that is chosen beside it. The page asks for its first page once and keeps the answer, where it asked again before."
+    },
+    {
+      "page": "^QualityRulesScreen$",
+      "what": "^2026-12-07 \"Owner زميل\"$|^Owner، زميل، # ، #$",
+      "why": "Each change of the rules is a version with who made it, the day without the year of today and the hour; that an owner is a colleague is not repeated."
+    },
+    {
+      "page": "^QualityRulesScreen$",
+      "what": "^\"?(اعتيادي|مخاطرة متوسطة|حساس): النسبة المسحوبة\"?( \\(number\\))?$|^\"اعتيادي: من يراجع [^\"]+\" is \"",
+      "why": "Each kind of work is one line of the form that says who reviews and the share drawn; opened, it asks for the two together, and the box is called 'Share drawn' under the name of its kind."
+    },
+    {
+      "page": "^QualityRulesScreen$",
+      "what": "^\"تشدد أكبر لبعض العمل القانون والضرائب [^\"]*\" is \"القانون والضرائب ",
+      "why": "The row of the exception is pressed by its own words; 'Stricter for some work' is the heading over these rows."
+    },
+    {
+      "page": "^QualityRulesScreen$",
+      "what": "^(20|15|25)% \"(اعتيادي|مخاطرة متوسطة|حساس) ",
+      "why": "The share drawn for a second look is drawn beside who reviews, with its figure, once for each kind of work."
+    },
+    {
+      "page": "^QualityRulesScreen$",
+      "what": "^PUT /workforce/offices/\\d+/quality/rules\\?companies\\[\\]=\\d+ sends .*\"look\":\\{",
+      "why": "The same rules are sent whole, with every name as before. The walk had chosen another reviewer in its form before it pressed Save: who reviews was three lists in a row and is the first question of each line now."
+    },
+    {
+      "page": "^QualityScreen$",
+      "what": "^\"تنتظرك أنت 1\" \\(button\\)$|^\"عرض أقل\" \\(button\\)$",
+      "why": "What waits for the reader alone is said with its number on the piece that leads, and the results stand under it ready to be opened; the whole list is one press away under 'Reviews'."
+    },
+    {
+      "page": "^QualityScreen$",
+      "what": "^2026-12-14 \"أقدمها منذ\" is \\*-12-14 now$|^\\d+ \"لم يُجتز أُجري\" stands under another name: |^11 \"قبل أن تُعتمد\"$|^30 \"على نتيجة خلال آخر يوماً\"$",
+      "why": "The day without the year of today. Each check says how often it passed and, where it did, how often not, on one bar; over how many days it is counted is said once at the head."
+    },
+    {
+      "page": "^ScheduleScreen$",
+      "what": "^من ينجزه$|^\"طارق السحابي زميل\" is \"طارق السحابي زميل بصلاحياته في كل مرة\\.\" now$",
+      "why": "Who does it stands with face and role under the sentence that names them; for whom it is done, and that it is done with their rights, is one row below."
+    },
+    {
+      "page": "^ScheduleScreen$",
+      "what": "^مفعّل$",
+      "why": "A schedule that is on has no word for it: the hour it comes next, in the piece under the sentence, says it. Held, due, proposed and ended are said there in large letters."
+    },
+    {
+      "page": "^ScheduleScreen$",
+      "what": "^(المرة الأخيرة|التالي|لا موعد له وهو موقوف مؤقتاً)$",
+      "why": "The last times are drawn in a row with the last of them read out under it. The piece beside them says what comes: the hour, or 'Held' with the reason, and when it would come if it went on."
+    },
+    {
+      "page": "^ScheduleScreen$",
+      "what": "^(2026-12-31|16:00) \"(مواعيده القادمة|الخميس)\"( is \\*-12-31 now)?$",
+      "why": "The next time is the large hour with its day, and the two after it stand beside each other by day and month; they come at the same hour, which is not repeated, but is read out to whoever hears the page."
+    },
+    {
+      "page": "^ScheduleScreen$",
+      "what": "^\"المرة الأخيرة [^\"]*\" is \"\\d{1,2} ديسمبر 2026، فات موعده\" now$",
+      "why": "Each time is pressed on the line of the last times and tells its day, what came of it and why under the line; the way to where all is held stands there as before."
+    },
+    {
+      "page": "^SchedulesScreen$",
+      "what": "^(2026-12-31|2027-01-0[34]) \"التالي\"$",
+      "why": "The day a schedule comes next stands under its hour at the end of the row; where all of a group come on the same day it is said once at their head."
+    },
+    {
+      "page": "^SchedulesScreen$",
+      "what": "^(2026-12-3[01]|2027-01-0[1-4]) \"(الأربعاء|الخميس|الجمعة|السبت|الأحد|الاثنين)\"$|^2026-12-29 \"التالي\" stands under another name: \"الثلاثاء\"$",
+      "why": "The coming days are seven keys, each with its day and how much falls on it; the one that is pressed lays out its hours."
+    },
+    {
+      "page": "^SchedulesScreen$",
+      "what": "^\"?(عوامل التصفية|تطبيق)\"?( \\(button\\))?$",
+      "why": "The state is a pick on the line of the list that answers at once with the same question to the server; a sheet with one question and its own button is no longer needed."
+    },
+    {
+      "page": "^SchedulesScreen$",
+      "what": "^\"[^\"]+ مفعّل كل (يوم|أسبوع)[^\"]* ينجز [^\"]*\" \\(button\\)$",
+      "why": "The same schedule is a row under how often it comes: its name, who does it, its hour, and what went wrong the last time. That it is on is the usual state and has no word; the whole sentence leads its page."
+    },
+    {
+      "page": "^SchedulesScreen$",
+      "what": "^(07:00|16:00) \"كل يوم .*\" stands under another name: |^2026-12-28 \"المرة الأخيرة\" is \\*-12-24 now$",
+      "why": "The hour stands at the end of the row of its schedule, and the last time under who does it, without the year of today; the days a whole group shares are said at its head."
+    },
+    {
+      "page": "^SetScheduleScreen$",
+      "what": "^(07:30|2026-12-3[01]|2027-01-01) \"|^(هل هذا صحيح؟|ستكون مواعيده القادمة|(الأربعاء|الخميس|الجمعة)، # ، #|حسب توقيت الكويت، مع مراعاة ساعات الهدوء وعطلة نهاية الأسبوع\\.|كل يوم الساعة # .*|استخدام «.*»؟|تعذّر تنفيذ هذا\\. حاول مرة أخرى بعد قليل\\.)$|^\"(استخدام|هل هذا صحيح؟ [^\"]*|الاسم والأولوية وأول يوم يمكن تركها كما هي\\.)\" \\(button\\)$|^GET /workforce/offices/\\d+/schedules/when\\?at=07:30&|^POST /workforce/offices/\\d+/schedules\\?companies\\[\\]=\\d+ with \\{\"at\":\"07:30\",\"deployment\":7,",
+      "why": "The walk of the release before opened the form from a rhythm that fits, this one from 'Add a schedule', so it meets the questions from the first on. 'Use' stands at each rhythm that fits on the page of the schedules and opens the same form at 'Is this right?', with the next times and the same save."
+    },
+    {
+      "page": "^SetScheduleScreen$",
+      "what": "^يُنجز لك وبصلاحياتك في كل مرة\\. وإن فقدت إحداها توقف وأُبلغت بذلك\\.$|^2 \"السؤال من\"$",
+      "why": "That it is done with the reader's own rights is said beside the button at the last question, where it is decided. How many questions there are depends on what comes again, and is counted at each."
+    },
+    {
+      "page": "^workforce/cost/BudgetsScreen$",
+      "what": "^(هذا الشهر|بقي # USD حتى # \\.|# USD للتشغيل الواحد)$|^(2027-01-01 USD \"بقي USD حتى\"|0\\.055 USD \"من\"|0\\.5 USD \"التشغيل الواحد\")$",
+      "why": "Each budget is one bar with today on it: what is left leads, what was used of how much stands beside it. The day it opens again is said once, and the limit for one run stands in the opened budget."
+    },
+    {
+      "page": "^workforce/cost/BudgetsScreen$",
+      "what": "^ميزانية جديدة: القسم: المنتجات والمشتريات$|^\"أيها (The day in one page\" \\(button\\)|سلطان، مدير العمليات\" is \")",
+      "why": "The form names whose budget it is in its first line, 'For whom', and then asks which one: a department, an employee or a project, each in the same list as before. The walk stopped there at another one."
+    },
+    {
+      "page": "^workforce/cost/BudgetsScreen$",
+      "what": "^POST /workforce/offices/\\d+/costs/budgets/now\\?companies\\[\\]=\\d+ sends .*\"provider\":null",
+      "why": "The same save with every name as before. The walk changed the budget nearest to its limit, which stands first now and names no provider, where it had changed the one that is for a provider alone."
+    },
+    {
+      "page": "^workforce/ops/HealthScreen$",
+      "what": "^2026-12-28 \"(أقدمها منذ|آخر استخدام)\"$|^2026-12-29 \"عُدّت في\"$|^2026-12-11 \"منذ يوماً\"$",
+      "why": "The same day without the year of today: at what has waited longest, at the skill, and under the way of the work where it is said when it was counted."
+    },
+    {
+      "page": "^workforce/ops/HealthScreen$",
+      "what": "^(ما تُعاد محاولته|لا تُعاد محاولة أي شيء الآن\\.|فشل|المواعيد والأحداث|ساعة الخادم والنماذج)$|^0 \"(فشل|أُعيدت المحاولة|استؤنف بعد توقف|الصفحات المقروءة|ينتظر ميزانية|أحداث وردت|أحداث تنتظر|مهام في قائمة الانتظار)\" stands",
+      "why": "What counts nought is named in one sentence at the foot of the work, 'Nothing in: failed, tried again, …', instead of a row each. The clock of the server, what is due, what waits, runs and ended are five stations of one way."
+    },
+    {
+      "page": "^workforce/ops/HealthScreen$",
+      "what": "^استُخدمت # ، ولم تنجح # ، ورُفضت #$|^[012] \"استُخدمت ولم تنجح ورُفضت\" stands under another name: ",
+      "why": "Each skill is a row with how often it was used; that it failed or was refused is said where it happened, and not as nought in every row."
+    },
+    {
+      "page": "^workforce/ops/HealthScreen$",
+      "what": "^غير معروف$",
+      "after": "النظام كله",
+      "why": "What is not known of the whole system is said in words at the station it concerns, 'never looked', in place of a row that says unknown."
+    },
+    {
+      "page": "^workforce/ops/HealthScreen$",
+      "what": "^\"ما هو متوقف لم تنظر ساعة الخادم[^\"]*\" \\(link\\)$",
+      "why": "What stands still is the coral piece with its number and each matter in words; 'See which and why' under it leads to the same page."
+    },
+    {
+      "page": "^workforce/quality/ReviewScreen$",
+      "what": "^ما وُجد$|^(\\d\\d:\\d\\d|1|2026-12-18) \"النتيجة الإصدار\" stands under another name: |^\"طارق موظف ذكاء [^\"]*\" is \"|^the link to /EmployeeScreen was called ",
+      "why": "Who did it, which result it is and when stand in one line with the face over what is to be judged, and lead to the employee as before."
+    },
+    {
+      "page": "^workforce/quality/ReviewScreen$",
+      "what": "^(2026-12-18|2026-12-18 KWD|\\d[\\d.]* KWD|\\d+) \"(المصروفات|مصروفات|قيود المصروفات)[^\"]*\" stands under another name: |^تقديري، حتى تاريخ #$|^2026-12-18 \"(تقديري )?حتى تاريخ\"$|^1856195\\.888 KWD \"القيمة KWD\"$",
+      "why": "The same figure stands once, in the figures of the result, with what it was before and the day it is counted to; that it is estimated is said with it. The sentences that repeated them are the summary over them."
+    },
+    {
+      "page": "^workforce/quality/ReviewScreen$",
+      "what": "^25 \"عرض الكل\" stands under another name: |^\"عرض الكل \\(25\\)\"$",
+      "why": "The long table of the result is the fold 'Figures', which tells how many it holds and opens whole."
+    },
+    {
+      "page": "^LoadScreen$",
+      "what": "^\"(يوسف|جابر|لمى)، [^\"]+ يتسع لـ: [^\"]*\" is \"|^[0-2] \"(يتسع لـ|جارية تنتظر)\"$",
+      "why": "How much somebody has room for heads the faces that have as much, said once for all of them; what runs and what waits is told when a face is pressed."
+    },
+    {
+      "page": "^LoadScreen$",
+      "what": "^9 \"عرض الكل\" stands under another name: \"اعرض الكل\"$",
+      "why": "The same press to all nine that wait, under the count of the open work."
+    },
+    {
+      "page": "^MemoryScreen$",
+      "what": "^2026-12-\\d\\d \"استُخدم في عمل [^\"]+ عن طريق [^\"]+\"$",
+      "why": "The readings of a day stand together under that day, and each says for whose work and through whom it was read; the day is not repeated in every one."
+    },
+    {
+      "page": "^MemoryScreen$",
+      "what": "^GET /workforce/offices/\\d+/knowledge\\?companies\\[\\]=\\d+&page=1(&q=Written by the tour to be compared)?(&view=(coming|outdated|all|forgotten|past|waiting))?(, by a press)?$",
+      "why": "Which standing is shown is a pick over the list with the same seven choices, and each asks with the same name as before; the words are asked from the pick Search together with it. The list takes the first answer of the page once, where it asked again. The comparison leaves out what stands behind a sheet."
+    },
+    {
+      "page": "^MemoryScreen$",
+      "what": "^\"(ماذا لو ارتفعت|ما تعلمناه)[^\"]+\" is \"(ماذا لو ارتفعت|ما تعلمناه)[^\"]+ \\d{1,2} ديسمبر",
+      "why": "The same row with the day it was seen at its end beside the name; whose it is stands in the heading or behind the kind."
+    },
+    {
+      "page": "^ProjectScreen$",
+      "what": "^\"إصدارات الخطة الإصدار 1 [^\"]*\" is \"الإصدار 1 |^\"الرسائل حول هذا [^\"]*\" is \"زميل |^\"إسناد جزء إلى شخص آخر [^\"]*\" is \"نتائج الشهر\" now$",
+      "why": "The same row, heard by its own words; the heading over the rows is heard as a heading and no longer as a part of the first of them."
+    },
+    {
+      "page": "^ProjectScreen$",
+      "what": "^\"عرض الكل \\(1[34]\\)\"$|^\"عرض الكل \\(25\\)\"$|^\"جزء آخر\"$|^[24] \"(مصاريف الشهر|ما على العملاء)\"$|^2026-12-28 \"في النهاية\"$",
+      "why": "The press stands once where there is more than is shown; the steps follow each other on one line and are not numbered, and when it ended is told at the head, 'since' with its day."
+    },
+    {
+      "page": "^ProjectScreen$",
+      "what": "^POST /workforce/offices/\\d+/messages\\?companies\\[\\]=\\d+ sends \\{\"about\":\\{\"id\":\\d+,\"kind\":\"project\"\\},\"key\":\"phone-",
+      "why": "The same message about the same project. Its key is made anew for every message, so that none is written twice, and is another in every walk."
+    },
+    {
+      "page": "^SchedulesScreen$",
+      "what": "^2026-12-2[47] \"المرة الأخيرة\" is \\*-12-24 now$|^08:00 \"كل يوم اثنين [^\"]*\" stands under another name: ",
+      "why": "The last time stands under who does it, without the year of today, and the hour at the end of the row."
+    },
+    {
+      "page": "^SchedulesScreen$",
+      "what": "^\"(Look at the deliveries|نهاية اليوم|Sales of the week) [^\"]*\" is \"|^\"نهاية اليوم 18:00 خلاصة اليوم\"$",
+      "why": "The same schedule is pressed on the day drawn at the head by its hour and its name, and as a row below with who does it; what is proposed stands on lime with its whole sentence and the press that puts it on."
+    },
+    {
+      "page": "^workforce/quality/ReviewScreen$",
+      "what": "^(الصافي: # KWD، حتى # \\.|العدد في التصنيف A: # ، حتى # \\.|المساهمة: # KWD|الحصة: #)$|^2026-12-14 \"النتيجة الإصدار\" stands|^\"فرح موظف ذكاء [^\"]*\" is \"",
+      "why": "What was said in a sentence stands as a line of figures of the result, its name at one side and the amount with its day at the other; who did it, which result it is and when lead the page."
+    },
+    {
+      "page": "^ProjectScreen$",
+      "what": "^(18:00|23:32|2026-12-\\d\\d) \"(في النهاية|في)\"$|^[135] \"(الإصدار|توقع السيولة|نظرة ثانية على الأرقام)\"$|^25 \"عرض الكل\"$",
+      "why": "When it ended is told at the head, 'since' with day and hour; the steps are not numbered on their line, and the version in force is named once, at the fold of the versions."
+    },
+    {
+      "page": "^ProjectScreen$",
+      "what": "^[\\d.]+( KWD)? \"(مستحقات العملاء الفترة السابقة|عدد العملاء الفترة السابقة|في البداية KWD)\"$|^20\\d\\d-\\d\\d-\\d\\d( KWD)? \"(تقديري حتى تاريخ|حتى تاريخ|حتى تاريخ تنقصه صلاحية|النقد في البداية KWD حتى)\"$",
+      "why": "The result is laid out once on this page: a figure stands in what was found, with its day and what it was before, and again only in the fold 'What it rests on' with its source."
+    },
+    {
+      "page": "^SchedulesScreen$",
+      "what": "^08:00 \"(كل يوم [^\"]*|التالي|فتح مهمة)\"$|^\"ما سينفد من المخزون [^\"]*\" is \"موظف ذكاء اصطناعي ما سينفد من المخزون ",
+      "why": "The hour stands once in each row, at its end; before it was said in the sentence of the row and again at its next day."
+    },
+    {
+      "page": "^SchedulesScreen$",
+      "what": "^08:00 \"(التحليل المالي|المخزون وإعادة الطلب|الطلبات والتوصيل|توقع النقد)\"$",
+      "why": "The hour stands once in each row of work at eight, at its end, and no second time beside its next day."
+    },
+    {
+      "page": "^workforce/quality/ReviewScreen$",
+      "what": "^(\\d{4}-\\d\\d-\\d\\d|[\\d.]+( KWD)?) \"(العدد في التصنيف A حتى|الإيراد حسب أوامر البيع|حتى تاريخ هذه الكميات مسجَّلة|عدد الطلبات|الصافي|المساهمة|الحصة|الكمية)[^\"]*\"$",
+      "why": "A figure of the result stands once among its figures with its day; the sentence over them that said it a second time is gone, and its source is in the fold of the sources."
+    },
+    {
+      "page": "^workforce/quality/ReviewScreen$",
+      "what": "^(26 \"العدد في التصنيف A\"|2026-12-(14|03) \"حتى تاريخ\")$",
+      "why": "A day that all figures of one piece share is said once under them, and the number of products in class A once among the figures."
+    },
+    {
+      "page": "^MemoryItemScreen$",
+      "what": "^(\\*-12-\\d\\d|\\d{1,2}) \"|^\"(عالية|متوسطة|منخفضة|مسح)\" \\(button\\)$",
+      "after": "^(لوحظ في|درجة الثقة)$",
+      "why": "How sure it is and the day it was seen are asked in the fold 'What can be added later' of the same form, with the same three choices and the same calendar; the fold names them while it is shut."
+    },
+    {
+      "page": "^SetScheduleScreen$",
+      "what": "^\"هل هذا صحيح؟ [^\"]*\" is \"كل يوم\" now$|^GET /workforce/offices/\\d+/schedules(/fits)?\\?companies\\[\\]=\\d+$",
+      "why": "The sentence leads the form and its words are pressed one by one. What fits and what stands is asked by the page of the schedules under the form, and not once more for the form."
+    },
+    {
+      "page": "^MemoryItemScreen$",
+      "what": "^2026-12(-\\d\\d)? \"|^(الاثنين|الثلاثاء|الأربعاء|الخميس|الجمعة|السبت|الأحد)، #|^\"?(\\d{1,2}[,،] |اختيار العام|ديسمبر|الشهر |اختر )",
+      "after": "^لوحظ في$",
+      "why": "The same calendar opens from the day it was seen, in the fold of what can be added later on the same form."
+    },
+    {
+      "page": "^MemoryItemScreen$",
+      "what": "^\"(التبديل إلى الإدخال\" \\(button\\)|درجة الثقة (عالية|متوسطة|منخفضة)\" is \"درجة الثقة\" now)",
+      "why": "How sure it is and the day it was seen are asked in the fold of what can be added later, on the same form with the same choices and the same calendar."
+    },
+    {
+      "page": "^MemoryItemScreen$",
+      "what": "^POST /workforce/offices/\\d+/knowledge/11/corrections\\?companies\\[\\]=\\d+ with ",
+      "why": "Correct saves as before, to the same address: the walk of this release corrected number 16, and number 11 in the release before. A test holds what is sent."
+    }
+  ]
+}

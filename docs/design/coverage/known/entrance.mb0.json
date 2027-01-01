@@ -1,0 +1,98 @@
+{
+  "reasons": [
+    {
+      "page": "^(LoginScreen|TwoFactorScreen)$",
+      "what": "كل أرقام شركاتك في مكان واحد|Every figure from your companies",
+      "why": "It praised the product to somebody who has it. The door greets the reader and says whose house it is, as the door of the web does."
+    },
+    {
+      "page": "^ShellScreen$",
+      "what": "^المزيد$|^More$",
+      "why": "The sheet is the map of the whole house now and is named so; the place in the bar that opens it keeps its name."
+    },
+    {
+      "page": "^TwoFactorScreen$",
+      "what": "^(العودة لتسجيل الدخول|Back to sign in)$",
+      "why": "The way back to signing in is the round button at the top of the page, called so to whoever hears it, and the back gesture of the phone does the same."
+    },
+    {
+      "page": "^WayBackScreen$",
+      "what": "(يعمل هذا الرابط من .*وُضع هذا الانتظار|This link works from .*The wait is there)",
+      "why": "The hour stands alone and large under the words that the link works from it, and the reason for the wait is the sentence beneath."
+    },
+    {
+      "page": "^UpdateScreen$",
+      "what": "^(App .*, server .*|التطبيق .*، والخادم .*)$",
+      "why": "Each of the two numbers stands on a piece of its own, named for the app and for the server, with the older one marked."
+    },
+    {
+      "page": "^SecondFactorScreen$",
+      "what": "^\\d{4}-\\d\\d-\\d\\d \"(آخر استخدام|تم الدخول في)\" is \\*-",
+      "why": "The day a device was last used says no year where it is the current one, so that day and hour stay on one line beside the button."
+    },
+    {
+      "page": "^SecondFactorScreen$",
+      "what": "^(POST /analytics/query|GET /customers/payment-behaviour\\?companies\\[\\]=1)$",
+      "why": "Not of this page: they are asked by sales and finance, which lie behind it in the bar, when those parts are come to."
+    },
+    {
+      "page": "^SecondFactorScreen$",
+      "what": "^(\"عرض الكل \\(132\\)\"|132 \"عرض الكل\")",
+      "why": "The six devices used last stand there and the press under them names all 132; opened, the list ends with the press that closes it again."
+    },
+    {
+      "page": "^(WayBackScreen|StopRecoveryScreen)$",
+      "what": "^\"(رجوع|Back)\" \\(button\\)$",
+      "why": "The round button at the top of the page is that way back. It is called «السابق», Back in English, as in every form of several steps, and the back gesture of the phone does the same."
+    },
+    {
+      "page": "^ForcePasswordScreen$",
+      "what": "^(405 \"HTTP\"|HTTP #)",
+      "after": "^(حفظ|Save)$",
+      "why": "A save that is refused without words of the server says that the request was not completed and may work when it is tried again. The number of the protocol told the reader nothing."
+    },
+    {
+      "page": "^SettingsScreen$",
+      "what": "^\"العربية\" \\(radio\\)$",
+      "why": "Arabic is the language that holds, and the one of two that holds is said as chosen and is no press. English beside it is the one that can be pressed; once it is, Arabic becomes the press."
+    },
+    {
+      "page": "^SettingsScreen$",
+      "what": "^\"المظهر السمة حسب الجهاز اللغة\" is \"حسب الجهاز\" now$",
+      "why": "The theme was one press named by its whole card. Its three choices lie open under the word theme now, and as the phone does is the first of them."
+    },
+    {
+      "page": "^SettingsScreen$",
+      "what": "^\"(داكن|المظهر السمة فاتح اللغة)\" \\(button\\)$",
+      "after": "^المظهر السمة حسب الجهاز اللغة",
+      "why": "Dark and light stood in a menu behind the card of the appearance. They are two of the three choices that lie open under the word theme, each one press; the one that holds is said as chosen."
+    },
+    {
+      "page": "^SettingsScreen$",
+      "what": "^1 \"التطبيق والخادم\" stands under another name: \"التطبيق والخادم\"$|^\"عن التطبيق لوحة خاصة بالمالك\\. ",
+      "why": "The row about the app says word for word what it said: the server, the release, what app and server speak, the zone and the privacy page. It stands in a piece after the safety of the account, whose heading the walk takes down with it."
+    },
+    {
+      "page": "^(SettingsScreen|SecondFactorScreen)$",
+      "what": "^POST /analytics/query$|^GET /(customers/payment-behaviour|analytics/metrics|analytics/dimensions)\\?companies\\[\\]=1",
+      "why": "Asked by the sales and the money, which the release before built behind this page. They ask when the reader comes to them, and nothing here is made of their answers."
+    },
+    {
+      "page": "^SecondFactorScreen$",
+      "what": "^/SecondFactorScreen$",
+      "why": "On a tablet the page of the second factor opens beside the settings. It was opened there by hand in Arabic: both gates, the press that turns it on, and the devices with their way out."
+    },
+    {
+      "page": "^SecondFactorScreen$",
+      "what": "GET /auth/sessions",
+      "why": "The settings lie under this page and open on the locks around the account since 1 January, one of them the devices that are signed in; the walk counts their question with that of this page. This page asks for its own list once, as before."
+    }
+  ],
+  "renamed": [
+    {
+      "before": "التطبيق والخادم",
+      "after": "هذا التطبيق",
+      "why": "The two numbers stood in one sentence. Each has its own end of a line now, the older on one side and the newer on the other, so the number of the app is called by the app alone and that of the server by the server."
+    }
+  ]
+}

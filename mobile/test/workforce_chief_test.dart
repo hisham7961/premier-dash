@@ -81,11 +81,14 @@ void main() {
         {'request': 'Launch hair care'},
       ]);
       expect(sentTo(screen, 'POST', '$_office/projects'), isEmpty);
+      await screen.tap('What was understood');
       expect(screen.says('You said it'), isTrue, reason: 'where it is known from');
       expect(screen.says('Nobody has the role Opportunity Scout'), isTrue);
       expect(screen.says('Waits for: What is known of the market'), isTrue);
-      expect(screen.says('It pays nothing.'), isTrue);
       expect(screen.says('No cost: only the built-in engines work'), isTrue);
+      // What bounds it and what it will not do lie under the line that says the cost.
+      await screen.tap('Cost and limits');
+      expect(screen.says('It pays nothing.'), isTrue);
 
       await screen.tap('Send the request');
       expect(sentTo(screen, 'POST', '$_office/projects'), [
@@ -164,6 +167,7 @@ void main() {
 
       await screen.tap('Will we be short of cash in the next two months?');
       expect(sentTo(screen, 'POST', '$_office/ask').map((one) => '$one'), isNot(contains('model')));
+      await screen.tap('What was understood');
       await screen.tap('Try with an AI model');
       expect(mapOf(sentTo(screen, 'POST', '$_office/ask').last)['known'], {'model': true});
     });
@@ -297,10 +301,29 @@ void main() {
 
     expect(screen.says('Open (2)'), isTrue);
     expect(screen.says('Over (2)'), isTrue);
-    expect(screen.says('No plan is in force yet'), isTrue);
+    expect(screen.says('no plan is in force yet'), isTrue);
     expect(screen.says('Ask for something'), isTrue);
     await screen.tap('Over (2)');
     expect(screen.asked.lastWhere((one) => one.path == '$_office/projects').query['state'], 'over');
+  });
+
+  testWidgets('a press on where projects stand shows those alone', (tester) async {
+    final screen = await open(tester, _pages['projects']!);
+    final stop = find.byWidgetPredicate(
+      (one) => one is InkWell && one.onTap != null && '${one.key}'.contains('state:'),
+    );
+    final state = '${tester.widget(stop.first).key}'
+        .split('state:')
+        .last
+        .replaceAll(RegExp("[^a-z_]"), '');
+
+    expect(screen.says('Comes first'), isTrue);
+    await tester.ensureVisible(stop.first);
+    await tester.tap(stop.first);
+    await tester.pumpAndSettle();
+    expect(screen.asked.lastWhere((one) => one.path == '$_office/projects').query['state'], state);
+    // In what was looked for the order says nothing.
+    expect(screen.says('Comes first'), isFalse);
   });
 
   group('what goes along with a request', () {

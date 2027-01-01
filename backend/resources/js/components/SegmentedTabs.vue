@@ -23,10 +23,18 @@ function look() {
     const gone = Math.abs(el.scrollLeft), more = el.scrollWidth - el.clientWidth;
     goesOn.value = { before: gone > 4, after: more - gone > 4 };
 }
+/** The chosen one is whole in sight, also where an address opens the page with one further along. */
+function bringIn() {
+    const el = row.value, at = el?.querySelector('[aria-selected="true"]');
+    if (!at || !el.scrollBy || el.scrollWidth <= el.clientWidth) return;
+    const box = el.getBoundingClientRect(), its = at.getBoundingClientRect(), room = 40;
+    const by = its.left < box.left + 4 ? its.left - box.left - room : its.right > box.right - 4 ? its.right - box.right + room : 0;
+    if (by !== 0) el.scrollBy({ left: by });
+}
 onMounted(() => { look(); if (typeof ResizeObserver !== 'undefined') { watching = new ResizeObserver(look); [row.value, ...row.value.children].forEach((one) => watching.observe(one)); } });
 onBeforeUnmount(() => watching?.disconnect());
 // The mark is laid again once the letters have come, and where it lay before can reach past the edge until then.
-watch(place, look, { flush: 'post' });
+watch(place, () => { bringIn(); look(); }, { flush: 'post' });
 
 /** The arrows go along the row in the direction it is read in, as people expect of a row of tabs. */
 function along(event) {

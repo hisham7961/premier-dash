@@ -14,7 +14,6 @@ import '../../../models/metric.dart';
 import '../../../models/papers.dart';
 import '../../../theme/app_theme.dart';
 import '../../widgets/figure_text.dart';
-import '../../widgets/metrics.dart';
 import '../../widgets/primitives.dart';
 import 'act_sheet.dart';
 import 'legal_rates.dart';
@@ -62,6 +61,33 @@ String whereAndWhen(Strings strings, Json risk) {
       ? strings('legal.risk.foundOn', {'date': date})
       : strings('legal.risk.foundIn', {'place': place, 'date': date});
 }
+
+/// A risk by its title, or that its title names somebody this reader may not see.
+String riskTitle(Strings strings, Json risk) => switch (titleOf(strings, risk)) {
+  null => strings('legal.risk.titleWithheld'),
+  final title => written(title),
+};
+
+/// The day the law gives a risk, and that it has gone where the server says so.
+String? deadlineWords(Strings strings, Json risk) => risk['statutory_deadline'] == null
+    ? null
+    : together(strings, [
+        '${strings('legal.risk.deadline')}: '
+            '${isolated(Formats(strings.locale.languageCode).date('${risk['statutory_deadline']}'))}',
+        if (risk['is_overdue'] == true) strings('legal.risk.passed'),
+      ]);
+
+/// What one risk costs, or null where nobody has an amount for it or this reader may not see it.
+Metric? penaltyOf(Json risk) =>
+    risk['exposure_withheld'] == true || mapOf(risk['penalty'])['currency'] == null
+    ? null
+    : Metric.from(mapOf(risk['penalty'])['figure']);
+
+/// What the amount rests on. One worked out from a rule carries the mark of an estimate already; the others need a word.
+String? basisWords(Strings strings, Json risk) => switch (mapOf(risk['penalty'])['basis']) {
+  null || 'expected' => null,
+  final basis => strings('legal.risk.penaltyBasis.$basis'),
+};
 
 /// A figure inside a sentence of ours. One known only between two bounds shows both.
 String amountIn(Strings strings, Object? metric) {
@@ -152,94 +178,6 @@ class RiskMarks extends StatelessWidget {
             }),
           ),
       ],
-    );
-  }
-}
-
-/// What one risk costs, and what that figure rests on.
-///
-/// An amount this reader may not see is withheld by name, because a blank would read as nothing to
-/// pay. One worked out from a rule carries the mark of an estimate already; the others need a word.
-class PenaltyAmount extends StatelessWidget {
-  const PenaltyAmount(this.risk, {super.key, this.labelled = false});
-
-  final Json risk;
-
-  /// Says what is missing where there is no amount, for a line nothing else names. An amount needs
-  /// no name.
-  final bool labelled;
-
-  @override
-  Widget build(BuildContext context) {
-    final strings = Strings.of(context);
-    final theme = Theme.of(context);
-    final penalty = risk['penalty'];
-    final said = switch (penalty) {
-      _ when risk['exposure_withheld'] == true => strings('legal.risk.withheld'),
-      {'currency': final Object? currency} when currency != null => null,
-      _ => strings('legal.risk.noAmount'),
-    };
-
-    if (said != null) {
-      return Text(
-        labelled ? '${strings('legal.risk.penalty')}: $said' : said,
-        style: labelled ? theme.textTheme.bodySmall : theme.textTheme.bodyMedium,
-      );
-    }
-
-    final basis = (penalty as Map)['basis'];
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        MetricText(
-          Metric.from(penalty['figure']),
-          style: theme.textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w500),
-        ),
-        if (basis != null && basis != 'expected')
-          Text(strings('legal.risk.penaltyBasis.$basis'), style: theme.textTheme.bodySmall),
-      ],
-    );
-  }
-}
-
-/// The day the law gives a risk, and that it has gone.
-class LegalDeadline extends StatelessWidget {
-  const LegalDeadline(this.risk, {super.key, this.labelled = true});
-
-  final Json risk;
-
-  /// Left out where the line it stands on is already named so.
-  final bool labelled;
-
-  @override
-  Widget build(BuildContext context) {
-    final strings = Strings.of(context);
-    final theme = Theme.of(context);
-    final day = risk['statutory_deadline'];
-    final late = risk['is_overdue'] == true;
-
-    return Text.rich(
-      TextSpan(
-        children: [
-          if (labelled) TextSpan(text: '${strings('legal.risk.deadline')}: '),
-          TextSpan(
-            text: day == null
-                ? strings('legal.risk.noDeadline')
-                : isolated(formatsOf(context).date('$day')),
-          ),
-          if (day != null && late)
-            TextSpan(
-              text: '${strings.isArabic ? '،' : ','} ${strings('legal.risk.passed')}',
-              style: TextStyle(
-                color: PremierColors.of(context).negative,
-                fontWeight: FontWeight.w500,
-              ),
-            ),
-        ],
-      ),
-      // Beside facts that name themselves it is one more of them.
-      style: labelled ? theme.textTheme.bodySmall : theme.textTheme.bodyLarge,
     );
   }
 }

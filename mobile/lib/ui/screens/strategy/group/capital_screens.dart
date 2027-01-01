@@ -29,7 +29,7 @@ import 'group_forms.dart';
 import 'group_frame.dart';
 import 'group_words.dart';
 import 'laid_options.dart';
-import 'project_figures.dart';
+import '../parts/project.dart' show ProjectFigures;
 
 /// One use of capital in a list. Every amount there is what somebody says it takes, which stands once
 /// under the list.

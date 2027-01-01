@@ -294,16 +294,19 @@ void main() {
 
   group('the figures', () {
     testWidgets('the four groups are drawn, each under its own heading', (tester) async {
+      // On a phone, where the pieces follow each other. A window sets the work beside what waits.
       await open(tester, _tower(score: _ok('100')));
+      tester.view.physicalSize = const Size(390, 4200);
+      await tester.pumpAndSettle();
 
       expect(find.text('Needs you'), findsOneWidget);
-      expect(find.text('What is owed'), findsOneWidget);
+      expect(find.text('On record'), findsOneWidget);
       expect(find.text('Work in hand'), findsOneWidget);
       expect(find.text('Scope'), findsOneWidget);
       expect(find.text('Nothing waits for anybody.'), findsOneWidget);
-      // The share leads, what needs somebody follows it, and the counts come after.
+      // The share leads with the duties it is of, what needs somebody follows it, and the work comes after.
       final heights = [
-        for (final words in ['Needs you', 'What is owed', 'Work in hand'])
+        for (final words in ['On record', 'Needs you', 'Work in hand'])
           tester.getTopLeft(find.text(words)).dy,
       ];
       expect(heights, [...heights]..sort());
@@ -325,7 +328,11 @@ void main() {
         'Audit readiness',
         'Legal health',
       ]) {
-        expect(find.text(name), findsOneWidget, reason: '$name must be named rather than dropped');
+        expect(
+          find.textContaining(name),
+          findsOneWidget,
+          reason: '$name must be named rather than dropped',
+        );
       }
     });
 

@@ -109,6 +109,21 @@ class _FindFieldState extends State<FindField> {
   }
 }
 
+/// How much room is left in a field that has an end, once four fifths of it are written: nobody is stopped within a word without
+/// being told. It is given to the field as its `buildCounter`.
+Widget? roomLeft(
+  BuildContext context, {
+  required int currentLength,
+  required bool isFocused,
+  required int? maxLength,
+}) => maxLength == null || currentLength * 5 < maxLength * 4
+    ? null
+    : Text(
+        MaterialLocalizations.of(context)
+            .remainingTextFieldCharacterCount(maxLength - currentLength),
+        style: context.type.bodySmall?.copyWith(color: context.shades.text2),
+      );
+
 /// A field with its name above it and what it asks beneath. The name stays where it is while the person writes.
 class NamedField extends StatelessWidget {
   const NamedField(
@@ -118,11 +133,15 @@ class NamedField extends StatelessWidget {
     this.help,
     this.wrong,
     this.isAsked = true,
+    this.saysItsName = false,
   });
 
   final String name;
   final Widget child;
   final String? help;
+
+  /// The child is heard by this name already, and a group of the same name around it would say it twice.
+  final bool saysItsName;
 
   /// What is wrong with what was written, said at the field.
   final String? wrong;
@@ -142,7 +161,10 @@ class NamedField extends StatelessWidget {
           child: Text(name, style: context.type.labelLarge?.copyWith(color: shades.text2)),
         ),
         const SizedBox(height: Space.two),
-        Semantics(label: name, explicitChildNodes: child is! TextField, child: child),
+        if (saysItsName)
+          child
+        else
+          Semantics(label: name, explicitChildNodes: child is! TextField, child: child),
         if (wrong ?? help case final words?)
           Padding(
             padding: const EdgeInsets.only(top: Space.one),

@@ -39,7 +39,7 @@ const rows = computed(() => props.companies ?? []);
     <p v-if="rows.length === 0" class="t-body-sm none">{{ t('admin.odoo.companiesNone') }}</p>
 
     <ul v-else class="companies">
-        <li v-for="company in rows" :key="company.id" class="company">
+        <li v-for="company in rows" :key="company.id" class="linked">
             <!-- `labelled` off: the card this list sits in is already titled "Companies in
                  this account", so the chip's own "Company:" prefix would say it twice. -->
             <CompanyChip :company="company" :labelled="false" />
@@ -61,7 +61,7 @@ const rows = computed(() => props.companies ?? []);
 <style scoped>
 .none { margin: 0; color: var(--text-3); }
 .companies { display: grid; gap: var(--space-3); margin: var(--space-3) 0 0; padding: 0; list-style: none; }
-.company { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 var(--space-3); align-items: baseline; }
+.linked { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 var(--space-3); align-items: baseline; }
 .company__money { font-size: var(--type-1); color: var(--text-3); }
 .company__standing { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 0 var(--space-3); font-size: var(--type-1); color: var(--warning-text); }
 </style>

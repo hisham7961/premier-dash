@@ -1,0 +1,128 @@
+{
+  "phone:DeliveriesScreen": {
+    "rethought": {
+      "by": "mb0",
+      "on": "2026-12-31",
+      "question": "What should have moved by now and has not?",
+      "leads": "How many are late, over a band for each kind of movement with its late part at the beginning, and on lime the one that has been late the longest.",
+      "why": "The register opened with the newest movement, where nothing is wrong. The late ones are counted first, of each kind on one scale, and a press on a band narrows the register to it. Read for what is late alone, the register begins with the oldest. Kinds a reader may not open are neither drawn nor asked for."
+    },
+    "seen": {
+      "by": "mb0",
+      "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-mb0",
+      "on": "2026-12-31",
+      "words": "82 late, each kind of movement one bar whose coral part is late, and Medora Distribution 418 days late on lime; the act under it no longer runs across the whole piece where nothing grips, seen on a tablet and at 360 with large letters."
+    }
+  },
+  "phone:PurchaseOrderDetailScreen": {
+    "rethought": {
+      "by": "mb0",
+      "on": "2026-12-31",
+      "question": "How much of this order is here, and what is still missing from it?",
+      "leads": "One tank for each line, filled as far as it has been received and hatched above that, under the supplier and the amount; what is missing, with the days it is late, grips in below.",
+      "why": "Ordered, received and billed stood as three figures on every line and the reader had to subtract. A tank shows it at once, a finger names the line it lies on, and the figures themselves are in the row that opens. The receipts and the bills the answer already held are the course of the order now, each leading to its own page."
+    },
+    "seen": {
+      "by": "mb0",
+      "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-mb0",
+      "on": "2026-12-31",
+      "words": "P0100129: five vessels, two of them hatched above 18 of 43 and 87 of 355, 805 days late on coral with both products by name. The day over the supplier now says that it was ordered then; on a tablet the order stands beside its list."
+    }
+  },
+  "phone:PurchaseOrdersScreen": {
+    "rethought": {
+      "by": "mb0",
+      "on": "2026-12-31",
+      "question": "What have we ordered that is still to come, and whom do I ask about it first?",
+      "leads": "The orders not yet here as beads along the days they were expected on, today marked among them, and on lime the one that has been waited for the longest, with its supplier and its amount.",
+      "why": "A list of orders by date says what was written, never what is missing. What has not arrived is of any day, so it stands over the period and keeps standing when the period holds no order at all. The rows below are those of the days chosen; the lime piece opens the same register on what has partly arrived, the longest expected first."
+    },
+    "seen": {
+      "by": "mb0",
+      "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-mb0",
+      "on": "2026-12-31",
+      "words": "Seventy-eight part-arrived orders as coral beads against today; the bead nearest today is called the last due, so its 12 days no longer read against the 805 on lime. Show them is as wide as its words at 390, in large letters and on the tablet beside the two orders of the period."
+    }
+  },
+  "phone:SupplierDetailScreen": {
+    "rethought": {
+      "by": "mb0",
+      "on": "2026-12-31",
+      "question": "Where do we stand with this supplier: what do we owe, and what do they still owe us?",
+      "leads": "Two pillars on one scale: what is owed to them and what was ordered and has not come; the lime piece holds what is still to come and copies the number to ask on.",
+      "why": "Both sides of the account were in separate blocks and a reader met them one after the other. They stand beside one another now, then the ages of the debt, the period, the orders over the time we have bought there, and the papers behind their names. The number is copied; nothing calls or writes."
+    },
+    "seen": {
+      "by": "mb0",
+      "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-mb0",
+      "on": "2026-12-31",
+      "words": "AlNahda Labs opened from its row: 2.8 million owed beside 2.2 million still to come as two bodies on one ground, nine open orders on lime with the number to copy, then ages, what came without a bill, and ordered, billed and paid as three bars."
+    }
+  },
+  "phone:SuppliersScreen": {
+    "rethought": {
+      "by": "mb0",
+      "on": "2026-12-31",
+      "question": "From whom do we buy the most, and to whom do we owe the most?",
+      "leads": "The first suppliers with two bars from one middle: what was ordered from them on one side, what is owed to them on the other.",
+      "why": "The two were columns of figures of the same kind side by side. From one middle it is seen who is owed more than is still being bought there. The switch above changes the order, the figure of the rows and the words at once, and is offered only to those who may see what is owed."
+    },
+    "seen": {
+      "by": "mb0",
+      "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-mb0",
+      "on": "2026-12-31",
+      "words": "What was ordered and what is owed lie to both sides of one line for each supplier, the switch turns which side ranks; that an order is no money spent stands at the foot of the piece."
+    }
+  },
+  "phonesheet:deliveries.allKinds": {
+    "rethought": {
+      "by": "mb0",
+      "on": "2026-12-31",
+      "why": "Every kind this reader may open, in the words a reader would use, one press each; it closes with the choice.",
+      "question": "Which kind of movement do I want to read?",
+      "leads": "The kind that is read now, filled; the others below it, one press each."
+    },
+    "seen": {
+      "by": "mb0",
+      "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-mb0",
+      "on": "2026-12-31",
+      "words": "Four kinds, all of them first, in a sheet no higher than they are; the bands over the rows stay as they were counted."
+    }
+  },
+  "phonesheet:list.view@purchase_orders_screen": {
+    "rethought": {
+      "by": "mb0",
+      "on": "2026-12-31",
+      "why": "Three ways to read the register, each with a line that says whose days it is of: the period's, or any day's. A choice of any day takes the period out of the head, so no control stands there that would change nothing.",
+      "question": "The orders of these days, or those still to come from any day?",
+      "leads": "The reading in use, filled, with the line that says whose days it is of."
+    },
+    "seen": {
+      "by": "mb0",
+      "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-mb0",
+      "on": "2026-12-31",
+      "words": "Three views of what was bought, and each says under its name whether it is of the chosen days or of any day, which is what sets them apart."
+    }
+  }
+}

@@ -4,23 +4,16 @@ library;
 
 import 'package:material_ui/material_ui.dart';
 
-import '../../../../l10n/countries.dart';
 import '../../../../l10n/strings.dart';
 import '../../../../models/json.dart';
 import '../../../../models/papers.dart';
-import '../../../../state/app_state.dart';
+import '../../../kit/kit.dart';
+import '../../../widgets/figure_text.dart' show isolateFiguresInProse;
 import '../../../widgets/primitives.dart';
 import '../../legal/act_sheet.dart';
-import '../../legal/compliance_pieces.dart';
-import '../../legal/paper_pieces.dart' show QuoteText;
-import '../parts/asking.dart';
-import '../parts/former.dart';
-import '../parts/law_link.dart';
+import '../parts/lights.dart';
 import '../parts/listing.dart';
-import '../parts/record.dart';
 import '../parts/said.dart';
-import '../parts/statement.dart';
-import '../strategy_page.dart';
 import 'presence_words.dart';
 
 /// Of one site, or of all of them. It opens on what is open and says so; without that filter it is everything.
@@ -35,173 +28,97 @@ class FindingList extends StatelessWidget {
   Widget build(BuildContext context) {
     String t(String key) => presenceSays(context, 'findings.$key');
 
-    return PartsBelow(spacing: 8, [
-      ListNote(t('subtitle')),
-      CenterList(
-        title: t('title'),
-        start: {'state': 'open', ...start},
-        opening: Opening('state', value: 'open', all: 'all', said: t('open')),
-        ask: (filters, page) =>
-            reader.repository.findings({'state': 'all', ...filters}, page, site: site),
-        filters: [
-          FormAsk.choice(
-            'state',
-            presenceSays(context, 'state'),
-            wordsOf(context, 'findings.', ['open', 'cleared', 'set_aside', 'all']),
-          ),
-          FormAsk.choice(
-            'severity',
-            presenceSays(context, 'severity'),
-            wordsOf(context, 'severities.', ['critical', 'high', 'medium', 'low']),
-          ),
-          FormAsk.choice(
-            'nature',
-            presenceSays(context, 'nature'),
-            wordsOf(context, 'natures.', ['fact', 'possible_issue', 'question']),
-          ),
-        ],
-        none: (filters, {required isNarrowed}) =>
-            t(filters.length == 1 && filters['state'] == 'open' ? 'none' : 'noneSo'),
-        row: (one) => findingTile(context, reader, one, isOfAll: site == null),
-      ),
-    ]);
-  }
-}
-
-Widget findingTile(BuildContext context, PresenceReader reader, Json one, {bool isOfAll = false}) {
-  final strings = Strings.of(context);
-  final (first, last) = (one['first_seen_on'], one['last_seen_on']);
-
-  return RowTile(
-    title: sentenceOf(strings, one['said']) ?? '',
-    chips: [
-      SeverityChip('${one['severity']}'),
-      codedChip(context, one['nature'], signalOfNature),
-      if (mapOf(one['state'])['value'] != 'open') codedChip(context, one['state'], signalOfState),
-    ],
-    lines: [
-      if (isOfAll) isolated('${mapOf(one['place'])['host'] ?? ''}'),
-      first == last
-          ? presenceSays(context, 'seenOnce', {'day': dayOf(context, first)})
-          : presenceSays(context, 'seen', {
-              'first': dayOf(context, first),
-              'last': dayOf(context, last),
-            }),
-      if (one['asks_the_law'] == true) presenceSays(context, 'asksLaw'),
-    ],
-    onTap: reader.tap(context, one['link'] as String?),
-  );
-}
-
-/// One finding: what is so, how sure that is, the page it stands on, and what was decided about it.
-class FindingScreen extends StatelessWidget {
-  const FindingScreen({super.key, required this.auth, required this.filters, required this.id});
-
-  final AuthController auth;
-  final FiltersController filters;
-  final int id;
-
-  @override
-  Widget build(BuildContext context) => StrategyPage(
-    page: 'strategy.presenceSite',
-    auth: auth,
-    filters: filters,
-    regions: (context, subject) {
-      final reader = PresenceReader(auth: auth, filters: filters, subject: subject);
-
-      return [
-        RecordSection(
-          load: () => reader.repository.finding(id),
-          builder: (context, one) => PartsBelow([
-            _head(context, reader, one),
-            if (one['asks_the_law'] == true || one['law_link'] != null)
-              LawQuestion(
-                link: one['law_link'] as String?,
-                reader: reader,
-                keep: reader.mayJudge
-                    ? (link) => reader.repository.keepLaw('findings', id, link)
-                    : null,
-              ),
-          ]),
+    return CenterList(
+      title: t('title'),
+      start: {'state': 'open', ...start},
+      opening: Opening('state', value: 'open', all: 'all', said: t('open')),
+      ask: (filters, page) =>
+          reader.repository.findings({'state': 'all', ...filters}, page, site: site),
+      filters: [
+        FormAsk.choice(
+          'state',
+          presenceSays(context, 'state'),
+          wordsOf(context, 'findings.', ['open', 'cleared', 'set_aside', 'all']),
         ),
-      ];
-    },
-  );
-
-  Widget _head(BuildContext context, PresenceReader reader, Json one) {
-    final strings = Strings.of(context);
-    String t(String key) => presenceSays(context, 'findings.$key');
-    final said = sentenceOf(strings, one['said']) ?? strings('strategy.parts.notKnown');
-    final place = mapOf(one['place']);
-    final state = mapOf(one['state'])['value'];
-
-    return SectionCard(
-      child: PartsBelow(spacing: 8, [
-        Semantics(
-          header: true,
-          child: ProseText(said, style: Theme.of(context).textTheme.titleMedium),
+        FormAsk.choice(
+          'severity',
+          presenceSays(context, 'severity'),
+          wordsOf(context, 'severities.', ['critical', 'high', 'medium', 'low']),
         ),
-        Wrap(
-          spacing: 8,
-          runSpacing: 6,
-          children: [
-            SeverityChip('${one['severity']}'),
-            codedChip(context, one['nature'], signalOfNature),
-            if (state != 'open') codedChip(context, one['state'], signalOfState),
-          ],
+        FormAsk.choice(
+          'nature',
+          presenceSays(context, 'nature'),
+          wordsOf(context, 'natures.', ['fact', 'possible_issue', 'question']),
         ),
-        if (webAddress(one['address']) case final address?) AddressLine(address),
-        DecidedNote(one),
-        if (one['because'] case final String why) QuoteText(why),
-        FormerAnswers(one['answered_before']),
-        ConfidenceNote(mapOf(one['confidence'])),
-        Facts([
-          (t('country'), countryName(strings, one['country'])),
-          (presenceSays(context, 'first'), dayOf(context, one['first_seen_on'])),
-          (presenceSays(context, 'last'), dayOf(context, one['last_seen_on'])),
-          (t('cleared_on'), dayOf(context, one['cleared_on'])),
-        ]),
-        LinkLine(
-          t('evidence'),
-          () => showEvidence(
-            context,
-            what: said,
-            load: () => reader.repository.evidence('finding', id),
-          ),
-        ),
-        if (reader.tap(context, '/strategy/presence/${place['id']}') case final open?)
-          LinkLine(isolated('${place['host']}'), open),
-        if (reader.mayJudge && state == 'open')
-          ActBar(
-            firm: false,
-            first: actAsking(
-              t('setAside'),
-              title: t('setAsideTitle'),
-              body: t('setAsideBody'),
-              done: t('wasSetAside'),
-              asks: (_) => [reasonAsked(strings)],
-              send: (said) async {
-                await reader.repository.decideFinding(
-                  id,
-                  'set_aside',
-                  because: '${said['because']}',
-                );
-
-                return null;
-              },
-            ),
-          ),
-        if (reader.mayJudge && state == 'set_aside')
-          ActBar(
-            firm: false,
-            first: PageAct(t('openAgain'), (_) async {
-              final done = t('isOpen');
-              await reader.repository.decideFinding(id, 'open');
-
-              return done;
-            }),
-          ),
+      ],
+      none: (filters, {required isNarrowed}) =>
+          t(filters.length == 1 && filters['state'] == 'open' ? 'none' : 'noneSo'),
+      notes: (_) => [t('subtitle')],
+      row: (one) => findingRow(context, reader, one, isOfAll: site == null),
+      leads: (context, rows, about) => PartsBelow(spacing: Space.two, [
+        about.line(),
+        // How severe they are is said once, at the head of those it is true of.
+        for (final severity in const ['critical', 'high', 'medium', 'low'])
+          if ([
+                for (final one in rows)
+                  if (one['severity'] == severity) one,
+              ]
+              case final some when some.isNotEmpty)
+            _panel(context, severity, some),
       ]),
     );
   }
+
+  /// All that is as severe as this. Where all of it was seen over the same days, those stand once at its head.
+  Widget _panel(BuildContext context, String severity, List<Json> some) {
+    final days = {for (final one in some) _seen(context, one)};
+    final isOnce = some.length > 1 && days.length == 1;
+
+    return RowPanel(
+      title: presenceSays(context, 'severities.$severity'),
+      about: isOnce ? days.single : null,
+      beside: ExcludeSemantics(child: PointLight(hueOfGravity(severity, context.hues))),
+      children: [
+        for (final one in some)
+          findingRow(context, reader, one, isOfAll: site == null, saysDays: !isOnce),
+      ],
+    );
+  }
+}
+
+String _seen(BuildContext context, Json one) {
+  final (first, last) = (one['first_seen_on'], one['last_seen_on']);
+  String? day(Object? on) => dayOf(context, on);
+
+  return first == last
+      ? presenceSays(context, 'seenOnce', {'day': day(first)})
+      : presenceSays(context, 'seen', {'first': day(first), 'last': day(last)});
+}
+
+/// What was found, what kind of thing it is and since when it is seen.
+Widget findingRow(
+  BuildContext context,
+  PresenceReader reader,
+  Json one, {
+  bool isOfAll = false,
+  bool saysDays = true,
+}) {
+  final strings = Strings.of(context);
+  final open = reader.tap(context, one['link'] as String?);
+  final said = sentenceOf(strings, one['said']) ?? '';
+
+  return EntryRow(
+    name: strings.isArabic ? isolateFiguresInProse(said) : said,
+    about: [
+      beside(strings, [
+        codedOf(strings, one['nature']),
+        if (mapOf(one['state'])['value'] != 'open') amidLine(codedOf(strings, one['state'])),
+        if (isOfAll) isolated('${mapOf(one['place'])['host'] ?? ''}'),
+        if (one['asks_the_law'] == true) amidLine(presenceSays(context, 'asksLaw')),
+      ]),
+      if (saysDays) _seen(context, one),
+    ].join('\n'),
+    goesOn: open != null,
+    onTap: open,
+  );
 }

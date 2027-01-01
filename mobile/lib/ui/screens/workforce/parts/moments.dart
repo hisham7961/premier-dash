@@ -4,7 +4,6 @@ library;
 
 import 'package:material_ui/material_ui.dart';
 
-import '../quality/quality_words.dart' show saidIn;
 import '../../../../l10n/strings.dart';
 import '../../../../models/json.dart';
 import '../../../../models/papers.dart';
@@ -12,6 +11,7 @@ import '../../../widgets/primitives.dart';
 import '../../legal/act_sheet.dart' show formatsOf;
 import '../../legal/compliance_pieces.dart' show FewRows;
 import '../../legal/paper_pieces.dart' show LinkText;
+import '../quality/quality_words.dart' show saidIn;
 import 'states.dart';
 import 'who.dart';
 
@@ -25,6 +25,18 @@ String momentOf(BuildContext context, Object? at, [Object? there]) => isolated(s
 
 /// A day as it was written down. It is a day of the office, whichever clock this phone keeps.
 String dayOf(BuildContext context, Object? on) => isolated(formatsOf(context).date(on as String?));
+
+/// [momentOf] in a row of a list, where the year that runs would say the same in every row.
+String momentInRow(BuildContext context, Object? at, [Object? there]) => isolated(switch (there) {
+  final String wall when wall.isNotEmpty => formatsOf(
+    context,
+  ).dateTimeThere('$wall:00Z', isInList: true),
+  _ => formatsOf(context).momentInList(at as String?),
+});
+
+/// [dayOf] in a row of a list.
+String dayInRow(BuildContext context, Object? on) =>
+    isolated(formatsOf(context).dayInList(on as String?));
 
 /// Only the moments that are known, and in words when they are too old.
 class SinceWhen extends StatelessWidget {
@@ -81,7 +93,10 @@ class SinceWhen extends StatelessWidget {
 /// What happened. The words are ours by the type of the event, and a type this app does not know is told as
 /// something recorded.
 class EventLine extends StatelessWidget {
-  const EventLine(this.events, {super.key, this.most = 8, this.tap});
+  const EventLine(this.events, {super.key, this.most = 8, this.tap, this.isOfItsDay = false});
+
+  /// Under the day it happened on, so that its hour is enough.
+  final bool isOfItsDay;
 
   /// `[{seq, type, at, who, about: {title, title_ar, to}, facts: {to, steps_done, steps_known, why}}]`, the newest
   /// first as the server sends them.
@@ -115,16 +130,25 @@ class EventLine extends StatelessWidget {
       );
     }
 
+    String when(int index) => isOfItsDay
+        ? isolated(formatsOf(context).time(rows[index]['at'] as String?))
+        : momentInRow(context, rows[index]['at']);
+    // What happened in the same minute stands under it once.
+    bool isWithBefore(int index) => index > 0 && when(index) == when(index - 1);
+
     return FewRows([
-      for (final event in rows)
+      for (final (index, event) in rows.indexed)
         Padding(
-          padding: const EdgeInsets.fromLTRB(16, 10, 16, 10),
+          padding: EdgeInsets.fromLTRB(16, isWithBefore(index) ? 0 : 10, 16, 10),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             spacing: 3,
             children: [
-              ProseText(momentOf(context, event['at']), style: theme.bodySmall),
-              ProseText(_says(strings, event), style: theme.bodyMedium),
+              if (!isWithBefore(index)) ProseText(when(index), style: theme.bodySmall),
+              ProseText(
+                _says(strings, event, isWithBefore(index) ? rows[index - 1] : null),
+                style: theme.bodyMedium,
+              ),
               if (_movedTo(event) case (final of, final state))
                 StateMark(of, state, why: event['why']),
               if (mapOrNull(event['about']) case final about?)
@@ -148,12 +172,17 @@ class EventLine extends StatelessWidget {
     ], most: most);
   }
 
-  String _says(Strings strings, Json event) {
+  /// [before] is what stands above it in the same minute: whoever did both, and the level both speak of, is said there.
+  String _says(Strings strings, Json event, Json? before) {
     final facts = mapOf(event['facts']);
     final who = Somebody.from(event['who']);
+    final isOfTheSame =
+        who != null &&
+        before != null &&
+        who.told(strings) == Somebody.from(before['who'])?.told(strings);
 
     return together(strings, [
-      if (who != null) isolated(who.name(strings)),
+      if (who != null && !isOfTheSame) isolated(who.name(strings)),
       strings.or(
         'workforce.parts.events.${'${event['type']}'.replaceFirst('.', '_')}',
         strings('workforce.parts.events.other'),
@@ -162,7 +191,7 @@ class EventLine extends StatelessWidget {
           when done > 0 && known > 0)
         strings('workforce.parts.events.step', {'n': done, 'of': known}),
       if (event['type'] == 'deployment.placed') ..._placed(strings, event),
-      if (event['level'] case final Object level)
+      if (event['level'] case final Object level when !isOfTheSame || before['level'] != level)
         strings('workforce.parts.events.to_level', {'n': level}),
       if (facts['why'] case final Object why) strings.or('workforce.parts.events.because.$why', ''),
     ]);

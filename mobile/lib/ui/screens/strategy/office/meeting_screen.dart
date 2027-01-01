@@ -61,6 +61,7 @@ class _OfficeScreenState extends State<OfficeScreen> {
     page: 'strategy.office',
     auth: widget.auth,
     filters: widget.filters,
+    hasSides: true,
     regions: (context, subject) => [
       _Office(
         desk: OfficeDesk(auth: widget.auth, filters: widget.filters, subject: subject),
@@ -538,7 +539,10 @@ class _Reports extends StatelessWidget {
       title: _t(context, 'reports'),
       children: [
         if (reports.isEmpty)
-          ProseText(_t(context, 'noReports'), style: context.type.bodySmall)
+          Padding(
+            padding: const EdgeInsets.only(top: Space.three),
+            child: ProseText(_t(context, 'noReports'), style: context.type.bodySmall),
+          )
         else
           for (final one in reports)
             EntryRow(

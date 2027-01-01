@@ -17,6 +17,7 @@ import '../../kit/kit.dart';
 import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
 import 'act_sheet.dart';
+import 'compliance_pieces.dart' show LeadWord;
 import 'law_pieces.dart' show IfAny;
 import 'legal_modules.dart';
 import 'legal_page.dart';
@@ -93,54 +94,53 @@ class _Watched extends StatelessWidget {
       if (blind.isNotEmpty) ([Cuts? grip]) => _unseen(context, blind, grip),
     ];
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: Space.two,
-      children: [
-        if (parts.isNotEmpty && Gripping.isFor(context))
-          Gripping(above: (grip) => _lead(context, grip), below: parts.first)
-        else ...[
-          _lead(context, null),
-          if (parts.isNotEmpty) parts.first(),
-        ],
-        for (final part in parts.skip(1)) part(),
-        if (clean.isNotEmpty) _list(context, strings('legal.monitoring.nothing'), clean, null),
-        if (never.isNotEmpty) _list(context, strings('legal.monitoring.notYet'), never, null),
-        RowPanel(
-          title: strings('legal.monitoring.alsoOnRecord'),
-          children: [
-            for (final pass in passes)
-              EntryRow(
-                name: _passName(strings, pass),
-                goesOn: true,
-                onTap: () => _open(context, pass),
-              ),
-          ],
-        ),
-        RowPanel(
-          children: [
-            if (meta['may_change'] == true)
-              EntryRow(
-                name: strings('legal.monitoring.howOften'),
-                goesOn: true,
-                onTap: () =>
-                    openAndReturn(context, LegalModule.settings.screen(desk.auth, desk.filters)),
-              ),
-            FoldRow(
-              name: strings('legal.monitoring.howItWorks'),
-              within: (context) => Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                spacing: Space.two,
-                children: [
-                  for (final how in const ['howRead', 'howNew', 'howTold'])
-                    ProseText(strings('legal.monitoring.$how'), style: context.type.bodyMedium),
-                ],
-              ),
+    final rest = [
+      for (final part in parts.skip(1)) part(),
+      if (clean.isNotEmpty) _list(context, strings('legal.monitoring.nothing'), clean, null),
+      if (never.isNotEmpty) _never(context, never),
+      RowPanel(
+        title: strings('legal.monitoring.alsoOnRecord'),
+        children: [
+          for (final pass in passes)
+            EntryRow(
+              name: _passName(strings, pass),
+              goesOn: true,
+              onTap: () => _open(context, pass),
             ),
-          ],
-        ),
-      ],
-    );
+        ],
+      ),
+      RowPanel(
+        children: [
+          if (meta['may_change'] == true)
+            EntryRow(
+              name: strings('legal.monitoring.howOften'),
+              goesOn: true,
+              onTap: () =>
+                  openAndReturn(context, LegalModule.settings.screen(desk.auth, desk.filters)),
+            ),
+          FoldRow(
+            name: strings('legal.monitoring.howItWorks'),
+            within: (context) => Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: Space.two,
+              children: [
+                for (final how in const ['howRead', 'howNew', 'howTold'])
+                  ProseText(strings('legal.monitoring.$how'), style: context.type.bodyMedium),
+              ],
+            ),
+          ),
+        ],
+      ),
+    ];
+
+    // On a tablet the list is far longer than the count, so what follows stands under whichever ends higher.
+    return parts.isNotEmpty && Gripping.isFor(context)
+        ? Gripping(above: (grip) => _lead(context, grip), below: parts.first, beneath: rest)
+        : Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: Space.two,
+            children: [_lead(context, null), if (parts.isNotEmpty) parts.first(), ...rest],
+          );
   }
 
   List<Json> _those(bool Function(Json look) test) => [
@@ -154,10 +154,15 @@ class _Watched extends StatelessWidget {
   Widget _lead(BuildContext context, Cuts? grip) {
     final strings = Strings.of(context);
     final sums = summedUp(rows);
-    final rhythms = <String, List<Json>>{};
-    for (final row in rows) {
-      (rhythms['${mapOf(row['cadence'])['code']}'] ??= []).add(row);
-    }
+    final rhythms = _byRhythm(rows);
+    // Where every rhythm comes round on one day, that day is said once and not on each line.
+    final next = {for (final each in rhythms.values) _next(each)};
+    final sharedNext = rhythms.length > 1 && next.length == 1 ? next.single : null;
+    final nextOn = sharedNext == null
+        ? null
+        : strings('legal.monitoring.nextOn', {
+            'date': isolated(formatsOf(context).dayInList(sharedNext)),
+          });
     HueStep Function(Spectrum) hueOf(Json row) => switch (mapOrNull(row['last'])) {
       null => (hues) => hues.mute,
       final look when isUnfinished(look) => (hues) => hues.coral,
@@ -174,35 +179,47 @@ class _Watched extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           spacing: Space.four,
           children: [
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.end,
-              spacing: Space.three,
-              children: [
-                Figure(counted(sums.found), kind: MetricKind.count, size: FigureSize.lead),
-                Expanded(
-                  child: Padding(
-                    padding: const EdgeInsets.only(bottom: Space.two),
-                    child: ProseText(
-                      together(strings, [
-                        strings('legal.monitoring.ofAll', {
-                          'n': formatsOf(context).count(rows.length),
-                        }),
-                        if (_sharedDay(context) case final day?)
-                          strings('legal.monitoring.lastOn', {'date': isolated(day)}),
-                      ]),
-                      style: context.type.bodySmall,
+            // Before the first look nobody knows whether there is anything to find.
+            if (sums.never == rows.length) ...[
+              LeadWord(strings('legal.applies.columns.unknown')),
+              ProseText(
+                together(strings, [
+                  strings('legal.monitoring.ofAll', {'n': formatsOf(context).count(rows.length)}),
+                  ?nextOn,
+                ]),
+                style: context.type.bodySmall,
+              ),
+            ] else
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                spacing: Space.three,
+                children: [
+                  Figure(counted(sums.found), kind: MetricKind.count, size: FigureSize.lead),
+                  Expanded(
+                    child: Padding(
+                      padding: const EdgeInsets.only(bottom: Space.two),
+                      child: ProseText(
+                        together(strings, [
+                          strings('legal.monitoring.ofAll', {
+                            'n': formatsOf(context).count(rows.length),
+                          }),
+                          if (_sharedDay(context) case final day?)
+                            strings('legal.monitoring.lastOn', {'date': isolated(day)}),
+                          ?nextOn,
+                        ]),
+                        style: context.type.bodySmall,
+                      ),
                     ),
                   ),
-                ),
-              ],
-            ),
+                ],
+              ),
             Column(
               spacing: Space.three,
               children: [
                 for (final each in rhythms.values)
                   _Rhythm(
                     saidOf(strings, each.first['cadence']) ?? '',
-                    next: _next(each),
+                    next: sharedNext == null ? _next(each) : null,
                     subjects: [
                       for (final row in each)
                         (saidOf(strings, row['subject']) ?? '', hueOf(row), row['last'] == null),
@@ -210,29 +227,25 @@ class _Watched extends StatelessWidget {
                   ),
               ],
             ),
-            FractionallySizedBox(
-              widthFactor: grip == null ? 1 : 0.46,
-              alignment: AlignmentDirectional.centerStart,
-              child: ConstrainedBox(
-                constraints: BoxConstraints(minHeight: grip == null ? 0 : Space.seven),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  spacing: Space.one,
-                  children: [
-                    for (final words in [
-                      if (sums.unfinished > 0)
-                        strings.plural('legal.monitoring.unfinished', sums.unfinished),
-                      if (sums.blind > 0) strings.plural('legal.monitoring.blind', sums.blind),
-                      if (sums.never > 0) strings.plural('legal.monitoring.never', sums.never),
-                      strings(
-                        meta['paid_research'] == true
-                            ? 'legal.monitoring.researchOn'
-                            : 'legal.monitoring.researchOff',
-                      ),
-                    ])
-                      ProseText(words, style: context.type.bodySmall),
-                  ],
-                ),
+            AboveGrip(
+              grip,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: Space.one,
+                children: [
+                  for (final words in [
+                    if (sums.unfinished > 0)
+                      strings.plural('legal.monitoring.unfinished', sums.unfinished),
+                    if (sums.blind > 0) strings.plural('legal.monitoring.blind', sums.blind),
+                    if (sums.never > 0) strings.plural('legal.monitoring.never', sums.never),
+                    strings(
+                      meta['paid_research'] == true
+                          ? 'legal.monitoring.researchOn'
+                          : 'legal.monitoring.researchOff',
+                    ),
+                  ])
+                    ProseText(words, style: context.type.bodySmall),
+                ],
               ),
             ),
           ],
@@ -245,7 +258,7 @@ class _Watched extends StatelessWidget {
   String? _sharedDay(BuildContext context) {
     final days = {
       for (final row in _those((_) => true))
-        formatsOf(context).date(mapOf(row['last'])['started_at'] as String?),
+        formatsOf(context).dayInList(mapOf(row['last'])['started_at'] as String?),
     };
 
     return days.length == 1 && rows.length > 1 ? days.single : null;
@@ -258,18 +271,97 @@ class _Watched extends StatelessWidget {
     return days.firstOrNull;
   }
 
-  Widget _list(BuildContext context, String title, List<Json> rows, Cuts? grip) => Tile(
-    grip: grip,
-    child: Builder(
-      builder: (context) => Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          BesideGrip(grip, child: Semantics(header: true, child: Headline(title))),
-          for (final row in rows) _subject(context, row),
-        ],
+  Widget _list(BuildContext context, String title, List<Json> rows, Cuts? grip) {
+    final findings = [for (final row in rows) ...rowsOf(mapOf(row['last'])['findings'])];
+    final isNewSaid = findings.length > 1 && findings.every(isWhollyNew);
+    // How often stands once over those it holds for, unless every other row would have a heading.
+    final rhythms = _byRhythm(rows).values;
+    final isGrouped = rows.length > rhythms.length + 1;
+
+    return Tile(
+      grip: grip,
+      child: Builder(
+        builder: (context) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            BesideGrip(grip, child: Semantics(header: true, child: Headline(title))),
+            if (isNewSaid)
+              Padding(
+                padding: const EdgeInsets.only(top: Space.one, bottom: Space.two),
+                child: ProseText(
+                  Strings.of(context)('legal.monitoring.allOfItNew'),
+                  style: context.type.bodySmall,
+                ),
+              ),
+            if (isGrouped)
+              for (final (at, each) in rhythms.indexed) ...[
+                Padding(
+                  padding: EdgeInsets.only(top: at == 0 ? Space.two : Space.five),
+                  child: Semantics(
+                    header: true,
+                    child: Text(
+                      saidOf(Strings.of(context), each.first['cadence']) ?? '',
+                      style: context.type.labelLarge?.copyWith(color: context.shades.text3),
+                    ),
+                  ),
+                ),
+                for (final row in each)
+                  _subject(context, row, isUnderRhythm: true, isNewSaid: isNewSaid),
+              ]
+            else
+              for (final row in rows) _subject(context, row, isNewSaid: isNewSaid),
+          ],
+        ),
       ),
-    ),
-  );
+    );
+  }
+
+  /// The subjects on each rhythm, in the order they came.
+  static Map<String, List<Json>> _byRhythm(List<Json> rows) {
+    final rhythms = <String, List<Json>>{};
+    for (final row in rows) {
+      (rhythms['${mapOf(row['cadence'])['code']}'] ??= []).add(row);
+    }
+
+    return rhythms;
+  }
+
+  /// Those nobody has looked at yet differ in their rhythm alone: a line for each rhythm names its subjects and opens on them.
+  Widget _never(BuildContext context, List<Json> rows) {
+    final title = Strings.of(context)('legal.monitoring.notYet');
+    final rhythms = _byRhythm(rows).values;
+    if (rows.length <= rhythms.length + 1) return _list(context, title, rows, null);
+
+    return Tile(
+      title: title,
+      child: Builder(
+        builder: (context) {
+          final strings = Strings.of(context);
+
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              for (final each in rhythms)
+                if (each.length == 1)
+                  _subject(context, each.single)
+                else
+                  FoldRow(
+                    name: saidOf(strings, each.first['cadence']) ?? '',
+                    about: formatsOf(context)
+                        .list([for (final row in each) saidOf(strings, row['subject']) ?? '']),
+                    within: (context) => Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        for (final row in each) _subject(context, row, isUnderRhythm: true),
+                      ],
+                    ),
+                  ),
+            ],
+          );
+        },
+      ),
+    );
+  }
 
   /// Looks that did not finish or could not see everything: nothing they do not say is known.
   Widget _unseen(BuildContext context, List<Json> rows, Cuts? grip) => Tile(
@@ -292,20 +384,29 @@ class _Watched extends StatelessWidget {
     ),
   );
 
-  Widget _subject(BuildContext context, Json row) {
+  Widget _subject(
+    BuildContext context,
+    Json row, {
+    bool isUnderRhythm = false,
+    bool isNewSaid = false,
+  }) {
     final strings = Strings.of(context);
     final look = mapOrNull(row['last']);
     final day = look?['started_at'] as String?;
 
     return EntryRow(
       name: saidOf(strings, row['subject']) ?? '',
-      about: together(strings, [
-        saidOf(strings, row['cadence']),
-        // When it comes round next stands with its rhythm, and a day they all share over them.
-        if (day != null && _sharedDay(context) == null)
-          strings('legal.monitoring.lastOn', {'date': isolated(formatsOf(context).date(day))}),
-      ]),
-      beneath: look == null || _isClean(look) ? null : LookResult(look),
+      about: isUnderRhythm && (day == null || _sharedDay(context) != null)
+          ? null
+          : together(strings, [
+              if (!isUnderRhythm) saidOf(strings, row['cadence']),
+              // When it comes round next stands with its rhythm, and a day they all share over them.
+              if (day != null && _sharedDay(context) == null)
+                strings('legal.monitoring.lastOn', {
+                  'date': isolated(formatsOf(context).date(day)),
+                }),
+            ]),
+      beneath: look == null || _isClean(look) ? null : LookResult(look, isNewSaid: isNewSaid),
       goesOn: true,
       onTap: () => _open(context, '${mapOf(row['subject'])['code']}', row),
     );
@@ -330,34 +431,52 @@ class _Rhythm extends StatelessWidget {
   final String? next;
 
   @override
-  Widget build(BuildContext context) => MergeSemantics(
-    child: Row(
-      spacing: Space.three,
-      children: [
-        Expanded(flex: 3, child: Text(name, style: context.type.bodySmall)),
-        Expanded(
-          flex: 5,
-          child: CountDots(
-            [for (final (name, hue, _) in subjects) (name, 1, hue)],
-            unsure: {
-              for (final (at, (_, _, isOpen)) in subjects.indexed)
-                if (isOpen) at,
-            },
-            says: formatsOf(context).list([for (final (name, _, _) in subjects) name]),
-          ),
-        ),
-        if (next case final day?)
-          Expanded(
-            flex: 4,
-            child: Text(
-              isolated(formatsOf(context).date(day)),
-              textAlign: TextAlign.end,
-              style: context.type.labelMedium,
+  Widget build(BuildContext context) {
+    final dots = CountDots(
+      [for (final (name, hue, _) in subjects) (name, 1, hue)],
+      unsure: {
+        for (final (at, (_, _, isOpen)) in subjects.indexed)
+          if (isOpen) at,
+      },
+      says: formatsOf(context).list([for (final (name, _, _) in subjects) name]),
+    );
+    final often = Text(name, style: context.type.bodySmall);
+    final day = switch (next) {
+      final day? => Text(
+        isolated(formatsOf(context).dayInList(day)),
+        textAlign: TextAlign.end,
+        style: context.type.labelMedium,
+      ),
+      null => null,
+    };
+
+    return MergeSemantics(
+      // In large letters three beside each other would break the day over two lines: its dots go under it.
+      child: MediaQuery.textScalerOf(context).scale(10) > 12
+          ? Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: Space.one,
+              children: [
+                Row(
+                  spacing: Space.three,
+                  children: [
+                    Expanded(child: often),
+                    ?day,
+                  ],
+                ),
+                dots,
+              ],
+            )
+          : Row(
+              spacing: Space.three,
+              children: [
+                Expanded(flex: 3, child: often),
+                Expanded(flex: 5, child: dots),
+                if (day != null) Expanded(flex: 4, child: day),
+              ],
             ),
-          ),
-      ],
-    ),
-  );
+    );
+  }
 }
 
 String _passName(Strings strings, String pass) => switch (pass) {
@@ -500,7 +619,7 @@ class _EarlierState extends State<_Earlier> {
       children: [
         for (final look in cut ? widget.looks.take(_first) : widget.looks)
           EntryRow(
-            name: isolated(formats.date(look['started_at'] as String?)),
+            name: isolated(formats.dayInList(look['started_at'] as String?)),
             figureText: foundBy(look) == 0 ? null : formats.count(foundBy(look)),
             beneath: LookResult(look),
             goesOn: true,

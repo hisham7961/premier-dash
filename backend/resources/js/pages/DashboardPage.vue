@@ -476,7 +476,7 @@ watch(() => filters.query, () => {
               </Tile>
 
               <Tile :title="t('dashboard.headline')" :period="period" :wide="byPerson.length ? 8 : 12">
-                <dl class="figures">
+                <dl class="of-office">
                   <div v-for="one in headlines.told" :key="one.key" :class="`hue-${FIGURE_HUES[one.key]}`">
                     <dt><component :is="one.to && opens(one.to) ? 'router-link' : 'span'" :to="one.to && opens(one.to) ? opens(one.to) : undefined">{{ one.label }}</component></dt>
                     <dd class="big"><FigureText :metric="one.metric" :kind="one.kind" :show-currency="false" reason /></dd>
@@ -592,12 +592,12 @@ watch(() => filters.query, () => {
 .found small { display: block; font-size: var(--type-0); color: var(--text-3); }
 .found a:hover span { text-decoration: underline; }
 
-.figures { display: grid; grid-template-columns: repeat(auto-fill, minmax(178px, 1fr)); gap: var(--space-5) var(--space-5); margin: 0; }
-.figures > div { display: flex; flex-direction: column; gap: var(--space-2); min-width: 0; }
-.figures dt { font-size: var(--type-1); color: var(--text-2); }
-.figures dt a { color: inherit; text-decoration: none; }
-.figures dt a:hover { text-decoration: underline; }
-.figures dd { margin: 0; font-size: var(--type-4); font-weight: var(--weight-name); line-height: var(--leading-tight); }
+.of-office { display: grid; grid-template-columns: repeat(auto-fill, minmax(178px, 1fr)); gap: var(--space-5) var(--space-5); margin: 0; }
+.of-office > div { display: flex; flex-direction: column; gap: var(--space-2); min-width: 0; }
+.of-office dt { font-size: var(--type-1); color: var(--text-2); }
+.of-office dt a { color: inherit; text-decoration: none; }
+.of-office dt a:hover { text-decoration: underline; }
+.of-office dd { margin: 0; font-size: var(--type-4); font-weight: var(--weight-name); line-height: var(--leading-tight); }
 .share svg { display: block; }
 .share__all { fill: var(--ring-rest); }
 .ranks { display: grid; gap: var(--space-3); margin: 0; padding: 0; list-style: none; }
@@ -616,9 +616,9 @@ watch(() => filters.query, () => {
 @media (max-width: 640px) { :is(.lead, .needs__top, .needs__more) { padding-inline: var(--space-4); } .needs__kind { flex-wrap: wrap; } .needs__whose { order: 1; flex-basis: 100%; } }
 /* On a phone a headline figure is one row: its name and the figure, and under them now against before with how it moved. */
 @media (max-width: 640px) {
-    .figures { grid-template-columns: minmax(0, 1fr); gap: var(--space-4); }
-    .figures > div { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--space-1) var(--space-3); }
-    .figures dd { font-size: var(--type-3); text-align: end; }
+    .of-office { grid-template-columns: minmax(0, 1fr); gap: var(--space-4); }
+    .of-office > div { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--space-1) var(--space-3); }
+    .of-office dd { font-size: var(--type-3); text-align: end; }
 }
 /* Three counts of three digits have no room beside their names on a phone: each name goes under its count. */
 @media (max-width: 640px) { .people { justify-content: space-between; } .people div { flex-direction: column; gap: 0; } .people dd { font-size: var(--type-5); } }

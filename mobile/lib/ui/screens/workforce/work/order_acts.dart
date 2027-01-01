@@ -120,6 +120,7 @@ List<(String, PageAct)> orderActs(
     'go_on' when isReviewed => askAct(
       workPhone(strings, 'sendBack'),
       title: workPhone(strings, 'sendBackTitle'),
+      record: isolated(name),
       body: workPhone(strings, 'sendBackBody'),
       asks: () async =>
           (_) => const <FormAsk>[],
@@ -131,6 +132,7 @@ List<(String, PageAct)> orderActs(
     'close' => askAct(
       t(which),
       title: workPhone(strings, 'closeTitle'),
+      record: isolated(name),
       body: workPhone(strings, 'closeBody'),
       asks: () async =>
           (_) => const <FormAsk>[],

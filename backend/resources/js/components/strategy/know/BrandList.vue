@@ -24,11 +24,14 @@ import { useKnow } from '../../../composables/useKnow.js';
 import { useStrategyList } from '../../../composables/useStrategyList.js';
 import { useUsualState } from '../../../composables/useUsualState.js';
 
+/** Whether what narrows the list stands over it. Where it is narrowed already it always does. */
+defineProps({ narrows: { type: Boolean, default: true } });
 const { t, tn, locale } = useI18n();
 const know = useKnow();
 const ids = useId();
 const list = useStrategyList((ask, params) => ask('/brands', params), ['state', 'q'], { opens: { state: 'all' } });
 const { busy, refusals, decide } = useDecisions(() => list.resource.load());
+const isNarrowed = computed(() => Object.entries(list.filters.value).some(([key, value]) => value && !(key === 'state' && value === 'all')));
 const word = (key, more) => t(`strategy.know.brands.${key}`, more);
 
 const states = computed(() => [{ value: '', label: word('alive') }, ...know.optionsOf('states'), { value: 'all', label: word('all') }]);
@@ -68,7 +71,7 @@ defineExpose({ reload: () => list.resource.load() });
 
 <template>
   <div class="list">
-    <FilterBar>
+    <FilterBar v-if="narrows || isNarrowed">
       <SearchField :id="`${ids}-q`" :label="word('search')" :model-value="list.filters.value.q" @update:model-value="list.set({ q: $event })" />
       <UiField :label="word('state')" :for-id="`${ids}-state`"><UiSelect :id="`${ids}-state`" :options="states" :model-value="list.filters.value.state" @update:model-value="list.set({ state: $event })" /></UiField>
     </FilterBar>
@@ -81,7 +84,7 @@ defineExpose({ reload: () => list.resource.load() });
           <template v-if="!mayDecide" #beside="{ grips }"><NeedsYou :title="word('open')" :items="open.slice(0, 1)" :nothing="word('allProven')" :grips="grips">
             <template v-if="open.length > 1" #first><p class="also"><b>{{ open[1].kind }}</b><span>{{ open[1].title }}</span></p></template>
           </NeedsYou></template>
-          <template v-else #beside><DecideChosen :count="chosen.length" :waiting="list.rows.value.filter((one) => one.state === 'proposed').length" :is-all="isAll" :busy="busy" :refusals="refusals" @all="all" @confirm="decide('/brands', chosen, 'confirm', { is_public: $event })" @refuse="decide('/brands', chosen, 'refuse')" /></template>
+          <template v-else #beside><DecideChosen :is-part="list.meta.value?.last_page > 1" :count="chosen.length" :waiting="list.rows.value.filter((one) => one.state === 'proposed').length" :is-all="isAll" :busy="busy" :refusals="refusals" @all="all" @confirm="decide('/brands', chosen, 'confirm', { is_public: $event })" @refuse="decide('/brands', chosen, 'refuse')" /></template>
           <Tile :title="word('where')" :wide="12"><ul class="where"><li v-for="one in countries" :key="one.key"><b>{{ one.name }}</b><span><RouterLink v-for="brand in one.brands" :key="brand.id" :to="`/strategy/brands/${brand.id}`"><bdi>{{ brand.name }}</bdi></RouterLink></span></li></ul></Tile>
         </Gripping>
       <TablePager v-if="list.meta.value?.last_page > 1" :meta="list.meta.value" :per-page-options="[list.meta.value.per_page]" @page="list.set({ page: $event })" />

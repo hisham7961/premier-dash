@@ -44,14 +44,16 @@ const kind = computed(() => t(`notifications.severities.${severity.value}`, {}, 
     <time class="notice__time" :datetime="item.created_at" :title="when(item.created_at)"><bdi>{{ formatTime(item.created_at, locale) }}</bdi></time>
     <div class="notice__body">
       <p v-if="isUsual || follows" class="sr-only">{{ kind }}</p>
-      <StatusChip v-else :tone="NOTICE_TONES[severity]" :label="kind" />
-      <p class="notice__title">
-        <component :is="page ? RouterLink : 'span'" v-bind="page ? { to: page, onClick: (event) => $emit('open', event) } : {}">
-          <bdi :class="{ 'sr-only': follows }">{{ say('title') }}</bdi>
-          <template v-if="follows">{{ ' ' }}<span>{{ isolateFigures(say('body')) }}</span></template>
-        </component>
-        <span v-if="!item.read_at" class="sr-only">{{ t('notifications.isUnread') }}</span>
-      </p>
+      <div class="notice__head">
+        <StatusChip v-if="!isUsual && !follows" class="notice__kind" :tone="NOTICE_TONES[severity]" :label="kind" />
+        <p class="notice__title">
+          <component :is="page ? RouterLink : 'span'" v-bind="page ? { to: page, onClick: (event) => $emit('open', event) } : {}">
+            <bdi :class="{ 'sr-only': follows }">{{ say('title') }}</bdi>
+            <template v-if="follows">{{ ' ' }}<span>{{ isolateFigures(say('body')) }}</span></template>
+          </component>
+          <span v-if="!item.read_at" class="sr-only">{{ t('notifications.isUnread') }}</span>
+        </p>
+      </div>
       <p v-if="!follows" class="notice__text">{{ isolateFigures(say('body') ?? '') }}</p>
       <!-- An alert whose limit could not be applied says so on its own face: held back in silence,
            it would read as nothing having happened. -->
@@ -68,11 +70,14 @@ const kind = computed(() => t(`notifications.severities.${severity.value}`, {}, 
 </template>
 
 <style scoped>
-.notice { position: relative; display: grid; grid-template-columns: 3.5rem minmax(0, 1fr) auto; gap: var(--space-1) var(--space-4); align-items: start; padding: var(--space-2) var(--space-3); font-size: var(--type-1); line-height: var(--leading-body); }
-/* A matter that waits for somebody is a thing one takes in hand, and stands on ground of its own. */
-.notice--asks { padding-block: var(--space-3); border-radius: var(--corner-inner); background: var(--up); }
-.notice__body { display: grid; gap: var(--space-1); min-width: 0; max-width: 80ch; }
+.notice { position: relative; display: grid; grid-template-columns: 3.5rem minmax(0, 64ch) minmax(0, 1fr); gap: var(--space-1) var(--space-4); align-items: start; padding: var(--space-2) var(--space-3); font-size: var(--type-1); line-height: var(--leading-body); }
+/* A matter that waits for somebody is known by the step beside its words, not at the far end of the line, and has more room around it: the rows lie on one ground. */
+.notice--asks { padding-block: var(--space-3); }
+.notice__body { display: grid; gap: var(--space-1); min-width: 0; }
 .notice__body p { margin: 0; }
+/* How grave it is stands behind the name, and is heard before it: the names begin on one line with their time. */
+.notice__head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-3); }
+.notice__kind { order: 1; }
 .notice__title { font-size: var(--type-2); overflow-wrap: anywhere; }
 /* Its name stands over it once, so what differs is read in one line. */
 .notice--follows { padding-block: 0; }
@@ -83,19 +88,22 @@ const kind = computed(() => t(`notifications.severities.${severity.value}`, {}, 
 /* The whole notice is the way to its page; what can be pressed on it lies above that. */
 .notice__title a { position: static; }
 .notice__title a::after { content: ''; position: absolute; inset: 0; border-radius: var(--corner-inner); }
-.notice:not(.notice--asks):has(a:hover) { border-radius: var(--corner-inner); background: var(--up); }
+.notice:has(a:hover) { border-radius: var(--corner-inner); background: var(--up); }
 .notice__title a:hover { text-decoration: underline; }
 .notice__text { color: var(--text-2); overflow-wrap: anywhere; }
 .notice__quiet { color: var(--text-3); }
 .notice__note { display: flex; align-items: baseline; gap: var(--space-2); color: var(--watch); }
-.notice__act { position: relative; z-index: 1; display: grid; justify-items: end; gap: var(--space-2); }
+.notice__act { position: relative; z-index: 1; display: grid; justify-items: start; gap: var(--space-2); }
 .notice__time { position: relative; line-height: calc(var(--type-2) * var(--leading-body)); color: var(--text-3); font-variant-numeric: tabular-nums; }
 .notice--unread .notice__time { color: var(--text); }
 .notice--unread::before { content: ''; position: absolute; inset-block-start: 1.35em; inset-inline-start: calc(-1 * var(--space-1)); width: 6px; height: 6px; border-radius: var(--corner-pill); background: var(--signal-ink); }
 .notice--asks.notice--unread::before { inset-block-start: 1.7em; }
+/* Where there is no room for a third column, the step and what is said of it stand under the words. */
+@media (max-width: 1100px) {
+    .notice { grid-template-columns: 3.5rem minmax(0, 1fr); }
+    .notice__act { grid-column: 2; margin-block-start: var(--space-2); }
+}
 @media (max-width: 640px) {
     .notice { grid-template-columns: 3rem minmax(0, 1fr); column-gap: var(--space-2); padding-inline: var(--space-2) 0; }
-    .notice--asks { padding-inline: var(--space-2); }
-    .notice__act { grid-column: 2; justify-items: start; margin-block-start: var(--space-2); }
 }
 </style>

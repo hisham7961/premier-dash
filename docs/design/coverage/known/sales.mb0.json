@@ -1,0 +1,151 @@
+{
+  "reasons": [
+    {
+      "page": "^OrdersScreen$",
+      "what": "^\"S\\d+ مؤكد .+without \"مؤكد\"$",
+      "why": "Every order of this list is confirmed unless its row says otherwise: a quotation, a draft or a cancelled one carries its state beside the name. The word on every row told nothing apart, and what tells them apart now is how far each was delivered and whether it waits to be invoiced."
+    },
+    {
+      "page": "^OrdersScreen$",
+      "what": "^# نتيجة$|^\\d+ \"نتيجة\" stands under another name: \"عدد الطلبات\"$",
+      "why": "How many there are is the figure on the black piece at the top, called the number of orders, and is not said a second time over the rows."
+    },
+    {
+      "page": "^OrdersScreen$",
+      "what": "^\\d{4}-\\d\\d-\\d\\d \".+\"( stands under another name: \"(عدد الطلبات|أكثرها في)\"| is \\S+ now)?$",
+      "why": "The day of an order stands in its own row beside its number, as day and month where it is of this year. The days on the black piece carry the same dates and are what it was held against."
+    },
+    {
+      "page": "^OrdersScreen$",
+      "what": "^GET /customers/payment-behaviour\\?",
+      "why": "The page of the orders never asked this: it was the list of late payers on the page of the money, which the walk had come from and which was still being answered. That page asks it as before."
+    },
+    {
+      "page": "^SalesScreen$",
+      "what": "^وحدات قياس لا يُحوَّل بعضها إلى بعض$",
+      "why": "Units sold is one row that says not available, and opens on why: the quantities are recorded in units that do not convert into one another and so are not added up, with the names of those units after it. The short form of the same reason stood open before."
+    },
+    {
+      "page": "^SalesScreen$",
+      "what": "^هذا الرقم غير مشمول بصلاحيات دورك$",
+      "why": "For a reader who may not see the units sold, the row says not available and opens on: you do not have permission to see this figure. It is the same refusal, one press under the row instead of open on the page."
+    },
+    {
+      "page": "^SalesScreen$",
+      "what": "^(نوفمبر|ديسمبر|الأحد|الاثنين|الثلاثاء|الأربعاء|الخميس|الجمعة|السبت)$",
+      "why": "When sales happen is drawn as a month under its weekdays, each column headed by its day, and the drawing is read out as one table of its days, where every day has its date. The names stood alone at the edges of the old grid, and were read out one by one."
+    },
+    {
+      "page": "^SalesScreen$",
+      "what": "^\"العدد (10|5)\" \\(button\\)$",
+      "why": "How many rows a ranking shows is chosen in the sheet behind the pick of its order, under the heading Count with the same five lengths (5, 10, 20, 50, 100). It has no press of its own beside the two picks any more."
+    },
+    {
+      "page": "^SalesScreen$",
+      "what": "^10 \"العدد\" stands under another name",
+      "why": "Ten, the length of the ranking, is said under its rows, showing 10 of 77, and is chosen in the sheet of its order beside the four other lengths."
+    },
+    {
+      "page": "^SalesScreen$",
+      "what": "^\\*-12-(08|16|24) \"المسار\"$",
+      "why": "The line of days says other days at its foot, as many as its width holds, and today. Every day is read under the finger and in the table behind the sign beside the drawing."
+    },
+    {
+      "page": "^SalesScreen$",
+      "what": "^\\d+ \"[^\"]+\" stands under another name: \"ما الذي يحرّكها\"",
+      "why": "The place of a row in the ranking is the numeral at its head, 1 to 10, under the title of the ranking, which asks what moves the sales; whoever hears the page has it first in the name of the row."
+    },
+    {
+      "page": "^SalesScreen$",
+      "what": "^-?[\\d.]+%? \"[^\"]+\"",
+      "after": "^(التجميع حسب العميل|الترتيب حسب الإيراد \\(حسب أوامر البيع\\))( > |$)",
+      "why": "The picks of the ranking stand in the order of its sentence and its direction is reached first, so the walk had turned it to the lowest first before it asked for products or for the number of orders. The same two questions went out with the direction asc; with the highest first the same rows stand with their figure and their change."
+    },
+    {
+      "page": "^SalesScreen$",
+      "what": "^(Vitalis|Crescent|NordMed|Zenith|Orion) [A-Z][^\"]+$",
+      "after": "^(التجميع حسب العميل|الترتيب حسب الإيراد \\(حسب أوامر البيع\\))( > |$)",
+      "why": "Products that lead the ranking when the highest stands first. The walk had pressed the lowest first before it grouped by product, so the other end of the same list of 76 was on the page."
+    },
+    {
+      "page": "^SalesScreen$",
+      "what": "^(405 \"HTTP\"|HTTP #)$",
+      "after": "^تصدير( > CSV)?$",
+      "why": "A file that could not be made says in words that the request was not completed and may succeed when tried again. The number of the protocol said nothing to the reader."
+    },
+    {
+      "page": "^SalesScreen$",
+      "what": "/analytics/query/export sends",
+      "why": "The file is asked for with the length the ranking has on the page. Five rows had been picked in the walk before; the five lengths stand in the sheet of the order under Count, and the walk had left it at ten."
+    },
+    {
+      "page": "^SalesScreen$",
+      "what": "^\"(الطلبات المؤكدة|متوسط الطلب) [^\"]*كيف يُحتسب هذا الرقم؟",
+      "why": "The box round the figure was one button that read out figure and change together. The figure is read as text now, and the question mark beside it alone opens how it is counted, with the same sheet."
+    },
+    {
+      "page": "^SalesScreen$",
+      "what": "^\"الشركات المعروضة: ",
+      "why": "The companies stand behind their sign in the head, which opens the list of companies with the one shown marked; its name stands on the page under the title."
+    },
+    {
+      "page": "^SalesScreen$",
+      "what": "^[24] \"جديد\"",
+      "why": "New stands beside a product that sold nothing the period before. The walk read the number of orders with the lowest first, where fewer such products stand among the ten."
+    },
+    {
+      "page": "^OrdersScreen$",
+      "what": "^the link to /RecordDetailScreen was called \"S\\d+",
+      "why": "The first way to an order is now the one that has waited longest to be invoiced, by the name of its customer and its day, above the list; every order of the list opens the same page from its own row."
+    },
+    {
+      "page": "^SalesScreen$",
+      "what": "^30 \"(Crescent Saline Spray|Orion Nitrile Glove) Sachets\" stands under another name|^76 \"عرض من حسب",
+      "why": "The sentence under the ranking says how many of the 76 stand there, by what and from which end; the walk had the lowest first when it asked for products, so the same sentence says that end. Thirty is part of the name of a product written with its pack."
+    },
+    {
+      "page": "^SalesScreen$",
+      "what": "^عرض # من # حسب إجمالي الربح \\(حسب أوامر البيع\\)، (الأعلى|الأدنى) أولاً\\. تُرتَّب المدة كاملة قبل أخذ الصفحة\\.$",
+      "after": "^(الترتيب حسب|الاتجاه) ",
+      "why": "The sentence stands at the foot of the ranking and names its figure and its order. The three orders are one pick now, and the walk had taken the third, by the alphabet, before it chose the gross profit: it read by gross profit, by the alphabet."
+    },
+    {
+      "page": "^SalesScreen$",
+      "what": "^\"كل الصفوف \\(31\\)\" \\(switch\\)$|^31 \"كل الصفوف\" stands under another name",
+      "after": "^تصدير$",
+      "why": "The switch for all rows stands first in the sheet of the export for as long as the page holds rows back (seen with ten of 29). The walk had asked for a hundred rows before it opened the sheet, so there was no rest to ask for."
+    },
+    {
+      "page": "^SalesScreen$",
+      "what": "^\\S+ \"(تقدير|عرض من حسب إجمالي الربح حسب أوامر البيع الأدنى أولاً .+|ما الذي يحرّكها موضعك إجمالي الربح .+)\" stands under another name: ",
+      "after": "^1 .?Cedarline Medical Supplies",
+      "why": "A press on a company opens its customers in place, with its name over them and All beside it. The walk had the gross profit by the alphabet and a hundred rows by then, not the lowest ten: the same customers with the same figures, each named by its row, and the notes of how many lines carry a cost at the foot under the figure they explain."
+    },
+    {
+      "page": "^SalesScreen$",
+      "what": "^\"الاتجاه الأدنى أولاً\" is \"الأدنى أولاً\" now$",
+      "after": "^الاتجاه ",
+      "why": "Highest first, lowest first and by the alphabet stand in one pick over the ranking, and each is a line of its sheet."
+    },
+    {
+      "page": "^SalesScreen$",
+      "what": "^\\d \"(عرض من حسب الإيراد حسب أوامر البيع الأعلى أولاً تُرتَّب المدة كاملة قبل أخذ الصفحة|Medora Polyclinic)\"$",
+      "why": "How many rows of how many are shown is said once at the foot of the ranking; the place of a row stands before its name, once for each order the walk took."
+    },
+    {
+      "page": "^(OrdersScreen)$",
+      "what": "^POST /analytics/query$|^GET /analytics/(metrics|dimensions)\\?companies\\[\\]=1&range=last_30_days",
+      "why": "What the sales page asks for its ranking. The orders are opened over it, and the walk counts for them whatever it was still asking; the ranking asks when the reader comes to it."
+    },
+    {
+      "page": "^(SalesScreen|OrdersScreen)$",
+      "what": "^الشركات المعروضة: Cedarline Medical Supplies$|^\"الشركات المعروضة: Cedarline Medical Supplies\" is \"الشركات المعروضة\" now$|^1 \"الشركات المعروضة Cedarline Medical Supplies\"( stands under another name: \".+\")?$",
+      "why": "On a tablet whose figures are shown stands on the rail by the name of the company under its mark. It is heard as companies shown with the whole name as its value and opens the same choice; the button in the head that counted the companies does not stand there a second time."
+    },
+    {
+      "page": "^SalesScreen$",
+      "what": "^9 \"AlNahda Polyclinic\"$",
+      "why": "The customer stands ninth in the ranking on a tablet as before, with the same 37,652.964 and the same press. Its place is taken down under the heading of the ranking now, beside its name."
+    }
+  ]
+}

@@ -9,6 +9,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:premier_dashboard/models/center_settings.dart';
 import 'package:premier_dashboard/models/papers.dart' show rowsOf;
 import 'package:premier_dashboard/ui/screens/legal/account_roles_screen.dart';
+import 'package:premier_dashboard/ui/screens/legal/act_sheet.dart' show RefusalNote;
 import 'package:premier_dashboard/ui/screens/legal/legal_modules.dart';
 import 'package:premier_dashboard/ui/screens/legal/legal_records.dart';
 
@@ -52,7 +53,12 @@ const _asItIs = {
 };
 
 /// `GET /tax/settings` for one company, whose tax this reader may change as [may] says.
-Json _taxOf({required Json may, List<Json> waiting = const [], Json meta = const {}}) => {
+Json _taxOf({
+  required Json may,
+  List<Json> waiting = const [],
+  List<Json> taxes = const [],
+  Json meta = const {},
+}) => {
   'data': [
     {
       'company_id': 1,
@@ -74,7 +80,7 @@ Json _taxOf({required Json may, List<Json> waiting = const [], Json meta = const
       'earlier_registrations': <Json>[],
       'may': may,
       'waiting': waiting,
-      'taxes': <Json>[],
+      'taxes': taxes,
     },
   ],
   'meta': {
@@ -406,6 +412,60 @@ void main() {
     },
   );
 
+  testWidgets('a tax with no line stands first and is decided from the piece that waits', (
+    tester,
+  ) async {
+    Json tax(int id, String name, String? line) => {
+      'id': id,
+      'name': name,
+      'rate': '5.0000',
+      'amount_type': 'percent',
+      'type_tax_use': 'sale',
+      'category': line,
+      'category_candidates': ['standard'],
+      'active': true,
+    };
+    Future<LegalScreen> open({bool mayDivide = true}) => openLegalScreen(
+      tester,
+      LegalModule.tax,
+      permissions: _taxReader,
+      answers: {
+        '/tax/settings': _taxOf(
+          may: {'registrations': false, 'settings': mayDivide},
+          taxes: [tax(1, 'Settled tax', 'standard'), tax(2, 'Open tax', null)],
+        ),
+        '/tax/consistency': _agreement,
+        'PUT /tax/taxes/2/category': {'data': <String, dynamic>{}},
+      },
+    );
+
+    final page = await open();
+    for (final words in [
+      'Registered for tax',
+      'EX-100',
+      'One tax has no line decided',
+      'Return lines in use',
+      'reported on: Example line',
+      'Nothing here changes an amount.',
+    ]) {
+      expect(page.says(words), isTrue, reason: words);
+    }
+    expect(
+      page.lines.lastIndexOf('Open tax'),
+      lessThan(page.lines.lastIndexOf('Settled tax')),
+      reason: 'the one that waits comes first',
+    );
+
+    await page.tap('Decide: Open tax');
+    await page.tap('Save');
+    expect(_written(page).single.path, '/tax/taxes/2/category');
+    expect(_written(page).single.body, {'category': null});
+
+    final reader = await open(mayDivide: false);
+    expect(reader.says('One tax has no line decided'), isTrue);
+    expect(reader.says('Decide: Open tax'), isFalse);
+  });
+
   testWidgets('a change of tax that waits is decided where it stands, over what was read', (
     tester,
   ) async {
@@ -532,6 +592,7 @@ void main() {
         ),
       },
     );
+    await page.tap('Turn a part on or off');
     await page.tap('Example register');
     expect(page.says('What stays owed'), isFalse, reason: 'nobody said yet that it is turned off');
 
@@ -560,6 +621,72 @@ void main() {
   });
 
   // ─── What each account is for ───
+
+  testWidgets('a role several accounts have asks which of them, a long chart is read in parts and a refusal stands on '
+      'the board', (tester) async {
+    final page = await openLegalScreen(
+      tester,
+      LegalModule.audit,
+      page: (auth, filters) => AccountRolesScreen(auth: auth, filters: filters, companyId: 1),
+      permissions: const ['legal.view', 'admin.view', 'admin.manage_settings'],
+      answers: {
+        '/admin/account-roles': {
+          'data': {
+            'company_id': 1,
+            'company_name': 'First Trading',
+            'accounts': [
+              for (var at = 1; at <= 3; at++)
+                _account(310 + at, 'Capital of partner $at', 'equity', 'owner_capital'),
+              for (var at = 1; at <= 40; at++) _account(600 + at, 'Costs $at', 'expense'),
+            ],
+            'books_kept_here': <Object>[],
+          },
+          'meta': {
+            'roles': [
+              for (final (id, label) in const [
+                ('owner_capital', "Owners' capital"),
+                ('dividends', 'Dividends'),
+              ])
+                {
+                  'id': id,
+                  'label': label,
+                  'label_ar': label,
+                  'description': 'What $label means.',
+                  'description_ar': 'معنى الدور.',
+                  'groups': ['equity'],
+                  'opens_with': null,
+                },
+            ],
+            'named': 3,
+          },
+        },
+        'PATCH /admin/account-roles/311': {'data': <String, dynamic>{}},
+        'PATCH /admin/account-roles/312': 422,
+      },
+    );
+
+    // Forty are drawn, and the rest when they are asked for.
+    expect(page.says('Costs 37'), isTrue);
+    expect(page.says('Costs 38'), isFalse);
+    await page.tap('Load more');
+    expect(page.says('Costs 40'), isTrue);
+
+    Future<void> moveTo(String account, String role) async {
+      // The accounts that have the role name it too; the first is its field on the board.
+      await page.tap("Owners' capital", first: true);
+      await page.tap(account);
+      await page.tap('What $role means.');
+    }
+
+    await moveTo('Capital of partner 1', 'Dividends');
+    expect(_written(page).single.path, '/admin/account-roles/311');
+    expect(_written(page).single.body, {'role': 'dividends'});
+    expect(find.byType(RefusalNote), findsNothing);
+
+    await moveTo('Capital of partner 2', 'Dividends');
+    expect(_written(page).last.path, '/admin/account-roles/312');
+    expect(find.byType(RefusalNote), findsOneWidget);
+  });
 
   testWidgets('an account is offered the roles its part of the chart allows, and gives one back', (
     tester,
@@ -627,8 +754,9 @@ void main() {
     expect(page.says('Accounts with a role: 1 of 2.'), isTrue);
 
     await page.tap('Partner account');
-    expect(page.lines, isNot(contains('Stock valuation')), reason: 'that is an asset');
-    await page.tap('Owner or partner current account');
+    expect(page.says('What Loan received means.'), isTrue);
+    expect(page.says('What Stock valuation means.'), isFalse, reason: 'that is an asset');
+    await page.tap('What Owner or partner current account means.');
     expect(_written(page).single.path, '/admin/account-roles/310');
     expect(_written(page).single.body, {'role': 'owner_current_account'});
 
@@ -637,6 +765,14 @@ void main() {
     await page.tap('No role');
     expect(_written(page).last.path, '/admin/account-roles/320');
     expect(_written(page).last.body, {'role': null});
+
+    // The same from the side of the role: pressed on the board, it is offered the accounts that can take it.
+    await page.tap('Owner or partner current account');
+    expect(page.says('Give “Owner or partner current account” to'), isTrue);
+    expect(page.says('Liabilities, Loan received'), isTrue, reason: 'the role it would lose');
+    await page.tap('Bank facility');
+    expect(_written(page).last.path, '/admin/account-roles/320');
+    expect(_written(page).last.body, {'role': 'owner_current_account'});
 
     // The accounts of books kept here have no role, and are marked on this page all the same.
     await page.tap('Kept By Hand');

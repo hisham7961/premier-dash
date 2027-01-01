@@ -66,7 +66,8 @@ begins with `/strategy/`, so notices, the assistant, tasks and reports open thes
 | --- | --- |
 | `parts/said.dart` | `SaidLines`, `StandingChip`, `SeverityChip`, `ConfidenceNote`, `Freshness` (`stale` as the server sends it), `Coverage`; `RegionNotes` and `nothingHere` for what is withheld, old or empty; `pointsText`, `shareText`, `valueText` |
 | `parts/facts.dart` | `FactValue`: one fact in one place, or that it is not known and why |
-| `parts/statement.dart` | `StatementTile` over facts, `EvidenceList` over `{rows, withheld}`, `showEvidence` asks for it in a sheet, `GapsNote` |
+| `parts/lights.dart` | `PointLight` and `lightsOf` for a state and the states of a list, `SureSteps` for how sure something is, `quietly` for the lines under a name, `LargeSentence` |
+| `parts/statement.dart` | `EvidenceList` over `{rows, withheld}`, a row that opens for each, `showEvidence` asks for it in a sheet, `GapsNote` |
 | `parts/asking.dart` | `actAsking`: an act told something first, sent once; `CenterReader`: what somebody may do and open; `LinkStart` |
 | `parts/words.dart` | A coded value, a day and a count as text, `codedChip`, `PartsBelow`, `ListNote` |
 | `parts/law_link.dart` | `LawQuestion`: the way to the compliance center, and where a question was taken up there |
@@ -76,13 +77,13 @@ begins with `/strategy/`, so notices, the assistant, tasks and reports open thes
 | `parts/asked_acts.dart` | `pressAct` and `askAct`: a button that sends once, or asks in a sheet first; `doneOrReadAgain` reads the page again where the server refuses because something changed; `noteAsk`. A sheet over a record that changed (409) is put away, the bar says why, and what was typed is there when it is opened again over what stands now; `goesOn` keeps it open for words that hold either way, and `askedOver` does the same for a sheet of its own |
 | `parts/former.dart` | `FormerAnswers`: who answered a question before it was asked again (`answered_before`). It draws nothing where nobody did |
 | `parts/hangs.dart` | `HangsOnPlans`: the plans a record led to, which part of each, how far that work is and by when |
-| `parts/ways.dart` | `WaysOut`: the ways to search and to read, how many work now, and why the others do not |
-| `parts/score.dart` | `ScoreCard`: the score, its share known, its parts, what stands in the way |
+| `parts/ways.dart` | `WaysOut`: how many ways to search work now, a light for each way, and behind the press why the others do not |
+| `parts/score.dart` | `ScoreCard`: the score beside the rose of its parts, how much is known and how sure, what stands in the way, the parts one by one in a fold |
 | `parts/figures.dart` | `CenterFigure`: a figure with its days and its companies. `daysTold` is a line of its own, `daysNamed` stands inside a sentence ("About {days}") |
-| `parts/standing_of.dart` | `StageBar`, `LawCard`, `TowerTile` |
-| `parts/compare.dart` | `CompareCards`: a card for each, swiped; `ComparedLine.fact` for a fact of the server |
+| `parts/standing_of.dart` | `StageBar`, `LawCard` (`isInItsRow` under a row that says the state already), `hueOfLaw`, `TowerTile` |
+| `parts/compare.dart` | `CompareCards`: a card for each, brought up by its name or a stroke, beside each other where there is room; `ComparedLine.fact` for a fact of the server |
 | `parts/charts.dart` | `ScatterField` and `StepMatrix`, each with its list. An axis is a `ScatterAxis` and says how far it runs |
-| `parts/project.dart` | `ProjectFigures`: what a plan comes to, a card for each case, with its notes and what would change it most; `ProjectCash`: its cash month by month, with a sentence that says where it is lowest; `amountSaid` |
+| `parts/project.dart` | `ProjectFigures`: what a plan comes to, the only one of its kind: what is left at the end in its three cases on one scale, every other figure a row with the two other cases under it, how it is worked out and what would change it most in folds; `projectLines`, `figureIn`, `measureOf`; `ProjectCash`: its cash month by month, with a sentence that says where it is lowest; `amountSaid` |
 | `parts/coded.dart` | `CodedWords`: the words of one piece and how the server's values, names, days and sums are said in them. The desk of a piece extends it |
 | `parts/decide.dart` | `askingAct`: a decision that asks first, with a reason where one is kept. After a refusal the page is read again |
 | `parts/narrowed.dart` | `NarrowedAnswer`: one answer that is searched and narrowed and is no list by page, as a comparison or a board |

@@ -5,15 +5,13 @@
  * found leads, and its place in the order stands beside it with what is missing for it.
  */
 import { computed } from 'vue';
-import CenterRegion from '../CenterRegion.vue';
 import ChanceNext from './ChanceNext.vue';
-import ChanceSide from './ChanceSide.vue';
 import ChanceSides from './ChanceSides.vue';
 import ChanceSign from './ChanceSign.vue';
 import ChanceWaits from './ChanceWaits.vue';
+import ChanceWhy from './ChanceWhy.vue';
 import ChanceWorth from './ChanceWorth.vue';
 import Gripping from '../../layout/Gripping.vue';
-import SaidLines from '../SaidLines.vue';
 import ConfidenceNote from '../ConfidenceNote.vue';
 import CoverageNote from '../CoverageNote.vue';
 import ScoreBar from '../ScoreBar.vue';
@@ -21,8 +19,7 @@ import ScoreCard from '../ScoreCard.vue';
 import ScoreRose from '../ScoreRose.vue';
 import StageBar from '../StageBar.vue';
 import Tile from '../../layout/Tile.vue';
-import { asWritten, inLocale } from '../../../lib/bilingual.js';
-import { formatDate, formatList } from '../../../lib/format.js';
+import { formatDate } from '../../../lib/format.js';
 import { IN_SUMS, journeyOf, sidesOf } from '../../../lib/strategy/chances.js';
 import { isolateFigures } from '../../figureText.js';
 import { pointsOf, sentenceOf } from '../../../lib/strategy/words.js';
@@ -36,9 +33,6 @@ const props = defineProps({
 const emit = defineEmits(['ask', 'done']);
 const { t, tn, locale } = useI18n();
 const word = (key, values) => t(`strategy.chances.says.${key}`, values);
-/** Named here only where no reason names them. */
-const offers = computed(() => (props.one.why_us.some(({ key }) => key === 'strategy_chances.why_us.offer') ? null : formatList(props.one.offers.map((offer) => asWritten(inLocale(offer, 'name', locale.value))), locale.value)));
-const found = computed(() => `${t('strategy.chances.standing.found')}: ${t(`strategy.chances.standing.foundBy.${props.one.found_by}`, { day: formatDate(props.one.found_on, locale.value) })}`);
 const journey = computed(() => journeyOf(props.one, props.one.stages, locale.value));
 const nameOf = (key) => sentenceOf(props.one.score_parts[key], locale.value) ?? key;
 
@@ -60,6 +54,10 @@ const fit = computed(() => read.value.sides.find(({ key, isOpen }) => key === 'f
 const sides = computed(() => read.value.sides.filter((side) => !inMoney.value.includes(side) && side !== fit.value));
 const isJudged = computed(() => read.value.sides.some((side) => side.isJudged));
 const sign = computed(() => (isJudged.value ? null : [...props.one.signs].sort((one, other) => other.seen_on.localeCompare(one.seen_on))[0] ?? null));
+/** Where nothing else stands under the next step, why it could be ours does: the lime is as high as its words. */
+const standsAlone = computed(() => !sign.value && inMoney.value.length === 0);
+/** Sides nobody has judged are a few words, and stand there with it. */
+const noneJudged = computed(() => sides.value.every(({ isOpen }) => isOpen));
 const judge = ({ its, name }) => emit('ask', 'say', its, name);
 </script>
 
@@ -67,7 +65,7 @@ const judge = ({ its, name }) => emit('ask', 'say', its, name);
   <Gripping form="step" stacked beside-first :wide="8" :rows="[230, 200]">
     <template #lead="{ grips }">
       <ChanceSign v-if="sign" :sign="sign" :journey="journey" :grips="grips" />
-      <ScoreRose v-else :title="t('strategy.chances.priority.title')" :score="one.score" :name-of="nameOf" :confidence="one.confidence" :notes="notes" :grips="grips"><template #before><StageBar class="way" :steps="journey.steps" :at="journey.at" :stopped="journey.stopped" /></template></ScoreRose>
+      <ScoreRose v-else class="priority" :size="340" :title="t('strategy.chances.priority.title')" :score="one.score" :name-of="nameOf" :confidence="one.confidence" :notes="notes" :grips="grips"><template #before><StageBar class="way" :steps="journey.steps" :at="journey.at" :stopped="journey.stopped" /></template></ScoreRose>
     </template>
     <template #beside="{ grips }">
       <ChanceWaits v-if="one.waits_for" :one="one" :steps="steps" :grips="grips" @done="emit('done')" />
@@ -83,22 +81,20 @@ const judge = ({ its, name }) => emit('ask', 'say', its, name);
       <ScoreCard class="order__parts" parts-only :title="t('strategy.chances.priority.now')" :score="one.score" :name-of="nameOf" />
     </Tile>
     <ChanceWorth v-if="inMoney.length > 0" :sides="inMoney" :may-judge="one.may.prepare" @judge="judge" />
+    <ChanceWhy v-if="standsAlone" :one="one" :fit="fit" @judge="judge" />
+    <ChanceSides v-if="standsAlone && noneJudged" :sides="sides" :usual="read.usual" :may-judge="one.may.prepare" @judge="judge" />
   </Gripping>
 
-  <div class="two">
+  <div v-if="!standsAlone || !noneJudged" class="two" :class="{ 'two--one': standsAlone }">
     <ChanceSides :sides="sides" :usual="read.usual" :may-judge="one.may.prepare" @judge="judge" />
-    <CenterRegion :title="word('why')">
-      <ChanceSide v-if="fit" class="fit" :side="fit" :may-judge="one.may.prepare && fit.its.state !== 'withheld'" @judge="judge" />
-      <SaidLines v-if="one.why_us.length > 0" :said="one.why_us" />
-      <p v-else class="note">{{ word('noWhy') }}</p>
-      <p v-if="offers" class="note">{{ word('offers', { names: offers }) }}</p>
-      <p class="note">{{ isolateFigures(found) }}</p>
-    </CenterRegion>
+    <ChanceWhy v-if="!standsAlone" :one="one" :fit="fit" @judge="judge" />
   </div>
 </template>
 
 <style scoped>
 .way { margin-block-end: var(--space-5); }
+/* A request beside it can be tall: the drawing is large and its parts take the height there is, so that no ground lies bare between the steps and the score. */
+@media (min-width: 1100px) { .priority :deep(.score) { flex: 1; align-items: stretch; } .priority :deep(.score > :first-child) { align-self: center; } .priority :deep(.score__parts) { align-content: space-evenly; } }
 .note { margin: var(--space-2) 0 0; max-width: 46rem; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
 /* :deep: the body of the tile holds what stands in it. */
 .order > :deep(.tile__body) { gap: var(--space-2); }
@@ -106,7 +102,6 @@ const judge = ({ its, name }) => emit('ask', 'say', its, name);
 .order .order__value { font-size: var(--type-6); font-weight: var(--weight-figure); line-height: var(--leading-tight); }
 .order .order__none { font-size: var(--type-3); font-weight: var(--weight-name); line-height: var(--leading-body); }
 .order__parts { --box-inset: 0; --box-ground: transparent; }
-.fit { margin-block-end: var(--space-4); }
 .two { display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; gap: var(--space-2); }
-@media (min-width: 1100px) { .two { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); } }
+@media (min-width: 1100px) { .two { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); } .two--one { grid-template-columns: minmax(0, 1fr); } }
 </style>

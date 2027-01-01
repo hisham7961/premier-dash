@@ -1,0 +1,269 @@
+{
+  "phone:FindingScreen": {
+    "rethought": {
+      "by": "ms3",
+      "on": "2026-12-31",
+      "question": "What is wrong on our site, how grave is it and how long has it been so?",
+      "leads": "The finding itself, large, under its gravity, over the months it has been seen in the hue of that gravity",
+      "why": "First and last seen were two rows and are a drawing now; what the page itself says grips into it instead of lying behind a link, and from its foot one press goes to the advice for that site"
+    },
+    "seen": {
+      "by": "ms3",
+      "on": "2026-12-31"
+    },
+    "with": {}
+  },
+  "phone:MentionScreen": {
+    "rethought": {
+      "by": "ms3",
+      "on": "2026-12-31",
+      "question": "What is odd about this page that names us, and does it want something of me?",
+      "leads": "What is odd about it, large on black, with the price it asks for our article and the months it has stood there",
+      "why": "Four cards became one pair: the oddity, the price and the months lead, what was noticed and its answers grip into it on lime while it is open; what it rests on is read on the page instead of behind a press, and only what is not drawn is left as facts"
+    },
+    "seen": {
+      "by": "ms3",
+      "on": "2026-12-31"
+    },
+    "with": {}
+  },
+  "phone:OneAdviceScreen": {
+    "rethought": {
+      "by": "ms3",
+      "on": "2026-12-31",
+      "question": "What is to be done here, how far has it come, and what do I do next?",
+      "leads": "What to do, over the three stages it goes through, with the one it stands in bright",
+      "why": "The steps left their card under the head and are the lime piece with large numbers, done or dropped right under them; the supposed effect and how to see it are one piece, and the work, the draft and the findings follow in the order they are needed"
+    },
+    "seen": {
+      "by": "ms3",
+      "on": "2026-12-31"
+    },
+    "with": {}
+  },
+  "phone:PortfolioScreen": {
+    "rethought": {
+      "by": "ms3",
+      "on": "2027-01-01",
+      "question": "Which of my companies is not well, and what waits for me in each of them?",
+      "leads": "The strategic health of each company as half a ring beside the other, on black, with the open decisions and the capital asked for gripping into it on lime",
+      "why": "One card of twenty rows for one company at a time let nobody compare two. Every matter now stands once, with all companies on one scale beside each other; health, decisions and incidents became the first three pieces, and days, reasons and the way in open under a matter. Who they are and the folded lists of companies by country became one piece."
+    },
+    "seen": {
+      "by": "ms3",
+      "on": "2027-01-01"
+    },
+    "with": {
+      "phone:strategy/group/_FileSheet": {
+        "words": "One choice and one act: what the file holds is said on the row that opens it and again over the choice",
+        "looked": "ms3, by the row Download at the foot of the page"
+      },
+      "phonesheet:PortfolioScreen.told": "The same sheet of the file, called by the name of its words"
+    }
+  },
+  "phone:strategy/group/_FileSheet": {
+    "rethought": {
+      "by": "ms3",
+      "on": "2027-01-01",
+      "why": "One choice of a kind of file and one act in black; what the file holds is said over it, since it lies over the page whose figures it takes along",
+      "question": "In what form do I take these companies along?",
+      "leads": "The kind of file, Excel already chosen"
+    },
+    "seen": {
+      "by": "ms3",
+      "on": "2027-01-01"
+    }
+  },
+  "phone:strategy/presence/AdviceScreen": {
+    "rethought": {
+      "by": "ms3",
+      "on": "2026-12-31",
+      "question": "Which advice about our presence do we take up first?",
+      "leads": "All advice on one field, by what it weighs and what it takes, a ring where nobody has taken it up",
+      "why": "A list of five lines each became a field one can touch; the first nobody has taken up stands on lime with its supposed effect, what is under way is a panel, and the priority is the head over the others instead of a line in each"
+    },
+    "seen": {
+      "by": "ms3",
+      "on": "2026-12-31"
+    },
+    "with": {}
+  },
+  "phonepart:AdviceField": {
+    "rethought": {
+      "by": "ms3",
+      "on": "2026-12-31",
+      "why": "New: priorities down, effort across, so that what is worth most and takes least stands in the first corner; each ball opens its advice under a thumb"
+    },
+    "seen": {
+      "by": "ms3",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:AdviceMark": {
+    "rethought": {
+      "by": "ms3",
+      "on": "2026-12-31",
+      "why": "New: one piece of advice as a ball in the hue of what it is about, a ring while nobody has taken it up; the same in the field and before its row"
+    },
+    "seen": {
+      "by": "ms3",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:AdviceWay": {
+    "rethought": {
+      "by": "ms3",
+      "on": "2026-12-31",
+      "why": "New: proposed, taken up, done as three pieces; what is still to come is hatched, and the stage it stands in has the word of the server"
+    },
+    "seen": {
+      "by": "ms3",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:AmountOfOne": {
+    "rethought": {
+      "by": "ms3",
+      "on": "2027-01-01",
+      "why": "One way to write what a line says of a company, an amount, a count or each of its books in its own currency"
+    },
+    "seen": {
+      "by": "ms3",
+      "on": "2027-01-01"
+    }
+  },
+  "phonepart:EachOnItsOwn": {
+    "rethought": {
+      "by": "ms3",
+      "on": "2027-01-01",
+      "why": "What a matter rests on, company by company, with the day, the reason and the way in: under the row, where it is asked for"
+    },
+    "seen": {
+      "by": "ms3",
+      "on": "2027-01-01"
+    }
+  },
+  "phonepart:HealthOfEach": {
+    "rethought": {
+      "by": "ms3",
+      "on": "2027-01-01",
+      "why": "Half a ring for each of two and a bar of a hundred for each of more, its kind of business under it, so that none is ranked by another's measure"
+    },
+    "seen": {
+      "by": "ms3",
+      "on": "2027-01-01"
+    }
+  },
+  "phonepart:MattersOfAll": {
+    "rethought": {
+      "by": "ms3",
+      "on": "2027-01-01",
+      "why": "A matter a row with every company on one scale, side by side where there is room; two currencies never share a length"
+    },
+    "seen": {
+      "by": "ms3",
+      "on": "2027-01-01"
+    }
+  },
+  "phonepart:MissingInEach": {
+    "rethought": {
+      "by": "ms3",
+      "on": "2027-01-01",
+      "why": "Names the missing parts of a profile in one line and holds the sentences and the way to fill it under the row; a planned company stands open"
+    },
+    "seen": {
+      "by": "ms3",
+      "on": "2027-01-01"
+    }
+  },
+  "phonepart:NamesOver": {
+    "rethought": {
+      "by": "ms3",
+      "on": "2027-01-01",
+      "why": "The names of the companies stand once over their columns in each panel, so that a row is two figures and no name"
+    },
+    "seen": {
+      "by": "ms3",
+      "on": "2027-01-01"
+    }
+  },
+  "phonepart:RestsOn": {
+    "rethought": {
+      "by": "ms3",
+      "on": "2026-12-31",
+      "why": "New: the evidence of a finding or of a page that names us, asked for beside the record and with its own way to ask again"
+    },
+    "seen": {
+      "by": "ms3",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:SeenMonths": {
+    "rethought": {
+      "by": "ms3",
+      "on": "2026-12-31",
+      "why": "New: the months between first and last seen as pieces as long as their days, brighter toward the last, hatched once it is gone"
+    },
+    "seen": {
+      "by": "ms3",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:WaitsInEach": {
+    "rethought": {
+      "by": "ms3",
+      "on": "2027-01-01",
+      "why": "Open decisions as dots and the capital asked for in its own currency, on lime only for who prepares or approves; each row leads to its company"
+    },
+    "seen": {
+      "by": "ms3",
+      "on": "2027-01-01"
+    }
+  },
+  "phonepart:WhereEachWorks": {
+    "rethought": {
+      "by": "ms3",
+      "on": "2027-01-01",
+      "why": "Countries, kinds of business and ways to earn as marks where two are known, as facts where one is; who wrote nothing is named and takes no column"
+    },
+    "seen": {
+      "by": "ms3",
+      "on": "2027-01-01"
+    }
+  },
+  "phonepart:WhereTheyMeet": {
+    "rethought": {
+      "by": "ms3",
+      "on": "2027-01-01",
+      "why": "Every find is one row with its state as a mark and the companies it is about; whose profile says nothing stands at the foot"
+    },
+    "seen": {
+      "by": "ms3",
+      "on": "2027-01-01"
+    }
+  },
+  "phonepart:WrongInEach": {
+    "rethought": {
+      "by": "ms3",
+      "on": "2027-01-01",
+      "why": "Incidents of all companies as bars on one coral block, which were a figure in the middle of a card of twenty rows"
+    },
+    "seen": {
+      "by": "ms3",
+      "on": "2027-01-01"
+    }
+  },
+  "phonesheet:PortfolioScreen.told": {
+    "rethought": {
+      "by": "ms3",
+      "on": "2027-01-01",
+      "why": "The file of the companies in view, opened from a row at the foot of the page and no longer from a button between the names and the first figure",
+      "question": "What do I get when I press Download?",
+      "leads": "The sentence that the file holds what the page shows, company by company"
+    },
+    "seen": {
+      "by": "ms3",
+      "on": "2027-01-01"
+    }
+  }
+}

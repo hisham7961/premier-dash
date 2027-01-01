@@ -82,12 +82,16 @@ Future<LegalScreen> _ledger(
   List<Json> balances, {
   List<String> permissions = _records,
   String locale = 'en',
+  Json more = const {},
+  Json late = _nothingLate,
 }) => openLegalScreen(
   tester,
   LegalModule.taxLedger,
   answers: {
-    '/legal/entities/1/tax-settlements': _settlements(balances),
-    '/legal/entities/1/tax-lateness': _nothingLate,
+    '/legal/entities/1/tax-settlements': {
+      'data': {..._settlements(balances)['data'] as Json, ...more},
+    },
+    '/legal/entities/1/tax-lateness': late,
   },
   permissions: permissions,
   locale: locale,
@@ -115,6 +119,9 @@ Json _provision(int id, Json over) => {
   'approval': null,
   ...over,
 };
+
+/// An amount of a schedule, as the server keeps it.
+Json _kept(String amount) => {'amount': amount, 'currency': 'KWD', 'decimals': 3};
 
 Future<LegalScreen> _provisions(
   WidgetTester tester,
@@ -345,6 +352,10 @@ void main() {
         }),
       ]);
 
+      // What is on record of a tax opens under it.
+      await page.tap('Value added tax, Kuwait');
+      await page.tap('Value added tax, Oman');
+
       expect(page.says('MISC/2026/0012'), isTrue);
       expect(page.says('Recorded as paid without a document'), isTrue);
       expect(page.reads(['Paid', 'None shown by a document']), isTrue);
@@ -361,6 +372,161 @@ void main() {
       expect(page.lines, contains('Record a payment'));
     });
   });
+
+  testWidgets('the tax whose day comes first leads, and its payment is recorded under its day', (
+    tester,
+  ) async {
+    final page = await _ledger(tester, [
+      _balance({'due_on': '2027-03-30'}),
+      _balance({
+        'place': _oman,
+        'due_on': '2027-02-11',
+        'due': money('700.000'),
+        'paid': money('250.000'),
+        'outstanding': money('450.000'),
+      }),
+    ]);
+
+    expect(page.lines.indexOf('Value added tax, Oman'), isNonNegative);
+    expect(
+      page.lines.indexOf('Value added tax, Oman') < page.lines.indexOf('Value added tax, Kuwait'),
+      isTrue,
+    );
+    expect(page.says('11 Feb 2027'), isTrue);
+    expect(page.says('700.000 KWD'), isTrue);
+
+    await page.tap('Record a payment', first: true);
+    expect(page.says('Without its receipt it is kept and shown'), isTrue);
+  });
+
+  testWidgets('what is on record of a tax is read under it, and of no tax in the list by itself', (
+    tester,
+  ) async {
+    Json paid(int id, String tax, String label, String reference) => {
+      'id': id,
+      'place': _kuwait,
+      'tax': tax,
+      'label': label,
+      'period': {'from': '2026-07-01', 'to': '2026-09-30'},
+      'amount': '120.000',
+      'currency': 'KWD',
+      'paid_on': '2026-10-04',
+      'reference': reference,
+      'paper': null,
+      'note': null,
+      'recorded_by': 'Example accountant',
+      'recorded_at': '2026-10-05T06:00:00Z',
+    };
+    final page = await _ledger(
+      tester,
+      [_balance()],
+      more: {
+        'payments': [
+          paid(1, 'vat', 'Value added tax', 'TT-7781'),
+          paid(2, 'customs', 'Customs duty', 'TT-7782'),
+        ],
+      },
+      late: {
+        'data': {
+          'label': 'Potential',
+          'label_ar': 'محتملة',
+          'late': [
+            {
+              'place': _kuwait,
+              'tax': 'vat',
+              'label': 'Value added tax',
+              'charged_by_an_authority': <Json>[],
+              'delays': [
+                {
+                  'label': 'The tax is not paid',
+                  'days_late': 12,
+                  'since': '2026-10-30',
+                  'until': '2026-11-11',
+                  'charges': [
+                    {
+                      'title': 'Late payment',
+                      'figure': estimate('45.000'),
+                      'reached_the_cap': 'no',
+                    },
+                  ],
+                },
+              ],
+            },
+          ],
+        },
+        'meta': <String, dynamic>{},
+      },
+    );
+
+    expect(page.says('On record for other taxes'), isTrue);
+    expect(page.says('TT-7782'), isTrue);
+    expect(page.says('TT-7781'), isFalse, reason: 'it lies under its tax');
+    expect(page.says('What being late could cost'), isTrue);
+    expect(page.says('Potential'), isTrue);
+    expect(page.says('45.000 KWD'), isTrue);
+
+    // The row of the list: the piece that leads and the cost of being late name the tax as well.
+    await page.tap('No day on record');
+    expect(page.says('TT-7781'), isTrue);
+    expect(page.says('No receipt on file'), isTrue);
+    expect(page.lines, contains('Add the receipt'));
+    expect(page.lines, contains('Take it out'));
+  });
+
+  testWidgets(
+    'over every company it says how many are owed, late and not known, and whose books cannot be read',
+    (tester) async {
+      Json company(int id, String name, int unknown, {int books = 1}) => {
+        'legal_entity_id': id,
+        'legal_entity': name,
+        'counts': {
+          'owed': 0,
+          'late': 0,
+          'not_known': unknown,
+          'books': books,
+          'books_closed': 0,
+          'register_is_on': true,
+          'as_of': null,
+        },
+      };
+      final page = await openLegalScreen(
+        tester,
+        LegalModule.taxLedger,
+        answers: {
+          '/legal/tax-settlements': {
+            'data': [
+              {..._unknown, 'id': 1, 'legal_entity_id': 1, 'legal_entity': 'First Trading'},
+            ],
+            'meta': {
+              'companies': [
+                company(1, 'First Trading', 1),
+                company(2, 'Second Trading', 0, books: 0),
+              ],
+              'turned_off_for': 0,
+              'total': 1,
+              'current_page': 1,
+              'last_page': 1,
+            },
+          },
+        },
+        permissions: [..._records, 'reports.view_combined'],
+        page: (auth, filters) => TaxLedgerScreen(
+          auth: auth,
+          filters: filters
+            ..setAvailable(const [
+              Company(id: 1, name: 'First Trading', displayName: 'First Trading'),
+              Company(id: 2, name: 'Second Trading', displayName: 'Second Trading'),
+            ])
+            ..legal.chooseEvery(),
+          now: DateTime.utc(2026, 9, 1),
+        ),
+      );
+
+      expect(page.lines, contains('In each of them: Taxes owed: 0, Late: 0.'));
+      expect(page.says('Still owed: Not known.'), isTrue);
+      expect(page.says('there are none to read: Second Trading.'), isTrue);
+    },
+  );
 
   testWidgets('a reader records nothing, and so does whoever only decides', (tester) async {
     for (final who in [_reads, _decides]) {
@@ -420,6 +586,8 @@ void main() {
         }),
       ]);
 
+      expect(page.says('2 credits in force'), isTrue);
+      await page.tap('1 Jan 2026 – 28 Jan 2026');
       expect(page.says('Held back in Exampleland on money received from there.'), isTrue);
       expect(page.says('It was paid on 3,000.000 KWD before costs.'), isTrue);
       expect(page.lines, contains('Certificate of the authority'));
@@ -428,6 +596,7 @@ void main() {
       expect(page.says('INV/2026/0011'), isTrue);
       expect(page.says('On 1,000.000 KWD before tax.'), isTrue);
 
+      await page.tap('1 Feb 2026 – 28 Feb 2026');
       expect(page.says('Paid in Exampleland on the profit of a branch there.'), isTrue);
       expect(page.says('Made from 3 documents in the books.'), isTrue);
       expect(page.says('The paper that proves it is not open to you.'), isTrue);
@@ -675,6 +844,101 @@ void main() {
         'Put it in force',
         'Refuse',
       ]);
+    });
+
+    testWidgets('that waits is decided on the piece beside the sum, with what it rests on', (
+      tester,
+    ) async {
+      final page = await _provisions(tester, [
+        _provision(1, const {}),
+        _provision(2, {
+          'is_carried': false,
+          'status': 'proposed',
+          'approval': {'id': 40, 'status': 'pending'},
+          'amount': estimate('200.000', basis: 'The first to come.'),
+        }),
+        _provision(3, {
+          'is_carried': false,
+          'status': 'proposed',
+          'amount': estimate('300.000', basis: 'Nine per cent of a profit.'),
+        }),
+      ]);
+
+      // The one this reader can take further goes before the one that waits for somebody else.
+      expect(page.says('Nine per cent of a profit.'), isTrue);
+      expect(page.times('300.000 KWD'), 1, reason: 'it stands in no list beneath');
+      expect(page.says('The first to come.'), isFalse);
+      expect(page.says('Request 40 is waiting for a decision.'), isTrue);
+      expect(page.times('Ask for approval'), 1);
+      await page.tap('1 Feb 2026 – 28 Feb 2026');
+      expect(page.says('The first to come.'), isTrue);
+    });
+
+    testWidgets('of the results is drawn as the way of the losses, each period under it', (
+      tester,
+    ) async {
+      final page = await openLegalScreen(
+        tester,
+        LegalModule.taxLedger,
+        answers: {
+          '/legal/entities/1/tax-period-results': {
+            'data': {
+              'results': [
+                {..._provision(1, const {}), 'amount': null, 'result': estimate('-48.000')},
+              ],
+              'counts': {'carried': 1, 'awaiting_decision': 0},
+            },
+            'meta': {
+              'tax_types': ['vat'],
+            },
+          },
+          '/legal/entities/1/tax-loss-schedule': {
+            'data': {
+              'currency': 'KWD',
+              'closing_balance': estimate('30.000'),
+              'closing_as_at': '2024-12-31',
+              'periods': [
+                {
+                  'period': {'from': '2023-01-01', 'to': '2023-12-31'},
+                  'result': _kept('-48.000'),
+                  'opening_balance': _kept('0.000'),
+                  'closing_balance': _kept('48.000'),
+                  'movement': {
+                    'arising': _kept('48.000'),
+                    'utilised': _kept('0.000'),
+                    'expired': _kept('0.000'),
+                  },
+                },
+                {
+                  'period': {'from': '2024-01-01', 'to': '2024-12-31'},
+                  'result': _kept('30.000'),
+                  'opening_balance': _kept('48.000'),
+                  'closing_balance': _kept('30.000'),
+                  'ceiling': _kept('18.000'),
+                  'profit_after_losses': _kept('12.000'),
+                  'movement': {
+                    'arising': _kept('0.000'),
+                    'utilised': _kept('18.000'),
+                    'expired': _kept('0.000'),
+                  },
+                },
+              ],
+            },
+          },
+        },
+        permissions: _records,
+        page: (auth, filters) =>
+            TaxRegisterScreen(auth: auth, filters: filters, register: TaxRegister.results),
+      );
+
+      expect(page.says('New loss 2023'), isTrue);
+      expect(page.says('Used 2024'), isTrue);
+      expect(page.says('Used 2023'), isFalse, reason: 'a step of nothing is none');
+      expect(page.says('Profit left to tax'), isFalse);
+      await page.tap('How the losses were used');
+      expect(page.says('No more than 18.000 KWD could be used.'), isTrue);
+      expect(page.says('Profit left to tax: 12.000 KWD.'), isTrue);
+      expect(_offered(page), ['Revise', 'Ask to take it off']);
     });
 
     testWidgets('that waits for its approvers offers the way to them and nothing to press', (

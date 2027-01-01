@@ -17,11 +17,24 @@ import 'workforce_links.dart';
 import 'workforce_modules.dart';
 
 class WorkforceNav extends StatelessWidget {
-  const WorkforceNav({super.key, required this.current, required this.auth, required this.filters});
+  const WorkforceNav({
+    super.key,
+    required this.current,
+    required this.auth,
+    required this.filters,
+    this.marks = const [],
+    this.isNamedAbove = false,
+  });
 
   final WorkforceModule current;
   final AuthController auth;
   final FiltersController filters;
+
+  /// What else is chosen for the page, as signs in this row.
+  final List<Widget> marks;
+
+  /// The head calls the page by its own name, and not by that of a record.
+  final bool isNamedAbove;
 
   @override
   Widget build(BuildContext context) => CenterNav(
@@ -31,6 +44,8 @@ class WorkforceNav extends StatelessWidget {
     auth: auth,
     filters: filters,
     purpose: purposeOf(Strings.of(context), current, under: entryOfWorkforce(current)),
+    marks: marks,
+    isNamedAbove: isNamedAbove && current.isEntry,
     search: (
       label: 'workforce.shell.search.label',
       page: () => SearchScreen(auth: auth, filters: filters, within: officeSearch(auth, filters)),

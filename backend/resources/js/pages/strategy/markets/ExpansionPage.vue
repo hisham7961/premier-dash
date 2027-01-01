@@ -58,6 +58,8 @@ const ranked = computed(() => {
 
     return answer.value === null ? [] : [...answer.value.markets].sort((one, other) => place(one.market.id) - place(other.market.id));
 });
+/** What leads is black in both grounds; an answer that did not come, or holds nothing, is not. */
+const liesOnLead = computed(() => ranked.value.length > 0 || (compared.resource.data.value === null && compared.resource.error.value === null));
 /** What the order comes to, in one sentence: who is in front, or how far the best known one still is from a place. */
 const says = computed(() => {
     const first = ranked.value[0];
@@ -90,12 +92,14 @@ const write = () => dialog.ask(forms.writeEntry((body) => center.post('/market-e
 
 <template>
   <StrategyPage :title="t('strategy.markets.pages.expansion')" :subtitle="word('subtitle')">
-    <template #actions>
+    <template #ways>
       <OpenableLink class="way" to="/strategy/markets">{{ word('allMarkets') }}</OpenableLink>
+    </template>
+    <template #actions>
       <UiButton v-if="mayPrepare" variant="primary" :disabled="choices.resource.data.value === null" @click="write">{{ word('write') }}</UiButton>
     </template>
 
-    <FilterBar v-if="!isBare" :hidden="narrowed">
+    <FilterBar v-if="!isBare" :class="{ asked: liesOnLead }" :hidden="narrowed">
       <UiField :label="word('forOffer')" for-id="exp-offer"><UiSelect id="exp-offer" :options="[{ value: '', label: word('anyOffer') }, ...choices.offers.value]" :model-value="filters.offer" @update:model-value="set({ offer: $event })" /></UiField>
       <UiField :label="t('strategy.markets.ranking.relation')" for-id="exp-relation"><UiSelect id="exp-relation" :options="[any, ...choices.options('relations')]" :model-value="filters.relation" @update:model-value="set({ relation: $event })" /></UiField>
       <template #more>
@@ -138,4 +142,9 @@ const write = () => dialog.ask(forms.writeEntry((body) => center.post('/market-e
 <style scoped>
 .way { display: inline-flex; align-items: center; min-height: 40px; font-size: var(--type-1); font-weight: 500; color: var(--text); }
 .note { margin: 0 0 var(--space-2); max-width: 46rem; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
+/* In a hand all of it is one button. While nothing is set it lies in the head of what leads and takes no row of its own; opened, or with a choice in sight, it has its row again. */
+@media (max-width: 600px) {
+    .asked.filters--folded:not(.is-open, :has(.filters__chosen)) { z-index: 1; justify-content: end; align-items: start; block-size: 0; margin-block-end: calc(-1 * var(--space-2)); padding-inline-end: var(--space-3); translate: 0 var(--space-3); }
+    .asked.filters--folded:not(.is-open, :has(.filters__chosen)) :deep(.filters__fold) { background: color-mix(in srgb, var(--on-trunk) 14%, transparent); color: var(--on-trunk); }
+}
 </style>

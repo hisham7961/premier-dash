@@ -11,13 +11,13 @@ import '../../../models/json.dart';
 import '../../../models/metric.dart';
 import '../../../models/papers.dart';
 import '../../../models/tower.dart';
-import '../../../theme/app_theme.dart';
-import '../../kit/kit.dart' show Bento, CountDots, Headline, Signs, Span, Tile, Wide;
+import '../../kit/kit.dart' hide Figure, MetricKind;
 import '../../widgets/metrics.dart';
 import '../../widgets/primitives.dart';
-import 'act_sheet.dart';
-import 'compliance_pieces.dart' show FirstFew, FootButton, LinkLine, RowTile;
-import 'paper_pieces.dart';
+import 'act_sheet.dart' show formatsOf, toneColor;
+import 'area_pieces.dart' show LeadsOn;
+import 'law_pieces.dart' show IfAny;
+import 'scenario_words.dart' show liesIn;
 import 'tower_pieces.dart';
 
 int _whole(Object? value) => (value as num?)?.toInt() ?? 0;
@@ -27,169 +27,210 @@ String _tower(Strings strings, String key, [Map<String, Object?>? args]) =>
 
 // ─── What wants somebody ───
 
-/// The reader's own work first, then what is late, has run out or waits for a decision anywhere
-/// among the companies.
+/// The reader's own work, the first of it in full with the way to it, the next ones under it. What the page already leads
+/// with is not said again.
 class NeedsYou extends StatelessWidget {
-  const NeedsYou({super.key, required this.today, required this.attention, required this.link});
+  const NeedsYou(this.work, {super.key, required this.link, this.covered = const {}, this.grip});
 
   /// The `today` block of the answer.
-  final Json? today;
+  final Json work;
+  final TowerLink link;
 
-  /// The `attention` block.
-  final Json? attention;
+  /// The addresses of what stands above it.
+  final Set<String> covered;
+  final Cuts? grip;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+    final every = rowsOf(work['items']);
+    final items = [
+      for (final item in every)
+        if (!covered.contains(item['link'])) item,
+    ];
+    final all = _whole(mapOf(work['counts'])['total']);
+    final open = link(work['link']);
+
+    if (every.isEmpty) {
+      return Tile(
+        grip: grip,
+        child: BesideGrip(
+          grip,
+          child: Headline(_tower(strings, 'needsYou'), about: _tower(strings, 'yoursNone')),
+        ),
+      );
+    }
+
+    return Tile(
+      rank: Rank.signal,
+      grip: grip,
+      child: Builder(
+        builder: (context) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: Space.three,
+          children: [
+            BesideGrip(
+              grip,
+              child: Headline(
+                _tower(strings, 'yours'),
+                beside: all == 0
+                    ? null
+                    : Text(formatsOf(context).count(all), style: FigureSize.head.style(context)),
+              ),
+            ),
+            if (items.firstOrNull case final first?) _first(context, strings, first),
+            if (items.length > 1)
+              ShortList([
+                for (final item in items.skip(1))
+                  EntryRow(
+                    name: _name(strings, item),
+                    about: together(strings, [_far(strings, item), _about(strings, item)]),
+                    goesOn: _opens(item) != null,
+                    onTap: _opens(item),
+                  ),
+              ], first: 2),
+            if (open != null) LeadsOn(_tower(strings, 'yoursAll'), open),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _first(BuildContext context, Strings strings, Json item) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    spacing: Space.one,
+    children: [
+      Text(_far(strings, item), style: context.type.titleMedium),
+      MediaQuery.withClampedTextScaling(
+        maxScaleFactor: 1.25,
+        child: NameText(_name(strings, item), style: context.type.titleLarge),
+      ),
+      ProseText(_about(strings, item), style: context.type.bodySmall),
+      if (_opens(item) case final open?)
+        Padding(
+          padding: const EdgeInsets.only(top: Space.two),
+          child: Act(
+            strings('legal.approval.look'),
+            kind: ActKind.bone,
+            isWide: true,
+            onPressed: open,
+          ),
+        ),
+    ],
+  );
+
+  // Work that is about no record is read where it is listed.
+  VoidCallback? _opens(Json item) => link(item['link'] ?? '${work['link']}?task=${item['id']}');
+
+  String _name(Strings strings, Json item) => isolated(
+    item['is_title_withheld'] == true
+        ? strings('legal.calendar.withheld')
+        : saidOf(strings, item['title']) ?? '',
+  );
+
+  String _far(Strings strings, Json item) => item['on'] == null
+      ? strings('legal.calendar.noDate')
+      : howFar(strings, _whole(item['days_left']));
+
+  String _about(Strings strings, Json item) => together(strings, [
+    saidOf(strings, item['what'] ?? item['kind']),
+    if (saidOf(strings, item['about']) case final String duty)
+      strings('legal.inbox.forDuty', {'duty': named(duty)}),
+    if (item['period_key'] != null) periodName(strings, item['period_key']),
+    named(nameOf(strings, item['entity'])),
+  ]);
+}
+
+/// What is late, has run out or waits for a decision anywhere among the companies: a line each with how much of it there is,
+/// what is late before what is only near. Where all of it is of one company, that is said once.
+class AcrossCompanies extends StatelessWidget {
+  const AcrossCompanies(this.attention, {super.key, required this.title, required this.link});
+
+  /// The `attention` block of the answer.
+  final Json attention;
+  final String title;
   final TowerLink link;
 
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
-    final items = rowsOf(today?['items']);
+    final rows = rowsOf(attention['rows']);
+    final none = saidOf(strings, attention['none']);
+    final whose = {
+      for (final row in rows)
+        for (final company in rowsOf(row['companies'])) nameOf(strings, company),
+    };
+    final only = whose.length == 1 && rows.length > 1 ? whose.single : null;
 
-    final wanted = rowsOf(attention?['rows']);
-    final none = saidOf(strings, attention?['none']);
-
-    // The reader's own work is a list; what waits anywhere among the companies stands beside each other in fields, as
-    // many dots in each as there are of it.
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: Space.two,
+    return RowPanel(
+      title: title,
+      about: only == null ? null : isolated(only),
+      foot: none == null ? null : ProseText(none, style: context.type.bodySmall),
       children: [
-        if (today case final Json work)
-          Panel(
-            title: _tower(strings, 'needsYou'),
-            note: items.isEmpty ? _tower(strings, 'yoursNone') : _tower(strings, 'yours'),
-            most: 3,
-            rows: [for (final item in items) _yours(context, strings, item, work)],
-            foot: switch (link(work['link'])) {
-              final open? when items.isNotEmpty => FootButton(
-                _tower(strings, 'yoursAll'),
-                open,
-                after: Signs.onward,
-              ),
-              _ => null,
-            },
-          ),
-        if (attention != null) ...[
-          Padding(
-            padding: const EdgeInsets.fromLTRB(6, Space.four, 6, Space.one),
-            child: Headline(_tower(strings, today == null ? 'needsYou' : 'across')),
-          ),
-          FirstFew(
-            count: wanted.length,
-            most: wanted.length <= 6 ? 6 : 4,
-            builder: (context, shown, more) => Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Bento([
-                  for (final row in wanted.take(shown))
-                    // Several companies are named in it, each the way to its own.
-                    Span(
-                      rowsOf(row['companies']).length > 1 ? Wide.half : Wide.pair,
-                      child: _wanted(context, strings, row),
-                    ),
-                ]),
-                ...more,
-              ],
-            ),
-          ),
-          if (none != null)
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 6),
-              child: ProseText(none, style: context.type.bodySmall),
-            ),
-        ],
+        ShortList([for (final row in rows) _row(context, strings, row, only)], first: 5),
       ],
     );
   }
 
-  Widget _yours(BuildContext context, Strings strings, Json item, Json work) {
-    final late = mapOf(item['due'])['code'] == 'overdue';
-
-    return RowTile(
-      title: isolated(
-        item['is_title_withheld'] == true
-            ? strings('legal.calendar.withheld')
-            : saidOf(strings, item['title']) ?? '',
-      ),
-      // Work that is about no record is read where it is listed.
-      onTap: link(item['link'] ?? '${work['link']}?task=${item['id']}'),
-      lines: [
-        together(strings, [
-          saidOf(strings, item['what'] ?? item['kind']),
-          if (saidOf(strings, item['about']) case final String duty)
-            strings('legal.inbox.forDuty', {'duty': named(duty)}),
-          if (item['period_key'] != null) periodName(strings, item['period_key']),
-          named(nameOf(strings, item['entity'])),
-        ]),
-      ],
-      children: [
-        SaidText((
-          text: item['on'] == null
-              ? strings('legal.calendar.noDate')
-              : howFar(strings, _whole(item['days_left'])),
-          tone: late ? Urgency.danger : null,
-        )),
-      ],
-    );
-  }
-
-  Widget _wanted(BuildContext context, Strings strings, Json row) {
-    final formats = formatsOf(context);
+  Widget _row(BuildContext context, Strings strings, Json row, String? only) {
     final companies = rowsOf(row['companies']);
-    final small = context.type.bodySmall;
     // One company's own list is where its row leads. Several are named under it, a line each.
     final open = link(row['link'] ?? (companies.length == 1 ? companies.single['link'] : null));
-    final isLate = row['pressing'] == 'late';
-    final said = saidOf(strings, row['said']) ?? '';
 
-    return Tile(
-      padding: EdgeInsets.zero,
-      child: InkWell(
-        onTap: open,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 16, 12, 14),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Expanded(
-                    child: CountDots([
-                      (
-                        said,
-                        _whole(row['count']),
-                        isLate ? (hues) => hues.coral : (hues) => hues.amber,
-                      ),
-                    ], says: said),
-                  ),
-                  if (open != null)
-                    Icon(Signs.onward, size: 16, color: context.shades.text3)
-                  else
-                    const SizedBox(width: 16),
-                ],
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        EntryRow(
+          lead: _Many(_whole(row['count']), isLate: row['pressing'] == 'late'),
+          name: saidOf(strings, row['said']) ?? '',
+          about: together(strings, [
+            saidOf(strings, row['about']),
+            if (companies.length == 1 && nameOf(strings, companies.single) != only)
+              isolated(nameOf(strings, companies.single) ?? ''),
+          ]).ifAny,
+          goesOn: open != null,
+          onTap: open,
+        ),
+        if (companies.length > 1)
+          for (final company in companies)
+            Padding(
+              padding: const EdgeInsetsDirectional.only(start: 50),
+              child: EntryRow(
+                name: isolated(nameOf(strings, company) ?? ''),
+                figureText: formatsOf(context).count(_whole(company['count'])),
+                goesOn: link(company['link']) != null,
+                onTap: link(company['link']),
               ),
-              const SizedBox(height: Space.three),
-              // Late is a word in the sentence as well, so its hue is never the only sign of it.
-              ProseText(said, style: context.type.titleSmall),
-              if (saidOf(strings, row['about']) case final String about)
-                ProseText(about, style: small),
-              if (companies.length == 1)
-                Padding(
-                  padding: const EdgeInsets.only(top: Space.one),
-                  child: Text(isolated(nameOf(strings, companies.single) ?? ''), style: small),
-                )
-              else
-                for (final company in companies)
-                  if (together(strings, [
-                        named(nameOf(strings, company)),
-                        formats.count(_whole(company['count'])),
-                      ])
-                      case final words)
-                    if (link(company['link']) case final open?)
-                      LinkLine(words, open)
-                    else
-                      ProseText(words, style: small),
-            ],
+            ),
+      ],
+    );
+  }
+}
+
+/// How many of one matter there are: whole on coral where it is late, a ring in amber where it is only near. The sentence
+/// beside it says which.
+class _Many extends StatelessWidget {
+  const _Many(this.count, {required this.isLate});
+
+  final int count;
+  final bool isLate;
+
+  @override
+  Widget build(BuildContext context) {
+    final hue = isLate ? context.hues.coral : context.hues.amber;
+
+    return MediaQuery.withClampedTextScaling(
+      maxScaleFactor: 1.25,
+      child: Container(
+        width: 42,
+        height: 42,
+        alignment: Alignment.center,
+        decoration: bead(context, isLate ? hue.hue : null, edge: isLate ? null : hue.hue, width: 2),
+        // The sentence beside it says the number too, and is heard once.
+        child: ExcludeSemantics(
+          child: Text(
+            formatsOf(context).count(count),
+            style: context.type.titleSmall?.copyWith(color: isLate ? hue.on : null),
           ),
         ),
       ),
@@ -233,6 +274,7 @@ class ShareFold extends StatelessWidget {
       title: _tower(strings, share.label),
       said: _about(strings, formats),
       figure: FoldEnd(metric, kind: MetricKind.percent),
+      beneath: _far(metric),
       children: [
         if (metric.isEstimate)
           if (metric.basisText(strings.isArabic, strings.or, strings('metric.estimateNote'))
@@ -248,7 +290,7 @@ class ShareFold extends StatelessWidget {
                       'of': isolated(formats.count(_whole(input['of']))),
                     })
                   : _tower(strings, 'nothingToCount'),
-              style: Theme.of(context).textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w500),
+              style: context.type.titleSmall,
             ),
             why: [
               inLanguage(strings, input['counts'], input['counts_ar']),
@@ -258,6 +300,16 @@ class ShareFold extends StatelessWidget {
               ]),
             ].nonNulls.join('\n'),
             onTap: link(pages[input['id']]),
+            beneath: _whole(input['of']) == 0
+                ? null
+                : InHue(
+                    (hues) => hues.teal,
+                    child: Bullet(
+                      value: _whole(input['met']).toDouble(),
+                      of: _whole(input['of']).toDouble(),
+                      high: 6,
+                    ),
+                  ),
           ),
         for (final (list, count, title) in const [
           ('blocking', 'blocking_count', 'holdsBack'),
@@ -295,6 +347,15 @@ class ShareFold extends StatelessWidget {
       ],
     );
   }
+
+  /// How far of the whole it is, hatched where it is an estimate.
+  static Widget? _far(Metric metric) => switch (metric.decimal) {
+    final share? when metric.isAvailable => InHue(
+      (hues) => hues.teal,
+      child: Bullet(value: double.parse('$share'), of: 100, high: 10, isNotYet: metric.isEstimate),
+    ),
+    _ => null,
+  };
 
   /// What there is to know of it before it is opened.
   String? _about(Strings strings, Formats formats) {
@@ -357,63 +418,146 @@ const _counts = <(String key, String label, Urgency? tone)>[
   ('unknown', 'complianceUnknown', null),
 ];
 
-/// Every company one under the other: how much of what it owes is shown to be met, and each count of
-/// its duties, which opens the ones it counted.
+/// Every company with what it owes: its name, what is late or in breach in a word and a shape, the share shown to be met,
+/// and a dot for each duty by how it stands. Opened, each count leads to the duties it counted. Those that owe nothing yet
+/// are one line of names.
 class CompaniesOwing extends StatelessWidget {
   const CompaniesOwing(this.companies, {super.key, required this.link});
 
   final List<Json> companies;
   final TowerLink link;
 
+  static int _of(Json company, String key) => _whole(mapOf(company['duties'])[key]);
+
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
-    final formats = formatsOf(context);
+    bool owes(Json company) => _of(company, 'on_record') > 0;
+    final idle = [
+      for (final company in companies)
+        if (!owes(company)) company,
+    ];
 
-    return Panel(
+    return RowPanel(
       title: _tower(strings, 'byCompany'),
-      rows: [
+      children: [
         for (final company in companies)
-          if (mapOf(company['duties']) case final duties)
-            FoldedFigure(
-              title: isolated(nameOf(strings, company) ?? ''),
-              said: together(strings, [
-                named(nameOf(strings, company['place'])),
-                if (company['is_running'] == false)
-                  _tower(strings, 'notActive')
-                else if (company['is_present'] == false)
-                  _tower(strings, 'elsewhere'),
-                if (mapOf(company['places'])['covered'] == 0) _tower(strings, 'noRulesThere'),
-                for (final (key, label, tone) in _counts)
-                  if (tone == Urgency.danger && _whole(duties[key]) > 0)
-                    '${_tower(strings, label)}: ${formats.count(_whole(duties[key]))}',
-              ]),
-              figure: FoldEnd(Metric.from(company['met']), kind: MetricKind.percent),
+          if (owes(company)) _company(context, strings, company),
+        if (idle.isNotEmpty)
+          FoldRow(
+            name: strings('legal.frame.withNothing'),
+            about: liesIn(strings, [for (final company in idle) nameOf(strings, company)]),
+            figureText: formatsOf(context).count(idle.length),
+            within: (context) => Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                for (final (key, label, tone) in _counts)
-                  if (_whole(duties[key]) case final count)
-                    NamedFigure(
-                      _tower(strings, label),
-                      end: Text(
-                        formats.count(count),
-                        style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                          fontWeight: count == 0 ? FontWeight.w500 : FontWeight.w500,
-                          fontFeatures: const [FontFeature.tabularFigures()],
-                          color: count == 0
-                              ? PremierColors.of(context).muted
-                              : toneColor(context, tone),
-                        ),
-                      ),
-                      onTap: count == 0 ? null : link(mapOf(duties['links'])[key]),
-                    ),
-                if (link(company['link']) case final open?)
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 16),
-                    child: LinkLine(_tower(strings, 'openCompany'), open),
+                for (final company in idle)
+                  EntryRow(
+                    name: isolated(nameOf(strings, company) ?? ''),
+                    about: _where(strings, company).ifAny,
+                    goesOn: link(company['link']) != null,
+                    onTap: link(company['link']),
                   ),
               ],
             ),
+          ),
       ],
+    );
+  }
+
+  String _where(Strings strings, Json company) => together(strings, [
+    named(nameOf(strings, company['place'])),
+    if (company['is_running'] == false)
+      _tower(strings, 'notActive')
+    else if (company['is_present'] == false)
+      _tower(strings, 'elsewhere'),
+    if (mapOf(company['places'])['covered'] == 0) _tower(strings, 'noRulesThere'),
+  ]);
+
+  Widget _company(BuildContext context, Strings strings, Json company) {
+    final formats = formatsOf(context);
+    final duties = mapOf(company['duties']);
+    String counted(String key, String label) =>
+        '${_tower(strings, label)}: ${formats.count(_whole(duties[key]))}';
+
+    return FoldedFigure(
+      title: isolated(nameOf(strings, company) ?? ''),
+      state: switch (company) {
+        _ when _of(company, 'in_breach') > 0 => NewsMark(
+          counted('in_breach', 'inBreach'),
+          news: News.critical,
+        ),
+        _ when _of(company, 'overdue') > 0 => NewsMark(
+          counted('overdue', 'overdue'),
+          news: News.critical,
+        ),
+        _ => null,
+      },
+      said: _where(strings, company),
+      figure: FoldEnd(Metric.from(company['met']), kind: MetricKind.percent),
+      beneath: DutiesByStanding(
+        onRecord: _of(company, 'on_record'),
+        met: _whole(mapOf(mapOf(company['met'])['meta'])['numerator']),
+        breached: _of(company, 'in_breach'),
+        atRisk: _of(company, 'at_risk'),
+        unknown: _of(company, 'unknown'),
+      ),
+      children: [
+        for (final (key, label, tone) in _counts)
+          if (_whole(duties[key]) case final count)
+            NamedFigure(
+              _tower(strings, label),
+              end: Text(
+                formats.count(count),
+                style: context.type.titleSmall?.copyWith(
+                  color: count == 0 ? context.shades.text3 : toneColor(context, tone),
+                ),
+              ),
+              onTap: count == 0 ? null : link(mapOf(duties['links'])[key]),
+            ),
+        if (link(company['link']) case final open?) LeadsOn(_tower(strings, 'openCompany'), open),
+      ],
+    );
+  }
+}
+
+/// A dot for each duty by how it stands: shown to be met, in breach, at risk, a ring where nobody can tell, and quiet where
+/// nothing is to be said of it yet. A duty that is late is one of them, so lateness is not drawn a second time.
+class DutiesByStanding extends StatelessWidget {
+  const DutiesByStanding({
+    super.key,
+    required this.onRecord,
+    required this.met,
+    required this.breached,
+    required this.atRisk,
+    required this.unknown,
+  });
+
+  final int onRecord;
+  final int met;
+  final int breached;
+  final int atRisk;
+  final int unknown;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+    final rest = onRecord - met - breached - atRisk - unknown;
+    final kinds = <(String, int, HueStep Function(Spectrum hues))>[
+      (_tower(strings, 'inBreach'), breached, (hues) => hues.coral),
+      (_tower(strings, 'atRisk'), atRisk, (hues) => hues.amber),
+      (_tower(strings, 'compliant'), met, (hues) => hues.teal),
+      (_tower(strings, 'complianceUnknown'), unknown, (hues) => hues.mute),
+      (_tower(strings, 'onRecord'), rest < 0 ? 0 : rest, (hues) => hues.mute),
+    ];
+
+    return CountDots(
+      kinds,
+      unsure: const {3},
+      says: [
+        for (final (words, count, _) in kinds.take(4))
+          if (count > 0) '$words: $count',
+      ].join(strings.isArabic ? '، ' : ', '),
     );
   }
 }
@@ -464,6 +608,11 @@ class AmountFold extends StatelessWidget {
         ].join(' '),
     ];
 
+    final own = [
+      for (final company in companies)
+        if (partOf(company, amount) case final has? when isShown(has)) (company, has),
+    ];
+
     return FoldedFigure(
       title: _tower(strings, amount.label),
       said: together(strings, [
@@ -472,7 +621,25 @@ class AmountFold extends StatelessWidget {
         if (meta['as_of'] case final String day)
           _tower(strings, 'asOfLine', {'date': named(formats.date(day))}),
       ]),
-      figure: FoldEnd(metric, otherwise: _tower(strings, 'notAdded')),
+      figure: FoldEnd(metric, otherwise: strings('legal.tower.notAdded')),
+      // No sum of them is made, so each company's own stands in its place.
+      beneath: isShown(metric) || own.isEmpty
+          ? null
+          : Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: 2,
+              children: [
+                for (final (company, has) in own)
+                  NameAndFigure(
+                    least: 0,
+                    way: Directionality.of(context),
+                    children: [
+                      Text(isolated(nameOf(strings, company) ?? ''), style: context.type.bodySmall),
+                      MetricText(has, style: context.type.titleSmall),
+                    ],
+                  ),
+              ],
+            ),
       children: [
         if (says.any((words) => words.isNotEmpty))
           FoldSays([
@@ -497,10 +664,7 @@ class AmountFold extends StatelessWidget {
                   onTap: link(company['link']),
                 ),
                 if (opensOn(company, amount))
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 16),
-                    child: LinkLine(openingWords(strings, amount), () => onParts(company, amount)),
-                  ),
+                  LeadsOn(openingWords(strings, amount), () => onParts(company, amount)),
               ],
             ),
       ],
@@ -576,9 +740,9 @@ class WorkInHand extends StatelessWidget {
         if (!holds((rows: one.rows, metric: one.metric))) _tower(strings, one.label),
     ];
 
-    return Panel(
+    return RowPanel(
       title: _tower(strings, 'workInHand'),
-      rows: [
+      children: [
         for (final one in registers)
           if (holds((rows: one.rows, metric: one.metric)))
             FoldedFigure(
@@ -626,82 +790,84 @@ class PlacesInScope extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
-    final theme = Theme.of(context);
     final reached = [
       for (final reach in reaches)
         if (coverage[reach] is Map) (reach, mapOf(coverage[reach])),
     ];
 
-    return Panel(
+    return RowPanel(
       title: _tower(strings, 'scope'),
-      note: _tower(strings, uncovered.isEmpty ? 'noUncovered' : 'uncoveredBody'),
-      rows: [
+      about: _tower(strings, uncovered.isEmpty ? 'noUncovered' : 'uncoveredBody'),
+      children: [
         for (final place in places) _place(context, strings, place),
         if (places.isEmpty)
           for (final place in uncovered)
-            PanelRow(
-              children: [
-                Text(
-                  nameOf(strings, place) ?? '${place['code']}',
-                  style: theme.textTheme.bodyMedium,
-                ),
-              ],
+            EntryRow(
+              name: nameOf(strings, place) ?? '${place['code']}',
+              state: NewsMark(
+                '${_tower(strings, 'rules')}: ${_tower(strings, 'hasNoRules')}',
+                news: News.watch,
+              ),
             ),
         if (reached.isNotEmpty)
-          FoldedPart(
-            title: _tower(strings, 'reach'),
-            children: [
-              for (final (index, (reach, block)) in reached.indexed) ...[
-                if (index > 0) const SizedBox(height: 14),
-                ..._reach(context, strings, reach, block),
+          FoldRow(
+            name: _tower(strings, 'reach'),
+            within: (context) => Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                for (final (reach, block) in reached) _reach(context, strings, reach, block),
               ],
-            ],
+            ),
           ),
       ],
     );
   }
 
+  /// A place with approved rules is as it should be and has no word for it. One without says so.
   Widget _place(BuildContext context, Strings strings, Json place) {
     final formats = formatsOf(context);
     final duties = mapOf(place['duties']);
     final covered = place['has_rules'] == true;
     final companies = rowsOf(place['companies']);
+    final open = onPlace(idOf(place['id']));
+    String counted(String key, String label) =>
+        '${_tower(strings, label)}: ${formats.count(_whole(duties[key]))}';
 
-    return RowTile(
-      title: isolated(nameOf(strings, place) ?? ''),
-      figure: FoldEnd(Metric.from(place['met']), kind: MetricKind.percent),
-      onTap: onPlace(idOf(place['id'])),
-      chips: [
-        StatusChip(
-          '${_tower(strings, 'rules')}: ${_tower(strings, covered ? 'hasRules' : 'hasNoRules')}',
-          tone: covered ? PremierColors.of(context).positive : PremierColors.of(context).warning,
-        ),
-      ],
-      lines: [
+    return EntryRow(
+      name: isolated(nameOf(strings, place) ?? ''),
+      figure: covered ? FoldEnd(Metric.from(place['met']), kind: MetricKind.percent) : null,
+      goesOn: open != null,
+      onTap: open,
+      state: covered
+          ? switch (duties) {
+              _ when _whole(duties['in_breach']) > 0 => NewsMark(
+                counted('in_breach', 'inBreach'),
+                news: News.critical,
+              ),
+              _ when _whole(duties['overdue']) > 0 => NewsMark(
+                counted('overdue', 'overdue'),
+                news: News.critical,
+              ),
+              _ => null,
+            }
+          : NewsMark(
+              '${_tower(strings, 'rules')}: ${_tower(strings, 'hasNoRules')}',
+              news: News.watch,
+            ),
+      about: [
+        together(strings, [
+          counted('on_record', 'onRecord'),
+          if (_whole(duties['in_breach']) > 0 && _whole(duties['overdue']) > 0)
+            counted('overdue', 'overdue'),
+        ]),
         companies.isEmpty
             ? _tower(strings, 'noCompanyThere')
             : formats.list([for (final company in companies) named(nameOf(strings, company))]),
-      ],
-      children: [
-        Wrap(
-          spacing: Space.two,
-          runSpacing: 2,
-          children: [
-            for (final (key, label, tone) in const [
-              ('on_record', 'onRecord', null),
-              ('in_breach', 'inBreach', Urgency.danger),
-              ('overdue', 'overdue', Urgency.danger),
-            ])
-              if (key == 'on_record' || _whole(duties[key]) > 0)
-                Counted(_tower(strings, label), formats.count(_whole(duties[key])), tone: tone),
-          ],
-        ),
-      ],
+      ].join('\n'),
     );
   }
 
-  List<Widget> _reach(BuildContext context, Strings strings, String reach, Json block) {
-    final theme = Theme.of(context);
+  Widget _reach(BuildContext context, Strings strings, String reach, Json block) {
     final formats = formatsOf(context);
     final (covered, uncovered, unknown) = (
       _whole(block['covered']),
@@ -711,28 +877,34 @@ class PlacesInScope extends StatelessWidget {
     final all = covered + uncovered + unknown;
     final unlisted = uncovered + unknown - rowsOf(block['missing']).length;
 
-    return [
-      Fact(
-        _tower(strings, 'reachOf.$reach'),
+    return NamedFigure(
+      _tower(strings, 'reachOf.$reach'),
+      end: Text(
         all == 0
             ? _tower(strings, 'nothingToCount')
             : _tower(strings, 'ofCount', {
                 'met': isolated(formats.count(covered)),
                 'of': isolated(formats.count(all)),
               }),
+        style: context.type.titleSmall,
       ),
-      for (final line in [
+      why: [
         ...whatIsLeftOut(strings, reach, block),
         if (unlisted > 0) strings.plural('legal.tower.more', unlisted),
-      ])
-        ProseText(line, style: theme.textTheme.bodySmall),
-    ];
+      ].join('\n'),
+      beneath: all == 0
+          ? null
+          : InHue(
+              (hues) => hues.sky,
+              child: Bullet(value: covered.toDouble(), of: all.toDouble(), high: 6),
+            ),
+    );
   }
 }
 
 // ─── What nobody has a figure for ───
 
-/// The figures there are none of, each named, under the reason they share.
+/// The figures there are none of: one line that names them, and opened, the reason each shares.
 class NotMeasured extends StatelessWidget {
   const NotMeasured(this.missing, {super.key});
 
@@ -740,23 +912,23 @@ class NotMeasured extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    final strings = Strings.of(context);
+    final labels = [for (final one in missing) ...one.labels];
 
-    return Panel(
-      title: _tower(Strings.of(context), 'notMeasured'),
-      rows: [
-        for (final (:why, :labels) in missing)
-          PanelRow(
-            children: [
-              for (final label in labels)
-                Text(
-                  label,
-                  style: theme.textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w500),
-                ),
-              ProseText(why, style: theme.textTheme.bodySmall),
-            ],
-          ),
-      ],
+    return Tile(
+      padding: const EdgeInsets.symmetric(horizontal: Space.four, vertical: Space.one),
+      child: FoldRow(
+        name: _tower(strings, 'notMeasured'),
+        about: strings.isArabic ? labels.join('، ') : labels.join(', '),
+        within: (context) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: Space.three,
+          children: [
+            for (final (:why, :labels) in missing)
+              FoldSays([why], title: formatsOf(context).list(labels)),
+          ],
+        ),
+      ),
     );
   }
 }

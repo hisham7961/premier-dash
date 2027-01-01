@@ -15,15 +15,14 @@ import '../../../models/legal_view.dart';
 import '../../../models/papers.dart';
 import '../../../models/what_applies.dart';
 import '../../../state/app_state.dart';
-import '../../../theme/app_theme.dart';
-import '../../widgets/figures.dart';
-import '../../widgets/metrics.dart';
+import '../../kit/kit.dart' hide Choice;
 import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
 import 'act_sheet.dart';
 import 'add_duty.dart';
-import 'compliance_pieces.dart' show StateChip;
-import 'discovery_screen.dart' show answerFigures, howApplied;
+import 'area_pieces.dart' show LeadsOn, SmallWords, gripped;
+import 'compliance_pieces.dart' show newsOfSignal;
+import 'discovery_screen.dart' show answerBand, howApplied;
 import 'duty_pieces.dart';
 import 'duty_screen.dart';
 import 'law_pieces.dart' show intoRule;
@@ -62,7 +61,7 @@ class _WhatAppliesScreenState extends State<WhatAppliesScreen> {
     filters: widget.filters,
     entity: true,
     follows: const {ViewPart.place, ViewPart.activity},
-    floatingAction: addDutyButton(context, widget.auth, () => _company.currentState?.add),
+    mainAct: addDutyButton(context, widget.auth, () => _company.currentState?.add),
     regions: (context, subject) => [
       AsyncSection<Json>(
         rows: 5,
@@ -161,64 +160,36 @@ class _CompanyState extends State<_Company> {
     if (mounted) await SectionedPage.refresh(context);
   }
 
+  int _of(String key) => (mapOf(_data['counts'])[key] as num?)?.toInt() ?? 0;
+
+  /// The list of one answer alone, brought into sight.
+  void _show(String answer) {
+    _narrow({'answer': answer});
+    bringIntoView(_list);
+  }
+
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
-    final small = Theme.of(context).textTheme.bodySmall;
-    final counts = mapOf(_data['counts']);
     final unspoken = mapOf(_data['unspoken']);
-    int of(String key) => (counts[key] as num?)?.toInt() ?? 0;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: Space.two,
       children: [
-        if (of('in_all') == 0)
-          Padding(padding: const EdgeInsets.symmetric(vertical: 28), child: _nothing(strings))
+        if (_of('in_all') == 0)
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: Space.six),
+            child: _nothing(strings),
+          )
         else ...[
-          LeadFigure(
-            label: strings('legal.applies.counts.yes'),
-            metric: counted(counts['yes']),
-            kind: MetricKind.count,
-            scope: [
-              for (final line in [
-                strings.plural('legal.applies.ofAll', of('in_all')),
-                strings('legal.applies.goneThroughOn', {
-                  'when': goneThrough(strings, mapOrNull(_data['pass'])),
-                }),
-                strings('legal.duty.judgedOn', {
-                  'date': named(formatsOf(context).date('${_data['today']}')),
-                }),
-              ])
-                ProseText(line, style: small),
-            ],
+          ...gripped(
+            context,
+            above: (grip) => _lead(context, grip),
+            below: _of('unknown') > 0 ? (grip) => _lacking(context, grip) : null,
           ),
-          FigureStrip(
-            figures: answerFigures(
-              strings,
-              counts,
-              onTap: (answer) => answer == 'by_a_person' || of(answer) == 0
-                  ? null
-                  : () {
-                      _narrow({'answer': answer});
-                      bringIntoView(_list);
-                    },
-            ),
-          ),
-          NarrowedBy(
-            said: {
-              if (_filters['answer'] case final answer?)
-                'answer': strings('legal.duty.applicability.$answer'),
-              if (_filters['topic'] case final topic?) 'topic': strings('legal.topic.$topic'),
-            },
-            onMore: () => _more(strings),
-            onDrop: (name) => _narrow({..._filters, name: ''}),
-          ),
-          FoundList(
+          KeyedSubtree(
             key: _list,
-            title: strings('legal.duty.list'),
-            all: strings('legal.applies.anyAnswer'),
-            onAll: _filters.isEmpty ? null : () => _narrow(const {}),
             child: AsyncSection<Json>(
               key: ValueKey('$_filters'),
               initial: _filters.isEmpty ? _all : null,
@@ -226,6 +197,12 @@ class _CompanyState extends State<_Company> {
               builder: (context, answer) => PagedRows(
                 first: answer,
                 page: _ask,
+                frame: (rows, list) => _frame(
+                  strings,
+                  list,
+                  shown: rows.length,
+                  total: (mapOf(answer['meta'])['total'] as num?)?.toInt() ?? rows.length,
+                ),
                 row: (duty) => _DutyRow(duty, desk: _desk, onTap: () => _open(idOf(duty['id']))),
                 empty: StateBlock(state: LoadState.empty, body: strings('legal.duty.noneMatch')),
               ),
@@ -233,27 +210,176 @@ class _CompanyState extends State<_Company> {
           ),
         ],
         if (rowsOf(_data['not_worked_out']) case final stopped when stopped.isNotEmpty)
-          Panel(
-            title: strings('legal.applies.notWorkedOut'),
-            note: strings('legal.applies.notWorkedOutBody'),
-            rows: [
-              for (final one in stopped)
-                PanelRow(
-                  children: [
-                    ProseText(
-                      saidOf(strings, one) ?? '',
-                      style: Theme.of(context).textTheme.bodyMedium,
-                    ),
-                  ],
-                ),
-            ],
-          ),
+          StateLine([
+            Caution(
+              title: strings('legal.applies.notWorkedOut'),
+              points: [
+                strings('legal.applies.notWorkedOutBody'),
+                for (final one in stopped) saidOf(strings, one) ?? '',
+              ],
+              news: News.watch,
+            ),
+          ]),
         if (rowsOf(unspoken['places']) case final places when places.isNotEmpty)
           UncoveredSubjects(places, note: saidOf(strings, unspoken['note'])),
         howApplied(strings),
       ],
     );
   }
+
+  /// How many duties apply, over the band of every answer. An answer that is not said beside it is a press that shows its
+  /// duties.
+  Widget _lead(BuildContext context, Cuts? grip) {
+    final strings = Strings.of(context);
+    final formats = formatsOf(context);
+
+    return Tile(
+      title: strings('legal.applies.counts.yes'),
+      rank: Rank.lead,
+      grip: grip,
+      child: Builder(
+        builder: (context) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: Space.three,
+          children: [
+            Figure(counted(_of('yes')), kind: MetricKind.count, size: FigureSize.lead),
+            ProseText(
+              strings.plural('legal.applies.ofAll', _of('in_all')),
+              style: context.type.bodySmall,
+            ),
+            answerBand(strings, mapOf(_data['counts'])),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                for (final (name, hue) in <(String, HueStep Function(Spectrum))>[
+                  ('exempt', (hues) => hues.teal),
+                  ('no', (hues) => hues.mute),
+                ])
+                  if (_of(name) > 0)
+                    EntryRow(
+                      lead: HueMark(hue),
+                      name: strings('legal.applies.columns.$name'),
+                      figureText: formats.count(_of(name)),
+                      goesOn: true,
+                      onTap: () => _show(name),
+                    ),
+                if (_of('by_a_person') > 0)
+                  EntryRow(
+                    lead: HueMark((hues) => hues.mute),
+                    name: strings('legal.applies.counts.by_a_person'),
+                    figureText: formats.count(_of('by_a_person')),
+                  ),
+              ],
+            ),
+            AboveGrip(
+              grip,
+              child: SmallWords([
+                strings('legal.applies.goneThroughOn', {
+                  'when': goneThrough(strings, mapOrNull(_data['pass'])),
+                }),
+                strings('legal.duty.judgedOn', {'date': named(formats.date('${_data['today']}'))}),
+              ]),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  /// What nobody can say yet: each thing the rules do not know once, however many duties wait for it, with the way to
+  /// where it is recorded.
+  Widget _lacking(BuildContext context, Cuts? grip) {
+    final strings = Strings.of(context);
+    final waiting = <String, (Json, int)>{};
+    final read = [
+      for (final duty in rowsOf(_all['data']))
+        if (duty['answer'] == 'unknown') duty,
+    ];
+    // The page holds the first of a long list: how many wait for each thing is known only where it holds all of them.
+    final isAll = read.length >= _of('unknown');
+    for (final duty in read) {
+      for (final piece in rowsOf(duty['missing'])) {
+        final name = pieceName(strings, piece);
+        waiting[name] = (waiting[name]?.$1 ?? piece, (waiting[name]?.$2 ?? 0) + 1);
+      }
+    }
+    final pieces = [...waiting.entries]..sort((a, b) => b.value.$2 - a.value.$2);
+
+    return Tile(
+      block: (hues) => hues.amber,
+      grip: grip,
+      child: Builder(
+        builder: (context) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: Space.two,
+          children: [
+            BesideGrip(
+              grip,
+              child: Semantics(
+                header: true,
+                child: Headline(strings('legal.applies.counts.unknown')),
+              ),
+            ),
+            Figure(counted(_of('unknown')), kind: MetricKind.count, size: FigureSize.high),
+            ShortList([
+              for (final MapEntry(key: name, value: (piece, count)) in pieces)
+                _piece(context, strings, name, piece, isAll ? count : 1),
+            ], first: 3),
+            if (!isAll && pieces.isNotEmpty)
+              SmallWords([
+                strings('legal.inbox.firstOnly', {
+                  'shown': formatsOf(context).count(read.length),
+                  'total': formatsOf(context).count(_of('unknown')),
+                }),
+              ]),
+            LeadsOn.more(strings('legal.applies.showUnknown'), () => _show('unknown')),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _piece(BuildContext context, Strings strings, String name, Json piece, int count) {
+    final path = mapOf(piece['remediation'])['path'];
+    final open = path is String ? linkerOf(context, _desk)(path) : null;
+
+    return EntryRow(
+      name: isolated(name),
+      about: open == null
+          ? null
+          : '$path'.startsWith('/legal/entities')
+          ? strings('legal.applies.recordIt')
+          : wayOut(strings, '$path'),
+      figureText: count > 1 ? formatsOf(context).count(count) : null,
+      goesOn: open != null,
+      onTap: open,
+    );
+  }
+
+  /// The register as one piece: what the rows are, what they are narrowed by, each with the way out of it, and the rows.
+  Widget _frame(Strings strings, Widget list, {required int shown, required int total}) =>
+      RegisterTile(
+        list: list,
+        onNarrow: () => _more(strings),
+        shown: shown,
+        total: total,
+        counts: '${strings('legal.duty.list')}: ${formatsOf(context).count(total)}',
+        picks: [
+          for (final (name, words) in [
+            if (_filters['answer'] case final answer?)
+              ('answer', strings('legal.duty.applicability.$answer')),
+            if (_filters['topic'] case final topic?) ('topic', strings('legal.topic.$topic')),
+          ])
+            ScopePick(
+              label: strings('filters.title'),
+              value: words,
+              onTap: () => _more(strings),
+              onClear: () => _narrow({..._filters, name: ''}),
+            ),
+          if (_filters.isNotEmpty)
+            WordLink(strings('legal.applies.anyAnswer'), onPressed: () => _narrow(const {})),
+        ],
+      );
 
   /// The duties stand inside the answer about the company, and a list is read from the top of one.
   static Json _rowsIn(Json answer) => {
@@ -282,8 +408,8 @@ class _CompanyState extends State<_Company> {
   }
 }
 
-/// One duty with its reason: whether it applies and why, what its rule still needs to be told, and
-/// behind a line of its own what the rule was told, its version and the texts it rests on.
+/// One duty and its day. It opens on why it applies or not, what its rule still needs to be told, what the rule was told,
+/// its version and the texts it rests on, and leads from there to the duty itself. That it applies is the usual answer.
 class _DutyRow extends StatelessWidget {
   const _DutyRow(this.duty, {required this.desk, required this.onTap});
 
@@ -294,48 +420,42 @@ class _DutyRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
-    final theme = Theme.of(context);
-    final small = theme.textTheme.bodySmall;
+    final small = context.type.bodySmall;
     final rules = rowsOf(duty['rules']);
     final due = duty['due_on'];
+    final why = saidOf(strings, duty['because']);
+    final applies = duty['answer'] == 'yes';
 
-    return PanelRow(
-      onTap: onTap,
-      children: [
-        Text(isolated(saidOf(strings, duty['title']) ?? ''), style: theme.textTheme.titleMedium),
-        ProseText(
-          placeAndPeriod(strings, nameOf(strings, duty['place']), duty['period_key']),
-          style: small,
-        ),
-        ProseText(
-          due is String
-              ? strings('legal.applies.dueOn', {'date': named(formatsOf(context).date(due))})
-              : strings('legal.duty.noDate'),
-          style: small,
-        ),
-        if (cameBy(strings, duty) case final who?) ProseText(who, style: small),
-        Align(
-          alignment: AlignmentDirectional.centerStart,
-          child: StateChip(
-            strings('legal.duty.applicability.${duty['answer']}'),
-            answerSignal(duty['answer']),
-          ),
-        ),
-        if (saidOf(strings, duty['because']) case final why?)
-          ProseText(why, style: theme.textTheme.bodyMedium),
-        for (final piece in rowsOf(duty['missing'])) _missing(context, strings, piece),
-        if (rules.isEmpty)
-          _unruled(context, strings)
-        else
-          FoldedPart(
-            title: strings('legal.duty.howAnswered'),
-            inset: 0,
-            children: [
-              for (final fact in factsTold(duty)) _fact(context, strings, fact),
-              for (final rule in rules) _rule(context, strings, rule, alone: rules.length == 1),
-            ],
-          ),
-      ],
+    return FoldRow(
+      name: isolated(saidOf(strings, duty['title']) ?? ''),
+      about: together(strings, [
+        placeAndPeriod(strings, nameOf(strings, duty['place']), duty['period_key']),
+        if (due is! String) amidLine(strings('legal.duty.noDate')),
+      ]),
+      figureText: due is String ? isolated(formatsOf(context).date(due)) : null,
+      state: applies
+          ? null
+          : NewsMark(
+              strings('legal.duty.applicability.${duty['answer']}'),
+              news: newsOfSignal(answerSignal(duty['answer'])),
+            ),
+      within: (context) => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: Space.two,
+        children: [
+          if (why != null) ProseText(why, style: context.type.bodyMedium),
+          SmallWords([cameBy(strings, duty)]),
+          for (final piece in rowsOf(duty['missing'])) _missing(context, strings, piece),
+          if (rules.isEmpty)
+            _unruled(context, strings)
+          else ...[
+            Text(strings('legal.duty.howAnswered'), style: small),
+            for (final fact in factsTold(duty)) _fact(context, strings, fact),
+            for (final rule in rules) _rule(context, strings, rule, alone: rules.length == 1),
+          ],
+          LeadsOn(strings('legal.applies.toDuty'), onTap),
+        ],
+      ),
     );
   }
 
@@ -343,7 +463,7 @@ class _DutyRow extends StatelessWidget {
     final theme = Theme.of(context).textTheme;
 
     return Padding(
-      padding: const EdgeInsets.only(bottom: 8),
+      padding: const EdgeInsets.only(bottom: Space.two),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [

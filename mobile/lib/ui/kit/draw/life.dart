@@ -9,7 +9,7 @@ import '../../../theme/app_theme.dart';
 import 'drawing.dart';
 
 /// From the day it began to the last day drawn as one lane, with a bead on every day something happened, those of one stretch
-/// stood on each other. Where one day is looked at ([on]) the lane is whole up to it and hatched after, since what came later
+/// stood on each other. Where it should have been over by a day that passed ([late]) the lane is coral from there on. Where one day is looked at ([on]) the lane is whole up to it and hatched after, since what came later
 /// had not happened then, and a stem on the signal stands on that day. Time runs from left to right in both languages.
 class LifeLine extends StatelessWidget {
   const LifeLine({
@@ -21,6 +21,7 @@ class LifeLine extends StatelessWidget {
     this.happened = const [],
     this.awaited = const [],
     this.on,
+    this.late,
   });
 
   final DateTime from;
@@ -35,6 +36,23 @@ class LifeLine extends StatelessWidget {
   final List<DateTime> awaited;
   final DateTime? on;
 
+  /// The day it should have been over by: what lies after it is coral, with a stem where it begins.
+  final DateTime? late;
+
+  /// As high as the most that happened in one stretch.
+  double _heightOf(double width, List<double> beads) {
+    if (beads.isEmpty && awaited.isEmpty) return 44;
+    var (last, high, most) = (-100.0, 0, 0);
+    for (final one in beads) {
+      final x = (one * width).clamp(_Life.bead, width - _Life.bead);
+      high = x - last < _Life.bead * 2 + 1 ? high + 1 : 0;
+      if (high == 0) last = x;
+      most = math.max(most, high);
+    }
+
+    return (_Life.lane + 5 + (most + 1) * (_Life.bead * 2 + 2)).clamp(44, 84);
+  }
+
   @override
   Widget build(BuildContext context) {
     final small = context.type.bodySmall?.copyWith(color: context.shades.text3);
@@ -42,26 +60,36 @@ class LifeLine extends StatelessWidget {
     final days = math.max(1, to.difference(from).inDays);
     double at(DateTime day) => (day.difference(from).inDays / days).clamp(0, 1);
 
-    return ExcludeSemantics(
+    // The lane is a drawing. The two days under it are words, and are heard.
+    return MergeSemantics(
       child: Directionality(
         textDirection: TextDirection.ltr,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           spacing: Space.two,
           children: [
-            CustomPaint(
-              painter: _Life(
-                context,
-                [for (final day in happened) at(day)]..sort(),
-                [for (final day in awaited) at(day)]..sort(),
-                on == null ? null : at(on!),
+            LayoutBuilder(
+              builder: (context, room) => CustomPaint(
+                painter: _Life(
+                  context,
+                  [for (final day in happened) at(day)]..sort(),
+                  [for (final day in awaited) at(day)]..sort(),
+                  on == null ? null : at(on!),
+                  late == null ? null : at(late!),
+                ),
+                size: Size(
+                  double.infinity,
+                  _heightOf(room.maxWidth, [for (final day in happened) at(day)]..sort()),
+                ),
               ),
-              size: Size(double.infinity, happened.isEmpty && awaited.isEmpty ? 44 : 84),
             ),
+            // Neither takes the other's room: in large letters each of them breaks inside its own half.
             Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
               spacing: Space.three,
               children: [
-                Expanded(
+                Flexible(
                   child: Text(
                     starts,
                     textDirection: words,
@@ -69,7 +97,9 @@ class LifeLine extends StatelessWidget {
                     style: small,
                   ),
                 ),
-                Text(ends, textDirection: words, style: small),
+                Flexible(
+                  child: Text(ends, textDirection: words, textAlign: TextAlign.right, style: small),
+                ),
               ],
             ),
           ],
@@ -80,18 +110,21 @@ class LifeLine extends StatelessWidget {
 }
 
 class _Life extends Painted {
-  _Life(super.context, this.beads, this.rings, this.on);
+  _Life(super.context, this.beads, this.rings, this.on, this.late);
+
+  static const lane = 14.0;
+  static const bead = 6.0;
 
   final List<double> beads;
   final List<double> rings;
   final double? on;
+  final double? late;
 
   @override
-  List<Object?> get drawn => [...beads, '', ...rings, on];
+  List<Object?> get drawn => [...beads, '', ...rings, on, late];
 
   @override
   void paint(Canvas canvas, Size size) {
-    const lane = 14.0;
     const round = Radius.circular(lane / 2);
     final top = on == null
         ? size.height - lane
@@ -107,7 +140,26 @@ class _Life extends Painted {
     }
     canvas.drawRRect(RRect.fromLTRBR(0, top, until, top + lane, round), Paint()..color = own.hue);
 
-    const bead = 6.0;
+    if (late case final day?) {
+      final x = (day * size.width).clamp(2.0, size.width - lane);
+      final owed = Paint()..color = hues.coral.hue;
+      canvas.drawRRect(
+        RRect.fromLTRBAndCorners(
+          x,
+          top,
+          size.width,
+          top + lane,
+          topRight: round,
+          bottomRight: round,
+        ),
+        owed,
+      );
+      canvas.drawRRect(
+        RRect.fromLTRBR(x - 2, top - lane, x + 2, top + lane, const Radius.circular(2)),
+        owed,
+      );
+    }
+
     var (last, high) = (-100.0, 0);
     for (final one in beads) {
       final x = (one * size.width).clamp(bead, size.width - bead);

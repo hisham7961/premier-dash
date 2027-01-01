@@ -693,7 +693,7 @@
     "judged": {
       "by": "judge-rl0",
       "on": "2026-12-31",
-      "words": "Seen with a lease in which three things were read, the answer written into the browser: what was read stands left with its two acts, the clause itself right in the size of reading, with its page and what the entry says today. What is dealt with is folded under its count."
+      "words": "Seen with five clauses in it, three waiting and two dealt with, two amounts withheld, an Arabic and an English passage: what was read with its two presses beside the words of the paper, and what the entry says now under them. Two names in one clause ran together and are kept apart since."
     }
   },
   "part:legal/compliance/RecordDeadlines": {
@@ -1441,15 +1441,15 @@
   },
   "web:legal.change": {
     "rethought": {
-      "by": "dl2",
-      "on": "2026-12-29",
+      "by": "rl0",
+      "on": "2026-12-31",
       "question": "What does the text say now that it did not, what does that mean, and what do I decide?",
       "leads": "The two texts as one paper on the leading piece: how much differs as its first line, each passage with what went out struck and what came in marked. Beside it on lime how the change is read and the act of this reader: say what changed, accept or refuse.",
-      "why": "The head of four facts over a table of passages became the paper itself. What it means was the third box down with its button at the far edge and is the signal now, with the standing as its largest word. Where it was found and with whom it lies is a block of sky. What to do about it comes first in the sheet, before whom it concerns and the work about it."
+      "why": "What the law says differently now is the largest thing on the page: a short change is set as large as an answer, a longer one a step smaller, struck and marked where it differs. What all places share is said once over them."
     },
     "seen": {
-      "by": "dl2",
-      "on": "2026-12-29"
+      "by": "rl0",
+      "on": "2026-12-31"
     },
     "with": {
       "dialog:legal.change.correct": {
@@ -1501,10 +1501,16 @@
         "looked": "dl2, in the pictures"
       }
     },
+    "exceptions": [
+      {
+        "what": "old clothes",
+        "why": "Two texts lead this page, the one before and the one now, and neither is a figure."
+      }
+    ],
     "judged": {
-      "by": "judge-dl2",
-      "on": "2026-12-30",
-      "words": "The old and the new text lie passage by passage with what was struck and what was added in the line itself, and the decision with its cost for a company stands beside it. The way from found to decided is solid only as far as somebody went."
+      "by": "judge-rl0",
+      "on": "2026-12-31",
+      "words": "Two passages of a licensing decision fill the black piece at reading size, year struck and two years marked, 50 against 90; accepted, by whom and from which day stands gripped beside it. Proposing something else opens a sheet of two boxes in a hand, recording the new text comes with its first day filled in, and a reader sees the same page without an act."
     }
   },
   "web:legal.controls": {
@@ -1708,26 +1714,32 @@
   },
   "web:legal.controls.record": {
     "rethought": {
-      "by": "dl2",
-      "on": "2026-12-30",
+      "by": "rl0",
+      "on": "2026-12-31",
       "question": "How does this entry stand, what is wrong with it, and what does it wait for?",
       "leads": "Its standing as one word with what is wrong under it, over a bar of the time between its first and its last day. Its days stand beside it, on coral once one is gone, and the one step it waits for from a person on lime.",
-      "why": "A chip in a box and nine small acts in a row became one word, one length of time and one step. The day a rule counts for a country now stands with the other days. What nobody recorded is one line of names, and what it says, its decision, clauses and papers are parts of one sheet."
+      "why": "The state of the entry leads as a word over the time between its first and its last day, with a dot for each day that is left or past; acts, papers and drafts of notices stand beside what they change."
     },
     "seen": {
-      "by": "dl2",
-      "on": "2026-12-30"
-    },
-    "judged": {
-      "by": "judge-dl2",
-      "on": "2026-12-30",
-      "words": "A lease that nobody approved says so in one word over the length of its term; five days past the notice stands on coral, and the one step that would change it on lime. What it states is one sheet of names and values, with the fields left empty named in a single line at the foot."
+      "by": "rl0",
+      "on": "2026-12-31"
     },
     "with": {
       "part:legal/compliance/ListedMark": {
         "words": "A name confirmed on a list is said under the name",
         "looked": "dl2 looked at it on a contract, in both languages, with answers written into the browser by hand, for the invented world holds none"
       }
+    },
+    "exceptions": [
+      {
+        "what": "old clothes",
+        "why": "The entry is led by the word for how it stands and the drawing of its days; the figures of it are the days in its facts further down."
+      }
+    ],
+    "judged": {
+      "by": "judge-rl0",
+      "on": "2026-12-31",
+      "words": "The processing agreement that ran out leads with Expired over a spent coral bar and 35 dots for the days since; the checkout flow that is in order stands in plain white with its 200 days. Everything it says lies in one sheet, starting steps asks only for the way of working and the day, and a reader keeps the page without its buttons."
     }
   },
   "web:legal.controls.requirement": {
@@ -1819,9 +1831,9 @@
       }
     },
     "judged": {
-      "by": "judge-dl2",
-      "on": "2026-12-30",
-      "words": "Two lines through time make plain what the law makes hard: decided here and registered there are two things, joined by a thread only where the authority answered. Three that wait stand on lime, the missing proof of formation on amber, who may sign as bars of their limit. A reader without rights to names sees title withheld on the same drawing, and a company without decisions gets a low page."
+      "by": "judge-rl0",
+      "on": "2026-12-31",
+      "words": "The decision last registered leads over its line of time, with what is on record above and what the authority has below; what waits is lime for whoever writes decisions and graphite for a reader; the draft window opens at 390."
     }
   },
   "web:legal.guardrail-decision": {
@@ -1982,15 +1994,15 @@
   },
   "web:legal.jurisdiction": {
     "rethought": {
-      "by": "dl2",
-      "on": "2026-12-30",
+      "by": "rl0",
+      "on": "2026-12-31",
       "question": "What does the law of this place consist of, and what is missing?",
       "leads": "The seal of the place, a field for each subject, with what it is worth in words; beside it what nobody recorded.",
-      "why": "The table of subjects and the table of all rules are one list whose rules open beside it, each rule a clause with what it says, a subject one line. Who writes the law of the place, where it is read, what is drafted from it and the rates it publishes are parts of one sheet, so that what nobody recorded is a line there and not a box; pages that were not kept are folded with their number."
+      "why": "Two tables of the same became the seal with a field for each subject and one list beside the law that is chosen in it; what nobody recorded stands apart from the sentence that explains it"
     },
     "seen": {
-      "by": "dl2",
-      "on": "2026-12-30"
+      "by": "rl0",
+      "on": "2026-12-31"
     },
     "with": {
       "dialog:legal.place.addAuthority": {
@@ -2114,10 +2126,16 @@
         "looked": "dl2, on Kuwait with fourteen subjects and on a free zone with none, in Arabic at 1440 and English at 390"
       }
     },
+    "exceptions": [
+      {
+        "what": "old clothes",
+        "why": "The seal of the subjects leads and begins in the upper third of a hand; its figure stands in the middle of the drawing and so comes lower than the drawing does."
+      }
+    ],
     "judged": {
-      "by": "judge-dl2",
-      "on": "2026-12-30",
-      "words": "The seal has fourteen fields and fills only those with a rule in force, so Dubai with two and Kuwait with all are unlike at a glance. Its subjects open beside the list. Who writes the law, where it is read and what is drafted from it are parts of one sheet now, and an empty one is a line."
+      "by": "judge-rl0",
+      "on": "2026-12-31",
+      "words": "Kuwait beside the release before, four corners and as reader: the ring of fourteen subjects leads on sky, the subjects are read beside their rules, and the window that switches a place off names it and says what stays."
     }
   },
   "web:legal.jurisdictions": {
@@ -2175,9 +2193,9 @@
       }
     },
     "judged": {
-      "by": "judge-dl2",
-      "on": "2026-12-30",
-      "words": "Thirteen of sixteen subjects where something was found, each under its name with what was found, and in amber only what could not be looked at. The next looks lie along their days. One subject opens on its last find with the earlier looks under it, and a company that was never looked at is told so."
+      "by": "judge-rl0",
+      "on": "2026-12-31",
+      "words": "Thirteen of sixteen subjects lead with what each look found; the rings show how often each is looked at, the two next days stand under them, and a reader sees two findings withheld and no act."
     }
   },
   "web:legal.presence": {
@@ -2215,15 +2233,15 @@
   },
   "web:legal.rule": {
     "rethought": {
-      "by": "dl2",
-      "on": "2026-12-29",
+      "by": "rl0",
+      "on": "2026-12-31",
       "question": "What does this rule lay down and on whom, does it bind yet, and what keeps it from binding?",
-      "leads": "The rule as a clause: on whom it falls, a stem, and what it lays down as the large figure, with its standing, its days and the way to force as a bar of steps under it. Beside it on lime the next step with its act; in force, the day it has held since and who put it there; replaced, the version that holds now.",
-      "why": "The head of facts, the list of eleven steps and five boxes of one sentence each became one clause and one sheet. The step that is next left the list for the signal, where its button is. That a model wrote it is a block of its own with how sure it was. What the rule reads and its other versions went into the margin; the cases, the texts and the bench to try it on are parts of the sheet, and the whole way stands in it as stations."
+      "leads": "The rule as a clause: on whom it falls, a stem, and what it lays down as the large figure, with its standing and days under it. Beside it the next step with its act on lime; in force, the day it has held since; replaced, the version that holds now, and all versions under it.",
+      "why": "The way to force is drawn only while a step of it is left. Once all are taken it is what was: folded at the foot with who took each step and when, so a version that is over opens with its clause, its text, its cases and what differs from the one in force. A version says its name once and its days beside it."
     },
     "seen": {
-      "by": "dl2",
-      "on": "2026-12-29"
+      "by": "rl0",
+      "on": "2026-12-31"
     },
     "with": {
       "dialog:legal.law.cite": {
@@ -2252,9 +2270,9 @@
       }
     },
     "judged": {
-      "by": "judge-dl2",
-      "on": "2026-12-30",
-      "words": "The rate itself is the largest thing on the page and its sentence reads like a clause; the condition stands as a tree in words, the cases as rows that say expected and given. A draft names in the margin what it still wants. The forbidden and the missing rule each say so without an empty frame."
+      "by": "judge-rl0",
+      "on": "2026-12-31",
+      "words": "A replaced version of a duty: whom it reaches and what it gives on the lead, the version in force and both versions beside it, what differs struck through line by line, the ten steps folded at the foot."
     }
   },
   "web:legal.rule.write": {

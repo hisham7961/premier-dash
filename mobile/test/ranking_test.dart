@@ -27,6 +27,7 @@ import 'package:premier_dashboard/l10n/strings.dart';
 import 'package:premier_dashboard/models/metric.dart';
 import 'package:premier_dashboard/state/app_state.dart';
 import 'package:premier_dashboard/theme/app_theme.dart';
+import 'package:premier_dashboard/ui/kit/kit.dart' show EntryRow;
 import 'package:premier_dashboard/ui/widgets/calendar.dart';
 import 'package:premier_dashboard/ui/widgets/primitives.dart';
 import 'package:premier_dashboard/ui/widgets/ranking.dart';
@@ -444,7 +445,7 @@ void main() {
       // 'Revenue (orders)', not 'Revenue': the figure names the basis it is measured on,
       // and this sentence is the only place on the panel that repeats which figure was ranked.
       expect(
-        find.textContaining('Showing 10 of 63 by Revenue (orders), Highest first'),
+        find.textContaining('Showing 10 of 63 by revenue (orders), highest first'),
         findsOneWidget,
       );
       expect(find.textContaining('The whole period is ranked'), findsOneWidget);
@@ -644,8 +645,14 @@ void main() {
       await start();
       await open(tester);
 
-      expect(find.text('Days with no trade'), findsOneWidget);
-      expect(find.text('6'), findsOneWidget);
+      // Beside its name: a day of the calendar bears a number as well.
+      expect(
+        find.descendant(
+          of: find.widgetWithText(EntryRow, 'Days with no trade'),
+          matching: find.text('6'),
+        ),
+        findsOneWidget,
+      );
     });
 
     testWidgets('says what one square is and what it is denominated in', (tester) async {

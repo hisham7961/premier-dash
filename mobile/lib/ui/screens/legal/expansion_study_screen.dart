@@ -14,20 +14,23 @@ import '../../../models/json.dart';
 import '../../../models/metric.dart';
 import '../../../models/papers.dart';
 import '../../../state/app_state.dart';
-import '../../../theme/app_theme.dart';
+import '../../kit/kit.dart';
 import '../../widgets/choice_menu.dart';
 import '../../widgets/figure_text.dart';
-import '../../widgets/figures.dart';
 import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
 import 'act_sheet.dart';
+import 'area_pieces.dart' show SmallWords, gripped;
 import 'common_asks.dart' show Asking;
+import 'expansion_board.dart';
 import 'expansion_forms.dart';
 import 'expansion_next.dart';
+import 'expansion_places.dart' show isReviewed;
 import 'expansion_subject_screen.dart';
 import 'expansion_words.dart';
 import 'form_asks.dart';
 import 'legal_rates.dart';
+import 'market_pieces.dart' show Rights;
 import 'paper_pieces.dart';
 import 'risk_words.dart';
 
@@ -73,6 +76,7 @@ class ExpansionStudyScreen extends StatelessWidget {
 
     return RecordPage<Json>(
       title: strings('legal.expansion.title'),
+      hasSides: true,
       load: () => ExpansionRepository(auth.api).study(id),
       words: () async => const {},
       notFound: (
@@ -85,29 +89,21 @@ class ExpansionStudyScreen extends StatelessWidget {
         final latest = versions.lastOrNull;
 
         return [
-          RecordHead(
-            title: wordsOf(strings, study, 'title') ?? strings('legal.expansion.study'),
-            lines: [aboutOf(strings, study)],
-          ),
           if (latest != null && latest['is_this'] != true)
             _Older(versions, onOpen: () => openPage<void>(context, _other(idOf(latest['id'])))),
-          _Asked(
-            study,
-            change: latest?['is_this'] == true && (auth.user?.can('legal.manage_entities') ?? false)
-                ? RecordAct(strings('legal.expansion.form.change'), () => _change(context, study))
+          _Comparison(
+            auth: auth,
+            filters: filters,
+            study: study,
+            change: latest?['is_this'] == true && auth.may('legal.manage_entities')
+                ? RecordAct(
+                    strings('legal.expansion.form.change'),
+                    () => _change(context, study),
+                    quiet: true,
+                  )
                 : null,
           ),
-          if (study['runnable'] == true)
-            _Comparison(auth: auth, filters: filters, study: study)
-          else
-            NoteBox(
-              tone: Urgency.warning,
-              lines: [
-                for (final problem in rowsOf(study['details']))
-                  ?inLanguage(strings, problem['en'], problem['ar']),
-              ],
-            ),
-          _Versions(versions, onOpen: (id) => openPage<void>(context, _other(id))),
+          _Versions(study, versions, onOpen: (id) => openPage<void>(context, _other(id))),
         ];
       },
     );
@@ -126,106 +122,58 @@ class _Older extends StatelessWidget {
     final strings = Strings.of(context);
     final here = versions.where((version) => version['is_this'] == true).firstOrNull;
 
-    return NoteBox(
-      tone: Urgency.info,
-      title: strings('legal.expansion.olderVersion', {'n': isolated('${here?['version'] ?? ''}')}),
-      action: LinkText(strings('legal.expansion.openLatest'), onTap: onOpen),
-    );
+    return StateLine([
+      Caution(
+        title: strings('legal.expansion.olderVersion', {
+          'n': isolated('${here?['version'] ?? ''}'),
+        }),
+        news: News.watch,
+      ),
+    ], act: WordLink.on(strings('legal.expansion.openLatest'), onPressed: onOpen));
   }
 }
 
-/// How much of the question can be answered at all, and what the question was.
-class _Asked extends StatelessWidget {
-  const _Asked(this.study, {required this.change});
+/// What the study asks, each part of it by its name.
+List<(String, String)> _asks(Strings strings, Json study) {
+  final profile = mapOf(study['profile']);
+  final named = mapOf(study['named']);
+  final band = mapOrNull(profile['turnover_band']);
+  final currency = '${study['reporting_currency'] ?? ''}';
+  String namesIn(String key) =>
+      namesOf(strings, [for (final one in rowsOf(named[key])) wordsOf(strings, one, 'name')]);
+  String money(Object? amount) => figureRun(unpadded(amount), currency: currency);
 
-  final Json study;
-  final RecordAct? change;
-
-  @override
-  Widget build(BuildContext context) {
-    final strings = Strings.of(context);
-    final theme = Theme.of(context);
-    final places = rowsOf(study['places']);
-    final covered = places.where((place) => place['is_covered'] == true).length;
-    final without = [
-      for (final place in places)
-        if (place['is_covered'] != true) wordsOf(strings, place, 'name'),
-    ];
-    final facts = _facts(strings);
-
-    return LeadFigure(
-      label: strings('legal.expansion.coverage'),
-      verdict: switch (covered) {
-        0 => strings('legal.expansion.noneCovered'),
-        _ when covered == places.length => strings('legal.expansion.allCovered'),
-        _ => strings('legal.expansion.someCovered', {
-          'some': strings.plural('legal.expansion.placeCount', covered),
-          'all': isolated('${places.length}'),
+  return [
+    for (final (label, says) in [
+      ('legal.expansion.form.activities', namesIn('activities')),
+      (
+        'legal.expansion.ownership',
+        strings('legal.expansion.ownershipOf', {
+          'share': percentOf(profile['intended_ownership_percent']),
+          'nationalities': namesIn('owner_nationalities'),
         }),
-      },
-      answer: [
-        if (without.isNotEmpty)
-          ProseText(
-            strings('legal.expansion.nothingAbout', {'places': namesOf(strings, without)}),
-            style: theme.textTheme.bodySmall,
-          ),
-      ],
-      scope: [
-        FoldedPart(
-          title: strings('legal.expansion.question'),
-          said: facts.first.$2,
-          inset: 0,
-          children: [for (final (label, says) in facts) Fact(label, says)],
-        ),
-        if (change != null) ActRow([change]),
-      ],
-    );
-  }
-
-  List<(String, String)> _facts(Strings strings) {
-    final profile = mapOf(study['profile']);
-    final named = mapOf(study['named']);
-    final band = mapOrNull(profile['turnover_band']);
-    final currency = '${study['reporting_currency'] ?? ''}';
-    String namesIn(String key) =>
-        namesOf(strings, [for (final one in rowsOf(named[key])) wordsOf(strings, one, 'name')]);
-    String money(Object? amount) => figureRun(unpadded(amount), currency: currency);
-
-    return [
-      for (final (label, says) in [
-        ('legal.expansion.form.activities', namesIn('activities')),
-        (
-          'legal.expansion.ownership',
-          strings('legal.expansion.ownershipOf', {
-            'share': percentOf(profile['intended_ownership_percent']),
-            'nationalities': namesIn('owner_nationalities'),
-          }),
-        ),
-        ('legal.expansion.form.markets', namesIn('target_markets')),
-        (
-          'legal.expansion.form.headcount',
-          profile['headcount'] == null ? '' : isolated('${profile['headcount']}'),
-        ),
-        (
-          'legal.expansion.turnover',
-          band == null
-              ? ''
-              : strings('metric.rangeSpan', {
-                  'low': money(band['low']),
-                  'high': money(band['high']),
-                }),
-        ),
-        (
-          'legal.expansion.form.needs',
-          Formats(strings.locale.languageCode).list([
-            for (final need in studyNeeds)
-              if (profile[need] == true) strings('legal.expansion.need.$need'),
-          ]),
-        ),
-      ])
-        if (says.isNotEmpty) (strings(label), says),
-    ];
-  }
+      ),
+      ('legal.expansion.form.markets', namesIn('target_markets')),
+      (
+        'legal.expansion.form.headcount',
+        profile['headcount'] == null ? '' : isolated('${profile['headcount']}'),
+      ),
+      (
+        'legal.expansion.turnover',
+        band == null
+            ? ''
+            : strings('metric.rangeSpan', {'low': money(band['low']), 'high': money(band['high'])}),
+      ),
+      (
+        'legal.expansion.form.needs',
+        Formats(strings.locale.languageCode).list([
+          for (final need in studyNeeds)
+            if (profile[need] == true) strings('legal.expansion.need.$need'),
+        ]),
+      ),
+    ])
+      if (says.isNotEmpty) (strings(label), says),
+  ];
 }
 
 /// The places side by side, subject by subject, from what is on file today.
@@ -233,13 +181,29 @@ class _Asked extends StatelessWidget {
 /// Nothing here is put in order or added up: the subjects share no unit, and a lower figure under
 /// other conditions answers another question. Where that is so the row says it.
 class _Comparison extends StatelessWidget {
-  const _Comparison({required this.auth, required this.filters, required this.study});
+  const _Comparison({
+    required this.auth,
+    required this.filters,
+    required this.study,
+    required this.change,
+  });
 
   final AuthController auth;
   final FiltersController filters;
   final Json study;
 
-  bool _can(String permission) => auth.user?.can(permission) ?? false;
+  /// Asks the question anew. Null on an older version, and for whoever may not.
+  final RecordAct? change;
+
+  /// The places beside each other and what to find out about them, asked for together: the first thing to find out grips
+  /// into what is known. Where only the second does not come, the first stands and the rest says so at its own place.
+  Future<({Json comparison, Json? advice})> _ask(String? day) async {
+    final desk = ExpansionRepository(auth.api);
+    final id = idOf(study['id']);
+    final advice = desk.advice(id, on: day).then<Json?>((it) => it, onError: (_) => null);
+
+    return (comparison: await desk.comparison(id, on: day), advice: await advice);
+  }
 
   // The place and the day somebody chose are kept with the other choices of the center.
   @override
@@ -247,17 +211,44 @@ class _Comparison extends StatelessWidget {
     listenable: filters.legal,
     builder: (context, _) {
       final day = filters.legal.rulesOn;
+      if (study['runnable'] != true) {
+        return _lead(
+          context,
+          null,
+          const {},
+          const [],
+          why: [
+            for (final problem in rowsOf(study['details']))
+              ?inLanguage(Strings.of(context), problem['en'], problem['ar']),
+          ],
+        );
+      }
 
-      return AsyncSection<Json>(
+      return AsyncSection<({Json comparison, Json? advice})>(
         key: ValueKey('comparison/${study['id']}/$day'),
-        load: () => ExpansionRepository(auth.api).comparison(idOf(study['id']), on: day),
+        called: wordsOf(Strings.of(context), study, 'title'),
+        load: () => _ask(day),
         rows: 8,
-        builder: _sideBySide,
+        panel: true,
+        builder: (context, answer) => _sideBySide(context, answer.comparison, answer.advice),
       );
     },
   );
 
-  Widget _sideBySide(BuildContext context, Json comparison) {
+  void _open(BuildContext context, Json comparison, Json subject) => openPage<void>(
+    context,
+    ExpansionSubjectScreen(
+      auth: auth,
+      filters: filters,
+      study: study,
+      subject: '${subject['dimension']}',
+      first: comparison,
+      on: filters.legal.rulesOn,
+      onRecorded: () => SectionedPage.refresh(context),
+    ),
+  );
+
+  Widget _sideBySide(BuildContext context, Json comparison, Json? advice) {
     final strings = Strings.of(context);
     final compared = comparedIn(comparison);
     final chosen = filters.legal.placeIn([for (final place in compared) idOf(place['id'])]);
@@ -265,92 +256,245 @@ class _Comparison extends StatelessWidget {
       for (final place in compared)
         if (chosen == null || idOf(place['id']) == chosen) place,
     ];
-    final groups = answeredIn(comparison, places);
-    final record = _can('legal.manage_jurisdictions') && compared.isNotEmpty
-        ? RecordAct(strings('legal.expansion.record'), () => _record(context, compared))
-        : null;
+    final decided = [for (final one in decidedIn(comparison, places)) one['dimension']];
+    final groups = [
+      for (final (group, subjects) in answeredIn(comparison, places))
+        if ([
+              for (final one in subjects)
+                if (!decided.contains(one['dimension'])) one,
+            ]
+            case final rest when rest.isNotEmpty)
+          (group, rest),
+    ];
+    final mayRecord = auth.may('legal.manage_jurisdictions') && compared.isNotEmpty;
+    final desk = Desk.ofEvery(auth: auth, filters: filters);
+    final first = [
+      for (final place in rowsOf(mapOf(mapOf(advice?['data'])['about_the_places'])['places']))
+        if ((chosen == null || idOf(place['id']) == chosen) && rowsOf(place['remarks']).isNotEmpty)
+          place,
+    ].firstOrNull;
+    RecordAct? about(Json place, {String? called}) =>
+        !mayRecord || !compared.any((one) => one['id'] == place['id'])
+        ? null
+        : RecordAct(
+            called ??
+                strings('legal.expansion.next.recordFor', {
+                  'place': isolated(wordsOf(strings, place, 'name') ?? ''),
+                }),
+            () => _record(context, compared, about: place['id']),
+            // The one on the signal is the act of the page.
+            primary: called != null,
+            quiet: called == null,
+          );
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: Space.two,
       children: [
-        if (compared.length > 1)
-          Padding(
-            padding: const EdgeInsets.only(top: 4),
-            child: ChoiceMenu<int?>(
-              key: ValueKey(chosen),
-              label: strings('legal.expansion.places'),
-              value: chosen,
-              choices: [
-                (null, strings('legal.expansion.everyPlace')),
-                for (final place in compared)
-                  (idOf(place['id']), isolated(wordsOf(strings, place, 'name') ?? '')),
-              ],
-              onChanged: filters.legal.choosePlace,
-            ),
-          ),
-        if (compared.isNotEmpty)
-          DayField(
-            label: strings('legal.expansion.rulesOn'),
-            value: '${comparison['rules_as_of']}',
-            required: filters.legal.rulesOn == null,
-            onChanged: filters.legal.readRulesOn,
-          ),
-        if (groups.isEmpty)
-          NoteBox(
-            lines: [
-              strings(
-                compared.isEmpty
-                    ? 'legal.expansion.nothingToCompare'
-                    : 'legal.expansion.nothingLookedUp',
-              ),
-            ],
-          )
-        else ...[
-          for (final (group, subjects) in groups)
-            Panel(
-              title: strings('legal.expansion.group.$group'),
-              rows: [
-                for (final subject in subjects)
-                  _Subject(
-                    subject,
-                    places: places,
-                    onTap: () => openPage<void>(
-                      context,
-                      ExpansionSubjectScreen(
-                        auth: auth,
-                        filters: filters,
-                        study: study,
-                        subject: '${subject['dimension']}',
-                        first: comparison,
-                        on: filters.legal.rulesOn,
-                        onRecorded: () => SectionedPage.refresh(context),
-                      ),
-                    ),
-                  ),
-              ],
-            ),
-          _notes(context, strings, comparison, places),
-          NoteBox(lines: [?wordsOf(strings, comparison, 'notice')]),
-        ],
-        if (record != null) ActRow([record], done: (_) => _recorded(context)),
-        WhatFollows(
-          desk: Desk.ofEvery(auth: auth, filters: filters),
-          study: study,
-          on: filters.legal.rulesOn,
-          only: chosen,
-          record: (place) => record == null || !compared.any((one) => one['id'] == place['id'])
+        if (compared.isNotEmpty) _scope(context, comparison, compared, chosen),
+        ...gripped(
+          context,
+          above: (grip) => _lead(context, grip, comparison, places),
+          below: first == null
               ? null
-              : RecordAct(
-                  strings('legal.expansion.next.recordFor', {
-                    'place': isolated(wordsOf(strings, place, 'name') ?? ''),
-                  }),
-                  () => _record(context, compared, about: place['id']),
+              : (grip) => _first(
+                  context,
+                  grip,
+                  first,
+                  desk,
+                  about(first, called: strings('legal.expansion.record')),
                 ),
-          recorded: () => _recorded(context),
+          beneath: [
+            for (final (group, subjects) in groups)
+              RowPanel(
+                title: strings('legal.expansion.group.$group'),
+                children: [
+                  for (final subject in subjects)
+                    _Subject(
+                      subject,
+                      places: places,
+                      onTap: () => _open(context, comparison, subject),
+                    ),
+                ],
+              ),
+            // Beside the one on the signal the same words would stand twice: that one asks about every place as well.
+            if (mayRecord && (first == null || !compared.any((one) => one['id'] == first['id'])))
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: Space.one),
+                child: ActRow([
+                  RecordAct(strings('legal.expansion.record'), () => _record(context, compared)),
+                ], done: (_) => _recorded(context)),
+              ),
+            WhatFollows(
+              desk: desk,
+              study: study,
+              on: filters.legal.rulesOn,
+              only: chosen,
+              known: advice,
+              led: first?['id'],
+              record: about,
+              recorded: () => _recorded(context),
+            ),
+            if (compared.isNotEmpty)
+              _RulesOnFile(
+                comparison,
+                places: places,
+                notes: _notes(context, strings, comparison, places),
+              )
+            else if (_notes(context, strings, comparison, places) case final notes?)
+              Tile(child: notes),
+          ],
         ),
-        if (compared.isNotEmpty) _RulesOnFile(comparison, places: places),
       ],
+    );
+  }
+
+  /// Which places are read, and by the rules of which day.
+  Widget _scope(BuildContext context, Json comparison, List<Json> compared, int? chosen) {
+    final strings = Strings.of(context);
+    final every = strings('legal.expansion.everyPlace');
+    final names = {
+      for (final place in compared)
+        idOf(place['id']): isolated(wordsOf(strings, place, 'name') ?? ''),
+    };
+    final day = '${comparison['rules_as_of']}';
+
+    return ScopeLine([
+      if (compared.length > 1)
+        ScopePick(
+          label: strings('legal.expansion.places'),
+          value: names[chosen] ?? every,
+          onClear: chosen == null ? null : () => filters.legal.choosePlace(null),
+          onTap: () async {
+            final picked = await showChoiceSheet<int>(
+              context,
+              title: strings('legal.expansion.places'),
+              value: chosen ?? 0,
+              choices: [
+                (0, every, null),
+                for (final MapEntry(key: id, value: name) in names.entries) (id, name, null),
+              ],
+            );
+            if (picked != null) filters.legal.choosePlace(picked == 0 ? null : picked);
+          },
+        ),
+      ScopePick(
+        label: strings('legal.expansion.rulesOn'),
+        value: '${strings('legal.expansion.rulesOn')} ${dayOf(strings, day)}',
+        onClear: filters.legal.rulesOn == null ? null : () => filters.legal.readRulesOn(null),
+        onTap: () async {
+          final picked = await pickDay(
+            context,
+            title: strings('legal.expansion.rulesOn'),
+            opensOn: DateTime.tryParse(day) ?? DateTime.now(),
+            first: DateTime(2000),
+            last: DateTime(DateTime.now().year + 10, 12, 31),
+          );
+          if (picked != null) filters.legal.readRulesOn(isoDay(picked));
+        },
+      ),
+    ]);
+  }
+
+  /// What can be done where, and how much is known of each place. The study is called here by its name.
+  Widget _lead(
+    BuildContext context,
+    Cuts? grip,
+    Json comparison,
+    List<Json> places, {
+    List<String> why = const [],
+  }) {
+    final strings = Strings.of(context);
+    final all = rowsOf(study['places']);
+    final without = [
+      for (final place in all)
+        if (!isReviewed(place)) wordsOf(strings, place, 'name'),
+    ];
+    final covered = all.length - without.length;
+    final verdict = switch (covered) {
+      0 => strings('legal.expansion.noneCovered'),
+      _ when without.isEmpty => strings('legal.expansion.allCovered'),
+      _ => strings('legal.expansion.someCovered', {
+        'some': strings.plural('legal.expansion.placeCount', covered),
+        'all': isolated('${all.length}'),
+      }),
+    };
+
+    return Tile(
+      rank: Rank.lead,
+      grip: grip,
+      child: Builder(
+        builder: (context) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: Space.four,
+          children: [
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: Space.one,
+              children: [
+                Semantics(
+                  header: true,
+                  child: ProseText(
+                    written(wordsOf(strings, study, 'title') ?? strings('legal.expansion.study')),
+                    style: context.type.headlineSmall,
+                  ),
+                ),
+                SmallWords([aboutOf(strings, study)]),
+              ],
+            ),
+            if (places.isNotEmpty)
+              PlacesBoard(
+                comparison,
+                places: places,
+                onOpen: (subject) => _open(context, comparison, subject),
+              ),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: Space.one,
+              children: [
+                ProseText(verdict, style: context.type.titleSmall),
+                SmallWords([
+                  if (without.isNotEmpty)
+                    strings('legal.expansion.nothingAbout', {'places': namesOf(strings, without)}),
+                  if (comparison.isNotEmpty && places.isEmpty)
+                    strings('legal.expansion.nothingToCompare')
+                  else if (comparison.isNotEmpty && answeredIn(comparison, places).isEmpty)
+                    strings('legal.expansion.nothingLookedUp'),
+                  ...why,
+                ]),
+              ],
+            ),
+            if (grip != null || change != null)
+              AboveGrip(grip, child: change == null ? null : ActRow([change!])),
+          ],
+        ),
+      ),
+    );
+  }
+
+  /// The first thing the server puts under a place, with the form that writes down what was found.
+  Widget _first(BuildContext context, Cuts? grip, Json place, Desk desk, RecordAct? act) {
+    final strings = Strings.of(context);
+
+    return Tile(
+      rank: act == null ? Rank.usual : Rank.signal,
+      grip: grip,
+      child: Builder(
+        builder: (context) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: Space.two,
+          children: [
+            BesideGrip(grip, child: Headline(strings('legal.expansion.next.first'))),
+            NameText(wordsOf(strings, place, 'name') ?? '', style: context.type.headlineSmall),
+            AdviceRemark(
+              rowsOf(place['remarks']).first,
+              desk: desk,
+              company: study['legal_entity_id'],
+            ),
+            if (act != null) ActRow([act], done: (_) => _recorded(context)),
+          ],
+        ),
+      ),
     );
   }
 
@@ -365,7 +509,7 @@ class _Comparison extends StatelessWidget {
       places: places,
       about: about,
       currency: '${study['reporting_currency']}',
-      seesCosts: _can('legal.view_financial_exposure'),
+      seesCosts: auth.may('legal.view_financial_exposure'),
     ),
   );
 
@@ -376,7 +520,7 @@ class _Comparison extends StatelessWidget {
 
   /// What a reader could take for an answer and is not one: costs they may not see, money converted
   /// at somebody's rates, and the subjects nobody and no rule says anything on.
-  Widget _notes(BuildContext context, Strings strings, Json comparison, List<Json> places) {
+  Widget? _notes(BuildContext context, Strings strings, Json comparison, List<Json> places) {
     final missing = unansweredIn(strings, comparison, places);
     final cells = [
       for (final subject in rowsOf(comparison['dimensions']))
@@ -389,28 +533,28 @@ class _Comparison extends StatelessWidget {
     });
     final list = Formats(strings.locale.languageCode).list;
 
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 4),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: 8,
-        children: [
-          for (final note in [
-            if (cells.any((cell) => mapOf(cell['figure'])['reason'] == 'not_permitted'))
-              strings('legal.expansion.costsWithheld'),
-            if (converted && comparison['converted_with'] != null)
-              strings('legal.expansion.convertedWith', {
-                'company': named(comparison['converted_with']),
-              }),
-            if (missing.byPeople.isNotEmpty)
-              strings('legal.expansion.notLookedUp', {'subjects': list(missing.byPeople)}),
-            if (missing.byRules.isNotEmpty)
-              strings('legal.expansion.notInRules', {'subjects': list(missing.byRules)}),
-          ])
-            ProseText(note, style: Theme.of(context).textTheme.bodySmall),
-        ],
-      ),
-    );
+    final notes = [
+      if (cells.any((cell) => mapOf(cell['figure'])['reason'] == 'not_permitted'))
+        strings('legal.expansion.costsWithheld'),
+      if (converted && comparison['converted_with'] != null)
+        strings('legal.expansion.convertedWith', {'company': named(comparison['converted_with'])}),
+      if (missing.byPeople.isNotEmpty)
+        strings('legal.expansion.notLookedUp', {'subjects': list(missing.byPeople)}),
+      if (missing.byRules.isNotEmpty)
+        strings('legal.expansion.notInRules', {'subjects': list(missing.byRules)}),
+      ?wordsOf(strings, comparison, 'notice'),
+    ];
+
+    return notes.isEmpty
+        ? null
+        : Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: Space.two,
+            children: [
+              for (final note in notes)
+                ProseText(note, style: Theme.of(context).textTheme.bodySmall),
+            ],
+          );
   }
 }
 
@@ -426,35 +570,35 @@ class _Subject extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
-    final theme = Theme.of(context);
     final apart = places.length < 2 ? null : apartFrom(strings, subject);
 
-    return PanelRow(
+    return EntryRow(
+      name: subjectName(strings, subject),
+      about: apart ?? onlyPotential(strings, subject),
+      goesOn: true,
       onTap: onTap,
-      children: [
-        Text(
-          subjectName(strings, subject),
-          style: theme.textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w500),
-        ),
-        if (apart ?? onlyPotential(strings, subject) case final note?)
-          ProseText(note, style: theme.textTheme.bodySmall),
-        if (subject['group'] == 'tax')
-          ..._byTax(context, strings)
-        else
-          for (final place in places)
-            Padding(
-              padding: const EdgeInsets.only(top: 4),
-              child: _InBrief(
-                cellOf(subject, place),
-                place: places.length < 2 ? null : wordsOf(strings, place, 'name'),
+      beneath: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (subject['group'] == 'tax')
+            ..._byTax(context, strings)
+          else
+            for (final place in places)
+              Padding(
+                padding: const EdgeInsets.only(top: Space.one),
+                child: _InBrief(
+                  cellOf(subject, place),
+                  place: places.length < 2 ? null : wordsOf(strings, place, 'name'),
+                ),
               ),
-            ),
-      ],
+        ],
+      ),
     );
   }
 
   /// One tax at a time, with what the rules of each place say of it: a list for each place would
-  /// have its reader hold one in mind to read the other.
+  /// have its reader hold one in mind to read the other. Places that charge the same share a line, and one whose rules
+  /// state no tax at all is named once, under them.
   List<Widget> _byTax(BuildContext context, Strings strings) {
     final theme = Theme.of(context);
     final small = theme.textTheme.bodySmall;
@@ -463,6 +607,11 @@ class _Subject extends StatelessWidget {
       for (final (_, some) in said)
         for (final tax in some) '${tax['tax']}': wordsOf(strings, tax, 'label') ?? '',
     };
+    String nameOf(Json place) => isolated(wordsOf(strings, place, 'name') ?? '');
+    final silent = [
+      for (final (place, some) in said)
+        if (some.isEmpty) nameOf(place),
+    ];
 
     return [
       for (final MapEntry(key: name, value: label) in taxes.entries) ...[
@@ -480,30 +629,54 @@ class _Subject extends StatelessWidget {
             1: FlexColumnWidth(),
           },
           children: [
-            for (final (place, some) in said)
+            for (final (names, tax) in _alike(strings, [
+              for (final (place, some) in said)
+                if (some.isNotEmpty)
+                  (nameOf(place), some.where((tax) => tax['tax'] == name).firstOrNull),
+            ]))
               TableRow(
                 children: [
                   Padding(
                     padding: const EdgeInsetsDirectional.fromSTEB(0, 4, 14, 3),
-                    child: Text(isolated(wordsOf(strings, place, 'name') ?? ''), style: small),
+                    child: Text(together(strings, names), style: small),
                   ),
                   Padding(
                     padding: const EdgeInsets.symmetric(vertical: 1),
-                    child: _ratesOf(
-                      context,
-                      strings,
-                      some.where((tax) => tax['tax'] == name).firstOrNull,
-                    ),
+                    child: _ratesOf(context, strings, tax),
                   ),
                 ],
               ),
           ],
         ),
       ],
+      if (taxes.isNotEmpty && silent.isNotEmpty)
+        Padding(
+          padding: const EdgeInsets.only(top: 6),
+          child: Wrap(
+            spacing: 14,
+            children: [
+              Text(together(strings, silent), style: small),
+              Text(strings('legal.expansion.saysNothing'), style: small),
+            ],
+          ),
+        ),
       // A place whose rules state none of them at all.
       if (taxes.isEmpty)
         for (final place in places) Text(nothingIn(strings, cellOf(subject, place)), style: small),
     ];
+  }
+
+  /// The places of one tax, those with the very same words under one answer, in the order they first stand.
+  static List<(List<String>, Json?)> _alike(Strings strings, List<(String, Json?)> of) {
+    final heaps = <String, (List<String>, Json?)>{};
+    for (final (name, tax) in of) {
+      final words = tax == null
+          ? ''
+          : [...linesOf(strings, tax), contestedIn(strings, tax) ?? ''].join('\n');
+      heaps.putIfAbsent(words, () => (<String>[], tax)).$1.add(name);
+    }
+
+    return heaps.values.toList();
   }
 
   Widget _ratesOf(BuildContext context, Strings strings, Json? tax) {
@@ -511,7 +684,11 @@ class _Subject extends StatelessWidget {
     final small = theme.textTheme.bodySmall;
 
     return tax == null
-        ? Text(strings('legal.expansion.saysNothing'), style: small)
+        // On the line of the place it belongs to: its letters are as small as the name's.
+        ? Padding(
+            padding: const EdgeInsets.only(top: 3),
+            child: Text(strings('legal.expansion.saysNothing'), style: small),
+          )
         : Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -553,7 +730,6 @@ class _InBrief extends StatelessWidget {
     // has priced have no figure to stand there, so what was found is read instead.
     final cost = figureOf(cell);
     final beside = switch (cell) {
-      _ when answerFor(cell) != null => OutcomeChip(cell),
       _ when cost != null && cost.reason != 'not_yet_measured' => CostText(
         cell,
         style: words?.copyWith(fontWeight: FontWeight.w500),
@@ -600,10 +776,13 @@ class _InBrief extends StatelessWidget {
 
 /// What each place's approved rules speak on and what they leave unsaid, topic by topic.
 class _RulesOnFile extends StatelessWidget {
-  const _RulesOnFile(this.comparison, {required this.places});
+  const _RulesOnFile(this.comparison, {required this.places, this.notes});
 
   final Json comparison;
   final List<Json> places;
+
+  /// What a reader could take for an answer and is not one, in sight under the fold.
+  final Widget? notes;
 
   @override
   Widget build(BuildContext context) {
@@ -664,13 +843,14 @@ class _RulesOnFile extends StatelessWidget {
           ],
         ],
       ),
-    ]);
+    ], foot: notes);
   }
 }
 
 class _Versions extends StatelessWidget {
-  const _Versions(this.versions, {required this.onOpen});
+  const _Versions(this.study, this.versions, {required this.onOpen});
 
+  final Json study;
   final List<Json> versions;
   final ValueChanged<int> onOpen;
 
@@ -681,7 +861,15 @@ class _Versions extends StatelessWidget {
     String called(Json version) =>
         strings('legal.expansion.version', {'n': isolated('${version['version']}')});
 
+    final asks = _asks(strings, study);
+
     return FoldedParts([
+      if (asks.isNotEmpty)
+        (
+          title: strings('legal.expansion.question'),
+          said: asks.first.$2,
+          children: [for (final (label, says) in asks) Fact(label, says)],
+        ),
       (
         title: strings('legal.expansion.versions'),
         said: called(versions.lastWhere((version) => version['is_this'] == true)),

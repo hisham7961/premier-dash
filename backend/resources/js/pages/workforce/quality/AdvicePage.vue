@@ -80,7 +80,7 @@ const days = computed(() => isolateFigures([tn('workforce.quality.advice.how', a
     <ResourceState :resource="advice" :rows="6">
       <template #coming="{ state, closed, again }"><PageComing :state="state" :told="closed" form="step" @retry="again" /></template>
       <PageComing v-if="isComing" state="loading" form="step" />
-      <NothingYet v-else-if="isBare" shape="reading" :text="word('none')" :means="word('noneMeans')" />
+      <NothingYet v-else-if="isBare" shape="reading" :text="word('none')" :means="`${days} ${word('noneMeans')}`" />
       <div v-else class="parts">
         <Gripping form="step" :rows="first || asked ? undefined : [200, 60]">
           <template #lead="{ grips }">

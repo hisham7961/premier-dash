@@ -4,19 +4,18 @@ library;
 
 import 'package:material_ui/material_ui.dart';
 
-import '../../../kit/kit.dart' hide Choice, FormStep;
-import '../academy/academy_words.dart' show Quiet;
-import '../parts/few_rows.dart';
-import '../parts/questions.dart' show AskHead;
-
 import '../../../../data/workforce/studio_repository.dart';
 import '../../../../l10n/strings.dart';
 import '../../../../models/json.dart';
 import '../../../../models/papers.dart';
+import '../../../kit/kit.dart' hide Choice, FormStep;
 import '../../../widgets/choice_menu.dart';
 import '../../../widgets/primitives.dart';
 import '../../../widgets/states.dart';
 import '../../legal/act_sheet.dart';
+import '../academy/academy_words.dart' show Quiet;
+import '../parts/few_rows.dart';
+import '../parts/questions.dart' show AskHead;
 import '../parts/who.dart';
 import '../skills/skill_words.dart' show saysAll;
 import 'step_asks.dart';
@@ -45,6 +44,7 @@ class _BeginWithState extends State<BeginWith> {
       Future<List<Json>> Function() load,
       Widget Function(Json one) row, {
       required String none,
+      int? few = 8,
     }) => AsyncSection<List<Json>>(
       key: ValueKey(_way),
       load: load,
@@ -54,11 +54,16 @@ class _BeginWithState extends State<BeginWith> {
           ? Tile(
               child: Blank(title: word(none), sign: Signs.people),
             )
-          : PanelOfFew(rows: [for (final one in all) row(one)], few: 8),
+          // Whoever looks for somebody by name finds them among all of them, and not behind one press more.
+          : PanelOfFew(rows: [for (final one in all) row(one)], few: few ?? all.length),
     );
     Widget who(Json one, String key) => EntryRow(
       name: ownWords(strings, one) ?? '',
-      about: ownWords(strings, one, 'title'),
+      // Two of the same title are told apart by where they work.
+      about: [
+        ?ownWords(strings, one, 'title'),
+        ?ownWords(strings, one['department']),
+      ].join(strings.isArabic ? '، ' : ', '),
       lead: WhoFace(Somebody.from({...one, 'being': 'ai'})!, size: 44, isMarked: false),
       goesOn: true,
       onTap: () => widget.onChosen({key: idOf(one['id'])}),
@@ -110,11 +115,13 @@ class _BeginWithState extends State<BeginWith> {
           ],
           (one) => who(one, 'copy_of_deployment_id'),
           none: 'nobodyYet',
+          few: null,
         ),
         'shared' => listOf(
           widget.studio.pool,
           (one) => who(one, 'shared_employee_id'),
           none: 'nobodyShared',
+          few: null,
         ),
         _ => Act(
           word('beginBlank'),

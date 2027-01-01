@@ -4,27 +4,26 @@ library;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/formats.dart';
+import '../../../core/money.dart';
 import '../../../data/cross_border_repository.dart';
 import '../../../l10n/strings.dart';
-import '../../../models/compliance.dart' show Signal;
 import '../../../models/cross_border.dart';
+import '../../../models/filing_period.dart';
 import '../../../models/json.dart';
 import '../../../models/legal_view.dart';
 import '../../../models/papers.dart';
 import '../../../state/app_state.dart';
-import '../../../theme/app_theme.dart';
-import '../../widgets/figures.dart';
-import '../../widgets/metrics.dart';
+import '../../kit/kit.dart';
 import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
 import 'agreement_acts.dart';
 import 'agreement_screen.dart';
-import 'compliance_pieces.dart' show StateChip;
 import 'dated_records.dart';
 import 'each_company.dart';
 import 'legal_modules.dart';
 import 'legal_page.dart';
-import 'market_pieces.dart';
+import 'market_pieces.dart' show Rights;
 import 'paper_pieces.dart';
 import 'searched_list.dart' show PagedList;
 
@@ -91,65 +90,109 @@ class _Agreements extends StatelessWidget {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => desk.every ? _ofEvery(context) : _ofOne(context);
+
+  Widget _ofEvery(BuildContext context) {
     final strings = Strings.of(context);
-    final small = Theme.of(context).textTheme.bodySmall;
     final meta = mapOf(answer['meta']);
-    final agreements = rowsOf(answer['data']);
     String said(String key) => strings('legal.crossBorder.agreement.$key');
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: Space.two,
       children: [
-        if (desk.every) ...[
-          EachCompany(
-            meta,
-            desk: desk,
-            figures: [
-              (label: said('lead'), count: (counts) => counts['to_review'], tone: Urgency.warning),
-              (label: said('list'), count: (counts) => counts['count'], tone: null),
-            ],
-          ),
-          for (final line in _beside(strings, meta)) ProseText(line, style: small),
-        ] else
-          LeadFigure(
-            label: said('lead'),
-            metric: counted(meta['to_review']),
-            kind: MetricKind.count,
-            scope: [
-              for (final line in [
-                strings.plural('legal.crossBorder.agreement.outOf', agreements.length),
-                ..._beside(strings, meta),
-              ])
-                ProseText(line, style: small),
-            ],
-          ),
-        if (desk.every)
-          PagedList(
-            title: said('list'),
-            first: answer,
-            page: page,
-            row: (one) => _agreement(context, one),
-            none: said('none'),
-          )
-        else
-          Panel(
-            title: said('list'),
-            rows: [
-              if (agreements.isEmpty) NothingYet(said('none')),
-              for (final one in agreements) _agreement(context, one),
-            ],
-            foot: auth.may('legal.manage_obligations')
-                ? ActRow([
-                    AgreementActs(
-                      context,
-                      auth,
-                      desk.entityId,
-                    ).record(desk.entity['functional_currency']),
-                  ], done: (_) => SectionedPage.refresh(context))
+        EachCompany(
+          meta,
+          desk: desk,
+          figures: [
+            (label: said('lead'), count: (counts) => counts['to_review'], tone: Urgency.warning),
+            (label: said('list'), count: (counts) => counts['count'], tone: null),
+          ],
+        ),
+        PagedList(
+          title: said('list'),
+          first: answer,
+          page: page,
+          row: (one) => _row(context, one),
+          none: said('none'),
+          notes: _beside(strings, meta),
+        ),
+      ],
+    );
+  }
+
+  Widget _ofOne(BuildContext context) {
+    final strings = Strings.of(context);
+    final meta = mapOf(answer['meta']);
+    final agreements = rowsOf(answer['data']);
+    final mayWrite = auth.may('legal.manage_obligations');
+    // The one with most missing is what is put right first.
+    final first = agreements
+        .where((one) => listOf(one['missing']).isNotEmpty)
+        .fold<Json?>(
+          null,
+          (most, one) =>
+              most == null || listOf(one['missing']).length > listOf(most['missing']).length
+              ? one
+              : most,
+        );
+    final others = [
+      for (final one in agreements)
+        if (one != first) one,
+    ];
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: Space.two,
+      children: [
+        HeldTogether(
+          above: (grip) => _Lacking(
+            agreements,
+            count: meta['to_review'],
+            notes: _beside(strings, meta),
+            grip: grip,
+            act: mayWrite
+                ? AgreementActs(
+                    context,
+                    auth,
+                    desk.entityId,
+                  ).record(desk.entity['functional_currency'])
                 : null,
           ),
+          below: first == null ? null : (grip) => _first(context, first, mayWrite, grip),
+        ),
+        if (others.isNotEmpty)
+          RowPanel(
+            title: strings(
+              first == null
+                  ? 'legal.crossBorder.agreement.list'
+                  : 'legal.crossBorder.agreement.others',
+            ),
+            children: [for (final one in others) _row(context, one)],
+          ),
+      ],
+    );
+  }
+
+  /// The one that lacks most, with the way to give it what it lacks.
+  Widget _first(BuildContext context, Json one, bool mayWrite, Cuts? grip) {
+    final strings = Strings.of(context);
+    final periods = FilingPeriod.around(Formats.toBusiness(DateTime.now()));
+
+    return HeldPart(
+      grip: grip,
+      rank: mayWrite ? Rank.signal : Rank.usual,
+      title: strings('legal.crossBorder.agreement.lacksMost'),
+      children: [
+        _row(context, one),
+        if (mayWrite)
+          ActRow([
+            AgreementActs(
+              context,
+              auth,
+              desk.entityId,
+            ).attach(one, desk.filters.legal.periodIn(periods), primary: true),
+          ], done: (_) => SectionedPage.refresh(context)),
       ],
     );
   }
@@ -161,38 +204,123 @@ class _Agreements extends StatelessWidget {
     ?inLanguage(strings, meta['note'], meta['note_ar']),
   ];
 
-  Widget _agreement(BuildContext context, Json one) {
+  /// An agreement: with whom and on what terms, and what it lacks.
+  Widget _row(BuildContext context, Json one) {
     final strings = Strings.of(context);
+    final missing = listOf(one['missing']);
+    final terms = [for (final term in termsOf(strings, one['terms']).take(2)) term.value];
 
-    return RecordRow(
-      title: isolated(agreementName(strings, one)),
-      company: desk.whose(strings, one),
-      end: agreementChip(strings, one),
-      lines: [
+    return EntryRow(
+      name: agreementName(strings, one),
+      about: [
+        ?desk.whose(strings, one),
         together(strings, [
           if (one['title_withheld'] != true)
             strings('legal.crossBorder.agreement.kind.${one['kind']}'),
           agreementParty(strings, one),
         ]),
-        [
+        together(strings, [
           strings('legal.crossBorder.agreement.side.${one['our_side']}'),
-          together(strings, [
-            for (final term in termsOf(strings, one['terms']).take(2)) term.value,
-          ]),
-        ].where((words) => words.isNotEmpty).join(': '),
-        periodOf(context, one),
-        if (listOf(one['missing']).isNotEmpty)
-          '${strings('legal.crossBorder.agreement.notOnFile')}: ${together(strings, [for (final purpose in listOf(one['missing'])) strings('legal.crossBorder.agreement.purpose.$purpose')])}',
-      ],
+          for (final term in terms) amidLine(term),
+          amidLine(periodOf(context, one)),
+        ]),
+      ].join('\n'),
+      state: missing.isEmpty && one['status'] == 'documented'
+          ? null
+          : NewsMark(
+              missing.isEmpty
+                  ? strings('legal.crossBorder.agreement.status.${one['status']}')
+                  : '${strings('legal.crossBorder.agreement.notOnFile')}: ${together(strings, [for (final (index, purpose) in missing.indexed) index == 0 ? _purpose(strings, purpose) : amidLine(_purpose(strings, purpose))])}',
+              news: News.watch,
+            ),
+      goesOn: true,
       onTap: () => _open(context, one),
     );
   }
 }
 
-Widget agreementChip(Strings strings, Json one) => StateChip(
-  strings('legal.crossBorder.agreement.status.${one['status']}'),
-  one['status'] == 'documented' ? Signal.positive : Signal.warning,
-);
+String _purpose(Strings strings, Object? purpose) =>
+    strings('legal.crossBorder.agreement.purpose.$purpose');
+
+/// How many of the agreements lack something, and each thing that is lacking by how many lack it.
+class _Lacking extends StatelessWidget {
+  const _Lacking(
+    this.agreements, {
+    required this.count,
+    required this.notes,
+    required this.act,
+    this.grip,
+  });
+
+  final List<Json> agreements;
+  final Object? count;
+  final List<String> notes;
+  final RecordAct? act;
+  final Cuts? grip;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+    String said(String key) => strings('legal.crossBorder.agreement.$key');
+    final lacking = <String, int>{};
+    for (final one in agreements) {
+      for (final purpose in listOf(one['missing'])) {
+        lacking.update('$purpose', (many) => many + 1, ifAbsent: () => 1);
+      }
+    }
+    final most = lacking.entries.toList()..sort((a, b) => b.value.compareTo(a.value));
+
+    return Tile(
+      rank: Rank.lead,
+      grip: grip,
+      child: Builder(
+        builder: (context) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: Space.four,
+          children: [
+            Headline(said('lead')),
+            if (agreements.isEmpty)
+              Text(
+                said('none'),
+                style: context.type.headlineMedium?.copyWith(fontSize: TypeStep.four, height: 1.4),
+              )
+            else ...[
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Figure(counted(count), kind: MetricKind.count, size: FigureSize.lead),
+                  ProseText(
+                    strings.plural('legal.crossBorder.agreement.outOf', agreements.length),
+                    style: context.type.bodyMedium,
+                  ),
+                ],
+              ),
+              if (most.isNotEmpty)
+                InHue(
+                  (hues) => hues.amber,
+                  child: Bars([
+                    for (final one in most)
+                      Bar(_purpose(strings, one.key), Decimal.tryParse('${one.value}')),
+                  ], most: agreements.length.toDouble()),
+                ),
+            ],
+            for (final note
+                in act == null && notes.isNotEmpty ? notes.take(notes.length - 1) : notes)
+              ProseText(note, style: context.type.bodySmall),
+            AboveGrip(
+              grip,
+              child: act == null
+                  ? notes.isEmpty
+                        ? null
+                        : ProseText(notes.last, style: context.type.bodySmall)
+                  : ActRow([act], done: (_) => SectionedPage.refresh(context)),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
 
 /// Whom it was made with. A cost can be shared among several, and then it is with none of them.
 String agreementParty(Strings strings, Json one) => one['party'] == null

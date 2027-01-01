@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:premier_dashboard/l10n/strings.dart';
 import 'package:premier_dashboard/ui/kit/signs.dart';
 import 'package:premier_dashboard/ui/screens/strategy/strategy_modules.dart';
 
@@ -225,9 +226,10 @@ void main() {
         'about': ['brand:1'],
       });
       expect(screen.lines, contains('These words would be sent'));
-      expect(screen.says('“cosmetics”: Typed by a person.'), isTrue);
+      // The word, and where it is from under it.
+      expect(screen.lines, containsAllInOrder(['cosmetics', 'Typed by a person']));
       expect(screen.lines, contains('lipstick for 45,000 KWD'));
-      expect(screen.says('At most: Searches (8)'), isTrue);
+      expect(screen.says('At most: searches (8)'), isTrue);
     });
 
     testWidgets('sends what was planned, once, and opens what has begun', (tester) async {
@@ -267,6 +269,7 @@ void main() {
       await screen.tap('Look for something');
       await screen.tap('What to look for');
       await screen.tap('Competitor');
+      await screen.tap('What can be added later');
       await screen.tap('Set other limits');
       await screen.enter('Searches', '3');
       await screen.tap('Show the words');
@@ -476,6 +479,17 @@ void main() {
         },
       );
 
+      await screen.tap('Words that were sent');
+      final kept = (centerAnswer('research-searches')['data'] as List).cast<Map<String, dynamic>>();
+      expect(
+        screen.lines,
+        contains('Not answered'),
+        reason: 'it is said before anything is opened',
+      );
+      for (final at in const [0, 1]) {
+        await screen.tap('${kept[at]['words']}');
+      }
+
       expect(screen.lines, contains('Answered. 0 hits'));
       expect(screen.says('Paid: 0.005 USD'), isTrue);
       expect(screen.lines, contains('Not answered. It did not answer in time.'));
@@ -489,6 +503,63 @@ void main() {
       expect(screen.lines, contains('Not enough is known to say how well it fits.'));
       expect(screen.lines.where((line) => line.contains(': 0 of 100')), isEmpty);
       expect(screen.lines, contains('All (4)'));
+    });
+
+    testWidgets('the best that waits says that it is weak and only a trial before it is answered', (
+      tester,
+    ) async {
+      final kept = centerAnswer('finds');
+      final screen = await _open(
+        tester,
+        'finds',
+        answers: {
+          '$_at/finds': {
+            ...kept,
+            'data': [
+              for (final one in kept['data'] as List)
+                if ((one as Map)['id'] == 1)
+                  {...one, 'strength': _word('weak', 'Weak'), 'is_exploratory': true},
+            ],
+          },
+        },
+      );
+      final words = const Strings(Locale('en'));
+      final act = screen.lines.indexOf('Look at it and answer');
+      for (final key in const ['finds.weak', 'exploratory']) {
+        final said = screen.lines.indexOf(words('strategy.look.$key'));
+        expect(said, inInclusiveRange(0, act));
+      }
+    });
+
+    testWidgets('the finds are asked for once on a tablet, where the list stands beside the lead', (
+      tester,
+    ) async {
+      final screen = await _open(tester, 'finds', size: const Size(1024, 3000));
+      expect(screen.timesRead('$_at/finds'), 1);
+    });
+
+    testWidgets('the best that waits is answered on its own page, and never on the list', (
+      tester,
+    ) async {
+      final screen = await _open(tester, 'finds');
+      expect(screen.lines, contains('Waits for your answer'));
+      expect(screen.lines, isNot(contains('Confirm')));
+      expect(screen.lines, isNot(contains('Refuse')));
+
+      await screen.tap('Look at it and answer');
+      expect(screen.sent, isEmpty);
+      expect(screen.timesRead('$_at/finds/1'), 1);
+      expect(screen.lines, contains('Confirm'));
+    });
+
+    testWidgets('who may not answer the best that waits is led to what speaks for it', (
+      tester,
+    ) async {
+      final screen = await _open(tester, 'finds', permissions: const ['strategy.view']);
+      expect(screen.lines, contains('What speaks for it and against it'));
+      expect(screen.lines, isNot(contains('Look at it and answer')));
+      expect(screen.lines, isNot(contains('Confirm')));
+      expect(screen.lines, isNot(contains('Refuse')));
     });
 
     testWidgets('a strength is asked for with the rest as it was chosen', (tester) async {
@@ -931,10 +1002,13 @@ void main() {
 
     testWidgets('a change shows what it rests on', (tester) async {
       final screen = await _open(tester, 'watchlists');
+      await screen.tap(
+        screen.lines.firstWhere((line) => line.contains('went from') || line.contains('4.000')),
+      );
       await screen.tap('What it rests on');
 
       expect(screen.timesRead('$_at/watch-changes/1'), 1);
-      expect(screen.lines, contains('Velvet Lipstick: 4.000 KWD'));
+      expect(screen.lines, contains('“Velvet Lipstick: 4.000 KWD”'));
     });
   });
 
@@ -957,6 +1031,68 @@ void main() {
       expect(screen.lines, contains('Not on the page now'));
       expect(screen.lines, contains('5.000 KWD'));
       expect(screen.lines, contains('Left aside because the page was not clear about them: 2'));
+    });
+
+    testWidgets('leads with what it is now, and tells every step it took to there', (tester) async {
+      final handle = tester.ensureSemantics();
+      final change = (kept['history'] as List).single as Map<String, dynamic>;
+      final screen = await _open(
+        tester,
+        'watched',
+        at: const {'item': '4'},
+        answers: {
+          '$_at/watched/4': _but('watched-one', {
+            'changes_in_all': 2,
+            'history': [
+              change,
+              {
+                ...change,
+                'id': 900,
+                'before': '6',
+                'now': '5',
+                'percent': '-16.67',
+                'seen_before_at': '2026-11-01T09:00:00+00:00',
+                'observed_at': '2026-11-20T09:00:00+00:00',
+              },
+            ],
+          }),
+        },
+      );
+
+      expect(screen.lines, contains('Before: 5.000 KWD'));
+      expect(
+        find.bySemanticsLabel(
+          RegExp(
+            r'Every step it took.*1 Nov 2026.*6\.000.*20 Nov 2026.*5\.000.*25 Dec 2026.*4\.000',
+            dotAll: true,
+          ),
+        ),
+        findsOneWidget,
+      );
+      // Another product on the same page has one line of its own.
+      expect(screen.lines, contains('Matte Lipstick'));
+      expect(screen.times('Matte Lipstick'), 1);
+      handle.dispose();
+    });
+
+    testWidgets('on a list that rests leads to the list, for who may only read as well', (
+      tester,
+    ) async {
+      final screen = await _open(
+        tester,
+        'watched',
+        at: const {'item': '4'},
+        permissions: const ['strategy.view'],
+        answers: {
+          '$_at/watched/4': _but('watched-one', {
+            'list': {...kept['list'] as Map<String, dynamic>, 'state': _word('paused', 'Paused')},
+          }),
+        },
+      );
+
+      expect(screen.lines, contains('Its list is not followed now, so this is not looked at.'));
+      expect(screen.times('List: '), 1);
+      expect(screen.lines, isNot(contains('Actions')));
     });
 
     testWidgets('that nobody could look at says when it was tried and when it was seen', (
@@ -1012,6 +1148,8 @@ void main() {
         },
       );
 
+      expect(screen.times(why), 1, reason: 'in place of its searches');
+      await screen.tap('How it is followed');
       expect(screen.times(why), 2, reason: 'as its words, and in place of its searches');
       expect(screen.lines, contains('Named and not read yet'));
       expect(screen.lines.where((line) => line.endsWith('are shown here.')), isEmpty);
@@ -1128,6 +1266,7 @@ void main() {
 
       await screen.tap('Actions');
       await screen.tap('Change');
+      await screen.tap('What can be added later');
       await screen.enter('Hours between two visits', '24');
       await screen.tap('Save');
       expect(screen.lastBody, {
@@ -1142,8 +1281,79 @@ void main() {
     testWidgets('counts what is followed and not what is suggested', (tester) async {
       final screen = await _open(tester, 'coverage');
 
-      expect(screen.lines, contains('1 of 3 followed items were seen on time'));
-      expect(screen.lines, contains('Not tried yet'));
+      expect(screen.lines, containsAllInOrder(['1', 'seen on time of 3 followed']));
+      expect(screen.says('Not tried yet'), isTrue);
+    });
+
+    testWidgets('the first nobody can open is looked at again from here, as from its own page', (
+      tester,
+    ) async {
+      final screen = await _open(
+        tester,
+        'coverage',
+        answers: {'POST $_at/watched/6/look': (202, centerAnswer('watched-one'))},
+      );
+      await screen.tap('Look now');
+      expect(screen.sent, ['POST $_at/watched/6/look']);
+      expect(screen.lines, contains('It is looked at in a moment.'));
+
+      final reader = await _open(tester, 'coverage', permissions: const ['strategy.view']);
+      expect(reader.lines, contains('A shop that is gone'));
+      expect(reader.lines, isNot(contains('Look now')));
+
+      // Nor where its list rests: nothing on it is looked at, here as on its own page.
+      final items = (centerAnswer('coverage')['data'] as Map)['items'] as List;
+      final resting = await _open(
+        tester,
+        'coverage',
+        answers: {
+          '$_at/coverage': _but('coverage', {
+            'items': [
+              for (final item in items.cast<Map<String, dynamic>>())
+                {
+                  ...item,
+                  'list': {
+                    ...item['list'] as Map<String, dynamic>,
+                    'state': _word('paused', 'Paused'),
+                  },
+                },
+            ],
+          }),
+        },
+      );
+      expect(resting.lines, contains('A shop that is gone'));
+      expect(resting.lines, isNot(contains('Look now')));
+    });
+
+    testWidgets('what the last try came to is said, also where it was seen as it was', (
+      tester,
+    ) async {
+      final items = (centerAnswer('coverage')['data'] as Map)['items'] as List;
+      final seen = items.cast<Map<String, dynamic>>().firstWhere((one) => one['seen_at'] != null);
+      Future<LegalScreen> tried(Object? askedAt, String stands) => _open(
+        tester,
+        'coverage',
+        answers: {
+          '$_at/coverage': _but('coverage', {
+            'items': [
+              {
+                ...seen,
+                'stands': _word(stands, stands),
+                'last': {
+                  'asked_at': askedAt,
+                  'came_to': _word('unchanged', 'Read, and not changed'),
+                  'reason': null,
+                },
+              },
+            ],
+          }),
+        },
+      );
+
+      expect((await tried(seen['seen_at'], 'fresh')).says('Read, and not changed'), isTrue);
+      expect((await tried('2026-01-02T09:00:00Z', 'late')).says('Read, and not changed'), isTrue);
+      expect((await tried(seen['seen_at'], 'paused')).says('Read, and not changed'), isTrue);
+      expect((await tried(seen['seen_at'], 'suggested')).says('Read, and not changed'), isFalse);
     });
 
     testWidgets('of suggestions alone does not say that none was seen', (tester) async {

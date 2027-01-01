@@ -12,6 +12,7 @@ import 'package:flutter/widgets.dart';
 import '../../../l10n/strings.dart';
 import '../../../models/json.dart';
 import '../../../models/papers.dart';
+import '../../../models/sources.dart';
 import 'act_sheet.dart';
 import 'choosing.dart' show AskSheet;
 import 'law_pieces.dart';
@@ -42,6 +43,9 @@ List<FormAsk> _versionAsks(Strings strings) => [
   ),
 ];
 
+/// What a version stands without: the day it was published and what it is about.
+const _mayWait = {'published_on', 'summary', 'summary_ar'};
+
 /// A new version of [subject]: empty, or with the rules of version [from] and their cases. Answers with
 /// its number.
 RecordAct newVersion(Strings strings, Desk desk, Json subject, {Json? from}) => RecordAct.asking(
@@ -53,6 +57,8 @@ RecordAct newVersion(Strings strings, Desk desk, Json subject, {Json? from}) => 
     body: from == null ? null : strings('legal.law.newFromBody'),
     action: strings('legal.law.newVersion'),
     held: {'summary': ?from?['summary'], 'summary_ar': ?from?['summary_ar']},
+    about: titleIn(strings, subject),
+    mayWait: _mayWait,
     asks: (_) => _versionAsks(strings),
     send: (body) => desk.rules.addVersion(
       idOf(subject['id']),
@@ -60,6 +66,8 @@ RecordAct newVersion(Strings strings, Desk desk, Json subject, {Json? from}) => 
       from: from == null ? null : idOf(from['id']),
     ),
   ),
+  // Where nothing is written yet, beginning is what the page waits for.
+  primary: from == null,
 );
 
 /// Says how far a version has come where no step of its way does. One whose law could not be had, or
@@ -114,6 +122,8 @@ class VersionActs {
       title: strings('legal.source.correctOf', {'name': _name}),
       action: strings('app.save'),
       held: _version,
+      about: titleIn(strings, subject),
+      mayWait: _mayWait,
       asks: (_) => _versionAsks(strings),
       send: (body) => desk.rules.correctVersion(_pack, _id, body).then((_) => true),
     ),
@@ -127,10 +137,10 @@ class VersionActs {
     if (made != null && context.mounted) await openRule(context, desk, made);
   }
 
-  RecordAct tryOut({bool again = false}) => RecordAct(
+  RecordAct tryOut({bool again = false, bool isNext = true}) => RecordAct(
     strings(again ? 'legal.law.tryAgain' : 'legal.law.tryOut'),
     () => _step('dry-run'),
-    primary: !again,
+    primary: isNext,
   );
 
   /// What each step of its way takes.
@@ -178,6 +188,7 @@ class VersionActs {
         strings('legal.law.withdraw'),
         () => AskSheet(
           title: strings('legal.law.withdrawOf', {'name': _name}),
+          about: titleIn(strings, subject),
           body: strings('legal.law.withdrawBody'),
           action: strings('legal.law.withdraw'),
           danger: true,

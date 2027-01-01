@@ -359,15 +359,15 @@
   },
   "web:legal.audit.check": {
     "rethought": {
-      "by": "dc0",
-      "on": "2026-12-29",
+      "by": "rl0",
+      "on": "2026-12-31",
       "question": "What did this one check find, and what is to be done about it?",
-      "leads": "How many of its findings are open, with the band of the open among all it looked at",
-      "why": "One check as a record: its count leads with whose books and how pressing, what is to be done stands beside it on sky, the last run says what it looked at and what it did not judge. Its findings are rows by state, and the same check can be asked about other days at the foot."
+      "leads": "How many of its findings are open, over the amounts of those in view as columns, or over a dot for each where there are none to compare",
+      "why": "One check as a record: its count leads with whose books and how pressing, what is to be done stands beside it on sky, the last run says what it looked at. Findings are of every run there was, so they are counted as dots and are not set as a share of what the last run read."
     },
     "seen": {
-      "by": "dc0",
-      "on": "2026-12-29"
+      "by": "rl0",
+      "on": "2026-12-31"
     },
     "with": {
       "tabs:AuditCheckPage.state": "Open, explained and no longer found, as one bar over the findings",
@@ -378,7 +378,7 @@
     "judged": {
       "by": "judge-rl0",
       "on": "2026-12-31",
-      "words": "Fifteen open against the bank, their amounts as columns with the largest written beside them, which was a drawing nobody could read before; 144 of 336 is a band where no amount can be compared. The day all were first found on is one line under the table. Also looked at with nothing gone and with two loans found on different days."
+      "words": "Two entries out of balance stand as two columns by amount, thirty drafts and 154 gaps in the numbers as dots; the sky piece says what to do in Odoo. Explained, gone and one finding alone were opened too, and a check that does not exist says so in one sentence."
     }
   },
   "web:legal.audit.comparison": {
@@ -490,15 +490,15 @@
   },
   "web:legal.closing.period": {
     "rethought": {
-      "by": "dc0",
-      "on": "2026-12-29",
+      "by": "rl0",
+      "on": "2026-12-31",
       "question": "How far is this period, who holds it now, and what keeps it open?",
       "leads": "How it stands now in words, the steps that are still open by name, and under them the line of its way with who holds each part",
-      "why": "The state leads as a sentence and what stands between today and the review follows it by name, the step the books themselves hold first, in the same marks as the cells of the way under it. What holds it is counted by kind on coral beside it; the act of the step takes that place on the signal once there is one, with what follows said beside its button. Who did the steps is said once where it was one person on one day. The work itself is five views under one bar."
+      "why": "How it stands leads as a sentence over the way to approval, whose cells fill the room under it at one height for all three parts. What holds it up is a piece of its own, named as such, with how many things and of which kind; the count of the steps stands under their name as text and no longer inside the heading."
     },
     "seen": {
-      "by": "dc0",
-      "on": "2026-12-29"
+      "by": "rl0",
+      "on": "2026-12-31"
     },
     "with": {
       "tabs:ClosingPeriodPage.view": "Checklist, figures, documents, signing and history under one bar",
@@ -580,10 +580,16 @@
       "part:legal/closing/SignedOn": "What was signed: asked by whom, signed by whom, in what capacity",
       "part:legal/closing/TheWay": "The way of a period as blocks: done, now, later, with the name under each step"
     },
+    "exceptions": [
+      {
+        "what": "old clothes",
+        "why": "The page is led by a sentence, Not ready for review, and by the drawing of the way; in a hand the first figure is how many things hold it, which comes after both."
+      }
+    ],
     "judged": {
-      "by": "judge-dc0",
-      "on": "2026-12-30",
-      "words": "The review no longer stands is said as the headline, the steps are cells by stage with review and approval hatched until they come, and the one act is on lime. I turned to figures, documents and signing in both faces and on a phone: checks as cells, books beside the bank, files as sheets, signatures by stage."
+      "by": "judge-rl0",
+      "on": "2026-12-31",
+      "words": "October whose review no longer stands and November held by eight things: the sentence leads over the three stations, Signing, History and Documents hold all their words, and the windows that ask, send back and undo name the month or the step."
     }
   }
 }

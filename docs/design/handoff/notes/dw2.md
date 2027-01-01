@@ -156,3 +156,116 @@ The run of the eighth part is 52875915689. Of 52872238339 (`governance`) every l
 ## 31 December, the judge of the three parts no page carries
 
 **Stands now.** `LeadTile`, `ResultCard` and `ReviewNote` have their judge: mounted by themselves in both languages, on both grounds, at 1440 and 390. `ResultCard` says in one line that a result rests on nothing yet (no fold for one sentence), and its acts stand in a row as wide as their words. `workforce.parts.result.noEvidence` is read by the app alone now.
+
+## 31 December, the judge of quality.item, performance, the rules, the trail and the settings
+
+**Stands now.** `quality`, `quality.item`, `quality.rules`, `performance`, `performance.item`, `emergency`, `trail`, `settings` have their judge once more. `quality.item`: a verdict that was given is as high as its words (`.given` in `ReviewPage`), the earlier reviews are folded in About this review, and what is not known stands under it; while a verdict is asked for it stays under the pair. `HoldRow` begins with the name of what rests; to whoever may stop nothing the rows stand beside each other and `lifterSaid` leaves the one who lifts them to a line under them all. `OfficeDoors` says On only where doors differ or the reader has no act. What goes on after the name of a piece has no full stop (`goesOn` in `QualityPage`).
+
+**Reasons.** `quality`, `quality.item`, `quality.rules`, `performance` and `performance.item` are whole with the reasons in `known/`, held against what was fetched on 31 December (`still.mjs`). On a phone a row of a result's table opens for its other figures: pressed on reviews 10 and 19.
+
+**Left.** A result that found nothing (`/workforce/quality/reviews/37`) leaves the lower half of the ink empty beside the form of the verdict. `marks.mjs` calls the reach of `Gripping` (96, 150) a space no token names, on every page that sets one.
+
+## 31 December, what the judges sent back
+
+**Stands now.** `Register opening="beside"` (shared, new): the count at the start, the drawing next to it as high as it needs to be, the exception whole next to both; `costs.lines` and `quality.reviews` open so, and `room.mjs` names neither any more. On a phone the head of every register without a second figure is one low row: figure, word, press. `CallsOfMonth`: each day an empty track with its calls in it; `ReviewDays`: two dots beside each other. Both have one stop of the tab key and the arrows (`lib/alongKeys.js`). `CostLine`: two columns, Details as the last word of the line. `BudgetCard`: the amount large, "a month" smaller beside it. `quality.item`: a result of words alone names its checks (`CheckRows named`). `settings`: two doors share the corridor (`doors--two`), and the pair is low where nothing can be turned. `preferences`: nothing said yet is open threads out of the reader (`marks/OpenThreads`, new), and none where the pieces stack. `memoryItem`: one band fills the room a short sentence leaves. `quality.rules` at 390: 2,200 px where it had 3,870 (steps beside the kinds, checks folded by weight and named). `publicKnowledge`: `noneOf` says what a list has none of. `ResultPart`: up to five figures in a row, more in two even rows. `projects.item`: a plan that still asks is not called one that waits for approval; versions take a line or two each; two pieces at the foot share the width.
+
+**How to look.** Project 5 of `pd_dw2` has seven versions and waits for approval; `workforce_counsel` answers for it: `ask_for_yes`, `change` and `older` open there (`snap.mjs --as=workforce_counsel`), and were seen in both languages, on both grounds, at 1440 and 390. The invented world of a proof has version 1 alone and nobody who may only ask.
+
+**Settled.** The form of adding to the memory sends every field: visibility, seen on and holds until were in the body once "Can be added" was opened (`POST knowledge`, pressed on the page). The tour does not open that fold; the line of 52941885469 wants a reason and no mend, and so do the days under "Seen on" that came of it. `HoursOfDay` fades faces and no words. Three parts no page carries stay, as the lead says in `machine/notes/dw2.txt`.
+
+**Words that fit, for whoever closes the lines** (seen in the pictures; not written into the register):
+- `part:workforce/cost/CallsOfMonth`: each day of the month is a track and a call a block in it as high as what it came to, hatched without a bill; the head is as low as that
+- `part:workforce/cost/CostLine`: what was paid for, by whom and when in one line, the amount at the end; whom and what it took opens by the last word
+- `part:workforce/cost/BudgetCard`: the amount asked for leads, the bar says how much of the month of the office it could take, then its terms and who asked
+- `dialog:workforce.cost.lines.billTitle`: names the call under the title, two fields, the estimate under the amount; opened by Enter the bill
+- `dialog:BudgetsPage.act`: the whole budget is read again over the note and before the yes; opened by Approve
+- `dialog:workforce.cost.budgets.changeTitle`: who, for how much and why first, the limits few set are folded with their usual value; opened by a name in force and Change
+
+**Left.** Not opened: `DivisionPart` and its window, `WaitingForMoney`, `ComingLine`, `file.title` of the costs. `assistant` (the foot of its lead with six kinds waiting) was not begun. `quality` at 1920: the two pieces at its foot are about half empty.
+
+## 31 December, the rest of what the judges sent back: the assistant, the schedules, the division
+
+**Stands now.** `assistant`: what is written stands at the foot of the lead however high the pieces beside it are (`TalkWith bare` stretches), what waits shares the height of its piece among its kinds, and two kinds or fewer are read in large figures; what holds always is a list of lines. `DivisionPart`: the rule of today leads as a sentence over the amount as one band, a piece for each company in the order of the hues and hatched what is undivided, and the table with the same hues stands beside it; its window names the division of today. `ScheduleRow` at 390: where the last time is said once under the list, the day stands beside the hour.
+
+**How to look.** No office of `pd_dw2` is a group and the owner has no assistant there: both were seen with the invented answers of `testing/workforceCost.mjs` (`DIVISION`) and `testing/workforceTalk.mjs` put in by the browser. Schedule 23 is proposed and shows `WeekOfIt`.
+
+**Words that fit, for whoever closes the lines** (all seen in the pictures; not written into the register):
+- `part:workforce/cost/DivisionPart`: the amount is one band cut among the companies, hatched what nobody carries, under the rule of today as its sentence; the table beside it has the same hues
+- `dialog:workforce.cost.division.change`: names the division of today under its title, asks how, from which day and why, and a part for each company only where it is divided by parts; opened by Change the division
+- `part:workforce/cost/WaitingForMoney`: how many tasks wait leads on lime with a dot for each, why they wait is said once, then the first three by name and the step to a budget; on graphite for whoever may not ask
+- `part:workforce/ops/ComingLine`: the next times stand along one line under their day, the hour as the figure, with who does it; one under the other at 390
+- `part:marks/OpenThreads`: dotted threads run out from the reader and end open, one for each kind nothing was said of; none where the pieces stack
+
+**Settled.** `memory` and `schedules` name no piece half empty (`room.mjs`, 31 December). The open lines of `memory` and `assistant` against 52941885469 want reasons and no mend: the form of `memory` sends every field, and the lines of `assistant` belong to pages the tour went on to.
+
+## 31 December, the closing
+
+**Stands now.** `performance.advice` with nothing advised says over which days it counted and that nothing was carried out (both were lost). `quality`: what the checks came to stands large beside their dots. `quality.item` and every result: sources stand beside each other where there is room (`ResultBasis`). `quality.rules`: the tongue reaches 64. `memory`: no line between the groups of rows.
+
+**Reasons.** Every line that `still.mjs workforce` names for the pages of this piece has its reason, but those of `performance.advice` that came back to the page after the proof. Save of the quiet hours, of a kept view and End on `/workforce/memory/11` were pressed in the browser: each sends what it sent. The first figure called late on `memory`, `memoryItem`, `quality.rules`, `health` and `schedules` is excused in their lines.
+
+**Settled.** `quality.item` beside a long result ("About this review", 46%) and the log of `trail` at 1920 (45%) stay under half empty and as they are: a log is read down in one order, and the piece is as high as the result. `ComingLine`, `DivisionPart`, its window and `WaitingForMoney` were looked at; all five open lines have their words and want a judge.
+
+## 31 December, the end of the closing
+
+**Stands now.** `memory` in an office that remembers nothing says it once as the lead, whichever of them is chosen, with Add something under it and what is kept elsewhere as a low piece (on a desk that sentence had no width: a `Tile` alone in a grid of one column made columns of its own; `.part` is a flex column). The log of reading at 390 names the first three of what was told and how many more there are, begins with the one it is narrowed to, and says "2 times" without a since where both were in one minute. `costs` of a group that spent nothing begins with its first budget as any office does, and `DivisionPart` names the companies there without a row of noughts; work done without a model is told there too where there is some. `settings`: the tongue reaches 64. `CostLine` at 390: the name of whoever paid is tall enough for a finger.
+
+**Shared.** `StateBlock` over the whole window: no row is lower than its words, so a title of two lines no longer runs over the upper edge where more stands under the piece.
+
+**How to look.** `pd_dw2` has a group now: `/workforce/costs?office=4` (nothing spent, not divided), `/workforce/memory?office=4` or `6` (nothing remembered). The seven reasons of `ClosedOffice` were seen by changing the answer of `workforce/center/offices` in the browser, `OfficeSheet` on `/workforce/work`.
+
+**Settled.** Correct, Place a legal hold and Remove the text on `/workforce/memory/11`, and Change the plan on `/workforce/projects/4`, were pressed: each sends what it sent before. The one fault of contrast in 52965276238 ("Lessons" in the row of pages) is the mark on its way under a name; at rest it stands under Memory (measured on both records, before and after a window). `still.mjs workforce` names only `performance.advice`, which stands in 52970685004.
+
+## 31 December, the judge of all of them once more
+
+**Stands now.** `quality.item`: a verdict that was given stands before the result where the pieces stack (`besideFirst`). `LifeOfIt`: a band with no last day ends open. `ReviewRow`, `ReviewSaid`: a review no longer needed "was with" somebody. `ResultLead`: what is not known is as high as its words. `DotCount` (shared): with one dot left for a second row all of them are a size smaller.
+
+**Left.** Not opened by this judge: `ComingLine`, `OpenThreads`, `LeadTile`, `ResultCard`, `ReviewNote`, `ClosedOffice`, `OfficeSheet`, and `ask_for_yes`, `change`, `older` of a project (no judge). `results.item` in 52960481191 has 25 lines without a reason: Profitability (Operating expenses, Net profit) with As of 2027-03-17, and 13 figures; to be looked for on the page before a reason is written. `costs` has two of the frame (Saved views, Office), `assistant` one that belongs to another page (52967411641). Of the reasons in `known/` only their breadth was looked at.
+
+## 31 December, what came back a second time
+
+**Stands now.** What a result does not know says its day again where two parts of the result ask for the same figure to different days: both days behind the names, and a day of its own behind each name where they differ (`untoldIn` in `lib/workforce/resultSays.js`, for the page of a result, the review and the second of two results). Before, a reason with more than one day said none, and 2027-03-17 and 2027-03-20 were lost in 52960481191.
+
+**Reasons.** `results.item`: the two rows of Profitability were never lost: they stand behind Show all 25 of the Financial summary, and two tables of result 34 carry that word, of which the tour pressed one. Narrow reasons for all that moved. Taken narrower, each held against its page: `costs.load` (a bare comma explained any list of names), the four fields and the frame of `governance`, `costs` (Held, Charged), `trail` (any choice, any date). `costs` and `assistant` have the lines of 52967411641.
+
+**Tests.** The changes of the tests of costs, memory, quality, governance, operations and the chief of staff since the release before were read: words that changed and orders that changed. One figure had gone out of the check of the tower (two requests for the reader) and is held again.
+
+**How to look.** `OpenThreads`: `/workforce/preferences` as `workforce_counsel`, who has said nothing; with the first wish they give way to its thread. `ComingLine`: `/workforce/tower?office=1`, under the lead. The three windows of a project: `/workforce/projects/5` as `workforce_counsel` (Change the plan is fetched first and takes some seconds).
+
+**Left for a judge.** `OpenThreads`, `ComingLine`, `ask_for_yes`, `change`, `older`: seen by the maker in both languages at 1440 and 390, nothing to mend.
+
+## 31 December, the judge of what came back a second time
+
+**Stands now.** Every line of the piece has its judge. A plan with nothing missing says so at the foot of its drawing and has no piece for it (`PlanPart`). In a drawn plan a thread begins where the words of its part end (`justify-items: start` in `PlanSteps`), so that short names leave no stump of a line. `VersionsPart` shows the last three, Show all the rest. What held and what did not apply fold beside each other (`CheckRows`). The state on the coloured piece of a result, a review and a project goes on in a second line ("Draft, waits for a look" ran into the edge at 390).
+
+**Reasons.** 52975358576 and 52973253918 are worked through as well: `results.item`, `memory` and `costs.lines` had what belongs to the frame, a file of one table and the pager. The fifteen colours 52975358576 names on `results.item` lie on the bar and every shared part at once: taken while the ground was changing, not a colour of the page. 52970685004: two of the frame on `models`, one of `assistant`, one figure of `results.item`. What `still.mjs` names on `results.item` (2027-03-17, 2027-03-20) came back to the page after that proof, both days stand under What is not known.
+
+**How to look.** `assistant` with somebody in it: `testing/workforceTalk.mjs` put in by the browser with office 21 written as 1.
+
+**Left.** Result tables of three figures stand open at 390 (`/workforce/results/34`: 10,600 px where the release before had 24,400). A dialog that waits on the dark ground shows its bars hardly at all (shared). The threads of `WhatItMaySee` still begin at the edge of their column.
+
+## 31 December, the ten that came back, looked at once more
+
+**Stands now.** The three windows of project 5, `OfficeSheet`, `ClosedOffice`, `ComingLine`, `OpenThreads` and the three parts no page carries were opened again after the joining, in both languages, on both grounds, at 1440 and 390: they stand. In `WhatItMaySee` a thread begins where the name of its permission ends (`data-mark="from"` of `Threads`, for a short name in a wide row).
+
+**Shared.** The bars of a window that waits are `--line` and seen on the dark ground (`--waiting`, set by `UiModal`, read by `.skeleton`).
+
+**Reasons.** The thirty-six written since the last judgement were read; those of `costs.load`, `governance` and `results.item` (the rows of both Financial summaries, the days of what is not known, the file) were pressed on the page and hold. The last line of `assistant` has its reason: the star was pressed on the approvals. `still.mjs` names nothing of these pages but the two days of `results.item`, which came back after that proof.
+
+**How to look.** The three parts no page carries: any page of `dev.sh`, `import()` of the part from the server of the source, `createApp` in its `main` with the `$router` of the page.
+
+**Seen and left.** `performance` at 390: three choices in the bar run on under the star, and the last one, the days, is out of sight (the frame's, `OfficeBar`).
+
+## 31 December, the two that were left: the days at 390, the tables of a result
+
+**Stands now.** `performance` in a small window: the days it is counted over stand beside its two pages, as the quiet choice at the end of that row, and the bar keeps the office and whom it is shown for, both in full (`QualityTabs` takes a choice into its slot; under 375 wide it stands under the pages). On a desk the days stay in the bar. A table of a result begins with three rows in a small window and with six on a desk (`ResultPart`, so the review and the second of two results as well), Show all under it: result 34 is 8,500 px at 390, from 10,450, and 21,800 in the release before.
+
+**Looked at again and left as it was.** The three windows of project 5, `OpenThreads`, `ComingLine`: they have their judge and stand. The two rows of Profitability stand in both Financial summaries of result 34 after Show all 25. Its last days move with the calendar of the invented world (17 and 20 March in the run, 20 and 23 today): the server sends them and What is not known says both. The reasons for `costs` and `assistant` were there already.
+
+## 31 December, the judge of the days and the tables
+
+**Stands now.** `assistant` at 390: the name stands beside the picture, 88 high, and the box to write in is reached within the first window (`AssistantTalk`). `ResultPart`: a table of up to five rows stands whole in a small window, a longer one begins with three; a figure two pieces of the work ask for (Operating expenses in result 34) is said once where name, day, amount and what it was before are the same.
+
+**Looked at.** `performance`, `results.item` (34), `quality.item` (9), `costs`, `projects.item` (5) with its three windows, `OpenThreads`, `ComingLine`, `assistant` empty, failed and with somebody in it, beside the release before: they pass. Run 53025583611 was still queued; it began before this commit.
+
+**Seen and left.** `costs` at 390: Take it as a file has a row of its own over the parts of the page (the frame's, `PageHeader` with `actions`). `/workforce/tower` at 390: the counts beside Available, Paused and Off stand lower than their words (dw1).

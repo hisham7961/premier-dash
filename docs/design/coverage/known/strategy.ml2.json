@@ -1,0 +1,173 @@
+{
+  "reasons": [
+    {
+      "page": "^GuardianScreen$",
+      "what": "^(متأخر|Late)$",
+      "why": "A guardian that is late says so in the piece of its next look: Late, and that what changed since is not in these incidents yet."
+    },
+    {
+      "page": "^GuardianScreen$",
+      "what": "^(يُنبَّه ابتداءً من|Told from): (الأيام|days): #$",
+      "why": "That a limit is where telling begins is said once over the questions; under each stands the limit itself, days: 30."
+    },
+    {
+      "page": "^GuardianScreen$",
+      "what": "^(انتهى|Done)$",
+      "why": "A look that ran to its end is the usual one and has no word among the earlier looks; one that was held back or ended in part says which."
+    },
+    {
+      "page": "^GuardianScreen$",
+      "what": "^\"(وضعه الآن الحالة|How it stands State) .*\" \\(link\\)$|^\"(ما تعلّمه مما قاله الناس|What it learned From what people said)",
+      "why": "How it stands is the black piece and the next look that grips into it, and what it learned is a piece with its two rows; both are read where they stand, and their way to its incidents is the line Its open incidents."
+    },
+    {
+      "page": "^GuardianScreen$",
+      "what": "^\"(عرض الكل \\(15\\)|عرض أقل|Show all 15|Show fewer)\" \\(button\\)$",
+      "why": "The questions stand in one group for each outcome, open where something was found and one line of names that opens where not, so none is held back behind Show all."
+    },
+    {
+      "page": "^(GuardianScreen|GuardiansScreen|IncidentScreen)$",
+      "what": "^\"(الحرّاس|Guardians)\" is \"(المتابعة الآلية للأعمال|Business Autopilot) (الحرّاس|Guardians)\" now$",
+      "why": "The pages of the group are chosen from the pill at the head, which says the group and the page that is open."
+    },
+    {
+      "page": "^GuardiansScreen$",
+      "what": "^\"⁨?في old\\.cedarline\\.example: .*\" \\(button\\)$|^the link to /IncidentScreen was called \"⁨?في old\\.cedarline\\.example",
+      "why": "Where to begin stands on lime with what was found as its sentence, and Open this incident under it leads to the same page."
+    },
+    {
+      "page": "^GuardiansScreen$",
+      "what": "KWD \"قد يكون منه في cedarline example",
+      "why": "What may follow from the first incident were sentences run together under one name; each is a row of its own in the fold that counts them, so its day, price or share stands under its own sentence."
+    },
+    {
+      "page": "^GuardiansScreen$",
+      "what": "^\"حارس (التدفق النقدي|السوق|الإيرادات|العملاء|التشغيل|المخزون) .*\" is \"حارس ",
+      "why": "The row of a guardian ends with how many it has open and has a light for each weight under its words; its last look is said only where it is not the one the page opens with."
+    },
+    {
+      "page": "^GuardiansScreen$",
+      "what": "^\\d{2}:\\d{2} \"آخر نظرة\"$|^\\d{4}-\\d{2}-\\d{2} \"(آخر نظرة|البيانات حتى)\"$",
+      "why": "The last look and how far the data reach are said once on the black piece for all guardians that share them."
+    },
+    {
+      "page": "^IncidentScreen$",
+      "what": "(قد تنتج عن هذه|قد تكون أدت إلى هذه|May follow from this)\" is \"|^\".* قد (تنتج عن|تكون أدت إلى).*\" is \"",
+      "why": "Other incidents beside it lie in one fold, those it may come from and those that may follow each under that heading, so the words are not said again in every row."
+    },
+    {
+      "page": "^IncidentScreen$",
+      "what": "^يُعرض إلى جانبه ما تحرك في الأيام نفسها، وليس ذلك دليلاً على أن أحدهما سبب الآخر\\.$|^كيف سار الرقم$",
+      "why": "An incident no figure is followed for, with nothing laid beside it, says just that. Where something moved with it the sentence stands over it, as on incident 50, and the course of the figure is drawn under its own name."
+    },
+    {
+      "page": "^IncidentScreen$",
+      "what": "^\"أُنجز\" \\(button\\)$|^\"التخلي عنه\"$",
+      "why": "A way under way of an incident nobody had taken had lost It is done and Drop it; both stand with the way again, seen on incident 105 set back to open, and a test holds it."
+    },
+    {
+      "page": "^IncidentScreen$",
+      "what": "^(إلى من|ما كانت|ملاحظة|لا يُنبَّه إليها حتى يفتحها أحد، ولو ازدادت سوءاً\\.)$|^\"(إلى من|ما كانت|كان في محله|كان تنبيهاً خاطئاً|كنا نعرفه من قبل|صحيح، ولا يستحق المتابعة هنا|ملاحظة)( .*)?\" \\((button|long text)\\)$",
+      "after": "^(إسكاتها|إسنادها إلى شخص|إغلاقها)$",
+      "why": "Actions opens on giving it to somebody, putting it off, muting and closing it, each with the same questions; opened by hand on incident 1. The walk had stopped with 28 presses to go."
+    },
+    {
+      "page": "^IncidentScreen$",
+      "what": "^POST /strategy/companies/1/guard/incidents/50/mute\\?",
+      "why": "Mute it stands under Actions with its sentence and its note, opened by hand on incident 1; the walk of incident 50 had stopped before it."
+    },
+    {
+      "page": "^IncidentScreen$",
+      "what": "^-?[\\d.]+%?( KWD)? \"(الآن|من قبل|التغير|ما تحرّك معها)\" stands under another name: \"",
+      "why": "What moved with it is a row for each clue, on the side that speaks for it or against it: its change at the end of the line, and before and now under it as one, then the other, where the release before had a bar each called Now and Before."
+    },
+    {
+      "page": "^IncidentScreen$",
+      "what": "^\\*-\\d{2}-\\d{2} \"شهراً بشهر حتى\"$",
+      "why": "The months are named under the columns and in the table of the drawing; the sentence says up to which day the last month reaches."
+    },
+    {
+      "page": "^IncidentScreen$",
+      "what": "^ما هو$",
+      "why": "What a way is stands as the sentence under its name in What can be done, so the label over that sentence is no longer needed."
+    },
+    {
+      "page": "^IncidentScreen$",
+      "what": "^\"كيف حُسبت\" \\(button\\)$|^\"How it was worked out\" \\(button\\)$",
+      "why": "How a figure was worked out opens with the way it belongs to: the assumptions and the days stand in the opened way, and what all rest on is one line, What it rests on, at the foot of the ways."
+    },
+    {
+      "page": "^IncidentScreen$",
+      "what": "^90 \"ابتداءً من الغد وبحد أقصى يوماً\"$",
+      "after": "^تأجيلها$",
+      "why": "Opened by hand on incident 1: Actions, Put it off, and under the day stands From tomorrow, and at most 90 days."
+    },
+    {
+      "page": "^IncidentScreen$",
+      "what": "^(\\*|\\d{4})(-12-30)? \"الأربعاء\"( stands under another name: \"الثلاثاء\")?$",
+      "after": "^تأجيلها$",
+      "why": "The calendar of Put it off opens on tomorrow, and the walk took the weekday nearest to a year for its name. It is the same list of years, and which weekday that is hangs on the day the walk was made."
+    },
+    {
+      "page": "^IncidentScreen$",
+      "what": "^يُرسل للموافقة، ولا يبدأ شيء قبلها\\.$",
+      "after": "^اختيار هذا الحل$",
+      "why": "Choosing a way that needs approval says it under the name of the way; opened by hand on incident 1 for an offer and for raising prices. The walk of incident 50 opened a way that needs none, which says that a task is opened."
+    },
+    {
+      "page": "^IncidentScreen$",
+      "what": "^(2|4525) KWD \"الاتصال بمن قلّ شراؤهم المصروفات",
+      "why": "The ways are rows of their own with the change of net profit at the end, and their figures stand in the opened way; they were one table run together under one name."
+    },
+    {
+      "page": "^IncidentScreen$",
+      "what": "^\"حتى\" is \"ما حدث حتى الآن",
+      "why": "The day of Put it off is still called Until, in its sheet. The walk laid it beside the fold What happened so far, which has the same word in it."
+    },
+    {
+      "page": "^IncidentScreen$",
+      "what": "^\"إلى من Example analyst who prepares\" is \"من يقوم به Example analyst who prepares\" now",
+      "why": "Give it to somebody asks To whom, and choosing a way asks Who does it; the walk opened the second and laid it beside the first. Both sheets stand."
+    },
+    {
+      "page": "^GuardiansScreen$",
+      "what": "^\"المعالجة\"$",
+      "why": "The row Remedies under way counts those that go on and leads to their page; the pill of the pages at the head leads there as well. The two links of the same word at the head and foot were one way twice."
+    },
+    {
+      "page": "^GuardiansScreen$",
+      "what": "^(ألا تتراجع المبيعات|أن يكون المال موجوداً|ألا يرحل عميل مهم|أن يخرج ما وُعد به|أن يُستفاد من النمو|أن يصل التوريد|Sales do not fall|There is money on the day|No important customer leaves|What was promised leaves|Growth is used|Supply comes in full)",
+      "why": "What a guardian is there for heads its own page, one press away. In the list it stands with a guardian that has found nothing; beside one with open incidents their weight and number tell more."
+    },
+    {
+      "page": "^IncidentScreen$",
+      "what": "(قد تكون أ|قد تكون أدت إل)…\" is \"|^\"تراجعت المبيعات شهراً بعد شهر، 3 مرات متتالية من .*\" is \"تراجعت المبيعات شهراً بعد شهر، 3 مرات متتالية 1 ديسمبر",
+      "why": "Whether another incident may have led to this one or may follow from it heads the rows in the fold of other incidents, and a finding says its days before its words."
+    },
+    {
+      "page": "^IncidentScreen$",
+      "what": "^POST /strategy/companies/1/guard/remedies/242/choose\\?",
+      "why": "The walk sent the same choice on incident 50, with a reason, a day and a person, for the way 160. The way 242 belongs to an incident reached through others, where the walk opened a page beside it."
+    },
+    {
+      "page": "^IncidentScreen$",
+      "what": "^2027-01-27 \"يُنجز قبل\"",
+      "why": "The day a way is due stands beside who does it, in the line under its name: Who does it, due 27 January 2027."
+    },
+    {
+      "page": "^(GuardianScreen|GuardiansScreen)$",
+      "what": "^محدّثة$",
+      "why": "Under the data that were looked at, what all eight sources share is said once over their names: up to date, last read and known since. Each row said it again before."
+    },
+    {
+      "page": "^(GuardianScreen|GuardiansScreen)$",
+      "what": "^(\\d{2}:\\d{2}|\\d{4}-\\d{2}-\\d{2}) \"آخر قراءة\"$",
+      "why": "When the sources were last read is one line over the eight names where they were read together; a source that was read at another time has its own day in its row."
+    },
+    {
+      "page": "^GuardiansScreen$",
+      "what": "^\"حارس (التدفق النقدي|السوق|الإيرادات|الربح|العملاء|التشغيل) .*\" \\(button\\)$",
+      "why": "Each of these guardians is a row of the same list and leads to its page: its name, when it looks next, a light and a count for each weight, and how many are open at its end, so the words of the row come in another order."
+    }
+  ]
+}

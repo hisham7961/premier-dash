@@ -162,7 +162,7 @@ void main() {
       expect(screen.lines, contains('9 statements to confirm'));
       expect(screen.lines, contains('1 matter where sources disagree'));
       expect(screen.says('0 brands to confirm'), isFalse);
-      expect(screen.lines, contains('Open a second shop in Salmiya'));
+      expect(screen.says('Open a second shop in Salmiya'), isTrue);
       expect(screen.lines, contains('Nothing is written yet.'));
     });
 
@@ -185,6 +185,7 @@ void main() {
 
     testWidgets('shows what a statement rests on', (tester) async {
       final screen = await _open(tester, 'strategy.knowledge');
+      await screen.tap('Retail');
       await screen.tap('What it rests on');
 
       final asked = screen.asked.last;
@@ -192,6 +193,47 @@ void main() {
       expect(asked.query, containsPair('section', isNotEmpty));
       expect(asked.query, containsPair('key', isNotEmpty));
       expect(screen.says('Rana Haddad'), isTrue);
+    });
+
+    testWidgets('two sources that disagree both stand, and only what has evidence offers it', (
+      tester,
+    ) async {
+      final before = (centerAnswer('profile')['data'] as Map)['sections'] as Map;
+      final goal = (before['goals'] as List).single as Map;
+      Map<String, Object?> says(String name, String standing, List<int> evidence, String? place) =>
+          {
+            ...goal,
+            'value': {...goal['value'] as Map, 'name': name},
+            'standing': standing,
+            'evidence_ids': evidence,
+            'market': place,
+          };
+      final screen = await _open(
+        tester,
+        'strategy.knowledge',
+        answers: {
+          '$_at/profile': _changed('profile', {
+            'sections': {
+              ...before,
+              'goals': [
+                says('A shop in Salmiya', 'owner_stated', [15], null),
+                says('A shop in Hawally', 'conflicting', const [], 'KW'),
+              ],
+            },
+          }),
+        },
+      );
+      expect(screen.says('A shop in Salmiya'), isTrue);
+      expect(screen.says('A shop in Hawally'), isTrue);
+      expect(screen.says('Sources disagree'), isTrue);
+
+      await screen.tap('A shop in Hawally');
+      expect(screen.says('Kuwait'), isTrue);
+      expect(screen.lines, isNot(contains('What it rests on')));
+      await screen.tap('A shop in Salmiya');
+      expect(screen.times('What it rests on'), 1);
+      await screen.tap('What it rests on');
+      expect(screen.asked.last.query, containsPair('key', goal['key']));
     });
 
     testWidgets('makes a version of what was shown, once, and says why it was refused', (
@@ -350,11 +392,42 @@ void main() {
         },
       );
       await screen.tap('Correct');
+      await screen.tap('What can be added later');
       await screen.tap('Rests on this paper');
       expect(screen.says('Trade licence'), isTrue);
       expect(screen.says('prices.pdf'), isTrue);
       expect(screen.says('null'), isFalse);
     });
+
+    testWidgets(
+      'a limit in money asks for its currency beside it, a market whether it may be named',
+      (tester) async {
+        final screen = await _open(
+          tester,
+          'strategy.knowledge',
+          answers: {
+            'POST $_at/facts': _changed('facts-one', {'id': 77}),
+          },
+        );
+        await screen.tap('Add a statement');
+        await screen.tap('Part of the profile');
+        await screen.tap('Markets');
+        expect(screen.says('May be used in public searches'), isTrue);
+        expect(screen.says('What can be added later'), isFalse);
+
+        await screen.tap('Markets');
+        await screen.tap('Limits');
+        await screen.tap('Kind');
+        await screen.tap('Budget for growth');
+        await screen.enter('Amount', '60000');
+        await screen.enter('Currency', 'kwd');
+        await screen.tap('Add it');
+        expect(_sent(screen).single.body, {
+          'section': 'limits',
+          'value': {'kind': 'budget', 'amount': '60000', 'currency': 'KWD'},
+        });
+      },
+    );
 
     testWidgets('corrected, the one in its place is the one that is read', (tester) async {
       final screen = await _open(
@@ -423,6 +496,7 @@ void main() {
       };
       var screen = await _open(tester, 'strategy.brands', answers: {'$_at/brands': nothing});
       expect(screen.lines, contains('No brand was entered or found yet.'));
+      expect(screen.lines, contains('Start the onboarding'));
 
       screen = await _open(
         tester,
@@ -461,6 +535,23 @@ void main() {
           await screen.widen('State');
           expect(states(screen), ['refused', 'all']);
         }
+      },
+    );
+
+    testWidgets(
+      'keep what narrows them where they could not be read, and nothing where they are closed',
+      (tester) async {
+        var screen = await _open(tester, 'strategy.brands', answers: {'$_at/brands': 500});
+        expect(screen.lines, contains('Try again'));
+        final asked = screen.asked.where((one) => one.path == '$_at/brands').length;
+        await screen.widen('State');
+        final after = screen.asked.where((one) => one.path == '$_at/brands');
+        expect(after.length, greaterThan(asked));
+        expect(after.last.query['state'], 'all');
+
+        screen = await _open(tester, 'strategy.brands', answers: {'$_at/brands': 403});
+        expect(screen.lines, contains('Not permitted'));
+        expect(screen.says('In use and waiting'), isFalse);
       },
     );
 
@@ -532,6 +623,16 @@ void main() {
         'key': 'legal_name',
         'is_unknown': true,
       });
+    });
+
+    testWidgets('a settled question says what was found beside it and nobody has confirmed', (
+      tester,
+    ) async {
+      final screen = await _open(tester, 'strategy.onboarding');
+      expect(screen.lines, contains('4 findings to confirm'));
+
+      await screen.tap('Settled');
+      expect(screen.lines, contains('3 findings to confirm'));
     });
 
     testWidgets('reads the records and says what could not be read', (tester) async {

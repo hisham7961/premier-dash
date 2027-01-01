@@ -1,0 +1,36 @@
+{
+  "filter:ComparisonsPage": {
+    "rethought": {
+      "by": "rs0",
+      "on": "2026-12-31",
+      "why": "The offers and the competitors stand behind one press with their count, and in a hand the kind of price joins them there, so that one row is left before the prices.",
+      "question": "Whose prices do I lay beside which of ours?",
+      "leads": "what is compared and which price, both open in the row over the drawing"
+    },
+    "seen": {
+      "by": "rs0",
+      "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-rs0",
+      "on": "2027-01-01",
+      "words": "Which price, our offers and the rivals stand in one box behind a mark in a hand and in the row of the two parts at a desk; opened at 390 in Arabic it takes the whole line and each choice is as wide as the box."
+    }
+  },
+  "part:strategy/know/DecideBeside": {
+    "rethought": {
+      "by": "rs0",
+      "on": "2027-01-01",
+      "why": "A list of fifty goods or statements is ticked from top to foot, and the word about it stood once over the list. It stands beside the shelves at a desk and keeps in sight; on a phone it leads, and comes along under the bar once something is ticked."
+    },
+    "seen": {
+      "by": "rs0",
+      "on": "2027-01-01"
+    },
+    "judged": {
+      "by": "judge-rs0",
+      "on": "2027-01-01",
+      "words": "Ticked at the thirtieth product in a hand, the lime came along under the bar with the count, both answers and the box for public searches, some 200 px of 844; at a desk it kept its place at the side while the shelves ran on. Unticked it stays where it was."
+    }
+  }
+}

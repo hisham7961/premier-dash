@@ -1,0 +1,62 @@
+{
+  "phone:TolerancesScreen": {
+    "rethought": {
+      "by": "ms0",
+      "on": "2026-12-31",
+      "question": "How much may pass without anybody deciding, and who has to agree?",
+      "leads": "How many kinds have an amount of their own, over a gate for each kind that stands open as far as somebody approved; where none has one, the words The smallest coin",
+      "why": "The smallest coin and the button Propose another stood in all nine rows. The kinds are drawn as gates under the finger, the row itself is the press for another amount, what waits for a second person grips into the gates on lime with its answer, and what one person decides alone has a piece of its own."
+    },
+    "seen": {
+      "by": "ms0",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonepart:Gates": {
+        "words": "Eight kinds of difference side by side on the measure of their currency: open is approved, hatched is asked for, a slit is the smallest coin. A finger names each.",
+        "looked": "drawn by ms0 from an answer by hand (SHOT_GIVE), for pd_ms0 has no approved amount: 390, 360 with large letters, 1024; and with none approved"
+      },
+      "phonepart:OneOrTwo": {
+        "words": "Two people beside the limit one person has: both whole where every decision needs two, the second in dashes where he is asked only beyond an amount.",
+        "looked": "drawn by ms0 with no limit in both languages; the dashed one stands only in the test's answer"
+      }
+    },
+    "judged": {
+      "by": "judge-ms0",
+      "on": "2026-12-31",
+      "words": "Nine rows with nine buttons became gates on one measure: with nothing approved the smallest coin leads and the slits show it, with amounts the open and the asked stand apart in teal and hatched amber. The sheet of a kind opens from its row; the foot was raised so that the gates keep clear of the grip."
+    }
+  },
+  "phonepart:SideTile": {
+    "rethought": {
+      "by": "ms0",
+      "on": "2026-12-31",
+      "why": "A record on the way of the money has a light for its matter, sold violet, money azure, gone back coral, goods amber, and its amount at the end; one that asks for an answer stands open with its reasons and both answers in sight, where they lay behind Actions. Seen on a case and on the way of a payout."
+    },
+    "seen": {
+      "by": "ms0",
+      "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-ms0",
+      "on": "2026-12-31",
+      "words": "On the case of a payout the record is one row with an azure light and its amount at the end; the bank movement proposed for it stands open with its two reasons and both answers in sight, where the release before kept them behind an actions button."
+    }
+  },
+  "phonepart:enterprise/ties/WaitingCard": {
+    "rethought": {
+      "by": "ms0",
+      "on": "2026-12-31",
+      "why": "What waits for a second person is one block of lime: what is asked, by whom, why and how much, with yes and no of one width under it; those after the first, and one the reader asked for himself, stand on a quiet ground. Seen with three requests on the differences that may pass."
+    },
+    "seen": {
+      "by": "ms0",
+      "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-ms0",
+      "on": "2026-12-31",
+      "words": "Drawn with three invented requests: the first is lime with what is asked in large words and yes and no of one width, the second the same on a quiet ground, the third, asked by the reader himself, has no button and says that it waits for a second person."
+    }
+  }
+}

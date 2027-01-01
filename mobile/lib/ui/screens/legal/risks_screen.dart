@@ -12,26 +12,24 @@ import '../../../data/risks_repository.dart';
 import '../../../l10n/strings.dart';
 import '../../../models/json.dart';
 import '../../../models/legal_view.dart';
-import '../../../models/metric.dart';
 import '../../../models/papers.dart';
 import '../../../state/app_state.dart';
-import '../../kit/kit.dart' hide Figure;
+import '../../kit/kit.dart';
 import '../../widgets/choice_menu.dart';
-import '../../widgets/figures.dart';
-import '../../widgets/metrics.dart';
-import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
 import 'act_sheet.dart';
+import 'area_pieces.dart';
 import 'each_company.dart';
+import 'paper_pieces.dart' show Desk;
 import 'form_asks.dart';
 import 'legal_modules.dart';
 import 'legal_page.dart';
 import 'main_button.dart';
-import 'paper_pieces.dart';
 import 'risk_acts.dart';
 import 'risk_forecast.dart';
 import 'risk_form.dart';
-import 'risk_grid.dart';
+import 'risk_lead.dart';
+import 'risk_rows.dart';
 import 'risk_screen.dart';
 import 'risk_words.dart';
 import 'searched_list.dart';
@@ -64,8 +62,9 @@ class _RisksScreenState extends State<RisksScreen> {
       filters: widget.filters,
       entity: true,
       several: true,
+      hasSides: true,
       follows: const {ViewPart.place, ViewPart.form},
-      floatingAction: can('legal.manage_obligations')
+      mainAct: can('legal.manage_obligations')
           ? MainButton(strings('legal.risk.record'), () => _register.currentState?.record)
           : null,
       regions: (context, subject) {
@@ -98,12 +97,14 @@ class _RisksScreenState extends State<RisksScreen> {
               first: read.$1,
               cost: read.$2,
               only: widget.only,
+              forecast:
+                  can('legal.view_financial_exposure') &&
+                      !desk.every &&
+                      desk.opensWhole('risk_picture')
+                  ? RiskForecast(risksOf(desk))
+                  : null,
             ),
           ),
-          if (can('legal.view_financial_exposure') &&
-              !desk.every &&
-              desk.opensWhole('risk_picture'))
-            RiskForecast(risksOf(desk)),
         ];
       },
     );
@@ -138,6 +139,7 @@ class _Register extends StatefulWidget {
     required this.first,
     required this.cost,
     required this.only,
+    required this.forecast,
   });
 
   final Desk desk;
@@ -148,6 +150,9 @@ class _Register extends StatefulWidget {
   /// companies, whose amounts are not added up.
   final Json first;
   final _Cost? cost;
+
+  /// What penalties would come to, for whoever may see amounts, of one company.
+  final Widget? forecast;
 
   @override
   State<_Register> createState() => _RegisterState();
@@ -275,99 +280,175 @@ class _RegisterState extends State<_Register> with Acts {
       },
   };
 
-  @override
-  Widget build(BuildContext context) {
-    final strings = Strings.of(context);
-    final meta = mapOf(widget.first['meta']);
+  List<(String, String, String?)> _stretches(Strings strings) => [
+    for (final stretch in const [_any, 'months12', 'year', 'quarter'])
+      (stretch, strings('legal.risk.foundWhen.$stretch'), null),
+  ];
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: Space.two,
-      children: [
-        if ((rowsOf(meta['always_shown']), rowsOf(meta['critical_elsewhere']))
-            case (final here, final elsewhere) when here.isNotEmpty || elsewhere.isNotEmpty)
-          _Critical(
-            here,
-            desk: widget.desk,
-            elsewhere: elsewhere,
-            onOpen: _open,
-            onEntity: widget.desk.filters.legal.chooseEntity,
-          ),
-        // Its name stands on its own edge, clear of the card above.
-        Padding(
-          padding: const EdgeInsets.only(top: 4),
-          child: ChoiceMenu<String>(
-            label: strings('legal.risk.found'),
-            value: _found,
-            choices: [
-              for (final stretch in const [_any, 'months12', 'year', 'quarter'])
-                (stretch, strings('legal.risk.foundWhen.$stretch')),
-            ],
-            onChanged: (stretch) => setState(() => _found = stretch ?? _any),
-          ),
-        ),
-        // Both are in hand already for the question the page opens on.
-        if (widget.cost case final cost?)
+  Future<void> _pickFound() async {
+    final strings = Strings.of(context);
+    final stretch = await showChoiceSheet<String>(
+      context,
+      title: strings('legal.risk.found'),
+      value: _found,
+      choices: _stretches(strings),
+    );
+    if (stretch != null && mounted) setState(() => _found = stretch);
+  }
+
+  /// When the risks were found: it holds for the figure and the grid as well as for the rows.
+  Widget _foundPick() {
+    final strings = Strings.of(context);
+
+    return ScopePick(
+      label: strings('legal.risk.found'),
+      value: strings('legal.risk.foundWhen.$_found'),
+      sign: Signs.calendar,
+      isBare: _found == _any && widget.cost != null,
+      onTap: _pickFound,
+      onClear: _found == _any ? null : () => setState(() => _found = _any),
+    );
+  }
+
+  /// Nothing was ever recorded for this one company: the piece that leads says so, and there is neither a register to
+  /// narrow nor an amount to explain.
+  bool get _isBare =>
+      widget.cost != null &&
+      _found == _any &&
+      _filters.isEmpty &&
+      widget.view.isEmpty &&
+      rowsOf(widget.first['data']).isEmpty &&
+      hiddenIn(widget.first) == 0;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, room) {
+      final meta = mapOf(widget.first['meta']);
+      final (here, elsewhere) = (rowsOf(meta['always_shown']), rowsOf(meta['critical_elsewhere']));
+      final confirmed = here.isEmpty && elsewhere.isEmpty
+          ? null
+          : (Cuts? grip) => ConfirmedRisks(
+              here,
+              desk: widget.desk,
+              elsewhere: elsewhere,
+              grip: grip,
+              onOpen: _open,
+              onEntity: widget.desk.filters.legal.chooseEntity,
+            );
+      final hasLead = widget.cost != null || widget.desk.every;
+      final isWide = room.maxWidth >= Sides.from;
+
+      // An adviser who was not given all of them together reads the ones that were assigned.
+      final top = !hasLead
+          ? [if (confirmed != null) confirmed(null)]
+          : isWide
+          ? [_lead(null)]
+          : gripped(context, above: _lead, below: confirmed);
+      final behind = [
+        if (widget.cost case final cost? when !_isBare)
           if (_found == _any)
-            _cost(cost)
+            BehindTheCost(cost.$1, cost.$2, onOpen: _open, onCell: _showCell)
           else
             AsyncSection<_Cost>(
               key: ValueKey(_found),
               load: () => _costOf(widget.desk, _found, widget.view),
               panel: true,
-              builder: (context, read) => _cost(read),
-            )
-        // An adviser who was not given all of them together reads the ones that were assigned.
-        else if (widget.desk.every) ...[
-          if (_found == _any)
-            _each(widget.first)
-          else
-            AsyncSection<Json>(
-              key: ValueKey(_found),
-              load: () =>
-                  _risks.list({...widget.view, ..._asked(const {}, _found), 'per_page': '1'}),
-              panel: true,
-              builder: (context, read) => _each(read),
+              rows: 3,
+              builder: (context, read) =>
+                  BehindTheCost(read.$1, read.$2, onOpen: _open, onCell: _showCell),
             ),
-          ProseText(strings('legal.risk.oneByOne'), style: Theme.of(context).textTheme.bodySmall),
-        ],
-        FoundList(
-          key: _list,
-          title: strings('legal.risk.register'),
-          onAll: _filters.isEmpty ? null : () => _narrow(const {}),
-          all: strings('legal.frame.clearFilters'),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Padding(
-                padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
-                child: NarrowedBy(
-                  said: _said(strings),
-                  onMore: _more,
-                  onDrop: (name) => _narrow({..._filters, name: ''}),
-                ),
-              ),
-              if (_found == _any && _filters.isEmpty)
-                _rows(widget.first, narrowed: widget.view.isNotEmpty)
-              else
-                AsyncSection<Json>(
-                  key: ValueKey('$_found $_filters'),
-                  load: _chosen,
-                  builder: (context, read) => _rows(read, narrowed: true),
-                ),
-            ],
-          ),
-        ),
-        ExplainNotes([
-          inLanguage(strings, meta['note'], meta['note_ar']),
-          inLanguage(strings, widget.cost?.$1['caveat'], widget.cost?.$1['caveat_ar']),
-          strings('legal.risk.independentJudgements'),
+        ?widget.forecast,
+        _Notes([
+          if (widget.desk.every) Strings.of(context)('legal.risk.oneByOne'),
+          inLanguage(Strings.of(context), meta['note'], meta['note_ar']),
+          Strings.of(context)('legal.risk.independentJudgements'),
         ]),
-      ],
+      ];
+
+      if (!isWide) {
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: Space.two,
+          children: [...top, if (!_isBare) _file(), ...behind],
+        );
+      }
+
+      return Sides([
+        ...top,
+        if (hasLead && confirmed != null) Aside(confirmed(null)),
+        if (!_isBare) _file(),
+        for (final piece in behind) Aside(piece),
+      ]);
+    },
+  );
+
+  /// What they may cost over the grid of one company, or what each of several has.
+  Widget _lead(Cuts? grip) {
+    if (widget.cost case final cost?) {
+      if (_found == _any) return _cost(cost, grip);
+
+      return AsyncSection<_Cost>(
+        key: ValueKey(_found),
+        load: () => _costOf(widget.desk, _found, widget.view),
+        panel: true,
+        builder: (context, read) => _cost(read, grip),
+      );
+    }
+    if (_found == _any) return _each(widget.first, grip);
+
+    return AsyncSection<Json>(
+      key: ValueKey(_found),
+      load: () => _risks.list({...widget.view, ..._asked(const {}, _found), 'per_page': '1'}),
+      panel: true,
+      builder: (context, read) => _each(read, grip),
     );
   }
 
-  Widget _rows(Json answer, {required bool narrowed}) => _Rows(
+  /// The register, with what narrows it at its head.
+  Widget _file() {
+    final strings = Strings.of(context);
+    final said = _said(strings);
+
+    return Tile(
+      key: _list,
+      title: strings('legal.risk.register'),
+      beside: RoundAct(Signs.tune, says: strings('filters.title'), onPressed: _more),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: Space.two,
+        children: [
+          if (said.isNotEmpty || widget.cost == null)
+            Wrap(
+              spacing: Space.two,
+              runSpacing: Space.two,
+              children: [
+                if (widget.cost == null) _foundPick(),
+                for (final MapEntry(key: name, value: words) in said.entries)
+                  ScopePick(
+                    label: words,
+                    value: words,
+                    onTap: _more,
+                    onClear: () => _narrow({..._filters, name: ''}),
+                  ),
+              ],
+            ),
+          if (_found == _any && _filters.isEmpty)
+            _rows(widget.first, narrowed: widget.view.isNotEmpty)
+          else
+            AsyncSection<Json>(
+              key: ValueKey('$_found $_filters'),
+              load: _chosen,
+              rows: 5,
+              builder: (context, read) => _rows(read, narrowed: true),
+            ),
+          if (_filters.length > 1)
+            LeadsOn.more(strings('legal.frame.clearFilters'), () => _narrow(const {})),
+        ],
+      ),
+    );
+  }
+
+  Widget _rows(Json answer, {required bool narrowed}) => RiskRows(
     answer,
     desk: widget.desk,
     narrowed: narrowed,
@@ -377,12 +458,13 @@ class _RegisterState extends State<_Register> with Acts {
   );
 
   /// What is open at each company, whatever the register below is narrowed to.
-  Widget _each(Json read) {
+  Widget _each(Json read, Cuts? grip) {
     final strings = Strings.of(context);
 
     return EachCompany(
       mapOf(read['meta']),
       desk: widget.desk,
+      below: grip,
       figures: [
         for (final (name, count, tone) in const [
           ('openRisks', 'open', null),
@@ -394,385 +476,30 @@ class _RegisterState extends State<_Register> with Acts {
     );
   }
 
-  Widget _cost(_Cost read) => _WhatItCosts(
+  Widget _cost(_Cost read, Cuts? grip) => WhatTheyMayCost(
     read.$1,
     read.$2,
-    onOpen: _open,
+    grip: grip,
+    nothing: _isBare ? Strings.of(context)('legal.risk.noneRecorded') : null,
+    found: _foundPick(),
     onLate: () => _show(const {'passed': '1'}),
-    onCell: (cell) =>
-        _show({'severity': '${cell['severity']}', 'likelihood': '${cell['likelihood']}'}),
+    onCell: _showCell,
   );
+
+  void _showCell(Json cell) =>
+      _show({'severity': '${cell['severity']}', 'likelihood': '${cell['likelihood']}'});
 }
 
-/// The critical breaches somebody or an authority has confirmed and that are still open.
-///
-/// Above every filter, because a filter that hid one would look exactly like the breach being over.
-class _Critical extends StatelessWidget {
-  const _Critical(
-    this.risks, {
-    required this.desk,
-    required this.elsewhere,
-    required this.onOpen,
-    required this.onEntity,
-  });
+/// How the records are read, for whoever asks.
+class _Notes extends StatelessWidget {
+  const _Notes(this.notes);
 
-  final List<Json> risks;
-  final Desk desk;
-
-  /// `[{legal_entity_id, legal_entity, legal_entity_ar, count}]`: the reader's other entities.
-  final List<Json> elsewhere;
-  final ValueChanged<Json> onOpen;
-  final ValueChanged<int> onEntity;
+  final List<String?> notes;
 
   @override
-  Widget build(BuildContext context) {
-    final strings = Strings.of(context);
-    final theme = Theme.of(context);
-    final danger = toneColor(context, Urgency.danger);
-
-    return Tile(
-      padding: EdgeInsets.zero,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(18, 16, 18, 12),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              spacing: 2,
-              children: [
-                Row(
-                  spacing: Space.two,
-                  children: [
-                    Icon(Signs.alert, size: 18, color: danger),
-                    Expanded(child: Headline(strings('legal.risk.criticalTitle'))),
-                  ],
-                ),
-                Text(strings('legal.risk.criticalNote'), style: theme.textTheme.bodySmall),
-              ],
-            ),
-          ),
-          for (final risk in risks) ...[
-            const RowLine(),
-            PanelRow(
-              onTap: () => onOpen(risk),
-              children: [
-                _RiskName(risk),
-                if (desk.whose(strings, risk) case final whose?) WhoseLine(whose),
-                if (risk['statutory_deadline'] == null)
-                  Text(
-                    strings('legal.risk.determinationNote.${risk['determination']}'),
-                    style: theme.textTheme.bodySmall,
-                  )
-                else
-                  LegalDeadline(risk),
-                // That the amounts are withheld is said once, beside the figure they would lead to.
-                if (risk['exposure_withheld'] != true) PenaltyAmount(risk),
-              ],
-            ),
-          ],
-          for (final one in elsewhere) ...[
-            const Divider(),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 10, 16, 4),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  ProseText(
-                    strings.plural('legal.risk.criticalElsewhere', (one['count'] as num).toInt(), {
-                      'entity': _entity(strings, one),
-                    }),
-                    style: theme.textTheme.bodyMedium,
-                  ),
-                  LinkText(
-                    strings('legal.risk.openThere', {'entity': _entity(strings, one)}),
-                    onTap: () => onEntity(idOf(one['legal_entity_id'])),
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ],
-      ),
-    );
-  }
-
-  static String _entity(Strings strings, Json one) =>
-      named(inLanguage(strings, one['legal_entity'], one['legal_entity_ar']));
-}
-
-/// What the open risks may cost, what has been imposed already, and where they are worst.
-class _WhatItCosts extends StatelessWidget {
-  const _WhatItCosts(
-    this.money,
-    this.grid, {
-    required this.onOpen,
-    required this.onLate,
-    required this.onCell,
-  });
-
-  /// `GET /legal/entities/{entity}/penalty-exposure` and its grid of the same days.
-  final Json money;
-  final Json grid;
-  final ValueChanged<Json> onOpen;
-  final VoidCallback onLate;
-  final ValueChanged<Json> onCell;
-
-  bool get _seesMoney => money['may_read_financial_exposure'] != false;
-
-  /// How much of the register the figure stands on, and what it leaves out.
-  List<String> _scope(Strings strings) {
-    final out = mapOf(money['excluded']);
-    final unpriced = mapOf(out['no_amount']);
-    int number(Object? of) => (of as num?)?.toInt() ?? 0;
-
-    final noRule = number(unpriced['no_rate_rule_in_force']);
-    final unrecorded = [
-      for (final MapEntry(key: reason, :value) in unpriced.entries)
-        if (reason != 'no_rate_rule_in_force') number(value),
-    ].fold(0, (sum, one) => sum + one);
-
-    return [
-      if (money['counted'] != null) strings.plural('legal.risk.lookedAt', number(money['counted'])),
-      if (noRule > 0) strings.plural('legal.risk.noAmountRule', noRule),
-      if (unrecorded > 0) strings.plural('legal.risk.noAmountRecorded', unrecorded),
-      if (number(out['unverified']) case final left when left > 0)
-        strings.plural('legal.risk.leftOutProposed', left),
-      if (number(out['closed']) case final left when left > 0)
-        strings.plural('legal.risk.leftOutClosed', left),
-    ];
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final strings = Strings.of(context);
-    final small = Theme.of(context).textTheme.bodySmall;
-    final danger = toneColor(context, Urgency.danger);
-    final late = counted(grid['overdue']);
-    final places = rowsOf(money['by_jurisdiction']);
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: Space.two,
-      children: [
-        if (_seesMoney)
-          LeadFigure(
-            label: strings('legal.risk.potential'),
-            metric: Metric.from(money['potential']),
-            scope: [for (final line in _scope(strings)) ProseText(line, style: small)],
-          )
-        else
-          LeadFigure(
-            label: strings('legal.risk.openRisks'),
-            metric: counted(grid['counted']),
-            kind: MetricKind.count,
-            scope: [Text(strings('legal.risk.moneyWithheld'), style: small)],
-          ),
-        FigureStrip(
-          figures: [
-            if (_seesMoney) ...[
-              StripFigure(
-                strings('legal.risk.imposed'),
-                Metric.from(money['imposed']),
-                tone: danger,
-              ),
-              StripFigure(
-                strings('legal.risk.openRisks'),
-                counted(grid['counted']),
-                kind: MetricKind.count,
-              ),
-            ],
-            StripFigure(
-              strings('legal.risk.pastDeadline'),
-              late,
-              kind: MetricKind.count,
-              tone: danger,
-              onTap: late.decimal?.isZero ?? true ? null : onLate,
-            ),
-            StripFigure(
-              strings('legal.risk.proposals'),
-              counted(grid['proposed']),
-              kind: MetricKind.count,
-            ),
-          ],
-        ),
-        // Both of these are about how the amounts come together, and say nothing to a reader who may
-        // not see one.
-        for (final group
-            in _seesMoney ? rowsOf(mapOf(money['excluded'])['mutually_exclusive']) : const <Json>[])
-          Panel(
-            title: strings('legal.risk.onlyOne'),
-            note: strings(
-              group['because'] == 'undecided' ? 'legal.risk.undecided' : 'legal.risk.governed',
-            ),
-            rows: [
-              for (final reading in rowsOf(group['alternatives']))
-                PanelRow(
-                  onTap: () => onOpen({'id': reading['risk_id']}),
-                  children: [
-                    _RiskName(reading),
-                    MetricText(Metric.from(reading['penalty']), strong: true),
-                  ],
-                ),
-            ],
-          ),
-        if (_seesMoney && places.length > 1)
-          Panel(
-            title: strings('legal.risk.byPlace'),
-            rows: [
-              for (final place in places)
-                PanelRow(
-                  children: [
-                    Text(
-                      inLanguage(strings, place['jurisdiction'], place['jurisdiction_ar']) ??
-                          strings('legal.risk.placeUnknown'),
-                      style: Theme.of(context).textTheme.labelLarge,
-                    ),
-                    for (final (name, label) in const [
-                      ('potential', 'legal.risk.potential'),
-                      ('imposed', 'legal.risk.imposed'),
-                    ])
-                      FigureRow(
-                        start: Text(strings(label), style: small),
-                        end: MetricText(Metric.from(place[name])),
-                      ),
-                  ],
-                ),
-            ],
-          ),
-        RiskGrid(grid, onOpen: onCell),
-      ],
-    );
-  }
-}
-
-/// A risk by its title, or that its title names somebody this reader may not see.
-class _RiskName extends StatelessWidget {
-  const _RiskName(this.risk);
-
-  final Json risk;
-
-  @override
-  Widget build(BuildContext context) => Text(switch (titleOf(Strings.of(context), risk)) {
-    null => Strings.of(context)('legal.risk.titleWithheld'),
-    final title => written(title),
-  }, style: Theme.of(context).textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w500));
-}
-
-/// The risks a question found, the gravest first. The first few, and all of them on request; those of
-/// several companies come a page at a time.
-class _Rows extends StatefulWidget {
-  const _Rows(
-    this.answer, {
-    required this.desk,
-    required this.narrowed,
-    required this.page,
-    required this.onOpen,
-    required this.onAll,
-  });
-
-  final Json answer;
-  final Desk desk;
-  final bool narrowed;
-  final Future<Json> Function(int page) page;
-
-  /// Leads to those the list hides as it opens.
-  final VoidCallback onAll;
-  final ValueChanged<Json> onOpen;
-
-  @override
-  State<_Rows> createState() => _RowsState();
-}
-
-class _RowsState extends State<_Rows> {
-  static const _few = 8;
-  bool _all = false;
-
-  @override
-  Widget build(BuildContext context) {
-    final strings = Strings.of(context);
-    final theme = Theme.of(context);
-    final rows = rowsOf(widget.answer['data']);
-
-    if (hiddenIn(widget.answer) > 0) {
-      return Padding(
-        padding: pageRoom(context),
-        child: HiddenByOpening(
-          hiddenIn(widget.answer),
-          opensWith: strings('legal.risk.show.open'),
-          onAll: widget.onAll,
-        ),
-      );
-    }
-
-    if (rows.isEmpty) {
-      return Padding(
-        padding: pageRoom(context),
-        child: StateBlock(
-          state: LoadState.empty,
-          body: strings(
-            widget.narrowed
-                ? 'legal.risk.noneMatch'
-                : widget.desk.fromOutside
-                ? 'legal.portal.assigned.none'
-                : 'legal.risk.noneRecorded',
-          ),
-        ),
-      );
-    }
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        if (mapOf(widget.answer['meta'])['may_read_parties'] == false)
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
-            child: Text(strings('legal.risk.partiesWithheld'), style: theme.textTheme.bodySmall),
-          ),
-        if (widget.desk.every)
-          PagedRows(first: widget.answer, page: widget.page, row: (risk) => _row(context, risk))
-        else
-          for (final risk in _all ? rows : rows.take(_few)) ...[
-            const Divider(),
-            _row(context, risk),
-          ],
-        if (!widget.desk.every && !_all && rows.length > _few) ...[
-          const Divider(),
-          TextButton(
-            style: TextButton.styleFrom(minimumSize: const Size.fromHeight(48)),
-            onPressed: () => setState(() => _all = true),
-            child: Text(
-              strings('legal.risk.showAll', {'n': formatsOf(context).count(rows.length)}),
-            ),
-          ),
-        ],
-      ],
-    );
-  }
-
-  Widget _row(BuildContext context, Json risk) {
-    final strings = Strings.of(context);
-    final small = Theme.of(context).textTheme.bodySmall;
-
-    return PanelRow(
-      onTap: () => widget.onOpen(risk),
-      children: [
-        _RiskName(risk),
-        if (widget.desk.whose(strings, risk) case final whose?) WhoseLine(whose),
-        RiskMarks(risk),
-        Text(whereAndWhen(strings, risk), style: small),
-        if (risk['exposure_withheld'] != true) PenaltyAmount(risk, labelled: true),
-        if (risk['statutory_deadline'] != null) LegalDeadline(risk),
-        Text(
-          together(strings, [
-            strings('legal.risk.remediation.${risk['remediation_state']}'),
-            risk['responsible'] == null
-                ? strings('legal.risk.nobodyHasIt')
-                : named(risk['responsible']),
-          ]),
-          style: small,
-        ),
-      ],
-    );
-  }
+  Widget build(BuildContext context) => Tile(
+    rank: Rank.quiet,
+    padding: const EdgeInsets.symmetric(horizontal: 18),
+    child: SmallWords(notes),
+  );
 }

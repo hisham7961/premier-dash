@@ -39,6 +39,58 @@
       "words": "The best page of the piece: the passages themselves lead, what went out struck in coral and what came in marked, readable at one and a half times the text on 360. What it means waits on lime, once accepted what to do about it takes that place, and a reader sees no lime at all."
     }
   },
+  "phone:ComplianceAreaScreen": {
+    "rethought": {
+      "by": "ml2",
+      "on": "2026-12-31",
+      "question": "Does this duty of the business reach the company, what is there to show for it, and what wants somebody now?",
+      "leads": "The part of the area that has its own answer on black (what failed, whose turn it is, what was spent, the question to the law), else whether it applies over its days; what waits or has passed grips into it. Over every company it is one row a company with a dot for each entry and each thing asked, and the passed days on coral.",
+      "why": "The panels of label and value rows went. A register lists what wants somebody and folds what stands as it should into a line of names; registers without entries are one line; what is true of all rows is said once over them. Two lists by company became one, the budget reads from what is left, the search keeps the question and its answer on one sheet, and markets nobody has a rule for stand together, hatched."
+    },
+    "seen": {
+      "by": "ml2",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonesheet:filters.apply@compliance_register": "Opened from the round mark beside the name of a register; what was chosen then stands over its rows as pills that can be taken off one by one.",
+      "phonepart:ScreeningPanel": {
+        "words": "How many likenesses wait for a person, each as far as the names agree; the first to be decided grips in on lime.",
+        "looked": "ml2: drawn for company 1, where three names wait"
+      },
+      "phonepart:ControlsPanel": "The controls that failed over all of them, each with its tests as a line of marks; the fault still open grips in on lime with its remedy.",
+      "phonepart:LawChanged": "Stands only where a text of this area reads differently, and leads to the change; an area whose law reads as it did says nothing of it.",
+      "phonepart:RegisterCard": "Those that want somebody one by one, the rest a line of names; who looks after all of them and what all of them lack is said once, the filter is a mark beside the name.",
+      "phonepart:CostPanel": {
+        "words": "What was spent leads, what is owed grips in on amber and is only a row where nobody knows it; the budget reads from what is left of the year, and the entries stand under owed and spent.",
+        "looked": "ml2: drawn for a company with a budget by months, one without, and one with no cost recorded"
+      },
+      "phonepart:WorkflowsPanel": {
+        "words": "The run that is under way leads with its steps as one way, the step whose turn it is grips in on lime; the workflows follow, each opening on its steps.",
+        "looked": "ml2: drawn for company 1 with one of three steps done"
+      },
+      "phonepart:DecidedLikenesses": {
+        "words": "A party confirmed to be on a list stands on coral; those found to be somebody else are one line of names under it.",
+        "looked": "ml2: drawn under the names that wait, on the screening of company 1"
+      },
+      "phonepart:CalmLine": {
+        "words": "What asks nothing of anybody is one line with its names and their number, and opens on the rows.",
+        "looked": "ml2: seen folded on screening and on the cases, opened there by its press"
+      },
+      "phonepart:RegistersOfEvery": {
+        "words": "Each company once, with its entries and what is asked of it as two lines of dots; entries whose day has passed grip in on coral under the name of their company, and are not repeated in the register.",
+        "looked": "ml2: drawn over privacy, contracts, licences and controls with every company chosen in the bar"
+      },
+      "phonepart:KnowledgePanel": {
+        "words": "The question stays on black with what each of three places gave; the first passage grips in on sky with the word marked in it, and where it comes from opens under it.",
+        "looked": "ml2: drawn with the word tax asked, in both languages, with large letters and on a tablet"
+      }
+    },
+    "judged": {
+      "by": "judge-ml2",
+      "on": "2026-12-31",
+      "words": "Licences lead with applies over their days and the lapsed certificate on coral; internal controls with 1 of 2 that failed, screening with three likenesses by their share. Each area opens with its own question, and what holds is one line of names. Eight areas seen."
+    }
+  },
   "phone:ComplianceEntryScreen": {
     "rethought": {
       "by": "ml2",
@@ -57,6 +109,11 @@
       "phonepart:EntryDates": "The days of an entry kept under another one, in its row, the one that passed in words and coral",
       "phonepart:ItsDraft": "The draft of a contract is one short piece under what the contract says, with its one act beside the name",
       "phonepart:ReadRow": "One reading of the paper: what it says, what the entry says now, and taking it over or leaving it out under it"
+    },
+    "judged": {
+      "by": "judge-ml2",
+      "on": "2026-12-31",
+      "words": "The standing in one word over the line from the first day to the last, the nearest day as a distance gripping in, amber, coral or lime by what it asks. I put back the days that no line draws (assessed on, date) and gave the large Arabic word its line where it breaks."
     }
   },
   "phone:ComplianceRecordPage": {
@@ -74,6 +131,11 @@
     "with": {
       "phonesheet:compliance_pieces.ask": "Every form of a record: what decides stands in sight, what can be added later is one line that names its fields and opens where one of them is wrong; the record it is done to stands under the title",
       "phonetabs:ComplianceRecordPage.build": "The parts of a record lie one under another on one page; what is seldom wanted is folded with what lies in it said"
+    },
+    "judged": {
+      "by": "judge-ml2",
+      "on": "2026-12-31",
+      "words": "The frame of a record or a requirement brings its area in the bar and nothing between the bar and the black piece; the name of another company is said at the foot when the page belongs to it."
     }
   },
   "phone:ComplianceRequirementScreen": {
@@ -87,6 +149,11 @@
     "seen": {
       "by": "ml2",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-ml2",
+      "on": "2026-12-31",
+      "words": "Met, not assessed or not known if it applies in one word over a lane from the last look to the next; lime only where a look is wanted. The sentence that nobody has assessed it stands again also where it is not known whether the rule applies."
     }
   },
   "phone:ComplianceRunScreen": {
@@ -100,6 +167,11 @@
     "seen": {
       "by": "ml2",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-ml2",
+      "on": "2026-12-31",
+      "words": "One of three and three stretches on black, the step whose turn it is on lime with its day, who has it and mark it done; step one opens on what was done and to stop the run has gone behind Actions. The flat list of the old page is gone."
     }
   },
   "phone:ComplianceScreen": {
@@ -140,8 +212,8 @@
     },
     "judged": {
       "by": "judge-ml2",
-      "on": "2026-12-30",
-      "words": "One band of eighteen, six and one says what applies, what nobody can say and what is exempt, and every place below carries the same band in its own length. The six unknown grip in on amber by company. One press cuts the list by company or activity."
+      "on": "2026-12-31",
+      "words": "18 of 25 duties over one band, the six nobody can decide on amber with the two companies to ask; by place, by company, by activity, and narrowed to the Emirates by the pill at the head, where it says 5 of 6. Large letters part the pair, a tablet puts the cut beside it."
     }
   },
   "phone:GuardrailDecisionScreen": {
@@ -176,8 +248,8 @@
     },
     "judged": {
       "by": "judge-ml2",
-      "on": "2026-12-30",
-      "words": "One word, Asks for a person or Refuses, at its gate, solid in force and hatched while it waits for approval; the way written, agreed, in force grips into it with who and when, and the owner of a proposal is told that somebody else has to agree. What it is about is on sky, trying it stands on the page, its versions fold."
+      "on": "2027-01-01",
+      "words": "Asks for a person, a violet bar stopped at a hatched gate, with the company, the operation and the gravity on sky under it. Its two versions open with the small gate of each and Go back to this on the older; thirty, ninety and 365 days fill their row."
     }
   },
   "phone:GuardrailsScreen": {
@@ -207,19 +279,22 @@
   "phone:IndustriesScreen": {
     "rethought": {
       "by": "ml2",
-      "on": "2026-12-30",
+      "on": "2026-12-31",
       "question": "What does this company have to do because of what it does for a living?",
       "leads": "The number of requirements its activities bring, over one dot for each requirement by where it comes from",
       "why": "The count and its dots tell brought by an activity from asked of everybody and from not settled. An activity nobody has confirmed holds every answer back, so it stands on lime right under it with the act that settles it, and the requirements open unsettled first."
     },
     "seen": {
       "by": "ml2",
-      "on": "2026-12-30"
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonepart:DatedRecord": "What is recorded about a country is a row under the country's name: how it is reached, since when and that somebody checked it on one line, and a mark with Confirm only where nobody has."
     },
     "judged": {
       "by": "judge-ml2",
-      "on": "2026-12-30",
-      "words": "Seventeen dots part what its activities bring from what every business owes, what is open is a ring. Three activities to confirm wait on lime, a company without any gets the act that records the first. The five rows of counts are gone."
+      "on": "2027-01-01",
+      "words": "One requirement brought, five dots by where they come from, three activities to confirm on lime. That no approved rule brings a requirement stood in six rows of eight and is said once over the list now, so the one that brings something is found at a glance. Not known for the company with no activity, with Record an activity as its act."
     }
   },
   "phone:IndustryCoverageScreen": {
@@ -298,19 +373,48 @@
   "phone:MonitoringScreen": {
     "rethought": {
       "by": "ml2",
-      "on": "2026-12-30",
+      "on": "2026-12-31",
       "question": "Was anything found, and when is each subject looked at again?",
-      "leads": "The number of subjects where something was found, over the five rhythms with a dot for each subject and the day each rhythm comes round next",
-      "why": "Found, clean, broken off and never looked at are told apart by their dot before any row is read. The subjects with something to read come first, looks that could not see everything stand on amber apart from those that found nothing, and the day they share is said once."
+      "leads": "In how many subjects something was found, over the five rhythms with a dot for each subject and the day each comes round next; not known before the first look",
+      "why": "Found, clean, broken off and never looked at are told apart by their dot before any row is read. What was found comes first, looks that could not see everything stand on amber apart. Subjects nobody looked at yet differ in their rhythm alone, so a line for each rhythm names them and opens on them, where sixteen rows said the same."
     },
     "seen": {
       "by": "ml2",
-      "on": "2026-12-30"
+      "on": "2026-12-31"
     },
     "judged": {
       "by": "judge-ml2",
-      "on": "2026-12-30",
-      "words": "Sixteen subjects are dots by how often they are looked at, amber where something was found, with the next day once per rhythm. A company never looked at shows sixteen empty rings and nought out of sixteen, which reads as not yet and not as all clear."
+      "on": "2027-01-01",
+      "words": "Thirteen of sixteen in large with a dot for each subject on five rhythms; what was found follows by rhythm with its counts. Before the first look it says Not known over empty rings and names the subjects by rhythm. On a tablet the amber piece and the quiet ones now stand under the count, where half the window lay empty beside the long list."
+    }
+  },
+  "phone:PackScreen": {
+    "rethought": {
+      "by": "ml2",
+      "on": "2026-12-31",
+      "question": "What is in force on this subject, since when, and what is coming?",
+      "leads": "The day the version in force began, over the days of all its versions",
+      "why": "A grey word for the state, a list of versions of five lines each and a list of eight steps stood before the first rule. The day in force leads on black with a bead for each version, the version being prepared grips into it on lime with its next step and how far it has come, and its steps lie folded under that. What most of its rules wait for is said once over them. The versions are a line each at the foot and open in the same place."
+    },
+    "seen": {
+      "by": "ml2",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonepart:RulePairs": "Two rules that may be one duty are one row with the ground it rests on, and the answer under it only while it waits.",
+      "phonepart:VersionEffect": {
+        "words": "What it would change stays a question that is asked: the answer in large words, then a company each with its duties and the tax on its own records.",
+        "looked": "Pressed Work it out on the 2027 version of Wyoming, Arabic light and English dark: none of the companies is there"
+      },
+      "phonepart:VersionInFull": {
+        "words": "One version whole: its step, its rules, what it changes, its cases as marks and those that came out wrong under their rule. The one in force begins with its rules, since its day stands above.",
+        "looked": "Opened versions 38 and 36 of Wyoming and 2026.12 of Kuwait on the phone, the first on a tablet as well"
+      }
+    },
+    "judged": {
+      "by": "judge-ml4",
+      "on": "2027-01-01",
+      "words": "The first day of the version in force is the large word over its line of days; a draft leads with the trial it cannot be approved without, on lime. What changed is read as now and as it was, and the five rules that left the pack are named under one head."
     }
   },
   "phone:RuleVersionScreen": {
@@ -344,14 +448,14 @@
   "phone:RulesScreen": {
     "rethought": {
       "by": "ml2",
-      "on": "2026-12-30",
-      "question": "Which law is in force where, and what is being written?",
-      "leads": "A black sheet of the places, a field for each subject: sky where a rule is in force, an empty bed where nobody recorded one, with the versions in force today over it",
-      "why": "The list of thirty-odd equal rows became the sheet; a place that is pressed is read alone under it. What is being prepared grips into the sheet on lime with its steps. The rows are the subjects, each opening on its places, and the version nearly all of them hold is said once. The choice of country stands in the row of the pages."
+      "on": "2026-12-31",
+      "question": "Where is there law on record, what holds there today, and what is somebody still preparing?",
+      "leads": "The sheet of places and subjects under how many versions are in force today; the versions being prepared grip into it on lime",
+      "why": "The list of subjects with a chip in each row became one sheet, a line a place and a field a subject, so that a gap is seen and not read. A place that is pressed is read alone under it. An adviser from outside gets the same sheet, open on the place of whoever engaged them, how many rules govern it on sky, and each subject opens on its rules; before it was two lists of 57 and 37 rows."
     },
     "seen": {
       "by": "ml2",
-      "on": "2026-12-30"
+      "on": "2026-12-31"
     },
     "with": {
       "phonepart:Dots": "how many rules of a version are ready, a ring for each that is not",
@@ -360,8 +464,8 @@
     },
     "judged": {
       "by": "judge-ml2",
-      "on": "2026-12-30",
-      "words": "Thirty-seven versions stand over seven places with fourteen subjects each, so what nobody recorded is seen as a dark field and not read. The two packs being prepared grip in on lime for the owner and on plain ground for a reader; the tablet keeps one wide sheet. Before it was a count of two over a list."
+      "on": "2026-12-31",
+      "words": "Thirty-seven versions in force lead over a sheet of places by subjects, an empty field a subject nobody recorded, and the two packs being prepared grip in on lime with what each still lacks. Subjects follow with their count and open on their rules."
     }
   },
   "phone:ScenarioCompareScreen": {
@@ -375,6 +479,11 @@
     "seen": {
       "by": "ml2",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-ml2",
+      "on": "2026-12-31",
+      "words": "Two names stand once at the head with a hue each, and only the lines that differ follow, amounts beside each other and counts as dots; the web writes both names under every line and is the poorer of the two here."
     }
   },
   "phone:ScenarioScreen": {
@@ -413,6 +522,11 @@
       "phonepart:IfDifferent": "Folded by what was moved up and down, and what never moves as one sentence",
       "phonepart:Reliefs": "Folded by the names of what might reduce it, never taken off a figure",
       "phonepart:Findings": "What somebody looked up and no rule states, folded by its titles"
+    },
+    "judged": {
+      "by": "judge-ml2",
+      "on": "2027-01-01",
+      "words": "829,560 dirhams a year over three hatched bars that run on from each other, and the rule that still asks on lime. Two rules that ask for the same activities are one question; twelve scenarios were opened, and none repeats a figure that the supposition leaves alone."
     }
   },
   "phone:SimulatorScreen": {
@@ -434,6 +548,11 @@
         "words": "Three threads with the stages of a decision at their side; a touch names the bead and opens it",
         "looked": "ml2 drew it at 390 in both languages and grounds, and on the tablet"
       }
+    },
+    "judged": {
+      "by": "judge-ml2",
+      "on": "2026-12-31",
+      "words": "Twelve scenarios lie as beads on three threads, from cannot be worked out down to the plan, where the release before had twelve boxes one like the other; the one that no longer holds grips in on lime with its reason. Seen in both languages and grounds, at 820 and with letters at 1.5."
     }
   },
   "phone:SubjectScreen": {
@@ -474,8 +593,8 @@
     },
     "judged": {
       "by": "judge-ml2",
-      "on": "2026-12-30",
-      "words": "Whose words, since when and who compared them take a low black piece, and the words lie on one sheet in the direction they were written. It has no drawing and wants none: a text is there to be read."
+      "on": "2026-12-31",
+      "words": "The six articles of the changed sales tax law at 390 and with large letters at 360, and a short text beside them: whose it is and its day on black, each article found by its bold name, set from the left in English under an Arabic page. Nothing cut, nothing broken inside a word."
     }
   },
   "phone:WhyScreen": {
@@ -498,8 +617,8 @@
     },
     "judged": {
       "by": "judge-ml2",
-      "on": "2026-12-30",
-      "words": "An operation that nobody tried yet: would be refused, its bar ending at the coral post, then the one policy that speaks for it, the records it was read from with severity and rule, and what was compared folded under two names. It answers from the lane it was opened from."
+      "on": "2026-12-31",
+      "words": "Moving a closing period would be refused and a file would wait for a person: one large word over the bar that meets its gate, coral or violet, what puts it right under it, then the policy and the first three of 26 records. Dark, large letters and the tablet in two columns seen."
     }
   },
   "phone:WriteRuleScreen": {
@@ -532,8 +651,8 @@
     },
     "judged": {
       "by": "judge-ml2",
-      "on": "2026-12-30",
-      "words": "The rule stands above and changes while its steps are answered; a condition is a line with pencil and cross, and the bar at the foot leads back to the whole. Looked at on version 132, the whole read through in both languages and the step of whom it reaches in Arabic."
+      "on": "2026-12-31",
+      "words": "A new rule of pack 64 and the correcting of rule 132, Arabic and English, both grounds: the clause fills in on black over six steps, a correction opens where it is read through with every part one press away. The empty step says again that it looks at nothing yet and that a rule for everybody needs nothing there."
     }
   },
   "phone:legal/GovernanceScreen": {
@@ -541,8 +660,8 @@
       "by": "ml2",
       "on": "2026-12-31",
       "question": "What has the company decided, and which decision still waits for somebody?",
-      "leads": "The decisions on their days over the lane of what an authority registered; what waits grips into it, on lime for whoever may act",
-      "why": "Filters and a list became two lanes of days that name a decision when it is touched. What waits for a second person or an authority was taken out of the list. The rest says once how most of them stand, three in sight and the others in a line that names them. The proof of its existence is amber only where it is missing, and the changes of standing are folded under it."
+      "leads": "The decisions on their days over the lane of what an authority registered, with whose they are over them; where none is on record, that in large words with the way to write one",
+      "why": "Filters and a list became two lanes of days that name a decision when it is touched, and what waits grips in on lime for whoever may act. The line on the company lay on the bare ground and stands on the black piece now. The rest says once how most of them stand, and the owners stand as rows at the edges of their band."
     },
     "seen": {
       "by": "ml2",
@@ -550,6 +669,11 @@
     },
     "with": {
       "phonepart:TwoLanes": "Each decision is a bead on its day, joined to the lane below by what the authority answered; a touch names it above"
+    },
+    "judged": {
+      "by": "judge-ml2",
+      "on": "2027-01-01",
+      "words": "Decisions are beads on their days with what the authority registered on the lane below, the one that waits is on lime with two acts in one row. A company without any says it in large words with the way to write one; one owner of the whole is a row and no longer a full purple band. Who reads without rights sees Title withheld on sky."
     }
   },
   "phone:legal/PresenceScreen": {
@@ -648,6 +772,38 @@
       "words": "Operations with the same outcome share a lane, so six warnings are one line with six names and the policy behind them; one of a single operation goes straight to why, one of several unfolds."
     }
   },
+  "phonepart:AnswerRow": {
+    "rethought": {
+      "by": "ml2",
+      "on": "2026-12-31",
+      "why": "The question is small over its answer, which is the largest line; what the rules read lies folded under it, and an answer that wants a person says so beside the question and names whose it is to settle."
+    },
+    "seen": {
+      "by": "ml2",
+      "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-ml2",
+      "on": "2027-01-01",
+      "words": "On presence abroad the question is small, A rule indicates exposure is the line one reads, Needs a person stands at its end and what the rules read opens under it, on lime and in the dark."
+    }
+  },
+  "phonepart:ApprovalChip": {
+    "rethought": {
+      "by": "ml2",
+      "on": "2026-12-31",
+      "why": "One mark for how a decision stands, sign and word together; an approval of an earlier wording turns amber and the line above names the version it was about, so that it is not taken for one of this text."
+    },
+    "seen": {
+      "by": "ml2",
+      "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-ml2",
+      "on": "2027-01-01",
+      "words": "Seen approved in green with who and when under it on a contract, and waiting beside the request of an operation that is held; sign and word never part."
+    }
+  },
   "phonepart:AtTheGate": {
     "rethought": {
       "by": "ml2",
@@ -680,6 +836,22 @@
       "words": "The made-up facts and what has to come out of them, and the word for right is said once at the head of the block while all of them are."
     }
   },
+  "phonepart:CellView": {
+    "rethought": {
+      "by": "ml2",
+      "on": "2027-01-01",
+      "why": "One cell of a scenario's table: a figure with its sign only where something moved, an answer as a quiet word, amber only where nobody can say yet"
+    },
+    "seen": {
+      "by": "ml2",
+      "on": "2027-01-01"
+    },
+    "judged": {
+      "by": "judge-ml2",
+      "on": "2027-01-01",
+      "words": "On scenario 11 the changes carry their plus and a margin that stays carries none; on scenario 2 the limit that is passed is the one amber word among plain figures."
+    }
+  },
   "phonepart:Clause": {
     "rethought": {
       "by": "ml2",
@@ -696,11 +868,68 @@
       "words": "A stem from the condition to what it brings, with the rate or the days as the largest thing; it reads as one sentence in both languages."
     }
   },
-  "phonepart:Course": {
+  "phonepart:ContractRow": {
+    "rethought": {
+      "by": "ml2",
+      "on": "2026-12-31",
+      "why": "A draft shows how far it has come as a way of three steps, a template of two: written, agreed, signed. Only what waits, came back or was agreed has a mark; what is missing in it stands before where it was made from."
+    },
+    "seen": {
+      "by": "ml2",
+      "on": "2026-12-31"
+    },
     "judged": {
       "by": "judge-ml2",
-      "on": "2026-12-30",
-      "words": "The findings of ten looks as columns at the foot of the black piece, a gap where a look found nothing and lime for the last one alone; the count above them is that of the last look."
+      "on": "2026-12-31",
+      "words": "Three stretches tell a draft in writing from one that waits and one that was agreed before a word is read, two for a template; under the contract itself the same row stands alone."
+    }
+  },
+  "phonepart:CostParts": {
+    "rethought": {
+      "by": "ml2",
+      "on": "2026-12-31",
+      "why": "In the sheet of a company the figure leads on black. One tax that moves is drawn right under it, what is paid now over what it would come to, the second hatched because it has not happened; several taxes stand below on one scale. An amount nobody knows has its reason and no bar. Each rule says what becomes of its words and what it applies to, and the changes without an amount stand last with why. Before it was strips of three figures, one like the other."
+    },
+    "seen": {
+      "by": "ml2",
+      "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-ml2",
+      "on": "2026-12-31",
+      "words": "2,400 leads as an estimate, then what is paid now and under the new wording on one scale, the second hatched; the rule from 5 to 7 per cent and the limit without an amount keep their reason. Given by hand in Arabic."
+    }
+  },
+  "phonepart:Course": {
+    "rethought": {
+      "by": "ml2",
+      "on": "2026-12-31",
+      "why": "Every day has its place on the line: a column for an amount, a point for nought, and nothing where it is not known, so that a quiet day and a missing one are told apart; the last is on the signal even when it is nought. In a look it stands right under what the last one found, with its first and last day at its ends, where it used to lie at the foot of the piece without a day."
+    },
+    "seen": {
+      "by": "ml2",
+      "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-ml2",
+      "on": "2026-12-31",
+      "words": "Ten looks given by hand: a point for the look that found nothing, a gap for the one that failed, today on lime, first and last day at the ends. A quiet week and a missing one cannot be mixed up."
+    }
+  },
+  "phonepart:DateDue": {
+    "rethought": {
+      "by": "ml2",
+      "on": "2026-12-31",
+      "why": "A day is told with how far it is, both unbroken in one line: coral once it has passed, amber within thirty days, no distance where nothing waits for it any more, and its year only where that is not the one that runs."
+    },
+    "seen": {
+      "by": "ml2",
+      "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-ml2",
+      "on": "2026-12-31",
+      "words": "On the filings of company 1: 62 days ago on coral behind 30 October, in 30 days on amber behind 30 January, and a return already handed in with its day alone."
     }
   },
   "phonepart:DifferenceLines": {
@@ -749,6 +978,22 @@
       "by": "judge-ml2",
       "on": "2026-12-30",
       "words": "Leaves room at its foot for the piece that grips into it and says there how many more fall within ninety days; where another answer leads, as on the page of an area, it shrinks to one quiet line."
+    }
+  },
+  "phonepart:FileField": {
+    "rethought": {
+      "by": "ml2",
+      "on": "2026-12-31",
+      "why": "One field takes a paper from the phone's own files or photographs it now, so a proof is added where the question is asked."
+    },
+    "seen": {
+      "by": "ml2",
+      "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-ml2",
+      "on": "2026-12-31",
+      "words": "One field under the title of the sheet that brings a pack: choose from the files, nothing else said in it, and the button to read stays shut until a file is there."
     }
   },
   "phonepart:Gate": {
@@ -831,6 +1076,22 @@
       "words": "The policy that spoke is a row that opens, with why it was the closest; the records that were read follow with three open, and what was compared and the overruled policies are two folded lines with their number."
     }
   },
+  "phonepart:LabelledDay": {
+    "rethought": {
+      "by": "ml2",
+      "on": "2026-12-31",
+      "why": "A day stands behind the word that says what it is the day of, in one run of text, the day stronger and in the hue of its urgency."
+    },
+    "seen": {
+      "by": "ml2",
+      "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-ml2",
+      "on": "2026-12-31",
+      "words": "Due 26 Dec 2026, 5 days ago under an obligation of the lease: the word grey, the day strong, the distance red once it has passed, in one run of text in both directions."
+    }
+  },
   "phonepart:LawSeal": {
     "rethought": {
       "by": "ml2",
@@ -847,6 +1108,22 @@
       "words": "A ring of fourteen fields with its count in the middle, large for one place and small in a set of seven; it stays readable with one field lit."
     }
   },
+  "phonepart:LeadCount": {
+    "rethought": {
+      "by": "ml2",
+      "on": "2026-12-31",
+      "why": "The count is read as an answer: the number at full size, and of how many it is small behind it on the same line."
+    },
+    "seen": {
+      "by": "ml2",
+      "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-ml2",
+      "on": "2026-12-31",
+      "words": "1 large and of 2 small on one baseline, in Arabic with the number first as it is read; seen on the controls and on the steps of a run in both grounds."
+    }
+  },
   "phonepart:LeadWord": {
     "rethought": {
       "by": "ml2",
@@ -856,6 +1133,27 @@
     "seen": {
       "by": "ml2",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-ml2",
+      "on": "2026-12-31",
+      "words": "Runs out, met, in 11 days: one large answer. In Arabic on two lines the dots of the second ran into the first; with a line of its own height they keep clear, seen at 390 and at 360 with letters at 1.5."
+    }
+  },
+  "phonepart:ListedMark": {
+    "rethought": {
+      "by": "ml2",
+      "on": "2026-12-31",
+      "why": "A party somebody confirmed to be on a sanctions list has a block of coral of its own wherever its name stands: on the black piece of a contract, under a person behind the business, under an owner in the file of the company. It says whose name, as whom the list has it, who confirmed that and when, and leads to the risk or to the comparison. It was a small red word over grey print."
+    },
+    "seen": {
+      "by": "ml2",
+      "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-ml2",
+      "on": "2026-12-31",
+      "words": "A block of coral on the black piece of the lease names the landlord, as whom the list has it, who confirmed it and when, and leads to the risk; it cannot be read past as the red word could."
     }
   },
   "phonepart:LookInFull": {
@@ -890,6 +1188,22 @@
       "words": "What a look found in one line a matter with its number, and that it is new; a matter that could not be looked at has its sign on amber."
     }
   },
+  "phonepart:NarrowedBy": {
+    "rethought": {
+      "by": "ml2",
+      "on": "2026-12-31",
+      "why": "Before anything is chosen the button has its word; afterwards it is a sign alone, and what was chosen stands beside it, each choice whole and with its own way out."
+    },
+    "seen": {
+      "by": "ml2",
+      "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-ml2",
+      "on": "2027-01-01",
+      "words": "The button says Filters until something is chosen; then a round sign and the chip Official gazette with its own cross, in the register of sources and over the guardrail decisions, where the list follows at once."
+    }
+  },
   "phonepart:OptionalPart": {
     "rethought": {
       "by": "ml2",
@@ -899,6 +1213,11 @@
     "seen": {
       "by": "ml2",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ml2",
+      "on": "2026-12-31",
+      "words": "In the eight areas looked at no part of a company stands empty for want of an entry; what is optional comes with its own heading or not at all, and its failed reading was not seen."
     }
   },
   "phonepart:PageHead": {
@@ -913,6 +1232,15 @@
     }
   },
   "phonepart:PartOfPlace": {
+    "rethought": {
+      "by": "ml2",
+      "on": "2026-12-31",
+      "why": "What fetches for itself on the page of a place is one line each that says what lies in it, all in one panel, and stands open only where something waits."
+    },
+    "seen": {
+      "by": "ml2",
+      "on": "2026-12-31"
+    },
     "judged": {
       "by": "judge-ml2",
       "on": "2026-12-30",
@@ -936,10 +1264,35 @@
     }
   },
   "phonepart:PolicyAbout": {
+    "rethought": {
+      "by": "ml2",
+      "on": "2026-12-31",
+      "why": "What a policy holds for stands as pairs on one sky block, and only what narrows this policy has a pair, so a wide one is short to read."
+    },
+    "seen": {
+      "by": "ml2",
+      "on": "2026-12-31"
+    },
     "judged": {
       "by": "judge-ml2",
       "on": "2026-12-30",
       "words": "The one sky block of a policy: whose operations across the whole line, the operation and the severity beside each other; with a rule instead it takes a line of its own. Nothing in it repeats the gate above."
+    }
+  },
+  "phonepart:ProductsToSeeTo": {
+    "rethought": {
+      "by": "ml2",
+      "on": "2026-12-31",
+      "why": "The first product stands by its name on amber, with its place among the sales and the markets that still ask for a paper, those that stand the same way on one line; it opens from the corner. The others grip in under the period of the sales, each over a bar of its share, on one scale with the products that have no market file, so that both lists can be weighed against each other. A rule that several share is named once under them. It was five rows of small print twice over."
+    },
+    "seen": {
+      "by": "ml2",
+      "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-ml2",
+      "on": "2026-12-31",
+      "words": "The multivitamin that is sold without a file stands alone on amber with its place among the sales and the two markets that ask for a paper, and the next ones grip in under the period they were counted over."
     }
   },
   "phonepart:RecordName": {
@@ -951,6 +1304,11 @@
     "seen": {
       "by": "ml2",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-ml2",
+      "on": "2026-12-31",
+      "words": "The name at reading size, its kind and company in one grey line under it, on the black piece itself; the heading of three lines that stood before the page is gone and the answer moved up by as much."
     }
   },
   "phonepart:RequirementsCard": {
@@ -985,6 +1343,22 @@
       "words": "Over all companies each one has its row of rings and is never added to another; those with nothing written down are one line with their number, and who asks is narrowed by the state under it."
     }
   },
+  "phonepart:RuleInForce": {
+    "rethought": {
+      "by": "ml2",
+      "on": "2026-12-31",
+      "why": "A rule by its name, and where it lays down one short value that value stands as the figure of the row; its days are said only where they differ from those of its subject."
+    },
+    "seen": {
+      "by": "ml2",
+      "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-ml2",
+      "on": "2026-12-31",
+      "words": "Under a subject of Kuwait a rule stands by its name with its value as the figure, and its days only where they are not those said over the list."
+    }
+  },
   "phonepart:Ruled": {
     "rethought": {
       "by": "ml2",
@@ -994,6 +1368,70 @@
     "seen": {
       "by": "ml2",
       "on": "2026-12-30"
+    }
+  },
+  "phonepart:RunRow": {
+    "rethought": {
+      "by": "ml2",
+      "on": "2026-12-31",
+      "why": "One time through in a row: what it is for, the step that is on with its day, and a stretch for each step under the name"
+    },
+    "seen": {
+      "by": "ml2",
+      "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-ml2",
+      "on": "2026-12-31",
+      "words": "The name, the step that is on, how far off its day is at the end of the row and three stretches under it, one done, one on, one to come; seen under a contract, given by hand."
+    }
+  },
+  "phonepart:RunsAbout": {
+    "rethought": {
+      "by": "ml2",
+      "on": "2026-12-31",
+      "why": "The work begun about an entry or a requirement stands on its own page, a row a run, so it need not be looked for among all workflows."
+    },
+    "seen": {
+      "by": "ml2",
+      "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-ml2",
+      "on": "2026-12-31",
+      "words": "Steps to follow stands between the decision and what the entry says, a row a run, and is not there where nobody began any."
+    }
+  },
+  "phonepart:ScenarioPanel": {
+    "rethought": {
+      "by": "ml2",
+      "on": "2027-01-01",
+      "why": "The two names Today and In this scenario are said once over the list; a line that would not move says so and shows its figure once; what holds for all the tables closes the last one instead of lying on the ground"
+    },
+    "seen": {
+      "by": "ml2",
+      "on": "2027-01-01"
+    },
+    "judged": {
+      "by": "judge-ml2",
+      "on": "2027-01-01",
+      "words": "What the sales do to profit, ten lines: seven move with both figures under them, and margin and two kinds of expenses say they do not move with one. Scenario 7 and 8 in English and dark the same."
+    }
+  },
+  "phonepart:StepsTaken": {
+    "rethought": {
+      "by": "ml2",
+      "on": "2026-12-31",
+      "why": "The way of a version is a row a step with who took it and when; it lies folded under the count of steps done, and only the one whose turn it is has a mark."
+    },
+    "seen": {
+      "by": "ml2",
+      "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-ml2",
+      "on": "2026-12-31",
+      "words": "Under rule 132, five of ten steps done: the fold opens on written, rests on an accepted text, compared with the original, a row each with a tick, and who and when where somebody did it."
     }
   },
   "phonepart:TryPolicy": {
@@ -1044,11 +1482,118 @@
       "words": "Ten marks for ten steps, the next on lime, over words that name it; it took the place of ten rows of ticks."
     }
   },
+  "phonepart:WhereDecided": {
+    "rethought": {
+      "by": "ml2",
+      "on": "2026-12-31",
+      "why": "One sentence says that a second person decides, and the button under it opens the page where that is done, with what follows afterwards beside it."
+    },
+    "seen": {
+      "by": "ml2",
+      "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-ml2",
+      "on": "2026-12-31",
+      "words": "On the orchid of a decision that waits, one sentence says somebody else decides it and where, and the button leads there; it takes no lime, for this reader has no step."
+    }
+  },
+  "phonepart:WorkOn": {
+    "rethought": {
+      "by": "ml2",
+      "on": "2026-12-31",
+      "why": "Each piece of work still to do is told by who has it and how far off its day is, over one lane from the day it was asked to the day it is wanted by, with today on it; past that day the lane runs on in coral. What stops it and handing it on stand under it. What was done is one line that opens. It was a list of grey sentences in which a day that had passed looked like any other."
+    },
+    "seen": {
+      "by": "ml2",
+      "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-ml2",
+      "on": "2026-12-31",
+      "words": "The bookkeeper with twelve days left and nobody with five days past are told apart by the lane alone, the second running on in coral behind its day; what is finished is one line. Given by hand on a requirement."
+    }
+  },
   "phonepart:legal/ChangeRow": {
+    "rethought": {
+      "by": "ml2",
+      "on": "2026-12-31",
+      "why": "A changed text is a row by its source, or by the day it was found on the page of one source; under it stands how much differs, whom it concerns, who has it and from which day it holds."
+    },
+    "seen": {
+      "by": "ml2",
+      "on": "2026-12-31"
+    },
     "judged": {
       "by": "judge-ml2",
       "on": "2026-12-30",
       "words": "Which source, where and when it was found, then in larger letters what moved in its text, and in one quiet line that nobody has read it, whom it concerns and who has it until when."
+    }
+  },
+  "phonepart:legal/WhatDiffers": {
+    "rethought": {
+      "by": "ml2",
+      "on": "2027-01-01",
+      "why": "Only the duties that are owed on one side and not on the other stand in sight; those not settled on either side and those that apply either way are two folds that say how many they hold"
+    },
+    "seen": {
+      "by": "ml2",
+      "on": "2027-01-01"
+    },
+    "judged": {
+      "by": "judge-ml2",
+      "on": "2027-01-01",
+      "words": "A branch beside a separate company differs in three duties, each with who owes it; seven open questions that said Not settled twice a row are one line now, and nineteen common duties another."
+    }
+  },
+  "phonepart:legal/company_part_lead/PartLead": {
+    "rethought": {
+      "by": "ml2",
+      "on": "2026-12-31",
+      "why": "Each part of a company answers in the shape of its own question: who it is by its name, the owners as one band, what ends first on a line of days, and of any other part a dot a record."
+    },
+    "seen": {
+      "by": "ml2",
+      "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-ml2",
+      "on": "2026-12-31",
+      "words": "The owners are one band with the unknown fifteen per cent hatched, the places of work four dots by kind; a mark under each says how many items still ask for something. Two parts of one company look nothing alike and need no legend read twice."
+    }
+  },
+  "phonepart:strategy/guard/ChangeRow": {
+    "rethought": {
+      "by": "ml2",
+      "on": "2026-12-31",
+      "why": "How far a figure moved stands first and large, and the two it moved between stand under it over bars on one scale, the later one in violet and the other in grey, so that a rise and a fall are seen before a digit is read. One that is not known has its reason and no bar. It was a third grey line under two others. The days that nearly every clue is of are said once over all of them."
+    },
+    "seen": {
+      "by": "ml2",
+      "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-ml2",
+      "on": "2026-12-31",
+      "words": "21.1 per cent more orders stand large over 23 now and 19 before as two bars on one scale, violet and grey, with whether it speaks for or against the cause said over them."
+    }
+  },
+  "phonesheet:ItsDraft._begin": {
+    "rethought": {
+      "by": "ml2",
+      "on": "2026-12-31",
+      "why": "The sheet that begins a draft names the contract under its title, comes with that contract chosen, and asks for the template next; its two names may stay empty and say what is then taken.",
+      "question": "From which of our templates is this contract to be written?",
+      "leads": "The name of the contract under the title and in the first field, then the template it is written from."
+    },
+    "seen": {
+      "by": "ml2",
+      "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-ml2",
+      "on": "2026-12-31",
+      "words": "The contract is named under the title and chosen already, so the template is the one question left; both names say what is taken when they stay empty, and to begin is the only dark button."
     }
   },
   "phonetabs:GuardrailPolicyForm.build": {
@@ -1067,6 +1612,24 @@
       "by": "judge-ml2",
       "on": "2026-12-30",
       "words": "Four strengths from watching to refusing, each with its small gate and a sentence; the two that hold somebody back stay shut until one operation is chosen, and say so in their own line."
+    }
+  },
+  "phonetabs:LookScreen.build": {
+    "rethought": {
+      "by": "ml2",
+      "on": "2026-12-31",
+      "why": "The last look stands in full and is measured against the one before it, and every earlier look follows as a row, the latest first, so nobody opens a list to read the newest answer.",
+      "question": "What did the last look at this subject find, and has it been so before?",
+      "leads": "The last look in full under the name of the subject; the looks before it are rows that open"
+    },
+    "seen": {
+      "by": "ml2",
+      "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-ml2",
+      "on": "2026-12-31",
+      "words": "What was found last leads with its course, who was told grips in on orchid, and earlier looks are rows with their count, the one that failed without one; all of them are one press away."
     }
   }
 }

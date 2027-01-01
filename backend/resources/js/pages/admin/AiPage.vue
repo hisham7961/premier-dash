@@ -496,7 +496,7 @@ onMounted(async () => {
                 </Tile>
 
                 <Tile v-if="blockers.length" rank="signal" :title="t('ai.inTheWay')">
-                    <ul class="way"><li v-for="(line, index) in blockers" :key="index">{{ line }}</li></ul>
+                    <ul class="blockers"><li v-for="(line, index) in blockers" :key="index">{{ line }}</li></ul>
                     <!-- Asking the gateway is how most of these are found out or found gone, so it stands with them. -->
                     <template #foot>
                         <UiButton variant="primary" :loading="probing" :disabled="!gateway.configured" @click="probe">{{ t('ai.gateway.probe') }}</UiButton>
@@ -732,8 +732,8 @@ onMounted(async () => {
 .first p { margin: 0; line-height: var(--leading-body); }
 .first .lead { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--space-2); font-size: var(--type-4); font-weight: 500; line-height: var(--leading-head); }
 .lead__of { font-size: var(--type-2); font-weight: 400; color: var(--text-3); }
-.way, .order { margin: 0; padding: 0; list-style: none; }
-.way { display: grid; gap: var(--space-2); font-weight: 500; line-height: var(--leading-body); }
+.blockers, .order { margin: 0; padding: 0; list-style: none; }
+.blockers { display: grid; gap: var(--space-2); font-weight: 500; line-height: var(--leading-body); }
 .bar { margin-block: var(--space-3) var(--space-2); }
 .quiet { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
 .bad, .quiet.bad { color: var(--warning-text); }

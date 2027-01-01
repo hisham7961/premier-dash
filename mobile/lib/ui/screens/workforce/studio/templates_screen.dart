@@ -17,11 +17,12 @@ import '../../legal/compliance_pieces.dart';
 import '../../legal/form_asks.dart' show bothAsks;
 import '../../strategy/parts/record.dart';
 import '../../strategy/parts/words.dart' show beside, countOf;
-import '../closed_office.dart' show listOfActs;
-import '../parts/asking.dart';
 import '../academy/academy_words.dart' show Quiet, WayOn;
 import '../academy/led_list.dart' show InFoot, LedPair;
+import '../closed_office.dart' show listOfActs;
+import '../memory/memory_words.dart' show anywhere;
 import '../parts/amounts.dart' show levelTold;
+import '../parts/asking.dart';
 import '../parts/few_rows.dart';
 import '../parts/moments.dart' show dayOf;
 import '../parts/who.dart';
@@ -30,7 +31,6 @@ import 'step_asks.dart';
 import 'steps.dart';
 import 'studio_drawings.dart';
 import 'studio_parts.dart';
-import '../memory/memory_words.dart' show anywhere;
 
 String _say(Strings strings, String key, [Map<String, Object?>? args]) =>
     studioSay(strings, 'templates.$key', args);

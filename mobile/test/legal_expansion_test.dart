@@ -572,12 +572,14 @@ void main() {
       page.reads([
         'Where to open next',
         'A company not yet formed',
-        'Kuwait, Dubai and Oman',
+        'Kuwait',
+        'Dubai',
+        'Oman',
         'one has no reviewed rules',
-        'Version 2',
       ]),
       isTrue,
     );
+    expect(page.says('Version 2'), isTrue);
     expect(
       page.reads([
         'The Levant company',
@@ -587,15 +589,28 @@ void main() {
       ]),
       isTrue,
     );
+    // What can be compared at all leads, and the place both of them wait for stands beside it.
+    expect(page.reads(['Places compared', '2 of 3', 'places with reviewed rules']), isTrue);
+    expect(
+      page.reads([
+        'No reviewed rules yet',
+        'Oman',
+        '2 studies wait for them: Where to open next and The Levant company',
+        'Open the place',
+      ]),
+      isTrue,
+    );
   });
 
   testWidgets('a place chosen in the list stays chosen in the study, and is let go in either', (
     tester,
   ) async {
     final page = await _list(tester);
+    // Once as a study of its own, and once among those that wait for Oman.
+    expect(page.times('The Levant company'), 2);
     await page.tap('Every place');
     await page.tap('Dubai (United Arab Emirates)');
-    expect(page.says('The Levant company'), isFalse);
+    expect(page.times('The Levant company'), 1);
 
     await page.tap('Where to open next');
     expect(page.says('In a free zone'), isTrue);
@@ -603,9 +618,31 @@ void main() {
     // One place's answer is set against nobody's.
     expect(page.says('These hold under different conditions.'), isFalse);
 
-    await page.tap('Dubai');
+    await page.tap('Dubai', first: true);
     await page.tap('Every place');
     expect(page.says('On the mainland'), isTrue);
+  });
+
+  testWidgets('a line of the drawing narrows the studies, and lets go of them again', (
+    tester,
+  ) async {
+    final page = await _list(tester);
+    final line = find.bySemanticsLabel('Dubai: 1 study, Reviewed rules on file');
+
+    await tester.tap(line);
+    await tester.pumpAndSettle();
+    expect(page.times('The Levant company'), 1);
+
+    await tester.tap(line);
+    await tester.pumpAndSettle();
+    expect(page.times('The Levant company'), 2);
+  });
+
+  testWidgets('who may not review a place is not sent to it from here', (tester) async {
+    final page = await _list(tester, permissions: const ['legal.view']);
+
+    expect(page.says('No reviewed rules yet'), isTrue);
+    expect(page.says('Open the place'), isFalse);
   });
 
   testWidgets('a new study is sent as the question it asks and nothing else, and then opened', (
@@ -661,7 +698,11 @@ void main() {
         'turnover_band': {'low': '120000', 'high': '300000'},
       },
     });
-    expect(page.says('What can be compared'), isTrue, reason: 'the new study is not opened');
+    expect(
+      page.says('Reviewed rules are on file for 2 places of 3'),
+      isTrue,
+      reason: 'the new study is not opened',
+    );
   });
 
   testWidgets('a form whose choices cannot be fetched says so and does not stay silent', (
@@ -724,14 +765,60 @@ void main() {
 
     expect(page.lines.indexOf('Foreign ownership'), lessThan(page.lines.indexOf('Formation cost')));
     expect(
-      page.reads(['Foreign ownership', 'Kuwait', 'Above the limit', 'Dubai', 'Not known']),
+      page.reads(['Kuwait', 'Dubai', 'Answered']),
       isTrue,
+      reason: 'the places stand over their answers',
     );
+    expect(page.reads(['Foreign ownership', 'Above the limit', 'Not known']), isTrue);
     expect(page.says('This is not advice and guarantees nothing.'), isTrue);
     expect(
       page.lines.where((line) => RegExp('cheap|better place|recommend').hasMatch(line)),
       isEmpty,
     );
+  });
+
+  testWidgets('answers beside each other say what they cannot be read without', (tester) async {
+    final page = await _opened(
+      tester,
+      more: {
+        '$_studies/2/comparison': _comparison({
+          'dimensions': [
+            _row(
+              'foreign_ownership',
+              'eligibility',
+              'permission',
+              _found('foreign_ownership', 'Up to 49%.', {
+                'outcome': 'capped',
+                'for_this_study': {'outcome': 'capped'},
+              }),
+              _found('foreign_ownership', 'All of it.', {
+                'outcome': 'permitted',
+                'for_this_study': {'outcome': 'permitted'},
+                'needs_expert_verification': true,
+                ..._under('free_zone', 'In a free zone', 'في منطقة حرة'),
+              }),
+              apart: 'These hold under different conditions.',
+            ),
+          ],
+        }),
+      },
+    );
+
+    expect(
+      page.reads([
+        'Foreign ownership',
+        'Above the limit',
+        'Within the rules',
+        'These hold under different conditions.',
+      ]),
+      isTrue,
+    );
+    expect(page.says('in a free zone, not checked by an expert'), isTrue);
+
+    // One place's answer is set against nobody's.
+    await page.tap('Every place');
+    await page.tap('Dubai');
+    expect(page.says('These hold under different conditions.'), isFalse);
   });
 
   testWidgets('costs under different conditions are not set against each other', (tester) async {
@@ -890,12 +977,19 @@ void main() {
 
     expect(
       page.reads([
-        'What to find out or do next',
-        'Each of these follows from what is on file about the place.',
+        'What to find out first',
         'Kuwait',
         'The owners want to hold 100%, and what is on file for Kuwait stops at 49%.',
         'What this rests on',
-        'Record what was found about Kuwait',
+        'Record what was found',
+      ]),
+      isTrue,
+    );
+    expect(page.times('The owners want to hold 100%'), 1);
+    expect(
+      page.reads([
+        'What to find out or do next',
+        'Each of these follows from what is on file about the place.',
         // Nothing left open is not a place approved of.
         'Dubai',
         'That does not mean the company would be allowed or safe there.',
@@ -952,9 +1046,12 @@ void main() {
   testWidgets('an answer says why, what it rests on and where it was read', (tester) async {
     final page = await _opened(tester, subject: 'foreign_ownership');
 
-    expect(page.reads(['Above the limit', 'The intended 100% is above the 49% limit.']), isTrue);
     expect(
-      page.reads(['What was found', 'Up to 49% without a licence for more.', 'Read in']),
+      page.reads(['Kuwait', 'Above the limit', 'The intended 100% is above the 49% limit.']),
+      isTrue,
+    );
+    expect(
+      page.reads(['What was found', 'Kuwait', 'Up to 49% without a licence for more.', 'Read in']),
       isTrue,
     );
     expect(page.says('Example schedule, page 4'), isTrue);
@@ -980,11 +1077,14 @@ void main() {
       page.reads([
         '1,900.00',
         'No exchange rate is on file for 24 Aug 2026, so it is shown as quoted.',
-        'Closing through an agent.',
         'Not checked by an expert',
       ]),
       isTrue,
     );
+    expect(page.reads(['What was found', 'Dubai', 'Closing through an agent.']), isTrue);
+    // A place nobody looked into is named with the reason, and handed over to whoever may write it down.
+    expect(page.reads(['Kuwait', 'Nobody has looked this up']), isTrue);
+    expect(page.reads(['What to find out first', 'Kuwait', 'Record what was found']), isTrue);
     expect(page.says('A long generic sentence.'), isFalse);
   });
 
@@ -998,6 +1098,68 @@ void main() {
       page.says('One more requirement concerns markets this study does not name: Iran.'),
       isTrue,
     );
+  });
+
+  testWidgets('the way out is told step by step and in days, and a risk with how bad it is', (
+    tester,
+  ) async {
+    final comparison = _comparison()['data'] as Map<String, dynamic>;
+    final subjects = comparison['dimensions'] as List<dynamic>;
+    final page = await _opened(
+      tester,
+      subject: 'dissolution',
+      more: {
+        '$_studies/2/comparison': _comparison({
+          'dimensions': [
+            for (final one in subjects)
+              if ((one as Map<String, dynamic>)['dimension'] != 'dissolution')
+                one
+              else
+                _row(
+                  'dissolution',
+                  'cost',
+                  'money',
+                  _found('dissolution', 'The register strikes it off.', {
+                    'steps': [
+                      {
+                        'label': 'Appoint a liquidator',
+                        'label_ar': 'تعيين مصفٍّ',
+                        'days': 10,
+                        'as_of': '2026-08-24',
+                        'cost': money('350.000'),
+                      },
+                      {
+                        'label': 'Notice to the creditors',
+                        'label_ar': 'إخطار الدائنين',
+                        'days': null,
+                        'as_of': '2026-08-24',
+                        'cost': unavailable('not_yet_measured'),
+                      },
+                    ],
+                    'breakdown': {'total': unavailable('not_yet_measured'), 'items': <Json>[]},
+                    'risks': [
+                      {
+                        'severity': 'critical',
+                        'category_label': 'Licensing',
+                        'category_label_ar': 'الترخيص',
+                        'statement': 'Selling before the permit.',
+                        'statement_ar': 'البيع قبل التصريح.',
+                        'source_locator': 'Example guide, page 43',
+                      },
+                    ],
+                  }),
+                  _cell('dissolution'),
+                ),
+          ],
+        }),
+      },
+    );
+
+    expect(page.reads(['1', 'Appoint a liquidator', '350.000']), isTrue);
+    expect(page.says('10 days, read on 24 Aug 2026'), isTrue);
+    expect(page.reads(['2', 'Notice to the creditors', 'Cost not known']), isTrue);
+    expect(page.reads(['Critical', 'Licensing', 'Selling before the permit.']), isTrue);
+    expect(page.says('Example guide, page 43'), isTrue);
   });
 
   // ─── What was found ───
@@ -1076,6 +1238,7 @@ void main() {
     await page.tap('Banking');
     await page.enter('What was found, in English', 'A resident manager is asked for.');
     await page.enter('What was found, in Arabic', 'يُطلب مدير مقيم.');
+    await page.tap('What can be added later');
     await page.tap('Add an assumption');
     await page.enter('It assumes that, in English', 'One owner.');
     await page.enter('It assumes that, in Arabic', 'مالك واحد.');
@@ -1133,7 +1296,7 @@ void main() {
       },
     );
     expect(
-      page.reads(['Assumes', 'No licence for more.', 'Read in', 'Example schedule, page 4']),
+      page.reads(['Assumes: No licence for more.', 'Read in: Example schedule, page 4']),
       isTrue,
     );
     expect(

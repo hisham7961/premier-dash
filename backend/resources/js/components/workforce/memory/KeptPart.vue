@@ -6,8 +6,10 @@ import KeptElsewhere from './KeptElsewhere.vue';
 import LineRows from '../shared/LineRows.vue';
 import FilterBar from '../../legal/FilterBar.vue';
 import KnowledgeRow from './KnowledgeRow.vue';
+import NothingYet from '../../legal/NothingYet.vue';
 import PageComing from '../../layout/PageComing.vue';
 import Register from '../../layout/Register.vue';
+import ResourceState from '../../ResourceState.vue';
 import SearchField from '../../legal/SearchField.vue';
 import SegmentedTabs from '../../SegmentedTabs.vue';
 import TablePager from '../../TablePager.vue';
@@ -64,8 +66,8 @@ const near = ref(null);
 /** After an act of this page the list is asked again by the page, and what is drawn beside it here. */
 defineExpose({ load: () => { last.value = null; if (isWaiting.value) waits.load(); } });
 
-/** Nothing is kept and nothing waits: no layer has a count, and there is nothing to search. What was kept before stands behind its own word. */
-const isBare = computed(() => props.list.isFirst.value && [meta.value?.counts.holds, meta.value?.counts.waiting].every((some) => Object.values(some ?? {}).every((n) => n === 0)));
+/** Nothing is kept and nothing waits: no layer has a count, and there is nothing to search. What was kept before stands behind its own word, and is a list again there. */
+const isBare = computed(() => meta.value !== null && rows.value.length === 0 && !isNarrowed.value && [meta.value?.counts.holds, meta.value?.counts.waiting].every((some) => Object.values(some ?? {}).every((n) => n === 0)));
 /** Under whose they are, those of everybody first. */
 const groups = computed(() => [...Map.groupBy(rows.value, (one) => placeOf(one, t, locale.value))].map(([name, items]) => ({ name, items, at: KEPT_LAYERS.indexOf(items[0].layer) })).sort((one, other) => one.at - other.at));
 /** No record stands behind them and a person said them: said once under the list. */
@@ -82,9 +84,7 @@ const clear = () => set({ layer: null, kind: null, department_id: null, deployme
       <KeptElsewhere v-if="waiting.length > 0 || isWaitAwaited" />
     </Gripping>
     <div v-if="isBare" class="stands"><SegmentedTabs :options="stands" :model-value="stand" :aria-label="word('stand')" @update:model-value="choose" /></div>
-    <WorkforceRegion v-if="isBare" quiet :title="word('title')" :resource="resource" :rows="6" :is-empty="(answer) => answer.data.length === 0" :empty="word(`none.${stand}`)">
-      <LineRows><KnowledgeRow v-for="item in rows" :key="item.id" :item="item" /></LineRows>
-    </WorkforceRegion>
+    <ResourceState v-if="isBare" :resource="resource" :rows="6"><NothingYet leads shape="rows" :text="word(`none.${stand}`)" /></ResourceState>
     <KeptElsewhere v-if="meta && isBare" />
     <Register v-if="!isBare" :label="word('title')" :noun="word(`stands.${stand}`)" :held="stand === 'holds' && !isNarrowed ? null : meta?.total ?? null" opening="line" :lenses="lenses" :on="stand" @lens="choose">
       <template #bar>
@@ -120,10 +120,11 @@ const clear = () => set({ layer: null, kind: null, department_id: null, deployme
 </template>
 
 <style scoped>
-.part { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); }
+/* A column and no grid: a piece alone in a grid of one column makes columns of its own. */
+.part { display: flex; flex-direction: column; gap: var(--space-4); }
+.part > * { min-inline-size: 0; }
 .stands { max-width: 100%; overflow-x: auto; }
-.group { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0 var(--space-6); padding-block: var(--space-4); }
-.group + .group { border-block-start: 1px solid var(--line); }
+.group { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0 var(--space-6); padding-block: var(--space-5); }
 .group h3 { margin: 0; padding: var(--space-3) var(--table-inset) 0; font-size: var(--type-3); line-height: var(--leading-head); font-weight: var(--weight-name); }
 .said { margin: 0; padding: var(--space-3) var(--table-inset); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
 @media (min-width: 1000px) { .group { grid-template-columns: minmax(180px, 1fr) minmax(0, 4fr); } }

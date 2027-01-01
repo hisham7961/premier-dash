@@ -4,5 +4,6 @@
     { "kind": "shadow", "file": "WhoFace|OfficeStage|/office/|/arrange/", "why": "The same: who stands in a room, and a sign in front of its wall, throw the shadow of that room." },
     { "kind": "colour", "file": "CompanyChip|CompanyMark|CompanyTag", "why": "Each company has a colour of its own, mixed for the ground it stands on (resources/js/composables/companyChips)." },
     { "kind": "space", "file": "(?:^|/)js/App\\.vue$", "what": "^a space of (?:104|284)px$", "why": "Every page keeps clear of the rail beside it, which is as wide as this at rest and with its names." },
-    { "kind": "size", "file": "ui/FigureText\\.vue$", "why": "The currency and the places after the point are quiet: they are written at a part of the figure they stand in, whatever its size." }
+    { "kind": "size", "file": "ui/FigureText\\.vue$", "why": "The currency and the places after the point are quiet: they are written at a part of the figure they stand in, whatever its size." },
+    { "kind": "space", "file": "layout/Tile\\.vue$", "what": "^a space of (?:60|64|72|88|96|104|120|140|150|176|262)px$", "why": "Where another piece reaches over the shoulder of a tile, the head and the text of the tile keep clear of it by as much as it reaches (components/layout/Gripping, --reach), and that is as far as the words of the piece need." }
 ]

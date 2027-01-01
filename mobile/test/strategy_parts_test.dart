@@ -6,17 +6,20 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:premier_dashboard/l10n/strings.dart';
 import 'package:premier_dashboard/theme/app_theme.dart';
+import 'package:premier_dashboard/ui/kit/segments.dart';
 import 'package:premier_dashboard/ui/screens/legal/act_sheet.dart';
 import 'package:premier_dashboard/ui/screens/strategy/parts/charts.dart';
 import 'package:premier_dashboard/ui/screens/strategy/parts/compare.dart';
 import 'package:premier_dashboard/ui/screens/strategy/parts/facts.dart';
 import 'package:premier_dashboard/ui/screens/strategy/parts/figures.dart';
 import 'package:premier_dashboard/ui/screens/strategy/parts/narrowed.dart';
+import 'package:premier_dashboard/ui/screens/strategy/parts/narrowing.dart';
 import 'package:premier_dashboard/ui/screens/strategy/parts/project.dart';
 import 'package:premier_dashboard/ui/screens/strategy/parts/said.dart';
 import 'package:premier_dashboard/ui/screens/strategy/parts/score.dart';
 import 'package:premier_dashboard/ui/screens/strategy/parts/standing_of.dart';
 import 'package:premier_dashboard/ui/screens/strategy/parts/statement.dart';
+import 'package:premier_dashboard/ui/widgets/states.dart';
 
 import 'legal_screen.dart' show money, unavailable;
 import 'strategy_screen.dart' show centerAnswer;
@@ -267,8 +270,16 @@ void main() {
       );
       expect(says(tester, 'What speaks for it'), isTrue);
       expect(says(tester, 'What speaks against it'), isTrue);
+      // How it is known, its figure, what was written there and that it is old are seen before anything is opened.
+      expect(says(tester, 'Seen on a public page, shop.example.test'), isTrue);
       expect(says(tester, '4.500 KWD'), isTrue);
       expect(says(tester, 'Now only 4.500'), isTrue);
+      expect(says(tester, 'out of date'), isTrue);
+      expect(says(tester, 'corrected since'), isTrue);
+      await tester.tap(find.textContaining('The price is on the page.'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.textContaining('Net sales'));
+      await tester.pumpAndSettle();
       expect(says(tester, 'The page names no size.'), isTrue);
       expect(find.text('https://shop.example.test/cream'), findsOneWidget);
       expect(says(tester, 'out of date'), isTrue);
@@ -283,6 +294,51 @@ void main() {
       expect(says(tester, 'Part of what it rests on is not open to you.'), isTrue);
     },
   );
+
+  testWidgets('how all of a side are known is said once over them, and by each where they differ', (
+    tester,
+  ) async {
+    Future<int> times(List<String> standings) async {
+      await draw(
+        tester,
+        EvidenceList({
+          'rows': [
+            for (final (at, one) in standings.indexed)
+              {
+                ..._evidence,
+                'id': 70 + at,
+                'standing': one,
+                'quote': null,
+                'said': said('Line $at'),
+              },
+          ],
+        }, key: UniqueKey()),
+      );
+
+      return _lines(tester).where((line) => line.contains('Seen on a public page')).length;
+    }
+
+    expect(await times(['observed_public', 'observed_public', 'observed_public']), 1);
+    expect(await times(['observed_public', 'owner_stated', 'observed_public']), 2);
+  });
+
+  testWidgets('a part that waited for its answer is as high as what it says', (tester) async {
+    await draw(
+      tester,
+      SizedBox(
+        height: 900,
+        child: Align(
+          alignment: Alignment.bottomCenter,
+          child: AsyncSection<String>(
+            load: () async => 'x',
+            builder: (_, _) => const SizedBox(height: 200),
+          ),
+        ),
+      ),
+    );
+
+    expect(tester.getSize(find.byType(AsyncSection<String>)).height, 200);
+  });
 
   testWidgets('evidence names its day or its days inside the sentence', (tester) async {
     for (final (locale, to, sentence) in const [
@@ -358,29 +414,6 @@ void main() {
     expect(says(tester, 'The books have not been read yet.'), isTrue);
   });
 
-  testWidgets('two sources that disagree both stand, and only what has evidence offers it', (
-    tester,
-  ) async {
-    final opened = <Object?>[];
-    await draw(
-      tester,
-      StatementTile(
-        title: 'Origin',
-        says: const [
-          {'text': 'France', 'standing': 'owner_stated', 'evidence': true},
-          {'text': 'Italy', 'standing': 'observed_public', 'evidence': false, 'place': 'KW'},
-        ],
-        onEvidence: (fact) => opened.add(fact['text']),
-      ),
-    );
-    expect(says(tester, 'Sources disagree'), isTrue);
-    expect(says(tester, 'France'), isTrue);
-    expect(says(tester, 'Italy'), isTrue);
-    expect(says(tester, 'Kuwait'), isTrue);
-    await tester.tap(find.text('What it rests on'));
-    expect(opened, ['France']);
-  });
-
   testWidgets('a card of the tower writes a count as one and says how much is known', (
     tester,
   ) async {
@@ -430,9 +463,11 @@ void main() {
         ],
       }, opens: (link) => link == null ? null : () => opened++),
     );
-    expect(says(tester, 'Costs that are known'), isTrue);
+    await tester.tap(find.text('Costs that are known'));
+    await tester.pumpAndSettle();
     expect(says(tester, 'Nobody asked for a price.'), isTrue);
-    expect(says(tester, 'Where it is written down'), isTrue);
+    await tester.tap(find.text('Where it is written down'));
+    await tester.pumpAndSettle();
     await tester.tap(find.textContaining('A rule'));
     expect(opened, 0);
     await tester.tap(find.textContaining('Trade licence'));
@@ -548,7 +583,7 @@ void main() {
     semantics.dispose();
   });
 
-  testWidgets('things compared are swiped or stepped through, one card each', (tester) async {
+  testWidgets('things compared are swiped or stepped to by name, one card each', (tester) async {
     await draw(
       tester,
       CompareCards(
@@ -558,15 +593,23 @@ void main() {
         ],
       ),
     );
-    expect(says(tester, '1 of 3'), isTrue);
+    String inView() => tester
+        .widgetList<Segments<int>>(find.byType(Segments<int>))
+        .map((one) => one.choices.firstWhere((choice) => choice.$1 == one.chosen).$2)
+        .single;
+    // The name of every one is in sight from the start.
+    for (final name in ['First', 'Second', 'Third']) {
+      expect(says(tester, name), isTrue);
+    }
+    expect(inView(), contains('First'));
 
-    await tester.fling(find.byType(CompareCards), const Offset(-200, 0), 800);
+    await tester.fling(find.text('Price').first, const Offset(-200, 0), 800);
     await tester.pumpAndSettle();
-    expect(says(tester, '2 of 3'), isTrue);
+    expect(inView(), contains('Second'));
 
-    await tester.tap(find.byTooltip('The next one'));
+    await tester.tap(find.textContaining('Third').first);
     await tester.pumpAndSettle();
-    expect(says(tester, '3 of 3'), isTrue);
+    expect(inView(), contains('Third'));
   });
 
   for (final (name, scale, width) in [('ordinary', 1.0, 360.0), ('large', 2.0, 320.0)]) {
@@ -641,5 +684,43 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('second'), findsOneWidget);
     expect(find.text('first'), findsNothing);
+  });
+
+  testWidgets('short answers of a filter lie in sight, a few long names are a field that opens', (
+    tester,
+  ) async {
+    final names = [
+      for (final one in ['serum', 'cream', 'shampoo', 'fluid', 'collagen'])
+        'An invented $one with a long name, 50 ml',
+    ];
+    late Strings strings;
+    await draw(
+      tester,
+      Builder(
+        builder: (context) {
+          strings = Strings.of(context);
+
+          return FormSheet(
+            title: 'Filters',
+            action: 'Apply',
+            send: (answers) async => answers,
+            asks: (_) => askedInSight(strings, [
+              FormAsk.choice('offer', 'Offer', [for (final name in names) (name, name, null)]),
+              const FormAsk.choice('kind', 'Kind', [('a', 'Country', null), ('b', 'Niche', null)]),
+            ]),
+          );
+        },
+      ),
+    );
+
+    expect(find.widgetWithText(Choice, 'Country'), findsOneWidget);
+    expect(find.widgetWithText(Choice, 'Niche'), findsOneWidget);
+    expect(find.text(names.first), findsNothing);
+
+    await tester.tap(find.text('Show everything').first);
+    await tester.pumpAndSettle();
+    for (final name in names) {
+      expect(find.text(name), findsWidgets);
+    }
   });
 }

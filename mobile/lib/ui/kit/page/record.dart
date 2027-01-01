@@ -243,8 +243,9 @@ class ThumbBar extends StatelessWidget {
         gradient: LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
-          colors: [page.withValues(alpha: 0), page.withValues(alpha: 0.94), page],
-          stops: const [0, 0.38, 1],
+          // Nothing of a row is seen beside the act or under it.
+          colors: [page.withValues(alpha: 0), page],
+          stops: const [0, 0.42],
         ),
       ),
       child: SafeArea(
@@ -353,7 +354,7 @@ class Happening {
   final String? about;
   final NewsMark? state;
 
-  /// It is planned or expected. Its mark is hatched and the line to it broken.
+  /// It is planned or expected. Its mark is an open ring and the line to it broken.
   final bool isNotYet;
 
   /// Its own words say that it did not happen yet, so the line over them does not say it as well.
@@ -366,6 +367,11 @@ class TimeLine extends StatelessWidget {
   const TimeLine(this.happenings, {super.key});
 
   final List<Happening> happenings;
+
+  static String _over(BuildContext context, Happening one) => [
+    if (one.day.isNotEmpty) one.day,
+    if (one.isNotYet && !one.saysSo) Strings.of(context)('kit.notYet'),
+  ].join('  ·  ');
 
   @override
   Widget build(BuildContext context) => Column(
@@ -380,36 +386,47 @@ class TimeLine extends StatelessWidget {
             goesOn: at < happenings.length - 1,
             isNextNotYet: at < happenings.length - 1 && happenings[at + 1].isNotYet,
           ),
-          child: RowTouch(
-            onTap: one.onOpen,
-            child: Padding(
-              padding: const EdgeInsetsDirectional.only(start: 26),
-              child: MergeSemantics(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
+          child: MergeSemantics(
+            child: RowTouch(
+              onTap: one.onOpen,
+              child: Padding(
+                padding: const EdgeInsetsDirectional.only(start: 26),
+                child: Row(
+                  spacing: Space.two,
                   children: [
-                    // A step without a day of its own is its words alone.
-                    if (one.day.isNotEmpty || one.state != null || !one.saysSo)
-                      Wrap(
-                        spacing: Space.three,
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
-                          Text(
-                            one.isNotYet && !one.saysSo
-                                ? '${one.day}  ·  ${Strings.of(context)('kit.notYet')}'
-                                : one.day,
-                            style: context.type.bodySmall?.copyWith(color: context.shades.text3),
+                          // A step without a day of its own is its words alone.
+                          if (_over(context, one) case final over
+                              when over.isNotEmpty || one.state != null)
+                            Wrap(
+                              spacing: Space.three,
+                              children: [
+                                if (over.isNotEmpty)
+                                  Text(
+                                    over,
+                                    style: context.type.bodySmall?.copyWith(
+                                      color: context.shades.text3,
+                                    ),
+                                  ),
+                                ?one.state,
+                              ],
+                            ),
+                          ProseText(
+                            one.what,
+                            style: context.type.titleSmall?.copyWith(
+                              color: one.isNotYet ? context.shades.text2 : null,
+                            ),
                           ),
-                          ?one.state,
+                          if (one.about case final about?)
+                            ProseText(about, style: context.type.bodySmall),
                         ],
                       ),
-                    ProseText(
-                      one.what,
-                      style: context.type.titleSmall?.copyWith(
-                        color: one.isNotYet ? context.shades.text2 : null,
-                      ),
                     ),
-                    if (one.about case final about?)
-                      ProseText(about, style: context.type.bodySmall),
+                    if (one.onOpen != null)
+                      Icon(Signs.onward, size: 18, color: context.shades.text3),
                   ],
                 ),
               ),

@@ -80,7 +80,7 @@ export default {
         books: 'The books of the invented company', booksNote: 'Exercises are worked on here and nowhere else. The dates move with the calendar.', day: 'Day', what: 'What happened', amount: 'Amount', sold: 'What is sold', price: 'Sold at', cost: 'Costs',
     },
     remarks: {
-        said: 'What was said', next: 'What comes of it', nextNote: 'If it is right, it becomes something the employee remembers, an exercise, an addition to its terms, or nothing further. If not, it is turned down with a word to whoever said it.',
+        said: 'What was said', next: 'What comes of it', nextNote: 'If it is not right, it is turned down with a word to whoever said it.',
         about: 'On this result',
         subtitle: 'What people say of results, and what was made of it.', mine: 'You see what you said yourself.', none: 'Nobody said anything of a result yet. The buttons for it stand under each result.', result: 'Open the result', work: 'Open the work', right: 'The right answer', closed: 'This is about work that is closed to you.',
         saidBy: '{who}, {when}', became: 'What came of it', answeredBy: 'Answered by {who} on {when}', answer: 'Answer it', toMemory: 'Open the correction', toExercise: 'Open the exercises', toVersion: 'Open the new version', step: 'About one step of the work',

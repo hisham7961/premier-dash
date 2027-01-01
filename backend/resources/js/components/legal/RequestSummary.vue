@@ -61,4 +61,9 @@ const span = ({ from, to }) => (from && to
 .about ul { display: grid; gap: var(--space-1); margin: 0; padding: 0; list-style: none; }
 .about__more { color: var(--text-3); }
 @container (min-width: 28rem) { .about__row { grid-template-columns: minmax(7rem, 1fr) minmax(0, 2.4fr); align-items: baseline; } }
+/* A list of six and more is read down two columns where the answer stands beside it, so that it is no taller; in a hand it keeps the whole line. */
+@container (min-width: 28rem) {
+  .about ul:has(> :nth-child(6)) { display: block; columns: 2 8.5rem; column-gap: var(--space-4); }
+  .about ul:has(> :nth-child(6)) > li { break-inside: avoid; padding-block-end: var(--space-1); }
+}
 </style>

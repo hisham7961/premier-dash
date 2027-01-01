@@ -8,6 +8,7 @@ import '../../../data/duties_repository.dart';
 import '../../../models/duties.dart';
 import '../../../models/json.dart';
 import '../../../models/papers.dart';
+import '../../kit/kit.dart' hide Choice;
 import '../../widgets/primitives.dart';
 import 'act_sheet.dart';
 import 'audit_pieces.dart' show RecordLink;
@@ -20,71 +21,126 @@ import 'duty_part.dart';
 class DutyEvidence extends DutyPart {
   DutyEvidence(super.page) : super.of();
 
-  Widget panel() {
-    final pieces = rowsOf(duty['evidence']);
+  /// The first that waits for somebody who may decide on it: it stands where the page asks for that, and not here again.
+  Json? get waits => desk.mayOblige
+      ? rowsOf(duty['evidence']).where((piece) => piece['review_state'] == 'awaiting').firstOrNull
+      : null;
 
-    return Panel(
+  RecordAct get adds => RecordAct.asking(w('evidence.add'), () => sheet());
+
+  /// Each piece by its name, with what became of it, and the rest of it under the row. [isAsked]: the page asks
+  /// for one already. Null where all there is stands there.
+  Widget? panel({required bool isAsked}) {
+    final pieces = [
+      for (final piece in rowsOf(duty['evidence']))
+        if (piece['id'] != waits?['id']) piece,
+    ];
+
+    if (pieces.isEmpty && (waits != null || isAsked)) return null;
+    final foot = mayWork && !isAsked ? ActRow([adds]) : null;
+    if (pieces.isEmpty && foot == null) {
+      return Tile(title: w('evidence.title'), child: quiet(w('evidence.none')));
+    }
+
+    return RowPanel(
       title: w('evidence.title'),
-      note: pieces.isEmpty ? w('evidence.none') : null,
-      rows: [for (final piece in pieces) _piece(piece)],
-      // While there is none, the foot of the page asks for one.
-      foot: mayWork && (pieces.isNotEmpty || settled)
-          ? ActRow([RecordAct.asking(w('evidence.add'), () => sheet())])
-          : null,
+      about: pieces.isEmpty ? w('evidence.none') : null,
+      foot: foot,
+      children: [
+        for (final piece in pieces)
+          FoldRow(
+            key: ValueKey(piece['id']),
+            name: nameOfPiece(piece),
+            about: [
+              _kindOf(piece),
+              // What stands against the duty says so before it is opened: that it still proves says not what.
+              if (piece['shows'] == 'failure')
+                '${w('evidence.shows')}: ${w('evidenceShows.failure')}',
+              ?saidOf(strings, piece['standing']),
+            ].join('\n'),
+            isOpen: _isPressing(piece),
+            within: (context) => told(piece),
+          ),
+      ],
     );
   }
 
-  Widget _piece(Json piece) {
-    final on = piece['occurred_on'];
+  /// Something about it wants to be seen without a press: it runs out, it is held, or what it names is gone.
+  bool _isPressing(Json piece) =>
+      piece['legal_hold'] == true ||
+      mapOf(piece['freshness'])['running_out'] == true ||
+      const {'gone', 'set_aside'}.contains(mapOf(piece['transaction'])['standing']);
+
+  String nameOfPiece(Json piece) {
+    final paper = mapOrNull(piece['document']);
+    final entry = mapOrNull(piece['transaction']);
+    // Nobody typed a reference, so what the piece names is named itself.
+    if (piece['reference_is_a_number'] == true) {
+      if (entry != null && entry['withheld'] != true) return isolated(_entryName(entry));
+      if (paper != null && paper['withheld'] != true) return isolated(_paperName(paper));
+
+      return w('evidenceKind.${piece['kind']}');
+    }
+
+    return isolated('${piece['reference'] ?? ''}');
+  }
+
+  /// Which piece a sheet is about, and of which duty: both lie under it.
+  String _itIs(Json piece) => together(strings, [nameOfPiece(piece), itself]);
+
+  String _kindOf(Json piece) => together(strings, [
+    w('evidenceKind.${piece['kind']}'),
+    if (piece['occurred_on'] case final on?) dayOf(on),
+  ]);
+
+  /// What is known of one piece, and what can be done with it. Where the page asks for a decision on it ([isAsked]) it says what
+  /// it is as well, which a row of the panel has said already.
+  Widget told(Json piece, {bool isAsked = false}) {
     final freshness = mapOf(piece['freshness']);
     final stands = mapOf(piece['standing'])['code'] == 'stands';
     final paper = mapOrNull(piece['document']);
     final entry = mapOrNull(piece['transaction']);
-    // Nobody typed a reference, so what the piece names is named itself.
-    final itself = piece['reference_is_a_number'] == true;
 
-    return PanelRow(
-      children: [
-        if (!itself) Text(isolated('${piece['reference'] ?? ''}'), style: textTheme.titleMedium),
-        if (itself) ?_entry(entry) ?? _paper(paper),
-        quiet(together(strings, [w('evidenceKind.${piece['kind']}'), if (on != null) dayOf(on)])),
-        if (!itself || entry != null) ?_paper(paper),
-        // Whoever decides on it is told that nobody signed it, or that it is not the one in use.
-        if (paper?['state'] case final state? when state != 'active')
-          SaidText((text: strings('legal.document.state.$state'), tone: Urgency.warning)),
-        if (!itself) ?_entry(entry),
-        ..._aboutEntry(entry),
-        if (piece['description'] case final String says)
-          Text(isolated(says), style: textTheme.bodyMedium),
-        Fact(w('evidence.shows'), w('evidenceShows.${piece['shows']}')),
-        Fact(w('evidence.source'), w('provenance.${piece['provenance']}')),
-        ProseText(
-          saidOf(strings, piece['standing']) ?? '',
-          style: textTheme.bodyMedium?.copyWith(color: colors.text),
-        ),
-        if (stands && freshness['running_out'] == true)
-          SaidText((text: lastsFor(strings, freshness) ?? '', tone: Urgency.warning)),
-        quiet(
-          piece['reviewed_by'] != null
-              ? together(strings, [
-                  w('evidence.decidedBy', {
-                    'name': named(piece['reviewed_by']),
-                    'date': dayOf(piece['reviewed_at']),
-                  }),
-                  if (piece['accepted_by_its_recorder'] == true) w('evidence.sameHand'),
-                ])
-              : w('evidence.recordedBy', {
-                  'name': named(piece['recorded_by']),
-                  'date': dayOf(piece['recorded_at']),
+    return lines([
+      // What names itself is named by the way to it.
+      if (isAsked && piece['reference_is_a_number'] != true)
+        Text(nameOfPiece(piece), style: textTheme.titleMedium),
+      if (isAsked) quiet(_kindOf(piece)),
+      ?_paper(paper),
+      // Whoever decides on it is told that nobody signed it, or that it is not the one in use.
+      if (paper?['state'] case final state? when state != 'active')
+        SaidText((text: strings('legal.document.state.$state'), tone: Urgency.warning)),
+      ?_entry(entry),
+      ..._aboutEntry(entry),
+      if (piece['description'] case final String says)
+        Text(isolated(says), style: textTheme.bodyMedium),
+      Fact(w('evidence.shows'), w('evidenceShows.${piece['shows']}')),
+      Fact(w('evidence.source'), w('provenance.${piece['provenance']}')),
+      if (stands && freshness['running_out'] == true)
+        SaidText((text: lastsFor(strings, freshness) ?? '', tone: Urgency.warning)),
+      quiet(
+        piece['reviewed_by'] != null
+            ? together(strings, [
+                w('evidence.decidedBy', {
+                  'name': named(piece['reviewed_by']),
+                  'date': dayOf(piece['reviewed_at']),
                 }),
-        ),
-        if (piece['legal_hold'] == true)
-          quiet(w('evidence.held', {'reason': quoted(piece['legal_hold_reason'])})),
-        if (desk.mayOblige)
-          if (_actsOn(piece) case final acts when acts.isNotEmpty)
-            Padding(padding: const EdgeInsets.only(top: 6), child: ActRow(acts)),
-      ],
-    );
+                if (piece['accepted_by_its_recorder'] == true) w('evidence.sameHand'),
+              ])
+            : w('evidence.recordedBy', {
+                'name': named(piece['recorded_by']),
+                'date': dayOf(piece['recorded_at']),
+              }),
+      ),
+      if (piece['legal_hold'] == true)
+        quiet(w('evidence.held', {'reason': quoted(piece['legal_hold_reason'])})),
+      if (desk.mayOblige)
+        if (_actsOn(piece) case final acts when acts.isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.only(top: Space.two),
+            child: ActRow(acts),
+          ),
+    ]);
   }
 
   String _paperName(Json paper) =>
@@ -150,6 +206,7 @@ class DutyEvidence extends DutyPart {
       w('evidence.$act'),
       () => askWhy(
         title: w('evidence.$act'),
+        about: _itIs(piece),
         body: const {'accept', 'withdraw', 'hold'}.contains(act) ? w('evidence.${act}Body') : null,
         send: (body) => onDuty('evidence/${piece['id']}/$act', body),
         // Agreeing may be left unexplained, and refusing may not.
@@ -206,6 +263,8 @@ class DutyEvidence extends DutyPart {
 
     return FormSheet(
       title: w(replaces == null ? 'evidence.add' : 'evidence.replace'),
+      about: replaces == null ? itself : _itIs(replaces),
+      mayWait: const {'occurred_on', 'valid_until', 'description'},
       body: replaces == null
           ? null
           // A correction cannot carry over what this reader may not open.

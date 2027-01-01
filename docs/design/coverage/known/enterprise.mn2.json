@@ -1,0 +1,327 @@
+{
+  "reasons": [
+    {
+      "page": "^(AccountScreen|CatalogueScreen|ProviderScreen|ConnectScreen|EventScreen|EventsScreen|FollowsScreen|FileScreen|FilesScreen|ConnectorsScreen|HoldersScreen|HostsScreen|StopsScreen|KeepingScreen|enterprise/connect/SourceScreen|enterprise/hub/MessagesScreen|enterprise/builder/VersionScreen)$",
+      "what": "^\"(المجالات|مركز التكاملات|Areas|Enterprise Integration Center)\" is \"(المجالات مركز التكاملات|Areas Enterprise Integration Center)\"",
+      "why": "The strip of areas is one pick at the head of the page; it says which area is open and opens all of them in a sheet."
+    },
+    {
+      "page": "^(AccountScreen|CatalogueScreen|ProviderScreen|ConnectScreen|EventScreen|EventsScreen|FollowsScreen|FileScreen|FilesScreen|ConnectorsScreen|HoldersScreen|HostsScreen|StopsScreen|KeepingScreen|enterprise/connect/SourceScreen|enterprise/hub/MessagesScreen|enterprise/builder/VersionScreen)$",
+      "what": "^\"(برج المراقبة المؤسسي|Enterprise Control Tower)\" to /AreaScreen",
+      "why": "The strip of areas is one pick at the head of the page; the control tower is the first row of the sheet it opens."
+    },
+    {
+      "page": "^(CatalogueScreen|ConnectorsScreen)$",
+      "what": "^\"(رفض|Dismiss)\" \\(button\\)$",
+      "after": "المجالات|Areas",
+      "why": "It closed the menu of the areas by a press beside it. The areas open in a sheet now, which closes by its own button, by a pull and by a press beside it."
+    },
+    {
+      "page": "^AccountScreen$",
+      "what": "^(يُقرأ: كل يوم|يُقرأ لشركته)$",
+      "why": "Read every day is said once over the kinds of a source where all of them agree, and under a kind when it opens. Whose the source is stands at the end of the threads and once at the head of its piece."
+    },
+    {
+      "page": "^AccountScreen$",
+      "what": "^ما فيه$",
+      "why": "The sources stand under their own names, with the threads through the account drawn above them."
+    },
+    {
+      "page": "^AccountScreen$",
+      "what": "^الجديد$",
+      "after": "القراءات",
+      "why": "What a reading brought is one line of its row: seen, new, changed, each with its count."
+    },
+    {
+      "page": "^AccountScreen$",
+      "what": "^(الإصدار #|ثبت على إجابات حقيقية)$",
+      "why": "On the page of the right and its limits, in the piece of the connector: which version the account runs on, whether there is a newer one, and on what it was proven or that it was not."
+    },
+    {
+      "page": "^AccountScreen$",
+      "what": "^(إجراءات|عوامل التصفية)$|^\"(إجراءات|عوامل التصفية|تطبيق|مسح)\" \\(button\\)$",
+      "why": "The acts of a source stand as words under it, those of the account behind the mark beside its name. The readings are narrowed by one pick, State, that is set at once by a touch and cleared in the same sheet."
+    },
+    {
+      "page": "^AccountScreen$",
+      "what": "^\"(أجزاء هذا الحساب .+|ما يُقرأ)\" \\(button\\)$",
+      "why": "What is read is the page itself; its other parts are rows under it, each saying what it holds, and a part has the way back to the account."
+    },
+    {
+      "page": "^AccountScreen$",
+      "what": "^\"(أجزاء هذا الحساب (القراءات|ما لم يُدخل)|الحق والحدود|ما تغير)\" is \"(القراءات|ما لم يُدخل|الحق والحدود .+|ما تغير .+)\"",
+      "why": "The parts of an account were the choices of a pick; they are rows now that say beside their name what they hold."
+    },
+    {
+      "page": "^AccountScreen$",
+      "what": "^2026-12-\\d\\d \"آخر إجابة\" stands under another name|^2026-12-\\d\\d \"(Example head of connections|الصلاحية لا تصل إلى هذا الحد|مكتمل حتى|شوهد جديد تغير)\"$",
+      "why": "A day is said once where several lines share it: complete up to stands over the kinds that agree, a reading has its day at the end of its row, and a change its day beside who made it."
+    },
+    {
+      "page": "^CatalogueScreen$",
+      "what": "^\"[^\"]+ (جُرّب على ردود مُختلقة|مبني ولم يُجرَّب بعد) يقدم: .*(\" \\(button\\)$|\" is \".+\")|^\"[^\"]+ (ينتظر طرفاً خارجياً|معروف ولم يُبنَ بعد) بملف بدلاً منه: .*\" is \"|^\"أب تايم كوما ",
+      "why": "The same row, which opens the same provider: its name, two of the kinds of data it has with how many more, and what it asks. That it was tried on invented answers is said once under the list, and all kinds stand on the page of the provider. An area shows three of its rows until Show all."
+    },
+    {
+      "page": "^CatalogueScreen$",
+      "what": "^من دون حساب لدى مزود$",
+      "why": "The way to the files is the last piece of the page: it asks for no account and says what may come by a file."
+    },
+    {
+      "page": "^CatalogueScreen$",
+      "what": "^\"بحث\" \\(text\\)|^\"مسح\" \\(button\\)$|^\"المجال\" is \"المجال: كل المجالات\"",
+      "why": "The search is behind the pick with its sign, and opens the same box; the pick of an area says which one is chosen, and Every area takes it back."
+    },
+    {
+      "page": "^CatalogueScreen$",
+      "what": "^4 \"تحليلات جوجل\"$|^\"موصلات نكتبها ",
+      "why": "The figure is part of the name Google Analytics 4, which stands once in its row. The way to the connectors written here is the row at the foot of the page."
+    },
+    {
+      "page": "^EventScreen$",
+      "what": "^2026-12-28 \"(متى|عُلم به في)\"$|^(متى|عُلم به في # ، #)$|^23:45 \"متى\" stands under another name: \"حدث\"",
+      "why": "When it happened and when it was told are two stops on the way of the event, drawn in the order of time, each with its day and hour under it."
+    },
+    {
+      "page": "^EventScreen$",
+      "what": "^(المصدر|المبلغ)$|^[\\d.,]+ [A-Z]{3} \"المبلغ\" stands under another name",
+      "why": "The amount is the figure of the page, large and under the name of the event; the source stands beside how grave it is and leads to its page."
+    },
+    {
+      "page": "^EventsScreen$",
+      "what": "^[\\d.,]+ [A-Z]{3} \"المبلغ\" stands under another name",
+      "why": "The amount stands at the end of its row, in the line of the name of the event."
+    },
+    {
+      "page": "^EventsScreen$",
+      "what": "^2026-1[12]-\\d\\d \"(Tadfuq Pay|Nakhla Marketplace|Ishtirak Billing|Taqseet Later) example\"$|^2026-12-28 \"فرق\"$|^\\d\\d:\\d\\d \"(Tadfuq Pay|Nakhla Marketplace) example\"$",
+      "why": "The events stand under their day, which is said once over them without the running year; the hour stays in the row beside its source."
+    },
+    {
+      "page": "^EventsScreen$",
+      "what": "^\"(فرق يحتاج إلى فحص|تحويل متأخر|دفعة لم تنجح|مصدر غير محدَّث|اعتراض على دفعة|طلب جديد|انتهى اشتراك) (ملاحظة|تحذير|معلومة) .+\" is \"",
+      "why": "The same row, which opens the same event: its name and amount, its number, its hour and source. How grave it is and what became of it are in the row only where they differ from most, and are said for the others once under the list."
+    },
+    {
+      "page": "^EventsScreen$",
+      "what": "^1[246] \"فرق\"$|^\"اختيار: (مصدر غير محدَّث|اعتراض على دفعة dsp-2379|طلب جديد mkt-20357)\"$",
+      "why": "The row stands once, with its number and its ring to choose it; the walk of the release before counted it again after each narrowing."
+    },
+    {
+      "page": "^EventsScreen$",
+      "what": "^\"المصدر\" is \"المصدر عرض الكل\"",
+      "why": "The sheet of the filters shows the first sources and says with Show all that there are more."
+    },
+    {
+      "page": "^FollowsScreen$",
+      "what": "^(كالمعتاد|إجراءات)$|^\"(إجراءات|تغيير)\" \\(button\\)$|^\"يترتب هذا\" is ",
+      "why": "That a kind is as usual is said once for all of them in the piece Whose choice. A row of a kind opens the form that changes it, and the form says what follows now."
+    },
+    {
+      "page": "^FollowsScreen$",
+      "what": "^PUT /enterprise/companies/1/event-follows/order\\.placed\\?",
+      "why": "The form and what it sends are the same for every kind; the kinds stand in another order, so the walk now saves service.down in place of order.placed."
+    },
+    {
+      "page": "^ProviderScreen$",
+      "what": "^تكلفة السؤال$",
+      "why": "It stands in front of what asking costs, in one line: the name, a colon and the price."
+    },
+    {
+      "page": "^ProviderScreen$",
+      "what": "^لأي شركة: .+ تحتفظ هذه الشركة بالحساب",
+      "why": "For which company is said over the button that begins, and what follows from the press under it."
+    },
+    {
+      "page": "^FileScreen$",
+      "what": "^(يخص|يحتوي)$",
+      "why": "What a file holds is the line over its name and which source it is about the line under it; the two need no label there."
+    },
+    {
+      "page": "^FilesScreen$",
+      "what": "^2026-1[12]-\\d\\d \"(.+(أوامر الشراء من الموردين|المخزون الموجود|كشف حساب بنكي).*|مُدخل حتى)\"$",
+      "why": "The days a file covers stand in its row and, for what was taken in, on the lane of its source, without the running year."
+    },
+    {
+      "page": "^FilesScreen$",
+      "what": "^\"[a-z-]+\\.csv (تم إدخاله|تم التراجع عنه) .+\" is \"",
+      "why": "The same row, which opens the same file: what it holds comes before the source it is about, and Taken in, which nearly every row says, stands once under the list."
+    },
+    {
+      "page": "^FilesScreen$",
+      "what": "^\"(أعمال المشاريع|خطوات العمليات)\" \\(button\\)$",
+      "after": "ما يحتويه",
+      "why": "Still among the choices of what a file holds; the sheet has more of them than its window shows at once and is scrolled."
+    },
+    {
+      "page": "^ConnectorsScreen$",
+      "what": "^2026-(11-22|11-06|12-08) \"Example head of connections\"|^1 \"دوام الخدمة نفسها النسخة\" stands under",
+      "why": "Who wrote a version and when stands under its name, the day without the running year and the number of the version in a line of its own."
+    },
+    {
+      "page": "^ConnectorsScreen$",
+      "what": "^\"(بانتظار الاعتماد لا يُقرأ|مخزن النور، مستودع العيادة، النسخة 1|سوق الخير، متجر العيادات، النسخة 1|سارية دوام|نسخة سابقة واحدة) ?.*\" (\\(button\\)$|is \")|^the link to /enterprise/builder/VersionScreen was called \"بانتظار",
+      "why": "What is in force and what waits are pieces with their state for a name, each version a drawing of what it reads; a press on it opens the same page. The one that waits has a button of its own, and the earlier ones are folded."
+    },
+    {
+      "page": "^enterprise/hub/MessagesScreen$",
+      "what": "^(العناوين|ما وصل|لم تصل أي رسالة بعد\\.|عوامل التصفية|الحالة)$|^\"(عوامل التصفية|رفض|الحالة|تطبيق|إلغاء|مسح|تنتظر دورها|قيد العمل|تمّت|لا تستدعي شيئاً|مؤجَّلة|وُضعت جانباً|أُسقطت|الحالة (أُسقطت|تنتظر دورها|قيد العمل))\" \\(button\\)$",
+      "why": "No source of this company can tell of a change and nothing ever came, and the page says that once with the way to the catalogue. Its list with the pick of a state is there as soon as an address or a message is; a test opens it so."
+    },
+    {
+      "page": "^enterprise/hub/MessagesScreen$",
+      "what": "^GET /enterprise/companies/[15]/messages\\?",
+      "why": "The list is read when the page opens, for whichever company is chosen; the walk pressed another company before and now stays with one."
+    },
+    {
+      "page": "^enterprise/builder/VersionScreen$",
+      "what": "^(السبب|ما الذي تسأل عنه|الأسئلة)$",
+      "why": "Why it was written stands as its own words in the piece of the decision. What it asks is the drawing that leads: the servers, each question on a strand, and the rights."
+    },
+    {
+      "page": "^enterprise/builder/VersionScreen$",
+      "what": "^الآن: |^[\\d-]+ \"الآن\" stands under another name",
+      "under": "ما الذي تسأل عنه",
+      "why": "Of a first version everything is new, which is said once over the list; the value stands under the name of its field without Now before it."
+    },
+    {
+      "page": "^enterprise/builder/VersionScreen$",
+      "what": "^(فواتير المشتركين|باقات الاشتراك|الاشتراكات|الشحنات|التحويلات والتسويات|أعطال الخدمات|توافر الخدمات|الاستخدام حسب اليوم): .+$",
+      "under": "ما الذي تسأل عنه",
+      "why": "The fields of one kind of data stand under its name, which is the head of their fold and is not said again before each."
+    },
+    {
+      "page": "^enterprise/builder/VersionScreen$",
+      "what": "^(الواجهة ووثائقها|طريقة الدخول|ما لا يقدّمه|الاسم): (read_on|version|how، en|en)$",
+      "why": "A field that belongs to the connector itself stands under the head of its fold, and its place in the writing under that, without the head before each."
+    },
+    {
+      "page": "^enterprise/builder/VersionScreen$",
+      "what": "^(عرض أقل|إجراءات)$|^\"(عرض الكل \\(\\d+\\)|عرض أقل|إجراءات)\" \\(button\\)$|^(130|200) \"عرض الكل\" stands under another name",
+      "why": "What is new is folded by its weight, each fold with its count, and how many there are in all stands at the head. What can be done with a version stands as words in the piece of its state."
+    },
+    {
+      "page": "^enterprise/builder/VersionScreen$",
+      "what": "^2026-1[12]-\\d\\d \"(Example head of connections|Owner)\" is \\*-1[12]-\\d\\d now",
+      "why": "Who wrote it and who decided stand with their day, without the running year."
+    },
+    {
+      "page": "^enterprise/builder/VersionScreen$",
+      "what": "^[01] \"الآن \\{",
+      "why": "A value that holds several things stands line by line, each name with what it becomes, and no brackets; the figure is in it as before."
+    },
+    {
+      "page": "^CatalogueScreen$",
+      "what": "^لا مزود يطابق هذا الاختيار\\.$",
+      "after": "filled in",
+      "why": "The search is opened by its own pick and is typed there. Where nothing carries the word, the same sentence stands in place of the rows, with the way to show all again."
+    },
+    {
+      "page": "^CatalogueScreen$",
+      "what": "^\"رفض\" \\(button\\)$",
+      "after": "^المجال$",
+      "why": "It closed the menu of the one choice, Area, by a press beside it. The areas are chosen in a sheet, which closes by its own button, by a pull and by a press beside it."
+    },
+    {
+      "page": "^(HoldersScreen|KeepingScreen|StopsScreen)$",
+      "what": "^\"(الإعدادات وروابط أخرى|إعدادات المركز|Settings and links|Center settings)\" is \"(الإعدادات وروابط أخرى إعدادات المركز|Settings and links Center settings)\" now",
+      "why": "The press that opens the settings of the centre says behind its name in which part of them this page lies."
+    },
+    {
+      "page": "^HoldersScreen$",
+      "what": "^الصلاحية$",
+      "why": "It was the label before the name of each right. The names of the rights stand in one piece that is called The rights, each under what it lets somebody do."
+    },
+    {
+      "page": "^HostsScreen$",
+      "what": "^إجراءات$|^\"إجراءات\" \\(button\\)$",
+      "why": "The mark that opened the acts of a server. Approve, Decline and Take away stand as words: on lime for the first that waits for this reader, and under every other server when its row opens."
+    },
+    {
+      "page": "^KeepingScreen$",
+      "what": "^ماذا$",
+      "why": "It was the label before the kind of data. Each kind stands by its name in the piece Every kind, under the area it belongs to."
+    },
+    {
+      "page": "^KeepingScreen$",
+      "what": "^إجراءات$|^\"(إجراءات|غيّر)\" \\(button\\)$|^\"غيّر\" is \"",
+      "why": "Change was the one act behind the mark of a kind. The row of the kind is the press now and opens the same form; only for a reader who may not change it does the row lead nowhere."
+    },
+    {
+      "page": "^KeepingScreen$",
+      "what": "^من يطلب ذلك يُزال من كل ما ذكره المزودون عنه\\. وتبقى المبالغ من دون الشخص\\. لا يمكن التراجع عن هذا\\.$",
+      "why": "Both halves stand in the same form: what is taken out and that the amounts stay under its title, and that it cannot be undone beside the button that does it."
+    },
+    {
+      "page": "^StopsScreen$",
+      "what": "^موقوف الآن$",
+      "why": "The heading stands over the stops that hold, where there are any. Where there is none the page says so in words at its head, over the accounts and how each is read."
+    },
+    {
+      "page": "^enterprise/ties/CasesScreen$",
+      "what": "^عوامل التصفية$|^\"(عوامل التصفية|رفض|تطبيق|إلغاء|مسح)\" \\(button\\)$",
+      "why": "Kind, State and Order are three picks at the head of the list, each set at once by a touch and cleared in its own sheet. The sheet that held all of them, with Apply, Cancel and Clear, is not needed."
+    },
+    {
+      "page": "^enterprise/ties/CasesScreen$",
+      "what": "^\"ذكاء التجارة\" to /AreaScreen|^\"المجالات\" is \"المجالات ذكاء المدفوعات والخزينة\" now",
+      "why": "The strip of areas is one pick at the head of the page that names the area it is in; every other area is a row of the sheet it opens."
+    },
+    {
+      "page": "^enterprise/ties/CasesScreen$",
+      "what": "^\"(تحويل po-|حركة بنكية mov-|فاتورة INV/|(\\d+ )?(سجل|سجلات|سجلان|سجلاً|سجل واحد) في )[^\"]+\" is \"",
+      "why": "The same case in the same row. Its amount stands once, as the figure at the end: it is the one that was expected where the row says that nothing has shown up, and the one that showed up where it says that nothing was expected; where the two differ both are said. Open is said by the heading with their count, and every other state stands on its row."
+    },
+    {
+      "page": "^enterprise/ties/CasesScreen$",
+      "what": "^-?[\\d.]+ (KWD|AED|USD) \"(المتوقع|ما ظهر)\"",
+      "why": "The amount of a case was said twice in its row, at the head and behind its label. It stands once at the end of the row, and the row says which of the two sides is missing."
+    },
+    {
+      "page": "^(AccountScreen|ConnectScreen|EventScreen|FileScreen|enterprise/connect/SourceScreen)$",
+      "what": "^(حدث خطأ|لم يكتمل الطلب\\. قد ينجح عند إعادة المحاولة\\.)$|^\"إعادة المحاولة\" \\(button\\)$",
+      "after": "^الشركة ",
+      "why": "Another company was chosen while a record of the first stood open, and the server says that this company has no such record. The page says that it is not there, with the company to choose and the way back; asking again could never have brought it."
+    },
+    {
+      "page": "^EventsScreen$",
+      "what": "^2026-1[12]-\\d\\d \"(متوقع في|الرد قبل)\"$",
+      "why": "The same day stands behind the same words in the row of the same event, without the running year, as every list of the app says a day. The page of the event says it whole."
+    },
+    {
+      "page": "^ConnectScreen$",
+      "what": "^(تم|الآن)$",
+      "why": "A step that is done is a tick on the cable and the step in hand its large lit socket, whose number stands over it as Step 3 of 8. Whoever hears the page is told both words for each step."
+    },
+    {
+      "page": "^ConnectScreen$",
+      "what": "^إجراءات$|^\"إجراءات\" \\(button\\)$",
+      "why": "The mark that opened what can be done to a step. Change stands as a word beside the step it belongs to, and the act of the step in hand is the button on lime."
+    },
+    {
+      "page": "^ProviderScreen$",
+      "what": "^60 \"في لوحة مطوّري Shopify .+ stands under another name: \"أضف read_all_orders",
+      "why": "The instructions of the provider were one paragraph and are numbered steps now; the sixty days stand in the third of them, in the same sentence."
+    },
+    {
+      "page": "^enterprise/connect/SourceScreen$",
+      "what": "^2026-12-29 \"الصلاحية لا تصل إلى هذا الحد\"$|^(2026-12-24|09:00) \"شوهد جديد تغير\"$",
+      "why": "The moment of each reading stands at the end of its own row, without the running year, beside what was seen, new and changed."
+    },
+    {
+      "page": "^enterprise/connect/SourceScreen$",
+      "what": "^لا يمكن قراءة شيء الآن: إصدار الموصل الذي يعمل به هذا الحساب غير موجود\\.$",
+      "why": "It is a piece of its own that grips into the head of the page: its name says that the source is not read now, and the same reason stands under it word for word."
+    },
+    {
+      "page": "^enterprise/connect/SourceScreen$",
+      "what": "^(يُقرأ: كل يوم|الجديد)$",
+      "why": "Every kind has the same rhythm, which is said once under all of them as Read every day; how a reading was made and what it brought are one line of its row, What is new: nothing new."
+    },
+    {
+      "page": "^enterprise/connect/SourceScreen$",
+      "what": "^\"(إجراءات|عوامل التصفية)\" \\(button\\)$",
+      "why": "The acts of a kind stand as words under it when its row opens. The readings are narrowed by one pick, State, over their rows, set at once by a touch."
+    }
+  ]
+}

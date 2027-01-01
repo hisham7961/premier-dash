@@ -17,6 +17,7 @@ const Map<String, String> groundPhoneEn = {
   'enterprise.ground.phone.asFigures': 'All of these figures',
   'enterprise.ground.phone.more': 'All about it',
   'enterprise.ground.phone.less': 'Less about it',
+  'enterprise.ground.phone.unlessSaid': 'Where a row says nothing else: {what}.',
   'enterprise.ground.phone.rows': 'Page {page} of {pages}',
   'enterprise.ground.phone.inTotal': '{n} in total',
   'enterprise.ground.phone.rowsBefore': 'The rows before',
@@ -31,6 +32,8 @@ const Map<String, String> groundPhoneEn = {
   'enterprise.ground.phone.sortZtoA': '{column}, from the last letter',
   'enterprise.ground.phone.expectedBetween': 'Expected: {low} to {high}',
   'enterprise.ground.phone.fileMade': 'The file was handed over.',
+  'enterprise.ground.phone.ofAnother': 'This matter belongs to {company}',
+  'enterprise.ground.phone.ofAnotherSays': 'Choose that company above to see it again.',
 };
 
 const Map<String, String> groundPhoneAr = {
@@ -46,6 +49,7 @@ const Map<String, String> groundPhoneAr = {
   'enterprise.ground.phone.asFigures': 'كل هذه الأرقام',
   'enterprise.ground.phone.more': 'كل ما يخصه',
   'enterprise.ground.phone.less': 'تفاصيل أقل',
+  'enterprise.ground.phone.unlessSaid': 'ما لم يذكر الصف غير ذلك: {what}.',
   'enterprise.ground.phone.rows': 'صفحة {page} من {pages}',
   'enterprise.ground.phone.inTotal': '{n} إجمالاً',
   'enterprise.ground.phone.rowsBefore': 'الصفوف السابقة',
@@ -60,4 +64,6 @@ const Map<String, String> groundPhoneAr = {
   'enterprise.ground.phone.sortZtoA': '{column}، من آخر الحروف',
   'enterprise.ground.phone.expectedBetween': 'المتوقع: {low} إلى {high}',
   'enterprise.ground.phone.fileMade': 'سُلّم الملف.',
+  'enterprise.ground.phone.ofAnother': 'هذه المسألة تخص {company}',
+  'enterprise.ground.phone.ofAnotherSays': 'اختر تلك الشركة من الأعلى لتراها من جديد.',
 };

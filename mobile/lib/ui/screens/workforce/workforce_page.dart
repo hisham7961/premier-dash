@@ -14,6 +14,7 @@ import '../../../theme/app_theme.dart';
 import '../../widgets/office_time.dart';
 import '../../widgets/states.dart';
 import '../center/center_frame.dart';
+import '../center/title_of_whom.dart' show HeadChoice;
 import 'closed_office.dart';
 import 'office_bar.dart';
 import 'workforce_modules.dart';
@@ -89,6 +90,7 @@ class WorkforcePage extends StatefulWidget {
     this.floatingAction,
     this.foot,
     this.isAForm = false,
+    this.hasSides = false,
   });
 
   /// Its id. Whom it is about and what it takes stand in its row (`pages/<piece>.dart`).
@@ -109,6 +111,9 @@ class WorkforcePage extends StatefulWidget {
   /// Something is written on it. It stays with the office it was begun in as a record does, and neither the office
   /// nor what the page is narrowed to can be changed under what was typed.
   final bool isAForm;
+
+  /// Its regions stand in `Sides`: what leads and waits on one side, the rest beside it.
+  final bool hasSides;
 
   @override
   State<WorkforcePage> createState() => _WorkforcePageState();
@@ -168,6 +173,8 @@ class _WorkforcePageState extends State<WorkforcePage> {
     final answer = await WorkforceCenterRepository(widget.auth.api).offices();
     _view.remember(answer);
     if (_staysPut) _own ??= keyOfOffice(_view.office);
+    // The head and the row of the pages say whose records these are.
+    if (mounted) setState(() {});
 
     return answer;
   }
@@ -178,14 +185,59 @@ class _WorkforcePageState extends State<WorkforcePage> {
     child: _frame(context),
   );
 
+  /// Whose records are read is known, and it is one office: the head says which under the name of the page.
+  bool get _isNamed =>
+      _module.whose != Whose.center &&
+      _view.isOn &&
+      _office != null &&
+      !_view.wasRefused &&
+      (widget.auth.user?.opens(_module.page) ?? false);
+
+  HeadChoice _whose(BuildContext context) {
+    final strings = Strings.of(context);
+
+    return (
+      label: strings('workforce.shell.bar.office'),
+      value: officeTold(strings, _office!),
+      onTap: !widget.isAForm && mayChooseOffice(_module, widget.auth, _view)
+          ? () => chooseOffice(
+              context,
+              module: _module,
+              auth: widget.auth,
+              filters: widget.filters,
+              office: _office,
+            )
+          : null,
+    );
+  }
+
+  Widget _nav([List<Widget> marks = const []]) => WorkforceNav(
+    current: _module,
+    auth: widget.auth,
+    filters: widget.filters,
+    marks: marks,
+    isNamedAbove: widget.title == null,
+  );
+
   Widget _frame(BuildContext context) => CenterFrame(
     title: widget.title ?? Strings.of(context)(_module.label),
     auth: widget.auth,
     page: _module.page,
-    nav: WorkforceNav(current: _module, auth: widget.auth, filters: widget.filters),
+    whose: _isNamed && _module.whose == Whose.office ? _whose(context) : null,
+    nav: _isNamed
+        ? OfficeBar(
+            row: _nav,
+            module: _module,
+            auth: widget.auth,
+            filters: widget.filters,
+            office: _module.whose == Whose.office ? _office : null,
+            isFixed: widget.isAForm,
+          )
+        : _nav(),
     actions: widget.actions,
     floatingAction: widget.floatingAction,
     foot: widget.foot,
+    hasSides: widget.hasSides,
     body: (context) => _module.whose == Whose.center
         ? _parts(
             context,
@@ -201,6 +253,7 @@ class _WorkforcePageState extends State<WorkforcePage> {
             load: _offices,
             rows: 4,
             panel: true,
+            isFrame: true,
             builder: (context, _) => _within(context),
           ),
   );
@@ -210,7 +263,6 @@ class _WorkforcePageState extends State<WorkforcePage> {
     final ofAnOffice = _module.whose == Whose.office;
     final office = _office;
     final why = whyClosed(_view, office, ofAnOffice: ofAnOffice);
-    final isNamed = _view.isOn && office != null && !_view.wasRefused;
     final takes = widget.isAForm ? const <WorkforceFilter>{} : _module.takes;
     final query = _view.query(takes);
     if (ofAnOffice && office?['id'] != null) {
@@ -221,14 +273,6 @@ class _WorkforcePageState extends State<WorkforcePage> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: Space.two,
       children: [
-        if (isNamed)
-          OfficeBar(
-            module: _module,
-            auth: widget.auth,
-            filters: widget.filters,
-            office: ofAnOffice ? office : null,
-            isFixed: widget.isAForm,
-          ),
         if (why != null)
           ClosedOffice(why, office: office, auth: widget.auth, filters: widget.filters)
         else ...[

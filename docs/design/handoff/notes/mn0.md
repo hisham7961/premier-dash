@@ -1,0 +1,97 @@
+# mn0: the areas of the connected companies, in the app
+
+**Stands (part 1 of 4):** `AreaScreen`, the frame `EnterprisePage`, `EnterpriseSettingsScreen`.
+
+- **The opening of a view** is `enterprise/views/opening_of.dart` (what leads, what waits, what is left; the phone's part of `lib/enterprise/composition.js`, with one line a view in `_hints`) and `views/opening.dart` (`ViewOpening`, `OtherFigures`). It is on every view already. A lead is a figure, a register (its count as dots by tone), a sentence, or what is not known yet with the first step. The row, sentence or lead told on lime leaves its own part (`rest`).
+- The lime only where the link opens for this reader (`context.opens`); the same words on a plain piece otherwise.
+- At most three figures of the same measure stand on the scale of the lead; two others in the colour of their matter (`huesOf`), the rest in rows; a nought is no block.
+- `ViewBlockCard(isHeaded: false)` for a register whose name its lead has said. `CoverageLine` is one line under the lead.
+- What a view answers (`about`) is the last words of the lead, and in the line of the sources where nothing leads.
+- `ViewBar` with `asks` puts the page before the company, for every page that asks in a sheet of its own.
+
+**Stands (part 2 of 4):** `ViewPage`, all sixteen kinds of blocks.
+
+- A register (`views/table.dart`, `RegisterLook`): name, state in colour only where it wants a hand, the figure at the end and its name once over the column; a figure most rows do not have makes room for the next; what two thirds of the rows agree on is one line over them; more than one further column lies in the row, which opens (`FoldRow`) with its way in it, otherwise the row leads on itself; bars only where the server ranks by the figure.
+- A course is drawn on the lead (`Opening.course`) where nothing is counted beside it. Bare noughts are one line. Reasons are one `StateLine` at the foot (`whyLine`), on a lead in full (`whyMissing`).
+- `paths` is one road: under each step the ways that were meant, in sight the ones that were not. A timeline is the kit's `TimeLine`.
+- A register whose first row is told under it: over the name its state, else its day, else its figure (`_tells`).
+- In the kit: `TimeLine` tells an opening entry as one thing, `StateLine` is at least 48 high.
+
+**Stands (part 3 of 4, two of its five pages):** `QuestionScreen` and `KeptScenarioScreen` (`enterprise/whatif/`).
+
+- `cases_drawn.dart` (`CasesOf`, `CasesLead`, `CaseLane`, `LinesOfCases`, `WhatMoves`) is the web's `drawnOf`: which lines share a scale, whole as far as every case goes, hatched between the outer ones, a stroke at the middle, a bead where what came lies. `levers.dart` (`LeverRows`, `foldedOf`, `dayOfAll`) is the web's form; `what_if_parts.dart` has `restOfAnswer` for both pages.
+- An estimate is marked once, on the figure that decides; what that rests on is said in "To know".
+- `TableBlock` read no table without a count of its pages (`all: null`), so every table of a what-if answer said that the app cannot read it, in the release before as well. It reads them now.
+- **To look at it:** `menu:nav.whatIf`, `RANGE=last_month`, then `TAP` with the words of the question. A kept one with what came of it, one that is closed, one with a decision: `SHOT_GIVE="$(cat /tmp/premier-v4/tmp/shots/mn0/w/give2.txt)"` where the app is started. `test/live_app.dart` answers no `POST`, so an answer is seen only with `&& !_given.keys.any(request.url.path.endsWith)` added there for as long as one looks (never committed).
+- **For the lead:** with two kept scenarios `views/what-if` answers 500 outside production (lazy loading of `follows`, PHP): the walk then sees no question and no kept one. The database of this tree holds one (20) for that reason.
+- **Expect in a proof:** the sentence what a question works out stands in the line under the forms; "Now", "As of" and "Estimated" of every lever: the day is said once on the lead, the reason in the line at the foot of the piece; "Name" for another part is asked in a sheet; "What may come of it" is the answer itself at the head; the two seldom acts of a kept one are round buttons.
+- Not looked at: the sheets, a failed answer, a kept one in English at 360.
+
+**Stands (part 4 of 5):** `AlertScreen`, `RequestScreen`, `WeightsScreen` (`enterprise/tower/`).
+
+- A matter: its words over what it is worth, or the days it has stood; who has it on lime with every act in sight (`ActBar(isEven:)`). Those who saw it say only what the head does not say (`_besides`). A closed one (404) says that it no longer wants a hand.
+- A request: what it is about is large, what is asked where the server gives only a number; `decidedOf` puts its lines in order, whom it is for and its version lie last. `TowerRepository.request` hands over the whole answer that `waiting` read before (same address), so that one that has its answer says which, by whom and when.
+- The weights: the kinds of company on one drawing, the rest a register. Weights that wait stand before the drawing on lime.
+- **To look at it:** `/enterprise/tower/alerts/guard.incident-43?entity=1` (days), `enterprise.case-51?entity=5` (worth, a day gone), `/enterprise/tower/requests/447?entity=1` (to decide; `AS=enterprise_chief` made it himself), `442` (answered), `/enterprise/tower/weights?entity=1`; weights that wait: `SHOT_GIVE="/companies/1/score-models=/tmp/premier-v4/tmp/shots/mn0/t/models.json"` where the app is started.
+- **Expect in a proof:** the facts of a matter that stood in rows; "Open" of a request to somebody who may decide is "Read and decide" as before; the sentence over a request stands under its act in other words (`changesWhen`); weights that stood in rows are written in the bands and said in one line.
+- **For the lead:** `enterprise_keep.minutes` has no Arabic words where a request says how soon a plan has it back (server, request 447): the key is printed. Not of the app.
+- Not looked at: a matter somebody has already or that is put off, a request at 1024.
+
+**Stands (part 5 of 5, three of its six pages):** `MatchesScreen`, `MatchScreen`, `ThingScreen` (`enterprise/links/`).
+
+- `two_sides.dart`: `SidesMark` (two circles, closer the surer), `Compared` (a thread for each value: torn, shared, or told by one side alone), `FaceToFace`. `QuestionInHand` of `match_parts.dart` is one question on lime with yes and no, for the list and for a thing.
+- `CenterList(title: '', leads:)` draws the whole register, `row` is empty then; `about.narrow({'kind': ''})` takes a narrowing back.
+- **For the owner:** the first question of the list and the open question of a thing are answered where they stand, with the same address, sheet and reason as on the page of the question. What a yes moves is told only on that page, one press away.
+- **To look at it:** `/enterprise/matches?entity=1`, `/enterprise/matches/5905?entity=1` (differs), `7004` (the same name), `/enterprise/things/10?entity=1` (seven records), `1918` (two open questions).
+- **Expect in a proof:** the sentence of the list stands in the sheet of all pages; "Is X the same as Y" of a row is the two names; "This one" and "The other one" are the two sides of one piece, a heading only where a side has several records; "Choose those that do not belong" is gone while something is ticked; "Take back" stands under its decision and no longer behind a mark.
+- Not looked at: a question that has its answer, a side that is not shown, a thing with decisions or joined into another, several ticked questions in a picture (the test ticks and sends them), a failed answer.
+
+**Stands (part 6 of 6, two of its three pages):** `QuestionsScreen`, `ConflictScreen` (`enterprise/trust/`).
+
+- `changes.dart`: `AgainstUsual.of` reads found and usual out of the server's sentence as the web does (`trust.js`), `ToldBy.all` gathers by source and lane, `ChangesLead`, `ChangeInHand`, `SourceChanges`. `placesIn` of `trust_words.dart` says with how many decimals an amount is written.
+- The changes wait for the contradictions (`_known`), so that the lime does not jump. "Waits" or "Settled" is one pick at the head of "By source" and holds for both lists.
+- **For the lead:** `trust/drifts` is asked with `size=50`, `state=settled` and `page`, as the web asks it now. The release before asked it bare: 25 of 35 were seen, and nothing said that there were more.
+- **For the owner:** none of this is a new place for an answer: a change was answered in its row before, and a contradiction still only on its page.
+- **To look at it:** `/enterprise/questions?entity=1` (35), `?entity=5` (3). Contradictions by hand: `Q=/tmp/premier-v4/tmp/shots/mn0/q; SHOT_GIVE="/trust/conflicts=$Q/c-list.json,/trust/conflicts/5=$Q/c5.json,/trust/conflicts/6=$Q/c6.json,/trust/conflicts/7=$Q/c7.json"` where the app is started (5 to decide, 6 for a reader who may not, 7 decided); `q/mk.php` writes them, run in `backend`.
+- **Expect in a proof:** "Nobody has looked yet" (the usual state) and the sentence of every change ("728.49 USD, where 456.16 USD are usual") are the figure and "Usual" of its row; "I have looked" of a row is the row with its check mark; the figures that rest on a change stand once under its source; the sentence of the page is in the sheet of all pages; "Answer" is the three answers themselves; "Source", "Number" and "On" are the heads of the two sides.
+- Not looked at: a failed answer, the first day of a house, more than 50 changes, a change that is no figure in a picture (the test has it), a contradiction on a tablet in English.
+
+**Stands (the last page):** `AuthorityScreen` (`enterprise/trust/`).
+
+- `believed.dart`: `Believed` (one kind of data; `firstOf` chooses as the web does), `BeadStrings` (a string a kind, a bead a source: whole approved, a ring by the usual rule, small where it only could count; the finger chooses), `BelievedLead`, `SourcesOf` (one string with its names, on lime and in the opened rows). `BeforeAfter` of `trust_words.dart` draws now and then on one scale.
+- The chosen kind is not among the rows; what was decided before for it stands in a panel of its own under the lime piece. Kinds no source tells of are one row.
+- A change that waits puts the way to the approvals first (`approvalsLink`), as the web does.
+- **For the lead:** the release before could not show what a change does once a source was chosen: it sent the name with the value, and the sheet said "This could not be done". Now the values go, as the web sends them (`origins: ["source:1"]`); `enterprise_trust_test` reads the body.
+- **To look at it:** `/enterprise/authority?entity=1`. Approved kinds, a change that waits, expectations and what a change does by hand: `A=/tmp/premier-v4/tmp/shots/mn0/a; SHOT_GIVE="/trust/authorities=$A/mixed.json,/trust/targets=$A/targets.json,/authorities/preview=$A/preview.json"` (`mk.mjs` there writes them, `none.json` where no source tells anything, `reader.json` for who may not ask), and the line for `POST` in `test/live_app.dart` named above.
+- **Expect in a proof:** the sentence of the page is in the sheet of all pages; "Usual, not approved" of every card is the ring in the key and the line in the lime piece; "Change who is believed" of every card lies in its opened row; the note of the expectations stands only where there are some.
+- Not looked at: a failed answer, `pd_first`, a tablet in Arabic.
+
+**Proof 53052515076** (words, the nine pages of parts 1 to 4) was read in part: no fault, one old line between rows in `AreaScreen`. `EnterpriseSettingsScreen` has its reasons. Open: `QuestionScreen` (twelve fields of the levers; they should lie in the fold "more", to be pressed), `AreaScreen` (the save `POST views/commerce.leaks/file` no press sent, "All that belongs to it"), `WeightsScreen` ("Refuse"), `AlertScreen`.
+
+**Left for ViewPage:** `treasury.outlook`, `tower.*`, `technology.*` were not looked at one by one after the change.
+
+**To look at it:** `node tmp/shots/mn0/views.mjs` (in `/tmp/premier-v4`) prints every view with its kinds of blocks and keys. `/enterprise/AREA?view=KEY` opens one; KEY is the whole name (`supply.lots`).
+
+**Not looked at:** a view that failed, the first day of a house (`pd_first`), a reader who may do nothing, several companies side by side, a register on its second page.
+
+**Expect in a proof:** the name of the first table is said once; its first row is the lime piece; figures that are not known lie in the fold "Not available"; the chip "Open" of the areas and "On" of the companies are gone (the usual state has no word), the companies that are off are one line of names; "Also in this area" of the settings is one panel with "Set elsewhere".
+
+**Judged 1 January 2027, and mended on the views:** what a view answers (`about`) left the lead and stands in the line of the sources, in sight where nothing else would stand there and behind its press otherwise; where the server calls its figures only "At a glance" the lead has the name of its figure; several sentences lead no longer, the register does and the first sentence waits (`excellence.today`, `excellence.holdups`); `commerce.channels` leads with what each channel leaves; a page with nothing but ways on leads with what it does not know (`_spoken`); a sum or an estimate that waits stands under its name and not beside the grip (it overflowed in `treasury.refunds`); a row nobody is named in is called by the next words. **Expect in a proof:** "At a glance" is gone from these leads, `about` is pressed open.
+
+**Mended 1 January 2027, after the judge:**
+
+- `SourcesTold` (`views/sources.dart`) takes the place of `SourceRow`: what lacks something first with its word, its last day at the end; what the sound ones share is one line over them; the same source told twice in the same words is one row (the line over it still counts nine, as the server does). **Expect in a proof:** "Complete" and "Covers …" of every row are that one line; "Covers 1 Nov 2026 – 23 Dec 2026" of a row is its day at the end, and "Covers 15 Dec – 31 Dec" has no year any more.
+- `view_file.dart`: PDF, Excel and CSV are one press (`Segments`); a planned file asks when, says it back in one sentence and folds "Name and format". `view_filters.dart`: "Currency and tax" is a fold, and no currency is the choice "Its own" (nothing is sent then, as before). Pressed by hand on `commerce.leaks`: the sheet of the file opens; its sending is held by `enterprise_views_test`.
+- A hint may have `by`, a column of the register that answers row by row (`Opening.by`, `_ByRow`): counts on one scale, money one strip a currency, divided by what it is for, no sum written. `treasury.committed` leads with what is late, `tower.risks` with the critical ones by area; the first paper and the gravest matter wait, as on the web (`matters.js`). **Expect in a proof:** the counts 12 and 6 are gone; the first row of `by_kind` is back in its table.
+- `WhatMoves` says the company once over its rows where all are of one.
+- Looked at by hand: the twelve fields of the levers lie in the fold "More to change" of their company (pressed in English at 390: in the banks, may not be used, expected, comes in these days, costs, suppliers, debts, other costs, and behind a second fold new money, from and to the companies, least that has to stay). "Add another" was not pressed.
+
+**Mended 1 January 2027, the second time** (the pages of the tower and the trust, and the shared parts of the views):
+
+- `AlertScreen`: a matter of one company, looked at under another, says whose it is and how to see it again (`_whose`); before, it said there that the matter no longer wants a hand, which was not so. A test holds it.
+- The word of an estimate: `EstimateSaid` (`views/figures.dart`) lies over figures whose word has been said, and each keeps the hatched mark, with the word for whoever hears the page. It lies over `OtherFigures` where the lead is an estimate, and over the rows of a register where all that is known in the figure column is one (`areEstimates`); the word then stands at the head of the column. No view of the 102 has estimates alone, so nothing is said for a whole page.
+- What is said of a lead stands right under its figure where other figures or a course follow (`_isSaidAtOnce`).
+- `QuestionsScreen`: two lanes and the key beside the grip; the first change to look at begins at some 610 of 844 points, its act stands at about 940.
+- `AuthorityScreen`: what an expectation is made of is said also where nothing is agreed yet: the release before said it there. Looked at on a tablet in Arabic: two columns, nothing cut.
+- Reasons for `AlertScreen`, `WeightsScreen`, `AuthorityScreen`, `MatchesScreen`, `MatchScreen`, `ThingScreen`, `QuestionsScreen` and the row button of the registers are written from what both walks took down. "Refuse" of the weights was the system's name for the ground behind the sheet of the areas. **Left without a reason:** the press of the areas with its longer name ("Areas" is "Areas, Enterprise Control Tower"; the same on every page of the centre, one for `shared`), figures of `MatchesScreen` that stand under another row's name, the lines of `QuestionScreen` (78, of a walk that did not open the folds), "The name" of `ThingScreen`.
+- Not looked at: a failed answer and `pd_first` of these pages, a closed question, a thing that was joined, `RequestScreen` at 1024, the sheet of `view_filters.ChoiceCell`.

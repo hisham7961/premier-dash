@@ -13,6 +13,7 @@ import '../../legal/choosing.dart';
 import '../../legal/compliance_pieces.dart' show PageAct, settledOn;
 import '../closed_office.dart' show listOfActs;
 import '../parts/asking.dart';
+import '../work/work_words.dart' show isBlank;
 import 'talk_words.dart';
 
 /// Who takes part, and beneath them what each AI employee among them has to find out.
@@ -101,6 +102,7 @@ List<PageAct> meetingActs(
   }) => askAct(
     talkSay(strings, 'meeting.acts.$act'),
     title: t('$act.title'),
+    record: isBlank(meeting['subject']) ? null : isolated('${meeting['subject']}'),
     action: t('$act.do'),
     body: says,
     held: held,
@@ -206,17 +208,15 @@ PageAct layAct(Strings strings, TalkRepository talk, Json meeting) {
       page,
       FormSheet(
         title: talkSay(strings, 'meeting.parts.write'),
-        body: talkSay(
-          strings,
-          'meeting.${meeting['keeps_words'] == true ? 'writeKept' : 'writeGone'}',
-        ),
-        head: [QuietLine(heardHere(strings))],
         action: t('send'),
+        // What becomes of it, and that nobody listens, is said where it is sent.
+        follows: [
+          talkSay(strings, 'meeting.${meeting['keeps_words'] == true ? 'writeKept' : 'writeGone'}'),
+          heardHere(strings),
+        ].join('\n'),
         held: const {'kind': 'said', 'belongs_to': 'here'},
         asks: (said) => [
-          FormAsk.choice('kind', t('kind'), [
-            for (final kind in pointKinds) (kind, t('kinds.$kind'), null),
-          ], required: true),
+          kindAsk('kind', t('kind'), [for (final kind in pointKinds) (kind, t('kinds.$kind'))]),
           FormAsk.words('words', t('asks.${said['kind'] ?? 'said'}'), required: true, lines: 3),
           if (said['kind'] == 'action') ...[
             pickAsk(

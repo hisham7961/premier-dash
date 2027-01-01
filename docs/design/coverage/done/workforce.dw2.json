@@ -108,10 +108,22 @@
     }
   },
   "dialog:workforce.cost.division.change": {
+    "rethought": {
+      "by": "dw2",
+      "on": "2026-12-31",
+      "why": "The division of today stood nowhere in the window; it is named under the title now, over how, from which day and why. A part for each company comes only where it is divided by parts, and what it does not touch is said beside Divide. Opened by Change the division over an answer for two companies, at 1440 and 390.",
+      "question": "How is what this office costs shared among its companies from now on?",
+      "leads": "The division of today with its first day, then how it is divided"
+    },
+    "seen": {
+      "by": "dw2",
+      "on": "2026-12-31"
+    },
+    "with": {},
     "judged": {
       "by": "judge-dw2",
       "on": "2026-12-31",
-      "words": "Way, day and reason, and beside the button what happens to money spent before that day. The dialog keeps to the width its fields need."
+      "words": "Says the division of today under its title, asks how, from which day and why, and states beside the button that what was spent before keeps its division; seen over the dark page in English"
     }
   },
   "dialog:workforce.memory.act.addTitle": {
@@ -400,7 +412,7 @@
     "judged": {
       "by": "judge-dw2",
       "on": "2026-12-31",
-      "words": "Ticks at the start, threads to the skills that live by them, dashed where not allowed; after a tick a bar at the foot of the window says what it does from now on beside Save and Undo"
+      "words": "A thread runs from the end of each permission's name to the skill that lives by it, teal and whole where ticked, dotted where not, so View reports is tied to Report as a file at a glance; one that no skill needs says so in words. After a tick what it does stands at the foot of the window beside Save and Undo"
     }
   },
   "part:marks/Arches": {
@@ -420,17 +432,35 @@
     }
   },
   "part:workforce/cost/DivisionPart": {
-    "judged": {
-      "by": "judge-dw2",
+    "rethought": {
+      "by": "dw2",
       "on": "2026-12-31",
-      "words": "Two companies and the undivided rest with a total under a line; the way it is divided and since when stands above. A plain table, which three rows deserve."
+      "why": "A table under a sentence became one band cut among the companies, hatched what nobody carries, under the rule of today; the table beside it repeats the hues, so a share is found by eye"
+    },
+    "seen": {
+      "by": "dw2",
+      "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-rw0",
+      "on": "2027-01-01",
+      "words": "Seen with an altered answer for two companies: violet, teal and a hatched rest fill the band at a seventh, a third and nearly half, with the same marks at the rows of the table; at 390 the part of each stands under its company."
     }
   },
   "part:workforce/cost/WaitingForMoney": {
+    "rethought": {
+      "by": "dw2",
+      "on": "2026-12-31",
+      "why": "Six lines that each said the same reason became a number with a dot for each task, the reason once, the first by name with who does it, and the step to a budget; on graphite for whoever may not ask"
+    },
+    "seen": {
+      "by": "dw2",
+      "on": "2026-12-31"
+    },
     "judged": {
       "by": "judge-dw2",
       "on": "2026-12-31",
-      "words": "Two tasks without room in a budget were put in: the number on lime, the reason once, who waits since when, and the budget is one press away."
+      "words": "Two tasks that wait lead on lime with their dots, the one reason for both is said once, then each by name with since when and the step to a budget; graphite and without the step for a reader who may not ask"
     }
   },
   "part:workforce/gov/GrantRow": {
@@ -754,10 +784,19 @@
     }
   },
   "part:workforce/ops/ComingLine": {
+    "rethought": {
+      "by": "dw2",
+      "on": "2026-12-31",
+      "why": "Rows of times under the tower became one line of the days ahead: the hour is the figure, under it what comes and who does it; at 390 they stand under each other by day"
+    },
+    "seen": {
+      "by": "dw2",
+      "on": "2026-12-31"
+    },
     "judged": {
       "by": "judge-dw2",
       "on": "2026-12-31",
-      "words": "The hour first, then the face, the name and the kind of work, on one line that breaks cleanly under the name at 390."
+      "words": "The next five times stand on one line from today to January 3, 18:00 and 08:00 as the figures with what comes and whose face does it, running left to right in Arabic as well; the round button leads to the schedules"
     }
   },
   "part:workforce/ops/ComingPart": {
@@ -1240,7 +1279,7 @@
     "judged": {
       "by": "judge-dw2",
       "on": "2026-12-31",
-      "words": "Before, four boxes in two columns. Now it meets the reader with its face and first sentence, 1, 3, 1 and 2 on lime beside it, and its permissions as threads to its skills across the page; without one, a single window with the press that asks for it"
+      "words": "Hala speaks first on black with four questions to press and the box to write in, four counts wait on lime, and each permission runs on a thread to the skill that needs it, dotted while it is not allowed. At 390 her name stands beside her picture and the box is reached within the first window. With no assistant the one sentence that says so leads, with Ask for an assistant"
     }
   },
   "web:workforce.governance": {
@@ -1286,20 +1325,20 @@
     "judged": {
       "by": "judge-dw2",
       "on": "2026-12-31",
-      "words": "Before, four lists named the same acts under four levels over 2,361 px. Now a flight of steps on which each act lies once, three of them black where a rule narrows it, amber rules and orchid loans gripping beside it: read in one window in both languages, and at 390 level by level"
+      "words": "Four steps climb with the faces of those who stand on them, each act once in sky and black where a rule of the amber piece narrows it; what is lent runs down on orchid with Why, and who asked behind a press, and the eighteen things nobody ever does close the page on graphite. At 390 the flight becomes four shelves from Leads down"
     }
   },
   "web:workforce.health": {
     "rethought": {
       "by": "dw2",
-      "on": "2026-12-30",
+      "on": "2026-12-31",
       "question": "Does the work go through, and where does it stand still?",
       "leads": "The way of the work in five stations, from the clock of the server to what ended, each with its number, broken where it stands still; beside it how many things need a look, on coral, or Everything runs on teal",
       "why": "Lists of names and numbers became a way: whoever looks sees at which station it stands still before reading a word. Open work is a dot each with the late in coral, the skills are bars with the refused hatched, what is nought is said in one line, and the rules are folded."
     },
     "seen": {
       "by": "dw2",
-      "on": "2026-12-30"
+      "on": "2026-12-31"
     },
     "with": {
       "tabs:HealthPage.whose*": {
@@ -1315,45 +1354,63 @@
       "by": "judge-dw2",
       "on": "2026-12-31",
       "words": "Before, lists of numbers to be read one by one. Now the way of the work is the page: where it goes, where it stands still, and what needs a look at its side. Looked at with one fault, with none and with three."
-    }
+    },
+    "exceptions": [
+      {
+        "what": "old clothes",
+        "why": "The way of the work leads, or in a hand the word that everything runs; the numbers stand at its five stations."
+      }
+    ]
   },
   "web:workforce.memory": {
     "rethought": {
       "by": "dw2",
-      "on": "2026-12-30",
+      "on": "2026-12-31",
       "question": "What do my employees remember, who is told of it, and what waits for my word?",
       "leads": "Three arches round the number in use: company, departments, employees, a bead for each thing on the day it was seen",
       "why": "The five cards of layers became one drawing with its three presses; what waits came out of a tab onto lime with its words and Approve; the rows stand under whose they are"
     },
     "seen": {
       "by": "dw2",
-      "on": "2026-12-30"
+      "on": "2026-12-31"
     },
     "with": {},
     "judged": {
       "by": "judge-dw2",
       "on": "2026-12-31",
-      "words": "Before, five equal cells over a list with the two that wait behind a tab. Now three arches round an 8, what waits longest answered on lime, and the rows under whose they are; the parts for looking up, preview, log and terms were each opened"
-    }
+      "words": "Nine things in use stand as beads on three arches, one for each circle that may be told, rings where they wait; the one that waits can be approved beside it, and the rows below lie under whose they are with day and source"
+    },
+    "exceptions": [
+      {
+        "what": "old clothes",
+        "why": "What leads are the three arches; the number in use stands in the middle under them, where the drawing closes."
+      }
+    ]
   },
   "web:workforce.memoryItem": {
     "rethought": {
       "by": "dw2",
-      "on": "2026-12-30",
+      "on": "2026-12-31",
       "question": "May I rely on this one thing, whose word is it, and who acted on it already?",
       "leads": "The remembered sentence itself at the size of a lead, over a band of the days it held, a bead on the day it was told",
       "why": "The list of versions became bands on one line of time under the words; source, who said it and who decided became one thread; what stands in the way (waits, out of date, corrected) is a piece of its colour with the acts that answer it; three panels that each said nothing are one line"
     },
     "seen": {
       "by": "dw2",
-      "on": "2026-12-30"
+      "on": "2026-12-31"
     },
     "with": {},
     "judged": {
       "by": "judge-dw2",
       "on": "2026-12-31",
-      "words": "Before, five headings that mostly said there was nothing. Now the sentence itself at 46 px over the days it held, and beside it the one matter that decides whether to rely on it; seen waiting, corrected, out of date, removed, told three times and with a record"
-    }
+      "words": "The remembered sentence itself leads at the size of a figure over the band of the days it holds, which now fades open where it has no last day; where it came from is three points on a line beside it"
+    },
+    "exceptions": [
+      {
+        "what": "old clothes",
+        "why": "The page is led by the sentence that is remembered; its days and hours are facts under it, and there is no figure to lift."
+      }
+    ]
   },
   "web:workforce.models": {
     "rethought": {
@@ -1376,20 +1433,26 @@
   "web:workforce.performance.advice": {
     "rethought": {
       "by": "dw2",
-      "on": "2026-12-30",
+      "on": "2026-12-31",
       "question": "Is there something I should change about the AI staff now, what speaks for it, and where do I decide it?",
       "leads": "The advice that cannot wait, in the largest words, with the face it is about and what speaks for it as dots, and the way to its form on lime.",
       "why": "Three lists in three boxes became one order of weight: who should rest leads, work that lies on one desk comes next, and every sentence that counts something draws it. What was carried out stands beside on teal with what came of it first; where a history leads to one of them, that one takes the lead."
     },
     "seen": {
       "by": "dw2",
-      "on": "2026-12-30"
+      "on": "2026-12-31"
     },
     "judged": {
       "by": "judge-dw2",
       "on": "2026-12-31",
-      "words": "Before, three boxes of which two were empty. Now Move work to another is the largest line, with both faces and 14 dots against 1, lime for choosing the work, and what was carried out on teal; with nothing to change it is one quiet window that says so"
-    }
+      "words": "With nothing to advise the whole window says so in one sentence, over how many days it was counted and that nothing was carried out yet, with the outline of the rows that will come and no invented figure"
+    },
+    "exceptions": [
+      {
+        "what": "old clothes",
+        "why": "With nothing advised the answer is a word, Nothing speaks for a change now; the days it was counted over are said in the sentence under it."
+      }
+    ]
   },
   "web:workforce.preferences": {
     "rethought": {
@@ -1407,7 +1470,7 @@
     "judged": {
       "by": "judge-dw2",
       "on": "2026-12-31",
-      "words": "Before, one box in an empty page. Now a thread from the reader to the wish and on orchid the five kinds not said yet, so the page asks for what is missing; it stands whole at 1440 and at 390"
+      "words": "The one wish is a sentence on a thread from the reader's face, with where it holds and when it was said under it and one of forty kept at the foot; orchid lists the five kinds nothing was said of, each beginning the form. Taking it back names the wish under the question and says it is erased"
     }
   },
   "web:workforce.publicKnowledge": {
@@ -1432,7 +1495,7 @@
     "judged": {
       "by": "judge-dw2",
       "on": "2026-12-31",
-      "words": "Before, it opened on Nothing is common yet while two waited behind a tab. Now both lie dashed on the shelf of their kind and the first is read on lime with its source and its two answers"
+      "words": "Four shelves show what kinds of common knowledge there are, dashed what waits and white the one in hand, whose text and source can be approved on lime beside them; on a phone the decision comes first"
     }
   },
   "web:workforce.quality.reviews": {
@@ -1453,20 +1516,20 @@
     "judged": {
       "by": "judge-dw2",
       "on": "2026-12-31",
-      "words": "Before, 25 alike rows under four fields, 3,289 px. Now 39 dots on their days with the three that wait for the reader on lime in the corner; a pressed day lights its rows and the others step back into ink that is still read"
+      "words": "Each review is a dot on its day in the colour of its verdict beside the count, the three that wait for the reader are the lime way in; rows say who did it and whom it waits for, and one no longer needed says whom it was with"
     }
   },
   "web:workforce.schedules": {
     "rethought": {
       "by": "dw2",
-      "on": "2026-12-30",
+      "on": "2026-12-31",
       "question": "What comes by itself today, and did it come?",
       "leads": "The hours of the day with the face of each who works at them, and in the largest type the hour that is due or comes next; beside it what was missed, else what waits to be turned on, else what comes next",
       "why": "The list of equal rows became a line of the day: hours, faces and marks say at a glance what comes when and what did not. The reason shared by the missed is said once on coral, what waits for a hand is on lime with its button, and the rows stand under how often they come. The rhythm that would fit is folded once the office has one."
     },
     "seen": {
       "by": "dw2",
-      "on": "2026-12-30"
+      "on": "2026-12-31"
     },
     "with": {
       "tabs:SchedulesPage.tab": {
@@ -1527,10 +1590,16 @@
       }
     },
     "judged": {
-      "by": "judge-dw2",
-      "on": "2026-12-31",
-      "words": "The day is drawn where a list of grey rows was, the next hour leads, and what waits for a yes is the one lime piece. The rows under it are half as long and speak only where they differ."
-    }
+      "by": "judge-rw0",
+      "on": "2027-01-01",
+      "words": "16:00 of 31 December, due and not begun, is the largest thing over a day on which everybody stands above their hour, paused and proposed marked; the schedule that waits to be switched on shows its weekday as one black box of seven."
+    },
+    "exceptions": [
+      {
+        "what": "old clothes",
+        "why": "The next hour is the figure and stands in the first piece; over it in a hand is the row of the three ways of this page and what the list is narrowed to."
+      }
+    ]
   },
   "web:workforce.schedules.item": {
     "rethought": {
@@ -1548,7 +1617,7 @@
     "judged": {
       "by": "judge-dw2",
       "on": "2026-12-31",
-      "words": "Three states were opened: running late, paused and only proposed. The sentence leads in each and the coloured piece beside it always holds the one act of that state. A long English name in Arabic keeps its order."
+      "words": "The schedule is one sentence with its face, its last fourteen times are marks up to a dashed next one so the misses are seen at once, and the next hour stands alone on sky; on a phone the order holds"
     }
   }
 }

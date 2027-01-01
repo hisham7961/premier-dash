@@ -320,6 +320,28 @@ void main() {
       expect(find.text('Try again'), findsNothing, reason: 'it would be refused again');
     });
 
+    testWidgets(
+      'what is not there is said in the words of the server, and nothing is asked again',
+      (tester) async {
+        final view = localised();
+        await tester.pumpWidget(view.widget);
+        await settle(tester);
+        view.answers[0].completeError(
+          ApiException(
+            status: 404,
+            code: 'not_found',
+            message: 'There is no such term, or it is not one you may read.',
+            payload: const {'message_ar': 'لا يوجد هذا الشرط، أو ليس لك أن تطلع عليه.'},
+          ),
+        );
+        await settle(tester);
+
+        expect(find.text('There is no such term, or it is not one you may read.'), findsOneWidget);
+        expect(find.text('Something went wrong'), findsNothing);
+        expect(find.text('Try again'), findsNothing, reason: 'the answer would be the same');
+      },
+    );
+
     test('questions asked together end with the answer that decides what may stay', () async {
       ApiException answer(int status, [String code = 'x']) =>
           ApiException(status: status, code: code, message: code);
@@ -435,6 +457,86 @@ void main() {
 
       expect(find.text('Something went wrong'), findsOneWidget);
       expect(find.text('These figures were not refreshed'), findsNothing);
+    });
+  });
+
+  group('a page of several parts the phone reaches nobody for', () {
+    /// Two parts under one that only asks whose they are; what each answers is said by [answers].
+    Widget page(Map<String, Object Function()> answers, List<String> asked) => MaterialApp(
+      locale: const Locale('en'),
+      supportedLocales: const [Locale('ar'), Locale('en')],
+      localizationsDelegates: const [
+        Strings.delegate,
+        ...GlobalMaterialLocalizations.delegates,
+        GlobalWidgetsLocalizations.delegate,
+      ],
+      home: Scaffold(
+        body: SectionedPage(
+          child: AsyncSection<String>(
+            isFrame: true,
+            initial: 'First Trading',
+            load: () async => 'First Trading',
+            builder: (context, whose) => Column(
+              children: [
+                for (final name in answers.keys)
+                  AsyncSection<String>(
+                    called: name,
+                    load: () async {
+                      asked.add(name);
+                      final said = answers[name]!();
+                      if (said is Exception) throw said;
+
+                      return '$said';
+                    },
+                    builder: (context, said) => Text(said),
+                  ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+    final cutOff = ApiException(status: 0, code: 'network', message: 'No connection');
+
+    testWidgets('says it once, and its one press asks for every part again', (tester) async {
+      Object said = cutOff;
+      final asked = <String>[];
+      await tester.pumpWidget(page({'Decisions': () => said, 'Owners': () => said}, asked));
+      await settle(tester);
+
+      expect(find.byType(StateBlock), findsOneWidget);
+      expect(find.text('Try again'), findsOneWidget);
+      expect(find.text('Decisions'), findsNothing);
+      expect(find.text('Owners'), findsNothing);
+
+      said = 'on record';
+      asked.clear();
+      await tester.tap(find.text('Try again'));
+      await settle(tester);
+      expect(asked, ['Decisions', 'Owners']);
+      expect(find.text('on record'), findsNWidgets(2));
+      expect(find.byType(StateBlock), findsNothing);
+    });
+
+    testWidgets('names the part that is missing where another one came', (tester) async {
+      await tester.pumpWidget(
+        page({'Decisions': () => 'on record', 'Owners': () => cutOff}, <String>[]),
+      );
+      await settle(tester);
+
+      expect(find.text('on record'), findsOneWidget);
+      expect(find.text('Owners'), findsOneWidget);
+      expect(find.byType(StateBlock), findsOneWidget);
+    });
+
+    testWidgets('names each part where it is the server that failed', (tester) async {
+      final broke = ApiException(status: 500, code: 'server_error', message: 'boom');
+      await tester.pumpWidget(page({'Decisions': () => broke, 'Owners': () => broke}, <String>[]));
+      await settle(tester);
+
+      expect(find.text('Decisions'), findsOneWidget);
+      expect(find.text('Owners'), findsOneWidget);
+      expect(find.byType(StateBlock), findsNWidgets(2));
     });
   });
 }

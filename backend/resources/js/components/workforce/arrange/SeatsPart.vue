@@ -76,13 +76,13 @@ const count = computed(() => isolateFigures([tn('workforce.arrange.people', rows
 <template>
   <WorkforceRegion id="seats" :title="word('heading')" :subtitle="count" :is-empty="() => house.seats.length === 0" :empty="word('nobody')">
     <SearchField v-if="house.seats.length > 8" class="find" id="seats-q" :model-value="said" :label="word('find')" placeholder="" @update:model-value="(q) => { said = q; }" />
-    <DataTable :columns="columns" :rows="rows" :most="8" :empty-text="word('noneFound')" framed>
+    <div class="seats"><DataTable :columns="columns" :rows="rows" :most="8" :empty-text="word('noneFound')" framed>
       <template #cell-who="{ row }"><WhoLine :who="row.who" :size="32" /></template>
       <template #cell-where="{ row }"><span class="where">{{ isolateFigures(row.where) }}<small v-if="row.byHand">{{ word('byHand') }}</small></span></template>
       <template #cell-acts="{ row }">
         <span class="acts"><UiButton size="sm" :aria-label="`${word('another')}: ${nameOf(row.id)}`" @click="another(row)">{{ word('another') }}</UiButton><UiButton v-if="row.isStaff && auth.can('workforce.staff')" size="sm" variant="ghost" :aria-label="`${word('move')}: ${nameOf(row.id)}`" @click="moving = Number(row.id.slice(1))">{{ word('move') }}</UiButton></span>
       </template>
-    </DataTable>
+    </DataTable></div>
     <LegalDialog :dialog="dialog" />
     <MoveDialog v-if="moving !== null" :deployment="moving" :to="PLACE" :who="sitters.get(`d${moving}`)" @close="moving = null" @done="emit('changed', null)" />
   </WorkforceRegion>
@@ -93,4 +93,15 @@ const count = computed(() => isolateFigures([tn('workforce.arrange.people', rows
 .where { display: grid; font-size: var(--type-1); line-height: var(--leading-body); }
 .where small { font-size: var(--type-0); color: var(--text-muted); }
 .acts { display: inline-flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--space-2); }
+/* In a hand a row is the name with its one act at the end, and the desk under it: what a line is called is heard alone. Where somebody can be moved as well, that stands beside the desk or after it. */
+@media (max-width: 640px) {
+    .seats :deep(.table tbody tr) { flex-flow: row wrap; align-items: center; gap: var(--space-1) var(--space-3); padding: var(--space-3) 0; background: none; }
+    .seats :deep(.table tbody td:is([data-label])) { display: contents; }
+    .seats :deep(.table tbody td:is([data-label])::before) { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+    .seats :deep(.table-wrap), .seats :deep(.table) { background: none; }
+    .seats :deep(.who-line) { order: -1; flex: 1 1 calc(100% - 140px); }
+    .where { flex: 0 1 auto; order: 1; }
+    .acts { display: contents; }
+    .acts > :last-child:not(:first-child) { order: 2; margin-inline-start: auto; padding-inline: 0; }
+}
 </style>

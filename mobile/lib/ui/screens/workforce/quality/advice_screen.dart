@@ -1,5 +1,6 @@
-/// What could be changed about the AI staff of an office and what speaks for it. Nothing here changes anything:
-/// the way leads to where it is decided.
+/// What could be changed about the AI staff of an office. The advice that weighs most leads, drawn with what speaks
+/// for it, and the way to the form where it is decided under it; the others and what several offices could share come
+/// after it, and what was already done stands apart. Nothing here changes anything.
 library;
 
 import 'package:material_ui/material_ui.dart';
@@ -10,18 +11,30 @@ import '../../../../l10n/strings.dart';
 import '../../../../models/json.dart';
 import '../../../../models/papers.dart';
 import '../../../../state/app_state.dart';
-import '../../../../theme/app_theme.dart';
+import '../../../kit/kit.dart' hide openPage;
 import '../../../widgets/primitives.dart';
 import '../../../widgets/states.dart';
-import '../../legal/compliance_pieces.dart';
 import '../closed_office.dart' show listOfActs;
-import '../parts/asking.dart' show QuietLine;
 import '../parts/further_pages.dart';
-import '../parts/moments.dart' show momentOf;
-import '../parts/who.dart';
 import '../workforce_links.dart';
 import '../workforce_page.dart';
+import 'advice_drawn.dart';
 import 'quality_words.dart';
+
+/// What the page knows once it stands: nothing is drawn before it is known what leads. What did not come is null, and
+/// asks again for itself where it would stand.
+typedef _Known = ({Json advice, bool may, Json? done, Json? sharing});
+
+/// One advice as it is drawn, wherever it comes from.
+typedef _Advice = ({
+  Json kind,
+  List<Advisee> whom,
+  String? join,
+  List<Json> because,
+  String? label,
+  VoidCallback? way,
+  bool isShared,
+});
 
 class AdviceScreen extends StatelessWidget {
   const AdviceScreen({super.key, required this.auth, required this.filters, this.done});
@@ -32,99 +45,214 @@ class AdviceScreen extends StatelessWidget {
   /// The one a history or a test led here for. It stands first, however old it is.
   final int? done;
 
+  Future<Json> _done(OfficeSubject office) =>
+      QualityRepository(office.desk).whatWasCarriedOut(done: done);
+
+  /// What several offices could share is about all of them, and only for whoever may change their staff.
+  Future<Json> _sharing() => whatOfficesCouldShare(WorkforceDesk.ofTheCenter(auth.api));
+
+  Future<_Known> _load(OfficeSubject office) async {
+    Future<Json?> orNothing(Future<Json> answer) async {
+      try {
+        return await answer;
+      } on Exception {
+        return null;
+      }
+    }
+
+    final taken = orNothing(_done(office));
+    final advice = await QualityRepository(office.desk).advice();
+    final may = listOfActs(mapOf(advice['meta'])).contains('change_staff');
+
+    return (
+      advice: advice,
+      may: may,
+      sharing: may ? await orNothing(_sharing()) : null,
+      done: await taken,
+    );
+  }
+
   @override
   Widget build(BuildContext context) => WorkforcePage(
     page: 'workforce.performance.advice',
+    hasSides: true,
     auth: auth,
     filters: filters,
     regions: (context, office) => [
-      AsyncSection<Json>(
-        rows: 5,
-        load: QualityRepository(office.desk).advice,
-        builder: (context, answer) => _advice(context, office, answer),
-      ),
-      AsyncSection<Json>(
-        rows: 2,
-        load: () => QualityRepository(office.desk).whatWasCarriedOut(done: done),
-        builder: (context, answer) => RowsCard(
-          title: qualitySay(Strings.of(context), 'advice.carriedOut'),
-          note: qualitySay(Strings.of(context), 'advice.carriedOutHow'),
-          empty: qualitySay(Strings.of(context), 'advice.nothingCarriedOut'),
-          most: 5,
-          rows: [
-            for (final isMeant in const [true, false])
-              for (final one in rowsOf(answer['data']))
-                if ((one['id'] == done) == isMeant) _done(context, office, one),
-          ],
-        ),
+      AsyncSection<_Known>(
+        rows: 6,
+        panel: true,
+        load: () => _load(office),
+        builder: (context, known) => _known(context, office, known),
       ),
       FurtherPages(const ['workforce.performance'], office: office, auth: auth, filters: filters),
     ],
   );
 
-  Widget _advice(BuildContext context, OfficeSubject office, Json answer) {
+  Widget _known(BuildContext context, OfficeSubject office, _Known known) {
     final strings = Strings.of(context);
     String t(String key) => qualitySay(strings, 'advice.$key');
-    final meta = mapOf(answer['meta']);
-    final may = listOfActs(meta).contains('change_staff');
+    final all = [
+      ..._weighed(rowsOf(known.advice['data']))
+          .map((one) => _here(context, office, one, known.may)),
+      for (final one in rowsOf(known.sharing?['data'])) _between(context, one),
+    ];
+    final carried = rowsOf(known.done?['data']);
+    final asked = carried.where((one) => done != null && one['id'] == done).firstOrNull;
+    final first = asked == null ? all.firstOrNull : null;
+    final others = [...all.where((one) => !identical(one, first))];
+    final earlier = [...carried.where((one) => !identical(one, asked))];
+    final counted = strings.plural(
+      'workforce.quality.advice.how',
+      mapOf(known.advice['meta'])['days'] as int? ?? 0,
+    );
+    VoidCallback? toWhatCame(Json one) => _way(context, one['to'], office.desk.office);
+
+    Widget lead(Cuts? grip) => asked != null
+        ? _WasDone(
+            asked,
+            way: toWhatCame(asked),
+            openOf: (who) => _person(context, office, who),
+            grip: grip,
+          )
+        : _Lead(
+            first,
+            title: t(first?.isShared ?? false ? 'between' : 'here'),
+            foot: [
+              if (first?.isShared ?? false) t('betweenHow') else counted,
+              if (first == null) t('noneMeans'),
+              if (known.sharing != null && rowsOf(known.sharing?['data']).isEmpty) t('noneBetween'),
+              if (known.done != null && carried.isEmpty) t('nothingCarriedOut'),
+            ].join(' '),
+            grip: grip,
+          );
+    final followed = [
+      if (known.done == null)
+        (Cuts? grip) => AsyncSection<Json>(
+          called: t('carriedOut'),
+          grip: grip,
+          rows: 2,
+          load: () => _done(office),
+          builder: (context, answer) =>
+              AdviceFollowed(rowsOf(answer['data']), title: t('carriedOut'), wayOf: toWhatCame),
+        )
+      else if (earlier.isNotEmpty)
+        (Cuts? grip) => AdviceFollowed(
+          earlier,
+          title: t(asked == null ? 'carriedOut' : 'alsoDone'),
+          wayOf: toWhatCame,
+          grip: grip,
+        ),
+    ];
+    final further = [
+      for (final one in others) (Cuts? grip) => _Other(one, grip: grip),
+      if (known.may && known.sharing == null)
+        (Cuts? grip) => AsyncSection<Json>(
+          called: t('between'),
+          grip: grip,
+          rows: 2,
+          load: _sharing,
+          builder: (context, answer) => Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: Space.two,
+            children: [for (final one in rowsOf(answer['data'])) _Other(_between(context, one))],
+          ),
+        ),
+    ];
+
+    if (MediaQuery.sizeOf(context).width >= Sides.window) {
+      final beside = [...followed, ...further];
+
+      return beside.isEmpty
+          ? lead(null)
+          : Sides([
+              lead(null),
+              for (final (at, one) in beside.indexed) at.isEven ? Aside(one(null)) : one(null),
+            ]);
+    }
+    // In a hand what waits for a decision comes before what is done.
+    final rest = [...further, ...followed];
+    final isHeld = rest.isNotEmpty && Gripping.isFor(context);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: Space.two,
       children: [
-        QuietLine(t('subtitle')),
-        RowsCard(
-          title: t('here'),
-          note: strings.plural('workforce.quality.advice.how', meta['days'] as int? ?? 0),
-          empty: t('none'),
-          most: 8,
-          rows: [for (final one in rowsOf(answer['data'])) _one(context, office, one, may: may)],
-        ),
-        // What several offices could share is about all of them, and only for whoever may change their staff.
-        if (may)
-          AsyncSection<Json>(
-            title: t('between'),
-            rows: 2,
-            load: () => whatOfficesCouldShare(WorkforceDesk.ofTheCenter(auth.api)),
-            builder: (context, answer) => RowsCard(
-              title: t('between'),
-              note: t('betweenHow'),
-              empty: t('noneBetween'),
-              rows: [for (final one in rowsOf(answer['data'])) _between(context, one)],
-            ),
-          ),
+        if (isHeld) Gripping(above: lead, below: rest.first) else lead(null),
+        for (final one in rest.skip(isHeld ? 1 : 0)) one(null),
       ],
     );
   }
 
-  Widget _frame(List<Widget> children) => Padding(
-    padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
-    child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, spacing: 8, children: children),
-  );
+  /// What cannot wait stands first: who should rest, then work that lies on one desk while another is free, then the
+  /// order of the server.
+  Iterable<Json> _weighed(List<Json> rows) {
+    bool isKind(Json one, String code) => mapOf(one['kind'])['code'] == code;
 
-  Widget _one(BuildContext context, OfficeSubject office, Json one, {required bool may}) {
-    final strings = Strings.of(context);
-    String t(String key) => qualitySay(strings, 'advice.$key');
+    return [
+      ...rows.where((one) => isKind(one, 'hold')),
+      ...rows.where((one) => isKind(one, 'move_work')),
+      ...rows.where((one) => !isKind(one, 'hold') && !isKind(one, 'move_work')),
+    ];
+  }
+
+  _Advice _here(BuildContext context, OfficeSubject office, Json one, bool may) {
     // The form the advice means, where this app has its page, and else the page of the employee.
     final form = _way(context, one['form'], office.desk.office);
-    final own = may && one['form'] != null
-        ? _way(context, mapOf(one['who'])['to'], office.desk.office)
-        : null;
+    final own = may && one['form'] != null ? _person(context, office, one['who']) : null;
 
-    return _frame([
-      saidMark(strings, 'advice', one['kind']),
-      WhoLine(one['who'], size: 32),
-      if (one['with'] case final other?) ...[
-        QuietLine(t(mapOf(one['kind'])['code'] == 'move_work' ? 'to' : 'with')),
-        WhoLine(other, size: 32),
+    return (
+      kind: mapOf(one['kind']),
+      whom: [
+        for (final who in [one['who'], ?one['with']])
+          (who: who, at: null, open: _person(context, office, who)),
       ],
-      for (final why in rowsOf(one['because'])) ProseText(saidIn(strings, why) ?? ''),
-      if (form != null)
-        LinkLine(t('ways.${mapOf(one['kind'])['code']}'), form)
-      else if (own != null)
-        LinkLine(t('ways.employee'), own),
-    ]);
+      join: joinOf(one),
+      because: rowsOf(one['because']),
+      label: form == null && own == null
+          ? null
+          : qualitySay(
+              Strings.of(context),
+              'advice.ways.${form == null ? 'employee' : mapOf(one['kind'])['code']}',
+            ),
+      way: form ?? own,
+      isShared: false,
+    );
   }
+
+  _Advice _between(BuildContext context, Json one) {
+    final strings = Strings.of(context);
+    String officeName(Object? id) {
+      final its = filters.workforce.offices.where((one) => one['id'] == id).firstOrNull;
+
+      return its == null
+          ? qualitySay(strings, 'advice.anOffice')
+          : inLanguage(strings, its['name'], its['name_ar']) ?? '';
+    }
+
+    return (
+      kind: mapOf(one['kind']),
+      whom: [
+        for (final its in rowsOf(one['staff']))
+          (who: its['who'], at: officeName(its['office_id']), open: null),
+      ],
+      join: null,
+      because: [
+        {
+          'key': 'offices_with_little_work',
+          'count': one['orders'],
+          'en': one['en'],
+          'ar': one['ar'],
+        },
+      ],
+      label: qualitySay(strings, 'advice.ways.share'),
+      way: _way(context, one['form'], null),
+      isShared: true,
+    );
+  }
+
+  VoidCallback? _person(BuildContext context, OfficeSubject office, Object? who) =>
+      _way(context, mapOf(who)['to'], office.desk.office);
 
   VoidCallback? _way(BuildContext context, Object? link, int? office) {
     if (link is! String) return null;
@@ -132,44 +260,151 @@ class AdviceScreen extends StatelessWidget {
 
     return workforceLink(context, '$link$own', auth: auth, filters: filters);
   }
+}
 
-  /// What was done about an advice, with what spoke for it then, and the way to what was done.
-  Widget _done(BuildContext context, OfficeSubject office, Json one) {
-    final strings = Strings.of(context);
-    final link = _way(context, one['to'], office.desk.office);
+/// What is advised first, or that nothing is.
+class _Lead extends StatelessWidget {
+  const _Lead(this.one, {required this.title, required this.foot, this.grip});
 
-    return _frame([
-      saidMark(strings, 'advice', one['kind']),
-      WhoLine(one['who'], size: 32),
-      ProseText(saidIn(strings, one['did']) ?? ''),
-      for (final why in rowsOf(one['because'])) QuietLine(saidIn(strings, why) ?? ''),
-      QuietLine(
-        qualitySay(strings, 'advice.doneBy', {
-          'when': momentOf(context, one['at']),
-          'who': nameOrNobody(strings, one['by']),
-        }),
-      ),
-      if (link != null) LinkLine(strings('workforce.people.employee.history'), link),
-    ]);
-  }
+  final _Advice? one;
+  final String title;
+  final String foot;
+  final Cuts? grip;
 
-  Widget _between(BuildContext context, Json one) {
-    final strings = Strings.of(context);
-    String officeName(Object? id) {
-      final its = filters.workforce.offices.where((one) => one['id'] == id).firstOrNull;
+  @override
+  Widget build(BuildContext context) => Tile(
+    rank: Rank.lead,
+    title: title,
+    grip: grip,
+    child: Builder(
+      builder: (context) {
+        final strings = Strings.of(context);
+        final said = ProseText(
+          foot,
+          style: context.type.bodySmall?.copyWith(color: context.shades.text2),
+        );
 
-      return its == null
-          ? qualitySay(strings, 'advice.anOffice')
-          : isolated(inLanguage(strings, its['name'], its['name_ar']) ?? '');
-    }
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: Space.five,
+          children: [
+            Text(
+              one == null ? qualitySay(strings, 'advice.none') : saidIn(strings, one!.kind) ?? '',
+              style: FigureSize.high.words(context),
+            ),
+            if (one case final advice?) ...[
+              AdviceDrawn(advice.whom, because: advice.because, join: advice.join, isLarge: true),
+              if (advice.way != null)
+                Act(
+                  advice.label ?? '',
+                  kind: ActKind.main,
+                  isWide: true,
+                  after: Signs.onward,
+                  onPressed: advice.way,
+                ),
+            ],
+            if (grip case final cut?) AboveGrip(cut, child: said) else said,
+          ],
+        );
+      },
+    ),
+  );
+}
 
-    return _frame([
-      saidMark(strings, 'advice', one['kind']),
-      for (final its in rowsOf(one['staff']))
-        WhoLine(its['who'], size: 32, beneath: QuietLine(officeName(its['office_id']))),
-      ProseText(saidIn(strings, one) ?? ''),
-      if (_way(context, one['form'], null) case final open?)
-        LinkLine(qualitySay(strings, 'advice.ways.share'), open),
-    ]);
-  }
+/// The one a history led here for, with what spoke for it then and the way to what came of it.
+class _WasDone extends StatelessWidget {
+  const _WasDone(this.one, {required this.openOf, this.way, this.grip});
+
+  final Json one;
+  final VoidCallback? Function(Object? who) openOf;
+  final VoidCallback? way;
+  final Cuts? grip;
+
+  @override
+  Widget build(BuildContext context) => Tile(
+    rank: Rank.lead,
+    title: qualitySay(Strings.of(context), 'advice.carriedOut'),
+    grip: grip,
+    child: Builder(
+      builder: (context) {
+        final strings = Strings.of(context);
+        final quiet = context.type.bodySmall?.copyWith(color: context.shades.text2);
+
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: Space.five,
+          children: [
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: Space.two,
+              children: [
+                ProseText(saidIn(strings, one['did']) ?? '', style: FigureSize.high.words(context)),
+                if (saidIn(strings, one['kind']) case final kind?) Text(kind),
+                ProseText(followedBy(context, one), style: quiet),
+              ],
+            ),
+            AdviceDrawn(
+              [
+                for (final who in [?one['who'], ?one['with']])
+                  (who: who, at: null, open: openOf(who)),
+              ],
+              because: rowsOf(one['because']),
+              join: joinOf(one),
+              isLarge: true,
+            ),
+            if (way != null || grip != null)
+              AboveGrip(
+                grip,
+                child: way == null
+                    ? null
+                    : Align(
+                        alignment: AlignmentDirectional.topStart,
+                        child: WordLink.on(
+                          qualitySay(strings, 'advice.toWhatCame'),
+                          onPressed: way,
+                        ),
+                      ),
+              ),
+          ],
+        );
+      },
+    ),
+  );
+}
+
+class _Other extends StatelessWidget {
+  const _Other(this.one, {this.grip});
+
+  final _Advice one;
+  final Cuts? grip;
+
+  @override
+  Widget build(BuildContext context) => Tile(
+    grip: grip,
+    child: Builder(
+      builder: (context) {
+        final strings = Strings.of(context);
+        final head = one.isShared
+            ? Headline(
+                qualitySay(strings, 'advice.between'),
+                about: qualitySay(strings, 'advice.betweenHow'),
+              )
+            : Headline(saidIn(strings, one.kind) ?? '');
+
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: Space.three,
+          children: [
+            if (grip case final cut?) BesideGrip(cut, child: head) else head,
+            AdviceDrawn(one.whom, because: one.because, join: one.join),
+            if (one.way != null)
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: WordLink.on(one.label ?? '', onPressed: one.way),
+              ),
+          ],
+        );
+      },
+    ),
+  );
 }

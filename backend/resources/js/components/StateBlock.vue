@@ -173,11 +173,11 @@ const isTaking = takeActs(computed(() => (isWhole.value && props.state === 'empt
 
 /*
  * All the page has to show: the sentence, the drawing beside it as wide as half of it, what begins it, and at the foot the outline of what
- * will stand here. It leads the page, so its ground is the ground of a lead; on a panel that is there already it takes none.
+ * will stand here. A row is never lower than its words, so that they do not run out over the edge above them. It leads the page, so its ground is the ground of a lead; on a panel that is there already it takes none.
  */
 .stateblock.state--whole {
     position: relative;
-    grid-template: 'says scene' minmax(0, 1fr) 'body scene' auto 'acts scene' minmax(0, 1fr) 'shape shape' minmax(0, 0.8fr) / minmax(0, 1fr) minmax(0, 1fr);
+    grid-template: 'says scene' minmax(min-content, 1fr) 'body scene' auto 'acts scene' minmax(min-content, 1fr) 'shape shape' minmax(0, 0.8fr) / minmax(0, 1fr) minmax(0, 1fr);
     align-items: start;
     align-content: stretch;
     justify-items: stretch;
@@ -190,7 +190,7 @@ const isTaking = takeActs(computed(() => (isWhole.value && props.state === 'empt
 }
 .state--lead.state--last { margin-block-end: calc(var(--space-3) - var(--space-7)); }
 .state--lead { border-radius: var(--corner-tile); box-shadow: inset 0 0 0 1px var(--lit-b), var(--sheet-shade); }
-.stateblock.state--opens { grid-template: 'says scene' minmax(0, 1fr) 'body scene' auto 'acts scene' minmax(0, 1fr) / minmax(0, 1fr) minmax(0, 1fr); padding-block-end: var(--space-6); }
+.stateblock.state--opens { grid-template: 'says scene' minmax(min-content, 1fr) 'body scene' auto 'acts scene' minmax(min-content, 1fr) / minmax(0, 1fr) minmax(0, 1fr); padding-block-end: var(--space-6); }
 /* The line over the title has a row of its own where the piece is no taller than its words. */
 .state--opens:has(> .state__over) { padding-block-start: var(--space-8); }
 .state--opens > .state__icon { max-inline-size: 460px; justify-self: end; inline-size: 100%; }
@@ -224,6 +224,8 @@ const isTaking = takeActs(computed(() => (isWhole.value && props.state === 'empt
 }
 /* On a phone the words lead and the drawing lies over the outline, whole, and as high as there is room. */
 @media (max-width: 899px) {
+    /* It stands in place of a whole page and brings the edges the body of a page would have given it. */
+    :is(.shell__content, .center__page) > .stateblock { margin: var(--space-2) var(--space-4) 0; }
     .stateblock.state--whole { grid-template: 'says' auto 'body' auto 'acts' auto 'scene' minmax(110px, 1fr) 'shape' minmax(72px, 0.9fr) / minmax(0, 1fr); gap: 0; padding: var(--space-6) var(--space-5) 0; }
     .stateblock.state--opens { grid-template: 'says' auto 'body' auto 'acts' auto 'scene' minmax(110px, 1fr) / minmax(0, 1fr); padding-block-end: var(--space-4); }
     .state--whole > .state__over { inset-block-start: var(--space-3); inset-inline-start: var(--space-5); font-size: var(--type-1); }

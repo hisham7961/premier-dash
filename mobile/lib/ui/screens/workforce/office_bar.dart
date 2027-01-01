@@ -1,6 +1,7 @@
-/// What is in view in the workforce center, over every page: which office, what the page is narrowed to,
-/// which way it is read, and the views somebody kept. It offers what the page being read follows and
-/// nothing else.
+/// What is in view in the workforce center, over every page. The head names the office under the page and changes it
+/// there ([chooseOffice]); the row of the pages takes the views somebody kept and what the page can be narrowed to as
+/// signs. Only what it *is* narrowed to stands in words, and only a page that can be drawn has a line for the way it is
+/// read. It offers what the page being read follows and nothing else.
 library;
 
 import 'package:material_ui/material_ui.dart';
@@ -40,9 +41,59 @@ String officeTold(Strings strings, Map<String, dynamic> office) {
       : name;
 }
 
+/// The list a record is out of, where the reader may open it. In another office that list is opened, and not a record of
+/// the same number.
+WorkforceModule? _listOf(WorkforceModule module, AuthController auth) =>
+    switch (workforceModule(module.behind ?? '')) {
+      final list? when auth.opensPage(list.page) => list,
+      _ => null,
+    };
+
+String _companies(Strings strings, Map<String, dynamic> group) => together(strings, [
+  for (final one in WorkforceView.companiesOf(group)) isolated(legalEntityName(strings, one)),
+]);
+
+/// Whether the page can be asked for of another office than the one it is read for.
+bool mayChooseOffice(WorkforceModule module, AuthController auth, WorkforceView view) =>
+    view.offices.length > 1 && (!module.isRecord || _listOf(module, auth) != null);
+
+/// Another office for the page [context] stands in. A record gives way to the list it is out of.
+Future<void> chooseOffice(
+  BuildContext context, {
+  required WorkforceModule module,
+  required AuthController auth,
+  required FiltersController filters,
+  required Map<String, dynamic>? office,
+}) async {
+  final strings = Strings.of(context);
+  final view = filters.workforce;
+  final chosen = await showChoiceSheet<String>(
+    context,
+    title: strings('workforce.shell.bar.office'),
+    value: keyOfOffice(office),
+    choices: [
+      for (final one in view.offices)
+        (
+          keyOfOffice(one)!,
+          officeTold(strings, one),
+          WorkforceView.isGroup(one) ? _companies(strings, one) : null,
+        ),
+    ],
+  );
+  if (chosen == null || !context.mounted || chosen == keyOfOffice(office)) return;
+
+  view.choose(chosen);
+  if (module.isRecord) {
+    Navigator.of(context).pushReplacement(
+      MaterialPageRoute<void>(builder: (_) => _listOf(module, auth)!.screen(auth, filters)),
+    );
+  }
+}
+
 class OfficeBar extends StatefulWidget {
   const OfficeBar({
     super.key,
+    required this.row,
     required this.module,
     required this.auth,
     required this.filters,
@@ -50,6 +101,8 @@ class OfficeBar extends StatefulWidget {
     this.isFixed = false,
   });
 
+  /// The row of the pages, with what else is chosen as signs in it.
+  final Widget Function(List<Widget> marks) row;
   final WorkforceModule module;
   final AuthController auth;
   final FiltersController filters;
@@ -145,45 +198,6 @@ class _OfficeBarState extends State<OfficeBar> with Acts {
         _of(filter).where((row) => '${row['value']}' == chosen?.value).firstOrNull;
   }
 
-  /// The list a record is out of, where the reader may open it. In another office that list is opened, and
-  /// not a record of the same number.
-  WorkforceModule? get _list => switch (workforceModule(widget.module.behind ?? '')) {
-    final list? when widget.auth.opensPage(list.page) => list,
-    _ => null,
-  };
-
-  bool get _mayChoose =>
-      !widget.isFixed && _view.offices.length > 1 && (!widget.module.isRecord || _list != null);
-
-  Future<void> _chooseOffice() async {
-    final strings = Strings.of(context);
-    final chosen = await showChoiceSheet<String>(
-      context,
-      title: strings('workforce.shell.bar.office'),
-      value: keyOfOffice(widget.office),
-      choices: [
-        for (final office in _view.offices)
-          (
-            keyOfOffice(office)!,
-            officeTold(strings, office),
-            WorkforceView.isGroup(office) ? _companies(strings, office) : null,
-          ),
-      ],
-    );
-    if (chosen == null || !mounted || chosen == keyOfOffice(widget.office)) return;
-
-    _view.choose(chosen);
-    if (widget.module.isRecord) {
-      Navigator.of(context).pushReplacement(
-        MaterialPageRoute<void>(builder: (_) => _list!.screen(widget.auth, widget.filters)),
-      );
-    }
-  }
-
-  static String _companies(Strings strings, Map<String, dynamic> group) => together(strings, [
-    for (final one in WorkforceView.companiesOf(group)) isolated(legalEntityName(strings, one)),
-  ]);
-
   Future<void> _narrow() async {
     // A failure is said on the sheet, which has the others all the same.
     var hasFailed = false;
@@ -251,52 +265,58 @@ class _OfficeBarState extends State<OfficeBar> with Acts {
     );
   }
 
+  /// The days are always some, and are said; of the rest only what was chosen is.
+  bool get _isNarrowed =>
+      _takes.any((filter) => filter == WorkforceFilter.days || _view.chosen(filter) != null);
+
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
     String t(String key, [Map<String, Object?>? args]) => strings('workforce.shell.bar.$key', args);
     final office = widget.office;
-    final cells = [
-      if (office != null)
-        ChoiceCell(
-          label: t('office'),
-          value: officeTold(strings, office),
-          onTap: _mayChoose ? _chooseOffice : null,
-        ),
-      if (_takes.isNotEmpty && (office == null || _open != null))
+    final canNarrow = _takes.isNotEmpty && (office == null || _open != null);
+    final held = [
+      if (canNarrow && _isNarrowed)
         ChoiceCell(label: t('shownFor'), value: _words(strings), onTap: busy ? null : _narrow),
     ];
-    if (cells.isEmpty) return const SizedBox.shrink();
+    final notes = [
+      if (WorkforceView.isGroup(office)) t('groupOf', {'companies': _companies(strings, office!)}),
+    ];
+    final isDrawn = widget.module.isDrawn && _open != null;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: Space.three,
       children: [
-        ScopeLine(
-          [
-            ...cells,
-            if (_open != null && !widget.isFixed)
-              ScopePick(
-                label: strings('workforce.shell.saved.title'),
-                value: strings('workforce.shell.saved.title'),
-                sign: Signs.bookmark,
-                isBare: true,
-                onTap: _keptViews,
+        widget.row([
+          if (canNarrow && !_isNarrowed)
+            RoundAct(
+              Signs.tune,
+              says: '${t('shownFor')}: ${t('everybody')}',
+              onPressed: busy ? null : _narrow,
+            ),
+          if (_open != null && !widget.isFixed)
+            RoundAct(
+              Signs.bookmark,
+              says: strings('workforce.shell.saved.title'),
+              onPressed: _keptViews,
+            ),
+        ]),
+        if (held.isNotEmpty || notes.isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.only(bottom: Space.two),
+            child: ScopeLine(held, notes: notes),
+          ),
+        if (isDrawn)
+          Padding(
+            padding: const EdgeInsets.only(bottom: Space.two),
+            child: Semantics(
+              container: true,
+              label: t('views.label'),
+              child: CenterTabs(
+                tabs: [for (final way in OfficeWay.values) (way.name, t('views.${way.name}'))],
+                value: _view.way.name,
+                onChanged: (way) => _view.readAs(OfficeWay.values.byName(way)),
               ),
-          ],
-          notes: [
-            if (WorkforceView.isGroup(office))
-              t('groupOf', {'companies': _companies(strings, office!)}),
-          ],
-        ),
-        if (widget.module.isDrawn && _open != null)
-          Semantics(
-            container: true,
-            label: t('views.label'),
-            child: CenterTabs(
-              tabs: [for (final way in OfficeWay.values) (way.name, t('views.${way.name}'))],
-              value: _view.way.name,
-              onChanged: (way) => _view.readAs(OfficeWay.values.byName(way)),
             ),
           ),
       ],

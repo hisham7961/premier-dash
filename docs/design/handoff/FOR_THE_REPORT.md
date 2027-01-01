@@ -87,8 +87,10 @@ BoundedProgram.php (حد الذاكرة بـprlimit) · WorkbookClaims.php (تع
 - حركة بنك قُرئت من ملف يسمّيها الخادم برمز من حروف وأرقام (`f:05f7d0c6…`) لا باسم يعرفه الناس؛ يظهر كذلك في الحالة 27 وفي نافذة ربطها، ويحتاج اسمًا من الخادم (dn2، ٣٠ ديسمبر).
 - عنوان سجل واحد يبدأ باسم نوعه بصيغة الجمع: «طلبات المتجر ord-1042» / "Orders of a store ord-1042"؛ صيغة المفرد تأتي من الخادم (dn2، ٣٠ ديسمبر).
 - `/workforce/work` يتجاهل `overdue=1` في العنوان: `/tasks` يجيب بـ71 عملًا معها وبدونها، مع أن `WorkforceInABrief.php` يصل إليها بهذا الشرط (dw0، ٣٠ ديسمبر).
+- «عبر الحدود» (CrossBorderScreen): جملة الخادم «لم تُزامَن هذه البيانات من أودو بعد» تُقرأ قبل «آخر قراءة للدفاتر في 31 ديسمبر 2026» مباشرةً، والثانية تنقض الأولى. الجملة من `Unavailable.php`، فلم تُلمس.
 
 ## أعطال في V7 أُصلحت في الواجهتين (٣٠ ديسمبر، مساءً)
+- ما يقع بين منتصف الليل والثالثة فجراً بتوقيت الكويت كان يُكتب في مواضع قليلة بتاريخ اليوم السابق (يوم اعتماد الموازنة، ويوم تأكيد شكل الملف، وآخر قراءة للمخزون في شاشات السوق). يُقرأ اليوم الآن بساعة الشركة في الواجهتين، ويحرسه اختبار في كل منهما (١ يناير).
 - الصفحة المغلقة على قارئ في المركز القانوني كانت تقول «لم يُحفظ هذا. الأسباب مذكورة أدناه.» بلا أسباب؛ صارت تقول السبب الذي يرسله الخادم («هذا الجزء من الدفاتر ليس ضمن صلاحيتك.») على الويب والتطبيق.
 - فحص ما يجده كل قارئ (٢٦ قارئًا، ٣٥٢ عنوانًا، ٩٬١٥٢ فتحة في الإصدارين؛ التشغيل 52805932836): لا صفحة أُغلقت ولا رقم ضاع على قارئ كان يراه. ما وُجد: الرئيسية والمالية كانتا تسألان عمّا لا يحقّ للقارئ فيُرفض؛ لم تعودا تسألان.
 - الجولة الثانية لفحص القرّاء فوق `0d0486fb8` (التشغيل 52820462124، نجح): بقي سؤال مرفوض واحد في المالية لمن لا يملك `dashboard.view` (محرّك الأرقام كله خلف هذا الحق)، فلم تعد الصفحة تسأله؛ وقائمة التجارب الفارغة كانت بلا زر «كتابة تجربة» فعاد. ما سواه كلمات طُويت أو قُسمت على صفوف.
@@ -108,4 +110,28 @@ BoundedProgram.php (حد الذاكرة بـprlimit) · WorkbookClaims.php (تع
 
 - Faults of V7 mended on the web (31 Dec): `/legal/filings` — choosing a stage at which no filing stands said "No filing has been opened for this entity yet" and took the choice away; now it says that none stands there and keeps the choice (with its test).
 - Words of the server that stay as they are (PHP): "1 things keep customers out." and "The law is not settled for: OM." (a plural of one, a bare country code) in the strategy's briefs and cases.
+- The same (PHP), told by the second machine on 31 December, found at 17:40: `evidence_standing.stands` in `backend/lang/ar/monitoring.php:212` says «مقبول، وما زال يُثبت الوفاء.» ("accepted, and still proves that it was met") where the English says "Accepted, and still proves it." On evidence that shows that a duty was *not* met (seen in the app at `/legal/obligations/12`) the Arabic contradicts the line above it. A mend of one line, for instance «مقبول، وما زال يُعتدّ به.», that waits for the owner with the others.
+- A board that is made in Arabic from a pattern takes the pattern's Arabic name into its English name as well, so an English reader sees Arabic (`create()` of `DashboardBuilderPage.vue`). The release before does the same; mending it changes what is sent, so it waits for the owner's word.
 - The app sends no limit for "ends soon" of a licence: 409 days and 25 days have the same weight in the server's answer.
+
+## Held again, and seen on older browsers (31 December, noon)
+- الفحوص: قرأ ثلاثة لم يبنوا الصفحات كل اختبار تغيّر مقابل الإصدار السابق، فسمّوا ٢٥ فحصًا صارت تسأل أقل مما كانت. أُعيدت كلها إلى صرامتها أو أشد (الويب والتطبيق وفحص خط النشر)، وأثبت آخر لم يكتبها أن كل واحد منها يمسك خطأً وُضع عمدًا ثم أُزيل. وبها أُصلحت صفحتان: `/legal/monitoring` تقول يوم كل فحص حيث اختلفت الأيام، و`/cash-flow` تُبقي صف الفترة التي لا يُعرف فيها رقم؛ وفي رسوم التطبيق يُهشَّر التقدير تحت الصفر أيضًا.
+- المتصفحات الأقدم: نحو ٧٠ ملفًا من الصفحات الجديدة كانت تطلب من المتصفح دالة (`groupBy`) لا يعرفها آيفون يقف عند iOS 16 (وكل Safari قبل 17.4)، فتبقى صفحات كالمتابعة والمراجعات والذاكرة شبه فارغة هناك. الإصدار السابق طلبها في ملفين فقط. تُعطى الآن للمتصفح قبل أي شيء (`platform/older.js`)، وفحص جديد يمنع طلب ما هو أحدث من المتصفحات التي يُبنى لها الموقع (ربيع 2023 فما بعد: Safari 16.4 وChrome 111 وFirefox 114). رُئي في متصفح نُزعت منه هذه الدوال: ست صفحات تفتح كاملة، وكانت أربع منها تنكسر.
+- التطبيق: شاشة المنافس وشاشة ما يبيعه تقرآن الآن أيضًا عنوانين كانت صفحة الويب للشيء نفسه تقرأهما من قبل (`rival-changes` و`rival-comparisons`). قراءة فقط، بالصلاحيات نفسها، ولم يتغير شيء في الخادم.
+
+## In the server, named by the judges of 1 January and left alone
+
+- Request 447 of the centre of the companies prints a key instead of its words in Arabic (`enterprise_keep.minutes`), where English says "1440 minutes". The dictionaries of both languages have the word (`lasts.minutes`), so the sentence was written down with a key that no dictionary holds.
+- Counted sentences that lack the form of their number: "1 days ago", "394 يوم"; and in Arabic a per cent sign that stands before its figure.
+
+## Acts that no longer stand where the server would refuse them
+
+- The app, TaxWorkingsScreen (`ml1`): the button that keeps a working stands for whoever may keep one (`tax.prepare_calculations`), as on the web; before, everybody saw it and the server refused the others.
+
+## Acts that stand at one more place in the app
+
+The same act, for the same right, with the same questions first; nothing was taken from where it stood. Every piece names its own in the hand-in; so far: a source that nobody can open is looked at anew from the coverage as well (`ms1`, CoverageScreen, "Look now"); the finds are answered on their own page alone, for the list cannot say that values disagree or that a find may be the same as another; the one matter that comes first in My work, and the oldest approval, answered where they stand (`ml2`, InboxScreen, ApprovalsScreen); a proof attached to an agreement from the list of the agreements (`ml3`, AgreementsScreen); the first product without a kind classified on the lime piece (`ml1`, SupplyKindsScreen), what a rule still asks for recorded on it (FilingAdjustmentsScreen), and the payment of the tax that leads (TaxLedgerScreen), each with the sheet of its row; "Ask about the treaty" beside the rate it would change (`ml1`, TaxWithholdingScreen). To be told to the owner, who may want one of them back on its page alone.
+
+On AccountRolesScreen a role is given from its field on the board as well as from the account; on TaxSettingsScreen the first tax without a line is decided on the lime piece as well; on HostsScreen a waiting server is approved, declined or taken away there as well; on AccountScreen a storage that waits is answered on the piece beside the lead (`mn2`, `ml1`, `ms1`). The same sheets, addresses and rights each time.
+
+On FilesScreen a file is brought at each source that takes one, as well as at the top of the page. On FileScreen leaving a file out is asked once more by its name before it is done, as on the web (`ms1`).

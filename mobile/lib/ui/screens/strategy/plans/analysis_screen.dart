@@ -26,9 +26,9 @@ import '../parts/statement.dart' show showEvidence;
 import '../parts/words.dart' show beside;
 import '../strategy_page.dart';
 import 'analysis_drawn.dart';
-import 'calculation.dart';
 import 'plan_beside.dart' show reasonAsk;
 import 'plans_words.dart';
+import '../parts/project.dart' show ProjectFigures;
 
 String _t(BuildContext context, String key, [Map<String, Object?>? args]) =>
     say(context, 'study.$key', args);
@@ -55,6 +55,7 @@ class AnalysisScreen extends StatelessWidget {
     page: 'strategy.analysis',
     auth: auth,
     filters: filters,
+    hasSides: true,
     regions: (context, subject) {
       final desk = PlansDesk(auth, filters, subject);
 
@@ -302,11 +303,15 @@ class _AnalysisState extends State<_Analysis> {
       for (final one in law)
         FoldRow(
           name: placeCalled(context, one['country']),
+          lead: PointLight(hueOfLaw(mapOf(one['standing'])['state'], context.hues)),
           about: Strings.of(context)(
             'strategy.parts.law.states.${mapOf(one['standing'])['state'] ?? 'not_researched'}',
           ),
-          within: (context) =>
-              LawCard(mapOf(one['standing']), opens: (link) => _desk.tap(context, link)),
+          within: (context) => LawCard(
+            mapOf(one['standing']),
+            isInItsRow: true,
+            opens: (link) => _desk.tap(context, link),
+          ),
         ),
     ],
   );
@@ -491,7 +496,7 @@ class _AnalysisState extends State<_Analysis> {
         if (figures != null)
           FoldRow(
             name: say(context, 'work.calculation'),
-            within: (context) => Calculation(figures),
+            within: (context) => ProjectFigures(figures),
           ),
         Align(
           alignment: AlignmentDirectional.centerStart,

@@ -93,9 +93,19 @@ Future<LegalScreen> _open(
   brightness: isHard ? Brightness.dark : Brightness.light,
 );
 
+/// Who they are lies under its name on the record of a competitor, and is opened as a hand would.
+Future<LegalScreen> _who(Future<LegalScreen> opened) async {
+  final screen = await opened;
+  await screen.tap('Who they are to us');
+
+  return screen;
+}
+
 Iterable<Asked> _sent(LegalScreen screen) => screen.asked.where((one) => one.method != 'GET');
 
 Map<String, Object> _rival({bool isDisputed = true}) => {
+  '$_at/rival-changes': centerAnswer('rival-changes'),
+  '$_at/rival-comparisons': centerAnswer('rival-comparisons'),
   '$_at/rivals/1': _with('rivals-one', {
     'tax': 'included',
     'shipping': 'unknown',
@@ -302,7 +312,7 @@ void main() {
 
   group('of a competitor that two became', () {
     testWidgets('it says whose word the terms are, what else was said and by whom', (tester) async {
-      final screen = await _open(tester, 'strategy.rival', const {'party': '1'}, _rival());
+      final screen = await _who(_open(tester, 'strategy.rival', const {'party': '1'}, _rival()));
       expect(screen.says('Said by Huda Salem on'), isTrue);
       expect(screen.times('Said before they were joined'), 2);
       expect(screen.says('Skin care'), isTrue);
@@ -313,9 +323,9 @@ void main() {
     });
 
     testWidgets('terms nobody disputes hold where a page says nothing', (tester) async {
-      final screen = await _open(tester, 'strategy.rival', const {
-        'party': '1',
-      }, _rival(isDisputed: false));
+      final screen = await _who(
+        _open(tester, 'strategy.rival', const {'party': '1'}, _rival(isDisputed: false)),
+      );
       expect(screen.says('Holds where a page does not say it itself.'), isTrue);
       expect(screen.says('new prices are kept without saying'), isFalse);
     });
@@ -323,7 +333,7 @@ void main() {
     testWidgets('a term with two answers is told with both, and the other term as it is', (
       tester,
     ) async {
-      final screen = await _open(tester, 'strategy.rival', const {'party': '1'}, _rival());
+      final screen = await _who(_open(tester, 'strategy.rival', const {'party': '1'}, _rival()));
       expect(
         screen.says(
           'Two answers stand against each other: Tax included, Without tax. Delivery not stated.',
@@ -333,19 +343,32 @@ void main() {
       expect(screen.lines, isNot(contains('Tax included. Delivery not stated.')));
     });
 
+    testWidgets('two answers on a term are known before anything is opened', (tester) async {
+      const waits = 'Two answers stand against each other';
+      for (final isDisputed in [true, false]) {
+        final screen = await _open(tester, 'strategy.rival', const {
+          'party': '1',
+        }, _rival(isDisputed: isDisputed));
+
+        expect(screen.says(waits), isDisputed);
+      }
+    });
+
     testWidgets('two answers on a term are settled by nobody who did not choose one', (
       tester,
     ) async {
-      final screen = await _open(
-        tester,
-        'strategy.rival',
-        const {'party': '1'},
-        {
-          ..._rival(),
-          'PATCH $_at/rivals/1': const {'data': <String, dynamic>{}},
-        },
+      final screen = await _who(
+        _open(
+          tester,
+          'strategy.rival',
+          const {'party': '1'},
+          {
+            ..._rival(),
+            'PATCH $_at/rivals/1': const {'data': <String, dynamic>{}},
+          },
+        ),
       );
-      await tester.tap(find.text('Actions').first);
+      await tester.tap(find.text('Actions').last);
       await screen.settle();
       await screen.tap('Terms of their prices');
       expect(screen.says('Tax included, Without tax. What is chosen here settles it.'), isTrue);
@@ -372,21 +395,24 @@ void main() {
         (true, 'direct', 0),
         (true, 'indirect', 1),
       ]) {
-        final screen = await _open(
-          tester,
-          'strategy.rival',
-          const {'party': '1'},
-          {
-            '$_at/rivals/1': _with('rivals-one', {
-              'kind': {
-                ..._data('rivals-one')['kind'] as Map,
-                'value': 'direct',
-                'is_said_by_a_person': isSaid,
-                'worked_out': worked,
-                'out_of_date': _said(before),
-              },
-            }),
-          },
+        final screen = await _who(
+          _open(
+            tester,
+            'strategy.rival',
+            const {'party': '1'},
+            {
+              ..._rival(),
+              '$_at/rivals/1': _with('rivals-one', {
+                'kind': {
+                  ..._data('rivals-one')['kind'] as Map,
+                  'value': 'direct',
+                  'is_said_by_a_person': isSaid,
+                  'worked_out': worked,
+                  'out_of_date': _said(before),
+                },
+              }),
+            },
+          ),
         );
         expect(screen.times(before), times, reason: '$isSaid $worked');
       }
@@ -458,6 +484,37 @@ void main() {
       final screen = await _open(tester, 'strategy.rival', const {'party': '1'}, _rival());
       expect(screen.says('Worked out before two competitors were joined'), isTrue);
     });
+
+    for (final (how, status, says) in [
+      ('closed to the reader is not there', 403, false),
+      ('that fails says so in its place', 500, true),
+    ]) {
+      testWidgets('what is read beside the record and $how, and the record stands whole', (
+        tester,
+      ) async {
+        final refused = (status, <String, dynamic>{'message': 'Refused'});
+        final screen = await _who(
+          _open(
+            tester,
+            'strategy.rival',
+            const {'party': '1'},
+            {..._rival(), '$_at/rival-changes': refused, '$_at/rival-comparisons': refused},
+          ),
+        );
+        expect(screen.says('Quay Goods'), isTrue);
+        expect(screen.says('Said by Huda Salem on'), isTrue);
+        expect(screen.says('What they offer'), isTrue);
+        expect(screen.times('Try again'), says ? 2 : 0);
+        expect(screen.says('Changed last'), says);
+        expect(screen.says('Something went wrong'), isFalse);
+        if (!says) return;
+
+        screen.asked.clear();
+        await tester.tap(find.text('Try again').first);
+        await screen.settle();
+        expect([for (final one in screen.asked) one.path], ['$_at/rival-changes']);
+      });
+    }
 
     testWidgets('what may follow says it is of before, and of which day', (tester) async {
       final answer = centerAnswer('rival-outlooks');
@@ -639,6 +696,7 @@ void main() {
   group('where a partner is judged', () {
     testWidgets('the papers of the company are read, and brought on the web', (tester) async {
       final screen = await _open(tester, 'strategy.partner', const {'party': '2'}, _partner());
+      await screen.tap('Papers');
       final paper = (centerAnswer('papers')['data'] as List).first as Map;
       expect(screen.lines, contains('${paper['title']}'));
       expect(screen.says('a paper is brought there'), isTrue);
@@ -689,6 +747,7 @@ void main() {
         const {'site': '1', 'finding': '2'},
         {
           '$_at/presence/findings/2': _with('presence-findings-one', {'answered_before': _before}),
+          '$_at/presence/evidence': centerAnswer('presence-evidence'),
         },
       ),
       'advice': (
@@ -779,6 +838,7 @@ void main() {
           '$_at/markets/3/offers': centerAnswer('markets-one-offers'),
         },
       );
+      await screen.tap('Years that were measured');
       final years = screen.lines.where(RegExp(r'^20\d\d$').hasMatch).join(' ');
       expect(years, contains('2025 2024 2023 2022 2021'));
     });

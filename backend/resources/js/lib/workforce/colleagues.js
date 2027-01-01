@@ -19,3 +19,23 @@ export function standingOf(one, t, locale) {
 
 export const partOf = (one, t) => t(`workforce.people.parts.${one.part}`);
 export const nameOf = (one, locale) => inLocale(one, 'name', locale) ?? null;
+
+/**
+ * The people of an office as they work for each other: whoever has no manager among them begins a branch, those who work for them stand
+ * in its `team`, and so on down. Branches with people under them come first. Nobody stands twice, whatever the names say of each other.
+ */
+export function branchesOf(people) {
+    const byId = new Map(people.map((one) => [one.person?.id, one]));
+    const above = (one) => (one.manager?.id !== one.person?.id ? byId.get(one.manager?.id) ?? null : null);
+    const placed = new Set();
+    const branch = (one) => {
+        placed.add(one);
+
+        return { one, team: people.filter((other) => !placed.has(other) && above(other) === one).map((other) => (placed.has(other) ? null : branch(other))).filter(Boolean) };
+    };
+    const roots = people.filter((one) => above(one) === null).map(branch);
+    // Two who name each other have no beginning: the first of them is one.
+    for (const one of people) if (!placed.has(one)) roots.push(branch(one));
+
+    return [...roots.filter(({ team }) => team.length > 0), ...roots.filter(({ team }) => team.length === 0)];
+}

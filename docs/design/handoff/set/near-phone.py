@@ -4,9 +4,11 @@
   … near-phone.py lib/ui/kit/sheet.dart lib/ui/screens/risk_screen.dart            what speaks of these files
   … --list                                                                         only says which they are
   … --alone                                                                        each file in a process of its own, as GitHub asks it, though the app is up
-A test speaks of a file when it takes it in by name or names something it declares. Parts that stand everywhere are in too many: of those only the
+A test speaks of a file when it takes it in by name, names something it declares or opens its page by the address it stands under ('strategy.rival'). Parts that stand everywhere are in too many: of those only the
 tests with the part's own name are run here, all others on GitHub's machines over every joined head (what fails there is told to whoever wrote it)."""
 import os,re,subprocess,sys,glob
+AGAIN='/tmp/premier-v4/tools/again.sh'
+if subprocess.run(['bash',AGAIN,'--asked',str(os.getppid())]).returncode==0: os.execvp('bash',['bash',AGAIN,'python3',*sys.argv])   # it answers within four minutes, done or not
 root=subprocess.run(['git','rev-parse','--show-toplevel'],capture_output=True,text=True).stdout.strip(); M=root+'/mobile'; MANY,FEW=14,8
 git=lambda *a: [x for x in subprocess.run(['git','-C',root,*a],capture_output=True,text=True).stdout.split('\n') if x]
 args=[a for a in sys.argv[1:] if not a.startswith('--')]
@@ -17,7 +19,13 @@ tests={t[len(M)+1:]:open(t,encoding='utf8').read() for t in sorted(glob.glob(M+'
 # A test that opens a page by its address names no class of it: it is found by the word both files are called by (company_books.dart, legal_books_test.dart).
 COMMON=set('screen screens piece part panel sheet legal strategy workforce enterprise company companie form word act lead page list model test shared kit row view'.split())
 own_words=lambda f: {w for w in (x.rstrip('s') for x in re.split(r'[_.]',os.path.basename(f)) if x!='dart') if len(w)>3 and w not in COMMON}
-run={}
+# Where the app says which address opens which page: a test that asks for 'strategy.rival' speaks of RivalScreen, though it names no class of it.
+where={}
+for p in glob.glob(M+'/lib/ui/**/*.dart',recursive=True):
+    s=open(p,encoding='utf8').read()
+    for m in re.finditer(r"\b\w+Module\(\s*'([\w.]+)'(.*?)(?=\b\w+Module\(\s*'|\Z)|'(/[\w/-]+)' =>(.{0,200})",s,re.S):
+        for n in re.findall(r'\b([A-Z]\w+(?:Screen|Page))\(',m[2] or m[4] or ''): where.setdefault(n,set()).add(m[1] or m[3])
+run,opens={},set()
 for c in changed:
     f=c[7:]; base=os.path.basename(f)
     if f in tests: run.setdefault(f,[]).append('itself'); continue
@@ -27,15 +35,18 @@ for c in changed:
         names=[a or b for a,b in names]; names=[n for n in names if not n.startswith('_')]
         takes=[t for t,s in tests.items() if '/'+base in s or any(re.search(r'\b%s\b'%re.escape(n),s) for n in names)]
     kin=[t for t in tests if own_words(t)&own_words(base)]
-    if len(kin)<=6: takes=sorted(set(takes)|set(kin))
-    own=[t for t in takes if base[:-5].replace('_screen','') in t or t in kin]
+    at={a for n in (names if not f.startswith('test/') else []) for a in where.get(n,())}
+    by=[t for t,s in tests.items() if any(re.search("'"+re.escape(a)+(r"['/?]" if a[0]=='/' else "'"),s) for a in at)]
+    if len(by)<=6: takes+=by; opens|=set(by)
+    takes=sorted(set(takes)|set(kin if len(kin)<=6 else ()))
+    own=[t for t in takes if base[:-5].replace('_screen','') in t or t in kin or t in by]
     if len(takes)>MANY: print(f'{f} is in {len(takes)} tests: {len(own)} of its own are run here, the others on GitHub'); takes=own
     elif not takes: print(f'no test speaks of {f}')
     for t in takes: run.setdefault(t,[]).append(base)
 # More than eight files hold everybody up for minutes: then the changed tests themselves and those with the name of what was changed are run here, the
 # others by GitHub over the joined head, as those of the parts that stand everywhere.
 if not args and len(run)>FEW:
-    near={t for t,why in run.items() if 'itself' in why or any(own_words(t)&own_words(b) or b[:-5].replace('_screen','') in t for b in why)}
+    near={t for t,why in run.items() if 'itself' in why or t in opens or any(own_words(t)&own_words(b) or b[:-5].replace('_screen','') in t for b in why)}
     first=sorted(near,key=lambda t:('itself' not in run[t],-len(run[t]),t))[:FEW]
     if first and len(first)<len(run): print(f'{len(run)} files of tests speak of it: the {len(first)} nearest are run here, the others on GitHub over the joined head'); run={t:run[t] for t in first}
 T=sorted(run); print(len(T),'files of tests for',len(changed),'changed')

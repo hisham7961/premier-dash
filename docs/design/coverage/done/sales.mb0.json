@@ -1,0 +1,39 @@
+{
+  "phone:OrdersScreen": {
+    "rethought": {
+      "by": "mb0",
+      "on": "2026-12-31",
+      "question": "What came in on these days, and which orders did we never invoice?",
+      "leads": "The count of the confirmed orders over the columns of their days, and gripping into it on the signal how many wait to be invoiced since any day, with the one that has waited longest",
+      "why": "The page was a count over a list. What the business has not invoiced now stands in the first window between the days and the rows: its number, its oldest order with the way to it, and one press that turns the register to them, oldest first and without days. The other parts of the orders, quotations and cancelled ones, are one pick in the head of the rows, each drawn as one dot for each. A row says what has not been sent or invoiced yet and nothing where all is done, and a day of this year has no year."
+    },
+    "seen": {
+      "by": "mb0",
+      "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-mb0",
+      "on": "2026-12-31",
+      "words": "Twenty-one orders by day over the busiest one, 144 to be invoiced on lime with the one waiting since October 2024; on a tablet both stand beside the rows, and the act keeps the width of its words there. Opened from the sales it stands on Quotations with one row."
+    }
+  },
+  "phone:SalesScreen": {
+    "rethought": {
+      "by": "mb0",
+      "on": "2026-12-31",
+      "question": "How much was sold in these days, and what of it is still only an offer?",
+      "leads": "The value of the confirmed orders over the columns of its days with its tax basis beside the period, and gripping into it on the signal what the open quotations are worth, one dot for each and the way to them",
+      "why": "The amount stood three times on this page, as the orders, without tax and with it. It stands once now; the tax is one row that opens the sum. The quotations left the list of figures for the signal, the orders are one dot for each with the average beside them in one violet block instead of two empty ones, and figures that cannot be added up take one line that opens the reason."
+    },
+    "seen": {
+      "by": "mb0",
+      "on": "2026-12-31"
+    },
+    "with": {},
+    "judged": {
+      "by": "judge-mb0",
+      "on": "2026-12-31",
+      "words": "1,044,097 over its days, open quotations gripping in on lime. The figure counts two, sent and unsent, and its press says that it opens the drafts, where one row waits; seen in Arabic and English, in large letters and with the calendar beside it on a tablet."
+    }
+  }
+}

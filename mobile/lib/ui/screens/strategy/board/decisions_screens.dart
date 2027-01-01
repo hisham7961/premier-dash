@@ -4,11 +4,13 @@ library;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../data/strategy/board_repository.dart';
 import '../../../../models/json.dart';
 import '../../../../models/papers.dart';
 import '../../../../state/app_state.dart';
 import '../../../kit/kit.dart' hide Choice;
 import '../../../widgets/primitives.dart';
+import '../../../widgets/states.dart' show AsyncSection;
 import '../../legal/act_sheet.dart';
 import '../../legal/approval_sheet.dart' show RequestLine;
 import '../../legal/choosing.dart';
@@ -18,6 +20,7 @@ import '../guard/guard_words.dart' show openOf;
 import '../look/look_words.dart' show NamedByItsList, doesAtOnce;
 import '../office/brief_points.dart';
 import '../parts/listing.dart';
+import '../parts/nothing_yet.dart';
 import '../parts/record.dart';
 import '../parts/said.dart';
 import '../parts/words.dart' show beside;
@@ -56,14 +59,75 @@ class _DecisionsScreenState extends State<DecisionsScreen> with NamedByItsList {
   /// The first page of each list as it stands with nothing narrowed: what leads is made of these.
   final _whole = <String, List<Json>>{};
 
+  /// The lists of a company into which nothing was ever written, by whose they are. None of them is named before it is
+  /// known that no question was ever asked, one that is over or closed to this reader as well.
+  final _never = <String, Set<String>>{};
+
   /// How grave, where a press on the piece that leads narrowed the list to it.
   String? _gravity;
 
-  Future<Json> _kept(String key, Map<String, String> filters, int page, Future<Json> answer) async {
+  Future<Json> _kept(
+    StrategySubject subject,
+    String view,
+    Map<String, String> filters,
+    int page,
+    Future<Json> answer,
+  ) async {
     final all = await answer;
-    if (filters.isEmpty && page == 1 && mounted) setState(() => _whole[key] = rowsOf(all['data']));
+    if (filters.isNotEmpty || page != 1) return all;
+
+    final whose = '${subject.desk}';
+    // Nothing more is asked where this one holds something, and what is known of the others stays.
+    final never = !_holdsNothing(view, all)
+        ? {
+            if (view != 'decisions') ...{...?_never[whose]}..remove(view),
+          }
+        : await _neverHeld(BoardRepository(subject.desk), view);
+    if (mounted) {
+      setState(() {
+        _whole['$view $whose'] = rowsOf(all['data']);
+        _never[whose] = never;
+      });
+    }
 
     return all;
+  }
+
+  /// Which of the lists never held anything, once [view] came back empty. That no question is open says nothing of those
+  /// that are over, so all of them are asked for; where there is one, the others are left alone.
+  Future<Set<String>> _neverHeld(BoardRepository repository, String view) async {
+    try {
+      if (!_holdsNothing('decisions', await repository.decisions(const {'state': 'all'}, 1))) {
+        return const {};
+      }
+      final others = await Future.wait([
+        if (view != 'waits') repository.inbox(const {}, 1).then((all) => ('waits', all)),
+        if (view != 'requests') repository.requests(const {}, 1).then((all) => ('requests', all)),
+      ]);
+
+      return {
+        'decisions',
+        view,
+        for (final (other, all) in others)
+          if (_holdsNothing(other, all)) other,
+      };
+    } on Object {
+      // What could not be asked is not known to be empty: the list stands and says what it knows.
+      return const {};
+    }
+  }
+
+  static bool _holdsNothing(String view, Json answer) {
+    final meta = mapOf(answer['meta']);
+
+    return rowsOf(answer['data']).isEmpty &&
+        switch (view) {
+          // What was put off is in the list only for whoever asks for it, and a part that could not say may hold something.
+          'waits' =>
+            meta['is_whole'] != false && (shareOf(mapOf(meta['counts'])['put_off']) ?? 0) == 0,
+          'decisions' => meta['some_are_withheld'] != true,
+          _ => true,
+        };
   }
 
   /// The filters of a list whose choices the list itself names. What a link narrowed it to holds until then.
@@ -75,6 +139,7 @@ class _DecisionsScreenState extends State<DecisionsScreen> with NamedByItsList {
 
   @override
   Widget build(BuildContext context) => StrategyPage(
+    hasSides: true,
     page: 'strategy.decisions',
     auth: widget.auth,
     filters: widget.filters,
@@ -82,26 +147,33 @@ class _DecisionsScreenState extends State<DecisionsScreen> with NamedByItsList {
       final words = BoardWords(context);
       final desk = BoardDesk(auth: widget.auth, filters: widget.filters, subject: subject);
 
+      final never = _never['${subject.desk}'] ?? const {};
+      final isFirstDay = never.length == _views.length;
+
       return [
-        CenterTabs(
-          tabs: [for (final one in _views) (one, words('center.$one'))],
-          value: _view,
-          onChanged: (view) => setState(() => _view = view),
-        ),
+        // Where none of the three holds anything there is nothing to choose between.
+        if (!isFirstDay)
+          CenterTabs(
+            tabs: [for (final one in _views) (one, words('center.$one'))],
+            value: _view,
+            onChanged: (view) => setState(() => _view = view),
+          ),
         KeyedSubtree(
-          key: ValueKey(_view),
-          child: switch (_view) {
-            'decisions' => _questions(context, desk, words, subject),
-            'requests' => _requests(context, desk, words, subject),
-            _ => _inbox(context, desk, words, subject),
-          },
+          key: ValueKey('$_view ${never.contains(_view)}'),
+          child: never.contains(_view)
+              ? _nothingYet(context, desk, words, subject, isFirstDay: isFirstDay)
+              : switch (_view) {
+                  'decisions' => _questions(context, desk, words, subject),
+                  'requests' => _requests(context, desk, words, subject),
+                  _ => _inbox(context, desk, words, subject),
+                },
         ),
-        if (_view != 'decisions' && desk.can(mayPrepare) ||
+        if (_view != 'decisions' && !never.contains(_view) && desk.can(mayPrepare) ||
             desk.tap(context, '/strategy/war-room') != null)
           RowPanel(
             children: [
               // Among the questions themselves it stands on the piece that leads.
-              if (_view != 'decisions' && desk.can(mayPrepare))
+              if (_view != 'decisions' && !never.contains(_view) && desk.can(mayPrepare))
                 EntryRow(
                   name: beginQuestion(desk, words).label,
                   lead: const SignMark(Signs.add),
@@ -119,6 +191,49 @@ class _DecisionsScreenState extends State<DecisionsScreen> with NamedByItsList {
             ],
           ),
       ];
+    },
+  );
+
+  /// Before the first question: one piece says so and begins it. Pulled down, or come back to, it asks again and gives
+  /// way to the lists as soon as one of them holds something.
+  Widget _nothingYet(
+    BuildContext context,
+    BoardDesk desk,
+    BoardWords words,
+    StrategySubject subject, {
+    required bool isFirstDay,
+  }) => AsyncSection<Set<String>>(
+    key: ValueKey('never ${subject.desk}'),
+    initial: _never['${subject.desk}'],
+    shape: const LeadShape(),
+    load: () async {
+      final view = _view;
+      await _kept(subject, view, const {}, 1, switch (view) {
+        'decisions' => desk.repository.decisions(const {}, 1),
+        'requests' => desk.repository.requests(const {}, 1),
+        _ => desk.repository.inbox(const {}, 1),
+      });
+
+      return _never['${subject.desk}'] ?? const {};
+    },
+    builder: (context, _) {
+      final mayAsk = desk.can(mayPrepare);
+      final isOfRequests = _view == 'requests' && !isFirstDay;
+
+      return NothingYet(
+        isOfRequests
+            ? words('requests.none')
+            : [
+                words.strings('strategy.phone.questions.never'),
+                if (mayAsk) words('form.beginNote'),
+              ].join(' '),
+        more: isOfRequests
+            ? words('requests.subtitle')
+            : isFirstDay
+            ? words.strings('strategy.phone.questions.here')
+            : null,
+        begins: mayAsk ? beginQuestion(desk, words) : null,
+      );
     },
   );
 
@@ -173,7 +288,7 @@ class _DecisionsScreenState extends State<DecisionsScreen> with NamedByItsList {
       grip: grip,
     );
 
-    return BoardParts([
+    return Sides([
       // Above the list: what is left out of it changes what an empty one means.
       if (couldNotSay.isNotEmpty) NoteBox(tone: Urgency.danger, lines: couldNotSay),
       if (open.isEmpty && more.isNotEmpty) NoteBox(tone: Urgency.info, lines: more),
@@ -188,63 +303,65 @@ class _DecisionsScreenState extends State<DecisionsScreen> with NamedByItsList {
           lead(),
           look(),
         ],
-      CenterList(
-        key: ValueKey(_gravity),
-        title: words('inbox.title'),
-        opening: Opening('shown', all: 'all', said: words('inbox.now')),
-        ask: (filters, page) async => {
-          ...await _kept(
-            'waits ${subject.desk}',
-            filters,
-            page,
-            naming(subject.desk, desk.repository.inbox(filters, page), 'waits'),
+      Aside(
+        CenterList(
+          key: ValueKey(_gravity),
+          title: words('inbox.title'),
+          opening: Opening('shown', all: 'all', said: words('inbox.now')),
+          ask: (filters, page) async => {
+            // Named once it is known what an empty one means, so that nothing gives way twice.
+            ...await naming(
+              subject.desk,
+              _kept(subject, 'waits', filters, page, desk.repository.inbox(filters, page)),
+              'waits',
+            ),
+            'is_usual': !filters.containsKey('shown'),
+          },
+          start: {..._start, 'severity': ?_gravity},
+          filters: [
+            FormAsk.choice('whose', words('inbox.whose'), [
+              for (final one in const ['mine', 'others']) (one, words('inbox.$one'), null),
+            ]),
+            FormAsk.choice('severity', words('severity'), _severities(words)),
+            _named(words, 'kind', words('inbox.kind'), [
+              for (final MapEntry(:key, :value) in kinds.entries)
+                (
+                  key,
+                  '${value.name} (${value.hasMore ? words('inbox.moreThan', {'n': value.count}) : value.count})',
+                  null,
+                ),
+            ]),
+            FormAsk.choice('shown', words('inbox.shown'), [
+              for (final one in const ['put_off', 'all']) (one, words('inbox.$one'), null),
+            ]),
+          ],
+          row: (entry) => _entry(context, desk, words, entry, kinds['${entry['kind']}']?.name),
+          none: (_, {required isNarrowed}) => nothingHere(
+            words.strings,
+            isNarrowed: isNarrowed,
+            otherwise: words(switch (more) {
+              _ when couldNotSay.isNotEmpty => 'inbox.noneKnown',
+              [] => 'inbox.none',
+              _ => 'inbox.noneSoFar',
+            }),
           ),
-          'is_usual': !filters.containsKey('shown'),
-        },
-        start: {..._start, 'severity': ?_gravity},
-        filters: [
-          FormAsk.choice('whose', words('inbox.whose'), [
-            for (final one in const ['mine', 'others']) (one, words('inbox.$one'), null),
-          ]),
-          FormAsk.choice('severity', words('severity'), _severities(words)),
-          _named(words, 'kind', words('inbox.kind'), [
-            for (final MapEntry(:key, :value) in kinds.entries)
-              (
-                key,
-                '${value.name} (${value.hasMore ? words('inbox.moreThan', {'n': value.count}) : value.count})',
-                null,
-              ),
-          ]),
-          FormAsk.choice('shown', words('inbox.shown'), [
-            for (final one in const ['put_off', 'all']) (one, words('inbox.$one'), null),
-          ]),
-        ],
-        row: (entry) => _entry(context, desk, words, entry, kinds['${entry['kind']}']?.name),
-        none: (_, {required isNarrowed}) => nothingHere(
-          words.strings,
-          isNarrowed: isNarrowed,
-          otherwise: words(switch (more) {
-            _ when couldNotSay.isNotEmpty => 'inbox.noneKnown',
-            [] => 'inbox.none',
-            _ => 'inbox.noneSoFar',
-          }),
+          notes: (answer) => [
+            words('inbox.subtitle'),
+            // What was put off is in the list only for whoever asks for it.
+            if (answer['is_usual'] == true) '${words('inbox.shown')}: ${words('inbox.now')}',
+          ],
         ),
-        notes: (answer) => [
-          words('inbox.subtitle'),
-          // What was put off is in the list only for whoever asks for it.
-          if (answer['is_usual'] == true) '${words('inbox.shown')}: ${words('inbox.now')}',
-        ],
       ),
       if (open.isNotEmpty && more.isNotEmpty) NoteBox(tone: Urgency.info, lines: more),
     ]);
   }
 
   Widget _entry(BuildContext context, BoardDesk desk, BoardWords words, Json entry, String? kind) {
-    final day = words.day(entry['due_on']);
-    final since = words.day(entry['since']);
+    final day = words.dayInRow(entry['due_on']);
+    final since = words.dayInRow(entry['since']);
     final isLate = entry['is_overdue'] == true;
-    final putOff = words.day(entry['put_off_until']);
-    final seen = words.day(entry['seen_at']);
+    final putOff = words.dayInRow(entry['put_off_until']);
+    final seen = words.dayInRow(entry['seen_at']);
 
     final open = desk.tap(context, entry['link'] as String?);
 
@@ -391,14 +508,14 @@ class _DecisionsScreenState extends State<DecisionsScreen> with NamedByItsList {
     final asked = _whole['decisions ${subject.desk}'];
     final begin = desk.can(mayPrepare) ? ActBar(first: beginQuestion(desk, words)) : null;
 
-    return BoardParts([
+    return Sides([
       if (asked == null)
         const LeadShape()
       else if (DaysToSettle.datedOf(asked).isNotEmpty)
         DaysToSettle(asked, today: DateTime.now(), foot: begin)
       else
         ?begin,
-      _asked(context, desk, words, subject),
+      Aside(_asked(context, desk, words, subject)),
     ]);
   }
 
@@ -408,7 +525,8 @@ class _DecisionsScreenState extends State<DecisionsScreen> with NamedByItsList {
         opening: Opening('state', all: 'all', said: words('list.live')),
         ask: (filters, page) async => {
           ...await _kept(
-            'decisions ${subject.desk}',
+            subject,
+            'decisions',
             filters,
             page,
             desk.repository.decisions(filters, page),
@@ -439,13 +557,13 @@ class _DecisionsScreenState extends State<DecisionsScreen> with NamedByItsList {
                 if (one['severity'] case final String severity when severity != 'low')
                   gravitySaid(words.strings, severity),
                 words.said(one['kind_name']),
-                if (words.day(one['deferred_until']) case final until?)
+                if (words.dayInRow(one['deferred_until']) case final until?)
                   words('list.until', {'day': until}),
               ]),
               beside(words.strings, [
                 '${words('list.holder')}: ${words.person(one['holder']) ?? words('list.nobody')}',
                 if (one['deferred_until'] == null)
-                  switch (words.day(one['decide_by'])) {
+                  switch (words.dayInRow(one['decide_by'])) {
                     final by? => '${words('list.by')}: $by',
                     null => words('list.noDay'),
                   },
@@ -482,59 +600,68 @@ class _DecisionsScreenState extends State<DecisionsScreen> with NamedByItsList {
         if (one['status'] == 'pending' && one['may_answer'] == true && one['withheld'] != true) one,
     ];
 
-    return BoardParts([
+    return Sides([
       if (waits.isNotEmpty)
         RequestsToAnswer(
           waits,
           open: (one) => desk.tap(context, '/strategy/decisions/requests/${one['id']}'),
         ),
-      CenterList(
-        title: words('requests.title'),
-        ask: (filters, page) => _kept(
-          'requests ${subject.desk}',
-          filters,
-          page,
-          naming(subject.desk, desk.repository.requests(filters, page), 'requests'),
-        ),
-        start: _start,
-        filters: [
-          FormAsk.choice('status', words('requests.state'), [
-            for (final one in const ['pending', 'approved', 'rejected', 'withdrawn', 'superseded'])
-              (one, words('requests.states.$one'), null),
-          ]),
-          _named(words, 'operation', words('requests.operation'), [
-            for (final one in operations) ('${one['key']}', words.named(one['name']), null),
-          ]),
-        ],
-        row: (one) => Padding(
-          padding: const EdgeInsets.symmetric(horizontal: Space.four),
-          child: EntryRow(
-            name: one['withheld'] == true
-                ? words('requests.withheld')
-                : isolated(
-                    words.either(one['title'], one['title_ar']) ??
-                        words.named(one['operation_name']),
-                  ),
-            about: words.line([
-              beside(words.strings, [
-                words('requests.states.${one['status']}'),
-                if (one['status'] == 'pending')
-                  words(
-                    one['may_answer'] == true ? 'requests.waitsForYou' : 'requests.waitsForOthers',
-                  ),
-                words.named(one['operation_name']),
-              ]),
-              '${words('requests.by')}: '
-                  '${beside(words.strings, [words.person(one['requested_by']) ?? words('requests.itself'), words.day(one['requested_at'])])}',
-            ]),
-            lead: PointLight(hueOfRequest('${one['status']}', context.hues)),
-            goesOn: true,
-            onTap: desk.tap(context, '/strategy/decisions/requests/${one['id']}'),
+      Aside(
+        CenterList(
+          title: words('requests.title'),
+          ask: (filters, page) => naming(
+            subject.desk,
+            _kept(subject, 'requests', filters, page, desk.repository.requests(filters, page)),
+            'requests',
           ),
+          start: _start,
+          filters: [
+            FormAsk.choice('status', words('requests.state'), [
+              for (final one in const [
+                'pending',
+                'approved',
+                'rejected',
+                'withdrawn',
+                'superseded',
+              ])
+                (one, words('requests.states.$one'), null),
+            ]),
+            _named(words, 'operation', words('requests.operation'), [
+              for (final one in operations) ('${one['key']}', words.named(one['name']), null),
+            ]),
+          ],
+          row: (one) => Padding(
+            padding: const EdgeInsets.symmetric(horizontal: Space.four),
+            child: EntryRow(
+              name: one['withheld'] == true
+                  ? words('requests.withheld')
+                  : isolated(
+                      words.either(one['title'], one['title_ar']) ??
+                          words.named(one['operation_name']),
+                    ),
+              about: words.line([
+                beside(words.strings, [
+                  words('requests.states.${one['status']}'),
+                  if (one['status'] == 'pending')
+                    words(
+                      one['may_answer'] == true
+                          ? 'requests.waitsForYou'
+                          : 'requests.waitsForOthers',
+                    ),
+                  words.named(one['operation_name']),
+                ]),
+                '${words('requests.by')}: '
+                    '${beside(words.strings, [words.person(one['requested_by']) ?? words('requests.itself'), words.dayInRow(one['requested_at'])])}',
+              ]),
+              lead: PointLight(hueOfRequest('${one['status']}', context.hues)),
+              goesOn: true,
+              onTap: desk.tap(context, '/strategy/decisions/requests/${one['id']}'),
+            ),
+          ),
+          none: (_, {required isNarrowed}) =>
+              nothingHere(words.strings, isNarrowed: isNarrowed, otherwise: words('requests.none')),
+          notes: (_) => [words('requests.subtitle')],
         ),
-        none: (_, {required isNarrowed}) =>
-            nothingHere(words.strings, isNarrowed: isNarrowed, otherwise: words('requests.none')),
-        notes: (_) => [words('requests.subtitle')],
       ),
     ]);
   }
@@ -554,6 +681,7 @@ class RequestScreen extends StatelessWidget {
     page: 'strategy.request',
     auth: auth,
     filters: filters,
+    hasSides: true,
     regions: (context, subject) {
       final words = BoardWords(context);
       final desk = BoardDesk(auth: auth, filters: filters, subject: subject);
@@ -563,7 +691,7 @@ class RequestScreen extends StatelessWidget {
           shape: const LeadShape(),
           load: () => desk.repository.request(id),
           builder: (context, one) => Sides([
-            if (one['status'] == 'pending' && Gripping.isFor(context))
+            if (Gripping.isFor(context))
               Gripping(
                 above: (grip) => _asked(context, desk, words, one, grip),
                 below: (grip) => _answer(desk, words, one, grip),
@@ -572,6 +700,7 @@ class RequestScreen extends StatelessWidget {
               _asked(context, desk, words, one),
               _answer(desk, words, one),
             ],
+            if (_isAnswered(one)) ?_what(words, one),
             Aside(_steps(words, one)),
           ]),
         ),
@@ -601,8 +730,27 @@ class RequestScreen extends StatelessWidget {
     };
   }
 
-  /// What is asked, in full: it is read before anything can be pressed. The lines after the first name what the yes is
-  /// bound to.
+  static final _code = RegExp(r'^[a-z_]+(:\d+)+$');
+
+  static bool _isAnswered(Json one) => one['status'] != 'pending';
+
+  /// The lines after the first name what the yes is bound to. What it is about is the sentence over them.
+  List<Widget> _lines(BoardWords words, Json one) => [
+    for (final line in rowsOf(one['asked']))
+      if (words.named(line['text']) != words.either(one['title'], one['title_ar']))
+        RequestLine(line, auth: auth, filters: filters),
+  ];
+
+  /// Once it is answered what was asked stands under the answer.
+  Widget? _what(BoardWords words, Json one) => switch (_lines(words, one)) {
+    final lines when lines.isNotEmpty && one['withheld'] != true => Tile(
+      title: words('request.asked'),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: lines),
+    ),
+    _ => null,
+  };
+
+  /// What is asked, in full: it is read before anything can be pressed.
   Widget _asked(BuildContext context, BoardDesk desk, BoardWords words, Json one, [Cuts? grip]) {
     final title = words.either(one['title'], one['title_ar']);
     final open = desk.tap(context, mapOf(one['record'])['link'] as String?);
@@ -622,18 +770,15 @@ class RequestScreen extends StatelessWidget {
             const SizedBox(height: Space.three),
             if (one['withheld'] == true)
               ProseText(words('request.withheld'))
-            else
-              for (final line in rowsOf(one['asked']))
-                // What it is about is the sentence over them.
-                if (words.named(line['text']) != title)
-                  RequestLine(line, auth: auth, filters: filters),
+            else if (!_isAnswered(one))
+              ..._lines(words, one),
           ],
         ),
       ),
     );
   }
 
-  /// The answer under what it is about: on the signal while it is this reader's, in the hue of what became of it after.
+  /// The answer under what it is about: on the signal while it is this reader's, a block in the hue of what became of it after.
   Widget _answer(BoardDesk desk, BoardWords words, Json one, [Cuts? grip]) {
     final isPending = one['status'] == 'pending';
     final mayAnswer = one['may_answer'] == true;
@@ -662,6 +807,7 @@ class RequestScreen extends StatelessWidget {
 
     return Tile(
       rank: isPending && mayAnswer ? Rank.signal : Rank.usual,
+      block: isPending ? null : (hues) => hueOfRequest('${one['status']}', hues) ?? hues.mute,
       grip: grip,
       padding: Tile.room.copyWith(top: grip == null ? null : 0),
       child: Builder(
@@ -671,21 +817,18 @@ class RequestScreen extends StatelessWidget {
           children: [
             BesideGrip(
               grip,
-              child: Row(
-                spacing: Space.two,
-                children: [
-                  if (!isPending) PointLight(hueOfRequest('${one['status']}', context.hues)),
-                  Expanded(
-                    child: Text(
-                      mayAnswer
-                          ? words('request.yours').replaceFirst(RegExp(r'\.$'), '')
-                          : words('requests.states.${one['status']}'),
-                      style: context.type.titleMedium,
-                    ),
-                  ),
-                ],
+              child: Text(
+                isPending && mayAnswer
+                    ? words('request.yours').replaceFirst(RegExp(r'\.$'), '')
+                    : words(isPending ? 'requests.states.pending' : 'request.answers'),
+                style: context.type.titleMedium,
               ),
             ),
+            if (!isPending)
+              Text(
+                words('requests.states.${one['status']}'),
+                style: FigureSize.lead.words(context),
+              ),
             if (since != null) ?_since(words, since),
             if (why != null) ProseText(why),
             if (mayAnswer)
@@ -765,7 +908,11 @@ class RequestScreen extends StatelessWidget {
             ]),
             ...sentencesOf(words.strings, step['because']),
           ],
-          children: [if (step['note'] case final String note when note.isNotEmpty) QuoteText(note)],
+          // What it was spent on is written by the machine as a code, and the version stands above.
+          children: [
+            if (step['note'] case final String note when note.isNotEmpty && !_code.hasMatch(note))
+              QuoteText(note),
+          ],
         ),
     ],
     foot: [

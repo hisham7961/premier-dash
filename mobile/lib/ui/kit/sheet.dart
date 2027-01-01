@@ -8,6 +8,8 @@ import '../../theme/app_theme.dart';
 import '../widgets/office_time.dart' show OfficeTime;
 import '../widgets/primitives.dart' show ProseText;
 import 'act.dart';
+import 'mark.dart' show bead;
+import 'panes.dart' show Panes;
 import 'rows.dart';
 import 'signs.dart';
 import 'tile.dart';
@@ -16,17 +18,20 @@ import 'touch.dart';
 /// Opens a sheet over the page. It stops half way and high up and follows the finger between the two; a drag
 /// below the first stop closes it.
 ///
-/// With [fits] it is as high as what it holds and has no stops: a few choices, a question.
+/// With [fits] it is as high as what it holds and has no stops: a few choices, a question. [below] stands at its foot under
+/// the thumb and over the keys, where a page has its acts: the field that looks through a long one.
 Future<T?> openSheet<T>(
   BuildContext context, {
   required Widget Function(BuildContext context) builder,
   String? title,
   String? about,
   List<Widget> acts = const [],
+  Widget? below,
   bool fits = false,
   double half = 0.56,
 }) => showModalBottomSheet<T>(
   context: _pageOf(context),
+  useRootNavigator: true,
   isScrollControlled: true,
   useSafeArea: true,
   builder: _onItsClock(context, (sheet) {
@@ -42,7 +47,7 @@ Future<T?> openSheet<T>(
       );
     }
     final head = _SheetHead(title: title, about: about);
-    final foot = acts.isEmpty ? null : _SheetFoot(acts);
+    final foot = below == null && acts.isEmpty ? null : _SheetFoot([?below, ...acts]);
 
     return Ground(
       isSheet: true,
@@ -54,7 +59,7 @@ Future<T?> openSheet<T>(
           initialChildSize: half,
           minChildSize: 0.36,
           maxChildSize: 0.96,
-          snapSizes: [half],
+          snapSizes: [if (half < 0.96) half],
           builder: (context, scroll) => Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -149,13 +154,22 @@ class ChoiceRow extends StatelessWidget {
     super.key,
     this.about,
     this.lead,
+    this.isOfSeveral = false,
     required this.isChosen,
     required this.onTap,
+    this.isRinged = false,
   });
+
+  /// It carries an empty ring while it is not the one: on a page or in a form nothing else says that it can be chosen,
+  /// where a sheet of choices says it by itself.
+  final bool isRinged;
 
   final String name;
   final String? about;
   final Widget? lead;
+
+  /// Several of them can hold: each has a ring that fills, so that it is seen before the first press.
+  final bool isOfSeveral;
   final bool isChosen;
   final VoidCallback? onTap;
 
@@ -166,7 +180,8 @@ class ChoiceRow extends StatelessWidget {
     return Semantics(
       container: true,
       button: true,
-      selected: isChosen,
+      selected: isOfSeveral ? null : isChosen,
+      checked: isOfSeveral ? isChosen : null,
       child: Material(
         color: isChosen ? shades.bone : const Color(0x00000000),
         borderRadius: BorderRadius.circular(Corner.inner + 2),
@@ -181,6 +196,12 @@ class ChoiceRow extends StatelessWidget {
                 spacing: Space.three,
                 children: [
                   ?lead,
+                  if (isOfSeveral)
+                    Icon(
+                      isChosen ? Signs.checkCircle : Signs.circle,
+                      size: 20,
+                      color: isChosen ? shades.onBone : shades.text3,
+                    ),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -205,7 +226,19 @@ class ChoiceRow extends StatelessWidget {
                       ],
                     ),
                   ),
-                  if (isChosen) Icon(Signs.check, size: 20, color: shades.onBone),
+                  if (isChosen && !isOfSeveral)
+                    Icon(Signs.check, size: 20, color: shades.onBone)
+                  else if (isRinged && !isChosen)
+                    Container(
+                      width: 20,
+                      height: 20,
+                      decoration: bead(
+                        context,
+                        null,
+                        edge: onTap == null ? shades.edge : null,
+                        width: 1.5,
+                      ),
+                    ),
                 ],
               ),
             ),
@@ -238,6 +271,7 @@ class Choices<T> extends StatelessWidget {
             name,
             about: about,
             isChosen: value == chosen,
+            isRinged: true,
             onTap: onChoose == null
                 ? null
                 : () {
@@ -287,7 +321,8 @@ class _SheetHead extends StatelessWidget {
           child: Headline(
             title!,
             about: about,
-            style: context.type.titleLarge,
+            // A sentence of the server in the title would push what the sheet is for out of its first window.
+            style: title!.length > 60 ? context.type.titleMedium : context.type.titleLarge,
             beside: RoundAct(
               Signs.close,
               says: Strings.of(context)('app.close'),
@@ -339,6 +374,11 @@ Future<DateTime?> pickDay(
     helpText: title ?? strings('kit.day.title'),
     confirmText: act ?? strings('kit.day.take'),
     cancelText: strings('app.cancel'),
+    // The years of the system's calendar lie between two rules; room holds them apart here, as it does everywhere.
+    builder: (context, calendar) => DividerTheme(
+      data: const DividerThemeData(color: Color(0x00000000)),
+      child: calendar!,
+    ),
   );
 }
 
@@ -415,6 +455,7 @@ Future<T?> openBareSheet<T>({
   bool enableDrag = true,
 }) => showModalBottomSheet<T>(
   context: _pageOf(context),
+  useRootNavigator: true,
   isScrollControlled: isScrollControlled,
   showDragHandle: showDragHandle,
   useSafeArea: useSafeArea,
@@ -427,14 +468,17 @@ Future<T?> openBareSheet<T>({
 );
 
 /// The ground of the app and not of the tile a sheet was opened from: over the black piece it is white in the
-/// light theme like any other.
-BuildContext _pageOf(BuildContext context) => Navigator.of(context).context;
+/// light theme like any other. A sheet lies over the whole window, the rail and the page beside it as well: what waits
+/// for an answer leaves nothing next to it that could still be pressed.
+BuildContext _pageOf(BuildContext context) => Navigator.of(context, rootNavigator: true).context;
 
-/// The clock of an office goes along, whichever ground the sheet takes.
+/// The clock of an office goes along, whichever ground the sheet takes, and so do the pages beside each other: what a
+/// sheet opens stands where the page it came from would have opened it.
 WidgetBuilder _onItsClock(BuildContext context, WidgetBuilder builder) {
   final own = context.getInheritedWidgetOfExactType<OfficeTime>();
+  final built = Panes.along(context, builder);
 
-  return (sheet) => own == null ? builder(sheet) : own.wrap(sheet, Builder(builder: builder));
+  return (sheet) => own == null ? built(sheet) : own.wrap(sheet, Builder(builder: built));
 }
 
 /// Says that something is done, at the foot of the page, and gives it back where it can be given back.

@@ -441,7 +441,11 @@ class PlanLinks extends StatelessWidget {
               for (final one in rows)
                 EntryRow(
                   name: asSaid(one['name']) ?? '',
-                  about: codeSaid(context, one['kind']),
+                  // One that is in use says no more, as in the list of all of them.
+                  about: beside(Strings.of(context), [
+                    codeSaid(context, one['kind']),
+                    if (codeOf(one['state']) == 'ended') codeSaid(context, one['state']),
+                  ]),
                   goesOn: true,
                   onTap: desk.tap(context, '/strategy/analyses/${one['id']}'),
                 ),
@@ -470,6 +474,7 @@ class PlanLinks extends StatelessWidget {
     final off = desk.mayPrepare
         ? askAct(
             _t(context, 'takeOff'),
+            record: asSaid(record?['title']),
             body: _t(context, 'takeOffBody'),
             danger: true,
             asks: () async =>

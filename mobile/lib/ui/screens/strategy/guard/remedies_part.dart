@@ -12,6 +12,7 @@ import '../../../../models/json.dart';
 import '../../../../models/legal_products.dart' show plainDecimal;
 import '../../../../models/metric.dart';
 import '../../../../models/papers.dart' hide valueText;
+import '../../../kit/kit.dart';
 import '../../../widgets/metrics.dart';
 import '../../../widgets/primitives.dart';
 import '../../legal/act_sheet.dart';
@@ -20,7 +21,6 @@ import '../../legal/form_asks.dart' show amountAsk, amountOf;
 import '../../legal/paper_pieces.dart' show QuoteText;
 import '../../planning_decisions.dart' show typedIn;
 import '../parts/asked_acts.dart';
-import '../parts/compare.dart';
 import '../parts/said.dart';
 import '../parts/standing_of.dart';
 import 'guard_words.dart';
@@ -30,9 +30,21 @@ const _steps = ['waiting', 'approved', 'underway', 'done', 'measured'];
 
 /// What was chosen: the step each is at, who does it, what can be done now, and what came of it.
 class RemedyWork extends StatelessWidget {
-  const RemedyWork(this.remedies, {super.key, required this.desk});
+  const RemedyWork(
+    this.remedies, {
+    super.key,
+    required this.desk,
+    this.told,
+    this.isActedAbove = true,
+  });
 
   final List<Json> remedies;
+
+  /// The one that is told above already, with who does it, by when and its next step: here it says the rest.
+  final Object? told;
+
+  /// Whether what can be done about that one stands above with it, or here since something else comes first there.
+  final bool isActedAbove;
   final GuardDesk desk;
 
   String _t(BuildContext context, String key, [Map<String, Object?>? args]) =>
@@ -57,7 +69,8 @@ class RemedyWork extends StatelessWidget {
     };
     final result = mapOrNull(one['result']);
     final hasNoMeasure = one['measure'] == null && one['done_on'] != null;
-    final acts = _acts(context, one);
+    final isTold = told != null && one['id'] == told;
+    final acts = isTold && isActedAbove ? const <PageAct>[] : workActs(context, desk, one);
 
     return RowTile(
       title: sentence(context, one['name']) ?? '',
@@ -65,7 +78,7 @@ class RemedyWork extends StatelessWidget {
         if (isStopped) StateChip(sentence(context, one['state_said']) ?? '', signalOfRemedy(state)),
       ],
       children: [
-        if (one['is_late'] == true)
+        if (one['is_late'] == true && !isTold)
           NoteBox(
             tone: Urgency.warning,
             lines: [
@@ -83,14 +96,15 @@ class RemedyWork extends StatelessWidget {
           Text(_t(context, 'because'), style: Theme.of(context).textTheme.bodySmall),
           QuoteText(because),
         ],
-        FactRow(
-          _t(context, 'holder'),
-          value: switch (mapOrNull(one['holder'])) {
-            final holder? => named(holder['name']),
-            null => say(context, 'incident.nobody'),
-          },
-        ),
-        if (one['done_on'] == null && one['due_on'] != null && !isStopped)
+        if (!isTold)
+          FactRow(
+            _t(context, 'holder'),
+            value: switch (mapOrNull(one['holder'])) {
+              final holder? => named(holder['name']),
+              null => say(context, 'incident.nobody'),
+            },
+          ),
+        if (one['done_on'] == null && one['due_on'] != null && !isStopped && !isTold)
           FactRow(_t(context, 'due'), value: dayOf(context, one['due_on'])),
         if (one['done_on'] case final on?) ...[
           FactRow(_t(context, 'doneAt'), value: dayOf(context, on)),
@@ -98,11 +112,11 @@ class RemedyWork extends StatelessWidget {
         ],
         if (hasNoMeasure)
           ProseText(_t(context, 'notMeasured'))
-        else if (result == null && one['measure_on'] != null && !isStopped)
+        else if (result == null && one['measure_on'] != null && !isStopped && !isTold)
           FactRow(_t(context, 'measureOn'), value: dayOf(context, one['measure_on'])),
         SaidLines(one['waits_for'], isQuiet: true),
         if (result != null) _result(context, result, mapOrNull(one['measure'])),
-        if (state == 'waiting')
+        if (state == 'waiting' && !isTold)
           if (desk.toDecisions(context) case final open?)
             LinkLine(_t(context, 'toDecisions'), open)
           else
@@ -113,43 +127,6 @@ class RemedyWork extends StatelessWidget {
         if (acts.isNotEmpty) ActBar(firm: false, first: acts.first, others: acts.sublist(1)),
       ],
     );
-  }
-
-  List<PageAct> _acts(BuildContext context, Json one) {
-    if (!desk.mayPrepare) return const [];
-    final state = one['state'];
-    Future<void> send(String how, [Json? body]) => desk.repository.onRemedy(one['id'], how, body);
-
-    return [
-      if (state == 'approved')
-        pressAct(_t(context, 'start'), send: () => send('start'), done: _t(context, 'started')),
-      if (state == 'underway')
-        askAct(
-          _t(context, 'done'),
-          asks: () async =>
-              (_) => [
-                FormAsk.day(
-                  'on',
-                  _t(context, 'doneOn'),
-                  required: true,
-                  from: DateTime.tryParse('${one['started_on']}'),
-                  to: Formats.toBusiness(DateTime.now()),
-                ),
-                noteAsk('note', _t(context, 'doneNote')),
-              ],
-          send: (answers) => send('done', {'on': answers['on'], 'note': typedIn(answers['note'])}),
-          done: _t(context, 'doneSaid'),
-        ),
-      if (const {'waiting', 'approved', 'underway'}.contains(state))
-        askAct(
-          _t(context, 'drop'),
-          danger: true,
-          asks: () async =>
-              (_) => [noteAsk('note', _t(context, 'dropNote'))],
-          send: (answers) => send('drop', {'note': typedIn(answers['note'])}),
-          done: _t(context, 'dropped'),
-        ),
-    ];
   }
 
   /// The figure before and after, and what else happened in the same days: not all of it is its doing.
@@ -174,16 +151,16 @@ class RemedyWork extends StatelessWidget {
             if (measure != null) Text(figureName(context, measure), style: theme.bodySmall),
           ],
         ),
-        FiguresOf(
-          [(_t(context, 'before'), result['before']), (_t(context, 'after'), result['after'])],
-          kind: measure?['kind'],
-          beneath: [
-            ChangeRow(
-              _t(context, 'change'),
-              result['change'],
-              inPoints: result['in_points'] == true,
-            ),
+        ChangeRow(
+          _t(context, 'change'),
+          result['change'],
+          inPoints: result['in_points'] == true,
+          figures: [
+            (_t(context, 'before'), result['before']),
+            (_t(context, 'after'), result['after']),
           ],
+          kind: measure?['kind'],
+          current: 1,
         ),
         if (beside.isNotEmpty) ...[
           Text(_t(context, 'beside'), style: theme.titleSmall),
@@ -206,10 +183,98 @@ class RemedyWork extends StatelessWidget {
   }
 }
 
+/// What can be done now about a way that was chosen, its next step first.
+List<PageAct> workActs(BuildContext context, GuardDesk desk, Json one) {
+  if (!desk.mayPrepare) return const [];
+  String t(String key) => say(context, 'work.$key');
+  final state = one['state'];
+  Future<void> send(String how, [Json? body]) => desk.repository.onRemedy(one['id'], how, body);
+
+  return [
+    if (state == 'approved') pressAct(t('start'), send: () => send('start'), done: t('started')),
+    if (state == 'underway')
+      askAct(
+        t('done'),
+        record: sentence(context, one['name']),
+        asks: () async =>
+            (_) => [
+              FormAsk.day(
+                'on',
+                t('doneOn'),
+                required: true,
+                from: DateTime.tryParse('${one['started_on']}'),
+                to: Formats.toBusiness(DateTime.now()),
+              ),
+              noteAsk('note', t('doneNote')),
+            ],
+        send: (answers) => send('done', {'on': answers['on'], 'note': typedIn(answers['note'])}),
+        done: t('doneSaid'),
+      ),
+    if (const {'waiting', 'approved', 'underway'}.contains(state))
+      askAct(
+        t('drop'),
+        record: sentence(context, one['name']),
+        danger: true,
+        asks: () async =>
+            (_) => [noteAsk('note', t('dropNote'))],
+        send: (answers) => send('drop', {'note': typedIn(answers['note'])}),
+        done: t('dropped'),
+      ),
+  ];
+}
+
+/// Choosing a way of the incident [id], or leaving it as it is with a reason.
+PageAct chooseAct(BuildContext context, GuardDesk desk, int id, Json way) {
+  String t(String key, [Map<String, Object?>? args]) => say(context, 'ways.$key', args);
+  Future<void> send(Json body) => desk.repository.onRemedy(way['id'], 'choose', body);
+  final because = noteAsk('because', t('because'));
+
+  return way['weight'] == 'nothing'
+      ? askAct(
+          t('leave'),
+          body: t('leaveBody'),
+          asks: () async =>
+              (_) => [because],
+          send: (answers) => send({'because': typedIn(answers['because'])}),
+          done: t('left'),
+        )
+      : askAct(
+          t('choose'),
+          title: t('chooseTitle', {'name': sentence(context, way['name']) ?? ''}),
+          body: t(way['needs_approval'] == true ? 'chooseMaterial' : 'chooseLight'),
+          asks: () async {
+            final people = await desk.repository.peopleFor(id);
+
+            return (_) => [
+              because,
+              FormAsk.choice(
+                'holder_id',
+                t('holder'),
+                peopleChoices(people),
+                hint: t('holderHint'),
+              ),
+              FormAsk.day(
+                'due_on',
+                t('due'),
+                hint: t('dueHint'),
+                from: Formats.toBusiness(DateTime.now()),
+              ),
+            ];
+          },
+          send: (answers) => send({
+            'because': typedIn(answers['because']),
+            'holder_id': ?int.tryParse('${answers['holder_id']}'),
+            'due_on': ?typedIn(answers['due_on']),
+          }),
+          done: t(way['needs_approval'] == true ? 'sent' : 'chosen'),
+        );
+}
+
 const _figures = ['revenue', 'operating_expenses', 'net_profit'];
 
-/// The ways beside one another, with leaving it as it is among them: what each brings, takes and risks,
-/// who does it, and what the figures would be under the assumptions named with it.
+/// The ways, with leaving it as it is among them: under its name what each is, at its end what it would bring, all in the same
+/// figure so that they can be held against each other; opened, what it takes and risks, who does it, and what the figures
+/// would be under the assumptions named with it.
 class WaysCompared extends StatelessWidget {
   const WaysCompared(this.incident, {super.key, required this.desk});
 
@@ -230,16 +295,18 @@ class WaysCompared extends StatelessWidget {
     _ => false,
   };
 
+  /// The mark of an estimate stands beside the figure it belongs to, or once over all of them.
+  static Metric _change(Json line) => Metric.from({...mapOf(line['change']), 'state': 'ok'});
+
   @override
   Widget build(BuildContext context) {
     final ways = rowsOf(incident['remedies']);
     if (ways.isEmpty) {
-      return RowsCard(title: _t(context, 'title'), empty: _t(context, 'none'));
+      return RowPanel(title: _t(context, 'title'), about: _t(context, 'none'), children: const []);
     }
     final strings = Strings.of(context);
-    final small = Theme.of(context).textTheme.bodySmall;
-    // A figure no way has, or expenses no way moves, are no line of their own. Why there is none stands
-    // once under the cards.
+    final small = context.type.bodySmall;
+    // A figure no way has, or expenses no way moves, are no line of their own. Why there is none stands once under them.
     final figures = [
       for (final figure in _figures)
         if (ways.any(
@@ -249,6 +316,12 @@ class WaysCompared extends StatelessWidget {
         ))
           figure,
     ];
+    // What they are held against each other by: what is left, or what is sold where nobody knows what is left.
+    final by = ['net_profit', 'revenue']
+        .where(
+          (figure) => figures.contains(figure) && ways.any((way) => _moves(_line(way, figure))),
+        )
+        .firstOrNull;
     final spans = {
       for (final way in ways)
         if (listOf(mapOf(way['simulated'])['days']) case [final String from, final String to])
@@ -261,101 +334,117 @@ class WaysCompared extends StatelessWidget {
       for (final way in ways)
         if (way['simulated_withheld'] == true) sentence(context, way['name']) ?? '',
     ];
-    final reasons = notesOf(strings, [
-      for (final way in ways)
-        for (final figure in _figures)
-          if (_line(way, figure) case final line?)
-            (
-              '${sentence(context, way['name'])}, ${_t(context, 'figures.$figure')}',
-              Metric.from(line['then']),
-            ),
-    ]);
+    // Several ways lack a figure for the same reason: the reason once, with the figures it is true of.
+    final reasons = <String, Set<String>>{};
+    for (final way in ways) {
+      for (final figure in _figures) {
+        if (_line(way, figure) case final line?) {
+          final name = _t(context, 'figures.$figure');
+          for (final note in notesOf(strings, [(name, Metric.from(line['then']))])) {
+            (reasons[note] ??= {}).add(sentence(context, way['name']) ?? '');
+          }
+        }
+      }
+    }
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 8,
-      children: [
-        SectionCard(
-          title: _t(context, 'title'),
-          child: ProseText(_t(context, 'note'), style: small),
-        ),
-        CompareCards(items: [for (final way in ways) _way(context, way, figures)]),
-        for (final line in [
-          ...spans,
-          if (withheld.isNotEmpty && figures.isEmpty)
-            '${together(strings, withheld)}: ${_t(context, 'withheld')}',
-          ...reasons,
-          ?sentence(context, incident['remedies_order']),
-          _t(context, 'costNote'),
-        ])
-          ProseText(line, style: small),
-      ],
+    return RowPanel(
+      title: _t(context, 'title'),
+      about: [
+        _t(context, 'note'),
+        if (by != null) _t(context, by == 'net_profit' ? 'byProfit' : 'byRevenue'),
+      ].join('\n'),
+      foot: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: Space.two,
+        children: [
+          for (final line in [
+            ?sentence(context, incident['remedies_order']),
+            _t(context, 'costNote'),
+            ...spans,
+            if (withheld.isNotEmpty && figures.isEmpty)
+              '${together(strings, withheld)}: ${_t(context, 'withheld')}',
+          ])
+            ProseText(line, style: small),
+          if (reasons.isNotEmpty)
+            StateLine([
+              Caution(
+                title: _t(context, 'cost.basis'),
+                news: News.calm,
+                points: [
+                  for (final MapEntry(key: note, value: of) in reasons.entries)
+                    of.length == ways.length ? note : '${together(strings, of.toList())}: $note',
+                ],
+              ),
+            ]),
+        ],
+      ),
+      children: [for (final way in ways) _way(context, way, figures, by)],
     );
   }
 
-  Compared _way(BuildContext context, Json way, List<String> figures) {
+  Widget _way(BuildContext context, Json way, List<String> figures, String? by) {
     final isNothing = way['weight'] == 'nothing';
     final measure = mapOrNull(way['measure']);
-    Widget words(String? text) => ProseText(text ?? notKnown(context));
     // Leaving it as it is takes no work, which is not that nobody knows how much.
-    Widget ofWork(String text) => isNothing ? const Text('—') : words(text);
+    String ofWork(String text) => isNothing ? '—' : text;
     final acts = [
       if (desk.mayPrepare && incident['state'] != 'closed') ...[
-        if (way['state'] == 'offered') _choose(context, way, isNothing: isNothing),
+        if (way['state'] == 'offered') chooseAct(context, desk, idOf(incident['id']), way),
         if (way['may_say_cost'] == true) ..._costs(context, way),
       ],
     ];
+    // Leaving it as it is brings nothing of its own: what may come by itself is said inside, with what it assumes.
+    final line = by == null || isNothing ? null : _line(way, by);
 
-    return Compared(
-      title: sentence(context, way['name']) ?? '',
-      lines: [
-        ComparedLine(_t(context, 'what'), value: words(sentence(context, way['what']))),
-        ComparedLine(_t(context, 'expected'), value: words(sentence(context, way['expected']))),
-        ComparedLine(_t(context, 'assumed'), value: words(_assumed(context, way))),
-        for (final figure in figures)
-          ComparedLine(_t(context, 'figures.$figure'), value: _figure(context, way, figure)),
-        // Somebody's word where it was written down, and else that nobody knows it.
-        ComparedLine(
-          _t(context, 'cost'),
-          value: switch (mapOrNull(way['cost'])) {
-            final cost? => _cost(context, cost),
-            null => ofWork(notKnown(context)),
-          },
-        ),
-        ComparedLine(_t(context, 'effort'), value: ofWork(_t(context, 'levels.${way['effort']}'))),
-        ComparedLine(
-          _t(context, 'risk'),
-          value: way['risk'] == null
-              ? const Text('—')
-              : words(_t(context, 'levels.${way['risk']}')),
-        ),
-        ComparedLine(
-          _t(context, 'role'),
-          value: ofWork(sentence(context, way['role_said']) ?? notKnown(context)),
-        ),
-        ComparedLine(
-          _t(context, 'weight'),
-          value: words(_t(context, way['needs_approval'] == true ? 'needsApproval' : 'noApproval')),
-        ),
-        ComparedLine(
-          _t(context, 'measure'),
-          value: words(
-            measure == null
-                ? _t(context, 'measureNone')
-                : sayMany(context, 'ways.measureIn', measure['days'], {
-                    'name': figureName(context, measure),
-                  }),
+    return FoldRow(
+      name: sentence(context, way['name']) ?? '',
+      about: sentence(context, way['what']),
+      state: way['state'] == 'offered'
+          ? null
+          : NewsMark(sentence(context, way['state_said']) ?? ''),
+      figure: line != null && _moves(line) ? MetricText(_change(line), signed: true) : null,
+      within: (context) => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: Space.three,
+        children: [
+          Pairs([
+            (_t(context, 'expected'), sentence(context, way['expected']) ?? notKnown(context)),
+            (_t(context, 'assumed'), _assumed(context, way)),
+          ]),
+          for (final figure in figures)
+            FigureRow(
+              start: Text(_t(context, 'figures.$figure'), style: context.type.bodySmall),
+              end: _figure(context, way, figure),
+            ),
+          FigureRow(
+            start: Text(_t(context, 'cost'), style: context.type.bodySmall),
+            // Somebody's word where it was written down, and else that nobody knows it.
+            end: switch (mapOrNull(way['cost'])) {
+              final cost? => _cost(context, cost),
+              null => Text(ofWork(notKnown(context))),
+            },
           ),
-        ),
-        ComparedLine(
-          _t(context, 'state'),
-          value: StateChip(
-            sentence(context, way['state_said']) ?? '',
-            way['state'] == 'offered' ? Signal.none : signalOfRemedy(way['state']),
-          ),
-        ),
-      ],
-      note: acts.isEmpty ? null : ActBar(firm: false, first: acts.first, others: acts.sublist(1)),
+          Pairs([
+            (_t(context, 'effort'), ofWork(_t(context, 'levels.${way['effort']}'))),
+            (_t(context, 'risk'), way['risk'] == null ? '—' : _t(context, 'levels.${way['risk']}')),
+            (_t(context, 'role'), ofWork(sentence(context, way['role_said']) ?? notKnown(context))),
+            (
+              _t(context, 'weight'),
+              _t(context, way['needs_approval'] == true ? 'needsApproval' : 'noApproval'),
+            ),
+            (
+              _t(context, 'measure'),
+              measure == null
+                  ? _t(context, 'measureNone')
+                  : sayMany(context, 'ways.measureIn', measure['days'], {
+                      'name': figureName(context, measure),
+                    }),
+            ),
+            (_t(context, 'state'), sentence(context, way['state_said']) ?? ''),
+          ]),
+          if (acts.isNotEmpty) ActBar(firm: false, first: acts.first, others: acts.sublist(1)),
+        ],
+      ),
     );
   }
 
@@ -473,6 +562,7 @@ class WaysCompared extends StatelessWidget {
       if (cost != null)
         askAct(
           _t(context, 'cost.back'),
+          record: sentence(context, way['name']),
           body: _t(context, 'cost.backBody'),
           danger: true,
           asks: () async =>
@@ -516,50 +606,5 @@ class WaysCompared extends StatelessWidget {
           ),
       ],
     );
-  }
-
-  PageAct _choose(BuildContext context, Json way, {required bool isNothing}) {
-    Future<void> send(Json body) => desk.repository.onRemedy(way['id'], 'choose', body);
-    final because = noteAsk('because', _t(context, 'because'));
-
-    return isNothing
-        ? askAct(
-            _t(context, 'leave'),
-            body: _t(context, 'leaveBody'),
-            asks: () async =>
-                (_) => [because],
-            send: (answers) => send({'because': typedIn(answers['because'])}),
-            done: _t(context, 'left'),
-          )
-        : askAct(
-            _t(context, 'choose'),
-            title: _t(context, 'chooseTitle', {'name': sentence(context, way['name']) ?? ''}),
-            body: _t(context, way['needs_approval'] == true ? 'chooseMaterial' : 'chooseLight'),
-            asks: () async {
-              final people = await desk.repository.peopleFor(idOf(incident['id']));
-
-              return (_) => [
-                because,
-                FormAsk.choice(
-                  'holder_id',
-                  _t(context, 'holder'),
-                  peopleChoices(people),
-                  hint: _t(context, 'holderHint'),
-                ),
-                FormAsk.day(
-                  'due_on',
-                  _t(context, 'due'),
-                  hint: _t(context, 'dueHint'),
-                  from: Formats.toBusiness(DateTime.now()),
-                ),
-              ];
-            },
-            send: (answers) => send({
-              'because': typedIn(answers['because']),
-              'holder_id': ?int.tryParse('${answers['holder_id']}'),
-              'due_on': ?typedIn(answers['due_on']),
-            }),
-            done: _t(context, way['needs_approval'] == true ? 'sent' : 'chosen'),
-          );
   }
 }

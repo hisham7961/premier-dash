@@ -15,6 +15,7 @@ import TileGrid from '../../components/layout/TileGrid.vue';
 import UiButton from '../../components/UiButton.vue';
 import { formatDate } from '../../lib/format.js';
 import { inLocale } from '../../lib/bilingual.js';
+import { isolateFigures } from '../../components/figureText.js';
 import { myEngagement as api } from '../../api/endpoints.js';
 import { useComplianceActions } from '../../composables/useComplianceActions.js';
 import { useDownload } from '../../composables/useDownload.js';
@@ -40,6 +41,12 @@ const files = computed(() => (start.data.value?.data.assigned ?? []).filter(({ k
         !one.copies && t('legal.adviser.assign.toRead'),
     ],
 })));
+
+/** What the business was asked for and has not given yet, or has just answered: the nearest first, as many as stand beside one report. */
+const MOST = 3;
+const asked = computed(() => (start.data.value?.data.requests ?? []).filter(({ state }) => ['open', 'answered'].includes(state))
+    .sort((a, b) => (a.state === 'answered') - (b.state === 'answered') || (a.needed_on ?? '9999').localeCompare(b.needed_on ?? '9999')));
+const stands = (one) => (one.state === 'open' && one.needed_on ? t('legal.adviser.neededOn', { date: formatDate(one.needed_on, locale.value) }) : inLocale(one.state_label, 'name', locale.value));
 </script>
 
 <template>
@@ -56,7 +63,15 @@ const files = computed(() => (start.data.value?.data.assigned ?? []).filter(({ k
           </template>
         </PaperSheets>
       </Tile>
-      <Tile v-if="!drawsUp" hue="petrol" :title="t('legal.portal.ask.title')" :to="{ name: 'legal.portal.requests', query: { entity: mine.entityId.value } }" :wide="4"><p class="ask">{{ t('legal.portal.assigned.askFor') }}</p></Tile>
+      <Tile v-if="!drawsUp" hue="petrol" :title="t('legal.portal.ask.title')" :to="{ name: 'legal.portal.requests', query: { entity: mine.entityId.value } }" :wide="4"><p class="ask">{{ t('legal.portal.assigned.askFor') }}</p>
+        <!-- What they have asked for already, so that nobody asks for it twice. -->
+        <template v-if="asked.length > 0" #foot>
+          <div class="asked-for">
+            <h3>{{ t('legal.portal.requests.title') }}</h3>
+            <ul><li v-for="one in asked.slice(0, MOST)" :key="one.id"><b><bdi>{{ one.title }}</bdi></b><span>{{ isolateFigures(stands(one)) }}</span></li></ul>
+          </div>
+        </template>
+      </Tile>
     </TileGrid>
     <NothingYet v-if="!drawsUp && files.length === 0" :text="t('legal.portal.assigned.none')" />
   </PortalFrame>
@@ -64,5 +79,10 @@ const files = computed(() => (start.data.value?.data.assigned ?? []).filter(({ k
 
 <style scoped>
 .ask { margin: 0; font-size: var(--type-4); line-height: var(--leading-head); }
+.asked-for { display: grid; gap: var(--space-2); padding-block-start: var(--space-5); }
+.asked-for h3 { margin: 0; font-size: var(--type-1); font-weight: var(--weight-word); }
+.asked-for ul { display: grid; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
+.asked-for li { display: grid; font-size: var(--type-1); line-height: var(--leading-body); }
+.asked-for b { font-size: var(--type-2); font-weight: var(--weight-name); overflow-wrap: anywhere; }
 .files :deep(.asked) { --mark: var(--teal-hue); }
 </style>

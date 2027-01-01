@@ -84,3 +84,11 @@ __pycache__/
 /tour-report/
 /backend/tour-report/
 /mobile/tour-report/
+
+# A sheet of pictures that somebody lays beside their work while they look at it.
+/*.jpg
+/*.png
+/backend/*.jpg
+/backend/*.png
+/mobile/*.jpg
+/mobile/*.png

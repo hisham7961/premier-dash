@@ -29,9 +29,9 @@ test('what waits for the reader stands apart, and every other request says why i
 test('whatever waits for the reader can be reached from the head of the page, however much it is', async () => {
     const [one] = approvals()({ query: new URLSearchParams('for=me') }).data;
     const page = await open('/workforce/approvals', { '/approvals': approvals(Array.from({ length: 9 }, (_, at) => ({ ...one, id: 700 + at, title: `Request ${at + 1}`, title_ar: `طلب ${at + 1}` }))) });
-    const own = page.text().split('All other requests')[0];
-    assert.match(own, /4 more wait for you/);
-    for (let at = 1; at <= 9; at += 1) assert.match(own, new RegExp(`Request ${at}`));
+    // What waits stands open and once: the first with its act, four after it, and the list under them opens on the rest before it shows every request.
+    assert.match(page.text(), /The rest of what waits for you\s*4/);
+    for (let at = 1; at <= 9; at += 1) assert.equal(page.text().split(`Request ${at}`).length - 1, 1, `Request ${at} is told once`);
     page.close();
 });
 
@@ -46,8 +46,11 @@ test('the older centers stand in the same list and lead to their own pages', asy
 test('a list with nothing in it, a choice that meets nothing and a refusal are three different sentences', async () => {
     const empty = await open('/workforce/approvals', { '/approvals': approvals([]) });
     says(empty, /Nothing here waits for you/, /Nothing else was asked in this office/);
+    // One piece says it: there is nothing to count and nothing to narrow. A choice that finds nothing keeps its boxes.
+    saysNot(empty, /All other requests/, /Every center/);
     empty.close();
     const narrowed = await open('/workforce/approvals?status=expired');
+    says(narrowed, /All other requests/, /Every center/);
     says(narrowed, /No request matches this choice/);
     narrowed.close();
     const closed = await open('/workforce/approvals', { '/approvals': () => new Response(JSON.stringify({ message: 'This action is unauthorized.' }), { status: 403 }) });

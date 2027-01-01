@@ -11,6 +11,7 @@ import '../../../../data/workforce/workforce_desk.dart';
 import '../../../../l10n/strings.dart';
 import '../../../../models/json.dart';
 import '../../../../models/papers.dart';
+import '../../../kit/kit.dart' show ChoiceRow, Space;
 import '../../../widgets/primitives.dart';
 import '../../legal/act_sheet.dart' show NoteBox, refusalsOf, sayDone;
 import '../parts/asking.dart' show QuietLine;
@@ -117,24 +118,22 @@ class WhichWork extends StatelessWidget {
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: Space.one,
       children: [
         QuietLine(qualitySay(strings, 'advice.whichHint')),
         for (final one in orders)
-          CheckboxListTile(
-            contentPadding: EdgeInsets.zero,
-            controlAffinity: ListTileControlAffinity.leading,
-            value: chosen.contains(idOf(one['id'])),
-            onChanged: (ticked) => onChanged({
+          ChoiceRow(
+            isolated(
+              inLanguage(strings, one['title'], one['title_ar']) ??
+                  qualitySay(strings, 'advice.closedWork'),
+            ),
+            isOfSeveral: true,
+            isChosen: chosen.contains(idOf(one['id'])),
+            onTap: () => onChanged({
               for (final other in chosen)
                 if (other != idOf(one['id'])) other,
-              if (ticked ?? false) idOf(one['id']),
+              if (!chosen.contains(idOf(one['id']))) idOf(one['id']),
             }),
-            title: Text(
-              isolated(
-                inLanguage(strings, one['title'], one['title_ar']) ??
-                    qualitySay(strings, 'advice.closedWork'),
-              ),
-            ),
           ),
       ],
     );

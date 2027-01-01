@@ -8,6 +8,7 @@ import '../../../../data/workforce/staff_repository.dart';
 import '../../../../l10n/strings.dart';
 import '../../../../models/json.dart';
 import '../../../../models/papers.dart';
+import '../../../kit/kit.dart' show EntryRow, openSheet;
 import '../../../widgets/primitives.dart';
 import '../../../widgets/states.dart' show SectionedPage;
 import '../../legal/act_sheet.dart';
@@ -52,13 +53,24 @@ Future<({List<Choice> employees, List<Choice> people})> whoTakesOver(
   );
 }
 
-/// What stayed where it was, each with why.
-List<String> whatStayed(Strings strings, List<Json> left) => [
+/// What stayed where it was, each by its name with why.
+List<(String, String)> _stayed(Strings strings, List<Json> left) => [
   for (final one in left)
-    '${switch (mapOrNull(one['order'])) {
-      final order? => isolated(inLanguage(strings, order['title'], order['title_ar']) ?? strings('workforce.parts.move.closedWork')),
-      null => strings('workforce.parts.move.closedWork'),
-    }}: ${[for (final why in rowsOf(one['why'])) ?inLanguage(strings, why['en'], why['ar'])].join(' ')}',
+    (
+      switch (mapOrNull(one['order'])) {
+        final order? => isolated(
+          inLanguage(strings, order['title'], order['title_ar']) ??
+              strings('workforce.parts.move.closedWork'),
+        ),
+        null => strings('workforce.parts.move.closedWork'),
+      },
+      [for (final why in rowsOf(one['why'])) ?inLanguage(strings, why['en'], why['ar'])].join(' '),
+    ),
+];
+
+/// The same as sentences, where they stand in the way of what was asked.
+List<String> whatStayed(Strings strings, List<Json> left) => [
+  for (final (name, why) in _stayed(strings, left)) '$name: $why',
 ];
 
 /// Reads the [page] again and says that it was handed over, or what stayed. Nothing is passed over in silence.
@@ -67,17 +79,16 @@ Future<void> _handedOver(BuildContext page, Strings strings, List<Json> left) as
   if (left.isEmpty) return settledOn(page, t('handed'));
   await SectionedPage.refresh(page);
   if (!page.mounted) return;
-  await showSheet<void>(
+  await openSheet<void>(
     page,
-    Builder(
-      builder: (sheet) => ActSheet(
-        title: t('leftOver'),
-        action: strings('app.close'),
-        onDone: () => Navigator.of(sheet).pop(),
-        busy: false,
-        refusals: const [],
-        children: [for (final line in whatStayed(strings, left)) ProseText(line)],
-      ),
+    title: t('leftOver'),
+    fits: true,
+    builder: (_) => Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        for (final (name, why) in _stayed(strings, left)) EntryRow(name: name, about: why),
+      ],
     ),
   );
 }
@@ -87,6 +98,8 @@ Future<void> _handedOver(BuildContext page, Strings strings, List<Json> left) as
 PageAct handOverAct(Strings strings, StaffRepository staff, Json all, {required int id}) {
   String t(String key, [Map<String, Object?>? args]) => peopleSay(strings, 'person.$key', args);
   bool has(String key) => (all[key] as num? ?? 0) > 0;
+  // How much goes over with each answer, said where it is given.
+  String much(String key) => strings.plural('workforce.phone.people.person.orders', idOf(all[key]));
 
   return PageAct.asking(t('handOver'), (page) async {
     final others = await whoTakesOver(strings, staff, butNot: whoIs(all['who']) ?? '');
@@ -98,12 +111,26 @@ PageAct handOverAct(Strings strings, StaffRepository staff, Json all, {required 
         title: t('handTitle', {'name': namedIn(strings, all['who'])}),
         body: t('handBody'),
         action: t('handAct'),
+        mayWait: const {'open'},
         asks: (_) => [
-          if (has('in_hand')) FormAsk.choice('to', t('to'), everybody, required: true),
+          if (has('in_hand'))
+            FormAsk.choice('to', t('to'), everybody, hint: much('in_hand'), required: true),
           if (has('answered_for'))
-            FormAsk.choice('answers', t('answers'), others.people, required: true),
+            FormAsk.choice(
+              'answers',
+              t('answers'),
+              others.people,
+              hint: much('answered_for'),
+              required: true,
+            ),
           if (has('to_review'))
-            FormAsk.choice('reviews', t('reviewsIt'), everybody, required: true),
+            FormAsk.choice(
+              'reviews',
+              t('reviewsIt'),
+              everybody,
+              hint: much('to_review'),
+              required: true,
+            ),
           FormAsk.words('done', t('done'), required: true, lines: 3),
           FormAsk.words('open', t('open'), lines: 3),
         ],

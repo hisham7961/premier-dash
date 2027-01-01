@@ -7,7 +7,10 @@ library;
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:premier_dashboard/l10n/strings.dart';
+import 'package:premier_dashboard/models/duties.dart' show daysBetween, howFar;
 import 'package:premier_dashboard/models/papers.dart';
+import 'package:premier_dashboard/ui/screens/legal/form_asks.dart' show today;
 import 'package:premier_dashboard/ui/screens/legal/legal_modules.dart';
 
 import 'layout_fit.dart';
@@ -72,6 +75,9 @@ final Map<String, Object> _choices = {
   },
 };
 
+/// How far off a day is, in the words of the page.
+String _far(String day) => howFar(const Strings(Locale('en')), daysBetween(today(), day));
+
 void main() {
   // ─── The file ───
 
@@ -87,10 +93,30 @@ void main() {
     });
     final page = await _file(tester, answer: caseFile([late, caseRow()]));
 
-    expect(page.reads(['Deadline that has passed', '19 Dec 2026', 'Claim: Lodged']), isTrue);
-    expect(page.says('Answer by 19 Dec 2026, Passed'), isTrue);
-    expect(page.says('Answer by 3 Jan 2027'), isTrue);
-    expect(page.says('Answer by 3 Jan 2027, Passed'), isFalse);
+    expect(
+      page.reads([
+        'Next deadline',
+        _far('2027-01-03'),
+        '3 Jan 2027',
+        'Appeal against the refusal',
+        'Appeal: Lodged',
+      ]),
+      isTrue,
+    );
+    expect(
+      page.reads([
+        'Past their deadline',
+        _far('2026-12-19'),
+        '19 Dec 2026',
+        'Claim by a contractor',
+      ]),
+      isTrue,
+    );
+    expect(page.reads(['The case file', 'Appeal against the refusal']), isTrue);
+    expect(page.says('Those past their deadline are shown on their own.'), isTrue);
+    expect(page.times('Claim by a contractor'), 1);
+    expect(page.says('Deadline that has passed'), isFalse);
+    expect(page.says('Passed'), isFalse);
   });
 
   testWidgets('an open case with no day on record is not one with nothing due', (tester) async {
@@ -105,7 +131,7 @@ void main() {
     );
 
     expect(page.says('No open case has a deadline recorded'), isTrue);
-    expect(page.reads(['Open, no deadline recorded', '1']), isTrue);
+    expect(page.says('Open, no deadline recorded: 1'), isTrue);
     expect(page.says('No deadline recorded'), isTrue);
   });
 
@@ -120,11 +146,11 @@ void main() {
               caseRow({'id': 4, 'title': 'Another matter', 'action_deadline': '2026-12-01'}),
             ]),
     );
-    await page.tap('1');
+    await page.tap('Show all 1');
 
     expect(page.last(casesPath).query, containsPair('overdue', '1'));
     expect(page.says('Another matter'), isTrue);
-    expect(page.reads(['Next deadline', '3 Jan 2027']), isTrue);
+    expect(page.reads(['Next deadline', _far('2027-01-03'), '3 Jan 2027']), isTrue);
   });
 
   // ─── One case ───
@@ -134,10 +160,7 @@ void main() {
   ) async {
     final page = await _case(tester, oneCase());
 
-    expect(
-      page.reads(['Violation', 'Notice of the late return', 'Decided', '23 Oct 2026']),
-      isTrue,
-    );
+    expect(page.reads(['Violation', 'Notice of the late return', 'Decided, 23 Oct 2026']), isTrue);
     expect(page.reads(['Penalty', 'The return went in late', '4,500.000']), isTrue);
     expect(page.reads(['Objection', 'Objection to the amount']), isTrue);
     expect(page.says('Appeal, This case'), isTrue);
@@ -256,6 +279,32 @@ void main() {
     expect(page.says('What was decided'), isFalse);
   });
 
+  testWidgets('a case that moves on sends its stage and the last day it keeps, and nothing else', (
+    tester,
+  ) async {
+    Object? sent;
+    final page = await _case(
+      tester,
+      oneCase({
+        'may_move_to': ['under_review', 'decided'],
+        'action_deadline': '2027-01-12',
+      }),
+      more: {
+        'POST $casesPath/3/stage': (Asked asked) {
+          sent = asked.body;
+
+          return oneCase({'stage': 'under_review'});
+        },
+      },
+    );
+    await page.tap('Record what happened next');
+    await page.tap('The case is now');
+    await page.tap('Under review');
+    await page.tap('Record it');
+
+    expect(sent, {'stage': 'under_review', 'action_deadline': '2027-01-12'});
+  });
+
   testWidgets('the next step against a decision opens knowing what it contests', (tester) async {
     Object? sent;
     final page = await _case(
@@ -318,6 +367,7 @@ void main() {
     await page.tap('Correct the draft');
     await page.tap('Objection');
     await page.tap('Claim');
+    await page.tap('The court, the country and the reference');
     await page.tap('A court');
     await page.tap('Between the parties');
     await page.enter('Reference', '');

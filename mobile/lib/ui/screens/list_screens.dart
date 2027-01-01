@@ -14,6 +14,7 @@ import '../../l10n/strings.dart';
 import '../../models/analysis.dart';
 import '../../models/json.dart' show mapOf;
 import '../../models/metric.dart';
+import '../../models/papers.dart' show amidLine;
 import '../../models/records.dart' hide Page;
 import '../../models/records.dart' as api show Page;
 import '../../state/app_state.dart';
@@ -48,6 +49,8 @@ class PagedList<T> extends StatefulWidget {
     this.find,
     this.note,
     this.lead,
+    this.leadStands = false,
+    this.leadWaits = false,
     this.order,
   });
 
@@ -60,6 +63,13 @@ class PagedList<T> extends StatefulWidget {
   /// What the register opens with, made of what the server says of it: how many there are, and one drawing. The sheet
   /// of rows grips into its foot; in a wide window it stands beside them.
   final Widget Function(BuildContext context, List<T> rows, int total, Cuts? grip)? lead;
+
+  /// Whether [lead] answers of itself and so stands over a register without a row as well.
+  final bool leadStands;
+
+  /// Whether the lead tells of itself and of no row: then it is there before the rows are, and stays where it stands
+  /// while they come, where there are none and where they could not be read. It is built with no rows for as long.
+  final bool leadWaits;
 
   /// How the rows are ordered, said once in the head of their sheet.
   final String? order;
@@ -114,6 +124,10 @@ class PagedListState<T> extends State<PagedList<T>> with FollowsReading<PagedLis
   /// landing after a newer one replaced the current period's records with the previous
   /// period's — under the heading of the current one. `mounted` does not answer this.
   int _generation = 0;
+
+  /// Whether the server ever answered here. A register that was closed from the first has nothing to narrow; one that
+  /// was closed by what was picked keeps its picks, for they are the way out.
+  bool _hasAnswered = false;
 
   /// How the last attempt to begin the list again ended, where its former rows are still there.
   LoadState? _notRefreshed;
@@ -217,6 +231,7 @@ class PagedListState<T> extends State<PagedList<T>> with FollowsReading<PagedLis
         _total = result.total;
         _meta = result.meta;
         _state = _items.isEmpty ? LoadState.empty : LoadState.ready;
+        _hasAnswered = true;
         _notRefreshed = null;
         _replacing = false;
       });
@@ -240,12 +255,16 @@ class PagedListState<T> extends State<PagedList<T>> with FollowsReading<PagedLis
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
-    final lead = _items.isEmpty ? null : widget.lead;
+    final isWaiting = _state == LoadState.loading || _state == LoadState.idle;
+    final stands = widget.leadWaits && _state != LoadState.forbidden;
+    final lead = _items.isEmpty && !stands ? null : widget.lead;
     final wide = MediaQuery.sizeOf(context).width;
     // Beside the rows where the window is wide enough for both, and over them where it is not.
     final isBeside = lead != null && wide >= Sides.window;
     final room = pageRoom(context, hasSides: isBeside);
-    final leads = lead != null && !isBeside && Gripping.isFor(context);
+    // Where no row stands there is no count to stand in the cut corner either: the two pieces are whole then.
+    final leads =
+        lead != null && !isBeside && (_items.isNotEmpty || isWaiting) && Gripping.isFor(context);
     final grip = leads ? SheetGrip(wide - room.horizontal) : null;
     final sides = isBeside
         ? EdgeInsetsDirectional.only(end: room.right).resolve(Directionality.of(context))
@@ -264,9 +283,9 @@ class PagedListState<T> extends State<PagedList<T>> with FollowsReading<PagedLis
     final line = RegisterLine(
       shown: _items.length,
       total: _total,
-      // Where a lead stands over the rows, the count stands in the head of their sheet. How many there are is known only
-      // once it was answered: a register that could not be read has not none.
-      counts: lead != null || _items.isEmpty && _state != LoadState.empty ? null : counted,
+      // Where a lead stands over the rows, the count stands in the head of their sheet. A register that holds nothing
+      // says so in its own words, and one that could not be read has not none.
+      counts: lead != null || _items.isEmpty ? null : counted,
       picks: widget.picks,
       cautions: [
         ...?widget.cautions?.call(context, _meta),
@@ -328,7 +347,7 @@ class PagedListState<T> extends State<PagedList<T>> with FollowsReading<PagedLis
     // where they begin, in the head of their sheet; what forbids to rely on them goes over everything.
     final isOver = lead == null || line.act != null || line.cautions.any((one) => one.isGrave);
 
-    if (_items.isEmpty && (_state == LoadState.loading || _state == LoadState.idle)) {
+    if (_items.isEmpty && !stands && isWaiting) {
       return ListView(
         padding: pageRoom(context),
         children: [
@@ -342,13 +361,18 @@ class PagedListState<T> extends State<PagedList<T>> with FollowsReading<PagedLis
       );
     }
 
-    if (_items.isEmpty) {
+    if (_items.isEmpty && !stands) {
       return RefreshIndicator(
         onRefresh: refresh,
         child: ListView(
           padding: pageRoom(context),
           children: [
-            head,
+            if (widget.lead case final stands?
+                when widget.leadStands && _state == LoadState.empty) ...[
+              Builder(builder: (context) => stands(context, const [], 0, null)),
+              const SizedBox(height: CutCorner.gap),
+            ],
+            if (_state != LoadState.forbidden || _hasAnswered) head,
             if (_state == LoadState.empty) ?widget.above,
             const SizedBox(height: Space.six),
             StateBlock(
@@ -409,36 +433,51 @@ class PagedListState<T> extends State<PagedList<T>> with FollowsReading<PagedLis
               head: lead == null
                   ? null
                   : _headOfRows(context, counted, grip?.below, isOver ? null : head),
-              rows: SliverList.separated(
-                itemCount: _items.length,
-                // Held apart by the room between them, not by a rule: a register is a panel and ruled paper is a
-                // ledger's (`SYSTEM.md`, 28 December). A row's own two lines sit closer together than this.
-                separatorBuilder: (_, _) => const SizedBox(height: Space.one),
-                itemBuilder: (context, at) {
-                  // One sheet of rows: a card of a row gives up its own ground for that of the sheet.
-                  final row = Ground(
-                    child: CardTheme(
-                      data: _rowOf(at),
-                      child: RowSides(
-                        18,
-                        child: Builder(
-                          builder: (context) => widget.itemBuilder(context, _items[at]),
-                        ),
+              rows: _items.isEmpty
+                  ? SliverToBoxAdapter(
+                      child: Padding(
+                        padding: const EdgeInsets.fromLTRB(18, Space.two, 18, Space.six),
+                        child: isWaiting
+                            ? Shape.rows(6)
+                            : StateBlock(
+                                state: _state,
+                                title: _state == LoadState.empty ? widget.emptyText : null,
+                                onRetry: refresh,
+                              ),
                       ),
-                    ),
-                  );
+                    )
+                  : SliverList.separated(
+                      itemCount: _items.length,
+                      // Held apart by the room between them, not by a rule: a register is a panel and ruled paper is a
+                      // ledger's (`SYSTEM.md`, 28 December). A row's own two lines sit closer together than this.
+                      separatorBuilder: (_, _) => const SizedBox(height: Space.one),
+                      itemBuilder: (context, at) {
+                        // One sheet of rows: a card of a row gives up its own ground for that of the sheet.
+                        final row = Ground(
+                          child: CardTheme(
+                            data: _rowOf(at),
+                            child: RowSides(
+                              18,
+                              child: Builder(
+                                builder: (context) => widget.itemBuilder(context, _items[at]),
+                              ),
+                            ),
+                          ),
+                        );
 
-                  // Seen to be waiting: these are the rows of the question before.
-                  return _replacing ? Opacity(opacity: 0.55, child: row) : row;
-                },
-              ),
+                        // Seen to be waiting: these are the rows of the question before.
+                        return _replacing ? Opacity(opacity: 0.55, child: row) : row;
+                      },
+                    ),
             ),
           ),
           SliverPadding(
             // The last row keeps clear of the way back to the top, which floats over this corner: a press that
             // can be covered by another press is not a press.
             padding: sides + EdgeInsets.only(bottom: room.bottom + Space.seven + Space.three),
-            sliver: SliverToBoxAdapter(child: _tail(context)),
+            sliver: SliverToBoxAdapter(
+              child: _items.isEmpty ? const SizedBox.shrink() : _tail(context),
+            ),
           ),
         ],
       ),
@@ -495,14 +534,25 @@ class PagedListState<T> extends State<PagedList<T>> with FollowsReading<PagedLis
       mainAxisSize: MainAxisSize.min,
       children: [
         if (widget.order case final order?) Text(order, style: context.type.titleSmall),
-        Semantics(
-          liveRegion: true,
-          child: Text(
-            // "4 of 545 movements", and never 4 at the end of one line with "of" at the start of the next.
-            Strings.bound(said),
-            style: context.type.bodySmall?.copyWith(color: context.shades.text2),
+        if (_items.isEmpty)
+          SizedBox(
+            height: Space.five,
+            child: _state == LoadState.empty || _error != null
+                ? null
+                : const Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: Shape(height: 13, width: 92),
+                  ),
+          )
+        else
+          Semantics(
+            liveRegion: true,
+            child: Text(
+              // "4 of 545 movements", and never 4 at the end of one line with "of" at the start of the next.
+              Strings.bound(said),
+              style: context.type.bodySmall?.copyWith(color: context.shades.text2),
+            ),
           ),
-        ),
       ],
     );
 
@@ -550,18 +600,60 @@ Color paymentStateTone(BuildContext context, String? state) => switch (state) {
   _ => PremierColors.of(context).negative,
 };
 
+/// Which orders the register is about: the four the address of the orders narrows to, on the web as here.
+enum OrderLens {
+  confirmed,
+  toInvoice,
+  quotations,
+  cancelled;
+
+  /// What is to be invoiced waits since its own day, whichever days are looked at.
+  bool get isOfAnyDay => this == toInvoice;
+
+  Map<String, dynamic> asked(FiltersController filters) => switch (this) {
+    confirmed => filters.recordQuery,
+    toInvoice => {
+      if (filters.companyIds.isNotEmpty) 'companies': filters.companyIds.toList()..sort(),
+      'invoice_status': 'to invoice',
+      'sort': 'date',
+      'direction': 'asc',
+    },
+    quotations => {
+      ...filters.recordQuery,
+      'state': ['draft'],
+    },
+    cancelled => {
+      ...filters.recordQuery,
+      'state': ['cancel'],
+    },
+  };
+}
+
+/// The orders: how many were confirmed on which days, and gripping into that what the business has not invoiced yet, the
+/// oldest first. A row says a word only where something of it is still to be done.
 class OrdersScreen extends StatefulWidget {
-  const OrdersScreen({super.key, required this.auth, required this.filters});
+  const OrdersScreen({
+    super.key,
+    required this.auth,
+    required this.filters,
+    this.lens = OrderLens.confirmed,
+  });
 
   final AuthController auth;
   final FiltersController filters;
+
+  /// What it opens on, where another page leads to a part of them.
+  final OrderLens lens;
 
   @override
   State<OrdersScreen> createState() => _OrdersScreenState();
 }
 
 class _OrdersScreenState extends State<OrdersScreen> {
-  final _list = GlobalKey<PagedListState<OrderRow>>();
+  late OrderLens _lens = widget.lens;
+
+  /// Another lens is another register: it begins at its own first row, and nothing of the one before stands under its name.
+  var _list = GlobalKey<PagedListState<OrderRow>>();
 
   @override
   void initState() {
@@ -585,35 +677,104 @@ class _OrdersScreenState extends State<OrdersScreen> {
     if (mounted) setState(() {});
   }
 
+  void _look(OrderLens lens) {
+    if (lens == _lens) return;
+    setState(() {
+      _lens = lens;
+      _list = GlobalKey();
+    });
+  }
+
+  Future<void> _open(OrderRow order) => openPage(
+    context,
+    RecordDetailScreen.order(
+      auth: widget.auth,
+      id: order.id,
+      title: order.name,
+      filters: widget.filters,
+    ),
+  );
+
+  Widget _lensPick(BuildContext context) {
+    final strings = Strings.of(context);
+
+    return ScopePick(
+      label: strings('list.view'),
+      value: strings('orders.lens.${_lens.name}'),
+      sign: Signs.filter,
+      onTap: () => openSheet<void>(
+        context,
+        title: strings('list.view'),
+        fits: true,
+        builder: (sheet) => Choices<OrderLens>(
+          choices: [
+            for (final lens in OrderLens.values)
+              (lens, strings('orders.lens.${lens.name}'), strings('orders.lensNote.${lens.name}')),
+          ],
+          chosen: _lens,
+          onChoose: (lens) {
+            Navigator.of(sheet).pop();
+            _look(lens);
+          },
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
     final formats = Formats(Localizations.localeOf(context).languageCode);
+    final isUsual = _lens == OrderLens.confirmed;
 
     return Scaffold(
       appBar: HeadBar(
         title: Text(
           widget.auth.terminology.term('orders', strings('orders.title'), arabic: strings.isArabic),
         ),
-        actions: [FilterButton(filters: widget.filters)],
+        // No days are offered where the rows are of any day.
+        actions: [
+          if (_lens.isOfAnyDay)
+            ScopePill(filters: widget.filters)
+          else
+            FilterButton(filters: widget.filters),
+        ],
       ),
       body: PagedList<OrderRow>(
         key: _list,
-        emptyText: strings('orders.empty'),
-        // The server answers this register with confirmed orders alone, so their state is said once, in the count.
-        counts: (context, total) => strings.plural('orders.confirmed', total),
-        order: strings('orders.latestFirst'),
-        lead: (context, rows, total, grip) => _OrdersLead(
-          auth: widget.auth,
-          filters: widget.filters,
-          total: total,
-          beside: rows.first,
-          grip: grip,
-        ),
+        emptyText: strings(switch (_lens) {
+          OrderLens.confirmed => 'orders.empty',
+          OrderLens.toInvoice => 'orders.noneToInvoice',
+          _ => 'orders.noneSuch',
+        }),
+        // What the rows of a lens share is said once, in the count or in the name of the lens.
+        counts: (context, total) =>
+            strings.plural(isUsual ? 'orders.confirmed' : 'orders.counted', total),
+        order: strings(_lens.isOfAnyDay ? 'orders.oldestFirst' : 'orders.latestFirst'),
+        picks: [_lensPick(context)],
+        // What waits to be invoiced is of any day: it stands over a period without an order as well.
+        leadStands: isUsual,
+        lead: (context, rows, total, grip) => isUsual
+            ? _OrdersAndWaiting(
+                auth: widget.auth,
+                filters: widget.filters,
+                total: total,
+                beside: rows.firstOrNull ?? widget.filters.signature,
+                grip: grip,
+                onOpen: _open,
+                onAll: () => _look(OrderLens.toInvoice),
+              )
+            : _LensLead(
+                lens: _lens,
+                filters: widget.filters,
+                total: total,
+                first: rows.first,
+                grip: grip,
+              ),
         fetch: (page) => widget.auth.records.orders({
           'page': page,
           'per_page': 25,
-          ...widget.filters.recordQuery,
+          ..._lens.asked(widget.filters),
         }),
         // Whose order it is leads the row: a register headed "Orders" need not say "order" on every line, and
         // a reader looking for one of them remembers the customer, not the number. The number keeps its place
@@ -623,33 +784,240 @@ class _OrdersScreenState extends State<OrdersScreen> {
           name: order.partner ?? order.name,
           about: formats.facts([
             if (order.partner != null) order.name,
-            formats.date(order.dateOrder),
+            _dayOf(formats, order.dateOrder),
+            if (order.deliveryStatus case 'partial' || 'pending' when isUsual || _lens.isOfAnyDay)
+              amidLine(strings('orders.delivery.${order.deliveryStatus}')),
             ?companyRowWord(widget.filters, order.companyId),
           ]),
-          state: orderNews(order.state) == News.calm
+          state: !isUsual
               ? null
-              : NewsMark(
+              : orderNews(order.state) != News.calm
+              ? NewsMark(
                   strings.or('orders.states.${order.state}', order.state),
                   news: orderNews(order.state),
-                ),
-          figure: Digits(
-            Decimal.tryParse(order.amountTotal),
-            currency: order.currency,
-            decimals: moneyDecimals([order.currencyDecimals]),
-            style: EntryRow.figureStyle(context),
-            mayFold: true,
-          ),
-          onTap: () => openPage(
-            context,
-            RecordDetailScreen.order(
-              auth: widget.auth,
-              id: order.id,
-              title: order.name,
-              filters: widget.filters,
-            ),
+                )
+              : order.invoiceStatus == 'to invoice'
+              ? NewsMark(strings('orders.billing.to invoice'), news: News.watch)
+              : null,
+          figure: _amountOf(context, order),
+          onTap: () => _open(order),
+        ),
+      ),
+    );
+  }
+}
+
+/// A day of this year without its year, which every row would repeat.
+String _dayOf(Formats formats, String? iso) =>
+    DateTime.tryParse(iso ?? '')?.year == DateTime.now().year
+    ? formats.dateShort(iso)
+    : formats.date(iso);
+
+Widget _amountOf(BuildContext context, OrderRow order) => Digits(
+  Decimal.tryParse(order.amountTotal),
+  currency: order.currency,
+  decimals: moneyDecimals([order.currencyDecimals]),
+  style: EntryRow.figureStyle(context),
+  mayFold: true,
+);
+
+/// The orders of the days, and what waits to be invoiced since any day gripping into them. The black piece stands from the
+/// first moment; the other keeps its place until its count is there, and leaves where nothing waits.
+class _OrdersAndWaiting extends StatelessWidget {
+  const _OrdersAndWaiting({
+    required this.auth,
+    required this.filters,
+    required this.total,
+    required this.beside,
+    required this.onOpen,
+    required this.onAll,
+    this.grip,
+  });
+
+  final AuthController auth;
+  final FiltersController filters;
+  final int total;
+  final Object beside;
+  final Cuts? grip;
+  final void Function(OrderRow order) onOpen;
+  final VoidCallback onAll;
+
+  Widget _days(Cuts? grip) =>
+      _OrdersLead(auth: auth, filters: filters, total: total, beside: beside, grip: grip);
+
+  /// [waiting] grips into the days with its head and holds the rows with its foot.
+  Widget _pair(BuildContext context, Widget Function(BuildContext context, Cuts? grip) waiting) {
+    final outer = grip?.bottomEnd;
+
+    return Gripping.isFor(context)
+        ? Gripping(
+            isBeside: false,
+            above: _days,
+            below: (grip) => waiting(context, Cuts(topStart: grip?.topStart, bottomEnd: outer)),
+          )
+        : Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: Space.two,
+            children: [_days(null), waiting(context, null)],
+          );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+
+    return Later<api.Page<OrderRow>>(
+      beside: beside,
+      load: () => auth.records.orders({...OrderLens.toInvoice.asked(filters), 'per_page': 1}),
+      refused: (context) => _days(grip),
+      failed: (context, missed) => _pair(
+        context,
+        (context, grip) => Tile(
+          grip: grip,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: Space.two,
+            children: [
+              BesideGrip(grip, child: Headline(strings('orders.billing.to invoice'))),
+              AboveGrip(grip, child: missed),
+            ],
           ),
         ),
       ),
+      builder: (context, found) {
+        if (found != null && found.rows.isEmpty) return _days(grip);
+
+        return _pair(context, (context, grip) {
+          final oldest = found?.rows.first;
+
+          return Tile(
+            rank: oldest == null ? Rank.usual : Rank.signal,
+            grip: grip,
+            child: Builder(
+              builder: (context) => Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  BesideGrip(grip, child: Headline(strings('orders.billing.to invoice'))),
+                  if (oldest == null)
+                    const Shape(height: 128)
+                  else
+                    _Waiting(total: found!.total, oldest: oldest, onOpen: onOpen),
+                  const SizedBox(height: Space.three),
+                  AboveGrip(
+                    grip,
+                    child: oldest == null
+                        ? null
+                        : Align(
+                            alignment: AlignmentDirectional.topStart,
+                            child: Act(
+                              strings('orders.showThem'),
+                              kind: ActKind.main,
+                              onPressed: onAll,
+                            ),
+                          ),
+                  ),
+                ],
+              ),
+            ),
+          );
+        });
+      },
+    );
+  }
+}
+
+/// How many wait, and the one that has waited longest: whose it is, since when, and what it is worth.
+class _Waiting extends StatelessWidget {
+  const _Waiting({required this.total, required this.oldest, required this.onOpen});
+
+  final int total;
+  final OrderRow oldest;
+  final void Function(OrderRow order) onOpen;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+    final formats = Formats(strings.locale.languageCode);
+    final small = context.type.bodySmall?.copyWith(color: context.shades.text2);
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Wrap(
+          spacing: Space.three,
+          crossAxisAlignment: WrapCrossAlignment.end,
+          children: [
+            Figure(
+              Metric(state: MetricState.ok, raw: total),
+              kind: MetricKind.count,
+              size: FigureSize.high,
+            ),
+            Padding(
+              padding: const EdgeInsets.only(bottom: Space.one),
+              child: Text(strings('orders.anyDay'), style: small),
+            ),
+          ],
+        ),
+        const SizedBox(height: Space.two),
+        EntryRow(
+          name: oldest.partner ?? oldest.name,
+          about: formats.facts([strings('orders.waitsLongest'), _dayOf(formats, oldest.dateOrder)]),
+          figure: _amountOf(context, oldest),
+          goesOn: true,
+          onTap: () => onOpen(oldest),
+        ),
+      ],
+    );
+  }
+}
+
+/// A part of the orders: how many there are, one dot for each, and since when or over which days.
+class _LensLead extends StatelessWidget {
+  const _LensLead({
+    required this.lens,
+    required this.filters,
+    required this.total,
+    required this.first,
+    this.grip,
+  });
+
+  final OrderLens lens;
+  final FiltersController filters;
+  final int total;
+  final OrderRow first;
+  final Cuts? grip;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+    final formats = Formats(strings.locale.languageCode);
+    final (from, to) = filters.window();
+    HueStep hue(Spectrum hues) => switch (lens) {
+      OrderLens.toInvoice => hues.lime,
+      OrderLens.quotations => hues.orchid,
+      _ => hues.mute,
+    };
+
+    return LeadTile(
+      name: strings('orders.lens.${lens.name}'),
+      about: lens.isOfAnyDay ? strings('orders.anyDay') : formats.range('$from', '$to'),
+      metric: Metric(state: MetricState.ok, raw: total),
+      kind: MetricKind.count,
+      matter: hue,
+      grip: grip,
+      drawing: total > CountDots.most
+          ? null
+          : CountDots([
+              (strings('orders.lens.${lens.name}'), total, hue),
+            ], says: strings('orders.lens.${lens.name}')),
+      foot: !lens.isOfAnyDay
+          ? null
+          : Builder(
+              builder: (context) => Text(
+                formats.facts([strings('orders.waitsLongest'), _dayOf(formats, first.dateOrder)]),
+                style: context.type.bodySmall?.copyWith(color: context.shades.text2),
+              ),
+            ),
     );
   }
 }
@@ -680,7 +1048,7 @@ class _OrdersLead extends StatelessWidget {
     final (from, to) = filters.window();
     final grain = filters.grain;
 
-    Widget lead(List<Plot> plots, {bool isComing = false}) {
+    Widget lead(List<Plot> plots, {bool isComing = false, Widget? missed}) {
       final most = plots.isEmpty
           ? null
           : plots.reduce((most, one) => (one.at ?? 0) > (most.at ?? 0) ? one : most);
@@ -692,22 +1060,24 @@ class _OrdersLead extends StatelessWidget {
         kind: MetricKind.count,
         matter: (hues) => hues.violet,
         grip: grip,
-        high: MediaQuery.sizeOf(context).width >= Sides.window ? 300 : 108,
+        high: MediaQuery.sizeOf(context).width >= Sides.window ? 220 : 108,
         runsUpToNow: true,
         isComing: isComing,
         plots: plots.length > 1 ? plots : const [],
         says: strings('kpi.order_count'),
-        foot: most?.value == null
-            ? null
-            : Builder(
-                builder: (context) => ProseText(
-                  strings('orders.most', {
-                    'n': formats.count(most!.at),
-                    'when': isolated(most.whole),
-                  }),
-                  style: context.type.bodySmall?.copyWith(color: context.shades.text2),
-                ),
-              ),
+        foot:
+            missed ??
+            (plots.length < 2 || most?.value == null || most!.value == Decimal.zero
+                ? null
+                : Builder(
+                    builder: (context) => ProseText(
+                      strings('orders.most', {
+                        'n': formats.count(most.at),
+                        'when': isolated(most.label),
+                      }),
+                      style: context.type.bodySmall?.copyWith(color: context.shades.text2),
+                    ),
+                  )),
       );
     }
 
@@ -720,6 +1090,7 @@ class _OrdersLead extends StatelessWidget {
         'limit': 60,
       }),
       refused: (context) => lead(const []),
+      failed: (context, missed) => lead(const [], missed: missed),
       builder: (context, found) =>
           lead(courseOf(strings, found, 'order_count', grain: grain), isComing: found == null),
     );
@@ -947,7 +1318,7 @@ class _OwedLead extends StatelessWidget {
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
 
-    Widget lead(Map<String, dynamic> ages, {bool isComing = false}) {
+    Widget lead(Map<String, dynamic> ages, {bool isComing = false, Widget? missed}) {
       final parts = [
         for (final MapEntry(:key, :value) in ages.entries)
           if (key != 'total') (key, Metric.from(value)),
@@ -963,6 +1334,7 @@ class _OwedLead extends StatelessWidget {
         matter: (hues) => hues.coral,
         grip: grip,
         isComing: isComing,
+        foot: missed,
         drawing: isComing
             ? const Shape(height: 190)
             : parts.isEmpty
@@ -997,6 +1369,8 @@ class _OwedLead extends StatelessWidget {
       beside: beside,
       load: () => auth.analytics.finance(filters.query),
       refused: (context) => lead(const {}),
+      missedSays: strings('state.error'),
+      failed: (context, missed) => lead(const {}, missed: missed),
       builder: (context, found) => lead(
         mapOf(mapOf(mapOf(found?['data'] ?? found)['working_capital'])['receivables_ageing']),
         isComing: found == null,
@@ -1018,6 +1392,48 @@ class ProductsScreen extends StatefulWidget {
 class _ProductsScreenState extends State<ProductsScreen> {
   final _search = TextEditingController();
   String _query = '';
+
+  /// By the price, the dearest first; by the cost, where the reader may see it; or by the name.
+  String _sort = 'price';
+
+  /// Whether the last answer let this reader see what a product costs.
+  bool _costVisible = false;
+
+  static const _sorts = {
+    'price': 'products.price',
+    'cost': 'products.cost',
+    'name': 'products.name',
+  };
+
+  void _open(ProductRow product) => openPage(
+    context,
+    RecordDetailScreen.product(
+      auth: widget.auth,
+      id: product.id,
+      title: product.name,
+      filters: widget.filters,
+    ),
+  );
+
+  void _askOrder() {
+    final strings = Strings.of(context);
+    openSheet<void>(
+      context,
+      title: strings('stock.sortBy'),
+      fits: true,
+      builder: (sheet) => Choices<String>(
+        choices: [
+          for (final MapEntry(:key, :value) in _sorts.entries)
+            if (key != 'cost' || _costVisible) (key, strings(value), null),
+        ],
+        chosen: _sort,
+        onChoose: (value) {
+          Navigator.of(sheet).pop();
+          setState(() => _sort = value);
+        },
+      ),
+    );
+  }
 
   @override
   void initState() {
@@ -1072,28 +1488,38 @@ class _ProductsScreenState extends State<ProductsScreen> {
         actions: [ScopePill(filters: widget.filters)],
       ),
       body: PagedList<ProductRow>(
-        key: ValueKey('$_query|${(widget.filters.companyIds.toList()..sort()).join(',')}'),
+        key: ValueKey('$_query|$_sort|${(widget.filters.companyIds.toList()..sort()).join(',')}'),
         emptyText: strings('products.empty'),
         counts: (context, total) => strings.plural('products.counted', total),
-        // The search was a field standing on the page for every reader, typing or not. It is a pick on the
-        // register's own line now, with the keyboard coming up in a sheet, and the term stays in sight with the
-        // press that takes it back.
         picks: [
           FindPick(
             term: _query,
             says: strings('app.search'),
             onFind: (written) => setState(() => _query = written),
           ),
+          ScopePick(
+            label: strings('stock.sortBy'),
+            value: strings(_sorts[_sort]!),
+            sign: Signs.swapDown,
+            onTap: _askOrder,
+          ),
         ],
-        fetch: (page) => widget.auth.records.products({
-          'page': page,
-          'per_page': 25,
-          if (_query.isNotEmpty) 'search': _query,
-          ..._companyQuery,
-        }),
+        lead: (context, rows, total, grip) =>
+            _PriceAndCost(rows, isCostVisible: _costVisible, grip: grip, onOpen: _open),
+        fetch: (page) async {
+          final answer = await widget.auth.records.products({
+            'page': page,
+            'per_page': 25,
+            'sort': _sort,
+            'direction': _sort == 'name' ? 'asc' : 'desc',
+            if (_query.isNotEmpty) 'search': _query,
+            ..._companyQuery,
+          });
+          _costVisible = answer.meta['cost_visible'] == true;
+          return answer;
+        },
         // What a product is called leads; its code and its brand are the quiet line, and its price is the
-        // figure at the end, where the prices of the rows stand under one another instead of wandering along a
-        // wrapped line.
+        // figure at the end with what it costs under it.
         //
         // Odoo keeps a product once per database and shares it between the companies of that database, so
         // `company_id` is null for most of them and the company is named only on those that really are pinned
@@ -1112,18 +1538,252 @@ class _ProductsScreenState extends State<ProductsScreen> {
             style: EntryRow.figureStyle(context),
             mayFold: true,
           ),
+          under: _costVisible ? _costOf(strings, product) : null,
           goesOn: true,
-          onTap: () => openPage(
-            context,
-            RecordDetailScreen.product(
-              auth: widget.auth,
-              id: product.id,
-              title: product.name,
-              filters: widget.filters,
-            ),
-          ),
+          onTap: () => _open(product),
         ),
       ),
     );
   }
+}
+
+/// Whether what a product costs is known. Nought is how the source says that nobody has entered a cost, and not that the
+/// goods were free.
+bool _hasCost(ProductRow product) => switch (Decimal.tryParse(product.cost)) {
+  null => false,
+  final cost => !cost.isZero && !cost.negative,
+};
+
+String _costOf(Strings strings, ProductRow product) {
+  if (!_hasCost(product)) return strings('products.costUnknown');
+  final currency = product.costCurrency ?? product.currency;
+  final cost = Formats(strings.locale.languageCode).money(
+    Decimal.tryParse(product.cost),
+    decimals: moneyDecimals([product.costCurrencyDecimals ?? product.currencyDecimals]),
+  );
+
+  return strings('products.costIs', {
+    'cost': isolated(currency == product.currency ? cost : '$cost $currency'),
+  });
+}
+
+/// The first products of the list as columns as high as their prices, each filled from below with what it costs: which
+/// price leaves much over its cost, and which leaves nothing. The finger puts another product in the place of the first.
+class _PriceAndCost extends StatefulWidget {
+  const _PriceAndCost(this.rows, {required this.isCostVisible, required this.onOpen, this.grip});
+
+  final List<ProductRow> rows;
+  final bool isCostVisible;
+  final ValueChanged<ProductRow> onOpen;
+  final Cuts? grip;
+
+  @override
+  State<_PriceAndCost> createState() => _PriceAndCostState();
+}
+
+class _PriceAndCostState extends State<_PriceAndCost> {
+  static const _most = 25;
+
+  int? _chosen;
+
+  @override
+  void didUpdateWidget(_PriceAndCost old) {
+    super.didUpdateWidget(old);
+    if (old.rows.firstOrNull?.id != widget.rows.firstOrNull?.id) _chosen = null;
+  }
+
+  static double _length(String? amount) =>
+      (double.tryParse(amount ?? '') ?? 0).clamp(0, double.infinity).toDouble();
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+    // On one scale stands only what is in one currency.
+    final currency = widget.rows.first.currency;
+    final drawn = widget.rows.take(_most).where((row) => row.currency == currency).toList();
+    final at = (_chosen ?? 0).clamp(0, drawn.length - 1);
+    final named = drawn[at];
+    final isTurned = Directionality.of(context) == TextDirection.rtl;
+    int turned(int place) => isTurned ? drawn.length - 1 - place : place;
+
+    return Tile(
+      rank: Rank.lead,
+      grip: widget.grip,
+      title: strings(widget.isCostVisible ? 'products.priceAndCost' : 'products.price'),
+      child: Builder(
+        builder: (context) {
+          final violet = context.hues.violet;
+          final amber = context.hues.amber;
+
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Semantics(
+                liveRegion: _chosen != null,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: Digits(
+                        Decimal.tryParse(named.listPrice),
+                        currency: named.currency,
+                        decimals: moneyDecimals([named.currencyDecimals]),
+                        style: FigureSize.lead.style(context),
+                        mayFold: true,
+                      ),
+                    ),
+                    const SizedBox(height: Space.one),
+                    NameText(
+                      named.name,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: context.type.titleSmall,
+                    ),
+                    if (widget.isCostVisible)
+                      Padding(
+                        padding: const EdgeInsets.only(top: Space.one),
+                        child: Row(
+                          spacing: Space.two,
+                          children: [
+                            HueMark((hues) => _hasCost(named) ? hues.amber : hues.mute),
+                            Flexible(
+                              child: Text(
+                                _costOf(strings, named),
+                                style: context.type.bodySmall?.copyWith(
+                                  color: context.shades.text2,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+              if (drawn.length > 1) ...[
+                const SizedBox(height: Space.four),
+                Finger(
+                  count: drawn.length,
+                  chosen: turned(at),
+                  onChoose: (place) => setState(() => _chosen = turned(place)),
+                  child: SizedBox(
+                    height: 116,
+                    child: Once(
+                      builder: (context, far) => CustomPaint(
+                        painter: _Prices(
+                          [
+                            for (var place = 0; place < drawn.length; place++)
+                              if (drawn[turned(place)] case final row)
+                                (
+                                  price: _length(row.listPrice),
+                                  cost:
+                                      widget.isCostVisible &&
+                                          _hasCost(row) &&
+                                          (row.costCurrency ?? row.currency) == row.currency
+                                      ? _length(row.cost)
+                                      : null,
+                                ),
+                          ],
+                          far: far,
+                          chosen: _chosen == null ? null : turned(at),
+                          whole: widget.isCostVisible ? violet : amber,
+                          part: amber,
+                          over: context.hues.coral,
+                          isCostVisible: widget.isCostVisible,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+              const SizedBox(height: Space.two),
+              AboveGrip(
+                widget.grip,
+                child: Align(
+                  alignment: AlignmentDirectional.topStart,
+                  child: WordLink.on(
+                    strings('products.open'),
+                    onPressed: () => widget.onOpen(named),
+                  ),
+                ),
+              ),
+            ],
+          );
+        },
+      ),
+    );
+  }
+}
+
+class _Prices extends CustomPainter {
+  const _Prices(
+    this.each, {
+    required this.far,
+    required this.chosen,
+    required this.whole,
+    required this.part,
+    required this.over,
+    required this.isCostVisible,
+  });
+
+  /// From left to right. A cost of null is one that is not known, or not in the currency of the price.
+  final List<({double price, double? cost})> each;
+  final double far;
+  final int? chosen;
+  final HueStep whole;
+  final HueStep part;
+  final HueStep over;
+  final bool isCostVisible;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final most = each.fold(
+      0.0,
+      (most, one) => [most, one.price, one.cost ?? 0].reduce((a, b) => a > b ? a : b),
+    );
+    if (most <= 0) return;
+    final step = size.width / each.length;
+    final wide = (step - 3).clamp(2.0, 26.0);
+
+    for (final (at, one) in each.indexed) {
+      final left = step * at + (step - wide) / 2;
+      final fade = chosen == null || chosen == at ? 1.0 : 0.38;
+      double high(double value) => (value / most * size.height * far).clamp(2, size.height);
+      final column = RRect.fromLTRBR(
+        left,
+        size.height - high(one.price),
+        left + wide,
+        size.height,
+        const Radius.circular(3),
+      );
+      // A price nobody knows the cost of is open.
+      if (one.cost == null && isCostVisible) {
+        hatch(canvas, column, color: whole.hue.withValues(alpha: fade), step: 5);
+        continue;
+      }
+      final paint = Paint()..color = whole.hue.withValues(alpha: fade);
+      final cost = one.cost;
+      if (cost == null) {
+        canvas.drawRRect(column, paint);
+        continue;
+      }
+      // Where the cost takes all of the price, the column is of what is lost.
+      final isOver = cost >= one.price;
+      final top = size.height - high(cost);
+      if (!isOver && top - 1.5 > column.top) {
+        canvas.drawRRect(
+          RRect.fromLTRBR(left, column.top, left + wide, top - 1.5, const Radius.circular(3)),
+          paint,
+        );
+      }
+      canvas.drawRRect(
+        RRect.fromLTRBR(left, top, left + wide, size.height, const Radius.circular(3)),
+        Paint()..color = (isOver ? over : part).hue.withValues(alpha: fade),
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(_Prices old) => true;
 }

@@ -24,6 +24,9 @@ const from = (path) => import(pathToFileURL(join(BACKEND, 'resources/js', path))
 
 /** How many of the addresses that differ only in the words behind the `?` are opened of one page. */
 const WORDED = 6;
+
+/** How many views are opened that only put several choices of one view together: a page whose choices are links has more of these than a day has hours. */
+const TOGETHER = 3;
 /** What is said behind the `?` about whose figures and which days, and never about which page. */
 const NOT_THE_PAGE = new Set(['office', 'entity', 'entities', 'companies', 'range', 'from', 'to', 'page', 'per_page', 'sort', 'direction', 'next']);
 
@@ -186,6 +189,16 @@ export function itinerary(router, records, offices = []) {
     const taken = new Map(); // address → { address, name, page, found }
     const counts = new Map();
     const views = new Map();
+    const depth = new Map(); // address → how many choices lie between it and the view of the page as it opens
+    const put = new Map();
+    const query = (address) => [...new URL(address, 'http://here').searchParams].filter(([key]) => key !== 'next');
+    const viewOf = (address) => `${new URL(address, 'http://here').pathname} ? ${new URL(address, 'http://here').searchParams.get('view') ?? ''}`;
+    /** What was found on a view with a choice made, and only makes another: it shows what each of them shows, narrowed. */
+    function deepIn(address, found) {
+        if (!String(found).startsWith('/') || viewOf(found) !== viewOf(address)) return query(address).length > 0 ? 1 : 0;
+
+        return (depth.get(found) ?? (query(found).some(([key]) => key !== 'view' && !NOT_THE_PAGE.has(key)) ? 1 : 0)) + 1;
+    }
 
     return {
         all: () => [...taken.values()],
@@ -195,8 +208,8 @@ export function itinerary(router, records, offices = []) {
             const place = router.placeOf(address);
             if (place === null || (place.office !== null && offices.length > 0 && !offices.includes(place.office))) return null;
 
-            const query = [...new URL(address, 'http://here').searchParams].filter(([key]) => key !== 'next');
-            const clean = new URL(address, 'http://here').pathname + (query.length > 0 ? `?${new URLSearchParams(query)}` : '');
+            const asked = query(address);
+            const clean = new URL(address, 'http://here').pathname + (asked.length > 0 ? `?${new URLSearchParams(asked)}` : '');
             if (taken.has(clean)) return null;
 
             // One record is opened once as it is, and once in each view that a link asks for.
@@ -204,6 +217,11 @@ export function itinerary(router, records, offices = []) {
             const ofView = `${place.page} ? ${place.view} @ ${place.office ?? ''}`;
             if ((counts.get(key) ?? 0) >= (/\d/.test(new URL(clean, 'http://here').pathname) || place.exact.length > 0 ? (place.exact.length > 0 ? 1 : records) : 1)) return null;
             if (place.view !== '' && (views.get(ofView) ?? 0) >= WORDED) return null;
+            const deep = deepIn(clean, found);
+            const both = `${viewOf(clean)} @ ${place.office ?? ''}`;
+            if (deep > 1 && (put.get(both) ?? 0) >= TOGETHER) return null;
+            if (deep > 1) put.set(both, (put.get(both) ?? 0) + 1);
+            depth.set(clean, deep);
 
             counts.set(key, (counts.get(key) ?? 0) + 1);
             views.set(ofView, (views.get(ofView) ?? 0) + 1);

@@ -52,6 +52,7 @@ class StrategyPage extends StatefulWidget {
     this.actions = const [],
     this.floatingAction,
     this.foot,
+    this.hasSides = false,
   });
 
   /// Its id. Whom it is about and what it takes stand in its row (`pages/<piece>.dart`).
@@ -68,6 +69,9 @@ class StrategyPage extends StatefulWidget {
   final List<Widget> actions;
   final Widget? floatingAction;
   final Widget? foot;
+
+  /// Its pieces stand in [Sides], so a window that is wide enough gives it the room of two columns.
+  final bool hasSides;
 
   @override
   State<StrategyPage> createState() => _StrategyPageState();
@@ -188,6 +192,7 @@ class _StrategyPageState extends State<StrategyPage> {
     actions: widget.actions,
     floatingAction: widget.floatingAction,
     foot: widget.foot,
+    hasSides: widget.hasSides,
     body: (context) => _module.about == About.center
         ? _parts(
             context,
@@ -202,6 +207,7 @@ class _StrategyPageState extends State<StrategyPage> {
             load: _companies,
             rows: 4,
             panel: true,
+            isFrame: true,
             builder: _within,
           ),
   );

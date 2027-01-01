@@ -9,10 +9,12 @@ import 'package:premier_dashboard/models/json.dart';
 import 'package:premier_dashboard/models/papers.dart';
 import 'package:premier_dashboard/ui/screens/legal/act_sheet.dart';
 import 'package:premier_dashboard/ui/screens/legal/compliance_pieces.dart';
+import 'package:premier_dashboard/ui/screens/legal/searched_list.dart' show HiddenByOpening;
 import 'package:premier_dashboard/ui/screens/strategy/board/board_words.dart';
 import 'package:premier_dashboard/ui/screens/strategy/board/decision_content.dart';
 import 'package:premier_dashboard/ui/screens/strategy/board/session_parts.dart';
 import 'package:premier_dashboard/ui/screens/strategy/parts/listing.dart';
+import 'package:premier_dashboard/ui/screens/strategy/parts/nothing_yet.dart';
 import 'package:premier_dashboard/ui/screens/strategy/parts/said.dart';
 import 'package:premier_dashboard/ui/screens/strategy/strategy_modules.dart';
 import 'package:premier_dashboard/ui/screens/strategy/strategy_page.dart';
@@ -556,6 +558,125 @@ void main() {
         'language': 'en',
       });
       expect(screen.timesRead('$_at/decisions/2'), 1);
+    });
+  });
+
+  group('before the first question', () {
+    const nothing = {
+      'data': <Object>[],
+      'meta': {'total': 0, 'current_page': 1, 'last_page': 1},
+    };
+    final bare = {'$_at/inbox': nothing, '$_at/decisions': nothing, '$_at/requests': nothing};
+
+    testWidgets('one piece says so and begins it, whichever list the address names', (
+      tester,
+    ) async {
+      for (final view in const ['waits', 'decisions', 'requests']) {
+        final screen = await _open(tester, 'decisions', at: {'view': view}, answers: bare);
+
+        expect(find.byType(NothingYet), findsOneWidget, reason: view);
+        expect(find.byType(CenterList), findsNothing, reason: view);
+        expect(find.byType(CenterTabs), findsNothing, reason: view);
+        expect(screen.says('No question has been asked yet.'), isTrue, reason: view);
+        expect(screen.times('Ask a question'), 1, reason: view);
+        expect(screen.says('War room'), isTrue, reason: view);
+        expect(screen.says('What waits for an answer or a yes'), isTrue, reason: view);
+      }
+      final screen = await _open(tester, 'decisions', answers: bare, permissions: const [_view]);
+      expect(screen.says('No question has been asked yet.'), isTrue);
+      expect(screen.offers('Ask a question'), isFalse);
+      expect(screen.says('Write down what has to be decided'), isFalse);
+    });
+
+    testWidgets('the lists come as soon as one of them holds something', (tester) async {
+      var isAsked = false;
+      final screen = await _open(
+        tester,
+        'decisions',
+        at: const {'view': 'decisions'},
+        answers: {
+          ...bare,
+          '$_at/decisions': (Asked _) async => isAsked ? centerAnswer('decisions') : nothing,
+        },
+      );
+      expect(find.byType(NothingYet), findsOneWidget);
+
+      isAsked = true;
+      await screen.readAgain();
+      expect(find.byType(NothingYet), findsNothing);
+      expect(find.byType(CenterTabs), findsOneWidget);
+      expect(screen.says('Do we open a shop in the north?'), isTrue);
+    });
+
+    testWidgets('a list that is only empty now keeps its line', (tester) async {
+      // Every question is over: none is open, and all of them can be looked for.
+      await _open(
+        tester,
+        'decisions',
+        at: const {'view': 'decisions'},
+        answers: {
+          ...bare,
+          '$_at/decisions': (Asked one) async =>
+              one.query['state'] == 'all' ? centerAnswer('decisions') : nothing,
+        },
+      );
+      expect(find.byType(NothingYet), findsNothing);
+      expect(find.byType(CenterList), findsOneWidget);
+      expect(find.byType(HiddenByOpening), findsOneWidget);
+
+      // Something was put off, is closed to this reader, or could not be asked.
+      for (final (what, answers) in [
+        (
+          'put off',
+          {
+            '$_at/inbox': {
+              ...nothing,
+              'meta': const {
+                'counts': {'put_off': 1},
+              },
+            },
+          },
+        ),
+        (
+          'closed',
+          {
+            '$_at/decisions': {
+              ...nothing,
+              'meta': const {'some_are_withheld': true},
+            },
+          },
+        ),
+        ('not asked', <String, Object>{'$_at/decisions': 500}),
+      ]) {
+        final screen = await _open(tester, 'decisions', answers: {...bare, ...answers});
+        expect(find.byType(NothingYet), findsNothing, reason: what);
+        expect(find.byType(CenterList), findsOneWidget, reason: what);
+        expect(screen.says('Nothing waits now.'), isTrue, reason: what);
+      }
+
+      // A link that narrows a list says so itself.
+      await _open(tester, 'decisions', at: const {'severity': 'high'}, answers: bare);
+      expect(find.byType(NothingYet), findsNothing);
+      expect(find.byType(CenterList), findsOneWidget);
+    });
+
+    testWidgets('what waits elsewhere leads, and the list of questions says that none was asked', (
+      tester,
+    ) async {
+      final screen = await _open(
+        tester,
+        'decisions',
+        answers: {...bare, '$_at/inbox': centerAnswer('inbox')},
+      );
+      expect(find.byType(CenterList), findsOneWidget);
+      expect(screen.timesRead('$_at/decisions'), 0, reason: 'nothing more is asked than before');
+
+      await screen.tap('Questions');
+      expect(find.byType(CenterTabs), findsOneWidget);
+      expect(screen.says('No question has been asked yet.'), isTrue);
+      await screen.tap('Requests for approval');
+      expect(find.byType(NothingYet), findsOneWidget);
+      expect(screen.says('No request is on record.'), isTrue);
     });
   });
 
@@ -1172,6 +1293,31 @@ void main() {
       expect(screen.sent.last, 'PUT $_at/lessons/1');
       expect(screen.lastBody, containsPair('state', 'approved'));
       expect(screen.sent, hasLength(2));
+    });
+
+    testWidgets('a lesson that is told is taken out of use with a word about it', (tester) async {
+      final told = centerAnswer('accountability');
+      final data = (told['data'] as Map).cast<String, dynamic>();
+      final lessons = (data['lessons'] as List).cast<Map<String, dynamic>>();
+      final screen = await _open(
+        tester,
+        'accountability',
+        answers: {
+          '$_at/accountability': _but('accountability', {
+            'lessons': [
+              {...lessons.first, 'state': 'approved', 'text': 'Ask for the numbers first'},
+            ],
+          }),
+          'PUT $_at/lessons/${lessons.first['id']}': const {'data': <String, Object>{}},
+        },
+      );
+      if (!screen.offers('Retire')) await screen.tap('Ask for the numbers first');
+      await screen.tap('Retire');
+      expect(screen.sent, isEmpty);
+      await screen.enter('Note', 'It held for one season');
+      await screen.tap('Retire');
+      expect(screen.sent, ['PUT $_at/lessons/${lessons.first['id']}']);
+      expect(screen.lastBody, {'state': 'retired', 'note': 'It held for one season'});
     });
   });
 

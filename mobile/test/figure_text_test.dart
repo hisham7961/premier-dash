@@ -57,6 +57,19 @@ void main() {
     });
   });
 
+  group('proseFromTheRight', () {
+    test(
+      'a line in Latin letters alone keeps its full stop, and the lines beside it stay as they are',
+      () {
+        expect(
+          proseFromTheRight('The year as it was agreed.\nالنسخة السارية'),
+          '\u2068The year as it was agreed.\u2069\nالنسخة السارية',
+        );
+        expect(proseFromTheRight('Rimal Bank'), isolateFiguresInProse('Rimal Bank'));
+      },
+    );
+  });
+
   group('isolateFiguresInProse', () {
     test('isolates a bare percentage inside Arabic prose', () {
       expect(
@@ -125,6 +138,19 @@ void main() {
       );
       expect(isolateFiguresInProse('زار Cedarline ثم مضى'), 'زار Cedarline ثم مضى');
       expect(isolateFiguresInProse('Cedarline Medical is late'), 'Cedarline Medical is late');
+    });
+
+    test('a question in Latin letters keeps its mark, and what is said after its colon', () {
+      expect(
+        isolateFiguresInProse(
+          'ينتظر جوابك: Do we begin in Oman, and with whom?: With one distributor',
+        ),
+        'ينتظر جوابك: ${lri}Do we begin in Oman, and with whom?: With one distributor$pdi',
+      );
+      expect(
+        isolateFiguresInProse('سؤال: Who answers on Fridays?'),
+        'سؤال: ${lri}Who answers on Fridays?$pdi',
+      );
     });
 
     test('the size of a thing stays in its Latin name, and an amount after a name does not', () {

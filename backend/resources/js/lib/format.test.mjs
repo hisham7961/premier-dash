@@ -5,12 +5,13 @@
  * with the runtime CI already installs. The module reads `window` when it loads, for the
  * timezone, so the stub below stands in for the browser.
  */
-import test from 'node:test';
+import test, { mock } from 'node:test';
 import assert from 'node:assert/strict';
+import { readdirSync, readFileSync } from 'node:fs';
 
 globalThis.window = {};
 
-const { sumDecimalStrings, formatNumber, quantityDecimals, progressWidth, formatChoice, formatDateRange, formatList, formatBucket } = await import('./format.js');
+const { sumDecimalStrings, formatNumber, quantityDecimals, progressWidth, formatChoice, formatDateRange, formatList, formatBucket, formatDay, dayOn } = await import('./format.js');
 
 test('money is added in minor units, not in binary floats', () => {
     assert.equal(sumDecimalStrings(['0.1', '0.2'], 3), '0.300');
@@ -173,6 +174,23 @@ test('a date-only value keeps its calendar day whatever zone the reader is in', 
     assert.equal(westward.formatDate('2026-06-12', 'en'), 'Jun 12, 2026');
 });
 
+test('a day beside others leaves its year out where nobody misses it, on both sides of the turn of the year', () => {
+    const on = (now, day, locale = 'en') => {
+        mock.timers.enable({ apis: ['Date'], now: new Date(now) });
+        try { return formatDay(day, locale); } finally { mock.timers.reset(); }
+    };
+    // Kuwait is in the new year three hours before Greenwich is.
+    assert.equal(on('2026-12-31T21:30:00Z', '2026-12-13'), 'Dec 13');
+    assert.equal(on('2026-12-31T21:30:00Z', '2026-12-13', 'ar'), '13 ديسمبر');
+    assert.equal(on('2026-12-31T21:30:00Z', '2027-02-14'), 'Feb 14');
+    assert.equal(on('2026-12-20T09:00:00Z', '2027-01-08'), 'Jan 8');
+    assert.equal(on('2027-03-15T09:00:00Z', '2026-12-13'), 'Dec 13, 2026');
+    assert.equal(on('2026-12-20T09:00:00Z', '2026-01-08'), 'Jan 8, 2026');
+    assert.equal(on('2026-12-20T09:00:00Z', '2026-03-08'), 'Mar 8');
+    assert.equal(on('2026-12-20T09:00:00Z', '2026-12-13T22:30:00+03:00'), 'Dec 13');
+    assert.equal(formatDay(null), '—');
+});
+
 test('and an instant is still shown in the business zone', () => {
     // 02:00 UTC is the previous evening in New York, which is what naming the zone is for.
     assert.equal(westward.formatDate('2026-06-12T02:00:00Z', 'en'), 'Jun 11, 2026');
@@ -201,4 +219,23 @@ test('a day, a moment and a list are given the word of the language and no bag o
     assert.deepEqual(wrong('formatDate(one.day, { locale: locale.value }) formatDate(one.day, locale.value) formatList([{ a: 1 }], locale)'), [['one.day', '{ locale: locale.value }']]);
     assert.deepEqual(readdirSync(root, { recursive: true }).filter((file) => /\.(vue|js)$/.test(file))
         .flatMap((file) => wrong(readFileSync(new URL(file, root), 'utf8')).map((all) => `${file}: ${all.join(', ')}`)), []);
+});
+
+test('what happened after midnight here lies on that day, and not on the one that still is in London', () => {
+    assert.equal(dayOn('2026-12-30T22:30:00+00:00'), '2026-12-31');
+    assert.equal(dayOn('2026-12-30T22:30:00.000000Z'), '2026-12-31');
+    assert.equal(dayOn('2026-12-30T20:59:00Z'), '2026-12-30');
+    // A day is no moment: it stays as it is, and so does one that the server writes with a clock of noughts.
+    assert.equal(dayOn('2026-12-31'), '2026-12-31');
+    assert.equal(dayOn('2026-12-31T00:00:00.000000Z'), '2026-12-31');
+    assert.equal(dayOn(''), '');
+});
+
+test('no page cuts the day out of a moment by its letters', () => {
+    const cut = /(?:_at|\bat)\??\.(?:slice|substring)\(0, ?10\)/;
+    const root = new URL('../', import.meta.url);
+    const named = readdirSync(root, { recursive: true }).filter((file) => /\.(?:vue|js)$/.test(file))
+        .filter((file) => cut.test(readFileSync(new URL(file.replaceAll('\\', '/'), root), 'utf8')));
+
+    assert.deepEqual(named, []);
 });

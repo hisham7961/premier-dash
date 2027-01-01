@@ -1,0 +1,235 @@
+{
+  "reasons": [
+    {
+      "page": "^(OutlookScreen|WhatIfScreen|ReorderScreen|screens/BudgetsScreen)$",
+      "what": "POST /analytics/query$|GET /customers/payment-behaviour\\?|GET /analytics/(metrics|dimensions)\\?",
+      "why": "Not of this page: the places of the bar lie behind it, and the walk counted what sales and finance asked while they were built under it. The slow payers stand on the finance page and their question is asked when that part is come to."
+    },
+    {
+      "page": "^screens/BudgetsScreen$",
+      "what": "^شهرية$|2026-(11-30|12-01|12-31) \"تجاوزت الموازنة\"",
+      "why": "A plan of a whole month is said by the name of the month, December 2026 or November 2026, where it stood as monthly with its first and its last day; a stretch that is no whole month keeps both days."
+    },
+    {
+      "page": "^screens/BudgetsScreen$",
+      "what": "\"النسخة اعتُمدت في\" is \\*-",
+      "why": "The day a version was approved is of this year and says no year beside its version."
+    },
+    {
+      "page": "^screens/BudgetsScreen$",
+      "what": "\"(ذكر Majlis Social example|وتيرة خطية ما تحقق من العام)",
+      "why": "What the estimate rests on was repeated under each figure it holds for; it stands once now, with the names of those figures, in the fold marked as an estimate."
+    },
+    {
+      "page": "^screens/BudgetsScreen$",
+      "what": "الشركات المعروضة",
+      "why": "On a tablet the company whose budgets these are is named and changed at the foot of the rail; the head keeps the days."
+    },
+    {
+      "page": "^screens/BudgetsScreen$",
+      "what": "^2026-1[12]-\\d\\d \"(على المسار|تحقَّقت|تجاوزت الموازنة)\"",
+      "why": "Beside on track and met as well the month is written by its name, where its first and last day stood."
+    },
+    {
+      "page": "^screens/BudgetsScreen$",
+      "what": "لا يُعرف ما نوع المصروف في من قيود هذه الفترة",
+      "why": "How many entries of the period have an unknown kind, and their sum, stood under each figure they touch; said once with the names of those figures where the estimate is opened."
+    },
+    {
+      "page": "^screens/BudgetsScreen$",
+      "what": "\"(المخطَّط|المتوقَّع حتى اليوم)\"$",
+      "why": "The plan and what was to be there by today are said once for each period, in the row that opens; the summary over the rows no longer says them a second time."
+    },
+    {
+      "page": "^screens/BudgetsScreen$",
+      "what": "^1 \"النسخة اعتُمدت في\"$|\"(خطّي )?مضى من يوماً( من هذه الفترة)?\"$",
+      "why": "Which version holds and how many days are over is said once for a period, and not again under each of its figures."
+    },
+    {
+      "page": "^screens/BudgetsScreen$",
+      "what": "^30 \"آخر يوماً\"$",
+      "why": "With large letters the days on show are a sign of a calendar in the head that is heard with its words, for the name of the page needs the room; pressed it opens the same choice."
+    },
+    {
+      "page": "^ReorderScreen$",
+      "what": "^\"(الكل|نفد 0|حرج 0|معرّض للنفاد 0|كافٍ 0)\" \\(button\\)$|^GET /analytics/reorder\\?companies\\[\\]=1&range=last_30_days&risk=out_of_stock&tax=excluding, by a press$|^تعذّر تقييمه #$",
+      "why": "Where no product at all is suggested every band would be nought and narrow nothing: the page says so in one sentence and offers no band. As soon as one product is counted all six stand on the black piece, worst first, each with its count and the same question behind it."
+    },
+    {
+      "page": "^ReorderScreen$",
+      "what": "^0 \"(نفد|حرج|معرّض للنفاد|كافٍ|تعذّر تقييمه|القابل للتنفيذ)\" stands under another name: \"(تستحق الطلب الآن|المنتجات المفحوصة)\"$|^القابل للتنفيذ: #$",
+      "why": "How many are worth ordering is the figure that leads, named worth ordering now; the noughts of the bands are not repeated over an empty list, where the sentence says that nothing has to be ordered."
+    },
+    {
+      "page": "^ReorderScreen$",
+      "what": "^\"ما لا تفعله هذه القائمة كيف تُحتسب هذه الأرقام؟ .*\" is \"كيف تُحتسب هذه الأرقام؟\" now$",
+      "why": "The line that opens is named by its question; that nothing is written to Odoo and no order is made is the first thing read in it."
+    },
+    {
+      "page": "^WhatIfScreen$",
+      "what": "^-?(0|2|5|10|20)% \"(نسبة التغيير|أُضيف تلقائياً)\"$|^\"-?(0|2|5|10|20)%\" \\(button\\)$|^نسبة التغيير$",
+      "after": "سعر البيع",
+      "why": "The nine steps of a lever were nine chips. They are nine places on one line that the finger moves along, with less and more at its ends, and the percentage chosen stands beside the name of the lever."
+    },
+    {
+      "page": "^WhatIfScreen$",
+      "what": "^405 \"HTTP\"$|^HTTP #$",
+      "why": "The number of the protocol under a refused run is not for the reader; the page says in words that the scenario could not be run."
+    },
+    {
+      "page": "^WhatIfScreen$",
+      "what": "^\"الشركة شركة .* الربح والهوامش من الدفاتر\" is \"الشركة: .*\" now, without \"الربح والهوامش من الدفاتر\"$",
+      "why": "It was the heading over the levers. They have a piece of their own now, named Levers, under the black one that says the effect is on the last closed period."
+    },
+    {
+      "page": "^WhatIfScreen$",
+      "what": "^the link to /QuestionScreen was called \"ماذا تجلب ميزانية إعلان أخرى؟ .*|^\"(ماذا تجلب ميزانية إعلان أخرى|ماذا يبقى مع سعر أو تكلفة أو تخفيض آخر|هل يكفي النقد إن تأخر التحصيل أو تقدّم الدفع|أي مورد وكمية وطريقة شحن تُبقي أكثر)؟ .*\" is \".*؟\" now$",
+      "why": "Each question is a row by its own words; what it works with is read at the head of the page it opens, and no longer under all of them at once."
+    },
+    {
+      "page": "^WhatIfScreen$",
+      "what": "^\"(ماذا يبقى من الاشتراكات مع سعر|كم شخصاً يحتاج العمل|ما أثر ذلك على المجموعة كلها)[^\"]*؟ [^\"]*\" is \"[^\"]*؟\" now$|^GET /enterprise/views/what-if/models/supply\\?companies=1&range=last_30_days, by a press$",
+      "why": "Each question is a row by its own words, and what it works with is read at the head of the page it opens; the row about supply opens its page with the same address as the others."
+    },
+    {
+      "page": "^WhatIfScreen$",
+      "what": "^\"المحاكاة\" is \"المحاكاة لمعرفة ما تطلبه قواعد الضرائب والشركات من القرار أيضاً:\" now$",
+      "why": "The way to the simulations of the law is heard with what they are for, the sentence that stands on the row."
+    },
+    {
+      "page": "^WhatIfScreen$",
+      "what": "^POST /analytics/what-if sends \\{\"assumptions\":\\[\\{\"change_percent\":\"0\",\"lever\":\"selling_price\"\\},\\{\"change_percent\":\"0\",\"lever\":\"sales_volume\"\\}\\]",
+      "why": "The same request with another step of the lever: the first of the nine chips was minus twenty, the lever on its line begins at nought and goes a step with each press of less or more."
+    },
+    {
+      "page": "^OutlookScreen$",
+      "what": "تحتاج .*(فترات|فترة) مقيس",
+      "why": "How many measured periods a way needs stands under its name in the sheet of the ways, for every length of a period. The walk opened that sheet once, by the day; by the week, month and quarter the same sheet says the number of that length."
+    },
+    {
+      "page": "^OutlookScreen$",
+      "what": "^\"(الفترة نفسها من الدورة السابقة|تكرار آخر قيمة) — تحتاج (104|فترتين)",
+      "why": "The name of the way and what it needs are two lines of one choice in the sheet of the ways: the name to be picked, and needs so many measured periods beneath it."
+    },
+    {
+      "page": "^OutlookScreen$",
+      "what": "الفترة الأخيرة لم تكتمل بعد[،]? فهي خارج التاريخ|الفترة الأخيرة لم تكتمل بع…",
+      "why": "The days along the foot of the drawing are fewer, so that they can be read at 340 points; every day of the line is read under the finger and stands with its figure in the table behind As a table."
+    },
+    {
+      "page": "^OutlookScreen$",
+      "what": "^[\\d.]+(%| KWD) \"(المتوسط المتحرك|التنعيم الأسّي|الاتجاه الخطي|الاتجاه مع الموسمية المستخدمة|الطلب المتقطّع)",
+      "why": "How far each way missed stands with its bar behind Ways considered and their number, one line that opens. The walk opened it for six periods ahead; for three the same line opens on the misses of three."
+    },
+    {
+      "page": "^OutlookScreen$",
+      "what": "^الاتجاه مع الموسمية \\(المستخدمة\\)$",
+      "after": "فترات قادمة$",
+      "why": "Which way was used is said beside How this was made, by its name, and marked again among the ways considered; the walk did not open those two lines a second time for three periods."
+    },
+    {
+      "page": "^OutlookScreen$",
+      "what": "^(كل فترة قادمة تساوي آخر فترة مقاسة|يُقاس الموسم أولاً|[17] \"(كل فترة قادمة|يُقاس الموسم أولاً))",
+      "why": "How a way works, with its version, is the text behind How this was made, the line that carries the name of the way; it opens for whichever way and length is chosen."
+    },
+    {
+      "page": "^OutlookScreen$",
+      "what": "^لا يُرسم مدى: هذا التاريخ",
+      "after": "^أسبوعي",
+      "why": "That no range is drawn, for want of a measured error, stands behind How this was made in the place where the range is explained otherwise."
+    },
+    {
+      "page": "^OutlookScreen$",
+      "what": "^3 \"(كل رقم هو الخطأ في الإجمالي|لا يُرسم نطاق)|^4 \"الفترات المقيسة\"",
+      "why": "What the error is an error in, why no band is drawn and how many periods were measured are three lines behind How this was made; opened, they say the number for the length that is chosen."
+    },
+    {
+      "page": "^OutlookScreen$",
+      "what": "^المسجَّل # KWD$|^\\d+(\\.\\d+)? KWD \"المسجَّل KWD\"",
+      "why": "What was recorded on a day is read under the finger on the drawing and in its table; at rest the drawing repeats no single day, and the days out of the usual have rows of their own with what was recorded."
+    },
+    {
+      "page": "^OutlookScreen$",
+      "what": "^\"(يومي \\(تلقائي\\)|تلقائي)\"",
+      "why": "The length of a period is one pick that names what holds now, by the day; its sheet has automatic with the length it comes to beside it, by day, week, month, quarter and year."
+    },
+    {
+      "page": "^OutlookScreen$",
+      "what": "^(2|6|16|4) \"تعذّر اختبارها تاريخياً",
+      "why": "The reason why ways could not be tested is the same for all of them and is said once over their list, not under each."
+    },
+    {
+      "page": "^OutlookScreen$",
+      "what": "^48317\\.691 KWD \"الاتجاه مع الموسمية المستخدمة\"",
+      "why": "How far the way in use missed leads the piece beside the drawing and stands once more among the ways considered; it was told in a third place before."
+    },
+    {
+      "page": "^OutlookScreen$",
+      "what": "^GET /analytics/forecast\\?.*by a press$",
+      "why": "The same question is asked from the picks over the drawing: how far ahead, the length of a period and the way each open a sheet with all their choices, and the walk pressed them there one after another."
+    },
+    {
+      "page": "^screens/BudgetsScreen$",
+      "what": "^[\\d.]+ KWD \"الفعلي منذ بداية العام\" stands under another name: \"نهاية العام بهذه الوتيرة\"",
+      "why": "Of a year that is over, what was reached and where it ends at this pace are one figure and are said once, as the end of the year; where the two differ both stand with their names."
+    },
+    {
+      "page": "^screens/BudgetsScreen$",
+      "what": "^2027-01-(01|31) \"غير معروف\" is 2027-01 now",
+      "why": "A whole month is called by its name, January 2027, and no longer by its first and its last day; any other stretch still has its two days."
+    },
+    {
+      "page": "^WhatIfScreen$",
+      "what": "^the link to /SimulatorScreen was called \"المحاكاة\" and is \"المحاكاة لمعرفة",
+      "why": "The way to the simulator is a row under the scenarios with its name first and under it, in one line, what it answers that this page does not: what the rules of taxes and companies ask of the decision."
+    },
+    {
+      "page": "^OutlookScreen$",
+      "what": "^\\S+( KWD)? \"(الاتجاه مع الموسمية|متوسط الخطأ)\"( is \\S+ now)?$",
+      "after": "فترات قادمة$",
+      "why": "The errors over three periods. How far is a pick over the figure with 3, 6 and 12 in its sheet, and the walk took twelve this time. With three the mean error stands on the sky piece and the error of each way that was tried behind Methods considered."
+    },
+    {
+      "page": "^OutlookScreen$",
+      "what": "^تحتاج هذه الطريقة إلى تاريخ أطول مما لدى هذا السؤال\\.$",
+      "after": "^تكرار آخر قيمة$",
+      "why": "The sentence leads the page where the chosen way needs a longer history, seen with Repeat the last value, and the choice of another way stands right under it. The walk chose three other ways this time, which had days enough."
+    },
+    {
+      "page": "^ReorderScreen$",
+      "what": "^\"(Out of stock|Critical|At risk) 0\" \\(button\\)$|^\"All\" is \"All companies\" now$|^(Adequate|Could not be assessed|كافٍ) #$|^\"تعذّر تقييمه 0\"( \\(button\\)$| is \")",
+      "why": "A band with nought in it narrows nothing: where no product is suggested the page says so in one sentence and offers none, and where some are, only the bands that hold one stand on the black piece, worst first."
+    },
+    {
+      "page": "^ReorderScreen$",
+      "what": "^0 \"(Actionable|Out of stock|Critical|At risk|Adequate|Could not be assessed)\" stands under another name: \"(Worth ordering now|Products examined)\"$|^Actionable: #$",
+      "why": "How many can be acted on is the figure that leads, called worth ordering now. The noughts of the bands are not said again over a list that is empty."
+    },
+    {
+      "page": "^ReorderScreen$",
+      "what": "^\"What this list does not do How these figures are measured Nothing here writes to Odoo .*\" is \"How these figures are measured\" now$",
+      "why": "In English as in Arabic: the line that opens is named by its question, and that nothing is written to Odoo is the first thing read once it is open."
+    },
+    {
+      "page": "^(OutlookScreen|WhatIfScreen|ReorderScreen|screens/BudgetsScreen)$",
+      "what": "^الشركات المعروضة: Cedarline Medical Supplies$|^\"الشركات المعروضة: Cedarline Medical Supplies\" is \"الشركات المعروضة\" now$|^1 \"الشركات المعروضة Cedarline Medical Supplies\"( stands under another name: \".+\")?$",
+      "why": "On a tablet whose figures are shown stands on the rail by the name of the company under its mark. It is heard as companies shown with the whole name as its value and opens the same choice; the button in the head that counted the companies does not stand there a second time."
+    },
+    {
+      "page": "^OutlookScreen$",
+      "what": "^2026-12-\\d\\d \"أعلى من المعتاد\" stands under another name: \"مُسقَط\"$",
+      "why": "The rows of the unusual periods say the day without the year that everybody knows, so the walk finds the whole day only on the drawing. Each row stands under Unusual periods with what was recorded, what was expected and the gap."
+    },
+    {
+      "page": "^OutlookScreen$",
+      "what": "^\"كل ساعة \\(تلقائي\\)\" \\(button\\)$",
+      "after": "^الشركات المعروضة: ",
+      "why": "How long a period is stands on its pick with the length in use, and its sheet begins with automatic and the length that makes. Every hour is what today gives; the walk of the release before had chosen today in the sheet of the days before it pressed this."
+    },
+    {
+      "page": "^OutlookScreen$",
+      "what": "^4 \"لا يكفي المسجَّل حتى الآن لإعطاء توقّع",
+      "why": "The sentence of the server for a history that is too short is shown as it comes. It stood there for today alone, which the walk of the release before had chosen with one company and the walk now had not."
+    }
+  ]
+}

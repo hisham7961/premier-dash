@@ -20,6 +20,7 @@ import '../office/brief_points.dart' show PointLight;
 import '../parts/coded.dart';
 import '../parts/decide.dart';
 import '../parts/listing.dart';
+import '../parts/nothing_yet.dart';
 import '../parts/said.dart';
 import '../parts/words.dart' show beside;
 import '../strategy_page.dart';
@@ -54,6 +55,7 @@ class _PipelineScreenState extends State<PipelineScreen> {
 
   @override
   Widget build(BuildContext context) => StrategyPage(
+    hasSides: true,
     page: 'strategy.opportunities',
     auth: widget.auth,
     filters: widget.filters,
@@ -93,6 +95,11 @@ class _PipelineScreenState extends State<PipelineScreen> {
     final stages = rowsOf(board['data']);
     final first = firstOnTheWay(stages);
     final begin = _begin(desk);
+    final hasNone =
+        !desk.isNarrowed &&
+        mapOf(board['meta'])['withheld'] != true &&
+        stages.isNotEmpty &&
+        stages.every((stage) => totalAt(stage) == 0);
     Widget lead(Cuts? grip) => ChancesOnTheWay(
       stages,
       desk: desk,
@@ -102,39 +109,37 @@ class _PipelineScreenState extends State<PipelineScreen> {
     );
     Widget next(Cuts? grip) => NextOnTheWay(first!, desk: desk, grip: grip);
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: Space.two,
-      children: [
-        if (stages.any((stage) => totalAt(stage) > 0))
-          if (first == null)
-            lead(null)
-          else if (Gripping.isFor(context))
-            Gripping(above: lead, below: next, share: 0.57)
-          else ...[
-            lead(null),
-            next(null),
-          ],
-        if (desk.mayPrepare)
-          Align(
-            alignment: AlignmentDirectional.centerStart,
-            child: Act(begin.label, sign: Signs.add, onPressed: () => begin.form!(context)),
-          ),
-        _list(desk, around),
-        RowPanel(
-          title: desk.t('phone.beside'),
-          children: [
-            _look(context, desk, mapOrNull(around['look'])),
-            if (!_asksLessons)
-              FoldRow(
-                name: desk.t('pipeline.views.lessons'),
-                about: desk.t('lessons.note'),
-                within: (_) => _lessons(desk),
-              ),
-          ],
+    return Sides([
+      if (hasNone)
+        NothingYet(desk.t('pipeline.none'), begins: desk.mayPrepare ? begin : null)
+      else if (stages.any((stage) => totalAt(stage) > 0))
+        if (first == null)
+          lead(null)
+        else if (Gripping.isFor(context))
+          Gripping(above: lead, below: next, share: 0.57)
+        else ...[
+          lead(null),
+          next(null),
+        ],
+      if (desk.mayPrepare && !hasNone)
+        Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: Act(begin.label, sign: Signs.add, onPressed: () => begin.form!(context)),
         ),
-      ],
-    );
+      if (!hasNone) Aside(_list(desk, around)),
+      RowPanel(
+        title: desk.t('phone.beside'),
+        children: [
+          _look(context, desk, mapOrNull(around['look'])),
+          if (!_asksLessons)
+            FoldRow(
+              name: desk.t('pipeline.views.lessons'),
+              about: desk.t('lessons.note'),
+              within: (_) => _lessons(desk),
+            ),
+        ],
+      ),
+    ]);
   }
 
   Widget _list(ChanceDesk desk, Json around) {
@@ -147,7 +152,7 @@ class _PipelineScreenState extends State<PipelineScreen> {
       // Those that are settled are left out until somebody asks for them, and the list says so.
       start: {
         for (final MapEntry(:key, :value) in widget.start.entries)
-          if (key != 'view' && key != 'stage') key: value,
+          if (key != 'view' && key != 'stage' && (key, value) != ('sort', 'priority')) key: value,
         'stage': _stage ?? widget.start['stage'] ?? 'open',
       },
       opening: Opening('stage', value: 'open', said: t('stages.open')),
@@ -162,9 +167,10 @@ class _PipelineScreenState extends State<PipelineScreen> {
         FormAsk.choice('whose', t('owner'), [
           for (final whose in const ['mine', 'nobody']) (whose, t('whose.$whose'), null),
         ]),
+        // The highest priority first is the order it has until another is asked for.
         FormAsk.choice('sort', t('order'), [
-          for (final sort in const ['priority', 'due', 'found']) (sort, t('sorts.$sort'), null),
-        ]),
+          for (final sort in const ['due', 'found']) (sort, t('sorts.$sort'), null),
+        ], hint: t('sorts.priority')),
       ],
       none: (filters, {required isNarrowed}) {
         final others = filters.keys.where((name) => name != 'stage' && name != 'sort');

@@ -1,0 +1,189 @@
+{
+  "phone:GuardianScreen": {
+    "rethought": {
+      "by": "ml2",
+      "on": "2026-12-31",
+      "question": "What did this guardian find when it last looked, and when does it look again?",
+      "leads": "How many of its questions found something, over its looks so far as columns",
+      "why": "The next look grips in with the act that asks for one now. Its questions were joined into one group for each outcome, and in it those that share their limits stand together with the limits once under them. No drawing stands where the finds are withheld, and one that never looked names no days."
+    },
+    "seen": {
+      "by": "ml2",
+      "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-ml2",
+      "on": "2027-01-01",
+      "words": "What the last look found is the word, its looks since October are columns with the last one lit, and when it looks again grips in with Look now. Questions stand by outcome with their limits once. Without the right to the finds the word is Not open to you and no column is drawn. The form that changes how it watches says what it costs before its fields."
+    }
+  },
+  "phone:GuardiansScreen": {
+    "rethought": {
+      "by": "ml2",
+      "on": "2026-12-31",
+      "question": "What did the guardians find that is still open, and with which of it do I begin?",
+      "leads": "The open incidents of all guardians, a dot each by how grave they are",
+      "why": "Where to begin moved up onto lime and grips into the count, with what may follow from it folded or counted. When most of them look again is said once over the list, what a guardian is for moved to its own page where it has open incidents, and on the first day the lead alone says that nobody looked."
+    },
+    "seen": {
+      "by": "ml2",
+      "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-ml2",
+      "on": "2027-01-01",
+      "words": "Seventy-four open incidents lie as dots by weight and their key leads to each weight; the gravest stands whole on lime with its one button and 37 others folded under it. Reader of the strategy sees 30 and is told that 44 are withheld, no lime. Off for a company it says so with the way to the settings. Large text and tablet whole."
+    }
+  },
+  "phone:IncidentScreen": {
+    "rethought": {
+      "by": "ml2",
+      "on": "2026-12-31",
+      "question": "What was found, how grave is it, and what does it want from me now?",
+      "leads": "What was found, large, over the months of its figure or over its own days where no figure is followed",
+      "why": "The column of label and value went. What it waits for grips into the finding: take it, choose a way, the next step, or, once a remedy was measured, whether it worked and by how much, on teal, amber or coral. What moved with it stands as two sides, and everything asked for once is a line that opens."
+    },
+    "seen": {
+      "by": "ml2",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonepart:RemedyWork": "The way that is gone with its steps and what came of it; what the piece above already says of it is left out",
+      "phonepart:WaysCompared": "The ways became one list to compare: each opens on its place, with what net profit would change by at its end",
+      "phonepart:HangsOnPlans": "The plans this incident touches stand beside it, only where there are any, and lead to each"
+    },
+    "judged": {
+      "by": "judge-ml2",
+      "on": "2027-01-01",
+      "words": "Five incidents opened: cash running short over its months, a site that did not answer over its own days, a margin that is no longer found on teal, a way under way with It is done. Thirteen sentences of how each month was worked out were one wall on the black piece and are one line that says Estimate now; the risk of a way begins with a capital. A refused act is said under its button."
+    }
+  },
+  "phonepart:GuardianPast": {
+    "rethought": {
+      "by": "ml2",
+      "on": "2026-12-31",
+      "why": "Fifteen earlier looks and the versions of its settings were lists on the page. Each is a line with its count that opens; a change that still waits stands open."
+    },
+    "seen": {
+      "by": "ml2",
+      "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-ml2",
+      "on": "2027-01-01",
+      "words": "Ten and fifteen earlier looks are one line with their number at the foot of a guardian, and the earlier settings another; both open in place."
+    }
+  },
+  "phonepart:GuardianQuestions": {
+    "rethought": {
+      "by": "ml2",
+      "on": "2026-12-31",
+      "why": "One group for each outcome of the last look, open where something was found; questions with the same limits are joined into one row that says them once."
+    },
+    "seen": {
+      "by": "ml2",
+      "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-ml2",
+      "on": "2027-01-01",
+      "words": "Found something stands open with its three questions, two with one limit share a row, and what was not found is a line of names with its count."
+    }
+  },
+  "phonepart:OpenCounts": {
+    "rethought": {
+      "by": "ml2",
+      "on": "2026-12-31",
+      "why": "How many are open by weight is the key under the dots of the black piece, and each part of it leads to the incidents of that weight."
+    },
+    "seen": {
+      "by": "ml2",
+      "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-ml2",
+      "on": "2027-01-01",
+      "words": "Critical 2, High 24, Medium 44, Low 4 on one line in English and on two in Arabic and at large text, each a target of its own under the dots it explains."
+    }
+  },
+  "phonepart:SeverityCount": {
+    "rethought": {
+      "by": "ml2",
+      "on": "2026-12-31",
+      "why": "A light in the hue of the weight, its word and its count, in place of a chip for each; it is the key of the dots as well as the row of one guardian."
+    },
+    "seen": {
+      "by": "ml2",
+      "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-ml2",
+      "on": "2027-01-01",
+      "words": "A light, the word and the number; the same hue as its dot above, read on black, on white and in the rows of the single guardians."
+    }
+  },
+  "phonepart:SourcesCard": {
+    "rethought": {
+      "by": "ml2",
+      "on": "2026-12-31",
+      "why": "Eight sources each said up to date, the same minute and not known since when. What all of them share is said once over their names now, and a row says only what differs."
+    },
+    "seen": {
+      "by": "ml2",
+      "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-ml2",
+      "on": "2027-01-01",
+      "words": "Opened it says once that all eight are up to date and when they were read, then eight names and nothing beside them."
+    }
+  },
+  "phonepart:SourcesFold": {
+    "rethought": {
+      "by": "ml2",
+      "on": "2026-12-31",
+      "why": "The data that were looked at are needed when somebody doubts a finding, so they lie behind one line that says how many sources there are."
+    },
+    "seen": {
+      "by": "ml2",
+      "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-ml2",
+      "on": "2027-01-01",
+      "words": "Eight sources lie behind one line that carries their number, closed on the guardian and on the page of all guardians, where it also says why old data hold a finding back."
+    }
+  },
+  "phonepart:strategy/guard/PartTile": {
+    "rethought": {
+      "by": "ml2",
+      "on": "2026-12-31",
+      "why": "A matter as another guardian sees it became a row: a light for how grave it is, then the guardian, then its own words, and it opens that guardian."
+    },
+    "seen": {
+      "by": "ml2",
+      "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-ml2",
+      "on": "2027-01-01",
+      "words": "Drawn with an answer of two other guardians: what each sees is the name, its weight and guardian under it, a light at the start; a third on withheld figures is said in a sentence below, in both languages."
+    }
+  },
+  "phonepart:strategy/look/ChangeRow": {
+    "rethought": {
+      "by": "ml2",
+      "on": "2026-12-31",
+      "why": "What moved at a followed thing is a sentence with the old and the new amount in it; how grave and when it was seen stand under it, and what it rests on and the look before open in place."
+    },
+    "seen": {
+      "by": "ml2",
+      "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-ml2",
+      "on": "2026-12-31",
+      "words": "The serum of the rival fell from 6.900 to 5.750: one sentence with both amounts and the share, how large and when it was seen under it, and a fold for what it rests on."
+    }
+  }
+}

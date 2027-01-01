@@ -12,11 +12,14 @@ import '../../kit/kit.dart';
 import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
 import 'act_sheet.dart';
+import 'area_pieces.dart';
 import 'compliance_dates.dart' show farOff;
 import 'compliance_form.dart';
 import 'compliance_pieces.dart';
 import 'compliance_run_screen.dart';
 
+/// The steps that are under way lead: the time through whose day comes first, over its way, and its step whose turn it is
+/// grips into it. Every way of working is a line below, which opens on its steps and the other times it is under way.
 class WorkflowsPanel extends StatelessWidget {
   const WorkflowsPanel(this.desk, {super.key});
 
@@ -24,32 +27,179 @@ class WorkflowsPanel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => AsyncSection<Json>(
+    called: Strings.of(context)('legal.compliance.workflow.title'),
     load: desk.repository.workflows,
     rows: 4,
+    panel: true,
     builder: (context, answer) {
       final strings = Strings.of(context);
       final words = mapOf(mapOf(answer['meta'])['words']);
+      final rows = rowsOf(answer['data']);
+      final running = [
+        for (final workflow in rows)
+          for (final run in rowsOf(workflow['runs']))
+            if (mapOrNull(run['now']) case final now?) (workflow, run, now),
+      ]..sort((a, b) => '${a.$3['due_on'] ?? '9'}'.compareTo('${b.$3['due_on'] ?? '9'}'));
+      final first = running.firstOrNull;
+      final add = desk.mayWrite
+          ? addsTo(
+              strings('legal.compliance.addTo'),
+              () => desk.ask(
+                context,
+                title: strings('legal.compliance.workflow.add'),
+                questions: workflowQuestions(strings, words),
+                save: (sent) => desk.repository.addWorkflow(workflowPayload(sent)),
+              ),
+            )
+          : null;
+      if (rows.isEmpty) {
+        return Tile(
+          title: strings('legal.compliance.workflow.title'),
+          rank: Rank.lead,
+          child: Blank(
+            sign: Signs.rules,
+            title: strings('legal.compliance.workflow.none'),
+            act: add == null ? null : IntrinsicWidth(child: add),
+          ),
+        );
+      }
 
-      return RowsCard(
-        title: strings('legal.compliance.workflow.title'),
-        action: desk.mayWrite
-            ? (
-                strings('legal.compliance.addTo'),
-                () => desk.ask(
-                  context,
-                  title: strings('legal.compliance.workflow.add'),
-                  questions: workflowQuestions(strings, words),
-                  save: (sent) => desk.repository.addWorkflow(workflowPayload(sent)),
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: Space.two,
+        children: [
+          if (first != null)
+            ...gripped(
+              context,
+              above: (grip) => _way(context, first.$1, first.$2, grip),
+              below: (grip) => _now(context, first.$1, first.$2, first.$3, grip),
+            ),
+          RowPanel(
+            title: strings('legal.compliance.workflow.title'),
+            beside: add,
+            children: [
+              for (final workflow in rows)
+                _Workflow(
+                  desk,
+                  workflow,
+                  words,
+                  leads: first?.$2['id'],
+                  isOpen: rows.length == 1,
+                  key: ValueKey(workflow['id']),
                 ),
-              )
-            : null,
-        empty: strings('legal.compliance.workflow.none'),
-        rows: [
-          for (final workflow in rowsOf(answer['data']))
-            _Workflow(desk, workflow, words, key: ValueKey(workflow['id'])),
+            ],
+          ),
         ],
       );
     },
+  );
+
+  Widget _way(BuildContext context, Json workflow, Json run, Cuts? grip) {
+    final strings = Strings.of(context);
+    final formats = formatsOf(context);
+    final about = mapOrNull(run['about']);
+    final (done, of) = (countOf(run['done']), countOf(run['of']));
+
+    return PartLead(
+      title: isolated(said(strings, workflow, 'title')),
+      grip: grip,
+      answer: LeadCount(
+        done,
+        of: strings('legal.compliance.workflow.ofAll', {'of': formats.count(of)}),
+      ),
+      beneath: [
+        _marksOf(strings, formats, run, high: 24),
+        if (about != null)
+          Builder(
+            builder: (context) =>
+                ProseText(isFor(strings, formats, about), style: context.type.titleSmall),
+          ),
+      ],
+      foot: strings('legal.compliance.workflow.startedOn', {
+        'date': formats.date('${run['started_on']}'),
+      }),
+    );
+  }
+
+  Widget _now(BuildContext context, Json workflow, Json run, Json now, Cuts? grip) {
+    final strings = Strings.of(context);
+    final due = now['due_on'] as String?;
+
+    return Tile(
+      rank: desk.mayWrite ? Rank.signal : Rank.usual,
+      grip: grip,
+      child: Builder(
+        builder: (context) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: Space.three,
+          children: [
+            BesideGrip(
+              grip,
+              child: Headline(
+                strings('legal.folder.waits'),
+                about: due == null ? null : farOff(strings, daysUntil(due)),
+              ),
+            ),
+            ProseText(
+              strings('legal.compliance.workflow.nowAt', {
+                'step': isolated(said(strings, now, 'title')),
+              }),
+              style: context.type.titleLarge,
+            ),
+            SmallWords([
+              strings('legal.compliance.ownedBy', {
+                'name': switch (mapOf(now['owner'])['name']) {
+                  null => strings('legal.compliance.nobody'),
+                  final who => isolated('$who'),
+                },
+              }),
+              if (due != null) formatsOf(context).date(due),
+            ]),
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: Act(
+                strings('legal.compliance.workflow.showSteps'),
+                kind: ActKind.main,
+                onPressed: () => _openRun(context, desk, workflow, run),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+Future<void> _openRun(BuildContext context, ComplianceDesk desk, Json workflow, Json run) =>
+    desk.open(
+      context,
+      ComplianceRunScreen(
+        desk: desk,
+        id: idOf(run['id']),
+        title: said(Strings.of(context), workflow, 'title'),
+      ),
+    );
+
+/// A stretch for each step of one time through: done, on, still to come.
+Widget _marksOf(Strings strings, Formats formats, Json run, {double high = 12}) {
+  final (done, of) = (countOf(run['done']), countOf(run['of']));
+
+  return Semantics(
+    label: strings('legal.compliance.workflow.doneOf', {
+      'done': formats.count(done),
+      'of': formats.count(of),
+    }),
+    child: InHue(
+      (hues) => hues.teal,
+      child: WayMarks([
+        for (var at = 0; at < of; at++)
+          at < done
+              ? 'done'
+              : at == done && mapOrNull(run['now']) != null
+              ? 'now'
+              : 'open',
+      ], high: high),
+    ),
   );
 }
 
@@ -62,7 +212,18 @@ String isFor(Strings strings, Formats formats, Json about) => about['withheld'] 
 
 /// One way of working, and the times it is under way.
 class _Workflow extends StatelessWidget {
-  const _Workflow(this.desk, this.workflow, this.words, {super.key});
+  const _Workflow(
+    this.desk,
+    this.workflow,
+    this.words, {
+    super.key,
+    this.leads,
+    this.isOpen = false,
+  });
+
+  /// The time through that leads the page already.
+  final Object? leads;
+  final bool isOpen;
 
   final ComplianceDesk desk;
   final Json workflow;
@@ -72,97 +233,83 @@ class _Workflow extends StatelessWidget {
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
     final formats = formatsOf(context);
-    final text = Theme.of(context).textTheme;
-    final colors = PremierColors.of(context);
     final running = countOf(workflow['running']);
-    final runs = rowsOf(workflow['runs']);
+    final runs = [
+      for (final run in rowsOf(workflow['runs']))
+        if (leads == null || run['id'] != leads) run,
+    ];
     String word(String key, [Map<String, Object?>? args]) =>
         strings('legal.compliance.workflow.$key', args);
 
-    return Folded(
-      title: isolated(said(strings, workflow, 'title')),
-      open: running > 0,
-      subtitle: Padding(
-        padding: const EdgeInsets.only(top: 5),
+    return FoldRow(
+      name: isolated(said(strings, workflow, 'title')),
+      isOpen: isOpen || runs.isNotEmpty,
+      about: [
+        together(strings, [
+          workflow['recurrence'] == null
+              ? word('whenStarted')
+              : wordFor(strings, words['recurrences'], workflow['recurrence']),
+          mapOf(workflow['owner'])['name'],
+        ]),
+        if (running > 0) strings.plural('legal.compliance.workflow.running', running),
+      ].join('\n'),
+      within: (context) => Padding(
+        padding: const EdgeInsets.only(bottom: Space.four),
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          spacing: 5,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: Space.three,
           children: [
-            Text(
-              together(strings, [
-                workflow['recurrence'] == null
-                    ? word('whenStarted')
-                    : wordFor(strings, words['recurrences'], workflow['recurrence']),
-                mapOf(workflow['owner'])['name'],
-              ]),
-              style: text.bodySmall,
-            ),
-            if (running > 0)
-              StateChip(strings.plural('legal.compliance.workflow.running', running), Signal.info),
-          ],
-        ),
-      ),
-      children: [
-        if (workflow['purpose'] case final String purpose)
-          ProseText(isolated(purpose), style: text.bodySmall),
-        if (runs.isEmpty)
-          for (final step in rowsOf(workflow['steps']))
-            Padding(
-              padding: const EdgeInsets.symmetric(vertical: 6),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                spacing: 2,
-                children: [
-                  ProseText(
+            if (workflow['purpose'] case final String purpose) SmallWords([isolated(purpose)]),
+            for (final step in rowsOf(workflow['steps']))
+              EntryRow(
+                name:
                     '${formats.count(countOf(step['position']))}. '
                     '${isolated(said(strings, step, 'title'))}',
-                    style: text.bodyMedium?.copyWith(color: colors.text),
-                  ),
-                  ProseText(
-                    stepTerms(
-                      strings,
-                      step,
-                      who: isolated('${mapOf(step['owner'])['name'] ?? ''}'),
+                about: stepTerms(
+                  strings,
+                  step,
+                  who: switch (mapOf(step['owner'])['name']) {
+                    null => null,
+                    final name => isolated('$name'),
+                  },
+                ),
+              ),
+            for (final run in runs)
+              RunRow(desk, run, workflow: workflow, isNamed: true, key: ValueKey(run['id'])),
+            if (desk.mayWrite)
+              ActBar(
+                others: [
+                  PageAct.asking(
+                    word('start'),
+                    (context) => desk.ask(
+                      context,
+                      title: said(strings, workflow, 'title'),
+                      action: word('start'),
+                      note: word('startNote'),
+                      questions: startQuestions(strings, workflow['module'] as String?),
+                      save: (sent) => desk.repository.startRun(idOf(workflow['id']), sent),
+                      done: (_) => word('started'),
                     ),
-                    style: text.bodySmall,
+                  ),
+                  PageAct.asking(
+                    strings('legal.compliance.revise'),
+                    (context) => desk.ask(
+                      context,
+                      title: said(strings, workflow, 'title'),
+                      note: running > 0 ? word('runsKeepTheirSteps') : null,
+                      questions: workflowQuestions(strings, words),
+                      held: workflowHeld(workflow),
+                      save: (sent) => desk.repository.reviseWorkflow(
+                        idOf(workflow['id']),
+                        workflowPayload(sent),
+                      ),
+                    ),
                   ),
                 ],
               ),
-            ),
-        for (final run in runs)
-          RunRow(desk, run, workflow: workflow, isNamed: true, key: ValueKey(run['id'])),
-        if (desk.mayWrite) ...[
-          const SizedBox(height: 8),
-          ActBar(
-            others: [
-              PageAct.asking(
-                word('start'),
-                (context) => desk.ask(
-                  context,
-                  title: said(strings, workflow, 'title'),
-                  action: word('start'),
-                  note: word('startNote'),
-                  questions: startQuestions(strings, workflow['module'] as String?),
-                  save: (sent) => desk.repository.startRun(idOf(workflow['id']), sent),
-                  done: (_) => word('started'),
-                ),
-              ),
-              PageAct.asking(
-                strings('legal.compliance.revise'),
-                (context) => desk.ask(
-                  context,
-                  title: said(strings, workflow, 'title'),
-                  note: running > 0 ? word('runsKeepTheirSteps') : null,
-                  questions: workflowQuestions(strings, words),
-                  held: workflowHeld(workflow),
-                  save: (sent) =>
-                      desk.repository.reviseWorkflow(idOf(workflow['id']), workflowPayload(sent)),
-                ),
-              ),
-            ],
-          ),
-        ],
-      ],
+          ],
+        ),
+      ),
     );
   }
 }
@@ -187,7 +334,6 @@ class RunRow extends StatelessWidget {
     final formats = formatsOf(context);
     final now = mapOrNull(run['now']);
     final about = mapOrNull(run['about']);
-    final (done, of) = (countOf(run['done']), countOf(run['of']));
     final started = strings('legal.compliance.workflow.startedOn', {
       'date': formats.date('${run['started_on']}'),
     });
@@ -215,32 +361,9 @@ class RunRow extends StatelessWidget {
         final String on => farOff(strings, daysUntil(on)),
         _ => null,
       },
-      beneath: Semantics(
-        label: strings('legal.compliance.workflow.doneOf', {
-          'done': formats.count(done),
-          'of': formats.count(of),
-        }),
-        child: InHue(
-          (hues) => hues.teal,
-          child: WayMarks([
-            for (var at = 0; at < of; at++)
-              at < done
-                  ? 'done'
-                  : at == done && now != null
-                  ? 'now'
-                  : 'open',
-          ]),
-        ),
-      ),
+      beneath: _marksOf(strings, formats, run),
       goesOn: true,
-      onTap: () => desk.open(
-        context,
-        ComplianceRunScreen(
-          desk: desk,
-          id: idOf(run['id']),
-          title: said(strings, workflow, 'title'),
-        ),
-      ),
+      onTap: () => _openRun(context, desk, workflow, run),
     );
   }
 }

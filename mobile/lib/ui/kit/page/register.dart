@@ -20,6 +20,7 @@ import '../said.dart';
 import '../scope.dart';
 import '../sheet.dart';
 import '../signs.dart';
+import '../tile.dart' show Ground;
 import '../touch.dart';
 
 /// The one line a register opens with: what is shown of how many, then the picks that narrow it.
@@ -96,7 +97,9 @@ class _RegisterLineState extends State<RegisterLine> {
           const SizedBox(height: Space.two)
         else
           Padding(
-            padding: EdgeInsetsDirectional.fromSTEB(6, picks.isEmpty ? 0 : Space.one, 6, Space.one),
+            // Within a piece the count begins where its name and its rows do.
+            padding: EdgeInsets.symmetric(horizontal: Ground.isUnder(context) ? 0 : 6)
+                .copyWith(top: picks.isEmpty ? 0 : Space.one, bottom: Space.one),
             child: ConstrainedBox(
               constraints: const BoxConstraints(minHeight: 32),
               child: Row(
@@ -114,8 +117,8 @@ class _RegisterLineState extends State<RegisterLine> {
                       ),
                     ),
                   if (!isOver && cautions.isNotEmpty) ...[
-                    const SizedBox(width: Space.three),
-                    Expanded(child: _toKnow(context, cautions, small)),
+                    if (said != null) const SizedBox(width: Space.three),
+                    Expanded(child: _toKnow(context, cautions, small, isAlone: said == null)),
                   ],
                 ],
               ),
@@ -130,9 +133,15 @@ class _RegisterLineState extends State<RegisterLine> {
     );
   }
 
-  /// The few words behind which stands what has to be known of the rows. Whoever hears the page is told all of it.
-  Widget _toKnow(BuildContext context, List<Caution> cautions, TextStyle? small) => Align(
-    alignment: AlignmentDirectional.centerEnd,
+  /// The few words behind which stands what has to be known of the rows, at the end of the count, or at the beginning of
+  /// the line where no count stands in it. Whoever hears the page is told all of it.
+  Widget _toKnow(
+    BuildContext context,
+    List<Caution> cautions,
+    TextStyle? small, {
+    required bool isAlone,
+  }) => Align(
+    alignment: isAlone ? AlignmentDirectional.centerStart : AlignmentDirectional.centerEnd,
     child: Semantics(
       button: true,
       expanded: _isOpen,
@@ -200,26 +209,69 @@ class FindPick extends StatelessWidget {
         context,
         title: says,
         fits: true,
-        builder: (sheet) => Padding(
-          padding: const EdgeInsets.only(bottom: Space.three),
-          child: FindField(
-            says: says,
-            autofocus: true,
-            onSubmitted: (written) {
-              Navigator.of(sheet).pop();
-              onFind(written.trim());
-            },
-          ),
-        ),
+        builder: (_) => _FindSheet(says: says, onFind: onFind),
       ),
     );
   }
 }
 
-/// The last row of a register: the next page on its way, drawn as the rows it will be; what went wrong, with the
-/// press that asks again; or nothing, where that was the end.
+/// The field of a search in its sheet, sent by the keyboard or by the press under it.
+class _FindSheet extends StatefulWidget {
+  const _FindSheet({required this.says, required this.onFind});
+
+  final String says;
+  final ValueChanged<String> onFind;
+
+  @override
+  State<_FindSheet> createState() => _FindSheetState();
+}
+
+class _FindSheetState extends State<_FindSheet> {
+  final _written = TextEditingController();
+
+  @override
+  void dispose() {
+    _written.dispose();
+    super.dispose();
+  }
+
+  void _find() {
+    final words = _written.text.trim();
+    Navigator.of(context).pop();
+    widget.onFind(words);
+  }
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(bottom: Space.three),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
+      spacing: Space.three,
+      children: [
+        FindField(
+          says: widget.says,
+          controller: _written,
+          autofocus: true,
+          onSubmitted: (_) => _find(),
+        ),
+        FilledButton(onPressed: _find, child: Text(Strings.of(context)('app.search'))),
+      ],
+    ),
+  );
+}
+
+/// The last row of a register: the press that brings the next rows, for whoever does not scroll to them; the next page on
+/// its way, drawn as the rows it will be; what went wrong, with the press that asks again; or nothing, where that was the end.
 class MoreRows extends StatelessWidget {
-  const MoreRows({super.key, required this.isReading, this.says, this.onAgain, this.isEnd = false});
+  const MoreRows({
+    super.key,
+    required this.isReading,
+    this.says,
+    this.onAgain,
+    this.onMore,
+    this.isEnd = false,
+  });
 
   /// The next page is on its way.
   final bool isReading;
@@ -229,6 +281,10 @@ class MoreRows extends StatelessWidget {
 
   /// Null where asking again would not help: a page this reader may not read.
   final VoidCallback? onAgain;
+
+  /// Brings the next page at once. It comes by itself as the reader nears the last row, and whoever hears the page or goes
+  /// through it by keys has nothing to near.
+  final VoidCallback? onMore;
 
   /// Every row there is stands above.
   final bool isEnd;
@@ -267,6 +323,13 @@ class MoreRows extends StatelessWidget {
             Shape(height: 34),
           ],
         ),
+      );
+    }
+
+    if (onMore != null && !isEnd) {
+      return Align(
+        alignment: AlignmentDirectional.centerStart,
+        child: WordLink(Strings.of(context)('app.more'), onPressed: onMore),
       );
     }
 

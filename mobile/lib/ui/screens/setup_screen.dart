@@ -17,8 +17,9 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/env.dart';
 import '../../l10n/strings.dart';
 import '../../state/app_state.dart';
-import '../../theme/app_theme.dart';
-import '../kit/signs.dart';
+import '../kit/kit.dart';
+import '../widgets/primitives.dart' show readersEdge;
+import 'door.dart';
 
 class SetupScreen extends StatefulWidget {
   const SetupScreen({super.key, required this.auth});
@@ -65,57 +66,41 @@ class _SetupScreenState extends State<SetupScreen> {
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
-    final colors = PremierColors.of(context);
 
-    return Scaffold(
-      body: SafeArea(
-        child: Center(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.all(24),
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 420),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Icon(Signs.server, size: 36, color: PremierColors.of(context).brand),
-                  const SizedBox(height: 18),
-                  Text(strings('setup.title'), style: Theme.of(context).textTheme.headlineSmall),
-                  const SizedBox(height: 8),
-                  Text(strings('setup.body'), style: Theme.of(context).textTheme.bodyMedium),
-                  const SizedBox(height: 22),
-                  TextField(
-                    controller: _controller,
-                    keyboardType: TextInputType.url,
-                    autocorrect: false,
-                    textDirection: TextDirection.ltr,
-                    decoration: InputDecoration(
-                      labelText: strings('setup.field'),
-                      hintText: strings('setup.hint'),
-                      errorText: _error,
-                    ),
-                    onSubmitted: (_) => _submit(),
-                  ),
-                  const SizedBox(height: 18),
-                  FilledButton(
-                    onPressed: _busy ? null : _submit,
-                    child: _busy
-                        ? const SizedBox(
-                            height: 18,
-                            width: 18,
-                            child: CircularProgressIndicator(strokeWidth: 2),
-                          )
-                        : Text(strings('setup.connect')),
-                  ),
-                  const SizedBox(height: 14),
-                  Text(
-                    strings('auth.private'),
-                    style: Theme.of(context).textTheme.bodySmall?.copyWith(color: colors.subtle),
-                  ),
-                ],
-              ),
+    return Door(
+      // Nothing comes from anywhere until it is known from where.
+      reach: _busy ? 0.33 : 0.2,
+      asks: strings('setup.title'),
+      says: strings('setup.body'),
+      foot: [Text(strings('auth.private'))],
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: Space.five,
+        children: [
+          NamedField(
+            strings('setup.field'),
+            help: strings('setup.hint'),
+            wrong: _error,
+            child: TextField(
+              controller: _controller,
+              keyboardType: TextInputType.url,
+              textInputAction: TextInputAction.go,
+              autocorrect: false,
+              enableSuggestions: false,
+              textDirection: TextDirection.ltr,
+              textAlign: readersEdge(context),
+              onChanged: (_) => _error == null ? null : setState(() => _error = null),
+              onSubmitted: (_) => _submit(),
             ),
           ),
-        ),
+          Act(
+            strings('setup.connect'),
+            kind: ActKind.main,
+            isWide: true,
+            isUnderWay: _busy,
+            onPressed: _submit,
+          ),
+        ],
       ),
     );
   }

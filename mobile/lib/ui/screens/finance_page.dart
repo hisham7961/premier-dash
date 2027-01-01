@@ -175,7 +175,7 @@ class _Earned extends StatelessWidget {
             kind: ActKind.main,
             isWide: true,
             onPressed: () {
-              Navigator.of(context).pop();
+              Navigator.of(context, rootNavigator: true).pop();
               openPage<void>(context, AccountKindsScreen(auth: auth, filters: filters));
             },
           ),
@@ -319,6 +319,7 @@ class _Earned extends StatelessWidget {
         'limit': 60,
       }),
       refused: (context) => const SizedBox.shrink(),
+      failed: (context, missed) => missed,
       builder: (context, found) {
         final plots = courseOf(strings, found, 'operating_profit', grain: grain);
         if (found != null && plots.length < 2) return const SizedBox.shrink();

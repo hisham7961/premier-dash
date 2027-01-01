@@ -1,37 +1,36 @@
-/// The control tower on the way: what needs somebody now, each with its reason, how long it has been so and the one
-/// act it asks for; then how the house runs, group by group. Each number leads to the list it was counted from, and
-/// what nobody counts is named and never told as nought.
+/// The control tower on the way. The open work leads: how much there is, at which station of its way each piece stands and
+/// who stands there with it. What waits for this reader grips into it, and what is wrong stands under that. Then the first
+/// of what needs somebody, what comes, and folded how the rest runs and what the page rests on. Each number leads to the
+/// list it was counted from, and what nobody counts is named and never told as nought.
 library;
 
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/api_client.dart';
+import '../../../../data/workforce/office_repository.dart';
 import '../../../../data/workforce/ops_repository.dart';
 import '../../../../l10n/strings.dart';
 import '../../../../models/compliance.dart' show Signal;
 import '../../../../models/json.dart';
 import '../../../../models/papers.dart';
 import '../../../../state/app_state.dart';
-import '../../../../theme/app_theme.dart';
-import '../../../kit/signs.dart';
+import '../../../kit/kit.dart' hide openPage;
 import '../../../widgets/old_note.dart';
 import '../../../widgets/primitives.dart';
 import '../../../widgets/states.dart';
-import '../../legal/act_sheet.dart' show NoteBox, formatsOf;
+import '../../legal/act_sheet.dart' show formatsOf;
 import '../../legal/compliance_pieces.dart';
 import '../../strategy/parts/listing.dart' show CenterTabs;
-import '../closed_office.dart' show listOfActs;
 import '../cost/cost_words.dart' show digitsFor;
-import '../gov/gov_words.dart' show requestCalled;
 import '../memory/memory_words.dart' show WarnLine;
 import '../parts/amounts.dart' show SpentParts;
 import '../parts/asking.dart' show QuietLine;
 import '../parts/moments.dart';
 import '../parts/said_mark.dart';
-import '../parts/states.dart';
-import '../parts/who.dart' show calledWho;
 import '../workforce_page.dart';
 import 'health_words.dart' show clockStands, modelSays;
+import 'needs.dart';
+import 'ops_drawings.dart';
 import 'ops_parts.dart';
 import 'ops_words.dart';
 import 'towers_beside.dart';
@@ -55,6 +54,7 @@ class _TowerScreenState extends State<TowerScreen> {
   @override
   Widget build(BuildContext context) => WorkforcePage(
     page: 'workforce.tower',
+    hasSides: true,
     auth: widget.auth,
     filters: widget.filters,
     regions: (context, office) {
@@ -78,141 +78,382 @@ class _TowerScreenState extends State<TowerScreen> {
         if (isOfAll)
           TowersBeside(ops, tap: tap, offices: view.offices)
         else
-          AsyncSection<Json>(
+          AsyncSection<_Read>(
             key: const ValueKey('one'),
             rows: 8,
-            panel: true,
-            load: ops.tower,
-            builder: (context, answer) => _Tower(answer, ops: ops, tap: tap),
+            shape: const LeadShape(),
+            load: () => _read(ops),
+            builder: (context, read) =>
+                _Tower(read, ops: ops, staff: OfficeRepository(office.desk).now, tap: tap),
           ),
       ];
     },
   );
 }
 
-class _Tower extends StatelessWidget {
-  const _Tower(this.answer, {required this.ops, required this.tap});
+/// The tower as it was read, and with it the first of what waits for this reader, so that the piece it stands on comes whole.
+typedef _Read = ({Json answer, String? key, Json? first});
 
-  final Json answer;
+Future<_Read> _read(OpsRepository ops) async {
+  final answer = await ops.tower();
+  final key = _forYou(mapOf(mapOf(answer['data'])['counts'])).firstOrNull;
+  Json? first;
+  if (key != null) {
+    try {
+      final list = await ops.behind(key, most: 1);
+      first = rowsOf(list['data']).where((row) => !_isClosed(key, row)).firstOrNull;
+      if (first != null) first = {...first, '_as_of': mapOf(list['meta'])['as_of']};
+    } on ApiException {
+      // The number is known all the same, and leads to its list.
+      first = null;
+    }
+  }
+
+  return (answer: answer, key: key, first: first);
+}
+
+List<String> _forYou(Json counts) => [
+  for (final key in needsNow(counts))
+    if (key.endsWith('.for_you')) key,
+];
+
+/// Whose title this reader may not see: it is counted, and not for them to act on.
+bool _isClosed(String key, Json row) =>
+    const {'work', 'quality', 'projects'}.contains(key.split('.').first) &&
+    switch (row['title']) {
+      null => true,
+      final Map<String, dynamic> title => title['en'] == null && title['ar'] == null,
+      _ => false,
+    };
+
+class _Tower extends StatefulWidget {
+  const _Tower(this.read, {required this.ops, required this.staff, required this.tap});
+
+  final _Read read;
   final OpsRepository ops;
+
+  /// Who stands where. It is asked for besides, and where it is not open to this reader the stations are without faces.
+  final Future<Json> Function() staff;
   final Tap tap;
+
+  @override
+  State<_Tower> createState() => _TowerState();
+}
+
+class _TowerState extends State<_Tower> {
+  List<Json> _figures = const [];
+  String? _today;
+
+  Json get _answer => widget.read.answer;
+  Tap get tap => widget.tap;
+
+  @override
+  void initState() {
+    super.initState();
+    _staff();
+  }
+
+  @override
+  void didUpdateWidget(_Tower old) {
+    super.didUpdateWidget(old);
+    if (!identical(old.read, widget.read)) _staff();
+  }
+
+  Future<void> _staff() async {
+    try {
+      final now = await widget.staff();
+      if (!mounted) return;
+      setState(() {
+        _figures = rowsOf(now['figures']);
+        _today = switch (now['as_of_there']) {
+          final String wall when wall.length >= 10 => wall.substring(0, 10),
+          _ => null,
+        };
+      });
+    } on ApiException {
+      return;
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
-    final (now, meta) = (mapOf(answer['data']), mapOf(answer['meta']));
+    final (now, meta) = (mapOf(_answer['data']), mapOf(_answer['meta']));
     final counts = mapOf(now['counts']);
     final next = rowsOf(now['next']);
+    final yours = _forYou(counts);
+    final wrong = [
+      for (final key in needsNow(counts))
+        if (isWrong(key)) key,
+    ];
+    final stands = clockStands(context, mapOf(now['clock']));
+    final others = [
+      for (final key in readOut(needsNow(counts)))
+        if (!yours.contains(key)) key,
+    ];
+    final hasWrong = wrong.isNotEmpty || stands != null;
     final dueAndWaiting = countIn(counts, 'schedules.due_and_waiting') ?? 0;
+
+    Widget lead([Cuts? grip]) => _Open(counts, figures: _figures, tap: tap, grip: grip);
+    Widget waits([Cuts? grip]) => _Yours(
+      yours,
+      counts,
+      key_: widget.read.key,
+      first: widget.read.first,
+      tap: tap,
+      grip: grip,
+    );
+    Widget isWrongNow([Cuts? grip]) =>
+        _WrongNow(wrong, counts, stands: stands, tap: tap, grip: grip);
+    final beside = yours.isNotEmpty
+        ? waits
+        : hasWrong
+        ? isWrongNow
+        : null;
+    final isWide = MediaQuery.sizeOf(context).width >= Sides.window;
+    final grips = beside != null && !isWide && Gripping.isFor(context);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: Space.two,
       children: [
         const EachMinute(),
-        OldNote(answer),
-        ..._needs(context, strings, now, counts),
-        _done(context, strings, counts),
-        QuietLine(opsSay(strings, 'tower.counted', {'when': momentOf(context, meta['as_of'])})),
-        for (final group in howItRuns.keys)
-          if (mapOrNull(counts[group]) != null) _group(strings, counts, group),
-        for (final one in rowsOf(now['not_counted']))
-          SectionCard(
-            title: opsSay(strings, 'counts.groups.${one['group']}'),
-            child: ProseText(
-              saidIn(strings, one['why']) ?? strings('strategy.parts.notKnown'),
-              style: Theme.of(context).textTheme.bodyMedium,
+        OldNote(_answer),
+        Sides([
+          if (grips)
+            Gripping(above: lead, below: beside)
+          else ...[
+            lead(),
+            if (beside != null) Aside(beside()),
+          ],
+          if (yours.isNotEmpty && hasWrong) isWrongNow(),
+          if (yours.isEmpty && !hasWrong)
+            Aside(Tile(child: SaidMark(opsPhone(strings, 'calm'), Signal.positive, Signs.check))),
+          if (others.isNotEmpty)
+            _ReadOut(others, counts: counts, answer: _answer, ops: widget.ops, tap: tap),
+          // Where something is due and has not begun, "nothing comes" would be said beside it.
+          if (next.isNotEmpty || dueAndWaiting == 0)
+            Aside(
+              RowPanel(
+                title: opsSay(strings, 'tower.next'),
+                foot: _link(opsSay(strings, 'tower.allTimes'), '/workforce/schedules?show=coming'),
+                children: [
+                  if (next.isEmpty)
+                    Blank(
+                      room: Room.row,
+                      sign: Signs.calendar,
+                      title: opsSay(strings, 'tower.noNext'),
+                    )
+                  else
+                    TimesAhead(next, tap: tap, today: _today),
+                ],
+              ),
             ),
+          Aside(_AsItRuns(now, counts, tap: tap)),
+        ]),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(Space.five, Space.three, Space.five, 0),
+          child: QuietLine(
+            together(strings, [
+              opsPhone(strings, 'countedAt', {
+                'when': momentOf(context, meta['as_of']),
+              }).replaceFirst(RegExp(r'\.$'), ''),
+              clockName(strings, meta['clock']),
+            ]),
           ),
-        // Where something is due and has not begun, "nothing comes" would be said beside it.
-        if (next.isNotEmpty || dueAndWaiting == 0)
-          RowsCard(
-            title: opsSay(strings, 'tower.next'),
-            note: opsSay(strings, 'schedules.clock', {'clock': clockName(strings, meta['clock'])}),
-            empty: opsSay(strings, 'tower.noNext'),
-            rows: [for (final time in next) TimeLine(time, tap: tap)],
-            foot: [
-              if (tap('/workforce/schedules?show=coming') case final open?)
-                LinkLine(opsSay(strings, 'tower.allTimes'), open),
-            ],
-          ),
-        _RestsOn(now, tap: tap),
+        ),
       ],
     );
   }
 
-  // ─── What needs somebody ───
+  Widget? _link(String words, String to) => switch (tap(to)) {
+    null => null,
+    final open => Align(
+      alignment: AlignmentDirectional.centerStart,
+      child: WordLink.on(words, onPressed: open),
+    ),
+  };
+}
 
-  List<Widget> _needs(BuildContext context, Strings strings, Json now, Json counts) {
-    final needs = needsNow(counts);
-    final stands = clockStands(context, mapOf(now['clock']));
+// ─── What leads: the open work on its way ───
 
-    return [
-      // While the clock stands no number of what is wrong can be trusted, so that is said before any of them.
-      if (stands != null) NoteBox(tone: Urgency.danger, lines: [stands]),
-      if (needs.isEmpty && stands == null)
-        SectionCard(
-          title: opsPhone(strings, 'needs'),
-          child: SaidMark(opsPhone(strings, 'calm'), Signal.positive, Signs.check),
-        ),
-      if (needs.isNotEmpty) ...[
-        _ReadOut(needs, answer: answer, ops: ops, tap: tap),
-        RowsCard(
-          title: opsSay(strings, 'tower.wrong'),
-          note: needs.any((key) => key.endsWith('.for_you'))
-              ? null
-              : opsPhone(strings, 'calmForYou'),
-          rows: [
-            for (final key in needs)
-              CountLine(key, countIn(counts, key), tap: tap, tone: toneOfCount(key), how: false),
-          ],
-        ),
-      ],
-    ];
-  }
+class _Open extends StatelessWidget {
+  const _Open(this.counts, {required this.figures, required this.tap, this.grip});
 
-  // ─── What was finished ───
+  final Json counts;
+  final List<Json> figures;
+  final Tap tap;
+  final Cuts? grip;
 
-  Widget _done(BuildContext context, Strings strings, Json counts) {
-    final (work, checked, projects) = (
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+    final toAll = tap(listOfCount('work.open'));
+    final (running, done, checked) = (
+      countIn(counts, 'work.running'),
       countIn(counts, 'work.done_today'),
       countIn(counts, 'work.done_with_a_result'),
-      countIn(counts, 'projects.finished_today') ?? 0,
     );
+    final said = [
+      // The two whose nought is an answer: nobody is at it, and nothing was finished yet.
+      if (running == 0)
+        '${opsSay(strings, 'tower.station.work.running')}: ${opsPhone(strings, 'nothing')}',
+      if (done == 0) opsSay(strings, 'tower.nothingDone').replaceFirst(RegExp(r'\.$'), ''),
+      if (checked != null && (done ?? 0) > 0)
+        strings.plural('workforce.ops.tower.withResult', checked),
+    ];
+    final toDay = tap('/workforce/day');
 
-    return RowsCard(
-      title: opsSay(strings, 'tower.done'),
-      empty: opsSay(strings, 'tower.nothingDone'),
-      rows: [
-        if (work == null || work > 0)
-          CountLine('work.done_today', work, tap: tap, tone: Signal.positive, how: false),
-        // How many of them it is known to be true of.
-        if (checked != null && (work ?? 0) > 0)
-          RowTile(
-            title: strings.plural('workforce.ops.tower.withResult', checked),
-            onTap: checked == 0 ? null : tap(listOfCount('work.done_with_a_result')),
-          ),
-        if (projects > 0)
-          CountLine('projects.finished_today', projects, tap: tap, tone: Signal.positive),
-      ],
-      foot: [
-        if (tap('/workforce/day') case final open?) LinkLine(opsSay(strings, 'tower.toDay'), open),
-      ],
+    return Tile(
+      title: opsSay(strings, 'tower.work'),
+      rank: Rank.lead,
+      grip: grip,
+      onOpen: toAll == null ? null : (_) => toAll(),
+      openSays: opsSay(strings, 'tower.openWork'),
+      child: Builder(
+        builder: (context) {
+          final foot = Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              for (final one in said)
+                Text(one, style: context.type.bodySmall?.copyWith(color: context.shades.text2)),
+              if (toDay != null) WordLink.on(opsSay(strings, 'tower.toDay'), onPressed: toDay),
+            ],
+          );
+
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: Space.three,
+            children: [
+              Figure(
+                counted(countIn(counts, 'work.open')),
+                kind: MetricKind.count,
+                size: FigureSize.lead,
+              ),
+              WorkWay(counts, figures: figures, tap: tap),
+              if (grip case final cut?) AboveGrip(cut, child: foot) else foot,
+            ],
+          );
+        },
+      ),
     );
   }
+}
 
-  Widget _group(Strings strings, Json counts, String group) => RowsCard(
-    title: opsSay(strings, 'counts.groups.$group'),
-    rows: [
-      for (final (index, name) in howItRuns[group]!.indexed)
-        // Nought is good news or no news, and is left out but for what the group is about.
-        if (index == 0 || countIn(counts, '$group.$name') != 0)
-          CountLine('$group.$name', countIn(counts, '$group.$name'), tap: tap),
-    ],
-    foot: [
-      if (howItRuns[group]!.skip(1).any((name) => countIn(counts, '$group.$name') == 0))
-        QuietLine(opsPhone(strings, 'noughts')),
-    ],
+// ─── What waits for this reader ───
+
+class _Yours extends StatelessWidget {
+  const _Yours(
+    this.keys,
+    this.counts, {
+    required this.key_,
+    required this.first,
+    required this.tap,
+    this.grip,
+  });
+
+  final List<String> keys;
+  final Json counts;
+
+  /// The number [first] was counted in.
+  final String? key_;
+  final Json? first;
+  final Tap tap;
+  final Cuts? grip;
+
+  @override
+  Widget build(BuildContext context) => Tile(
+    rank: Rank.signal,
+    grip: grip,
+    child: Builder(
+      builder: (context) {
+        final strings = Strings.of(context);
+        final name = Headline(opsSay(strings, 'tower.yours'));
+        final it = first == null || key_ == null
+            ? null
+            : needOf(context, strings, key_!, first!, first!['_as_of']);
+        final open = it == null ? null : tap(it.to);
+
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: Space.three,
+          children: [
+            if (grip case final cut?) BesideGrip(cut, child: name) else name,
+            if (it != null) ...[
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: Space.one,
+                children: [
+                  Text(it.title, style: context.type.titleLarge),
+                  if (it.why case final why?) Text(why, style: context.type.bodyMedium),
+                  if (it.whose.isNotEmpty) Text(it.whose, style: context.type.bodySmall),
+                ],
+              ),
+              if (open != null)
+                Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: Act(
+                    opsPhone(strings, 'act.${it.act}'),
+                    kind: ActKind.main,
+                    onPressed: open,
+                  ),
+                ),
+            ],
+            CountGrid(keys, counts, tap: tap),
+          ],
+        );
+      },
+    ),
+  );
+}
+
+// ─── What is wrong ───
+
+class _WrongNow extends StatelessWidget {
+  const _WrongNow(this.keys, this.counts, {required this.stands, required this.tap, this.grip});
+
+  final List<String> keys;
+  final Json counts;
+
+  /// That the clock of the server does not look. While it stands no number can be trusted, so it is said before any.
+  final String? stands;
+  final Tap tap;
+  final Cuts? grip;
+
+  @override
+  Widget build(BuildContext context) => Tile(
+    block: (hues) => hues.coral,
+    grip: grip,
+    child: Builder(
+      builder: (context) {
+        final strings = Strings.of(context);
+        final name = Headline(opsSay(strings, 'tower.wrong'));
+        final toHealth = tap('/workforce/health');
+
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: Space.three,
+          children: [
+            if (grip case final cut?) BesideGrip(cut, child: name) else name,
+            if (stands case final words?)
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                spacing: Space.two,
+                children: [
+                  const Icon(Signs.alert, size: 20),
+                  Expanded(child: Text(words, style: context.type.titleSmall)),
+                ],
+              ),
+            if (keys.isNotEmpty) CountGrid(keys, counts, tap: tap),
+            if (stands != null && toHealth != null)
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: WordLink.on(opsSay(strings, 'tower.health'), onPressed: toHealth),
+              ),
+          ],
+        );
+      },
+    ),
   );
 }
 
@@ -220,18 +461,25 @@ class _Tower extends StatelessWidget {
 
 /// The rows behind the numbers, a few of each: the reader sees what it is without opening a list.
 class _ReadOut extends StatelessWidget {
-  const _ReadOut(this.needs, {required this.answer, required this.ops, required this.tap});
+  const _ReadOut(
+    this.keys, {
+    required this.counts,
+    required this.answer,
+    required this.ops,
+    required this.tap,
+  });
 
-  final List<String> needs;
+  final List<String> keys;
+  final Json counts;
   final Json answer;
   final OpsRepository ops;
   final Tap tap;
 
-  /// A list that does not come leaves the others where they are. Its number stands below all the same.
-  Future<List<(String, Json)>> _told(List<String> read) async {
+  /// A list that does not come leaves the others where they are. Its number stands above all the same.
+  Future<List<(String, Json)>> _told() async {
     ApiException? failed;
     final told = await Future.wait([
-      for (final key in read)
+      for (final key in keys)
         () async {
           try {
             return (key, await ops.behind(key, most: _ofEach));
@@ -248,164 +496,143 @@ class _ReadOut extends StatelessWidget {
     return came;
   }
 
-  static bool _isClosed(String key, Json row) =>
-      const {'work', 'quality', 'projects'}.contains(key.split('.').first) &&
-      switch (row['title']) {
-        null => true,
-        final Map<String, dynamic> title => title['en'] == null && title['ar'] == null,
-        _ => false,
-      };
-
   /// So many of each number, and so many before somebody asks for the others.
   static const _ofEach = 3;
-  static const _inView = 5;
+  static const _inView = 4;
+
+  /// Numbers no other piece of the page says: a few of theirs are read out, and the number opens all of them.
+  static const _saidHereAlone = ['projects.to_decide', 'schedules.proposed'];
 
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
-    final read = readOut(needs);
+    final own = [
+      for (final key in _saidHereAlone)
+        if (keys.contains(key)) key,
+    ];
 
     return AsyncSection<List<(String, Json)>>(
-      key: ValueKey('$read'),
+      key: ValueKey('$keys'),
       title: opsPhone(strings, 'needs'),
       beside: answer,
-      load: () => _told(read),
+      load: _told,
       builder: (context, told) {
         final seen = <String>{};
-
         final rows = [
           for (final (key, list) in told)
             for (final row in rowsOf(list['data']).take(_ofEach))
-              // What this reader may not see is counted, and not for them to act on. What is late and stuck is
-              // one thing to do.
+              // What is late and stuck is one thing to do.
               if (!_isClosed(key, row) && seen.add('${key.split('.').first} ${row['id']}'))
-                _Need(key, row, asOf: mapOf(list['meta'])['as_of'], tap: tap),
+                NeedRow(key, row, asOf: mapOf(list['meta'])['as_of'], tap: tap),
         ];
 
-        return rows.isEmpty
+        return rows.isEmpty && own.isEmpty
             ? const SizedBox.shrink()
-            : RowsCard(
+            : RowPanel(
                 title: opsPhone(strings, 'needs'),
-                note: opsPhone(strings, 'first'),
-                most: _inView,
-                rows: rows,
+                foot: own.isEmpty ? null : CountGrid(own, counts, tap: tap),
+                children: [if (rows.isNotEmpty) ShortList(rows, first: _inView)],
               );
       },
     );
   }
 }
 
-/// One thing that needs somebody: what it is and whose, why, how long it has been so, and what to do about it.
-class _Need extends StatelessWidget {
-  const _Need(this.count, this.row, {required this.asOf, required this.tap});
+// ─── What else is so, and what the page rests on ───
 
-  final String count;
-  final Json row;
-  final Object? asOf;
+/// Group by group, each with the number it is about; the others open under it. What nobody counts is named and never told
+/// as nought.
+class _AsItRuns extends StatelessWidget {
+  const _AsItRuns(this.now, this.counts, {required this.tap});
+
+  final Json now;
+  final Json counts;
   final Tap tap;
+
+  /// What the first pieces say is not said again.
+  static const _told = {
+    'work.open',
+    'work.running',
+    'work.queued',
+    'work.waiting',
+    'work.in_review',
+  };
 
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
-    final it = _read(context, strings);
-    final open = tap(it.to);
+    final cost = mapOrNull(now['cost_today']);
 
-    return RowTile(
-      title: it.title,
-      chips: [it.mark],
+    return RowPanel(
+      title: opsSay(strings, 'tower.now'),
       children: [
-        if (it.why case final why?) WarnLine(why),
-        QuietLine(
-          together(strings, [
-            ?it.who,
-            ?sinceSaid(context, it.since, asOf, isAfter: it.who != null),
-          ]),
+        for (final group in howItRuns.keys)
+          if (mapOrNull(counts[group]) != null) ..._group(context, strings, group),
+        for (final one in rowsOf(now['not_counted']))
+          EntryRow(
+            name: opsSay(strings, 'counts.groups.${one['group']}'),
+            about: saidIn(strings, one['why']) ?? strings('strategy.parts.notKnown'),
+          ),
+        FoldRow(
+          name: opsSay(strings, 'tower.rests'),
+          about: cost == null ? null : opsSay(strings, 'tower.cost'),
+          figure: cost == null
+              ? null
+              : MoneyText(
+                  cost['total'],
+                  currency: '${cost['currency'] ?? 'USD'}',
+                  decimals: digitsFor([cost['total']]),
+                ),
+          within: (context) => _RestsOn(now, tap: tap),
         ),
-        if (open != null) LinkLine(opsPhone(strings, 'act.${it.act}'), open),
       ],
     );
   }
 
-  ({String title, Widget mark, String? why, String? who, Object? since, String act, String? to})
-  _read(BuildContext context, Strings strings) {
-    String why(String key) => opsPhone(strings, 'why.$key');
-    String? called(Object? who) => mapOrNull(who) == null ? null : calledWho(strings, who);
+  List<Widget> _group(BuildContext context, Strings strings, String group) {
+    final keys = [
+      for (final name in howItRuns[group]!)
+        if (!_told.contains('$group.$name')) '$group.$name',
+      if (group == 'projects') 'projects.finished_today',
+    ];
+    final first = keys.first;
+    final (figure, rest) = (
+      countIn(counts, first),
+      [
+        for (final key in keys.skip(1))
+          if ((countIn(counts, key) ?? 0) > 0) key,
+      ],
+    );
+    // Of the work only what is urgent is left to say, and nothing where none is.
+    if (group == 'work' && (figure ?? 0) == 0 && rest.isEmpty) return const [];
+    final name = opsSay(strings, 'counts.groups.$group');
+    final about = figure == null
+        ? '${countName(strings, first)}: ${strings('strategy.parts.notKnown')}'
+        : asALine(countWords(strings, first, figure));
+    final own = figure == null ? null : Text('$figure', style: FigureSize.row.style(context));
 
-    switch (count.split('.').first) {
-      case 'approvals':
-        return (
-          title: isolated(requestCalled(strings, row)),
-          mark: StateMark(StateOf.approval, row['status']),
-          why: why('forYou'),
-          who: called(row['asked_by']),
-          since: row['asked_at'],
-          act: 'approvals',
-          to: '/workforce/approvals/${row['id']}',
-        );
-      case 'schedules':
-        final isProposed = row['state'] == 'proposed';
-        final last = mapOrNull(row['last']);
-        return (
-          title: scheduleCalled(strings, row),
-          mark: StateMark(StateOf.schedule, standsAs(row)),
-          why:
-              heldBy(strings, row) ??
-              saidIn(strings, last?['why']) ??
-              (isProposed ? why('proposed') : null),
-          who: called(row['who']),
-          since: isProposed ? null : last?['at'],
-          act: !listOfActs(row).contains('turn_on')
-              ? 'missed'
-              : isProposed
-              ? 'turnOn'
-              : 'again',
-          to: '/workforce/schedules/${row['id']}',
-        );
-      case 'quality' || 'projects':
-        final isLook = count.startsWith('quality');
-        final title = saidIn(strings, row['title']);
-        return (
-          title: title == null ? opsSay(strings, 'list.closedLook') : isolated(title),
-          mark: StateMark(isLook ? StateOf.look : StateOf.project, row['state']),
-          why: why(switch (count) {
-            'projects.to_decide' => 'decide',
-            'projects.late' => 'late',
-            'projects.stuck' => 'project',
-            _ => 'look',
-          }),
-          who: null,
-          since: row['at'],
-          act: isLook
-              ? 'quality'
-              : count == 'projects.to_decide'
-              ? 'decide'
-              : 'held',
-          to: row['to'] as String?,
-        );
-      default:
-        final title = row['title'] as String?;
-        return (
-          title: title == null ? opsSay(strings, 'list.closed') : isolated(title),
-          mark: StateMark(StateOf.order, row['stage']),
-          why:
-              inLanguage(strings, mapOf(row['why'])['text'], mapOf(row['why'])['text_ar']) ??
-              switch (count) {
-                'work.late' => why('late'),
-                'work.failed_today' => why('failed'),
-                'work.at_risk' => why('soon'),
-                _ => null,
-              },
-          who: called(row['who']),
-          since: row['since'],
-          act: switch (row['stage']) {
-            'needs_answer' => 'answer',
-            'needs_approval' => 'approval',
-            'failed' => 'failed',
-            _ => count == 'work.stuck' ? 'held' : 'late',
-          },
-          to: title == null ? null : row['to'] as String?,
-        );
-    }
+    return [
+      if (rest.isEmpty)
+        EntryRow(
+          name: name,
+          about: about,
+          figure: own,
+          onTap: figure == null ? null : tap(listOfCount(first)),
+        )
+      else
+        FoldRow(
+          name: name,
+          about: about,
+          figure: own,
+          within: (context) => Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              for (final key in [first, ...rest]) CountLine(key, countIn(counts, key), tap: tap),
+              QuietLine(opsPhone(strings, 'noughts')),
+            ],
+          ),
+        ),
+    ];
   }
 }
 
@@ -435,46 +662,43 @@ class _RestsOn extends StatelessWidget {
     ];
     final parts = ['actual', 'estimated', 'held', 'total'];
 
-    return SectionCard(
-      title: t('rests'),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        FactRow(
+          t('books'),
+          value: books['oldest'] == null
+              ? saidIn(strings, books['why']) ?? strings('strategy.parts.notKnown')
+              : t('oldest', {'when': momentOf(context, books['oldest'])}),
+          quiet: books['oldest'] == null,
+        ),
+        FactRow(t('models'), value: modelSays(strings, mapOf(now['models']))),
+        if (switches.isNotEmpty)
           FactRow(
-            t('books'),
-            value: books['oldest'] == null
-                ? saidIn(strings, books['why']) ?? strings('strategy.parts.notKnown')
-                : t('oldest', {'when': momentOf(context, books['oldest'])}),
-            quiet: books['oldest'] == null,
+            t('research'),
+            value: off.isEmpty
+                ? t('researchOn')
+                : t('researchOff', {'names': formatsOf(context).list(off)}),
           ),
-          FactRow(t('models'), value: modelSays(strings, mapOf(now['models']))),
-          if (switches.isNotEmpty)
-            FactRow(
-              t('research'),
-              value: off.isEmpty
-                  ? t('researchOn')
-                  : t('researchOff', {'names': formatsOf(context).list(off)}),
-            ),
-          if (cost != null) ...[
-            const Divider(),
-            Padding(
-              padding: const EdgeInsets.only(top: 8),
-              child: ProseText(t('cost'), style: Theme.of(context).textTheme.titleSmall),
-            ),
-            SpentParts(
-              {...cost, 'charged': cost['actual']},
-              currency: '${cost['currency'] ?? 'USD'}',
-              // A day can cost less than a cent, and that is not nothing.
-              decimals: digitsFor([for (final part in parts) cost[part]]),
-            ),
-            if (unmeasured > 0)
-              WarnLine(strings.plural('workforce.ops.tower.unmeasured', unmeasured)),
-            if (tap('/workforce/costs') case final open?)
-              LinkLine(strings('workforce.cost.pages.cost'), open),
-          ],
-          if (tap('/workforce/health') case final open?) LinkLine(t('health'), open),
+        if (cost != null) ...[
+          const Divider(),
+          Padding(
+            padding: const EdgeInsets.only(top: 8),
+            child: ProseText(t('cost'), style: Theme.of(context).textTheme.titleSmall),
+          ),
+          SpentParts(
+            {...cost, 'charged': cost['actual']},
+            currency: '${cost['currency'] ?? 'USD'}',
+            // A day can cost less than a cent, and that is not nothing.
+            decimals: digitsFor([for (final part in parts) cost[part]]),
+          ),
+          if (unmeasured > 0)
+            WarnLine(strings.plural('workforce.ops.tower.unmeasured', unmeasured)),
+          if (tap('/workforce/costs') case final open?)
+            LinkLine(strings('workforce.cost.pages.cost'), open),
         ],
-      ),
+        if (tap('/workforce/health') case final open?) LinkLine(t('health'), open),
+      ],
     );
   }
 }

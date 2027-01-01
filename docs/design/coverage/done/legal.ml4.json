@@ -1,0 +1,1240 @@
+{
+  "phone:AdviserScreen": {
+    "rethought": {
+      "by": "ml4",
+      "on": "2026-12-31",
+      "question": "May this person sign anything for us today, and if not, what is missing?",
+      "leads": "The field a signature of theirs counts in, large, over the four steps it rests on with their days; the one step that is missing stands beside it on lime with its act",
+      "why": "The server always sent the fields a signature counts in and the screen never said them. Invitation, confirmation and licence were three panels of sentences; they are steps of one way now, and engagements and licences lie on one measure of days, so a licence that ends before the work is seen."
+    },
+    "seen": {
+      "by": "ml4",
+      "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-ml4",
+      "on": "2026-12-31",
+      "words": "The field a signature counts in stands large over the four steps to it, and the first step that is missing grips in on lime with its act; engagements and licences share one line of days, where four panels of chips and dates stood."
+    }
+  },
+  "phone:AdvisersScreen": {
+    "rethought": {
+      "by": "ml4",
+      "on": "2026-12-31",
+      "question": "Who works for us from outside, how much longer, and which of them is waiting for me?",
+      "leads": "The days left of the engagement that ends first, over a lane for every engagement on one measure of days with today's stem through them; what advisers asked us for grips into it on lime",
+      "why": "Four lists of the same rows became one drawing: a person, what for and how long is a lane. The start of an engagement moved from the floating button to the foot of the black piece, what waits for approval has a piece of its own hue, those over are outlines behind one line, and everybody ever invited stands under the step their account is on, so that no row repeats that nobody confirmed it."
+    },
+    "seen": {
+      "by": "ml4",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonepart:HoldsAlong": "A lane for each engagement: whole while it stands, hatched before it begins, an outline once it is over"
+    },
+    "judged": {
+      "by": "judge-ml4",
+      "on": "2027-01-01",
+      "words": "The engagement that ends first leads as a violet lane with its forty days; two requests that wait for us are lime, an approval of somebody else is sky. Everybody invited stands under the step their account has reached."
+    }
+  },
+  "phone:CrossBorderScreen": {
+    "rethought": {
+      "by": "ml4",
+      "on": "2026-12-31",
+      "question": "Of what we traded with somebody abroad, which way did it go, and what has nobody settled yet?",
+      "leads": "How many documents have no direction, over the border of the country: a hatched parcel for each on the line, what was sent out beyond it in blue",
+      "why": "Five nought-heavy rows of counts became one drawing whose heaps narrow the rows. The first document nobody described grips into it on lime with its form. The eight rows to the other pages are eight names in four lines, the filter sheet became a choice over the rows, and the usual state has no word"
+    },
+    "seen": {
+      "by": "ml4",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonepart:BorderGate": {
+        "words": "The counts of the directions were a list with three noughts in it; now they stand where they belong, inside, on or outside the line, and those nothing took are named once",
+        "looked": "ml4, on /legal/cross-border?entity=1 in both languages, grounds, at 360 with large letters, where the heaps stand under one another with their names, and on a tablet"
+      }
+    },
+    "judged": {
+      "by": "judge-ml4",
+      "on": "2027-01-01",
+      "words": "Seventeen documents lie as parcels at the border of Kuwait, thirteen of them hatched on the line because their direction is not settled, and the largest is next to describe. A quarter with none says so and leads to the one before by one press."
+    }
+  },
+  "phone:CrossingScreen": {
+    "rethought": {
+      "by": "ml4",
+      "on": "2026-12-31",
+      "question": "Which way did this supply go, who says so, and what is still to be done about it?",
+      "leads": "Its direction in one large word over the way of what moved, from where it was sent to where it arrived, whole once it is settled and hatched before",
+      "why": "The heap of labelled facts and the list of who said what became two ways with a full mark for a person and a ring for the books. The next step, describe, fill, check or ask the rules, stands on lime with why; correcting is quiet, a suggestion of a model comes before what is only read, and duties without any are one line"
+    },
+    "seen": {
+      "by": "ml4",
+      "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-ml4",
+      "on": "2027-01-01",
+      "words": "The way of the goods and the way between the parties are two lines from door to door, each end a full mark, a grey one or an open ring by who said it. Confirm and Correct stand together on lime, with what is missing named above them."
+    }
+  },
+  "phone:EngagementScreen": {
+    "rethought": {
+      "by": "ml4",
+      "on": "2026-12-31",
+      "question": "How long is this adviser still engaged, and which of us waits for the other?",
+      "leads": "The days left of the engagement, over the drawing of what went between the two sides",
+      "why": "The request whose day comes first is on lime with its reason and its answer; what they owe is one sky piece; answered requests, closed ones, the log and the ending are rows or folded."
+    },
+    "seen": {
+      "by": "ml4",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonepart:Exchange": {
+        "words": "The band of the engagement with what each side asked over and under it; a touch names a mark and its days",
+        "looked": "ml4 looked at it in Arabic and English, light, dark, 360 with large letters and on a tablet; the touch on a mark was not pressed"
+      },
+      "phonepart:AssignedPart": "Rows that open to who gave it and taking it back; what most of them agree on is said once under them"
+    },
+    "exceptions": [],
+    "judged": {
+      "by": "judge-ml4",
+      "on": "2027-01-01",
+      "words": "Forty days left lead over what went between both sides, and the request needed by 4 January is answered where it is read. One that is over says again that nobody wrote a note, and its log lays what was done after midnight on the new day."
+    }
+  },
+  "phone:ExpansionStudyScreen": {
+    "rethought": {
+      "by": "ml4",
+      "on": "2026-12-31",
+      "question": "Can we open there, what stands against it, and what do we have to find out before we decide?",
+      "leads": "What each place answers beside the others: how many of the subjects are known of it, and in a field of its colour whether ownership, activity, residence and audit allow it, hatched where nobody has looked",
+      "why": "The page began with a sentence of how many places have rules, two fields and a panel of grey pairs. The four subjects that come to a yes or a no are drawn under the names of the places, the first thing to find out grips in on lime with its form, the place and the day are two picks over it, and what was asked, the rules and the versions are folded at the foot"
+    },
+    "seen": {
+      "by": "ml4",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonetabs:Comparison.RecordAct": "The place was a field of its own over the panels; it is one pick beside the day of the rules, and what is left of one place says no name twice",
+      "phonepart:WhatFollows": "It comes with the answers of the places and not after them, leaves out the remark that leads the page, and stands on the rows of the kit with the company's own file under it",
+      "phonepart:PlacesBoard": {
+        "words": "The answers were chips at the end of grey lines, a subject at a time; now a column is a place and a colour its answer",
+        "looked": "ml4, on /legal/expansion/2, /1 and /4 in both languages and grounds, two and three places, a tablet, and 360 with large letters where a field says whose it is"
+      },
+      "phonesheet:legal.expansion.rulesOn": "The day of the rules was a bordered field between the lead and the answers; it is a pick over the page that says the day in words and opens the wheel of the system"
+    },
+    "judged": {
+      "by": "judge-ml4",
+      "on": "2027-01-01",
+      "words": "Three places stand as columns with how much is known of each and the subjects that come to a yes or a no; Kuwait, above its limit, is on lime to be found out. Costs, taxes and trade beneath were read beside the release before: every amount, rate, condition and place nobody looked up is there, equal rates said once."
+    }
+  },
+  "phone:ExpansionSubjectScreen": {
+    "rethought": {
+      "by": "ml4",
+      "on": "2026-12-31",
+      "question": "What does each place answer on this one subject, and what does that answer rest on?",
+      "leads": "The answers beside each other on the black piece, drawn as the subject asks: a field as wide as the share a foreigner may own, costs on one scale, the way out in its days, risks as blocks, taxes as rates, and hatched where nobody looked",
+      "why": "It was one white panel of labels and values for each place. The answers and their reasons are joined in one drawing on top, the places nobody looked into grip in on lime with the form, and what was found, its parts and where it was read stand in one panel, beside it on a tablet; taxes fold by place"
+    },
+    "seen": {
+      "by": "ml4",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonetabs:ExpansionSubjectScreen.build": "Correcting an answer is a quiet act under what was found there, and writing down a missing one is the act of the page, by the name of the place where several are missing",
+      "phonepart:RiskMarks": "It stands over each risk where it is told, while the blocks above count them by how bad they are",
+      "phonepart:SubjectAnswers": "New: it draws a permission, a cost, a requirement, a tax or a risk each in its own way, where all of them were the same grey rows",
+      "phonepart:AnswerField": "New: the place and its answer on one field, whole as far as the share that may be owned and hatched beyond the limit",
+      "phonepart:SilentPlaces": "New: a place without an answer had a panel of its own with one sentence; it is a hatched line with the reason now",
+      "phonepart:StepMark": "New: the number of a step is the same mark in the line of days and in the row that tells of the step"
+    },
+    "judged": {
+      "by": "judge-ml4",
+      "on": "2027-01-01",
+      "words": "Foreign ownership is drawn as the share that may be owned: amber stops at 49 of a hundred in Kuwait, teal fills Dubai, Oman is hatched and is the next act on lime. Each finding keeps its page, the day it was read and Correct this."
+    }
+  },
+  "phone:PortalPartScreen": {
+    "rethought": {
+      "by": "ml4",
+      "on": "2026-12-31",
+      "question": "What was asked, answered, written, handed over or recorded between us so far?",
+      "leads": "Each list by its own shape: the waiting question, the answer that came, the talk, the papers of the business, the dots of the days",
+      "why": "Five equal lists of grey rows became five drawings of what they hold, sorted by whose turn it is; the adding act moved from a floating button under the thumb"
+    },
+    "seen": {
+      "by": "ml4",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonetabs:PortalPartScreen.strings": "No choice stands on it any more; each list is sorted into named pieces",
+      "phonesheet:PortalPartScreen._press": {
+        "words": "Asking, writing and bringing in open from the bar under the thumb",
+        "looked": "pressed by the tests of legal_portal_test, not looked at"
+      }
+    },
+    "judged": {
+      "by": "judge-ml4",
+      "on": "2027-01-01",
+      "words": "What the business still owes stands by its day now, the 4th before the 5th; the log puts an entry of 00:14 under 1 January and one of 23:41 under the evening before, in its dots as in its rows. Each list leads with what differs and not with a name."
+    }
+  },
+  "phone:PortalReportsScreen": {
+    "rethought": {
+      "by": "ml4",
+      "on": "2026-12-31",
+      "question": "What do the registers of this business say on what I was asked about, and can I take it with me?",
+      "leads": "How many lines the report came to, a dot for each by where it stands, a ring for those further down",
+      "why": "Taking the report as a file left the menu of acts for the lime piece under the lead; which report and what it is narrowed to are the first line of the lead; a line says its day and how far it is, and what most lines share is said once under them"
+    },
+    "seen": {
+      "by": "ml4",
+      "on": "2026-12-31"
+    },
+    "with": {},
+    "judged": {
+      "by": "judge-ml4",
+      "on": "2026-12-31",
+      "words": "How many lines were given stands over a dot for each line in its state, the files to take along are on lime, and a line opens where it stands. The two pills over the figure go into a second line before they run out."
+    }
+  },
+  "phone:PortalRoomScreen": {
+    "rethought": {
+      "by": "ml4",
+      "on": "2026-12-31",
+      "question": "How long may I still look at these papers, and what may I do with each of them?",
+      "leads": "The days until the room closes, large on black, with the room, its purpose and who shares it; the folder of papers grips into it",
+      "why": "The warning about copies became the amber folder the papers stand in, so it is read before one is taken; each paper is a sheet with its version, what is allowed and its copies left as marks, and that they are read on the web is said once where it holds for all"
+    },
+    "seen": {
+      "by": "ml4",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonetabs:PortalRoomScreen.build": {
+        "words": "The bar carries the kind of page alone; the name of the room stands on its black piece with the days it has left",
+        "looked": "ml4 opened the room by its address as the adviser, Arabic and English, light and dark, 390, 360 large and 1024"
+      },
+      "phonepart:FiledPaper": {
+        "words": "A sheet of paper that stands in a folder, its head over the foot of the one behind it and its corner turned down",
+        "looked": "ml4 opened the room by its address as the adviser, Arabic and English, light and dark, 390, 360 large and 1024"
+      }
+    },
+    "judged": {
+      "by": "judge-ml4",
+      "on": "2026-12-31",
+      "words": "The days until the room closes, the warning as an amber folder, and the papers standing in it as white sheets with their turned corner and a dot for each copy left. Seen at 390, with large letters and beside each other on a tablet."
+    }
+  },
+  "phone:PortalScreen": {
+    "rethought": {
+      "by": "ml4",
+      "on": "2026-12-31",
+      "question": "What does the business want of me, by when, and what may I see here?",
+      "leads": "The first question on lime: how many days are left, its words, and the way to the answer",
+      "why": "The list of questions became one piece that is answered, the house grips into it with all that was asked along the days, pages given by name joined the open pages, and terms, licence and scope are folded at the foot"
+    },
+    "seen": {
+      "by": "ml4",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonetabs:PortalScreen.ListenableBuilder": "The choice of the house stands over the lead, only for whoever has several engagements",
+      "phonesheet:Start.t": {
+        "words": "Asking the business opens from the piece of what was asked for",
+        "looked": "opened by its test in legal_portal_test, as it was"
+      }
+    },
+    "judged": {
+      "by": "judge-ml4",
+      "on": "2027-01-01",
+      "words": "Whoever comes from outside sees first that one answer is wanted in a day, with the question and the press that answers; the house that engaged them grips in beneath with both sides of the exchange along its days. Nothing of the house but what was given."
+    }
+  },
+  "phone:ProductFileScreen": {
+    "rethought": {
+      "by": "ml4",
+      "on": "2026-12-31",
+      "question": "May this product be sold in this country, and what is still missing?",
+      "leads": "The answer in a word (Not yet) over one mark for each thing the market asks",
+      "why": "The answer led by a word, the import limit on amber under it; what is missing moved up onto lime with somebody to give it to; what is met became one line of names; the eight folded parts say what lies in them; what runs out is drawn along its days."
+    },
+    "seen": {
+      "by": "ml4",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonepart:FileAnswer": {
+        "words": "One mark a thing the market asks, coral, ring or teal, took the place of nine rows with a state each; limits and sales without a file stand on their own ground under the word.",
+        "looked": "ml4 drew the page of file 1 as the owner in both languages and looked at it"
+      },
+      "phonepart:FileLacks": {
+        "words": "What is missing was the head of a long list and is now the lime piece gripping into the answer, the first one large with its button, more than three folded.",
+        "looked": "ml4 drew the page of file 1 as the owner in both languages and looked at it"
+      },
+      "phonepart:FileForAPerson": {
+        "words": "What only a person can decide stood among the open rows and has a piece of its own on orchid; each opens on what was found and on giving it to somebody.",
+        "looked": "ml4 drew the page of file 1 as the owner in both languages and looked at it"
+      },
+      "phonepart:FileMeets": {
+        "words": "Five rows that ask nothing of anybody became one line with their names, which opens on them; rules that contradict each other stand over it.",
+        "looked": "ml4 drew the page of file 1 as the owner in both languages and looked at it"
+      }
+    },
+    "judged": {
+      "by": "judge-ml4",
+      "on": "2027-01-01",
+      "words": "Selling here: not yet, in one word, with nine marks for what this market asks and the two that fail on lime with Assign. The holder, the class, the papers and the sentence on the missing copy of the approval are all found below."
+    }
+  },
+  "phone:ProductMakersScreen": {
+    "rethought": {
+      "by": "ml4",
+      "on": "2026-12-31",
+      "question": "Who makes our products, and does every site still have its certificate?",
+      "leads": "How many site certificates are in force, each along the days it still has",
+      "why": "The list of names led and a site without a certificate was found only by unfolding every maker. The certificates of all sites are drawn on one line of days now, a site with none in force grips in on lime with the act that records one, and where none is missing the countries of the sites stand there. Search went from a field of its own into the head of the list, and a certificate lies on a ground of its own inside the opened maker."
+    },
+    "seen": {
+      "by": "ml4",
+      "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-ml4",
+      "on": "2026-12-31",
+      "words": "The site certificate that ends in 58 days leads on its line of days, the countries of the sites on sky under it, then each party with its sites folded; the act that records one is a bar at the foot and covers no row."
+    }
+  },
+  "phone:ProductMarketsScreen": {
+    "rethought": {
+      "by": "ml4",
+      "on": "2026-12-31",
+      "question": "Where is this product sold today, and what is missing where?",
+      "leads": "How many countries buy it with no file in force, and every place as a bar of what was sold there",
+      "why": "Two panels named the same countries twice. They are one piece now: a place a line, teal where its file is in force and coral where not, with what is missing under it. An open recall or report of harm grips into it, and the fold below keeps only what is closed."
+    },
+    "seen": {
+      "by": "ml4",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonepart:SellsWhere": {
+        "words": "The list of sales without a file and the list of files are joined, on one scale, under the name of the product.",
+        "looked": "seen on products 39 (two markets) and 10 (one country without a file)"
+      },
+      "phonepart:SoldRestsOn": {
+        "words": "What the quantities are counted from stood in both panels and is said once, under the pieces it is about.",
+        "looked": "seen under both products"
+      },
+      "phonepart:IngredientRow": {
+        "words": "Stays a name with its share at the end, inside the fold of the composition that says its version.",
+        "looked": "opened by the fold of the composition on product 39"
+      }
+    },
+    "judged": {
+      "by": "judge-ml4",
+      "on": "2027-01-01",
+      "words": "One country is sold to without a file in force, and its bar is coral beside the teal one of Kuwait; stock, role and what ran out stand in the same row. The 129 and 26 pieces of an unknown unit are said where they were sold."
+    }
+  },
+  "phone:ProductRecallScreen": {
+    "rethought": {
+      "by": "ml4",
+      "on": "2026-12-31",
+      "question": "What is taken back, which lots, how far is it and what comes next?",
+      "leads": "The name of the case, its lots at the size of a figure, and the steps with the day each was reached",
+      "why": "The lot stood fourth among facts. It leads now with product and market, a lot the books do not hold is told directly under it, the next step is on lime, the work comes before the duties and letters, and the decisions are folded as a line of days."
+    },
+    "seen": {
+      "by": "ml4",
+      "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-ml4",
+      "on": "2027-01-01",
+      "words": "The batch is the largest thing on the page, over four steps with the day each was reached, and the next step is the lime button. Reason, corrective work, duties, letters, drafts and decisions follow in the order a recall is worked, none of them missing."
+    }
+  },
+  "phone:ProductRecallsScreen": {
+    "rethought": {
+      "by": "ml4",
+      "on": "2026-12-31",
+      "question": "Which lots are being taken back right now, and how far is each case?",
+      "leads": "How many recalls are open and the way of each, with the lots gripping in large on coral",
+      "why": "A row held five small lines and never named the lot. The lots stand large with product and market, since they are what is read out on the telephone, and how far a case is became a drawing of its four steps."
+    },
+    "seen": {
+      "by": "ml4",
+      "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-ml4",
+      "on": "2026-12-31",
+      "words": "One case along its four steps and its batch by number on coral, so that whoever reads in a hurry has the lot before the list; the choice between open and all is where it was."
+    }
+  },
+  "phone:ProductReportScreen": {
+    "rethought": {
+      "by": "ml4",
+      "on": "2026-12-31",
+      "question": "How bad is it, how far are we with it, and what do I do now?",
+      "leads": "The severity in one large word over the product, and the four steps of the report with their days",
+      "why": "Status, severity and six facts stood in one card and the act lay at the foot. The severity leads over the way of the report, the next step stands on lime with its button, a recall opened from it is a coral piece under it, and what nobody recorded is one line."
+    },
+    "seen": {
+      "by": "ml4",
+      "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-ml4",
+      "on": "2027-01-01",
+      "words": "How serious it is leads in one word, then how far the assessment has come and the press that moves it on; the recall it led to is the coral piece. On a tablet the event and the work stand left, the duties and the letters right."
+    }
+  },
+  "phone:ProductReportsScreen": {
+    "rethought": {
+      "by": "ml4",
+      "on": "2026-12-31",
+      "question": "Is somebody being harmed by one of our products, and which report comes first?",
+      "leads": "How many reports of harm are open, and since when each of them waits, a lane each up to today",
+      "why": "The page was a filter over two equal rows. The open ones are lanes of days now, the worst of them grips in on coral with its severity large and how long it waits, and the choice of open or all went into the head of the list."
+    },
+    "seen": {
+      "by": "ml4",
+      "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-ml4",
+      "on": "2027-01-01",
+      "words": "Two open reports as two bars along the days they have waited, the serious one named as first to look at on coral. Open and All narrow the rows right at the head of the list."
+    }
+  },
+  "phone:legal/ExpansionScreen": {
+    "rethought": {
+      "by": "ml4",
+      "on": "2026-12-31",
+      "question": "Which of the places we think of can we compare at all, and what holds the studies up?",
+      "leads": "How many of the places the studies ask about have reviewed rules, over a line for each place with a block for every study that asks about it, hatched where nobody has reviewed any",
+      "why": "The page began with a paragraph, a field of a choice and three rows of five grey lines. The places stand in front now, a line of them narrows the studies, and the place most studies wait for is on lime with the way to its page. The act that begins a study moved from over the list to the foot of the black piece"
+    },
+    "seen": {
+      "by": "ml4",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonepart:PlacesAsked": {
+        "words": "The choice of a place was a field over the list; it is the drawing now, and the same choice with full names stays in the head of the rows",
+        "looked": "ml4, on /legal/expansion?entity=1 with a place pressed and let go, both languages and grounds, 360 with large letters where the name stands over its blocks, and a tablet"
+      },
+      "phonepart:PlaceBlock": {
+        "words": "One mark for a place in a study, large in the drawing and small in a row, so that hatched means the same in both",
+        "looked": "ml4, in the lead and in the rows of /legal/expansion?entity=1"
+      },
+      "phonepart:PlacesOf": {
+        "words": "The names of a study's places were a sentence; each has its mark now, and how many have no rules is said beneath only where some have none",
+        "looked": "ml4, in the three rows of /legal/expansion?entity=1"
+      }
+    },
+    "judged": {
+      "by": "judge-ml4",
+      "on": "2026-12-31",
+      "words": "Three of four places can be compared, a line for each with a block for each study and how many ask about it; Iraq, hatched, comes out on lime as what is to be reviewed; a line narrows the studies under it."
+    }
+  },
+  "phone:legal/ProductsScreen": {
+    "rethought": {
+      "by": "ml4",
+      "on": "2026-12-31",
+      "question": "Which papers of my products have run out or soon will, and what is open against a product?",
+      "leads": "How many papers already ran out, each on one line of days with today through all of them",
+      "why": "The count of products with a file led and said nothing to act on. What ran out now leads as a drawing whose lines open their file, open recalls and reports of harm grip into it on coral, the files stand as dots by their state, and the list says once what a product without a file means."
+    },
+    "seen": {
+      "by": "ml4",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonepart:PapersAlong": {
+        "words": "Rows of text with a date became one line of days: what is over lies left of today, what is to come right of it.",
+        "looked": "seen in Arabic and English on the list of products"
+      },
+      "phonepart:BesideAnswers": {
+        "words": "The second figure stands small beside the one that leads, and takes its own line in large letters.",
+        "looked": "seen beside the count of what ran out"
+      },
+      "phonepart:CountedWays": {
+        "words": "Two rows of a menu became two counts on coral, each of them the way to its list.",
+        "looked": "seen on the piece of what is open"
+      }
+    },
+    "judged": {
+      "by": "judge-ml4",
+      "on": "2027-01-01",
+      "words": "What ran out and what will is drawn on both sides of today, paper by paper, before any count of files; open recalls and reports grip in on coral. Each product sold without a file says its country and its rank by sales with a bar."
+    }
+  },
+  "phone:legal/RequestScreen": {
+    "rethought": {
+      "by": "ml4",
+      "on": "2026-12-31",
+      "question": "What does the adviser need from us, until when, and what did we answer?",
+      "leads": "How far the day is on which it is needed, coral once it is behind, over the lane from asking to that day; once answered, the answer itself",
+      "why": "What is asked and what is answered stand as a pair; what the answer rests on (their reason, the closing that waits) stands on lime with the act, and closing it stands on the answer it follows from."
+    },
+    "seen": {
+      "by": "ml4",
+      "on": "2026-12-31"
+    },
+    "with": {},
+    "judged": {
+      "by": "judge-ml4",
+      "on": "2027-01-01",
+      "words": "Three days until the return can be closed lead in large, with the lane from asking to that day; whoever owes the answer has it on lime, the adviser who waits has a white piece that only offers to close it."
+    }
+  },
+  "phone:legal/ReviewScreen": {
+    "rethought": {
+      "by": "ml4",
+      "on": "2026-12-31",
+      "question": "What is asked of the adviser and by when, or what have they said of it?",
+      "leads": "In how many days the answer is wanted, over the question and the days since it was asked; once answered, their verdict on its colour",
+      "why": "Three white cards became two pieces that hold each other: the question with its day and lane on black, the answer given on lime or read on teal or amber; the button at the foot moved into the lime piece and the versions fold."
+    },
+    "seen": {
+      "by": "ml4",
+      "on": "2026-12-31"
+    },
+    "with": {},
+    "judged": {
+      "by": "judge-ml4",
+      "on": "2027-01-01",
+      "words": "The question is read whole on black with one day left, and the lime piece below holds the two things an adviser can do with it. Once answered, what has to be seen to first takes the amber lead and the question steps under it."
+    }
+  },
+  "phonepart:AskedPiece": {
+    "rethought": {
+      "by": "ml4",
+      "on": "2026-12-31",
+      "why": "New: a thing that was asked, on black, with its day large, its words, the lane from asking to that day with today on it, and who asked at the foot the next piece holds"
+    },
+    "seen": {
+      "by": "ml4",
+      "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-ml4",
+      "on": "2026-12-31",
+      "words": "The words of the question large on black, how far off its day is over them, and the lane from the asking to that day; the same piece on both sides of the door."
+    }
+  },
+  "phonepart:AskedRow": {
+    "rethought": {
+      "by": "ml4",
+      "on": "2026-12-31",
+      "why": "A question they were asked is one row: what it is about, its words, and how far its day is or what was answered"
+    },
+    "seen": {
+      "by": "ml4",
+      "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-ml4",
+      "on": "2026-12-31",
+      "words": "The record, the words of the question and how many days are left; an answered one carries the hue of its verdict and when it was given."
+    }
+  },
+  "phonepart:AssignedToYou": {
+    "rethought": {
+      "by": "ml4",
+      "on": "2026-12-31",
+      "why": "Records and pages given for one purpose stand together at one line that says the purpose once; a report is opened by its own name"
+    },
+    "seen": {
+      "by": "ml4",
+      "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-ml4",
+      "on": "2026-12-31",
+      "words": "What was given for the same purpose stands together, what most rows agree on is said once under the list, and the open pages of the center follow with a thread beside those given by name."
+    }
+  },
+  "phonepart:BesideAnswers": {
+    "rethought": {
+      "by": "ml4",
+      "on": "2026-12-31",
+      "why": "The second and third count of a page stood as cells as large as the first. They are small beside the figure that leads, coral only where something is wrong."
+    },
+    "seen": {
+      "by": "ml4",
+      "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-ml4",
+      "on": "2026-12-31",
+      "words": "Two small answers beside the large one, label over figure, and under it at large letters without breaking a word."
+    }
+  },
+  "phonepart:BetweenUs": {
+    "rethought": {
+      "by": "ml4",
+      "on": "2026-12-31",
+      "why": "The engagement and the start of the adviser read one drawing: what one side asked over the band of its days, the other under it"
+    },
+    "seen": {
+      "by": "ml4",
+      "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-ml4",
+      "on": "2026-12-31",
+      "words": "What the adviser asked over the band of the engagement and what they were asked under it, open ones hatched to their day and late ones coral; orchid for the engagement on either side now."
+    }
+  },
+  "phonepart:CaseFollows": {
+    "rethought": {
+      "by": "ml4",
+      "on": "2026-12-31",
+      "why": "Three panels, most of them empty, said that nothing is there. The duties stay a panel, each with its authority and its day; letters that are not there yet are one line with the act that prepares one."
+    },
+    "seen": {
+      "by": "ml4",
+      "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-ml4",
+      "on": "2026-12-31",
+      "words": "Duties and letters of a case; with nothing in them each is one line, and that no letter is sent from here is said before one is prepared."
+    }
+  },
+  "phonepart:CaseNext": {
+    "rethought": {
+      "by": "ml4",
+      "on": "2026-12-31",
+      "why": "The act that moves a case lay at the foot of the page, far from what it leads to. The states it can go to, or the authority whose day comes first, stand on lime with the button under them; an ended case tells how on teal."
+    },
+    "seen": {
+      "by": "ml4",
+      "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-ml4",
+      "on": "2026-12-31",
+      "words": "The next step in words over its press, on lime for who may take it and on the plain ground for who may not."
+    }
+  },
+  "phonepart:CaseWay": {
+    "rethought": {
+      "by": "ml4",
+      "on": "2026-12-31",
+      "why": "How far a case is was one word in a chip. It is a line of four stretches with the day each was reached, the one it stands on in lime, and where the letters are large only those reached are named."
+    },
+    "seen": {
+      "by": "ml4",
+      "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-ml4",
+      "on": "2026-12-31",
+      "words": "Four steps of a case with the day under those that were reached; the names stand on one line now and the year is left out where it is the running one; read at 360 with large letters."
+    }
+  },
+  "phonepart:CaseWork": {
+    "rethought": {
+      "by": "ml4",
+      "on": "2026-12-31",
+      "why": "The tasks of a report, a recall and a file are rows with who has them and by when, handing on stands under its row, and without a task it is one line with the act that gives the first."
+    },
+    "seen": {
+      "by": "ml4",
+      "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-ml4",
+      "on": "2026-12-31",
+      "words": "A task with its state, who has it and its day, and the press that gives it to somebody else under it; without a task one line."
+    }
+  },
+  "phonepart:ClosedHouse": {
+    "rethought": {
+      "by": "ml4",
+      "on": "2026-12-31",
+      "why": "An engagement that opens nothing says its state large, the reason under it, and its days with where they were cut off"
+    },
+    "seen": {
+      "by": "ml4",
+      "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-ml4",
+      "on": "2026-12-31",
+      "words": "Ended early in large letters, who ended it and when, and the band full up to that day and hatched to the day it was meant to last. What is kept of the adviser's work is said in the last line. Seen as the lawyer whose engagement was cut off."
+    }
+  },
+  "phonepart:CostBudget": {
+    "rethought": {
+      "by": "ml4",
+      "on": "2026-12-31",
+      "why": "Where no budget is set that is the answer in large words, with what was spent and the act that sets one; with one, what is left leads over how much of the year is gone. What the sum still to be paid rests on runs under its row over the whole line, no longer squeezed beside the figure."
+    },
+    "seen": {
+      "by": "ml4",
+      "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-ml4",
+      "on": "2026-12-31",
+      "words": "What is left leads over a bar that turns amber past the mark of the notice, with budget and spent as a pair; the months say how many went over. Seen with a budget by an invented answer in both languages, and without one, where that is said large with the act that sets it."
+    }
+  },
+  "phonepart:CostText": {
+    "rethought": {
+      "by": "ml4",
+      "on": "2026-12-31",
+      "why": "The figure leads the place on the black piece with its bar, its parts or its range under it, and stands small where the days lead"
+    },
+    "seen": {
+      "by": "ml4",
+      "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-ml4",
+      "on": "2026-12-31",
+      "words": "An amount in the money of the study with the word estimate, a range from and to, and as it was quoted in dirhams beneath; none of the three is mistaken for another."
+    }
+  },
+  "phonepart:DigestFact": {
+    "rethought": {
+      "by": "ml4",
+      "on": "2026-12-31",
+      "why": "The characters of one version under the moment they were taken, set in the type of the kit; they lie folded, for they are compared once in a dispute and not read"
+    },
+    "seen": {
+      "by": "ml4",
+      "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-ml4",
+      "on": "2026-12-31",
+      "words": "Three moments of one record, each over its own characters, folded away under the question which version this is about. Opened on an answered question in Arabic: the characters break inside the piece and run from left to right."
+    }
+  },
+  "phonepart:Exchange": {
+    "rethought": {
+      "by": "ml4",
+      "on": "2026-12-31",
+      "why": "What one side asked stands over the band of the engagement and what the other asked under it, on the same days, so whose turn it is shows without reading two lists. Seen on the engagement and the start of the portal."
+    },
+    "seen": {
+      "by": "ml4",
+      "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-ml4",
+      "on": "2026-12-31",
+      "words": "Amber over the band, sky under it, hatched until the day each is needed, coral once it is late: whose turn it is shows without a word. Seen on the engagement, on the portal and on an engagement where one request is late."
+    }
+  },
+  "phonepart:FindList": {
+    "rethought": {
+      "by": "ml4",
+      "on": "2026-12-31",
+      "why": "A list whose lead is drawn out of its own rows and stays while they are narrowed; search and segments moved into the head of the rows"
+    },
+    "seen": {
+      "by": "ml4",
+      "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-ml4",
+      "on": "2026-12-31",
+      "words": "The answer over the rows stays while they are narrowed, search and choices sit in the head of the rows; seen with parties, reports, recalls and crossings, on a tablet the rows stand beside the answer."
+    }
+  },
+  "phonepart:ForClosing": {
+    "rethought": {
+      "by": "ml4",
+      "on": "2026-12-31",
+      "why": "One line that names the closing which waits for this answer and opens it; it stands on lime with the answer to be given, and in the ink of the piece it is on"
+    },
+    "seen": {
+      "by": "ml4",
+      "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-ml4",
+      "on": "2026-12-31",
+      "words": "The closing of November, with its company, is one line with an arrow between the reason and the answer; seen on lime on the request for the signed stock count, in both languages."
+    }
+  },
+  "phonepart:GivenLead": {
+    "rethought": {
+      "by": "ml4",
+      "on": "2026-12-31",
+      "why": "The count of a report over a dot for each line, by its state or by its day, with rings for what was not read yet"
+    },
+    "seen": {
+      "by": "ml4",
+      "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-ml4",
+      "on": "2026-12-31",
+      "words": "A count of lines alone would say little; the dots under it part them by state, and those further down the list are open rings that claim nothing."
+    }
+  },
+  "phonepart:GivenLine": {
+    "rethought": {
+      "by": "ml4",
+      "on": "2026-12-31",
+      "why": "A line of a report says what happens on which day and how far that is, then only what sets it apart from most others"
+    },
+    "seen": {
+      "by": "ml4",
+      "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-ml4",
+      "on": "2026-12-31",
+      "words": "Name, what sets it apart and, where there is one, how late it is in coral; the columns nobody compares are behind the touch."
+    }
+  },
+  "phonepart:GivenReport": {
+    "rethought": {
+      "by": "ml4",
+      "on": "2026-12-31",
+      "why": "The report of an adviser in two parts: what it came to with its file in reach, and its lines, side by side on a tablet"
+    },
+    "seen": {
+      "by": "ml4",
+      "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-ml4",
+      "on": "2026-12-31",
+      "words": "Lead, files and rows in that order on a phone; on a tablet the rows stand beside the first two from the top of the window."
+    }
+  },
+  "phonepart:HoldLane": {
+    "rethought": {
+      "by": "ml4",
+      "on": "2026-12-31",
+      "why": "New in the kit: the lane of what holds between two days, whole after today and quiet before it, hatched where it has not begun, an outline where it is over, with the piece of the stem of today that runs through it"
+    },
+    "seen": {
+      "by": "ml4",
+      "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-ml4",
+      "on": "2026-12-31",
+      "words": "One bar from the first day to the last, past dimmed, ahead full, hatched before it begins and an outline once it is over, with one stem for today; it reads the same on black and on white."
+    }
+  },
+  "phonepart:HoldsAlong": {
+    "rethought": {
+      "by": "ml4",
+      "on": "2026-12-31",
+      "why": "New: what holds between two days is a lane under its name, with one stem for today; the past half takes no more room than what is ahead, so a licence of ten years does not flatten the weeks that count"
+    },
+    "seen": {
+      "by": "ml4",
+      "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-ml4",
+      "on": "2026-12-31",
+      "words": "Several terms over one line of days, so that who ends first is seen before a date is read; the days stand right under the last lane and its act beneath them."
+    }
+  },
+  "phonepart:HouseLead": {
+    "rethought": {
+      "by": "ml4",
+      "on": "2026-12-31",
+      "why": "Name, field and days of the engagement joined into one black piece with the drawing of what passed between both sides"
+    },
+    "seen": {
+      "by": "ml4",
+      "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-ml4",
+      "on": "2026-12-31",
+      "words": "Whom one advises, until when and for what, over the drawing of both sides; it takes the first place only when nothing is waiting."
+    }
+  },
+  "phonepart:LeftUntil": {
+    "rethought": {
+      "by": "ml4",
+      "on": "2026-12-31",
+      "why": "A day at the end of a row is told by how far it is, and one that passed carries the mark of what is late"
+    },
+    "seen": {
+      "by": "ml4",
+      "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-ml4",
+      "on": "2026-12-31",
+      "words": "How far off the day is in words of the language, two days as one Arabic word, and the date itself once beneath."
+    }
+  },
+  "phonepart:LinkOnce": {
+    "rethought": {
+      "by": "ml4",
+      "on": "2026-12-31",
+      "why": "What was a paragraph over a grey box is one black piece with the link and its copy; what must be known before it is passed on stands under it"
+    },
+    "seen": {
+      "by": "ml4",
+      "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-ml4",
+      "on": "2026-12-31",
+      "words": "The address breaks at its own strokes and stays whole at one and a half times the text; the day it works until stands under the black piece in the ink of a note."
+    }
+  },
+  "phonepart:LogByDay": {
+    "rethought": {
+      "by": "ml4",
+      "on": "2026-12-31",
+      "why": "What was logged is grouped under its day, so that a row holds only what was done and at which hour"
+    },
+    "seen": {
+      "by": "ml4",
+      "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-ml4",
+      "on": "2026-12-31",
+      "words": "The day is said once as a head and each entry keeps its hour and a small mark of its side."
+    }
+  },
+  "phonepart:LoggedDays": {
+    "rethought": {
+      "by": "ml4",
+      "on": "2026-12-31",
+      "why": "The days somebody was at work in the engagement, dots over the line for the adviser and under it for the business"
+    },
+    "seen": {
+      "by": "ml4",
+      "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-ml4",
+      "on": "2026-12-31",
+      "words": "A dot for every entry over or under the line by who did it, so a busy day stands out before the list is read."
+    }
+  },
+  "phonepart:NoneYet": {
+    "rethought": {
+      "by": "ml4",
+      "on": "2026-12-31",
+      "why": "A part of a case with nothing in it stood as an empty panel. It is one line now: its name, what is missing and the act that begins it."
+    },
+    "seen": {
+      "by": "ml4",
+      "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-ml4",
+      "on": "2026-12-31",
+      "words": "A part with nothing in it is a name, a line and what begins it, a third of the height of the empty panel it was."
+    }
+  },
+  "phonepart:NoteTalk": {
+    "rethought": {
+      "by": "ml4",
+      "on": "2026-12-31",
+      "why": "Notes became a conversation: orchid for the adviser at one side, sky for the business at the other, the last one first"
+    },
+    "seen": {
+      "by": "ml4",
+      "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-ml4",
+      "on": "2026-12-31",
+      "words": "Notes lie to the side of whoever wrote them, sky for the house and orchid for the adviser, the newest first, with name and hour in each."
+    }
+  },
+  "phonepart:PapersAlong": {
+    "rethought": {
+      "by": "ml4",
+      "on": "2026-12-31",
+      "why": "Papers that end stood as rows with a date each. They hang on one line of days, the soonest first, what is over left of today; the pages of the products and of the makers draw it."
+    },
+    "seen": {
+      "by": "ml4",
+      "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-ml4",
+      "on": "2026-12-31",
+      "words": "Papers on one line of days with today on lime: what ended reaches back in coral, what ends reaches forward in amber, each with its days beside the name."
+    }
+  },
+  "phonepart:ReportsPanel": {
+    "rethought": {
+      "by": "ml4",
+      "on": "2026-12-31",
+      "why": "It serves the centre as before and, given to an adviser, puts the count, the dots and the file in reach instead of a menu"
+    },
+    "seen": {
+      "by": "ml4",
+      "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-ml4",
+      "on": "2026-12-31",
+      "words": "For an adviser it is only what was given: the report chosen in a pill, its lines and its files, without the acts of the house."
+    }
+  },
+  "phonepart:SaidPiece": {
+    "rethought": {
+      "by": "ml4",
+      "on": "2026-12-31",
+      "why": "New: what was said to it as a whole block, teal where it holds, amber where something has to be answered first, lime where whoever asked closes it"
+    },
+    "seen": {
+      "by": "ml4",
+      "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-ml4",
+      "on": "2026-12-31",
+      "words": "The answer in its hue: teal when it settles, amber when something must be answered first, lime when whoever asked still has to close it. The foot says who and when."
+    }
+  },
+  "phonepart:StatusWord": {
+    "judged": {
+      "by": "judge-ml4",
+      "on": "2026-12-31",
+      "words": "One word with its own sign, coral for non-compliant and amber for at risk, between whom a duty is owed to and its day. Seen on a recall with three duties by an invented answer, in both languages."
+    },
+    "rethought": {
+      "by": "ml4",
+      "on": "2026-12-31",
+      "why": "The state of a duty is one word with its own sign, alone under the duty and beside its day, in place of a filled plate among the facts. Its hue comes from one table for the whole centre, and a usual state is a quiet word without a hue"
+    },
+    "seen": {
+      "by": "ml4",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:SupplyWay": {
+    "rethought": {
+      "by": "ml4",
+      "on": "2026-12-31",
+      "why": "One line from end to end in place of six rows of countries: an end nobody knows is an open mark and says so, the line is whole only once it is settled. The kinds without a document use it in their list as well"
+    },
+    "seen": {
+      "by": "ml4",
+      "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-ml4",
+      "on": "2026-12-31",
+      "words": "The filled, the ringed and the open mark at the ends of a supply were seen with a known end, with one from the books and with one nobody knows, in both languages."
+    }
+  },
+  "phonepart:TakeAlong": {
+    "rethought": {
+      "by": "ml4",
+      "on": "2026-12-31",
+      "why": "The forms a report may be taken in stand on lime beside the count, with what the file will hold said over them"
+    },
+    "seen": {
+      "by": "ml4",
+      "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-ml4",
+      "on": "2026-12-31",
+      "words": "It says that the file carries every line as narrowed here before it offers the three formats, the first on black and the others quiet."
+    }
+  },
+  "phonepart:TextOnFile": {
+    "rethought": {
+      "by": "ml4",
+      "on": "2026-12-31",
+      "why": "It stands under where the answer was read, as the way to the official text and whether that was accepted, no longer behind a row of labels"
+    },
+    "seen": {
+      "by": "ml4",
+      "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-ml4",
+      "on": "2026-12-31",
+      "words": "The text an answer was read in, with its page and the day somebody read it, on two quiet lines under the statement."
+    }
+  },
+  "phonepart:WantsAnswer": {
+    "rethought": {
+      "by": "ml4",
+      "on": "2026-12-31",
+      "why": "The question whose day comes first left the list for a lime piece with its days, its words and the way to the answer"
+    },
+    "seen": {
+      "by": "ml4",
+      "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-ml4",
+      "on": "2026-12-31",
+      "words": "Lime with the nearest question, its words and its act; the second one takes the same shape on black, so there are never two pieces of lime."
+    }
+  },
+  "phonepart:WishRow": {
+    "rethought": {
+      "by": "ml4",
+      "on": "2026-12-31",
+      "why": "What they asked for is one row whose mark says who has to move next, with the days left at its end"
+    },
+    "seen": {
+      "by": "ml4",
+      "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-ml4",
+      "on": "2026-12-31",
+      "words": "The days left stand at the end of the row and a late one says since when in coral; with large letters they go under the name."
+    }
+  },
+  "phonepart:legal/TermsPanel": {
+    "rethought": {
+      "by": "ml4",
+      "on": "2026-12-31",
+      "why": "Both sides of the door stand beside each other, a whole mark for what may be assigned and an open one for what stays closed; the days lead the page and are not said again"
+    },
+    "seen": {
+      "by": "ml4",
+      "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-ml4",
+      "on": "2026-12-31",
+      "words": "What may be assigned and what stays closed face each other in two columns, full beads against empty rings, in the past tense and all empty once the engagement is over."
+    }
+  },
+  "phonesheet:DigestFact.showLinkOnce": {
+    "rethought": {
+      "by": "ml4",
+      "on": "2026-12-31",
+      "why": "The link lies on the black piece with the button that copies it, for that is all the sheet is for; leaving it by the cross, the button or the way back of the phone asks once before the link is lost",
+      "question": "How do I pass this link on before it is gone for good?",
+      "leads": "The link itself on the black piece, with the button that copies it"
+    },
+    "seen": {
+      "by": "ml4",
+      "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-ml4",
+      "on": "2026-12-31",
+      "words": "The link lies on black with Copy on lime. Pressing Close without copying does not close it: the sheet says in amber that it cannot be shown again, and the word turns into Close without it. Pressed at 390 and seen at 360 with large letters, with an invented link."
+    }
+  },
+  "phonesheet:PortalPartScreen._press": {
+    "rethought": {
+      "by": "ml4",
+      "on": "2026-12-31",
+      "why": "Asking the business folds whom it goes to and which closing waits for it, since both may be left alone; a note is one field, a paper its file and its name",
+      "question": "What do I need from the business, or want to leave with it?",
+      "leads": "The one field without which nothing can be sent: the kind of the wish, the note, the file"
+    },
+    "seen": {
+      "by": "ml4",
+      "on": "2026-12-31"
+    },
+    "with": {},
+    "judged": {
+      "by": "judge-ml4",
+      "on": "2026-12-31",
+      "words": "Kind, what is needed in one line, what else they should know and by when; whom it is for and which closing it holds up are folded and named."
+    }
+  },
+  "phonesheet:filters.apply@compliance_reports": {
+    "rethought": {
+      "by": "ml4",
+      "on": "2026-12-31",
+      "why": "The sheet that narrows a report keeps its fields in the order of the server and opens from the first line of the lead of a given report too",
+      "question": "Which lines of the report do I want, and in which columns?",
+      "leads": "The state and the place that narrow it, before the days and the columns"
+    },
+    "seen": {
+      "by": "ml4",
+      "on": "2026-12-31"
+    },
+    "with": {},
+    "judged": {
+      "by": "judge-ml4",
+      "on": "2026-12-31",
+      "words": "State, first and last day, then the columns shown with their present choice written out, under the name of the report it narrows; one act at the foot."
+    }
+  },
+  "phonetabs:PortalPartScreen.Doing": {
+    "rethought": {
+      "by": "ml4",
+      "on": "2026-12-31",
+      "why": "What can be added to one of the adviser's lists stands under the thumb and no longer floats over the last row",
+      "question": "What can I add to this list?",
+      "leads": "The one act of the list under the thumb: ask, write or bring a document in"
+    },
+    "seen": {
+      "by": "ml4",
+      "on": "2026-12-31"
+    },
+    "with": {},
+    "judged": {
+      "by": "judge-ml4",
+      "on": "2026-12-31",
+      "words": "Write a note and Add a document are lime under the thumb where nothing else is asked; on the requests, where the lime belongs to the answer that came, the same bar is black. Three lists seen as the adviser."
+    }
+  },
+  "phonetabs:PortalReportsScreen.build": {
+    "rethought": {
+      "by": "ml4",
+      "on": "2026-12-31",
+      "why": "The bar carries the word Reports; the report itself is chosen on the black piece and the business is named at its foot",
+      "question": "Which report of the business is open?",
+      "leads": "The word Reports, and the report by its name on the first line of the black piece"
+    },
+    "seen": {
+      "by": "ml4",
+      "on": "2026-12-31"
+    },
+    "with": {},
+    "judged": {
+      "by": "judge-ml4",
+      "on": "2026-12-31",
+      "words": "The bar says Reports alone, and the pill on the black piece changes from the dates to the registers with the count and the beads under it. Both seen on the world that gives the adviser four reports."
+    }
+  },
+  "phonetabs:PortalScreen.ListenableBuilder": {
+    "rethought": {
+      "by": "ml4",
+      "on": "2026-12-31",
+      "why": "The bar carries the name of the start; whose engagement it is is chosen in one pill under it where there are several",
+      "question": "Whose adviser am I on this page?",
+      "leads": "The name of the start with the engagement that is chosen right under it"
+    },
+    "seen": {
+      "by": "ml4",
+      "on": "2026-12-31"
+    },
+    "with": {},
+    "judged": {
+      "by": "judge-ml4",
+      "on": "2026-12-31",
+      "words": "With several engagements one pill names the house, and its sheet tells for each whether it stands, has not begun or ended early."
+    }
+  }
+}

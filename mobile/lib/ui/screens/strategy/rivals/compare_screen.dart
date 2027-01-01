@@ -11,6 +11,7 @@ import '../../../../models/json.dart';
 import '../../../../models/metric.dart';
 import '../../../../models/papers.dart';
 import '../../../../state/app_state.dart';
+import '../../../kit/kit.dart';
 import '../../../widgets/figures.dart' show figureNotes;
 import '../../../widgets/metrics.dart' show MetricText;
 import '../../../widgets/primitives.dart';
@@ -23,8 +24,10 @@ import '../parts/compare.dart';
 import '../parts/figures.dart';
 import '../parts/listing.dart';
 import '../parts/said.dart';
+import '../parts/statement.dart' show GapsNote;
 import '../strategy_page.dart';
 import 'rival_words.dart';
+import 'rivals_changed.dart';
 
 /// The most the server takes at once.
 const _most = {'offers': 50, 'rivals': 8};
@@ -54,7 +57,6 @@ class _CompareScreenState extends State<CompareScreen> {
       final start = _link.of(subject);
 
       return [
-        ListNote(rivalSays(context, 'compare.subtitle')),
         CenterTabs(
           tabs: [
             for (final view in const ['prices', 'matches'])
@@ -100,10 +102,11 @@ class _Matches extends StatelessWidget {
     String t(String key) => rivalSays(context, 'match.$key');
 
     return PartsBelow(spacing: 8, [
-      ListNote(t('note')),
       CenterList(
         title: t('title'),
         start: start,
+        notes: (_) => [t('note')],
+        firstStep: (_) => null,
         ask: reader.repository.matches,
         filters: [
           FormAsk.choice(
@@ -119,6 +122,26 @@ class _Matches extends StatelessWidget {
         ],
         none: (_, {required isNarrowed}) =>
             isNarrowed ? strings('strategy.parts.region.narrowed') : t('none'),
+        together: (rows, _) {
+          final asked = rows
+              .where((one) => mapOf(one['state'])['value'] == 'suggested' && reader.mayJudge)
+              .firstOrNull;
+          final rest = [
+            for (final one in rows)
+              if (one != asked) one,
+          ];
+
+          return PartsBelow(spacing: Space.two, [
+            if (asked != null)
+              Tile(
+                rank: Rank.signal,
+                title: strings('strategy.phone.rivals.same'),
+                child: MatchTile(asked, reader: reader, isAsked: true),
+              ),
+            if (rest.isNotEmpty)
+              RowPanel(children: [for (final one in rest) MatchTile(one, reader: reader)]),
+          ]);
+        },
         row: (one) => MatchTile(one, reader: reader),
       ),
     ]);
@@ -159,23 +182,55 @@ class _PricesState extends State<_Prices> {
       null => _offers,
     };
 
-    return PartsBelow([
-      CenterTabs(
-        tabs: [
-          for (final kind in const ['list', 'offer'])
-            (kind, rivalSays(context, 'words.price_kinds.$kind')),
-        ],
-        value: _price,
-        onChanged: (kind) => setState(() => _price = kind),
+    return AsyncSection<Json>(
+      // Named by what is asked for: an answer to another question is never drawn under this one.
+      key: ValueKey('$offers $_rivals $_price'),
+      rows: 6,
+      panel: true,
+      load: () => widget.reader.repository.beside(offers: offers, rivals: _rivals, price: _price),
+      builder: (context, answer) => PartsBelow(_answered(context, answer)),
+    );
+  }
+
+  /// Which price and whose: one line over the piece that leads.
+  Widget _scope(BuildContext context, Json meta, List<Json> shown, {required bool mayChoose}) {
+    final strings = Strings.of(context);
+    String kindOf(String kind) => rivalSays(context, 'words.price_kinds.$kind');
+
+    return ScopeLine([
+      ScopePick(
+        label: strings('strategy.phone.rivals.price'),
+        value: kindOf(_price),
+        onTap: () => openSheet<void>(
+          context,
+          title: strings('strategy.phone.rivals.price'),
+          builder: (sheet) => Column(
+            children: [
+              for (final kind in const ['list', 'offer'])
+                ChoiceRow(
+                  kindOf(kind),
+                  isChosen: _price == kind,
+                  onTap: () {
+                    Navigator.pop(sheet);
+                    setState(() => _price = kind);
+                  },
+                ),
+            ],
+          ),
+        ),
       ),
-      AsyncSection<Json>(
-        // Named by what is asked for: an answer to another question is never drawn under this one.
-        key: ValueKey('$offers $_rivals $_price'),
-        rows: 6,
-        panel: true,
-        load: () => widget.reader.repository.beside(offers: offers, rivals: _rivals, price: _price),
-        builder: (context, answer) => PartsBelow(_answered(context, answer)),
-      ),
+      if (mayChoose)
+        ScopePick(
+          label: rivalSays(context, 'phone.choose'),
+          value: strings('strategy.phone.rivals.shown'),
+          onTap: () => _choose(context, meta, shown),
+        ),
+      if (_inFull != null)
+        ScopePick(
+          label: rivalSays(context, 'compare.inFull'),
+          value: rivalSays(context, 'compare.allOffers'),
+          onTap: () => setState(() => _inFull = null),
+        ),
     ]);
   }
 
@@ -228,7 +283,6 @@ class _PricesState extends State<_Prices> {
   }
 
   List<Widget> _answered(BuildContext context, Json answer) {
-    final strings = Strings.of(context);
     String t(String key, [Map<String, Object?>? args]) => rivalSays(context, 'compare.$key', args);
     final (data, meta) = (mapOf(answer['data']), mapOf(answer['meta']));
     final (rows, rivals) = (rowsOf(data['rows']), rowsOf(data['rivals']));
@@ -238,62 +292,133 @@ class _PricesState extends State<_Prices> {
     final reader = widget.reader;
     final directory = reader.tap(context, '/strategy/competitors');
     final profile = reader.tap(context, '/strategy/knowledge');
-    Widget nothing(String words, [String? way, VoidCallback? open]) =>
-        NoteBox(lines: [words], action: way == null || open == null ? null : LinkLine(way, open));
+    Widget nothing(String words, [String? way, VoidCallback? open]) => Builder(
+      builder: (context) => PartsBelow(spacing: Space.three, [
+        ProseText(words, style: context.type.titleLarge),
+        if (way != null && open != null)
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: Act(way, kind: ActKind.main, onPressed: open),
+          ),
+      ]),
+    );
+    // What the server says of all these prices, at the foot of the piece they stand in.
+    final notes = SaidLines(meta['notes'], isQuiet: true);
+
+    final pairs = pairsOf(rows);
+    final as = meta['as_of'] == null ? null : t('asOf', {'day': dayOf(context, meta['as_of'])});
+    final isBeside = rows.isNotEmpty && rivals.isNotEmpty;
+    // The server takes the first few by itself. Whom it left out is not passed over in silence.
+    final shown = rivalSays(context, 'phone.shown', {
+      'n': countOf(context, rows.length),
+      'of': countOf(context, offersThere),
+      'rivals': countOf(context, rivals.length),
+      'ofRivals': countOf(context, rivalsThere),
+    });
 
     return [
-      SectionCard(
-        title: t(_price == 'offer' ? 'titleOffer' : 'title'),
-        subtitle: meta['as_of'] == null ? null : t('asOf', {'day': dayOf(context, meta['as_of'])}),
-        child: PartsBelow(spacing: 8, [
-          if (rows.isNotEmpty && rivals.isNotEmpty)
-            // The server takes the first few by itself. Whom it left out is not passed over in silence.
-            ProseText(
-              rivalSays(context, 'phone.shown', {
-                'n': countOf(context, rows.length),
-                'of': countOf(context, offersThere),
-                'rivals': countOf(context, rivals.length),
-                'ofRivals': countOf(context, rivalsThere),
-              }),
-            )
-          else if (rivalsThere == 0)
-            nothing(t('noRivals'), t('toDirectory'), directory)
-          else if (offersThere == 0)
-            nothing(t('noOffers'), rivalSays(context, 'directory.toProfile'), profile)
-          else
-            ProseText(t('none')),
-          if (offersThere > 0 && rivalsThere > 0)
-            ActBar(
-              firm: false,
-              first: PageAct.asking(
-                rivalSays(context, 'phone.choose'),
-                (page) => _choose(page, meta, rivals),
-              ),
-            ),
-          if (_inFull != null) LinkLine(t('allOffers'), () => setState(() => _inFull = null)),
-        ]),
-      ),
+      if (offersThere > 0 && rivalsThere > 0) _scope(context, meta, rivals, mayChoose: true),
+      if (pairs.isNotEmpty)
+        _Farthest(
+          pairs,
+          title: t(_price == 'offer' ? 'titleOffer' : 'title'),
+          about: as,
+          rivals: rivals,
+          reader: reader,
+          note: shown,
+          notes: notes,
+        )
+      else
+        Tile(
+          rank: Rank.lead,
+          title: t(_price == 'offer' ? 'titleOffer' : 'title'),
+          about: as,
+          child: PartsBelow(spacing: Space.two, [
+            isBeside
+                ? PartsBelow([ProseText(t('none')), ProseText(shown)])
+                : rivalsThere == 0
+                ? nothing(t('noRivals'), t('toDirectory'), directory)
+                : offersThere == 0
+                ? nothing(t('noOffers'), rivalSays(context, 'directory.toProfile'), profile)
+                : ProseText(t('none')),
+            notes,
+          ]),
+        ),
       if (rivals.isNotEmpty) ...[
-        for (final row in rows)
-          _OfferCard(
-            row,
-            rivals: rivals,
-            reader: reader,
-            price: _price,
-            onFull: _inFull == null
-                ? () => setState(() => _inFull = '${mapOf(row['offer'])['key']}')
-                : null,
-          ),
+        RowPanel(
+          title: rivalSays(context, 'phone.ours'),
+          children: [
+            for (final row in rows)
+              _OfferCard(
+                row,
+                rivals: rivals,
+                reader: reader,
+                price: _price,
+                onFull: _inFull == null
+                    ? () => setState(() => _inFull = '${mapOf(row['offer'])['key']}')
+                    : null,
+              ),
+          ],
+        ),
         if (_inFull != null && rows.length == 1)
           _InFull(rows.single, rivals: rivals, reader: reader, price: _price),
       ],
-      SaidLines(meta['notes'], isQuiet: true),
-      if (gaps.isNotEmpty)
-        NoteBox(
-          title: rivalSays(context, 'directory.gaps', {'n': countOf(context, gaps.length)}),
-          lines: sentencesOf(strings, gaps),
-        ),
+      if (gaps.isNotEmpty) GapsNote(gaps),
     ];
+  }
+}
+
+/// Where they are cheapest beside us: the one farthest under our price in figures, and every pair that
+/// compares as far from the line of our price as it lies.
+class _Farthest extends StatelessWidget {
+  const _Farthest(
+    this.pairs, {
+    required this.title,
+    required this.rivals,
+    required this.reader,
+    required this.note,
+    required this.notes,
+    this.about,
+  });
+
+  final List<PricePair> pairs;
+  final String title;
+  final String? about;
+  final List<Json> rivals;
+  final RivalReader reader;
+  final String note;
+  final Widget notes;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+
+    return Tile(
+      rank: Rank.lead,
+      title: title,
+      about: about,
+      child: Builder(
+        builder: (context) => PartsBelow(spacing: Space.two, [
+          for (final (at, one) in pairs.indexed)
+            PairLane(
+              one,
+              widest: widestOf(pairs),
+              isLed: at == 0,
+              name: strings('strategy.phone.rivals.atFor', {
+                'who': _nameOf(strings, _rivalOf(rivals, one.cell['party_id'])),
+                'what': _nameOf(strings, one.offer),
+              }),
+              onTap: reader.tap(
+                context,
+                '/strategy/competitors/${one.cell['party_id']}'
+                '?tab=items&item=${mapOf(one.cell['item'])['id']}',
+              ),
+            ),
+          ProseText(note, style: context.type.bodySmall),
+          notes,
+        ]),
+      ),
+    );
   }
 }
 
@@ -333,10 +458,17 @@ class _OfferCard extends StatelessWidget {
     ];
     final isGathered = without.length > 1;
 
-    return SectionCard(
-      title: _nameOf(strings, offer),
-      subtitle: rivalSays(context, 'words.item_kinds.${offer['kind']}'),
-      child: PartsBelow(spacing: 12, [
+    final compared = cells.where((cell) => cell['state'] == 'compares').length;
+
+    return FoldRow(
+      name: _nameOf(strings, offer),
+      about: beside(strings, [
+        rivalSays(context, 'words.item_kinds.${offer['kind']}'),
+        strings('strategy.phone.rivals.compared', {'n': countOf(context, compared)}),
+      ]),
+      figureText: moneyOf(mapOf(offer['price'])['amount']),
+      isOpen: onFull == null,
+      within: (context) => PartsBelow(spacing: 12, [
         _ours(context, mapOrNull(offer['price'])),
         if (cells.length > without.length || !isGathered)
           CompareCards(
@@ -369,7 +501,6 @@ class _OfferCard extends StatelessWidget {
     final days = daysTold(strings, row['realized_days']);
 
     return PartsBelow(spacing: 4, [
-      Text(rivalSays(context, 'phone.ours'), style: Theme.of(context).textTheme.titleSmall),
       if (stated != null)
         FactRow(
           t('stated', {'day': dayOf(context, stated['on'])}),

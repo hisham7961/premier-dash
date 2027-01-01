@@ -55,6 +55,13 @@ class FilingPeriod {
     return periods;
   }
 
+  /// The one of the same length that ends where this one begins, while it is among [periods].
+  FilingPeriod? before(List<FilingPeriod> periods) => periods
+      .where((one) => one.isYear == isYear)
+      .skipWhile((one) => one.key != key)
+      .skip(1)
+      .firstOrNull;
+
   /// A year is an identifier and never a quantity: `2026`, not `2,026`.
   String label(Strings strings) => isYear
       ? strings('legal.tax.periodYear', {'year': '$year'})

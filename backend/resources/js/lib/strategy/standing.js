@@ -2,6 +2,7 @@
  * How several companies stand beside one another: the lines the server sends about them, taken apart by what each is read for. The health of
  * a company leads, what waits for a decision and what went wrong stand beside it, and the rest is laid out by its matter.
  */
+import { dayOn } from '../format.js';
 import { inOrder, isTold } from './group.js';
 
 const HEALTH = 'plans.health';
@@ -51,7 +52,7 @@ export function laidByMatter(lines, isTaken) {
     const matterOf = ({ key }) => MATTERS.find(({ of }) => of.includes(key.split('.')[0])) ?? OTHER;
     const drawn = (line) => {
         const most = OF_A_HUNDRED.includes(line.key) ? 100 : Math.max(...line.of.map((of) => numberOf(of) ?? 0));
-        const days = [...new Set(line.of.filter(isTold).map(({ fact }) => String(fact.as_of ?? '').slice(0, 10)))];
+        const days = [...new Set(line.of.filter(isTold).map(({ fact }) => dayOn(fact.as_of ?? '')))];
 
         return {
             key: line.key, title: line.title,

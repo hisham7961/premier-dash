@@ -58,7 +58,7 @@ const cost = computed(() => [
 
 <template>
   <StrategyPage :title="t('strategy.look.pages.coverage')" :subtitle="word('subtitle')">
-    <template #actions>
+    <template #ways>
       <OpenableLink class="way" to="/strategy/watchlists">{{ t('strategy.look.pages.watchlists') }}</OpenableLink>
       <OpenableLink class="way" to="/strategy/sources">{{ word('toSources') }}</OpenableLink>
     </template>
@@ -75,8 +75,9 @@ const cost = computed(() => [
             </Tile>
           </template>
           <template #beside="{ grips }"><NeedsYou :title="word('stands')" :items="refused" :nothing="word('allSeen')" :grips="grips" /></template>
-          <Tile :title="word('cost')" :period="word('costSubtitle')" hue="sky" :wide="12">
+          <Tile :title="word('cost')" hue="sky" :wide="12">
             <p class="cost__lead"><b class="num">{{ count(all.cost.pages) }}</b><span>{{ word('pagesRead') }}</span></p>
+            <p class="cost__since">{{ word('costSubtitle') }}</p>
             <dl class="cost"><div v-for="one in cost" :key="one.key"><dt>{{ one.label }}</dt><dd>{{ isolateFigures(one.value) }}</dd></div></dl>
           </Tile>
         </Gripping>
@@ -84,7 +85,7 @@ const cost = computed(() => [
         <CenterRegion :title="word('each')" :subtitle="word('eachSubtitle')">
           <template v-if="picked" #actions><UiButton size="sm" :aria-label="t('app.takeOff', { what: said(picked, locale) })" @click="set({ stands: '' })">{{ said(picked, locale) }} <UiIcon name="close" :size="14" /></UiButton></template>
           <FirstFew v-if="looked.length > 0" v-slot="{ rows }" :rows="looked" :most="25"><SeenLanes class="each" :items="rows" :label="word('each')" :now="word('now')" /></FirstFew>
-          <section v-if="resting.length > 0" class="rests" :class="{ 'rests--alone': looked.length === 0 }">
+          <section v-if="resting.length > 0" class="resting" :class="{ 'resting--alone': looked.length === 0 }">
             <h3>{{ word('rests') }}</h3><p class="note">{{ word('restsNote') }}</p>
             <ul><li v-for="one in resting" :key="one.id"><StandMark :code="one.stand" /><span><OpenableLink :to="one.to"><bdi>{{ one.name }}</bdi></OpenableLink><small>{{ isolateFigures(one.says) }}</small></span></li></ul>
           </section>
@@ -100,17 +101,18 @@ const cost = computed(() => [
 .lead { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--space-3); margin: 0 0 var(--space-4); font-size: var(--type-3); font-weight: var(--weight-word); line-height: var(--leading-head); }
 .lead b { font-size: var(--type-7); font-weight: var(--weight-lead); line-height: var(--leading-tight); }
 .each { --lane-name: 26rem; }
-.rests { display: grid; gap: var(--space-1); margin-block-start: var(--space-5); padding-block-start: var(--space-4); border-block-start: 1px solid var(--line); }
-.rests--alone { margin: 0; padding: 0; border: 0; }
-.rests h3 { margin: 0; font-size: var(--type-2); font-weight: var(--weight-name); }
-.rests ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr)); gap: var(--space-4) var(--space-5); margin: var(--space-3) 0 0; padding: 0; list-style: none; }
-.rests li { display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: var(--space-3); font-size: var(--type-1); line-height: var(--leading-head); }
-.rests a { font-size: var(--type-2); font-weight: var(--weight-word); color: var(--text); text-decoration: none; overflow-wrap: anywhere; }
-.rests a:hover { text-decoration: underline; }
-.rests small { display: block; font-size: var(--type-1); color: var(--text-3); }
+.resting { display: grid; gap: var(--space-1); margin-block-start: var(--space-5); padding-block-start: var(--space-4); border-block-start: 1px solid var(--line); }
+.resting--alone { margin: 0; padding: 0; border: 0; }
+.resting h3 { margin: 0; font-size: var(--type-2); font-weight: var(--weight-name); }
+.resting ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr)); gap: var(--space-4) var(--space-5); margin: var(--space-3) 0 0; padding: 0; list-style: none; }
+.resting li { display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: var(--space-3); font-size: var(--type-1); line-height: var(--leading-head); }
+.resting a { font-size: var(--type-2); font-weight: var(--weight-word); color: var(--text); text-decoration: none; overflow-wrap: anywhere; }
+.resting a:hover { text-decoration: underline; }
+.resting small { display: block; font-size: var(--type-1); color: var(--text-3); }
 .note { margin: 0; max-width: 46rem; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
-.cost__lead { display: flex; align-items: baseline; gap: var(--space-2); margin: 0 0 var(--space-3); font-size: var(--type-2); }
+.cost__lead { display: flex; align-items: baseline; gap: var(--space-2); margin: 0; font-size: var(--type-2); }
 .cost__lead b { font-size: var(--type-5); font-weight: var(--weight-lead); line-height: var(--leading-tight); }
+.cost__since { margin: var(--space-1) 0 var(--space-3); font-size: var(--type-1); line-height: var(--leading-head); }
 .cost { display: grid; gap: var(--space-1); margin: 0; font-size: var(--type-1); }
 .cost div { display: flex; justify-content: space-between; gap: var(--space-3); }
 .cost dd { margin: 0; font-weight: var(--weight-figure); }

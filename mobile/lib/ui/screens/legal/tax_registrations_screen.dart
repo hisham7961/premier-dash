@@ -10,19 +10,18 @@ library;
 import 'package:material_ui/material_ui.dart';
 
 import '../../../l10n/strings.dart';
-import '../../../models/compliance.dart' show Signal;
 import '../../../models/duties.dart' show saidOf;
 import '../../../models/json.dart';
 import '../../../models/legal_view.dart';
 import '../../../models/papers.dart';
 import '../../../state/app_state.dart';
-import '../../../theme/app_theme.dart';
+import '../../kit/kit.dart';
 import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
 import 'act_sheet.dart';
+import 'area_pieces.dart';
 import 'company_part_screen.dart';
 import 'company_pieces.dart' show CompanyDesk;
-import 'compliance_pieces.dart' show StateChip;
 import 'each_company.dart';
 import 'legal_modules.dart';
 import 'legal_page.dart';
@@ -50,6 +49,7 @@ class TaxRegistrationsScreen extends StatelessWidget {
       filters: filters,
       entity: true,
       several: true,
+      hasSides: true,
       follows: const {ViewPart.place, ViewPart.day, ViewPart.form},
       regions: (context, subject) {
         final desk = TaxDesk(auth, filters, subject);
@@ -62,20 +62,19 @@ class TaxRegistrationsScreen extends StatelessWidget {
             builder: (context, answer) =>
                 subject.every ? _OfEvery(desk, answer) : _Registrations(desk, answer),
           ),
-          WaysOn([
-            (
-              title: strings('legal.taxRegister.tabs.standing'),
-              figure: null,
-              signal: Signal.none,
-              page: () => TaxStandingScreen(auth: auth, filters: filters),
-            ),
-            (
-              title: strings('legal.taxRegister.tabs.matters'),
-              figure: null,
-              signal: Signal.none,
-              page: () => TaxMattersScreen(auth: auth, filters: filters),
-            ),
-          ]),
+          RowPanel(
+            children: [
+              for (final (tab, page) in [
+                ('standing', () => TaxStandingScreen(auth: auth, filters: filters)),
+                ('matters', () => TaxMattersScreen(auth: auth, filters: filters)),
+              ])
+                EntryRow(
+                  name: strings('legal.taxRegister.tabs.$tab'),
+                  goesOn: true,
+                  onTap: () => openAndReturn(context, page()),
+                ),
+            ],
+          ),
         ];
       },
     );
@@ -149,14 +148,17 @@ class _OfEvery extends StatelessWidget {
           title: said('list'),
           first: answer,
           page: (page) => desk.api.registrations({...desk.subject.view, 'page': page}),
-          row: (row) => _Registration(
-            row,
-            company: companyOf(strings, row),
-            onTap: () => desk.desk.openUnder(
-              context,
+          row: (row) => Padding(
+            padding: const EdgeInsets.symmetric(horizontal: Space.four),
+            child: _Registration(
               row,
-              (desk) => _filePart(context, CompanyDesk.at(desk), 'registrations'),
-              title: said('tabs.registered'),
+              company: companyOf(strings, row),
+              onTap: () => desk.desk.openUnder(
+                context,
+                row,
+                (desk) => _filePart(context, CompanyDesk.at(desk), 'registrations'),
+                title: said('tabs.registered'),
+              ),
             ),
           ),
           none: desk.subject.viewed ? strings('legal.view.nothing') : said('listNone'),
@@ -196,99 +198,165 @@ class _Registrations extends StatelessWidget {
     String said(String key, [Json? args]) => strings('legal.taxRegister.$key', args);
     String day(Object? on) => isolated(formats.date('$on'));
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: Space.two,
-      children: [
-        StandingLead(
-          label: said('lead'),
-          standing: inForce.isEmpty
-              ? said('none')
-              : strings.plural('legal.taxRegister.some', inForce.length),
-          signal: inForce.isEmpty ? Signal.none : Signal.positive,
-          why: inForce.isEmpty && desk.subject.viewed
-              ? strings('legal.view.nothing')
-              : said(inForce.isEmpty ? 'noneWhy' : 'someWhy'),
-          facts: [
-            Fact(strings('legal.shared.asOf'), formats.date('${meta['as_of']}')),
-            Fact(
-              said('places'),
-              formats.count({for (final row in inForce) mapOf(row['jurisdiction'])['id']}.length),
+    final others = [
+      for (final row in listed)
+        if (row['stands'] != 'in_force') row,
+    ];
+    final mayRecord = !desk.auth.fromOutside;
+    final settings = desk.auth.opens(LegalModule.tax)
+        ? () => openAndReturn(context, LegalModule.tax.screen(desk.auth, desk.filters))
+        : null;
+    void record() => openAndReturn(context, companyFilePart(context, desk, 'registrations'));
+    final differs = findings.isNotEmpty || unsaid.isNotEmpty;
+    final whatWasCompared = [
+      if (compared && period != null)
+        said('findings.note', {'from': day(period['from']), 'to': day(period['to'])}),
+      if (compared && meta['reads_every_book'] == false) said('findings.partial'),
+    ];
+
+    return Sides([
+      ...gripped(
+        context,
+        above: (grip) => PartLead(
+          title: said('lead'),
+          grip: grip,
+          answer: Builder(
+            builder: (context) => Text(
+              inForce.isEmpty
+                  ? said('none')
+                  : strings.plural('legal.taxRegister.some', inForce.length),
+              style: FigureSize.head.words(context),
             ),
-            Fact(
-              said('differences'),
-              compared ? formats.count(findings.length) : said('notCompared'),
-              quiet: !compared,
-            ),
-          ],
-        ),
-        Panel(
-          title: said('list'),
-          rows: [
-            if (listed.isEmpty)
-              NothingYet(
+          ),
+          beneath: [
+            for (final row in inForce) RegistrationPlate(row),
+            SmallWords([
+              if (inForce.isNotEmpty)
+                said('someWhy')
+              else
                 desk.subject.viewed
                     ? strings('legal.view.nothing')
-                    : said(inactive.isEmpty ? 'listNone' : 'none'),
-              ),
-            for (final row in listed) _Registration(row),
+                    : differs || !mayRecord
+                    ? said('noneWhy')
+                    : null,
+              if (!compared)
+                saidOf(strings, meta['recorded_withheld_because']) ?? said('findings.withheld')
+              else if (!differs)
+                said('findings.none'),
+              if (!differs) ...whatWasCompared,
+            ]),
+            // With nothing in force and nothing that differs it is the one act, and stands on the signal.
+            if (mayRecord && (inForce.isNotEmpty || differs)) LeadsOn(said('record'), record),
           ],
-          foot: desk.auth.fromOutside ? null : CompanyFileLink(desk, 'registrations'),
+          foot: '${strings('legal.shared.asOf')} ${formats.date('${meta['as_of']}')}',
         ),
-        if (inactive.isNotEmpty)
-          Panel(
-            title: said('inactive'),
-            note: said('inactiveNote'),
-            rows: [for (final row in inactive) _Registration(row)],
-          ),
-        if (before.isNotEmpty)
-          Panel(
-            title: said('before.title'),
-            note: said('before.note'),
-            rows: [
-              for (final (:company, :one) in before) EarlierRegistration(one, company: company),
+        below: differs
+            ? (grip) => Tile(
+                rank: mayRecord || settings != null ? Rank.signal : Rank.usual,
+                grip: grip,
+                child: Builder(
+                  builder: (context) => Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    spacing: Space.three,
+                    children: [
+                      BesideGrip(
+                        grip,
+                        child: Text(said('findings.title'), style: context.type.titleMedium),
+                      ),
+                      // The reports ask the setting and not the register, so one nobody has answered is a gap
+                      // of its own.
+                      for (final one in unsaid)
+                        _Differs(
+                          said('findings.unsaidName'),
+                          why: said('findings.unsaid', {'company': named(one['company'])}),
+                          act: settings == null
+                              ? null
+                              : Act(
+                                  strings('legal.modules.tax'),
+                                  kind: ActKind.main,
+                                  onPressed: settings,
+                                ),
+                        ),
+                      for (final one in findings)
+                        _Differs(
+                          titleOf(strings, one) ?? '',
+                          why: inLanguage(strings, one['detail'], one['detail_ar']),
+                        ),
+                      SmallWords(whatWasCompared),
+                    ],
+                  ),
+                ),
+              )
+            : inForce.isEmpty && mayRecord
+            ? (grip) => Tile(
+                rank: Rank.signal,
+                grip: grip,
+                child: Builder(
+                  builder: (context) => Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    spacing: Space.three,
+                    children: [
+                      BesideGrip(
+                        grip,
+                        child: ProseText(said('noneWhy'), style: context.type.bodyLarge),
+                      ),
+                      Act(said('record'), kind: ActKind.main, onPressed: record),
+                    ],
+                  ),
+                ),
+              )
+            : null,
+      ),
+      if (others.isNotEmpty || inactive.isNotEmpty || before.isNotEmpty)
+        Aside(
+          RowPanel(
+            title: said('list'),
+            children: [
+              for (final row in others) _Registration(row),
+              if (inactive.isNotEmpty)
+                FoldRow(
+                  name: said('inactive'),
+                  about: said('inactiveNote'),
+                  figureText: formats.count(inactive.length),
+                  within: (_) => Column(children: [for (final row in inactive) _Registration(row)]),
+                ),
+              if (before.isNotEmpty)
+                FoldRow(
+                  name: said('before.title'),
+                  about: said('before.note'),
+                  figureText: formats.count(before.length),
+                  within: (_) => Column(
+                    children: [
+                      for (final (:company, :one) in before)
+                        EarlierRegistration(one, company: company),
+                    ],
+                  ),
+                ),
             ],
           ),
-        Panel(
-          title: said('findings.title'),
-          note: compared
-              ? [
-                  if (period != null)
-                    said('findings.note', {'from': day(period['from']), 'to': day(period['to'])}),
-                  if (meta['reads_every_book'] == false) said('findings.partial'),
-                ].join(' ')
-              : null,
-          rows: [
-            for (final one in findings)
-              RecordRow(
-                title: titleOf(strings, one) ?? '',
-                lines: [inLanguage(strings, one['detail'], one['detail_ar'])],
-              ),
-            // The reports ask the setting and not the register, so one nobody has answered is a gap
-            // of its own.
-            for (final one in unsaid)
-              RecordRow(
-                title: said('findings.unsaidName'),
-                lines: [
-                  said('findings.unsaid', {'company': named(one['company'])}),
-                ],
-                onTap: desk.auth.opens(LegalModule.tax)
-                    ? () => openAndReturn(context, LegalModule.tax.screen(desk.auth, desk.filters))
-                    : null,
-              ),
-            if (!compared)
-              NothingYet(
-                saidOf(strings, meta['recorded_withheld_because']) ?? said('findings.withheld'),
-              )
-            else if (findings.isEmpty && unsaid.isEmpty)
-              NothingYet(
-                desk.subject.viewed ? strings('legal.view.nothing') : said('findings.none'),
-              ),
-          ],
         ),
-      ],
-    );
+    ]);
   }
+}
+
+/// One thing that does not agree, and where it is put right.
+class _Differs extends StatelessWidget {
+  const _Differs(this.what, {this.why, this.act});
+
+  final String what;
+  final String? why;
+  final Widget? act;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    spacing: Space.two,
+    children: [
+      Text(what, style: context.type.titleMedium),
+      if (why case final words?) ProseText(words, style: context.type.bodyMedium),
+      ?act,
+    ],
+  );
 }
 
 /// What the tax settings of one company said before. It may be a number that was put right and not a
@@ -312,9 +380,9 @@ class EarlierRegistration extends StatelessWidget {
         ? said('noNumber')
         : said('number', {'number': named(one['number'])});
 
-    return RecordRow(
-      title: company == null ? number : '$company',
-      lines: [
+    return EntryRow(
+      name: company == null ? number : '$company',
+      about: [
         if (company != null) number,
         if (from != null && until != null)
           said('between', {'from': day(from), 'until': day(until)})
@@ -325,12 +393,101 @@ class EarlierRegistration extends StatelessWidget {
             'name': named(one['stated_by']),
             'on': day(at),
           }),
-      ],
+      ].join('\n'),
     );
   }
 }
 
-/// One tax in one place: its number and who gave it, since when, and whether Odoo agrees.
+/// Since when or for how long, whether it files for a group, and whether anybody held it against its certificate.
+List<String> _tellsOf(BuildContext context, Json row) {
+  final strings = Strings.of(context);
+  final formats = formatsOf(context);
+  String said(String key, [Json? args]) => strings('legal.taxRegister.$key', args);
+  String day(Object? on) => isolated(formats.date('$on'));
+  final from = row['effective_from'] ?? row['registered_on'];
+  final until = row['effective_to'];
+
+  return [
+    if (from != null && until != null)
+      said('between', {'from': day(from), 'until': day(until)})
+    else if (from != null)
+      said(row['stands'] == 'not_yet' ? 'begins' : 'since', {'on': day(from)}),
+    if (row['files_as_a_group'] == true) said('asAGroup'),
+    if (row['verified'] != true) said('unchecked'),
+  ];
+}
+
+/// What Odoo holds beside it. A missing number is said already, and is not one that Odoo disagrees with.
+String? _inOdoo(Strings strings, Json row) => switch (mapOf(row['evidence'])['state']) {
+  null || 'no_number_recorded' => null,
+  final state => strings('legal.taxRegister.evidence.$state'),
+};
+
+/// A registration in force as the plate it is: the tax and the place over its number, whole once somebody held it
+/// against its certificate and hatched before.
+class RegistrationPlate extends StatelessWidget {
+  const RegistrationPlate(this.row, {super.key});
+
+  final Json row;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+    final hue = context.hues.sky;
+    final radius = BorderRadius.circular(Corner.small);
+    final isChecked = row['verified'] == true;
+    final ink = isChecked ? hue.on : context.shades.text;
+    final small = context.type.bodySmall?.copyWith(color: ink);
+    final authority = nameOf(strings, row['authority']);
+    final isAnother = mapOf(row['evidence'])['state'] == 'another_number_is_held';
+
+    return Container(
+      decoration: isChecked
+          ? bead(context, hue.hue, corner: Corner.small)
+          : bead(context, null, corner: Corner.small, edge: hue.hue, width: 2),
+      child: Stack(
+        children: [
+          if (!isChecked)
+            Positioned.fill(
+              child: Hatched(radius: radius, color: hue.hue.withValues(alpha: 0.2)),
+            ),
+          Padding(
+            padding: const EdgeInsets.all(Space.four),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: Space.one,
+              children: [
+                NameText(
+                  together(strings, [
+                    inLanguage(strings, row['label'], row['label_ar']),
+                    nameOf(strings, row['jurisdiction']),
+                  ]),
+                  style: context.type.titleMedium?.copyWith(color: ink),
+                ),
+                Text(
+                  row['number'] == null
+                      ? strings('legal.taxRegister.noNumber')
+                      : isolated('${row['number']}'),
+                  style:
+                      (row['number'] == null
+                              ? context.type.titleMedium
+                              : FigureSize.head.style(context))
+                          ?.copyWith(color: ink),
+                ),
+                if (authority != null) NameText(authority, style: small),
+                for (final words in _tellsOf(context, row)) ProseText(words, style: small),
+                if (_inOdoo(strings, row) case final words?)
+                  isAnother ? NewsMark(words, news: News.critical) : ProseText(words, style: small),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// One tax in one place as a row: its number and who gave it, since when, and whether Odoo agrees.
 class _Registration extends StatelessWidget {
   const _Registration(this.row, {this.company, this.onTap});
 
@@ -343,55 +500,40 @@ class _Registration extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
-    final formats = formatsOf(context);
-    final theme = Theme.of(context);
     String said(String key, [Json? args]) => strings('legal.taxRegister.$key', args);
-    String day(Object? on) => isolated(formats.date('$on'));
-
-    final from = row['effective_from'] ?? row['registered_on'];
-    final until = row['effective_to'];
-    final evidence = mapOf(row['evidence'])['state'];
     final authority = nameOf(strings, row['authority']);
+    final isAnother = mapOf(row['evidence'])['state'] == 'another_number_is_held';
 
-    return RecordRow(
-      title: together(strings, [
+    return EntryRow(
+      name: together(strings, [
         inLanguage(strings, row['label'], row['label_ar']),
         nameOf(strings, row['jurisdiction']),
       ]),
-      company: company,
       onTap: onTap,
-      end: StateChip(said('stands.${row['stands']}'), switch (row['stands']) {
-        'in_force' => Signal.positive,
-        'not_active' => Signal.warning,
-        _ => Signal.none,
-      }),
-      lines: [
+      goesOn: onTap != null,
+      // In force is the usual and has no word.
+      state: isAnother
+          ? NewsMark(_inOdoo(strings, row)!, news: News.critical)
+          : row['stands'] == 'in_force'
+          ? null
+          : NewsMark(
+              said('stands.${row['stands']}'),
+              news: row['stands'] == 'not_active' ? News.watch : News.calm,
+            ),
+      about: [
+        ?company,
         if (row['number'] == null)
           said('noNumber')
         else if (authority == null)
           said('number', {'number': named(row['number'])})
         else
           said('numberWith', {'number': named(row['number']), 'authority': named(authority)}),
-        if (from != null && until != null)
-          said('between', {'from': day(from), 'until': day(until)})
-        else if (from != null)
-          said(row['stands'] == 'not_yet' ? 'begins' : 'since', {'on': day(from)}),
-        if (row['files_as_a_group'] == true) said('asAGroup'),
-        if (row['verified'] != true) said('unchecked'),
-      ],
-      children: [
-        // A missing number is said already, and is not one that Odoo disagrees with.
-        if (evidence != null && evidence != 'no_number_recorded')
-          ProseText(
-            said('evidence.$evidence'),
-            style: theme.textTheme.bodySmall?.copyWith(
-              color: evidence == 'another_number_is_held'
-                  ? PremierColors.of(context).negative
-                  : null,
-              fontWeight: evidence == 'another_number_is_held' ? FontWeight.w500 : null,
-            ),
-          ),
-      ],
+        ..._tellsOf(context, row),
+        if (isAnother && row['stands'] != 'in_force')
+          said('stands.${row['stands']}')
+        else if (!isAnother)
+          ?_inOdoo(strings, row),
+      ].join('\n'),
     );
   }
 }

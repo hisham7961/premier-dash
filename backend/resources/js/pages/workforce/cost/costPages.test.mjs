@@ -57,6 +57,15 @@ test('a limit says what is left and when it opens again, and one of a run counts
     assert.match(waiting, /Employee: Omar, Market Researcher\s*Used up\s*[\d.]+\s*of [\d.]+ USD/, 'and the limit stands among the others');
 });
 
+test('while nothing is used no limit is called the nearest its end, and what the office has left leads', async () => {
+    const fresh = overview().data?.limits ?? overview().limits;
+    const limits = fresh.filter(({ window, share }) => window === 'month' && share !== null).map((one) => ({ ...one, taken: '0', estimated: '0', left: one.limit, share: '0', state: 'open' }));
+    const text = (await costs({ '/costs': overview({ limits, waits_for_a_budget: [], waits_for_a_budget_in_all: 0 }) })).text();
+
+    assert.doesNotMatch(text, /Nearest its end|0\.0 ?%/);
+    assert.match(text, /What is left\s*The whole office[\s\S]*Nothing of it is used yet\.[\s\S]*[\d.]+ ?USD\s*left until Apr 1, 2027/);
+});
+
 test('the month is looked ahead to with what it rests on, or not at all', async () => {
     const page = await costs();
     assert.match(page.text(), /Between 33\.00 USD and 44\.00 USD/);
@@ -248,6 +257,15 @@ test('the workload says who has room and why something waits', async () => {
     empty.close();
 });
 
+test('a group that spent nothing begins with its first budget and may still say how it divides', async () => {
+    const shares = DIVISION.shares.map((one) => ({ ...one, amount: '0.000000' }));
+    const page = await openPage(`/workforce/costs?office=${GROUP}`, { answers: costAnswers(GROUP, { '/costs': { data: { ...nothingYet().data, may: ['ask', 'divide'], division: { ...DIVISION, rule: null, shares, undivided: '0.000000', total: '0.000000' } } } }) });
+    for (const said of [/Nothing is paid for in this office/, /The costs of this office are not divided/, /Rosalie Trading/, /Gulf Harbour/]) assert.match(page.text(), said);
+    assert.doesNotMatch(page.text(), /0\.00/, 'no row of noughts');
+    assert.ok(page.all('button').some((one) => /Change the division/.test(one.text())));
+    page.close();
+});
+
 test('a group sees its division, and changes it from a day on', async () => {
     const answers = { ...costAnswers(GROUP, { '/costs': overview({ division: { ...DIVISION, ahead: [{ ...DIVISION.rule, how: 'equal', from_on: '2027-04-01' }] }, may: ['divide'] }), 'POST /costs/division': overview() }) };
     const page = await openPage(`/workforce/costs?office=${GROUP}`, { answers });
@@ -255,6 +273,9 @@ test('a group sees its division, and changes it from a day on', async () => {
     assert.match(page.text(), /Gulf Harbour\n2\n0\.83/);
     assert.match(page.text(), /Not divided\n?[\s\S]*1\.00/);
     assert.match(page.text(), /From Apr 1, 2027: in equal parts/);
+    const weights = page.all('svg').filter((one) => one.style?.flexGrow !== undefined).map((one) => Number(one.style.flexGrow)).slice(-3); // the band of the division stands last on the page
+    assert.equal(weights.length, 3);
+    assert.ok(Math.abs(weights.reduce((sum, one) => sum + one, 0) - 100) < 0.01, 'the pieces fill the band however small the amounts are');
     await page.click('Change the division');
     await page.fill('Why', 'Alike');
     await page.click('Divide');
@@ -325,4 +346,38 @@ test('amounts are told in the digits they need, and what a form holds becomes wh
     assert.deepEqual(budgetSays({ scope: 'deployment', target: '13', limits: boxes.limits }), { scope: 'deployment', target: 13, paid_sources: [], limits: { tokens: { month: 5_000_000 }, seconds: { run: 900 }, at_once: 3 } });
     assert.equal(budgetSays({ scope: 'role', target: 'financial_analyst' }).target, 'financial_analyst');
     assert.deepEqual(divisionSays({ how: 'by_parts', part_7: '1', part_8: '2', from_on: '2027-03-15', because: 'x' }), { how: 'by_parts', from_on: '2027-03-15', because: 'x', parts: { 7: 1, 8: 2 } });
+});
+
+test('changing a budget begins with its amount, and whose it is stays unless somebody opens it', async () => {
+    const page = await open('/workforce/costs/budgets?office=21', { 'POST /costs/budgets/now': { data: {} } });
+    const office = page.all('button').find((one) => String(one.getAttribute?.('aria-expanded')) === 'false' && one.text().includes('The whole office'));
+    await page.fire(office, 'click');
+    await page.click('Change');
+    assert.match(page.text(), /Change this budget\s*The whole office\s*Now [\s\S]*7\.675[\s\S]*a month[\s\S]*For a month/);
+    assert.match(page.text(), /Written already: For \(The whole office\)/);
+    await page.fill('For a month', '9');
+    await page.fill('Why', 'More is read');
+    await page.click('Set');
+    const [{ body }] = sent(page, '/costs/budgets/now');
+    assert.equal(body.scope, 'office');
+    assert.equal(body.month_money, '9');
+    page.close();
+});
+
+test('a day stands once over its calls, and a month with nothing in it leads to the one before', async () => {
+    const page = await open('/workforce/costs/lines?office=21');
+    const days = page.all('time').filter((one) => /^\d{4}-\d\d-\d\d$/.test(one.getAttribute?.('datetime') ?? '')).map((one) => one.getAttribute('datetime'));
+    assert.ok(days.length > 0);
+    assert.equal(new Set(days).size, days.length, 'no day is said twice');
+    page.close();
+
+    const empty = await open('/workforce/costs/lines?office=21', { '/costs/entries': { ...entries(), data: [], meta: { ...entries().meta, total: 0 } } });
+    assert.match(empty.text(), /Nothing was paid for in this month/);
+    await empty.click('Show February 2027');
+    assert.equal(empty.where().query.month, '2027-02');
+    empty.close();
+
+    const held = await open('/workforce/costs/lines?office=21&state=held', { '/costs/entries': { ...entries(), data: [], meta: { ...entries().meta, total: 0 } } });
+    assert.match(held.text(), /No call of this kind was paid for in this month/);
+    held.close();
 });

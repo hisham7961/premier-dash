@@ -4,17 +4,20 @@
 /// around four refusals:
 ///
 ///  1. **Nothing here is recorded.** The scenario column is supposed, every figure in it is
-///     badged an estimate, and the server's sentence saying so is printed above the table, not
-///     behind a tooltip.
+///     badged an estimate, and the server's sentence saying so is the first thing said
+///     under the answer.
 ///  2. **A price assumption cannot travel alone.** §36 will not suppose that customers buy the
-///     same amount at a different price. Choose a price or a discount and a sales-volume
-///     assumption is added beside it, at nought, and SAID to have been added — because nought
+///     same amount at a different price. Move a price or a discount and a sales-volume
+///     assumption is sent beside it, at nought, and SAID to have been added — because nought
 ///     is a claim and not a default.
 ///  3. **An unmodelled lever is not offered.** It is listed with the reason the engine cannot
 ///     move it, which is more useful than a control that would lie.
 ///  4. **The cash effect carries no dates.** A simulated sale produces no invoice, so there is
 ///     no due date to schedule it on, and the screen says where dated cash lives instead.
 library;
+
+import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart' show setEquals;
 import 'package:material_ui/material_ui.dart';
@@ -24,24 +27,13 @@ import '../../l10n/strings.dart';
 import '../../models/metric.dart';
 import '../../models/what_if.dart';
 import '../../state/app_state.dart';
-import '../../theme/app_theme.dart';
-import '../kit/head.dart';
-import '../kit/panes.dart';
-import '../kit/signs.dart';
-import '../widgets/metrics.dart';
-import '../widgets/motion.dart';
+import '../kit/kit.dart';
 import '../widgets/primitives.dart';
 import '../widgets/states.dart';
 import 'enterprise/whatif/business_questions.dart';
 import 'filter_sheet.dart';
-import 'legal/act_sheet.dart' show openPage;
 import 'legal/legal_modules.dart';
-import 'legal/paper_pieces.dart' show LinkText;
-import '../kit/mark.dart';
-
-/// The steps a reader is offered, in percentage points. Typing an exact figure is possible on
-/// the web; on a handset a row of steps is faster and cannot be mistyped.
-const _steps = [-20, -10, -5, -2, 0, 2, 5, 10, 20];
+import 'what_if_levers.dart';
 
 class WhatIfScreen extends StatefulWidget {
   const WhatIfScreen({super.key, required this.auth, required this.filters});
@@ -57,15 +49,14 @@ class _WhatIfScreenState extends State<WhatIfScreen> {
   LeverCatalogue? _catalogue;
   Object? _catalogueFailure;
 
-  /// The assumptions as the reader has them: lever → change in per cent.
-  final Map<String, int> _chosen = {};
-
-  /// Which of them this screen added on the reader's behalf, so it can say so.
-  final Set<String> _addedForYou = {};
+  /// What the scenario assumes: lever → change in per cent. One held at nought is an assumption like any other, and
+  /// is sent; one that is not in here is not.
+  final Map<String, int> _assumed = {};
 
   WhatIfResult? _result;
   bool _running = false;
   String? _failure;
+  final _answer = GlobalKey();
 
   @override
   void initState() {
@@ -86,8 +77,8 @@ class _WhatIfScreenState extends State<WhatIfScreen> {
   int _listed = 0;
   Set<int> _companies = const {};
 
-  /// A new period is a new baseline, so the old answer is wrong rather than stale: it goes. What
-  /// may be assumed is each company's own.
+  /// A new period is a new baseline, so the old answer is wrong rather than stale: it goes. The
+  /// levers stay where they stand, and nothing is asked until the reader asks. What may be assumed is each company's own.
   void _onFilters() {
     if (!mounted) return;
     final others = !setEquals(_companies, widget.filters.companyIds);
@@ -115,52 +106,32 @@ class _WhatIfScreenState extends State<WhatIfScreen> {
     try {
       final catalogue = await widget.auth.planning.levers(widget.filters.analyticsQuery);
       if (!mounted || asked != _listed) return;
-      setState(() => _catalogue = catalogue);
+      final own = {for (final lever in catalogue.modelled) lever.id};
+      setState(() {
+        _catalogue = catalogue;
+        _assumed.removeWhere((lever, _) => !own.contains(lever));
+      });
     } catch (cause) {
       if (!mounted || asked != _listed) return;
       setState(() => _catalogueFailure = cause);
     }
   }
 
-  void _toggle(Lever lever) {
-    setState(() {
-      if (_chosen.containsKey(lever.id)) {
-        _chosen.remove(lever.id);
-        _addedForYou.remove(lever.id);
-      } else {
-        _chosen[lever.id] = 0;
-      }
-      _pairVolume();
-      _letGo();
-    });
-  }
+  /// Puts a lever where it is to stand, or with null takes it out of the scenario. An answer to other levers goes.
+  void _assume(String lever, int? percent) => setState(() {
+    percent == null ? _assumed.remove(lever) : _assumed[lever] = percent;
+    _letGo();
+  });
 
-  void _setChange(String lever, int percent) {
-    setState(() {
-      _chosen[lever] = percent;
-      // A reader who moves the volume themselves owns it: the badge goes.
-      _addedForYou.remove(lever);
-      _letGo();
-    });
-  }
+  /// The volume assumption §36 insists on beside a price, at nought, where the reader said nothing of it.
+  String? get _addedForYou =>
+      (_catalogue?.needsVolume(_assumed.keys) ?? false) ? 'sales_volume' : null;
 
-  /// Adds the volume assumption §36 insists on, at nought, and remembers that it was added.
-  void _pairVolume() {
-    final catalogue = _catalogue;
-    if (catalogue == null) return;
-
-    if (catalogue.needsVolume(_chosen.keys)) {
-      _chosen['sales_volume'] = 0;
-      _addedForYou.add('sales_volume');
-    } else if (_addedForYou.contains('sales_volume') &&
-        !_chosen.keys.any(catalogue.requiresVolume.contains)) {
-      _chosen.remove('sales_volume');
-      _addedForYou.remove('sales_volume');
-    }
-  }
+  /// All that is sent: what the reader assumes, and what was added beside it.
+  Map<String, int> get _whole => {..._assumed, ?_addedForYou: 0};
 
   Future<void> _run() async {
-    if (_chosen.isEmpty) return;
+    if (_assumed.isEmpty) return;
 
     final asked = ++_simulated;
     setState(() {
@@ -168,28 +139,36 @@ class _WhatIfScreenState extends State<WhatIfScreen> {
       _failure = null;
     });
 
+    // Where nothing of the server's says why, the page does.
+    final notDone = Strings.of(context)('whatIf.failed');
+    String? failure;
+    WhatIfResult? result;
     try {
-      final result = await widget.auth.planning.simulate(widget.filters.analyticsQuery, [
-        for (final entry in _chosen.entries)
+      result = await widget.auth.planning.simulate(widget.filters.analyticsQuery, [
+        for (final entry in _whole.entries)
           {'lever': entry.key, 'change_percent': '${entry.value}'},
       ]);
-      if (!mounted || asked != _simulated) return;
-      setState(() {
-        _result = result;
-        _running = false;
-      });
     } on ApiException catch (cause) {
-      if (!mounted || asked != _simulated) return;
-      setState(() {
-        _failure = cause.message;
-        _running = false;
-      });
+      failure = cause.message;
     } catch (cause) {
-      if (!mounted || asked != _simulated) return;
-      setState(() {
-        _failure = '$cause';
-        _running = false;
-      });
+      failure = notDone;
+    }
+    if (!mounted || asked != _simulated) return;
+    // What was worked out before a refusal is not what was asked for.
+    setState(() {
+      _result = result;
+      _failure = failure;
+      _running = false;
+    });
+    // It was asked from anywhere among the levers, and the answer stands over them.
+    if (_answer.currentContext case final answer? when answer.mounted) {
+      unawaited(
+        Scrollable.ensureVisible(
+          answer,
+          duration: MediaQuery.disableAnimationsOf(answer) ? Duration.zero : Time.base,
+          alignmentPolicy: ScrollPositionAlignmentPolicy.keepVisibleAtStart,
+        ),
+      );
     }
   }
 
@@ -200,254 +179,406 @@ class _WhatIfScreenState extends State<WhatIfScreen> {
 
     return Scaffold(
       appBar: HeadBar(
-        title: Text(strings('whatIf.title')),
+        title: ScreenTitle(strings('whatIf.title')),
         actions: [FilterButton(filters: widget.filters)],
       ),
       body: switch ((catalogue, _catalogueFailure)) {
-        (_, final Object failure) => StateBlock(
-          state: LoadState.error,
-          title: strings('whatIf.failed'),
-          body: '$failure',
+        (_, final Object failure) => StateBlock.ofFailure(
+          failure,
           onRetry: () async {
             setState(() => _catalogueFailure = null);
             await _loadLevers();
           },
         ),
-        (null, _) => const PanelSkeleton(),
-        (final LeverCatalogue ready, _) => _Body(
-          business: BusinessQuestions(auth: widget.auth, filters: widget.filters),
-          catalogue: ready,
-          chosen: _chosen,
-          addedForYou: _addedForYou,
-          running: _running,
-          failure: _failure,
-          result: _result,
-          onToggle: _toggle,
-          onChange: _setChange,
-          onRun: _run,
-          // Taxes, licences and company rules are not among the levers.
-          onLaw: widget.auth.opensPage(LegalModule.simulator.page)
-              ? () => openPage<void>(
-                  context,
-                  LegalModule.simulator.screen(widget.auth, widget.filters),
-                )
-              : null,
-        ),
+        (null, _) => const PageShape(),
+        (final LeverCatalogue ready, _) => _page(context, ready),
       },
     );
   }
-}
 
-class _Body extends StatelessWidget {
-  const _Body({
-    required this.business,
-    required this.catalogue,
-    required this.chosen,
-    required this.addedForYou,
-    required this.running,
-    required this.failure,
-    required this.result,
-    required this.onToggle,
-    required this.onChange,
-    required this.onRun,
-    required this.onLaw,
-  });
-
-  /// The questions of the connectivity center, which stand above the one about the books.
-  final Widget business;
-  final LeverCatalogue catalogue;
-  final Map<String, int> chosen;
-  final Set<String> addedForYou;
-  final bool running;
-  final String? failure;
-  final WhatIfResult? result;
-  final void Function(Lever) onToggle;
-  final void Function(String, int) onChange;
-  final Future<void> Function() onRun;
-
-  /// Opens the simulator that reads the law. Null for whoever may not.
-  final VoidCallback? onLaw;
-
-  @override
-  Widget build(BuildContext context) {
+  Widget _page(BuildContext context, LeverCatalogue catalogue) {
     final strings = Strings.of(context);
     final arabic = strings.isArabic;
-    final colors = PremierColors.of(context);
-    final theme = Theme.of(context);
-    final small = theme.textTheme.bodySmall?.copyWith(color: colors.muted);
+    final result = _result;
 
-    return ListView(
-      padding: pageRoom(context),
-      children: [
-        business,
-        Text(strings('whatIf.subtitle'), style: small),
-        const SizedBox(height: 14),
-
-        Text(strings('whatIf.leversTitle'), style: theme.textTheme.titleSmall),
-        const SizedBox(height: 2),
-        Text(strings('whatIf.leversSubtitle', {'limit': catalogue.modelled.length}), style: small),
-        const SizedBox(height: 8),
-
-        Wrap(
-          spacing: 8,
-          runSpacing: 8,
-          children: [
-            for (final lever in catalogue.modelled)
-              FilterChip(
-                label: Text(lever.labelText(arabic)),
-                selected: chosen.containsKey(lever.id),
-                onSelected: (_) => onToggle(lever),
-              ),
-          ],
-        ),
-
+    Widget answer(Cuts? grip) => _Answer(
+      key: _answer,
+      result: result,
+      asks: [
         for (final lever in catalogue.modelled)
-          if (chosen[lever.id] case final int percent) ...[
-            const SizedBox(height: 12),
-            _Assumption(
-              lever: lever,
-              percent: percent,
-              addedForYou: addedForYou.contains(lever.id),
-              onChange: (value) => onChange(lever.id, value),
-            ),
-          ],
+          if (_whole[lever.id] case final int percent)
+            '${lever.labelText(arabic)} ${percentSaid(percent)}',
+      ],
+      isRunning: _running,
+      failure: _failure,
+      onAgain: _run,
+      grip: grip,
+    );
+    Widget levers(Cuts? grip) => LeverPanel(
+      catalogue: catalogue,
+      assumed: _assumed,
+      addedForYou: _addedForYou,
+      onAssume: _assume,
+      onReset: _assumed.isEmpty
+          ? null
+          : () => setState(() {
+              _assumed.clear();
+              _letGo();
+            }),
+      grip: grip,
+    );
 
-        // Why a volume assumption appeared without being asked for.
-        if (addedForYou.isNotEmpty && catalogue.volumeReason(arabic) != null) ...[
-          const SizedBox(height: 10),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              UprightIcon(Signs.info, size: 15, color: colors.subtle),
-              const SizedBox(width: 6),
-              Expanded(child: Text(catalogue.volumeReason(arabic)!, style: small)),
-            ],
-          ),
-        ],
-
-        const SizedBox(height: 16),
-        FilledButton(
-          onPressed: chosen.isEmpty || running ? null : onRun,
-          child: Text(strings(running ? 'whatIf.running' : 'whatIf.run')),
+    return PageBody(
+      hasSides: true,
+      // Asked under the thumb wherever the levers were read to, and asked again as often as it is pressed.
+      doings: [
+        Doing(
+          strings(_running ? 'whatIf.running' : 'whatIf.run'),
+          Signs.flask,
+          _assumed.isEmpty || _running ? null : _run,
+          isUnderWay: _running,
         ),
-
-        if (failure case final String message) ...[
-          const SizedBox(height: 10),
-          Text(message, style: small?.copyWith(color: PremierColors.of(context).negative)),
-        ],
-
-        if (result case final WhatIfResult answer) ...[
-          const SizedBox(height: 20),
-          _Result(result: answer),
-        ],
-
-        // The levers this engine will not pretend to move, each with the reason.
-        if (catalogue.notModelled.isNotEmpty) ...[
-          const SizedBox(height: 22),
-          SectionCard(
-            title: strings('whatIf.notModelledTitle'),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                for (final lever in catalogue.notModelled)
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 10),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
+      ],
+      isMain: true,
+      pieces: [
+        Sides([
+          if (Gripping.isFor(context))
+            Gripping(above: answer, below: levers)
+          else ...[
+            answer(null),
+            levers(null),
+          ],
+          if (result != null) ...[
+            Aside(StateLine([_known(strings, result)])),
+            Aside(_EveryLine(result)),
+            if (result.cash != null || result.breakEven != null) Aside(_CashAndEven(result)),
+            if (result.sensitivity.any((curve) => curve.points.length > 1)) Aside(_Around(result)),
+          ],
+          Aside(BusinessQuestions(auth: widget.auth, filters: widget.filters)),
+          // The levers this engine will not pretend to move, each with the reason; and where taxes, licences and
+          // company rules are asked, which are not among them.
+          if (catalogue.notModelled.isNotEmpty)
+            Aside(
+              RowPanel(
+                children: [
+                  FoldRow(
+                    name: strings('whatIf.notModelledTitle'),
+                    about: [for (final lever in catalogue.notModelled) lever.labelText(arabic)]
+                        .join(arabic ? '، ' : ', '),
+                    within: (context) => Column(
                       children: [
-                        Text(lever.labelText(arabic), style: theme.textTheme.bodyMedium),
-                        const SizedBox(height: 2),
-                        Text(
-                          lever.reasonText(arabic) ?? strings('whatIf.notModelledUnknown'),
-                          style: theme.textTheme.bodySmall?.copyWith(color: colors.subtle),
-                        ),
+                        for (final lever in catalogue.notModelled)
+                          EntryRow(
+                            name: lever.labelText(arabic),
+                            about: lever.reasonText(arabic) ?? strings('whatIf.notModelledUnknown'),
+                          ),
                       ],
                     ),
                   ),
-              ],
+                ],
+              ),
             ),
-          ),
-        ],
+          if (widget.auth.opensPage(LegalModule.simulator.page))
+            Aside(
+              RowPanel(
+                children: [
+                  EntryRow(
+                    name: strings('legal.modules.simulator'),
+                    about: strings('whatIf.withTheLaw'),
+                    goesOn: true,
+                    onTap: () => openPage<void>(
+                      context,
+                      LegalModule.simulator.screen(widget.auth, widget.filters),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+        ]),
+      ],
+    );
+  }
 
-        if (onLaw case final open?) ...[
-          const SizedBox(height: 18),
-          Text(strings('whatIf.withTheLaw'), style: small),
-          LinkText(strings('legal.modules.simulator'), onTap: open),
-        ],
+  /// Everything the figures leave out or rest on, in one line that opens: first that none of it was recorded.
+  Caution _known(Strings strings, WhatIfResult result) {
+    final arabic = strings.isArabic;
+
+    return Caution(
+      title: strings('whatIf.limitsTitle'),
+      sign: Signs.flask,
+      news: News.calm,
+      points: [
+        ?result.simulatedNotice?.text(arabic),
+        for (final limit in result.limits) ?limit.text(arabic),
       ],
     );
   }
 }
 
-/// One chosen lever, with the steps it can take.
-class _Assumption extends StatelessWidget {
-  const _Assumption({
-    required this.lever,
-    required this.percent,
-    required this.addedForYou,
-    required this.onChange,
+/// The line that answers: the last of the books this reader may see and the engine would suppose. Somebody the profit is
+/// closed to is led by the revenue, and by nothing that says there was more.
+String? _leading(WhatIfResult result) => [
+  'net_profit',
+  'gross_profit',
+  'revenue',
+].where((line) => result.scenario[line]?.isAvailable ?? false).firstOrNull;
+
+/// The profit as it would be, over what it was. Before it was asked, what will be; and before anything was chosen, what the
+/// levers do.
+class _Answer extends StatelessWidget {
+  const _Answer({
+    super.key,
+    required this.result,
+    required this.asks,
+    required this.isRunning,
+    required this.failure,
+    required this.onAgain,
+    required this.grip,
   });
 
-  final Lever lever;
-  final int percent;
-  final bool addedForYou;
-  final void Function(int) onChange;
+  final WhatIfResult? result;
+
+  /// Each lever of the scenario with where it stands, as it will be asked.
+  final List<String> asks;
+  final bool isRunning;
+  final String? failure;
+  final VoidCallback onAgain;
+  final Cuts? grip;
+
+  @override
+  Widget build(BuildContext context) => Tile(
+    rank: Rank.lead,
+    grip: grip,
+    child: InHue(
+      (hues) => hues.violet,
+      // As high before an answer as with one, so that no lever moves away from under the finger.
+      child: ConstrainedBox(
+        constraints: BoxConstraints(minHeight: MediaQuery.textScalerOf(context).scale(196)),
+        child: Builder(
+          builder: (context) => Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            mainAxisSize: MainAxisSize.min,
+            children: [..._said(context), AboveGrip(grip)],
+          ),
+        ),
+      ),
+    ),
+  );
+
+  List<Widget> _said(BuildContext context) {
+    final strings = Strings.of(context);
+    final quiet = context.type.bodySmall?.copyWith(color: context.shades.text2);
+
+    if (failure case final String said) {
+      return [
+        Headline(strings('whatIf.resultTitle')),
+        const SizedBox(height: Space.two),
+        Text(said, style: context.type.titleMedium),
+        const SizedBox(height: Space.three),
+        Again(strings('app.retry'), onPressed: onAgain),
+      ];
+    }
+
+    final result = this.result;
+    final line = result == null ? null : _leading(result);
+    if (result == null || line == null) {
+      return [
+        Headline(
+          strings(asks.isEmpty ? 'whatIf.resultTitle' : 'whatIf.title'),
+          about: isRunning ? strings('whatIf.running') : null,
+        ),
+        const SizedBox(height: Space.three),
+        if (asks.isEmpty)
+          Text(strings('whatIf.subtitle'), style: context.type.titleLarge)
+        else
+          for (final one in asks) Text(one, style: context.type.titleLarge),
+      ];
+    }
+
+    final would = result.scenario[line]!;
+    final was = result.baseline[line];
+    final change = result.changes[line];
+    final share = result.changePercents[line];
+
+    return [
+      Headline(
+        strings('whatIf.line.$line'),
+        about: strings(isRunning ? 'whatIf.running' : 'whatIf.column.scenario'),
+      ),
+      const SizedBox(height: Space.one),
+      // Until the next answer is here the last one stands back: it is of the levers as they were.
+      AnimatedOpacity(
+        opacity: isRunning ? 0.45 : 1,
+        duration: Time.quick,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Figure(would, size: FigureSize.lead),
+            if (change != null && change.isAvailable) ...[
+              const SizedBox(height: Space.one),
+              _Change(change: change, share: share),
+            ],
+            if (was != null && was.isAvailable) ...[
+              const SizedBox(height: Space.three),
+              _Bar(share: _shareOf(would, was), isNotYet: true, goal: _shareOf(was, would)),
+              const SizedBox(height: Space.one),
+              Row(
+                spacing: Space.one,
+                children: [
+                  Text(strings('whatIf.column.baseline'), style: quiet),
+                  Expanded(child: Figure(was, size: FigureSize.small)),
+                ],
+              ),
+            ],
+          ],
+        ),
+      ),
+    ];
+  }
+}
+
+/// A length to draw with, and never a figure: how long an amount is.
+double _size(Metric? one) => double.tryParse('${one?.raw}')?.abs() ?? 0;
+
+/// How long one amount is beside the longer of the two.
+double _shareOf(Metric one, Metric other) {
+  final most = math.max(_size(one), _size(other));
+
+  return most == 0 ? 0 : _size(one) / most;
+}
+
+class _Bar extends StatelessWidget {
+  const _Bar({required this.share, required this.isNotYet, this.goal, this.high = 20});
+
+  final double share;
+  final double? goal;
+  final bool isNotYet;
+  final double high;
+
+  @override
+  Widget build(BuildContext context) => Bullet(
+    value: share,
+    of: 1,
+    goal: goal,
+    color: InHue.of(context).hue,
+    isNotYet: isNotYet,
+    high: high,
+  );
+}
+
+/// By how much, and which part of it that is: a sign and a shape, and no colour of good or bad, for more cost is not better.
+class _Change extends StatelessWidget {
+  const _Change({required this.change, required this.share});
+
+  final Metric change;
+  final Metric? share;
+
+  @override
+  Widget build(BuildContext context) => Wrap(
+    spacing: Space.two,
+    crossAxisAlignment: WrapCrossAlignment.center,
+    children: [
+      Figure(change, signed: true, marked: false, kind: _kindOf(change)),
+      if (share != null && share!.isAvailable)
+        Figure(
+          share!,
+          kind: MetricKind.percent,
+          size: FigureSize.dense,
+          signed: true,
+          marked: false,
+        ),
+    ],
+  );
+}
+
+MetricKind _kindOf(Metric metric) => metric.isPercent ? MetricKind.percent : MetricKind.money;
+
+/// Every line of the books on one scale: how long it would be, with a mark where it was. What does not move is one line.
+class _EveryLine extends StatelessWidget {
+  const _EveryLine(this.result);
+
+  final WhatIfResult result;
+
+  bool _stays(String line) =>
+      (result.changes[line]?.decimal?.isZero ?? false) && result.scenario[line]!.isAvailable;
 
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
-    final arabic = strings.isArabic;
-    final colors = PremierColors.of(context);
-    final theme = Theme.of(context);
+    final lines = [
+      for (final line in profitLines)
+        if (result.baseline[line] != null && result.scenario[line] != null) line,
+    ];
+    final still = lines.where(_stays).toList();
+    final most = [
+      for (final line in lines)
+        if (line != _percent) ...[_size(result.baseline[line]), _size(result.scenario[line])],
+    ].fold(0.0, math.max);
+    double share(Metric one) => most == 0 ? 0 : _size(one) / most;
 
-    return SectionCard(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Expanded(child: Text(lever.labelText(arabic), style: theme.textTheme.titleSmall)),
-              if (addedForYou) NewsMark(strings('whatIf.addedForYou'), news: News.watch),
-            ],
-          ),
-          if (lever.touchesText(arabic) case final touches?) ...[
-            const SizedBox(height: 2),
-            Text(touches, style: theme.textTheme.bodySmall?.copyWith(color: colors.muted)),
-          ],
-          const SizedBox(height: 8),
-          Text(
-            strings('whatIf.changePercent'),
-            style: theme.textTheme.labelSmall?.copyWith(color: colors.muted),
-          ),
-          const SizedBox(height: 4),
-          SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            child: Row(
+    Widget row(String line) {
+      final (was, would) = (result.baseline[line]!, result.scenario[line]!);
+      final kind = line == _percent ? MetricKind.percent : MetricKind.money;
+
+      return EntryRow(
+        name: strings.or('whatIf.line.$line', line),
+        about: would.isAvailable
+            ? null
+            : strings.isArabic
+            ? would.detailAr ?? would.detail
+            : would.detail,
+        figure: Figure(would, kind: kind, marked: false),
+        beneath: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: Space.one,
+          children: [
+            if (kind == MetricKind.money && would.isAvailable && was.isAvailable)
+              _Bar(share: share(would), goal: share(was), isNotYet: true, high: 12),
+            Wrap(
+              spacing: Space.two,
               children: [
-                for (final step in _steps)
-                  Padding(
-                    padding: const EdgeInsetsDirectional.only(end: 8),
-                    child: ChoiceChip(
-                      label: Text(
-                        '\u2066${step > 0 ? '+' : ''}$step%\u2069',
-                        style: const TextStyle(fontFeatures: [FontFeature.tabularFigures()]),
-                      ),
-                      selected: step == percent,
-                      onSelected: (_) => onChange(step),
-                    ),
-                  ),
+                Text(strings('whatIf.column.baseline'), style: context.type.bodySmall),
+                Figure(was, kind: kind, size: FigureSize.small, marked: false),
+                if (result.changes[line] case final change? when !_stays(line))
+                  Figure(change, kind: kind, size: FigureSize.small, signed: true, marked: false),
               ],
             ),
-          ),
+          ],
+        ),
+      );
+    }
+
+    return InHue(
+      (hues) => hues.violet,
+      child: RowPanel(
+        title: strings('whatIf.everyLine'),
+        // True of every figure below that is not named as the baseline.
+        about: [
+          strings('whatIf.column.scenario'),
+          strings('metric.estimate'),
+        ].join(strings.isArabic ? '، ' : ', '),
+        children: [
+          for (final line in lines)
+            if (!_stays(line)) row(line),
+          if (still.isNotEmpty)
+            FoldRow(
+              name: strings('whatIf.stays'),
+              about: [for (final line in still) strings.or('whatIf.line.$line', line)]
+                  .join(strings.isArabic ? '، ' : ', '),
+              within: (context) => Column(children: [for (final line in still) row(line)]),
+            ),
         ],
       ),
     );
   }
 }
 
-/// The answer: measured beside supposed, line by line.
-class _Result extends StatelessWidget {
-  const _Result({required this.result});
+const _percent = 'gross_margin_percent';
+
+/// What it does to the cash, and how much must be sold before anything is left: with the revenue it is measured against as
+/// the whole length.
+class _CashAndEven extends StatelessWidget {
+  const _CashAndEven(this.result);
 
   final WhatIfResult result;
 
@@ -455,394 +586,96 @@ class _Result extends StatelessWidget {
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
     final arabic = strings.isArabic;
-    final colors = PremierColors.of(context);
-    final theme = Theme.of(context);
-    final small = theme.textTheme.bodySmall?.copyWith(color: colors.muted);
+    final (cash, even) = (result.cash, result.breakEven);
+    final revenue = result.baseline['revenue'];
+    Widget said(String words) =>
+        Text(words, style: context.type.bodySmall?.copyWith(color: context.shades.text2));
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+    return RowPanel(
+      title: strings('whatIf.cashAndEven'),
+      about: strings('metric.estimate'),
       children: [
-        Text(strings('whatIf.resultTitle'), style: theme.textTheme.titleSmall),
-
-        // Said once, at the top, in words: none of what follows was recorded.
-        if (result.simulatedNotice?.text(arabic) case final String notice) ...[
-          const SizedBox(height: 6),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              UprightIcon(Signs.flask, size: 15, color: colors.subtle),
-              const SizedBox(width: 6),
-              Expanded(child: Text(notice, style: small)),
-            ],
+        if (cash != null)
+          EntryRow(
+            name: strings('whatIf.cashTitle'),
+            // An undated movement is the reason a reader doubts the figure beside it.
+            state: NewsMark(
+              strings(cash.isDated ? 'whatIf.dated' : 'whatIf.undated'),
+              news: cash.isDated ? News.calm : News.watch,
+            ),
+            figure: cash.change == null ? null : Figure(cash.change!, signed: true, marked: false),
+            // Where dated cash is, since this figure is not it.
+            beneath: switch (cash.whyText(arabic)) {
+              final String why => said(why),
+              null => null,
+            },
           ),
-        ],
-
-        const SizedBox(height: 12),
-        for (final line in profitLines)
-          if (result.baseline[line] case final Metric measured)
-            _Line(
-              label: strings.or('whatIf.line.$line', line),
-              baseline: measured,
-              scenario: result.scenario[line],
-              change: result.changes[line],
-              changePercent: result.changePercents[line],
-            ),
-
-        if (result.sensitivity.isNotEmpty) ...[
-          const SizedBox(height: 16),
-          for (final curve in result.sensitivity)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 14),
-              child: _SensitivityCard(curve: curve),
-            ),
-        ],
-
-        if (result.cash case final CashImpact cash) ...[
-          const SizedBox(height: 4),
-          SectionCard(
-            title: strings('whatIf.cashTitle'),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    if (cash.change != null)
-                      Expanded(child: MetricText(cash.change!, strong: true))
-                    else
-                      const Spacer(),
-                    // A dated movement is the ordinary one and is named without colour; an undated one is
-                    // the reason a reader doubts the line under it.
-                    NewsMark(
-                      strings(cash.isDated ? 'whatIf.dated' : 'whatIf.undated'),
-                      news: cash.isDated ? News.calm : News.watch,
-                    ),
-                  ],
-                ),
-                // Where dated cash actually lives, since this figure is not it.
-                if (cash.whyText(arabic) case final String why) ...[
-                  const SizedBox(height: 8),
-                  Text(why, style: small),
-                ],
-              ],
-            ),
+        if (even?.revenue case final Metric needed)
+          EntryRow(
+            name: strings('whatIf.breakEvenRevenue'),
+            figure: Figure(needed, marked: false),
+            beneath: needed.isAvailable && (revenue?.isAvailable ?? false)
+                ? InHue(
+                    (hues) => hues.amber,
+                    child: _Bar(share: _shareOf(needed, revenue!), isNotYet: false, high: 12),
+                  )
+                : null,
           ),
-        ],
-
-        if (result.breakEven case final BreakEven breakEven) ...[
-          const SizedBox(height: 12),
-          SectionCard(
-            title: strings('whatIf.breakEvenTitle'),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                MetricGrid(
-                  children: [
-                    if (breakEven.revenue != null)
-                      MetricTile(
-                        label: strings('whatIf.breakEvenRevenue'),
-                        metric: breakEven.revenue!,
-                        dense: true,
-                      ),
-                    if (breakEven.distance != null)
-                      MetricTile(
-                        label: strings('whatIf.breakEvenDistance'),
-                        metric: breakEven.distance!,
-                        dense: true,
-                      ),
-                  ],
-                ),
-                if (breakEven.assumesText(arabic) case final String assumes) ...[
-                  const SizedBox(height: 8),
-                  Text(assumes, style: small),
-                ],
-              ],
-            ),
+        if (even?.distance case final Metric distance)
+          EntryRow(
+            name: strings('whatIf.breakEvenDistance'),
+            figure: Figure(distance, marked: false),
+            beneath: switch (even!.assumesText(arabic)) {
+              final String assumes => said(assumes),
+              null => null,
+            },
           ),
-        ],
-
-        // The limits of the arithmetic, which are a different statement from "this is
-        // simulated": they say what the chain cannot tell apart.
-        if (result.limits.isNotEmpty) ...[
-          const SizedBox(height: 12),
-          SectionCard(
-            title: strings('whatIf.limitsTitle'),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                for (final warning in result.limits)
-                  if (warning.text(arabic) case final String sentence)
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: 8),
-                      child: Text(sentence, style: small),
-                    ),
-              ],
-            ),
-          ),
-        ],
       ],
     );
   }
 }
 
-/// One line of the chain: measured, supposed, and the distance between.
-class _Line extends StatelessWidget {
-  const _Line({
-    required this.label,
-    required this.baseline,
-    this.scenario,
-    this.change,
-    this.changePercent,
-  });
+/// The profit with each lever a step to either side of where it stands, all from nought: a lever that hardly matters is seen
+/// to hardly matter.
+class _Around extends StatelessWidget {
+  const _Around(this.result);
 
-  final String label;
-  final Metric baseline;
-  final Metric? scenario;
-  final Metric? change;
-  final Metric? changePercent;
+  final WhatIfResult result;
 
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
-    final colors = PremierColors.of(context);
-    final theme = Theme.of(context);
+    final curves = result.sensitivity.where((curve) => curve.points.length > 1);
 
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 6),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+    return InHue(
+      (hues) => hues.violet,
+      child: RowPanel(
+        title: strings('whatIf.around'),
+        about: strings('whatIf.line.net_profit'),
         children: [
-          Text(label, style: theme.textTheme.bodyMedium),
-          const SizedBox(height: 4),
-          Row(
-            children: [
-              Expanded(
-                child: _Cell(label: strings('whatIf.column.baseline'), metric: baseline),
-              ),
-              if (scenario case final Metric supposed)
-                Expanded(
-                  child: _Cell(label: strings('whatIf.column.scenario'), metric: supposed),
+          for (final (at, curve) in curves.indexed)
+            FoldRow(
+              name: curve.labelText(strings.isArabic),
+              about: strings('whatIf.points', {'n': curve.points.length}),
+              isOpen: at == 0,
+              within: (context) => Bars(
+                [
+                  for (final point in curve.points)
+                    Bar(
+                      percentSaid(point.change),
+                      point.netProfit.decimal,
+                      about: point.isTheAssumption ? strings('whatIf.asAssumed') : null,
+                      isNotYet: true,
+                    ),
+                ],
+                measure: Measure(
+                  currency: curve.points.first.netProfit.currency ?? result.currency,
+                  decimals: curve.points.first.netProfit.displayDecimals,
                 ),
-              if (change case final Metric difference)
-                Expanded(
-                  child: _Cell(
-                    label: strings('whatIf.column.change'),
-                    metric: difference,
-                    change: changePercent,
-                  ),
-                ),
-            ],
-          ),
-          const SizedBox(height: 6),
-          Divider(height: 1, color: colors.subtle.withValues(alpha: 0.2)),
-        ],
-      ),
-    );
-  }
-}
-
-class _Cell extends StatelessWidget {
-  const _Cell({required this.label, required this.metric, this.change});
-
-  final String label;
-  final Metric metric;
-  final Metric? change;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = PremierColors.of(context);
-    final theme = Theme.of(context);
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(label, style: theme.textTheme.labelSmall?.copyWith(color: colors.muted)),
-        const SizedBox(height: 2),
-        // The figure itself cross-fades when a new run replaces it: a reader sees that it
-        // changed without ever reading a number between the two.
-        FigureFade(value: metric.raw, child: MetricText(metric)),
-        // The figure above it carries the mark of an estimate, and holds for both.
-        if (change?.isAvailable == true) ...[
-          const SizedBox(height: 2),
-          SupposedFigures(child: ChangeBadge(change!)),
-        ],
-      ],
-    );
-  }
-}
-
-/// How net profit moves as one lever is stepped either side of the assumption.
-class _SensitivityCard extends StatelessWidget {
-  const _SensitivityCard({required this.curve});
-
-  final Sensitivity curve;
-
-  @override
-  Widget build(BuildContext context) {
-    final strings = Strings.of(context);
-    final arabic = strings.isArabic;
-    final colors = PremierColors.of(context);
-    final theme = Theme.of(context);
-    final points = curve.points;
-
-    if (points.length < 2) return const SizedBox.shrink();
-
-    final chosen = points.where((p) => p.isTheAssumption).firstOrNull;
-
-    return SectionCard(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Expanded(child: Text(curve.labelText(arabic), style: theme.textTheme.titleSmall)),
-              Text(
-                strings('whatIf.points', {'n': points.length}),
-                style: theme.textTheme.bodySmall?.copyWith(color: colors.muted),
-              ),
-            ],
-          ),
-          const SizedBox(height: 10),
-          ChartReveal(
-            builder: (context, progress) => SizedBox(
-              height: 96,
-              child: CustomPaint(
-                painter: _SensitivityPainter(
-                  values: [
-                    for (final point in points) double.tryParse('${point.netProfit.raw ?? 0}') ?? 0,
-                  ],
-                  markAt: chosen == null ? null : points.indexOf(chosen),
-                  progress: progress,
-                  line: PremierColors.of(context).brand,
-                  mark: PremierColors.of(context).warning,
-                  rightToLeft: Directionality.of(context) == TextDirection.rtl,
-                ),
-                size: Size.infinite,
               ),
             ),
-          ),
-          const SizedBox(height: 8),
-          // The exact figures at the ends and at the assumption, which is what the curve is
-          // for: the shape is a hint, the numbers are the answer.
-          Row(
-            children: [
-              Expanded(
-                child: _Point(
-                  label: '\u2066${points.first.changePercent}%\u2069',
-                  metric: points.first.netProfit,
-                ),
-              ),
-              if (chosen != null)
-                Expanded(
-                  child: _Point(
-                    label: '\u2066${chosen.changePercent}%\u2069',
-                    metric: chosen.netProfit,
-                    emphasised: true,
-                  ),
-                ),
-              Expanded(
-                child: _Point(
-                  label: '\u2066${points.last.changePercent}%\u2069',
-                  metric: points.last.netProfit,
-                ),
-              ),
-            ],
-          ),
         ],
       ),
     );
   }
-}
-
-class _Point extends StatelessWidget {
-  const _Point({required this.label, required this.metric, this.emphasised = false});
-
-  final String label;
-  final Metric metric;
-  final bool emphasised;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = PremierColors.of(context);
-    final theme = Theme.of(context);
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          label,
-          style: theme.textTheme.labelSmall?.copyWith(
-            color: emphasised ? PremierColors.of(context).warning : colors.muted,
-            fontFeatures: const [FontFeature.tabularFigures()],
-          ),
-        ),
-        const SizedBox(height: 2),
-        MetricText(metric, strong: emphasised),
-      ],
-    );
-  }
-}
-
-class _SensitivityPainter extends CustomPainter {
-  _SensitivityPainter({
-    required this.values,
-    required this.progress,
-    required this.line,
-    required this.mark,
-    required this.rightToLeft,
-    this.markAt,
-  });
-
-  final List<double> values;
-
-  /// Which point is the reader's own assumption, if any.
-  final int? markAt;
-  final double progress;
-  final Color line;
-  final Color mark;
-  final bool rightToLeft;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final lowest = values.reduce((a, b) => a < b ? a : b);
-    final highest = values.reduce((a, b) => a > b ? a : b);
-    final span = highest - lowest;
-
-    // A flat curve is a finding — this lever does nothing — and must read as flat rather than
-    // be stretched to fill the box.
-    double yOf(double value) =>
-        span == 0 ? size.height / 2 : size.height * (1 - (value - lowest) / span) * 0.9 + 4;
-
-    double xOf(int i) {
-      final t = values.length == 1 ? 0.0 : i / (values.length - 1);
-      return rightToLeft ? size.width * (1 - t) : size.width * t;
-    }
-
-    final upTo = (values.length * progress).ceil().clamp(2, values.length);
-    final path = Path();
-
-    for (var i = 0; i < upTo; i++) {
-      final point = Offset(xOf(i), yOf(values[i]));
-      i == 0 ? path.moveTo(point.dx, point.dy) : path.lineTo(point.dx, point.dy);
-    }
-
-    canvas.drawPath(
-      path,
-      Paint()
-        ..color = line
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 2
-        ..strokeJoin = StrokeJoin.round,
-    );
-
-    if (markAt case final int at when at < upTo) {
-      canvas.drawCircle(Offset(xOf(at), yOf(values[at])), 4, Paint()..color = mark);
-    }
-  }
-
-  @override
-  bool shouldRepaint(_SensitivityPainter old) =>
-      old.progress != progress ||
-      old.markAt != markAt ||
-      old.rightToLeft != rightToLeft ||
-      !identical(old.values, values);
 }

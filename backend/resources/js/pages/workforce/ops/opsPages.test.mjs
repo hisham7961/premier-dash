@@ -24,6 +24,7 @@ test('the open work and what was finished stand first, then what waits for the r
     const text = page.text();
     const at = ['Open work now', 'Finished today', 'Requests for you to decide', 'Is anything wrong?', 'What comes next', 'Beside this, now'].map((one) => text.indexOf(one));
     assert.ok(at.every((one, n) => one >= 0 && (n === 0 || one > at[n - 1])), String(at));
+    says(page, /Requests for you to decide\s*2/);
     for (const [words, list] of [[/^3 Stuck$/, 'work.stuck'], [/^1 late$/, 'work.late'], [/^2 due within a day and not begun$/, 'work.at_risk'], [/^Open the list$/, 'approvals.for_you'], [/^Result for you to review ?1$/, 'quality.for_you'], [/^5 Finished today$/, 'work.done_today'], [/^4 of them with a result/, 'work.done_with_a_result'], [/^At work ?6$/, 'employees.at_work']]) {
         assert.equal(leadsTo(page, words), `/workforce/tower/${list}`, String(words));
     }

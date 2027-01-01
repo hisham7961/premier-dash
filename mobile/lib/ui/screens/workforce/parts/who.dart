@@ -106,7 +106,7 @@ String initialsOf(String name) {
 /// its corner, a colleague a round one: told by the shape, and never by the colour alone. It says nothing
 /// aloud, because the name always stands beside it.
 class WhoFace extends StatelessWidget {
-  const WhoFace(this.who, {super.key, this.size = 40, this.isMarked = true});
+  const WhoFace(this.who, {super.key, this.size = 40, this.isMarked = true, this.hue});
 
   final Somebody who;
   final double size;
@@ -115,16 +115,22 @@ class WhoFace extends StatelessWidget {
   /// every face.
   final bool isMarked;
 
+  /// The colour behind the letters of a person where they are what the piece is about; otherwise the quiet ground.
+  final HueStep? hue;
+
   @override
   Widget build(BuildContext context) {
     final colors = PremierColors.of(context);
-    final tone = who.isAi ? colors.brand : colors.muted;
     final shape = who.isAi ? BorderRadius.circular(size * 0.26) : BorderRadius.circular(size);
     final initials = Center(
       child: Text(
         initialsOf(who.name(Strings.of(context))),
         textScaler: TextScaler.noScaling,
-        style: TextStyle(color: colors.text, fontSize: size * 0.34, fontWeight: FontWeight.w500),
+        style: TextStyle(
+          color: hue?.on ?? colors.text,
+          fontSize: size * 0.34,
+          fontWeight: FontWeight.w500,
+        ),
       ),
     );
 
@@ -138,7 +144,7 @@ class WhoFace extends StatelessWidget {
               width: size,
               height: size,
               clipBehavior: Clip.antiAlias,
-              decoration: BoxDecoration(color: context.shades.up, borderRadius: shape),
+              decoration: BoxDecoration(color: hue?.hue ?? context.shades.up, borderRadius: shape),
               child: who.cast == null || !who.isAi
                   ? initials
                   : Image.asset(
@@ -154,11 +160,10 @@ class WhoFace extends StatelessWidget {
                 child: Container(
                   padding: const EdgeInsets.all(2),
                   decoration: BoxDecoration(
-                    color: Theme.of(context).colorScheme.surfaceContainer,
+                    color: context.shades.text,
                     borderRadius: BorderRadius.circular(Corner.mark),
-                    border: Border.all(color: tone.withValues(alpha: 0.4)),
                   ),
-                  child: Icon(Signs.sparkle, size: size * 0.26, color: tone),
+                  child: Icon(Signs.sparkle, size: size * 0.26, color: context.shades.tile),
                 ),
               ),
           ],

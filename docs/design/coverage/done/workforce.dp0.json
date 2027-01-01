@@ -12,46 +12,46 @@
       "on": "2026-12-30"
     },
     "judged": {
-      "by": "judge-dp0",
+      "by": "judge-dw2",
       "on": "2026-12-31",
-      "words": "Sixteen results wait and one sees on whose desk; the reader's own first one is on lime with its act. Then what reviews said and which checks failed. On the first day it says that nothing was reviewed and that this is no praise."
+      "words": "Sixteen results that wait lead, told by whose desk they lie on with a face for each and the reader's own ringed in lime; verdicts are one band, the checks thirteen dots beside the sentence that all of them held"
     }
   },
   "web:workforce.quality.rules": {
     "rethought": {
-      "by": "dp0",
-      "on": "2026-12-30",
+      "by": "dw2",
+      "on": "2026-12-31",
       "question": "Who has to look at a result before it counts, and what does each of them go through?",
       "leads": "For each risk, the kinds of work that ask for the same reviewer, on four steps from the checks alone to a qualified person",
       "why": "Fifteen cells of which twelve said the same became six statements on steps, with the share that is drawn said once for each risk; the three numbers stand large on a block beside them; twenty-one checks with a word in every row stand by what it means when one fails, and whether one may be set aside is said once over those it is true of"
     },
     "seen": {
-      "by": "dp0",
-      "on": "2026-12-30"
+      "by": "dw2",
+      "on": "2026-12-31"
     },
     "exceptions": [
       {
         "what": "old clothes",
-        "why": "What leads is who has to look, a word on steps; the three numbers stand beside it"
+        "why": "Who has to look at what is the answer, drawn as steps for each risk; the three numbers of the rules stand on teal after it."
       }
     ],
     "judged": {
-      "by": "judge-dp0",
+      "by": "judge-dw2",
       "on": "2026-12-31",
-      "words": "Who looks at what leads, drawn as steps by risk; the three numbers the office may set stand on teal, and the twenty-one checks by weight under them. In light the piece that leads is black and the page keeps one order."
+      "words": "Who has to look is read as four steps for each risk, blue for a machine and orchid for a person, with the share drawn as a thin bar; three limits stand as large figures on teal and the checks by weight under them"
     }
   },
   "web:workforce.settings": {
     "rethought": {
-      "by": "dp0",
-      "on": "2026-12-30",
-      "question": "For which of my companies do the AI employees work, and is the whole center on?",
+      "by": "rw0",
+      "on": "2026-12-31",
+      "question": "Where does the center work, and what is turned off or not opened yet?",
       "leads": "The offices as doors on one corridor: open and lit while an office works, shut, barred or only drawn as a plan where none was opened",
-      "why": "A table of nine rows with kind, companies, state and act became the corridor of the offices that exist, a group with two leaves; companies without an office stand under it as plans with the act to open one; the switch of the center moved beside the corridor, teal while on and lime while off, where it comes first on a phone; one office alone has the window"
+      "why": "In a hand four offices stood as a list of small doors that filled the window; now they stand two and two on the corridor as on a desk, each with its name and its act under it, and whether the whole center works begins in the same window."
     },
     "seen": {
-      "by": "dp0",
-      "on": "2026-12-30"
+      "by": "rw0",
+      "on": "2026-12-31"
     },
     "exceptions": [
       {
@@ -59,10 +59,11 @@
         "why": "The answer is which doors are open, not a figure"
       }
     ],
+    "with": {},
     "judged": {
-      "by": "judge-dp0",
-      "on": "2026-12-31",
-      "words": "The offices as a corridor of doors beside the one switch of the centre, teal while it is on and lime while it is off. With no company that could have an office the corridor is now drawn as a plan with what is missing under it, where it was an empty line."
+      "by": "judge-rw0",
+      "on": "2027-01-01",
+      "words": "Four offices are four doors with the name of the company under each and the act to close it, On stands large on teal for the whole centre, and five companies without an office are dashed doorways in one low piece. In a hand two doors share a row."
     }
   },
   "web:workforce.trail": {
@@ -78,9 +79,9 @@
       "on": "2026-12-30"
     },
     "judged": {
-      "by": "judge-dp0",
+      "by": "judge-dw2",
       "on": "2026-12-31",
-      "words": "281 acts over the score of four people, then the days. The eye goes from the number to who did it to what it was. On the first day two acts stand in the same shape over an outline; a reader without the right is told which right it wants."
+      "words": "289 acts lead with the last fifty as beads on a line for each of five people over the days; under it a day is a large number, whoever acted is named once and a minute once, where the page before wrote date, minute and name in each of fifty rows. The phone is half as long as it was"
     }
   }
 }

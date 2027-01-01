@@ -10,7 +10,7 @@ import { shallowRef } from 'vue';
 import { roundDecimalString } from './money.js';
 import { daysIn, listsIn, numbersIn } from './intl.js';
 
-const TZ = window.__PREMIER__?.timezone ?? 'Asia/Kuwait';
+const TZ = globalThis.window?.__PREMIER__?.timezone ?? 'Asia/Kuwait';
 
 /**
  * The clock moments are told by: that of the business, and inside the AI Workforce Center that of the office in view,
@@ -73,12 +73,16 @@ export function formatDate(value, locale = 'en') {
         .format(new Date(value));
 }
 
-/** A calendar day beside others: `13 Dec`, and `13 Dec 2027` where it is not in the year being lived. */
+/**
+ * A calendar day beside others: `13 Dec`, and `13 Dec 2027` where its year would be missed. It is read rightly without it in the year
+ * being lived, and within two months of today on the other side of the turn of the year; a day of this year that could be taken for
+ * such a one, ten months away, keeps its year. The app writes its lists by the same rule (`Formats.goesWithoutYear`).
+ */
 export function formatDay(value, locale = 'en') {
     if (!value) return '—';
-    const isThisYear = String(value).slice(0, 4) === dtf('en-CA', { year: 'numeric' }).format(new Date());
+    const [day, today] = [String(value).slice(0, 10), dayIn(new Date())], apart = Math.abs(Date.parse(day) - Date.parse(today)) / 86_400_000;
 
-    return isThisYear ? dtf(locale, { day: 'numeric', month: 'short' }, 'UTC').format(new Date(String(value).slice(0, 10))) : formatDate(value, locale);
+    return apart <= (day.slice(0, 4) === today.slice(0, 4) ? 300 : 60) ? dtf(locale, { day: 'numeric', month: 'short' }, 'UTC').format(new Date(day)) : formatDate(value, locale);
 }
 
 /**
@@ -143,10 +147,16 @@ export function formatDateTime(value, locale = 'en', zone = toldBy.value) {
 /** The calendar day a moment falls on by the clock in view: `2026-12-29`. */
 export const dayIn = (moment) => dtf('en-CA', { year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(moment));
 
+/**
+ * The calendar day something lies on: a moment by the clock in view, and a day stays the day it is. A moment that is cut after its
+ * tenth letter is the day in London, which is a day early here until three in the morning.
+ */
+export const dayOn = (value) => (String(value).length > 10 ? dayIn(value) : String(value));
+
 /** 15:04 — used where the date is already obvious from context. */
-export function formatTime(value, locale = 'en') {
+export function formatTime(value, locale = 'en', zone = toldBy.value) {
     if (!value) return '—';
-    return dtf(locale, { hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date(value));
+    return dtf(locale, { hour: '2-digit', minute: '2-digit', hour12: false }, zone).format(new Date(value));
 }
 
 /** Y-m-d in the business timezone, for sending back to the API. */

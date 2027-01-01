@@ -6,7 +6,7 @@
 import { computed } from 'vue';
 import OpenableName from '../../OpenableName.vue';
 import Stretch from '../../marks/Stretch.vue';
-import { formatDate, formatDateTime, formatNumber } from '../../../lib/format.js';
+import { dayOn, formatDate, formatDateTime, formatNumber } from '../../../lib/format.js';
 import { isolateFigures } from '../../figureText.js';
 import { useI18n } from '../../../i18n/index.js';
 
@@ -43,7 +43,7 @@ const lanes = computed(() => lives.value.map((life) => ({
     held: { insetInlineStart: `${place(life.from)}%`, inlineSize: `${Math.max(1.5, place(life.to) - place(life.from))}%` },
     ahead: life.until && { insetInlineStart: `${place(today)}%`, inlineSize: `${place(life.until) - place(today)}%` },
 })));
-const told = computed(() => [...Map.groupBy(props.item.use?.last ?? [], (one) => one.at.slice(0, 10))].map(([on, some]) => ({ on, n: some.length, at: place(at(some[0].at)) })));
+const told = computed(() => [...Map.groupBy(props.item.use?.last ?? [], (one) => dayOn(one.at))].map(([on, some]) => ({ on, n: some.length, at: place(at(some[0].at)) })));
 const now = computed(() => place(today));
 const its = computed(() => lives.value.find(({ isThis }) => isThis));
 /** Where its band ends, and what that day is called. */
@@ -52,13 +52,13 @@ const edges = computed(() => ({ marginInlineStart: `${Math.min(50, place(its.val
 </script>
 
 <template>
-  <div class="life" :class="`hue-${hue}`">
+  <div class="life" :class="[`hue-${hue}`, { 'life--one': lanes.length === 1 }]">
     <ol class="life__lanes">
       <li v-for="lane in lanes" :key="lane.one.id" :class="{ 'is-this': lane.isThis, 'is-over': lane.isOver }">
         <p v-if="!lane.isThis" class="life__words"><OpenableName :to="`/workforce/memory/${lane.one.id}`"><bdi>{{ lane.one.withheld ? t(`workforce.memory.withheld.${lane.one.withheld}`) : lane.one.text }}</bdi></OpenableName></p>
         <p v-else-if="lanes.length > 1" class="life__words">{{ word('now') }}</p>
         <div class="life__line" aria-hidden="true">
-          <span :style="lane.held"><Stretch :look="lane.waits ? 'open' : 'full'" :hue="lane.isThis ? hue : 'graphite'" :round="lane.isThis ? 16 : 8" /></span>
+          <span :class="{ 'goes-on': !lane.isOver && !lane.waits && !lane.one.valid_until }" :style="lane.held"><Stretch :look="lane.waits ? 'open' : 'full'" :hue="lane.isThis ? hue : 'graphite'" :round="lane.isThis ? 16 : 8" /></span>
           <span v-if="lane.ahead" class="is-ahead" :style="lane.ahead"><Stretch look="open" :hue="lane.isThis ? hue : 'graphite'" :round="lane.isThis ? 16 : 8" /></span>
           <template v-if="lane.isThis"><b v-for="one in told" :key="one.on" :style="{ insetInlineStart: `${one.at}%` }">{{ one.n > 1 ? formatNumber(one.n, { locale }) : '' }}</b></template>
         </div>
@@ -82,6 +82,8 @@ const edges = computed(() => ({ marginInlineStart: `${Math.min(50, place(its.val
 .life__line { position: relative; direction: ltr; block-size: 16px; }
 .is-this .life__line { block-size: 52px; }
 .life__line > * { position: absolute; inset-block: 0; }
+/* With no last day it is not cut off at today: its end is left open. */
+.life__line .goes-on { mask-image: linear-gradient(to right, #000 72%, transparent); }
 .life__line :deep(.stretch) { block-size: 100%; }
 .life__line b { display: grid; place-items: center; inset-block: 50% auto; inline-size: 24px; block-size: 24px; translate: -50% -50%; border-radius: var(--corner-pill); font-size: var(--type-0); font-weight: var(--weight-figure); color: var(--on-bone); background: var(--bone); }
 .life__line b:empty { inline-size: 12px; block-size: 12px; }
@@ -91,4 +93,9 @@ const edges = computed(() => ({ marginInlineStart: `${Math.min(50, place(its.val
 .life__days dd { margin: 0; font-weight: var(--weight-name); }
 .life__now { position: absolute; transform: translateX(-50%); color: var(--text-2); }
 .life__note { margin-block-start: var(--space-3) !important; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
+/* One band alone is as high as the room a short sentence leaves it. */
+.life--one { display: grid; flex: 1 1 auto; max-block-size: 208px; margin-block-start: auto; }
+.life--one .life__lanes, .life--one .is-this { min-block-size: 0; }
+.life--one .is-this { display: flex; flex-direction: column; }
+.life--one .is-this .life__line { flex: 1 1 52px; min-block-size: 52px; }
 </style>

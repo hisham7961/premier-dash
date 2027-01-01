@@ -148,10 +148,12 @@ class _GuardrailPolicyFormState extends State<GuardrailPolicyForm> with Acts {
             _t(draft.posture == 'block' ? 'thenOwner' : 'thenSomebody'),
             style: Theme.of(context).textTheme.bodySmall,
           ),
-        FilledButton(
-          style: FilledButton.styleFrom(minimumSize: const Size(0, 48)),
+        Act(
+          _t('propose'),
+          kind: ActKind.main,
+          isWide: true,
+          isUnderWay: busy,
           onPressed: busy ? null : _propose,
-          child: Text(_t('propose'), textAlign: TextAlign.center),
         ),
       ],
     ),
@@ -194,7 +196,8 @@ class _GuardrailPolicyFormState extends State<GuardrailPolicyForm> with Acts {
           )
         else
           PolicyAbout(words, draft.about),
-        SectionCard(title: _t('whatItDoes'), child: _does(context, draft)),
+        // Of a new one the piece that leads is called so, and names it once for both.
+        SectionCard(title: says == null ? null : _t('whatItDoes'), child: _does(context, draft)),
         FoldedParts([
           if (draft.isNew) (title: _t('narrower'), said: null, children: _narrower(draft)),
           (title: _t('situations'), said: null, children: _situations(context, draft)),

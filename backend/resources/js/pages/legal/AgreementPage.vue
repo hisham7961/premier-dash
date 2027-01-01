@@ -113,7 +113,7 @@ const notes = computed(() => [
 </script>
 
 <template>
-  <LegalPage :title="title" :record="one ? word(`kind.${one.kind}`) : word('name')" :under="under" entity period>
+  <LegalPage parted :title="title" :record="one ? word(`kind.${one.kind}`) : word('name')" :under="under" entity period>
     <template v-if="one && mayWrite" #actions>
       <UiButton size="sm" :loading="opening === 'change'" @click="acts.change(one)">{{ word('change') }}</UiButton>
     </template>
@@ -126,7 +126,7 @@ const notes = computed(() => [
         kind="money"
         :statement="cameTo ? null : word(`status.${one.status}`)"
         :standing-title="t('legal.folder.lacksOne')"
-        :stands-in="one.missing.length > 0 ? 'lime' : null"
+        :stands-in="one.missing.length === 0 ? null : mayWrite ? 'lime' : 'amber'"
       >
         <template #answer>
           <p v-if="cameTo" class="stands__of">{{ word('standing') }}</p>

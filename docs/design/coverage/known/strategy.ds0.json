@@ -98,8 +98,8 @@
     },
     {
       "page": "strategy\\.briefings",
-      "what": "\"a row\" to|^GET /strategy/companies/\\d+/office/(briefs/78|sent)\\?",
-      "why": "A row leads to its brief by its name, as a link of its own. The pages of what was sent are turned by the same two buttons, of which the tour pressed the first."
+      "what": "\"a row\" to /strategy/briefings/\\d+|^GET /strategy/companies/\\d+/office/(briefs/78|sent)\\?",
+      "why": "The whole row opens its brief, by a press and by Enter, at 1440 and at 390 as in the release before; the rows are newer ones, so the numbers differ. The pages of what was sent are turned by the same two buttons, of which the tour pressed the first."
     },
     {
       "page": "strategy\\.officer",
@@ -609,6 +609,52 @@
       "page": "strategy\\.objectives",
       "what": "^2027-03-28 \"(حتى|Target|By)\"",
       "why": "The day a key result is wanted by stands once in its opened line."
+    },
+    {
+      "page": "strategy\\.briefings$",
+      "what": "^(2026-12-24 \"تغيّر ما يقوله ملف الشركة الأسواق\"|18:00 \"مشتريات مريم العنزي أقل بنسبة\")$",
+      "why": "The day a matter was written and the hour stand once at its line in the list of briefs (written), and in the brief it opens."
+    },
+    {
+      "page": "strategy\\.briefings$",
+      "what": "^GET /strategy/companies/1/office/briefs/83\\?companies\\[\\]=1, by a press$",
+      "why": "Every brief of the list is a link to its own page, which asks for it by its number; the tour opens the first of the list and that is a newer one."
+    },
+    {
+      "page": "strategy\\.briefings$",
+      "what": "^POST /strategy/companies/1/office/briefs\\?companies\\[\\]=1 with \\{\"kind\":\"daily\",\"on\":\"2026-12-29\"\\}$",
+      "why": "\"Write a brief\" is the act of the page and sends the kind and the day of its form as before; the tour had written the one of that day from the page of the day."
+    },
+    {
+      "page": "strategy\\.(objectives|onboarding|workspace)$",
+      "what": "^\"(العروض المحفوظة\" \\(button\\)|الشركة\" \\(choice\\))$",
+      "why": "The star for kept views and the choice of the company stand in the bar over this page as over every page of the centre."
+    },
+    {
+      "page": "strategy\\.onboarding$",
+      "what": "^\"قراءة السجلات\"$",
+      "why": "\"Read the records\" stands once, with the sentence on what the center reads from them, and no longer a second time over the list of what was found."
+    },
+    {
+      "page": "strategy\\.warRoom$",
+      "what": "^إن لم تختر أحداً فهو عليك\\.$|^\"(سبب أهميته الآن\" \\(long text\\)|درجة الخطورة \\*\" \\(choice\\)|من يتولاه\" \\(choice\\))$",
+      "after": "^طرح سؤال$",
+      "why": "Why it matters now, how grave it is and who holds it are folded in the form for a question under the three boxes that decide, with medium and yourself as they were (useBoardForms, begin)."
+    },
+    {
+      "page": "strategy\\.warRoom$",
+      "what": "^POST /strategy/companies/1/decisions\\?companies\\[\\]=1 sends \\{\"decide_by\"",
+      "why": "The form for a question sends its three first boxes and how grave it is; the reason and the holder are folded under them and are sent once they are filled in."
+    },
+    {
+      "page": "strategy\\.warRoom$",
+      "what": "^POST /strategy/companies/1/views\\?companies\\[\\]=1 sends \\{\"name\"",
+      "why": "The star of the bar keeps this page as it stands with its own name; the tour keeps one view a walk and did so on the brands."
+    },
+    {
+      "page": "strategy\\.workspace$",
+      "what": "^(ما سألته سابقاً عن هذه الشركة|لم تسأل عن هذه الشركة بعد\\.|Earlier about this company|You have not asked about this company yet\\.)$",
+      "why": "What was asked earlier stands under the question as soon as there is something; as long as nothing was asked no empty heading stands there, and every conversation is one link away."
     }
   ]
 }

@@ -100,16 +100,17 @@ const whose = computed(() => {
 const usualOurs = computed(() => [...whose.value].sort((one, other) => other.held - one.held)[0]?.name ?? null);
 const most = computed(() => Math.max(1, ...whose.value.map(({ held }) => held)));
 
-defineExpose({ reload: () => list.resource.load() });
+/** Whether the piece that leads stands there, or is on its way: what begins an asset stands in it on a phone. */
+defineExpose({ reload: () => list.resource.load(), leads: computed(() => board.value.length > 0 || isComing.value) });
 </script>
 
 <template>
   <div class="list">
     <Gripping v-if="board.length > 0" form="step" :rows="[190, 130]" :wide="8">
-      <template #lead="{ grips }"><Tile rank="lead" :title="word('board')" :wide="12" :grips="grips">
+      <template #lead="{ grips }"><Tile rank="lead" :title="word('board')" :wide="12" :grips="grips"><template v-if="$slots.act" #acts><slot name="act" /></template>
         <p v-if="read.isWhole" class="read"><b class="num">{{ formatNumber(read.n, { locale }) }}</b> <span>{{ isolateFigures(t('strategy.know.assets.read', { all: formatNumber(read.all, { locale }) })) }}</span></p>
         <AssetBoard :groups="board" :label="word('board')" /></Tile></template>
-      <template v-if="mayDecide" #beside><DecideChosen :count="chosen.length" :waiting="list.rows.value.filter((one) => one.state === 'proposed').length" :is-all="isAll" :busy="busy" :refusals="refusals" @all="all" @confirm="decide('/assets', chosen, 'confirm', { is_public: $event })" @refuse="decide('/assets', chosen, 'refuse')" /></template>
+      <template v-if="mayDecide" #beside><DecideChosen :is-part="list.meta.value?.last_page > 1" :count="chosen.length" :waiting="list.rows.value.filter((one) => one.state === 'proposed').length" :is-all="isAll" :busy="busy" :refusals="refusals" @all="all" @confirm="decide('/assets', chosen, 'confirm', { is_public: $event })" @refuse="decide('/assets', chosen, 'refuse')" /></template>
       <template v-else #beside="{ grips }"><NeedsYou :title="word('lost')" :items="lost.slice(0, 1)" :nothing="word('noneLost')" :grips="grips">
         <template v-if="lost.length > 1" #first><ul class="also"><li v-for="one in lost.slice(1, 4)" :key="one.key"><RouterLink :to="one.to"><bdi>{{ one.title }}</bdi></RouterLink><small>{{ isolateFigures(formatFacts([one.kind, one.when], locale)) }}</small></li></ul></template>
       </NeedsYou></template>

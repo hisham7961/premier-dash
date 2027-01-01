@@ -5,6 +5,7 @@ import { useRoute, useRouter } from 'vue-router';
 import ChangeList from '../../../components/strategy/rivals/ChangeList.vue';
 import OpenableLink from '../../../components/legal/OpenableLink.vue';
 import OutlookList from '../../../components/strategy/rivals/OutlookList.vue';
+import PageComing from '../../../components/layout/PageComing.vue';
 import RecordState from '../../../components/legal/RecordState.vue';
 import RefusalNote from '../../../components/legal/RefusalNote.vue';
 import RivalItem from '../../../components/strategy/rivals/RivalItem.vue';
@@ -22,6 +23,7 @@ import { labelOf } from '../../../lib/strategy/rivals.js';
 import { sentenceOf } from '../../../lib/strategy/words.js';
 import { useAct } from '../../../composables/useAct.js';
 import { useAuthStore } from '../../../stores/auth.js';
+import { useNarrow } from '../../../composables/useNarrow.js';
 import { useI18n } from '../../../i18n/index.js';
 import { useStrategyApi, useStrategyResource } from '../../../composables/useStrategyView.js';
 import { useUiStore } from '../../../stores/ui.js';
@@ -47,6 +49,9 @@ const at = (name) => ({ path: route.path, query: { ...(route.query.entity ? { en
 
 /** Whether they are followed is settled: it is a word among those that say who they are, and what else may be done stands with the other acts. */
 const isSettled = computed(() => one.value?.state.value === 'confirmed');
+/** In a small window one act stands out, the comparison and what may be decided about them wait behind one button beside it, and who they are is told with who they are to us. */
+const narrow = useNarrow('row');
+const isMenu = computed(() => narrow.value && isSettled.value);
 const who = computed(() => formatFacts([
     labelOf(one.value.kind, locale.value), isSettled.value ? labelOf(one.value.state, locale.value) : null,
     one.value.markets?.length ? formatList(one.value.markets.map((code) => countryName(code, locale.value)), locale.value) : null, one.value.scope ? asWritten(one.value.scope) : null, one.value.domain ? asWritten(one.value.domain) : null,
@@ -61,17 +66,18 @@ async function readNow() {
 
 <template>
   <RecordState page :resource="rival" :title="word('missing')" :body="word('missingBody')">
-    <StrategyPage v-if="one" :title="inLocale(one, 'name', locale)" :subtitle="who">
+    <template #coming="{ state: comes, closed, again }"><PageComing :state="comes" :told="closed" form="step" :wide="7" :rows="[170, 352]" @retry="again" /></template>
+    <StrategyPage v-if="one" :title="inLocale(one, 'name', locale)" :subtitle="isMenu ? null : who">
       <template #actions>
-        <OpenableLink class="way" :to="`/strategy/comparisons?rivals=${one.id}`">{{ word('compare') }}</OpenableLink>
+        <OpenableLink v-if="!isMenu" class="way" :to="`/strategy/comparisons?rivals=${one.id}`">{{ word('compare') }}</OpenableLink>
         <UiButton v-if="mayRead" :loading="busy" @click="readNow">{{ word('readNow') }}</UiButton>
-        <RivalStanding v-if="isSettled" :rival="one" shows="acts" @done="decided" />
+        <RivalStanding v-if="isSettled" :rival="one" shows="acts" :menu="isMenu" @done="decided"><template v-if="isMenu" #more><OpenableLink :to="`/strategy/comparisons?rivals=${one.id}`">{{ word('compare') }}</OpenableLink></template></RivalStanding>
       </template>
       <RefusalNote :reasons="refusals" />
       <RivalStanding :rival="one" :shows="isSettled ? 'notes' : 'all'" @done="decided" />
       <div class="tabs"><SegmentedTabs :options="tabs" :model-value="tab" :aria-label="word('parts')" @update:model-value="router.push(at($event))" /></div>
 
-      <RivalOverview v-if="tab === 'overview'" :rival="one" @changed="rival.load()" />
+      <RivalOverview v-if="tab === 'overview'" :rival="one" :who="isMenu ? who : null" @changed="rival.load()" />
       <template v-else-if="item">
         <OpenableLink class="way" :to="at(tab)">{{ word('allItems') }}</OpenableLink>
         <RivalItem :id="item" :key="item" :rival="one" />

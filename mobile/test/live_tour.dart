@@ -65,7 +65,9 @@ List<String> _listed(String name, String otherwise) =>
 /// How wide a phone is, how much of a page it shows at once, and how much of one is looked at.
 final _wide = double.parse(_env['TOUR_WIDE'] ?? '390');
 final _high = double.parse(_env['TOUR_HIGH'] ?? '844');
-const _longest = 9000.0;
+
+/// The tallest a window is made. Every country of the world in rows of two lines goes into it.
+const _longest = 32000.0;
 
 /// What docs/DESIGN_SYSTEM.md asks for on a phone.
 const _finger = 44.0;
@@ -211,6 +213,12 @@ class _Tour {
     await _dress(height: _high, scale: _env['TOUR_SAYS'] == '1' ? _reading : 1);
 
     try {
+      // What is told of a page is what stands on it once everything has come, and nothing is waited for on its way.
+      if (_env['TOUR_SAYS'] == '1') {
+        tester.platformDispatcher.accessibilityFeaturesTestValue = const FakeAccessibilityFeatures(
+          disableAnimations: true,
+        );
+      }
       await _start();
       final stops = await _stops();
       File('$_directory/stops.json').writeAsStringSync(
@@ -223,7 +231,7 @@ class _Tour {
       final [part, parts] = _share;
       final from = int.parse(_env['TOUR_FROM'] ?? '0');
       final isTold = _env['TOUR_SAYS'] == '1';
-      if (isTold) _teller.begin();
+      if (isTold) _teller.begin(stops);
 
       for (final (at, stop) in stops.indexed) {
         if (at < from || at % parts != part) continue;
@@ -983,20 +991,27 @@ class _Tour {
   Future<double> _stretch() async {
     var tall = _height;
     for (var round = 0; round < 3; round++) {
-      var more = 0.0;
-      for (final element in _parts) {
-        if (element is! StatefulElement || element.state is! ScrollableState) continue;
-        final position = (element.state as ScrollableState).position;
-        if (position.axis == Axis.vertical && position.hasContentDimensions) {
-          more = math.max(more, position.maxScrollExtent);
-        }
-      }
+      final more = _under();
       tall = _height + more;
       if (more < 1 || _height >= _longest) break;
       await _dress(height: math.min(_longest, tall + 24));
     }
 
     return tall;
+  }
+
+  /// How much of what is open lies under the edge of the window.
+  double _under() {
+    var more = 0.0;
+    for (final element in _parts) {
+      if (element is! StatefulElement || element.state is! ScrollableState) continue;
+      final position = (element.state as ScrollableState).position;
+      if (position.axis == Axis.vertical && position.hasContentDimensions) {
+        more = math.max(more, position.maxScrollExtent);
+      }
+    }
+
+    return more;
   }
 
   /// The page as it is painted, one pixel for each point.

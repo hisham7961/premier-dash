@@ -60,11 +60,6 @@ const Map<String, String> treasuryEn = {
   'enterprise.treasury.journal.field': 'Journal',
   'enterprise.treasury.journal.noneOfThem': 'None of them',
   'enterprise.treasury.movements': 'What was it?',
-  // What the register of movements counts, for the one line it opens with: a bare total says how many
-  // but not of what.
-  'enterprise.treasury.counted': '{n} movements',
-  'enterprise.treasury.countedOne': '1 movement',
-  'enterprise.treasury.restrictionsCount': '{n} restricted',
   'enterprise.treasury.movementsSay': 'Booked movements that nothing explains yet. What you say is a kind and never an entry in the books.',
   'enterprise.treasury.account': 'Account',
   'enterprise.treasury.everyAccount': 'Every account',
@@ -156,12 +151,6 @@ const Map<String, String> treasuryAr = {
   'enterprise.treasury.journal.field': 'دفتر اليومية',
   'enterprise.treasury.journal.noneOfThem': 'لا شيء منها',
   'enterprise.treasury.movements': 'ماذا كانت؟',
-  'enterprise.treasury.counted': '{n} حركة',
-  'enterprise.treasury.countedZero': 'لا حركات',
-  'enterprise.treasury.countedOne': 'حركة واحدة',
-  'enterprise.treasury.countedTwo': 'حركتان',
-  'enterprise.treasury.countedFew': '{n} حركات',
-  'enterprise.treasury.restrictionsCount': '{n} مقيَّد',
   'enterprise.treasury.movementsSay':
       'حركات قيّدها البنك ولا يفسّرها شيء بعد. ما تقوله نوع للحركة وليس قيداً في الدفاتر.',
   'enterprise.treasury.account': 'الحساب',

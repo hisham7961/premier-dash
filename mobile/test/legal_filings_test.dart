@@ -8,8 +8,10 @@ library;
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:premier_dashboard/core/formats.dart';
 import 'package:premier_dashboard/data/file_source.dart' show ChosenFile;
 import 'package:premier_dashboard/l10n/strings.dart';
+import 'package:premier_dashboard/models/filings.dart' show stepsOf;
 import 'package:premier_dashboard/state/app_state.dart';
 import 'package:premier_dashboard/ui/screens/legal/filing_adjustments_screen.dart';
 import 'package:premier_dashboard/ui/screens/legal/filing_pieces.dart' show versionName;
@@ -84,7 +86,21 @@ void _inOrder(LegalScreen page, List<String> words) {
   }
 }
 
+/// Without the marks that set a name or a day apart, as a reader reads it.
+String plain(String said) => said.replaceAll(RegExp('[\u2066-\u2069]'), '');
+
 void main() {
+  test('a filing goes five steps, and the one it stands on is not taken yet', () {
+    List<String> at(String? standing) => [for (final step in stepsOf(standing)) step.name];
+
+    expect(at(null), everyElement('open'));
+    expect(at('draft'), ['now', 'open', 'open', 'open', 'open']);
+    expect(at('approved'), ['done', 'done', 'done', 'now', 'open']);
+    expect(at('invalidated'), at('draft'), reason: 'what was signed no longer stands');
+    expect(at('accepted'), everyElement('done'));
+    expect(at('rejected').last, 'bad');
+  });
+
   group('the register', () {
     final rows = [
       filingRow(1, 'draft'),
@@ -100,15 +116,18 @@ void main() {
       _inOrder(page, [
         'Next to hand in',
         '30 Jan 2099',
+        'Prepared',
+        'Answered',
+        'Draft',
         'Example return',
         'October to December 2098',
-        'Every filing',
-        'Version 2',
-        'An amendment has no date of its own',
+        'Open the filing',
+        'Every filing: 3',
+        // All three are the same return to the same authority, which is said over them and in none.
+        'Example return, Example Returns Office',
+        'Version 2, an amendment has no date of its own',
+        plain(const Formats('en').dayInList('2026-04-30')),
         'Accepted by the authority',
-        // The harness reads a line as a person reads it, so the spaces a day is bound with read as
-        // spaces here.
-        '30 Apr 2026',
         'Approving a filing here sends it to nobody.',
       ]);
       expect(page.says('ago'), isFalse, reason: '${page.lines}');
@@ -122,7 +141,7 @@ void main() {
             ? filingRegister([rows.last], {'next': rows.first})
             : filingRegister(rows),
       );
-      await page.tap('Every stage');
+      await page.tap(const Strings(Locale('en'))('filters.title'));
       await page.tap('Accepted by the authority');
 
       expect(page.last(filingsPath).query['status'], 'accepted');
@@ -371,7 +390,6 @@ void main() {
 
     test('a version that was made up says so with its name, wherever it is chosen', () {
       const version = {'title': 'Example return', 'title_ar': 'إقرار مثال', 'version': '2026.1'};
-      String plain(String said) => said.replaceAll(RegExp('[\u2066-\u2069]'), '');
 
       expect(
         plain(versionName(const Strings(Locale('en')), {...version, 'test_only': true})),
@@ -577,7 +595,7 @@ void main() {
       );
       _inOrder(reviewed, [
         'Reviewed, not ready to approve',
-        'What has been signed',
+        'Signing',
         'Review',
         'Signed',
         'Covers the document the filing has now',
@@ -617,7 +635,6 @@ void main() {
       expect(page.says('The figures changed. Make it again.'), isTrue);
       expect(page.says('Make a document'), isTrue);
 
-      await page.tap('Part of the filing');
       await page.tap('The authority');
       expect(page.says('What was approved has changed since'), isTrue, reason: '${page.lines}');
       expect(page.says('It is approved'), isFalse, reason: 'it was, and is not now');
@@ -1167,14 +1184,17 @@ void main() {
         );
 
         final closed = await open('verified');
-        expect(closed.times('books are not open to you'), 2, reason: '${closed.lines}');
+        // Once, in what leads; the name of the company has it in a word.
+        expect(closed.times('books are not open to you'), 1, reason: '${closed.lines}');
+        expect(closed.says('books not open to you'), isTrue);
         expect(closed.says(none), isFalse);
         expect(closed.says('No Odoo company is linked'), isFalse);
-        expect((await open('verified', locale: 'ar')).times('دفاتر هذا الكيان غير متاحة لك'), 2);
+        expect((await open('verified', locale: 'ar')).times('دفاتر هذا الكيان غير متاحة لك'), 1);
 
         final without = await open('proposed');
-        expect(without.says('No Odoo company is linked'), isTrue);
-        expect(without.says(none), isTrue);
+        expect(without.times(none), 1);
+        expect(without.says('no books'), isTrue);
+        expect(without.says('No Odoo company is linked'), isFalse, reason: 'the lead says it');
       });
     }
   });
@@ -1211,12 +1231,26 @@ void main() {
         _inOrder(page, [
           '2 still unsettled',
           'the taxable profit is unknown',
-          'Recorded for other periods:',
-          'The year 2001',
+          // Both sides of the books, each with what it comes to and the act that adds to it.
+          'Left out of the profit',
+          'Dividends received',
+          'Not answered',
+          'Record one left out',
           'Put back into the profit',
           'Donations',
           '1,250.000',
+          'Record one put',
+          'Recorded for other periods:',
+          'The year 2001',
+          // What its reader can answer here goes before what waits for a rule.
+          'Not settled',
+          'Dividends received',
+          'If it comes to nothing, record nought.',
+          'Record it',
+          'Put back into the profit',
+          'Donations',
           'Under: Donations. 50% of it counts.',
+          '1,250.000',
           'Entertainment',
           'No approved rule is named for it',
           'Nobody has put an amount to it',
@@ -1235,6 +1269,16 @@ void main() {
         );
         expect(none.says('Nothing recorded for this period'), isTrue);
         expect(none.says('Nothing is put back'), isTrue);
+
+        final reader = await open(
+          tester,
+          taxAdjustments(),
+          permissions: const ['legal.view', 'legal.view_financial_exposure', 'tax.view_exposure'],
+        );
+        expect(reader.says('No approved rule is named for it'), isTrue);
+        for (final act in ['Record it', 'Record one', 'Take it out']) {
+          expect(reader.says(act), isFalse, reason: act);
+        }
       },
     );
 
@@ -1517,15 +1561,16 @@ void main() {
         'Tax by company',
         'For the chamber',
         '1 Jul 2026 – 30 Sep 2026',
-        'Tax, by Company',
-        'Example accountant',
         'the first 2 rows of 340',
         'First Trading',
-        '1,250.500 KWD',
         '12',
+        '1,250.500 KWD',
         'Second Trading',
         'No rate is on record for this day.',
         '—',
+        // What it is made of and who put it together stand behind what it says.
+        'Tax, by Company',
+        'Example accountant',
       ]);
       expect(page.says('Nothing has been filed from here.'), isTrue);
       expect(page.says('Save it as XLSX'), isTrue);
@@ -1542,6 +1587,22 @@ void main() {
       for (final act in ['Save it as XLSX', 'Change the report', 'Delete the report']) {
         expect(theirs.says(act), isFalse, reason: act);
       }
+    });
+
+    testWidgets('the figure that is chosen stands at the end of every row', (tester) async {
+      final page = await open(
+        tester,
+        own: [customReport()],
+        more: {'$customPath/4/run': customRun()},
+      );
+      await page.tap('Tax by company');
+      expect(page.says('Orders \u206812\u2069') || page.says('Orders 12'), isTrue);
+
+      await page.tap('Tax');
+      await page.tap('Orders');
+
+      _inOrder(page, ['First Trading', 'Tax', '1,250.500 KWD', '12', 'Second Trading']);
+      expect(page.says('Orders \u206812\u2069') || page.says('Orders 12'), isFalse);
     });
 
     testWidgets('one that holds tax is taken as a file only by whoever may export tax', (

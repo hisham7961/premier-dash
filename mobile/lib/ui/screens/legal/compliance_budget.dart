@@ -13,16 +13,15 @@ import '../../../models/compliance.dart';
 import '../../../models/compliance_forms.dart';
 import '../../../models/json.dart';
 import '../../../models/metric.dart';
-import '../../../theme/app_theme.dart';
-import '../../widgets/choice_menu.dart';
+import '../../kit/kit.dart';
 import '../../widgets/figures.dart';
-import '../../widgets/metrics.dart';
 import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
 import '../account_pieces.dart' show saidBoth;
 import 'act_sheet.dart';
+import 'area_pieces.dart' show SmallWords, actsOf;
 import 'compliance_pieces.dart';
-import 'tax_pieces.dart' show AmountLine, remarksOf;
+import 'law_pieces.dart' show IfAny;
 
 String _word(Strings strings, String key, [Map<String, Object?>? args]) =>
     strings('legal.compliance.cost.budget.$key', args);
@@ -55,82 +54,96 @@ class _CostBudgetState extends State<CostBudget> {
   Widget _read(BuildContext context, Json read) {
     final strings = Strings.of(context);
     final answer = mapOf(read['data']);
+    final books = rowsOf(answer['books']);
 
-    return RowsCard(
+    return RowPanel(
       title: _word(strings, 'title'),
-      note: _word(strings, 'about'),
-      head: [
-        ChoiceMenu<int>(
-          label: _word(strings, 'year'),
-          value: countOf(answer['year']),
-          choices: [
-            for (final year in listOf(mapOf(read['meta'])['years'])) (countOf(year), '$year'),
-          ],
-          onChanged: (year) => setState(() => _year = year),
-        ),
-      ],
-      rows: [
-        for (final book in rowsOf(answer['books'])) ..._ofBook(context, answer, book),
-        if (mapOrNull(answer['expected']) case final expected?) _owed(context, expected),
-        if (mapOrNull(answer['note']) case final note?)
+      about: _word(strings, 'about'),
+      children: [
+        if (books.isNotEmpty || listOf(mapOf(read['meta'])['years']).length > 1)
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
-            child: ProseText(saidBoth(strings, note), style: Theme.of(context).textTheme.bodySmall),
+            padding: const EdgeInsets.only(top: Space.three),
+            child: Semantics(
+              label: _word(strings, 'year'),
+              container: true,
+              child: Segments<int>(
+                isWide: true,
+                choices: [
+                  for (final year in listOf(mapOf(read['meta'])['years'])) (countOf(year), '$year'),
+                ],
+                chosen: countOf(answer['year']),
+                onChoose: (year) => setState(() => _year = year),
+              ),
+            ),
           ),
+        for (final book in books) ..._ofBook(context, answer, book, named: books.length > 1),
+        if (mapOrNull(answer['expected']) case final expected?) _owed(context, expected),
+        if (mapOrNull(answer['note']) case final note?) SmallWords([saidBoth(strings, note)]),
       ],
     );
   }
 
-  List<Widget> _ofBook(BuildContext context, Json answer, Json book) {
+  /// One set of books. Whose it is stands over it where there are several.
+  List<Widget> _ofBook(BuildContext context, Json answer, Json book, {required bool named}) {
     final strings = Strings.of(context);
-    final company = '${mapOf(book['company'])['name']}';
     final budgets = rowsOf(book['budgets']);
-    final spent = Metric.from(book['spent']);
-    final accounts = book['has_accounts'] == true ? null : _word(strings, 'accountsAtDesk');
-
-    if (budgets.isEmpty) {
-      return [
-        RowTile(
-          title: company,
-          children: [
-            AmountLine(_word(strings, 'spent'), spent),
-            ...remarksOf(context, [
-              for (final note in figureNotes([('', spent)], strings)) note.text,
-              accounts,
-              _word(strings, 'none', {'year': answer['year']}),
-            ]),
-            if (_maySet)
-              ActBar(
-                first: PageAct.asking(
-                  _word(strings, 'set'),
-                  (context) => _write(context, answer, book),
-                ),
-              ),
-          ],
-        ),
-      ];
-    }
 
     return [
+      if (named)
+        Padding(
+          padding: const EdgeInsets.only(top: Space.four),
+          child: NameText(
+            isolated('${mapOf(book['company'])['name']}'),
+            style: context.type.titleSmall,
+          ),
+        ),
+      if (budgets.isEmpty) _without(context, answer, book),
       for (final budget in budgets) ...[
-        RowTile(title: company, children: _measured(context, answer, book, budget, accounts)),
+        _measured(context, answer, book, budget),
         if (rowsOf(budget['periods']) case final months when months.length > 1)
-          Folded(
-            title: _word(strings, 'byMonth'),
-            flush: true,
-            children: [for (final month in months) _ofMonth(context, book, month)],
+          FoldRow(
+            name: _word(strings, 'byMonth'),
+            about: _states(strings, months),
+            within: (context) => _months(context, book, months),
           ),
       ],
+      if (book['has_accounts'] != true) SmallWords([_word(strings, 'accountsAtDesk')]),
     ];
   }
 
-  List<Widget> _measured(
-    BuildContext context,
-    Json answer,
-    Json book,
-    Json budget,
-    String? accounts,
-  ) {
+  /// No budget was set: that is the answer, what was spent stands beside it, and the act fills it.
+  Widget _without(BuildContext context, Json answer, Json book) {
+    final strings = Strings.of(context);
+    final spent = Metric.from(book['spent']);
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: Space.four),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: Space.three,
+        children: [
+          Text(_word(strings, 'none', {'year': answer['year']}), style: context.type.titleLarge),
+          EntryRow(
+            name: _word(strings, 'spent'),
+            figure: Figure(spent),
+            about: [
+              for (final note in figureNotes([('', spent)], strings)) note.text,
+            ].join('\n').ifAny,
+          ),
+          if (_maySet)
+            actsOf(
+              first: PageAct.asking(
+                _word(strings, 'set'),
+                (context) => _write(context, answer, book),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
+  /// What is left leads, over how much of the year's budget is gone and where the notice is sent.
+  Widget _measured(BuildContext context, Json answer, Json book, Json budget) {
     final strings = Strings.of(context);
     final year = mapOf(budget['year']);
     final set = mapOrNull(budget['set']);
@@ -138,116 +151,173 @@ class _CostBudgetState extends State<CostBudget> {
     final agreed = rowsOf(budget['periods']).where((one) => one['version'] != null).lastOrNull;
     final version = mapOrNull(agreed?['version']);
     final gone = Metric.from(year['consumption_percent']);
-    final figures = [
-      (_word(strings, 'planned'), Metric.from(year['budget'])),
-      (_word(strings, 'spent'), Metric.from(year['actual_to_date'])),
-      (_word(strings, 'left'), Metric.from(year['remaining'])),
+    final [planned, spent, left] = [
+      for (final key in const ['budget', 'actual_to_date', 'remaining']) Metric.from(year[key]),
     ];
+    final told = [
+      (_word(strings, 'planned'), planned),
+      (_word(strings, 'spent'), spent),
+      (_word(strings, 'left'), left),
+    ];
+    final percent = double.tryParse('${gone.raw}') ?? 0;
+    final alert = (set ?? agreed)?['alert_at_percent'];
 
-    return [
-      for (final (label, metric) in figures) AmountLine(label, metric),
-      if (gone.isAvailable) ...[
-        ProgressBar(
-          percent: _percentOf(gone),
-          tone: _toneOf(context, _percentOf(gone), set ?? agreed),
-        ),
-        ...remarksOf(context, [
-          _word(strings, 'gone', {'share': isolated('${gone.raw}%')}),
-        ]),
-      ],
-      ...remarksOf(context, [
-        for (final note in figureNotes(figures, strings)) note.text,
-        accounts,
-        if (version != null)
-          switch (version['approved_at']) {
-            final String at => strings('budgets.version', {
-              'number': version['number'],
-              'day': isolated(formatsOf(context).date(at.substring(0, 10))),
-            }),
-            _ => strings('budgets.versionWasThere', {'number': version['number']}),
-          },
-        set?['note'] as String?,
-      ]),
-      if (_maySet && set != null)
-        ActBar(
-          first: PageAct.asking(
-            _word(strings, 'change'),
-            (context) => _write(context, answer, book, set),
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: Space.four),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: Space.three,
+        children: [
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(_word(strings, 'left'), style: context.type.bodySmall),
+              Figure(left, size: FigureSize.high),
+            ],
           ),
-          others: [
-            PageAct.asking(_word(strings, 'remove'), (context) => _remove(context, book, set)),
-          ],
-          firm: false,
-        ),
-    ];
-  }
-
-  static double _percentOf(Metric gone) => double.tryParse('${gone.raw}') ?? 0;
-
-  static Color? _toneOf(BuildContext context, double percent, Json? set) {
-    final colors = PremierColors.of(context);
-
-    if (percent >= 100) return colors.negative;
-
-    return percent >= (set == null ? 100 : countOf(set['alert_at_percent']))
-        ? colors.warning
-        : null;
-  }
-
-  Widget _ofMonth(BuildContext context, Json book, Json month) {
-    final strings = Strings.of(context);
-    final name = formatsOf(context).bucket('${mapOf(month['period'])['start']}', 'month');
-
-    return RowTile(
-      title: name,
-      chips: [
-        StateChip(
-          strings.or('budgets.status.${month['status']}', '${month['status']}'),
-          switch (month['status']) {
-            'on_track' => Signal.positive,
-            'at_risk' => Signal.warning,
-            'over' => Signal.danger,
-            _ => Signal.none,
-          },
-        ),
-      ],
-      acts: [
-        if (_maySet && month['version'] == null)
-          PageAct.asking(
-            strings('legal.compliance.revise'),
-            (context) => _desk.ask(
-              context,
-              title: _word(strings, 'changeMonth', {'month': name}),
-              questions: [budgetAmount(strings, 'amountMonth')],
-              held: budgetHeld(mapOrNull(month['set_in']), book['currency']),
-              save: (sent) => _desk.repository.changeBudget(
-                '${month['id']}',
-                idOf(mapOf(book['company'])['id']),
-                budgetPayload(sent),
+          if (gone.isAvailable)
+            InHue(
+              (hues) => percent >= 100
+                  ? hues.coral
+                  : percent >= (alert == null ? 100 : countOf(alert))
+                  ? hues.amber
+                  : hues.teal,
+              child: Bullet(
+                value: percent,
+                of: percent > 100 ? percent : 100,
+                goal: alert == null ? null : countOf(alert).toDouble(),
               ),
+            )
+          else
+            const SizedBox(
+              height: 12,
+              child: Hatched(radius: BorderRadius.all(Radius.circular(Corner.mark))),
             ),
-          ),
-      ],
-      children: [
-        AmountLine(_word(strings, 'planned'), Metric.from(month['budget'])),
-        AmountLine(_word(strings, 'spent'), Metric.from(month['actual'])),
-      ],
+          Pairs([for (final (name, metric) in told.take(2)) (name, Figure(metric))]),
+          SmallWords([
+            if (gone.isAvailable) _word(strings, 'gone', {'share': isolated('${gone.raw}%')}),
+            for (final note in figureNotes(told, strings)) note.text,
+            if (version != null)
+              switch (version['approved_at']) {
+                final String at => strings('budgets.version', {
+                  'number': version['number'],
+                  'day': isolated(formatsOf(context).date(at)),
+                }),
+                _ => strings('budgets.versionWasThere', {'number': version['number']}),
+              },
+            set?['note'] as String?,
+          ]),
+          if (_maySet && set != null)
+            actsOf(
+              first: PageAct.asking(
+                _word(strings, 'change'),
+                (context) => _write(context, answer, book, set),
+              ),
+              others: [
+                PageAct.asking(
+                  _word(strings, 'remove'),
+                  (context) => _remove(context, answer, book, set),
+                ),
+              ],
+              firm: false,
+            ),
+        ],
+      ),
     );
   }
 
+  /// How the months stand, each state once with how many are in it.
+  static String _states(Strings strings, List<Json> months) {
+    final each = <String, int>{};
+    for (final month in months) {
+      final state = '${month['status']}';
+      each[state] = (each[state] ?? 0) + 1;
+    }
+
+    return [
+      for (final MapEntry(key: state, value: n) in each.entries)
+        '${strings.or('budgets.status.$state', state)}: ${isolated('$n')}',
+    ].join(strings.isArabic ? '، ' : ', ');
+  }
+
+  /// The months on one scale: what was spent, and a mark where the budget of the month was. A press changes that.
+  Widget _months(BuildContext context, Json book, List<Json> months) {
+    final strings = Strings.of(context);
+    final hues = context.hues;
+    final measure = Measure(
+      currency: book['currency'] as String?,
+      decimals: Metric.from(months.first['budget']).decimals,
+    );
+
+    return InHue(
+      (hues) => hues.teal,
+      child: Bars([
+        for (final month in months)
+          if ((Metric.from(month['budget']), Metric.from(month['actual'])) case (
+            final planned,
+            final spent,
+          ))
+            Bar(
+              formatsOf(context).bucket('${mapOf(month['period'])['start']}', 'month'),
+              spent.decimal,
+              goal: planned.decimal,
+              about: together(strings, [
+                strings('legal.compliance.countOf', {
+                  'what': _word(strings, 'planned'),
+                  'n': isolated(measure.write(planned.decimal)),
+                }),
+                if (month['status'] != 'on_track')
+                  strings.or('budgets.status.${month['status']}', '${month['status']}'),
+              ]),
+              news: switch (month['status']) {
+                'over' => hues.coral.hue,
+                'at_risk' => hues.amber.hue,
+                _ => null,
+              },
+              onTap: _maySet && month['version'] == null
+                  ? () => _writeMonth(context, book, month)
+                  : null,
+            ),
+      ], measure: measure),
+    );
+  }
+
+  Future<void> _writeMonth(BuildContext context, Json book, Json month) {
+    final strings = Strings.of(context);
+
+    return _desk.ask(
+      context,
+      title: _word(strings, 'changeMonth', {
+        'month': formatsOf(context).bucket('${mapOf(month['period'])['start']}', 'month'),
+      }),
+      about: _whose(book),
+      questions: [budgetAmount(strings, 'amountMonth')],
+      held: budgetHeld(mapOrNull(month['set_in']), book['currency']),
+      save: (sent) => _desk.repository.changeBudget(
+        '${month['id']}',
+        idOf(mapOf(book['company'])['id']),
+        budgetPayload(sent),
+      ),
+    );
+  }
+
+  /// What the legal register still has to pay this year, for the company as a whole and added to no budget.
   Widget _owed(BuildContext context, Json expected) {
     final strings = Strings.of(context);
     final amount = Metric.from(expected['amount']);
     final count = countOf(expected['count']);
 
-    return RowTile(
-      title: _word(strings, 'owed', {'date': formatsOf(context).date('${expected['to']}')}),
-      figure: MetricText(amount),
-      lines: [
-        if (count > 0) strings.plural('legal.compliance.cost.budget.entries', count),
-        for (final note in figureNotes([('', amount)], strings, basis: true)) note.text,
-        for (final one in rowsOf(expected['left_out'])) saidBoth(strings, one),
-      ],
+    // What the sum rests on is a sentence: it has the whole line under the row, and no column beside the figure.
+    final notes = [
+      for (final note in figureNotes([('', amount)], strings, basis: true)) note.text,
+      for (final one in rowsOf(expected['left_out'])) saidBoth(strings, one),
+    ];
+
+    return EntryRow(
+      name: _word(strings, 'owed', {'date': formatsOf(context).date('${expected['to']}')}),
+      figure: Figure(amount),
+      about: count > 0 ? strings.plural('legal.compliance.cost.budget.entries', count) : null,
+      beneath: notes.isEmpty ? null : SmallWords(notes),
     );
   }
 
@@ -260,6 +330,7 @@ class _CostBudgetState extends State<CostBudget> {
     return _desk.ask(
       context,
       title: _word(strings, set == null ? 'setFor' : 'change', {'year': answer['year']}),
+      about: _whose(book),
       note: _word(strings, 'setNote'),
       questions: budgetQuestions(strings, cadence: set?['cadence'] as String?),
       held: budgetHeld(set, book['currency']),
@@ -284,12 +355,13 @@ class _CostBudgetState extends State<CostBudget> {
     );
   }
 
-  Future<void> _remove(BuildContext context, Json book, Json set) {
+  Future<void> _remove(BuildContext context, Json answer, Json book, Json set) {
     final strings = Strings.of(context);
 
     return _desk.ask(
       context,
       title: _word(strings, 'remove'),
+      about: '${_whose(book)} ${isolated('${answer['year']}')}',
       note: _word(strings, 'removeNote'),
       action: _word(strings, 'remove'),
       danger: true,
@@ -297,6 +369,8 @@ class _CostBudgetState extends State<CostBudget> {
       save: (_) => _desk.repository.removeBudget(_at(set), idOf(mapOf(book['company'])['id'])),
     );
   }
+
+  static String _whose(Json book) => isolated('${mapOf(book['company'])['name']}');
 
   /// One amount for the year, or a plan that wrote its months.
   static String _at(Json set) => set['via'] == 'plan' ? 'plans/${set['id']}' : '${set['id']}';

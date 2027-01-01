@@ -1,8 +1,7 @@
-/// The signed-in shell: four tabs along the bottom, a sheet for everything else.
+/// The frame of the app: four places under the thumb, and beside them the map of the whole house.
 ///
-/// Four, because a bottom bar with six is a bar nobody can hit. Orders, invoices, products,
-/// alerts and settings live behind "More", which is where a reader goes deliberately rather
-/// than by accident.
+/// Four, because a bottom bar with six is a bar nobody can hit. Everything there is, the four included, stands on the
+/// map, and is found there by its name.
 library;
 
 import 'dart:async';
@@ -29,6 +28,7 @@ import 'dashboards_screen.dart';
 import 'data_quality_screen.dart';
 import 'legal/control_tower_screen.dart';
 import 'legal/legal_modules.dart';
+import 'legal/legal_pages.dart' show pagesOfTheCenter;
 import 'legal/portal_screen.dart';
 import 'definitions_screen.dart';
 import 'explorer_screen.dart';
@@ -55,8 +55,11 @@ import 'settings_screen.dart';
 import 'statistics_screen.dart';
 import 'targets_screen.dart';
 import 'enterprise/enterprise_modules.dart' show EnterpriseModule, wayIntoEnterprise;
+import 'enterprise/enterprise_nav.dart' show pagesOfEnterprise;
 import 'strategy/strategy_modules.dart';
+import 'strategy/strategy_nav.dart' show pagesOfStrategy;
 import 'workforce/workforce_modules.dart';
+import 'workforce/workforce_nav.dart' show pagesOfWorkforce;
 import 'subscriptions_screen.dart';
 import 'suppliers_screen.dart';
 
@@ -104,6 +107,7 @@ class _ShellScreenState extends State<ShellScreen> {
     // when they do. Without this a reader who opened "More" before the profile landed would
     // read the default label until they navigated away and back.
     widget.auth.terminology.addListener(_onTerminology);
+    widget.auth.legalWaiting.addListener(_onTerminology);
     // And the words describe the companies in scope, so moving the scope re-asks for them.
     widget.filters.addListener(_onFilters);
     // The shell holds the API client, so the shell is what lets a choice reach the server.
@@ -135,6 +139,7 @@ class _ShellScreenState extends State<ShellScreen> {
   void dispose() {
     widget.auth.removeListener(_onReader);
     widget.auth.terminology.removeListener(_onTerminology);
+    widget.auth.legalWaiting.removeListener(_onTerminology);
     widget.filters.removeListener(_onFilters);
     widget.filters.onCompaniesChosen = null;
     super.dispose();
@@ -166,6 +171,7 @@ class _ShellScreenState extends State<ShellScreen> {
     }());
   }
 
+  /// The words of this business came, or what waits in the legal center was counted anew.
   void _onTerminology() {
     // Signing out forgets the words as well. Nobody's pages are drawn, and asked for, after that.
     if (mounted && widget.auth.user != null) setState(() {});
@@ -629,8 +635,8 @@ class _ShellScreenState extends State<ShellScreen> {
   bool _isOpen(String page) => widget.auth.user?.opens(page) ?? false;
 
   /// A page of the menu, for as long as it is this reader's.
-  Widget _own(String? id, Widget page) =>
-      id == null ? page : OwnPage(auth: widget.auth, page: id, child: page);
+  Widget _own(String? id, String name, Widget page) =>
+      id == null ? page : OwnPage(auth: widget.auth, page: id, called: name, child: page);
 
   /// The page the app opens on, or nothing where one of the other tabs is that page.
   ///
@@ -659,44 +665,156 @@ class _ShellScreenState extends State<ShellScreen> {
     return DashboardScreen(auth: widget.auth, filters: widget.filters);
   }
 
-  /// Everything there is beside the tabs, in a sheet that is looked through by name. More than thirty
-  /// places would not be found by scrolling alone.
-  void _openMore() {
+  /// The map of the house: the places of the bar, each center as a block of its colour, and every page under the name of
+  /// its group. What is typed at its foot finds the pages inside the centers as well, and goes on into the records.
+  void _openMap() {
     final strings = Strings.of(context);
     unawaited(widget.auth.recountWaiting());
+    final tabs = _tabs();
+    final open = tabs[max(0, tabs.indexWhere((tab) => tab.$1 == _tab))].$1;
 
-    openSheet<void>(
+    openWays<void>(
       context,
-      title: strings('nav.more'),
-      half: 0.75,
-      builder: (sheet) => WaysList([
+      title: strings('nav.map'),
+      about: strings('nav.hereNow', {'place': strings(open)}),
+      isFound: !widget.auth.fromOutside,
+      says: strings('nav.mapFind'),
+      finds: _found,
+      groups: (sheet) => [
+        // A bar with one place has it under the thumb already: the map names what stands beside it.
+        if (tabs.length > 1)
+          (
+            '',
+            [
+              for (final (name, _, sign) in tabs)
+                Way(
+                  strings(name),
+                  sign: sign,
+                  isPlace: true,
+                  isHere: name == open,
+                  tint: switch (name) {
+                    'nav.sales' => (hues) => hues.orchid,
+                    'nav.finance' => (hues) => hues.azure,
+                    'nav.inventory' => (hues) => hues.amber,
+                    _ => (hues) => hues.violet,
+                  },
+                  onTap: () {
+                    Navigator.of(sheet).pop();
+                    _toTab(name);
+                  },
+                ),
+            ],
+          ),
         for (final (heading, entries) in _menu())
           (
             strings(heading),
             [
               for (final (icon, key, id, page) in entries)
-                (
-                  name: _destination(strings, key),
+                Way(
+                  _destination(strings, key),
                   sign: icon,
                   end: key == 'nav.legal' ? _Waiting(widget.auth.legalWaiting) : null,
                   hue: switch (key) {
                     'nav.legal' => (hues) => hues.mute,
                     'nav.strategy' => (hues) => hues.teal,
                     'nav.workforce' => (hues) => hues.sky,
-                    'nav.enterprise' => (hues) => hues.azure,
+                    'nav.enterprise' => (hues) => hues.petrol,
                     _ => null,
                   },
-                  isHere: false,
+                  center: _areaOf(heading),
+                  tint: _tintOf(key, heading),
                   onTap: () {
                     Navigator.of(sheet).pop();
-                    _goTo(CenterLight(_areaOf(heading), child: _own(id, page())));
+                    _goTo(CenterLight(_areaOf(heading), child: _own(id, key, page())));
                   },
                 ),
             ],
           ),
-      ], isFound: !widget.auth.fromOutside),
+      ],
     );
   }
+
+  /// The pages that are called by [words], those inside the centers too, and the way into the records with the same words.
+  List<Way> _found(BuildContext sheet, String words) {
+    final strings = Strings.of(context);
+    // Where a page opens: beside what stands there, in a window that has room for two.
+    final from = _pages.currentContext ?? context;
+    void go(void Function() open) {
+      Navigator.of(sheet).pop();
+      open();
+    }
+
+    // Each center with the sign and the colour it has on the map.
+    final centers = <(List<NamedPage>, IconData?, HueStep Function(Spectrum hues)?)>[
+      (_named(), null, null),
+      (
+        pagesOfTheCenter(context, widget.auth, widget.filters, inside: false),
+        Signs.scale,
+        (hues) => hues.mute,
+      ),
+      (
+        pagesOfStrategy(context, widget.auth, widget.filters, inside: false),
+        Signs.radar,
+        (hues) => hues.teal,
+      ),
+      (
+        pagesOfWorkforce(context, widget.auth, widget.filters, inside: false),
+        Signs.robot,
+        (hues) => hues.sky,
+      ),
+      (
+        pagesOfEnterprise(context, widget.auth, widget.filters, inside: false),
+        Signs.network,
+        (hues) => hues.petrol,
+      ),
+    ];
+    final looks = {
+      for (final (pages, sign, hue) in centers)
+        for (final page in pages) page: (page.sign ?? sign ?? Signs.layers, hue),
+    };
+
+    return [
+      for (final page in pagesCalled(looks.keys, words).take(12))
+        Way(
+          page.title,
+          sign: looks[page]!.$1,
+          tint: looks[page]!.$2,
+          within: page.within,
+          onTap: () => go(() => page.open(from)),
+        ),
+      Way(
+        strings('nav.inRecords', {'term': words}),
+        sign: Signs.search,
+        onTap: () => go(
+          () => openPage<void>(
+            from,
+            SearchScreen(auth: widget.auth, filters: widget.filters, pages: _named(), term: words),
+          ),
+        ),
+      ),
+    ];
+  }
+
+  /// The matter of a page of the map, as the hue of its sign: sold, in hand, people, goods, owed.
+  static HueStep Function(Spectrum hues) _tintOf(String page, String group) => switch (page) {
+    'nav.orders' || 'nav.subscriptions' || 'nav.targets' => (hues) => hues.violet,
+    'nav.customers' || 'nav.suppliers' => (hues) => hues.orchid,
+    'nav.invoices' ||
+    'nav.payments' ||
+    'nav.cashFlow' ||
+    'nav.budgets' ||
+    'nav.consolidation' => (hues) => hues.azure,
+    'nav.products' ||
+    'nav.brands' ||
+    'nav.stock' ||
+    'nav.deliveries' ||
+    'nav.purchases' ||
+    'nav.reorder' => (hues) => hues.amber,
+    _ => switch (group) {
+      'nav.groupTools' => (hues) => hues.mute,
+      _ => (hues) => hues.teal,
+    },
+  };
 
   final _panes = GlobalKey();
 
@@ -754,7 +872,7 @@ class _ShellScreenState extends State<ShellScreen> {
         called(sign, name, 'nav.groupAnalytics', (_) => _toTab(name)),
       for (final (group, entries) in menu)
         for (final (sign, key, id, page) in entries)
-          if (key != 'nav.search') called(sign, key, group, to(() => _own(id, page()))),
+          if (key != 'nav.search') called(sign, key, group, to(() => _own(id, key, page()))),
       for (final (sign, name, _, page) in administrationPages(widget.auth))
         if (!inTheMenu.contains(strings(name)))
           called(sign, name, 'settings.administration', to(page)),
@@ -791,11 +909,13 @@ class _ShellScreenState extends State<ShellScreen> {
     final tabs = _tabs();
     final index = max(0, tabs.indexWhere((tab) => tab.$1 == _tab));
 
+    // What waits in the legal center is told from every place of the app, as the rail tells it on the web.
+    final waiting = _center == null ? 0 : widget.auth.legalWaiting.value ?? 0;
     final places = <Place>[
       for (final (name, _, sign) in tabs) (name: strings(name), sign: sign, count: 0),
-      (name: strings('nav.more'), sign: Signs.more, count: 0),
+      (name: strings('nav.more'), sign: Signs.more, count: waiting),
     ];
-    void choose(int chosen) => chosen == tabs.length ? _openMore() : _toTab(tabs[chosen].$1);
+    void choose(int chosen) => chosen == tabs.length ? _openMap() : _toTab(tabs[chosen].$1);
     final pages = IndexedStack(
       key: _pages,
       index: index,

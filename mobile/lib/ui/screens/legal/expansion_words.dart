@@ -13,11 +13,9 @@ import '../../../models/duties.dart' show saidOf;
 import '../../../models/json.dart';
 import '../../../models/metric.dart';
 import '../../../models/papers.dart';
-import '../../../theme/app_theme.dart';
 import '../../widgets/figure_text.dart';
 import '../../widgets/metrics.dart';
 import '../../widgets/primitives.dart';
-import 'act_sheet.dart';
 import 'legal_rates.dart';
 import 'period_words.dart';
 import 'risk_words.dart';
@@ -83,6 +81,20 @@ List<(String group, List<Json> subjects)> answeredIn(Json comparison, List<Json>
         (group, rows),
   ];
 }
+
+/// Every subject of a comparison in the order it is read in: whether it can be done, what it costs, then the rest.
+List<Json> subjectsIn(Json comparison) => [
+  for (final group in _groups)
+    for (final subject in rowsOf(comparison['dimensions']))
+      if (subject['group'] == group) subject,
+];
+
+/// What a place comes to on a subject in a word, or why nothing is said there.
+String answerIn(Strings strings, Json cell) => isAnswered(cell) && answerFor(cell) != null
+    ? strings(
+        'legal.expansion.answer.${cell['dimension']}.${mapOf(cell['for_this_study'])['outcome']}',
+      )
+    : nothingIn(strings, cell);
 
 /// The names of the subjects none of [places] has an answer to, those the rules would state apart
 /// from those somebody would have to look up.
@@ -265,32 +277,6 @@ String? apartFrom(Strings strings, Json subject) {
 String? onlyPotential(Strings strings, Json subject) => subject['dimension'] == 'risks'
     ? wordsOf(strings, mapOf(mapOf(subject['cells']).values.firstOrNull), 'note')
     : null;
-
-/// What a place answers, in a word and a colour. An audit is owed or not: nothing is refused by one.
-class OutcomeChip extends StatelessWidget {
-  const OutcomeChip(this.cell, {super.key});
-
-  final Json cell;
-
-  @override
-  Widget build(BuildContext context) {
-    final subject = cell['dimension'];
-    final outcome = mapOf(cell['for_this_study'])['outcome'];
-
-    return StatusChip(
-      Strings.of(context)('legal.expansion.answer.$subject.$outcome'),
-      tone: switch (outcome) {
-        'not_permitted' => toneColor(
-          context,
-          subject == 'audit_requirements' ? Urgency.warning : Urgency.danger,
-        ),
-        'capped' => toneColor(context, Urgency.warning),
-        'permitted' when subject != 'audit_requirements' => PremierColors.of(context).positive,
-        _ => null,
-      },
-    );
-  }
-}
 
 /// What something costs at a place: in the study's money where a rate converts it, as it was quoted
 /// where none does, and withheld by name from a reader who may not see it.

@@ -2,6 +2,8 @@
 /// an act needs, the button that does it once, and why the server would not.
 library;
 
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/api_client.dart';
@@ -247,20 +249,26 @@ class RefusalNote extends StatelessWidget {
         );
 }
 
-/// Something that takes longer than a moment, while it does.
+/// Something that takes longer than a moment, while it does: what is being done in words, and under them a bar in the
+/// hue of what runs. How far it is nobody knows, so the bar names no share; where the reader wants less movement the
+/// words stand alone.
 class UnderWay extends StatelessWidget {
   const UnderWay(this.doing, {super.key});
 
   final String doing;
 
   @override
-  Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    spacing: 6,
-    children: [
-      const LinearProgressIndicator(),
-      Text(doing, style: Theme.of(context).textTheme.bodySmall),
-    ],
+  Widget build(BuildContext context) => Semantics(
+    liveRegion: true,
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: Space.two,
+      children: [
+        Text(doing, style: context.type.labelLarge),
+        if (!MediaQuery.disableAnimationsOf(context))
+          ExcludeSemantics(child: LinearProgressIndicator(color: context.hues.aqua.hue)),
+      ],
+    ),
   );
 }
 
@@ -289,6 +297,7 @@ class ActSheet extends StatelessWidget {
     this.danger = false,
     this.other,
     this.doing,
+    this.follows,
   });
 
   final String title;
@@ -300,6 +309,9 @@ class ActSheet extends StatelessWidget {
 
   /// Said while it is under way, where that takes longer than a moment.
   final String? doing;
+
+  /// What the press does, said beside it.
+  final String? follows;
 
   /// Null while there is not enough to go on.
   final VoidCallback? onDone;
@@ -334,11 +346,13 @@ class ActSheet extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     Text(title, style: theme.textTheme.titleLarge),
-                    if (about case final what?)
+                    if (about case final what?) ...[
+                      const SizedBox(height: Space.one),
                       ProseText(
                         what,
                         style: theme.textTheme.titleSmall?.copyWith(color: context.shades.text2),
                       ),
+                    ],
                     if (body case final words?) ...[
                       const SizedBox(height: Space.one),
                       ProseText(words, style: theme.textTheme.bodyMedium),
@@ -356,13 +370,18 @@ class ActSheet extends StatelessWidget {
             ConstrainedBox(
               constraints: BoxConstraints(maxHeight: high * 0.55),
               child: SingleChildScrollView(
-                padding: const EdgeInsets.fromLTRB(20, 0, 20, Space.four),
+                padding: const EdgeInsets.fromLTRB(20, Space.two, 20, Space.four),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   spacing: Space.three,
                   children: [
                     if (refusals.isNotEmpty) RefusalNote(refusals),
                     if (doing case final words? when busy) UnderWay(words),
+                    if (follows case final words? when !busy || doing == null)
+                      ProseText(
+                        words,
+                        style: theme.textTheme.bodyMedium?.copyWith(color: context.shades.text2),
+                      ),
                     Row(
                       spacing: Space.two,
                       children: [
@@ -402,9 +421,11 @@ class ActSheet extends StatelessWidget {
 /// Where the name of a field goes when the field is empty.
 enum _NameGoes { inside, onEdge, above }
 
-/// In the field a name longer than it would be cut. On its edge there is a third more room, and for
-/// somebody whose text is large it is written over the field, on as many lines as it takes.
+/// In the field a name longer than it would be cut. On its edge there is a third more room. One that is longer still, and
+/// any for somebody whose text is large, is written over the field, on as many lines as it takes.
 _NameGoes _nameGoes(BuildContext context, String label, double room) {
+  if (_NamesOver.of(context) != null) return _NameGoes.above;
+
   final scaler = MediaQuery.textScalerOf(context);
   final line = TextPainter(
     text: TextSpan(text: label, style: Theme.of(context).textTheme.bodyLarge),
@@ -417,7 +438,67 @@ _NameGoes _nameGoes(BuildContext context, String label, double room) {
   // The room the field keeps free at its two ends, and the sign at one of them.
   if (width <= room - 84) return _NameGoes.inside;
 
-  return scaler.scale(16) < 18 ? _NameGoes.onEdge : _NameGoes.above;
+  return scaler.scale(16) < 18 && width * 0.75 <= room - 48 ? _NameGoes.onEdge : _NameGoes.above;
+}
+
+/// Everything in it has its name over its field, in a room as high as the longest of the names takes.
+class _NamesOver extends InheritedWidget {
+  const _NamesOver({required this.high, required super.child});
+
+  final double high;
+
+  static double? of(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<_NamesOver>()?.high;
+
+  @override
+  bool updateShouldNotify(_NamesOver old) => high != old.high;
+}
+
+/// How high a name stands over a field [wide].
+double _nameHigh(BuildContext context, String label, double wide) {
+  final line = TextPainter(
+    text: TextSpan(text: label, style: Theme.of(context).textTheme.labelLarge),
+    textDirection: Directionality.of(context),
+    textScaler: MediaQuery.textScalerOf(context),
+  )..layout(maxWidth: wide);
+  final high = line.height;
+  line.dispose();
+
+  return high;
+}
+
+/// Fields of one question on one line, each `(name, share of the line, field)`. Where one of them has no room for its
+/// name, all of them stand under theirs: their boxes keep one line.
+class FieldsBeside extends StatelessWidget {
+  const FieldsBeside(this.fields, {super.key});
+
+  final List<(String, int, Widget)> fields;
+
+  static const _between = Space.two;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, room) {
+      final shares = fields.fold(0, (sum, one) => sum + one.$2);
+      final free = room.maxWidth - _between * (fields.length - 1);
+      final line = Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: _between,
+        children: [for (final (_, share, field) in fields) Expanded(flex: share, child: field)],
+      );
+
+      return fields.any(
+            (one) => _nameGoes(context, one.$1, free * one.$2 / shares) == _NameGoes.above,
+          )
+          ? _NamesOver(
+              high: fields
+                  .map((one) => _nameHigh(context, one.$1, free * one.$2 / shares))
+                  .reduce(math.max),
+              child: line,
+            )
+          : line;
+    },
+  );
 }
 
 /// A field under its name. The field itself still says it to somebody who listens, and pressing the
@@ -430,7 +511,15 @@ Widget _under(BuildContext context, String label, Widget field, {VoidCallback? o
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
         onTap: onTap,
-        child: Text(label, style: Theme.of(context).textTheme.labelLarge),
+        child: ConstrainedBox(
+          constraints: BoxConstraints(minHeight: _NamesOver.of(context) ?? 0),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.end,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            mainAxisSize: MainAxisSize.min,
+            children: [Text(label, style: Theme.of(context).textTheme.labelLarge)],
+          ),
+        ),
       ),
     ),
     field,
@@ -589,6 +678,7 @@ class WordsField extends StatefulWidget {
     this.error,
     this.lines = 1,
     this.number = false,
+    this.isSecret = false,
     this.offers = const [],
   });
 
@@ -600,6 +690,9 @@ class WordsField extends StatefulWidget {
   final String? error;
   final int lines;
   final bool number;
+
+  /// A key: nobody beside the reader sees it, and no keyboard learns it. One of several lines cannot be covered.
+  final bool isSecret;
 
   /// What it is usually answered with, one tap each: what is written, and the name it goes by.
   /// Anything else can still be typed.
@@ -674,12 +767,22 @@ class _WordsFieldState extends State<WordsField> {
       onChanged: widget.onChanged,
       minLines: widget.lines,
       maxLines: widget.lines == 1 ? 1 : widget.lines + 6,
+      obscureText: widget.isSecret && widget.lines == 1,
+      autocorrect: !widget.isSecret,
+      enableSuggestions: !widget.isSecret,
+      enableIMEPersonalizedLearning: !widget.isSecret,
       keyboardType: widget.number
           ? const TextInputType.numberWithOptions(decimal: true)
-          : widget.lines == 1
+          : widget.lines > 1
+          ? TextInputType.multiline
+          : widget.isSecret
+          ? TextInputType.visiblePassword
+          : null,
+      textDirection: widget.isSecret
+          ? TextDirection.ltr
+          : written.text.trim().isEmpty
           ? null
-          : TextInputType.multiline,
-      textDirection: written.text.trim().isEmpty ? null : directionOf(written.text),
+          : directionOf(written.text),
       decoration: InputDecoration(
         labelText: label,
         floatingLabelBehavior: onEdge ? FloatingLabelBehavior.always : null,
@@ -839,13 +942,15 @@ class FormAsk {
     this.lines = 1,
     this.number = false,
     this.offers = const [],
+    this.emptyMeans,
   }) : _kind = _Asks.words,
        choices = const [],
        kinds = const [],
        from = null,
        to = null,
        draw = null,
-       isBlank = null;
+       isBlank = null,
+       says = null;
 
   const FormAsk.day(this.name, this.label, {this.hint, this.required = false, this.from, this.to})
     : _kind = _Asks.day,
@@ -855,18 +960,27 @@ class FormAsk {
       lines = 1,
       number = false,
       draw = null,
-      isBlank = null;
+      isBlank = null,
+      says = null,
+      emptyMeans = null;
 
-  const FormAsk.choice(this.name, this.label, this.choices, {this.hint, this.required = false})
-    : _kind = _Asks.choice,
-      kinds = const [],
-      offers = const [],
-      lines = 1,
-      number = false,
-      from = null,
-      to = null,
-      draw = null,
-      isBlank = null;
+  const FormAsk.choice(
+    this.name,
+    this.label,
+    this.choices, {
+    this.hint,
+    this.required = false,
+    this.emptyMeans,
+  }) : _kind = _Asks.choice,
+       kinds = const [],
+       offers = const [],
+       lines = 1,
+       number = false,
+       from = null,
+       to = null,
+       draw = null,
+       isBlank = null,
+       says = null;
 
   /// On or off. Where it is [required], the form is sent only once it is on.
   const FormAsk.yes(this.name, this.label, {this.hint, this.required = false})
@@ -879,7 +993,9 @@ class FormAsk {
       from = null,
       to = null,
       draw = null,
-      isBlank = null;
+      isBlank = null,
+      says = null,
+      emptyMeans = null;
 
   /// Answered with a [ChosenFile].
   const FormAsk.file(this.name, this.label, this.kinds, {this.hint, this.required = false})
@@ -891,22 +1007,41 @@ class FormAsk {
       from = null,
       to = null,
       draw = null,
-      isBlank = null;
+      isBlank = null,
+      says = null,
+      emptyMeans = null;
 
   /// Asked in a way of its own, by the field [draw] gives. Where it can be half answered, [isBlank] says
   /// of which answers there is nothing to send yet; what was given so far stays in the field.
-  const FormAsk.own(this.name, this.label, this.draw, {this.required = false, this.isBlank})
-    : _kind = _Asks.own,
-      hint = null,
-      choices = const [],
-      offers = const [],
-      kinds = const [],
-      lines = 1,
-      number = false,
-      from = null,
-      to = null;
+  const FormAsk.own(
+    this.name,
+    this.label,
+    this.draw, {
+    this.required = false,
+    this.isBlank,
+    this.says,
+  }) : _kind = _Asks.own,
+       hint = null,
+       choices = const [],
+       offers = const [],
+       kinds = const [],
+       lines = 1,
+       number = false,
+       from = null,
+       to = null,
+       emptyMeans = null;
 
   final _Asks _kind;
+
+  /// How its answer is said on the line it is folded under, where that is neither words nor a choice.
+  final List<String> Function(Object? answer)? says;
+
+  /// What follows where it is left empty. On the line it is folded under this stands in place of its name, and once for all
+  /// that say the same.
+  final String? emptyMeans;
+
+  /// Whether it is answered with yes or no alone.
+  bool get isSwitch => _kind == _Asks.yes;
   final String name;
   final String label;
   final String? hint;
@@ -992,6 +1127,9 @@ class FormAsk {
   };
 }
 
+/// Questions of a [FormSheet] that stand behind one line, under a name of their own.
+typedef AskFold = ({String name, Set<String> asks});
+
 /// One act that has to be told something first: its questions, sending them, and why it was refused.
 ///
 /// It answers with whatever [send] did, so the page behind it shows the record as it then stands.
@@ -1013,7 +1151,10 @@ class FormSheet extends StatefulWidget {
     this.doing,
     this.boxes,
     this.mayWait = const {},
+    this.usual = const {},
     this.waitsUnder,
+    this.folds = const [],
+    this.follows,
   });
 
   static List<FormAsk> _nothing(Json answers) => const [];
@@ -1045,8 +1186,19 @@ class FormSheet extends StatefulWidget {
   /// were answered when the sheet was opened.
   final Set<String> mayWait;
 
+  /// Those that wait there as well though they have an answer from the start: what they are set to is said on the line.
+  final Set<String> usual;
+
   /// The name of the line they stand under, where they are not for later but seldom needed.
   final String? waitsUnder;
+
+  /// Several such lines, for a form that asks a dozen things: each stands where the first of its questions would, and
+  /// says what they are set to now. One that has to be answered and is not stands outside of them, and a line
+  /// opens by itself where something in it is wrong.
+  final List<AskFold> folds;
+
+  /// What the press does, said beside it.
+  final String? follows;
 
   /// Changes the other answers that follow from the one just given.
   final void Function(String name, Json answers)? settle;
@@ -1129,10 +1281,62 @@ class _FormSheetState extends State<FormSheet> with Acts {
     if (done && mounted) Navigator.of(context).pop(answer ?? true);
   }
 
+  /// What a question that waits is set to, in a few words. Null where nothing is.
+  String? _setTo(FormAsk ask) => switch (_answers[ask.name]) {
+    final given? when ask.says != null => formatsOf(context).list(ask.says!(given)),
+    final set when ask.isChoice => ask.choices.where((one) => one.$1 == '$set').firstOrNull?.$2,
+    final String typed when typed.trim().isEmpty => null,
+    final String day when ask._kind == _Asks.day => formatsOf(context).date(day),
+    final String typed => switch (typed.replaceAll('\n', ' ').trim()) {
+      final said when said.length > 60 => '${said.substring(0, 58).trimRight()}…',
+      final said => said,
+    },
+    (String _, final String name, String? _) => name,
+    {'amount': final amount?, 'currency': final currency} => '$amount ${currency ?? ''}'.trim(),
+    final List<dynamic> all when all.isNotEmpty => formatsOf(
+      context,
+    ).list([for (final one in all) one is (String, String, String?) ? one.$2 : '$one']),
+    _ => null,
+  };
+
+  /// What stands in the fold: what is set already a line each with what it is set to, and the names of the others.
+  String _waiting(List<FormAsk> waits) => [
+    for (final ask in waits)
+      if (_setTo(ask) case final said?) '${ask.label}: ${isolated(said)}',
+    if ([
+          for (final ask in waits)
+            if (_setTo(ask) == null && ask.emptyMeans == null) ask.label,
+        ]
+        case final rest when rest.isNotEmpty)
+      formatsOf(context).list(amidLines(rest)),
+    ...{
+      for (final ask in waits)
+        if (_setTo(ask) == null) ?ask.emptyMeans,
+    },
+  ].join('\n');
+
   String? _wrongAt(FormAsk ask) => _tried ? _error(ask) ?? _refusedAt[ask.name] : null;
 
   Widget _field(FormAsk ask) =>
       ask.field(_answers[ask.name], (answer) => _answer(ask.name, answer), error: _wrongAt(ask));
+
+  Widget _fold(String name, List<FormAsk> waits) {
+    final isWrong = waits.any((ask) => _wrongAt(ask) != null);
+
+    return FoldRow(
+      // What is wrong in it is seen where it stands.
+      key: ValueKey((name, isWrong)),
+      isOpen: isWrong,
+      name: name,
+      about: _waiting(waits),
+      isAboutKept: false,
+      within: (context) => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: Space.three,
+        children: [for (final ask in waits) _field(ask)],
+      ),
+    );
+  }
 
   void _answer(String name, Object? answer) => setState(() {
     _changed = _changed || _answers[name] != answer;
@@ -1149,12 +1353,20 @@ class _FormSheetState extends State<FormSheet> with Acts {
   Widget build(BuildContext context) {
     final asks = widget.asks(_answers);
     _asked.addAll(asks.map((ask) => ask.name));
+    final folded = {
+      for (final (at, fold) in widget.folds.indexed)
+        for (final ask in asks)
+          if (fold.asks.contains(ask.name) &&
+              !(ask.required && '${widget.held[ask.name] ?? ''}'.trim().isEmpty))
+            ask: at,
+    };
     final waits = [
       for (final ask in asks)
-        if (widget.mayWait.contains(ask.name) && '${widget.held[ask.name] ?? ''}'.trim().isEmpty)
-          ask,
+        if (!folded.containsKey(ask))
+          if (widget.usual.contains(ask.name) ||
+              widget.mayWait.contains(ask.name) && '${widget.held[ask.name] ?? ''}'.trim().isEmpty)
+            ask,
     ];
-    final isWrong = waits.any((ask) => _wrongAt(ask) != null);
 
     return AsksBeforeLeaving(
       changed: _changed && !busy,
@@ -1165,6 +1377,7 @@ class _FormSheetState extends State<FormSheet> with Acts {
         action: widget.action,
         danger: widget.danger,
         doing: widget.doing,
+        follows: widget.follows,
         busy: busy,
         refusals: refusals,
         onDone: _send,
@@ -1175,20 +1388,16 @@ class _FormSheetState extends State<FormSheet> with Acts {
         children: [
           ...widget.head,
           for (final ask in asks)
-            if (!waits.contains(ask)) _field(ask),
+            if (folded[ask] case final at?) ...[
+              if (folded.keys.firstWhere((one) => folded[one] == at) == ask)
+                _fold(widget.folds[at].name, [
+                  for (final one in asks)
+                    if (folded[one] == at) one,
+                ]),
+            ] else if (!waits.contains(ask))
+              _field(ask),
           if (waits.isNotEmpty)
-            FoldRow(
-              // What is wrong in it is seen where it stands.
-              key: ValueKey(isWrong),
-              isOpen: isWrong,
-              name: widget.waitsUnder ?? Strings.of(context)('legal.frame.mayWait'),
-              about: formatsOf(context).list([for (final ask in waits) ask.label]),
-              within: (context) => Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                spacing: Space.three,
-                children: [for (final ask in waits) _field(ask)],
-              ),
-            ),
+            _fold(widget.waitsUnder ?? Strings.of(context)('legal.frame.mayWait'), waits),
         ],
       ),
     );

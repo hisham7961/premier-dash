@@ -264,14 +264,15 @@ class _Stem extends Painted {
 
 /// The way of a version to force, a stretch a step: whole where it is done, on the signal where it stands.
 class WayMarks extends StatelessWidget {
-  const WayMarks(this.states, {super.key});
+  const WayMarks(this.states, {super.key, this.high = 12});
 
-  /// Of each step: `done`, `now`, `open`.
+  /// Of each step: `done`, `now`, `open`, or `failed` where it was tried and did not hold.
   final List<String> states;
+  final double high;
 
   @override
   Widget build(BuildContext context) =>
-      CustomPaint(painter: _Way(context, states), size: const Size(double.infinity, 12));
+      CustomPaint(painter: _Way(context, states), size: Size(double.infinity, high));
 }
 
 class _Way extends Painted {
@@ -299,6 +300,7 @@ class _Way extends Painted {
           ..color = switch (state) {
             'done' => own.hue,
             'now' => hues.lime.hue,
+            'failed' => hues.coral.hue,
             _ => shades.text.withValues(alpha: 0.14),
           },
       );
@@ -522,5 +524,107 @@ class _Stay extends Painted {
           ? canvas.drawRRect(area, Paint()..color = own.hue)
           : notYet(canvas, area, color: own.hue);
     }
+  }
+}
+
+/// How it is drawn: whole where it stands, hatched where it has not begun or nobody agreed to it yet, an outline where it is over.
+enum Holding { stands, ahead, over }
+
+/// The lane of something that holds between two days, as shares of the days drawn: what is behind today quieter than what
+/// is ahead, and the piece of today's stem that runs through it. The words beside it say what it draws.
+class HoldLane extends StatelessWidget {
+  const HoldLane(
+    this.from,
+    this.until, {
+    super.key,
+    required this.today,
+    this.how = Holding.stands,
+    this.hue,
+    this.high = Space.four,
+  });
+
+  final double from;
+  final double until;
+  final double today;
+  final Holding how;
+  final HueStep Function(Spectrum hues)? hue;
+  final double high;
+
+  @override
+  Widget build(BuildContext context) => CustomPaint(
+    painter: _Held(
+      context,
+      from,
+      until,
+      today: today,
+      how: how,
+      hue: hue?.call(context.hues) ?? InHue.of(context),
+    ),
+    size: Size(double.infinity, high),
+  );
+}
+
+/// A lane: the days it holds on, those behind today quieter, and the piece of today's stem that runs through it.
+class _Held extends Painted {
+  _Held(
+    super.context,
+    this.from,
+    this.until, {
+    required this.today,
+    required this.how,
+    required this.hue,
+  });
+
+  final double from;
+  final double until;
+  final double today;
+  final Holding how;
+  final HueStep hue;
+
+  @override
+  List<Object?> get drawn => [from, until, today, how, hue];
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    const corner = Radius.circular(Corner.mark);
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(Offset.zero & size, corner),
+      Paint()..color = hues.track,
+    );
+    final start = math.min(from * size.width, size.width - Space.two);
+    final area = RRect.fromLTRBR(
+      start,
+      0,
+      math.max(start + Space.two, until * size.width),
+      size.height,
+      corner,
+    );
+    final now = (today * size.width).clamp(1.0, size.width - 1);
+    switch (how) {
+      case Holding.stands:
+        canvas
+          ..drawRRect(area, Paint()..color = hue.hue.withValues(alpha: 0.34))
+          ..save()
+          ..clipRect(Rect.fromLTRB(now, 0, size.width, size.height))
+          ..drawRRect(area, Paint()..color = hue.hue)
+          ..restore();
+      case Holding.ahead:
+        notYet(canvas, area, color: hue.hue);
+      case Holding.over:
+        canvas.drawRRect(
+          area.deflate(0.75),
+          Paint()
+            ..color = shades.text2
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = 1.5,
+        );
+    }
+    canvas.drawLine(
+      Offset(now, 0),
+      Offset(now, size.height),
+      Paint()
+        ..color = shades.text
+        ..strokeWidth = 2,
+    );
   }
 }

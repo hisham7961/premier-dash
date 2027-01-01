@@ -7,8 +7,8 @@ import '../../core/formats.dart';
 import '../../data/last_answers.dart';
 import '../../l10n/strings.dart';
 import '../../models/papers.dart' show Urgency;
+import '../kit/kit.dart' show Again, Space;
 import '../screens/legal/act_sheet.dart' show NoteBox, formatsOf;
-import '../screens/legal/compliance_pieces.dart' show LinkLine;
 import 'primitives.dart';
 import 'states.dart';
 
@@ -40,9 +40,14 @@ class OldNote extends StatelessWidget {
             'when': isolated(formatsOf(context).dateTime(at.toUtc().toIso8601String())),
           }),
         ],
-        action: LinkLine(strings('app.retry'), () {
-          context.findAncestorStateOfType<AsyncSectionState<dynamic>>()?.refresh();
-        }),
+        action: Padding(
+          padding: const EdgeInsets.only(top: Space.one),
+          child: Again(
+            strings('app.retry'),
+            onPressed: () =>
+                context.findAncestorStateOfType<AsyncSectionState<dynamic>>()?.refresh(),
+          ),
+        ),
       ),
     );
   }

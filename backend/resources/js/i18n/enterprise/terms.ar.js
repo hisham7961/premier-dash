@@ -58,7 +58,7 @@ export default {
     ofTime: 'من الوقت',
     atMost: '{n} على الأكثر',
     atLeast: '{n} على الأقل',
-    per: { payment: 'عن كل دفعة', order: 'عن كل طلب', parcel: 'عن كل شحنة', month: 'عن كل شهر', day: 'عن كل يوم', week: 'عن كل أسبوع', once: 'مرة عن كل حالة' },
+    per: { payment: 'عن كل دفعة', order: 'عن كل طلب', parcel: 'عن كل طرد', month: 'عن كل شهر', day: 'عن كل يوم', week: 'عن كل أسبوع', once: 'مرة عن كل حالة' },
     over: { order: 'على كل طلب', month: 'خلال شهر', quarter: 'خلال ربع سنة', year: 'خلال سنة', term: 'خلال الاتفاق كله' },
 
 

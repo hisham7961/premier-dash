@@ -7,9 +7,8 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../l10n/strings.dart';
 import '../../../../models/json.dart';
 import '../../../../models/office/picture.dart';
-import '../../../../models/papers.dart' show Json, inLanguage, rowsOf, together;
-import '../../../../theme/app_theme.dart';
-import '../../../kit/signs.dart';
+import '../../../../models/papers.dart' show Json, amidLine, inLanguage, rowsOf, together;
+import '../../../kit/kit.dart' hide Figure, SignMark;
 import '../../../office/office_session.dart';
 import '../../../office/plan_drawing.dart';
 import '../../../office/sign_mark.dart';
@@ -19,6 +18,7 @@ import '../../legal/act_sheet.dart';
 import '../../legal/compliance_pieces.dart';
 import '../../legal/paper_pieces.dart' show LinkText;
 import '../../strategy/parts/words.dart' show countOf;
+import '../parts/faced_row.dart';
 import '../parts/moments.dart';
 import '../parts/who.dart';
 import 'office_words.dart';
@@ -26,7 +26,7 @@ import 'office_words.dart';
 /// Where a link leads for this reader, or null.
 typedef Opens = VoidCallback? Function(String? link);
 
-/// Somebody of the picture as a row that chooses them: face, name, what they are, their state and what they are at.
+/// Somebody of the picture as a row that chooses them: face, name, how they stand and what they are at.
 class PersonTile extends StatelessWidget {
   const PersonTile(
     this.figure, {
@@ -35,6 +35,10 @@ class PersonTile extends StatelessWidget {
     this.place,
     this.isChosen = false,
     this.isFull = false,
+    this.isStateSaid = false,
+    this.isKindSaid = false,
+    this.isWhySaid = false,
+    this.usualSince,
   });
 
   final Figure figure;
@@ -47,72 +51,149 @@ class PersonTile extends StatelessWidget {
   /// With everything the list of the management view says.
   final bool isFull;
 
+  /// The list has said over it how they stand, or for all of them whether they are employees or colleagues.
+  final bool isStateSaid;
+  final bool isKindSaid;
+
+  /// And why, where it is the same for all who stand alike.
+  final bool isWhySaid;
+
+  /// Since when most of the list stand as they do. It is said once, under the list.
+  final Object? usualSince;
+
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
-    final theme = Theme.of(context).textTheme;
-    final colors = PremierColors.of(context);
     final who = Somebody.from(figure);
     if (who == null) return const SizedBox.shrink();
     final doing = mapOrNull(figure['doing']);
     final why = saidIn(strings, figure['why']);
-    final said = together(strings, [
-      saidIn(strings, figure['said']) ?? '',
-      ?saidIn(strings, doing?['steps_said']),
-    ]);
+    final steps = saidIn(strings, doing?['steps_said']);
+    final since = figure['since'];
 
     return Semantics(
-      button: true,
       selected: isChosen,
-      child: InkWell(
-        onTap: onTap,
-        child: Container(
-          constraints: const BoxConstraints(minHeight: 56),
-          color: isChosen ? colors.brand.withValues(alpha: 0.08) : null,
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            spacing: 12,
-            children: [
-              WhoFace(who, size: 40),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  spacing: 3,
-                  children: [
-                    ProseText(
-                      who.told(strings),
-                      style: theme.titleMedium?.copyWith(fontSize: TypeStep.two),
-                    ),
-                    Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      spacing: 6,
-                      children: [
-                        Padding(
-                          padding: const EdgeInsets.only(top: 2),
-                          child: SignMark(signOf(figure), size: 16),
-                        ),
-                        Expanded(child: ProseText(said, style: theme.bodyMedium)),
-                      ],
-                    ),
-                    if (isFull) ...[
-                      if (why != null) QuietWords(why),
-                      if (doingOf(strings, figure) case final words?)
-                        ProseText(isolated(words), style: theme.bodyMedium),
-                      QuietWords(place ?? officeSay(strings, 'list.noPlace')),
-                      if (figure['since'] != null)
-                        SinceWhen(since: figure['since'], sinceThere: figure['since_there']),
-                    ] else if (doing?['title'] ?? why case final String words)
-                      QuietWords(isolated(words)),
-                  ],
+      child: FacedRow(
+        name: isolated(who.name(strings)),
+        who: who,
+        states: [
+          if (!isStateSaid)
+            Row(
+              mainAxisSize: MainAxisSize.min,
+              spacing: 6,
+              children: [
+                SignMark(signOf(figure)),
+                Flexible(
+                  child: ProseText(
+                    saidIn(strings, figure['said']) ?? '',
+                    style: context.type.bodyMedium,
+                  ),
                 ),
-              ),
-            ],
-          ),
-        ),
+              ],
+            ),
+        ],
+        lines: [
+          // What they are at is what tells one from the next; why they wait stands under it.
+          if (isFull)
+            ?switch (doingOf(strings, figure)) {
+              final words? => isolated(words),
+              null => null,
+            }
+          else if (doing?['title'] ?? why case final String words)
+            isolated(words),
+          if (isFull && !isWhySaid) why,
+          steps,
+          together(strings, [
+            if (!isKindSaid) who.being(strings),
+            if (isFull) place ?? officeSay(strings, 'list.noPlace'),
+            if (isFull && since != null && since != usualSince)
+              amidLine(sinceInList(context, since)),
+          ]),
+        ],
+        onTap: onTap,
       ),
     );
   }
+}
+
+/// Since when, as a row of a list says it.
+String sinceInList(BuildContext context, Object? since) => Strings.of(context)(
+  'workforce.parts.when.since',
+  {'when': formatsOf(context).momentInList('$since')},
+);
+
+/// [all] as they come, those beside each other of whom [of] says the same taken together.
+List<(String, List<Figure>)> alike(Iterable<Figure> all, String Function(Figure one) of) {
+  final groups = <(String, List<Figure>)>[];
+  for (final one in all) {
+    final said = of(one);
+    if (groups.lastOrNull?.$1 == said) {
+      groups.last.$2.add(one);
+    } else {
+      groups.add((said, [one]));
+    }
+  }
+
+  return groups;
+}
+
+/// A state as its sign and its word, over whoever stands so.
+class StandsSo extends StatelessWidget {
+  const StandsSo(this.sign, this.said, {super.key});
+  final OfficeSign sign;
+  final String said;
+
+  @override
+  Widget build(BuildContext context) => Row(
+    spacing: Space.two,
+    children: [
+      SignMark(sign, size: 20),
+      Expanded(child: ProseText(said, style: context.type.titleSmall)),
+    ],
+  );
+}
+
+/// The people of [all] under the word for how they stand, each group once; that all of them are employees, or colleagues,
+/// is said once at the foot.
+Widget _byState(List<Figure> all, OfficeSession session) {
+  final states = <Object?, List<Figure>>{};
+  for (final one in all) {
+    (states[one['state']] ??= []).add(one);
+  }
+  final people = [for (final some in states.values) ...some];
+  final kinds = {for (final one in people) one['being'] == 'ai'};
+  final isKindSaid = people.length > 1 && kinds.length == 1;
+
+  return FirstFew(
+    count: people.length,
+    most: 12,
+    builder: (context, shown, more) {
+      final strings = Strings.of(context);
+
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: Space.two,
+        children: [
+          for (final (said, some) in alike(
+            people.take(shown),
+            (one) => saidIn(strings, one['said']) ?? '',
+          )) ...[
+            StandsSo(signOf(some.first), said),
+            for (final one in some)
+              PersonTile(
+                one,
+                isStateSaid: true,
+                isKindSaid: isKindSaid,
+                onTap: () => session.choose('${one['id']}'),
+              ),
+          ],
+          if (isKindSaid)
+            QuietWords(officeSay(strings, kinds.single ? 'needs.allAi' : 'needs.allHuman')),
+          ...more,
+        ],
+      );
+    },
+  );
 }
 
 class QuietWords extends StatelessWidget {
@@ -121,69 +202,86 @@ class QuietWords extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) =>
-      ProseText(words, style: Theme.of(context).textTheme.bodySmall);
+      ProseText(words, style: context.type.bodySmall?.copyWith(color: context.shades.text2));
 }
 
-/// A card with a name that can be closed, for whatever was chosen.
+/// Whatever was chosen in the picture, under its name, with the way to let go of it.
 class ChosenCard extends StatelessWidget {
   const ChosenCard({
     super.key,
     required this.title,
     required this.children,
+    this.count,
     this.onClose,
-    this.isFlush = false,
+    this.rank = Rank.usual,
+    this.grip,
+    this.isInHead = false,
   });
 
   final String title;
+
+  /// How many are in it.
+  final int? count;
   final List<Widget> children;
   final VoidCallback? onClose;
+  final Rank rank;
+  final Cuts? grip;
 
-  /// Its children are rows that run to its edges.
-  final bool isFlush;
+  /// Whether the name stands in the head that grips into the picture. Beside a number, or where it is long, that head is
+  /// too narrow for it, and it has the whole line under it.
+  final bool isInHead;
 
   @override
-  Widget build(BuildContext context) => SectionCard(
-    padding: EdgeInsets.zero,
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Padding(
-          padding: const EdgeInsetsDirectional.fromSTEB(16, 6, 4, 0),
-          child: Row(
-            children: [
-              Expanded(
-                child: Semantics(
-                  header: true,
-                  child: ProseText(title, style: Theme.of(context).textTheme.titleMedium),
-                ),
+  Widget build(BuildContext context) => Tile(
+    rank: rank,
+    grip: grip,
+    child: Builder(
+      builder: (context) {
+        final isBeside = grip?.topStart == null || isInHead;
+        final name = Semantics(
+          header: true,
+          child: ProseText(title, style: context.type.titleMedium),
+        );
+
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: Space.three,
+          children: [
+            BesideGrip(
+              grip,
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                spacing: Space.two,
+                children: [
+                  if (isBeside) Expanded(child: name),
+                  if (count case final many?)
+                    Text(countOf(context, many), style: FigureSize.high.style(context)),
+                  if (!isBeside) const Spacer(),
+                  if (onClose != null)
+                    Transform.translate(
+                      offset: Offset(
+                        Directionality.of(context) == TextDirection.rtl ? -12 : 12,
+                        -12,
+                      ),
+                      child: IconButton(
+                        onPressed: onClose,
+                        icon: const Icon(Signs.close, size: 20),
+                        tooltip: officeSay(Strings.of(context), 'close'),
+                      ),
+                    ),
+                ],
               ),
-              if (onClose != null)
-                IconButton(
-                  onPressed: onClose,
-                  icon: const Icon(Signs.close, size: 20),
-                  tooltip: officeSay(Strings.of(context), 'close'),
-                )
-              else
-                const SizedBox(height: 48),
-            ],
-          ),
-        ),
-        Padding(
-          padding: isFlush
-              ? const EdgeInsets.only(bottom: 6)
-              : const EdgeInsets.fromLTRB(16, 0, 16, 16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: isFlush ? 0 : 12,
-            children: children,
-          ),
-        ),
-      ],
+            ),
+            if (!isBeside) name,
+            ...children,
+          ],
+        );
+      },
     ),
   );
 }
 
-/// Some of the people in the picture: those of a count that was opened, or whoever waits for somebody.
+/// Those of one state, once its line was pressed.
 class PeopleCard extends StatelessWidget {
   const PeopleCard({
     super.key,
@@ -192,8 +290,7 @@ class PeopleCard extends StatelessWidget {
     required this.none,
     required this.session,
     this.onClose,
-    this.most = 30,
-    this.children = const [],
+    this.grip,
   });
 
   final String title;
@@ -201,23 +298,15 @@ class PeopleCard extends StatelessWidget {
   final String none;
   final OfficeSession session;
   final VoidCallback? onClose;
-  final int most;
-  final List<Widget> children;
+  final Cuts? grip;
 
   @override
   Widget build(BuildContext context) => ChosenCard(
-    title: people.isEmpty ? title : '$title ${countOf(context, people.length)}',
+    title: title,
+    count: people.isEmpty ? null : people.length,
     onClose: onClose,
-    isFlush: true,
-    children: [
-      if (people.isEmpty)
-        Padding(padding: const EdgeInsets.fromLTRB(16, 0, 16, 10), child: QuietWords(none))
-      else
-        FewRows([
-          for (final one in people) PersonTile(one, onTap: () => session.choose('${one['id']}')),
-        ], most: most),
-      ...children,
-    ],
+    grip: grip,
+    children: [if (people.isEmpty) QuietWords(none) else _byState(people, session)],
   );
 }
 
@@ -232,35 +321,23 @@ class MeetingsNow extends StatelessWidget {
     final picture = session.picture!;
     if (picture.gatherings.isEmpty) return const SizedBox.shrink();
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
+    return RowPanel(
+      title: officeSay(strings, 'needs.meetings'),
       children: [
-        const Divider(),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
-          child: Semantics(
-            header: true,
-            child: Text(
-              officeSay(strings, 'needs.meetings'),
-              style: Theme.of(context).textTheme.titleSmall,
-            ),
-          ),
-        ),
         for (final one in picture.gatherings)
-          RowTile(
-            title: isolated(
+          EntryRow(
+            name: isolated(
               (one['subject'] as String?) ?? officeSay(strings, 'panel.meetingClosed'),
             ),
-            lines: [
-              together(strings, [
-                if (picture.rooms[one['room']] case final room?) labelOf(strings, room),
-                strings.plural(
-                  'workforce.office.needs.sit',
-                  listOf(one['figures']).length + othersOf(one),
-                  {'n': listOf(one['figures']).length + othersOf(one)},
-                ),
-              ]),
-            ],
+            about: together(strings, [
+              if (picture.rooms[one['room']] case final room?) labelOf(strings, room),
+              strings.plural(
+                'workforce.office.needs.sit',
+                listOf(one['figures']).length + othersOf(one),
+                {'n': listOf(one['figures']).length + othersOf(one)},
+              ),
+            ]),
+            goesOn: picture.rooms.containsKey(one['room']),
             onTap: picture.rooms.containsKey(one['room'])
                 ? () => session.choose('${one['room']}')
                 : null,
@@ -272,9 +349,10 @@ class MeetingsNow extends StatelessWidget {
 
 /// A chosen room: who has their desk there and who is in it now, and a meeting that is held in it.
 class RoomCard extends StatelessWidget {
-  const RoomCard(this.session, {super.key, required this.opens});
+  const RoomCard(this.session, {super.key, required this.opens, this.grip});
   final OfficeSession session;
   final Opens opens;
+  final Cuts? grip;
 
   @override
   Widget build(BuildContext context) {
@@ -288,50 +366,39 @@ class RoomCard extends StatelessWidget {
     return ChosenCard(
       title: labelOf(strings, room),
       onClose: session.close,
-      isFlush: true,
+      grip: grip,
       children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: 8,
-            children: [
-              QuietWords(
-                together(strings, [
-                  labelOf(strings, floor),
-                  ?manyOf(strings, picture.countOf('rooms', id), 'atWorkOf'),
-                ]),
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: 8,
+          children: [
+            QuietWords(
+              together(strings, [
+                labelOf(strings, floor),
+                ?manyOf(strings, picture.countOf('rooms', id), 'atWorkOf'),
+              ]),
+            ),
+            for (final one in picture.gatherings.where((one) => one['room'] == id)) ...[
+              Text(officeSay(strings, 'room.held'), style: Theme.of(context).textTheme.titleSmall),
+              LinkText(
+                isolated((one['subject'] as String?) ?? officeSay(strings, 'panel.meetingClosed')),
+                onTap: opens(one['to'] as String?),
               ),
-              for (final one in picture.gatherings.where((one) => one['room'] == id)) ...[
-                Text(
-                  officeSay(strings, 'room.held'),
-                  style: Theme.of(context).textTheme.titleSmall,
-                ),
-                LinkText(
-                  isolated(
-                    (one['subject'] as String?) ?? officeSay(strings, 'panel.meetingClosed'),
-                  ),
-                  onTap: opens(one['to'] as String?),
-                ),
-                if (othersOf(one) > 0) QuietWords(othersSaid(strings, one)),
-                SinceWhen(since: one['since'], sinceThere: one['since_there']),
-              ],
-              if (people.isEmpty && !picture.gatherings.any((one) => one['room'] == id))
-                QuietWords(
-                  officeSay(
-                    strings,
-                    const {'meeting', 'board'}.contains(room['kind'])
-                        ? 'room.nobodyMeets'
-                        : 'room.nobody',
-                  ),
-                ),
+              if (othersOf(one) > 0) QuietWords(othersSaid(strings, one)),
+              SinceWhen(since: one['since'], sinceThere: one['since_there']),
             ],
-          ),
+            if (people.isEmpty && !picture.gatherings.any((one) => one['room'] == id))
+              QuietWords(
+                officeSay(
+                  strings,
+                  const {'meeting', 'board'}.contains(room['kind'])
+                      ? 'room.nobodyMeets'
+                      : 'room.nobody',
+                ),
+              ),
+          ],
         ),
-        if (people.isNotEmpty)
-          FewRows([
-            for (final one in people) PersonTile(one, onTap: () => session.choose('${one['id']}')),
-          ], most: 12),
+        if (people.isNotEmpty) _byState(people, session),
       ],
     );
   }
@@ -340,8 +407,11 @@ class RoomCard extends StatelessWidget {
 /// The rooms of the floor in view by name, each with how many of its people work now: the same presses as in the
 /// picture, in an order one can read.
 class RoomsHere extends StatelessWidget {
-  const RoomsHere(this.session, {super.key});
+  const RoomsHere(this.session, {super.key, this.ways = const []});
   final OfficeSession session;
+
+  /// The ways on from here: to the rooms themselves, and to the meetings in them.
+  final List<Widget> ways;
 
   @override
   Widget build(BuildContext context) {
@@ -356,21 +426,27 @@ class RoomsHere extends StatelessWidget {
               room,
     ];
 
-    return SectionCard(
-      padding: EdgeInsets.zero,
-      child: Folded(
-        title: strings('workforce.phone.office.inRooms'),
-        flush: true,
+    return Tile(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: Space.one,
         children: [
-          for (final room in rooms)
-            RowTile(
-              title: isolated(labelOf(strings, room)),
-              lines: [
-                manyOf(strings, picture.countOf('rooms', '${room['id']}'), 'atWorkOf'),
-                othersIn(strings, picture.gatherings, '${room['id']}'),
-              ],
-              onTap: () => session.choose('${room['id']}'),
-            ),
+          Folded(
+            title: strings('workforce.phone.office.inRooms'),
+            bare: true,
+            children: [
+              for (final room in rooms)
+                EntryRow(
+                  name: isolated(labelOf(strings, room)),
+                  about: together(strings, [
+                    ?manyOf(strings, picture.countOf('rooms', '${room['id']}'), 'atWorkOf'),
+                    ?othersIn(strings, picture.gatherings, '${room['id']}'),
+                  ]),
+                  onTap: () => session.choose('${room['id']}'),
+                ),
+            ],
+          ),
+          if (ways.isNotEmpty) Wrap(spacing: Space.four, children: ways),
         ],
       ),
     );
@@ -394,13 +470,16 @@ class FloorsRow extends StatelessWidget {
       return picture.gatherings.any((one) => rooms.contains(one['room']));
     }
 
-    Widget one(String words, bool isHere, VoidCallback onTap, {bool meets = false}) => ChoiceChip(
-      avatar: meets ? const Icon(Signs.talk, size: 18) : null,
-      label: Text(words),
-      selected: isHere,
-      showCheckmark: false,
-      materialTapTargetSize: MaterialTapTargetSize.padded,
-      onSelected: (_) => onTap(),
+    Widget one(String words, bool isHere, VoidCallback onTap, {bool meets = false}) => InSight(
+      isChosen: isHere,
+      child: ChoiceChip(
+        avatar: meets ? const Icon(Signs.talk, size: 18) : null,
+        label: Text(words),
+        selected: isHere,
+        showCheckmark: false,
+        materialTapTargetSize: MaterialTapTargetSize.padded,
+        onSelected: (_) => onTap(),
+      ),
     );
     final isHere = !session.showsHouses;
 
@@ -409,6 +488,7 @@ class FloorsRow extends StatelessWidget {
       label: officeSay(strings, 'floors.label'),
       child: SingleChildScrollView(
         scrollDirection: Axis.horizontal,
+        padding: const EdgeInsets.symmetric(horizontal: Space.three),
         child: Row(
           spacing: 8,
           children: [
@@ -422,7 +502,9 @@ class FloorsRow extends StatelessWidget {
               one(
                 [
                   labelOf(strings, floor),
-                  ?manyOf(strings, picture.countOf('floors', '${floor['id']}')),
+                  // Over the whole house the count of a floor stands on its plate.
+                  if (isHere && session.floor != null)
+                    ?manyOf(strings, picture.countOf('floors', '${floor['id']}')),
                   if (meets(floor)) officeSay(strings, 'floors.meets'),
                 ].join('  '),
                 isHere && session.floor == floor['id'],
@@ -455,189 +537,34 @@ class HousesCard extends StatelessWidget {
     final strings = Strings.of(context);
 
     return AsyncSection<List<Json>>(
-      title: officeSay(strings, 'houses.title'),
+      called: officeSay(strings, 'houses.title'),
       rows: 4,
       load: load,
-      builder: (context, houses) => Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
+      builder: (context, houses) => RowPanel(
         children: [
           for (final house in houses)
             Semantics(
-              button: true,
               selected: house['id'] == here,
-              child: InkWell(
+              child: EntryRow(
+                lead: SizedBox(
+                  width: 60,
+                  child: Center(
+                    child: HouseMark([
+                      for (final floor in rowsOf(house['on_floors']))
+                        ((floor['of'] as num?) ?? 0) == 0
+                            ? 0
+                            : (floor['at_work'] as num) / (floor['of'] as num),
+                    ]),
+                  ),
+                ),
+                name: isolated(inLanguage(strings, house['name'], house['name_ar']) ?? ''),
+                about: (house['of'] as num? ?? 0) == 0
+                    ? officeSay(strings, 'houses.empty')
+                    : manyOf(strings, house, 'atWorkOf'),
+                figure: house['id'] == here ? const Icon(Signs.check, size: 20) : null,
+                goesOn: house['id'] != here,
                 onTap: () => onOpen(house),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 10),
-                  child: Row(
-                    spacing: Space.two,
-                    children: [
-                      SizedBox(
-                        width: 60,
-                        child: Center(
-                          child: HouseMark([
-                            for (final floor in rowsOf(house['on_floors']))
-                              ((floor['of'] as num?) ?? 0) == 0
-                                  ? 0
-                                  : (floor['at_work'] as num) / (floor['of'] as num),
-                          ]),
-                        ),
-                      ),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          spacing: 3,
-                          children: [
-                            ProseText(
-                              isolated(inLanguage(strings, house['name'], house['name_ar']) ?? ''),
-                              style: Theme.of(context).textTheme.titleMedium
-                                  ?.copyWith(fontSize: TypeStep.two),
-                            ),
-                            QuietWords(
-                              (house['of'] as num? ?? 0) == 0
-                                  ? officeSay(strings, 'houses.empty')
-                                  : manyOf(strings, house, 'atWorkOf')!,
-                            ),
-                          ],
-                        ),
-                      ),
-                      if (house['id'] == here)
-                        Icon(Signs.check, size: 20, color: PremierColors.of(context).brand),
-                    ],
-                  ),
-                ),
               ),
-            ),
-        ],
-      ),
-    );
-  }
-}
-
-/// How everybody in view stands, by the signs of the picture: each count opens the list of who it is.
-class CountsCard extends StatelessWidget {
-  const CountsCard(this.session, {super.key});
-  final OfficeSession session;
-
-  @override
-  Widget build(BuildContext context) {
-    final strings = Strings.of(context);
-    final colors = PremierColors.of(context);
-    final theme = Theme.of(context).textTheme;
-
-    return SectionCard(
-      title: officeSay(strings, 'counts.label'),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: 6,
-        children: [
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: [
-              for (final (one, count) in standingsOf(session.figures))
-                Semantics(
-                  button: true,
-                  selected: session.counted == one,
-                  child: InkWell(
-                    borderRadius: BorderRadius.circular(Corner.inner),
-                    onTap: count == 0 ? null : () => session.open(one),
-                    child: Container(
-                      constraints: const BoxConstraints(minHeight: 44),
-                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                      decoration: BoxDecoration(
-                        color: session.counted == one ? colors.brand.withValues(alpha: 0.1) : null,
-                        borderRadius: BorderRadius.circular(Corner.inner),
-                        border: Border.all(
-                          color: session.counted == one
-                              ? colors.brand
-                              : Theme.of(context).dividerColor,
-                        ),
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        spacing: 8,
-                        children: [
-                          SignMark(one.sign, size: 20),
-                          Flexible(
-                            child: Text(
-                              officeSay(strings, 'standings.${one.name}'),
-                              style: theme.bodyMedium?.copyWith(
-                                color: count == 0 ? colors.muted : null,
-                              ),
-                            ),
-                          ),
-                          Text(
-                            countOf(context, count),
-                            style: theme.titleMedium?.copyWith(fontSize: TypeStep.two),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
-            ],
-          ),
-          Align(
-            alignment: AlignmentDirectional.centerStart,
-            child: TextButton(
-              onPressed: () => showSheet<void>(context, _Legend(isPicture: !session.isPlan)),
-              child: Text(officeSay(strings, 'legend.open')),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _Legend extends StatelessWidget {
-  const _Legend({required this.isPicture});
-  final bool isPicture;
-
-  @override
-  Widget build(BuildContext context) {
-    final strings = Strings.of(context);
-    final theme = Theme.of(context).textTheme;
-
-    return ConstrainedBox(
-      constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * 0.85),
-      child: ListView(
-        shrinkWrap: true,
-        padding: const EdgeInsets.fromLTRB(20, 0, 20, 28),
-        children: [
-          Text(officeSay(strings, 'legend.title'), style: theme.titleLarge),
-          const SizedBox(height: 8),
-          for (final one in OfficeStanding.values)
-            Padding(
-              padding: const EdgeInsets.symmetric(vertical: 7),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                spacing: 12,
-                children: [
-                  SignMark(one.sign, size: 22),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        Text(officeSay(strings, 'standings.${one.name}'), style: theme.titleSmall),
-                        QuietWords(officeSay(strings, 'legend.${one.name}')),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          const SizedBox(height: 14),
-          Text(officeSay(strings, 'legend.more'), style: theme.titleMedium),
-          for (final one in [
-            'lamp',
-            if (isPicture) ...['folders', 'cards', 'carries'],
-            'lantern',
-          ])
-            Padding(
-              padding: const EdgeInsets.only(top: 8),
-              child: ProseText(officeSay(strings, 'legend.seen.$one'), style: theme.bodyMedium),
             ),
         ],
       ),

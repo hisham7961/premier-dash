@@ -1,5 +1,4 @@
-/// The registers of an area: one with its entries, what it can be narrowed by and a way to add
-/// another, and all of them over every company the reader may open.
+/// One register of an area: its entries, what it can be narrowed by and a way to add another.
 library;
 
 import 'dart:async';
@@ -10,12 +9,10 @@ import '../../../l10n/strings.dart';
 import '../../../models/compliance.dart';
 import '../../../models/compliance_forms.dart';
 import '../../../models/json.dart';
-import '../../../models/papers.dart' show Urgency;
 import '../../kit/kit.dart';
 import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
 import 'act_sheet.dart';
-import 'compliance_lists.dart';
 import 'compliance_pieces.dart';
 import 'compliance_dates.dart' show farOff;
 import 'compliance_record_screen.dart';
@@ -63,7 +60,23 @@ class RegisterCard extends StatefulWidget {
     required this.held,
     this.registers = const [],
     this.view = const {},
+    this.first,
+    this.leads = const {},
   });
+
+  /// What a register opens with. Where nothing is in use it says how much that hides.
+  static Future<Json> opening(ComplianceDesk desk, Json kind, Map<String, String> view) async {
+    Future<Json> read({required bool withEnded}) =>
+        desk.repository.records('${kind['key']}', withEnded: withEnded, view: view);
+
+    return withWhatIsHidden(await read(withEnded: false), () => read(withEnded: true));
+  }
+
+  /// The answer it opens with, where the page has asked for it already.
+  final Json? first;
+
+  /// Entries that stand in the piece over it and are not said again here, unless somebody looks for them.
+  final Set<int> leads;
 
   final ComplianceDesk desk;
 
@@ -174,6 +187,8 @@ class _RegisterCardState extends State<RegisterCard> {
 
     return AsyncSection<Json>(
       key: _section,
+      called: said(strings, kind, 'plural'),
+      initial: widget.first,
       load: () async {
         Future<Json> read({required bool withEnded}) => desk.repository.records(
           '${kind['key']}',
@@ -192,7 +207,12 @@ class _RegisterCardState extends State<RegisterCard> {
       },
       builder: (context, answer) {
         final meta = mapOf(answer['meta']);
-        final rows = rowsOf(answer['data']);
+        final all = rowsOf(answer['data']);
+        final rows = [
+          for (final one in all)
+            if (_search.isNotEmpty || _chosen.isNotEmpty || !widget.leads.contains(idOf(one['id'])))
+              one,
+        ];
 
         return RowsCard(
           title: said(strings, kind, 'plural'),
@@ -202,10 +222,14 @@ class _RegisterCardState extends State<RegisterCard> {
                   () => addEntry(context, desk, kind, registers: widget.registers),
                 )
               : null,
+          // Until something is chosen the way to the filter is a mark beside the name; then what was chosen is in sight.
+          beside: widget.held > 1 && _chosen.isEmpty
+              ? RoundAct(Signs.tune, says: strings('filters.title'), onPressed: _more)
+              : null,
           head: [
             if (widget.held > _long)
               WordsField(label: strings('legal.compliance.search'), onChanged: _find),
-            if (widget.held > 1)
+            if (widget.held > 1 && _chosen.isNotEmpty)
               NarrowedBy(
                 said: _said(strings),
                 onMore: _more,
@@ -231,7 +255,7 @@ class _RegisterCardState extends State<RegisterCard> {
           foot: [
             ...restOf(
               context,
-              shown: rows.length,
+              shown: all.length,
               total: countOf(meta['total']),
               onMore: () => _ask(() => _most += 50),
             ),
@@ -295,6 +319,11 @@ class _RegisterCardState extends State<RegisterCard> {
         for (final line in wrongWith(strings, kind, wanting.first))
           if (wanting.every((one) => wrongWith(strings, kind, one).contains(line))) line,
       if (rows.length > 1 && keepers.length == 1) keepers.single,
+      if (rows.length > 1 && widget.desk.every)
+        ?switch ({for (final one in rows) widget.desk.center.whose(strings, one)}) {
+          final all when all.length == 1 => all.single,
+          _ => null,
+        },
     };
 
     return [
@@ -343,7 +372,9 @@ class _RegisterCardState extends State<RegisterCard> {
         for (final line in wrongWith(strings, kind, record))
           if (!shared.contains(line)) line,
         together(strings, [
-          widget.desk.center.whose(strings, record),
+          if (widget.desk.center.whose(strings, record) case final whose?
+              when !shared.contains(whose))
+            whose,
           referenceOf(strings, kind, record),
           if (record['names_people'] != true) entrySummary(strings, kind, record),
           // What a register calls its own states, where that says more than that it is in use.
@@ -351,7 +382,7 @@ class _RegisterCardState extends State<RegisterCard> {
             said(strings, record, 'status_label'),
         ]),
         for (final (at, one) in dates.indexed)
-          '${one.name} ${isolated(formats.date(one.on))}'
+          '${one.name} ${isolated(formats.dayInList(one.on))}'
               '${at == 0 || isOver ? '' : '${strings.isArabic ? '،' : ','} ${farOff(strings, one.left)}'}',
         if (dates.isEmpty && record['known_at'] != null)
           '${strings('legal.compliance.date.known_at')} '
@@ -366,87 +397,6 @@ class _RegisterCardState extends State<RegisterCard> {
         (desk) => ComplianceEntryScreen(desk: desk, id: idOf(record['id']), area: area),
         title: area,
       ),
-    );
-  }
-}
-
-/// The registers of an area over every company the reader may open: what each of them has there, the
-/// entries, and what is asked, each line naming its company.
-///
-/// Whether the area applies, what falls due and the parts beside the registers are worked out for one
-/// company at a time. They stay on the page of one, and this page says so.
-class RegistersOfEvery extends StatelessWidget {
-  const RegistersOfEvery(this.desk, this.answer, {super.key, required this.view});
-
-  final ComplianceDesk desk;
-
-  /// What came of asking for the area's registers over every company.
-  final Json answer;
-  final Map<String, String> view;
-
-  @override
-  Widget build(BuildContext context) {
-    final strings = Strings.of(context);
-    final meta = mapOf(answer['meta']);
-    final area = mapOf(meta['module']);
-
-    // A way to work keeps nothing of its own to list.
-    if (isTool(area)) {
-      return Padding(
-        padding: const EdgeInsets.symmetric(vertical: 28),
-        child: StateBlock(state: LoadState.empty, body: strings('legal.frame.chooseOne')),
-      );
-    }
-
-    // How many entries a register has decides whether it is drawn and how it is searched. It is
-    // written nowhere: what one company keeps is no part of what another does.
-    final held = {
-      for (final kind in rowsOf(meta['registers']))
-        kind: [
-          for (final company in rowsOf(meta['companies']))
-            countOf(mapOf(mapOf(company['counts'])['on_file'])[kind['key']]),
-        ].fold(0, (all, n) => all + n),
-    };
-    final unused = [
-      for (final MapEntry(key: kind, value: n) in held.entries)
-        if (n == 0) kind,
-    ];
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: Space.two,
-      children: [
-        if (held.isNotEmpty)
-          EachCompany(
-            meta,
-            desk: desk.center,
-            figures: [
-              for (final (key, words, tone) in const [
-                ('live', 'legal.compliance.entriesInUse', null),
-                ('expired', 'legal.compliance.entriesExpired', Urgency.danger),
-                ('ended', 'legal.compliance.entriesEnded', null),
-              ])
-                (label: strings(words), count: (counts) => counts[key], tone: tone),
-            ],
-          ),
-        for (final MapEntry(key: kind, value: n) in held.entries)
-          if (n > 0)
-            RegisterCard(desk, kind, key: ValueKey(kind['key']), area: area, held: n, view: view),
-        if (unused.isNotEmpty)
-          RowsCard(
-            title: strings(
-              unused.length == held.length
-                  ? 'legal.compliance.registers'
-                  : 'legal.compliance.otherRegisters',
-            ),
-            rows: [for (final kind in unused) RowTile(title: said(strings, kind, 'plural'))],
-          ),
-        RequirementsOfEvery(desk, area: '${area['key']}', view: view),
-        ProseText(
-          strings('legal.compliance.oneByOne'),
-          style: Theme.of(context).textTheme.bodySmall,
-        ),
-      ],
     );
   }
 }

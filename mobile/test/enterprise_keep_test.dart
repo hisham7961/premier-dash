@@ -187,6 +187,10 @@ void main() {
         'POST $_at/continuity/decide': {'data': <String, Object>{}},
       },
     );
+    // What is known of a thing opens under its row.
+    for (final one in ['Invented Pay', 'Invented shop']) {
+      await screen.tap(one);
+    }
     for (final words in [
       'Invented Pay',
       'Nothing could take over.',
@@ -248,8 +252,19 @@ void main() {
         },
       },
     );
-    expect(list.says('Nobody has tried it yet.'), isTrue);
-    expect(list.says('Back within: 1 day. Loses at most: not agreed.'), isTrue);
+    // How soon work goes on is the figure over the drawing, and the plan that wants somebody stands beside it.
+    for (final words in [
+      'Never tried',
+      'Hatched: nobody has tried it',
+      '1 day',
+      'It has a draft.',
+      'Open the plan',
+    ]) {
+      expect(list.says(words), isTrue, reason: words);
+    }
+    expect(list.says('Loses at most: not agreed, review on 1 Jan 2027'), isTrue);
+    // What nobody planned for is named with how long the company can go without it.
+    expect(list.says('Critical, we can go without it for 1 day'), isTrue);
 
     final page = await openEnterprise(
       tester,
@@ -258,13 +273,56 @@ void main() {
       answers: {'$_at/continuity/plans/7': _plan()},
     );
     for (final words in [
-      'Nobody has tried this plan. Whether it works is not known.',
+      'Nobody has tried it yet.',
       'In force: version 1',
       'Draft of version 2',
-      'nothing at all',
+      'Loses at most: nothing at all',
+      'Call the bank',
+      'The cashier',
+      'Step 1',
       'A paper you may not open.',
     ]) {
       expect(page.says(words), isTrue, reason: words);
+    }
+  });
+
+  testWidgets('a plan in force that nobody tried asks for a trial before anything else', (
+    tester,
+  ) async {
+    final page = await openEnterprise(
+      tester,
+      page: (auth, filters) => PlanScreen(7, auth: auth, filters: filters),
+      center: _oneCompany,
+      answers: {
+        '$_at/continuity/plans/7': _plan({
+          'versions': [_version(1, 'in_force')],
+        }),
+      },
+    );
+    expect(page.says('Nobody has tried this plan. Whether it works is not known.'), isTrue);
+    expect(page.says('Write down a trial'), isTrue);
+  });
+
+  testWidgets('a plan that ended says who ended it and why, and offers nothing', (tester) async {
+    final page = await openEnterprise(
+      tester,
+      page: (auth, filters) => PlanScreen(7, auth: auth, filters: filters),
+      center: _oneCompany,
+      answers: {
+        '$_at/continuity/plans/7': _plan({
+          'is_over': true,
+          'state_title': _say('Ended'),
+          'ended_by': 'Invented Owner',
+          'ended_why': 'Two of them take the card now.',
+          'versions': [
+            _version(1, 'replaced', {'to': '2026-04-01'}),
+          ],
+        }),
+      },
+    );
+    expect(page.says('Ended by Invented Owner: Two of them take the card now.'), isTrue);
+    for (final act in ['Ask for approval', 'Write down a trial', 'Actions']) {
+      expect(page.says(act), isFalse, reason: act);
     }
   });
 
@@ -340,13 +398,31 @@ void main() {
     );
     await screen.tap('Begin writing');
     await screen.enter('Title', 'Take back an order');
-    await screen.enter('Text', 'Pay back within 3 days.');
     await screen.enter('Why this version is written', 'It was asked for');
-    await screen.send('Save the draft');
+    await screen.send('Save');
+    expect(screen.says('Take back an order'), isTrue, reason: 'it reads as it was typed');
+    await screen.tap('How it is done');
+    await screen.enter('Text', 'Pay back within 3 days.');
+    await screen.send('Save');
+    expect(screen.says('Pay back within 3 days.'), isTrue);
+    expect(screen.says('Save the draft'), isFalse, reason: 'nobody answers for it');
     expect(
       screen.asked.where((one) => one.method == 'POST'),
       isEmpty,
       reason: 'nobody answers for it',
     );
+    await screen.tap('Who keeps it, who reads it');
+    await screen.tap('Who answers for it');
+    await screen.tap('Invented Owner');
+    await screen.send('Save');
+    await screen.tap('Save the draft');
+    final sent = screen.asked.singleWhere((one) => one.method == 'POST').body! as Map;
+    expect(sent['kind'], 'procedure');
+    expect(sent['title'], 'Take back an order');
+    expect(sent['text'], 'Pay back within 3 days.');
+    expect(sent['because'], 'It was asked for');
+    expect('${sent['owner_id']}', '1');
+    expect(sent['needs'], isEmpty);
+    expect(screen.says('In force: version 2'), isTrue, reason: 'what was kept is open');
   });
 }

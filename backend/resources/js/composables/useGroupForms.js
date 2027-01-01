@@ -64,9 +64,9 @@ export function useGroupForms(scope, done) {
     const weightFields = () => CRITERIA.map((key, index) => ({ key: `weight_${key}`, type: 'number', label: t(`strategy.group.weights.${key}`), hint: index === 0 ? word('weightHint') : undefined }));
     const weightsHeld = (weights) => Object.fromEntries(CRITERIA.map((key) => [`weight_${key}`, weights?.[key]]).filter(([, value]) => value !== undefined && value !== null).map(([key, value]) => [key, String(value)]));
 
-    /** Laid in an order on the page. It asks and writes nothing. */
+    /** Laid in an order on the page. It asks and writes nothing, so nothing is told as done: the order itself says it, or why there is none. */
     const order = (held, weights, go) => dialog.ask({
-        title: word('orderTitle'), body: word('orderBody'), action: word('orderAct'), said: t('strategy.group.capital.laid'), after: () => {},
+        title: word('orderTitle'), body: word('orderBody'), action: word('orderAct'), said: null, after: () => {},
         held: { ...held, ...weightsHeld(held?.weights ?? weights) },
         fields: [...orderFields(), ...weightFields()],
         send: async (body) => { await go({ currency: body.currency.toUpperCase(), available: body.available, weights: weightsOf(body) }); return {}; },

@@ -225,7 +225,12 @@ void main() {
       },
     });
 
-    for (final words in ['They count nowhere', 'Which side owes it', 'Invented mill', '4.1']) {
+    for (final words in [
+      'It counts nowhere until then',
+      'Which side owes it',
+      'Invented mill',
+      '4.1',
+    ]) {
       expect(screen.says(words), isTrue, reason: words);
     }
     await screen.tap('Read a contract');

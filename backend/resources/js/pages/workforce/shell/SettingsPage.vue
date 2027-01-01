@@ -85,6 +85,8 @@ const hasMore = computed(() => opened.value.length > 0 && (planned.value.length 
 
 const LINKS = { users: '/admin/users', companies: '/admin/companies', ai: '/admin/ai' };
 const links = computed(() => Object.entries(LINKS).filter(([, to]) => opens(to) !== null));
+/** Nothing to turn and nowhere to go: the pair is as low as its doors. */
+const isRead = computed(() => !mayTurn.value && links.value.length === 0 && opened.value.length > 0);
 </script>
 
 <template>
@@ -94,7 +96,7 @@ const links = computed(() => Object.entries(LINKS).filter(([, to]) => opens(to) 
     </WorkforceRegion>
     <template v-else>
       <!-- Until the center is on there is one thing to do, and it is read before the doors that wait for it. -->
-      <Gripping :wide="8" :reach="150" :rows="[260, 150]" :beside-first="!isOn" :fills="!hasMore">
+      <Gripping :wide="8" :reach="64" :rows="isRead ? [176, 40] : [260, 150]" :beside-first="!isOn" :fills="!hasMore">
         <template #lead="{ grips }">
           <Tile rank="lead" :title="word('offices')" :grips="grips">
             <p v-if="!isOn && rows.length > 0" class="waits">{{ word('waits') }}</p>

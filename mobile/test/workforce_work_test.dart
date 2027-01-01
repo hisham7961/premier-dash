@@ -4,6 +4,7 @@ library;
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:premier_dashboard/core/formats.dart';
 import 'package:premier_dashboard/models/json.dart';
 import 'package:premier_dashboard/models/papers.dart';
 import 'package:premier_dashboard/state/app_state.dart';
@@ -35,6 +36,9 @@ final _pages = <String, Opens>{
   'a result': _result,
   'giving work': (auth, filters) => GiveWorkScreen(auth: auth, filters: filters),
 };
+
+Widget _board(AuthController auth, FiltersController filters) =>
+    WorkScreen(auth: auth, filters: filters);
 
 Widget _order(AuthController auth, FiltersController filters) =>
     OrderScreen(4, auth: auth, filters: filters);
@@ -108,7 +112,8 @@ void main() {
     ) async {
       final screen = await open(tester, _pages['mine']!);
 
-      expect(screen.says('Asks you 1'), isTrue);
+      expect(screen.lines, contains('Asks you'));
+      expect(screen.lines, contains('1'));
       expect(screen.says('Which supplier?'), isTrue);
       await screen.tap('Answer');
       await tester.enterText(find.byType(EditableText).last, 'The one in Shuwaikh');
@@ -123,11 +128,19 @@ void main() {
       expect(sent.body, {'answer': 'The one in Shuwaikh', 'seen': 4});
     });
 
-    testWidgets('a group with nothing in it says so', (tester) async {
+    testWidgets('a group with nothing in it takes no line, and one that is pressed stands alone', (
+      tester,
+    ) async {
       final screen = await open(tester, _pages['mine']!);
+      expect(screen.lines, isNot(contains('Declined')));
+      expect(screen.lines, contains('Asks you'));
 
-      await screen.tap('Declined 0');
-      expect(screen.says('Nothing was declined.'), isTrue);
+      final all = screen.lines.length;
+      await screen.tap('Asks you');
+      expect(screen.lines, contains('Which supplier?'));
+      expect(screen.lines.length, lessThan(all));
+      await screen.tap('Asks you');
+      expect(screen.lines, hasLength(all));
     });
   });
 
@@ -367,7 +380,9 @@ void main() {
   });
 
   group('giving work', () {
-    testWidgets('asks one thing at a time and sends it once with its key', (tester) async {
+    testWidgets('is one page, says what follows over its button and is sent once with its key', (
+      tester,
+    ) async {
       final screen = await open(
         tester,
         _pages['giving work']!,
@@ -376,18 +391,22 @@ void main() {
         },
       );
 
+      // Nothing is given before it is said who does it, or that this is left open.
+      expect(find.text('Give it'), findsNothing);
+      await screen.tap('Everybody, by name');
       expect(screen.says('It is paused.'), isTrue);
-      expect(find.byType(EditableText), findsNothing);
-      await screen.tap('Nour');
-      await screen.tap('Continue');
+      await tester.tap(find.text('Nour').last);
+      await tester.pumpAndSettle();
+      expect(screen.says('Goes to Nour, without a day'), isTrue);
+      await screen.tap('Give it');
       expect(screen.says('Say what is to be done.'), isTrue);
+      expect(sentTo(screen, 'POST', '$_office/orders'), isEmpty);
       await tester.enterText(
         find.byType(EditableText).first,
         'Why did the margin fall? Look at delivery.',
       );
-      await screen.tap('Continue');
       expect(screen.says('By when, and how pressing'), isTrue);
-      expect(screen.says('Why did the margin fall? Look at delivery.'), isTrue);
+      expect(find.text('Why did the margin fall? Look at delivery.'), findsOneWidget);
       await screen.tap('Give it');
 
       final [body] = sentTo(screen, 'POST', '$_office/orders');
@@ -417,7 +436,6 @@ void main() {
         expect(find.byType(GiveWorkScreen), findsOneWidget);
         expect(screen.says('Nour'), isTrue);
         await tester.enterText(find.byType(EditableText).first, 'What was sold in May');
-        await screen.tap('Continue');
         await screen.tap('Give it');
         expect(mapOf(sentTo(screen, 'POST', '$_office/orders').single), containsPair('to', 'd12'));
 
@@ -425,11 +443,10 @@ void main() {
         await tester.pumpWidget(const SizedBox());
         screen = await open(tester, at(const {'task': '9'}), answers: answers);
         // Nobody is named, so that is asked first.
+        expect(find.text('Give it'), findsNothing);
         await screen.tap('Nour');
-        await screen.tap('Continue');
         expect(screen.says('It stays the same work in its own center.'), isTrue);
         await tester.enterText(find.byType(EditableText).first, 'What was sold in May');
-        await screen.tap('Continue');
         await screen.tap('Give it');
         final sent = mapOf(sentTo(screen, 'POST', '$_office/orders').single);
         expect(sent, containsPair('task', 9));
@@ -453,12 +470,11 @@ void main() {
       await tester.enterText(find.byType(EditableText).first, 'Margins of autumn');
       await screen.tap('Kind of work');
       await screen.tap('Margins of a period');
-      await screen.tap('Continue');
       expect(screen.says('What this kind of work needs'), isTrue);
-      await screen.tap('Continue');
+      await screen.tap('Give it');
       expect(screen.says('This is needed first.'), isTrue);
-      await tester.enterText(find.byType(EditableText).first, 'Kuwait');
-      await screen.tap('Continue');
+      expect(sentTo(screen, 'POST', '$_office/orders'), isEmpty);
+      await tester.enterText(find.byType(EditableText).at(1), 'Kuwait');
       await screen.tap('Give it');
 
       final sent = mapOf(sentTo(screen, 'POST', '$_office/orders').single);
@@ -475,23 +491,75 @@ void main() {
       );
 
       expect(screen.says('Choose who does it'), isTrue);
+      expect(screen.says('It is paused.'), isTrue);
+      expect(find.text('Give it'), findsNothing);
+    });
+
+    testWidgets('a refusal stands at the button, and what was written stays', (tester) async {
+      final screen = await open(
+        tester,
+        (auth, filters) => GiveWorkScreen(auth: auth, filters: filters, to: 'd12'),
+        answers: {
+          'POST $_office/orders': (
+            422,
+            {
+              'error': 'refused',
+              'message': 'The office is at its limit.',
+              'message_ar': 'بلغ الحد.',
+            },
+          ),
+        },
+      );
+
+      await tester.enterText(find.byType(EditableText).first, 'What was sold in May');
+      await screen.tap('Give it');
+      expect(screen.says('The office is at its limit.'), isTrue);
+      expect(find.byType(GiveWorkScreen), findsOneWidget);
+      expect(find.text('What was sold in May'), findsOneWidget);
+    });
+
+    testWidgets('left open on purpose it names nobody, and a day of the week is one press', (
+      tester,
+    ) async {
+      final screen = await open(
+        tester,
+        _pages['giving work']!,
+        answers: {
+          'POST $_office/orders': (201, {'data': mapOf(kept('work')['$_office/orders/4'])['data']}),
+        },
+      );
+
+      await tester.enterText(find.byType(EditableText).first, 'What was sold in May');
+      await screen.tap('Decide later');
+      expect(screen.says('Nobody has it yet. It waits until somebody is chosen.'), isTrue);
+      final today = Formats.toBusiness(DateTime.now());
+      await tester.tap(find.text('${DateTime(today.year, today.month, today.day + 2).day}').first);
+      await tester.pumpAndSettle();
+      await screen.tap('Give it');
+
+      final sent = mapOf(sentTo(screen, 'POST', '$_office/orders').single);
+      expect(sent, isNot(contains('to')));
+      expect(sent['due_on'], Formats.apiDate(DateTime(today.year, today.month, today.day + 2)));
     });
   });
 
   group('a result', () {
-    testWidgets('says the answer first, then figures with what is not known beside them', (
-      tester,
-    ) async {
-      final screen = await open(tester, _result);
-      final lines = screen.lines;
-      int at(String words) => lines.indexWhere((line) => line.contains(words));
+    testWidgets(
+      'leads with its figure and its answer, then says whether it counts and what is not known',
+      (tester) async {
+        final screen = await open(tester, _result);
+        final lines = screen.lines;
+        int at(String words) => lines.indexWhere((line) => line.contains(words));
 
-      expect(at('The margin fell by 2.4%.'), greaterThan(-1));
-      expect(at('The margin fell by 2.4%.'), lessThan(at('Net sales')));
-      expect(at('No cost is recorded.'), greaterThan(-1));
-      expect(lines.where((line) => RegExp(r'(^|\s)0(\.0+)? KWD').hasMatch(line)), isEmpty);
-      expect(screen.says('78 of 81 days'), isTrue);
-    });
+        expect(at('Net sales'), greaterThan(-1));
+        expect(at('Net sales'), lessThan(at('The margin fell by 2.4%.')));
+        expect(at('The margin fell by 2.4%.'), lessThan(at('Does it count')));
+        expect(at('Does it count'), lessThan(at('What is not known')));
+        expect(at('No cost is recorded.'), greaterThan(at('What is not known')));
+        expect(lines.where((line) => RegExp(r'(^|\s)0(\.0+)? KWD').hasMatch(line)), isEmpty);
+        expect(screen.says('78 of 81 days'), isTrue);
+      },
+    );
 
     testWidgets(
       'names what it opened in the other centers, and what is closed is only said to be',
@@ -627,6 +695,42 @@ void main() {
     });
   });
 
+  testWidgets(
+    'the board leads to all that waits for the reader where it brings only the first of it',
+    (tester) async {
+      Json row(int id) => {
+        'id': id,
+        'title': 'Result $id',
+        'title_ar': 'النتيجة $id',
+        'stage': 'in_review',
+        'to': '/workforce/work/$id',
+      };
+      Json board(int total) => {
+        'data': {
+          'yours': [
+            {
+              'what': 'to_review',
+              'label': 'for you to review',
+              'label_ar': 'للمراجعة منك',
+              'total': total,
+              'rows': [for (var id = 1; id <= 8; id++) row(id)],
+            },
+          ],
+          'parts': <Json>[],
+        },
+        'meta': const {'most': 8, 'may': <String>[]},
+      };
+
+      final some = await open(tester, _board, answers: {'$_office/tasks/board': board(11)});
+      expect(some.says('Result 8'), isTrue);
+      expect(some.lines, contains('See all 11'));
+
+      final all = await open(tester, _board, answers: {'$_office/tasks/board': board(8)});
+      expect(all.says('Result 8'), isTrue);
+      expect(all.lines, isNot(contains('See all 8')));
+    },
+  );
+
   testWidgets('work that is not of this office says that it is not here', (tester) async {
     final screen = await open(
       tester,
@@ -687,8 +791,10 @@ void main() {
       );
 
       expect(screen.lines, contains('36.25%'));
+      await screen.tap('Rivals');
+      expect(screen.lines, contains('Price'));
       expect(
-        screen.lines.where((line) => line.startsWith('Price: 12.50 USD')).single,
+        screen.lines.where((line) => line.startsWith('12.50 USD')).single,
         endsWith('Estimated'),
       );
       expect(screen.lines, contains('Sales: Not known'));

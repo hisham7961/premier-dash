@@ -112,10 +112,22 @@ const hasAny = computed(() => meta.value !== null && (every.value ? meta.value.c
 
 const view = computed(() => viewOf(VIEWS, filters.value));
 const narrowed = computed(() => list.narrowed() > 0);
+/** What has ended and what waits to be checked have a count of their own in the head, lit while chosen: the head keeps the count of them all beside it. */
+const isBeside = computed(() => [first.value, second.value].some((one) => one && one.key === view.value && one.held === meta.value?.total));
+const held = computed(() => (isBeside.value ? meta.value.summary.total : meta.value?.total ?? null));
 const heading = computed(() => {
+    if (isBeside.value) return t('legal.document.all');
     if (view.value) return viewName(view.value);
 
     return t(narrowed.value ? 'legal.document.found' : 'legal.document.all');
+});
+
+/** What was looked for is named where nothing was found: the box of the state says one part of a view, and its count is not on the page then. */
+const noMatch = computed(() => {
+    const { awaiting_review: unchecked, expiry, held } = filters.value;
+    const asked = unchecked ? 'to_check' : expiry || (held ? 'on_hold' : null);
+
+    return [t('legal.document.noMatchTitle'), asked && VIEWS[asked] && viewName(asked)].filter(Boolean).join(': ');
 });
 
 const authorities = computed(() => (words.read('authorities') ?? []).map((row) => ({ value: row.id, label: nameOf(row, locale.value) })));
@@ -162,7 +174,7 @@ function added(document) {
     <Register
       :label="t('legal.document.title')"
       :noun="heading"
-      :held="meta?.total ?? null"
+      :held="held"
       :notes="notes"
       :exception="first"
       :coming="isComing"
@@ -225,7 +237,7 @@ function added(document) {
       :body="t(auth.isFromOutside ? 'legal.portal.assigned.none' : 'legal.document.emptyBody')"
     />
     <ResourceState v-else :resource="resource" :rows="6">
-      <StateBlock v-if="rows.length === 0" state="empty" :title="t('legal.document.noMatchTitle')" :body="t(auth.isFromOutside && !narrowed ? 'legal.portal.assigned.none' : 'legal.document.noMatchBody')" />
+      <StateBlock v-if="rows.length === 0" state="empty" :title="noMatch" :body="t(auth.isFromOutside && !narrowed ? 'legal.portal.assigned.none' : 'legal.document.noMatchBody')" />
       <DocumentRows v-else :rows="rows" :several="every" />
     </ResourceState>
 

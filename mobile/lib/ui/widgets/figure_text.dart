@@ -54,7 +54,8 @@ const String _word = r'[A-Za-z][A-Za-z\d]*(?:[-/._][A-Za-z\d]+)*';
 /// A name of several Latin words, or one that ends in an abbreviation: "Cedarline Medical Supplies Trading Company W.L.L.".
 /// In a line that runs the other way its last full stop is painted before the name. A number alone ends the name, for what
 /// follows a name in a sentence is as often an amount; a number with its measure ("Bright Serum 30 ml") is the size of the
-/// thing named and stays in it, as a number after "of" does ("Box of 24"). The rules are those of the web (`figureText.js`).
+/// thing named and stays in it, as a number after "of" does ("Box of 24"). Its own marks belong to it, the one at its end as
+/// well ("Do we begin in Oman?"): Arabic has a question mark of its own. The rules are those of the web (`figureText.js`).
 const String _part = r"[A-Za-z\d]*[A-Za-z][A-Za-z\d'’]*(?:[-/._][A-Za-z\d]+)*";
 
 /// The short form of what a business is ("Cedarline Medical Supplies Co.") is written with its stop, which is no end of a sentence.
@@ -63,7 +64,7 @@ const String _short =
 const String _size = r' \d[\d.,]*(?: \d[\d.,]*)* (?:[A-Za-z][a-z]+|[glmL])(?![A-Za-z])';
 const String _name =
     "(?:$_short|(?<![A-Za-z\\d])[A-Za-z][A-Za-z\\d'’]*(?:[-/._][A-Za-z\\d]+)*"
-    '(?:,? (?:& )?(?:$_short|$_part|(?<= of )\\d+)|$_size)+)';
+    '(?:[?!]?[,:;]? (?:& )?(?:$_short|$_part|(?<= of )\\d+)|$_size)+[?!]?)';
 
 /// A whole address, or the beginning of one: its strokes and its colon stay on the side they were written on.
 const String _address = r'''https?://(?:[^\s\u0590-\u08ff\u2066-\u2069«»"']*[A-Za-z\d/])?''';
@@ -94,6 +95,17 @@ String isolateFigure(String figure) {
   return '$lri$figure$pdi';
 }
 
+final _setApart = RegExp('[\u2066-\u2068][^\u2066-\u2069]*\u2069');
+final _arabicWords = RegExp('[\u0600-\u06ff]');
+final _signed = RegExp('(?<![\u2066-\u2068])[+\\-−]\\d(?:[\\d.,]*\\d)?(?:\\s?%)?');
+
+/// What stands in a line that is laid from left to right, in the order of its own language: `9 أغسطس`, and `+1.3 نقطة` with its
+/// sign before its number. Words of Arabic that are not set apart already make a run of their own of it, and anything else is
+/// handed back as it came.
+String inOwnOrder(String text) => _arabicWords.hasMatch(text.replaceAll(_setApart, ''))
+    ? '\u2068${text.replaceAllMapped(_signed, (one) => isolateFigure(one[0]!))}$pdi'
+    : text;
+
 /// An amount, its per-cent sign and its currency code as one isolated run.
 ///
 /// The code goes after the amount — `463,332.392 KWD` — which is how the server writes it in
@@ -103,6 +115,23 @@ String figureRun(String amount, {String? currency, bool percent = false}) {
   final body = '$amount${percent ? '%' : ''}${currency == null ? '' : ' $currency'}';
   return isolateFigure(body);
 }
+
+final _endingOfAddress = RegExp(r'(?<=^|\s)\.(?=[A-Za-z])');
+
+final _latin = RegExp('[A-Za-z]');
+final _endsOpen = RegExp(r'^[^A-Za-z]|[^A-Za-z0-9]$');
+final _fromTheRight = RegExp('[\u0590-\u08FF\uFB1D-\uFDFF\uFE70-\uFEFF]');
+
+/// What is said in lines from right to left, line by line. A line in Latin letters alone keeps at its own ends what is no letter: its full
+/// stop, a number before it. One that begins and ends with letters needs nothing for it, and stays as it was written.
+String proseFromTheRight(String text) => text
+    .split('\n')
+    .map(
+      (line) => !_fromTheRight.hasMatch(line) && _endsOpen.hasMatch(line) && _latin.hasMatch(line)
+          ? '\u2068$line\u2069'
+          : isolateFiguresInProse(line),
+    )
+    .join('\n');
 
 /// Every bare figure in a sentence, and in an Arabic one every Latin name of several words, isolated; one that is already
 /// isolated is left alone.
@@ -125,7 +154,13 @@ String isolateFiguresInProse(String text) {
   var depth = 0;
 
   void flush() {
-    out.write(plain.toString().replaceAllMapped(pieces, (m) => _fence(m[0]!)));
+    out.write(
+      plain
+          .toString()
+          // The point an ending of an address begins with (".example.com") stays in front of it.
+          .replaceAllMapped(_endingOfAddress, (m) => '\u200E${m[0]}')
+          .replaceAllMapped(pieces, (m) => _fence(m[0]!)),
+    );
     plain.clear();
   }
 

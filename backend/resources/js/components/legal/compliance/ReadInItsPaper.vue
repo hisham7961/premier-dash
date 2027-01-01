@@ -19,6 +19,7 @@ import { compliance as api } from '../../../api/endpoints.js';
 import { entryFields, entryPayload, starting } from '../../../lib/complianceForms.js';
 import { decimalsOf, formatDecimal } from '../../../lib/money.js';
 import { formatDate, formatNumber } from '../../../lib/format.js';
+import { inOneLine } from '../../../lib/bilingual.js';
 import { isolateFigures } from '../../figureText.js';
 import { quoted, recordPlace, said, valueWords } from '../../../lib/compliance.js';
 import { useI18n } from '../../../i18n/index.js';
@@ -48,7 +49,7 @@ const fieldOf = (one) => props.record.definition.fields.find((field) => field.ke
 const register = (one) => (fieldOf(one) ? null : props.record.registers_under.find((kind) => kind.key === one.about) ?? null);
 const written = (one, value) => (fieldOf(one).type === 'amount'
     ? `${formatDecimal(value.amount, { decimals: decimalsOf(value.amount), locale: locale.value })} ${value.currency}`
-    : valueWords(fieldOf(one), value, { t, locale: locale.value }).join(' '));
+    : inOneLine(valueWords(fieldOf(one), value, { t, locale: locale.value }), locale.value));
 /** Whoever approved this version approved what it says, so anything else is said in the next one. */
 const closed = computed(() => !props.record.may.revise);
 
@@ -148,6 +149,7 @@ const leave = (one) => props.actions.act(`${named(one)}-left`, () => answer(one,
 /* The clauses lie on the sheet itself. */
 .read { padding-block: 0; background: none; }
 .quiet { margin: 0; max-width: 46rem; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
+.read + .quiet { margin-block-start: var(--space-4); }
 .line { margin: var(--space-1) 0 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
 .settled { margin-block-start: var(--space-2); }
 .link { font-size: var(--type-1); color: var(--text); text-decoration-line: underline; }

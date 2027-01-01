@@ -81,6 +81,8 @@ const kindLabel = computed(() => {
     return (locale.value === 'ar' ? props.spec.label_ar : props.spec.label) || props.spec.label;
 });
 
+/** What a part of another page is called there, once it has come: six of them on one board are told apart by it. */
+const called = ref(null);
 const title = computed(() => {
     const given = locale.value === 'ar' ? props.widget.title_ar : props.widget.title;
     if (given) return given;
@@ -90,7 +92,7 @@ const title = computed(() => {
     const names = metricsOf(props.widget)
         .map((id) => metricLabel(definitions.value[id], locale.value) || id);
 
-    return names.length > 0 ? formatList(names, locale.value) : kindLabel.value;
+    return names.length > 0 ? formatList(names, locale.value) : (called.value ?? kindLabel.value);
 });
 
 /** By what a drawing groups its figure: two of the same figure on one dashboard are told apart by it. */
@@ -179,7 +181,7 @@ const CHART_HEIGHTS = { 1: 150, 2: 260, 3: 420 };
         <template v-else-if="state === 'panel'">
             <LegalBrief v-if="widget.source === 'legal.control-tower'" :companies="widget.companies" />
             <TowerInShort v-else-if="widget.source === 'strategy.control-tower'" :companies="widget.companies" />
-            <PartOfAView v-else-if="widget.source === 'enterprise.view'" :widget="widget" />
+            <PartOfAView v-else-if="widget.source === 'enterprise.view'" :widget="widget" @called="called = $event" />
             <WaitingInShort v-else-if="widget.source === 'insights'" :companies="widget.companies" @waits="waits = $event" />
             <div v-else class="widget__page"><KindSketch :kind="kind" /><p dir="auto">{{ panelBody }}</p></div>
             <router-link v-if="route && speaks" :to="route" class="widget__go">{{ t('builder.openPanel', { name: kindLabel }) }}</router-link>
@@ -204,8 +206,8 @@ const CHART_HEIGHTS = { 1: 150, 2: 260, 3: 420 };
 .widget.is-chosen { box-shadow: inset 0 0 0 3px var(--signal); }
 /* While it is arranged, its handle and its buttons stand over its name, however narrow it is. */
 .is-arranged > :deep(.tile__head) { flex-wrap: wrap; gap: 0; }
-.is-arranged > :deep(.tile__head .tile__acts) { order: -1; flex: 1 1 100%; margin: 0; }
-.widget__tools { display: flex; inline-size: 100%; }
+.is-arranged > :deep(.tile__head .tile__acts) { order: -1; flex: 1 1 100%; min-inline-size: 0; margin: 0; }
+.widget__tools { display: flex; inline-size: 100%; min-inline-size: 0; }
 .widget__tools > :first-child { margin-inline-end: auto; }
 .widget__tool { display: grid; flex: 0 1 32px; place-items: center; inline-size: 32px; min-inline-size: 24px; block-size: 32px; padding: 0; border: 0; border-radius: var(--corner-pill); background: none; color: inherit; cursor: pointer; }
 .widget__tool:hover, .widget__tool[aria-pressed='true'] { background: color-mix(in srgb, currentColor 16%, transparent); }

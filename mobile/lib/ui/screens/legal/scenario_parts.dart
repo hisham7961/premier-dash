@@ -11,6 +11,8 @@ import '../../../l10n/strings.dart';
 import '../../../models/json.dart';
 import '../../../models/metric.dart';
 import '../../../models/papers.dart';
+import '../../../theme/tokens.dart' show Space;
+import '../../kit/kit.dart' show Gripping;
 import '../../widgets/metrics.dart';
 import '../../widgets/primitives.dart';
 import 'expansion_words.dart' show dayOf;
@@ -48,12 +50,27 @@ class CellView extends StatelessWidget {
 }
 
 class _Row extends StatelessWidget {
-  const _Row(this.row);
+  const _Row(this.row, {this.isPair = false});
 
   final ScenarioRow row;
 
+  /// Its two figures stand under names that are said once over the list.
+  final bool isPair;
+
+  /// What is today is what would be: one word in the place of the change, and the figure once.
+  bool get _stays => switch ((row.beside, row.lines)) {
+    (
+      FigureCell(metric: final change, signed: true),
+      [(_, FigureCell(metric: final today)), (_, FigureCell(metric: final then))],
+    ) =>
+      isPair && (change.decimal?.isZero ?? false) && today.raw == then.raw,
+    _ => false,
+  };
+
   @override
   Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+    final stays = _stays;
     final theme = Theme.of(context);
     final name = Text(
       written(row.what),
@@ -63,19 +80,60 @@ class _Row extends StatelessWidget {
     return PanelRow(
       children: [
         switch (row.beside) {
+          // At its end even where the name takes two lines: at the start stands what is today.
+          final cell? when isPair && Gripping.isFor(context) => Row(
+            spacing: Space.three,
+            children: [
+              Expanded(child: name),
+              if (stays)
+                Text(strings('whatIf.stays'), style: theme.textTheme.bodySmall)
+              else
+                CellView(cell, strong: true),
+            ],
+          ),
           final cell? => FigureRow(start: name, end: CellView(cell, strong: true)),
           null => name,
         },
         for (final line in row.under)
           if (line.isNotEmpty) ProseText(line, style: theme.textTheme.bodySmall),
-        for (final (label, cell) in row.lines)
-          FigureRow(
-            start: Text(label, style: theme.textTheme.bodyMedium),
-            end: CellView(cell),
-          ),
+        if (isPair)
+          _Halves([
+            for (final (label, cell) in row.lines.take(stays ? 1 : 2))
+              // Whoever hears the row is told which of the two it is.
+              MergeSemantics(
+                child: Semantics(label: label, child: CellView(cell)),
+              ),
+          ])
+        else
+          for (final (label, cell) in row.lines)
+            FigureRow(
+              start: Text(label, style: theme.textTheme.bodyMedium),
+              end: CellView(cell),
+            ),
       ],
     );
   }
+}
+
+/// Two beside each other, each at its side of the row: what is, and what would be.
+class _Halves extends StatelessWidget {
+  const _Halves(this.two);
+
+  final List<Widget> two;
+
+  @override
+  Widget build(BuildContext context) => Row(
+    spacing: Space.four,
+    children: [
+      for (final (at, one) in two.indexed)
+        Expanded(
+          child: Align(
+            alignment: at == 0 ? AlignmentDirectional.centerStart : AlignmentDirectional.centerEnd,
+            child: one,
+          ),
+        ),
+    ],
+  );
 }
 
 /// Rows under one name, and beneath them why a figure is missing, once for all the rows it is
@@ -92,6 +150,21 @@ class ScenarioPanel extends StatelessWidget {
   /// What a table without rows says for itself.
   final String? empty;
   final Widget? more;
+
+  /// The names of the two figures under each of several rows, where they are the same two in every one.
+  static List<String>? _sharedNames(List<ScenarioRow> rows) {
+    final pairs = [
+      for (final row in rows)
+        if (row.lines.isNotEmpty) row.lines,
+    ];
+    if (pairs.length < 2 || pairs.any((lines) => lines.length != 2)) return null;
+    if (pairs.any((lines) => lines.any((line) => line.$2 is! FigureCell))) return null;
+    final names = [for (final line in pairs.first) line.$1];
+
+    return pairs.every((lines) => lines[0].$1 == names[0] && lines[1].$1 == names[1])
+        ? names
+        : null;
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -117,12 +190,23 @@ class ScenarioPanel extends StatelessWidget {
       ...table.notes.nonNulls,
     ];
 
+    final names = _sharedNames(rows);
+
     return Panel(
       title: table.title,
       note: table.heading,
       rows: [
+        if (names != null)
+          PanelRow(
+            children: [
+              ExcludeSemantics(
+                child: _Halves([for (final name in names) Text(name, style: small)]),
+              ),
+            ],
+          ),
         for (final row in rows)
-          if (!isTold || !silent.contains(row)) _Row(row),
+          if (!isTold || !silent.contains(row))
+            _Row(row, isPair: names != null && row.lines.length == 2),
         if (rows.isEmpty && empty != null)
           PanelRow(children: [ProseText(empty!, style: Theme.of(context).textTheme.bodyMedium)]),
       ],
@@ -156,22 +240,66 @@ Widget? closedList(BuildContext context, String title, List<String> items) => it
       );
 
 /// A choice or a change as its two sides, and behind them the duties that apply either way.
+///
+/// Several that have one and the same answer on both sides, as where neither is settled yet, tell the two
+/// apart by nothing: they stand together behind that answer and how many they are, under those that differ.
 class WhatDiffers extends StatelessWidget {
   const WhatDiffers(this.reading, this.difference, {super.key});
 
   final Reading reading;
   final Difference difference;
 
+  static String? _onBothSides(ScenarioRow row) => switch (row.lines) {
+    [(_, AnswerCell(words: final one)), (_, AnswerCell(words: final other))] when one == other =>
+      one,
+    _ => null,
+  };
+
   @override
   Widget build(BuildContext context) {
     final strings = reading.strings;
+    final ScenarioTable(:title, :rows, :heading, :total, :notes, :said) = difference.table;
     final same = difference.same;
+    final found = [
+      for (final row in rows)
+        if (_onBothSides(row) != null) row,
+    ];
+    final alike = found.length > 1 ? found : const <ScenarioRow>[];
+    final either = closedList(
+      context,
+      strings.plural('legal.scenario.differs.same', same.length),
+      same,
+    );
 
     return ScenarioPanel(
       reading,
-      difference.table,
-      empty: strings('legal.scenario.differs.nothing'),
-      more: closedList(context, strings.plural('legal.scenario.differs.same', same.length), same),
+      ScenarioTable(
+        title,
+        [
+          for (final row in rows)
+            if (!alike.contains(row)) row,
+        ],
+        heading: heading,
+        total: total,
+        notes: notes,
+        said: said,
+      ),
+      empty: alike.isEmpty ? strings('legal.scenario.differs.nothing') : null,
+      more: alike.isEmpty
+          ? either
+          : Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                FoldedPart(
+                  title: countsOf(strings, [for (final row in alike) ?_onBothSides(row)]),
+                  inset: 0,
+                  children: [
+                    for (final row in alike) _Row(ScenarioRow(row.what, under: row.under)),
+                  ],
+                ),
+                ?either,
+              ],
+            ),
     );
   }
 }

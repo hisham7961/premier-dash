@@ -94,28 +94,32 @@ class _Abroad extends StatelessWidget {
     final proposals = rowsOf(meta['proposals']);
     final first = countries.where(_isOpen).firstOrNull;
     final grips = first != null && Gripping.isFor(context);
+    // What such an answer is worth is said once, at the foot of the first of them.
+    final note = inLanguage(strings, meta['note'], meta['note_ar']);
+    final noted = first ?? countries.firstOrNull;
 
     return Sides([
       if (countries.isEmpty)
         LeadWords(
           strings(viewed ? 'legal.view.nothing' : 'legal.crossBorder.presence.none'),
           name: strings('legal.crossBorder.tabs.presence'),
+          about: note,
           act: _mayWrite ? _record(context, acts) : null,
         )
       else if (grips)
         Gripping(
           above: (grip) => _lead(context, strings, meta, countries, grip),
-          below: (grip) => _ruled(context, first, acts, grip: grip, isFirst: true),
+          below: (grip) => _ruled(context, first, acts, grip: grip, isFirst: true, note: note),
         )
       else ...[
         _lead(context, strings, meta, countries, null),
-        if (first != null) _ruled(context, first, acts, isFirst: true),
+        if (first != null) _ruled(context, first, acts, isFirst: true, note: note),
       ],
-      if (first != null) Aside(_there(context, first, acts)),
+      if (first != null) Aside(_there(context, first, acts, isNamed: countries.length > 1)),
       for (final country in countries)
         if (country != first) ...[
-          _ruled(context, country, acts),
-          Aside(_there(context, country, acts)),
+          _ruled(context, country, acts, note: country == noted ? note : null),
+          Aside(_there(context, country, acts, isNamed: countries.length > 1)),
         ],
       if (proposals.isNotEmpty)
         Aside(
@@ -131,13 +135,6 @@ class _Abroad extends StatelessWidget {
           ),
         ),
       if (countries.isNotEmpty && _mayWrite) _record(context, acts),
-      Padding(
-        padding: EdgeInsets.symmetric(horizontal: Tile.room.left),
-        child: ProseText(
-          inLanguage(strings, meta['note'], meta['note_ar']) ?? '',
-          style: Theme.of(context).textTheme.bodySmall,
-        ),
-      ),
     ]);
   }
 
@@ -182,21 +179,17 @@ class _Abroad extends StatelessWidget {
                   ends: formats.date('${meta['as_of']}'),
                 ),
               ),
-            FractionallySizedBox(
-              widthFactor: grip == null ? 1 : 0.46,
-              alignment: AlignmentDirectional.centerStart,
-              child: ConstrainedBox(
-                constraints: BoxConstraints(minHeight: grip == null ? 0 : Space.seven),
-                child: ProseText(
-                  inTurn([
-                    strings.plural(
-                      'legal.crossBorder.presence.outOf',
-                      (meta['countries'] as num?)?.toInt() ?? 0,
-                    ),
-                    if (unasked > 0) strings.plural('legal.crossBorder.presence.notAsked', unasked),
-                  ]).replaceAll('.. ', '. '),
-                  style: context.type.bodySmall,
-                ),
+            AboveGrip(
+              grip,
+              child: ProseText(
+                inTurn([
+                  strings.plural(
+                    'legal.crossBorder.presence.outOf',
+                    (meta['countries'] as num?)?.toInt() ?? 0,
+                  ),
+                  if (unasked > 0) strings.plural('legal.crossBorder.presence.notAsked', unasked),
+                ]).replaceAll('.. ', '. '),
+                style: context.type.bodySmall,
               ),
             ),
           ],
@@ -212,6 +205,7 @@ class _Abroad extends StatelessWidget {
     _Acts acts, {
     Cuts? grip,
     bool isFirst = false,
+    String? note,
   }) {
     final strings = Strings.of(context);
     final answer = mapOrNull(country['answer']);
@@ -267,6 +261,7 @@ class _Abroad extends StatelessWidget {
                   quiet: answer != null,
                 ),
               ], done: (_) => SectionedPage.refresh(context)),
+            if (note != null) ProseText(note, style: context.type.bodySmall),
           ],
         ),
       ),
@@ -274,13 +269,15 @@ class _Abroad extends StatelessWidget {
   }
 
   /// Who and what is there, the premises on the company's file, and what the rules brought.
-  Widget _there(BuildContext context, Json country, _Acts acts) {
+  /// In a wide window it stands beside the answers and says which country it is of where there are several.
+  Widget _there(BuildContext context, Json country, _Acts acts, {required bool isNamed}) {
     final strings = Strings.of(context);
     final onFile = rowsOf(country['premises']);
     final duties = rowsOf(country['obligations']);
 
     return RowPanel(
       title: strings('legal.crossBorder.presence.recorded'),
+      about: isNamed ? isolated(nameOf(strings, country['jurisdiction']) ?? '') : null,
       children: [
         for (final one in rowsOf(country['presences']))
           _Presence(one, [

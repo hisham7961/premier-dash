@@ -8,6 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:premier_dashboard/models/papers.dart' show Json;
 import 'package:premier_dashboard/state/app_state.dart';
+import 'package:premier_dashboard/ui/kit/kit.dart' show Act, ActKind;
 import 'package:premier_dashboard/ui/screens/legal/legal_links.dart';
 import 'package:premier_dashboard/ui/screens/legal/legal_modules.dart';
 import 'package:premier_dashboard/ui/screens/legal/product_cases_screen.dart';
@@ -617,13 +618,10 @@ void main() {
       isTrue,
     );
     // One is registered in one of two markets, and the other one nowhere.
-    _inOrder(page, [
-      'Example Hand Gel 50ml',
-      'Kuwait: Registered',
-      'Example Gauze',
-      'Not recorded',
-    ]);
-    expect(page.times('Not recorded'), 1);
+    _inOrder(page, ['Example Hand Gel 50ml', 'Kuwait: Registered', 'Example Gauze']);
+    // Which markets were looked at is said once under the rows, and what a missing name means with it.
+    expect(page.says('The markets looked at are Kuwait'), isTrue);
+    expect(page.times('Not recorded'), 0);
     expect(page.lines.where((line) => RegExp('allowed|compliant').hasMatch(line)), isEmpty);
   });
 
@@ -648,8 +646,17 @@ void main() {
     await page.tap('Load more');
     expect(last()['page'], '2');
 
-    await page.enter('Search', 'gel');
+    await page.tap('Search');
+    await tester.enterText(find.byType(TextField).first, 'gel');
+    await tester.testTextInput.receiveAction(TextInputAction.search);
+    await tester.pumpAndSettle();
     expect((last()['search'], last()['page']), ('gel', '1'));
+
+    // One question of yes and no is answered over the rows, and asks for no sheet.
+    await page.tap('Only with a file');
+    expect((last()['search'], last()['on_file'], last()['page']), ('gel', '1', '1'));
+    await page.tap('Only with a file');
+    expect(last().containsKey('on_file'), isFalse);
 
     await page.tap('Every country');
     await page.tap('Every country');
@@ -686,12 +693,13 @@ void main() {
       'Kuwait: Health licence',
       'Not on file',
       'Example licence rule',
+      // The period stands over the bars that are drawn of it.
+      'Sales are the confirmed orders from 23 Dec 2025 to 22 Dec 2026.',
       'Example Gauze',
-      'Number 1 of 5 by sales, 38.76% of them',
-      'Next order around 1 Feb 2027',
+      // Why it stands there is one text under its name, a reason to a line.
+      'Number 1 of 5 by sales, 38.76% of them\nNext order around 1 Feb 2027',
       'Incomplete',
       'Valid until 31 Mar 2026',
-      'Sales are the confirmed orders from 23 Dec 2025 to 22 Dec 2026.',
       'Sold or running low, without a market file',
       'What a market asks of them is not known.',
       'Example Balm',
@@ -1178,6 +1186,39 @@ void main() {
     _inOrder(page, ['How a batch moved is not copied here.', 'LOT-1', '1,719', 'WH2/Returns']);
   });
 
+  testWidgets(
+    'where a country without a file has its own act, the one for any market says another',
+    (tester) async {
+      Json withLines(List<Json> lines) => {
+        'data': {
+          ..._whole['data']! as Json,
+          'trade': {'countries': lines},
+        },
+      };
+      const bare = {
+        'company_id': 1,
+        'country': {'id': 2, 'code': 'AE', 'name': 'United Arab Emirates'},
+        'quantity': '61.0000',
+        'flag': 'no_file',
+        'file': null,
+      };
+      for (final (lines, own, another) in const [
+        ([bare], 1, 1),
+        (<Json>[], 1, 0),
+      ]) {
+        final page = await _open(tester, _theProduct, {
+          '/legal/products/39': withLines(lines),
+          '/legal/products/39/batches': _batches(),
+        });
+        expect(page.lines.where((words) => words == 'Open a market file'), hasLength(own));
+        expect(
+          page.lines.where((words) => words == 'Open another market file'),
+          hasLength(another),
+        );
+      }
+    },
+  );
+
   testWidgets('an account that does not track batches says so, and not that there are none', (
     tester,
   ) async {
@@ -1253,12 +1294,107 @@ void main() {
     final page = await _open(tester, _theMakers, {
       '/legal/product-parties': _makers([_maker()]),
     });
-    expect(page.says('Germany, EX-HRB-1\nOne site'), isTrue);
-    await page.tap('Example Manufacturing GmbH');
+    // What is in force leads, along the day it ends, and into it the country the site stands in.
+    _inOrder(page, [
+      'Site certificates in force',
+      '1',
+      'EXAMPLE-GMP',
+      'Where the sites are',
+      'Germany',
+    ]);
+    _inOrder(page, ['Parties', 'Example Manufacturing GmbH', 'Germany, EX-HRB-1', 'One site']);
+    await page.tap('Germany, EX-HRB-1');
 
-    _inOrder(page, ['Example plant 2', 'Example street 2', 'EXAMPLE-GMP', 'In force', 'GMP-77']);
+    _inOrder(page, [
+      'One site',
+      'Example plant 2',
+      'Example street 2',
+      'EXAMPLE-GMP',
+      'In force',
+      'GMP-77',
+    ]);
     // What nobody wrote down is left out and not drawn as an empty line.
     expect(page.lines, isNot(contains('Scope')));
+  });
+
+  testWidgets(
+    'a list with nothing in it says what it is for, and its first one is what the page asks for',
+    (tester) async {
+      Act adds(WidgetTester tester) =>
+          tester.widget<Act>(find.widgetWithText(Act, 'Record a party'));
+      final page = await _open(tester, _theMakers, {'/legal/product-parties': _makers(const [])});
+      _inOrder(page, [
+        'Nobody is recorded yet.',
+        'Who makes, imports and represents your products',
+        'Record a party',
+      ]);
+      expect(adds(tester).kind, ActKind.main);
+
+      // Who records nobody is told the same and offered nothing.
+      final reading = await _open(
+        tester,
+        _theMakers,
+        {'/legal/product-parties': _makers(const [])},
+        permissions: const ['legal.view'],
+      );
+      expect(reading.lines, contains(contains('Nobody is recorded yet.')));
+      expect(reading.lines, isNot(contains('Record a party')));
+
+      // With somebody on record it is one act among others.
+      await _open(tester, _theMakers, {
+        '/legal/product-parties': _makers([_maker()]),
+      });
+      expect(adds(tester).kind, ActKind.bone);
+    },
+  );
+
+  testWidgets('a party is looked for by its name, and where nobody has it that is said', (
+    tester,
+  ) async {
+    final page = await _open(
+      tester,
+      _theMakers,
+      {
+        '/legal/product-parties': (Asked request) =>
+            _makers([if (!request.query.containsKey('search')) _maker()]),
+      },
+      permissions: const ['legal.view', 'legal.view_sensitive_parties'],
+    );
+
+    await page.tap('Search');
+    await page.enter('Search by name', 'Somebody else');
+    await page.tap('Search');
+    final asked = page.asked.lastWhere((one) => one.path == '/legal/product-parties');
+    expect(asked.query['search'], 'Somebody else');
+    expect(page.lines, contains('Nobody matches.'));
+  });
+
+  testWidgets('a site with nothing in force asks for its certificate, of whoever may record one', (
+    tester,
+  ) async {
+    final site = (_maker()['sites'] as List).single as Json;
+    final bare = {
+      '/legal/product-parties': _makers([
+        _maker({
+          'sites': [
+            {...site, 'certificates': <Json>[]},
+          ],
+        }),
+      ]),
+    };
+    final page = await _open(tester, _theMakers, bare);
+    _inOrder(page, [
+      'Site certificates in force',
+      '0',
+      'No certificate in force',
+      'Example plant 2',
+      'Add a certificate',
+      'Where the sites are',
+    ]);
+
+    final reading = await _open(tester, _theMakers, bare, permissions: const ['legal.view']);
+    expect(reading.says('No certificate in force'), isTrue);
+    expect(reading.says('Add a certificate'), isFalse);
   });
 
   testWidgets(
@@ -1313,8 +1449,11 @@ void main() {
     final shown = await _open(tester, _theReport, {'/legal/product-adverse-events/1': _report()});
     _inOrder(shown, [
       'Report AE-2026-0001',
-      'Being assessed',
       'Serious',
+      'Being assessed',
+      'Next step',
+      'Assessed or closed',
+      'Move it on',
       'What happened',
       'An invented account.',
       // What nobody recorded is one line, and not a row for each of them.
@@ -1400,9 +1539,9 @@ void main() {
     await page.tap('Decisions');
     // The latest decision first.
     _inOrder(page, [
+      'Second Person',
       'Moved from Open to Investigating',
       'Held back.',
-      'Second Person',
       'First Person',
     ]);
   });
@@ -1442,6 +1581,44 @@ void main() {
     }
   });
 
+  testWidgets('a report is moved on with what its assessment came to', (tester) async {
+    final page = await _open(tester, _theReport, {
+      '/legal/product-adverse-events/1': _report(),
+      'PATCH /legal/product-adverse-events/1': _report(),
+    });
+    await page.tap('Move it on');
+    await page.tap('Next step');
+    await page.tap('Assessed');
+    expect(page.says('Needed to finish or close the assessment.'), isTrue);
+    await page.enter('Conclusion', 'Not caused by the gel.');
+    await page.tap('Move it on');
+    expect(_sent(page), {'state': 'assessed', 'assessment': 'Not caused by the gel.'});
+  });
+
+  testWidgets('work on a report of harm is sent to the report, to one who can open it', (
+    tester,
+  ) async {
+    final page = await _open(tester, _theReport, {
+      '/legal/product-adverse-events/1': _report({'company_id': 1}),
+      '/legal/tasks/people': (Asked request) {
+        expect((request.query['kind'], request.query['company']), ('report_action', '1'));
+
+        return {
+          'data': [
+            {'id': 8, 'name': 'Third Person'},
+          ],
+        };
+      },
+      'POST /legal/product-adverse-events/1/tasks': _report(),
+    });
+    await page.tap('Add a task');
+    await page.enter('Task', 'Call the clinic');
+    await page.tap('Responsible');
+    await page.tap('Third Person');
+    await page.tap('Save');
+    expect(_sent(page), {'title': 'Call the clinic', 'responsible_user_id': 8});
+  });
+
   testWidgets('the register opens on what is still open, and shows the rest when asked', (
     tester,
   ) async {
@@ -1456,7 +1633,7 @@ void main() {
       },
       permissions: const ['legal.view'],
     );
-    expect(page.says('None is open.'), isTrue);
+    _inOrder(page, ['Open reports of harm', '0', 'No report of harm is open.']);
     expect(page.says('Record a report'), isFalse);
 
     await page.tap('All');

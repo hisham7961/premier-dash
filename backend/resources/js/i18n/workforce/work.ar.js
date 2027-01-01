@@ -36,7 +36,7 @@ export default {
     },
     order: {
         notThere: 'هذا العمل غير موجود هنا', notThereBody: 'يخص مكتباً آخر أو أنه غير متاح لك.', closed: 'هذا العمل يخص سجلاً غير متاح لك. تظهر حالته ولا يظهر مضمونه.',
-        stands: 'أين وصل', steps: 'ما تم وما سيأتي', stepsNone: 'لم يبدأ أي موظف بعد.', stepsHand: 'يقوم شخص بهذا العمل، لذلك لا تُسجل له خطوات.', results: 'النتائج', noResults: 'لم ينتج عنه شيء بعد.',
+        stands: 'أين وصل', steps: 'ما تم وما سيأتي', noStep: 'لم تُنجَز أي خطوة بعد.', stepsNone: 'لم يبدأ أي موظف بعد.', stepsHand: 'يقوم شخص بهذا العمل، لذلك لا تُسجل له خطوات.', results: 'النتائج', noResults: 'لم ينتج عنه شيء بعد.',
         around: 'العمل المرتبط به', aim: 'ما طُلب', stated: 'كيف أُسند', said: 'ما سُئل وما أُجيب وما سُلّم', trail: 'ما حدث', before: { one: 'محاولة سابقة واحدة', two: 'محاولتان سابقتان', few: '{n} محاولات سابقة', many: '{n} محاولة سابقة', other: '{n} محاولة سابقة' },
         stoodHere: { one: 'هدف سابق واحد', two: 'هدفان سابقان', few: '{n} أهداف سابقة', many: '{n} هدفاً سابقاً', other: '{n} هدف سابق' }, elsewhere: 'فتحه في مركزه', again: 'آخر قراءة {when}',
     },
@@ -64,7 +64,7 @@ export default {
         aim: 'الهدف {n}', method: 'الإصدار {n} من الموظف', takenUp: { one: 'استؤنفت مرة', two: 'استؤنفت مرتين', few: 'استؤنفت {n} مرات', many: 'استؤنفت {n} مرة', other: 'استؤنفت {n} مرة' }, kinds: { recall: 'من الذاكرة', gather: 'مما وجده غيره', skill: 'مهارة', words: 'صياغة نموذج', result: 'النتيجة', check: 'الفحوص' },
     },
     runs: { number: 'المحاولة', began: 'بدأت', ended: 'كيف انتهت', steps: 'الخطوات', aim: 'الهدف', cost: 'الكلفة', never: 'لم تبدأ', of: '{done} من {known}', costUnknown: 'غير معروفة' },
-    around: { parent: 'جزء من', children: 'أجزاؤه', needs: 'ينتظر', holds_up: 'ينتظر هذا العمل', none: 'عمل قائم بذاته.' },
+    around: { awaited: 'أجزاؤه التي ينتظرها', parent: 'جزء من', children: 'أجزاؤه', needs: 'ينتظر', holds_up: 'ينتظر هذا العمل', none: 'عمل قائم بذاته.' },
     aim: {
         purpose: 'المطلوب والغرض منه', detail: 'تفاصيل إضافية', result: 'المتوقع منه', question: 'السؤال', instructions: 'التعليمات', period: 'أرقام الفترة', kind: 'كيف نشأ', asked_by: 'طلبه', on_behalf_of: 'لصالح', responsible: 'المسؤول عنه', reviewer: 'يراجع النتيجة',
         due: 'الموعد', dueZone: '{day}، {clock}', given: 'أُسند', department: 'القسم', priority: 'الأولوية', risk: 'درجة الحساسية', expected_outcome: 'الأثر المتوقع', look_on: 'تُراجع نتيجته', plan: 'الهدف', planOf: 'رقم {n}', why: 'سبب التغيير', number: 'الهدف {n}، {when}', from: 'من {from} إلى {to}', since: 'من {from}', upTo: 'حتى {to}',
@@ -77,7 +77,7 @@ export default {
     form: { answer: 'جواب', report: 'تقرير', table: 'جدول', draft: 'مسودة', list: 'قائمة', decision_paper: 'ورقة قرار' },
     result: {
         notThere: 'هذه النتيجة غير موجودة هنا', notThereBody: 'تخص مكتباً آخر أو تستند إلى ما لا تملك صلاحية الاطلاع عليه.', counts: 'هل يُعتمد', held: 'اجتازت {n} من {of} فحصاً', before: 'سابقاً', largest: 'أكبر {n} من {of}', answer: 'باختصار', draft: 'هذه مسودة، ولا يُعتمد عليها قبل اجتياز الفحوص.', former: 'أُعدت لهدف سابق من هذا العمل.', asked: 'المطلوب', stands: 'حالتها',
-        disagree: 'جوابان مختلفان', findings: 'ما يستحق الانتباه', figures: 'الأرقام', noFigures: 'لا تحتوي هذه النتيجة على أرقام.', advice: 'ما يُنصح به', adviceSays: 'حسبته المهارة، والقرار لك.', words: 'بصياغة نموذج', wordsBy: 'كتبها {model}، {when}. المعتمد هو أرقام النتيجة.',
+        disagree: 'جوابان مختلفان', findings: 'ما يستحق الانتباه', figures: 'الأرقام', tables: 'جداولها', noFigures: 'لا تحتوي هذه النتيجة على أرقام.', advice: 'ما يُنصح به', adviceSays: 'حسبته المهارة، والقرار لك.', words: 'بصياغة نموذج', wordsBy: 'كتبها {model}، {when}. المعتمد هو أرقام النتيجة.',
         basis: 'ما تستند إليه', sources: 'المصادر', noSources: 'لم يُذكر مصدر.', coverage: 'مقدار ما قُرئ', coverageOf: '{covered} من {of} {what}', what: { days: 'يوم', checks: 'فحص', readings: 'قراءة', other: 'جزء' }, unknown: 'ما هو غير معروف', assumptions: 'ما افتُرض',
         parts: 'أجزاؤها', figure: 'الرقم', value: 'القيمة', asOf: 'حتى تاريخ', source: 'المصدر', estimated: 'تقديري', unknownValue: 'غير معروف', review: 'فتح المراجعة', toWork: 'فتح العمل', severity: { urgent: 'عاجل', notable: 'يستحق النظر', informational: 'للعلم', other: 'ملاحظة' }, yes: 'نعم', no: 'لا', open: 'فتح', opened: 'ما فتحه في المراكز الأخرى', openedClosed: 'مغلق أمامك.', sourceKind: { report: 'تقرير', report_export: 'تقرير محفوظ', legal_source_search: 'مصادر قانونية', strategy_decision: 'قرار', strategy_opportunity: 'فرصة', strategy_plan: 'خطة', strategy_channel: 'قناة', strategy_research_run: 'بحث', other: 'سجل' },
         file: { title: 'تنزيلها ملفاً', format: 'الصيغة', what: 'المحتوى', whole: 'النتيجة كاملة', make: 'إعداد الملف', saved: 'حُفظ الملف.', formats: { pdf: 'PDF', xlsx: 'Excel', csv: 'CSV' }, body: 'تُراجع صلاحياتك من جديد عند إعداده وعند تنزيله.' },

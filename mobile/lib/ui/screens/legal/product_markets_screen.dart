@@ -11,11 +11,12 @@ import '../../../models/json.dart';
 import '../../../models/legal_products.dart';
 import '../../../models/papers.dart';
 import '../../../state/app_state.dart';
-import '../../../theme/app_theme.dart';
+import '../../kit/kit.dart' hide Choice;
 import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
 import '../record_detail_screens.dart';
 import 'act_sheet.dart';
+import 'area_pieces.dart' show gripped;
 import 'choosing.dart';
 import 'common_asks.dart';
 import 'compliance_pieces.dart' show FactRow, StateChip;
@@ -23,6 +24,8 @@ import 'market_pieces.dart';
 import 'paper_pieces.dart';
 import 'product_cases_screen.dart';
 import 'product_file_screen.dart';
+import 'product_pieces.dart' show newsOfSignal;
+import 'product_places.dart';
 import 'product_trade.dart';
 import 'searched_list.dart' show bothOf;
 
@@ -50,6 +53,7 @@ class ProductMarketsScreen extends StatelessWidget {
 
     return RecordPage<bool>(
       title: strings('legal.products.title'),
+      hasSides: true,
       load: () => api.product(id),
       words: () async => true,
       notFound: (
@@ -58,16 +62,7 @@ class ProductMarketsScreen extends StatelessWidget {
       ),
       open: (id) => ProductMarketsScreen(auth: auth, filters: filters, id: id),
       regions: (context, product, _) => [
-        RecordHead(
-          title: '${product['name']}',
-          lines: [
-            if (product['reference'] != null)
-              strings('legal.products.one.code', {'code': named(product['reference'])}),
-            together(strings, [named(product['brand']), named(product['category'])]),
-          ].where((line) => line.isNotEmpty).toList(),
-        ),
         _Markets(product, auth: auth, filters: filters),
-        _Parts(product, auth: auth, filters: filters),
         if (auth.opensPage('product'))
           WaysOn([
             (
@@ -162,6 +157,7 @@ class _Markets extends StatelessWidget {
       load: () => bothOf(asking.holders(), asking.places()),
       builder: (context, known) => AskSheet(
         title: strings('legal.products.one.openFile'),
+        about: '${product['name']}',
         body: strings('legal.products.one.openFileIntro'),
         action: strings('legal.products.one.openFileDo'),
         held: held(known.$1, known.$2),
@@ -189,49 +185,63 @@ class _Markets extends StatelessWidget {
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
     final files = rowsOf(product['files']);
-    final countries = mapOf(product['trade'])['countries'];
-    final notes = tradeNotes(strings, formatsOf(context), product);
-    Future<void> open(Object? id) =>
+    final open = openCases(product);
+    Future<void> toFile(Object? id) =>
         openAndReturn(context, ProductFileScreen(auth: auth, filters: filters, id: idOf(id)));
+    // Where a country without a file has the act under its own name, the one for any market is named as another.
+    final hasOwn = soldWithout(rowsOf(mapOf(product['trade'])['countries']))
+        .any((line) => line['file'] == null);
     Widget opener({Json? sold, bool primary = false}) => ActRow([
       RecordAct.asking(
-        strings('legal.products.one.openFile'),
+        strings('legal.products.one.${sold == null && hasOwn ? 'openAnother' : 'openFile'}'),
         () => _sheet(context, sold),
         primary: primary,
-        quiet: sold != null,
       ),
-    ], done: (answer) => open((answer as Json)['id']));
+    ], done: (answer) => toFile((answer as Json)['id']));
     final mayOpen = auth.may('legal.manage_documents');
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: Space.two,
       children: [
-        if (soldWithout(countries).isNotEmpty)
-          SoldWithoutAFile(
-            countries,
-            onFile: open,
+        ...gripped(
+          context,
+          above: (grip) => SellsWhere(
+            product,
+            grip: grip,
+            onFile: toFile,
             open: mayOpen ? (line) => opener(sold: line) : null,
+            opener: mayOpen ? opener(primary: files.isEmpty) : null,
           ),
-        Panel(
-          title: strings('legal.products.one.markets'),
-          rows: [
-            if (files.isEmpty) NothingYet(strings('legal.products.one.marketsNone')),
-            for (final file in files) MarketRow(file, onTap: () => open(file['id'])),
-          ],
-          foot: notes.isEmpty && !mayOpen
-              ? null
-              : Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  spacing: 6,
-                  children: [
-                    for (final note in notes)
-                      ProseText(note, style: Theme.of(context).textTheme.bodySmall),
-                    if (mayOpen) opener(primary: files.isEmpty),
-                  ],
-                ),
+          below: open.isEmpty ? null : (grip) => _open(context, grip, open),
+          beneath: [_Parts(product, auth: auth, filters: filters)],
         ),
       ],
+    );
+  }
+
+  /// The recalls and reports of harm that are open, before anything that is closed.
+  Widget _open(
+    BuildContext context,
+    Cuts? grip,
+    List<({bool isRecall, Json row, String on})> open,
+  ) {
+    final strings = Strings.of(context);
+
+    return Tile(
+      block: (hues) => hues.coral,
+      grip: grip,
+      child: Builder(
+        builder: (context) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: Space.two,
+          children: [
+            BesideGrip(grip, child: Headline(strings('legal.products.openNow'))),
+            for (final (:isRecall, :row, :on) in open)
+              _Happened(isRecall: isRecall, row: row, on: on, auth: auth, filters: filters),
+          ],
+        ),
+      ),
     );
   }
 }
@@ -263,7 +273,8 @@ class _Parts extends StatelessWidget {
     final current = versions.where((version) => version['is_current'] == true).firstOrNull;
     final earlier = versions.where((version) => version['is_current'] != true).toList();
     final claims = rowsOf(product['claims']);
-    final happened = happenedTo(product);
+    final all = happenedTo(product);
+    final happened = all.where((one) => !isOpenCase(one)).toList();
     final itself = (_id, '${product['name']}');
 
     return FoldedParts([
@@ -301,7 +312,7 @@ class _Parts extends StatelessWidget {
         children: [
           if (claims.isEmpty) ProseText(strings('legal.products.one.claimsNone')),
           for (final (index, claim) in claims.indexed) ...[
-            if (index > 0) const Divider(),
+            if (index > 0) const SizedBox(height: Space.two),
             _ClaimRow(
               claim,
               product: product,
@@ -310,6 +321,7 @@ class _Parts extends StatelessWidget {
                       strings('legal.products.one.retire'),
                       () => AskSheet(
                         title: strings('legal.products.one.retire'),
+                        about: isolated(inLanguage(strings, claim['text'], claim['text_ar']) ?? ''),
                         body: strings('legal.products.one.retireIntro'),
                         action: strings('legal.products.one.retireDo'),
                         send: (_) => _then(_api.retireClaim(idOf(claim['id']))),
@@ -330,7 +342,8 @@ class _Parts extends StatelessWidget {
       ),
       (
         title: strings('legal.products.one.batches'),
-        said: null,
+        // They are read when it is opened, so it says what each of them tells and not how many there are.
+        said: strings('legal.products.one.batchesHold'),
         children: [
           AsyncSection<Json>(
             load: () => _api.batches(_id),
@@ -340,9 +353,14 @@ class _Parts extends StatelessWidget {
       ),
       (
         title: strings('legal.products.one.history'),
-        said: recorded(strings, happened.length),
+        said: switch ((all.length, happened.length)) {
+          (final every, final closed) when every == closed => recorded(strings, every),
+          (_, 0) => null,
+          (_, final closed) =>
+            '${strings('legal.products.one.closed')}: ${isolated(formats.count(closed))}',
+        },
         children: [
-          if (happened.isEmpty) ProseText(strings('legal.products.one.historyNone')),
+          if (all.isEmpty) ProseText(strings('legal.products.one.historyNone')),
           for (final (:isRecall, :row, :on) in happened)
             _Happened(isRecall: isRecall, row: row, on: on, auth: auth, filters: filters),
           ActRow(
@@ -567,7 +585,7 @@ class _Batches extends StatelessWidget {
         ),
         const SizedBox(height: 6),
         for (final (index, batch) in rows.indexed) ...[
-          if (index > 0) const Divider(),
+          if (index > 0) const SizedBox(height: Space.two),
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 8),
             child: Column(
@@ -635,19 +653,18 @@ class _Happened extends StatelessWidget {
         ? (row['is_settled'] == true ? Signal.none : Signal.danger)
         : (row['state'] == 'closed' ? Signal.none : severitySignal(row['severity']));
 
-    return RecordRow(
-      title: isRecall
+    return EntryRow(
+      name: isRecall
           ? isolated('${row['title']}')
           : strings('legal.products.reports.howSerious.${row['severity']}'),
-      end: StateChip(
+      state: NewsMark(
         isRecall
             ? strings('legal.products.recalls.state.${row['state']}')
             : strings('legal.products.reports.state.${row['state']}'),
-        signal,
+        news: newsOfSignal(signal),
       ),
-      lines: [
-        together(strings, [named(row['reference']), formatsOf(context).date(on)]),
-      ],
+      about: together(strings, [named(row['reference']), formatsOf(context).date(on)]),
+      goesOn: true,
       onTap: () => openAndReturn(
         context,
         isRecall

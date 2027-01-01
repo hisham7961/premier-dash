@@ -153,7 +153,7 @@ class OutcomeDrawn extends StatelessWidget {
             crossAxisAlignment: WrapCrossAlignment.end,
             spacing: Space.two,
             children: [
-              Text(came, style: FigureSize.high.style(context)),
+              Text(came, style: FigureSize.high.words(context)),
               Padding(
                 padding: const EdgeInsets.only(bottom: Space.one),
                 child: Text(words('outcome.after'), style: context.type.bodySmall),
@@ -230,6 +230,7 @@ HueStep? hueOfLesson(Object? state, Spectrum hues) => switch (state) {
 /// Approves a lesson or takes it out of use, with a word about it.
 PageAct reviewLesson(BoardDesk desk, BoardWords words, Json one, String state) => asksAbout(
   words('lessons.$state'),
+  about: isolated('${one['text']}'),
   body: words('lessons.${state}Note'),
   said: words('lessons.is_$state'),
   asks: (_) => [noteAsk(words('form.note'))],

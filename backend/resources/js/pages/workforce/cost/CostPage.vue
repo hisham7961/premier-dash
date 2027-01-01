@@ -2,7 +2,7 @@
 /*
  * One month of what the office cost, and whether what it may spend will last: the amount leads over the band of its parts and the limits of
  * the month, each a bar against how much of the month is over. What the month may come to is hatched against what the office
- * may spend. Beside it stand on lime the tasks that wait for money; where none does, the limit nearest its end, which the lead then leaves out.
+ * may spend. Beside it stand on lime the tasks that wait for money; where none does, the limit nearest its end, or while nothing is used what the office has left; the lead then leaves that limit out.
  */
 import { computed } from 'vue';
 import AlertBanner from '../../../components/AlertBanner.vue';
@@ -53,7 +53,7 @@ const lead = computed(() => {
 
     return Number(spent.total) === 0 ? { label, statement: say('lead.nothing') } : { label, metric: inDollars(spent.total, digitsOfSpent(spent)) };
 });
-const isBare = computed(() => now.value !== null && isThisMonth.value && !now.value.pays_for_something && !now.value.division && Number(now.value.spent.total) === 0 && now.value.used.calls === 0 && now.value.waits_for_a_budget.length + now.value.limits.length === 0);
+const isBare = computed(() => now.value !== null && isThisMonth.value && !now.value.pays_for_something && Number(now.value.spent.total) === 0 && now.value.used.calls === 0 && now.value.waits_for_a_budget.length + now.value.limits.length === 0);
 const asides = computed(() => {
     const { beside, not_billed: open, billed_late: late } = now.value.spent;
 
@@ -63,12 +63,14 @@ const asides = computed(() => {
         late > 0 ? tn('workforce.cost.lead.billedLate', late) : null,
     ].filter(Boolean);
 });
-/** The limit most of which is used: it is the one that stops work first. */
-const nearest = computed(() => now.value.limits.filter((one) => one.share !== null && one.begins_again !== null).sort((one, other) => shareOf(other.taken, other.limit) - shareOf(one.taken, one.limit))[0] ?? null);
+const isOfOffice = (one) => one.scope === 'office' && one.window === 'month' && (one.unit ?? 'money') === 'money' && !one.provider;
+/** The limit most of which is used: it is the one that stops work first. While all of them stand equal, that of the whole office, which holds the others. */
+const nearest = computed(() => now.value.limits.filter((one) => one.share !== null && one.begins_again !== null)
+    .sort((one, other) => (shareOf(other.taken, other.limit) - shareOf(one.taken, one.limit)) || (Number(isOfOffice(other)) - Number(isOfOffice(one))))[0] ?? null);
 const waits = computed(() => isThisMonth.value && now.value.waits_for_a_budget.length > 0);
 const beside = computed(() => (waits.value || !isThisMonth.value ? null : nearest.value));
 const others = computed(() => now.value.limits.filter((one) => one !== beside.value));
-const ofOffice = computed(() => now.value.limits.find(({ scope, window, unit, provider }) => scope === 'office' && window === 'month' && (unit ?? 'money') === 'money' && !provider)?.limit ?? null);
+const ofOffice = computed(() => now.value.limits.find(isOfOffice)?.limit ?? null);
 const notes = computed(() => [
     saidIn(now.value.watching, locale.value), say('notes.apart'), say('notes.late'), say('notes.ledger'), say('limits.others'),
     ...now.value.not_measured.map((key) => say(`notes.not_measured.${key}`)), say('notes.digits'),
@@ -101,11 +103,14 @@ const takeFile = () => {
     <CostTabs />
     <ResourceState :resource="costs" :rows="6">
       <template #coming="{ state, closed, again }"><PageComing :state="state" :told="closed" form="step" :rows="[200, 260]" @retry="again" /></template>
-      <!-- Nobody may be paid, nothing was spent and nothing waits: the first budget is the first step. The months before stay one press away. -->
+      <!-- Nobody may be paid, nothing was spent and nothing waits: the first budget is the first step. The months before stay one press away, and so does how a group divides what will be spent. -->
       <div v-if="now && isBare" class="parts parts--first"><StateBlock state="empty" leads :title="say('off.title')" :body="`${say('off.body')} ${say('lead.nothing')}.`" :retryable="false">
         <OpenableLink to="/workforce/costs/budgets">{{ say(now.may.includes('ask') ? 'off.set' : 'off.see') }}</OpenableLink>
         <MonthPicker :period="now.period" @choose="(chosen) => set({ month: chosen })" />
-      </StateBlock><TileGrid><Tile :wide="12" :title="say('outlook.title')"><OutlookPart named :outlook="now.outlook" /></Tile></TileGrid></div>
+      </StateBlock><TileGrid><Tile :wide="12" :title="say('outlook.title')"><OutlookPart named :outlook="now.outlook" /></Tile></TileGrid>
+        <SavingsPart v-if="now.savings.orders_done > 0" :savings="now.savings" />
+        <DivisionPart v-if="now.division" :division="now.division" :may-divide="now.may.includes('divide')" @changed="costs.load()" />
+      </div>
       <div v-else-if="now" class="parts">
         <AlertBanner v-if="!now.pays_for_something" tone="info" :title="say('off.title')" :body="say('off.body')">
           <template #actions><OpenableLink to="/workforce/costs/budgets" class="way">{{ say(now.may.includes('ask') ? 'off.set' : 'off.see') }}</OpenableLink></template>

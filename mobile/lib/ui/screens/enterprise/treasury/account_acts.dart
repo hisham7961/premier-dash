@@ -10,7 +10,7 @@ import '../../legal/act_sheet.dart' show FormAsk;
 import '../../legal/compliance_pieces.dart';
 import '../../legal/form_asks.dart';
 import '../../strategy/parts/asked_acts.dart';
-import '../ties/money_parts.dart' show titleIn;
+import '../ties/money_parts.dart' show amountSaid, titleIn;
 
 String accountSay(Strings strings, String key, [Map<String, Object?>? args]) =>
     strings('enterprise.treasury.$key', args);
@@ -77,6 +77,10 @@ class AccountActs {
   PageAct release(Json restriction) => askAct(
     _t('release.act'),
     title: _t('release.title'),
+    record: together(strings, [
+      isolated('${restriction['about']}'),
+      amountSaid(strings, restriction['amount']),
+    ]),
     body: _t('release.means'),
     about: restriction['id'],
     asks: () async =>
@@ -109,6 +113,11 @@ class AccountActs {
     return askAct(
       _t('say.act'),
       title: _t('say.title'),
+      record: together(strings, [
+        if (movement['words'] != null) isolated('${movement['words']}'),
+        isolated(day('${movement['day']}')),
+        amountSaid(strings, movement['amount']),
+      ]),
       body: _t('say.means'),
       about: movement['id'],
       held: {
@@ -148,6 +157,11 @@ class AccountActs {
   PageAct takeBack(Json movement) => askAct(
     _t('undo.act'),
     title: _t('undo.title'),
+    record: together(strings, [
+      titleIn(strings, movement['is_a']),
+      isolated(day('${movement['day']}')),
+      amountSaid(strings, movement['amount']),
+    ]),
     body: _t('undo.means'),
     about: movement['id'],
     asks: () async =>

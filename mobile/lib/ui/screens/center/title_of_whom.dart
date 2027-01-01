@@ -2,6 +2,8 @@
 /// name is pressed to change it, so that no row of the page is spent on it.
 library;
 
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 
 import '../../../theme/app_theme.dart';
@@ -18,64 +20,111 @@ class TitleOfWhom extends StatelessWidget {
   final String title;
   final HeadChoice whose;
 
-  @override
-  Widget build(BuildContext context) {
-    final shades = context.shades;
-    final (:label, :value, :onTap) = whose;
-    // The head gives its words no height of their own to stop at.
-    final beneath =
-        MediaQuery.textScalerOf(context).clamp(maxScaleFactor: HeadBar.most).scale(TypeStep.zero) *
-            1.35 +
-        Space.two;
+  /// A name that needs more than two lines is set this much smaller before it is cut off.
+  static const _least = 0.75;
 
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        ConstrainedBox(
-          constraints: BoxConstraints(maxHeight: HeadBar.heightOf(context) - beneath),
-          child: ScreenTitle(title),
-        ),
-        Semantics(
-          container: true,
-          button: onTap != null,
-          label: '$label: $value',
-          onTap: onTap,
-          child: Tooltip(
-            message: '$label: $value',
-            excludeFromSemantics: true,
-            child: InkWell(
-              onTap: onTap,
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, room) {
+      final shades = context.shades;
+      final (:label, :value, :onTap) = whose;
+      final style = context.type.bodySmall?.copyWith(
+        fontSize: TypeStep.zero,
+        height: 1.2,
+        color: shades.text2,
+      );
+      final scaler = MediaQuery.textScalerOf(context);
+      final width = room.maxWidth - (onTap == null ? 0 : 14 + Space.one);
+
+      double wide(Iterable<String> words) {
+        final line = TextPainter(
+          text: TextSpan(text: words.join(' '), style: style),
+          textDirection: Directionality.of(context),
+          textScaler: scaler,
+        )..layout();
+        final width = line.width;
+        line.dispose();
+
+        return width;
+      }
+
+      final words = value.split(' ');
+      final isOneLine = words.length < 2 || wide(words) <= width;
+      // As wide as the longer of two lines where they are most alike.
+      final needed = isOneLine
+          ? width
+          : [
+                  for (var at = 1; at < words.length; at++)
+                    math.max(wide(words.take(at)), wide(words.skip(at))),
+                ].reduce(math.min) +
+                1;
+      final name = Text(value, maxLines: isOneLine ? 1 : 2, overflow: TextOverflow.ellipsis);
+      // The head gives its words no height of their own to stop at.
+      final beneath = scaler.scale(TypeStep.zero) * 1.2 * (isOneLine ? 1 : 2) + Space.two;
+
+      final both = Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          ConstrainedBox(
+            constraints: BoxConstraints(maxHeight: HeadBar.heightOf(context) - beneath),
+            child: ScreenTitle(title),
+          ),
+          Semantics(
+            container: true,
+            button: onTap != null,
+            label: '$label: $value',
+            onTap: onTap,
+            child: Tooltip(
+              message: '$label: $value',
               excludeFromSemantics: true,
-              borderRadius: BorderRadius.circular(Corner.inner),
-              child: ExcludeSemantics(
-                child: Padding(
-                  padding: const EdgeInsets.only(top: 2, bottom: 6),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    spacing: Space.one,
-                    children: [
-                      Flexible(
-                        child: Text(
-                          value,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: context.type.bodySmall?.copyWith(
-                            fontSize: TypeStep.zero,
-                            height: 1.35,
-                            color: shades.text2,
+              child: InkWell(
+                onTap: onTap,
+                excludeFromSemantics: true,
+                borderRadius: BorderRadius.circular(Corner.inner),
+                child: ExcludeSemantics(
+                  child: Padding(
+                    padding: EdgeInsets.only(top: 2, bottom: isOneLine ? 6 : 2),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      spacing: Space.one,
+                      children: [
+                        Flexible(
+                          child: DefaultTextStyle.merge(
+                            style: style,
+                            child: isOneLine
+                                ? name
+                                : needed <= width
+                                ? SizedBox(width: needed, child: name)
+                                : FittedBox(
+                                    fit: BoxFit.scaleDown,
+                                    alignment: AlignmentDirectional.centerStart,
+                                    child: SizedBox(
+                                      width: math.min(needed, width / _least),
+                                      child: name,
+                                    ),
+                                  ),
                           ),
                         ),
-                      ),
-                      if (onTap != null) Icon(Signs.down, size: 14, color: shades.text2),
-                    ],
+                        if (onTap != null) Icon(Signs.down, size: 14, color: shades.text2),
+                      ],
+                    ),
                   ),
                 ),
               ),
             ),
           ),
-        ),
-      ],
-    );
-  }
+        ],
+      );
+      if (onTap == null) return both;
+
+      // The line alone is lower than a finger: the name of the page over it takes the press as well.
+      return GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        excludeFromSemantics: true,
+        onTap: onTap,
+        child: both,
+      );
+    },
+  );
 }

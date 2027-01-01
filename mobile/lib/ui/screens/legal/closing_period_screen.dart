@@ -3,12 +3,13 @@ library;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/money.dart' show Decimal;
 import '../../../l10n/strings.dart';
 import '../../../models/closing.dart';
+import '../../../models/compliance.dart' show Signal;
 import '../../../models/json.dart';
 import '../../../models/papers.dart';
-import '../../../theme/app_theme.dart';
-import '../../widgets/choice_menu.dart';
+import '../../kit/kit.dart';
 import '../../widgets/primitives.dart';
 import 'act_sheet.dart';
 import 'closing_acts.dart';
@@ -16,7 +17,7 @@ import 'closing_figures.dart';
 import 'closing_past.dart';
 import 'closing_signing.dart';
 import 'closing_work.dart';
-import 'market_pieces.dart' show StandingLead;
+import 'law_pieces.dart' show IfAny;
 import 'paper_pieces.dart';
 
 const _views = ['work', 'figures', 'documents', 'signing', 'history'];
@@ -43,92 +44,280 @@ class ClosingPeriodScreen extends StatelessWidget {
         body: strings('legal.closing.notHereBody'),
       ),
       open: (other) => ClosingPeriodScreen(desk: desk, id: other),
-      next: (context, one, _) => ClosingActs(context, desk, one).next,
       regions: (context, one, _) {
         final disclaimer = mapOf(mapOf(one['readiness'])['disclaimer']);
 
         return [
-          RecordHead(
-            title: periodName(strings, one),
-            lines: [inLanguage(strings, one['company'], one['company_ar'])],
+          HeldTogether(
+            above: (grip) => _Standing(one, grip: grip),
+            below: (grip) => _Turn(ClosingActs(context, desk, one), grip: grip),
           ),
-          _Standing(desk: desk, one: one),
-          _Parts(desk: desk, one: one, start: view),
-          ProseText(
-            inLanguage(strings, disclaimer['en'], disclaimer['ar']) ?? '',
-            style: Theme.of(context).textTheme.bodySmall,
-          ),
+          Sides([
+            _Parts(desk: desk, one: one, start: view),
+            Aside(_Known(one, caution: inLanguage(strings, disclaimer['en'], disclaimer['ar']))),
+          ]),
         ];
       },
     );
   }
 }
 
-/// How the closing stands and why, in one sentence, and whose turn it is.
-class _Standing extends StatelessWidget {
-  const _Standing({required this.desk, required this.one});
+String _dayIn(BuildContext context, Object? on) => isolated(formatsOf(context).date('${on ?? ''}'));
 
-  final Desk desk;
+/// How the closing stands and why, over the three parts of it with who holds each.
+class _Standing extends StatelessWidget {
+  const _Standing(this.one, {this.grip});
+
   final Json one;
+  final Cuts? grip;
 
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
-    final formats = formatsOf(context);
     final readiness = mapOf(one['readiness']);
-    final approval = mapOf(readiness['approval']);
     final waiting = mapOrNull(one['waiting']);
-    final state = '${readiness['state']}';
-    final others = ClosingActs(context, desk, one).others;
+    final said = _Said(strings, one, (on) => _dayIn(context, on));
+    // What holds it is counted in the piece under it.
+    final why = waiting != null
+        ? said.asked(waiting)
+        : readiness['state'] == 'blocked'
+        ? null
+        : said.why();
+
+    return Tile(
+      rank: Rank.lead,
+      grip: grip,
+      child: Builder(
+        builder: (context) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: Space.four,
+          children: [
+            Headline(
+              periodName(strings, one),
+              about: inLanguage(strings, one['company'], one['company_ar']),
+            ),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: Space.two,
+              children: [
+                Text(
+                  strings('legal.closing.state.${standingName(readiness)}'),
+                  style: FigureSize.high
+                      .words(context)
+                      .copyWith(
+                        color: switch (readinessSignal(readiness['state'])) {
+                          Signal.danger => context.hues.coral.ink,
+                          Signal.positive => context.hues.teal.ink,
+                          _ => null,
+                        },
+                      ),
+                ),
+                for (final words in [?why, ...said.notes()])
+                  ProseText(words, style: context.type.bodyMedium),
+              ],
+            ),
+            _Way(one),
+            AboveGrip(grip),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// The three parts of a closing in their order: whole where one is done, on the signal where it stands now. Under each who did it, who was
+/// named for it, or how many could do it.
+class _Way extends StatelessWidget {
+  const _Way(this.one);
+
+  final Json one;
+
+  String _who(BuildContext context, Strings strings, Json part) {
+    final did = [for (final row in rowsOf(part['done_by'])) row['name']];
+    if (did.isNotEmpty) return someOf(strings, did);
+    if (part['named'] case final name?) return named(name);
+    final could = listOf(part['could']).length;
+
+    return could == 0
+        ? strings('legal.closing.turn.nobody')
+        : strings('legal.closing.parts.open', {'n': isolated(formatsOf(context).count(could))});
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+    final parts = rowsOf(one['steps']);
+    Widget part(Json row) => Semantics(
+      label: strings('legal.closing.parts.state.${row['state']}'),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: 2,
+        children: [
+          Text(strings('legal.closing.parts.${row['step']}'), style: context.type.titleSmall),
+          NameText(
+            _who(context, strings, row),
+            style: context.type.bodySmall?.copyWith(color: context.shades.text2),
+          ),
+        ],
+      ),
+    );
+
+    return InHue(
+      (hues) => hues.teal,
+      child: Builder(
+        builder: (context) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: Space.three,
+          children: [
+            WayMarks([
+              for (final row in parts)
+                switch (row['state']) {
+                  'done' => 'done',
+                  'now' => 'now',
+                  _ => 'open',
+                },
+            ]),
+            if (Gripping.isFor(context))
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                spacing: Space.two,
+                children: [for (final row in parts) Expanded(child: part(row))],
+              )
+            else
+              for (final row in parts) part(row),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// What comes next: the act that is this reader's with what follows from it, else what holds the period, and whose turn it is.
+class _Turn extends StatelessWidget {
+  const _Turn(this.acts, {this.grip});
+
+  final ClosingActs acts;
+  final Cuts? grip;
+
+  /// What the page calls each thing that can hold a close.
+  static const _kinds = {
+    'checklist_item_outstanding': 'work.checklist',
+    'missing_data_unanswered': 'missing.title',
+    'adviser_request_unanswered': 'advice.title',
+  };
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+    final one = acts.one;
+    final next = acts.next;
+    final others = acts.others;
     final turn = mapOrNull(one['next']);
     final whose = listOf(turn?['who']);
+    // Where this reader has the next act, that leads, and what still holds the period stands in its parts.
+    final holds = next == null
+        ? rowsOf(mapOf(one['readiness'])['holding_the_close'])
+        : const <Json>[];
+    final kinds = <String, int>{};
+    for (final hold in holds) {
+      kinds.update(_kinds['${hold['reason']}'] ?? 'work.books', (n) => n + 1, ifAbsent: () => 1);
+    }
+    final who = turn == null
+        ? null
+        : whose.isEmpty
+        ? strings('legal.closing.turn.nobody')
+        : someOf(strings, whose);
+    final what = turn == null
+        ? null
+        : strings('legal.closing.turn.${whose.isEmpty ? 'nobodyNote' : turn['act']}');
+
+    return Tile(
+      rank: next == null ? Rank.usual : Rank.signal,
+      grip: grip,
+      child: Builder(
+        builder: (context) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: Space.three,
+          children: [
+            BesideGrip(
+              grip,
+              child: Headline(
+                strings(holds.isEmpty ? 'legal.closing.turn.label' : 'legal.closing.holds'),
+              ),
+            ),
+            if (holds.isEmpty && who != null) ProseText(who, style: context.type.titleSmall),
+            if (holds.isNotEmpty) ...[
+              Text(
+                strings.plural('legal.closing.why.holding', holds.length),
+                style: FigureSize.head.words(context),
+              ),
+              InHue(
+                (hues) => hues.coral,
+                child: Bars([
+                  for (final MapEntry(:key, :value) in kinds.entries)
+                    Bar(strings('legal.closing.$key'), Decimal.tryParse('$value')),
+                ], most: holds.length.toDouble()),
+              ),
+            ] else if (what != null)
+              Text(what, style: FigureSize.head.words(context)),
+            if (holds.isNotEmpty && who != null)
+              ProseText(
+                '${strings('legal.closing.turn.label')}: $who\n$what',
+                style: context.type.bodyMedium,
+              ),
+            if (next != null || others.isNotEmpty)
+              ActRow([?next, ...others], done: (_) => RecordPage.of(context).again()),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// What is known of the period besides: the filing it is for, its version, who was named to review it, and who opened it.
+class _Known extends StatelessWidget {
+  const _Known(this.one, {required this.caution});
+
+  final Json one;
+  final String? caution;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
     final filing = mapOrNull(one['next_filing']);
     final version = (one['version'] as num?)?.toInt() ?? 1;
-    String day(Object? on) => isolated(formats.date('${on ?? ''}'));
-    final said = _Said(strings, one, day);
+    final reviewer = mapOrNull(mapOf(mapOf(one['readiness'])['approval'])['reviewer']);
+    final opened = _dayIn(context, one['opened_at']);
 
-    return StandingLead(
-      label: strings('legal.closing.state.label'),
-      standing: strings('legal.closing.state.${standingName(readiness)}'),
-      signal: readinessSignal(state),
-      why: waiting == null ? said.why() : said.asked(waiting),
-      notes: said.notes(),
-      facts: [
-        if (turn != null)
-          Fact(
-            strings('legal.closing.turn.label'),
-            whose.isEmpty ? strings('legal.closing.turn.nobody') : someOf(strings, whose),
-            note: strings('legal.closing.turn.${whose.isEmpty ? 'nobodyNote' : turn['act']}'),
-          ),
+    return RowPanel(
+      foot: caution == null ? null : ProseText(caution!, style: context.type.bodySmall),
+      children: [
         if (filing != null)
-          Fact(
-            strings('legal.closing.filing'),
-            day(filing['due_on']),
-            note: inLanguage(strings, filing['title'], filing['title_ar']),
+          EntryRow(
+            name: strings('legal.closing.filing'),
+            about: inLanguage(strings, filing['title'], filing['title_ar'])?.ifAny,
+            figureText: _dayIn(context, filing['due_on']),
           ),
         if (version > 1)
-          Fact(strings('legal.closing.versions.label'), isolated(formats.count(version))),
-        switch (mapOrNull(approval['reviewer'])) {
-          final reviewer? => Fact(
-            strings('legal.closing.signing.reviewer'),
-            named(reviewer['name']),
+          EntryRow(
+            name: strings('legal.closing.versions.label'),
+            figureText: formatsOf(context).count(version),
           ),
-          null => Fact(
-            strings('legal.closing.signing.reviewer'),
-            strings('legal.closing.signing.nobody'),
-            quiet: true,
-          ),
-        },
-        Fact(
-          strings('legal.closing.opened'),
-          one['opened_by'] == null
-              ? day(one['opened_at'])
+        EntryRow(
+          name: strings('legal.closing.signing.reviewer'),
+          about: reviewer == null
+              ? strings('legal.closing.signing.nobody')
+              : named(reviewer['name']),
+        ),
+        EntryRow(
+          name: strings('legal.closing.opened'),
+          about: one['opened_by'] == null
+              ? opened
               : strings('legal.closing.openedBy', {
                   'name': named(one['opened_by']),
-                  'date': day(one['opened_at']),
+                  'date': opened,
                 }),
         ),
-        if (others.isNotEmpty) ActRow(others),
       ],
     );
   }
@@ -245,9 +434,7 @@ class _Parts extends StatefulWidget {
 class _PartsState extends State<_Parts> {
   late String _view = _views.contains(widget.start) ? widget.start! : _views.first;
 
-  void _show(String? view) {
-    if (view != null) setState(() => _view = view);
-  }
+  void _show(String view) => setState(() => _view = view);
 
   @override
   Widget build(BuildContext context) {
@@ -257,13 +444,22 @@ class _PartsState extends State<_Parts> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: Space.two,
       children: [
-        ChoiceMenu<String>(
-          // The menu keeps what it was opened with, and another part may have been chosen since.
-          key: ValueKey(_view),
-          value: _view,
+        // All five in sight: what waits may lie in the last of them.
+        Semantics(
+          container: true,
           label: strings('legal.closing.view.label'),
-          choices: [for (final view in _views) (view, strings('legal.closing.view.$view'))],
-          onChanged: _show,
+          child: Wrap(
+            spacing: Space.one,
+            runSpacing: Space.one,
+            children: [
+              for (final view in _views)
+                Choice(
+                  strings('legal.closing.view.$view'),
+                  isOn: view == _view,
+                  onChange: (_) => _show(view),
+                ),
+            ],
+          ),
         ),
         switch (_view) {
           'figures' => ClosingFigures(desk: widget.desk, one: widget.one),

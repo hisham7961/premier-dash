@@ -12,13 +12,15 @@ import '../../../models/json.dart';
 import '../../../models/metric.dart';
 import '../../../models/papers.dart';
 import '../../../state/app_state.dart';
+import '../../../state/legal_scope.dart' show booksAreKept;
 import '../../../theme/app_theme.dart';
+import '../../widgets/figures.dart' show figureNotes;
 import '../../widgets/metrics.dart';
 import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
 import 'act_sheet.dart';
 import 'each_company.dart' show deskOf;
-import 'filing_pieces.dart' show Book, BookChoice, bookInUse, withoutBooks;
+import 'filing_pieces.dart' show Book, BookChoice, LeadWithoutBooks, bookInUse, hasBookChoice;
 import 'legal_modules.dart';
 import 'legal_page.dart';
 import 'market_pieces.dart';
@@ -56,23 +58,33 @@ class TaxDesk {
   bool get mayDecide => auth.may('tax.review_calculations');
 }
 
-/// The regions of a page about one set of books: whose they are, and what [regions] says of them.
+/// The regions of a page about one set of books: whose they are, and what [regions] says of them. [lead] names what would
+/// have led where there are none.
 List<Widget> ofTheBooks(
   BuildContext context,
   TaxDesk desk,
-  List<Widget> Function(Book book) regions,
-) => [BookChoice(desk.desk), if (desk.book case final book?) ...regions(book) else NoBooks(desk)];
+  List<Widget> Function(Book book) regions, {
+  required String lead,
+}) => [
+  if (hasBookChoice(desk.desk)) BookChoice(desk.desk),
+  if (desk.book case final book?) ...regions(book) else NoBooks(desk, lead),
+];
+
+/// The answer of the server says why there are no books, and it says so only where nobody keeps any.
+bool saidByAnswer(Json entity) => !booksAreKept(entity);
 
 /// Nobody keeps books for this entity, or somebody does and they are not open to this reader.
 class NoBooks extends StatelessWidget {
-  const NoBooks(this.desk, {super.key});
+  const NoBooks(this.desk, this.lead, {super.key});
 
   final TaxDesk desk;
 
+  /// The key of what would have stood here.
+  final String lead;
+
   @override
-  Widget build(BuildContext context) => Card(
-    child: NothingYet(withoutBooks(Strings.of(context), desk.desk, 'legal.taxWork.noBooks')),
-  );
+  Widget build(BuildContext context) =>
+      LeadWithoutBooks(desk.desk, title: lead, none: 'legal.taxWork.noBooks');
 }
 
 /// "Value added tax, Kuwait": one tax in one place, which is what a row of these pages is about.
@@ -148,6 +160,18 @@ List<Widget> coveredBy(BuildContext context, TaxDesk desk, {String? books}) => [
   Text(desk.period.label(Strings.of(context)), style: Theme.of(context).textTheme.titleMedium),
   if (books ?? desk.book?.called(Strings.of(context)) case final whose?)
     ProseText(isolated(whose), style: Theme.of(context).textTheme.bodySmall),
+];
+
+/// Why figures are missing, each sentence once. What an estimate rests on is none of them ([basesOf]).
+Set<String> whyMissing(Strings strings, Iterable<Metric> metrics) => {
+  for (final note in figureNotes([for (final one in metrics) ('', one)], strings)) note.text,
+};
+
+/// What estimates rest on, for the fold at the foot of a page that says how its figures are worked out.
+Iterable<String> basesOf(Strings strings, Iterable<Metric> metrics) => [
+  for (final metric in metrics)
+    if (metric.isEstimate && metric.basis != null)
+      ?metric.basisText(strings.isArabic, strings.or, strings('metric.estimateNote')),
 ];
 
 /// `{en, ar}`, as some answers give a sentence of theirs.

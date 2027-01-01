@@ -8,11 +8,10 @@ import '../../../../l10n/strings.dart';
 import '../../../../models/json.dart';
 import '../../../../models/papers.dart';
 import '../../../../state/app_state.dart';
-import '../../../../theme/app_theme.dart';
+import '../../../kit/kit.dart' hide openPage;
 import '../../../widgets/primitives.dart';
 import '../../legal/legal_links.dart' show legalLink;
-import '../parts/asking.dart' show QuietLine;
-import '../parts/moments.dart' show dayOf;
+import '../parts/moments.dart' show dayInRow;
 import '../parts/states.dart';
 import '../studio/step_asks.dart' show ownWords;
 import '../studio/studio_parts.dart' show thenAgain;
@@ -41,6 +40,10 @@ String memorySay(Strings strings, String key, [Map<String, Object?>? args]) =>
 /// A word of the memory, and the general one where the server names something newer than this app.
 String memoryWord(Strings strings, String group, Object? key) =>
     strings.or('workforce.memory.$group.$key', strings.or('workforce.memory.$group.other', '…'));
+
+/// Whose an item is, further on in a line: our own words begin small there, a name stays as it is.
+String placeInLine(Strings strings, Json item) =>
+    item['layer'] == 'company' ? amidLine(placeOfItem(strings, item)) : placeOfItem(strings, item);
 
 /// Whose an item is: the whole company, a department or one employee, by name.
 String placeOfItem(Strings strings, Json item) {
@@ -100,23 +103,50 @@ List<List<Json>> besideWhatDisagrees(List<Json> known) {
   ];
 }
 
-/// A line that warns: something is late, flagged or cut.
+/// A line that warns: something is late, flagged or cut. Told by its sign as well, and never by the colour alone.
 class WarnLine extends StatelessWidget {
   const WarnLine(this.words, {super.key});
 
   final String words;
 
   @override
-  Widget build(BuildContext context) => ProseText(
-    words,
-    style: Theme.of(context).textTheme.bodySmall
-        ?.copyWith(color: PremierColors.of(context).warning, fontWeight: FontWeight.w500),
-  );
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context).textTheme.bodySmall;
+    final tone = PremierColors.of(context).warning;
+
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: 4,
+      children: [
+        // As high as one line of the words, so that it stands beside the first of them at every size of letters.
+        SizedBox(
+          height:
+              MediaQuery.textScalerOf(context).scale(theme?.fontSize ?? 13) *
+              (theme?.height ?? 1.4),
+          child: UprightIcon(Signs.alert, size: 16, color: tone),
+        ),
+        Flexible(
+          child: ProseText(
+            words,
+            style: theme?.copyWith(color: tone, fontWeight: FontWeight.w500),
+          ),
+        ),
+      ],
+    );
+  }
 }
 
-/// One item of what is kept: what it is about, its words, and where it comes from and since when.
+/// One item of what is kept: what it is about with the day it was seen, its words under it, and the rest of what
+/// tells it from its neighbours.
 class KnowledgeRow extends StatelessWidget {
-  const KnowledgeRow(this.item, {super.key, this.onTap, this.isStated = true, this.isThis = false});
+  const KnowledgeRow(
+    this.item, {
+    super.key,
+    this.onTap,
+    this.isStated = true,
+    this.isThis = false,
+    this.isPlaced = false,
+  });
 
   final Json item;
   final VoidCallback? onTap;
@@ -127,68 +157,60 @@ class KnowledgeRow extends StatelessWidget {
   /// It is the one the page is about.
   final bool isThis;
 
+  /// Whose it is stands over it.
+  final bool isPlaced;
+
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
-    final theme = Theme.of(context).textTheme;
-    final colors = PremierColors.of(context);
     String word(String key, [Map<String, Object?>? args]) => memorySay(strings, key, args);
+    final quiet = context.type.bodySmall?.copyWith(color: context.shades.text2);
     final source = mapOrNull(item['source']);
     final withheld = item['withheld'];
     final title = calledItem(strings, item);
+    final seen = item['observed_on'];
 
-    final body = Padding(
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
-      child: Column(
+    return EntryRow(
+      name: isThis ? '$title. ${word('item.now')}' : title,
+      figureText: seen == null ? null : dayInRow(context, seen),
+      onTap: onTap,
+      beneath: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: 5,
+        spacing: Space.one,
         children: [
-          ProseText(
-            isThis ? '$title. ${word('item.now')}' : title,
-            style: theme.titleMedium?.copyWith(
-              fontSize: TypeStep.two,
-              color: withheld != null
-                  ? colors.muted
-                  : onTap == null
-                  ? null
-                  : colors.brand,
+          if (isStated)
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: StateMark(StateOf.knowledge, item['state']),
             ),
-          ),
-          if (isStated) StateMark(StateOf.knowledge, item['state']),
           withheld != null
-              ? QuietLine(word('withheld.$withheld'))
-              : ProseText(isolated('${item['text'] ?? ''}')),
+              ? ProseText(word('withheld.$withheld'), style: quiet)
+              : NameText('${item['text'] ?? ''}', style: context.type.bodyMedium),
           if (item['out_of_date'] != null)
             WarnLine(memoryWord(strings, 'outOfDate', item['out_of_date'])),
           if (listOf(item['flags']).isNotEmpty && withheld == null) WarnLine(word('flagged')),
-          QuietLine(
+          ProseText(
             [
               memoryWord(strings, 'kind', item['kind']),
-              placeOfItem(strings, item),
+              if (!isPlaced) placeInLine(strings, item),
               if (source != null)
                 switch (source['title']) {
                   final String title => isolated(title),
-                  _ => memoryWord(strings, 'source', source['kind']),
+                  _ => amidLine(memoryWord(strings, 'source', source['kind'])),
                 }
-              else
-                memoryWord(strings, 'authority', item['authority']),
-              word('list.seen', {'day': dayOf(context, item['observed_on'])}),
+              // That a person said it is the usual word behind a thing, and a list says it once.
+              else if (item['authority'] != 'person' || !isPlaced)
+                amidLine(memoryWord(strings, 'authority', item['authority'])),
               if (item['state'] == 'coming')
-                word('list.from', {'day': dayOf(context, item['valid_from'])}),
+                amidLine(word('list.from', {'day': dayInRow(context, item['valid_from'])})),
               if (item['valid_until'] != null)
-                word('list.until', {'day': dayOf(context, item['valid_until'])}),
-              if (item['hold'] != null) word('list.held'),
+                amidLine(word('list.until', {'day': dayInRow(context, item['valid_until'])})),
+              if (item['hold'] != null) amidLine(word('list.held')),
             ].join(strings.isArabic ? '، ' : ', '),
+            style: quiet,
           ),
         ],
       ),
     );
-
-    return onTap == null
-        ? body
-        : Semantics(
-            button: true,
-            child: InkWell(onTap: onTap, child: body),
-          );
   }
 }

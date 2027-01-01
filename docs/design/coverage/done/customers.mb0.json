@@ -1,0 +1,136 @@
+{
+  "phone:CustomerDetailScreen": {
+    "rethought": {
+      "by": "mb0",
+      "on": "2026-12-31",
+      "question": "What does this customer owe us and since when, and are they still buying?",
+      "leads": "The open balance over the bar of its ages, and gripping into it on the signal how many invoices have been late for longest, with the number of the customer to be copied",
+      "why": "The page led with what was ordered since the beginning and asked for five screens before the reader knew what is late. The debt leads now with the way to the person beside it; all they ordered lies on one line from the first order to today, so that a silence is seen. Orders, invoices, payments and products are one piece with four names instead of four panels, and a row says what is late or still open. The nine lines of the segment became three scores of five dots, and how they pay is a line around the due date with a dot for each invoice."
+    },
+    "seen": {
+      "by": "mb0",
+      "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-mb0",
+      "on": "2026-12-31",
+      "words": "NordMed Trading Co. opened from the list: the full stop of the name stands at its end in Arabic now, in the head too. 133,800 owed in two late ages, two invoices over 90 days with the number on lime, ten orders as dots; on a tablet beside the list with its own way to close."
+    }
+  },
+  "phone:CustomersScreen": {
+    "rethought": {
+      "by": "mb0",
+      "on": "2026-12-31",
+      "question": "Who are the customers, who of them carries the business, and who owes us?",
+      "leads": "The count of the customers over their largest, each a body as large as what they bought, and one press that measures them by what they owe instead",
+      "why": "One press now changes the size of the bodies, the order of the rows and the figure they lead with, from what was bought to what is owed. A row is a name with its figure and the other figure under it, two lines where there were four. The segments left a sheet for the foot of the black piece; there each customer is a dot in the colour of what the segment asks for, those who may be lost stand open from the start, and segments nobody is in are named once."
+    },
+    "seen": {
+      "by": "mb0",
+      "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-mb0",
+      "on": "2026-12-31",
+      "words": "Fifty-seven customers as bodies as large as what they bought, the largest lit with its name; Bought and Owe turn drawing, order and figures at once, and what each owes stands under what they bought."
+    }
+  },
+  "phonepart:CustomerProductsPanel": {
+    "rethought": {
+      "by": "mb0",
+      "on": "2026-12-31",
+      "why": "A product was four lines: its name, its code, its quantity with the words that the unit is not known, and its last day. Its share of the spending stands now under what it came to, the bar shows the same share, and code, quantity and last day are one quiet line. That no unit is known is said once under the list where it holds for every row."
+    },
+    "seen": {
+      "by": "mb0",
+      "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-mb0",
+      "on": "2026-12-31",
+      "words": "The first drawing of it said on every one of its rows that the unit is not known and took four lines for a product; after the mending each is a name with its worth and share, a bar in amber and one quiet line. Looked at in both languages, with large letters and in the pane of a tablet."
+    }
+  },
+  "phonepart:PaymentCard": {
+    "rethought": {
+      "by": "mb0",
+      "on": "2026-12-31",
+      "why": "The average delay large, then a line around the due date from the earliest to the latest with the average as a bead, then a dot for each settled invoice, on time or late; the caveats are one paragraph"
+    },
+    "seen": {
+      "by": "mb0",
+      "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-mb0",
+      "on": "2026-12-31",
+      "words": "Delta Care pays 24.7 days after the day it falls due, said large and in coral, on a line from four days before to 59 after, with a dot for each of six invoices; what is not counted stands beneath."
+    }
+  },
+  "phonepart:SegmentBars": {
+    "rethought": {
+      "by": "mb0",
+      "on": "2026-12-31",
+      "why": "A line to a segment and in it a dot for each customer, coral where they may be lost and amber where they want a call; above sixty in one segment they are bars"
+    },
+    "seen": {
+      "by": "mb0",
+      "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-mb0",
+      "on": "2026-12-31",
+      "words": "Seen in both languages: fifty-five customers as dots under their segment, the row that is read lifted, coral for those who may be lost; segments with nobody in them are named in one sentence."
+    }
+  },
+  "phonepart:SegmentCard": {
+    "rethought": {
+      "by": "mb0",
+      "on": "2026-12-31",
+      "why": "A block in the colour of the segment: its name large, the rule that chose it, then recency, frequency and value each as five dots beside what was measured, where nine small lines stood"
+    },
+    "seen": {
+      "by": "mb0",
+      "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-mb0",
+      "on": "2026-12-31",
+      "words": "Champions in the violet of the matter: how lately, how often and how much as five dots each beside what was measured and the grade it falls in, and at its foot that it describes the past and is no opinion on credit."
+    }
+  },
+  "phonepart:SegmentRulesPanel": {
+    "rethought": {
+      "by": "mb0",
+      "on": "2026-12-31",
+      "why": "How a segment is decided stays folded at the end of the page, with who could not be scored and what a segment does not say now inside it"
+    },
+    "seen": {
+      "by": "mb0",
+      "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-mb0",
+      "on": "2026-12-31",
+      "words": "Closed at the foot of the segments, under the customers of the one that was picked, so the rule never stands between the count and the people it is about."
+    }
+  },
+  "phonesheet:customers.title": {
+    "rethought": {
+      "by": "mb0",
+      "on": "2026-12-31",
+      "why": "Seven views of the customers, each with the server's own sentence for what it leaves out under its name; the one pick that is left on the line of the register opens it",
+      "question": "Which customers should the register be about?",
+      "leads": "The view that holds now, marked, and under each name what that view leaves out"
+    },
+    "seen": {
+      "by": "mb0",
+      "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-mb0",
+      "on": "2026-12-31",
+      "words": "Opened from the pick over the rows in both languages: seven views of the customers, each with the sentence that says who is in it, the chosen one filled and ticked, all in sight without a scroll; the paragraph that stood over the list for one view alone is now under every name."
+    }
+  }
+}

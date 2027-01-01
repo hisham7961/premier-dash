@@ -89,6 +89,7 @@ extension DecisionActs on RecordForms {
       sure(
         context,
         title: title,
+        about: decisionTitle(strings, act),
         body: strings('legal.decision.askBody'),
         action: strings('legal.shared.askApproval'),
         send: () => desk.record.askToRecord(idOf(act['id'])),
@@ -102,6 +103,7 @@ extension DecisionActs on RecordForms {
     return sure(
       context,
       title: strings('legal.decision.recordTitle'),
+      about: decisionTitle(strings, act),
       body: strings('legal.decision.recordBody'),
       action: strings('legal.decision.record'),
       send: () =>
@@ -115,6 +117,7 @@ extension DecisionActs on RecordForms {
     final gone = await sure(
       context,
       title: strings('legal.decision.discard'),
+      about: decisionTitle(strings, act),
       body: strings('legal.decision.discardBody'),
       action: strings('legal.decision.discard'),
       danger: true,
@@ -148,6 +151,7 @@ extension DecisionActs on RecordForms {
         context,
         BoxSheet(
           title: title,
+          about: decisionTitle(strings, act),
           body: strings('legal.decision.proof.body'),
           action: strings('legal.shared.askApproval'),
           boxes: [
@@ -237,6 +241,10 @@ extension DecisionActs on RecordForms {
       because(
         context,
         title: title,
+        about: together(strings, [
+          strings('legal.decision.outcome.${proof['outcome']}'),
+          proof['external_party'] as String?,
+        ]),
         body: strings('legal.decision.back.proofBody'),
         action: strings('legal.shared.askApproval'),
         danger: false,
@@ -257,6 +265,7 @@ extension DecisionActs on RecordForms {
       because(
         context,
         title: title,
+        about: decisionTitle(strings, act),
         body: strings('legal.decision.back.body'),
         action: strings('legal.shared.askApproval'),
         danger: false,
@@ -275,6 +284,7 @@ extension DecisionActs on RecordForms {
     final answer = await sure(
       context,
       title: title,
+      about: decisionTitle(strings, act),
       body: strings('legal.decision.carryOut.$does'),
       action: title,
       danger: does != 'attest',
@@ -305,6 +315,7 @@ extension DecisionActs on RecordForms {
     return because(
       context,
       title: strings('legal.decision.replaced.title'),
+      about: decisionTitle(strings, mapOf(act['supersedes'])),
       body: strings('legal.decision.replaced.body'),
       action: strings('legal.decision.replaced.action'),
       danger: false,
@@ -334,6 +345,7 @@ extension DecisionActs on RecordForms {
       context,
       BoxSheet(
         title: strings('legal.decision.led.title'),
+        about: decisionTitle(strings, act),
         body: strings('legal.decision.led.body'),
         action: strings('app.save'),
         boxes: [

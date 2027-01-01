@@ -12,24 +12,22 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../data/settings_repository.dart';
 import '../../../l10n/strings.dart';
-import '../../../models/compliance.dart' show Signal;
 import '../../../models/duties.dart' show saidOf;
 import '../../../models/json.dart';
 import '../../../models/papers.dart';
 import '../../../state/app_state.dart';
-import '../../../theme/app_theme.dart';
-import '../../widgets/choice_menu.dart';
+import '../../kit/kit.dart' hide Choice;
 import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
 import '../filter_sheet.dart';
 import '../../widgets/own_page.dart';
 import 'act_sheet.dart';
+import 'area_pieces.dart';
 import 'choosing.dart';
-import 'compliance_pieces.dart' show RowTile, RowsCard, StateChip;
+import 'compliance_pieces.dart' show LeadWord;
 import 'legal_modules.dart';
 import 'legal_page.dart';
 import 'legal_rates.dart' show percentOf;
-import 'market_pieces.dart' show StandingLead, onRecord;
 import 'paper_pieces.dart';
 import 'tax_registrations_screen.dart' show EarlierRegistration;
 import 'waiting_changes.dart';
@@ -46,6 +44,7 @@ class TaxSettingsScreen extends StatelessWidget {
     title: Strings.of(context)('admin.tax.title'),
     auth: auth,
     filters: filters,
+    hasSides: true,
     regions: (_, _) => [
       AsyncSection<Json>(
         load: TaxSettingsRepository(auth.api).settings,
@@ -116,29 +115,46 @@ class _CompaniesState extends State<_Companies> {
           : '${named(one['company'])} (${formats.count(waiting)})';
     }
 
+    final id = idOf(company['company_id']);
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: Space.two,
       children: [
         if (all.length > 1)
-          ChoiceMenu<int>(
-            label: strings('admin.tax.company'),
-            value: idOf(company['company_id']),
-            choices: [for (final one in all) (idOf(one['company_id']), called(one))],
-            onChanged: (id) => setState(() => _chosen = id),
-          ),
+          ScopeLine([
+            ScopePick(
+              label: strings('admin.tax.company'),
+              value: called(company),
+              onTap: () async {
+                final picked = await chooseOne(
+                  context,
+                  title: strings('admin.tax.company'),
+                  choices: [
+                    for (final one in all) ('${idOf(one['company_id'])}', called(one), null),
+                  ],
+                  chosen: '$id',
+                );
+                if (picked != null && mounted) setState(() => _chosen = int.parse(picked.$1));
+              },
+            ),
+          ]),
         // Another company is another page: what was done on the first is not carried over to it.
         _Company(
           company,
-          key: ValueKey(idOf(company['company_id'])),
+          key: ValueKey(id),
           meta: meta,
           auth: widget.auth,
           filters: widget.filters,
+          isChosenAbove: all.length > 1,
+          after: [
+            widget.auth.user?.closedPart('legal.tax', 'consistency') == null
+                ? _Disagreements(auth: widget.auth, filters: widget.filters)
+                : ClosedSection(auth: widget.auth, page: 'legal.tax', part: 'consistency'),
+            if (notShown != null)
+              Aside(Tile(child: Builder(builder: (_) => SmallWords([notShown])))),
+          ],
         ),
-        if (notShown != null) ProseText(notShown, style: Theme.of(context).textTheme.bodySmall),
-        widget.auth.user?.closedPart('legal.tax', 'consistency') == null
-            ? _Disagreements(auth: widget.auth, filters: widget.filters)
-            : ClosedSection(auth: widget.auth, page: 'legal.tax', part: 'consistency'),
       ],
     );
   }
@@ -152,10 +168,18 @@ class _Company extends StatelessWidget {
     required this.meta,
     required this.auth,
     required this.filters,
+    required this.isChosenAbove,
+    required this.after,
   });
 
   final Json company;
   final Json meta;
+
+  /// It is named by the choice over the page.
+  final bool isChosenAbove;
+
+  /// What is of every company and stands beside this one.
+  final List<Widget> after;
   final AuthController auth;
   final FiltersController filters;
 
@@ -198,133 +222,245 @@ class _Company extends StatelessWidget {
     final earlier = rowsOf(company['earlier_registrations']);
     final waiting = rowsOf(company['waiting']);
     final taxes = rowsOf(company['taxes']);
-    // A tax nobody has decided about is why this page exists, so it is counted aloud.
-    final undecided = taxes.where((tax) => tax['category'] == null).length;
+    // A tax nobody has decided about is why this page exists, so it stands before the others and is counted aloud.
+    final undecided = taxes.where((tax) => tax['category'] == null).toList();
+    final decided = taxes.where((tax) => tax['category'] != null).toList();
+    final isUnstated = state == 'unknown' && _mayRegister;
+    final mayChange = _mayRegister || _mayDivide;
+    // One piece of lime: the changes that wait for this reader are decided first.
+    final isAsked = waiting.any((change) => change['may_decide'] == true);
+    void edit() => _ask(context, _settingsForm(strings));
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: Space.two,
-      children: [
-        StandingLead(
-          label: named(company['company']),
-          standing: said('states.$state'),
-          signal: switch (state) {
-            'registered' => Signal.positive,
-            'unknown' => Signal.warning,
-            _ => Signal.none,
-          },
-          notes: [if (_said['configured'] != true) said('notConfigured')],
-          facts: [
-            ...onRecord(strings, [
-              (said('kept.kind'), inLanguage(strings, kind['label'], kind['label_ar'])),
-              (
-                said('registrationNumber'),
-                switch (_said['registration_number']) {
-                  null => null,
-                  final number => named(number),
-                },
-              ),
-              (said('registeredFrom'), day(_said['registered_from'])),
-              (said('registeredUntil'), day(_said['registered_until'])),
-            ]),
-            Fact(
-              said('enabledCategories'),
-              formats.list([
-                for (final id in listOf(_said['enabled_categories'])) _lineNamed(strings, id),
-              ]),
+    Widget next(Cuts? grip) => Tile(
+      rank: (undecided.isEmpty || _mayDivide) && !isAsked ? Rank.signal : Rank.usual,
+      grip: grip,
+      child: Builder(
+        builder: (context) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: Space.three,
+          children: [
+            BesideGrip(
+              grip,
+              child: Headline(undecided.isEmpty ? said('registration') : said('unassigned')),
             ),
-            Fact(
-              said('reportsVisible'),
-              strings(_said['reports_visible'] == true ? 'app.yes' : 'app.no'),
-            ),
-            Fact(said('companyCurrency'), isolated('${company['currency'] ?? ''}')),
-            if (_said['note'] case final note?) Fact(said('note'), named(note)),
-            if (_mayRegister || _mayDivide) ...[
-              const SizedBox(height: 4),
-              FilledButton(
-                onPressed: () => _ask(context, _settingsForm(strings)),
-                child: Text(strings('app.edit')),
+            if (undecided.isEmpty)
+              Text(said('notConfigured'), style: context.type.titleLarge)
+            else ...[
+              Text(
+                strings.plural('admin.tax.uncategorisedCount', undecided.length),
+                style: context.type.titleLarge,
               ),
+              SmallWords([said('uncategorisedWarning')]),
             ],
+            if (undecided.isEmpty)
+              Act(strings('app.edit'), kind: ActKind.main, onPressed: edit)
+            else if (_mayDivide)
+              Act(
+                '${said('assign')}: ${named(undecided.first['name'])}',
+                kind: ActKind.main,
+                onPressed: () => _ask(context, _lineForm(strings, undecided.first)),
+              ),
           ],
         ),
-        if (waiting.isNotEmpty)
-          WaitingChanges(
-            waiting,
-            at: TaxSettingsRepository.changes,
-            desk: Desk(auth: auth, filters: filters, entity: const {}),
-            onDecided: () => SectionedPage.refresh(context),
-          ),
-        if (held != null)
-          Panel(
-            title: said('kept.title'),
-            note: inLanguage(strings, held['text'], held['text_ar']),
-            rows: [
-              PanelRow(
-                children: [
-                  Fact(
-                    said('kept.inTheBooks'),
-                    strings(held['in_the_books'] == true ? 'app.yes' : 'app.no'),
+      ),
+    );
+
+    final facts = [
+      (said('kept.kind'), inLanguage(strings, kind['label'], kind['label_ar'])),
+      (
+        said('registrationNumber'),
+        switch (_said['registration_number']) {
+          null => null,
+          final number => named(number),
+        },
+      ),
+      (said('registeredFrom'), day(_said['registered_from'])),
+      (said('registeredUntil'), day(_said['registered_until'])),
+    ];
+    final missing = [
+      for (final (label, value) in facts)
+        if (value == null) label,
+    ];
+    final used = listOf(_said['enabled_categories']);
+
+    return Sides([
+      ...gripped(
+        context,
+        above: (grip) => Tile(
+          title: said('registration'),
+          rank: Rank.lead,
+          grip: grip,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: Space.four,
+            children: [
+              LeadWord(said('states.$state')),
+              // Where there is a choice of companies it names this one over the piece.
+              if (!isChosenAbove) Builder(builder: (_) => SmallWords([named(company['company'])])),
+              if (_said['configured'] != true && undecided.isNotEmpty)
+                Builder(builder: (_) => SmallWords([said('notConfigured')])),
+              InHue(
+                (hues) => hues.sky,
+                child: Builder(
+                  builder: (_) => _LinesOfReturn(
+                    name: said('enabledCategories'),
+                    lines: [for (final line in _lines(strings)) line.$1],
+                    used: {for (final one in used) '$one'},
+                    taxes: decided,
                   ),
-                  for (final (key, words) in const [
-                    ('returns', 'kept.returns'),
-                    ('payments', 'kept.payments'),
-                    ('claims', 'kept.claims'),
-                    ('other_events', 'kept.events'),
-                  ])
-                    Fact(said(words), formats.count(held[key] as num?)),
-                ],
+                ),
               ),
+              if (mayChange && !(isUnstated && undecided.isEmpty))
+                AboveGrip(
+                  grip,
+                  child: Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: Act(strings('app.edit'), onPressed: edit),
+                  ),
+                )
+              else
+                AboveGrip(grip),
             ],
           ),
-        if (earlier.isNotEmpty)
-          Panel(
-            title: strings('legal.taxRegister.before.title'),
-            note: strings('legal.taxRegister.before.note'),
-            rows: [for (final one in earlier) EarlierRegistration(one)],
-          ),
-        if (undecided > 0)
-          NoteBox(
-            tone: Urgency.warning,
-            title: strings.plural('admin.tax.uncategorisedCount', undecided),
-            lines: [said('uncategorisedWarning')],
-          ),
-        RowsCard(
-          title: said('taxes'),
-          note: inLanguage(strings, meta['note'], meta['note_ar']),
-          rows: [for (final tax in taxes) _tax(context, tax)],
-          empty: strings('state.empty'),
         ),
-      ],
-    );
+        below: undecided.isNotEmpty || isUnstated ? next : null,
+      ),
+      if (waiting.isNotEmpty)
+        WaitingChanges(
+          waiting,
+          at: TaxSettingsRepository.changes,
+          desk: Desk(auth: auth, filters: filters, entity: const {}),
+          onDecided: () => SectionedPage.refresh(context),
+        ),
+      if (taxes.isEmpty)
+        Tile(
+          title: said('taxes'),
+          child: Builder(
+            builder: (_) => SmallWords([
+              strings('state.empty'),
+              inLanguage(strings, meta['note'], meta['note_ar']),
+            ]),
+          ),
+        )
+      else
+        RowPanel(
+          title: said('taxes'),
+          foot: SmallWords([inLanguage(strings, meta['note'], meta['note_ar'])]),
+          children: [
+            for (final tax in [...undecided, ...decided]) _tax(context, tax),
+          ],
+        ),
+      Tile(
+        title: said('registration'),
+        child: Builder(
+          builder: (context) => Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: Space.three,
+            children: [
+              Pairs([
+                for (final (label, value) in facts)
+                  if (value != null) (label, value),
+                (
+                  said('reportsVisible'),
+                  strings(_said['reports_visible'] == true ? 'app.yes' : 'app.no'),
+                ),
+                (said('companyCurrency'), isolated('${company['currency'] ?? ''}')),
+                if (_said['note'] case final note?) (said('note'), named(note)),
+              ]),
+              if (missing.isNotEmpty)
+                SmallWords([
+                  '${strings('legal.shared.notRecorded')}: ${together(strings, missing)}',
+                ]),
+            ],
+          ),
+        ),
+      ),
+      if (used.isNotEmpty)
+        Tile(
+          child: FoldRow(
+            name: said('enabledCategories'),
+            figureText: formats.count(used.length),
+            within: (context) => Text(
+              formats.list([for (final id in used) _lineNamed(strings, id)]),
+              style: context.type.bodyMedium,
+            ),
+          ),
+        ),
+      if (held != null)
+        Aside(
+          Tile(
+            title: said('kept.title'),
+            child: Builder(
+              builder: (_) => Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: Space.three,
+                children: [
+                  Pairs([
+                    (
+                      said('kept.inTheBooks'),
+                      strings(held['in_the_books'] == true ? 'app.yes' : 'app.no'),
+                    ),
+                    for (final (key, words) in const [
+                      ('returns', 'kept.returns'),
+                      ('payments', 'kept.payments'),
+                      ('claims', 'kept.claims'),
+                      ('other_events', 'kept.events'),
+                    ])
+                      (said(words), formats.count(held[key] as num?)),
+                  ]),
+                  SmallWords([inLanguage(strings, held['text'], held['text_ar'])]),
+                ],
+              ),
+            ),
+          ),
+        ),
+      if (earlier.isNotEmpty)
+        Aside(
+          RowPanel(
+            title: strings('legal.taxRegister.before.title'),
+            about: strings('legal.taxRegister.before.note'),
+            children: [for (final one in earlier) EarlierRegistration(one)],
+          ),
+        ),
+      ...after,
+    ]);
   }
 
+  /// A tax as Odoo has it, and the line it is reported on. Whoever may decide does it from its row.
   Widget _tax(BuildContext context, Json tax) {
     final strings = Strings.of(context);
     String said(String key) => strings('admin.tax.$key');
     final line = tax['category'];
     final proven = inLanguage(strings, tax['classification_label'], tax['classification_label_ar']);
 
-    return RowTile(
-      title: named(tax['name']),
-      figure: tax['amount_type'] == 'percent'
-          ? Text(percentOf(tax['rate']), style: Theme.of(context).textTheme.bodyLarge)
-          : null,
-      chips: [if (line == null) StateChip(said('unassigned'), Signal.warning)],
-      lines: [
-        together(strings, [
+    final row = EntryRow(
+      name: '${tax['name'] ?? ''}',
+      state: line == null ? NewsMark(said('unassigned'), news: News.watch) : null,
+      about: together(
+        strings,
+        amidLines([
           said(switch (tax['type_tax_use']) {
             'sale' => 'sales',
             'purchase' => 'purchase',
             _ => 'none',
           }),
           if (proven != null) '${said('odooSays')}: $proven',
+          if (line != null) '${said('category')}: ${_lineNamed(strings, line)}',
+          if (tax['active'] != true) said('archived'),
         ]),
-        if (line != null) '${said('category')}: ${_lineNamed(strings, line)}',
-        if (tax['active'] != true) said('archived'),
-      ],
-      action: _mayDivide ? (said('assign'), () => _ask(context, _lineForm(strings, tax))) : null,
+      ),
+      figureText: tax['amount_type'] == 'percent' ? percentOf(tax['rate']) : null,
+      under: _mayDivide && line == null ? said('assign') : null,
+      goesOn: _mayDivide,
+      onTap: _mayDivide ? () => _ask(context, _lineForm(strings, tax)) : null,
     );
+
+    // The row is the press that decides, also once a line was given: whoever hears the page is told so.
+    return _mayDivide
+        ? MergeSemantics(
+            child: Semantics(button: true, label: said('assign'), child: row),
+          )
+        : row;
   }
 
   Widget _settingsForm(Strings strings) {
@@ -339,8 +475,17 @@ class _Company extends StatelessWidget {
 
     return AskSheet(
       title: said('title'),
-      body: '${named(company['company'])}. ${said('waitsFor')}',
+      about: named(company['company']),
+      follows: said('waitsFor'),
       action: strings('app.save'),
+      folds: [
+        if (_mayRegister && _mayDivide)
+          (
+            name: strings('legal.tax.reports.title'),
+            asks: {'enabled_categories', 'reports_visible'},
+          ),
+      ],
+      mayWait: const {'note'},
       held: {
         ..._said,
         'registration_state': state,
@@ -380,7 +525,9 @@ class _Company extends StatelessWidget {
 
     return AskSheet(
       title: said('assignTitle'),
-      body: '${named(tax['name'])}. ${said('assignHint')} ${said('waitsFor')}',
+      about: named(tax['name']),
+      body: said('assignHint'),
+      follows: said('waitsFor'),
       action: strings('app.save'),
       held: {'category': tax['category']},
       asks: (_) => [
@@ -411,10 +558,13 @@ class _Disagreements extends StatelessWidget {
     builder: (context, _) {
       final strings = Strings.of(context);
 
-      return RowsCard(
+      return RowPanel(
         title: strings('admin.tax.consistency'),
-        action: (strings('range.${filters.preset}'), () => showFilterSheet(context, filters)),
-        rows: [
+        beside: Act(
+          strings('range.${filters.preset}'),
+          onPressed: () => showFilterSheet(context, filters),
+        ),
+        children: [
           AsyncSection<Json>(
             key: ValueKey(filters.signature),
             load: () => TaxSettingsRepository(auth.api).disagreements(filters.analyticsQuery),
@@ -433,31 +583,89 @@ class _Disagreements extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        PanelRow(
-          children: [
-            if (found.isEmpty)
-              ProseText(
-                strings('admin.tax.consistencyAgrees'),
-                style: Theme.of(context).textTheme.bodyMedium,
-              ),
-            if (inLanguage(strings, meta['note'], meta['note_ar']) case final note?)
-              ProseText(note, style: Theme.of(context).textTheme.bodySmall),
-          ],
-        ),
-        for (final one in found) ...[
-          const Divider(),
-          RowTile(
-            title: titleOf(strings, one) ?? '',
-            chips: [
-              StateChip(named(one['company']), switch (one['severity']) {
-                'high' => Signal.danger,
-                'low' => Signal.info,
-                _ => Signal.warning,
-              }),
-            ],
-            lines: [inLanguage(strings, one['detail'], one['detail_ar'])],
+        if (found.isEmpty)
+          Text(strings('admin.tax.consistencyAgrees'), style: context.type.bodyMedium),
+        for (final one in found)
+          EntryRow(
+            name: titleOf(strings, one) ?? '',
+            state: NewsMark(
+              named(one['company']),
+              news: switch (one['severity']) {
+                'high' => News.critical,
+                'low' => News.calm,
+                _ => News.watch,
+              },
+            ),
+            about: inLanguage(strings, one['detail'], one['detail_ar']),
           ),
-        ],
+        SmallWords([inLanguage(strings, meta['note'], meta['note_ar'])]),
+      ],
+    );
+  }
+}
+
+/// The lines of a return, a post to each: standing on a whole foot where the company uses it and on an outline where it
+/// does not, with a bead for every tax that falls on it. The names are in the fold beneath.
+class _LinesOfReturn extends StatelessWidget {
+  const _LinesOfReturn({
+    required this.name,
+    required this.lines,
+    required this.used,
+    required this.taxes,
+  });
+
+  final String name;
+  final List<String> lines;
+  final Set<String> used;
+  final List<Json> taxes;
+
+  @override
+  Widget build(BuildContext context) {
+    final formats = formatsOf(context);
+    final small = context.type.bodySmall;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: Space.two,
+      children: [
+        if (lines.isNotEmpty)
+          ExcludeSemantics(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              spacing: Space.one,
+              children: [
+                for (final line in lines)
+                  Expanded(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      spacing: Space.one,
+                      children: [
+                        for (final _ in taxes.where((tax) => '${tax['category']}' == line).take(6))
+                          Container(
+                            width: 12,
+                            height: 12,
+                            decoration: bead(context, context.shades.text),
+                          ),
+                        Container(
+                          height: 32,
+                          decoration: bead(
+                            context,
+                            used.contains(line) ? context.hues.sky.hue : null,
+                            corner: Corner.mark,
+                            edge: context.shades.text2,
+                            width: 1.5,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        Text(
+          '$name: ${isolated('${formats.count(used.length)} / ${formats.count(lines.length)}')}',
+          style: small,
+        ),
       ],
     );
   }

@@ -8,10 +8,10 @@ import '../../../../l10n/strings.dart';
 import '../../../../models/json.dart';
 import '../../../../models/papers.dart';
 import '../../../kit/kit.dart' hide Choice, FormStep;
-import 'studio_drawings.dart' show LevelSteps;
 import '../../../widgets/primitives.dart';
 import '../parts/asking.dart' show QuietLine;
 import 'step_asks.dart';
+import 'studio_drawings.dart' show LevelSteps;
 
 class LevelField extends StatelessWidget {
   const LevelField({

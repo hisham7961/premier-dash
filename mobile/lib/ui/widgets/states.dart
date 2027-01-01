@@ -262,7 +262,7 @@ class AsyncViewState<T> extends State<AsyncView<T>>
         padding: const EdgeInsets.all(24),
         children: [
           const SizedBox(height: 60),
-          StateBlock(state: result.state, body: result.error?.whyClosed, onRetry: refresh),
+          StateBlock.of(result, onRetry: refresh),
         ],
       ),
     );
@@ -301,6 +301,26 @@ class SectionedPage extends StatefulWidget {
 class SectionedPageState extends State<SectionedPage> {
   final _sections = <AsyncSectionState<dynamic>>{};
 
+  /// The part that says for every other that the phone reaches nobody: the first of them, where none of them has anything
+  /// to show. Where one has, each says for itself which part is missing.
+  final _speaks = ValueNotifier<AsyncSectionState<dynamic>?>(null);
+
+  /// A part comes and goes while the page is being built, so they are asked once it stands.
+  void _heard() => WidgetsBinding.instance.addPostFrameCallback((_) {
+    if (!mounted) return;
+    final parts = [
+      for (final one in _sections)
+        if (!one.widget.isFrame) one,
+    ];
+    _speaks.value = parts.length > 1 && parts.every((one) => one._isCutOff) ? parts.first : null;
+  });
+
+  @override
+  void dispose() {
+    _speaks.dispose();
+    super.dispose();
+  }
+
   Future<void> refresh() => Future.wait([
     for (final section in {..._sections}) section.refresh(),
   ]);
@@ -332,7 +352,8 @@ class SectionedPageState extends State<SectionedPage> {
   }
 }
 
-/// One region of a [SectionedPage]: its own question, its own skeleton, its own failure.
+/// One region of a [SectionedPage]: its own question, its own skeleton, its own failure. Where the phone reaches nobody
+/// and no region has anything to show, the first of them says it for the page.
 ///
 /// The answer belongs to the question it was asked for. Whatever the question depends on goes in
 /// the [key], so that a new question starts from nothing: figures left on screen while the next
@@ -351,11 +372,15 @@ class AsyncSection<T> extends StatefulWidget {
     required this.load,
     required this.builder,
     this.title,
+    this.called,
     this.initial,
     this.rows = 3,
     this.panel = false,
     this.shape,
     this.beside,
+    this.isFrame = false,
+    this.grip,
+    this.over,
   });
 
   final Future<T> Function() load;
@@ -368,6 +393,21 @@ class AsyncSection<T> extends StatefulWidget {
   /// For a part that is left out while there is nothing in it: what it is about. Nothing is drawn
   /// while it loads, and a failure says which part is missing.
   final String? title;
+
+  /// Whether it is no part of the page but asks what its parts need first, whose they are, and holds them.
+  final bool isFrame;
+
+  /// What the part is called, where several stand on one page: it comes in its shape as every other, and
+  /// a failure is one low piece that says which part is missing.
+  final String? called;
+
+  /// The corner that is out of it, where a [called] part is the lower one of two that grip into each other: it keeps clear of the
+  /// upper one while it comes and where it fails as well.
+  final Cuts? grip;
+
+  /// What stands over it where it could not be read: what a register was narrowed by, for that may be why, and asking again would
+  /// be answered the same way. Not where nothing can be reached, nor where it is closed to the reader.
+  final Widget Function(BuildContext context)? over;
 
   /// An answer already in hand, drawn at once instead of asked for.
   final T? initial;
@@ -407,9 +447,19 @@ class AsyncSectionState<T> extends State<AsyncSection<T>>
     if (!identical(oldWidget.beside, widget.beside)) refresh();
   }
 
+  /// Nothing is here, for the phone reaches nobody.
+  bool get _isCutOff => _result.state == LoadState.offline && !_result.hasValue;
+
+  @override
+  void setState(VoidCallback fn) {
+    super.setState(fn);
+    _page?._heard();
+  }
+
   @override
   void dispose() {
     _page?._sections.remove(this);
+    _page?._heard();
     super.dispose();
   }
 
@@ -422,18 +472,23 @@ class AsyncSectionState<T> extends State<AsyncSection<T>>
 
     // Where a question may be answered with nothing, that is an answer too, and no failure.
     if (result.hasValue || (result.state == LoadState.ready && null is T)) {
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          if (result.isStale) ...[
-            StaleNotice(
+      // As high as what it says: a sheet that waits for its choices stands at the foot of the window, its act under the thumb.
+      final old = result.isStale
+          ? StaleNotice(
               state: result.notRefreshed!,
               onRetry: result.isLoading ? null : refresh,
               margin: EdgeInsets.zero,
-            ),
-            const SizedBox(height: 12),
-          ],
+            )
+          : null;
+      final isBelow = widget.grip != null;
+
+      return Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (old != null && !isBelow) ...[old, const SizedBox(height: 12)],
           widget.builder(context, result.value as T),
+          if (old != null && isBelow) ...[const SizedBox(height: 12), old],
         ],
       );
     }
@@ -442,21 +497,80 @@ class AsyncSectionState<T> extends State<AsyncSection<T>>
       return widget.title != null
           ? const SizedBox.shrink()
           : widget.shape ??
-                PanelSkeleton(rows: widget.rows, panel: widget.panel, scrollable: false);
+                (widget.grip == null
+                    ? PanelSkeleton(rows: widget.rows, panel: widget.panel, scrollable: false)
+                    : ExcludeSemantics(
+                        child: _below(
+                          const Skeleton(width: 120),
+                          Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            spacing: Space.five,
+                            children: [
+                              for (var at = 0; at < widget.rows; at++)
+                                Skeleton(width: at.isEven ? 220 : 160),
+                            ],
+                          ),
+                        ),
+                      ));
     }
 
-    return Padding(
+    return switch (_page) {
+      final page? => ValueListenableBuilder(
+        valueListenable: page._speaks,
+        builder: (context, speaks, _) => switch (speaks) {
+          null => _failed(context),
+          _ when speaks == this => _failed(context, forAll: page.refresh),
+          _ => const SizedBox.shrink(),
+        },
+      ),
+      null => _failed(context),
+    };
+  }
+
+  /// The lower piece of a pair, its name beside the foot that grips into it.
+  Widget _below(Widget name, Widget child) => Tile(
+    grip: widget.grip,
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: Space.two,
+      children: [
+        BesideGrip(widget.grip, child: name),
+        child,
+      ],
+    ),
+  );
+
+  /// What went wrong with this part, or with all of the page where it speaks for the others too.
+  Widget _failed(BuildContext context, {Future<void> Function()? forAll}) {
+    final result = _result;
+    if ((forAll == null ? widget.called : null) case final name?) {
+      final block = StateBlock.of(result, onRetry: refresh, isLine: true);
+
+      return widget.grip == null ? Tile(title: name, child: block) : _below(Headline(name), block);
+    }
+
+    final said = Padding(
       padding: const EdgeInsets.symmetric(vertical: 28),
       child: Column(
+        mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: 16,
         children: [
-          if (widget.title case final name?)
+          if ((forAll == null ? widget.title : null) case final name?)
             Text(name, style: Theme.of(context).textTheme.titleMedium, textAlign: TextAlign.center),
-          StateBlock(state: result.state, body: result.error?.whyClosed, onRetry: refresh),
+          StateBlock.of(result, onRetry: forAll ?? refresh),
         ],
       ),
     );
+
+    return switch (widget.over) {
+      final over? when result.state == LoadState.error => Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [over(context), said],
+      ),
+      _ => said,
+    };
   }
 }
 
@@ -504,15 +618,7 @@ class StaleNotice extends StatelessWidget {
           ),
         ],
         inFull: true,
-        act: onRetry == null
-            ? null
-            : TextButton(
-                onPressed: onRetry,
-                style: TextButton.styleFrom(
-                  padding: const EdgeInsetsDirectional.symmetric(horizontal: 10),
-                ),
-                child: Text(strings('app.retry')),
-              ),
+        act: onRetry == null ? null : Again(strings('app.retry'), onPressed: onRetry),
       ),
     );
   }
@@ -520,12 +626,58 @@ class StaleNotice extends StatelessWidget {
 
 /// What a reader sees instead of data, with the reason spelled out.
 class StateBlock extends StatelessWidget {
-  const StateBlock({super.key, required this.state, this.onRetry, this.title, this.body});
+  const StateBlock({
+    super.key,
+    required this.state,
+    this.onRetry,
+    this.title,
+    this.body,
+    this.missing,
+    this.isLine = false,
+    this.act,
+  });
+
+  /// What a question ended with, where it brought nothing to show.
+  StateBlock.of(Loadable<Object?> result, {super.key, this.onRetry, this.isLine = false})
+    : state = result.state,
+      title = null,
+      body = result.error?.whyClosed,
+      missing = result.error?.saidOfNothing,
+      act = null;
+
+  /// What stands where a page that asks by itself had [thrown] instead of an answer: refused, without a connection, turned
+  /// off or failed, each in its own words, and no name of the code. [title] says what did not come where it only failed.
+  factory StateBlock.ofFailure(
+    Object thrown, {
+    String? title,
+    required Future<void> Function() onRetry,
+  }) {
+    final cause =
+        refusalIn(thrown) ?? ApiException(status: 500, code: 'client', message: '$thrown');
+    final state = const Loadable<Object>().failed(cause).state;
+
+    return StateBlock(
+      state: state,
+      title: state == LoadState.error ? title : null,
+      body: cause.whyClosed,
+      missing: cause.saidOfNothing,
+      onRetry: onRetry,
+    );
+  }
 
   final LoadState state;
   final Future<void> Function()? onRetry;
   final String? title;
   final String? body;
+
+  /// What the server says of a thing that is not there: it stands in place of both, and nothing is asked again.
+  final String? missing;
+
+  /// Whether it is one line in a piece that has its own name.
+  final bool isLine;
+
+  /// Where there is nothing: what would fill it.
+  final Widget? act;
 
   @override
   Widget build(BuildContext context) {
@@ -539,11 +691,22 @@ class StateBlock extends StatelessWidget {
       _ => (Signs.alert, 'state.error', 'state.errorBody', true),
     };
 
+    if (missing case final said? when state == LoadState.error) {
+      return Blank(
+        sign: Signs.help,
+        room: isLine ? Room.row : Room.tile,
+        title: title ?? said,
+        body: title == null ? null : said,
+        act: act,
+      );
+    }
+
     return Blank(
       sign: icon,
+      room: isLine ? Room.row : Room.tile,
       title: title ?? strings(defaultTitle),
       body: body ?? (defaultBody == null ? null : strings(defaultBody)),
-      act: retryable && onRetry != null ? Again(strings('app.retry'), onPressed: onRetry) : null,
+      act: retryable && onRetry != null ? Again(strings('app.retry'), onPressed: onRetry) : act,
     );
   }
 }
@@ -581,18 +744,28 @@ class PanelSkeleton extends StatelessWidget {
   }
 }
 
-/// What stands in a button while the server works on what it asked for: it confirms the press, where
-/// a page that is waiting shows the shape of what will come.
+/// What stands beside a line while the server works on what was pressed in it: it confirms the press, where a page that
+/// is waiting shows the shape of what will come. A button turns by itself (`Act(isUnderWay:)`). It has the ink of its
+/// ground, is told to whoever hears the page, and stands still for whoever asks for less movement.
 class PressedMark extends StatelessWidget {
   const PressedMark({super.key, this.size = 18});
 
   final double size;
 
   @override
-  Widget build(BuildContext context) => SizedBox(
-    width: size,
-    height: size,
-    child: const CircularProgressIndicator.adaptive(strokeWidth: 2),
+  Widget build(BuildContext context) => Semantics(
+    liveRegion: true,
+    label: Strings.of(context)('app.loading'),
+    child: ExcludeSemantics(
+      child: SizedBox.square(
+        dimension: size,
+        child: CircularProgressIndicator(
+          strokeWidth: 2,
+          color: context.shades.text,
+          value: MediaQuery.disableAnimationsOf(context) ? 0.7 : null,
+        ),
+      ),
+    ),
   );
 }
 

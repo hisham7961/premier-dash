@@ -52,10 +52,22 @@ class _AbcClient extends http.BaseClient {
   final Map<String, dynamic>? abc;
   final List<Uri> asked = [];
 
+  /// What the choices are answered with instead of being named.
+  int? optionsRefused;
+
   @override
   Future<http.StreamedResponse> send(http.BaseRequest request) async {
     asked.add(request.url);
     final path = request.url.path.replaceFirst('/api/v1', '');
+
+    if (optionsRefused case final status? when path == '/analytics/abc/options') {
+      return http.StreamedResponse(
+        Stream.value(utf8.encode(jsonEncode({'error': 'refused', 'message': 'No.'}))),
+        status,
+        headers: const {'content-type': 'application/json'},
+        request: request,
+      );
+    }
 
     final body = switch (path) {
       '/analytics/abc' => abc ?? _fixture('abc'),
@@ -269,6 +281,52 @@ void main() {
       expect(find.text('دانة القحطاني'), findsNWidgets(2));
     });
 
+    testWidgets('names each of those the share could not account for', (tester) async {
+      final abc = _fixture('abc');
+      final answer = abc['data'] as Map<String, dynamic>;
+      final entries = (answer['entries'] as List).cast<Map<String, dynamic>>();
+      final classes = answer['classes'] as Map<String, dynamic>;
+      void moves(int at, String to, String name, Map<String, dynamic> contribution) {
+        entries[at] = {
+          ...entries[at],
+          'labels': {'customer': name},
+          'class': to,
+          'contribution': contribution,
+          'share': null,
+          'cumulative_share': null,
+          'rank': null,
+        };
+        classes[to] = {...classes[to] as Map<String, dynamic>, 'count': 1};
+      }
+
+      moves(48, 'zero', 'Brought nothing', {
+        ...entries[48]['contribution'] as Map<String, dynamic>,
+        'value': '0.000',
+      });
+      moves(49, 'unmeasured', 'Cost not known', {
+        'state': 'unavailable',
+        'reason': 'cost_missing',
+        'detail': 'The cost of one line is not known.',
+      });
+      answer['ranked_entities'] = 52;
+      await start(abc: abc);
+      await open(tester);
+      expect(find.text('Top 48 of 52 ranked.'), findsOneWidget);
+
+      for (final (id, name) in [('zero', 'Brought nothing'), ('unmeasured', 'Cost not known')]) {
+        expect(find.text(name), findsNothing);
+        final band = Concentration.from(abc).classOf(id)!;
+        await tester.ensureVisible(find.text(band.labelText(false)));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text(band.labelText(false)));
+        await tester.pumpAndSettle();
+        expect(find.text(name), findsOneWidget);
+      }
+      // Nobody outside the share has a place in the order, the last or the noughth.
+      expect(find.text('0'), findsNothing);
+      expect(find.textContaining(RegExp(r'^\W*0\.000')), findsOneWidget);
+    });
+
     testWidgets('asks for the figure and the breakdown the reader picked', (tester) async {
       await start();
       await open(tester);
@@ -300,6 +358,25 @@ void main() {
         find.text('Nothing in this period contributed anything to apportion.'),
         findsOneWidget,
       );
+    });
+
+    testWidgets('choices that do not come say why, and ask again only where that can help', (
+      tester,
+    ) async {
+      await start();
+      client.optionsRefused = 500;
+      await open(tester);
+
+      expect(find.textContaining('ApiException'), findsNothing);
+      expect(find.text('Try again'), findsOneWidget);
+      expect(client.asked.any((one) => one.path.endsWith('/analytics/abc')), isFalse);
+
+      client.optionsRefused = 403;
+      await tester.tap(find.text('Try again'));
+      await tester.pumpAndSettle();
+
+      expect(find.textContaining('ApiException'), findsNothing);
+      expect(find.text('Try again'), findsNothing);
     });
 
     testWidgets('Arabic names the same things in Arabic', (tester) async {

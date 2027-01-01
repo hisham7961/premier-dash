@@ -3,6 +3,8 @@ library;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../theme/app_theme.dart';
+
 /// Holds something that scrolls sideways. Where a part of it lies past an edge the line goes out there, so that a name
 /// that stops at the edge is seen to go on; at an end nothing goes out.
 class MoreAside extends StatefulWidget {
@@ -57,9 +59,21 @@ class _MoreAsideState extends State<MoreAside> {
               stops: [0, edge, 1 - edge, 1],
             ).createShader(area, textDirection: Directionality.of(context));
           },
-          child: widget.child,
+          // What lies past an edge is outside the light and dark of the mask, and would stand there whole again. Above and
+          // below nothing is cut: the ring of what has the keyboard lies there.
+          child: ClipRect(clipper: const _Aside(), child: widget.child),
         ),
       ),
     );
   }
+}
+
+class _Aside extends CustomClipper<Rect> {
+  const _Aside();
+
+  @override
+  Rect getClip(Size size) => Rect.fromLTRB(0, -Space.two, size.width, size.height + Space.two);
+
+  @override
+  bool shouldReclip(_Aside before) => false;
 }

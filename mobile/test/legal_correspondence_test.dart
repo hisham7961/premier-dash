@@ -448,12 +448,16 @@ void main() {
   ) async {
     final page = await _open(tester, _theirs, letter());
 
-    expect(page.reads(['Days left to answer', '18', 'Answer by 9 Jan 2027']), isTrue);
+    expect(
+      page.reads(['Days left to answer', '18', 'Arrived 19 Dec 2026', 'Answer by 9 Jan 2027']),
+      isTrue,
+    );
+    await page.tap('Counted as 21 days from the day it was received, 19 Dec 2026.');
     expect(
       page.reads([
+        'Counted as 21 days from the day it was received, 19 Dec 2026.',
         'Please reply within 21 days of receipt.',
         'Page 2, line 3',
-        'Counted as 21 days from the day it was received, 19 Dec 2026.',
         'does not say whether these are working days',
         'The day ends on Kuwait time.',
       ]),
@@ -586,6 +590,7 @@ void main() {
     );
     expect(page.says('0 of 1 required items found'), isTrue);
 
+    await page.tap('Contact');
     await page.tap('Choose its document');
     await page.tap('Save');
     expect(_written(page), isEmpty, reason: 'no paper was chosen');
@@ -630,15 +635,17 @@ void main() {
     expect(clerk.says('privileged'), isFalse);
   });
 
-  testWidgets('an answer is prepared from the foot of the page, and opened', (tester) async {
+  testWidgets('an answer is prepared from the step that waits, and opened', (tester) async {
     final page = await _open(
       tester,
       _theirs,
       letter(),
       more: {'POST $_theirs/reply': ourLetter(), _ours: ourLetter()},
     );
-    // The button keeps to the foot. Once it took the whole screen, and only a picture showed it.
-    expect(tester.getSize(find.byType(ReachBar)).height, lessThan(140));
+    expect(
+      page.reads(['The next step', 'A draft tied to this letter is opened. Nothing is sent.']),
+      isTrue,
+    );
 
     await page.tap('Prepare an answer');
     expect(page.says('Reply: Audited statements'), isTrue);
@@ -683,7 +690,7 @@ void main() {
       );
 
       expect(
-        answered.reads(['Day to answer by', 'Answered', 'It had to be answered by 9 Jan 2027.']),
+        answered.reads(['Where it stands', 'Answered', 'It had to be answered by 9 Jan 2027.']),
         isTrue,
       );
       expect(
@@ -700,7 +707,7 @@ void main() {
           'deadline': due('2027-01-09', null, 'closed', counted),
         }),
       );
-      expect(closed.reads(['Day to answer by', 'Closed']), isTrue);
+      expect(closed.reads(['Where it stands', 'Closed']), isTrue);
       for (final unsaid in const ['9 Jan 2027', 'Counted as', 'The day ends on']) {
         expect(closed.says(unsaid), isFalse, reason: unsaid);
       }
@@ -783,23 +790,16 @@ void main() {
       }),
     );
 
-    expect(
-      page.reads([
-        'What happened',
-        'Next deadline in this exchange',
-        '9 Jan 2027',
-        '18 days left',
-        'Closed',
-        'Done by the platform',
-        'Shown by receipt EX-5512 from Example Post',
-        'Deadline settled: 9 Jan 2027',
-        'Owner',
-        'Received',
-        'Owner',
-        'Shown by a document on file',
-      ]),
-      isTrue,
-    );
+    await page.tap('What happened');
+    for (final told in const [
+      ['What happened', 'Closed, 21 Dec 2026'],
+      ['9 Jan 2027', 'Next deadline in this exchange', '18 days left', '21 Dec 2026'],
+      ['Closed', 'Done by the platform\nShown by receipt EX-5512 from Example Post', '20 Dec 2026'],
+      ['Deadline settled: 9 Jan 2027', 'Owner', '19 Dec 2026'],
+      ['Received', 'Owner\nShown by a document on file'],
+    ]) {
+      expect(page.reads(told), isTrue, reason: '$told');
+    }
   });
 
   testWidgets('a letter nobody could read, and one that gives orders, both say so', (tester) async {
@@ -850,7 +850,7 @@ void main() {
       ]),
       isTrue,
     );
-    expect(page.reads(['The letter', 'File removed']), isTrue);
+    expect(page.reads(['File removed', 'The letter']), isTrue);
     for (final untrue in const [
       'Read it yourself',
       'Has text written to an assistant',
@@ -876,7 +876,7 @@ void main() {
 
     final open = await _open(tester, _theirs, kept('letter'));
     for (final purpose in const ['The letter', 'Enclosure']) {
-      expect(open.reads([purpose, 'Its time ended on 20 Dec 2026.']), isTrue, reason: purpose);
+      expect(open.says('$purpose\nIts time ended on 20 Dec 2026.'), isTrue, reason: purpose);
     }
     expect(open.times(why), 1, reason: 'it is the same for both, and given once');
 
@@ -931,7 +931,9 @@ void main() {
 
     expect(page.says('Subject withheld'), isTrue);
     expect(page.reads(['Days left to answer', '18']), isTrue);
+    await page.tap('Item withheld');
     expect(page.reads(['Item withheld', 'Found', 'Title withheld']), isTrue);
+    await page.tap('What happened');
     expect(page.says('Found: withheld from you'), isTrue);
     expect(page.says('The letter, Proof'), isTrue);
     expect(page.says(masked), isFalse);
@@ -949,6 +951,7 @@ void main() {
   ) async {
     final page = await _open(tester, _theirs, letter(), more: {'PATCH $_theirs': letter()});
 
+    await page.tap('About this letter');
     await page.tap('Edit');
     await page.enter('Subject in English', '');
     await page.enter('Subject in Arabic', '');
@@ -996,10 +999,12 @@ void main() {
     );
 
     expect(page.says('1 statement has no valid source'), isTrue);
+    await page.tap('Trade licence, version 1');
     expect(
       page.reads([
         'Our licence is enclosed.',
         'Trade licence, version 1',
+        'Rests on',
         'Licence No: EX-1234567',
         'Page 1, line 2',
       ]),
@@ -1069,9 +1074,17 @@ void main() {
     );
 
     await page.tap('Write');
+    expect(
+      find.byType(TextField),
+      findsNothing,
+      reason: 'the letter is read, and nothing of it is missing',
+    );
+    // The button keeps to the foot. Once it took the whole screen, and only a picture showed it.
+    expect(tester.getSize(find.byType(ReachBar)).height, lessThan(140));
     await page.tap('Save as a new version');
     expect(_written(page), isEmpty, reason: 'nothing has changed yet');
 
+    await page.tap('With reference to your letter.');
     await tester.enterText(
       find.widgetWithText(TextField, 'With reference to your letter.'),
       'We refer to your letter.',
@@ -1102,6 +1115,7 @@ void main() {
     final page = await _open(tester, _ours, ourLetter());
 
     await page.tap('Write');
+    await page.tap('With reference to your letter.');
     await tester.enterText(
       find.widgetWithText(TextField, 'With reference to your letter.'),
       'Half a sentence',
@@ -1151,6 +1165,7 @@ void main() {
     );
 
     await page.tap('Write');
+    await page.tap('Our licence is enclosed.');
     await page.tap('Say what it rests on');
     // The field and the kind of source are both called a document.
     await tester.tap(find.widgetWithText(PressField, 'Document'));
@@ -1167,6 +1182,48 @@ void main() {
       {'kind': 'document', 'document_id': 4, 'quote': 'Signed on 3 March 2026'},
     ]);
   });
+
+  testWidgets(
+    'what is missing is asked for on the signal, and a paragraph taken out can come back',
+    (tester) async {
+      final page = await _open(
+        tester,
+        _ours,
+        ourLetter({
+          'draft': answerDraft({
+            'gaps': 1,
+            'paragraphs': [
+              {...greeting},
+              {
+                'kind': 'gap',
+                'about': {'for': 'item', 'title': 'Lease', 'title_ar': 'عقد الإيجار'},
+              },
+            ],
+          }),
+        }),
+        more: {'POST $_ours/drafts': ourLetter()},
+      );
+
+      await page.tap('Write the answer');
+      expect(page.says('1 place is still to be written'), isTrue);
+      await tester.enterText(find.widgetWithText(TextField, 'English'), 'The lease follows.');
+      await page.settle();
+      expect(page.says('1 place is still to be written'), isFalse);
+      expect(page.says('1 statement has no valid source'), isTrue, reason: 'it names none yet');
+
+      await tester.tap(find.byTooltip('Remove'));
+      await page.settle();
+      expect(page.says('The lease follows.'), isFalse);
+      await page.tap('Undo');
+      await page.tap('Save as a new version');
+
+      final saved = page.last('$_ours/drafts').body as Map<String, dynamic>;
+      expect(
+        [for (final one in saved['paragraphs'] as List) (one as Json)['text']],
+        ['With reference to your letter.', 'The lease follows.'],
+      );
+    },
+  );
 
   testWidgets('an earlier version is read and not written over', (tester) async {
     final page = await _open(

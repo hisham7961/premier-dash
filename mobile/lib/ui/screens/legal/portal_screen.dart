@@ -13,23 +13,25 @@ import '../../../models/json.dart';
 import '../../../models/papers.dart';
 import '../../../models/records.dart';
 import '../../../state/app_state.dart';
-import '../../../theme/app_theme.dart';
-import '../../kit/head.dart';
-import '../../kit/scope.dart';
+import '../../kit/kit.dart' hide daysOf;
 import '../../widgets/choice_menu.dart';
 import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
 import 'act_sheet.dart';
 import 'advice_screens.dart';
 import 'adviser_pieces.dart';
+import 'area_pieces.dart' show SmallWords;
+import 'asked_pieces.dart' show askedAndSaid;
 import 'assigned_pieces.dart';
 import 'compliance_pieces.dart';
 import 'compliance_reports.dart';
 import 'document_screen.dart';
 import 'legal_modules.dart';
-import 'main_button.dart';
 import 'paper_pieces.dart';
 import 'portal_acts.dart';
+import 'portal_lists.dart';
+import 'portal_pieces.dart';
+import 'portal_room_screen.dart';
 import 'searched_list.dart' show PagedRows;
 
 /// An adviser turns to another business that engaged them. Nothing that was chosen or read for the
@@ -138,6 +140,7 @@ class _PortalScreenState extends State<PortalScreen> {
       builder: (context, _) => Scaffold(
         appBar: HeadBar(title: ScreenTitle(strings('legal.portal.title'))),
         body: SectionedPage(
+          padding: pageRoom(context, hasSides: true),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             spacing: Space.two,
@@ -156,6 +159,7 @@ class _PortalScreenState extends State<PortalScreen> {
                 key: ValueKey(_reader?.engagedBy),
                 load: _load,
                 rows: 5,
+                panel: true,
                 // It can end while a page behind this one is open, after this was asked.
                 builder: (context, start) =>
                     _Start(desk: _desk, engagement: _engagement, start: _stands ? start : const {}),
@@ -190,33 +194,14 @@ class _Start extends StatelessWidget {
     String t(String key, [Json? args]) => strings('legal.portal.$key', args);
 
     if (engagement.isEmpty) {
-      return Padding(
-        padding: const EdgeInsets.symmetric(vertical: 28),
-        child: StateBlock(
-          state: LoadState.empty,
-          title: t('nothingYet'),
-          body: t('nothingYetBody'),
-        ),
-      );
+      return Blank(title: t('nothingYet'), body: t('nothingYetBody'));
     }
-
-    final purpose = '${engagement['purpose'] ?? ''}';
-    // Where there are several, the business is named in the choice above, and once is enough.
-    final chosenAbove = purpose.isNotEmpty && (desk.auth.user?.engagements.length ?? 0) > 1;
+    if (start.isEmpty) return ClosedHouse(engagement);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: Space.two,
-      children: [
-        RecordHead(
-          title: chosenAbove ? purpose : nameOf(strings, engagement['entity']) ?? '',
-          lines: [fieldAndDays(context, engagement), if (!chosenAbove) isolated(purpose)],
-        ),
-        if (start.isEmpty)
-          EngagementStanding(engagement, forTheAdviser: true)
-        else
-          ..._standing(context),
-      ],
+      children: _standing(context),
     );
   }
 
@@ -232,115 +217,151 @@ class _Start extends StatelessWidget {
       for (final row in requests)
         if (row['state'] != 'answered') row,
     ];
+    final first = reviews.firstOrNull;
+    final verdicts = saidIn(strings, mapOf(start['meta'])['verdicts']);
+    void question(Json row) => _open(context, ReviewScreen(desk: desk, id: idOf(row['id'])));
+
+    // The house as the session names it, with what went between the two.
+    final held = {...engagement, ...start};
+
+    return askedAndSaid(
+      context,
+      first: (grip) => first == null
+          ? HouseLead(held, grip: grip)
+          : WantsAnswer(first, grip: grip, onOpen: () => question(first), note: verdicts),
+      second: first == null ? null : (grip) => HouseLead(held, grip: grip, isFirst: false),
+      // What they were given to read stands under what is wanted of them.
+      isUnderFirst: (at) => at == (reviews.length > 1 ? 2 : 1),
+      under: [
+        if (reviews.length > 1)
+          RowPanel(
+            title: t('wants.then'),
+            children: [
+              ShortList([
+                for (final row in reviews.skip(1)) AskedRow(row, onTap: () => question(row)),
+              ], first: 3),
+            ],
+          ),
+        _wishes(context, live),
+        AssignedToYou(desk: desk, given: rowsOf(start['assigned']), pages: _pages(context)),
+        _soFar(context),
+        _terms(context),
+      ],
+    );
+  }
+
+  Widget _wishes(BuildContext context, List<Json> live) {
+    final strings = Strings.of(context);
+
+    return RowPanel(
+      title: strings('legal.portal.requests.title'),
+      about: live.isEmpty ? strings('legal.portal.requests.noneOpen') : null,
+      foot: ActRow([
+        RecordAct.asking(
+          strings('legal.portal.ask.title'),
+          () => askForSheet(context, desk),
+          quiet: true,
+        ),
+      ], done: (_) => SectionedPage.refresh(context)),
+      children: [
+        if (live.isNotEmpty)
+          ShortList([
+            for (final row in live)
+              WishRow(
+                row,
+                onTap: () => _open(context, RequestScreen(desk: desk, id: idOf(row['id']))),
+              ),
+          ], first: 3),
+      ],
+    );
+  }
+
+  /// The pages of the center that this engagement opens, each with the address it has on the web.
+  List<OpenPage> _pages(BuildContext context) {
+    final strings = Strings.of(context);
     final reader = desk.auth.user!;
-    final pages = <(String, Widget Function())>[
+
+    return [
       for (final group in legalNavigation(reader).values)
         for (final module in group)
-          (strings('legal.modules.${module.name}'), () => module.screen(desk.auth, desk.filters)),
+          (
+            name: strings('legal.modules.${module.name}'),
+            address: module.address,
+            open: () => _open(context, module.screen(desk.auth, desk.filters)),
+          ),
       // They belong to two parts of the center. With both turned off there is nothing to ask.
       if ((reader.givenReports ?? const []).isNotEmpty &&
           !const {'controls', 'technology'}.every(reader.partsOff.contains))
-        (t('tabs.reports'), () => PortalReportsScreen(desk: desk)),
-    ];
-    final contacts = rowsOf(start['contacts']);
-
-    return [
-      // What waits for an answer of theirs, and then what they were given to read.
-      FirstFew(
-        count: reviews.length,
-        most: 4,
-        builder: (context, shown, more) => RowsCard(
-          title: t('lead.label'),
-          note: reviews.isEmpty ? null : saidIn(strings, mapOf(start['meta'])['verdicts']),
-          empty: t('lead.nothing'),
-          rows: [
-            for (final row in reviews.take(shown))
-              ReviewTile(
-                row,
-                own: true,
-                onTap: () => _open(context, ReviewScreen(desk: desk, id: idOf(row['id']))),
-              ),
-          ],
-          foot: more,
-        ),
-      ),
-      AssignedToYou(desk: desk, given: rowsOf(start['assigned'])),
-      FirstFew(
-        count: live.length,
-        most: 4,
-        builder: (context, shown, more) => RowsCard(
-          title: t('requests.title'),
-          note: live.isEmpty ? t('requests.noneOpen') : null,
-          action: (
-            t('ask.title'),
-            () async {
-              final done = await showSheet<Object>(context, askForSheet(context, desk));
-              if (done != null && context.mounted) await SectionedPage.refresh(context);
-            },
-          ),
-          rows: [
-            for (final row in live.take(shown))
-              RequestTile(
-                row,
-                waitsOn: 'answered',
-                onTap: () => _open(context, RequestScreen(desk: desk, id: idOf(row['id']))),
-              ),
-          ],
-          foot: more,
-        ),
-      ),
-      if (pages.isNotEmpty)
-        FirstFew(
-          count: pages.length,
-          most: 6,
-          builder: (context, shown, more) => RowsCard(
-            title: t('pages.title'),
-            note: t('pages.body'),
-            rows: [
-              for (final (title, page) in pages.take(shown))
-                RowTile(title: title, onTap: () => _open(context, page())),
-            ],
-            foot: more,
-          ),
-        ),
-      RowsCard(
-        title: t('kept.title'),
-        rows: [
-          for (final part in PortalPart.values)
-            RowTile(
-              title: t('tabs.${part.name}'),
-              lines: [t('about.${part.name}')],
-              onTap: () => _open(context, PortalPartScreen(desk: desk, part: part)),
-            ),
-        ],
-      ),
-      TermsPanel(start, choices: mapOf(mapOf(start['meta'])['choices']), forTheAdviser: true),
-      _signature(context),
-      if (contacts.isNotEmpty)
-        Panel(
-          title: t('contacts'),
-          note: t('contactsNote'),
-          rows: [
-            PanelRow(
-              children: [for (final one in contacts) ProseText(isolated('${one['name'] ?? ''}'))],
-            ),
-          ],
+        (
+          name: strings('legal.portal.tabs.reports'),
+          address: '/legal/portal/reports',
+          open: () => _open(context, PortalReportsScreen(desk: desk)),
         ),
     ];
   }
 
-  /// The licence their name would stand on, and what a signature waits for all the same.
-  Widget _signature(BuildContext context) {
+  /// Their own lists, each by what it holds.
+  Widget _soFar(BuildContext context) {
     final strings = Strings.of(context);
+
+    return RowPanel(
+      title: strings('legal.portal.kept.title'),
+      children: [
+        for (final part in PortalPart.values)
+          EntryRow(
+            lead: Icon(part.sign, size: 20),
+            name: strings('legal.portal.tabs.${part.name}'),
+            about: strings('legal.portal.about.${part.name}'),
+            goesOn: true,
+            onTap: () => _open(context, PortalPartScreen(desk: desk, part: part)),
+          ),
+      ],
+    );
+  }
+
+  /// What is looked up once: whom to ask, what may be opened to them, and what they sign on.
+  Widget _terms(BuildContext context) {
+    final strings = Strings.of(context);
+    String t(String key, [Json? args]) => strings('legal.portal.$key', args);
+    final contacts = rowsOf(start['contacts']);
     final licence = mapOrNull(start['signs_as']);
     final waits = [for (final one in rowsOf(start['cannot_sign'])) ?saidIn(strings, one)];
+    final choices = mapOf(mapOf(start['meta'])['choices']);
+    final kinds = [
+      for (final (list, given) in const [('areas', 'areas'), ('categories', 'opens')])
+        for (final (key, _, _) in offered(strings, choices[list]))
+          listOf(start[given]).contains(key),
+      start['copies'] == true,
+    ];
+    final opened = kinds.where((one) => one).length;
 
-    return Panel(
-      title: strings('legal.portal.sign.title'),
-      note: strings(licence == null ? 'legal.portal.sign.none' : 'legal.portal.sign.body'),
-      rows: [
-        if (licence != null) PanelRow(children: [ProseText(licenceLine(context, licence))]),
-        if (waits.isNotEmpty) PanelRow(children: [for (final line in waits) ProseText(line)]),
+    return RowPanel(
+      children: [
+        if (contacts.isNotEmpty)
+          EntryRow(
+            name: t('contacts'),
+            about: t('contactsNote'),
+            beneath: Text(
+              formatsOf(context)
+                  .list([for (final one in contacts) isolated('${one['name'] ?? ''}')]),
+              style: context.type.titleSmall,
+            ),
+          ),
+        FoldRow(
+          name: t('sign.title'),
+          about: licence == null ? t('sign.none') : licenceLine(context, licence),
+          state: waits.isEmpty ? null : NewsMark(t('cannotSign'), news: News.watch),
+          isOpen: waits.isNotEmpty,
+          within: (context) => SmallWords([if (licence != null) t('sign.body'), ...waits]),
+        ),
+        FoldRow(
+          name: t('scope'),
+          about: t('scopeCount', {
+            'open': isolated('$opened'),
+            'closed': isolated('${kinds.length - opened}'),
+          }),
+          within: (context) => TermsPanel(start, choices: choices, isFolded: true, isLed: true),
+        ),
       ],
     );
   }
@@ -362,21 +383,16 @@ class PortalReportsScreen extends StatelessWidget {
     return Scaffold(
       appBar: HeadBar(title: ScreenTitle(strings('legal.portal.tabs.reports'))),
       body: SectionedPage(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: Space.two,
-          children: [
-            RecordHead(title: nameOf(strings, desk.entity) ?? ''),
-            ReportsPanel(
-              ComplianceDesk(
-                auth: desk.auth,
-                filters: desk.filters,
-                workspace: LegalModule.controls,
-                entity: desk.entity,
-              ),
-              begins: begins,
-            ),
-          ],
+        padding: pageRoom(context, hasSides: true),
+        child: ReportsPanel(
+          ComplianceDesk(
+            auth: desk.auth,
+            filters: desk.filters,
+            workspace: LegalModule.controls,
+            entity: desk.entity,
+          ),
+          begins: begins,
+          isGiven: true,
         ),
       ),
     );
@@ -390,6 +406,14 @@ enum PortalPart {
   notes,
   papers,
   log;
+
+  IconData get sign => switch (this) {
+    reviews => Signs.help,
+    requests => Signs.send,
+    notes => Signs.pencil,
+    papers => Signs.paper,
+    log => Signs.clock,
+  };
 
   /// The list an address of the web opens on.
   static PortalPart? at(String address) =>
@@ -450,149 +474,172 @@ class _PortalPartScreenState extends State<PortalPartScreen> {
 
     return Scaffold(
       appBar: HeadBar(title: ScreenTitle(strings('legal.portal.tabs.${_part.name}'))),
-      floatingActionButton: switch (_add) {
-        (final words, final sheet)? => MainButton(
-          strings(words),
-          () => _section.currentState?.value == null ? null : () => _press(sheet),
-        ),
+      extendBody: true,
+      bottomNavigationBar: switch (_add) {
+        (final words, final sheet)? => ThumbBar([
+          Doing(
+            strings(words),
+            _part == PortalPart.notes ? Signs.pencil : Signs.add,
+            () => _press(sheet),
+          ),
+        ], isMain: _part != PortalPart.requests),
         null => null,
       },
-      body: SectionedPage(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: Space.two,
-          children: [
-            RecordHead(
-              title: nameOf(strings, _desk.entity) ?? '',
-              lines: [strings('legal.portal.about.${_part.name}')],
-            ),
-            AsyncSection<Json>(key: _section, load: _load, rows: 5, builder: _list),
-            // Clear of the button that floats over the last row.
-            if (_add != null) const SizedBox(height: 50),
-          ],
+      body: Builder(
+        builder: (context) => SectionedPage(
+          padding: pageRoom(
+            context,
+            hasSides: true,
+            below: _add == null ? 28 : 28 + MediaQuery.paddingOf(context).bottom,
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: Space.two,
+            children: [
+              // Whoever is engaged by more than one business reads here whose list it is.
+              if ((_desk.auth.user?.engagements.length ?? 0) > 1)
+                ScopeLine([
+                  ScopePick(
+                    label: strings('legal.portal.which'),
+                    value: isolated(nameOf(strings, _desk.entity) ?? ''),
+                    onTap: null,
+                  ),
+                ]),
+              AsyncSection<Json>(
+                key: _section,
+                load: _load,
+                rows: 5,
+                panel: true,
+                builder: (context, read) => Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  spacing: Space.two,
+                  children: _list(context, read),
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );
   }
 
-  Widget _list(BuildContext context, Json read) {
+  List<Widget> _list(BuildContext context, Json read) {
     final strings = Strings.of(context);
-    if (_part == PortalPart.log) return _log(context, read);
+    if (_part == PortalPart.log) return [_log(context, read)];
 
     final rows = rowsOf(read['data']);
     if (rows.isEmpty) {
-      return Padding(
-        padding: const EdgeInsets.symmetric(vertical: 28),
-        child: StateBlock(
-          state: LoadState.empty,
-          body: strings(switch (_part) {
-            PortalPart.notes => 'legal.adviser.note.none',
-            _ => 'legal.portal.${_part.name}.none',
-          }),
+      return [
+        Blank(
+          title: strings(
+            _part == PortalPart.notes
+                ? 'legal.adviser.note.none'
+                : 'legal.portal.${_part.name}.none',
+          ),
+          body: strings('legal.portal.about.${_part.name}'),
+          sign: _part.sign,
         ),
-      );
+      ];
     }
 
-    final note = switch (_part) {
-      PortalPart.reviews => saidIn(strings, mapOf(read['meta'])['verdicts']),
-      PortalPart.notes => strings('legal.portal.notesBody'),
-      _ => null,
-    };
+    return switch (_part) {
+      PortalPart.reviews => questionsAsked(
+        context,
+        read,
+        onOpen: (row) => _open(ReviewScreen(desk: _desk, id: idOf(row['id']))),
+      ),
+      PortalPart.requests => wishesAsked(
+        context,
+        rows,
+        onOpen: (row) => _open(RequestScreen(desk: _desk, id: idOf(row['id']))),
+      ),
+      PortalPart.notes => [
+        NoteTalk(
+          rows,
+          done: (_) async => _section.currentState?.refresh(),
+          actsOf: (note) => [
+            // How it is marked decides who reads it, and is changed by whoever wrote it.
+            if (note['mine'] == true && mapOf(read['meta'])['may_mark'] == true)
+              RecordAct(
+                strings('legal.adviser.note.${note['privileged'] == true ? 'unmark' : 'mark'}'),
+                () async {
+                  await portalOf(_desk)
+                      .mark(idOf(note['id']), privileged: note['privileged'] != true);
 
-    return FirstFew(
-      count: rows.length,
-      most: 12,
-      builder: (context, shown, more) => Card(
-        clipBehavior: Clip.antiAlias,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            if (note != null)
-              Padding(
-                padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
-                child: ProseText(note, style: Theme.of(context).textTheme.bodySmall),
+                  return true;
+                },
+                quiet: true,
               ),
-            for (final (at, row) in rows.take(shown).indexed) ...[
-              if (at > 0 || note != null) const Divider(),
-              _row(context, row),
-            ],
-            if (more.isNotEmpty) ...[
-              const Divider(),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: more),
-              ),
-            ],
           ],
         ),
-      ),
-    );
+      ],
+      _ => _papers(context, rows),
+    };
   }
 
   Widget _log(BuildContext context, Json first) {
     final strings = Strings.of(context);
+    final formats = formatsOf(context);
+    final me = _desk.auth.user?.name;
+    final total = (mapOf(first['meta'])['total'] as num?)?.toInt() ?? 0;
 
-    return Card(
-      clipBehavior: Clip.antiAlias,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
-            child: ProseText(
-              strings('legal.portal.log'),
-              style: Theme.of(context).textTheme.bodySmall,
-            ),
-          ),
-          PagedRows(
-            first: first,
-            page: (page) => portalOf(_desk).log(page: page),
-            row: (row) => Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: adviserLogTile(strings, row),
-            ),
-            empty: StateBlock(state: LoadState.empty, body: strings('legal.adviser.log.none')),
-          ),
-        ],
-      ),
+    return PagedRows(
+      first: first,
+      page: (page) => portalOf(_desk).log(page: page),
+      row: (row) => LogByDay([row], adviser: me),
+      together: (rows) => rows.isEmpty
+          ? null
+          : Sides.led([
+              Tile(
+                title: strings('legal.portal.logged.title'),
+                about: [
+                  strings('legal.portal.log'),
+                  // The drawing holds the lines read so far, and says so while there are older ones.
+                  if (total > rows.length)
+                    strings('legal.timeline.cut', {
+                      'shown': formats.count(rows.length),
+                      'total': formats.count(total),
+                    }),
+                ].join('\n'),
+                rank: Rank.lead,
+                child: LoggedDays(rows, me: me),
+              ),
+              Tile(child: LogByDay(rows, adviser: me)),
+            ]),
+      empty: Blank(title: strings('legal.adviser.log.none'), sign: _part.sign),
     );
   }
 
-  Widget _row(BuildContext context, Json row) {
+  /// By who brought them: what the business gave leads, for that is what the adviser came for.
+  List<Widget> _papers(BuildContext context, List<Json> rows) {
     final strings = Strings.of(context);
-    final id = idOf(row['id']);
+    Widget side(String name, {required bool isMine, Rank rank = Rank.usual}) {
+      final own = [
+        for (final row in rows)
+          if ((row['brought_by_you'] == true) == isMine) row,
+      ];
 
-    return switch (_part) {
-      PortalPart.reviews => ReviewTile(
-        row,
-        own: true,
-        onTap: () => _open(ReviewScreen(desk: _desk, id: id)),
-      ),
-      PortalPart.requests => RequestTile(
-        row,
-        waitsOn: 'answered',
-        onTap: () => _open(RequestScreen(desk: _desk, id: id)),
-      ),
-      PortalPart.notes => NoteTile(
-        row,
-        done: (_) async => _section.currentState?.refresh(),
-        acts: [
-          // How it is marked decides who reads it, and is changed by whoever wrote it.
-          if (row['mine'] == true &&
-              mapOf(_section.currentState?.value?['meta'])['may_mark'] == true)
-            RecordAct(
-              strings('legal.adviser.note.${row['privileged'] == true ? 'unmark' : 'mark'}'),
-              () async {
-                await portalOf(_desk).mark(id, privileged: row['privileged'] != true);
-
-                return true;
-              },
-              quiet: true,
-            ),
+      return RowPanel(
+        title: strings('legal.portal.sides.$name'),
+        rank: rank,
+        children: [
+          if (own.isEmpty)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: Space.two),
+              child: ProseText(strings('legal.portal.sides.noneTheirs')),
+            )
+          else
+            ShortList([for (final row in own) _paper(context, row)], first: 8),
         ],
-      ),
-      _ => _paper(context, row),
-    };
+      );
+    }
+
+    return [
+      Sides([
+        side('theirs', isMine: false, rank: Rank.lead),
+        if (rows.any((row) => row['brought_by_you'] == true)) Aside(side('mine', isMine: true)),
+      ]),
+    ];
   }
 
   /// A paper: whose it is, and the ways to it that this engagement leaves open.
@@ -600,35 +647,38 @@ class _PortalPartScreenState extends State<PortalPartScreen> {
     final strings = Strings.of(context);
     final id = idOf(row['id']);
 
-    return RowTile(
-      title: isolated(titleOf(strings, row) ?? strings('legal.document.nameWithheld')),
-      lines: [
+    final way = _desk.intoRecord(
+      'legal.document',
+      id,
+      () => _open(DocumentScreen(desk: _desk, id: id)),
+    );
+
+    return EntryRow(
+      lead: HueMark((hues) => row['brought_by_you'] == true ? hues.orchid : hues.sky),
+      name: isolated(titleOf(strings, row) ?? strings('legal.document.nameWithheld')),
+      about: together(strings, [
         labelOf(strings, row['classification_label'], ''),
-        strings('legal.portal.papers.${row['brought_by_you'] == true ? 'brought' : 'given'}', {
-          'date': isolated(formatsOf(context).date('${row['at'] ?? ''}')),
-        }),
-        if (row['has_file'] != true)
-          strings('legal.portal.papers.noFile')
-        else if (row['held'] case final String shut)
-          strings('legal.portal.papers.shut.$shut')
-        else if (row['may_download'] != true)
-          strings('legal.portal.papers.noCopies'),
-      ],
-      onTap: _desk.intoRecord(
-        'legal.document',
-        id,
-        () => _open(DocumentScreen(desk: _desk, id: id)),
-      ),
-      children: [
-        if (row['may_download'] == true)
-          ActRow([
-            RecordAct(
-              strings('legal.portal.papers.take'),
-              () => shareFile(context, _desk, portalOf(_desk).paperFile(id)),
-              quiet: true,
-            ),
-          ], done: (_) async {}),
-      ],
+        amidLine(
+          strings('legal.portal.papers.${row['brought_by_you'] == true ? 'brought' : 'given'}', {
+            'date': isolated(formatsOf(context).dayInList('${row['at'] ?? ''}')),
+          }),
+        ),
+      ]),
+      beneath: row['has_file'] != true
+          ? ProseText(strings('legal.portal.papers.noFile'))
+          : row['held'] is String
+          ? ProseText(strings('legal.portal.papers.shut.${row['held']}'))
+          : row['may_download'] != true
+          ? ProseText(strings('legal.portal.papers.noCopies'))
+          : ActRow([
+              RecordAct(
+                strings('legal.portal.papers.take'),
+                () => shareFile(context, _desk, portalOf(_desk).paperFile(id)),
+                quiet: true,
+              ),
+            ], done: (_) async {}),
+      goesOn: way != null,
+      onTap: way,
     );
   }
 }

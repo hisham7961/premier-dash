@@ -41,9 +41,15 @@ class Measure {
           currency: currency,
         );
 
-  /// Rounded to what fits at a mark: 1.74M.
-  String brief(Decimal value) =>
-      value.isZero ? '0$unit' : '${const MoneyFormat().compact(value)}$unit';
+  /// Rounded to what fits at a mark: 1.74M. Under a thousand no more places than [decimals], and none that it has not.
+  String brief(Decimal value) {
+    if (value.isZero) return '0$unit';
+    const money = MoneyFormat();
+    final words = money.compact(value);
+    final rounded = money.format(value, decimals: decimals);
+
+    return '${words == money.format(value) && rounded.length < words.length ? rounded : words}$unit';
+  }
 
   Widget digits(Decimal? value, {FigureSize size = FigureSize.head, bool signed = false}) =>
       Builder(

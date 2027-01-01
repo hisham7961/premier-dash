@@ -107,6 +107,8 @@ class ResultsRun extends StatelessWidget {
         if (of(one) > 0) one,
     ];
     if (there.isEmpty) return const SizedBox.shrink();
+    // Past thirty a piece is narrower than the gap beside it: then each state is one piece, as long as it is many.
+    final isEach = there.fold(0, (sum, one) => sum + of(one)) <= 30;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -119,8 +121,9 @@ class ResultsRun extends StatelessWidget {
               spacing: Space.one,
               children: [
                 for (final one in there)
-                  for (var at = 0; at < of(one); at++)
+                  for (var at = 0; at < (isEach ? of(one) : 1); at++)
                     Expanded(
+                      flex: isEach ? 1 : of(one),
                       child: switch (hueOfGoal(codeOf(one['state']), context.hues)) {
                         final hue? => ColoredBox(
                           color: hue.hue,
@@ -278,7 +281,8 @@ class PlanRow extends StatelessWidget {
       lead: PointLight(hue),
       about: beside(strings, [
         codeSaid(context, one['state']),
-        if (shown != null) ?lasts(context, shown['starts_on'], shown['ends_on']),
+        if (shown != null)
+          if (lasts(context, shown['starts_on'], shown['ends_on']) case final days?) amidLine(days),
       ]),
       goesOn: true,
       onTap: desk.tap(context, '/strategy/plans/${one['id']}'),

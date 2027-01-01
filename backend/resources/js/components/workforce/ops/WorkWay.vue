@@ -42,7 +42,7 @@ const called = (one) => inOneLine([inLocale(one, 'name', locale.value), t(`workf
 <template>
   <div ref="host" class="way" :class="{ 'way--small': small, 'way--down': runsDown }">
     <ol v-if="shown.length > 0" class="way__stations" :aria-label="t('workforce.ops.tower.way')" :style="{ '--stations': shown.length, '--high': way.high }">
-      <li v-for="one in shown" :key="one.key" class="station" :class="[`hue-${one.hue}`, { 'station--none': one.count === 0, 'station--apart': one.isApart }]">
+      <li v-for="one in shown" :key="one.key" class="station" :class="[`hue-${one.hue}`, { 'station--none': one.count === 0, 'station--apart': one.isApart, 'station--many': one.count > 3 && one.key !== 'work.waiting' }]">
         <router-link :to="listOf(one.key, office)" class="station__way">
           <span class="station__discs" aria-hidden="true"><i v-for="n in one.discs" :key="n" /></span>
           <span class="station__words"><strong class="num">{{ formatNumber(one.count, { locale }) }}</strong>{{ ' ' }}<span>{{ t(`workforce.ops.tower.station.${one.key}`) }}</span></span>
@@ -84,15 +84,20 @@ const called = (one) => inOneLine([inLocale(one, 'name', locale.value), t(`workf
 .way__each { margin: var(--space-2) 0 0; font-size: var(--type-0); color: var(--text-3); }
 .idle { display: flex; flex-wrap: wrap; gap: var(--space-3) var(--space-6); margin: var(--space-5) 0 0; font-size: var(--type-1); color: var(--text-2); }
 .idle > div { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); }
+.idle dt { display: flex; align-items: center; gap: var(--space-1); }
 .idle dd { margin: 0; }
 
-/* Under each other: the name and the count on a line, the discs along it, whoever stands there under them. */
+/* Under each other: the count and its name, the discs under the name, and at the end of the line whoever stands there. They are
+   asked for besides, so a station where more than three can stand (with work that waits for other work nobody does) has the height of two rows of faces from the first moment. */
 .way--down .way__stations { grid-template-columns: minmax(0, 1fr); gap: var(--space-2); }
-.way--down .station { gap: var(--space-2); }
-.way--down .station__way { grid-template-columns: minmax(0, 1fr) auto; min-block-size: 44px; align-items: center; }
+.way--down .station { grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--space-3); min-block-size: 44px; }
+.way--down .station--many { min-block-size: 72px; }
+.way--down .station__way { align-content: center; gap: var(--space-1); min-block-size: 44px; }
+.way--down .station__faces { justify-content: flex-end; max-inline-size: 112px; }
+.way--down .idle .station__faces { max-inline-size: none; }
 .way--down .station__words { display: flex; padding: 0; border: 0; align-items: baseline; gap: var(--space-2); font-size: var(--type-1); order: -1; }
-.way--down .station__words strong { min-inline-size: 1.5em; }
-.way--down .station__discs { min-block-size: 0; max-inline-size: calc(9 * (var(--disc) + var(--space-1))); flex-wrap: wrap; }
+.way--down .station__words strong { flex: none; inline-size: var(--space-6); }
+.way--down .station__discs { min-block-size: 0; max-inline-size: calc(9 * (var(--disc) + var(--space-1))); flex-wrap: wrap; margin-inline-start: calc(var(--space-6) + var(--space-2)); }
 .way--down .station--none .station__discs { display: none; }
 
 /* One office among others: the stations beside each other, each as wide as its work. */

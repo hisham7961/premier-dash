@@ -23,6 +23,7 @@ import '../../widgets/figures.dart';
 import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
 import 'act_sheet.dart' show formatsOf;
+import 'compliance_pieces.dart' show LeadWord;
 import 'industries_screen.dart';
 import 'law_pieces.dart' show IfAny;
 import 'legal_modules.dart';
@@ -59,21 +60,6 @@ class DiscoveryScreen extends StatelessWidget {
   );
 }
 
-/// What the four counts of a page leave out, in the order both pages say it.
-List<StripFigure> answerFigures(
-  Strings strings,
-  Json counts, {
-  VoidCallback? Function(String answer)? onTap,
-}) => [
-  for (final key in const [...otherAnswers, 'by_a_person'])
-    StripFigure(
-      strings('legal.applies.counts.$key'),
-      counted(counts[key]),
-      kind: MetricKind.count,
-      onTap: onTap?.call(key),
-    ),
-];
-
 /// How the counts were reached, in the words both pages end with.
 Widget howApplied(Strings strings) => ExplainNotes([
   for (final key in const ['howCounted', 'howSeveral', 'howUnknown', 'howOften'])
@@ -83,7 +69,7 @@ Widget howApplied(Strings strings) => ExplainNotes([
 int _of(Json row, String key) => (row[key] as num?)?.toInt() ?? 0;
 
 /// What the rules answered, drawn, and said to whoever hears the page.
-Widget _band(Strings strings, Json counts, {int? most}) => Semantics(
+Widget answerBand(Strings strings, Json counts, {int? most}) => Semantics(
   label: [
     for (final key in const ['yes', ...otherAnswers])
       '${strings('legal.applies.columns.$key')}: ${_of(counts, key)}',
@@ -134,10 +120,15 @@ class _Everybody extends StatelessWidget {
 
     final never = _of(data, 'companies_never_gone_through');
     final unruled = _of(data, 'places_without_rules');
-    final isOpen = _of(mapOf(data['counts']), 'unknown') > 0;
+    final counts = mapOf(data['counts']);
+    final isOpen = _of(counts, 'unknown') > 0;
+    // Before the first duty is on record a nought would say that nothing is owed.
+    final isFirst = _of(counts, 'in_all') == 0 && never + unruled > 0;
 
     return Sides([
-      if (isOpen && Gripping.isFor(context))
+      if (isFirst)
+        _nothingKnown(context, strings, never: never, unruled: unruled)
+      else if (isOpen && Gripping.isFor(context))
         Gripping(
           above: (grip) => _lead(context, strings, grip),
           below: (grip) => _undecided(context, strings, companies, grip),
@@ -146,7 +137,7 @@ class _Everybody extends StatelessWidget {
         _lead(context, strings, null),
         if (isOpen) _undecided(context, strings, companies, null),
       ],
-      if (never + unruled > 0)
+      if (never + unruled > 0 && !isFirst)
         StateLine([
           Caution(
             title: strings('legal.applies.partlyKnown'),
@@ -160,6 +151,46 @@ class _Everybody extends StatelessWidget {
       Aside(_CutBy(auth: auth, filters: filters, view: view, data: data)),
       howApplied(strings),
     ]);
+  }
+
+  /// No duty is on record yet: what is missing before one can be, and the way to it.
+  Widget _nothingKnown(
+    BuildContext context,
+    Strings strings, {
+    required int never,
+    required int unruled,
+  }) {
+    return Tile(
+      title: strings('legal.applies.counts.yes'),
+      rank: Rank.lead,
+      child: Builder(
+        builder: (context) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: Space.three,
+          children: [
+            LeadWord(strings('legal.applies.columns.unknown')),
+            const ExcludeSemantics(child: AnswerBand(applies: 0, unknown: 1, isLead: true)),
+            if (unruled > 0)
+              ProseText(
+                strings.plural('legal.applies.placesWithoutRules', unruled),
+                style: context.type.bodyMedium,
+              ),
+            if (never > 0)
+              ProseText(
+                strings.plural('legal.applies.neverGone', never),
+                style: context.type.bodyMedium,
+              ),
+            if (unruled > 0 && (auth.user?.opens('legal.jurisdictions') ?? false))
+              EntryRow(
+                name: strings('legal.law.toPlaces'),
+                goesOn: true,
+                onTap: () =>
+                    openPage<void>(context, LegalModule.jurisdictions.screen(auth, filters)),
+              ),
+          ],
+        ),
+      ),
+    );
   }
 
   /// How many apply, over the band of all answers.
@@ -186,7 +217,7 @@ class _Everybody extends StatelessWidget {
               strings.plural('legal.applies.ofAll', _of(counts, 'in_all')),
               style: context.type.bodySmall,
             ),
-            _band(strings, counts),
+            answerBand(strings, counts),
             ExcludeSemantics(
               child: FractionallySizedBox(
                 widthFactor: grip == null ? 1 : 0.46,
@@ -404,7 +435,7 @@ class _CutByState extends State<_CutBy> {
                 : '${strings('legal.applies.rules')}: ${strings('legal.tower.hasNoRules')}',
             news: News.watch,
           );
-    final band = _all(counts) > 0 ? _band(strings, counts, most: most) : null;
+    final band = _all(counts) > 0 ? answerBand(strings, counts, most: most) : null;
     void open(Json company) =>
         openDuties(context, widget.auth, widget.filters, company, place: place['id']);
 
@@ -459,7 +490,7 @@ class _CutByState extends State<_CutBy> {
               ),
           ]).ifAny,
           beneath: _all(mapOf(row['counts'])) > 0
-              ? _band(strings, mapOf(row['counts']), most: most)
+              ? answerBand(strings, mapOf(row['counts']), most: most)
               : null,
           goesOn: true,
           onTap: () => openDuties(context, widget.auth, widget.filters, mapOf(row['company'])),
@@ -495,7 +526,7 @@ class _CutByState extends State<_CutBy> {
           key: ValueKey(one.code),
           name: one.title,
           about: _silent(strings, one),
-          beneath: _all(sums[one]!) > 0 ? _band(strings, sums[one]!, most: most) : null,
+          beneath: _all(sums[one]!) > 0 ? answerBand(strings, sums[one]!, most: most) : null,
           within: (context) => _rows([
             for (final line in one.lines) _line(context, strings, line, code: one.code, most: most),
           ]),
@@ -543,7 +574,7 @@ class _CutByState extends State<_CutBy> {
       state: counts == null
           ? NewsMark(strings('legal.industries.reason.${line.research}'), news: News.watch)
           : null,
-      beneath: counts == null ? null : _band(strings, counts, most: most),
+      beneath: counts == null ? null : answerBand(strings, counts, most: most),
       goesOn: true,
       onTap: () => counts == null || code == null
           ? _whatItDoes(context, line.company)

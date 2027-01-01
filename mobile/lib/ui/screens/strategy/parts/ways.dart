@@ -1,16 +1,18 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../l10n/strings.dart';
-import '../../../../models/compliance.dart' show Signal;
 import '../../../../models/duties.dart' show saidOf;
 import '../../../../models/papers.dart';
+import '../../../kit/kit.dart' hide Choice;
 import '../../../widgets/primitives.dart' show isolated;
 import '../../../../state/app_state.dart';
 import '../../legal/act_sheet.dart' show formatsOf;
-import '../../legal/compliance_pieces.dart';
 import '../strategy_links.dart';
+import 'lights.dart';
+import 'words.dart' show beside;
 
-/// The ways to search and to read, folded away: how many work now, and which do not and why.
+/// How many ways to search work now, a light for each of them. It opens on all ways, those that only read a page as
+/// well: which do not work and why.
 class WaysOut extends StatelessWidget {
   const WaysOut(this.ways, {super.key, required this.auth, required this.filters});
 
@@ -29,41 +31,49 @@ class WaysOut extends StatelessWidget {
     final some = searching.where(_works).length;
     final open = centerTap(context, '/strategy/sources', auth: auth, filters: filters);
 
-    return Folded(
-      title: some == 0
+    return FoldRow(
+      name: some == 0
           ? strings('strategy.parts.ways.none')
           : strings('strategy.parts.ways.some', {
               'n': formats.count(some),
               'all': formats.count(searching.length),
             }),
-      bare: true,
-      children: [
-        for (final way in ways)
-          RowTile(
-            title: way['provider'] == null
-                ? strings('strategy.fetch.ways.${way['key']}.name')
-                : isolated('${way['provider']}'),
-            chips: [
-              StateChip(
+      beneath: lightsOf([for (final way in searching) _hue(context, way)]),
+      within: (context) => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          for (final way in ways)
+            EntryRow(
+              name: way['provider'] == null
+                  ? strings('strategy.fetch.ways.${way['key']}.name')
+                  : isolated('${way['provider']}'),
+              lead: PointLight(_hue(context, way)),
+              about: beside(strings, [
                 strings(
                   'strategy.fetch.ways.states.${way['is_held'] == true ? 'held' : way['state']}',
                 ),
-                _works(way)
-                    ? Signal.positive
-                    : way['state'] == 'off' && way['is_held'] != true
-                    ? Signal.none
-                    : Signal.warning,
-              ),
-            ],
-            lines: [
-              strings('strategy.parts.ways.does.${way['does']}'),
-              if (!_works(way)) saidOf(strings, way['reason']),
-              if (way['last_success_at'] case final String day)
-                strings('strategy.parts.ways.lastSuccess', {'when': formats.dateTime(day)}),
-            ],
-          ),
-        if (open != null) LinkLine(strings('strategy.parts.ways.more'), open),
-      ],
+                amidLine(strings('strategy.parts.ways.does.${way['does']}')),
+              ]),
+              beneath: quietly(context, [
+                if (!_works(way)) saidOf(strings, way['reason']),
+                if (way['last_success_at'] case final String day)
+                  strings('strategy.parts.ways.lastSuccess', {'when': formats.dateTime(day)}),
+              ]),
+            ),
+          if (open != null)
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: WordLink.on(strings('strategy.parts.ways.more'), onPressed: open),
+            ),
+        ],
+      ),
     );
   }
+
+  /// Teal works, amber does not though it should, an outline is off.
+  static HueStep? _hue(BuildContext context, Json way) => _works(way)
+      ? context.hues.teal
+      : way['state'] == 'off' && way['is_held'] != true
+      ? null
+      : context.hues.amber;
 }

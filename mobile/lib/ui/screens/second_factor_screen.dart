@@ -10,13 +10,14 @@ import 'package:material_ui/material_ui.dart';
 import '../../data/repositories.dart' show AuthRepository;
 import '../../l10n/strings.dart';
 import '../../models/json.dart';
-import '../../models/papers.dart' show Json, Urgency, named, rowsOf;
+import '../../models/papers.dart' show Json, named, rowsOf;
 import '../../state/app_state.dart';
-import '../../theme/app_theme.dart';
-import '../kit/head.dart';
+import '../kit/kit.dart';
 import '../widgets/primitives.dart';
 import '../widgets/states.dart';
+import 'access_gates.dart';
 import 'access_pieces.dart';
+import 'door.dart' show DoorSays;
 import 'legal/act_sheet.dart';
 import 'legal/paper_pieces.dart';
 
@@ -98,46 +99,138 @@ class _SecondFactorScreenState extends State<SecondFactorScreen> with Acts {
     ),
   );
 
+  /// What protects the account, and gripping into it the step that is this reader's: the second factor where there is none,
+  /// new codes where none is left, and otherwise what they still have.
   Widget _state(BuildContext context) {
-    final strings = Strings.of(context);
-    final colors = PremierColors.of(context);
-    final text = Theme.of(context).textTheme;
-    final on = widget.auth.user?.twoFactorEnabled ?? false;
-    final left = widget.auth.user?.recoveryCodesLeft;
+    final isOn = widget.auth.user?.twoFactorEnabled ?? false;
+    Widget lead([Cuts? grip]) => _protects(context, isOn, grip);
+    Widget below([Cuts? grip]) => isOn ? _codesLeft(context, grip) : _switchOn(context, grip);
 
-    return SectionCard(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: 12,
-        children: [
-          Align(
-            alignment: AlignmentDirectional.centerStart,
-            child: StatusChip(
-              strings(on ? 'settings.twoFactorOn' : 'settings.twoFactorOff'),
-              tone: on ? colors.positive : colors.warning,
-            ),
-          ),
-          ProseText(strings(on ? 'secondFactor.whenOn' : 'secondFactor.whenOff')),
-          if (on && left == 0)
-            NoteBox(tone: Urgency.warning, lines: [strings('secondFactor.noneLeft')])
-          else if (on && left != null)
-            ProseText(strings.plural('secondFactor.left', left), style: text.bodySmall),
-          ActRow(done: _take, [
-            if (on) ...[
-              RecordAct.asking(strings('secondFactor.regenerate'), () => _sheet(strings, 'codes')),
-              RecordAct.asking(
-                strings('secondFactor.off'),
-                () => _sheet(strings, 'off'),
-                quiet: true,
+    // The step that is missing stands whole: it needs its whole width to say what it takes.
+    return isOn && Gripping.isFor(context)
+        ? Gripping(above: lead, below: below)
+        : Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: Space.two,
+            children: [lead(), below()],
+          );
+  }
+
+  Widget _protects(BuildContext context, bool isOn, Cuts? grip) {
+    final strings = Strings.of(context);
+
+    return Tile(
+      rank: Rank.lead,
+      grip: grip,
+      child: Builder(
+        builder: (context) {
+          final says = Text(
+            strings(isOn ? 'secondFactor.whenOn' : 'secondFactor.whenOff'),
+            style: context.type.bodyMedium?.copyWith(color: context.shades.text2),
+          );
+
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: Space.four,
+            children: [
+              Text(
+                strings(isOn ? 'settings.twoFactorOn' : 'settings.twoFactorOff'),
+                style: context.type.headlineSmall,
               ),
-            ] else
-              RecordAct.asking(
-                strings('secondFactor.enable'),
-                () => _sheet(strings, 'on'),
-                primary: true,
+              Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxHeight: 220),
+                  child: TwoGates(hasSecond: isOn),
+                ),
               ),
-          ]),
-        ],
+              grip == null ? says : AboveGrip(grip, child: says),
+            ],
+          );
+        },
+      ),
+    );
+  }
+
+  Widget _switchOn(BuildContext context, Cuts? grip) {
+    final strings = Strings.of(context);
+
+    return Tile(
+      rank: Rank.signal,
+      grip: grip,
+      child: Builder(
+        builder: (context) {
+          final says = Text(strings('secondFactor.onLead'), style: context.type.titleMedium);
+
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: Space.three,
+            children: [
+              grip == null ? says : BesideGrip(grip, child: says),
+              ActRow(done: _take, [
+                RecordAct.asking(
+                  strings('secondFactor.enable'),
+                  () => _sheet(strings, 'on'),
+                  primary: true,
+                ),
+              ]),
+            ],
+          );
+        },
+      ),
+    );
+  }
+
+  Widget _codesLeft(BuildContext context, Cuts? grip) {
+    final strings = Strings.of(context);
+    final left = widget.auth.user?.recoveryCodesLeft;
+    final isNone = left == 0;
+
+    return Tile(
+      rank: isNone ? Rank.signal : Rank.usual,
+      grip: grip,
+      child: Builder(
+        builder: (context) {
+          final says = Text(
+            left == null
+                ? strings('recover.stepCodes')
+                : isNone
+                ? strings('secondFactor.noneLeft')
+                : strings.plural('secondFactor.left', left),
+            style: context.type.titleMedium,
+          );
+
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: Space.three,
+            children: [
+              grip == null ? says : BesideGrip(grip, child: says),
+              // Each of them opens the account once.
+              if (left != null && left > 0)
+                ExcludeSemantics(
+                  child: Wrap(
+                    spacing: Space.two,
+                    runSpacing: Space.two,
+                    children: [
+                      for (var n = 0; n < left; n++)
+                        Icon(Signs.key, size: 22, color: context.hues.teal.ink),
+                    ],
+                  ),
+                ),
+              ActRow(done: _take, [
+                RecordAct.asking(
+                  strings('secondFactor.regenerate'),
+                  () => _sheet(strings, 'codes'),
+                  primary: isNone,
+                ),
+                RecordAct.asking(
+                  strings('secondFactor.off'),
+                  () => _sheet(strings, 'off'),
+                  quiet: true,
+                ),
+              ]),
+            ],
+          );
+        },
       ),
     );
   }
@@ -210,32 +303,42 @@ class _SecondFactorScreenState extends State<SecondFactorScreen> with Acts {
     final filled = _code.text.trim().isNotEmpty;
 
     return [
-      Semantics(liveRegion: true, child: ProseText(strings('secondFactor.add'))),
-      AuthenticatorKey(adding),
-      CodeField(
-        controller: _code,
-        label: strings('recover.code'),
-        hint: strings('recover.codeHint'),
-        onChanged: (_) => setState(() {}),
-        onDone: () => filled ? _confirm() : null,
+      Semantics(
+        liveRegion: true,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: Space.two),
+          child: Text(strings('secondFactor.add'), style: context.type.titleMedium),
+        ),
       ),
-      if (refusals.isNotEmpty) RefusalNote(refusals),
-      Row(
-        spacing: 12,
-        children: [
-          Expanded(
-            child: OutlinedButton(
+      AuthenticatorKey(adding),
+      Tile(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: Space.four,
+          children: [
+            CodeField(
+              controller: _code,
+              label: strings('recover.code'),
+              hint: strings('recover.codeHint'),
+              error: refusals.isEmpty ? null : refusals.join('\n'),
+              onChanged: (_) => setState(() {}),
+              onDone: () => filled ? _confirm() : null,
+            ),
+            Act(
+              strings('secondFactor.finish'),
+              kind: ActKind.main,
+              isWide: true,
+              isUnderWay: busy,
+              onPressed: filled ? _confirm : null,
+            ),
+            Act(
+              strings('app.cancel'),
+              kind: ActKind.plain,
+              isWide: true,
               onPressed: busy ? null : () => _take(const <String, dynamic>{}),
-              child: Text(strings('app.cancel')),
             ),
-          ),
-          Expanded(
-            child: FilledButton(
-              onPressed: busy || !filled ? null : _confirm,
-              child: Text(strings('secondFactor.finish'), textAlign: TextAlign.center),
-            ),
-          ),
-        ],
+          ],
+        ),
       ),
     ];
   }
@@ -249,14 +352,12 @@ class _SecondFactorScreenState extends State<SecondFactorScreen> with Acts {
         note: strings('secondFactor.keepLead'),
         onCopied: () => setState(() => _copied = true),
       ),
-      if (_warned && !_copied)
-        Semantics(
-          liveRegion: true,
-          child: NoteBox(tone: Urgency.warning, lines: [strings('recover.uncopied')]),
-        ),
-      FilledButton(
+      if (_warned && !_copied) DoorSays(strings('recover.uncopied')),
+      Act(
+        strings('secondFactor.kept'),
+        kind: ActKind.main,
+        isWide: true,
         onPressed: () => _mayLeave ? setState(() => _codes = null) : setState(() => _warned = true),
-        child: Text(strings('secondFactor.kept')),
       ),
     ];
   }
@@ -294,41 +395,60 @@ class _Devices extends StatelessWidget {
     builder: (context, answer) {
       final strings = Strings.of(context);
       final formats = formatsOf(context);
-      final text = Theme.of(context).textTheme;
-      String when(Object? at) => isolated(formats.dateTime('$at'));
+      final isLarge = MediaQuery.textScalerOf(context).scale(10) > 12;
+      String when(Object? at) => isolated(formats.momentInList('$at'));
 
-      return Panel(
+      return RowPanel(
         title: strings('secondFactor.devices'),
-        note: strings('secondFactor.devicesBody'),
-        most: 5,
-        rows: [
-          for (final session in _latestFirst(rowsOf(answer['data'])))
-            PanelRow(
-              key: ValueKey(session['id']),
-              children: [
-                Text(
-                  named(session['name']),
-                  style: text.titleMedium?.copyWith(fontSize: TypeStep.two),
-                ),
-                ProseText(
-                  session['last_used_at'] == null
-                      ? strings('secondFactor.since', {'when': when(session['created_at'])})
-                      : strings('secondFactor.lastUsed', {'when': when(session['last_used_at'])}),
-                  style: text.bodySmall,
-                ),
-                if (session['current'] == true)
-                  Align(
-                    alignment: AlignmentDirectional.centerStart,
-                    child: StatusChip(
-                      strings('secondFactor.thisDevice'),
-                      tone: PremierColors.of(context).brand,
+        about: strings('secondFactor.devicesBody'),
+        // Whoever looks for a stranger finds the ones used last; the old ones are behind their number.
+        children: [
+          ShortList(first: 6, [
+            for (final session in _latestFirst(rowsOf(answer['data'])))
+              Padding(
+                key: ValueKey(session['id']),
+                padding: const EdgeInsets.symmetric(vertical: Space.one),
+                // Beside each other, and under each other where the letters are large.
+                child: Flex(
+                  direction: isLarge ? Axis.vertical : Axis.horizontal,
+                  crossAxisAlignment: isLarge
+                      ? CrossAxisAlignment.start
+                      : CrossAxisAlignment.center,
+                  mainAxisSize: isLarge ? MainAxisSize.min : MainAxisSize.max,
+                  spacing: isLarge ? 0 : Space.two,
+                  children: [
+                    Flexible(
+                      flex: isLarge ? 0 : 1,
+                      fit: isLarge ? FlexFit.loose : FlexFit.tight,
+                      child: EntryRow(
+                        name: named(session['name']),
+                        about: session['last_used_at'] == null
+                            ? strings('secondFactor.since', {'when': when(session['created_at'])})
+                            : strings('secondFactor.lastUsed', {
+                                'when': when(session['last_used_at']),
+                              }),
+                        state: session['current'] == true
+                            ? NewsMark(
+                                strings('secondFactor.thisDevice'),
+                                news: News.good,
+                                sign: Signs.phone,
+                              )
+                            : null,
+                      ),
                     ),
-                  ),
-                ActRow(done: (_) => SectionedPage.refresh(context), [
-                  RecordAct(strings('app.signOut'), () => _end(session), quiet: true),
-                ]),
-              ],
-            ),
+                    ConstrainedBox(
+                      constraints: BoxConstraints(maxWidth: isLarge ? double.infinity : 136),
+                      // As wide as its word, so that it stands at the end of the row.
+                      child: IntrinsicWidth(
+                        child: ActRow(done: (_) => SectionedPage.refresh(context), [
+                          RecordAct(strings('app.signOut'), () => _end(session), quiet: true),
+                        ]),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+          ]),
         ],
       );
     },

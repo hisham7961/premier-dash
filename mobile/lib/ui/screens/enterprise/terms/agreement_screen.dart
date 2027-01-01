@@ -6,23 +6,23 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../data/enterprise/terms_repository.dart';
 import '../../../../l10n/strings.dart';
-import '../../../../models/compliance.dart' show Signal;
 import '../../../../models/json.dart';
 import '../../../../models/metric.dart';
 import '../../../../models/papers.dart';
 import '../../../../state/app_state.dart';
-import '../../../../theme/app_theme.dart';
-import '../../../widgets/metrics.dart';
+import '../../../kit/kit.dart' hide Choice;
 import '../../../widgets/primitives.dart';
 import '../../../widgets/states.dart';
 import '../../legal/act_sheet.dart' show formatsOf;
 import '../../legal/company_words.dart' show dayIn;
 import '../../legal/compliance_pieces.dart';
 import '../../legal/market_pieces.dart' show quantityOf;
+import '../builder/builder_parts.dart' show approvalsLink;
 import '../enterprise_links.dart';
 import '../enterprise_page.dart';
 import '../links/match_parts.dart' show saidBy;
-import 'agreements_screen.dart' show termSignals;
+import '../stretches.dart';
+import 'promise_drawn.dart';
 import 'term_form.dart';
 import 'term_words.dart';
 
@@ -38,6 +38,7 @@ class AgreementScreen extends StatelessWidget {
     page: 'enterprise.agreement',
     auth: auth,
     filters: filters,
+    hasSides: true,
     regions: (context, subject) {
       final terms = TermsRepository(subject.desk);
 
@@ -45,21 +46,36 @@ class AgreementScreen extends StatelessWidget {
         AsyncSection<Json>(
           key: ValueKey('${subject.desk}$term'),
           rows: 8,
+          panel: true,
           load: () => terms.term(term),
-          builder: (context, one) => _whole(context, one, terms),
+          builder: (context, one) => _whole(
+            context,
+            one,
+            terms,
+            approvals: approvalsLink(
+              context,
+              subject.companies.single['id'],
+              auth: auth,
+              filters: filters,
+            ),
+          ),
         ),
       ];
     },
   );
 
-  Widget _whole(BuildContext context, Json one, TermsRepository terms) {
+  Widget _whole(
+    BuildContext context,
+    Json one,
+    TermsRepository terms, {
+    required VoidCallback? approvals,
+  }) {
     final strings = Strings.of(context);
     String t(String key, [Map<String, Object?>? args]) => termSay(strings, key, args);
     final (kind, state) = ('${mapOf(one['kind'])['value']}', '${mapOf(one['state'])['value']}');
     final form = one['may_keep'] == true ? TermForm(strings, terms) : null;
-    final passage = mapOf(one['passage']);
-    final unsaid = isolated((one['not_in_passage'] as List? ?? const []).join(', '));
     final reckoning = mapOrNull(one['reckoning']);
+    final periods = rowsOf(reckoning?['periods']);
     final (beside, gaps, credits) = (
       rowsOf(one['beside']),
       rowsOf(one['gaps']),
@@ -69,45 +85,321 @@ class AgreementScreen extends StatelessWidget {
         form != null &&
         const {'rebate', 'bonus', 'credit'}.contains(kind) &&
         !const {'draft', 'asked', 'dropped'}.contains(state);
+    final waits = _isOnItsWay(one);
+    final hasDays = one['from'] != null || one['last_day'] != null;
+    final Widget Function(Cuts?)? second = waits
+        ? (grip) => _next(context, one, form, grip, approvals: approvals)
+        : hasDays || form != null
+        ? (grip) => _days(context, one, form, grip)
+        : null;
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: Space.two,
-      children: [
-        RowsCard(
-          title: nameOfTerm(strings, one),
-          head: [
-            StateChip(wordOf(strings, one['state']), termSignals[state] ?? Signal.none),
-            if (state == 'asked')
-              ProseText(t('waits').trim())
-            else if (state == 'draft')
+    return Sides.led([
+      if (second != null && Gripping.isFor(context))
+        Gripping(above: (grip) => _promise(context, one, grip), below: second)
+      else
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: Space.two,
+          children: [_promise(context, one, null), ?second?.call(null)],
+        ),
+      _passage(context, one),
+      if (waits && hasDays) _days(context, one, form, null),
+      if (reckoning != null) ...[
+        if (periods.isEmpty)
+          RowPanel(
+            title: t('reckoning'),
+            about: t('reckoningMeans'),
+            children: [
+              if (reckoning['why'] != null)
+                Blank(title: wordOf(strings, reckoning['why']), room: Room.row),
+            ],
+          )
+        else
+          RowPanel(
+            title: t('reckoning'),
+            about: t('reckoningMeans'),
+            children: [
+              if (reckoning['why'] != null) ProseText(wordOf(strings, reckoning['why'])),
+              _Period(periods.first, link: _link(context), isNamed: true),
+              for (final its in periods.skip(1))
+                FoldRow(
+                  name: t('days', {
+                    'from': dayIn(strings, its['from']),
+                    'to': dayIn(strings, its['to']),
+                  }),
+                  about: its['open'] == null ? null : t('open'),
+                  figure: its['open'] == null ? null : Figure(Metric.from(its['open'])),
+                  within: (context) => _Period(its, link: _link(context)),
+                ),
+            ],
+          ),
+      ],
+      if (beside.isNotEmpty || gaps.isNotEmpty)
+        RowPanel(
+          title: t('beside'),
+          about: t('besideMeans'),
+          foot: gaps.isEmpty
+              ? null
+              : ProseText(gaps.map((gap) => saidBy(strings, gap) ?? '').join('\n')),
+          children: [
+            for (final its in beside)
+              EntryRow(
+                name: saidBy(strings, its['said']) ?? '',
+                figure: its['worth'] == null ? null : Figure(Metric.from(its['worth'])),
+                state: NewsMark(wordOf(strings, its['kind']), news: News.watch),
+                goesOn: _link(context)(its['link']) != null,
+                onTap: _link(context)(its['link']),
+                about: [
+                  ?saidBy(strings, its['could_ask']),
+                  if (mapOrNull(its['follows_from']) case final clause?)
+                    t('followsFrom', {'title': isolated('${clause['title']}')}),
+                  its['ask_until'] == null
+                      ? t('noDayToAsk')
+                      : t('askUntil', {'day': dayIn(strings, its['ask_until'])}),
+                ].join('\n'),
+              ),
+          ],
+        ),
+      if (mayCredit || credits.isNotEmpty)
+        RowPanel(
+          title: t('credits'),
+          about: t('creditsMean'),
+          foot: mayCredit
+              ? ActBar(
+                  others: [
+                    if (rowsOf(one['credit_notes']).isNotEmpty) form.creditNote(one),
+                    form.credit(one),
+                  ],
+                )
+              : null,
+          children: [
+            if (credits.isEmpty) Blank(title: t('noCredits'), room: Room.row),
+            for (final its in credits)
+              EntryRow(
+                name: isolated('${its['number']}'),
+                figure: Figure(Metric.from(its['amount'])),
+                about: [
+                  t('creditedOn', {
+                    'on': dayIn(strings, its['on']),
+                    'for': dayIn(strings, its['for']),
+                  }),
+                  if (its['is_of_the_books'] == true) t('ofTheBooks'),
+                ].join('\n'),
+                beneath: mayCredit ? ActBar(others: [form.takeBack(one, its)], firm: false) : null,
+              ),
+          ],
+        ),
+      Tile(
+        child: FoldRow(
+          name: t('about'),
+          about: [
+            wordOf(strings, one['read_how']),
+            if (one['read_by'] != null) isolated('${one['read_by']}'),
+          ].where((words) => words.isNotEmpty).join(strings.isArabic ? '، ' : ', '),
+          isAboutKept: false,
+          within: (context) => Pairs([
+            for (final (name, value) in [
+              ('with', one['partner']),
+              ('service', one['service']),
+              ('owes', one['owes'] == null ? null : wordOf(strings, one['owes'])),
+              ('claimDays', one['claim_days']),
+              ('prices', one['prices']),
+              ('readHow', wordOf(strings, one['read_how'])),
+              ('readBy', one['read_by']),
+            ])
+              if ('${value ?? ''}'.isNotEmpty) (t(name), isolated('$value')),
+          ]),
+        ),
+      ),
+    ]);
+  }
+
+  /// Whether something has to be done before it counts.
+  static bool _isOnItsWay(Json one) =>
+      const {'asked', 'draft', 'dropped'}.contains(mapOf(one['state'])['value']);
+
+  /// The promise itself, drawn as its kind has it.
+  Widget _promise(BuildContext context, Json one, Cuts? grip) {
+    final strings = Strings.of(context);
+    final gist = gistOf(context, one);
+    final owes = one['owes'] == null
+        ? null
+        : '${termSay(strings, 'owes')}: ${wordOf(strings, one['owes'])}';
+
+    return Tile(
+      title: nameOfTerm(strings, one),
+      rank: Rank.lead,
+      grip: grip,
+      child: Builder(
+        builder: (context) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: Space.three,
+          children: [
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: AlignmentDirectional.centerStart,
+              child: Text(
+                gist.figure ?? wordOf(strings, one['state']),
+                // Drawn close, the last word of an Arabic line would fall into a second one.
+                style:
+                    (gist.figure == null || gist.isWords
+                            ? FigureSize.lead.words(context)
+                            : FigureSize.lead.style(context))
+                        .copyWith(letterSpacing: 0),
+              ),
+            ),
+            if (gist.says.isNotEmpty) Text(gist.says, style: context.type.bodyMedium),
+            ?promiseDrawn(context, one),
+            AboveGrip(
+              grip,
+              child: Text(
+                [
+                  // What waits says so in the piece of its next step.
+                  if (one['verified_by'] != null)
+                    '${termSay(strings, 'verifiedBy')}: ${isolated('${one['verified_by']}')}'
+                  else if (!_isOnItsWay(one))
+                    wordOf(strings, one['state']),
+                  ?owes,
+                ].join('\n'),
+                style: context.type.bodySmall,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  /// What has to be done before it counts: a second person's look, or what is still open in the draft.
+  Widget _next(
+    BuildContext context,
+    Json one,
+    TermForm? form,
+    Cuts? grip, {
+    required VoidCallback? approvals,
+  }) {
+    final strings = Strings.of(context);
+    String t(String key, [Map<String, Object?>? args]) => termSay(strings, key, args);
+    final state = mapOf(one['state'])['value'];
+    final lacks = rowsOf(one['lacks']);
+    final asks = lacks.isEmpty && one['not_in_passage'] != null;
+    final isMine = switch (state) {
+      'asked' => approvals != null,
+      'draft' => form != null,
+      _ => false,
+    };
+
+    return Tile(
+      rank: isMine ? Rank.signal : Rank.usual,
+      grip: grip,
+      child: Builder(
+        builder: (context) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: Space.three,
+          children: [
+            BesideGrip(grip, child: Headline(wordOf(strings, one['state']))),
+            if (state != 'dropped')
               ProseText(
-                rowsOf(one['lacks']).isEmpty
+                state == 'asked'
+                    ? t('askedMeans')
+                    : lacks.isEmpty
                     ? t('draftMeans')
                     : t('lacks', {'names': namesOf(strings, one['lacks'])}),
               ),
-          ],
-          foot: [
+            if (state == 'asked' && approvals != null)
+              Act(strings('legal.shared.openApprovals'), kind: ActKind.main, onPressed: approvals),
             if (form != null)
-              switch (state) {
-                'draft' => ActBar(
-                  first: rowsOf(one['lacks']).isEmpty && one['not_in_passage'] != null
-                      ? form.ask(one)
-                      : form.change(one),
-                  others: [if (rowsOf(one['lacks']).isEmpty) form.change(one), form.drop(one)],
-                ),
-                'dropped' => ActBar(others: [form.takeUp(one)]),
-                'verified' => ActBar(others: [form.end(one)], firm: false),
-                _ => const SizedBox.shrink(),
-              },
+              if (state == 'draft')
+                ActBar(
+                  first: asks ? form.ask(one) : form.change(one),
+                  others: [if (lacks.isEmpty && asks) form.change(one), form.drop(one)],
+                  isStep: true,
+                )
+              else if (state == 'dropped')
+                ActBar(others: [form.takeUp(one)]),
           ],
         ),
-        RowsCard(
-          title: t('passage'),
-          head: [
+      ),
+    );
+  }
+
+  /// Until when it holds, along its days, and how it is ended.
+  Widget _days(BuildContext context, Json one, TermForm? form, Cuts? grip) {
+    final strings = Strings.of(context);
+    String t(String key, [Map<String, Object?>? args]) => termSay(strings, key, args);
+    final from = DateTime.tryParse('${one['from']}');
+    final last = DateTime.tryParse('${one['last_day']}');
+    final isHeld = mapOf(one['state'])['value'] == 'verified';
+    double? now;
+    if (from != null && last != null && last.isAfter(from)) {
+      now = DateTime.now().difference(from).inHours / 24 / last.difference(from).inDays;
+    }
+
+    return Tile(
+      grip: grip,
+      child: Builder(
+        builder: (context) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: Space.two,
+          children: [
+            BesideGrip(grip, child: Headline(t('itsDays'))),
+            Text(
+              last == null ? t('noLastDay') : isolated(dayIn(strings, one['last_day']) ?? ''),
+              style: FigureSize.head.words(context),
+            ),
+            if (now != null)
+              Stretches(
+                [
+                  if (now > 0)
+                    (
+                      from: 0,
+                      to: now.clamp(0.02, 1),
+                      look: StretchLook.whole,
+                      hue: (hues) => hues.teal,
+                    ),
+                  if (now < 1)
+                    (
+                      from: now.clamp(0, 1).toDouble(),
+                      to: 1,
+                      look: isHeld ? StretchLook.hatched : StretchLook.outline,
+                      hue: (hues) => hues.teal,
+                    ),
+                ],
+                high: 17,
+                isTime: true,
+              ),
+            Text(
+              [
+                if (from != null) t('since', {'from': dayIn(strings, one['from'])}),
+                if (one['notice_days'] != null) '${t('noticeDays')}: ${one['notice_days']}',
+              ].join('\n'),
+              style: context.type.bodySmall,
+            ),
+            if (isHeld && form != null) ActBar(others: [form.end(one)], firm: false),
+          ],
+        ),
+      ),
+    );
+  }
+
+  /// The words of the contract, and what was read out of them as numbers.
+  Widget _passage(BuildContext context, Json one) {
+    final strings = Strings.of(context);
+    String t(String key, [Map<String, Object?>? args]) => termSay(strings, key, args);
+    final passage = mapOf(one['passage']);
+    final unsaid = one['not_in_passage'] as List?;
+    final isDraft = mapOf(one['state'])['value'] == 'draft';
+
+    return Tile(
+      title: t('passage'),
+      child: Builder(
+        builder: (context) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: Space.three,
+          children: [
             ProseText(
               passage['words'] == null ? t('passageGone') : isolated('${passage['words']}'),
-              style: const TextStyle(fontSize: TypeStep.three, height: 1.7),
+              style: context.type.bodyLarge,
             ),
             ProseText(
               [
@@ -116,104 +408,32 @@ class AgreementScreen extends StatelessWidget {
                 if (passage['page'] != null) t('page', {'n': '${passage['page']}'}),
                 if (passage['line'] != null) t('line', {'n': '${passage['line']}'}),
               ].join(strings.isArabic ? '، ' : ', '),
+              style: context.type.bodySmall,
             ),
-            if (one['not_in_passage'] == null)
-              StateChip(t('numbersNotHeld'), Signal.warning)
-            else if ((one['not_in_passage'] as List).isNotEmpty)
-              StateChip(t('notInPassage', {'numbers': unsaid}), Signal.warning),
-          ],
-        ),
-        RowsCard(
-          title: t('inNumbers'),
-          head: [
-            for (final (name, said) in inNumbers(context, one, rowsOf(one['fields'])))
-              FactRow(name, value: said.join('\n')),
+            if (unsaid == null)
+              NewsMark(t('numbersNotHeld'), news: News.watch)
+            else if (unsaid.isNotEmpty)
+              NewsMark(
+                t(isDraft ? 'notInPassage' : 'notInPassageNow', {
+                  'numbers': unsaid
+                      .map((one) => isolated('$one'))
+                      .join(strings.isArabic ? '، ' : ', '),
+                }),
+                news: News.watch,
+              ),
+            Headline(t('inNumbers')),
+            Pairs([
+              for (final (name, said) in inNumbers(context, one, rowsOf(one['fields'])))
+                (name, said.join('\n')),
+            ]),
             if (rowsOf(one['open']).isNotEmpty)
-              ProseText(t('leftOpen', {'names': namesOf(strings, one['open'])})),
+              ProseText(
+                t('leftOpen', {'names': namesOf(strings, one['open'])}),
+                style: context.type.bodySmall,
+              ),
           ],
         ),
-        if (reckoning != null) ...[
-          RowsCard(
-            title: t('reckoning'),
-            note: t('reckoningMeans'),
-            empty: reckoning['why'] == null ? null : wordOf(strings, reckoning['why']),
-            rows: [
-              for (final its in rowsOf(reckoning['periods'])) _Period(its, link: _link(context)),
-            ],
-          ),
-        ],
-        if (beside.isNotEmpty || gaps.isNotEmpty)
-          RowsCard(
-            title: t('beside'),
-            note: t('besideMeans'),
-            rows: [
-              for (final its in beside)
-                RowTile(
-                  title: saidBy(strings, its['said']) ?? '',
-                  figure: its['worth'] == null ? null : MetricText(Metric.from(its['worth'])),
-                  onTap: _link(context)(its['link']),
-                  chips: [StateChip(wordOf(strings, its['kind']), Signal.warning)],
-                  lines: [
-                    saidBy(strings, its['could_ask']),
-                    if (mapOrNull(its['follows_from']) case final clause?)
-                      t('followsFrom', {'title': isolated('${clause['title']}')}),
-                    its['ask_until'] == null
-                        ? t('noDayToAsk')
-                        : t('askUntil', {'day': dayIn(strings, its['ask_until'])}),
-                  ],
-                ),
-            ],
-            foot: [for (final gap in gaps) ProseText(saidBy(strings, gap) ?? '')],
-          ),
-        if (mayCredit || credits.isNotEmpty)
-          RowsCard(
-            title: t('credits'),
-            note: t('creditsMean'),
-            empty: t('noCredits'),
-            head: [
-              if (mayCredit)
-                ActBar(
-                  others: [
-                    if (rowsOf(one['credit_notes']).isNotEmpty) form.creditNote(one),
-                    form.credit(one),
-                  ],
-                ),
-            ],
-            rows: [
-              for (final its in credits)
-                RowTile(
-                  title: isolated('${its['number']}'),
-                  figure: MetricText(Metric.from(its['amount'])),
-                  lines: [
-                    t('creditedOn', {
-                      'on': dayIn(strings, its['on']),
-                      'for': dayIn(strings, its['for']),
-                    }),
-                    if (its['is_of_the_books'] == true) t('ofTheBooks'),
-                  ],
-                  acts: [if (mayCredit) form.takeBack(one, its)],
-                ),
-            ],
-          ),
-        RowsCard(
-          title: t('about'),
-          head: [
-            for (final (name, value) in [
-              ('service', one['service']),
-              ('owes', one['owes'] == null ? null : wordOf(strings, one['owes'])),
-              ('from', dayIn(strings, one['from'])),
-              ('to', dayIn(strings, one['last_day'])),
-              ('noticeDays', one['notice_days']),
-              ('claimDays', one['claim_days']),
-              ('prices', one['prices']),
-              ('readHow', wordOf(strings, one['read_how'])),
-              ('readBy', one['read_by']),
-              ('verifiedBy', one['verified_by']),
-            ])
-              if ('${value ?? ''}'.isNotEmpty) FactRow(t(name), value: isolated('$value')),
-          ],
-        ),
-      ],
+      ),
     );
   }
 
@@ -223,10 +443,13 @@ class AgreementScreen extends StatelessWidget {
 
 /// What it came to in some days, with every order under it.
 class _Period extends StatelessWidget {
-  const _Period(this.its, {required this.link});
+  const _Period(this.its, {required this.link, this.isNamed = false});
 
   final Json its;
   final Future<void> Function()? Function(Object? to) link;
+
+  /// Whether it says its days itself: the row that opens it says them elsewhere.
+  final bool isNamed;
 
   @override
   Widget build(BuildContext context) {
@@ -239,12 +462,20 @@ class _Period extends StatelessWidget {
       its['missing'] ?? its['short'],
       its['missing_pieces'] ?? its['short_pieces'],
     );
-    Widget money(Object? metric) => MetricText(Metric.from(metric));
+    Widget money(Object? metric) => Figure(Metric.from(metric));
     final beyond = mapOrNull(its['beyond']);
 
-    return RowTile(
-      title: t('days', {'from': dayIn(strings, its['from']), 'to': dayIn(strings, its['to'])}),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        if (isNamed)
+          Padding(
+            padding: const EdgeInsets.only(top: Space.three),
+            child: Text(
+              t('days', {'from': dayIn(strings, its['from']), 'to': dayIn(strings, its['to'])}),
+              style: context.type.titleSmall,
+            ),
+          ),
         for (final (name, metric) in [
           ('workedOut', its['worked_out']),
           ('credited', its['credited']),
@@ -254,58 +485,59 @@ class _Period extends StatelessWidget {
           if (missing != null) (its['least'] == null ? 'missingToStep' : 'missingToLeast', missing),
           ('then', its['then']),
         ])
-          if (metric != null) FactRow(t(name), child: money(metric)),
-        if (!byMoney) FactRow(t('counted'), value: pieces(its['pieces'])),
+          if (metric != null) EntryRow(name: t(name), figure: money(metric)),
+        if (!byMoney) EntryRow(name: t('counted'), figureText: pieces(its['pieces'])),
         if (missing == null && inPieces != null)
-          FactRow(
-            t(its['least'] == null ? 'missingToStep' : 'missingToLeast'),
-            value: pieces(inPieces),
+          EntryRow(
+            name: t(its['least'] == null ? 'missingToStep' : 'missingToLeast'),
+            figureText: pieces(inPieces),
           ),
         for (final why in rowsOf(its['because'])) ProseText(saidBy(strings, why) ?? ''),
-        Folded(
-          title: t('restsOn', {'n': formats.count(idOf(its['rests_number']))}),
-          flush: true,
-          bare: true,
-          children: [
-            for (final line in rowsOf(its['rests']))
-              _line(
-                strings,
-                line,
-                figure: line['amount'] == null ? null : money(line['amount']),
-                more: [
-                  if (line['pieces'] != null) pieces(line['pieces']),
-                  if (line['is_back'] == true) t('wentBack'),
-                ],
-              ),
-            if (idOf(its['rests_number']) > rowsOf(its['rests']).length)
-              ProseText(t('firstOf', {'n': '${rowsOf(its['rests']).length}'})),
-          ],
+        FoldRow(
+          name: t('restsOn', {'n': formats.count(idOf(its['rests_number']))}),
+          within: (context) => Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              for (final line in rowsOf(its['rests']))
+                _line(
+                  strings,
+                  line,
+                  figure: line['amount'] == null ? null : money(line['amount']),
+                  more: [
+                    if (line['pieces'] != null) pieces(line['pieces']),
+                    if (line['is_back'] == true) t('wentBack'),
+                  ],
+                ),
+              if (idOf(its['rests_number']) > rowsOf(its['rests']).length)
+                ProseText(t('firstOf', {'n': '${rowsOf(its['rests']).length}'})),
+            ],
+          ),
         ),
         for (final group in rowsOf(its['out']))
-          Folded(
-            title: t('leftOut', {
+          FoldRow(
+            name: t('leftOut', {
               'why': wordOf(strings, group['why']),
               'n': formats.count(idOf(group['number'])),
             }),
-            flush: true,
-            bare: true,
-            children: [for (final line in rowsOf(group['lines'])) _line(strings, line)],
+            within: (context) => Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [for (final line in rowsOf(group['lines'])) _line(strings, line)],
+            ),
           ),
       ],
     );
   }
 
   Widget _line(Strings strings, Json line, {Widget? figure, List<String> more = const []}) =>
-      RowTile(
-        title: isolated('${line['number']}'),
+      EntryRow(
+        name: isolated('${line['number']}'),
         figure: figure,
+        goesOn: link(line['link']) != null,
         onTap: link(line['link']),
-        lines: [
-          [
-            dayIn(strings, line['on']) ?? '',
-            if (line['name'] != null) isolated('${line['name']}'),
-            ...more,
-          ].join(strings.isArabic ? '، ' : ', '),
-        ],
+        about: [
+          dayIn(strings, line['on']) ?? '',
+          if (line['name'] != null) isolated('${line['name']}'),
+          ...more,
+        ].join(strings.isArabic ? '، ' : ', '),
       );
 }

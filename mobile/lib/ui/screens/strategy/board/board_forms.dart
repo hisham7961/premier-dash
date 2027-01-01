@@ -52,6 +52,7 @@ PageAct asksAbout(
   String? title,
   String? body,
   String? action,
+  String? about,
   String? said,
   bool danger = false,
   List<FormAsk> Function(Json answers)? asks,
@@ -63,6 +64,7 @@ PageAct asksAbout(
   await askingAct(
     label,
     title: title,
+    about: about,
     body: body,
     action: action,
     said: said,

@@ -112,7 +112,7 @@ class HeldNote extends StatelessWidget {
     return NoteBox(
       tone: office['state'] == 'stopped' ? Urgency.danger : Urgency.warning,
       lines: [
-        strings('workforce.shell.held.${office['state']}'),
+        '${strings('workforce.shell.held.${office['state']}Name')}. ${strings('workforce.shell.held.${office['state']}')}',
         if (office['state_reason'] case final String why) isolated(why),
       ],
       action: way == null

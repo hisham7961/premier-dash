@@ -3,14 +3,18 @@
 library;
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
 import 'package:material_ui/material_ui.dart';
 import 'package:premier_dashboard/models/json.dart';
+import 'package:premier_dashboard/models/papers.dart' show rowsOf;
 import 'package:premier_dashboard/state/app_state.dart';
 import 'package:premier_dashboard/ui/screens/workforce/memory/item_screen.dart';
 import 'package:premier_dashboard/ui/screens/workforce/memory/memory_screen.dart';
 import 'package:premier_dashboard/ui/screens/workforce/memory/memory_words.dart';
 import 'package:premier_dashboard/ui/screens/workforce/memory/preferences_screen.dart';
 import 'package:premier_dashboard/ui/screens/workforce/memory/public_screen.dart';
+import 'package:premier_dashboard/ui/screens/workforce/memory/wishes.dart';
+import 'package:premier_dashboard/ui/screens/workforce/parts/amounts.dart' show CountedDisc;
 
 import 'legal_screen.dart' show Asked, LegalScreen;
 import 'workforce_memory_answers.dart';
@@ -116,14 +120,27 @@ void main() {
       final screen = await memory(tester);
       expect(screen.says('Text not open to you'), isTrue);
       expect(screen.says('Its source says something else now.'), isTrue);
-      expect(screen.says('12 in use'), isTrue);
-      expect(screen.says('0 in use, 1 waits for approval'), isTrue);
+      String layer(String of) => [
+        for (final one in tester.widgetList<Text>(
+          find.descendant(of: find.byKey(ValueKey('layer:$of')), matching: find.byType(Text)),
+        ))
+          one.data ?? one.textSpan!.toPlainText(),
+      ].join(' ');
+      expect(layer('company'), allOf(contains('Company'), contains('12')));
+      expect(layer('employee'), allOf(contains('waits for approval'), endsWith('0')));
     });
 
-    testWidgets('another standing and a layer are asked of the server', (tester) async {
+    testWidgets('another standing is asked of the server', (tester) async {
       final screen = await memory(tester);
+      await screen.tap('In use');
+      await screen.tap('Out of date');
+      expect(screen.asked.last.query, containsPair('view', 'outdated'));
+    });
+
+    testWidgets('what waits is asked for by whose it is as well', (tester) async {
+      final screen = await memory(tester);
+      await screen.tap('In use');
       await screen.tap('Waiting');
-      expect(screen.asked.last.query, containsPair('view', 'waiting'));
       await screen.tap('Departments');
       expect(
         screen.asked.last.query,
@@ -184,6 +201,51 @@ void main() {
         ),
       );
       expect(sent(screen, 'POST').containsKey('deployment_id'), isFalse);
+    });
+  });
+
+  group('what leads the memory', () {
+    final waits = {
+      ...knowledge.first,
+      'id': 41,
+      'about': 'Calls to pharmacies',
+      'text': 'Between ten and twelve.',
+      'state': 'proposed',
+      'flags': <String>[],
+      'may': ['approve', 'refuse'],
+    };
+    Map<String, Object> answers(Map<String, Object?> waiting) => {
+      _kept: (Asked asked) => {
+        'data': asked.query['view'] == 'waiting' ? [waiting] : knowledge,
+        'meta': knowledgeMeta,
+      },
+      'POST $_kept/41/decision': _done,
+    };
+
+    testWidgets('is asked for once, for every look is written down', (tester) async {
+      final screen = await memory(tester, answers: answers(waits));
+      expect(
+        [
+          for (final one in screen.asked)
+            if (one.path == _kept) one.query['view'],
+        ],
+        [null, 'waiting'],
+      );
+    });
+
+    testWidgets('what waits is approved where it stands, with the same questions', (tester) async {
+      final screen = await memory(tester, answers: answers(waits));
+      expect(screen.says('Between ten and twelve.'), isTrue);
+      await screen.tap('Approve');
+      expect(screen.asked.where((one) => one.method == 'POST'), isEmpty);
+      await screen.tap('Approve');
+      expect(sent(screen, 'POST'), containsPair('agrees', true));
+    });
+
+    testWidgets('a reader who may not decide is offered no answer', (tester) async {
+      final screen = await memory(tester, answers: answers({...waits, 'may': <String>[]}));
+      expect(screen.says('Between ten and twelve.'), isTrue);
+      expect(screen.says('Approve'), isFalse);
     });
   });
 
@@ -325,12 +387,55 @@ void main() {
       expect(sent(screen, 'POST'), {'kind': 'priority', 'text': 'Cash first.', 'office_id': null});
     });
 
+    testWidgets('what nothing was said about yet begins the form with it', (tester) async {
+      final screen = await preferences(
+        tester,
+        answers: {'POST /workforce/mine/preferences': _done},
+      );
+      final open = find.byWidgetPredicate(
+        (one) => one.key is ValueKey && '${(one.key! as ValueKey).value}'.startsWith('say:'),
+      );
+      final kind = '${(tester.widget(open.last).key! as ValueKey).value}'.substring(4);
+      await tester.ensureVisible(open.last);
+      await tester.tap(open.last);
+      await screen.settle();
+      await screen.enter('What you wish', 'Cash first.');
+      await screen.tap('Save');
+      expect(
+        screen.asked.where((one) => one.method == 'POST').single.body,
+        containsPair('kind', kind),
+      );
+    });
+
+    testWidgets('where nothing was said yet, the sentence stands clear of the piece under it', (
+      tester,
+    ) async {
+      final screen = await preferences(
+        tester,
+        answers: {
+          '/workforce/mine/preferences': {...wishes, 'data': <Object>[]},
+        },
+      );
+      expect(screen.says('You have not said anything yet.'), isTrue);
+      // The places that are still free end before the piece under it begins, which reaches up beside them.
+      final words = tester.getRect(find.text('Not said yet'));
+      final under = tester.getRect(find.byType(WishesOpen));
+      final places = find.descendant(
+        of: find.byType(WishesKept),
+        matching: find.byType(CountedDisc),
+      );
+      for (final place in places.evaluate()) {
+        final stands = tester.getRect(find.byWidget(place.widget));
+        expect(stands.right <= words.left || stands.bottom <= under.top, isTrue, reason: '$stands');
+      }
+    });
+
     testWidgets('is taken back', (tester) async {
       final screen = await preferences(
         tester,
         answers: {'DELETE /workforce/mine/preferences/1': _done},
       );
-      await screen.actOnRow('Take back');
+      await screen.tap('Take back', first: true);
       await screen.tap('Take back');
       expect(screen.asked.where((one) => one.method == 'DELETE'), hasLength(1));
     });
@@ -353,7 +458,8 @@ void main() {
   group('common knowledge', () {
     testWidgets('a new version is not sent without its day', (tester) async {
       final screen = await common(tester);
-      await screen.actOnRow('Propose a new version');
+      await screen.tap('Turnover of stock');
+      await screen.tap('Propose a new version');
       await screen.tap('Send for approval');
       // Without its day it is not sent.
       expect(screen.asked.where((one) => one.method == 'POST'), isEmpty);
@@ -364,10 +470,89 @@ void main() {
         tester,
         answers: {'POST /workforce/center/public-knowledge/33/decision': _done},
       );
+      await screen.tap('In use');
       await screen.tap('Waiting');
-      await screen.actOnRow('Approve');
+      expect(screen.asked.last.query, containsPair('state', 'proposed'));
+      await screen.tap('Approve');
       await screen.tap('Approve');
       expect(sent(screen, 'POST'), {'agrees': true});
+    });
+
+    testWidgets('what waits stands with all a decision rests on, and is refused there', (
+      tester,
+    ) async {
+      final screen = await common(
+        tester,
+        answers: {'POST /workforce/center/public-knowledge/33/decision': _done},
+      );
+      expect(screen.says('It is to take the place of one in use.'), isTrue);
+      expect(screen.says('Source: Official gazette'), isTrue);
+      await screen.tap('Refuse');
+      expect(screen.says('No office is told it.'), isTrue);
+      await screen.tap('Refuse');
+      expect(sent(screen, 'POST'), {'agrees': false});
+    });
+
+    testWidgets('each list is asked for once when the page opens', (tester) async {
+      final screen = await common(tester);
+      expect(
+        [
+          for (final one in screen.asked)
+            if (one.path == '/workforce/center/public-knowledge') one.query['state'],
+        ],
+        [null, 'proposed'],
+      );
+    });
+
+    testWidgets('a reader who may only read is asked for no answer', (tester) async {
+      final waiting = rowsOf(publicWaiting['data']).single;
+      final screen = await common(
+        tester,
+        answers: {
+          '/workforce/center/public-knowledge': (Asked asked) => asked.query['state'] == 'proposed'
+              ? {
+                  ...publicWaiting,
+                  'data': [
+                    {...waiting, 'title': 'Rest at noon', 'may': <String>[]},
+                  ],
+                }
+              : publicKnowledge,
+        },
+      );
+      expect(screen.says('Approve'), isFalse);
+      await screen.tap('Rest at noon');
+      expect(screen.says('It is to take the place of one in use.'), isTrue);
+      expect(screen.says('Approve'), isFalse);
+    });
+
+    testWidgets('nothing common yet leaves every other list in reach', (tester) async {
+      final screen = await common(
+        tester,
+        answers: {
+          '/workforce/center/public-knowledge': {
+            'data': const <Object>[],
+            'meta': {...mapOf(publicKnowledge['meta']), 'total': 0},
+          },
+        },
+      );
+      expect(screen.lines.where((line) => line.startsWith('Nothing is common yet.')), isNotEmpty);
+      await screen.tap('In use');
+      await screen.tap('Withdrawn');
+      expect(screen.says('Nothing was withdrawn.'), isTrue);
+      expect(screen.asked.last.query, containsPair('state', 'withdrawn'));
+    });
+
+    testWidgets('what is in use stands where what waits could not be read', (tester) async {
+      final screen = await common(
+        tester,
+        answers: {
+          '/workforce/center/public-knowledge': (Asked asked) => asked.query['state'] == 'proposed'
+              ? throw http.ClientException('No connection')
+              : publicKnowledge,
+        },
+      );
+      expect(screen.says('Turnover of stock'), isTrue);
+      expect(screen.says('Try again'), isTrue);
     });
 
     testWidgets('tells that its last day is over', (tester) async {

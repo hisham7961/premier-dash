@@ -132,7 +132,7 @@ void main() {
 
     expect(page.says('In 40 days'), isTrue);
     expect(page.says('12 days ago'), isTrue);
-    expect(page.times('No end date'), 1, reason: 'an audit report has no end date to be missing');
+    expect(page.times('no end date'), 1, reason: 'an audit report has no end date to be missing');
     expect(page.says('Read from the document, not confirmed'), isTrue);
   });
 
@@ -380,6 +380,7 @@ void main() {
 
     await page.tap('Confirm');
     expect(page.last('$_one/values/5/confirmation').body, {'value_sha256': '5a' * 32});
+    await page.tap('Licence number');
     expect(page.says('A. Clerk, 22 Dec 2026'), isTrue);
     expect(page.says('Correct'), isFalse);
   });
@@ -415,6 +416,7 @@ void main() {
       'reason': 'That is last year’s number.',
     });
     expect(page.says('Marked not right'), isTrue);
+    await page.tap('Licence number');
     expect(
       page.reads(['Page 1, line 2', 'That is last year’s number.', 'A. Clerk, 22 Dec 2026']),
       isTrue,
@@ -483,6 +485,8 @@ void main() {
     expect(page.says('Period in the clause: 90 days'), isTrue);
     expect(page.says('Possible risk'), isTrue);
     expect(page.says('Searched for and not found: Termination.'), isTrue);
+    expect(page.says('Record as an obligation'), isFalse, reason: 'nobody agreed with the first');
+    await page.tap('Penalty');
     expect(page.times('Record as an obligation'), 1);
     expect(page.says('End date'), isFalse, reason: 'a contract that states no end lacks nothing');
   });
@@ -525,6 +529,7 @@ void main() {
 
     expect(page.says('Title withheld'), isTrue);
     expect(page.times('The words are withheld from you'), 2, reason: 'once in each list');
+    await page.tap('Licence number');
     expect(page.says('Page 1, line 2'), isTrue);
     expect(page.says('•••'), isFalse);
     expect(page.lines.contains('Confirm'), isFalse, reason: 'nobody settles what was not shown');
@@ -608,6 +613,7 @@ void main() {
     );
     expect(page.reads(['File removed', 'What was read from it went with it.']), isTrue);
 
+    await page.tap('Automatic renewal');
     await page.tap('How long the file is kept');
     await page.tap('The file');
     expect(page.says('The file was removed on 22 Dec 2026, when its time ended.'), isTrue);
@@ -858,6 +864,7 @@ void main() {
     expect(page.says('Trade licence, redacted copy'), isTrue);
     expect(page.says('Made on 20 Dec 2026'), isTrue);
 
+    await page.tap(en('legal.document.links.title'));
     await page.tap(en('legal.room.withThis'));
     expect(page.last(rooms).query['document'], '1');
 
@@ -926,6 +933,7 @@ void main() {
     // On a line of its own there is no Arabic letter beside it to give the trouble away, and its
     // dash still changes ends.
     expect(find.text('\u2068EX-1234567\u2069'), findsNWidgets(2), reason: 'read, and recorded');
+    await page.tap('رقم الرخصة');
     // What is in Latin letters is what the paper itself says.
     expect(page.lines.where((line) => RegExp('[A-Za-z]{2}').hasMatch(line)).toSet(), {
       'EX-1234567',

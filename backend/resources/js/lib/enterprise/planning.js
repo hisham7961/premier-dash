@@ -4,7 +4,7 @@
  */
 import { computed } from 'vue';
 import { useRoute } from 'vue-router';
-import { formatDate, formatMonthRange } from '../format.js';
+import { dayOn, formatDate, formatMonthRange } from '../format.js';
 import { formatDecimal } from '../money.js';
 import { sentenceOf } from '../strategy/words.js';
 import { useI18n } from '../../i18n/index.js';
@@ -47,7 +47,7 @@ export function usePlanningWords() {
     const word = (key, values) => t(`enterprise.plan.${key}`, values);
     const say = (one) => sentenceOf(one, locale.value);
     const inWords = ({ en, ar }) => (locale.value === 'ar' ? ar : en) ?? en;
-    const day = (value) => formatDate(value?.slice(0, 10), locale.value);
+    const day = (value) => formatDate(value ? dayOn(value) : null, locale.value);
     const span = ([from, to]) => formatMonthRange(from, to, locale.value);
     const choices = (list) => (list ?? []).map(({ value, title }) => ({ value, label: typeof title === 'string' ? title : title.en ? inWords(title) : say(title) }));
 

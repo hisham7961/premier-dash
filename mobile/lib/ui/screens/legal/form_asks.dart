@@ -193,32 +193,32 @@ class AmountField extends StatelessWidget {
   Widget build(BuildContext context) {
     final code = '${amount['currency'] ?? currency}';
 
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      spacing: 8,
-      children: [
-        Expanded(
-          flex: 5,
-          child: WordsField(
-            label: label,
-            value: '${amount['amount'] ?? ''}',
-            number: true,
-            hint: hint,
-            error: error,
-            onChanged: (written) => onChanged({'amount': written, 'currency': code}),
-          ),
+    final money = Strings.of(context)('legal.frame.currency');
+
+    return FieldsBeside([
+      (
+        label,
+        5,
+        WordsField(
+          label: label,
+          value: '${amount['amount'] ?? ''}',
+          number: true,
+          hint: hint,
+          error: error,
+          onChanged: (written) => onChanged({'amount': written, 'currency': code}),
         ),
-        Expanded(
-          flex: 3,
-          child: WordsField(
-            label: Strings.of(context)('legal.frame.currency'),
-            value: code,
-            onChanged: (written) =>
-                onChanged({'amount': amount['amount'], 'currency': written.trim().toUpperCase()}),
-          ),
+      ),
+      (
+        money,
+        3,
+        WordsField(
+          label: money,
+          value: code,
+          onChanged: (written) =>
+              onChanged({'amount': amount['amount'], 'currency': written.trim().toUpperCase()}),
         ),
-      ],
-    );
+      ),
+    ]);
   }
 }
 
@@ -517,6 +517,7 @@ FormAsk rowsAsk(
     onChanged: (rows) => onChanged(rows.isEmpty ? null : rows),
   ),
   required: required,
+  says: (value) => [for (final one in rowsOf(value)) isolated(said(one))],
 );
 
 Json _whole(Json row) => row;

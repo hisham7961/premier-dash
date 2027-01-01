@@ -1,0 +1,405 @@
+{
+  "reasons": [
+    {
+      "page": "^DealingsScreen$",
+      "what": "^السلع$|^Goods$",
+      "why": "Where the books of a company outside Odoo can tell none of what it bought, the lines that share one reason stand together by their names over that reason, goods among them; where they have figures goods is a line of its own."
+    },
+    {
+      "page": "^DealingsScreen$",
+      "what": "^(changed figure: |gone figure: )?\\d{4}-\\d\\d-\\d\\d \"(هذه الشركة ليست على أودو|لا دفاتر تُقرأ)",
+      "why": "The first and the last day of the return period stood over the reason why there are no figures. The period is chosen and said once in the bar of the page, as its quarter, and the reason stands alone in what leads."
+    },
+    {
+      "page": "^DealingsScreen$",
+      "what": "^\"عبر الحدود\" is \"عبر الحدود والتوسّع\" now$",
+      "why": "The way to the pages beside this one names the whole chapter as the sheet it opens does."
+    },
+    {
+      "page": "^DealingsScreen$",
+      "what": "^POST /analytics/query, by a press$",
+      "after": "^(الشركات المعروضة|Companies shown|Showing companies): ",
+      "why": "The home of the app asks anew when the sheet of the days, the companies and the tax is applied, whichever page it was opened from; this page itself never asked it."
+    },
+    {
+      "page": "^FilingReportsScreen$",
+      "what": "^\"(حدود التسجيل|إعدادات الضرائب)\" to /(ThresholdsScreen|TaxSettingsScreen)$",
+      "why": "Registration limits and Tax settings are rows of the sheet the pill Taxes and returns opens over the reports, under the group of that name."
+    },
+    {
+      "page": "^FilingReportsScreen$",
+      "what": "^\"(حصيلة قيودها|تقارير رُكّبت هنا[^\"]*)\" is \"",
+      "why": "The heading of the statements says which ones they are in the same breath, and a report composed here is called by its own name with who asked for it under it; that such reports were composed for an authority is said once over them."
+    },
+    {
+      "page": "^FilingScreen$",
+      "what": "^وضعه الآن$",
+      "why": "Where the filing stands is the large word of the black piece with the five steps under it, so it needs no label called Where it stands."
+    },
+    {
+      "page": "^FilingScreen$",
+      "what": "^\"(جزء من الإقرار [^\"]*|المحتوى)\" \\(button\\)$",
+      "why": "The choice between contents, documents, signing and the authority is gone: what the filing says stands open on the page and the other three are lines of one piece that open in their place."
+    },
+    {
+      "page": "^FilingScreen$",
+      "what": "^\"(المستندات|التوقيع|مع الجهة)\" is \"",
+      "why": "The line that opens this part of the filing says what lies in it: the paper it holds, how the last request ended, what the authority answered."
+    },
+    {
+      "page": "^FilingScreen$",
+      "what": "^\"ما يحتاجه [^\"]*\" \\(button\\)$",
+      "why": "What the filing still needs stands open on the page, and what it has already is one line under it; it is no fold any more."
+    },
+    {
+      "page": "^FilingScreen$",
+      "what": "^POST /legal/filings/6/review/decision",
+      "why": "The walk pressed Sign on the lime piece here and Send it back in the release before. Both stand beside each other there, and sending back asks for the same reason and sends decision refuse as it did."
+    },
+    {
+      "page": "^FilingScreen$",
+      "what": "^POST /analytics/query$",
+      "why": "The start of the app lies behind the filing and reads its own figures; the filing asks for none of them."
+    },
+    {
+      "page": "^TaxLedgerScreen$",
+      "what": "^0 \"(ضرائب مستحقة|متأخرة|غير معروفة)\"$",
+      "why": "How many taxes are owed and how many late is nought for every company and is said in one line over them, In each of them; how many are not known stands at the end of each company, and all three open under its name."
+    },
+    {
+      "page": "^TaxLedgerScreen$",
+      "what": "^(ما غيّر المستحق دون سداد|المدفوعات|ضرائب طُلب استردادها)$",
+      "why": "Payments, changes and refunds have no list of their own: each lies under the tax it is of, and those of no tax in the list under On record for other taxes. Where there are none that is said beside the acts that record one."
+    },
+    {
+      "page": "^TaxLedgerScreen$",
+      "what": "^المدفوعات والمطالبات وكلفة التأخير المحتملة تُقرأ لشركة واحدة",
+      "why": "That payments, claims and the cost of being late are read for one company at a time stands in How these figures are worked out, at the foot of the page over every company."
+    },
+    {
+      "page": "^TaxLedgerScreen$",
+      "what": "^لا تقف خلف هذه الكيانات شركة موثَّقة",
+      "why": "Which entities have no books to read stands in sight at the foot of the list of taxes over every company."
+    },
+    {
+      "page": "^(TaxLedgerScreen|TaxRegisterScreen)$",
+      "what": "^\"(ضرائب أخرى|التسجيلات الضريبية)\" to /(OtherTaxesScreen|TaxRegistrationsScreen)$",
+      "why": "Other taxes and Tax registrations stand on either side of the ledger in the sheet that the pill Taxes and returns opens."
+    },
+    {
+      "page": "^TaxLedgerScreen$",
+      "what": "^\"[^\"]*ضرائب مستحقة 0 متأخرة 0 غير معروفة \\d+\"( \\(button\\)$| is \")",
+      "why": "The row of a company says how many of its taxes nobody can put a figure on; the two noughts are said once over all rows and again where the row is opened. A company without any tax lies in the last line, Nothing on record here, by its name."
+    },
+    {
+      "page": "^TaxLedgerScreen$",
+      "what": "^\"ضريبة [^\"]*(التزام مقدَّر|شركة|خط الأرز|مختبرات)[^\"]*\" is \"",
+      "why": "A tax over every company says its place, whose it is and its day. That all of them are estimated liabilities, and that what is left of none is known, is said once over the rows and no more in each; the row leads to the same ledger."
+    },
+    {
+      "page": "^TaxLedgerScreen$",
+      "what": "^2027-01-30 \"الموعد\"$",
+      "why": "The day by which value added tax has to be paid is the piece that grips into the black one, and it is not said a second time in the row of the same tax."
+    },
+    {
+      "page": "^TaxLedgerScreen$",
+      "what": "^POST /legal/entities/3/tax-payments",
+      "why": "The form is the same with every field; the first payment pressed is now that of the tax whose day comes first, which is value added tax, and the release before began with tax on profit. Every other tax is chosen in the first field."
+    },
+    {
+      "page": "^TaxRegisterScreen$",
+      "what": "^\"الضرائب والإقرارات\" is \"",
+      "why": "The pill over the credits names the group and the ledger they belong to, and opens the sheet of all pages."
+    },
+    {
+      "page": "^TaxRegisterScreen$",
+      "what": "^\"الكيان القانوني [^\"]*\" is \"",
+      "why": "In the sheet that chooses whose register is read a company is called by its name; the word Legal entity is the heading of that sheet."
+    },
+    {
+      "page": "^TaxRegisterScreen$",
+      "what": "^(السارية|سارية|لم تُعتمد بعد|النتائج المسجَّلة)$|^0 \"(سارية|لم تُعتمد بعد)\"",
+      "why": "An empty register says in one word that nothing is on record, instead of two noughts and an empty list under its heading; with one entry or more both counts stand under the sum and the list has its heading."
+    },
+    {
+      "page": "^TaxRegisterScreen$",
+      "what": "^\"ضريبة استُقطعت في الخارج [^\"]*\" is \"|^GET /legal/entities/3/tax-withheld-abroad\\?.*from=2025-01-01",
+      "why": "What was held back abroad has its period as a pick at its head, Filing period, where the whole heading was the button; it offers the same quarters and asks the same address for the one that is chosen."
+    },
+    {
+      "page": "^TaxRegisterScreen$",
+      "what": "^20(37|38|39) \"(الإلغاء|حسنًا)\"$",
+      "why": "A year in the calendar of the system, where the walk opened it to choose the first day of a provision."
+    },
+    {
+      "page": "^TaxWorkingsScreen$",
+      "what": "^\"(أعمالي|إضافة شركة|إعدادات الضرائب)\" to /",
+      "why": "The sheet the pill opens over the workings has My work, Add a company and Tax settings under their groups; the walk opened it and pressed others of its rows."
+    },
+    {
+      "page": "^TaxWorkingsScreen$",
+      "what": "^\"ضرائب أخرى\" to /OtherTaxesScreen$",
+      "why": "Other taxes is the row after the tax position in the sheet of pages that opens over the workings."
+    },
+    {
+      "page": "^TaxWorkingsScreen$",
+      "what": "^\"الموقف الضريبي\" is \"",
+      "why": "In the sheet of pages the one that is open, the tax position, has what it is for under its name."
+    },
+    {
+      "page": "^TaxWorkingsScreen$",
+      "what": "^GET /legal/entities/3/tax-workings?\\?",
+      "why": "Which tax is worked out is the first pick over the black piece and offers the same three; choosing one asks for its working by the same address, and the kept ones are read again with it."
+    },
+    {
+      "page": "^AccountRolesScreen$",
+      "what": "^دور Inventory$|^\"(بلا دور|مسحوبات المالك [^\"]*|قرض ممنوح [^\"]*|تقييم المخزون [^\"]*|مجمع الإهلاك [^\"]*)\" \\(button\\)$|^\"الحساب الجاري لمالك أو شريك [^\"]*\" is \"",
+      "after": "Inventory",
+      "why": "A press on the account Inventory opens the same choice of roles, each with what it means and No role first; the walk opened it, took one of the roles there and had it sent."
+    },
+    {
+      "page": "^AccountRolesScreen$",
+      "what": "^\"بحث\" \\(text\\)$|^\"مسح\" \\(button\\)$|^لا شيء هنا يطابق البحث\\.$",
+      "why": "The search of the chart opens from the sign at its head with one field, and says there is no match in the place of the accounts; what was searched for is taken back at the same sign."
+    },
+    {
+      "page": "^AccountRolesScreen$",
+      "what": "^0 \"الحسابات التي لها دور",
+      "why": "The black piece counts the roles that have an account; how many accounts have a role is said over the chart."
+    },
+    {
+      "page": "^AccountRolesScreen$",
+      "what": "^\"[^\"]+ \\d{4}، (أصول|خصوم|حقوق ملكية|إيرادات|مصروفات) [^\"]*\" is \"",
+      "why": "The accounts stand under the part of the chart they are of, which is said over them; that one has no role is the usual state and has no word, and a role it has stands under its name."
+    },
+    {
+      "page": "^AccountRolesScreen$",
+      "what": "^\"Cedarline (Holding Company K\\.S\\.C\\.C\\.|Laboratories) [^\"]*\" is \"",
+      "why": "A company is chosen by its name alone; that its books are kept here, or how many of its accounts have a role, is said on the page once it is chosen."
+    },
+    {
+      "page": "^AccountRolesScreen$",
+      "what": "^\"تحديد حساب على أنه حساس\"$|^POST /analytics/query$|^GET /admin/account-roles\\?companies\\[\\]=2&company_id=3(, by a press)?$",
+      "why": "Marking an account as sensitive stands once, with the books kept here it is for; the roles of another company are asked for when it is chosen in the pick at the top, and the figures are asked by the start of the app behind this page."
+    },
+    {
+      "page": "^AmountPartsScreen$",
+      "what": "^\"الضريبة (المحصّلة على المبيعات|المدفوعة على المشتريات)[^\"]*الأماكن\" is \"",
+      "why": "Places stands in a line of its own under the name of each part, where whoever hears the row does not hear it with the amount."
+    },
+    {
+      "page": "^PricingFileScreen$",
+      "what": "^(الحالة|الفترة)$|^2026-(10-01|12-31) \"الفترة\"",
+      "why": "The days the file is for stand under its name, and how it stands is the word beside them, so neither has a label."
+    },
+    {
+      "page": "^PricingFileScreen$",
+      "what": "^the link to /CrossingScreen was called",
+      "why": "The row of a dealing says its kind and day under the number and the amount at the end, and leads to the same document."
+    },
+    {
+      "page": "^PricingFilesScreen$",
+      "what": "^(0 \")?لا ملفات عن هذه الفترة[.\"]*$",
+      "why": "That no file covers the period is the large word of the black piece, and under it that an approved rule decides whether one is wanted."
+    },
+    {
+      "page": "^PricingFilesScreen$",
+      "what": "^\"عبر الحدود\" is \"",
+      "why": "The pill over the pricing files names the group they are of, Cross-border and expansion."
+    },
+    {
+      "page": "^TaxAlternativesScreen$",
+      "what": "^اثنان للمراجعة$",
+      "why": "The two that want a review are the figure of the black piece, with For review beside it."
+    },
+    {
+      "page": "^TaxAlternativesScreen$",
+      "what": "^\"ضرائب أخرى\" to /OtherTaxesScreen$",
+      "why": "Other taxes is reached from the alternatives by the pill Taxes and returns, whose sheet has it after the tax position."
+    },
+    {
+      "page": "^TaxMattersScreen$",
+      "what": "^\"دفتر الضرائب\" to /TaxLedgerScreen$",
+      "why": "The tax ledger stands in the sheet that the pill opens over the matters, before the registrations."
+    },
+    {
+      "page": "^TaxMattersScreen$",
+      "what": "^\"الرسوم الجمركية [^\"]*\" is \"|^\"ضرائب الرواتب [^\"]*\"$",
+      "why": "That a record is missing is the state chosen on the board over the rows, and a state a whole kind shares is said under the name of the kind; the first that lacks one stands on lime with its reason."
+    },
+    {
+      "page": "^TaxPositionScreen$",
+      "what": "^\"ضرائب أخرى\" to /OtherTaxesScreen$",
+      "why": "Other taxes is the row under Tax position itself in the sheet its pill opens."
+    },
+    {
+      "page": "^TaxReconciliationScreen$",
+      "what": "^\"(إضافة شركة|إعدادات الضرائب|ضرائب أخرى)\" to /",
+      "why": "All three are rows of the sheet the pill opens over the reconciliation, under the companies and under the taxes; the walk pressed others there."
+    },
+    {
+      "page": "^TaxReconciliationScreen$",
+      "what": "^\"كيف تُحسب هذه الأرقام\" to /ControlTowerScreen$",
+      "why": "How these figures are worked out is a fold at the foot in both releases, and opening it leads to no other page."
+    },
+    {
+      "page": "^TaxReconciliationScreen$",
+      "what": "^\"الموافقات\" is \"|^POST /analytics/query, by a press$",
+      "why": "Approvals has what it is for under its name in the sheet of pages, and the figures were asked by the start of the app when the days were applied, not by the reconciliation."
+    },
+    {
+      "page": "^TaxSettingsScreen$",
+      "what": "^\"الإقرارات الحكومية\" to /FilingsScreen$",
+      "why": "The filings are the row before Tax settings in the sheet the pill at the head opens."
+    },
+    {
+      "page": "^TaxSettingsScreen$",
+      "what": "^\"الضرائب والإقرارات\" is \"",
+      "why": "The pill names the group and Tax settings in it as one button."
+    },
+    {
+      "page": "^TaxSettingsScreen$",
+      "what": "^\"بنود الإقرار المستخدمة [^\"]*\" is \"",
+      "why": "The fold of the lines in use names the lines that lie in it, the standard rate first."
+    },
+    {
+      "page": "^TaxAlternativesScreen$",
+      "what": "^غير متاح$",
+      "why": "What a relief might take off says why there is no figure in its own line, May be reduced if proven, followed by the reason; the word Not available before that reason is gone."
+    },
+    {
+      "page": "^TaxMattersScreen$",
+      "what": "^غير معروف$",
+      "why": "A form nobody can tell the need of says so in a sentence under its name, It is not known whether it is required, with what was not recorded; the same word beside its name is gone."
+    },
+    {
+      "page": "^TaxRegistrationsScreen$",
+      "what": "^(\\d+ \")?(الدول والولايات|فروق عن أودو)\"?$",
+      "why": "The places are the plates in the black piece, one for each registration, and the differences are the headings of the piece What does not agree with Odoo; neither is counted in a row of its own."
+    },
+    {
+      "page": "^TaxRegistrationsScreen$",
+      "what": "^(ما لا يتفق مع أودو|لم تُقارَن|لا تسجيل ضريبياً مسجَّلاً\\.)$",
+      "why": "For a company with no registration and no books on Odoo the black piece says No registration in force and that there is nothing on Odoo to compare with, in place of an empty list and an empty comparison under their headings."
+    },
+    {
+      "page": "^TaxRegistrationsScreen$",
+      "what": "^0 \"(سارٍ|لم تُراجع|المسجَّل)\"$",
+      "after": "جميع الشركات المصرَّح لي بها",
+      "why": "Companies without any registration stand together in one line, Nothing on record here, with their number and their names, instead of three noughts in the row of each."
+    },
+    {
+      "page": "^TaxRegistrationsScreen$",
+      "what": "^\"[^\"]*سارٍ \\d+ لم تُراجع \\d+ المسجَّل \\d+\" is \"",
+      "after": "جميع الشركات المصرَّح لي بها",
+      "why": "The row of a company has the number in force at its end, under the word In force at the head of the piece, and under its name how many nobody checked; it opens the same company. Those with nothing lie in the last line by name."
+    },
+    {
+      "page": "^TaxRegistrationsScreen$",
+      "what": "^\"ضريبة القيمة المضافة، الإمارات العربية المتحدة سارٍ ",
+      "why": "A registration in the list over every company is in force unless it says otherwise, so the usual state has no word; whose it is, its number and its day stand under it."
+    },
+    {
+      "page": "^(TaxRegistrationsScreen|TaxStandingScreen)$",
+      "what": "^\"(دفتر الضرائب|حدود التسجيل)\" to /(TaxLedgerScreen|ThresholdsScreen)$",
+      "why": "The tax ledger and the registration limits stand on either side of Tax registrations in the sheet of pages that the pill Taxes and returns opens."
+    },
+    {
+      "page": "^TaxStandingScreen$",
+      "what": "^(\\d+ \")?(الأسئلة المطروحة|ما صدر فيه استنتاج)\"?$",
+      "why": "How many questions were asked is the sum of the key under the board, which counts those concluded, those a rule indicates and those without an answer; where none was asked the large word says so."
+    },
+    {
+      "page": "^TaxStandingScreen$",
+      "what": "^بتاريخ$|^2027-01-01 \"بتاريخ\"",
+      "why": "The day stands at the foot of the board as Asked for with its date, once something was asked."
+    },
+    {
+      "page": "^(TaxStandingScreen|ThresholdsScreen)$",
+      "what": "^\"الضرائب والإقرارات\" is \"",
+      "why": "The pill names the group and, after it, the page of the group that is open."
+    },
+    {
+      "page": "^(TaxStandingScreen|ThresholdsScreen)$",
+      "what": "^\"الكيان القانوني [^\"]*\" is \"",
+      "why": "In the sheet that chooses the company each one is called by its name with where its figures come from; Legal entity is the heading of that sheet."
+    },
+    {
+      "page": "^(OtherTaxesScreen|TaxWithholdingScreen)$",
+      "what": "^\"الموقف الضريبي\" to /TaxPositionScreen$",
+      "why": "The tax position is the row before Other taxes in the sheet of pages that the pill Taxes and returns opens."
+    },
+    {
+      "page": "^ThresholdsScreen$",
+      "what": "^\"الإقرارات الحكومية\" to /FilingsScreen$",
+      "why": "Government filings is the row beside Registration limits in the sheet of pages its pill opens."
+    },
+    {
+      "page": "^TreatiesScreen$",
+      "what": "^ما بُحث من البلدان$",
+      "why": "The countries that were looked into are the drawing in the black piece: a way to each that has a treaty, and the rest under Nobody has looked."
+    },
+    {
+      "page": "^TreatiesScreen$",
+      "what": "^\"(التوسّع|المحاكاة)\" to /",
+      "why": "Expansion and the simulator are rows of the sheet the pill Cross-border and expansion opens, under the group of that name."
+    },
+    {
+      "page": "^TreatiesScreen$",
+      "what": "^\"عبر الحدود\" is \"",
+      "why": "The pill over the treaties names the whole group, Cross-border and expansion, as the sheet does that it opens."
+    },
+    {
+      "page": "^TreatiesScreen$",
+      "what": "^\"المعاهدات المسجَّلة [^\"]*\" is \"|^GET /legal/treaties/coverage\\?companies\\[\\]=1&jurisdiction_id=2, by a press$",
+      "why": "The country the treaties are seen from is the pick beside the pill at the head; choosing another asks the same address for it and draws its ways. The heading of the list under it is no button."
+    },
+    {
+      "page": "^TreatyScreen$",
+      "what": "^\"النسب توزيع أرباح ",
+      "after": "تعديل المسودة",
+      "why": "In the form of a draft Rates is the heading over the payments and is not heard again with the first of them."
+    },
+    {
+      "page": "^FilingsScreen$",
+      "what": "^المعروض الآن: Cedarline Trading FZ$",
+      "why": "The line that says which company is on view now comes for a moment when another is chosen and goes by itself; the company stands under the name of the page all the time."
+    },
+    {
+      "page": "^FilingAdjustmentsScreen$",
+      "what": "^لا شيء هنا$",
+      "why": "For a company without books the black piece says Not available under the name of what would stand there, with the same reason, in place of the small Nothing here."
+    },
+    {
+      "page": "^TaxRegistrationsScreen$",
+      "what": "^0 \"المسجَّل\" is \\d+ now",
+      "after": "جميع الشركات المصرَّح لي بها",
+      "why": "The figure beside Nothing on record here is how many companies have no registration; the nought each of them had for On record is gone with its own row."
+    },
+    {
+      "page": "^DealingsScreen$",
+      "what": "^\"(التوسّع|المحاكاة)\" to /(legal/ExpansionScreen|SimulatorScreen)$",
+      "why": "Expansion and the simulator stand beside each other in the sheet that the pill Cross-border and expansion opens over the dealings, right under the page that is open."
+    },
+    {
+      "page": "^TaxAlternativesScreen$",
+      "what": "^\"كيف تُحسب هذه الأرقام\" \\(button\\)$",
+      "why": "What the reliefs rest on stands open in a piece of its own under them, called What they rest on, so there is no fold to press for it."
+    },
+    {
+      "page": "^TaxAlternativesScreen$",
+      "what": "^POST /analytics/query, by a press$",
+      "why": "The start of the app asks it when the days and the companies are applied, whichever page lies over it; the alternatives ask for their own answer alone."
+    },
+    {
+      "page": "^TaxAlternativesScreen$",
+      "what": "^\"الموقف الضريبي\" is \"",
+      "why": "The sheet of pages says under Tax position what that page is for, and its name is the first thing read there."
+    },
+    {
+      "page": "^TaxAlternativesScreen$",
+      "what": "^the link to /ControlTowerScreen was called \"كيف تُحسب هذه الأرقام\"",
+      "why": "Opening the figures never led to the control tower; that page is reached by its own name in the sheet of pages."
+    }
+  ]
+}

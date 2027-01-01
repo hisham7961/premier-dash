@@ -188,7 +188,9 @@ class SourcesCard extends StatelessWidget {
   const SourcesCard(this.sources, {super.key, required this.title, this.note});
 
   final List<Json> sources;
-  final String title;
+
+  /// None where the line it lies behind says it.
+  final String? title;
   final String? note;
 
   /// The server's words for a source stand inside sentences too, so they begin small. Here they begin a row.
@@ -196,24 +198,37 @@ class SourcesCard extends StatelessWidget {
       words == null || words.isEmpty ? '' : '${words[0].toUpperCase()}${words.substring(1)}';
 
   @override
-  Widget build(BuildContext context) => RowsCard(
-    title: title,
-    note: note,
-    empty: say(context, 'guardians.noSources'),
-    rows: [
-      for (final one in sources)
-        RowTile(
-          title: _opening(sentence(context, one['name'])),
-          chips: [
-            StateChip(_opening(sentence(context, one['state_said'])), signalOfSource(one['state'])),
-          ],
-          lines: [
-            '${say(context, 'guardians.read')}: '
-                '${isolated(moment(context, one['last_read']) ?? say(context, 'guardians.neverRead'))}',
-            '${say(context, 'guardians.from')}: '
-                '${isolated(dayOf(context, one['read_back_to']) ?? notKnown(context))}',
-          ],
-        ),
-    ],
-  );
+  Widget build(BuildContext context) {
+    String read(Json one) =>
+        '${say(context, 'guardians.read')}: '
+        '${isolated(moment(context, one['last_read']) ?? say(context, 'guardians.neverRead'))}';
+    String from(Json one) =>
+        '${say(context, 'guardians.from')}: '
+        '${isolated(dayOf(context, one['read_back_to']) ?? notKnown(context))}';
+    String state(Json one) => _opening(sentence(context, one['state_said']));
+    // What is the same of every one of them is said once over them, and a row says what differs.
+    bool isShared(String Function(Json) says) =>
+        sources.length > 1 && sources.map(says).toSet().length == 1;
+    final shared = [
+      for (final says in [state, read, from])
+        if (isShared(says)) says(sources.first),
+    ];
+
+    return RowsCard(
+      title: title,
+      note: note == null && shared.isEmpty ? null : [?note, ...shared].join('\n'),
+      empty: say(context, 'guardians.noSources'),
+      rows: [
+        for (final one in sources)
+          RowTile(
+            title: _opening(sentence(context, one['name'])),
+            chips: [if (!isShared(state)) StateChip(state(one), signalOfSource(one['state']))],
+            lines: [
+              for (final says in [read, from])
+                if (!isShared(says)) says(one),
+            ],
+          ),
+      ],
+    );
+  }
 }

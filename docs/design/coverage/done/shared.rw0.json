@@ -1,0 +1,110 @@
+{
+  "dialog:workforce.gov.emergency.turnOnTitle": {
+    "judged": {
+      "by": "judge-rw0",
+      "on": "2027-01-01",
+      "words": "With the search of the web set off by hand: the title names it and for whom, the reason is the one field, the foot says from when it may be used again, and nothing in it is red."
+    },
+    "rethought": {
+      "by": "rw0",
+      "on": "2026-12-31",
+      "question": "Do I let this run again, and for whom?",
+      "leads": "what is turned on, by name, in the title",
+      "why": "Turning on asks for the reason alone and is not red, because nothing is stopped by it; when work may use it again is said beside the button, and the warnings belong to turning off."
+    },
+    "seen": {
+      "by": "rw0",
+      "on": "2026-12-31"
+    }
+  },
+  "dialog:workforce.quality.review.asideTitle": {
+    "judged": {
+      "by": "judge-rw0",
+      "on": "2027-01-01",
+      "words": "On review 12 with two checks that may be passed over: both ticked by name, the reason under them, and over the act that the result may then count and nothing leaves the platform."
+    },
+    "rethought": {
+      "by": "rw0",
+      "on": "2026-12-31",
+      "question": "Which checks do I take on myself for this result?",
+      "leads": "the checks that may be passed over, ticked",
+      "why": "The work is named under the title because its row lies under the window; only checks a person may pass over are offered, then the reason, and beside the button that nothing is sent or paid by it."
+    },
+    "seen": {
+      "by": "rw0",
+      "on": "2026-12-31"
+    }
+  },
+  "panel:AdviceReasons": {
+    "judged": {
+      "by": "judge-rw0",
+      "on": "2027-01-01",
+      "words": "Given two reasons by hand over the test of Hala, Arabic on a desk and English in a hand: a line at the edge, the two sentences, and that the choice stays with the reader."
+    },
+    "rethought": {
+      "by": "rw0",
+      "on": "2026-12-31",
+      "question": "Why was this suggested to me?",
+      "leads": "the reasons, a line each",
+      "why": "What speaks for an advice stands in the form it opened, along an upright line and without a ground, so it reads as brought from elsewhere; the last line says that the decision stays with the reader."
+    },
+    "seen": {
+      "by": "rw0",
+      "on": "2026-12-31"
+    }
+  },
+  "part:workforce/gov/VersionChanges": {
+    "judged": {
+      "by": "judge-rw0",
+      "on": "2027-01-01",
+      "words": "Seen with an altered answer: from level 2 to level 3, two permissions added and one taken away, 5.00 a month until now and 8.00 from now on, and what it costs in a column beside it; under each other at 390, every pair whole."
+    },
+    "rethought": {
+      "by": "rw0",
+      "on": "2026-12-31",
+      "question": "What do I let in with this version?",
+      "leads": "each thing that differs, from what to what",
+      "why": "Only what differs from the version in force is told, before and after or added and taken away; what it may cost stands beside it now, for both are weighed in one look, and amounts are told as they were set."
+    },
+    "seen": {
+      "by": "rw0",
+      "on": "2026-12-31"
+    }
+  },
+  "steps:StepsOf": {
+    "judged": {
+      "by": "judge-rw0",
+      "on": "2027-01-01",
+      "words": "Opened in the panel of Fahad on the ground floor: done, waiting for a yes, and two not begun, each with its sign and its word, and the three acts of the panel stay in sight under them."
+    },
+    "rethought": {
+      "by": "rw0",
+      "on": "2026-12-31",
+      "question": "How far is the work this employee has in hand?",
+      "leads": "how many steps there are, on the fold",
+      "why": "In the narrow panel over the floor the steps are folded under their number, because the work itself is what is asked for there; the one that runs is set heavier, every other has the sign of how it stands."
+    },
+    "seen": {
+      "by": "rw0",
+      "on": "2026-12-31"
+    }
+  },
+  "steps:StepsTaken": {
+    "judged": {
+      "by": "judge-rw0",
+      "on": "2027-01-01",
+      "words": "Asked, by whom and when beside one upright hairline, with the words For everybody who asks for money under the step they belong to; as the last and smallest piece of a request it neither repeats the state nor takes a colour."
+    },
+    "rethought": {
+      "by": "rw0",
+      "on": "2026-12-31",
+      "question": "What has happened with this request so far?",
+      "leads": "the act of each step in a word",
+      "why": "From the asking to the last answer in one thread along an upright line: the act leads, who and when stand under it, and the reasons a try was refused for stand at that try and not over the page."
+    },
+    "seen": {
+      "by": "rw0",
+      "on": "2026-12-31"
+    }
+  }
+}

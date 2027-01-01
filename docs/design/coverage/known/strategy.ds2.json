@@ -970,6 +970,110 @@
       "page": "strategy\\.analysis$",
       "what": "^2026-08-30 \".*بحسب ما قُرئ في\" stands under another name",
       "why": "The day the law of a country was read stands in each of its duties; the first three are open and the others open at a press on their count, so the tour met that day first under the cost of founding."
+    },
+    {
+      "page": "strategy\\.analysis$",
+      "what": "^التزامات متأخرة على هذه الشركة هناك: # \\.$|^6 \"التزامات متأخرة على هذه الشركة هناك\"|^\"عرض أقل\" \\(button\\)$",
+      "after": "^عرض الكل \\(42\\)$",
+      "why": "The points of the outside stand under their kind and open there (more of a kind behind its own press); the sentence on the late duties is one of the law, written by the server, with its count."
+    },
+    {
+      "page": "strategy\\.(entry|paper)$",
+      "what": "محسوب من بنود الخطة|Worked out from the lines of the plan|^[13] \"",
+      "why": "How sure the lines are is said once under the table of the money: \"The lines by how sure they are: quoted 2 and assumed 1\", with a count for each kind."
+    },
+    {
+      "page": "strategy\\.entry$",
+      "what": "^POST /strategy/companies/1/market-entries/1/versions\\?companies\\[\\]=1 sends ",
+      "why": "Every field of the version is sent as before: read side by side only the lines of the plan differ, because the tour took other lines away before it added its own."
+    },
+    {
+      "page": "strategy\\.entry$",
+      "what": "^POST /strategy/companies/1/market-entries/trial\\?companies\\[\\]=1 sends ",
+      "why": "The trial works out the plan as the form holds it: the same fields of the plan and its cases, over the first sales line of the entry the tour stood on, where it had cut that line before."
+    },
+    {
+      "page": "strategy\\.entry$",
+      "what": "^POST /strategy/companies/1/market-entries/2/versions\\?companies\\[\\]=1 sends ",
+      "why": "The version of the second entry is written with the same questions and the same plan; its activity and its note are folded in the form and are sent once they are filled in."
+    },
+    {
+      "page": "strategy\\.expansion$",
+      "what": "^عروضنا المعنية$",
+      "after": "^كتابة دراسة$",
+      "why": "Which of our offers a study is about is folded in its form under the country, the name and the reason, with the activity and the note (useMarketForms, rest)."
+    },
+    {
+      "page": "strategy\\.expansion$",
+      "what": "^POST /strategy/companies/1/market-entries\\?companies\\[\\]=1 sends ",
+      "why": "A new entry sends the same body; its activity and its note are folded in the form and go along once they are filled in."
+    },
+    {
+      "page": "strategy\\.expansion$",
+      "what": "^\"(خيارات أخرى|More filters)\"",
+      "why": "In a hand every choice over the markets is behind one press called \"Filters\"; where some stood open beside it before it was \"More filters\"."
+    },
+    {
+      "page": "strategy\\.incident$",
+      "what": "^GET /strategy/companies/1/guard/incidents/(50|93)/people\\?companies\\[\\]=1$",
+      "why": "Who may take the incident is still asked, once for each incident and for whoever may give it on (useIncidentActs, usePeople); it is asked fewer times, and the choice of a person in both forms is filled from it."
+    },
+    {
+      "page": "strategy\\.incident$",
+      "what": "^POST /strategy/companies/1/guard/incidents/50/close\\?companies\\[\\]=1 with ",
+      "why": "An incident is closed with the same verdict and note from its lime piece; the tour closed number 93 so and read 50 as it stood."
+    },
+    {
+      "page": "strategy\\.incident$",
+      "what": "^POST /strategy/companies/1/plans/4/links\\?companies\\[\\]=1 sends ",
+      "why": "Hanging an incident on a plan sends the same words, item and role (HangsOnPlans); the tour did it from two incidents and the first of them has another number."
+    },
+    {
+      "page": "strategy\\.opportunity$",
+      "what": "^\"a row\" to /strategy/papers/3\\?|^the column \"الحالة\" of the table \"دراسات الجدوى\"$",
+      "after": "^دراسات الجدوى$",
+      "why": "The newest feasibility paper leads this tab as a piece that opens it, with what it needs, its verdict and what is told of it at its foot; only the others stand in a list under it (ChancePapers)."
+    },
+    {
+      "page": "strategy\\.opportunity$",
+      "what": "^GET /strategy/companies/1/opportunities/papers/(3|choices)\\?companies\\[\\]=1, by a press$",
+      "why": "Asked by the page of a paper and by its form, both reached from the tab of the papers; the tour went to the paper of another opportunity."
+    },
+    {
+      "page": "strategy\\.opportunity$",
+      "what": "^POST /strategy/companies/1/opportunities/91/(moves|reviews)\\?companies\\[\\]=1 with ",
+      "why": "Leaving an opportunity stands at its head and a review in its tab of work and result, with the same reasons; the tour moved this one to another step, so its number of the version differs."
+    },
+    {
+      "page": "strategy\\.opportunity$",
+      "what": "^PATCH /strategy/companies/1/opportunities/93\\?companies\\[\\]=1 with ",
+      "why": "\"Change the owner and the dates\" stands on the lime piece of the next step and sends the owner, the step and both days; only the days and the number of the version were others."
+    },
+    {
+      "page": "strategy\\.paper$",
+      "what": "^0 \"الأول رقمه\"$|^\"حذف\"$",
+      "why": "The first month is number 0, said once at the field of the first line; each line still has its own press that takes it out, one fewer because the form begins with one line fewer."
+    },
+    {
+      "page": "strategy\\.paper$",
+      "what": "^POST /strategy/companies/1/opportunities/91/papers/try\\?companies\\[\\]=1 with ",
+      "why": "\"Work it out\" stands beside the form of a paper and sends its contents as they are written; the tour tried it on the paper it had opened."
+    },
+    {
+      "page": "strategy\\.site$",
+      "what": "^PUT /strategy/center/sources/sites/3/standing\\?companies\\[\\]=1 sends ",
+      "why": "Paused and left out are both choices of the same form with the same reasons (its standing); the tour chose the other of the two on this site."
+    },
+    {
+      "page": "strategy\\.portfolioCapital$",
+      "what": "، المركز متوقف عنها\"|, the center is off for it\"",
+      "after": "^(مقارنة جنباً إلى جنب|Side by side)$",
+      "why": "A company the center is off for could not be ticked in this window; such companies are named once in the sentence under the choice, and the boxes over it are those that can be compared."
+    },
+    {
+      "page": "strategy\\.portfolioCapital$",
+      "what": "^GET /strategy/companies/1/capital-options/1\\?companies\\[\\]=1, by a press$",
+      "why": "The name of a use of capital opens its own page, which asks for it by its number; the tour opened the first of the table, another one than before."
     }
   ]
 }

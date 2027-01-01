@@ -12,15 +12,15 @@ import '../../../../state/app_state.dart';
 import '../../../kit/kit.dart';
 import '../../../widgets/primitives.dart';
 import '../../../widgets/states.dart';
-import '../../legal/compliance_pieces.dart';
 import '../../legal/act_sheet.dart' show FormAsk;
+import '../../legal/compliance_pieces.dart';
 import '../../strategy/parts/words.dart' show beside;
+import '../academy/academy_words.dart' show Quiet;
 import '../closed_office.dart' show listOfActs;
 import '../parts/amounts.dart' show levelTold;
 import '../parts/asking.dart';
 import '../parts/moments.dart' show dayOf;
 import '../parts/who.dart';
-import '../academy/academy_words.dart' show Quiet;
 import 'step_asks.dart';
 import 'studio_parts.dart';
 
@@ -196,6 +196,7 @@ class ProposalsPart extends StatelessWidget {
           askAct(
             word('back'),
             title: word('backTitle'),
+            record: ownWords(strings, one['role']) ?? ownWords(strings, one['kind']),
             body: word('backBody'),
             asks: () async =>
                 (_) => const <FormAsk>[],

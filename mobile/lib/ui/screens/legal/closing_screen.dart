@@ -10,89 +10,66 @@ import '../../../models/compliance.dart' show Signal;
 import '../../../models/json.dart';
 import '../../../models/papers.dart';
 import '../../../state/app_state.dart';
-import '../../../theme/app_theme.dart';
-import '../../widgets/figures.dart';
-import '../../widgets/metrics.dart';
+import '../../kit/kit.dart';
 import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
 import 'act_sheet.dart';
 import 'closing_acts.dart';
 import 'closing_people_screen.dart';
 import 'closing_period_screen.dart';
-import 'compliance_pieces.dart' show FirstFew, StateChip;
+import 'closing_shelf.dart';
+import 'compliance_pieces.dart' show FirstFew;
 import 'form_asks.dart' show sheetOf;
 import 'legal_modules.dart';
 import 'legal_page.dart';
-import 'main_button.dart';
-import 'market_pieces.dart' show RecordRow, WaysOn;
+import 'law_pieces.dart' show IfAny;
+import 'market_pieces.dart' show Rights, WaysOn;
 import 'paper_pieces.dart';
 import 'signing_pieces.dart';
 
 /// Signed periods shown before somebody asks for the rest.
 const _recent = 12;
 
-class ClosingScreen extends StatefulWidget {
+class ClosingScreen extends StatelessWidget {
   const ClosingScreen({super.key, required this.auth, required this.filters});
 
   final AuthController auth;
   final FiltersController filters;
 
   @override
-  State<ClosingScreen> createState() => _ClosingScreenState();
-}
-
-class _ClosingScreenState extends State<ClosingScreen> {
-  final _periods = GlobalKey<_PeriodsState>();
-
-  late final Desk _desk = Desk(auth: widget.auth, filters: widget.filters, entity: const {});
-
-  /// What the list last said about whose books this reader prepares.
-  Json _theirs = const {};
-
-  Future<Json> _read() async {
-    final answer = await _desk.closing.periods();
-    if (mounted) setState(() => _theirs = mapOf(answer['meta']));
-
-    return answer;
-  }
-
-  @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
-    final mayOpen = booksToOpen(strings, _desk, _theirs).isNotEmpty;
+    final desk = Desk(auth: auth, filters: filters, entity: const {});
 
     return LegalPage(
       module: LegalModule.closing,
       title: strings('legal.closing.title'),
-      auth: widget.auth,
-      filters: widget.filters,
-      floatingAction: mayOpen
-          ? MainButton(strings('legal.closing.open.title'), () => _periods.currentState?.open)
-          : null,
+      auth: auth,
+      filters: filters,
+      hasSides: true,
       regions: (context, _) => [
         AsyncSection<Json>(
-          load: _read,
+          load: desk.closing.periods,
           panel: true,
           rows: 5,
-          builder: (context, answer) => _Periods(key: _periods, desk: _desk, answer: answer),
+          called: strings('legal.closing.standing'),
+          builder: (context, answer) => _Periods(desk: desk, answer: answer),
         ),
         WaysOn([
           (
             title: strings('legal.closing.people.title'),
             figure: null,
             signal: Signal.none,
-            page: () => ClosingPeopleScreen(auth: widget.auth, filters: widget.filters),
+            page: () => ClosingPeopleScreen(auth: auth, filters: filters),
           ),
         ]),
-        // The last line stays clear of the button that floats over the page.
-        if (mayOpen) const SizedBox(height: 50),
       ],
     );
   }
 }
 
 class _Periods extends StatefulWidget {
-  const _Periods({super.key, required this.desk, required this.answer});
+  const _Periods({required this.desk, required this.answer});
 
   final Desk desk;
   final Json answer;
@@ -126,13 +103,59 @@ class _PeriodsState extends State<_Periods> with Acts {
     if (made case {'id': final Object id}) await _read(id);
   }
 
+  Json get _meta => mapOf(widget.answer['meta']);
+
+  /// Whether this reader has the next step of a period in hand: its preparation, or the signature it waits for.
+  bool _isTheirs(Json row) {
+    final auth = widget.desk.auth;
+    final waiting = mapOrNull(row['waiting']);
+    if (waiting != null) {
+      if (waiting['requested_by'] == auth.user?.name) return false;
+
+      return auth.may(
+        waiting['stage'] == 'review' ? 'legal.review_closing' : 'legal.approve_closing',
+      );
+    }
+
+    return row['company_id'] == null
+        ? rowsOf(_meta['may_open_own_books_of']).any((one) => one['id'] == row['legal_entity_id'])
+        : listOf(_meta['may_open_for']).contains(row['company_id']);
+  }
+
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
-    final small = Theme.of(context).textTheme.bodySmall;
     final periods = rowsOf(mapOf(widget.answer['data'])['periods']);
-    final meta = mapOf(widget.answer['meta']);
-    final disclaimer = mapOf(meta['disclaimer']);
+    final disclaimer = mapOf(_meta['disclaimer']);
+    final caution = inLanguage(strings, disclaimer['en'], disclaimer['ar']) ?? '';
+    final mayOpen = booksToOpen(strings, widget.desk, _meta).isNotEmpty;
+    Widget opening({required bool isMain}) => Act(
+      strings('legal.closing.open.title'),
+      kind: isMain ? ActKind.main : ActKind.usual,
+      sign: Signs.add,
+      onPressed: open,
+    );
+    if (periods.isEmpty) {
+      return Tile(
+        rank: Rank.lead,
+        child: Builder(
+          builder: (context) => Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: Space.four,
+            children: [
+              Blank(
+                title: strings('legal.closing.standing'),
+                body: strings('legal.closing.none'),
+                sign: Signs.paper,
+                act: mayOpen ? opening(isMain: true) : null,
+              ),
+              ProseText(caution, style: context.type.bodySmall),
+            ],
+          ),
+        ),
+      );
+    }
+
     final unfinished = [
       for (final row in periods)
         if (row['status'] != 'approved') row,
@@ -141,95 +164,79 @@ class _PeriodsState extends State<_Periods> with Acts {
       for (final row in periods)
         if (row['status'] == 'approved') row,
     ];
-    final several =
-        {for (final row in periods) row['company_id'] ?? ownBooksOf(row['legal_entity_id'])}
-            .length >
-        1;
+    final next =
+        unfinished.where((row) => row['waiting'] != null && _isTheirs(row)).firstOrNull ??
+        unfinished.where(_isTheirs).firstOrNull ??
+        unfinished.firstOrNull;
+    final others = [
+      for (final row in unfinished)
+        if (row != next) row,
+    ];
+    final several = {for (final row in periods) _booksOf(row)}.length > 1;
+    final older = (_meta['total'] as num? ?? 0) > periods.length
+        ? strings('legal.closing.older', {'n': formatsOf(context).count(periods.length)})
+        : null;
+    Widget foot(BuildContext context, {bool withOlder = true}) => Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: Space.two,
+      children: [
+        if (older != null && withOlder) ProseText(older, style: context.type.bodySmall),
+        ProseText(caution, style: context.type.bodySmall),
+      ],
+    );
+    final waiting = others.isEmpty
+        ? null
+        : RowPanel(
+            title: strings('legal.closing.unfinished'),
+            foot: signed.isEmpty ? foot(context) : null,
+            children: [
+              for (final row in others)
+                _unfinished(
+                  context,
+                  strings,
+                  row,
+                  several,
+                  isLed:
+                      row['next_filing'] != null && _filingOf(row) == _filingOf(unfinished.first),
+                ),
+            ],
+          );
+
+    Widget lead(Cuts? grip) => _Shelves(
+      periods: periods,
+      unfinished: unfinished,
+      several: several,
+      grip: grip,
+      act: mayOpen ? opening(isMain: next == null || !_isTheirs(next)) : null,
+    );
+    Widget first(Cuts? grip) => _next(
+      context,
+      strings,
+      next!,
+      several,
+      grip,
+      signed.isEmpty && others.isEmpty ? foot : null,
+    );
+    final rest = [
+      ?waiting,
+      if (signed.isNotEmpty)
+        FirstFew(
+          count: signed.length,
+          most: _recent,
+          builder: (context, shown, more) =>
+              _signed(context, strings, signed.take(shown).toList(), several, more, foot),
+        ),
+    ];
+    if (next == null || !Gripping.isFor(context)) {
+      return Sides.led([lead(null), if (next != null) first(null), ...rest]);
+    }
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: Space.two,
       children: [
-        if (periods.isEmpty)
-          Padding(
-            padding: const EdgeInsets.symmetric(vertical: 28),
-            child: StateBlock(
-              state: LoadState.empty,
-              title: strings('legal.closing.standing'),
-              body: strings('legal.closing.none'),
-            ),
-          )
-        else ...[
-          _lead(context, strings, unfinished),
-          if (unfinished.isNotEmpty)
-            Panel(
-              title: strings('legal.closing.unfinished'),
-              rows: [for (final row in unfinished) _unfinished(context, strings, row, several)],
-            ),
-          if (signed.isNotEmpty)
-            FirstFew(
-              count: signed.length,
-              most: _recent,
-              builder: (context, shown, more) => Panel(
-                title: strings('legal.closing.approved'),
-                rows: [
-                  for (final row in signed.take(shown)) _signed(context, strings, row, several),
-                  ...more,
-                ],
-              ),
-            ),
-          if ((meta['total'] as num? ?? 0) > periods.length)
-            ProseText(
-              strings('legal.closing.older', {'n': formatsOf(context).count(periods.length)}),
-              style: small,
-            ),
-        ],
-        ProseText(inLanguage(strings, disclaimer['en'], disclaimer['ar']) ?? '', style: small),
-      ],
-    );
-  }
-
-  /// The filing whose books are not closed yet and that is due first.
-  Widget _lead(BuildContext context, Strings strings, List<Json> unfinished) {
-    if (unfinished.isEmpty) {
-      return LeadFigure(
-        label: strings('legal.closing.standing'),
-        statement: strings('legal.closing.allApproved'),
-      );
-    }
-
-    final next = unfinished.where((row) => row['next_filing'] != null).firstOrNull;
-    if (next == null) {
-      return LeadFigure(
-        label: strings('legal.closing.unfinishedCount'),
-        metric: counted(unfinished.length),
-        kind: MetricKind.count,
-      );
-    }
-
-    final formats = formatsOf(context);
-    final filing = mapOf(next['next_filing']);
-    final due = '${filing['due_on']}';
-    final behind = [
-      for (final row in unfinished)
-        if (mapOf(row['next_filing'])['obligation_id'] == filing['obligation_id'])
-          isolated(periodName(strings, row)),
-    ];
-
-    return LeadFigure(
-      label: strings('legal.closing.nextFiling'),
-      day: isolated(formats.date(due)),
-      answer: [SaidText(daysAway(strings, due))],
-      scope: [
-        Fact(
-          strings('legal.closing.filed'),
-          isolated(inLanguage(strings, filing['title'], filing['title_ar']) ?? ''),
-        ),
-        Fact(
-          strings('legal.closing.company'),
-          isolated(inLanguage(strings, next['company'], next['company_ar']) ?? ''),
-        ),
-        Fact(strings('legal.closing.drawnFrom'), formats.list(behind)),
+        Gripping(above: lead, below: first),
+        ...rest,
       ],
     );
   }
@@ -247,44 +254,248 @@ class _PeriodsState extends State<_Periods> with Acts {
     ];
   }
 
-  Widget _unfinished(BuildContext context, Strings strings, Json row, bool several) {
-    final filing = mapOrNull(row['next_filing']);
+  /// What is filed from a period, and when.
+  String _filing(BuildContext context, Strings strings, Json row) {
     final next = strings('legal.closing.filing');
+    final filing = mapOrNull(row['next_filing']);
+    if (filing == null) return '$next: ${amidLine(strings('legal.closing.noFiling'))}';
 
-    return RecordRow(
-      title: periodName(strings, row),
-      end: StateChip(
-        inLanguage(strings, row['status_label'], row['status_label_ar']) ?? '',
-        stageSignal(row['status']),
+    return '${isolated(inLanguage(strings, filing['title'], filing['title_ar']) ?? next)}: '
+        '${isolated(formatsOf(context).date('${filing['due_on']}'))}';
+  }
+
+  /// The period that is worked on first, on the signal where its next step is this reader's.
+  Widget _next(
+    BuildContext context,
+    Strings strings,
+    Json row,
+    bool several,
+    Cuts? grip,
+    Widget Function(BuildContext context)? foot,
+  ) {
+    final isTheirs = _isTheirs(row);
+    final waits = mapOrNull(row['waiting']);
+    final left = stillOpen(strings, row['open_work']) ?? strings('legal.closing.nothingLeft');
+    final about = _about(context, strings, row, several);
+
+    return Tile(
+      rank: isTheirs ? Rank.signal : Rank.usual,
+      grip: grip,
+      child: Builder(
+        builder: (context) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: Space.three,
+          children: [
+            BesideGrip(
+              grip,
+              child: Headline(
+                periodName(strings, row),
+                about: inLanguage(strings, row['status_label'], row['status_label_ar']),
+              ),
+            ),
+            Text(
+              waits == null ? left : strings('legal.closing.waits.${waits['stage']}'),
+              style: FigureSize.head.words(context),
+            ),
+            if ([...about.take(about.length - (waits == null ? 0 : 1)), if (waits != null) left]
+                case final more when more.isNotEmpty)
+              ProseText(more.join('\n'), style: context.type.bodyMedium),
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: Act(
+                strings(
+                  !isTheirs
+                      ? 'legal.closing.go.look'
+                      : waits == null
+                      ? 'legal.closing.go.on'
+                      : 'legal.closing.go.decide',
+                ),
+                kind: isTheirs ? ActKind.main : ActKind.usual,
+                after: Signs.onward,
+                onPressed: () => _read(row['id']),
+              ),
+            ),
+            ?foot?.call(context),
+          ],
+        ),
       ),
-      lines: [
-        ..._about(context, strings, row, several),
-        stillOpen(strings, row['open_work']) ?? strings('legal.closing.nothingLeft'),
-        filing == null
-            ? '$next: ${strings('legal.closing.noFiling')}'
-            : '${isolated(inLanguage(strings, filing['title'], filing['title_ar']) ?? next)}: '
-                  '${isolated(formatsOf(context).date('${filing['due_on']}'))}',
-      ],
-      onTap: () => _read(row['id']),
     );
   }
 
-  Widget _signed(BuildContext context, Strings strings, Json row, bool several) {
-    final approved = mapOf(row['approved']);
+  Widget _unfinished(
+    BuildContext context,
+    Strings strings,
+    Json row,
+    bool several, {
+    required bool isLed,
+  }) => EntryRow(
+    name: periodName(strings, row),
+    about: [
+      ..._about(context, strings, row, several),
+      stillOpen(strings, row['open_work']) ?? strings('legal.closing.nothingLeft'),
+      if (!isLed) _filing(context, strings, row),
+    ].join('\n'),
+    state: row['status'] == 'in_progress'
+        ? null
+        : NewsMark(
+            inLanguage(strings, row['status_label'], row['status_label_ar']) ?? '',
+            news: row['status'] == 'reopened' ? News.watch : News.calm,
+          ),
+    goesOn: true,
+    onTap: () => _read(row['id']),
+  );
 
-    return RecordRow(
-      title: periodName(strings, row),
-      end: Text(
-        isolated(formatsOf(context).date('${approved['at'] ?? ''}')),
-        style: Theme.of(context).textTheme.bodyMedium,
-      ),
-      lines: [
-        ..._about(context, strings, row, several),
-        // One name, or the two that a year takes.
-        if (approved['by'] case final by?)
-          '${strings('legal.closing.approvedBy')}: ${someOf(strings, [by, ?approved['with']])}',
+  /// The approved ones by their day. Who approved them stands once where it was one person.
+  Widget _signed(
+    BuildContext context,
+    Strings strings,
+    List<Json> rows,
+    bool several,
+    List<Widget> more,
+    Widget Function(BuildContext context) foot,
+  ) {
+    String? by(Json row) {
+      final approved = mapOf(row['approved']);
+
+      // One name, or the two that a year takes.
+      return approved['by'] == null
+          ? null
+          : '${strings('legal.closing.approvedBy')}: '
+                '${someOf(strings, [approved['by'], ?approved['with']])}';
+    }
+
+    final all = {for (final row in rows) by(row)};
+    final once = all.length == 1 ? all.single : null;
+
+    return RowPanel(
+      title: strings('legal.closing.approved'),
+      about: once,
+      foot: foot(context),
+      children: [
+        for (final row in rows)
+          EntryRow(
+            name: periodName(strings, row),
+            about: [
+              ..._about(context, strings, row, several),
+              if (once == null) ?by(row),
+            ].join('\n').ifAny,
+            figureText: formatsOf(context).dayInList('${mapOf(row['approved'])['at'] ?? ''}'),
+            goesOn: true,
+            onTap: () => _read(row['id']),
+          ),
+        ...more,
       ],
-      onTap: () => _read(row['id']),
     );
   }
+}
+
+/// What is filed from a period, by its number.
+Object? _filingOf(Json row) => mapOf(row['next_filing'])['obligation_id'];
+
+/// Whose books a period is of.
+Object? _booksOf(Json row) => row['company_id'] ?? ownBooksOf(row['legal_entity_id']);
+
+/// The filing whose books are not closed yet and that is due first, over the months of those books.
+class _Shelves extends StatelessWidget {
+  const _Shelves({
+    required this.periods,
+    required this.unfinished,
+    required this.several,
+    required this.act,
+    this.grip,
+  });
+
+  final List<Json> periods;
+  final List<Json> unfinished;
+  final bool several;
+  final Widget? act;
+  final Cuts? grip;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+    final next = unfinished.where((row) => row['next_filing'] != null).firstOrNull;
+    final filing = mapOf(next?['next_filing']);
+    final behind = [
+      for (final row in unfinished)
+        if (next != null && mapOf(row['next_filing'])['obligation_id'] == filing['obligation_id'])
+          row,
+    ];
+    final books = <Object?, List<Json>>{};
+    for (final row in [?next, ...unfinished, ...periods]) {
+      final of = books.putIfAbsent(_booksOf(row), () => []);
+      if (!of.contains(row)) of.add(row);
+    }
+
+    return Tile(
+      rank: Rank.lead,
+      grip: grip,
+      child: Builder(
+        builder: (context) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: Space.four,
+          children: [
+            if (next == null)
+              ..._without(context, strings)
+            else
+              ..._filingFirst(context, strings, next, filing),
+            FirstFew(
+              count: books.length,
+              most: 3,
+              builder: (context, shown, more) => Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: Space.four,
+                children: [
+                  for (final of in books.values.take(shown))
+                    MonthsClosed(of, behind: behind, isNamed: several),
+                  ...more,
+                ],
+              ),
+            ),
+            AboveGrip(
+              grip,
+              child: act == null
+                  ? null
+                  : Align(alignment: AlignmentDirectional.centerStart, child: act),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  /// The day it is due, how far off that is, and what is filed by whom.
+  List<Widget> _filingFirst(BuildContext context, Strings strings, Json next, Json filing) {
+    final due = '${filing['due_on']}';
+
+    return [
+      Headline(strings('legal.closing.nextFiling')),
+      Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: Space.one,
+        children: [
+          Text(isolated(formatsOf(context).date(due)), style: FigureSize.lead.words(context)),
+          SaidText(daysAway(strings, due)),
+        ],
+      ),
+      ProseText(
+        [
+          isolated(inLanguage(strings, filing['title'], filing['title_ar']) ?? ''),
+          isolated(inLanguage(strings, next['company'], next['company_ar']) ?? ''),
+        ].join('\n'),
+        style: context.type.bodyMedium,
+      ),
+    ];
+  }
+
+  /// Every one is approved, or nothing is filed from those that are not.
+  List<Widget> _without(BuildContext context, Strings strings) => unfinished.isEmpty
+      ? [
+          Headline(strings('legal.closing.standing')),
+          Text(strings('legal.closing.allApproved'), style: FigureSize.head.words(context)),
+        ]
+      : [
+          Headline(strings('legal.closing.unfinishedCount')),
+          Figure(counted(unfinished.length), kind: MetricKind.count, size: FigureSize.lead),
+        ];
 }

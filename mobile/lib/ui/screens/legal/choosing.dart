@@ -14,6 +14,7 @@ import '../../../models/compliance_forms.dart' show figureTyped;
 import '../../../models/papers.dart';
 import '../../../theme/app_theme.dart';
 import '../../kit/act.dart';
+import '../../kit/sheet.dart' show ChoiceRow;
 import '../../kit/signs.dart';
 import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
@@ -86,11 +87,13 @@ Future<Choice?> chooseOne(
   required String title,
   required List<Choice> choices,
   String? chosen,
+  String? about,
 }) async {
   final picked = await showSheet<List<Choice>>(
     context,
     _ChooseSheet(
       title: title,
+      about: about,
       choices: choices,
       search: null,
       chosen: [
@@ -103,6 +106,26 @@ Future<Choice?> chooseOne(
 
   return picked?.firstOrNull;
 }
+
+/// Any number of [choices], without a form around them. Null when it was put away.
+Future<List<Choice>?> chooseSeveral(
+  BuildContext context, {
+  required String title,
+  required List<Choice> choices,
+  Iterable<String> chosen = const [],
+}) => showSheet<List<Choice>>(
+  context,
+  _ChooseSheet(
+    title: title,
+    choices: choices,
+    search: null,
+    chosen: [
+      for (final one in choices)
+        if (chosen.contains(one.$1)) one,
+    ],
+    several: true,
+  ),
+);
 
 /// The same words in both languages, the reader's own first. Neither is filled in from the other: a
 /// translation nobody checked is not what somebody wrote. A [hint] is about the two of them.
@@ -234,17 +257,25 @@ class AskSheet extends StatelessWidget {
     required this.send,
     this.asks = _nothing,
     this.body,
+    this.about,
     this.held = const {},
     this.oneOf = const [],
     this.danger = false,
     this.settle,
     this.mayWait = const {},
+    this.usual = const {},
+    this.waitsUnder,
+    this.folds = const [],
+    this.follows,
   });
 
   static List<FormAsk> _nothing(Json answers) => const [];
 
   final String title;
   final String? body;
+
+  /// Whom or what it is about, by name, under the title.
+  final String? about;
   final String action;
   final List<FormAsk> Function(Json answers) asks;
 
@@ -258,17 +289,29 @@ class AskSheet extends StatelessWidget {
 
   /// Questions that may stay open: they stand under one line, as in [FormSheet].
   final Set<String> mayWait;
+  final Set<String> usual;
+  final String? waitsUnder;
+
+  /// As in [FormSheet].
+  final List<AskFold> folds;
+  final String? follows;
+
   final Future<Object?> Function(Json body) send;
 
   @override
   Widget build(BuildContext context) => FormSheet(
     title: title,
     body: body,
+    about: about,
     action: action,
     held: held,
     danger: danger,
     settle: settle,
     mayWait: mayWait,
+    usual: usual,
+    waitsUnder: waitsUnder,
+    folds: folds,
+    follows: follows,
     asks: asks,
     wrong: (name, answers) =>
         oneOf.any((group) => group.contains(name) && group.every((one) => _unsaid(answers[one])))
@@ -287,7 +330,21 @@ class ReadySheet<T> extends StatelessWidget {
   final Widget Function(BuildContext context, T known) builder;
 
   @override
-  Widget build(BuildContext context) => AsyncSection<T>(load: load, rows: 4, builder: builder);
+  Widget build(BuildContext context) => LayoutBuilder(
+    // The form keeps to the room of the sheet, and its act stands under the thumb however much it asks.
+    builder: (_, room) => AsyncSection<T>(
+      load: load,
+      // What comes stands where its questions will, clear of the edges of the sheet.
+      shape: const Padding(
+        padding: EdgeInsets.fromLTRB(Space.four, 0, Space.four, Space.five),
+        child: PanelSkeleton(rows: 4, panel: false, scrollable: false),
+      ),
+      builder: (context, known) => ConstrainedBox(
+        constraints: BoxConstraints(maxHeight: room.maxHeight),
+        child: builder(context, known),
+      ),
+    ),
+  );
 }
 
 /// Said in the place of a form that has nothing to offer: what is missing, and where it is recorded.
@@ -386,9 +443,13 @@ class _ChooseSheet extends StatefulWidget {
     required this.several,
     this.otherwise,
     this.leftOut,
+    this.about,
   });
 
   final String title;
+
+  /// What the choice rests on, under its title.
+  final String? about;
   final List<Choice> choices;
   final Choice? otherwise;
   final Finder? search;
@@ -434,6 +495,7 @@ class _ChooseSheetState extends State<_ChooseSheet> {
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
     final wanted = _words.trim().toLowerCase();
+    final isPutFirst = !widget.several && wanted.isEmpty && widget.choices.length > _few;
 
     return Padding(
       padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
@@ -447,6 +509,11 @@ class _ChooseSheetState extends State<_ChooseSheet> {
               padding: const EdgeInsets.fromLTRB(22, 0, 22, 10),
               child: Text(widget.title, style: Theme.of(context).textTheme.titleLarge),
             ),
+            if (widget.about case final about?)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(22, 0, 22, 14),
+                child: ProseText(about, style: Theme.of(context).textTheme.bodyMedium),
+              ),
             if (widget.search != null || widget.choices.length > _few)
               Padding(
                 padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
@@ -469,8 +536,11 @@ class _ChooseSheetState extends State<_ChooseSheet> {
                 ),
                 null => SingleChildScrollView(
                   child: _found(context, [
+                    // What holds now stands first in a list too long to be seen whole.
+                    if (isPutFirst) ...widget.choices.where(_isChosen),
                     for (final one in widget.choices)
-                      if (one.$2.toLowerCase().contains(wanted)) one,
+                      if (one.$2.toLowerCase().contains(wanted) && !(isPutFirst && _isChosen(one)))
+                        one,
                     ?widget.otherwise,
                   ]),
                 ),
@@ -505,7 +575,6 @@ class _ChooseSheetState extends State<_ChooseSheet> {
   };
 
   Widget _rows(List<Choice> shown) {
-    final colors = PremierColors.of(context);
     final wanted = _words.trim();
 
     if (shown.isEmpty) {
@@ -528,17 +597,11 @@ class _ChooseSheetState extends State<_ChooseSheet> {
       child: Column(
         children: [
           for (final one in shown)
-            ListTile(
-              title: Text(isolated(one.$2)),
-              subtitle: one.$3 == null ? null : Text(isolated(one.$3!)),
-              dense: true,
-              minTileHeight: 48,
-              contentPadding: const EdgeInsets.symmetric(horizontal: 10),
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(Corner.inner)),
-              selected: _isChosen(one),
-              selectedColor: colors.brand,
-              selectedTileColor: colors.brand.withValues(alpha: 0.10),
-              trailing: _isChosen(one) ? const Icon(Signs.check, size: 20) : null,
+            ChoiceRow(
+              isolated(one.$2),
+              about: one.$3 == null ? null : isolated(one.$3!),
+              isOfSeveral: widget.several,
+              isChosen: _isChosen(one),
               onTap: () => _press(one),
             ),
         ],

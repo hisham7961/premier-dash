@@ -18,6 +18,7 @@ import '../../strategy/parts/record.dart';
 import '../academy/academy_words.dart' show Quiet, WayOn;
 import '../academy/led_list.dart' show InFoot, LedPair;
 import '../closed_office.dart' show listOfActs;
+import '../memory/memory_words.dart' show anywhere;
 import '../parts/asking.dart';
 import '../parts/moments.dart' show dayOf;
 import '../parts/states.dart';
@@ -30,7 +31,6 @@ import 'steps.dart';
 import 'studio_drawings.dart';
 import 'studio_parts.dart';
 import 'studio_screen.dart' show hasTerms, rightsOf;
-import '../memory/memory_words.dart' show anywhere;
 
 /// A version with what can be chosen in it. The name and the place of somebody at work are changed on their own
 /// page, so its later versions ask for neither.
@@ -189,6 +189,7 @@ class _VersionState extends State<_Version> {
     return askAct(
       studioSay(strings, 'acts.discard.act'),
       title: studioSay(strings, 'acts.discard.title', {'n': _version['number']}),
+      record: isolated(ownWords(strings, _employee) ?? ''),
       body: studioSay(strings, 'acts.discard.body'),
       danger: true,
       asks: () async =>

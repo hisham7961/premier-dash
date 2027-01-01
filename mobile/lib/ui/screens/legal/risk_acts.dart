@@ -26,6 +26,7 @@ const _lines = 3;
 /// Where a risk that is still open stands. Ending it is a request of its own.
 FormSheet handleRiskSheet(Strings strings, Desk desk, Json risk) => FormSheet(
   title: strings('legal.risk.handling'),
+  about: riskTitle(strings, risk),
   action: strings('app.save'),
   held: {'remediation_state': risk['remediation_state']},
   asks: (_) => [
@@ -55,6 +56,7 @@ FormSheet handleRiskSheet(Strings strings, Desk desk, Json risk) => FormSheet(
 /// `determined`.
 FormSheet confirmRiskSheet(Strings strings, Desk desk, Json risk, String standing) => FormSheet(
   title: strings('legal.risk.confirm.$standing'),
+  about: riskTitle(strings, risk),
   body: strings('legal.risk.confirm.${standing}Intro'),
   action: strings('legal.risk.confirm.$standing'),
   asks: (_) => [
@@ -86,6 +88,7 @@ FormSheet confirmRiskSheet(Strings strings, Desk desk, Json risk, String standin
 
 FormSheet giveTaskSheet(Strings strings, Desk desk, Json risk, List<Json> people) => FormSheet(
   title: strings('legal.risk.work.add'),
+  about: riskTitle(strings, risk),
   action: strings('legal.risk.work.give'),
   asks: (_) => [
     FormAsk.words('title', strings('legal.risk.work.what'), required: true),
@@ -110,7 +113,7 @@ FormSheet giveTaskSheet(Strings strings, Desk desk, Json risk, List<Json> people
 
 FormSheet moveTaskSheet(Strings strings, Desk desk, Json risk, Json task) => FormSheet(
   title: strings('legal.risk.work.change'),
-  body: task['title'] == null ? null : named(task['title']),
+  about: task['title'] == null ? null : named(task['title']),
   action: strings('app.save'),
   held: {
     'state': task['state'],
@@ -217,6 +220,7 @@ String closingSentence(Strings strings, Json risk) {
 
 FormSheet askToCloseSheet(Strings strings, Desk desk, Json risk) => FormSheet(
   title: strings('legal.risk.closingWords.ask'),
+  about: riskTitle(strings, risk),
   body: strings('legal.risk.closingWords.askIntro'),
   action: strings('legal.risk.closingWords.send'),
   asks: (_) => [
@@ -247,6 +251,7 @@ FormSheet answerClosingSheet(Strings strings, Desk desk, Json risk, {required bo
 
   return FormSheet(
     title: strings('legal.risk.closingWords.${agree ? 'agree' : 'refuse'}'),
+    about: riskTitle(strings, risk),
     body: closingSentence(strings, risk),
     action: strings('legal.risk.closingWords.${agree ? 'agree' : 'refuse'}'),
     head: [
@@ -393,6 +398,7 @@ class _EstimateSheetState extends State<EstimateSheet> with Acts {
 
     return ActSheet(
       title: strings('legal.risk.estimate.title'),
+      about: riskTitle(strings, widget.risk),
       body: strings('legal.risk.estimate.intro'),
       action: strings('legal.risk.estimate.action'),
       busy: busy,

@@ -961,14 +961,13 @@ void main() {
         _crossings: _supplies([_outline(41)]),
       });
 
-      _inOrder(page, ['Supplies whose direction is not settled', '1', 'Export', '0']);
+      // What nobody settled leads, and a direction nothing took is named once and has no nought of its own.
+      _inOrder(page, ['Supplies whose direction is not settled', '1', 'Export, import']);
       _inOrder(page, [
-        'INV/SYN/41',
-        '1,250.500',
+        'Documents with a party abroad',
         'Example Buyer',
-        'Customer invoice, 10 Nov 2026',
-        'Not settled',
-        'Between Kuwait and United Arab Emirates',
+        'INV/SYN/41, customer invoice, 10 Nov 2026\nBetween Kuwait and United Arab Emirates',
+        '1,250.500',
       ]);
       expect(
         page.says('7 more are between two parties in one country and are not listed.'),
@@ -977,25 +976,84 @@ void main() {
     },
   );
 
-  testWidgets('the list is searched, narrowed and paged on the server', (tester) async {
+  testWidgets('a period without a document leads to the one before it', (tester) async {
     final page = await _open(tester, null, {
-      _crossings: _supplies([_outline(41)], {'total': 60, 'last_page': 3}),
+      _crossings: _supplies([], {'total': 0}),
+    });
+    List<DateTime> begun() => [
+      for (final one in page.asked)
+        if (one.path == _crossings) DateTime.parse(one.query['from']!),
+    ];
+    final here = begun().single;
+    final before = DateTime(here.year, here.month - 3);
+
+    expect(page.says('No document in this period has a party in another country.'), isTrue);
+    await page.tap('Show Q${(before.month - 1) ~/ 3 + 1} ${before.year}');
+    // The period of the whole page went back by one, and the next press goes back by one more.
+    expect(begun(), [here, before]);
+    final next = DateTime(here.year, here.month - 6);
+    expect(find.text('Show Q${(next.month - 1) ~/ 3 + 1} ${next.year}'), findsOneWidget);
+  });
+
+  testWidgets('a company that is not on Odoo has no document in an earlier period either', (
+    tester,
+  ) async {
+    final page = await _open(tester, null, {
+      _crossings: _supplies([], {
+        'total': 0,
+        'books': {'are_there': false, 'said': 'This company is not on Odoo.'},
+      }),
     });
 
-    await page.tap('Filters');
-    await page.tap('Direction');
-    await page.tap('Export');
-    await page.tap('Apply');
-    await page.tap('Load more');
+    expect(page.says('This company is not on Odoo.'), isTrue);
+    expect(find.textContaining(RegExp(r'^Show Q')), findsNothing);
+  });
 
-    expect(
-      [
-        for (final one in page.asked)
-          if (one.path == _crossings && one.query['per_page'] != '1')
-            (one.query['direction'], one.query['page']),
-      ],
-      [(null, '1'), ('export', '1'), ('export', '2')],
+  testWidgets('the list is searched, narrowed and paged on the server', (tester) async {
+    final page = await _open(tester, null, {
+      _crossings: (Asked request) => _supplies(
+        request.query['page'] == '2'
+            ? [for (var id = 66; id < 91; id++) _outline(id)]
+            : [for (var id = 41; id < 66; id++) _outline(id)],
+        {
+          'current_page': request.query['page'] == '2' ? 2 : 1,
+          'total': 60,
+          'last_page': 3,
+          'directions': {'export': 20, 'undetermined': 40},
+        },
+      ),
+    });
+
+    List<(Object?, Object?)> read() => [
+      for (final one in page.asked)
+        if (one.path == _crossings && one.query['per_page'] != '1')
+          (one.query['direction'], one.query['page']),
+    ];
+
+    // The window of this test is so tall that a page of rows does not fill it, and the next one comes by itself.
+    expect(read(), [(null, '1'), (null, '2')]);
+    // In the window of a phone it is read as the reader comes near the last row, and not before.
+    tester.view.physicalSize = const Size(390, 844) * tester.view.devicePixelRatio;
+    await page.settle();
+    // Only the directions something took can be chosen, over the rows.
+    await page.tap('Export');
+    expect(read(), [(null, '1'), (null, '2'), ('export', '1')]);
+    await tester.dragFrom(const Offset(180, 500), const Offset(0, -6000));
+    await page.settle();
+
+    // The second page lies under the last row of the first.
+    await tester.scrollUntilVisible(
+      find.textContaining('INV/SYN/66'),
+      120,
+      scrollable: find
+          .byWidgetPredicate((one) => one is Scrollable && one.axisDirection == AxisDirection.down)
+          .first,
     );
+    expect(
+      tester.getTopLeft(find.textContaining('INV/SYN/65')).dy,
+      lessThan(tester.getTopLeft(find.textContaining('INV/SYN/66')).dy),
+    );
+    expect(read(), [(null, '1'), (null, '2'), ('export', '1'), ('export', '2')]);
   });
 
   testWidgets('names and amounts somebody may not see are said once to be withheld', (
@@ -1038,17 +1096,30 @@ void main() {
       'Not recorded yet: where it was sent to.',
       'For somebody who may: Manage obligations.',
     ]);
-    // What a person recorded and what the books say are told apart, and a blank stays unknown.
+    // Its two ways: what moved with the end nobody knows, and whose it was. Who says a place is told apart by its mark.
     _inOrder(page, [
-      'What is on record',
-      'Recorded by a person',
-      'What moves',
       'Goods',
-      'From the books',
-      'Supplier in',
-      'Kuwait',
+      'Sent from',
       'Not known',
       'Sent to',
+      'Not known',
+      'Supplier in',
+      'Kuwait',
+      'Customer in',
+      'Recorded by a person',
+      'From the books',
+    ]);
+    expect(
+      find.bySemanticsLabel(RegExp('Supplier in.*Kuwait.*From the books', dotAll: true)),
+      findsOneWidget,
+    );
+    // The one step it waits for names what is missing.
+    _inOrder(page, [
+      'Next step',
+      'Not recorded: ',
+      'This description has not been checked against a document.',
+      'Correct the description',
+      'Confirm the description',
     ]);
     _inOrder(page, ['Synthetic Cream 50 ml', 'SYN-9. Not classified']);
     expect(
@@ -1205,6 +1276,91 @@ void main() {
       (body['product_id'], body['kind'], body['basis']),
       (9, 'goods', 'The customs tariff, heading SYN'),
     );
+  });
+
+  testWidgets('a company with no product says that, and not that a search found none', (
+    tester,
+  ) async {
+    final page = await _open(tester, _soldPage, {'$_crossings/classifications': _kinds([])});
+
+    _inOrder(page, ['Products with a kind on record', 'No products in its books']);
+    expect(page.lines, isNot(contains('Nothing matches this search.')));
+  });
+
+  testWidgets('what has a kind is counted among all, narrows the rows, and the first without one '
+      'waits only for whoever may say it', (tester) async {
+    const path = '$_crossings/classifications';
+    final said = {
+      'id': 3,
+      'kind': 'goods',
+      'basis': 'A bottled product.',
+      'legal_source_version_id': null,
+      'provenance': 'asserted',
+      'is_confirmed': false,
+      'effective_from': '2026-01-01',
+      'effective_to': null,
+    };
+    final answers = {
+      path: _kinds([
+        _sold(null),
+        {..._sold(said), 'product_id': 10, 'name': 'Synthetic Wash'},
+      ]),
+    };
+
+    final page = await _open(tester, _soldPage, answers);
+    _inOrder(page, ['Products with a kind on record', '1 of 2', 'With a kind', 'Without one']);
+    // What nobody confirmed stands open on what it rests on.
+    _inOrder(page, ['Synthetic Wash', 'Stated, not confirmed', 'No accepted text cited']);
+    expect(find.text('Classify'), findsWidgets);
+    await page.tap('Without one');
+    expect(page.asked.last.query['only'], 'unclassified');
+
+    final reader = await _open(tester, _soldPage, answers, permissions: const ['legal.view']);
+    expect(find.text('Classify'), findsNothing);
+    expect(reader.lines, contains('Not classified'));
+  });
+
+  testWidgets('what the books call every product alike is said once under the rows', (
+    tester,
+  ) async {
+    final page = await _open(tester, _soldPage, {
+      '$_crossings/classifications': _kinds([
+        _sold(null),
+        {..._sold(null), 'product_id': 10, 'name': 'Synthetic Wash'},
+      ]),
+    });
+
+    expect(page.lines.where((line) => line.contains('all of these: Combination')).length, 1);
+    // The product that waits on the signal says it itself, since its row is not the one asked about there.
+    expect(page.lines.where((line) => line.contains('In the books: Combination')).length, 1);
+  });
+
+  testWidgets('what the books call most products is said once, and the others say theirs', (
+    tester,
+  ) async {
+    Json sold(int id, String? type) => {
+      ..._sold(null),
+      'product_id': id,
+      'name': 'Product $id',
+      'books_type': type,
+    };
+    Future<List<String>> lines(List<Json> rows) async =>
+        (await _open(tester, _soldPage, {'$_crossings/classifications': _kinds(rows)})).lines;
+
+    final most = await lines([sold(1, 'combo'), sold(2, 'combo'), sold(3, 'service')]);
+    expect(
+      most
+          .where((line) => line.contains('In the books: Combination, where nothing else is said.'))
+          .length,
+      1,
+    );
+    // The one on the signal, the one that differs, and what holds for the others.
+    expect(most.where((line) => line.contains('In the books:')).length, 3);
+
+    // Where the books say nothing of one of them, no row is left to be taken for the usual one.
+    final unsaid = await lines([sold(1, 'combo'), sold(2, 'combo'), sold(3, null)]);
+    expect(unsaid.any((line) => line.contains('where nothing else is said')), isFalse);
+    expect(unsaid.where((line) => line.contains('In the books: Combination')).length, 3);
   });
 
   // ─── Who is there ───
@@ -1516,25 +1672,24 @@ void main() {
     tester,
   ) async {
     final page = await _open(tester, _agreementPage, {_agreement: _of(_loan())});
-    await page.tap('How it was worked out');
 
-    _inOrder(page, [
-      'What stands behind it',
-      'Something is missing',
-      'There is no signed agreement on file.',
-      '100,000.000 KWD',
-      '4.5%',
-      'Actual days over 365',
-    ]);
     _inOrder(page, [
       'What it came to',
       'Interest for the period',
       '1,134.247',
       'Still owed at the end',
       '100,000.000',
+      'What stands behind it',
+      'Something is missing',
+      'There is no signed agreement on file.',
+      'What was agreed',
+      '100,000.000 KWD',
+      '4.5%',
+      'Actual days over 365',
+      'How it was worked out',
       'Simple interest at 4.5% a year.',
-      '1,134.247',
       '92 days',
+      '1,134.247',
     ]);
     _inOrder(page, [
       'What proves it',
@@ -1663,12 +1818,12 @@ void main() {
       'The treaty rate applies',
       'Before tax',
       '1,000.000',
-      '150.000',
       '15% of the amount before tax',
+      '150.000',
       '100.000',
       'Tax withheld',
-      '50.000',
       '5% of the amount before tax',
+      '50.000',
       'Left to pay',
       '950.000',
       'Example treaty, version 2020, article 12',
@@ -1832,6 +1987,8 @@ void main() {
     await page.tap('Repaid');
     await page.enter('Amount (KWD)', '20000');
     await page.tap('Save');
+    // What can be done to an entry lies under it.
+    await page.tap('Drawn');
     await page.tap('Take out');
     expect(_written(page), hasLength(1));
     await page.tap('Take out');
@@ -1867,13 +2024,14 @@ void main() {
     _inOrder(page, [
       'Goods',
       'Second Trading FZ',
+      'Result tested',
+      '22.5%',
+      'Range found',
       'A draft',
       'Version 1. Drawn up by Owner on 20 Dec 2026.',
       'Resale price',
       'Side tested',
       'Not stated',
-      '18% to 26%',
-      '22.5%',
       'Conclusion',
       'Not stated',
       'Sold',
@@ -1883,6 +2041,8 @@ void main() {
       'A file for related prices',
       'A file is required',
     ]);
+    // The range is drawn under the result, and told to whoever hears the page.
+    expect(find.bySemanticsLabel(RegExp('18%.*26%', dotAll: true)), findsOneWidget);
   });
 
   // Whoever typed the name of an agreement often named the other side in it.
@@ -1955,6 +2115,42 @@ void main() {
     ]);
   });
 
+  testWidgets('a file that has moved is read afresh from the piece that asks for a hand', (
+    tester,
+  ) async {
+    final page = await _open(tester, _filePage, {
+      '$_files/21': _wholeFile({'has_drifted': true}),
+      'PATCH $_files/21': _wholeFile(),
+    });
+    expect(find.widgetWithText(FilledButton, 'Change the argument'), findsOneWidget);
+    expect(page.says('Ask for approval'), isTrue);
+
+    await page.tap('Change the argument', first: true);
+    await page.tap('Save');
+    expect(_written(page).single.first, 'PATCH $_files/21');
+  });
+
+  testWidgets('what nobody stated of a range is a gap in the argument', (tester) async {
+    final page = await _open(tester, _filePage, {
+      '$_files/21': _wholeFile({'tested_result': null}),
+    });
+    _inOrder(page, ['Result tested', 'Not stated', 'The argument', '18% to 26%']);
+  });
+
+  testWidgets('files of the same days say them once', (tester) async {
+    final page = await _open(tester, _filesPage, {
+      _files: _of([
+        for (var id = 21; id < 25; id++) _file({'id': id}),
+        _file({'id': 25, 'period_from': '2026-07-01', 'period_to': '2026-09-30'}),
+      ]),
+    });
+    int times(String words) => page.lines.where((line) => line.contains(words)).length;
+
+    expect(page.says('Period: 1 Oct 2026 – 31 Dec 2026, where nothing else is said.'), isTrue);
+    expect(times('1 Oct 2026'), 2, reason: 'on the first draft, and once over the others');
+    expect(times('1 Jul 2026'), 1);
+  });
+
   testWidgets('a file is approved by the number of its own approval, and its argument goes whole', (
     tester,
   ) async {
@@ -1994,10 +2190,148 @@ void main() {
     _inOrder(page, [
       'Countries with a treaty in force on record',
       '0',
-      'United Arab Emirates',
+      'Out of 1 other country on record.',
       'Nobody has looked',
+      'United Arab Emirates',
+      'What the page rests on.',
       'No treaty is on record.',
+      'Record a treaty',
     ]);
+    await page.tap('Record a treaty');
+    _inOrder(page, ['Title', 'Short code', 'Countries it binds']);
+  });
+
+  testWidgets('a treaty in force stands with its rates, and the version that waits leads to its '
+      'page', (tester) async {
+    Map<String, Object> answers() {
+      final looked = _looked('in_force', [
+        _version(),
+        _version({
+          'id': 3,
+          'version_label': '2199',
+          'state': 'draft',
+          'effective_from': '2199-01-01',
+        }),
+      ]);
+      final coverage = looked['/legal/treaties/coverage']! as Json;
+
+      return {
+        ...looked,
+        '/legal/treaties/coverage': {
+          'data': [
+            {
+              'country': _emirates,
+              'coverage': 'in_force',
+              'treaties': [
+                {
+                  'treaty_id': 1,
+                  'title': 'Example treaty',
+                  'title_ar': 'معاهدة مثال',
+                  ..._version(),
+                },
+              ],
+            },
+          ],
+          'meta': {
+            ...coverage['meta'] as Json,
+            'counts': {'in_force': 1, 'recorded_and_not_in_force': 0, 'none_on_record': 0},
+          },
+        },
+      };
+    }
+
+    var page = await _open(tester, _treatiesPage, answers());
+    _inOrder(page, [
+      'Countries with a treaty in force on record',
+      '1',
+      'Kuwait',
+      'United Arab Emirates',
+      'In force',
+      'A draft',
+      '2199',
+      'Example treaty',
+      'From 1 Jan 2199',
+      'Open the treaty',
+      'Treaties on record',
+      'Example treaty',
+      'Kuwait, United Arab Emirates',
+      'Dividend',
+      '5%',
+      'if at least 25% is held',
+      'Record a treaty',
+    ]);
+    await page.tap('Open the treaty');
+    expect(page.says('Mark as checked'), isTrue);
+
+    // The country at the end of the way opens what was agreed with it.
+    page = await _open(tester, _treatiesPage, answers());
+    await page.tap('United Arab Emirates', first: true);
+    expect(page.says('Mark as checked'), isTrue);
+
+    // The country it is seen from is chosen in the frame, and asked about.
+    page = await _open(tester, _treatiesPage, answers());
+    await page.tap('Kuwait', first: true);
+    await page.tap('United Arab Emirates');
+    expect(
+      page.asked
+          .lastWhere((one) => one.path == '/legal/treaties/coverage')
+          .query['jurisdiction_id'],
+      '2',
+    );
+  });
+
+  testWidgets('the rates run from version to version, and a payment only one of them knows leaves '
+      'its place open', (tester) async {
+    final page = await _open(tester, _treatyPage, {
+      '/legal/treaties': _treaties([
+        _version({
+          'id': 3,
+          'version_label': '2199',
+          'state': 'draft',
+          'effective_from': '2199-01-01',
+          'rates': [
+            {...(_version()['rates'] as List<Json>).single, 'rate_percent': '2.5000'},
+            {
+              'payment_kind': 'royalty',
+              'article': '12',
+              'rate_percent': '7.0000',
+              'minimum_shareholding_percent': null,
+              'requires_beneficial_owner': false,
+              'condition_note': null,
+            },
+          ],
+        }),
+        _version(),
+        _version({'id': 1, 'version_label': '2001', 'state': 'withdrawn', 'notes': 'Taken back.'}),
+      ]),
+    });
+
+    _inOrder(page, [
+      'Example treaty',
+      'In force',
+      'Since 1 Jan 2020',
+      'A draft',
+      'From 1 Jan 2199',
+      'Dividend',
+      'article 10',
+      '5%',
+      '2.5%',
+      'Royalty',
+      'article 12',
+      '7%',
+      'Mark as checked',
+      'Change the draft',
+      'Versions',
+      '2001',
+      'Withdrawn',
+      'Add a version',
+    ]);
+    expect(page.says('Taken back.'), isFalse);
+    await page.tap('2001');
+    expect(page.says('Taken back.'), isTrue);
+
+    await page.tap('Add a version');
+    _inOrder(page, ['Example treaty', 'Name of this version', 'Rates', 'Relief and note']);
   });
 
   testWidgets('an entity in a part of a country is looked at from the whole of it', (tester) async {
@@ -2053,18 +2387,29 @@ void main() {
 
     _inOrder(page, [
       'Example treaty',
-      '2020',
       'In force',
+      'Since 1 Jan 2020',
+      'A draft',
+      'From 1 Jan 2199',
+      'Dividend',
+      'article 10, if at least 25% is held, if the income is the recipient’s own',
+      '5%',
+      'Tax paid abroad is credited (article 23)',
+      '2199',
+      'No text cited',
+      'Versions',
+    ]);
+    await page.tap('2020');
+    _inOrder(page, [
+      'Versions',
+      '2020',
       'Since 1 Jan 2020',
       'Example gazette',
       'Tax paid abroad is credited (article 23)',
       'Dividend',
-      '5%',
       'article 10, if at least 25% is held, if the income is the recipient’s own',
-      '2199',
-      'A draft',
-      'From 1 Jan 2199',
-      'No text cited',
+      '5%',
+      'Withdraw',
     ]);
   });
 

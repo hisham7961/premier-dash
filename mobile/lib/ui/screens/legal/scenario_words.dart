@@ -103,23 +103,6 @@ NewsMark standingMark(Strings strings, String standing) => NewsMark(
   },
 );
 
-class StandingChip extends StatelessWidget {
-  const StandingChip(this.standing, {super.key});
-
-  final String standing;
-
-  @override
-  Widget build(BuildContext context) => StatusChip(
-    Strings.of(context)('legal.scenario.standing.$standing'),
-    tone: switch (standing) {
-      'blocked' || 'rejected' => Tone.watch,
-      'waiting' || 'approved' => Tone.note,
-      'adopted' => Tone.good,
-      _ => Tone.plain,
-    }.of(context),
-  );
-}
-
 /// Whose decision it is: a company on file, one nobody has formed, or whichever are in view.
 String aboutWhom(Strings strings, Json scenario) {
   if (scenario['is_about_a_prospect'] == true) return strings('legal.expansion.notFormed');
@@ -236,6 +219,28 @@ List<Json> questionsAsked(Iterable<Json> questions) {
   }
 
   return asked.values.toList();
+}
+
+/// The same for whoever reads them: two things asked in the same words, for the same reason not to be
+/// answered here, are one entry with every rule that waits for it. Each keeps its own field where it is answered.
+List<Json> questionsRead(Strings strings, Iterable<Json> questions) {
+  final read = <(String, String?), Json>{};
+
+  for (final one in questions) {
+    final key = (
+      questionInWords(strings, one),
+      one['answerable'] == false ? wordsOf(strings, one, 'why_not') : null,
+    );
+    final before = read[key];
+    read[key] = before == null
+        ? one
+        : {
+            ...before,
+            'asked_by': [...rowsOf(before['asked_by']), ...rowsOf(one['asked_by'])],
+          };
+  }
+
+  return read.values.toList();
 }
 
 /// "Taxable turnover, in AED": what is asked for, with the unit it is asked in.

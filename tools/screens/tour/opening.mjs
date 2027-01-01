@@ -109,6 +109,12 @@ async function settled(page, pending, { heedful = true, patience = PATIENCE, eno
     return false;
 }
 
+/** Asks for the light or the dark ground, and waits until the page stands on it: before that its colours are those of the other. */
+async function ground(page, theme) {
+    await page.emulateMedia({ colorScheme: theme });
+    await page.waitForFunction((wanted) => (document.documentElement.getAttribute('data-theme') ?? wanted) === wanted, theme, { polling: 30, timeout: 2000 }).catch(() => {});
+}
+
 const place = (url) => { const { pathname, search } = new URL(url); return `${pathname}${decodeURIComponent(search).slice(0, 90)}`; };
 
 /** Why the server failed, as it says while the application is not in production. */
@@ -238,7 +244,7 @@ export function opener({ base, tokens, router, pages, fileOf, book, press, pictu
             let first = null;
             for (const theme of themes) {
                 if (themes.length > 1) {
-                    await page.emulateMedia({ colorScheme: theme });
+                    await ground(page, theme);
                     await settled(page, pending, { heedful: false, patience: 2000 });
                 }
                 const seen = await page.evaluate(judge, { locale: language, theme, phone: HELD_IN_A_HAND.has(width), signs: SIGNS, aName: A_NAME, letters: LETTERS });
@@ -293,7 +299,7 @@ export function opener({ base, tokens, router, pages, fileOf, book, press, pictu
         async function shot(path) {
             if (!pictures) return;
             for (const theme of themes) {
-                if (themes.length > 1) { await page.emulateMedia({ colorScheme: theme }); await page.waitForTimeout(60); }
+                if (themes.length > 1) { await ground(page, theme); await page.waitForTimeout(60); }
                 await page.screenshot({ path: pictures({ ...view, theme, path }), type: 'jpeg', quality: 72, fullPage: true }).catch(() => {});
             }
         }
@@ -318,7 +324,7 @@ export function opener({ base, tokens, router, pages, fileOf, book, press, pictu
                         dialogs: [...document.querySelectorAll('[role="dialog"], [role="alertdialog"]')].filter((el) => el.checkVisibility()).length,
                     })),
                     isWriting: () => { const is = wrote; wrote = false; return is; },
-                    dress: says.dress ? async () => { const found = []; for (const theme of themes) { await page.emulateMedia({ colorScheme: theme }); await settled(page, pending, { heedful: false, patience: 1500 }); found.push(...await says.dress(page, { theme, width })); } return found; } : null,
+                    dress: says.dress ? async () => { const found = []; for (const theme of themes) { await ground(page, theme); await settled(page, pending, { heedful: false, patience: 1500 }); found.push(...await says.dress(page, { theme, width })); } return found; } : null,
                     // What stands round every page is pressed on the first page alone.
                     within: name === 'dashboard' || name.startsWith('outside.') || reader === 'guest' || (says.round && isFirstOf(says.explored(view))) ? 'body' : 'main',
                 }),
@@ -337,7 +343,7 @@ export function opener({ base, tokens, router, pages, fileOf, book, press, pictu
             // Which of them hold what a press in them has changed, by the same places.
             const changed = new Set();
             const beginAnew = async () => { opened.length = 0; changed.clear(); await arrive(); };
-            const frame = [reader, width].join(' ');
+            const frame = [reader, ...(says ? [language] : []), width].join(' ');
             const within = framed.has(frame) || name.startsWith('outside.') ? ['main', '[role="dialog"]'] : ['body'];
             framed.add(frame);
             const openers = within.flatMap((part) => OPENERS.map((one) => `${part} ${one}`)).join(', ');

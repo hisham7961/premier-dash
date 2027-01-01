@@ -4,17 +4,20 @@ library;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../legal/act_sheet.dart' show formatsOf;
 import '../../../../l10n/strings.dart';
 import '../../../../models/compliance.dart' show Signal;
 import '../../../../models/json.dart';
 import '../../../../models/papers.dart';
 import '../../../../theme/app_theme.dart';
+import '../../../kit/signs.dart';
 import '../../../widgets/primitives.dart';
 import '../../legal/compliance_pieces.dart';
 import '../../legal/paper_pieces.dart' show LinkText;
 import '../../strategy/parts/said.dart';
 import '../../strategy/parts/statement.dart' show EvidenceList, GapsNote;
 import 'amounts.dart';
+import 'faced_row.dart';
 import 'moments.dart';
 import 'states.dart';
 import 'who.dart';
@@ -23,7 +26,7 @@ import 'who.dart';
 String? dueTold(BuildContext context, Json order) => order['due'] == null
     ? null
     : Strings.of(context)('workforce.parts.order.${order['is_overdue'] == true ? 'late' : 'due'}', {
-        'day': dayOf(context, order['due']),
+        'day': formatsOf(context).dayInList(order['due'] as String?),
       });
 
 /// `high` and `urgent` are marked. Everything else is as usual and is not said.
@@ -40,9 +43,25 @@ String? riskTold(Strings strings, Object? risk) =>
     ? strings('workforce.parts.risk.$risk')
     : null;
 
+/// Whether the reason only says the stage in other words: "in review", and "somebody has to look at the result".
+bool _saysTheStage(Json order) => switch ((order['stage'], mapOrNull(order['why'])?['key'])) {
+  ('waiting', 'after_another') || ('in_review', 'somebody_looks_at_it') => true,
+  (final stage, final key) => stage != null && stage == key,
+};
+
 /// One piece of work in a line: what, who has it, where it stands, how far it is and until when.
 class OrderRow extends StatelessWidget {
-  const OrderRow(this.order, {super.key, this.isOwn = false, this.tap, this.children = const []});
+  const OrderRow(
+    this.order, {
+    super.key,
+    this.isOwn = false,
+    this.tap,
+    this.usualStage,
+    this.usualWhy,
+    this.since,
+    this.end,
+    this.children = const [],
+  });
 
   /// `{id, title, title_ar, who, stage, why, steps_done, steps_known, due, is_overdue, priority, to}`. Work of
   /// another center has `of: 'task'` and says where it is `from`; `no_steps` where nobody counts any.
@@ -52,6 +71,16 @@ class OrderRow extends StatelessWidget {
   final bool isOwn;
   final VoidCallback? Function(String? link)? tap;
 
+  /// The stage and the reason nearly every row of this list has. The list says them once.
+  final Object? usualStage;
+  final String? usualWhy;
+
+  /// How long it has been so, in words.
+  final String? since;
+
+  /// At the end of the row: what else can be done about it.
+  final Widget? end;
+
   /// What else is said or can be done in it, beneath everything.
   final List<Widget> children;
 
@@ -60,25 +89,37 @@ class OrderRow extends StatelessWidget {
     final strings = Strings.of(context);
     final isOver = const {'completed', 'closed', 'cancelled'}.contains(order['stage']);
     final due = dueTold(context, order);
+    final who = Somebody.from(order['who']);
+    final isSaid = order['stage'] != usualStage && _saysTheStage(order);
+    final why = isSaid ? null : sentenceOf(strings, order['why']);
 
-    return RowTile(
-      title: isolated(inLanguage(strings, order['title'], order['title_ar']) ?? ''),
+    return FacedRow(
+      name: isolated(inLanguage(strings, order['title'], order['title_ar']) ?? ''),
+      who: isOwn ? null : who,
+      sign: isOwn ? null : Signs.layers,
       onTap: tap?.call(order['to'] as String?),
-      quiet: isOver,
-      chips: [
-        StateMark(order['of'] == 'task' ? StateOf.task : StateOf.order, order['stage']),
-        if (order['from'] case final String from)
-          Text(from, style: Theme.of(context).textTheme.bodySmall),
+      isQuiet: isOver,
+      end: end,
+      states: [
+        if (order['stage'] != usualStage)
+          StateMark(order['of'] == 'task' ? StateOf.task : StateOf.order, order['stage']),
         ?priorityChip(strings, order['priority']),
         if (due != null)
           Text(
             due,
-            style: Theme.of(context).textTheme.bodySmall?.copyWith(
+            style: context.type.bodySmall?.copyWith(
               color: order['is_overdue'] == true ? PremierColors.of(context).negative : null,
             ),
           ),
       ],
-      lines: [?sentenceOf(strings, order['why']), if (!isOwn) nameOrNobody(strings, order['who'])],
+      lines: [
+        if (why != usualWhy) why,
+        together(strings, [
+          if (!isOwn) who == null ? strings('workforce.parts.nobody') : isolated(who.name(strings)),
+          if (order['from'] case final String from) from,
+          ?since,
+        ]),
+      ],
       children: [
         if (order['steps_known'] != null ||
             (order['no_steps'] != true && const {'running', 'stopping'}.contains(order['stage'])))

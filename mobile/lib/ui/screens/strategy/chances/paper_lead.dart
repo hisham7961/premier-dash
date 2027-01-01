@@ -12,21 +12,14 @@ import '../../../kit/kit.dart';
 import '../../../widgets/primitives.dart' show ProseText, isolated;
 import '../office/brief_points.dart' show LargeSentence, PointLight;
 import '../parts/coded.dart';
-import '../parts/project.dart' show placesOfCurrency;
+import '../parts/project.dart' show figureIn, measureOf;
 import '../parts/said.dart';
 import '../parts/words.dart' show beside;
 import 'chance_desk.dart';
+import '../parts/lights.dart';
 
-/// The figure of a way in one of its three cases: `worst`, `base` or `best`.
-Json figureIn(Json? way, String its, Object? measure) =>
-    mapOf(mapOf(mapOf(mapOf(way?['cases'])[its])['figures'])['$measure']);
-
-/// How a figure of a way is written: money, a share of what was put in, or months.
-Measure measureOf(Object? measure, Object? currency) => switch (measure) {
-  'irr' || 'roi' => const Measure(unit: '%'),
-  'payback_months' => const Measure(),
-  _ => Measure(currency: '${currency ?? ''}', decimals: placesOfCurrency(currency)),
-};
+export '../parts/lights.dart' show lightsOf, quietly;
+export '../parts/project.dart' show figureIn, measureOf;
 
 class PaperOutcome extends StatelessWidget {
   const PaperOutcome(this.one, {super.key, required this.desk, this.chosen, this.grip});
@@ -327,25 +320,6 @@ class FootBeside extends StatelessWidget {
       child: child,
     ),
   };
-}
-
-/// The lights of a list, one for each of its entries.
-Widget lightsOf(List<HueStep?> all) => ExcludeSemantics(
-  child: Wrap(
-    spacing: Space.one,
-    runSpacing: Space.one,
-    children: [for (final one in all) PointLight(one)],
-  ),
-);
-
-/// Quiet lines under the name of a row.
-Widget quietly(BuildContext context, Iterable<String?> lines) {
-  final style = context.type.bodySmall?.copyWith(color: context.shades.text2);
-
-  return Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: [for (final line in lines.nonNulls) ProseText(line, style: style)],
-  );
 }
 
 /// Words beside each other on one line, the later ones beginning small.

@@ -6,6 +6,8 @@ import 'package:material_ui/material_ui.dart';
 import '../../l10n/strings.dart';
 import '../../theme/app_theme.dart';
 import 'more.dart';
+import 'page/bento.dart' show Sides;
+import 'segments.dart' show Choice;
 import 'signs.dart';
 import 'tile.dart';
 
@@ -68,7 +70,7 @@ class ScopePick extends StatelessWidget {
 
     return Material(
       color: isSet ? shades.bone : Ground.raised(context),
-      borderRadius: BorderRadius.circular(22),
+      borderRadius: BorderRadius.circular(24),
       clipBehavior: Clip.antiAlias,
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -78,7 +80,11 @@ class ScopePick extends StatelessWidget {
               container: true,
               button: onTap != null,
               // An icon alone is named by its tooltip, as every other button of that kind is.
-              label: isBare ? null : '$label: $value',
+              label: isBare
+                  ? null
+                  : value == label || value.startsWith('$label:')
+                  ? value // It shows its own name already: nobody hears it twice.
+                  : '$label: $value',
               onTap: onTap,
               child: Tooltip(
                 message: label,
@@ -87,11 +93,11 @@ class ScopePick extends StatelessWidget {
                   onTap: onTap,
                   excludeFromSemantics: true,
                   child: ConstrainedBox(
-                    constraints: const BoxConstraints(minHeight: 44, minWidth: 44),
+                    constraints: const BoxConstraints(minHeight: 48, minWidth: 48),
                     child: ExcludeSemantics(
                       child: Padding(
                         padding: isBare
-                            ? const EdgeInsets.all(13)
+                            ? const EdgeInsets.all(15)
                             : EdgeInsetsDirectional.fromSTEB(14, 5, isSet ? 4 : 14, 5),
                         child: words,
                       ),
@@ -104,7 +110,7 @@ class ScopePick extends StatelessWidget {
           if (clear != null)
             IconButton(
               onPressed: clear,
-              constraints: const BoxConstraints.tightFor(width: 40, height: 44),
+              constraints: const BoxConstraints.tightFor(width: 48, height: 48),
               icon: Icon(Signs.close, size: 16, color: ink),
               tooltip: Strings.of(context)('legal.view.everything'),
             ),
@@ -114,8 +120,10 @@ class ScopePick extends StatelessWidget {
   }
 }
 
-/// The choices of a page beside each other. The line runs on under the finger where they are wider than
-/// the page; [notes] say under it what a choice does not.
+/// The choices of a page beside each other. Two stand whole, one under the other where they have no room; the line of
+/// more runs on under the finger where they are wider than the page; what narrows it now stands first, so that it and
+/// its way back are in sight. [notes] say under it what a choice does not. A [Choice] that is on stands first the same
+/// way.
 class ScopeLine extends StatelessWidget {
   const ScopeLine(this.picks, {super.key, this.notes = const []});
 
@@ -125,31 +133,65 @@ class ScopeLine extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (picks.isEmpty && notes.isEmpty) return const SizedBox.shrink();
+    bool isSet(Widget pick) => switch (pick) {
+      ScopePick(:final onClear) => onClear != null,
+      Choice(:final isOn) => isOn,
+      _ => false,
+    };
+    // A choice stands as high here as the pick beside it.
+    Widget told(Widget pick) => pick is Choice
+        ? ChipTheme(
+            data: ChipTheme.of(context)
+                .copyWith(padding: const EdgeInsets.symmetric(horizontal: Space.two, vertical: 14)),
+            child: pick,
+          )
+        : pick;
+    final line = [...picks.where(isSet), ...picks.where((pick) => !isSet(pick))];
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         if (picks.isNotEmpty)
           LayoutBuilder(
-            builder: (context, room) => MoreAside(
-              child: SingleChildScrollView(
-                scrollDirection: Axis.horizontal,
-                clipBehavior: Clip.none,
-                child: Row(
-                  spacing: 6,
-                  children: [
-                    for (final pick in picks)
-                      // A long name goes on two lines, and leaves the next choice in sight.
-                      ConstrainedBox(
-                        constraints: BoxConstraints(
-                          maxWidth: picks.length == 1 ? room.maxWidth : room.maxWidth * 0.66,
+            // Where a page has two columns there is height for a second line, and a column's edge is no edge of
+            // the window: all of them stand in sight. Two of them never need more than a second line.
+            builder: (context, room) =>
+                picks.length < 3 || MediaQuery.sizeOf(context).width >= Sides.window
+                ? Wrap(
+                    spacing: 6,
+                    runSpacing: 6,
+                    children: [
+                      for (final pick in line)
+                        ConstrainedBox(
+                          constraints: BoxConstraints(maxWidth: room.maxWidth),
+                          child: told(pick),
                         ),
-                        child: pick,
+                    ],
+                  )
+                : MoreAside(
+                    child: SingleChildScrollView(
+                      // Another choice brings the line back to its beginning.
+                      key: ValueKey(Object.hashAll([for (final pick in picks) isSet(pick)])),
+                      scrollDirection: Axis.horizontal,
+                      clipBehavior: Clip.none,
+                      child: Row(
+                        spacing: 6,
+                        children: [
+                          for (final pick in line)
+                            // A long name goes on two lines, and leaves the next choice in sight. The words of a
+                            // choice are few, and stay on one line for as long as the window has it.
+                            ConstrainedBox(
+                              constraints: BoxConstraints(
+                                maxWidth: picks.length == 1 || pick is Choice
+                                    ? room.maxWidth
+                                    : room.maxWidth * 0.66,
+                              ),
+                              child: told(pick),
+                            ),
+                        ],
                       ),
-                  ],
-                ),
-              ),
-            ),
+                    ),
+                  ),
           ),
         for (final note in notes)
           Padding(

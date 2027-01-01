@@ -108,6 +108,61 @@
       }
     }
   },
+  "phone:ContractTextScreen": {
+    "rethought": {
+      "by": "ml3",
+      "on": "2026-12-31",
+      "question": "How far did this contract come, and what is the one thing to do about it now?",
+      "leads": "The name over three wide stretches, writing, approval, signature, the one it stands on lit; what holds it back grips in with its one act, on lime only where this reader can take that step.",
+      "why": "State, open places, links and all acts stood in one block and the next act in a bar at the foot; now the step stands with its reason, changing the words stands under the words, and contract, template, paper, filled places and approval are one part at the end."
+    },
+    "seen": {
+      "by": "ml3",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonepart:ContractWords": "The clauses are read in one language at a time on one ground; only a clause that waits, unwritten or in a model's words, has a ground of its own with its acts, and older versions are folded with their count.",
+      "phonesheet:Clause._askModel": "Asked from the clause itself; what the model is told and not told stands over the one field.",
+      "phonepart:RecordNote": {
+        "words": "What the server says beside a text, one sentence without a box between its way and its words",
+        "looked": "read in the source; no text of the invented world has such a sentence"
+      }
+    }
+  },
+  "phone:ContractTextsScreen": {
+    "rethought": {
+      "by": "ml3",
+      "on": "2026-12-31",
+      "question": "Which contracts are being written, how far is each, and which one can I go on with?",
+      "leads": "Three large counts, being written, at approval, to be signed, each over its own stretch of the ways of the drafts beneath; the draft this reader can go on with grips in on lime.",
+      "why": "Two lists of the same rows became one way of three stretches for the drafts and a quieter list of templates; kind, language and template are said once under the drafts that share them, and a reader without the right to write gets what waits for approval on a usual piece."
+    },
+    "seen": {
+      "by": "ml3",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonesheet:ContractTextsScreen._begin": "Beginning a draft asks for the contract and the template; its name and its language are folded, since both have an answer already. A template asks for its kind and language first."
+    },
+    "judged": {
+      "by": "judge-ml2",
+      "on": "2026-12-31",
+      "words": "Three drafts, one on each stretch of the way, the count of each over its own stretch, and the one to go on with on lime; a reader gets what waits for approval on white and no act. Without a template the only black button is the one that writes it. Both sheets that begin a text were opened."
+    }
+  },
+  "phone:ContractWritingScreen": {
+    "rethought": {
+      "by": "ml3",
+      "on": "2026-12-31",
+      "question": "Which clause still wants my words, and what does a change do to the approval?",
+      "leads": "A mark for each clause, whole, open or missing, with the open places by name as they are typed away; the first clause that lacks something is open on lime beneath.",
+      "why": "All clauses stood open with four fields each, one endless form; now one is written at a time, the others are rows with their heading and how they begin, and the next one is a press under the fields."
+    },
+    "seen": {
+      "by": "ml3",
+      "on": "2026-12-31"
+    }
+  },
   "phone:CorrespondenceScreen": {
     "rethought": {
       "by": "ml3",
@@ -128,6 +183,60 @@
       "phonepart:LetterRow": {
         "words": "A letter is its subject with how far off its answer is at the end of the line, and beneath it the kind, whom it is from and its number; a day nobody confirmed stands without a count and says so",
         "looked": "Seen in the rows of company 1 in both languages"
+      }
+    }
+  },
+  "phone:DataRoomScreen": {
+    "rethought": {
+      "by": "ml3",
+      "on": "2026-12-31",
+      "question": "Is the room open, for how long still, and what has to happen before somebody comes in?",
+      "leads": "The days until it closes in large words over its span from the first day to the last; who has to agree, or the next step, or who came in grips into it.",
+      "why": "State, days, maker and acts were one box of facts and the next act a bar at the foot; now the days are drawn, the step stands with its reason, papers and links are lines that open to what can be done with them, and ending the room lies with its particulars at the end."
+    },
+    "seen": {
+      "by": "ml3",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phoneform:data_room_screen": "Holding a file against the room stays folded at the end, for it is asked only when a copy turns up."
+    }
+  },
+  "phone:DataRoomsScreen": {
+    "rethought": {
+      "by": "ml3",
+      "on": "2026-12-31",
+      "question": "Which rooms can somebody outside come into today, until when, and what waits to be opened?",
+      "leads": "The days left until the first open room closes, large on black, over its span from the first day to the last",
+      "why": "Four rooms stood as equal rows of five lines and the open one was the third; now the open rooms lead by their days, those that wait for approval grip in, on lime for whoever may agree alone, and the rest are listed without them"
+    },
+    "seen": {
+      "by": "ml3",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonesheet:DataRoomsScreen._make": {
+        "words": "the sheet that makes a room is asked from the button under the thumb and keeps its few questions",
+        "looked": "held by legal_advisers_test, which opens it from the list and sends it"
+      }
+    }
+  },
+  "phone:DocumentScreen": {
+    "rethought": {
+      "by": "ml3",
+      "on": "2026-12-31",
+      "question": "How long does this paper still hold, and what in it waits for me to check?",
+      "leads": "The days left as the figure of the black piece, over a line of time from the day it came in to the day it ends; and gripping into it on lime the first thing nobody has checked yet, with the very words of the paper it was read from.",
+      "why": "The paper was a stack of cards, each with label and value, and what had to be checked was spread among them. One thing at a time is asked now, on lime, with a strip of the paper itself above the answers and a mark for each that still waits; confirming brings the next. A paper that is out of use, replaced or unsigned says so first. What was read stands as rows that open to the place it was read at, what nobody recorded is named once, and versions, copies, keeping, file and history fold to one line each."
+    },
+    "seen": {
+      "by": "ml3",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonepart:HeldTogether": {
+        "words": "Two pieces that belong together grip where the letters leave room and stand one under the other in large type or on a narrow phone, so no page decides that for itself.",
+        "looked": "ml3, on the document at 390, 1024 and at 360 with letters half as large again, both languages and grounds"
       }
     }
   },
@@ -184,6 +293,11 @@
         "words": "It is the page itself in the order of its answers: what ends, what is missing, who owns it, its parts, what it owes, its books, and what belongs to it folded.",
         "looked": "Seen in the drawn pages of companies 1, 4 and 5, in both languages"
       }
+    },
+    "judged": {
+      "by": "judge-ml2",
+      "on": "2026-12-31",
+      "words": "A company with licences leads with 26 January 2027 over its three lanes, one without leads with 6 of 26 as marks; what is missing is named on lime with the part to open, on amber for a reader, to whom the owners are said to be withheld. How much is kept with its paper stands at the foot of the parts."
     }
   },
   "phone:EntityAccessScreen": {
@@ -237,6 +351,26 @@
       }
     }
   },
+  "phone:LetterScreen": {
+    "rethought": {
+      "by": "ml3",
+      "on": "2026-12-31",
+      "question": "How long do I have to answer this letter, and what do I do about it next?",
+      "leads": "The days left as the figure of the black piece, over a line of time from the day the letter arrived to the day it has to be answered by; of a letter of ours where it stands, as four stretches from written to received. On lime the one thing to do next grips into it.",
+      "why": "The next step was a button at the foot without a word on what it does, and the day stood among eight cards of one weight. The day that nobody confirmed is asked for on lime with the strip of the letter it was read from; everywhere else the lime is the next step and what comes of it. How the day was counted is one line that opens. What the letter asks for stands as strips of its own paper, what has to go with the answer has a mark each and the first that is missing stands open, and what happened and the details fold away."
+    },
+    "seen": {
+      "by": "ml3",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonepart:LetterReply": {
+        "words": "Our words read as a letter, one language at a time, with a mark for each statement that rests on something, rests on nothing or is still to be written; the source of a statement is a line that opens to the words it quotes.",
+        "looked": "ml3, on a draft with a gap and an unsupported statement at 390, both languages and grounds"
+      },
+      "phonepart:LetterLead": "The black piece of a letter: the days left to answer, or how far our own letter has come in four stretches, with the next step gripping in on lime."
+    }
+  },
   "phone:MonthScreen": {
     "rethought": {
       "by": "ml3",
@@ -266,6 +400,47 @@
       "phonetabs:OnboardingStepsScreen.Scaffold": "The foot of the page holds what can be said of the open part: finished with it, later with its reason, on to the next, or the whole company entered."
     }
   },
+  "phone:RecordPage": {
+    "rethought": {
+      "by": "ml3",
+      "on": "2026-12-31",
+      "question": "Is the record I opened here, and what can I do about it now?",
+      "leads": "The record itself, in the shape it comes in: while it is on the way the black piece, what grips into it and the rows stand there empty, and the one act that is left at the foot lies over a page that runs on behind it.",
+      "why": "The page came as five grey rows whatever was coming, and the act at its foot stood on a bar that cut the page off. The shape is that of a record now, the page fades out under the act and its last line still comes to rest above it, the act turns while it is being done, and a record that is not here is told apart from one that is closed to this reader by its sign and its words."
+    },
+    "seen": {
+      "by": "ml3",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonesheet:ActRow.setState": "An act that asks first opens its sheet, and one that does not turns in its own place until the answer is here; what was refused is said under it.",
+      "phonetabs:RecordPage.build": "The act at the foot is as wide as the page over it, on a tablet as well, and is there only where the record has one.",
+      "phonepart:TurningWords": "A button that was pressed keeps its words and turns a small mark before them until the answer is here."
+    }
+  },
+  "phone:RedactedCopyScreen": {
+    "rethought": {
+      "by": "ml3",
+      "on": "2026-12-31",
+      "question": "Which words leave this paper, and how will the copy read?",
+      "leads": "How many places are taken out, beside the sheets of the paper seen from afar with a black bar where each of them stood",
+      "why": "The paper stands on sheets of its own right under the lead instead of below a form; a word is marked on it and one lime piece under the thumb says the next step. The page that showed the words once more is now the same sheets turned into the copy, and how often words stand in the paper is said before they are taken out"
+    },
+    "seen": {
+      "by": "ml3",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonesheet:legal.redaction.choose": {
+        "words": "Typing words and the list of what was taken out were a card and a sheet, and are one: the field with the number of places first, then each passage with its kind and the way to leave it in",
+        "looked": "opened from the corner of the lead and from the words under the act, in both languages"
+      },
+      "phonepart:PaperLeaf": {
+        "words": "A whole sheet of the paper, white by day and by night, with its page at the foot, so that what is read is told from what the app says",
+        "looked": "seen on the paper and on the copy, 390, 360 with large letters and 1024"
+      }
+    }
+  },
   "phone:RelatedPartiesScreen": {
     "rethought": {
       "by": "ml3",
@@ -278,7 +453,12 @@
       "by": "ml3",
       "on": "2026-12-31"
     },
-    "with": {}
+    "with": {},
+    "judged": {
+      "by": "judge-ml2",
+      "on": "2027-01-01",
+      "words": "Two parties with how and since when they are related; in a quarter without dealings that is one line and no empty bars. On lime both unchecked names have their own Confirm, and only the first is black."
+    }
   },
   "phone:RelatedPartyScreen": {
     "rethought": {
@@ -293,6 +473,87 @@
       "on": "2026-12-31"
     },
     "with": {}
+  },
+  "phone:SourceSheet": {
+    "rethought": {
+      "by": "ml3",
+      "on": "2026-12-31",
+      "question": "Which paper, rule or letter shows that this statement is true?",
+      "leads": "The kinds of source as choices all in sight, then the paper, then the passages that were read from it as strips of the paper itself: one press takes the words as they stand there.",
+      "why": "Kind, paper and passage were three closed lists under each other, and a passage was chosen by the start of its line. The words are read in full now before they are taken, and can still be typed."
+    },
+    "seen": {
+      "by": "ml3",
+      "on": "2026-12-31"
+    }
+  },
+  "phone:WritingScreen": {
+    "rethought": {
+      "by": "ml3",
+      "on": "2026-12-31",
+      "question": "What in this letter is still missing, and how will it read?",
+      "leads": "How many places are still to be written, with a mark for each statement, whole where its source holds and coral where it has none; the first missing words are asked for on lime with their fields ready.",
+      "why": "The page was a pile of identical boxes, two fields and a list each, in which the one empty place had to be found. The empty place now comes to the writer, and the letter under it is read as it will be sent, in either language, one paragraph opening where it is pressed. Moving and removing are buttons in sight and no longer a menu, and a paragraph taken out can come back."
+    },
+    "seen": {
+      "by": "ml3",
+      "on": "2026-12-31"
+    }
+  },
+  "phone:legal/AgreementScreen": {
+    "rethought": {
+      "by": "ml3",
+      "on": "2026-12-31",
+      "question": "What did this agreement come to in the period, and does its file hold?",
+      "leads": "The amount of the period large on black, and for a loan how much of it is still owed as a bar of what was lent",
+      "why": "The state of the file led and the amount came after nine rows; now the amount leads, what the file lacks grips in on lime with the proof to attach, the terms are pairs, how it was worked out is in sight, taking an entry out lies under its row, and the tax withheld is drawn step by step on the scale of the payment"
+    },
+    "seen": {
+      "by": "ml3",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonepart:ReliefHere": {
+        "words": "what the own country gives back stays under the steps of the tax withheld, as it answers for them",
+        "looked": "held by legal_cross_border_test with a payment that was received"
+      }
+    }
+  },
+  "phone:legal/AgreementsScreen": {
+    "rethought": {
+      "by": "ml3",
+      "on": "2026-12-31",
+      "question": "Which agreements between our companies and related parties lack something, and what?",
+      "leads": "How many lack something, on black, with a bar for each thing lacking by how many agreements lack it",
+      "why": "The count stood alone over rows of five lines each; now what is lacking is drawn once for all, the agreement that lacks most grips in on lime with the act that attaches a proof, and the others are rows without it"
+    },
+    "seen": {
+      "by": "ml3",
+      "on": "2026-12-31"
+    }
+  },
+  "phone:legal/DecisionScreen": {
+    "rethought": {
+      "by": "ml3",
+      "on": "2026-12-31",
+      "question": "What was decided, since when, and does it have effect in law yet?",
+      "leads": "On black the one figure the decision is about: the dividend declared, the new capital with the part that is not registered hatched, the share present at a meeting as a hundred dots, or the day its term ends; under it the time since it was decided. The step this reader can take grips into it on lime.",
+      "why": "Every decision was the same stack of label and value, with its state in small letters and its acts far from what they change. Each kind now leads with its own figure and drawing. A draft shows its way to the record, one an authority has to register asks for the answer on lime, a dividend past its day asks for the payment. Replacing it or taking it back stands under its words, and what the lead says is not said again below."
+    },
+    "seen": {
+      "by": "ml3",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonepart:DividendOwners": "The shares of the owners as one band with the part nobody holds hatched, which is why nothing is divided; each owner opens to tax, paid and left.",
+      "phonepart:PaymentDue": "The day of payment that has passed, said on lime with the button that writes a payment down.",
+      "phonepart:DecidedLead": "The black piece of a decision: name and kind, its figure or day, how it stands, and the line from the day it was decided to today, to its registration or to the end of its term."
+    },
+    "judged": {
+      "by": "judge-ml2",
+      "on": "2027-01-01",
+      "words": "The appointment of a finance director waits for a second person: that stands large over three stretches of its way, and since this reader may not agree to it himself the next step is white and leads to the approvals. What it will decide is one piece with who, how and the minute."
+    }
   },
   "phone:legal/OnboardingScreen": {
     "rethought": {
@@ -363,6 +624,17 @@
       "on": "2026-12-30"
     }
   },
+  "phonepart:HeldTogether": {
+    "rethought": {
+      "by": "ml3",
+      "on": "2026-12-31",
+      "why": "One part hooks what leads a record of the law and what goes with it into each other, and lets them stand one under the other where letters are large; papers, letters, decisions and the page of writing share it."
+    },
+    "seen": {
+      "by": "ml3",
+      "on": "2026-12-31"
+    }
+  },
   "phonepart:HoldingsPanel": {
     "rethought": {
       "by": "ml3",
@@ -385,6 +657,17 @@
       "on": "2026-12-30"
     }
   },
+  "phonepart:LogPart": {
+    "rethought": {
+      "by": "ml3",
+      "on": "2026-12-31",
+      "why": "The log of a room or an engagement stays a part that is asked for only once somebody opens it, page after page, and says in one line when nothing was done yet"
+    },
+    "seen": {
+      "by": "ml3",
+      "on": "2026-12-31"
+    }
+  },
   "phonepart:RecordFold": {
     "rethought": {
       "by": "ml3",
@@ -405,6 +688,17 @@
     "seen": {
       "by": "ml3",
       "on": "2026-12-30"
+    }
+  },
+  "phonepart:RecordShape": {
+    "rethought": {
+      "by": "ml3",
+      "on": "2026-12-31",
+      "why": "A record that is on its way stands in the shape it will have: the black piece, what grips into it, and its rows, so that nothing moves when it comes"
+    },
+    "seen": {
+      "by": "ml3",
+      "on": "2026-12-31"
     }
   },
   "phonepart:SaidInstead": {
@@ -445,6 +739,32 @@
       "by": "ml3",
       "on": "2026-12-31",
       "why": "A row that needs another look is its number as the spreadsheet has it, with every reason under it by its column; it was a box of its own for each."
+    },
+    "seen": {
+      "by": "ml3",
+      "on": "2026-12-31"
+    }
+  },
+  "phonesheet:WritingScreen._cite": {
+    "rethought": {
+      "by": "ml3",
+      "on": "2026-12-31",
+      "why": "The sheet for a source says under its title which statement it is for, and gives the source back to the paragraph it was opened from.",
+      "question": "What do I name as the ground of this one statement?",
+      "leads": "The kinds of source, all in sight under the statement the sheet was opened for."
+    },
+    "seen": {
+      "by": "ml3",
+      "on": "2026-12-31"
+    }
+  },
+  "phonesheet:legal.dividend.payment.add": {
+    "rethought": {
+      "by": "ml3",
+      "on": "2026-12-31",
+      "why": "The form that writes a dividend payment down names the dividend under its title and is opened from the lime piece that says the day has passed; it still says that nothing is paid from here.",
+      "question": "Which owner was paid, on what day, and how much reached them?",
+      "leads": "The dividend by its name under the title, and first the owner, each with what is not on record as paid yet."
     },
     "seen": {
       "by": "ml3",

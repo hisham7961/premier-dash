@@ -1172,15 +1172,15 @@
   },
   "web:legal.pricing-file": {
     "rethought": {
-      "by": "dl1",
-      "on": "2026-12-30",
+      "by": "rl0",
+      "on": "2026-12-31",
       "question": "Where does this price stand in the range of others, and what keeps the file from being approved?",
       "leads": "The result that was tested, large, over the range with a post where it stands; on the signal, how the file stands, what it lacks and the next step of its approval",
-      "why": "The totals of what was sold and bought come before the documents, drawn by size. The conclusion is read under the result"
+      "why": "The tested result stands over the range it falls in; in a hand changing the argument and saving the file come after how the file stands, and the result is in the first window"
     },
     "seen": {
-      "by": "dl1",
-      "on": "2026-12-30"
+      "by": "rl0",
+      "on": "2026-12-31"
     },
     "with": {
       "part:legal/crossBorder/SoldAndBought": {
@@ -1189,9 +1189,9 @@
       }
     },
     "judged": {
-      "by": "judge-dl1",
-      "on": "2026-12-30",
-      "words": "The argument, the comparison and the dealings behind it all survive from the page before, but 22% within 18 to 26 is now seen at a glance. An onlooker who may not see the other party reads related party in its place."
+      "by": "judge-rl0",
+      "on": "2026-12-31",
+      "words": "The tested 22 % stands on its range of 18 to 26, with the draft and its one act beside it and in a hand right under it; what was priced is drawn; as reader the standing is graphite."
     }
   },
   "web:legal.supply-kinds": {
@@ -1521,34 +1521,34 @@
   },
   "web:legal.taxWorking": {
     "rethought": {
-      "by": "dl1",
-      "on": "2026-12-28",
+      "by": "rl0",
+      "on": "2026-12-31",
       "question": "What did we work out then, and does it still come out the same?",
       "leads": "The figure it was kept with, and beside it whether its own steps still come to it",
-      "why": "The answer of doing it again was a small line under the figure and is a piece of its own now, coral where it differs. The workpaper is the act on the signal with what it is for. The rest is the paper of the page before"
+      "why": "A working that was kept takes the same rows and totals as the living one, so the two can be held beside each other: charged-on and rate in one column, a total of nought quiet."
     },
     "seen": {
-      "by": "dl1",
-      "on": "2026-12-28"
+      "by": "rl0",
+      "on": "2026-12-31"
     },
     "with": {},
     "judged": {
-      "by": "judge-dl1",
-      "on": "2026-12-30",
-      "words": "The paper of 2025 without a result is short, and it should be: why it could not be worked out, that doing it again agrees, and the workpaper in black on the lime. Whose books they were follows the entity in one sentence."
+      "by": "judge-rl0",
+      "on": "2026-12-31",
+      "words": "78,630.702 kept in the summer leads over a hundred dots of which five are ringed, that is the rate; beside it blue says the steps were gone through again and came to the same. A profit tax without a rule says so as a word, with the reason, and the worksheet stays the one act."
     }
   },
   "web:legal.taxWorkings": {
     "rethought": {
-      "by": "dl1",
-      "on": "2026-12-30",
+      "by": "rl0",
+      "on": "2026-12-31",
       "question": "How was this tax worked out, and may I hold on to it as it stands?",
-      "leads": "The result over the steps that make it, or over so many of a hundred where one rate does it all; keeping it is the act on the signal",
-      "why": "The statement of equal lines became parts with their total at the head and their steps by size, each with what it was charged on, its rate and the records read. Which tax and where are choices of the command bar. The workings that were kept stand in the first window. Converted amounts stand in the step that converted them, and the rules are the margin. A total that is not known is said so in the place of the figure, over a drawing of what is settled and what holds it up"
+      "leads": "The result over the steps that make it, or Not known as large as the figure would stand; keeping it is the act on the signal",
+      "why": "What a line is charged on and its rate stand under each other in one column over all rows, so two steps are compared without reading; a total of nought is no louder than its lines, and where nothing can be worked out the words Not known hold the place and size of the figure."
     },
     "seen": {
-      "by": "dl1",
-      "on": "2026-12-30"
+      "by": "rl0",
+      "on": "2026-12-31"
     },
     "with": {
       "dialog:legal.taxWork.working.keep": {
@@ -1564,10 +1564,16 @@
         "looked": "dl1 with two lines whose figure was taken out by hand, dark at 1440"
       }
     },
+    "exceptions": [
+      {
+        "what": "old clothes",
+        "why": "The page is led by the result, which is the word Not known where it cannot be worked out, over the bar of what makes it; the first digits belong to the lines under it."
+      }
+    ],
     "judged": {
-      "by": "judge-dl1",
-      "on": "2026-12-30",
-      "words": "What all sales were charged on, 2,134,919, is back at the head of the part, next to a tax that is not known. Keeping it is black on the lime and says which tax, which quarter and whose books before one presses."
+      "by": "judge-rl0",
+      "on": "2026-12-31",
+      "words": "Not known stands where the tax would, over twenty bands of sales with the unsettled ones hatched at the edge and named beneath. Base and rate keep one column down all the lines; keeping it names the tax, the quarter and the books in its window. Whoever may not read amounts gets the closed page with the rights it wants."
     }
   },
   "web:legal.thresholds": {

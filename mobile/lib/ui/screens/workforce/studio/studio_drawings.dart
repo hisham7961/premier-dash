@@ -3,12 +3,13 @@ library;
 
 import 'package:material_ui/material_ui.dart';
 
-import '../../strategy/parts/words.dart' show countOf;
-import '../../../kit/kit.dart';
 import '../../../../l10n/strings.dart';
 import '../../../../models/json.dart';
 import '../../../../models/papers.dart';
+import '../../../kit/kit.dart';
 import '../../../widgets/primitives.dart';
+import '../../strategy/parts/words.dart' show countOf;
+import '../parts/amounts.dart' show CountedDisc;
 import '../parts/who.dart';
 import 'step_asks.dart' show ownWords, studioSay;
 
@@ -415,15 +416,15 @@ class FullOrEmpty extends StatelessWidget {
   Widget build(BuildContext context) {
     final own = InHue.of(context);
 
+    if (!isFull) {
+      return CountedDisc(ring ?? own.hue.withValues(alpha: 0.6), isWhole: false, size: size);
+    }
+
     return Container(
       width: size,
       height: size,
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        color: isFull ? own.hue : null,
-        border: isFull ? null : Border.all(color: ring ?? own.hue.withValues(alpha: 0.6), width: 2),
-      ),
-      child: isFull ? child : null,
+      decoration: BoxDecoration(shape: BoxShape.circle, color: own.hue),
+      child: child,
     );
   }
 }

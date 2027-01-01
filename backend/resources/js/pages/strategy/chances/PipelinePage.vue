@@ -13,15 +13,18 @@ import OpenableLink from '../../../components/legal/OpenableLink.vue';
 import SegmentedTabs from '../../../components/SegmentedTabs.vue';
 import StrategyPage from '../../../components/strategy/StrategyPage.vue';
 import UiButton from '../../../components/UiButton.vue';
+import UiIcon from '../../../components/UiIcon.vue';
 import { useAuthStore } from '../../../stores/auth.js';
 import { useChanceChoices, useChanceForms } from '../../../composables/useChanceForms.js';
 import { useDialog } from '../../../composables/useDialog.js';
 import { useI18n } from '../../../i18n/index.js';
+import { useNarrow } from '../../../composables/useNarrow.js';
 
 /** Each of them takes the choice between them into the row of what narrows it. */
 const SHOWN = { board: ChanceBoard, list: ChanceList, lessons: ChanceLessons };
 const VIEWS = Object.keys(SHOWN);
 const { t } = useI18n();
+const narrow = useNarrow('row');
 const auth = useAuthStore();
 const route = useRoute();
 const router = useRouter();
@@ -39,11 +42,16 @@ const show = (value) => router.replace({ query: { ...Object.fromEntries(['entity
 
 <template>
   <StrategyPage :title="t('strategy.chances.pages.pipeline')" :subtitle="word('subtitle')">
-    <template #actions>
+    <template #ways>
       <OpenableLink class="way" to="/strategy/papers">{{ t('strategy.chances.pages.papers') }}</OpenableLink>
+    </template>
+    <template v-if="!narrow" #actions>
       <UiButton v-if="mayWrite" variant="primary" @click="dialog.ask(() => forms.begin())">{{ t('strategy.chances.form.begin') }}</UiButton>
     </template>
-    <component :is="SHOWN[view]" v-bind="view === 'board' ? { mayWrite } : {}"><SegmentedTabs class="tabs" :options="tabs" :model-value="view" :aria-label="word('view')" @update:model-value="show" /></component>
+    <component :is="SHOWN[view]" v-bind="view === 'board' ? { mayWrite } : {}"><div class="parts">
+      <SegmentedTabs class="tabs" :options="tabs" :model-value="view" :aria-label="word('view')" @update:model-value="show" />
+      <UiButton v-if="narrow && mayWrite" class="sign" variant="primary" :aria-label="t('strategy.chances.form.begin')" :title="t('strategy.chances.form.begin')" @click="dialog.ask(() => forms.begin())"><UiIcon name="plus" :size="20" /></UiButton>
+    </div></component>
     <LegalDialog :dialog="dialog" />
   </StrategyPage>
 </template>
@@ -51,4 +59,9 @@ const show = (value) => router.replace({ query: { ...Object.fromEntries(['entity
 <style scoped>
 .way { display: inline-flex; align-items: center; min-height: 40px; font-size: var(--type-1); font-weight: 500; color: var(--text); }
 .tabs { max-width: 100%; }
+/* In a hand what begins an opportunity is a mark at the end of the parts of the page, for the bar holds two choices there. */
+.parts { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); min-width: 0; }
+.parts > .tabs { flex: 0 1 auto; min-width: 0; }
+.sign { flex: none; inline-size: 44px; block-size: 44px; padding: 0; border-radius: var(--corner-pill); }
+@media (max-width: 640px) { .parts { flex: 1 1 100%; } }
 </style>

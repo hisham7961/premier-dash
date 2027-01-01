@@ -10,19 +10,20 @@ import '../../../../l10n/strings.dart';
 import '../../../../models/json.dart';
 import '../../../../models/papers.dart';
 import '../../../../state/app_state.dart';
-import '../../../../theme/app_theme.dart';
+import '../../../kit/kit.dart' hide openPage;
 import '../../../widgets/primitives.dart';
 import '../../../widgets/states.dart';
 import '../../legal/act_sheet.dart';
-import '../../legal/compliance_pieces.dart';
+import '../../legal/compliance_pieces.dart' show PageAct;
 import '../../strategy/look/look_words.dart' show WhileUnderWay;
 import '../../strategy/parts/listing.dart' show CenterList, CenterTabs;
 import '../../strategy/parts/words.dart' show countOf;
+import '../academy/led_list.dart' show LedPair;
 import '../memory/memory_words.dart' show anywhere;
 import '../parts/foot.dart';
-import '../parts/moments.dart';
 import '../workforce_page.dart';
 import 'give_work.dart';
+import 'work_board.dart';
 import 'work_words.dart';
 
 class WorkScreen extends StatefulWidget {
@@ -64,6 +65,7 @@ class _WorkScreenState extends State<WorkScreen> {
   @override
   Widget build(BuildContext context) => WorkforcePage(
     page: 'workforce.work',
+    hasSides: true,
     auth: widget.auth,
     filters: widget.filters,
     foot: FootBar(_foot),
@@ -114,17 +116,40 @@ class _WorkScreenState extends State<WorkScreen> {
 
   // ─── The board ───
 
+  /// The column whose rows stand beneath, once somebody chose one.
+  String? _part;
+
   Widget _board(BuildContext context, OfficeSubject office, Json told, Widget tabs) {
     final strings = Strings.of(context);
     String t(String key, [Map<String, Object?>? args]) => workSay(strings, key, args);
     final (data, meta) = (mapOf(told['data']), mapOf(told['meta']));
     final parts = {for (final one in rowsOf(data['parts'])) '${one['part']}': one};
-    int many(Object? one) => (mapOf(one)['total'] as num? ?? 0).toInt();
     final yours = [
       for (final group in rowsOf(data['yours']))
-        if (many(group) > 0) group,
+        if (manyOf(group) > 0) group,
     ];
-    final isEmpty = parts.values.every((one) => many(one) == 0) && !office.isNarrowed;
+    final isEmpty = parts.values.every((one) => manyOf(one) == 0) && !office.isNarrowed;
+    VoidCallback? tap(String? link) => _tap(context, link);
+    final part = _part ?? partFirstRead(parts);
+    final shown = parts[part] ?? const {};
+    final mine = yours.where((one) => one['what'] == 'yours').firstOrNull;
+    final first = WaitsForYou.firstOf(yours);
+    final others = WaitsForYou.othersOf(yours);
+    final asked = WaitsForYou.manyAsked(yours);
+    final rest = [
+      for (final row in rowsOf(shown['rows']))
+        // What stands on lime is not said again under it.
+        if (row['id'] != first?.$2['id'] || row['from'] != first?.$2['from']) row,
+    ];
+
+    Widget lead(Cuts? grip) => WorkColumns(
+      parts,
+      chosen: part,
+      onChoose: (chosen) => setState(() => _part = chosen),
+      foot: first == null && mine == null ? t('yours.none') : null,
+      asOf: meta['as_of'],
+      grip: grip,
+    );
 
     return _withGiving(
       meta,
@@ -132,75 +157,79 @@ class _WorkScreenState extends State<WorkScreen> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: Space.two,
         children: [
-          WhileUnderWay(isOn: many(parts['now']) > 0),
-          if (yours.isEmpty)
-            SectionCard(title: t('yours.title'), child: ProseText(t('yours.none')))
-          else
-            for (final group in yours) _yours(context, group),
+          WhileUnderWay(isOn: manyOf(parts['now']) > 0),
           tabs,
-          if (isEmpty)
-            StateBlock(
-              state: LoadState.empty,
-              title: t('board.nothing'),
-              body: t('board.nothingSays'),
+          if (isEmpty && yours.isEmpty)
+            Tile(
+              rank: Rank.lead,
+              child: Blank(title: t('board.nothing'), body: t('board.nothingSays')),
             )
           else ...[
-            for (final part in boardParts)
-              if (parts[part] case final one?)
-                RowsCard(
-                  title: '${t('board.$part')} ${countOf(context, many(one))}',
-                  empty: t('board.none.$part'),
-                  action: many(one) > rowsOf(one['rows']).length
-                      ? (
-                          t('board.all', {'n': countOf(context, many(one))}),
-                          () => _list({'part': part}),
+            // What the reader has in hand themselves is no question to them: it stands with its rows further down.
+            if (first == null)
+              lead(null)
+            else
+              LedPair(
+                isBeside: true,
+                above: lead,
+                below: (grip) => WaitsForYou(
+                  yours,
+                  tap: tap,
+                  onMine: () => _list(const {'who': 'me'}),
+                  grip: grip,
+                ),
+              ),
+            Sides([
+              if (rest.isNotEmpty || manyOf(shown) == 0)
+                WorkLines(
+                  rest,
+                  tap: tap,
+                  title: t('board.$part'),
+                  none: manyOf(shown) == 0 ? t('board.none.$part') : null,
+                  foot: manyOf(shown) > rowsOf(shown['rows']).length
+                      ? Act(
+                          t('board.all', {'n': countOf(context, manyOf(shown))}),
+                          isWide: true,
+                          onPressed: () => _list({'part': part}),
                         )
                       : null,
-                  rows: [
-                    for (final row in rowsOf(one['rows']))
-                      WorkLine(row, tap: (link) => _tap(context, link)),
-                  ],
                 ),
-            if (meta['as_of'] != null) SinceWhen(asOf: meta['as_of']),
+              if (others.isNotEmpty)
+                Aside(
+                  WorkLines(
+                    others,
+                    tap: tap,
+                    title: workPhone(strings, 'board.alsoYours'),
+                    // The board brings the first of each kind. The page of what waits for the reader has them all.
+                    foot: switch (tap('/workforce/my-work')) {
+                      final all? when asked > others.length + 1 => Act(
+                        strings.plural('workforce.work.yours.all', asked),
+                        isWide: true,
+                        onPressed: all,
+                      ),
+                      _ => null,
+                    },
+                  ),
+                ),
+              if (mine != null)
+                Aside(
+                  WorkLines(
+                    rowsOf(mine['rows']),
+                    tap: tap,
+                    title: inLanguage(strings, mine['label'], mine['label_ar']),
+                    foot: manyOf(mine) > rowsOf(mine['rows']).length
+                        ? Act(
+                            strings.plural('workforce.work.yours.all', manyOf(mine)),
+                            isWide: true,
+                            onPressed: () => _list(const {'who': 'me'}),
+                          )
+                        : null,
+                  ),
+                ),
+            ]),
           ],
         ],
       ),
-    );
-  }
-
-  /// What waits for the reader in this office, by what is asked of them, with the way to do it.
-  Widget _yours(BuildContext context, Json group) {
-    final strings = Strings.of(context);
-    final what = '${group['what']}';
-    final total = (group['total'] as num).toInt();
-    final rows = rowsOf(group['rows']);
-    final isAsked = const {'asks_you', 'to_approve', 'to_review'}.contains(what);
-
-    return RowsCard(
-      title:
-          '${inLanguage(strings, group['label'], group['label_ar']) ?? ''} ${countOf(context, total)}',
-      rows: [
-        for (final row in rows)
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              WorkLine(row, tap: (link) => _tap(context, link)),
-              if (isAsked)
-                if (_tap(context, rowOfWork(strings, row)['to'] as String?) case final open?)
-                  Padding(
-                    padding: const EdgeInsetsDirectional.symmetric(horizontal: 16),
-                    child: LinkLine(workSay(strings, 'yours.act.$what'), open),
-                  ),
-            ],
-          ),
-      ],
-      foot: [
-        if (what == 'yours' && total > rows.length)
-          FootButton(
-            strings.plural('workforce.work.yours.all', total),
-            () => _list(const {'who': 'me'}),
-          ),
-      ],
     );
   }
 
@@ -215,7 +244,7 @@ class _WorkScreenState extends State<WorkScreen> {
 
     return CenterList(
       key: ValueKey('$opensWith'),
-      title: t('list.title'),
+      title: '',
       search: t('list.find'),
       start: opensWith,
       isNarrowed: office.isNarrowed,
@@ -250,6 +279,13 @@ class _WorkScreenState extends State<WorkScreen> {
       },
       none: (_, {required isNarrowed}) => t(isNarrowed ? 'list.none' : 'board.nothingSays'),
       row: (row) => WorkLine(row, tap: (link) => _tap(context, link)),
+      leads: (context, rows, about) => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          about.line(),
+          WorkLines(rows, tap: (link) => _tap(context, link)),
+        ],
+      ),
     );
   }
 }

@@ -27,14 +27,8 @@
       "why": "Handing a paper up and dropping a draft ask as before, with the same words and the note for whoever decides. They stand once on the paper, so the walk meets them in another order and on a draft that was already dropped or changed."
     },
     {
-      "page": "consolidation/PaperScreen",
-      "what": ".",
-      "after": "^(?:تعديل|Edit|filled in)$|الشركة",
-      "why": "A line of an entry is asked in one sheet with the account, the side, the amount and the company; its name is what was chosen, without the heading of the lines read before it."
-    },
-    {
       "page": "GroupScreen",
-      "what": "^\"(?:التقارير|Reports)\" is |^\"(?:توحيد رسمي|عرض مجمّع|Formal consolidation|Combined view) |^the link to /|^23:05|reports/2\\?",
+      "what": "^\"(?:التقارير|Reports)\" is |^\"(?:توحيد رسمي|عرض مجمّع|Formal consolidation|Combined view) |^the link to /|^\\d\\d:\\d\\d \"Owner\"$|reports/2\\?",
       "why": "A report of the group is a row by its days, with what is wrong with it as its one mark; what is usual, that it is ready and covers the whole group, is not said on each."
     },
     {
@@ -64,7 +58,7 @@
     },
     {
       "page": "GroupReportsScreen",
-      "what": "^\"(?:توحيد رسمي|عرض مجمّع|مسجَّل واحد|Formal consolidation|Combined view|One on record) |^the link to /|^23:05|reports/2\\?",
+      "what": "^\"(?:توحيد رسمي|عرض مجمّع|مسجَّل واحد|Formal consolidation|Combined view|One on record) |^the link to /|^\\d\\d:\\d\\d \"Owner\"$|reports/2\\?",
       "why": "A report is a row by its days, with what is wrong with it as its one mark. The hour it was worked out and that it covers the whole group are read on the report itself."
     },
     {
@@ -195,7 +189,7 @@
     },
     {
       "page": "^InvoicesScreen$",
-      "what": "\"المستحق\"$|^\"R?INV/|^the link to /RecordDetailScreen was called \"R?INV/",
+      "what": "^[\\d.]+ (?:[A-Z]{3} )?\"المستحق\"|^\"R?INV/|^the link to /RecordDetailScreen was called \"R?INV/",
       "why": "Whom it is owed by leads the row. What is still open stands under the amount where a part was paid; where nothing was paid the amount says it once, and one that is settled says that it is. How many days late, or a credit note, is the one mark of the row, for what is late is not paid."
     },
     {
@@ -223,6 +217,59 @@
       "page": "^InvoicesScreen$",
       "what": "^GET /(?:dashboard|sales|finance|inventory)\\?.*tax_basis=including_tax",
       "why": "The places behind an opened page wait with their questions until the reader comes back to them."
+    },
+    {
+      "page": "^GroupReportScreen$",
+      "what": "^\"(?:الأصول|الالتزامات|حقوق الملكية|النتيجة|Assets|Liabilities|Equity|Result) (?:متطابق|Agrees|Matched)\" is ",
+      "after": "المطابقة$",
+      "why": "That all four agree is said once over them; where one does not, each says its own state in its row, and the one that does not stands open."
+    },
+    {
+      "page": "^GroupReportScreen$",
+      "what": "^\"عرض الكل \\(\\d+\\)\"|^\\d+ \"عرض الكل\"",
+      "after": "الإصدارات والأسعار$",
+      "why": "The button that shows every rate stands where it stood, with their number, and says it as an order to the page: «اعرض الكل (25)»."
+    },
+    {
+      "page": "^PaymentsScreen$",
+      "what": "^# نتائج$|^\\d+ \"نتائج\"|^# results$|^\\d+ \"results\"",
+      "after": "^(?:إظهار التحويلات الداخلية|Show internal transfers)$",
+      "why": "How many payments there are is said in the head of their rows, with how many of them are read: 25 of 407 payments, with the internal transfers as without them."
+    },
+    {
+      "page": "^consolidation/PaperScreen$",
+      "what": "^\\d+ \"Cedarline Medical Supplies من\" is said|^(?:17|22) \"Cedarline Medical Supplies من\"",
+      "why": "How many accounts of a company have a place is said once, in the row that opens them; it stood in the row and in its button."
+    },
+    {
+      "page": "^GroupLineScreen$",
+      "what": "^(الإجمالي|Total)$|^[\\d.]+ KWD \"(الإجمالي|Total)\" stands under another name",
+      "why": "The total of the parts is the figure of the line itself, which leads the page; it is not said a second time at their foot."
+    },
+    {
+      "page": "^GroupLineScreen$",
+      "what": "^\"\\d+ .*(بعملته الأصلية|in its own currency|In its own currency)",
+      "why": "A part from books in another currency is a row by its account, its company and its amount. The amount in its own money, the rate, the day of the rate and the share open under it, with the way to what is behind the amount."
+    },
+    {
+      "page": "^(GroupLineScreen|GroupPartScreen)$",
+      "what": "^GET /finance/consolidation/groups/1/reports/3\\?",
+      "why": "The report is read again when the reader comes back from one of its lines, as every page of a group is."
+    },
+    {
+      "page": "^GroupPartScreen$",
+      "what": "^(الشركة|Company)$",
+      "why": "The company stands by its name over the figure, beside the kind of the report and its days."
+    },
+    {
+      "page": "^GroupPartScreen$",
+      "what": "^1 \"(السعر|Rate)\"$|^(السعر|Rate)$",
+      "why": "A company that keeps its books in the money of the group has no rate. Where the money is another one the rate stands there, with what it is taken from."
+    },
+    {
+      "page": "^GroupPartScreen$",
+      "what": "^(في التقرير|In the report)$|^[\\d.]+ KWD \"(في التقرير|In the report)\" stands under another name",
+      "why": "What goes into the report is the same amount in the same money as the sum that leads the page, and is said once; where the two differ, both stand."
     }
   ]
 }

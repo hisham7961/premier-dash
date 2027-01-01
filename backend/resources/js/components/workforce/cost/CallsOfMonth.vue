@@ -1,10 +1,12 @@
 <script setup>
 /*
- * The calls of a month on its days: each stands on the day it was made, as high as what it came to, hatched while nobody has billed it. Time
- * runs from left to right in both languages. A day that is pointed at or pressed is told under the drawing, and its rows light in the list.
+ * The calls of a month on its days: each stands on the day it was made, as high as what it came to, hatched while nobody has billed it. A day without
+ * one is an empty track. Time runs from left to right in both languages. A day that is pointed at or pressed is told under the drawing, and its
+ * rows light in the list.
  */
 import { computed } from 'vue';
 import Stretch from '../../marks/Stretch.vue';
+import { alongKeys } from '../../../lib/alongKeys.js';
 import { daysIn } from '../../../lib/intl.js';
 import { digitsFor, written } from '../../../lib/workforce/cost.js';
 import { formatDate, formatNumber } from '../../../lib/format.js';
@@ -44,17 +46,19 @@ const isNear = ({ calls }) => calls.some(({ id }) => near.value.includes(id));
 const told = computed(() => days.value.find((day) => day.calls.length > 0 && isNear(day)) ?? null);
 const weekday = (n) => daysIn(locale.value, { weekday: 'short', timeZone: 'UTC' }).format(new Date(`${on(n)}T00:00:00Z`));
 const isMarked = (n) => n === today.value || [1, 8, 15, 22, 29].includes(n) && Math.abs(n - (today.value ?? -9)) > 2;
+/** The one stop of the tab key: the day in hand, else the last with something on it. */
+const stop = computed(() => told.value ?? days.value.findLast((day) => day.calls.length > 0) ?? null);
 const point = (day) => { near.value = day.calls.map(({ id }) => id); };
 </script>
 
 <template>
   <div class="calls" :class="{ 'is-pointed': told }" @mouseleave="near = []">
-    <ol class="calls__days" :style="{ '--days': last }" :aria-label="t('workforce.cost.lines.days')">
+    <ol class="calls__days" @keydown="alongKeys" :style="{ '--days': last }" :aria-label="t('workforce.cost.lines.days')">
       <li v-for="day in days" :key="day.n" :class="{ 'is-now': day.n === today, 'is-on': day.calls.length > 0 && isNear(day), 'is-ahead': today !== null && day.n > today }" @mouseenter="point(day)">
-        <button v-if="day.calls.length > 0" type="button" :aria-label="says(day)" @focus="point(day)" @blur="near = []" @click="point(day)">
+        <button v-if="day.calls.length > 0" type="button" :tabindex="day === stop ? 0 : -1" :aria-label="says(day)" @focus="point(day)" @blur="near = []" @click="point(day)">
           <Stretch v-for="call in day.calls" :key="call.id" :look="call.state === 'charged' ? 'full' : 'open'" hue="coral" :round="6" :style="{ blockSize: `${most > 0 ? (Number(call.amount) / most) * 100 : 0}%` }" />
         </button>
-        <span class="calls__foot" aria-hidden="true"><i /></span>
+        <i class="calls__track" aria-hidden="true" />
         <small v-if="isMarked(day.n)" aria-hidden="true"><bdi>{{ day.n === today ? t('workforce.cost.limits.today') : `${weekday(day.n)} ${count(day.n)}` }}</bdi></small>
       </li>
     </ol>
@@ -65,17 +69,17 @@ const point = (day) => { near.value = day.calls.map(({ id }) => id); };
 <style scoped>
 .calls { display: grid; gap: var(--space-3); min-inline-size: 0; }
 .calls__days { direction: ltr; display: grid; grid-template-columns: repeat(var(--days), minmax(0, 1fr)); gap: var(--space-1); margin: 0; padding: 0; list-style: none; }
-.calls__days li { position: relative; display: grid; grid-template-rows: 116px auto 20px; align-items: end; justify-items: stretch; min-inline-size: 0; }
-.calls button { grid-row: 1; display: flex; flex-direction: column; justify-content: end; gap: calc(var(--space-1) / 2); block-size: 100%; padding: 0; border: 0; background: none; cursor: pointer; }
+.calls__days li { position: relative; display: grid; grid-template-rows: 124px 28px; align-items: end; justify-items: stretch; min-inline-size: 0; }
+.calls button { position: relative; z-index: 1; grid-area: 1 / 1; display: flex; flex-direction: column; justify-content: end; gap: calc(var(--space-1) / 2); block-size: 100%; padding: 0; border: 0; background: none; cursor: pointer; }
 .calls button > * { flex: none; min-block-size: 4px; }
-.calls__foot { grid-row: 2; display: block; block-size: var(--space-2); padding-block-start: var(--space-1); }
-.calls__foot i { display: block; block-size: 4px; border-radius: var(--corner-pill); background: var(--up); }
-.is-ahead .calls__foot i { opacity: 0.4; }
-.is-now .calls__foot i { background: var(--text); }
+.calls__track { grid-area: 1 / 1; align-self: stretch; border-radius: var(--corner-mark); background: var(--up); }
+.is-ahead .calls__track { background: none; box-shadow: inset 0 0 0 1px var(--up); }
+.calls__track { position: relative; }
+.is-now .calls__track::after { content: ''; position: absolute; inset: calc(100% + 2px) 0 auto; block-size: 4px; border-radius: var(--corner-pill); background: var(--text); }
 .calls small { position: absolute; inset-block-end: 0; inset-inline-start: 50%; translate: -50% 0; direction: inherit; font-size: var(--type-0); white-space: nowrap; color: var(--text-3); }
 .calls .is-now small { font-weight: var(--weight-name); color: var(--text); }
 .calls li:first-child small { inset-inline-start: 0; translate: none; }
 .is-pointed li:not(.is-on) button { opacity: 0.35; }
 .calls__told { min-block-size: 1.6em; margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); overflow-wrap: anywhere; }
-@media (max-width: 640px) { .calls__days { gap: calc(var(--space-1) / 2); } .calls__days li { grid-template-rows: 112px auto 20px; } }
+@media (max-width: 640px) { .calls__days { gap: calc(var(--space-1) / 2); }  }
 </style>

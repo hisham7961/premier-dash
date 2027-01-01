@@ -11,14 +11,11 @@ import '../../../data/rules_repository.dart';
 import '../../../l10n/strings.dart';
 import '../../../models/duties.dart';
 import '../../../models/json.dart';
-import '../../../models/law.dart';
 import '../../../models/papers.dart';
 import '../../kit/kit.dart';
 import '../../widgets/primitives.dart';
-import '../../widgets/states.dart' show SectionedPage;
 import 'act_sheet.dart';
 import 'jurisdiction_screen.dart';
-import 'legal_modules.dart';
 import 'pack_screen.dart';
 import 'paper_pieces.dart';
 import 'rule_version_screen.dart';
@@ -103,118 +100,16 @@ VoidCallback? intoPlace(BuildContext context, Desk desk, Object? id) =>
 Future<void> openRule(BuildContext context, Desk desk, Object? version) =>
     openPage<void>(context, RuleVersionScreen(desk: desk, id: idOf(version)));
 
-/// Words that this pack is made up, or that a model wrote the rule, with what follows from it.
-class Caution extends StatelessWidget {
-  const Caution(this.words, this.meaning, {super.key, this.tone});
-
-  final String words;
-  final String meaning;
-  final Color? tone;
-
-  @override
-  Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    spacing: 4,
-    children: [
-      StatusChip(words, tone: tone ?? PremierColors.of(context).info),
-      ProseText(meaning, style: Theme.of(context).textTheme.bodySmall),
-    ],
-  );
-}
-
-/// The way a version takes to force: every step, who did it and when, and what the next one asks.
-///
-/// What the next step takes stands under the steps, and only for somebody whose step it is. Everybody
-/// else is told what it waits for and whose it is. Approving is on the page of approvals.
-class PathCard extends StatelessWidget {
-  const PathCard({
-    super.key,
-    required this.desk,
-    required this.title,
-    required this.path,
-    this.acts = const {},
-    this.others = const [],
-    this.done,
-  });
-
-  final Desk desk;
-  final String title;
-  final Json path;
-
-  /// What does each step, by its code.
-  final Map<String, RecordAct> acts;
-
-  /// What else can be done about the version, whatever step it is at.
-  final List<RecordAct?> others;
-  final Future<void> Function(Object answer)? done;
-
-  @override
-  Widget build(BuildContext context) {
-    final strings = Strings.of(context);
-    final theme = Theme.of(context);
-    final colors = PremierColors.of(context);
-    final next = mapOrNull(path['next']);
-    final mine = next != null && (desk.auth.user?.can('${next['permission']}') ?? false);
-
-    final offered = [if (mine) acts[next['step']], ...others].nonNulls.toList();
-    final foot = [
-      if (!desk.fromOutside) ...[
-        if (next?['step'] == 'approved')
-          LinkText(
-            strings('legal.shared.openApprovals'),
-            onTap: () async {
-              await openPage<void>(context, LegalModule.approvals.screen(desk.auth, desk.filters));
-              if (context.mounted) await SectionedPage.refresh(context);
-            },
-          ),
-        if (offered.isNotEmpty) ActRow(offered, done: done),
-      ],
-    ];
-
-    return Panel(
-      title: title,
-      rows: [
-        for (final step in rowsOf(path['steps']))
-          PanelRow(
-            children: [
-              FigureRow(
-                start: Text(saidOf(strings, step['name']) ?? '', style: theme.textTheme.bodyLarge),
-                end: switch (step['state']) {
-                  'done' => UprightIcon(Signs.check, size: 18, color: colors.positive),
-                  'now' => StatusChip(strings('legal.law.now'), tone: colors.warning),
-                  _ => const SizedBox.shrink(),
-                },
-              ),
-              if (step['state'] == 'done')
-                if (_who(context, strings, step) case final who when who.isNotEmpty)
-                  ProseText(who, style: theme.textTheme.bodySmall),
-              if (step['state'] == 'open')
-                ProseText(saidOf(strings, step['note']) ?? '', style: theme.textTheme.bodySmall),
-              if (next != null && step['step'] == next['step']) ...[
-                ProseText(saidOf(strings, next) ?? '', style: theme.textTheme.bodyMedium),
-                if (whoseStep(strings, next, mine: mine) case final whose?)
-                  ProseText(whose, style: theme.textTheme.bodySmall),
-              ],
-            ],
-          ),
-      ],
-      foot: foot.isEmpty
-          ? null
-          : Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: foot),
-    );
-  }
-
-  static String _who(BuildContext context, Strings strings, Json step) => together(strings, [
-    if (step['by'] != null) named(step['by']),
-    if (step['at'] case final String at) isolated(formatsOf(context).dateTime(at)),
-  ]);
-}
-
 /// The steps of a version to force, each with who took it and when.
 class StepsTaken extends StatelessWidget {
   const StepsTaken(this.steps, {super.key});
 
   final List<Json> steps;
+
+  static String _who(BuildContext context, Strings strings, Json step) => together(strings, [
+    if (step['by'] != null) named(step['by']),
+    if (step['at'] case final String at) isolated(formatsOf(context).dateTime(at)),
+  ]);
 
   @override
   Widget build(BuildContext context) {
@@ -227,7 +122,7 @@ class StepsTaken extends StatelessWidget {
           EntryRow(
             name: saidOf(strings, step['name']) ?? '',
             about: switch (step['state']) {
-              'done' => PathCard._who(context, strings, step),
+              'done' => _who(context, strings, step),
               'open' => saidOf(strings, step['note']) ?? '',
               _ => '',
             }.ifAny,
@@ -242,11 +137,12 @@ class StepsTaken extends StatelessWidget {
   }
 }
 
-/// What a rule asks, or how it was answered, as sentences under sentences.
+/// What a rule asks, or how it was answered, as sentences under sentences. Where it was answered a bead stands before each:
+/// filled where that is known, met in the hue of what is in order, and a ring where nobody has recorded it.
 class ConditionTree extends StatelessWidget {
   const ConditionTree(this.node, {super.key, this.deep = 0, this.style});
 
-  /// `{text, children}`, with `answer`, `said` and `because` where it was answered.
+  /// `{text, children}`, with `answer` or `state`, `said` and `because` where it was answered.
   final Json node;
   final int deep;
 
@@ -256,37 +152,72 @@ class ConditionTree extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
-    final theme = Theme.of(context);
-    final colors = PremierColors.of(context);
+    final answer = node['answer'] ?? node['state'];
+    final said =
+        saidOf(strings, node['said']) ??
+        (node['state'] == null ? null : strings('legal.risk.rule.state.${node['state']}'));
     final because = saidOf(strings, node['because']);
+    final isUnknown = answer == 'unknown';
+    final isMet = answer == 'yes' || answer == 'matched';
+    final children = [
+      for (final child in rowsOf(node['children'])) ConditionTree(child, deep: deep + 1),
+    ];
 
-    final here = Column(
+    final words = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
-      spacing: 4,
+      spacing: Space.one,
       children: [
-        ProseText(saidOf(strings, node['text']) ?? '', style: style ?? theme.textTheme.bodyLarge),
-        if (node['answer'] != null)
-          StatusChip(
-            saidOf(strings, node['said']) ?? '',
-            tone: answerTone(context, node['answer']),
+        ProseText(
+          saidOf(strings, node['text']) ?? '',
+          style: style ?? (deep == 0 ? context.type.titleSmall : context.type.bodyMedium),
+        ),
+        if (answer != null && said != null)
+          Text(
+            said,
+            style: context.type.bodySmall?.copyWith(
+              color: isUnknown ? context.hues.amber.ink : context.shades.text,
+            ),
           ),
-        if (because != null) ProseText(because, style: theme.textTheme.bodySmall),
-        for (final child in rowsOf(node['children'])) ConditionTree(child, deep: deep + 1),
+        if (because != null) ProseText(because, style: context.type.bodySmall),
       ],
     );
 
-    return deep == 0
-        ? here
-        : Container(
-            margin: const EdgeInsets.only(top: 4),
-            padding: const EdgeInsetsDirectional.only(start: 12),
-            decoration: BoxDecoration(
-              border: BorderDirectional(
-                start: BorderSide(color: colors.muted.withValues(alpha: 0.3), width: 2),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: Space.three,
+      children: [
+        if (answer == null)
+          words
+        else
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            spacing: Space.three,
+            children: [
+              Padding(
+                padding: const EdgeInsets.only(top: Space.one),
+                child: SizedBox.square(
+                  dimension: Space.three,
+                  child: DecoratedBox(
+                    decoration: isUnknown
+                        ? bead(context, null, edge: context.hues.amber.hue, width: 2)
+                        : bead(context, isMet ? context.hues.teal.hue : context.shades.text3),
+                  ),
+                ),
               ),
+              Expanded(child: words),
+            ],
+          ),
+        if (children.isNotEmpty)
+          Padding(
+            padding: const EdgeInsetsDirectional.only(start: Space.three + Space.three),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              spacing: Space.three,
+              children: children,
             ),
-            child: here,
-          );
+          ),
+      ],
+    );
   }
 }
 
@@ -332,7 +263,11 @@ class DifferenceLines extends StatelessWidget {
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
     String side(Object? words) {
-      final said = together(strings, [for (final one in rowsOf(words)) saidOf(strings, one)]);
+      // Each set apart: a source written in Latin letters keeps its own order in an Arabic line.
+      final said = together(strings, [
+        for (final one in rowsOf(words))
+          if (saidOf(strings, one) case final own?) isolated(own),
+      ]);
 
       return said.isEmpty ? strings('legal.law.saidNothing') : said;
     }
@@ -347,7 +282,8 @@ class DifferenceLines extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Text(saidOf(strings, one['label']) ?? '', style: context.type.bodySmall),
-                ProseText(side(one['now']), style: context.type.titleSmall),
+                // It begins its line, so it begins as one.
+                ProseText(atStart(side(one['now'])), style: context.type.titleSmall),
                 ProseText(
                   '${strings('legal.law.was')} ${side(one['was'])}',
                   style: context.type.bodySmall,

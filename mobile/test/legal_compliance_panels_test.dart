@@ -7,6 +7,7 @@
 library;
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:premier_dashboard/core/formats.dart';
 import 'package:premier_dashboard/models/json.dart';
 import 'package:premier_dashboard/ui/screens/legal/legal_modules.dart';
 
@@ -21,6 +22,9 @@ const _notConnected = {
   'detail': 'No register is connected, so a person checked this.',
   'detail_ar': 'لا يوجد سجل متصل، لذا تحقق من هذا شخص.',
 };
+
+/// What keeps a figure or a name together in a line of the other direction.
+final _marks = RegExp('[\u2066-\u2069]');
 
 Json _duty(String key, String label, String arabic, List<String> panels, [Json over = const {}]) =>
     area(
@@ -459,8 +463,10 @@ void main() {
       inOrder(page, const ['Controls that worked when last tested', 'No control is fully']);
       expect(page.says('0%'), isFalse, reason: 'nothing measured is not nothing working');
       expect(page.says('1 is not fully described, and counts neither as'), isTrue);
-      expect(page.lines, contains('Not fully described'));
+      expect(page.lines.expand((line) => line.split('\n')), contains('Not fully described'));
       expect(page.says('Still missing: Who is responsible for it.'), isTrue);
+      // What it answers for lies under its line, which opens there.
+      await page.tap('Two people release a payment');
       expect(page.says('a risk whose title is withheld'), isTrue);
     });
 
@@ -491,9 +497,7 @@ void main() {
         },
       );
 
-      // The fault's own, which stands over the control's.
-      await tester.tap(find.text('Actions').first);
-      await another.settle();
+      // It stands on the fault itself, over the list of the controls.
       await another.tap('Close the fault');
       await another.tap('Save');
       expect(writesOf(another), isEmpty, reason: 'not without proof');
@@ -607,7 +611,9 @@ void main() {
       expect(page.says('59 invoices were read.'), isTrue);
       expect(page.says('1 linked company is not verified, and its invoices are left out.'), isTrue);
       inOrder(page, const ['Tax number of the buyer', 'Empty: 22', 'Invoice number']);
-      expect(page.says('Required: Not known, Empty: 0'), isTrue);
+      // What no invoice lacks is one line of names, and each says there whether a rule asks for it.
+      await page.tap('Empty: 0');
+      expect(page.says('Required: Not known'), isTrue);
       expect(page.says('The first 1 of 22.'), isTrue);
       expect(
         page.lines.where((line) => RegExp('cleared|accepted|submitted').hasMatch(line)),
@@ -682,7 +688,7 @@ void main() {
       expect(page.says('2 lines are withheld from you.'), isTrue);
       expect(page.says('Hold a storage permit'), isTrue);
       expect(page.lines, contains('Keep this report'));
-      expect(page.lines, isNot(contains('Actions')), reason: 'a file needs its own permission');
+      expect(page.says('Download as'), isFalse, reason: 'a file needs its own permission');
 
       await page.tap('Filters');
       expect(page.lines, isNot(contains('Other legal entities')), reason: 'there is nobody to add');
@@ -815,6 +821,7 @@ void main() {
         }),
       );
 
+      await page.tap('Kept reports');
       expect(page.says('It also covers 2 legal entities that are not open to you.'), isTrue);
       expect(page.asked.map((asked) => asked.path), isNot(contains(together)));
 
@@ -822,7 +829,9 @@ void main() {
       expect(page.asked.last.path, together);
       expect(page.asked.last.query, containsPair('entities[]', '2'));
       expect(page.says('Later permit'), isTrue, reason: 'a line is called by what it is about');
-      expect(page.says('Second Trading LLC, 20 Jan 2027'), isTrue);
+      // A line leaves out the year that runs, and says that of any other.
+      final due = const Formats('en').dayInList('2027-01-20').replaceAll(_marks, '');
+      expect(page.says('Due on $due, Second Trading LLC'), isTrue);
 
       // Kept again, the question names this entity as well as the other one.
       await page.tap('Keep this report');
@@ -887,8 +896,8 @@ void main() {
 
       // The same paper about the same control: only this tells one line from the other.
       const about = 'Two people release a payment';
-      expect(page.says('$about, A test of a control, Internal controls'), isTrue);
-      expect(page.says('$about, A failure put right, Internal controls'), isTrue);
+      expect(page.says('$about, a test of a control, internal controls'), isTrue);
+      expect(page.says('$about, a failure put right, internal controls'), isTrue);
     });
 
     testWidgets('is kept as a question and taken as a file by whoever may', (tester) async {
@@ -903,7 +912,6 @@ void main() {
         }),
       );
 
-      await page.tap('Actions');
       expect(page.lines, contains('Download as CSV'));
       await page.tap('Keep this report');
       expect(page.says('It keeps the question, not the answer.'), isTrue);

@@ -11,7 +11,7 @@ import '../../../../models/duties.dart' show saidOf;
 import '../../../../models/json.dart';
 import '../../../../models/papers.dart';
 import '../../../../state/app_state.dart';
-import '../../../../theme/app_theme.dart';
+import '../../../kit/kit.dart' hide openPage;
 import '../../../widgets/office_time.dart';
 import '../../../widgets/primitives.dart';
 import '../../legal/compliance_pieces.dart';
@@ -28,6 +28,7 @@ import '../parts/who.dart';
 import '../workforce_page.dart';
 import 'meeting_acts.dart';
 import 'meeting_parts.dart';
+import 'meeting_table.dart';
 import 'message_parts.dart';
 import 'talk_words.dart';
 
@@ -59,6 +60,7 @@ class _MeetingScreenState extends State<MeetingScreen> {
     page: 'workforce.meetings.one',
     auth: widget.auth,
     filters: widget.filters,
+    hasSides: true,
     foot: FootBar(_foot),
     regions: (context, office) {
       final talk = TalkRepository(office.desk);
@@ -79,10 +81,8 @@ class _MeetingScreenState extends State<MeetingScreen> {
                 now: () => _now,
                 clock: OfficeTime.of(context),
               ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                spacing: Space.two,
-                children: _parts(
+              child: Sides(
+                _parts(
                   context,
                   office,
                   InMeeting(
@@ -110,58 +110,118 @@ class _MeetingScreenState extends State<MeetingScreen> {
     final works = rowsOf(minutes['employees'])
         .any((one) => const ['works_on_it', 'waits_for_somebody'].contains(one['did']));
     final withheld = (minutes['withheld'] as num? ?? 0).toInt();
-    final questions = onTheirOwn(minutes, 'questions');
-    final (options, decisions) = (onTheirOwn(minutes, 'options'), onTheirOwn(minutes, 'decisions'));
     final papers = papersOf(minutes);
     final agenda = [for (final line in listOf(meeting['agenda'])) isolated('$line')];
-    PointsCard points(String kind, List<Json> points, String empty, {String? note}) =>
-        PointsCard(points, kind: kind, its: its, empty: t('none.$empty'), note: note);
+    final isWide = MediaQuery.sizeOf(context).width >= Sides.window;
+
+    // What waits for this reader to say yes or no; what is decided in another center is not decided here.
+    bool waits(Json one) => one['belongs_to'] == 'here' && listOfActs(one).contains('decide');
+    bool isAsked(Json one) => one['state'] == 'open';
+    final decisions = onTheirOwn(minutes, 'decisions');
+    final questions = onTheirOwn(minutes, 'questions');
+    final asksMe = decisions.where(waits).toList();
+    final short = mapOrNull(meeting['in_short']);
+    final open = asksMe.isEmpty && its.isOpen ? questions.where(isAsked).toList() : const <Json>[];
+
+    // One piece holds on to the table: what this reader decides, what came of it, what is asked and not answered yet,
+    // or what a meeting still to come will speak of. It is told there and not again further down.
+    final Widget Function([Cuts? grip])? holds = asksMe.isNotEmpty
+        ? ([grip]) => PointsCard(
+            asksMe,
+            kind: 'decision',
+            its: its,
+            note: t('decisionsNote'),
+            rank: Rank.signal,
+            isLeading: true,
+            grip: grip,
+          )
+        : short != null
+        ? ([grip]) => _InShort(short, its: its, grip: grip)
+        : open.isNotEmpty
+        ? ([grip]) => PointsCard(open, kind: 'question', its: its, isLeading: true, grip: grip)
+        : !hasBegun && agenda.isNotEmpty
+        ? ([grip]) =>
+              OnTheTableEdge(title: t('parts.agenda'), grip: grip, children: [_Agenda(agenda)])
+        : null;
+
+    final parts = [
+      (
+        'decision',
+        [
+          for (final one in decisions)
+            if (!waits(one)) one,
+        ],
+        decisions,
+        'decisions',
+      ),
+      ('action', onTheirOwn(minutes, 'actions'), null, 'actions'),
+      (
+        'question',
+        [
+          // What is still open stands first.
+          for (final first in const [true, false])
+            for (final one in questions)
+              if (isAsked(one) == first && !open.contains(one)) one,
+        ],
+        questions,
+        'questions',
+      ),
+      ('disagreement', onTheirOwn(minutes, 'disagreements'), null, 'disagreements'),
+      if (onTheirOwn(minutes, 'options') case final options when options.isNotEmpty)
+        ('option', options, null, 'options'),
+    ];
+    final hasRecord = recordOf(minutes).isNotEmpty;
+    final missing = [
+      for (final (kind, rows, all, empty) in parts)
+        if ((all ?? rows).isEmpty) (t('parts.$kind'), t('none.$empty')),
+      if (!hasRecord) (t('parts.record'), t(its.isOpen ? 'none.recordYet' : 'none.record')),
+    ];
 
     return [
       // Employees give their part at their own pace, also after it ended, and others write while it runs.
       WhileUnderWay(isOn: its.isOpen || works),
-      _stands(context, its),
-      if (mapOrNull(meeting['in_short']) case final short?) _inShort(context, its, short),
+      if (holds == null)
+        MeetingLead(its)
+      else if (!isWide && Gripping.isFor(context))
+        Gripping(
+          above: (grip) => MeetingLead(its, grip: grip),
+          below: holds,
+        )
+      else ...[
+        MeetingLead(its),
+        Aside(holds()),
+      ],
+      if (asksMe.isNotEmpty && short != null) Aside(_InShort(short, its: its)),
       if (its.isOpen &&
           listOfActs(meeting).contains('join') &&
           !listOfActs(meeting).contains('write'))
         QuietLine(t('joinToWrite')),
       if (hasBegun) ...[
-        points('question', [
-          // What is still open stands first.
-          for (final isOpen in const [true, false])
-            for (final one in questions)
-              if ((one['state'] == 'open') == isOpen) one,
-        ], 'questions'),
-        RecordCard(its, empty: t(its.isOpen ? 'none.recordYet' : 'none.record')),
-        points('disagreement', onTheirOwn(minutes, 'disagreements'), 'disagreements'),
-        if (options.isNotEmpty) points('option', options, 'options'),
-        points(
-          'decision',
-          decisions,
-          'decisions',
-          note: decisions.isEmpty ? null : t('decisionsNote'),
-        ),
-        points('action', onTheirOwn(minutes, 'actions'), 'actions'),
+        for (final (kind, rows, _, _) in parts)
+          if (rows.isNotEmpty)
+            PointsCard(
+              rows,
+              kind: kind,
+              its: its,
+              note: kind == 'decision' && asksMe.isEmpty ? t('decisionsNote') : null,
+            ),
+        if (hasRecord) RecordCard(its),
+        if (missing.isNotEmpty)
+          RowPanel(
+            title: t('parts.empty'),
+            children: [for (final (name, says) in missing) EntryRow(name: name, about: says)],
+          ),
         if (withheld > 0) QuietLine(strings.plural('workforce.talk.meeting.withheld', withheld)),
       ],
-      if (agenda.isNotEmpty)
-        SectionCard(
-          title: t('parts.agenda'),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: 4,
-            children: [
-              for (final (index, line) in agenda.indexed)
-                ProseText('${isolated('${index + 1}.')} $line'),
-            ],
-          ),
-        ),
-      WhoTookPart(its),
+      if (WhoTookPart.isFor(its)) Aside(WhoTookPart(its)),
+      if (hasBegun && agenda.isNotEmpty)
+        Aside(Tile(title: t('parts.agenda'), child: _Agenda(agenda))),
       if (papers.isNotEmpty)
-        SectionCard(
-          title: t('parts.papers'),
-          child: RefLines(papers, tap: its.tap),
+        Aside(
+          Tile(
+            title: t('parts.papers'),
+            child: RefLines(papers, tap: its.tap),
+          ),
         ),
       if (hasBegun)
         MessagesAbout(
@@ -170,17 +230,54 @@ class _MeetingScreenState extends State<MeetingScreen> {
           auth: widget.auth,
           filters: widget.filters,
         ),
-      SectionCard(
-        title: t('parts.privacy'),
-        child: ProseText(
-          '${t(meeting['keeps_words'] == true ? 'keeps' : 'keepsNot')} ${t('noRecording')}',
+      Aside(
+        Tile(
+          title: t('parts.privacy'),
+          child: ProseText(
+            '${t(meeting['keeps_words'] == true ? 'keeps' : 'keepsNot')} ${t('noRecording')}',
+          ),
         ),
       ),
     ];
   }
+}
 
-  /// Where it stands and since when, what it is for, and who called or asked for it.
-  Widget _stands(BuildContext context, InMeeting its) {
+/// What it speaks of, in its order.
+class _Agenda extends StatelessWidget {
+  const _Agenda(this.lines);
+
+  final List<String> lines;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    spacing: Space.three,
+    children: [
+      for (final (index, line) in lines.indexed)
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.baseline,
+          textBaseline: TextBaseline.alphabetic,
+          spacing: Space.three,
+          children: [
+            Text(isolated('${index + 1}'), style: FigureSize.head.style(context)),
+            Expanded(child: NameText(line, style: context.type.titleMedium)),
+          ],
+        ),
+    ],
+  );
+}
+
+/// What it is about and for on the table, how it stands and since when, with whoever was asked in round it.
+class MeetingLead extends StatelessWidget {
+  const MeetingLead(this.its, {super.key, this.grip});
+
+  final InMeeting its;
+  final Cuts? grip;
+
+  static const _came = {'joined', 'left', 'gave'};
+
+  @override
+  Widget build(BuildContext context) {
     final strings = Strings.of(context);
     final meeting = its.meeting;
     String t(String key, [Map<String, Object?>? args]) => talkSay(strings, 'meeting.$key', args);
@@ -189,102 +286,138 @@ class _MeetingScreenState extends State<MeetingScreen> {
     final state = meeting['state'];
     final confirmed = mapOrNull(its.minutes['confirmed']);
     final about = mapOrNull(meeting['about']);
-    Widget person(String words, Object? who) => Column(
+    Widget person(String words, Json who) =>
+        LinkText('$words ${calledWho(strings, who)}', onTap: its.tap(Somebody.from(who)?.to));
+    final (asked, called) = (mapOrNull(meeting['asked_by']), mapOrNull(meeting['called_by']));
+    final seats = [
+      for (final part in const ['people', 'employees']) ...rowsOf(its.minutes[part]),
+    ];
+    // What all of them did is said once, and nobody can have joined or stayed away before it was opened.
+    final wasOpened = meeting['opened_at'] != null;
+    final isAlike = seats.length > 1 && seats.every((one) => one['did'] == seats.first['did']);
+    final usual = wasOpened && isAlike
+        ? stateWord(strings, StateOf.attendance, seats.first['did'])
+        : null;
+
+    final foot = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: Space.one,
       children: [
-        QuietLine(words),
-        WhoLine(who, size: 36, onTap: its.tap(Somebody.from(who)?.to)),
+        for (final line in [
+          ?usual,
+          if (meeting['outcome'] == 'went_quiet') t('wentQuiet'),
+          if (confirmed != null)
+            t(confirmed['still'] == true ? 'confirmed' : 'confirmedBefore', {
+              'name': isolated('${confirmed['by']}'),
+              'when': momentOf(context, confirmed['at']),
+            })
+          else if (state == 'ended')
+            t('notConfirmed'),
+          if (meeting['why'] case final String why when why.isNotEmpty)
+            '${t('because')} ${isolated(why)}',
+        ].nonNulls)
+          QuietLine(line),
+        if (about != null)
+          LinkText(
+            '${t('isAbout')} ${isolated(inLanguage(strings, about['title'], about['title_ar']) ?? talkSay(strings, 'refs.${about['kind']}'))}',
+            onTap: its.tap(about['to'] as String?),
+          ),
+        if (asked ?? called case final who?) person(t(asked == null ? 'calledBy' : 'askedBy'), who),
+        if (asked != null && called != null) person(t('answersFor'), called),
       ],
     );
 
-    return SectionCard(
-      title: isolated('${meeting['subject'] ?? ''}'),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: 10,
-        children: [
-          Wrap(
-            spacing: 10,
-            runSpacing: 4,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            children: [
-              StateMark(StateOf.meeting, state),
-              Text(
-                talkSay(strings, 'meetingKinds.${meeting['kind']}'),
-                style: Theme.of(context).textTheme.bodySmall,
+    return Tile(
+      rank: Rank.lead,
+      title: talkSay(strings, 'meetingKinds.${meeting['kind']}'),
+      grip: grip,
+      child: Builder(
+        builder: (context) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: Space.three,
+          children: [
+            MeetingTable(
+              seats: [
+                for (final one in seats)
+                  if (Somebody.from(one['who']) case final who?)
+                    (
+                      who: who,
+                      came: _came.contains(one['did']),
+                      did: wasOpened && !isAlike
+                          ? stateWord(strings, StateOf.attendance, one['did'])
+                          : null,
+                      onTap: its.tap(who.to),
+                    ),
+              ],
+              top: Builder(
+                builder: (context) => Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  spacing: Space.two,
+                  children: [
+                    NameText('${meeting['subject'] ?? ''}', style: context.type.titleLarge),
+                    NameText('${meeting['aim'] ?? ''}', style: context.type.bodyMedium),
+                    // The day it is planned for says it as well.
+                    if (state != 'planned' || meeting['starts_at'] == null)
+                      StateMark(StateOf.meeting, state),
+                    for (final line in [
+                      if (meeting['opened_at'] == null)
+                        at(state == 'asked' ? 'wishedFor' : 'plannedFor', meeting['starts_at']),
+                      at('begunAt', meeting['opened_at']),
+                      at(state == 'ended' ? 'endedAt' : 'closedAt', meeting['ended_at']),
+                    ].nonNulls)
+                      Text(line, style: context.type.bodySmall),
+                  ],
+                ),
               ),
-            ],
-          ),
-          for (final line in [
-            if (meeting['opened_at'] == null)
-              at(state == 'asked' ? 'wishedFor' : 'plannedFor', meeting['starts_at']),
-            at('begunAt', meeting['opened_at']),
-            at(state == 'ended' ? 'endedAt' : 'closedAt', meeting['ended_at']),
-            if (meeting['outcome'] == 'went_quiet') t('wentQuiet'),
-            if (confirmed != null)
-              t(confirmed['still'] == true ? 'confirmed' : 'confirmedBefore', {
-                'name': isolated('${confirmed['by']}'),
-                'when': momentOf(context, confirmed['at']),
-              })
-            else if (state == 'ended')
-              t('notConfirmed'),
-            if (meeting['why'] case final String why when why.isNotEmpty)
-              '${t('because')} ${isolated(why)}',
-          ].nonNulls)
-            QuietLine(line),
-          ProseText(isolated('${meeting['aim'] ?? ''}')),
-          if (about != null)
-            LinkText(
-              '${t('isAbout')} ${isolated(inLanguage(strings, about['title'], about['title_ar']) ?? talkSay(strings, 'refs.${about['kind']}'))}',
-              onTap: its.tap(about['to'] as String?),
             ),
-          person(
-            t(meeting['asked_by'] == null ? 'calledBy' : 'askedBy'),
-            meeting['asked_by'] ?? meeting['called_by'],
-          ),
-          if (meeting['asked_by'] != null && meeting['called_by'] != null)
-            person(t('answersFor'), meeting['called_by']),
-        ],
+            if (grip case final cut?) AboveGrip(cut, child: foot) else foot,
+          ],
+        ),
       ),
     );
   }
+}
 
-  /// What somebody who was away has to know of it once it ended, and what of it is theirs to do.
-  Widget _inShort(BuildContext context, InMeeting its, Json short) {
+/// What somebody who was away has to know of it once it ended. What of it is theirs to do comes first.
+class _InShort extends StatelessWidget {
+  const _InShort(this.short, {required this.its, this.grip});
+
+  final Json short;
+  final InMeeting its;
+  final Cuts? grip;
+
+  @override
+  Widget build(BuildContext context) {
     final strings = Strings.of(context);
     String t(String key, [Map<String, Object?>? args]) => talkSay(strings, 'meeting.$key', args);
     final lines = [for (final one in rowsOf(short['lines'])) ?saidOf(strings, one)];
     final yours = rowsOf(short['yours']);
 
-    return SectionCard(
+    return OnTheTableEdge(
       title: t('parts.short'),
-      subtitle: short['was_there'] == true ? null : t('wasAway'),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: 6,
-        children: [
-          FirstFew(
-            count: lines.length,
-            most: 10,
-            builder: (context, shown, more) => Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              spacing: 6,
-              children: [for (final line in lines.take(shown)) ProseText(line), ...more],
-            ),
+      grip: grip,
+      note: short['was_there'] == true ? null : t('wasAway'),
+      children: [
+        if (yours.isNotEmpty) Text(t('yours'), style: context.type.labelLarge),
+        for (final one in yours) ...[
+          ProseText(
+            one['words'] == null ? t('wordsGone') : isolated('${one['words']}'),
+            style: context.type.titleMedium,
           ),
-          if (yours.isNotEmpty) ...[
-            const Divider(),
-            ProseText(t('yours'), style: Theme.of(context).textTheme.titleSmall),
-            for (final one in yours) ...[
-              ProseText(one['words'] == null ? t('wordsGone') : isolated('${one['words']}')),
-              if (one['due_on'] != null)
-                QuietLine(t('dueOn', {'day': dayOf(context, one['due_on'])})),
-              if (its.tap(mapOf(one['order'])['to'] as String?) case final open?)
-                LinkLine(talkSay(strings, 'came.openWork'), open),
-            ],
-          ],
+          if (one['due_on'] != null) QuietLine(t('dueOn', {'day': dayOf(context, one['due_on'])})),
+          if (its.tap(mapOf(one['order'])['to'] as String?) case final open?)
+            LinkLine(talkSay(strings, 'came.openWork'), open),
         ],
-      ),
+        FirstFew(
+          count: lines.length,
+          most: 10,
+          builder: (context, shown, more) => Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: Space.two,
+            children: [for (final line in lines.take(shown)) ProseText(line), ...more],
+          ),
+        ),
+      ],
     );
   }
 }

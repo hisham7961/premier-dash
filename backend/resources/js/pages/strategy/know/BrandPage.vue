@@ -12,6 +12,7 @@ import LegalDialog from '../../../components/legal/LegalDialog.vue';
 import NothingYet from '../../../components/legal/NothingYet.vue';
 import OpenableLink from '../../../components/legal/OpenableLink.vue';
 import OpenedRecord from '../../../components/strategy/know/OpenedRecord.vue';
+import PageComing from '../../../components/layout/PageComing.vue';
 import PageSection from '../../../components/PageSection.vue';
 import RecordHead from '../../../components/strategy/know/RecordHead.vue';
 import RecordSides from '../../../components/strategy/know/RecordSides.vue';
@@ -67,6 +68,8 @@ const assets = computed(() => one.value.assets.map((asset) => ({
 const alive = computed(() => one.value.rights.filter((role) => !role.withdrawn_at));
 /** The first role that stands without a document: what this brand asks for. */
 const unproven = computed(() => alive.value.find((role) => !role.is_proven) ?? null);
+/** Which of several it is: its place, and the role where it is not the one the lead has said already. */
+const whichRole = computed(() => formatFacts([unproven.value.role === one.value.role ? null : know.nameOf('roles', unproven.value.role), unproven.value.country ? countryName(unproven.value.country, locale.value) : word('everywhere')].filter(Boolean), locale.value));
 const TONES = { proposed: 'warning', confirmed: 'positive' };
 /** Every place the role was said for, those withdrawn last. What the head says already is not said again in its fields. */
 const lands = computed(() => [...one.value.rights].sort((first, second) => Boolean(first.withdrawn_at) - Boolean(second.withdrawn_at)).map((role) => ({
@@ -85,6 +88,7 @@ const lands = computed(() => [...one.value.rights].sort((first, second) => Boole
 <template>
   <StrategyPage :title="name">
     <OpenedRecord :resource="brand">
+      <template #coming="{ state: comes, closed, again }"><PageComing :state="comes" :told="closed" form="step" :wide="7" :rows="[180, 220]" words @retry="again" /></template>
       <ResourceState :resource="know.choices">
         <RecordSides v-if="one" :evidence="one.evidence" :history="one.history">
           <RecordHead :name="one.role ? know.nameOf('roles', one.role) : word('noRole')" :about="word('roleIs')" :state="one.state" :state-name="know.nameOf('states', one.state)" :why="one.why">
@@ -117,8 +121,8 @@ const lands = computed(() => [...one.value.rights].sort((first, second) => Boole
           <PageSection :title="word('about')"><FactList :facts="facts" /></PageSection>
           <template #beside>
             <Tile v-if="unproven" rank="signal" :title="word(unproven.has_lapsed ? 'hasLapsed' : 'notProven')" :wide="12">
-              <p class="prove"><b>{{ isolateFigures(formatFacts([know.nameOf('roles', unproven.role), unproven.country ? countryName(unproven.country, locale) : word('everywhere')], locale)) }}</b><span v-if="unproven.has_lapsed">{{ word('proofLapsed') }}</span></p>
-              <template v-if="may" #foot><UiButton size="sm" :aria-label="`${t('strategy.know.form.changeRole')}: ${word('noProof')}`" @click="dialog.ask(forms.changeRole(one, unproven))">{{ word('nameProof') }}</UiButton></template>
+              <p class="prove"><b v-if="alive.length > 1">{{ isolateFigures(whichRole) }}</b><b v-else-if="!unproven.has_lapsed">{{ word('noPaper') }}</b><span v-if="unproven.has_lapsed">{{ word('proofLapsed') }}</span></p>
+              <template v-if="may" #foot><UiButton size="sm" variant="primary" :aria-label="`${t('strategy.know.form.changeRole')}: ${word('noProof')}`" @click="dialog.ask(forms.changeRole(one, unproven))">{{ word('nameProof') }}</UiButton></template>
             </Tile>
             <PageSection :title="word('assets')">
               <template v-if="know.may.value.assets && one.state === 'confirmed'" #actions><UiButton size="sm" @click="dialog.ask(forms.addAsset({ strategy_brand_id: one.id }))">{{ t('strategy.know.form.addAsset') }}</UiButton></template>
@@ -138,8 +142,9 @@ const lands = computed(() => [...one.value.rights].sort((first, second) => Boole
 @media (pointer: coarse) { .acts__first { min-height: 44px; } }
 .way { justify-self: start; font-size: var(--type-1); font-weight: 500; color: var(--text); }
 .quiet { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
-.goods { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr)); gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
-.goods li { display: grid; align-content: space-between; justify-items: start; gap: var(--space-2); padding: var(--space-3) var(--space-4); border-radius: var(--corner-inner); background: var(--tile); }
+.goods { margin: 0; padding: var(--space-2) var(--space-5); border-radius: var(--corner-tile); background: var(--tile); list-style: none; }
+.goods li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-4); padding-block: var(--space-3); }
+.goods li:not(:first-child) { border-block-start: 1px solid var(--line); }
 .goods a { display: grid; gap: var(--space-1); color: var(--text); text-decoration: none; font-size: var(--type-1); line-height: var(--leading-body); }
 .goods b { font-size: var(--type-2); font-weight: var(--weight-name); line-height: var(--leading-head); overflow-wrap: anywhere; }
 .goods a:hover b { text-decoration: underline; }

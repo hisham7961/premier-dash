@@ -1,30 +1,23 @@
-/// One report put together here, worked out again for whoever opens it: the days, what it is made
-/// of, its rows, and the file.
+/// One report put together here, worked out again for whoever opens it: what its figures come to over their days, the
+/// file, its rows, and what it is made of.
 library;
 
 import 'package:material_ui/material_ui.dart';
 
-import '../../../core/formats.dart';
 import '../../../l10n/strings.dart';
+import '../../../models/duties.dart' show saidOf;
 import '../../../models/filings.dart';
 import '../../../models/json.dart';
-import '../../../models/metric.dart';
 import '../../../models/papers.dart';
-import '../../../theme/app_theme.dart';
-import '../../widgets/figures.dart';
-import '../../widgets/file_needs.dart';
-import '../../widgets/primitives.dart';
+import '../../kit/kit.dart' hide Choice;
+import '../../widgets/primitives.dart' show written;
 import 'act_sheet.dart';
-import 'compliance_pieces.dart' show FirstFew;
+import 'compliance_pieces.dart' show RecordName;
+import 'custom_report_parts.dart';
 import 'filing_acts.dart';
-import 'filing_pieces.dart';
-import 'form_asks.dart' show sheetOf;
-import 'form_asks.dart' show Choice, pickAsk, picked;
-import 'market_pieces.dart' show NothingYet, Rights, quantityOf;
+import 'form_asks.dart' show Choice, pickAsk, picked, sheetOf;
+import 'market_pieces.dart' show Rights;
 import 'paper_pieces.dart';
-
-/// Rows shown before somebody asks for the rest.
-const _shown = 20;
 
 class CustomReportScreen extends StatelessWidget {
   const CustomReportScreen({super.key, required this.desk, required this.id});
@@ -50,40 +43,60 @@ class CustomReportScreen extends StatelessWidget {
       words: () async => const {},
       notFound: (title: said('notHere'), body: said('notHereBody')),
       open: (other) => CustomReportScreen(desk: desk, id: other),
-      next: (context, report, _) =>
-          report['may_be_run'] == true &&
-              desk.auth.may('reports.export') &&
-              report['file_needs'] == null &&
-              listOf(mapOf(mapOf(report['answer'])['data'])['rows']).isNotEmpty
-          ? RecordAct(
-              said('take', {'format': formatName(report['format'])}),
-              () => _take(context, report),
-              primary: true,
-            )
-          : null,
-      regions: (context, report, _) => [
-        RecordHead(
-          title: '${report['name']}',
-          lines: [if (report['description'] case final about?) written('$about')],
-        ),
-        if (report['may_be_run'] == true) ...[
-          _About(report, desk: desk),
-          _Rows(report),
-          FileNeeds(report['file_needs']),
-        ] else
-          Panel(
-            title: said('stopped'),
-            rows: [
-              for (final problem in rowsOf(report['problems']))
-                NothingYet(inLanguage(strings, problem['message'], problem['message_ar']) ?? ''),
+      hasSides: true,
+      regions: (context, report, _) {
+        final paper = CustomPaper(report, strings, formatsOf(context));
+        final isMine = report['mine'] == true;
+        final may =
+            paper.rows.isNotEmpty &&
+            desk.auth.may('reports.export') &&
+            report['file_needs'] == null;
+        final file = paper.rows.isNotEmpty && (may || saidOf(strings, report['file_needs']) != null)
+            ? (Cuts? grip) => ReportFile(
+                report,
+                grip: grip,
+                take: may
+                    ? RecordAct(
+                        said('take', {'format': formatName(report['format'])}),
+                        () => _take(context, report),
+                        primary: true,
+                      )
+                    : null,
+                schema: _hasSchema(report) ? _schema(context, report) : null,
+              )
+            : null;
+
+        final about = AboutReport(
+          report,
+          desk: desk,
+          isFileShown: file != null,
+          notes: [
+            if (report['may_be_run'] == true) ...[
+              for (final sentence in listOf(paper.meta['notes'])) '$sentence',
+              said('draft'),
             ],
+          ],
+          acts: [
+            if (isMine) ...[_change(context, report), _remove(context, report)],
+          ],
+        );
+
+        return [
+          RecordName(
+            '${report['name']}',
+            beneath: switch (report['description']) {
+              final about? when '$about'.isNotEmpty => written('$about'),
+              _ => null,
+            },
           ),
-        if (report['mine'] == true || _hasSchema(report))
-          ActRow([
-            if (_hasSchema(report)) _schema(context, report),
-            if (report['mine'] == true) ...[_change(context, report), _remove(context, report)],
-          ]),
-      ],
+          ReportOnShow(
+            paper,
+            file: file,
+            about: about,
+            schema: file == null && _hasSchema(report) ? _schema(context, report) : null,
+          ),
+        ];
+      },
     );
   }
 
@@ -130,6 +143,7 @@ class CustomReportScreen extends StatelessWidget {
         context,
         FormSheet(
           title: said('remove'),
+          about: '${report['name']}',
           action: said('remove'),
           body: said('removeBody'),
           danger: true,
@@ -143,146 +157,6 @@ class CustomReportScreen extends StatelessWidget {
   }
 }
 
-/// Over which days, of what and by whom.
-class _About extends StatelessWidget {
-  const _About(this.report, {required this.desk});
-
-  final Json report;
-  final Desk desk;
-
-  @override
-  Widget build(BuildContext context) {
-    final strings = Strings.of(context);
-    final formats = formatsOf(context);
-    final days = mapOf(mapOf(mapOf(report['answer'])['meta'])['period']);
-    final filters = desk.filters;
-    String said(String key) => strings('legal.filing.reports.$key');
-
-    return LeadFigure(
-      label: strings('legal.filing.period'),
-      statement: formats.range('${days['from']}', '${days['to']}'),
-      scope: [
-        Fact(said('what'), madeOf(strings, formats, report)),
-        Fact(
-          said('companies'),
-          formats.list([
-            for (final company in filters.available)
-              if (filters.companyIds.isEmpty || filters.companyIds.contains(company.id))
-                isolated(company.displayName),
-          ]),
-        ),
-        Fact(
-          said('author'),
-          named(report['author']),
-          note: said(report['shared'] == true ? 'shared' : 'onlyYou'),
-        ),
-        if (isForAProgram(report['format']))
-          Fact(said('form.format'), formatName(report['format']), note: said('schemaFor')),
-      ],
-    );
-  }
-}
-
-/// A figure as the server wrote it. Anything else in its place is the reason there is none.
-final _figure = RegExp(r'^-?\d+(\.\d+)?$');
-
-/// What it says, a row under the other: what the row is about, then each figure by its name.
-class _Rows extends StatelessWidget {
-  const _Rows(this.report);
-
-  final Json report;
-
-  static String _printed(Formats formats, Json column, Object? value, Json meta, Object? grain) {
-    final words = '${value ?? ''}';
-    if (words.isEmpty) return '—';
-    if (column['type'] == 'date') return isolated(formats.date(words));
-    if (!_figure.hasMatch(words)) return isolated(words);
-
-    return switch (column['type']) {
-      'money' => isolated('${exactly(formats, words)} ${meta['currency']}'),
-      'percent' => isolated('${quantityOf(formats, words)}%'),
-      'count' || 'quantity' || 'decimal' => isolated(quantityOf(formats, words)),
-      _ => isolated(words),
-    };
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final strings = Strings.of(context);
-    final formats = formatsOf(context);
-    final theme = Theme.of(context);
-    final answer = mapOf(report['answer']);
-    final meta = mapOf(answer['meta']);
-    final columns = rowsOf(mapOf(answer['data'])['columns']);
-    final rows = listOf(mapOf(answer['data'])['rows']);
-    final behind = listOf(mapOf(answer['data'])['figures']);
-    final total = (meta['total'] as num?)?.toInt() ?? rows.length;
-    // No row because nobody could say is not no row because nothing was recorded.
-    final unanswered = mapOf(meta['unanswered']);
-    String said(String key, [Json? args]) => strings('legal.filing.reports.$key', args);
-
-    /// A cell is what the file says, and the figure behind it says whether it was measured.
-    Widget cell(int row, int at, TextStyle? style) {
-      final figure = Metric.from(listOf(behind.elementAtOrNull(row)).elementAtOrNull(at));
-      final value = figure.isAvailable ? figure.raw : listOf(rows[row]).elementAtOrNull(at);
-      final text = Text(_printed(formats, columns[at], value, meta, report['grain']), style: style);
-
-      return figure.isEstimate
-          ? Wrap(
-              spacing: 8,
-              runSpacing: 4,
-              crossAxisAlignment: WrapCrossAlignment.center,
-              children: [text, StatusChip(strings('metric.estimate'))],
-            )
-          : text;
-    }
-
-    final figures = const {'money', 'percent', 'count', 'quantity', 'decimal'};
-    // Without a split there is one row, and its first column is a figure like the others.
-    final headed = columns.isNotEmpty && !figures.contains(columns.first['type']);
-
-    return FirstFew(
-      count: rows.length,
-      most: _shown,
-      builder: (context, shown, more) => Panel(
-        title: said('rows'),
-        note: [
-          if (total > rows.length)
-            said('firstRows', {
-              'shown': isolated(formats.count(rows.length)),
-              'all': isolated(formats.count(total)),
-            }),
-          said('draft'),
-          for (final sentence in listOf(meta['notes'])) '$sentence',
-        ].join(' '),
-        rows: [
-          if (rows.isEmpty)
-            NothingYet(inLanguage(strings, unanswered['en'], unanswered['ar']) ?? said('noRows')),
-          for (var row = 0; row < rows.length && row < shown; row++)
-            PanelRow(
-              children: [
-                if (headed)
-                  cell(row, 0, theme.textTheme.titleMedium?.copyWith(fontSize: TypeStep.two)),
-                for (var at = headed ? 1 : 0; at < columns.length; at++)
-                  FigureRow(
-                    start: Text('${columns[at]['label']}', style: theme.textTheme.bodySmall),
-                    end: cell(
-                      row,
-                      at,
-                      theme.textTheme.bodyMedium?.copyWith(
-                        fontFeatures: const [FontFeature.tabularFigures()],
-                      ),
-                    ),
-                  ),
-              ],
-            ),
-          ...more,
-        ],
-      ),
-    );
-  }
-}
-
 // ─── Putting one together ───
 
 /// The subjects an authority asks about stand first.
@@ -290,7 +164,7 @@ const _first = ['tax', 'finance', 'profit', 'sales'];
 
 /// The form that puts a report together, opened on [report] or on a new one, with what there is to
 /// choose from. A figure is split only by what is recorded with it, so what can be chosen second
-/// follows from what was chosen first.
+/// follows from what was chosen first, and its name comes once there is something to name.
 RecordAct customReportAct(BuildContext context, Desk desk, {Json? report}) {
   final strings = Strings.of(context);
 
@@ -370,7 +244,9 @@ FormSheet _customReportSheet(
   return FormSheet(
     title: title,
     action: said('save'),
+    about: report == null ? null : '${report['name']}',
     body: loses ? said('loses') : null,
+    mayWait: const {'description'},
     held: {
       'name': report?['name'],
       'description': report?['description'],
@@ -397,8 +273,6 @@ FormSheet _customReportSheet(
       if (!overTime(answers)) answers['grain'] = null;
     },
     asks: (answers) => [
-      FormAsk.words('name', said('name'), required: true),
-      FormAsk.words('description', said('description'), lines: 2),
       pickAsk('figures', said('figures'), choices, required: true, hint: said('figuresHint')),
       if (chosen(answers).isNotEmpty && splits(answers).isNotEmpty)
         pickAsk('grouping', said('grouping'), splits(answers), hint: said('groupingHint')),
@@ -428,6 +302,8 @@ FormSheet _customReportSheet(
         required: true,
         hint: isForAProgram(answers['format']) ? said('forAProgram') : null,
       ),
+      FormAsk.words('name', said('name'), required: true),
+      FormAsk.words('description', said('description'), lines: 2),
       FormAsk.yes('shared', said('shared')),
     ],
     send: (answers) {

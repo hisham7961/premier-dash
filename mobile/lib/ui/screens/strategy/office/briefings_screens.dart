@@ -43,6 +43,9 @@ class _BriefingsScreenState extends State<BriefingsScreen> {
   late final _start = LinkStart(widget.at);
   bool _isSent = false;
 
+  /// No brief was ever written: what leads says so, and no empty list says it again under it.
+  bool _hasNone = false;
+
   /// What a press on the drawing or on what waits narrows the list to, and how often one was pressed: the list is
   /// begun anew by it.
   Map<String, String>? _narrowed;
@@ -56,6 +59,7 @@ class _BriefingsScreenState extends State<BriefingsScreen> {
 
   @override
   Widget build(BuildContext context) => StrategyPage(
+    hasSides: true,
     page: 'strategy.briefings',
     auth: widget.auth,
     filters: widget.filters,
@@ -64,16 +68,27 @@ class _BriefingsScreenState extends State<BriefingsScreen> {
       final start = _narrowed ?? _start.of(subject);
 
       return [
-        AsyncSection<(Json, Json, Json)>(
-          shape: const LeadShape(),
-          load: () => (
-            desk.repository.briefs(const {}, 1),
-            desk.repository.sent(1),
-            desk.repository.briefs(const {'answered': 'no'}, 1),
-          ).wait,
-          builder: (context, answers) => _lead(context, desk, answers),
-        ),
-        if (_isSent) _sent(context, desk) else _written(context, desk, start),
+        Sides([
+          AsyncSection<(Json, Json, Json)>(
+            shape: const LeadShape(),
+            load: () async {
+              final answers = await (
+                desk.repository.briefs(const {}, 1),
+                desk.repository.sent(1),
+                desk.repository.briefs(const {'answered': 'no'}, 1),
+              ).wait;
+              final hasNone = rowsOf(answers.$1['data']).isEmpty;
+              if (mounted && hasNone != _hasNone) setState(() => _hasNone = hasNone);
+
+              return answers;
+            },
+            builder: (context, answers) => _lead(context, desk, answers),
+          ),
+          if (_isSent)
+            Aside(_sent(context, desk))
+          else if (!_hasNone)
+            Aside(_written(context, desk, start)),
+        ]),
       ];
     },
   );
@@ -161,20 +176,22 @@ class _BriefingsScreenState extends State<BriefingsScreen> {
     final isRead = one['read_at'] != null;
     // What is critical is told by what happened, a brief by its name.
     final (name, more) = one['type'] == 'strategy_brief_critical' ? (body, title) : (title, body);
+    final sent = beside(strings, [
+      momentInRow(context, one['sent_at']),
+      if (!isRead) say(context, 'briefings.unread'),
+    ]);
 
     return _Row(
       FoldRow(
         name: asSaid(strings, name ?? more ?? ''),
-        about: beside(strings, [
-          moment(context, one['sent_at']),
-          if (!isRead) say(context, 'briefings.unread'),
-        ]),
+        // Briefs are called alike and a matter is sent again: the day a brief is about, and whether
+        // nobody has answered yet, tell them apart.
+        about: name == null || more == null ? sent : '${asSaid(strings, more)}\n$sent',
         lead: isRead ? const PointLight(null) : PointLight(context.hues.azure),
         within: (context) => Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           spacing: Space.two,
           children: [
-            if (name != null && more != null) ProseText(more, style: context.type.bodySmall),
             for (final way in rowsOf(one['deliveries']))
               Row(
                 spacing: Space.two,
@@ -299,7 +316,7 @@ class _BriefRow extends StatelessWidget {
                   : amidLine(say(context, 'kinds.${one['kind']}')),
             if (howMany(one['edition']) > 1)
               say(context, 'brief.edition', {'n': countOf(context, one['edition'])}),
-            moment(context, one['made_at']),
+            momentInRow(context, one['made_at']),
             if (isTaken(one)) takenBy(context, mapOf(one['marks'])),
           ]),
           lead: PointLight(
@@ -338,6 +355,7 @@ class BriefScreen extends StatelessWidget {
     page: 'strategy.brief',
     auth: auth,
     filters: filters,
+    hasSides: true,
     regions: (context, subject) {
       final desk = OfficeDesk(auth: auth, filters: filters, subject: subject);
 

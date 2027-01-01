@@ -86,7 +86,13 @@ class ChanceHead extends StatelessWidget {
                     }),
                     style: quiet,
                   ),
-                  LargeSentence(isolated(desk.title(one)), style: context.type.headlineMedium),
+                  // What the center found is called by a whole sentence: in smaller letters its way stays in sight.
+                  LargeSentence(
+                    isolated(desk.title(one)),
+                    style: desk.title(one).length > 60
+                        ? context.type.headlineSmall
+                        : context.type.headlineMedium,
+                  ),
                 ],
               ),
               if (at >= 0) StageRun(steps: journey, at: at, isStopped: isStopped),
@@ -121,11 +127,13 @@ class ChanceHead extends StatelessWidget {
                                   'stage': names[journey[at]] ?? journey[at],
                                 }),
                               ])
-                            : desk.strings('strategy.parts.stage.at', {
-                                'stage': names[journey[at]] ?? journey[at],
-                                'n': desk.count(at + 1),
-                                'of': desk.count(journey.length),
-                              }),
+                            : byItsNumber(
+                                desk.strings('strategy.parts.stage.at', {
+                                  'stage': names[journey[at]] ?? journey[at],
+                                  'n': desk.count(at + 1),
+                                  'of': desk.count(journey.length),
+                                }),
+                              ),
                         style: context.type.titleSmall,
                       ),
                     ProseText(

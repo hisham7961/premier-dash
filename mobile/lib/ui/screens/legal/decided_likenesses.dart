@@ -7,8 +7,10 @@ import '../../../l10n/strings.dart';
 import '../../../models/compliance.dart';
 import '../../../models/compliance_forms.dart';
 import '../../../models/json.dart';
+import '../../kit/kit.dart';
 import '../../widgets/primitives.dart';
 import 'act_sheet.dart';
+import 'area_pieces.dart';
 import 'compliance_pieces.dart';
 import 'legal_links.dart';
 import 'paper_pieces.dart' show QuoteText;
@@ -19,7 +21,10 @@ import 'paper_pieces.dart' show QuoteText;
 /// mark off and says why. Its risk is opened and closed on the register of risks. A name set aside
 /// is said to be somebody else, and never to be clear.
 class DecidedLikenesses extends StatelessWidget {
-  const DecidedLikenesses(this.desk, this.decisions, this.words, {super.key});
+  const DecidedLikenesses(this.desk, this.decisions, this.words, {super.key, this.counted});
+
+  /// How many parties are confirmed to be on a list, in words.
+  final String? counted;
 
   final ComplianceDesk desk;
 
@@ -38,23 +43,44 @@ class DecidedLikenesses extends StatelessWidget {
         if (!stands(one)) one,
     ];
 
-    return RowsCard(
-      title: strings('legal.compliance.screening.decided'),
-      rows: [
-        for (final one in decisions)
-          if (stands(one)) _row(context, strings, one),
-        if (settled.isNotEmpty)
-          Folded(
-            title: strings('legal.compliance.screening.settled', {
-              'n': formatsOf(context).count(settled.length),
-            }),
-            flush: true,
-            children: [
-              for (final (at, one) in settled.indexed) ...[
-                if (at > 0) const Divider(),
-                _row(context, strings, one),
-              ],
-            ],
+    final marked = [
+      for (final one in decisions)
+        if (one['marked'] == true) one,
+    ];
+    final rows = [
+      for (final one in decisions)
+        if (stands(one) && one['marked'] != true) _row(context, strings, one),
+      if (settled.isNotEmpty)
+        CalmLine(
+          strings('legal.compliance.screening.settled', {
+            'n': formatsOf(context).count(settled.length),
+          }),
+          [for (final one in settled) isolated('${one['subject_label']}')],
+          [for (final one in settled) _row(context, strings, one)],
+        ),
+    ];
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: Space.two,
+      children: [
+        // Whom somebody confirmed to be the listed one: at risk, and so on coral.
+        if (marked.isNotEmpty)
+          Tile(
+            block: (hues) => hues.coral,
+            title: strings('legal.compliance.screening.decided'),
+            about: counted,
+            child: Builder(
+              builder: (context) => Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [for (final one in marked) _row(context, strings, one)],
+              ),
+            ),
+          ),
+        if (rows.isNotEmpty)
+          RowPanel(
+            title: marked.isEmpty ? strings('legal.compliance.screening.decided') : null,
+            children: rows,
           ),
       ],
     );
@@ -62,7 +88,6 @@ class DecidedLikenesses extends StatelessWidget {
 
   Widget _row(BuildContext context, Strings strings, Json one) {
     final formats = formatsOf(context);
-    final small = Theme.of(context).textTheme.bodySmall;
     final lifted = mapOrNull(one['lifted']);
     final risk = one['open_risk_id'] ?? one['risk_id'];
     final open = risk == null
@@ -79,17 +104,15 @@ class DecidedLikenesses extends StatelessWidget {
       'when': formats.dateTime('$at'),
     });
 
-    return RowTile(
-      title: isolated('${one['subject_label']}'),
-      chips: [
-        StateChip(
-          wordFor(strings, words['adjudications'], one['adjudication']),
-          // One whose mark was taken off is no longer said in the colour of one that stands.
-          lifted == null ? signalOf(one['adjudication']) : Signal.none,
-        ),
-        Text(wordFor(strings, words['subject_kinds'], one['subject_kind']), style: small),
-      ],
-      lines: [
+    return EntryRow(
+      name: isolated('${one['subject_label']}'),
+      state: NewsMark(
+        wordFor(strings, words['adjudications'], one['adjudication']),
+        // One whose mark was taken off is no longer said in the colour of one that stands.
+        news: lifted == null ? newsOf(one['adjudication']) : News.calm,
+      ),
+      about: [
+        wordFor(strings, words['subject_kinds'], one['subject_kind']),
         strings('legal.compliance.screening.listedAs', {
           'name': isolated('${one['name_on_list']}'),
           'reference': isolated('${one['reference']}'),
@@ -100,16 +123,20 @@ class DecidedLikenesses extends StatelessWidget {
           strings('legal.compliance.screening.times', {'n': formats.count(countOf(one['times']))}),
         if (one['marked'] == true && one['open_risk_id'] == null)
           strings('legal.compliance.screening.noRisk'),
-      ],
-      children: [
-        QuoteText('${one['reason']}'),
-        if (lifted != null) ...[
-          ProseText(by('liftedBy', lifted['by'], lifted['at']), style: small),
-          QuoteText('${lifted['reason']}'),
+      ].join('\n'),
+      beneath: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: Space.two,
+        children: [
+          QuoteText('${one['reason']}'),
+          if (lifted != null) ...[
+            SmallWords([by('liftedBy', lifted['by'], lifted['at'])]),
+            QuoteText('${lifted['reason']}'),
+          ],
+          if (open != null) LinkLine(strings('legal.compliance.listed.risk'), open),
+          if (one['marked'] == true) _acts(strings, one),
         ],
-        if (open != null) LinkLine(strings('legal.compliance.listed.risk'), open),
-        if (one['marked'] == true) _acts(strings, one),
-      ],
+      ),
     );
   }
 

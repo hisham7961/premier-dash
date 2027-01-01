@@ -39,6 +39,7 @@ class HealthScreen extends StatelessWidget {
     page: 'strategy.health',
     auth: auth,
     filters: filters,
+    hasSides: true,
     regions: (context, subject) => [
       AsyncSection<Json>(
         rows: 6,

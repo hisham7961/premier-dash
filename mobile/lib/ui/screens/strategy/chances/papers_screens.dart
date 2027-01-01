@@ -16,6 +16,7 @@ import '../../../widgets/states.dart';
 import '../../legal/act_sheet.dart';
 import '../parts/coded.dart';
 import '../parts/listing.dart';
+import '../parts/nothing_yet.dart';
 import '../parts/record.dart';
 import '../parts/said.dart';
 import '../strategy_page.dart';
@@ -34,6 +35,7 @@ class PapersScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => StrategyPage(
+    hasSides: true,
     page: 'strategy.papers',
     auth: auth,
     filters: filters,
@@ -72,23 +74,31 @@ class _Papers extends StatelessWidget {
     final papers = rowsOf(answer['data']);
     final first = firstPaper(papers);
     final waiting = papers.where((one) => wordOf(one['review']) == 'waiting').length;
+    final toPipeline = desk.tap(context, '/strategy/pipeline');
+    // What is held back from this reader is said by the list; a register without a line has nothing to list.
+    if (papers.isEmpty && mapOf(answer['meta'])['withheld'] != true) {
+      return NothingYet(
+        _t('none'),
+        act: toPipeline == null
+            ? null
+            : Act(_t('toPipeline'), kind: ActKind.main, onPressed: toPipeline),
+      );
+    }
     Widget lead(Cuts? grip) => PapersInTime(papers, desk: desk, first: first, grip: grip);
     Widget next(Cuts? grip) =>
         PaperToRead(first!, desk: desk, others: waiting > 1 ? waiting - 1 : 0, grip: grip);
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: Space.two,
-      children: [
-        if (papers.isNotEmpty)
-          if (first == null)
-            lead(null)
-          else if (Gripping.isFor(context))
-            Gripping(above: lead, below: next, share: 0.57)
-          else ...[
-            lead(null),
-            next(null),
-          ],
+    return Sides([
+      if (papers.isNotEmpty)
+        if (first == null)
+          lead(null)
+        else if (Gripping.isFor(context))
+          Gripping(above: lead, below: next, share: 0.57)
+        else ...[
+          lead(null),
+          next(null),
+        ],
+      Aside(
         CenterList(
           key: ObjectKey(answer),
           title: _t('title'),
@@ -110,13 +120,15 @@ class _Papers extends StatelessWidget {
           row: (one) => PaperRow(desk, one),
           together: (rows, _) => PaperRows(rows, desk: desk),
         ),
-        if (desk.tap(context, '/strategy/pipeline') case final open?)
+      ),
+      if (toPipeline case final open?)
+        Aside(
           Align(
             alignment: AlignmentDirectional.centerStart,
             child: WordLink.on(_t('toPipeline'), onPressed: open),
           ),
-      ],
-    );
+        ),
+    ]);
   }
 }
 
@@ -141,6 +153,7 @@ class PaperScreen extends StatelessWidget {
     page: 'strategy.paper',
     auth: auth,
     filters: filters,
+    hasSides: true,
     regions: (context, subject) {
       final repository = ChancesRepository(subject.desk);
 
@@ -162,11 +175,22 @@ class PaperScreen extends StatelessWidget {
   );
 }
 
-class _Paper extends StatelessWidget {
+class _Paper extends StatefulWidget {
   const _Paper(this.desk, this.one);
 
   final ChanceDesk desk;
   final Json one;
+
+  @override
+  State<_Paper> createState() => _PaperState();
+}
+
+class _PaperState extends State<_Paper> {
+  /// The key of the way whose money is asked for. The one that was chosen otherwise.
+  Object? _picked;
+
+  ChanceDesk get desk => widget.desk;
+  Json get one => widget.one;
 
   Json get _shown => mapOf(one['shown']);
   Json get _content => mapOf(_shown['content']);
@@ -187,6 +211,14 @@ class _Paper extends StatelessWidget {
     final versions = rowsOf(one['versions']);
     final isNewest = versions.isEmpty || _shown['version'] == versions.first['version'];
     final chosen = _ways.where((way) => way['is_chosen'] == true).firstOrNull;
+    final withFigures = [
+      for (final way in _ways)
+        if (_worked[way['key']] != null) way,
+    ];
+    final shown =
+        withFigures.where((way) => way['key'] == _picked).firstOrNull ??
+        withFigures.where((way) => way['is_chosen'] == true).firstOrNull ??
+        withFigures.firstOrNull;
     Widget lead(Cuts? grip) =>
         PaperOutcome(one, desk: desk, chosen: mapOrNull(_worked[chosen?['key']]), grip: grip);
     Widget stands(Cuts? grip) => PaperStanding(
@@ -207,7 +239,17 @@ class _Paper extends StatelessWidget {
       ],
       if (summary is String && summary.isNotEmpty)
         Aside(Tile(title: desk.t('phone.paper.summary'), child: ProseText(isolated(summary)))),
-      PaperWays(_ways, worked: _worked, desk: desk),
+      PaperWays(
+        _ways,
+        worked: _worked,
+        shown: shown,
+        onShow: (way) => setState(() => _picked = way['key']),
+        desk: desk,
+      ),
+      if (shown != null)
+        Aside(
+          PaperBehind(key: ValueKey(shown['key']), shown, mapOf(_worked[shown['key']]), desk: desk),
+        ),
       Aside(PaperTakes(_shown, desk: desk, person: _person)),
       Aside(PaperKept(one, desk: desk)),
     ]);

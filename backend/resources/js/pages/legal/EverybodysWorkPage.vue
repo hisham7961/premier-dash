@@ -83,6 +83,13 @@ const states = computed(() => menu('legal.everybody.stillToDo', meta.value?.stat
 const companies = computed(() => auth.companies.filter(({ id }) => selection.companies.includes(id)));
 const tuckedAway = computed(() => ['due', 'state', 'company'].filter((name) => filters.value[name] !== '').length);
 
+/** How many the head counts: what is late, stopped or with nobody has a count of its own there, so all that is still to do keeps its own beside it. */
+const held = computed(() => {
+    const inView = narrowed.value > 0 ? meta.value.total ?? items.value.length : counts.value.total;
+
+    return lenses.value.some(({ shows, when }) => when === inView && isOn(shows)) || (due.value && counts.value[due.value] === inView) ? counts.value.total : inView;
+});
+
 const cut = computed(() => (meta.value?.is_cut
     ? [t('legal.everybody.latestOnly', { n: formatNumber(meta.value.limit, { locale: locale.value }) })]
     : []));
@@ -96,7 +103,7 @@ const cut = computed(() => (meta.value?.is_cut
       v-if="answer && (counts.total > 0 || narrowed > 0)"
       :label="t('legal.everybody.title')"
       :noun="t('legal.everybody.stillToDo')"
-      :held="narrowed > 0 ? (meta.total ?? items.length) : counts.total"
+      :held="held"
       :exception="unassigned.held > 0 ? unassigned : null"
       :opening="isDrawn ? 'corner' : 'band'"
       :lenses="lenses"

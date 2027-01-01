@@ -172,6 +172,17 @@ Widget? _passage(Strings strings, Json record) => switch (record) {
   },
 };
 
+/// The day an entry begins and the day it ends, where both are known and a line can be drawn between them.
+({String key, DateTime from, DateTime to})? _termOf(Json record) {
+  final key = record['starts_on'] != null ? 'starts_on' : 'effective_on';
+  final (from, to) = (
+    DateTime.tryParse('${record[key]}'),
+    DateTime.tryParse('${record['ends_on']}'),
+  );
+
+  return from != null && to != null && to.isAfter(from) ? (key: key, from: from, to: to) : null;
+}
+
 /// Where the entry stands, what is wrong with it, and what may be done.
 class _Stands extends StatelessWidget {
   const _Stands(this.desk, this.record, this.kind);
@@ -197,6 +208,9 @@ class _Stands extends StatelessWidget {
     return clocks.first;
   }
 
+  static int _late(Json record, EntryDay day) =>
+      record['standing'] == 'expired' && day.key == 'ends_on' ? 0 : 1;
+
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
@@ -209,7 +223,12 @@ class _Stands extends StatelessWidget {
           on: '${clock['due_on']}',
           left: daysUntil('${clock['due_on']}'),
         ),
-      ...datesOf(strings, record, kind),
+      // What has run out is told by the day it did, and what should have come before that follows.
+      ...datesOf(strings, record, kind)..sort((one, other) {
+        final first = _late(record, one) - _late(record, other);
+
+        return first != 0 ? first : one.on.compareTo(other.on);
+      }),
     ];
     final isOver = record['standing'] == 'ended';
     final bar = desk.mayWrite ? _acts(strings) : null;
@@ -234,8 +253,7 @@ class _Stands extends StatelessWidget {
   Widget _lead(BuildContext context, Cuts? grip, Widget? bar) {
     final strings = Strings.of(context);
     final formats = formatsOf(context);
-    final ends = DateTime.tryParse('${record['ends_on']}');
-    final from = DateTime.tryParse('${record['starts_on'] ?? record['effective_on']}');
+    final term = _termOf(record);
     final wrong = wrongWith(strings, kind, record);
     final statuses = rowsOf(kind['statuses']);
     final known = [
@@ -264,21 +282,28 @@ class _Stands extends StatelessWidget {
               about: [said(strings, record, 'kind_label'), desk.entityName(strings)],
             ),
             LeadWord(said(strings, record, 'standing_label')),
-            if (from != null && ends != null && ends.isAfter(from))
+            if (term != null)
               InHue(
-                (hues) => record['standing'] == 'ended' ? hues.mute : hues.teal,
+                (hues) => switch (record['standing']) {
+                  'ended' => hues.mute,
+                  'expired' => hues.coral,
+                  _ => hues.teal,
+                },
                 child: LifeLine(
-                  from: from,
-                  to: ends,
-                  starts: formats.date('${record['starts_on'] ?? record['effective_on']}'),
+                  from: term.from,
+                  to: term.to,
+                  starts: formats.date('${record[term.key]}'),
                   ends: formats.date('${record['ends_on']}'),
                   awaited: [
                     for (final key in const ['due_on', 'review_on'])
                       if (DateTime.tryParse('${record[key]}') case final day?
-                          when day.isAfter(from) && day.isBefore(ends))
+                          when day.isAfter(term.from) && day.isBefore(term.to))
                         day,
                   ],
-                  on: record['standing'] == 'ended' ? null : DateTime.now(),
+                  // Today stands on no line that came to its end before it.
+                  on: record['standing'] == 'ended' || daysUntil('${record['ends_on']}') < 0
+                      ? null
+                      : DateTime.now(),
                 ),
               ),
             if (wrong.isNotEmpty)
@@ -333,6 +358,22 @@ class _Stands extends StatelessWidget {
         desk.mayWrite &&
         (mapOf(record['may'])['confirm'] == true ||
             mapOf(record['may'])['ask_for_decision'] == true);
+    final told = [
+      if (clock != null) ...[
+        together(strings, [
+          if (clock['jurisdiction'] != null) said(strings, clock['jurisdiction'], 'name'),
+          if (said(strings, clock['rule'], 'title') case final rule when rule.isNotEmpty)
+            isolated(rule),
+        ]),
+        if (clock['counted_from'] != null)
+          strings('legal.compliance.deadline.from', {
+            'moment': isolated(formats.dateTime('${clock['counted_from']}')),
+          }),
+      ],
+      for (final one in dates.skip(1))
+        '${one.name} ${isolated(formats.date(one.on))}'
+            '${strings.isArabic ? '،' : ','} ${farOff(strings, one.left)}',
+    ];
     final isNear = first.left <= 30 || signalOf(record['standing']) == Signal.warning;
 
     return Tile(
@@ -350,28 +391,10 @@ class _Stands extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           spacing: Space.three,
           children: [
-            BesideGrip(grip, child: Headline(first.name)),
+            // "Renew by" belongs to a day and not to "in 11 days": the day stands with its name.
+            BesideGrip(grip, child: Headline(first.name, about: isolated(formats.date(first.on)))),
             LeadWord(farOff(strings, first.left)),
-            ProseText(
-              [
-                isolated(formats.date(first.on)),
-                if (clock != null) ...[
-                  together(strings, [
-                    if (clock['jurisdiction'] != null) said(strings, clock['jurisdiction'], 'name'),
-                    if (said(strings, clock['rule'], 'title') case final rule when rule.isNotEmpty)
-                      isolated(rule),
-                  ]),
-                  if (clock['counted_from'] != null)
-                    strings('legal.compliance.deadline.from', {
-                      'moment': isolated(formats.dateTime('${clock['counted_from']}')),
-                    }),
-                ],
-                for (final one in dates.skip(1))
-                  '${one.name} ${isolated(formats.date(one.on))}'
-                      '${strings.isArabic ? '،' : ','} ${farOff(strings, one.left)}',
-              ].join('\n'),
-              style: context.type.bodyMedium,
-            ),
+            if (told.isNotEmpty) ProseText(told.join('\n'), style: context.type.bodyMedium),
             ?bar,
           ],
         ),
@@ -558,10 +581,13 @@ class _Says extends StatelessWidget {
       'moment': isolated(formats.dateTime('$moment')),
     });
 
-    // The day it begins and the days it waits for are drawn over it, and so is its number.
+    // What is drawn over it stands there: the line from its first day to its last, and the days it waits for, which are
+    // none once it is over. Every other day is told here, and its number is over it too.
+    final term = _termOf(record);
     final shown = {
-      for (final key in const ['starts_on', 'effective_on', 'ends_on', 'due_on', 'review_on'])
-        if (record[key] != null) key,
+      if (term != null) ...[term.key, 'ends_on'],
+      if (record['standing'] != 'ended')
+        for (final day in datesOf(strings, record, kind)) day.key,
     };
     final fields = [
       for (final field in rowsOf(kind['fields']))

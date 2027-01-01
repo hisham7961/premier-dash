@@ -3,6 +3,7 @@ library;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/money.dart' show Decimal;
 import '../../../../data/enterprise/hub_repository.dart';
 import '../../../../l10n/strings.dart';
 import '../../../../models/compliance.dart' show Signal;
@@ -10,7 +11,9 @@ import '../../../../models/json.dart';
 import '../../../../models/metric.dart';
 import '../../../../models/papers.dart';
 import '../../../widgets/metrics.dart';
+import '../../../kit/kit.dart' hide Choice;
 import '../../../widgets/primitives.dart';
+import '../../../widgets/states.dart' show AsyncSection;
 import '../../legal/act_sheet.dart' show FormAsk, formatsOf;
 import '../../legal/choosing.dart';
 import '../../legal/compliance_pieces.dart';
@@ -63,94 +66,190 @@ List<Choice> choicesOf(Strings strings, List<Json> words) => [
     ('${one['code'] ?? one['id']}', '${one['name'] ?? told(strings, one)}', null),
 ];
 
-class FactOf extends StatelessWidget {
-  const FactOf(this.fact, {super.key});
+const _news = {'held_back': News.watch, 'set_aside': News.critical, 'waits': News.watch};
 
-  final Json fact;
+/// The same state as a mark: a sign only where somebody has to help.
+NewsMark turnMark(Strings strings, Object? word) =>
+    NewsMark(told(strings, word), news: _news[codeOf(word)] ?? News.calm);
 
-  @override
-  Widget build(BuildContext context) {
-    final strings = Strings.of(context);
-    final formats = formatsOf(context);
-    final value = fact['value'];
+/// A fact of an event in words, without an amount's money.
+String factSaid(BuildContext context, Json fact, {bool isInRow = false}) {
+  final formats = formatsOf(context);
 
-    return FactRow(
-      told(strings, fact['name']),
-      child: switch (fact['kind']) {
-        _ when fact['words'] != null => Text(told(strings, fact['words'])),
-        'amount' when fact['currency'] != null => MetricText(
-          Metric.from({
-            'state': 'ok',
-            'value': '$value',
-            'currency': fact['currency'],
-            'decimals': fact['decimals'],
-          }),
-        ),
-        'day' => Text(isolated(formats.date('$value'))),
-        'moment' => Text(isolated(formats.dateTime('$value'))),
-        _ => Text(isolated('$value')),
-      },
-    );
-  }
+  return switch (fact['kind']) {
+    _ when fact['words'] != null => told(Strings.of(context), fact['words']),
+    'day' when isInRow => isolated(formats.dayInList('${fact['value']}').replaceAll(' ', '\u00A0')),
+    'moment' when isInRow => isolated(
+      formats.momentInList('${fact['value']}').replaceFirst(' ', '\u00A0'),
+    ),
+    'day' => isolated(formats.date('${fact['value']}')),
+    'moment' => isolated(formats.dateTime('${fact['value']}')),
+    'amount' when fact['currency'] != null => isolated(
+      '${formats.money(Decimal.tryParse(fact['value']), decimals: idOf(fact['decimals']))} ${fact['currency']}',
+    ),
+    _ => isolated('${fact['value']}'),
+  };
 }
 
+/// A fact as it stands at the end of a row: money as money, everything else in words.
+Widget factValue(BuildContext context, Json fact) => switch (fact['kind']) {
+  'amount' when fact['words'] == null && fact['currency'] != null => MetricText(
+    Metric.from({
+      'state': 'ok',
+      'value': '${fact['value']}',
+      'currency': fact['currency'],
+      'decimals': fact['decimals'],
+    }),
+  ),
+  _ => Text(factSaid(context, fact)),
+};
+
 /// How it stands with one who heard: what came of it or why nothing did, and when it is tried again.
-class TurnTile extends StatelessWidget {
-  const TurnTile(this.turn, {super.key});
+class HeardBy extends StatelessWidget {
+  const HeardBy(this.turn, {super.key, this.isStateSaid = true});
 
   final Json turn;
+
+  /// Not where the piece says it once for all of them.
+  final bool isStateSaid;
 
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
     final tries = idOf(turn['tries']);
 
-    return RowTile(
-      title: told(strings, turn['hearer']),
-      chips: [stateChip(strings, turn['state'])],
-      lines: [
-        if (turn['came'] ?? turn['why'] case final Object said) told(strings, said),
-        if (tries > 0) strings.plural('enterprise.hub.trace.tries', tries),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Wrap(
+          spacing: Space.two,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: [
+            Text(told(strings, turn['hearer']), style: context.type.titleMedium),
+            if (isStateSaid) turnMark(strings, turn['state']),
+            if (tries > 0)
+              Text(
+                strings.plural('enterprise.hub.trace.tries', tries),
+                style: context.type.bodySmall,
+              ),
+          ],
+        ),
+        if (turn['came'] ?? turn['why'] case final Object said) Text(told(strings, said)),
         if (turn['next_at'] case final Object at)
-          hubSay(strings, 'trace.next', {'at': isolated(formatsOf(context).dateTime('$at'))}),
+          Text(
+            hubSay(strings, 'trace.next', {'at': isolated(formatsOf(context).momentInList('$at'))}),
+          ),
       ],
     );
   }
 }
 
-/// Whether messages and events are worked off, and what waits for a person.
+/// Whether what comes in is worked off. Where somebody has to help it says for what and leads there: on lime where this
+/// reader can play an event again, in the hue of its matter otherwise. While all of it runs it is one teal piece.
 class HubHealth extends StatelessWidget {
-  const HubHealth(this.health, {super.key});
+  const HubHealth(
+    this.health, {
+    super.key,
+    this.everywhere,
+    this.mayAgain = false,
+    this.onShow,
+    this.doors,
+    this.beneath,
+    this.grip,
+  });
 
   final Json health;
+
+  /// Asks how it stands over every company, for whoever runs the center.
+  final Future<Json> Function()? everywhere;
+  final bool mayAgain;
+
+  /// Shows only the events that stand so.
+  final ValueChanged<String>? onShow;
+
+  /// To the addresses at which messages are turned away.
+  final VoidCallback? doors;
+  final Widget? beneath;
+  final Cuts? grip;
+
+  static String _label(Strings strings, Json health) => '${health['state']}' == 'aside'
+      ? strings.plural('enterprise.hub.health.aside', idOf(health['aside']))
+      : hubSay(strings, 'health.${health['state']}', {'n': '${health['minutes']}'});
+
+  static List<String> _rest(Strings strings, Json health) {
+    final state = '${health['state']}';
+    final (aside, held) = (idOf(health['aside']), idOf(health['held_back']));
+
+    return [
+      if (idOf(health['turned_away']) > 0 && state != 'turned_away')
+        hubSay(strings, 'health.turned_away'),
+      if (state == 'behind' && aside > 0) strings.plural('enterprise.hub.health.aside', aside),
+      if (held > 0) strings.plural('enterprise.hub.health.held', held),
+    ];
+  }
+
+  static String _said(Strings strings, Json health) =>
+      [_label(strings, health), ..._rest(strings, health)].join('\n');
+
+  /// Somebody has to look at it.
+  static bool isTold(Json health) =>
+      health.isNotEmpty && !const {'fine', 'nothing_yet'}.contains('${health['state']}');
 
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
     final state = '${health['state']}';
-    final (aside, held) = (idOf(health['aside']), idOf(health['held_back']));
-    final setAside = strings.plural('enterprise.hub.health.aside', aside);
+    final isMine = state == 'aside' && mayAgain;
 
-    return Wrap(
-      spacing: 10,
-      runSpacing: 6,
-      crossAxisAlignment: WrapCrossAlignment.center,
+    return Tile(
+      rank: isMine ? Rank.signal : Rank.usual,
+      block: switch (state) {
+        _ when isMine => null,
+        'fine' => (hues) => hues.teal,
+        'nothing_yet' => null,
+        'behind' => (hues) => hues.coral,
+        _ => (hues) => hues.amber,
+      },
+      grip: grip,
+      child: Builder(builder: (context) => _content(context, strings, isMine: isMine)),
+    );
+  }
+
+  Widget _content(BuildContext context, Strings strings, {required bool isMine}) {
+    final ways = [
+      if (onShow case final show?) ...[
+        if (idOf(health['aside']) > 0)
+          (hubSay(strings, 'health.showAside'), () => show('set_aside')),
+        if (idOf(health['held_back']) > 0)
+          (hubSay(strings, 'health.showHeld'), () => show('held_back')),
+      ],
+      if (idOf(health['turned_away']) > 0 && doors != null)
+        (hubSay(strings, 'health.showDoors'), doors!),
+    ];
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: Space.two,
       children: [
-        StateChip(
-          state == 'aside'
-              ? setAside
-              : hubSay(strings, 'health.$state', {'n': '${health['minutes']}'}),
-          const {
-                'fine': Signal.positive,
-                'behind': Signal.danger,
-                'nothing_yet': Signal.none,
-              }[state] ??
-              Signal.warning,
-        ),
-        if (health['turned_away'] case final num away when away > 0 && state != 'turned_away')
-          Text(hubSay(strings, 'health.turned_away')),
-        if (state == 'behind' && aside > 0) Text(setAside),
-        if (held > 0) Text(strings.plural('enterprise.hub.health.held', held)),
+        BesideGrip(grip, child: Headline(hubSay(strings, 'health.title'))),
+        Text(_label(strings, health), style: context.type.titleMedium),
+        for (final one in _rest(strings, health)) Text(one),
+        if (everywhere case final ask?)
+          AsyncSection<Json>(
+            called: hubSay(strings, 'health.everywhere'),
+            rows: 1,
+            load: ask,
+            builder: (context, all) => Text(
+              _said(strings, all) == _said(strings, health)
+                  ? hubSay(strings, 'health.same')
+                  : '${hubSay(strings, 'health.everywhere')}: ${_said(strings, all)}',
+              style: context.type.bodySmall,
+            ),
+          ),
+        if (ways.firstOrNull case (final words, final go)?)
+          Act(words, kind: isMine ? ActKind.main : ActKind.usual, isWide: true, onPressed: go),
+        for (final (words, go) in ways.skip(1)) WordLink.on(words, onPressed: go),
+        ?beneath,
       ],
     );
   }
@@ -197,4 +296,30 @@ PageAct againAct(Strings strings, HubRepository hub, List<Json> events, List<Jso
     send: (answers) => hub.again(numbers, '${answers['why']}'.trim(), answers['hearer'] as String?),
     done: t('againDone'),
   );
+}
+
+/// How many there are, and beside it what they are kept to. In large letters the picks have the whole width under it,
+/// for the longest of them does not fit beside a figure.
+Widget countWith(BuildContext context, Widget count, List<Widget> picks) {
+  final isBeside = Gripping.isFor(context);
+  final all = Wrap(
+    spacing: Space.one,
+    runSpacing: Space.one,
+    alignment: isBeside ? WrapAlignment.end : WrapAlignment.start,
+    children: picks,
+  );
+
+  return isBeside
+      ? Row(
+          spacing: Space.three,
+          children: [
+            count,
+            Expanded(child: all),
+          ],
+        )
+      : Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          spacing: Space.three,
+          children: [count, all],
+        );
 }

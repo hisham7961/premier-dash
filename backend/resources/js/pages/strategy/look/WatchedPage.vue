@@ -13,6 +13,7 @@ import FirstFew from '../../../components/FirstFew.vue';
 import Gripping from '../../../components/layout/Gripping.vue';
 import LegalDialog from '../../../components/legal/LegalDialog.vue';
 import OpenableLink from '../../../components/legal/OpenableLink.vue';
+import PageComing from '../../../components/layout/PageComing.vue';
 import RecordState from '../../../components/legal/RecordState.vue';
 import RowList from '../../../components/legal/RowList.vue';
 import SaidLines from '../../../components/strategy/SaidLines.vue';
@@ -144,11 +145,14 @@ const searches = computed(() => {
 
 <template>
   <RecordState page :resource="item" :title="word('missing')" :body="word('missingBody')">
+    <template #coming="{ state: comes, closed, again }"><PageComing :state="comes" :told="closed" form="step" :wide="8" :rows="[232, 150]" @retry="again" /></template>
     <StrategyPage v-if="one" :title="one.name" :subtitle="said(one.kind, locale)">
-      <template #actions>
-        <a v-if="webAddress(one.address)" class="way" :href="one.address" target="_blank" rel="noopener noreferrer">{{ word('open') }}</a>
+      <template #ways>
         <OpenableLink v-if="one.link" class="way" :to="one.link">{{ word('openLaw') }}</OpenableLink>
         <OpenableLink class="way" :to="`/strategy/watchlists/${one.list.id}`">{{ word('ofList', { name: inLocale(one.list, 'name', locale) }) }}</OpenableLink>
+      </template>
+      <template #actions>
+        <a v-if="webAddress(one.address)" class="way" :href="one.address" target="_blank" rel="noopener noreferrer">{{ word('open') }}</a>
         <UiButton v-if="mayWatch && one.state.code !== 'stopped'" @click="change">{{ word('change') }}</UiButton>
       </template>
 

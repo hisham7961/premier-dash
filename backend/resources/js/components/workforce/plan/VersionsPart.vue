@@ -1,6 +1,7 @@
 <script setup>
-/* The versions of a plan, the latest first: who made each and why, who said yes, and each as it was, read when it is asked for. */
+/* The versions of a plan, the latest first: who made each and why, who said yes, a line or two each, the last three before the others, and each as it was, read when it is asked for. */
 import { ref } from 'vue';
+import FirstFew from '../../FirstFew.vue';
 import PlanPart from './PlanPart.vue';
 import SinceWhen from '../shared/SinceWhen.vue';
 import StateBlock from '../../StateBlock.vue';
@@ -41,15 +42,16 @@ async function read(number) {
 </script>
 
 <template>
-  <ul class="versions">
-    <li v-for="one in project.plans" :key="one.number">
-      <p class="versions__head"><strong>{{ isolateFigures(word('version', { n: one.number })) }}</strong> <StateMark of="plan" :state="one.state" /></p>
-      <p v-if="one.because"><bdi>{{ word('because', { why: one.because }) }}</bdi></p>
-      <p v-if="saidOf(one)">{{ saidOf(one) }}</p>
-      <SinceWhen :on="one.accepted_at ?? one.at" />
-      <UiButton size="sm" variant="ghost" @click="read(one.number)">{{ word('see') }}</UiButton>
-    </li>
-  </ul>
+  <FirstFew v-slot="{ rows }" :rows="project.plans" :most="3">
+    <ul class="versions">
+      <li v-for="one in rows" :key="one.number">
+        <p class="versions__head"><strong>{{ isolateFigures(word('version', { n: one.number })) }}</strong> <StateMark of="plan" :state="one.state" /></p>
+        <UiButton size="sm" variant="ghost" class="versions__see" @click="read(one.number)">{{ word('see') }}</UiButton>
+        <p class="versions__said"><span v-if="saidOf(one)">{{ saidOf(one) }}</span> <SinceWhen :on="one.accepted_at ?? one.at" /></p>
+        <p v-if="one.because"><bdi>{{ word('because', { why: one.because }) }}</bdi></p>
+      </li>
+    </ul>
+  </FirstFew>
   <UiModal :open="open !== null" size="lg" :title="word('older', { n: open ?? '' })" @close="open = null">
     <PlanPart v-if="version" :plan="version" :title="saidOf(project.plans.find(({ number }) => number === open))" />
     <StateBlock v-else :state="state" :rows="6" @retry="read(open)" />
@@ -58,9 +60,12 @@ async function read(number) {
 
 <style scoped>
 .versions { margin: 0; padding: 0; list-style: none; }
-.versions li { display: grid; justify-items: start; gap: var(--space-1); padding: var(--space-3) 0; }
+.versions li { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--space-1) var(--space-3); padding: var(--space-2) 0; }
 .versions li:first-child { padding-block-start: 0; }
 .versions p { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); overflow-wrap: anywhere; }
 .versions .versions__head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2); }
+.versions__see { grid-row: span 2; margin-inline-end: calc(-1 * var(--space-3)); }
+.versions p ~ p:not(.versions__said) { grid-column: 1 / -1; }
+.versions .versions__said { display: flex; flex-wrap: wrap; gap: 0 var(--space-3); }
 .versions strong { font-weight: 500; color: var(--text); }
 </style>

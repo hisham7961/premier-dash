@@ -5,7 +5,7 @@
 /// where this app already puts a question about what is behind it — the filter sheet works the
 /// same way, and for the same reason. §43 asks that the AI entry point not obstruct the
 /// financial content, and a sheet the reader drags away is the version of that which does not
-/// cost a navigation.
+/// cost a navigation. It is as high as its questions until one is asked, so the figure stays in sight.
 ///
 /// It is thinner than [ConversationScreen] on purpose. No conversation list, no file tray, no
 /// recording: a reader who wants those is one tap from the full screen, and a sheet that
@@ -18,21 +18,16 @@ library;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/api_client.dart';
 import '../../data/open_questions.dart';
 import '../../l10n/strings.dart';
-import '../../core/api_client.dart';
 import '../../models/ask_about.dart';
 import '../../models/assistant.dart';
 import '../../state/app_state.dart';
-import '../../theme/app_theme.dart';
-import '../kit/act.dart' show RoundAct;
-import '../kit/glide.dart';
-import '../kit/passage.dart';
-import '../kit/signs.dart';
+import '../kit/kit.dart';
 import '../widgets/primitives.dart';
-import '../widgets/states.dart';
 import 'assistant_screen.dart';
-import '../kit/sheet.dart' show openBareSheet;
+import 'legal/act_sheet.dart' show RefusalNote, UnderWay;
 
 /*
  * The capability report, fetched once and shared.
@@ -160,6 +155,7 @@ class _AskAboutButtonState extends State<AskAboutButton> {
 
     if (widget.compact) {
       return IconButton(
+        key: const Key('ask.open'),
         icon: const Icon(Signs.sparkle),
         tooltip: strings('ask.open'),
         onPressed: open,
@@ -167,6 +163,7 @@ class _AskAboutButtonState extends State<AskAboutButton> {
     }
 
     return OutlinedButton.icon(
+      key: const Key('ask.open'),
       icon: const UprightIcon(Signs.sparkle, size: 18),
       label: Text(strings('ask.open')),
       onPressed: open,
@@ -213,6 +210,14 @@ class _AskSheetState extends State<_AskSheet> {
 
   Conversation? _conversation;
   bool _sending = false;
+
+  /// Why the last question was not taken. It is said over the box, for a word at the foot of the page behind would lie
+  /// under this sheet.
+  String? _refused;
+
+  /// The question asked last, where its answer is read from.
+  final _asked = GlobalKey();
+  final _answered = GlobalKey();
 
   @override
   void dispose() {
@@ -266,6 +271,7 @@ class _AskSheetState extends State<_AskSheet> {
     final place = _place;
     setState(() {
       _sending = true;
+      _refused = null;
       _messages.add(one.pending);
     });
     _toEnd();
@@ -284,7 +290,7 @@ class _AskSheetState extends State<_AskSheet> {
             ..addAll(whole.messages);
         });
 
-        return _toEnd();
+        return _toAnswer();
       }
 
       if (!mounted) return;
@@ -299,7 +305,7 @@ class _AskSheetState extends State<_AskSheet> {
           ..add(reply.question)
           ..add(reply.message);
       });
-      _toEnd();
+      _toAnswer();
     } on ApiException catch (error) {
       if (!mounted) return;
 
@@ -308,19 +314,14 @@ class _AskSheetState extends State<_AskSheet> {
       setState(() {
         _messages.removeWhere((message) => message.pending);
         if (one.typed) _composer.text = one.said;
-      });
-      // The server's own sentence about why. A subject this reader may not open is refused
-      // with one message for every reason it could be refused for, which is deliberate: a
-      // wording that distinguished them would say which record ids exist.
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
+        // The server's own sentence about why. A subject this reader may not open is refused
+        // with one message for every reason it could be refused for, which is deliberate: a
+        // wording that distinguished them would say which record ids exist.
+        _refused =
             error.fieldError('context') ??
-                error.fieldError('intent') ??
-                (error.message.isEmpty ? strings('assistant.failed') : error.message),
-          ),
-        ),
-      );
+            error.fieldError('intent') ??
+            (error.message.isEmpty ? strings('assistant.failed') : error.message);
+      });
     } finally {
       if (mounted) setState(() => _sending = false);
     }
@@ -334,90 +335,161 @@ class _AskSheetState extends State<_AskSheet> {
     });
   }
 
+  /// To the head of what was asked last, so that its answer is read from where it begins. A question the server wrote
+  /// may be long, and in large letters it fills the sheet: then to the answer itself.
+  void _toAnswer() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final asked = _asked.currentContext;
+      if (!mounted || asked == null || !_scroll.hasClients) return;
+      final isLong = (asked.size?.height ?? 0) > _scroll.position.viewportDimension * 0.45;
+      Scrollable.ensureVisible(
+        (isLong ? _answered.currentContext : null) ?? asked,
+        duration: glide(context, Time.base),
+        curve: spring,
+      );
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
-    final colors = PremierColors.of(context);
-    final theme = Theme.of(context);
     final intents = widget.capability.intentsFor(widget.subject.kind);
+    final begun = _messages.isNotEmpty || _sending;
+    final last = _messages.lastIndexWhere((message) => message.isUser);
 
-    return Padding(
-      // The keyboard. Without this the composer is behind it the moment it is tapped.
-      padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
-      child: SizedBox(
-        // Most of the screen, but not all of it: the heading of the record behind stays
-        // visible, so the reader can see what the answer is about while reading it.
-        height: MediaQuery.sizeOf(context).height * 0.82,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    strings('ask.title'),
-                    style: theme.textTheme.bodySmall?.copyWith(color: colors.muted),
-                  ),
-                  const SizedBox(height: 2),
-                  Text(
+    final head = Padding(
+      padding: const EdgeInsetsDirectional.fromSTEB(18, 0, 10, Space.two),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: Space.two,
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  strings('ask.title'),
+                  style: context.type.bodySmall?.copyWith(color: context.shades.text2),
+                ),
+                Semantics(
+                  header: true,
+                  child: Text(
                     widget.subject.label,
-                    style: theme.textTheme.titleMedium,
+                    style: context.type.titleLarge,
                     textDirection: directionOf(widget.subject.label),
                   ),
-                ],
-              ),
-            ),
-
-            // The actions this subject offers, as the server listed them. Text chips in a
-            // row: each is a sentence the server will write, so the label is the whole
-            // affordance and an icon beside it would be decoration.
-            if (intents.isNotEmpty)
-              Padding(
-                padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-                child: Wrap(
-                  spacing: 8,
-                  runSpacing: 8,
-                  children: [
-                    for (final intent in intents)
-                      ActionChip(
-                        label: Text(widget.capability.labelFor(intent)),
-                        onPressed: _sending ? null : () => _ask(intent: intent),
-                      ),
-                  ],
                 ),
-              ),
-
-            Expanded(
-              child: _messages.isEmpty && !_sending
-                  ? StateBlock(
-                      state: LoadState.empty,
-                      title: strings('ask.emptyTitle'),
-                      body: strings('ask.emptyBody'),
-                    )
-                  : ListView(
-                      controller: _scroll,
-                      padding: const EdgeInsets.fromLTRB(16, 14, 16, 8),
-                      children: [
-                        for (final message in _messages)
-                          AnswerTurn(message: message, auth: widget.auth, filters: widget.filters),
-                        if (_sending)
-                          Padding(
-                            padding: const EdgeInsets.only(top: 4),
-                            child: Text(
-                              strings('ask.thinking'),
-                              style: theme.textTheme.bodySmall?.copyWith(color: colors.muted),
-                            ),
-                          ),
-                      ],
-                    ),
+              ],
             ),
+          ),
+          // The way out to the full conversation. A sheet is the right place for one question; a thread, its files
+          // and its history belong on the screen that keeps them.
+          RoundAct(
+            Signs.talk,
+            key: const Key('ask.full'),
+            says: strings('ask.openFull'),
+            ground: context.shades.up,
+            onPressed: () {
+              Navigator.of(context).pop();
+              openPage<void>(context, AssistantScreen(auth: widget.auth, filters: widget.filters));
+            },
+          ),
+        ],
+      ),
+    );
 
+    // Before anything is asked the questions this subject offers are the sheet: whole rows directly over the box, where
+    // the thumb is, and under them what an answer covers. Each is a sentence the server will write.
+    final offered = SingleChildScrollView(
+      padding: const EdgeInsets.fromLTRB(18, 0, 18, Space.two),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          for (final intent in intents)
+            EntryRow(
+              name: widget.capability.labelFor(intent),
+              goesOn: true,
+              onTap: () => _ask(intent: intent),
+            ),
+          const SizedBox(height: Space.two),
+          Text(strings('ask.emptyTitle'), style: context.type.labelLarge),
+          ProseText(
+            strings('ask.emptyBody'),
+            style: context.type.bodySmall?.copyWith(color: context.shades.text2),
+          ),
+        ],
+      ),
+    );
+
+    final said = SingleChildScrollView(
+      controller: _scroll,
+      padding: const EdgeInsets.fromLTRB(16, Space.two, 16, Space.two),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          for (final (at, message) in _messages.indexed)
+            AnswerTurn(
+              key: at == last
+                  ? _asked
+                  : at == last + 1
+                  ? _answered
+                  : null,
+              message: message,
+              auth: widget.auth,
+              filters: widget.filters,
+            ),
+          if (_sending)
             Padding(
-              padding: const EdgeInsets.fromLTRB(16, 10, 16, 10),
+              padding: const EdgeInsets.symmetric(horizontal: Space.two),
+              child: UnderWay(strings('ask.thinking')),
+            ),
+        ],
+      ),
+    );
+
+    // The same questions once more, in one line over the box: what else may be asked of the same thing.
+    final further = MoreAside(
+      child: SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        padding: const EdgeInsets.fromLTRB(16, Space.one, 16, 0),
+        child: Row(
+          spacing: Space.two,
+          children: [
+            for (final intent in intents)
+              Act(
+                widget.capability.labelFor(intent),
+                onPressed: _sending ? null : () => _ask(intent: intent),
+              ),
+          ],
+        ),
+      ),
+    );
+
+    // As high as what it holds until something is asked: the figure behind stays in sight. An answer gets most of the
+    // screen, but not all of it, so that the head of the record is still read over it.
+    return AboveKeys(
+      child: ConstrainedBox(
+        constraints: BoxConstraints(
+          minHeight: begun ? MediaQuery.sizeOf(context).height * 0.8 : 0,
+          maxHeight: MediaQuery.sizeOf(context).height * 0.8,
+        ),
+        child: Column(
+          mainAxisSize: begun ? MainAxisSize.max : MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            head,
+            if (begun) Expanded(child: said) else Flexible(child: offered),
+            if (begun && intents.isNotEmpty) further,
+            if (_refused case final why?)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, Space.two, 16, 0),
+                child: RefusalNote([why]),
+              ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 10, 16, Space.three),
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.end,
+                spacing: Space.two,
                 children: [
                   Expanded(
                     child: TextField(
@@ -428,39 +500,20 @@ class _AskSheetState extends State<_AskSheet> {
                       textInputAction: TextInputAction.send,
                       decoration: InputDecoration(
                         isDense: true,
-                        border: const OutlineInputBorder(),
                         hintText: strings('ask.placeholder'),
                       ),
                       onSubmitted: (_) => _ask(),
                     ),
                   ),
-                  const SizedBox(width: 8),
                   RoundAct(
                     Signs.send,
                     says: strings('assistant.send'),
-                    ground: context.shades.bone,
-                    ink: context.shades.onBone,
+                    size: 52,
+                    ground: _sending ? context.shades.up : context.hues.lime.hue,
+                    ink: _sending ? context.shades.text2 : context.hues.lime.on,
                     onPressed: _sending ? null : () => _ask(),
                   ),
                 ],
-              ),
-            ),
-
-            // The way out to the full conversation. A sheet is the right place for one
-            // question; a thread, its files and its history belong on the screen that keeps
-            // them.
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
-              child: TextButton.icon(
-                icon: const UprightIcon(Signs.talk, size: 16),
-                label: Text(strings('ask.openFull')),
-                onPressed: () {
-                  Navigator.of(context).pop();
-                  openPage<void>(
-                    context,
-                    AssistantScreen(auth: widget.auth, filters: widget.filters),
-                  );
-                },
               ),
             ),
           ],

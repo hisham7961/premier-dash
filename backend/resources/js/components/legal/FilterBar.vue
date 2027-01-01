@@ -19,15 +19,28 @@ import { foldAtWidth } from '../../lib/foldAtWidth.js';
 import { useFilterBar } from '../../composables/useNarrowing.js';
 import { useI18n } from '../../i18n/index.js';
 
-defineProps({
+const props = defineProps({
     /** How many of the filters behind the button narrow the list now. */
     hidden: { type: Number, default: 0 },
     /** Lets go of everything the bar is narrowed to, given while it is narrowed to something. */
     clear: { type: Function, default: null },
+    /** On a phone the bar is its button alone, though its controls would hold in one line: the page has a place for a button and none for a row. */
+    slim: { type: Boolean, default: false },
 });
 
 const { t, locale } = useI18n();
 const more = ref(null);
+/** The box opens under its button: from the end of the bar where the button stands in the second half of it, and never far from the hand over what lies at the start. */
+const isLate = ref(false);
+function place() {
+    const button = more.value?.querySelector('summary')?.getBoundingClientRect?.();
+    const bar = more.value?.parentElement?.getBoundingClientRect?.();
+    if (!more.value?.open || !button || !bar || isLaidOut.value) return;
+    const past = (button.left + button.right) / 2 - (bar.left + bar.right) / 2;
+    isLate.value = bar.width >= WIDEST && (document.dir === 'rtl' ? past < 0 : past > 0);
+}
+/** As wide as the box may be; a narrower bar is all under it. */
+const WIDEST = 720;
 const controls = useFilterBar();
 const bar = ref(null);
 const isFolded = ref(false);
@@ -51,11 +64,13 @@ function isUnread(input) {
     return pen.measureText(input.placeholder).width > input.clientWidth - parseFloat(drawn.paddingInlineStart) - parseFloat(drawn.paddingInlineEnd);
 }
 const room = foldAtWidth();
+const phone = globalThis.matchMedia?.('(max-width: 640px)') ?? null;
 const folds = (one) => !one.querySelector?.("[type='search']") && one.matches?.('.field, .switch, .select, details');
 function measure() {
     const el = bar.value;
     // What the reader has opened stands under the line on a phone, and is no reason to fold it away again.
     if (!el?.clientWidth || isOpen.value || more.value?.open) return;
+    if (props.slim && phone?.matches) { isFolded.value = true; return; }
     if (isFolded.value) { if (room.hasRoom(el.clientWidth)) isFolded.value = false; return; }
     const all = [...el.children].filter((one) => one.offsetHeight > 0 && !one.matches('.filters__chosen, .filters__clear, .filters__fold'));
     if (all.filter(folds).length === 0 || all.length < 2) return;
@@ -95,9 +110,9 @@ onBeforeUnmount(() => document.removeEventListener?.('pointerdown', beside));
       <span v-if="set.length > 0" class="filters__set num">{{ formatNumber(set.length, { locale }) }}</span>
     </button>
     <slot />
-    <details v-if="$slots.more" ref="more" class="filters__more" @keydown.esc="onEscape">
+    <details v-if="$slots.more" ref="more" class="filters__more" :class="{ 'is-late': isLate }" @toggle="place" @keydown.esc="onEscape">
       <summary>
-        <UiIcon name="sliders" :size="16" />{{ t('legal.frame.moreFilters') }}
+        <UiIcon name="sliders" :size="16" /><span class="filters__word filters__word--rest">{{ t('legal.frame.moreFilters') }}</span>
         <span v-if="hidden > 0" class="filters__set num">{{ formatNumber(hidden, { locale }) }}</span>
       </summary>
       <div class="filters__rest"><slot name="more" /></div>
@@ -201,12 +216,13 @@ onBeforeUnmount(() => document.removeEventListener?.('pointerdown', beside));
     border-radius: var(--corner-tile);
     box-shadow: var(--e3);
 }
+.is-late > .filters__rest { inset-inline: auto 0; }
 /* On a phone what is typed keeps the width, the choices stand two by two, and what is opened stands in the page. */
 @media (max-width: 640px) {
     .filters:not(.filters--folded) > :deep(.field:has(> [type='search'])),
     .filters > :deep(.input) { flex-basis: 100%; }
     .filters--folded > :deep(.field:has(> [type='search'])) { flex: 1 1 140px; }
-    .filters__word { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); }
+    .filters__word:not(.filters__word--rest) { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); }
     .filters--folded:not(.is-open) > :deep(.order) { display: none; }
     .filters--folded.is-open > :deep(.order) { order: 2; flex: 1 1 100%; }
     .filters > :deep(.field:not(:has(> [type='search']))) { flex: 1 1 calc(50% - var(--space-2)); flex-flow: column; align-items: stretch; padding: var(--space-2) var(--space-2) 0 var(--space-4); padding-inline: var(--space-3) var(--space-1); }

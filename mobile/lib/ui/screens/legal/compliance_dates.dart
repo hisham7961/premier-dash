@@ -74,17 +74,7 @@ class DuesDrawn extends StatelessWidget {
       spacing: Space.two,
       children: [
         drawing,
-        if (grip == null)
-          ?more
-        else
-          ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: 48),
-            child: FractionallySizedBox(
-              widthFactor: 0.46,
-              alignment: AlignmentDirectional.topStart,
-              child: more,
-            ),
-          ),
+        if (grip == null) ?more else AboveGrip(grip, child: more),
       ],
     );
   }
@@ -161,7 +151,7 @@ class DueCard extends StatelessWidget {
     return EntryRow(
       name: isolated(said(strings, item, 'title')),
       about: together(strings, [
-        '${said(strings, item, 'event')} ${isolated(formatsOf(context).date('${item['due_on']}'))}',
+        '${said(strings, item, 'event')} ${isolated(formatsOf(context).dayInList('${item['due_on']}'))}',
         if (item['set_by_law'] == true && item['subject'] != 'record')
           strings('legal.compliance.due.setByLaw'),
         if (named) area,

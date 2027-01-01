@@ -26,13 +26,12 @@ const { t } = useI18n();
 </template>
 
 <style scoped>
-.waits { display: grid; margin: 0; padding: 0; list-style: none; }
+.waits { display: grid; flex: 1 1 auto; grid-auto-rows: minmax(min-content, 1fr); margin: 0; padding: 0; list-style: none; }
 .waits li { display: grid; grid-template-columns: 3.5rem minmax(0, 1fr); align-items: center; gap: var(--space-3); min-height: 52px; font-size: var(--type-2); font-weight: var(--weight-name); overflow-wrap: anywhere; }
 .waits li + li { border-block-start: 1px solid color-mix(in srgb, currentColor 22%, transparent); }
 .waits--many li { min-height: 44px; }
 .waits__n { order: -1; font-size: var(--type-5); line-height: var(--leading-tight); font-weight: var(--weight-lead); }
-.waits--few .waits--many li { min-height: 44px; }
-.waits__n { order: -1; font-size: var(--type-7); }
-.waits--few li { grid-template-columns: auto minmax(0, 1fr); gap: var(--space-4); }
+.waits--few .waits__n { font-size: var(--type-7); }
+.waits--few li { min-height: 76px; grid-template-columns: auto minmax(0, 1fr); gap: var(--space-4); }
 .waits__none { margin: 0; font-size: var(--type-4); line-height: var(--leading-head); font-weight: var(--weight-name); }
 </style>

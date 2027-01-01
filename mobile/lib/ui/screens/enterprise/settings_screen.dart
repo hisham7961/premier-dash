@@ -7,12 +7,11 @@ import 'package:material_ui/material_ui.dart';
 import '../../../data/enterprise/enterprise_desk.dart';
 import '../../../l10n/strings.dart';
 import '../../../state/app_state.dart';
-import '../../kit/signs.dart';
-import '../../widgets/primitives.dart';
+import '../../kit/kit.dart';
 import '../../widgets/states.dart';
-import '../legal/compliance_pieces.dart' show RowTile, RowsCard;
 import '../legal/legal_links.dart';
 import '../strategy/center_switch.dart';
+import '../center/purposes.dart' show purposes;
 import 'enterprise_links.dart';
 import 'enterprise_modules.dart';
 import 'enterprise_page.dart';
@@ -70,15 +69,23 @@ class _EnterpriseSettingsScreenState extends State<EnterpriseSettingsScreen> {
       for (final page in pagesWithin('enterprise.settings'))
         if (enterpriseLink(context, page.address, auth: widget.auth, filters: widget.filters)
             case final open?)
-          RowTile(title: strings(page.label), onTap: open),
+          EntryRow(
+            name: strings(page.label),
+            about: switch (purposes[page.page]) {
+              final said? => strings(said),
+              null => null,
+            },
+            goesOn: true,
+            onTap: open,
+          ),
     ];
 
     return EnterprisePage(
       page: 'enterprise.settings',
       auth: widget.auth,
       filters: widget.filters,
+      hasSides: true,
       regions: (context, subject) => [
-        ProseText(strings('enterprise.base.settings.subtitle')),
         AsyncSection<Map<String, dynamic>>(
           key: _switches,
           load: _repository.center,
@@ -88,9 +95,11 @@ class _EnterpriseSettingsScreenState extends State<EnterpriseSettingsScreen> {
             // What is closed to this reader is not theirs to turn, and is said on the pages themselves.
             now: {
               ...center,
+              // Those it works for are read first.
               'companies': [
-                for (final row in center['companies'] as List<Map<String, dynamic>>)
-                  if (row['closed'] == null) row,
+                for (final isOn in const [true, false])
+                  for (final row in center['companies'] as List<Map<String, dynamic>>)
+                    if (row['closed'] == null && (row['is_on'] == true) == isOn) row,
               ],
             },
             own: _own,
@@ -100,22 +109,14 @@ class _EnterpriseSettingsScreenState extends State<EnterpriseSettingsScreen> {
             done: _reread,
           ),
         ),
-        if (within.isNotEmpty)
-          RowsCard(title: strings('enterprise.base.area.besides'), rows: within),
-        if (ways.isNotEmpty)
-          SectionCard(
+        if (within.isNotEmpty || ways.isNotEmpty)
+          RowPanel(
             title: strings('enterprise.base.settings.elsewhere'),
-            padding: EdgeInsets.zero,
-            child: Column(
-              children: [
-                for (final (name, open) in ways)
-                  ListTile(
-                    title: Text(strings(name)),
-                    trailing: const Icon(Signs.onward),
-                    onTap: open,
-                  ),
-              ],
-            ),
+            children: [
+              ...within,
+              for (final (name, open) in ways)
+                EntryRow(name: strings(name), goesOn: true, onTap: open),
+            ],
           ),
       ],
     );

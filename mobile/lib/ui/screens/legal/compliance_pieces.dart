@@ -170,7 +170,9 @@ Color? signalColor(BuildContext context, Signal signal) {
 }
 
 /// How much of a news a state of this center is.
-News newsOf(Object? state) => switch (signalOf(state)) {
+News newsOf(Object? state) => newsOfSignal(signalOf(state));
+
+News newsOfSignal(Signal signal) => switch (signal) {
   Signal.positive => News.good,
   Signal.danger => News.critical,
   Signal.warning => News.watch,
@@ -286,6 +288,7 @@ class ActBar extends StatefulWidget {
     this.first,
     this.others = const [],
     this.firm = true,
+    this.isStep = false,
     this.isEven = false,
     this.isFolded = false,
   });
@@ -298,6 +301,9 @@ class ActBar extends StatefulWidget {
 
   /// It speaks for the page. One of many like it, a row's own, is quieter.
   final bool firm;
+
+  /// The first is the one step this page has, before anything stands on it: it takes the lime.
+  final bool isStep;
 
   /// The one the page is waiting for. Null where nothing is.
   final PageAct? first;
@@ -355,11 +361,13 @@ class _ActBarState extends State<ActBar> with Acts {
           )
         else
           Wrap(
-            spacing: 8,
+            spacing: widget.firm ? Space.two : Space.four,
             runSpacing: 8,
             children: [
               if (widget.first case final one?)
-                if (widget.firm)
+                if (widget.isStep)
+                  Act(one.label, kind: ActKind.main, onPressed: busy ? null : () => _do(one))
+                else if (widget.firm)
                   FilledButton(
                     style: FilledButton.styleFrom(minimumSize: const Size(0, 44), padding: padding),
                     onPressed: busy ? null : () => _do(one),
@@ -379,11 +387,8 @@ class _ActBarState extends State<ActBar> with Acts {
                   child: Text(others.single.label, textAlign: TextAlign.center),
                 )
               else if (others.length == 1 && !widget.isFolded)
-                TextButton(
-                  style: TextButton.styleFrom(minimumSize: const Size(48, 44)),
-                  onPressed: busy ? null : () => _do(others.single),
-                  child: Text(others.single.label, textAlign: TextAlign.center),
-                )
+                // It may fall into a line of its own, so its words begin at the edge of the text over it.
+                WordLink(others.single.label, onPressed: busy ? null : () => _do(others.single))
               else if (others.isNotEmpty)
                 OutlinedButton(
                   style: outlined,
@@ -449,6 +454,7 @@ class _ComplianceRecordPageState extends State<ComplianceRecordPage> {
       child: AsyncSection<({Json? answer})>(
         load: _ask,
         rows: 5,
+        panel: true,
         builder: (context, read) => switch (read.answer) {
           final answer? => Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -471,9 +477,12 @@ class _ComplianceRecordPageState extends State<ComplianceRecordPage> {
 
 /// What the record is called, on the black piece over what it answers, and under the name what it is and whose.
 class RecordName extends StatelessWidget {
-  const RecordName(this.name, {super.key, this.about = const []});
+  const RecordName(this.name, {super.key, this.about = const [], this.beneath});
 
   final String name;
+
+  /// A line of its own under what is said about it.
+  final String? beneath;
   final List<String?> about;
 
   @override
@@ -488,11 +497,8 @@ class RecordName extends StatelessWidget {
       spacing: Space.one,
       children: [
         Semantics(header: true, child: ProseText(name, style: context.type.titleLarge)),
-        if (words.isNotEmpty)
-          ProseText(
-            together(Strings.of(context), words),
-            style: context.type.bodySmall?.copyWith(color: context.shades.text3),
-          ),
+        for (final line in [if (words.isNotEmpty) together(Strings.of(context), words), ?beneath])
+          ProseText(line, style: context.type.bodySmall?.copyWith(color: context.shades.text3)),
       ],
     );
   }
@@ -501,41 +507,21 @@ class RecordName extends StatelessWidget {
 /// The answer of a record in a word or two, or how far its day is. It is large already and grows by a quarter at most, so
 /// that no word of it is broken.
 class LeadWord extends StatelessWidget {
-  const LeadWord(this.words, {super.key});
+  const LeadWord(this.words, {super.key, this.late = false});
 
   final String words;
+
+  /// The day it counts from is behind.
+  final bool late;
 
   @override
   Widget build(BuildContext context) => MediaQuery.withClampedTextScaling(
     maxScaleFactor: 1.25,
-    child: Text(words, style: FigureSize.lead.style(context)),
+    child: Text(
+      Strings.bound(words),
+      style: FigureSize.lead.words(context).copyWith(color: late ? context.hues.coral.ink : null),
+    ),
   );
-}
-
-/// What a page is about and whose, over everything else on it.
-class PageHead extends StatelessWidget {
-  const PageHead({super.key, required this.title, this.lines = const []});
-
-  final String title;
-  final List<String?> lines;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(2, 2, 2, 0),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: 3,
-        children: [
-          Semantics(header: true, child: Text(title, style: theme.textTheme.headlineSmall)),
-          for (final line in lines.nonNulls)
-            if (line.isNotEmpty) ProseText(line, style: theme.textTheme.bodyMedium),
-        ],
-      ),
-    );
-  }
 }
 
 // ─── Rows ───
@@ -547,6 +533,7 @@ class RowsCard extends StatelessWidget {
     required this.title,
     this.note,
     this.action,
+    this.beside,
     this.head = const [],
     this.rows = const [],
     this.foot = const [],
@@ -568,6 +555,9 @@ class RowsCard extends StatelessWidget {
 
   /// One thing to do about the whole list, at the end of its heading.
   final (String, VoidCallback)? action;
+
+  /// A round button in the line of the heading, before that.
+  final Widget? beside;
 
   /// What stands between the heading and the first row.
   final List<Widget> head;
@@ -615,6 +605,7 @@ class RowsCard extends StatelessWidget {
                   Row(
                     children: [
                       Expanded(child: Headline(title)),
+                      ?beside,
                       if (action case (final words, final onTap)?) _EndButton(words, onTap),
                     ],
                   ),
@@ -645,7 +636,7 @@ class RowsCard extends StatelessWidget {
             row,
           ],
         if (foot.isNotEmpty) ...[
-          const RowLine(),
+          const SizedBox(height: Space.one),
           Padding(
             padding: const EdgeInsets.fromLTRB(18, 10, 18, 14),
             child: Column(
@@ -687,6 +678,40 @@ class _EndButton extends StatelessWidget {
   );
 }
 
+/// What may be done about one row of a list, behind a mark at its end.
+class ActsMark extends StatefulWidget {
+  const ActsMark(this.acts, {super.key});
+
+  final List<PageAct> acts;
+
+  @override
+  State<ActsMark> createState() => _ActsMarkState();
+}
+
+class _ActsMarkState extends State<ActsMark> with Acts {
+  Future<void> _choose() async {
+    final chosen = await _chosenOf(context, widget.acts);
+    if (chosen == null || !mounted) return;
+    if (chosen.form case final ask?) {
+      await act(() async => ask(context));
+
+      return;
+    }
+
+    await act(() async {
+      final said = await chosen.press!(context);
+      if (chosen.changes && mounted) await settledOn(context, said is String ? said : null);
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) => IconButton(
+    tooltip: Strings.of(context)('legal.compliance.actions'),
+    icon: Icon(Signs.moreDown, size: 20, color: PremierColors.of(context).muted),
+    onPressed: _choose,
+  );
+}
+
 /// One line of a list: its name, what tells it from the others, and where it stands. One that opens
 /// says so with a chevron.
 class RowTile extends StatelessWidget {
@@ -703,6 +728,7 @@ class RowTile extends StatelessWidget {
     this.acts = const [],
     this.quiet = false,
     this.isAligned = false,
+    this.isAtEdge = false,
   }) : assert(onTap == null || acts.length == 0);
 
   final String title;
@@ -735,6 +761,9 @@ class RowTile extends StatelessWidget {
   /// is measured alike.
   final bool isAligned;
 
+  /// The piece it lies in has its room at both sides already, and what stands over it begins at the same edge.
+  final bool isAtEdge;
+
   static const _mark = 18.0;
   static const _beforeMark = 4.0;
 
@@ -749,9 +778,11 @@ class RowTile extends StatelessWidget {
 
     final body = Padding(
       padding: EdgeInsetsDirectional.fromSTEB(
-        18,
+        isAtEdge ? 0 : 18,
         12,
-        acts.isNotEmpty
+        isAtEdge
+            ? 0
+            : acts.isNotEmpty
             ? 6
             : onTap != null || action != null
             ? 12
@@ -999,7 +1030,7 @@ class FewRows extends StatelessWidget {
         ],
         // The way to the others stands clear of the last row, and not behind a second line.
         if (more.isNotEmpty)
-          Padding(padding: const EdgeInsets.fromLTRB(10, Space.one, 10, 6), child: more.single),
+          Padding(padding: const EdgeInsets.fromLTRB(18, Space.one, 18, 6), child: more.single),
       ],
     ),
   );
@@ -1057,7 +1088,8 @@ class FootButton extends StatelessWidget {
     };
     final button = TextButton(
       onPressed: onTap,
-      style: TextButton.styleFrom(padding: const EdgeInsets.symmetric(horizontal: 8)),
+      // It begins where the text above it begins.
+      style: TextButton.styleFrom(padding: EdgeInsets.zero),
       child: mark == null
           ? Text(words)
           : Row(
@@ -1083,7 +1115,7 @@ class FootButton extends StatelessWidget {
 
 // ─── Dates ───
 
-/// How far away a day is, in words, with a colour only when it is gone or near.
+/// A day in a row, without the year that runs, and how far away it is, with a colour only when it is gone or near.
 class DateDue extends StatelessWidget {
   const DateDue(this.on, {super.key, this.what, this.days, this.settled = false});
 
@@ -1119,7 +1151,7 @@ class DateDue extends StatelessWidget {
         children: [
           if (what case final words? when words.isNotEmpty) TextSpan(text: '$words '),
           TextSpan(
-            text: isolated(whole(formatsOf(context).date(on))),
+            text: isolated(whole(formatsOf(context).dayInList(on))),
             style: TextStyle(color: colors.text, fontWeight: FontWeight.w500),
           ),
           if (far != null)

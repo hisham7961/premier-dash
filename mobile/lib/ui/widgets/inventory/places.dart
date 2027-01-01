@@ -26,6 +26,7 @@
 library;
 
 import '../../../models/stock_items.dart';
+import '../../../theme/app_theme.dart';
 
 /// The places the server sent for an item, and never one more.
 List<StockPlace> placesOf(StockItem item) => item.places;
@@ -104,3 +105,15 @@ List<String> figureKeys(Map<String, dynamic>? meta) {
     named['free_to_use'],
   ].whereType<String>().where((key) => key.isNotEmpty).toList();
 }
+
+/// The hue a warehouse has on its shelf and in every row that lies in it, by its place among [order]: the first five are
+/// told apart; the others, what lies nowhere known and all of them where the warehouses did not come share one grey.
+HueStep Function(Spectrum hues) hueOfPlace(int? warehouse, List<int> order) =>
+    switch (warehouse == null ? -1 : order.indexOf(warehouse)) {
+      0 => (hues) => hues.amber,
+      1 => (hues) => hues.teal,
+      2 => (hues) => hues.sky,
+      3 => (hues) => hues.orchid,
+      4 => (hues) => hues.violet,
+      _ => (hues) => hues.mute,
+    };

@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:premier_dashboard/ui/kit/kit.dart' show Columns, EntryRow, FoldRow;
+import 'package:premier_dashboard/ui/screens/strategy/parts/listing.dart';
+import 'package:premier_dashboard/ui/screens/strategy/parts/nothing_yet.dart';
 import 'package:premier_dashboard/ui/screens/strategy/plans/goals_part.dart';
 import 'package:premier_dashboard/ui/screens/strategy/plans/plans_screen.dart' show PlansCompared;
 import 'package:premier_dashboard/ui/screens/strategy/parts/charts.dart';
@@ -177,6 +179,8 @@ void main() {
       expect(screen.lines, contains('A review waits for a decision'));
       expect(screen.lines, contains('1 piece of work is late'));
       expect(screen.says('12,000.000 BHD'), isTrue);
+      // What leads and the list begin with the same page, and it is asked for once.
+      expect(screen.asked.where((one) => one.path == '$_at/plans'), hasLength(1));
     });
 
     testWidgets('say that a budget is withheld, and never that there is none', (tester) async {
@@ -242,6 +246,9 @@ void main() {
         isNot(contains('/strategy/companies/2/plan-comparison')),
       );
       expect(screen.says('There is no plan yet.'), isTrue);
+      // Nothing was ever written, so there is nothing to search or to narrow.
+      expect(find.byType(NothingYet), findsOneWidget);
+      expect(find.byType(CenterList), findsNothing);
     });
 
     testWidgets('a draft is made from a question', (tester) async {
@@ -645,6 +652,35 @@ void main() {
       expect(reader.says('Note a count'), isFalse);
       expect(reader.lines, contains('9,000 KWD'));
     });
+
+    testWidgets('have a count kept for the day it was made', (tester) async {
+      final counted = (_of(centerAnswer('plans-one-scorecard')['data'])['lines'] as List)
+          .map(_of)
+          .firstWhere((line) => line['measure'] == 'counted');
+      final screen = await _open(
+        tester,
+        'strategy.plan',
+        at: at,
+        answers: {'POST $_at/plans/1/readings': centerAnswer('plans-one-scorecard')},
+      );
+      await _unfoldGoals(tester);
+      await screen.tap('Note a count');
+      await tester.enterText(find.byType(EditableText).first, '\u0665');
+      await screen.tap('Day');
+      await tester.tap(find.byTooltip('Switch to input'));
+      await screen.settle();
+      await tester.enterText(
+        find.descendant(of: find.byType(DatePickerDialog), matching: find.byType(TextField)),
+        '7/1/2026',
+      );
+      await screen.tap('Take this day');
+      await screen.tap('Note it');
+      expect(_sent(screen).single.body, {
+        'key_result': counted['key'],
+        'value': '5',
+        'on': '2026-07-01',
+      });
+    });
   });
 
   group('the work', () {
@@ -784,6 +820,60 @@ void main() {
     });
   });
 
+  group('what a plan is asked for is sent once', () {
+    // Named by the version it is about, or by the plan where the act is of all its versions.
+    for (final (label, address, may, body) in [
+      ('Take it back', 'versions/2/withdraw', const {'withdraw': true}, null),
+      ('End the plan', 'end', const <String, bool>{}, const {'because': 'Another way'}),
+    ]) {
+      testWidgets(label, (tester) async {
+        final name = address == 'end' ? 'plans-1' : 'plans-one-waiting';
+        final version = _of(_of(centerAnswer(name)['data'])['version']);
+        final asked = _plan(name, {
+          'may': {..._of(version['may']), ...may},
+        });
+        final screen = await _open(
+          tester,
+          'strategy.plan',
+          at: {'plan': '1', if (address != 'end') 'version': '2'},
+          answers: {'$_at/plans/1': asked, 'POST $_at/plans/1/$address': asked},
+        );
+        if (find.text(label).evaluate().isEmpty) await screen.tap('Actions');
+        await screen.tap(label);
+        if (address == 'end') await screen.enter('Reason', 'Another way');
+        await tester.tap(find.widgetWithText(FilledButton, label).last);
+        await screen.settle();
+        expect(_sent(screen).single.path, endsWith('plans/1/$address'));
+        if (body != null) expect(_sent(screen).single.body, body);
+      });
+    }
+
+    testWidgets('Hand in for approval', (tester) async {
+      final screen = await _open(
+        tester,
+        'strategy.plan',
+        at: const {'plan': '2'},
+        answers: {'POST $_at/plans/2/versions/1/submit': centerAnswer('plans-2')},
+      );
+      await screen.tap('Hand in for approval');
+      await tester.tap(find.widgetWithText(FilledButton, 'Hand in for approval').last);
+      await screen.settle();
+      final revision = _of(_of(centerAnswer('plans-2')['data'])['version'])['revision'];
+      expect(_sent(screen).single.body, {'revision': revision});
+    });
+
+    testWidgets('Look now', (tester) async {
+      final screen = await _open(
+        tester,
+        'strategy.plan',
+        at: const {'plan': '1', 'tab': 'reviews'},
+        answers: {'POST $_at/plans/1/reviews': centerAnswer('plans-one-reviews')},
+      );
+      await screen.tap('Look now');
+      expect(_sent(screen).single.path, endsWith('plans/1/reviews'));
+    });
+  });
+
   testWidgets('what hangs on a plan is taken off, and what is withheld says so', (tester) async {
     final links = _of(centerAnswer('plans-one-links')['data']);
     final screen = await _open(
@@ -913,8 +1003,29 @@ void main() {
 
     testWidgets('list says that ended ones are not among them', (tester) async {
       final screen = await _open(tester, 'strategy.analyses');
+      // What leads and the list begin with the same page, and it is asked for once.
+      expect(screen.asked.where((one) => one.path == '$_at/analyses'), hasLength(1));
       expect(screen.says('These are the ones in use.'), isTrue);
       expect(screen.lines, contains('Our products side by side'));
+    });
+
+    testWidgets('what a kind answers is said before a finger is on it', (tester) async {
+      final screen = await _open(tester, 'strategy.analyses');
+      expect(screen.says('What we are good at and what we lack'), isTrue);
+    });
+
+    testWidgets('where none is in use, what begins the first one is in sight', (tester) async {
+      final screen = await _open(
+        tester,
+        'strategy.analyses',
+        answers: {
+          '$_at/analyses': const {
+            'data': <Object>[],
+            'meta': {'total': 0},
+          },
+        },
+      );
+      expect(screen.says('No analysis is in use. A new analysis is begun on the web.'), isTrue);
     });
   });
 

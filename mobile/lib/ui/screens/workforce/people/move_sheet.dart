@@ -1,10 +1,11 @@
-/// What a move of an employee would change, read before it is done: what stands in its way, what it changes
-/// from and to, what it asks for, and then the button. Nothing is worked out here. Every time the office or
+/// What a move of an employee would change, read before it is done: what stands in its way, who goes on with its work,
+/// what it changes from and to, and then the button. Nothing is worked out here. Every time the office or
 /// whoever takes over is chosen the server is asked again.
 library;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/api_client.dart' show ApiException;
 import '../../../../l10n/strings.dart';
 import '../../../../models/json.dart';
 import '../../../../models/papers.dart';
@@ -13,7 +14,6 @@ import '../../../widgets/primitives.dart';
 import '../../../widgets/states.dart';
 import '../../legal/act_sheet.dart';
 import '../../legal/form_asks.dart' show Choice;
-import '../../../../core/api_client.dart' show ApiException;
 import '../parts/asking.dart' show PutAway, QuietLine, doneOrReadAgain;
 import 'hand_over.dart' show numberIn;
 import 'staff_words.dart';
@@ -94,6 +94,9 @@ class _MoveSheetState extends State<MoveSheet> with Acts {
   late String _done = widget.typed['done'] as String? ?? '';
   late String _reason = widget.typed['reason'] as String? ?? '';
   Json? _told;
+
+  /// The last answer, which stays in sight while the server is asked again with somebody else.
+  Json? _before;
   late ({List<Choice> employees, List<Choice> people})? _others =
       widget.typed['others'] as ({List<Choice> employees, List<Choice> people})?;
 
@@ -127,7 +130,7 @@ class _MoveSheetState extends State<MoveSheet> with Acts {
     final told = await widget.ask(_office, _successor);
     if (mounted && asked == (_office, _successor)) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) setState(() => _told = told);
+        if (mounted) setState(() => _before = _told = told);
       });
     }
 
@@ -170,7 +173,7 @@ class _MoveSheetState extends State<MoveSheet> with Acts {
     if (chosen == null || !mounted) return;
     setState(() {
       _office = int.tryParse(chosen);
-      _told = null;
+      _before = _told = null;
     });
   }
 
@@ -280,10 +283,6 @@ class _MoveSheetState extends State<MoveSheet> with Acts {
                   NoteBox(tone: Urgency.warning, title: t('inTheWay'), lines: problems),
                 if (idOf(told['open_orders'] ?? 0) case final many when many > 0)
                   ProseText(strings.plural('workforce.phone.people.move.inHand', many)),
-                Text(t('changes'), style: Theme.of(context).textTheme.titleMedium),
-                ChangesList(told['changes']),
-                if (mapOf(told['needs'])['approval'] == true) QuietLine(t('approval')),
-                if (mapOf(told['needs'])['held'] == false) QuietLine(t('notHeld')),
               ],
             ),
           ),
@@ -309,7 +308,13 @@ class _MoveSheetState extends State<MoveSheet> with Acts {
             value: _done,
             onChanged: (words) => _done = words,
           ),
-        if (told != null)
+        // What follows from it, once it is settled who goes on with its work.
+        if (_before case final known?) ...[
+          if (rowsOf(known['changes']).isNotEmpty)
+            Text(t('changes'), style: Theme.of(context).textTheme.titleMedium),
+          ChangesList(known['changes']),
+          if (mapOf(known['needs'])['approval'] == true) QuietLine(t('approval')),
+          if (mapOf(known['needs'])['held'] == false) QuietLine(t('notHeld')),
           WordsField(
             label: strings('workforce.parts.stop.reason'),
             hint: _asksWhy
@@ -319,6 +324,7 @@ class _MoveSheetState extends State<MoveSheet> with Acts {
             value: _reason,
             onChanged: (words) => _reason = words,
           ),
+        ],
       ],
     );
   }

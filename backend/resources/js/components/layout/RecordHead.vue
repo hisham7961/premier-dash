@@ -71,8 +71,10 @@ const isWide = useGripping(host);
 const BUTTON = [62, 62];
 const GAP = 10;
 const standing = ref(null);
+const course = ref(null);
 const tall = ref(0);
-const measure = () => { tall.value = standing.value?.$el?.offsetHeight ?? 0; };
+const drawn = ref(0);
+const measure = () => { tall.value = standing.value?.$el?.offsetHeight ?? 0; drawn.value = course.value?.offsetHeight ?? 0; };
 let watching = null, seen = null;
 /** What stands in the corner may come, go and grow while the record is open. */
 const follow = () => {
@@ -80,7 +82,7 @@ const follow = () => {
     if (now === seen) return;
     watching?.disconnect(); watching = null; seen = now;
     measure();
-    if (now && typeof ResizeObserver !== 'undefined') { watching = new ResizeObserver(measure); watching.observe(now); }
+    if (now && typeof ResizeObserver !== 'undefined') { watching = new ResizeObserver(measure); watching.observe(now); if (course.value) watching.observe(course.value); }
 };
 onMounted(follow);
 onUpdated(follow);
@@ -89,10 +91,14 @@ const least = computed(() => props.stands - GAP);
 const high = computed(() => (isWide.value ? Math.max(least.value, tall.value) : least.value));
 /** Where it stands takes the corner of the head on a page of its own. */
 const corner = computed(() => [560, high.value + GAP]);
+/** What is drawn at the foot is nearly as tall as the corner: what is said over it then stands clear of the corner and has the whole width. So much is still to be left between the two. */
+const CLEAR = 72;
+const lift = computed(() => high.value + GAP - drawn.value - 8);
+const isClear = computed(() => isWide.value && !props.standsHigh && drawn.value > 0 && lift.value <= CLEAR);
 </script>
 
 <template>
-  <header ref="host" class="rec" :class="{ 'is-wide': isWide, 'rec--stands': $slots.standing, 'rec--high': $slots.standing && standsHigh }" :style="{ '--stands': `${high}px`, '--least': `${least}px` }">
+  <header ref="host" class="rec" :class="{ 'is-wide': isWide, 'rec--stands': $slots.standing, 'rec--high': $slots.standing && standsHigh, 'rec--clear': $slots.standing && isClear }" :style="{ '--stands': `${high}px`, '--least': `${least}px`, '--lift': `${Math.max(16, lift)}px` }">
     <Piece class="rec__piece" :hue="hue" :cuts="opens ? { te: BUTTON } : {}" :grips="$slots.standing ? { [standsHigh ? 'te' : 'be']: corner } : {}">
       <p v-if="back" class="rec__back">
         <RouterLink :to="back"><UiIcon name="chevron" class="rec__mark" :size="16" />{{ backLabel }}</RouterLink>
@@ -116,7 +122,7 @@ const corner = computed(() => [560, high.value + GAP]);
           <div v-for="fact in facts" :key="fact.key"><dt>{{ fact.label }}</dt><dd><FigureText v-if="fact.metric" :metric="fact.metric" :kind="fact.kind ?? 'money'" /><bdi v-else>{{ fact.value }}</bdi> <ChangeBadge v-if="fact.change" class="rec__moved" v-bind="fact.change" /><strong v-if="fact.late" class="rec__late"><UiIcon name="alert" :size="14" />{{ fact.late }}</strong></dd></div>
         </dl>
       </div>
-      <div v-if="$slots.course" class="rec__course"><slot name="course" /></div>
+      <div v-if="$slots.course" ref="course" class="rec__course"><slot name="course" /></div>
       <RecordActs v-if="($slots.acts || turns) && inHand" class="rec__acts" :turns="turns"><slot name="acts" /></RecordActs>
       <template v-if="opens" #cut><RoundWay :to="opens" :label="t('record.openAlone')" on /></template>
     </Piece>
@@ -140,6 +146,8 @@ html:not([dir='rtl']) .rec__mark { transform: scaleX(-1); }
 .rec__label { margin: 0; font-size: var(--type-1); font-weight: var(--weight-word); color: var(--text-2); }
 .rec__value { margin: 0; font-size: var(--type-6); font-weight: var(--weight-lead); line-height: var(--leading-tight); white-space: nowrap; }
 .rec__value :deep(.fig__after), .rec__value :deep(.fig__code) { font-size: max(0.5em, var(--type-0)); }
+/* A state that is said in a word: the marks over Arabic letters stand clear of the label. */
+html[dir='rtl'] .rec__label + .rec__value:not(:has(.fig)) { margin-block-start: var(--space-2); }
 .rec__says { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--space-2); max-inline-size: 60ch; margin: var(--space-2) 0 0; font-size: var(--type-1); font-weight: var(--weight-word); color: var(--text); }
 .rec__moved { font-size: var(--type-0); }
 .rec__told { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-5); margin: 0; }
@@ -160,6 +168,7 @@ html:not([dir='rtl']) .rec__mark { transform: scaleX(-1); }
 .is-wide .rec__value { font-size: var(--figure-lead); }
 .is-wide.rec--stands .rec__standing { position: absolute; inset-block-end: 0; inset-inline-end: 0; inline-size: 550px; min-block-size: var(--least); display: grid; align-content: center; }
 .is-wide.rec--stands :is(.rec__foot, .rec__course) { max-inline-size: calc(100% - 580px); }
+.is-wide.rec--clear .rec__foot { max-inline-size: none; margin-block-end: calc(var(--lift) - var(--space-4)); }
 .is-wide.rec--high .rec__standing { inset-block: 0 auto; }
 .is-wide.rec--high .rec__top { max-inline-size: calc(100% - 580px); }
 .is-wide.rec--high .rec__course { max-inline-size: none; }

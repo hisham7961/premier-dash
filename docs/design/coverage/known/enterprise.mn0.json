@@ -1,0 +1,127 @@
+{
+  "reasons": [
+    {
+      "page": "^EnterpriseSettingsScreen$",
+      "what": "^(متوقف|Off)$",
+      "why": "A company that is off has its switch standing at off in its own row and no word beside it: the usual state is not said."
+    },
+    {
+      "page": "^EnterpriseSettingsScreen$",
+      "what": "(^ضمن هذا المجال أيضاً$|^Also in this area$)",
+      "why": "The links of this area stand in one panel called Set elsewhere, under the companies."
+    },
+    {
+      "page": "^EnterpriseSettingsScreen$",
+      "what": "(^\"تشغيل\" \\(button\\)$|^\"إيقاف\"$|هل تريد تشغيل المركز لشركة خط الأرز للتجارة|^تُفتح صفحاته لهذه الشركة\\.)",
+      "why": "Each company is turned on and off with the switch at the end of its row, which opens the same sheet with the same words; enterprise_frame_test presses it and reads what is sent, on and the reason."
+    },
+    {
+      "page": "^EnterpriseSettingsScreen$",
+      "what": "PUT /enterprise/companies/\\d+/switch",
+      "why": "The switch in the row of the company sends it after the sheet that asks why; enterprise_frame_test holds the address and the body."
+    },
+    {
+      "page": "^AlertScreen$",
+      "what": "^(حدث خطأ|لم يكتمل الطلب\\. قد ينجح عند إعادة المحاولة\\.|\"إعادة المحاولة\" \\(button\\))$",
+      "after": "^الشركة ",
+      "why": "Under another company the server knows no matter by this name, and trying again changes nothing: the page says which company the matter belongs to, and leads to all that wants a hand."
+    },
+    {
+      "page": "^AlertScreen$",
+      "what": "^\"لم يُنفَّذ، وهو مؤكد: .*\" is \"افتحها في مكانها\" now$",
+      "why": "The matter and who has it are the piece at the head; the way to where it is kept is the link at the foot of it, called by what it does."
+    },
+    {
+      "page": "^AlertScreen$",
+      "what": "^\"من رآها القانون والأوراق .*\" is \"حتى \\d{1,2} \\S+ \\d{4}\" now$|^\\d{4}-\\d{2}-\\d{2} \"حتى\"$",
+      "why": "The row of who saw it ends in the day and the hour it was read, without the word before it, and no longer says the matter again that the head says."
+    },
+    {
+      "page": "^WeightsScreen$",
+      "what": "^\"رفض\" \\(button\\)$",
+      "after": "^المجالات$",
+      "why": "This is what the system called the ground behind the sheet of the areas, a touch on which closes it; the sheet calls it Close now."
+    },
+    {
+      "page": "^WeightsScreen$",
+      "what": "^50% \"الإصدار تقال الدرجة حين يُعرف من أوزانها على الأقل\"$",
+      "why": "The share of the weights that has to be known is the same for all kinds of company and is said once over the drawing of them, and once under the other scores."
+    },
+    {
+      "page": "^(AuthorityScreen|MatchScreen|ThingScreen)$",
+      "what": "^\"مركز التكاملات\" to /AreaScreen$",
+      "why": "The areas stood in a row of links that ran out of the window; they stand under each other in the sheet that the line Areas opens, this one among them."
+    },
+    {
+      "page": "^(AreaScreen|ViewPage)$",
+      "what": "^\"(كل ما يخصه|تفاصيل أقل)\" \\(button\\)$",
+      "why": "A row of a register opens and closes by itself where it is touched; the button under its name that did it is gone, and what it showed lies in the row."
+    },
+    {
+      "page": "^MatchScreen$",
+      "what": "^(الآخر|إجراءات|\"إجراءات\" \\(button\\))$",
+      "why": "The two sides are the two halves of one piece, each under its own name, and every answer lies open under what a yes changes: yes, no, and that it is another one."
+    },
+    {
+      "page": "^AuthorityScreen$",
+      "what": "^POST /enterprise/companies/\\d+/trust/targets\\?.*fresh_minutes",
+      "why": "The sheet asks for the kind of data and the day first; the share, the minutes and the difference let pass lie in its fold for what may wait, and go out under the same names when they are filled in."
+    },
+    {
+      "page": "^AuthorityScreen$",
+      "what": "^POST /enterprise/companies/\\d+/trust/authorities/preview\\?.*\"origins\":\\[\"source:",
+      "why": "The sources ticked in the sheet are sent now, as the web sends them: the sheet names them once they are chosen. enterprise_trust_test reads the body."
+    },
+    {
+      "page": "^MatchesScreen$",
+      "what": "^(عوامل التصفية|\"(عوامل التصفية|تطبيق|مسح)\" \\(button\\))$",
+      "why": "What the list is narrowed by are two presses over its rows, one for the kind and one for how sure it is; each opens its choices, holds at once, and its first choice is Show all."
+    },
+    {
+      "page": "^MatchesScreen$",
+      "what": "^\"هل .+ هو نفسه .+\" \\(button\\)$",
+      "why": "A row no longer writes the question of the page out: it has the name both sides share, or both names, and under it whose each is; it opens the same page."
+    },
+    {
+      "page": "^ThingScreen$",
+      "what": "^\"ما زال مفتوحاً .+\" \\(button\\)$",
+      "why": "The open question is answered where it stands, on lime with yes and no; the link Both sides in it opens the page of the question."
+    },
+    {
+      "page": "^enterprise/trust/QuestionsScreen$",
+      "what": "^التناقضات$",
+      "why": "With nothing contradicting anything the lead says so in one line, and there is no empty list with a name over it; where there are some they stand before the changes under this name."
+    },
+    {
+      "page": "^enterprise/trust/QuestionsScreen$",
+      "what": "^لم يراجعه أحد بعد$",
+      "why": "That nobody has looked is what waiting for somebody to look says once beside the number of them."
+    },
+    {
+      "page": "^enterprise/trust/QuestionsScreen$",
+      "what": "^\"مركز التكاملات\" to /AreaScreen$",
+      "why": "The areas stood in a row of links that ran out of the window; they stand under each other in the sheet that the line Areas opens, this one among them."
+    },
+    {
+      "page": "^enterprise/trust/QuestionsScreen$",
+      "what": "^أرقام تعتمد عليه: الطرود المرسلة،",
+      "why": "The figures that rest on a source are said once under the source, in its opened row, and all of them by name instead of ten being counted."
+    },
+    {
+      "page": "^enterprise/trust/QuestionsScreen$",
+      "what": "^\\d{4}-\\d{2}-\\d{2} \"منذ\"$",
+      "why": "The day of each change is the name of its row under its source; that it has stood since a day is said once over them, with the oldest of them."
+    },
+    {
+      "page": "^enterprise/trust/QuestionsScreen$",
+      "what": "^(عوامل التصفية|\"(عوامل التصفية|تطبيق|مسح)\" \\(button\\))$",
+      "why": "Waiting or settled is one press at the head of By source and holds for both lists; what the contradictions are about can be chosen over them as soon as there are several kinds."
+    },
+    {
+      "page": "^enterprise/trust/QuestionsScreen$",
+      "what": "^النوع$",
+      "after": "^عوامل التصفية$",
+      "why": "The contradictions are narrowed by what they are about over their own rows, where there is more than one kind; with none of them there is nothing to narrow."
+    }
+  ]
+}

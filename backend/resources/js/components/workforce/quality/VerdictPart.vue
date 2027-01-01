@@ -34,7 +34,7 @@ const whyNot = computed(() => props.review.why_not.map((one) => ({ text: one.en,
     <div class="verdict">
       <template v-if="isYours"><p>{{ t('workforce.quality.give.how') }}</p><GiveReview :review="review" @given="$emit('given')" @changed="$emit('given')" /></template>
       <template v-else>
-        <p class="verdict__state"><StateMark :told="told" /></p>
+        <p class="verdict__state" :class="{ 'verdict__state--given': review.verdict }"><StateMark :told="told" /></p>
         <div v-if="waits || review.verdict" class="verdict__who"><WhoLine :who="review.reviewer" :size="44" /><SinceWhen :on="waits ? review.asked_at : review.given_at" /></div>
         <blockquote v-if="review.note" dir="auto">{{ review.note }}</blockquote>
         <ul v-if="review.findings.length > 0" class="verdict__found" :aria-label="word('findings')">
@@ -53,10 +53,13 @@ const whyNot = computed(() => props.review.why_not.map((one) => ({ text: one.en,
 <style scoped>
 .verdict { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); align-content: start; flex: 1 1 auto; font-size: var(--type-1); line-height: var(--leading-body); }
 .verdict p { margin: 0; }
-.verdict__state :deep(.chip) { padding: 0; min-height: 0; border: 0; color: inherit; background: none; font-size: var(--type-5); line-height: var(--leading-head); font-weight: var(--weight-name); }
+.verdict__state :deep(.chip) { white-space: normal; padding: 0; min-height: 0; border: 0; color: inherit; background: none; font-size: var(--type-5); line-height: var(--leading-head); font-weight: var(--weight-name); }
+.verdict__state--given :deep(.chip) { font-size: var(--type-6); }
+.verdict__state--given :deep(svg) { inline-size: var(--space-5); block-size: var(--space-5); }
 .verdict__who { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-4); }
-.verdict blockquote { margin: 0; font-size: var(--type-2); line-height: var(--leading-read); white-space: pre-line; overflow-wrap: anywhere; }
+.verdict blockquote { margin: 0; font-size: var(--type-3); line-height: var(--leading-read); white-space: pre-line; overflow-wrap: anywhere; }
 .verdict__found { display: grid; gap: var(--space-3); list-style: none; margin: 0; padding: 0; font-size: var(--type-2); line-height: var(--leading-read); overflow-wrap: anywhere; }
+.verdict__found p { font-size: var(--type-3); }
 .verdict__found strong { font-weight: var(--weight-name); }
 .verdict__ways { display: flex; flex-wrap: wrap; gap: 0 var(--space-4); margin-block-start: auto; }
 .verdict a { display: inline-flex; align-items: center; min-height: 40px; color: inherit; font-weight: var(--weight-name); }

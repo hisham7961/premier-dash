@@ -7,6 +7,7 @@ library;
 
 import 'dart:convert';
 import 'dart:io';
+import 'dart:ui' show SemanticsAction;
 
 import 'package:flutter_localizations/flutter_localizations.dart'
     hide GlobalCupertinoLocalizations, GlobalMaterialLocalizations;
@@ -20,7 +21,6 @@ import 'package:premier_dashboard/l10n/strings.dart';
 import 'package:premier_dashboard/models/what_if.dart';
 import 'package:premier_dashboard/state/app_state.dart';
 import 'package:premier_dashboard/theme/app_theme.dart';
-import 'package:premier_dashboard/ui/widgets/primitives.dart';
 import 'package:premier_dashboard/ui/screens/what_if_screen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -49,14 +49,29 @@ class _WhatIfClient extends http.BaseClient {
   final List<Uri> asked = [];
   final List<Map<String, dynamic>> posted = [];
 
+  /// What the levers are answered with instead of being named.
+  int? leversRefused;
+
+  /// What a scenario is answered with instead of being worked out.
+  int? runRefused;
+
   @override
   Future<http.StreamedResponse> send(http.BaseRequest request) async {
     asked.add(request.url);
     final path = request.url.path.replaceFirst('/api/v1', '');
 
+    if (request.method == 'POST' && path == '/analytics/what-if' && runRefused != null) {
+      return _reply(request, {'error': 'server_error', 'message': 'It did not work.'}, runRefused!);
+    }
     if (request.method == 'POST' && path == '/analytics/what-if') {
       posted.add(jsonDecode((request as http.Request).body) as Map<String, dynamic>);
       return _reply(request, _fixture('what-if'));
+    }
+
+    if (path == '/analytics/what-if/levers') {
+      if (leversRefused case final status?) {
+        return _reply(request, {'error': 'refused', 'message': 'No.'}, status);
+      }
     }
 
     final body = switch (path) {
@@ -69,16 +84,16 @@ class _WhatIfClient extends http.BaseClient {
     return _reply(request, body);
   }
 
-  http.StreamedResponse _reply(http.BaseRequest request, Map<String, dynamic> body) =>
-      http.StreamedResponse(
-        Stream.value(utf8.encode(jsonEncode(body))),
-        200,
-        headers: {
-          'content-type': 'application/json',
-          contractHeader.toLowerCase(): '${Env.contract}',
-        },
-        request: request,
-      );
+  http.StreamedResponse _reply(
+    http.BaseRequest request,
+    Map<String, dynamic> body, [
+    int status = 200,
+  ]) => http.StreamedResponse(
+    Stream.value(utf8.encode(jsonEncode(body))),
+    status,
+    headers: {'content-type': 'application/json', contractHeader.toLowerCase(): '${Env.contract}'},
+    request: request,
+  );
 }
 
 void main() {
@@ -269,6 +284,10 @@ void main() {
 
       expect(find.text('What if'), findsOneWidget);
       expect(find.text('Levers this engine does not model'), findsOneWidget);
+      // Named while folded, and each with its reason once opened.
+      expect(find.textContaining('Exchange rates, '), findsOneWidget);
+      await tester.tap(find.text('Levers this engine does not model'));
+      await tester.pumpAndSettle();
       expect(find.text('Exchange rates'), findsOneWidget);
       expect(find.textContaining('would move money that never left this currency'), findsOneWidget);
     });
@@ -277,13 +296,21 @@ void main() {
       await start();
       await open(tester);
 
+      expect(find.textContaining('Added for you'), findsNothing);
       await tester.tap(find.widgetWithText(FilterChip, 'Selling price'));
       await tester.pumpAndSettle();
 
-      expect(find.text('Added for you'), findsOneWidget);
+      expect(find.textContaining('Added for you'), findsOneWidget);
       expect(find.textContaining('is itself an assumption'), findsOneWidget);
-      // Both cards are on the screen: the one chosen and the one added.
-      expect(find.widgetWithText(SectionCard, 'Sales volume'), findsOneWidget);
+      // Both are in the scenario: the one chosen and the one added.
+      for (final lever in ['Selling price', 'Sales volume']) {
+        expect(
+          tester.widget<FilterChip>(find.widgetWithText(FilterChip, lever)).selected,
+          isTrue,
+          reason: lever,
+        );
+      }
+      expect(client.posted, isEmpty);
     });
 
     testWidgets('sends both assumptions and shows measured beside supposed', (tester) async {
@@ -301,10 +328,104 @@ void main() {
       // Nought is what was said, and it was said rather than assumed.
       expect(sent.firstWhere((a) => a['lever'] == 'sales_volume')['change_percent'], '0');
 
-      expect(find.text('Result'), findsOneWidget);
+      expect(sent.firstWhere((a) => a['lever'] == 'selling_price')['change_percent'], '0');
+
+      expect(find.text('Every line'), findsOneWidget);
       expect(find.text('Baseline'), findsWidgets);
-      expect(find.text('Scenario'), findsWidgets);
+      expect(find.text('Scenario'), findsOneWidget);
+      await tester.tap(find.text('What this chain cannot tell apart'));
+      await tester.pumpAndSettle();
       expect(find.textContaining('supposed, not recorded'), findsOneWidget);
+    });
+
+    testWidgets('moving a lever asks nothing, and each of its nine places can be asked about', (
+      tester,
+    ) async {
+      final semantics = tester.ensureSemantics();
+      await start();
+      await open(tester);
+      final run = find.widgetWithText(TextButton, 'Run the scenario');
+      expect(tester.widget<TextButton>(run).onPressed, isNull, reason: 'nothing is assumed yet');
+
+      Future<void> press(Finder what) async {
+        await tester.tap(what);
+        await tester.pumpAndSettle();
+      }
+
+      for (var i = 0; i < 4; i++) {
+        await press(find.byTooltip('Purchase cost: one step less'));
+      }
+      expect(client.posted, isEmpty, reason: 'a lever on its way is no question');
+
+      for (final percent in ['-20', '-10', '-5', '-2', '0', '2', '5', '10', '20']) {
+        await press(run);
+        expect(client.posted.last['assumptions'], [
+          {'lever': 'purchase_cost', 'change_percent': percent},
+        ]);
+        if (percent != '20') await press(find.byTooltip('Purchase cost: one step more'));
+      }
+      expect(client.posted, hasLength(9));
+
+      // The same is asked again as often as it is wanted.
+      expect(find.text('Every line'), findsOneWidget);
+      await press(run);
+      expect(client.posted, hasLength(10));
+      expect(client.posted.last, client.posted[8]);
+
+      // A lever that is moved takes the answer with it, by somebody who hears the page as well.
+      final slider = find.semantics.byValue(RegExp('^Purchase cost'));
+      tester.semantics.performAction(slider, SemanticsAction.decrease);
+      await tester.pumpAndSettle();
+      expect(find.text('Every line'), findsNothing);
+      expect(client.posted, hasLength(10));
+
+      // Taken out, it is not assumed at nought: there is nothing left to ask.
+      await press(find.widgetWithText(FilterChip, 'Purchase cost'));
+      expect(tester.widget<TextButton>(run).onPressed, isNull);
+      semantics.dispose();
+    });
+
+    testWidgets('levers that do not come say why, and ask again only where that can help', (
+      tester,
+    ) async {
+      await start();
+      client.leversRefused = 500;
+      await open(tester);
+
+      expect(find.textContaining('ApiException'), findsNothing);
+      expect(find.text('Something went wrong'), findsOneWidget);
+
+      client.leversRefused = 403;
+      await tester.tap(find.text('Try again'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Not permitted'), findsOneWidget);
+      expect(find.text('Try again'), findsNothing);
+    });
+
+    testWidgets('a scenario that could not be run says why beside the press that runs it again', (
+      tester,
+    ) async {
+      await start();
+      client.runRefused = 500;
+      await open(tester);
+
+      final lever = find.byTooltip('Purchase cost: one step less');
+      await tester.ensureVisible(lever);
+      await tester.tap(lever);
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(TextButton, 'Run the scenario'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('It did not work.'), findsOneWidget);
+      expect(client.posted, isEmpty);
+
+      client.runRefused = null;
+      await tester.tap(find.text('Try again'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('It did not work.'), findsNothing);
+      expect(client.posted, hasLength(1));
     });
 
     testWidgets('the cash card refuses to look dated', (tester) async {
@@ -331,7 +452,7 @@ void main() {
       expect(find.text('ماذا لو'), findsOneWidget);
       expect(find.text('العوامل'), findsOneWidget);
       expect(find.text('عوامل لا يحاكيها هذا المحرّك'), findsOneWidget);
-      expect(find.text('أسعار الصرف'), findsOneWidget);
+      expect(find.textContaining('أسعار الصرف، '), findsOneWidget);
     });
   });
 }

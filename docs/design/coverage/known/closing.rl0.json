@@ -1,0 +1,34 @@
+{
+  "reasons": [
+    {
+      "page": "^legal\\.audit$",
+      "what": "^(واحدة جديدة|One new)$|^\"[^\"]+\" to /legal/audit/checks/[a-z_]+\\?entity=2&company=2|^4 \"(جديدة|مفتوحة)\"|^1 \"ما تعذّر فحصه\"",
+      "why": "In a hand each group shows its first ten checks and the rest with Show all (17), each with how many are open and how many of them are new; what could not be checked is listed below with the reason of each."
+    },
+    {
+      "page": "^legal\\.audit$",
+      "what": "^(GET /legal/entities/\\d+/books-audit\\?|POST /legal/entities/\\d+/books-audit/sweeps\\?)",
+      "why": "Run the checks now stands in the piece of the last run and asks the same; the tour pressed it for the other company."
+    },
+    {
+      "page": "^legal\\.audit\\.check$",
+      "what": "^\"(وُجد أول مرة|First found)\" is no column of the table |^the table \"(ما وُجد|What was found)\" had 4 rows and has 1$",
+      "why": "All four entries stand in the table as before, each with its record and its day; that they were all first found on one day is said once under them (read beside the release before on 31 December)."
+    },
+    {
+      "page": "^legal\\.closing\\.period$",
+      "what": "^\"الشركات المعروضة: كل الشركات\" is ",
+      "why": "The choice of companies in the bar of the frame is called by its choice; the frame gives it that name on every page."
+    },
+    {
+      "page": "^legal\\.closing\\.period$",
+      "what": "^\\d{4}-\\d{2}-\\d{2} \"(أقرب إقرار|Next filing)\"",
+      "why": "The next filing has a piece of its own beside the lead, with its day and its name, whenever nothing waits for the reader and nothing holds the period up; it was said a second time among the facts under it."
+    },
+    {
+      "page": "^legal\\.audit\\.check$",
+      "what": "^2 \"صفحة من\"",
+      "why": "The pages of what was found and how many stand on one stand under the table as before; the tour turned to the second page once less."
+    }
+  ]
+}

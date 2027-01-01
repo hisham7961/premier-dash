@@ -268,11 +268,7 @@ class _WriteRuleScreenState extends State<WriteRuleScreen> with Acts {
             spacing: Space.three,
             children: [
               if (!_isRead) _way,
-              FractionallySizedBox(
-                widthFactor: 0.46,
-                alignment: AlignmentDirectional.centerStart,
-                child: foot,
-              ),
+              AboveGrip(grip, child: foot),
             ],
           ),
   );
@@ -465,7 +461,8 @@ class _WriteRuleScreenState extends State<WriteRuleScreen> with Acts {
     final add = _add(strings('legal.law.addLook'), _look);
     if (draft.inputs.isEmpty) {
       return [
-        ProseText(strings('legal.law.asksNote')),
+        // That it holds for everybody without a condition is what the clause above says already.
+        ProseText(strings('legal.law.looksAtNothing')),
         _quiet(strings('legal.law.readsNote')),
         add,
       ];

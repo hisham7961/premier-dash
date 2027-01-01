@@ -41,6 +41,8 @@ class NameText extends StatelessWidget {
 
   /// What is set apart within the words, such as a name after its label. It keeps its own way and does not turn the rest.
   static final _apart = RegExp('[\u2066-\u2068][^\u2069]*\u2069');
+  static final _arabic = RegExp('[\u0600-\u06ff]');
+  static const _arabicHeight = 1.35;
   static final _letter = RegExp(r'\p{L}', unicode: true);
 
   bool get _runsLeft {
@@ -49,10 +51,19 @@ class NameText extends StatelessWidget {
     return Bidi.detectRtlDirectionality(_letter.hasMatch(own) ? own : name);
   }
 
+  /// Large Latin type is set tight. The tails and the points of Arabic letters reach further down, into the next line.
+  TextStyle? get _style {
+    final style = this.style;
+
+    return (style?.height ?? 2) < _arabicHeight && _arabic.hasMatch(name)
+        ? style!.copyWith(height: _arabicHeight)
+        : style;
+  }
+
   @override
   Widget build(BuildContext context) => Text(
     name,
-    style: style,
+    style: _style,
     maxLines: maxLines,
     overflow: overflow,
     softWrap: softWrap,
@@ -139,6 +150,9 @@ class RowPanel extends StatefulWidget {
 }
 
 class _RowPanelState extends State<RowPanel> {
+  /// Where there are no rows, its head has said why, and a rule under it would part it from nothing.
+  bool get _isHeadAlone => widget.children.isEmpty && widget.foot == null;
+
   @override
   Widget build(BuildContext context) => Tile(
     title: widget.title,
@@ -147,7 +161,12 @@ class _RowPanelState extends State<RowPanel> {
     onOpen: widget.onOpen,
     rank: widget.rank,
     gap: Space.one,
-    padding: EdgeInsets.fromLTRB(18, widget.title == null ? Space.one : 18, 18, Space.two),
+    padding: EdgeInsets.fromLTRB(
+      18,
+      widget.title == null ? Space.one : 18,
+      18,
+      _isHeadAlone ? 18 : Space.two,
+    ),
     child: _FigureColumn(
       width: _widest(context),
       child: Column(
@@ -155,7 +174,7 @@ class _RowPanelState extends State<RowPanel> {
         children: [
           // The one hairline of the panel, under its head, where there is a head for it to stand under. It ends where
           // the head does: under a head of one line it would run into the corner that is cut for the button.
-          if (widget.title != null)
+          if (widget.title != null && !_isHeadAlone)
             Divider(
               height: 1,
               endIndent: widget.onOpen == null ? 0 : Tile.besideTheButton,
@@ -221,7 +240,7 @@ class EntryRow extends StatelessWidget {
   final Widget? figure;
   final String? figureText;
 
-  /// Quiet, under the figure: its currency, its share.
+  /// Quiet, under the figure: its currency, its share. Where there is no figure it stands under the name.
   final String? under;
 
   /// Over the whole line below: a bar, a row of dots.
@@ -239,7 +258,8 @@ class EntryRow extends StatelessWidget {
     final figures = switch ((figure, figureText)) {
       (final own?, _) => own,
       (_, final text?) => Text(
-        text,
+        // It is set from left to right, so the words of an Arabic day keep the order of their own language.
+        inOwnOrder(text),
         style: figureStyle(context),
         textDirection: TextDirection.ltr,
         textAlign: TextAlign.right,
@@ -253,11 +273,12 @@ class EntryRow extends StatelessWidget {
     final wide = _FigureColumn.of(context);
     final end = figures == null
         ? null
-        : Column(
+        : _FigureLines(
             crossAxisAlignment: figureText != null && isRight
                 ? CrossAxisAlignment.start
                 : CrossAxisAlignment.end,
             mainAxisSize: MainAxisSize.min,
+            column: figureText != null && wide > 0 ? wide : null,
             children: [
               figureText != null && wide > 0 ? SizedBox(width: wide, child: figures) : figures,
               if (under != null)
@@ -276,7 +297,9 @@ class EntryRow extends StatelessWidget {
               mark!,
             ],
           );
-    final quiet = about == null && state == null
+    final lines = [?about, if (end == null && (under?.isNotEmpty ?? false)) under!];
+    final told = lines.isEmpty ? null : lines.join('\n');
+    final quiet = told == null && state == null
         ? null
         : Padding(
             padding: const EdgeInsets.only(top: 2),
@@ -286,12 +309,12 @@ class EntryRow extends StatelessWidget {
               crossAxisAlignment: WrapCrossAlignment.center,
               children: [
                 ?state,
-                if (about case final words?)
+                if (told case final words?)
                   // Words of several lines begin under the state: beside it they would be a column of their own.
                   SizedBox(
                     width: state != null && words.contains('\n') ? double.infinity : null,
                     child: Text(
-                      isRight ? isolateFiguresInProse(words) : words,
+                      isRight ? proseFromTheRight(words) : words,
                       style: context.type.bodySmall,
                     ),
                   ),
@@ -350,6 +373,67 @@ class EntryRow extends StatelessWidget {
   }
 }
 
+/// A figure and what is said under it: they end together beside a name, and begin together where [NameAndFigure] puts
+/// them under it.
+class _FigureLines extends Column {
+  const _FigureLines({
+    super.crossAxisAlignment,
+    super.mainAxisSize,
+    this.column,
+    required super.children,
+  });
+
+  /// How wide the figure stands in the column of its list. Under a name it is in no column.
+  final double? column;
+
+  @override
+  RenderFlex createRenderObject(BuildContext context) => _RenderFigureLines(
+    direction: Axis.vertical,
+    mainAxisSize: mainAxisSize,
+    crossAxisAlignment: crossAxisAlignment,
+    textDirection: Directionality.of(context),
+    column: column,
+  );
+
+  @override
+  void updateRenderObject(BuildContext context, _RenderFigureLines renderObject) {
+    renderObject
+      ..beside = crossAxisAlignment
+      ..column = column;
+    super.updateRenderObject(context, renderObject);
+  }
+}
+
+class _RenderFigureLines extends RenderFlex {
+  _RenderFigureLines({
+    super.direction,
+    super.mainAxisSize,
+    required super.crossAxisAlignment,
+    super.textDirection,
+    this.column,
+  }) : beside = crossAxisAlignment;
+
+  double? column;
+
+  /// How its lines stand beside a name.
+  CrossAxisAlignment beside;
+
+  void stand({required bool isUnder}) {
+    crossAxisAlignment = isUnder ? CrossAxisAlignment.start : beside;
+    // What is said under the figure can take a second line, which begins or ends with the first.
+    if (lastChild case final RenderParagraph said when childCount > 1) {
+      said.textAlign = crossAxisAlignment == CrossAxisAlignment.end
+          ? TextAlign.end
+          : TextAlign.start;
+    }
+    if ((column, firstChild) case (final wide?, final RenderConstrainedBox figure)) {
+      figure.additionalConstraints = isUnder
+          ? const BoxConstraints()
+          : BoxConstraints.tightFor(width: wide);
+    }
+  }
+}
+
 /// A name at the beginning of a line and its figure at the end. Where the figure would leave the name so little that
 /// a word of it is broken, or would be cut itself, it stands under the name, whole.
 ///
@@ -404,10 +488,32 @@ class _RenderNameAndFigure extends RenderBox
     if (figure > wide * 0.62 || room <= 0) return null;
 
     final name = firstChild!.getMaxIntrinsicWidth(double.infinity);
+    // A name of two lines, or what is said under it, keeps some four tenths of the line.
+    if (name > room && room < wide * 0.42) return null;
+    // A count of a digit or two takes nothing the name would miss: however much is said under the name, it stays at the end.
+    if (room >= wide * 0.75 && firstChild!.getMinIntrinsicWidth(double.infinity) <= room) {
+      return figure;
+    }
 
-    return name <= room * 2 && firstChild!.getMinIntrinsicWidth(double.infinity) <= room
-        ? figure
-        : null;
+    // Two lines at the most, counted and not guessed from the width: three long words of one and a half times the room
+    // take three.
+    final words = _wordsOf(firstChild!);
+    final isTwoLines =
+        name <= room ||
+        words.getMaxIntrinsicHeight(room) <= words.getMaxIntrinsicHeight(double.infinity) * 2 + 1;
+    return isTwoLines && firstChild!.getMinIntrinsicWidth(double.infinity) <= room ? figure : null;
+  }
+
+  /// The name itself, where something is said under it.
+  static RenderBox _wordsOf(RenderBox child) {
+    RenderBox? found;
+    void look(RenderObject one) {
+      if (found != null) return;
+      one is RenderParagraph ? found = one : one.visitChildren(look);
+    }
+
+    look(child);
+    return found ?? child;
   }
 
   @override
@@ -445,7 +551,12 @@ class _RenderNameAndFigure extends RenderBox
           top,
         );
 
-    if (_beside(wide) case final own?) {
+    final beside = _beside(wide);
+    if (figure is _RenderFigureLines) {
+      invokeLayoutCallback((_) => figure.stand(isUnder: beside == null));
+    }
+
+    if (beside case final own?) {
       figure.layout(
         BoxConstraints(minWidth: math.min(least, own), maxWidth: own),
         parentUsesSize: true,

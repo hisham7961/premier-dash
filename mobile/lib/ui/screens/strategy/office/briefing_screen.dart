@@ -46,6 +46,7 @@ class _BriefingScreenState extends State<BriefingScreen> {
     page: 'strategy.briefing',
     auth: widget.auth,
     filters: widget.filters,
+    hasSides: true,
     regions: (context, subject) {
       final desk = OfficeDesk(auth: widget.auth, filters: widget.filters, subject: subject);
       final strings = Strings.of(context);
@@ -175,7 +176,9 @@ class _Today extends StatelessWidget {
     if (rows.isEmpty && couldNot == 0) return const SizedBox.shrink();
 
     return RowPanel(
-      title: say(context, 'waiting.title'),
+      title: isFirstAbove
+          ? Strings.of(context)('strategy.phone.tower.after')
+          : say(context, 'waiting.title'),
       beside: isFirstAbove
           ? null
           : Text(

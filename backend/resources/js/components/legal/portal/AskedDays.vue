@@ -6,6 +6,7 @@
  */
 import { computed } from 'vue';
 import Stretch from '../../marks/Stretch.vue';
+import { dayOn } from '../../../lib/format.js';
 import { today } from '../../../lib/legalRisk.js';
 
 const props = defineProps({
@@ -22,7 +23,7 @@ const props = defineProps({
 });
 
 const MOST = 120;
-const dayOf = (value) => Math.round(Date.parse(`${value.slice(0, 10)}T00:00:00Z`) / 86_400_000);
+const dayOf = (value) => Math.round(Date.parse(`${dayOn(value)}T00:00:00Z`) / 86_400_000);
 const squares = computed(() => {
     const first = dayOf(props.from);
     const isPast = props.isOver && !props.settled;

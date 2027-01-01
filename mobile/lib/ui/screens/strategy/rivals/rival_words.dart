@@ -12,6 +12,7 @@ import '../../../../models/compliance.dart' show Signal;
 import '../../../../models/cross_border.dart' show percentText;
 import '../../../../models/json.dart';
 import '../../../../models/papers.dart';
+import '../../../kit/kit.dart' show InHue;
 import '../../../widgets/figure_text.dart' show figureRun;
 import '../../../widgets/metrics.dart' show TrendChart;
 import '../../../widgets/primitives.dart';
@@ -167,6 +168,8 @@ class PriceLine extends StatelessWidget {
     num worth(PriceReading one) => shareOf(one.money['amount']) ?? 0;
     int order(PriceReading a, PriceReading b) => worth(a).compareTo(worth(b));
     final byPrice = [...readings]..sort(order);
+    // A price that never moved is one amount and two days: columns of one height would say it again.
+    final isLevel = amountOf(byPrice.first) == amountOf(byPrice.last);
 
     return PartsBelow(spacing: 6, [
       Text(isolated(title), style: Theme.of(context).textTheme.titleSmall),
@@ -175,28 +178,28 @@ class PriceLine extends StatelessWidget {
         ProseText(rivalSays(context, 'chart.tooShort'), style: small)
       else ...[
         ProseText(
-          rivalSays(
-            context,
-            amountOf(byPrice.first) == amountOf(byPrice.last) ? 'phone.level' : 'phone.line',
-            {
-              'first': amountOf(readings.first),
-              'from': dayOf(context, readings.first.day),
-              'last': amountOf(readings.last),
-              'to': dayOf(context, readings.last.day),
-              'low': amountOf(byPrice.first),
-              'high': amountOf(byPrice.last),
-            },
-          ),
+          rivalSays(context, isLevel ? 'phone.level' : 'phone.line', {
+            'first': amountOf(readings.first),
+            'from': dayOf(context, readings.first.day),
+            'last': amountOf(readings.last),
+            'to': dayOf(context, readings.last.day),
+            'low': amountOf(byPrice.first),
+            'high': amountOf(byPrice.last),
+          }),
         ),
-        ExcludeSemantics(
-          child: TrendChart(
-            points: points,
-            currency: readings.first.money['currency'] as String?,
-            decimals: (readings.first.money['decimals'] as num?)?.toInt(),
-            grain: 'month',
+        if (!isLevel)
+          ExcludeSemantics(
+            child: InHue(
+              (hues) => hues.sky,
+              child: TrendChart(
+                points: points,
+                currency: readings.first.money['currency'] as String?,
+                decimals: (readings.first.money['decimals'] as num?)?.toInt(),
+                grain: 'month',
+              ),
+            ),
           ),
-        ),
-        for (final line in [rivalSays(context, 'chart.byMonth'), ...method])
+        for (final line in [if (!isLevel) rivalSays(context, 'chart.byMonth'), ...method])
           ProseText(line, style: small),
       ],
     ]);
@@ -260,7 +263,16 @@ String whereOf(Strings strings, Json price) => switch (beside(strings, [
 /// An offer of ours and an item of theirs: whether they are the same, what speaks for and against it, and who
 /// looked at it. A person decides, and what they said is not taken back by the reckoning.
 class MatchTile extends StatelessWidget {
-  const MatchTile(this.one, {super.key, required this.reader, this.isOpened = true});
+  const MatchTile(
+    this.one, {
+    super.key,
+    required this.reader,
+    this.isOpened = true,
+    this.isAsked = false,
+  });
+
+  /// It is the question its page asks, and the likely answer is pressed first.
+  final bool isAsked;
 
   final Json one;
   final RivalReader reader;
@@ -293,6 +305,10 @@ class MatchTile extends StatelessWidget {
           actAsking(
             t('refuse'),
             title: t('refuseTitle'),
+            about: t('pair', {
+              'ours': isolated('${one['offer_name'] ?? ''}'),
+              'theirs': isolated('${item['name'] ?? ''}'),
+            }),
             body: t('refuseNote'),
             danger: true,
             asks: (_) => [reasonAsked(strings)],
@@ -308,6 +324,7 @@ class MatchTile extends StatelessWidget {
     final first = acts.where((act) => waits && act.$1 == verdict).firstOrNull;
 
     return RowTile(
+      isAtEdge: isAsked,
       title: t('pair', {
         'ours': isolated('${one['offer_name'] ?? ''}'),
         'theirs': isolated('${item['name'] ?? ''}'),
@@ -352,7 +369,7 @@ class MatchTile extends StatelessWidget {
             ConfidenceNote(isDisputed ? sure : {...sure, 'because': const <Object?>[]}),
         if (reader.mayJudge)
           ActBar(
-            firm: false,
+            firm: isAsked,
             first: first?.$2,
             others: [
               for (final act in acts)

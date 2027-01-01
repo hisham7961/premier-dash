@@ -2,12 +2,12 @@ import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:premier_dashboard/ui/screens/legal/compliance_pieces.dart' show RowTile;
+import 'package:premier_dashboard/ui/kit/kit.dart' show Columns, Course, EntryRow, FoldRow;
 import 'package:premier_dashboard/ui/screens/strategy/guard/guardians_screens.dart'
     show SeverityCount;
 import 'package:premier_dashboard/ui/screens/strategy/guard/incident_screen.dart' show stepOf;
+import 'package:premier_dashboard/ui/screens/strategy/guard/remedies_part.dart' show WaysCompared;
 import 'package:premier_dashboard/ui/screens/strategy/strategy_modules.dart';
-import 'package:premier_dashboard/ui/widgets/metrics.dart' show TrendChart;
 
 import 'legal_screen.dart';
 import 'strategy_screen.dart';
@@ -117,6 +117,49 @@ void main() {
       expect(screen.says('Next look: Something changed, and it will look again soon'), isTrue);
     });
 
+    testWidgets('say once when most of them look again, and in a row only where it differs', (
+      tester,
+    ) async {
+      final screen = await _open(tester, 'strategy.guard');
+      final said = screen.lines.expand((line) => line.split('\n')).toList();
+
+      expect(said.where((line) => line.startsWith('Next look: 6 Jul 2026')).length, 1);
+      expect(said.where((line) => line.startsWith('Next look: 12 Jul 2026')).length, 1);
+    });
+
+    testWidgets('say on the first day once that nobody looked', (tester) async {
+      final guardians = _of(centerAnswer('guard')['data'])['guardians'] as List;
+      final screen = await _open(
+        tester,
+        'strategy.guard',
+        answers: {
+          _at: _data('guard', {
+            'open': <String, int>{},
+            'put_off': <String, int>{},
+            'withheld': 0,
+            'last_look_at': null,
+            'data_as_of': null,
+            'begin_with': <Object>[],
+            'guardians': [
+              for (final one in guardians)
+                {
+                  ..._of(one),
+                  'open': <String, int>{},
+                  'put_off': <String, int>{},
+                  'looked_at': null,
+                  'last_run': null,
+                },
+            ],
+          }),
+        },
+      );
+
+      expect(screen.says('No guardian has looked yet'), isTrue);
+      expect(screen.says('Last look: Not yet'), isFalse);
+      expect(screen.says('Not known yet'), isFalse);
+      expect(screen.lines.any((line) => line.contains('Sales do not fall')), isTrue);
+    });
+
     testWidgets('lead from a count to the incidents of that weight', (tester) async {
       final screen = await _open(tester, 'strategy.guard');
       await tester.tap(find.byType(SeverityCount).first);
@@ -204,7 +247,7 @@ void main() {
       expect(screen.lines, contains('The others may follow from it.'));
       expect(screen.says('May belong to it: '), isTrue);
       expect(screen.lines, contains('Seen by you in part'));
-      expect(screen.lines, contains('Money that was due did not come.'));
+      expect(screen.lines, contains('High. Treasury guardian\nMoney that was due did not come.'));
       expect(screen.lines, contains('Guardians of what is connected'));
     });
 
@@ -228,13 +271,71 @@ void main() {
 
       expect(screen.lines, contains('Sales against the days before'));
       expect(screen.lines, contains('Good news'));
-      expect(screen.lines, contains('Told from: by percent: 15 (usual: 10)'));
+      expect(screen.lines, contains('by percent: 15 (usual: 10)'));
       expect(screen.lines, contains('Not asked in this company'));
       expect(screen.lines, contains('55.5%'));
       expect(
         screen.lines,
         contains('On average 8.4% off, over 5 forecasts. 4 of them came in within their range.'),
       );
+    });
+
+    testWidgets('names the questions that share their limits together', (tester) async {
+      final settings = _of(_of(centerAnswer('guard-guardians-revenue')['data'])['settings']);
+      final questions = settings['questions'] as List;
+      final asked = _of(questions.first);
+      Map<String, dynamic> called(String key, String name) => {
+        ...asked,
+        'key': key,
+        'name': {'key': key, 'text': name, 'text_ar': name},
+      };
+      final screen = await _open(
+        tester,
+        'strategy.guardian',
+        at: const {'guardian': 'revenue'},
+        answers: {
+          '$_at/guardians/revenue': _data('guard-guardians-revenue', {
+            'latest': null,
+            'runs': <Object>[],
+            'settings': {
+              ...settings,
+              'questions': [called('one', 'Products'), called('two', 'Markets')],
+            },
+          }),
+        },
+      );
+      await screen.tap('Not looked yet');
+
+      expect(find.text('Products\nMarkets'), findsOneWidget);
+      expect(screen.lines.where((line) => line.contains('by percent: 15')), hasLength(1));
+      expect(screen.says('Days it looked at'), isFalse);
+    });
+
+    testWidgets('draws no course of looks whose finds are withheld', (tester) async {
+      final runs = _of(centerAnswer('guard-guardians-revenue')['data'])['runs'] as List;
+      Future<int> drawn(int withheld) async {
+        await _open(
+          tester,
+          'strategy.guardian',
+          at: const {'guardian': 'revenue'},
+          answers: {
+            '$_at/guardians/revenue': _data('guard-guardians-revenue', {
+              'runs': [
+                for (final run in runs)
+                  {
+                    ..._of(run),
+                    'counts': {'found': 2, 'withheld': withheld},
+                  },
+              ],
+            }),
+          },
+        );
+
+        return find.byType(Course).evaluate().length;
+      }
+
+      expect(await drawn(0), 1);
+      expect(await drawn(3), 0);
     });
 
     testWidgets('asks for the change the center suggests, with a reason', (tester) async {
@@ -387,7 +488,7 @@ void main() {
 
       expect(screen.lines, contains('Revenue is down 12.5%'));
       expect(screen.lines, contains('High'));
-      expect(screen.lines, contains('3 times, last on 5 Jul 2026'));
+      expect(screen.lines, contains('Found: 3 times, last on 5 Jul 2026'));
       expect(screen.says('It was raised on 5 Aug 2026 because nobody took it'), isTrue);
       expect(screen.lines, contains('Approval, step 3 of 6'));
       expect(screen.lines, contains('One more figure is not shown, because you may not see it.'));
@@ -414,11 +515,19 @@ void main() {
           },
         },
       );
-      final chart = tester.widget<TrendChart>(find.byType(TrendChart));
-      expect(chart.points[3]['value'], isNull);
-      expect(chart.partialFrom, 12);
-      expect(chart.currency, 'KWD');
+      final chart = tester.widget<Columns>(find.byType(Columns));
+      expect(chart.plots[3].value, isNull);
+      expect(
+        [
+          for (final (index, plot) in chart.plots.indexed)
+            if (plot.isPartial) index,
+        ],
+        [12],
+      );
+      expect(chart.measure.currency, 'KWD');
       expect(screen.lines, contains('October 2025: It was not read then.'));
+      await tester.tap(find.byTooltip('As a table'));
+      await screen.settle();
       expect(screen.says('48,200.000'), isTrue);
       expect(screen.says('The last month is not over'), isTrue);
     });
@@ -538,14 +647,17 @@ void main() {
         },
       );
 
+      // How it is watched and who sees it as well lie behind a line each.
+      await screen.tap('How it is watched');
+      await screen.tap('Also seen by');
       expect(screen.lines, contains('It is over by itself.'));
       expect(screen.lines, contains('What fees take rose'));
       expect(screen.lines, contains('One more guardian sees it on figures you may not see.'));
-      expect(screen.lines, contains('These days lie in a feast.'));
+      expect(screen.lines, contains('Could explain it\nThese days lie in a feast.'));
       expect(
         find.descendant(
-          of: find.ancestor(of: find.text('A season'), matching: find.byType(RowTile)),
-          matching: find.text('Now'),
+          of: find.ancestor(of: find.text('A season'), matching: find.byType(EntryRow)),
+          matching: find.text('to'),
         ),
         findsNothing,
       );
@@ -585,7 +697,11 @@ void main() {
           'POST $_at/remedies/3/choose': {'data': <String, dynamic>{}},
         },
       );
-      expect(screen.lines, contains('1 of 4'));
+      final ways = find.descendant(of: find.byType(WaysCompared), matching: find.byType(FoldRow));
+      expect(ways, findsNWidgets(4));
+      for (final way in tester.widgetList<FoldRow>(ways).toList()) {
+        await screen.tap(way.name);
+      }
       expect(screen.says('50,610.000'), isTrue);
       expect(screen.lines, contains('Quantity sold +5%'));
       // A cost is the word of whoever wrote it down, an old one is told as old, and the others are not known.
@@ -613,6 +729,14 @@ void main() {
           'PUT $_at/remedies/3/cost': {'data': <String, dynamic>{}},
         },
       );
+      for (final way
+          in tester
+              .widgetList<FoldRow>(
+                find.descendant(of: find.byType(WaysCompared), matching: find.byType(FoldRow)),
+              )
+              .toList()) {
+        await screen.tap(way.name);
+      }
       // Only where the server lets it be said: a way that went for its yes keeps the cost it was asked with.
       expect(screen.lines.where((line) => line == 'Write down the cost'), hasLength(1));
       expect(screen.lines, isNot(contains('Take the cost back')));
@@ -668,6 +792,7 @@ void main() {
           'DELETE $_at/remedies/3/cost': {'data': <String, dynamic>{}},
         },
       );
+      await screen.tap('Raise selling prices');
       expect(screen.says('450.000'), isTrue);
       expect(screen.lines, contains('Would be left of the gain:'));
       expect(screen.says('+120.000'), isTrue);
@@ -722,6 +847,57 @@ void main() {
       expect(screen.lines, contains('So the result need not come from this work alone.'));
       expect(screen.lines, contains('Waits for approval, step 1 of 5'));
       expect(screen.lines, contains('Open the decision center'));
+    });
+
+    testWidgets('whose result is known lead with it once nothing else waits', (tester) async {
+      final measured = [
+        for (final one in _remedies())
+          if (one['state'] == 'measured') one,
+      ];
+      expect(measured, isNotEmpty);
+      final screen = await _open(
+        tester,
+        'strategy.incident',
+        at: const {'incident': '1'},
+        answers: {
+          '$_at/incidents/1': _incident({'state': 'taken', 'remedies': measured}),
+        },
+      );
+
+      expect(screen.lines, isNot(contains('Nothing waits for you now')));
+      // Once where it leads and once with the work, whose heading it shares.
+      expect(find.text('What came of it'), findsNWidgets(2));
+      expect(find.text('It worked'), findsNWidgets(2));
+      expect(screen.lines.where((line) => line.endsWith('+114.3%')), hasLength(2));
+    });
+
+    testWidgets('under way can be told as done while nobody has taken the incident', (
+      tester,
+    ) async {
+      final way = {
+        for (final one in _remedies())
+          if (one['state'] == 'measured') ...one,
+        'state': 'underway',
+        'state_said': _said('Under way'),
+        'started_on': '2026-12-01',
+        'done_on': null,
+        'result': null,
+      };
+      final screen = await _open(
+        tester,
+        'strategy.incident',
+        at: const {'incident': '1'},
+        answers: {
+          '$_at/incidents/1': _incident({
+            'state': 'open',
+            'holder': null,
+            'remedies': [way],
+          }),
+        },
+      );
+
+      expect(screen.lines, contains('I take it'));
+      expect(find.text('It is done'), findsOneWidget);
     });
 
     test('tell how far the incident came by the work that goes on', () {

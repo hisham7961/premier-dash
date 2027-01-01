@@ -17,7 +17,6 @@ import '../../legal/act_sheet.dart';
 import '../../legal/compliance_pieces.dart';
 import '../parts/compare.dart';
 import '../parts/facts.dart';
-import '../parts/figures.dart' show daysNamed;
 import '../parts/listing.dart';
 import '../parts/said.dart';
 import '../parts/standing_of.dart' show TowerTile;
@@ -53,6 +52,7 @@ class _TowerScreenState extends State<TowerScreen> {
     page: 'strategy.tower',
     auth: widget.auth,
     filters: widget.filters,
+    hasSides: true,
     regions: (context, subject) => [
       if (subject.isOfAGroup) ...[
         AsyncSection<Json>(
@@ -226,7 +226,11 @@ class _TowerState extends State<_Tower> {
               ProseText(say(context, 'tower.nothing'), style: context.type.headlineSmall)
             else ...[
               if (presses == null)
-                ProseText(t('calm'), style: context.type.headlineSmall)
+                ProseText(
+                  // What nobody could look at has said nothing, and is not calm.
+                  t(piles.containsKey('unknown') ? 'calmAsKnown' : 'calm'),
+                  style: context.type.headlineSmall,
+                )
               else
                 Wrap(
                   crossAxisAlignment: WrapCrossAlignment.end,
@@ -262,11 +266,12 @@ class _TowerState extends State<_Tower> {
               ),
               child: ProseText(
                 say(context, 'tower.madeAt', {
-                  'at': at(context, tower['made_at']),
-                  'days': switch (daysNamed(strings, {'start': days['from'], 'end': days['to']})) {
-                    final span? => isolated(span),
-                    null => notKnown(context),
-                  },
+                  // The year that runs is not said three times in one line.
+                  'at': momentInRow(context, tower['made_at']) ?? notKnown(context),
+                  'days':
+                      formatsOf(context)
+                          .rangeInList(days['from'] as String?, days['to'] as String?) ??
+                      notKnown(context),
                 }),
                 style: context.type.bodySmall,
               ),

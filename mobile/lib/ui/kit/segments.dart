@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../theme/app_theme.dart';
 import 'more.dart';
+import 'page/block.dart' show HueMark;
 import 'tile.dart';
 import 'touch.dart';
 
@@ -128,7 +129,7 @@ class Segments<T> extends StatelessWidget {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     for (final (at, (value, _)) in choices.indexed)
-                      _InSight(
+                      InSight(
                         isChosen: value == chosen,
                         child: one(at, fills: false, most: math.max(48, room.maxWidth)),
                       ),
@@ -143,18 +144,18 @@ class Segments<T> extends StatelessWidget {
   }
 }
 
-/// Draws the line sideways until the chosen one is in sight.
-class _InSight extends StatefulWidget {
-  const _InSight({required this.isChosen, required this.child});
+/// Draws a line of choices sideways until the chosen one is in sight.
+class InSight extends StatefulWidget {
+  const InSight({super.key, required this.isChosen, required this.child});
 
   final bool isChosen;
   final Widget child;
 
   @override
-  State<_InSight> createState() => _InSightState();
+  State<InSight> createState() => _InSightState();
 }
 
-class _InSightState extends State<_InSight> {
+class _InSightState extends State<InSight> {
   @override
   void initState() {
     super.initState();
@@ -162,7 +163,7 @@ class _InSightState extends State<_InSight> {
   }
 
   @override
-  void didUpdateWidget(_InSight old) {
+  void didUpdateWidget(InSight old) {
     super.didUpdateWidget(old);
     if (widget.isChosen && !old.isChosen) _show(Time.base);
   }
@@ -186,17 +187,30 @@ class _InSightState extends State<_InSight> {
 
 /// One thing that is on or off among others that can be on with it: a filter.
 class Choice extends StatelessWidget {
-  const Choice(this.words, {super.key, required this.isOn, required this.onChange, this.sign});
+  const Choice(
+    this.words, {
+    super.key,
+    required this.isOn,
+    required this.onChange,
+    this.sign,
+    this.hue,
+  });
 
   final String words;
   final bool isOn;
   final ValueChanged<bool>? onChange;
   final IconData? sign;
 
+  /// The hue it has in the drawing over it, so that the line of choices is the key of that drawing.
+  final HueStep Function(Spectrum hues)? hue;
+
   @override
   Widget build(BuildContext context) => FilterChip(
-    label: Text(words),
-    avatar: sign == null
+    // What does not fit beside its mark goes on beneath: a chip would let it fade out.
+    label: Text(words, softWrap: true, maxLines: 4, overflow: TextOverflow.ellipsis),
+    avatar: hue != null
+        ? Center(child: HueMark(hue!, size: 10))
+        : sign == null
         ? null
         : Icon(sign, size: 16, color: isOn ? context.shades.onBone : context.shades.text2),
     selected: isOn,

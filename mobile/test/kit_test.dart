@@ -15,7 +15,9 @@ import 'package:premier_dashboard/l10n/strings.dart';
 import 'package:premier_dashboard/models/metric.dart';
 import 'package:premier_dashboard/ui/kit/kit.dart';
 import 'package:premier_dashboard/ui/screens/legal/compliance_pieces.dart' show FewRows;
-import 'package:premier_dashboard/ui/widgets/primitives.dart' show isolated;
+import 'package:premier_dashboard/ui/screens/legal/paper_pieces.dart' show ActRow, RecordAct;
+import 'package:premier_dashboard/ui/widgets/figure_text.dart' show isolateFigure;
+import 'package:premier_dashboard/ui/widgets/primitives.dart' show ScreenTitle, isolated;
 
 import 'fonts.dart';
 
@@ -58,6 +60,20 @@ Iterable<String> written(WidgetTester tester) => tester
 void main() {
   setUpAll(loadTestFonts);
 
+  test('a number stays with the word before it, set apart or not', () {
+    expect(byItsNumber('Version ${isolated('3')}, 1 March'), 'Version\u00a03,\u00a01 March');
+    expect(byItsNumber('مسودة ${isolated('1,204.5')}'), 'مسودة\u00a01,204.5');
+    // One that was set apart where it was written and again in the line.
+    expect(byItsNumber('Approved ${isolated(isolated('2'))}, Drafts'), 'Approved\u00a02, Drafts');
+    // What begins the words has nothing to go with, and what is no bare number keeps its marks.
+    expect(byItsNumber('${isolated('3')} days'), '${isolated('3')} days');
+    expect(byItsNumber('Due ${isolated('3 March')}'), 'Due ${isolated('3 March')}');
+    expect(
+      byItsNumber('Under ${isolated('Order ${isolated('7')}')}'),
+      'Under ${isolated('Order\u00a07')}',
+    );
+  });
+
   group('a figure', () {
     testWidgets('runs from the old to the new, never from zero, and is told once', (tester) async {
       await tester.show(host(Figure(money('1000'))));
@@ -97,10 +113,91 @@ void main() {
       expect(find.byType(EstimateMark), findsOneWidget);
     });
 
+    testWidgets('is large in words as well, and two lines of Arabic keep clear of each other', (
+      tester,
+    ) async {
+      double? high(FigureSize size, {required bool words}) {
+        final context = tester.element(find.byType(SizedBox).first);
+        return (words ? size.words(context) : size.style(context)).height;
+      }
+
+      await tester.show(host(const SizedBox()));
+      for (final size in [FigureSize.high, FigureSize.lead, FigureSize.hero]) {
+        expect(high(size, words: true), greaterThanOrEqualTo(1.3));
+        expect(high(size, words: false), lessThan(1.3));
+        // Set closer, the sign that keeps a figure in its order would push the line past its edge.
+        expect(size.words(tester.element(find.byType(SizedBox).first)).letterSpacing, 0);
+      }
+      // One a size smaller stands close as before, and is measured as wide as it is drawn: it breaks only where it must.
+      expect(FigureSize.head.words(tester.element(find.byType(SizedBox).first)).letterSpacing, 0);
+      await tester.show(host(const SizedBox(), locale: 'en'));
+      expect(high(FigureSize.lead, words: true), high(FigureSize.lead, words: false));
+    });
+
     test('is written with a dash and no unit where there is none', () {
       expect(const Digits(null, unit: '%').value, isNull);
       expect(Decimal.tryParse('x'), isNull);
     });
+  });
+
+  testWidgets('an Arabic day given as a figure keeps the order of its words', (tester) async {
+    await tester.show(
+      host(
+        locale: 'ar',
+        Column(
+          children: [
+            const EntryRow(name: 'القرار', figureText: '9 أغسطس 2026'),
+            EntryRow(name: 'الموعد', figureText: isolated('10 أغسطس 2026')),
+            const EntryRow(name: 'المبلغ', figureText: '980.000'),
+            EntryRow(name: 'الخصم', figureText: '${isolated('+1.3')} نقطة'),
+            const EntryRow(name: 'الهامش', figureText: '-2.50 نقطة'),
+          ],
+        ),
+      ),
+    );
+
+    // A number set apart before its Arabic word is no reason to leave the two in the order of English.
+    expect(find.text(isolated('${isolated('+1.3')} نقطة')), findsOneWidget);
+    // Apart from what is set from left to right, once, whoever gave it so.
+    expect(find.text(isolated('9 أغسطس 2026')), findsOneWidget);
+    expect(find.text(isolated('10 أغسطس 2026')), findsOneWidget);
+    expect(find.text('980.000'), findsOneWidget);
+    // The sign stays with its number where a word of Arabic follows it.
+    expect(find.text(isolated('${isolateFigure('-2.50')} نقطة')), findsOneWidget);
+  });
+
+  testWidgets('a long amount stands under a name it would leave no room', (tester) async {
+    tester.view
+      ..physicalSize = const Size(390, 800)
+      ..devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    Future<(Offset, Offset)> places(String name, double wide) async {
+      await tester.show(
+        host(
+          Center(
+            child: SizedBox(
+              width: 320,
+              child: EntryRow(
+                name: name,
+                figure: SizedBox(key: const ValueKey('figure'), width: wide, height: 20),
+              ),
+            ),
+          ),
+        ),
+      );
+      return (
+        tester.getBottomLeft(find.text(name)),
+        tester.getTopLeft(find.byKey(const ValueKey('figure'))),
+      );
+    }
+
+    final (long, under) = await places('Estimated tax liability', 180);
+    expect(under.dy, greaterThanOrEqualTo(long.dy));
+    // A short name keeps it beside it, and so does a long one with a small figure.
+    final (short, beside) = await places('Tax', 180);
+    expect(beside.dy, lessThan(short.dy));
+    final (again, small) = await places('Estimated tax liability of the year', 90);
+    expect(small.dy, lessThan(again.dy));
   });
 
   for (final locale in ['ar', 'en']) {
@@ -148,6 +245,78 @@ void main() {
       expect(names.toSet(), hasLength(1));
     });
   }
+
+  testWidgets('a figure under its name begins where the name begins', (tester) async {
+    tester.view
+      ..physicalSize = const Size(330, 800)
+      ..devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    const long = 'Revenue per customer, counted by the orders they placed in those months';
+    await tester.show(
+      host(
+        locale: 'en',
+        const RowPanel(
+          children: [
+            EntryRow(name: 'Orders', figureText: '1,448,855.450 KWD'),
+            EntryRow(name: long, figureText: '72.5', under: 'Before 38.2 (6 Nov 2026)'),
+          ],
+        ),
+      ),
+    );
+    final (name, figure) = (find.text(long), find.text('72.5'));
+    expect(tester.getTopLeft(figure).dy, greaterThanOrEqualTo(tester.getBottomLeft(name).dy));
+    expect(tester.getTopLeft(figure).dx, tester.getTopLeft(name).dx);
+  });
+
+  testWidgets('what is said under a figure in two lines keeps the side the figure stands on', (
+    tester,
+  ) async {
+    tester.view
+      ..physicalSize = const Size(330, 800)
+      ..devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    const long = 'Estimated, before 1,047,156.025 KWD (22 Sep 2026), as of 21 Dec 2026';
+    await tester.show(
+      host(
+        locale: 'en',
+        const RowPanel(
+          children: [
+            EntryRow(name: 'Operating profit', figureText: '1,854,973.531 KWD', under: long),
+            EntryRow(name: 'Orders', figureText: '71', under: 'Estimated'),
+          ],
+        ),
+      ),
+    );
+    TextAlign? sideOf(String words) => tester
+        .renderObject<RenderParagraph>(
+          find.descendant(of: find.text(words), matching: find.byType(RichText)),
+        )
+        .textAlign;
+    expect(sideOf(long), TextAlign.start);
+    expect(sideOf('Estimated'), TextAlign.end);
+  });
+
+  testWidgets('of less than one the places after the point are as large as the figure', (
+    tester,
+  ) async {
+    for (final (amount, runs) in [('0.03', 1), ('12.03', 2), ('0.00', 2)]) {
+      await tester.show(
+        host(
+          Builder(
+            // Each anew, for one that changes runs to its new value.
+            key: ValueKey(amount),
+            builder: (context) => Digits(
+              Decimal.tryParse(amount),
+              decimals: 2,
+              style: FigureSize.high.style(context),
+            ),
+          ),
+        ),
+      );
+      final told = tester.widget<Text>(find.byType(Text)).textSpan! as TextSpan;
+      expect(told.children, hasLength(runs), reason: amount);
+    }
+  });
 
   testWidgets('the line under a head keeps clear of the button in the cut corner', (tester) async {
     await tester.show(
@@ -210,6 +379,57 @@ void main() {
     await show(isUnderHead: false);
     expect(find.byType(Divider), findsNothing);
     handle.dispose();
+  });
+
+  testWidgets('days that all have passed are called the last due, until a finger names one', (
+    tester,
+  ) async {
+    Widget days({required bool leads}) => host(
+      locale: 'en',
+      SizedBox(
+        width: 340,
+        child: DueDays(
+          const [
+            DueDay('Harbor Labs', -12, says: '12 days late'),
+            DueDay('Delta Supplies', -805, says: '805 days late'),
+          ],
+          says: 'Still to come',
+          today: 'Today',
+          starts: (days) => '$days',
+          ends: (days) => '$days',
+          leads: leads,
+        ),
+      ),
+    );
+
+    await tester.show(days(leads: false));
+    expect(find.text('Last due: 12 days late'), findsOneWidget);
+
+    await tester.tapAt(tester.getRect(find.byType(Finger)).bottomLeft + const Offset(5, -12));
+    await tester.pump();
+    expect(find.text('805 days late'), findsOneWidget);
+    expect(find.textContaining('Last due'), findsNothing);
+
+    await tester.show(days(leads: true));
+    expect(find.textContaining('Last due'), findsNothing);
+  });
+
+  testWidgets('a name in the head keeps its full stop at its end', (tester) async {
+    await tester.show(host(const ScreenTitle('Harbor Trading Co.')));
+
+    final name = tester.widget<Text>(find.text('Harbor Trading Co.'));
+    expect(name.textDirection, TextDirection.ltr);
+    expect(name.textAlign, TextAlign.right);
+  });
+
+  testWidgets('words around a name in the head are laid out as the words are read', (tester) async {
+    final title = 'Change “${isolated('السيولة كل صباح أحد')}”';
+    await tester.show(host(ScreenTitle(title)));
+    expect(tester.widget<Text>(find.text(title)).textDirection, TextDirection.ltr);
+
+    final name = isolated('السيولة كل صباح أحد');
+    await tester.show(host(ScreenTitle(name)));
+    expect(tester.widget<Text>(find.text(name)).textDirection, TextDirection.rtl);
   });
 
   testWidgets('a label keeps its way where the name after it runs the other', (tester) async {
@@ -326,8 +546,9 @@ void main() {
     );
     await tester.tap(find.byType(StateLine));
     await tester.pumpAndSettle();
-    expect(find.text('Not your business.'), findsOneWidget);
-    expect(find.text('An hour.'), findsOneWidget);
+    // A sentence in Latin letters keeps its full stop at its own end on an Arabic page.
+    expect(find.text(isolated('Not your business.')), findsOneWidget);
+    expect(find.text(isolated('An hour.')), findsOneWidget);
 
     await tester.show(
       host(
@@ -337,7 +558,117 @@ void main() {
         ], key: Key('2')),
       ),
     );
-    expect(find.text('Nothing is known.'), findsOneWidget);
+    expect(find.text(isolated('Nothing is known.')), findsOneWidget);
+  });
+
+  testWidgets(
+    'two pieces beside each other end together where little is missing, and a hole is not filled',
+    (tester) async {
+      tester.view
+        ..physicalSize = const Size(1024, 900)
+        ..devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      Future<List<double>> ends(List<double> highs) async {
+        await tester.show(
+          host(
+            Gripping(
+              above: (_) => Tile(
+                key: const Key('above'),
+                child: SizedBox(height: highs[0]),
+              ),
+              below: (_) => Tile(
+                key: const Key('below'),
+                child: SizedBox(height: highs[1]),
+              ),
+              beneath: [
+                for (final (at, high) in highs.skip(2).indexed)
+                  Tile(
+                    key: Key('beneath $at'),
+                    child: SizedBox(height: high),
+                  ),
+              ],
+            ),
+          ),
+        );
+        expect(tester.takeException(), isNull);
+
+        return [
+          for (var at = 0; at < highs.length; at++)
+            tester.getBottomLeft(find.byKey(Key(['above', 'below', 'beneath 0'][at]))).dy,
+        ];
+      }
+
+      final near = await ends([300, 240]);
+      expect(near[0], near[1]);
+      final far = await ends([600, 100]);
+      expect(far[0] - far[1], 500);
+
+      // What follows stands under the shorter one, and it is the last of a column that grows.
+      final under = await ends([500, 200, 220]);
+      expect(under[2], under[0]);
+      expect(under[0] - under[1], greaterThan(220));
+    },
+  );
+
+  testWidgets('a choice says all of its words, in large letters on a narrow phone as well', (
+    tester,
+  ) async {
+    const said = 'من الأحد إلى الخميس، في الفترة الصباحية: 3 ساعات ونصف';
+    tester.view
+      ..physicalSize = const Size(360, 800)
+      ..devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.show(
+      host(
+        locale: 'ar',
+        MediaQuery(
+          data: const MediaQueryData(size: Size(360, 800), textScaler: TextScaler.linear(1.5)),
+          child: ScopeLine([
+            Choice('يوم الجمعة: 6 ساعات', isOn: false, onChange: (_) {}),
+            Choice(said, isOn: true, onChange: (_) {}),
+            Choice('يوم السبت: 4 ساعات', isOn: false, onChange: (_) {}),
+          ]),
+        ),
+      ),
+    );
+
+    final line = tester.renderObject<RenderParagraph>(
+      find.descendant(of: find.text(said), matching: find.byType(RichText)),
+    );
+    expect(line.didExceedMaxLines, isFalse);
+    expect(line.size.width, lessThan(360));
+    expect(
+      line.size.height,
+      greaterThan(line.getMinIntrinsicHeight(double.infinity) * 1.9),
+      reason: 'it goes on beneath',
+    );
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('a choice stands on one line with the others for as long as the window has it', (
+    tester,
+  ) async {
+    tester.view
+      ..physicalSize = const Size(390, 800)
+      ..devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    const longest = 'Could not be assessed this week 14';
+    await tester.show(
+      host(
+        ScopeLine([
+          Choice('All', isOn: true, onChange: (_) {}),
+          Choice('Critical 0', hue: (hues) => hues.coral, isOn: false, onChange: (_) {}),
+          Choice(longest, hue: (hues) => hues.sky, isOn: false, onChange: (_) {}),
+        ]),
+      ),
+    );
+
+    final all = tester.getRect(find.widgetWithText(Choice, 'All'));
+    for (final words in ['Critical 0', longest]) {
+      final one = tester.getRect(find.widgetWithText(Choice, words));
+      expect((one.top, one.height), (all.top, all.height), reason: words);
+    }
+    expect(tester.getSize(find.widgetWithText(Choice, longest)).width, greaterThan(390 * 0.66));
   });
 
   testWidgets('a segment moves with a touch that is felt, and the chosen one is said', (
@@ -461,6 +792,28 @@ void main() {
     expect(find.text('Companies'), findsNothing);
   });
 
+  testWidgets('a field that has an end says how much room is left once little of it is', (
+    tester,
+  ) async {
+    for (final (locale, left) in const [
+      ('en', '19 characters remaining'),
+      ('ar', '19 حرفًا متبقيًا'),
+    ]) {
+      await tester.show(
+        host(
+          const NamedField('Name', child: TextField(maxLength: 120, buildCounter: roomLeft)),
+          locale: locale,
+        ),
+      );
+      await tester.enterText(find.byType(TextField), 'a' * 95);
+      await tester.pump();
+      expect(find.byType(Text), findsOneWidget, reason: 'its name alone, while there is room');
+      await tester.enterText(find.byType(TextField), 'a' * 101);
+      await tester.pump();
+      expect(find.text(left), findsOneWidget);
+    }
+  });
+
   testWidgets(
     'the name over a box is heard at the box, and what is wrong with it as soon as it is known',
     (tester) async {
@@ -527,4 +880,62 @@ void main() {
       expect(tester.getSize(find.byType(Wrap)).width, tester.getSize(find.text('Begin')).width);
     },
   );
+
+  testWidgets('a step without a day of its own is its words alone, and says that it is to come', (
+    tester,
+  ) async {
+    await tester.show(
+      host(
+        const TimeLine([
+          Happening('3 October 2026', 'Opened'),
+          Happening('', 'Answered'),
+          Happening('', 'Decided', isNotYet: true),
+        ]),
+      ),
+    );
+
+    final said = [for (final one in tester.widgetList<Text>(find.byType(Text))) one.data];
+    expect(said, ['3 October 2026', 'Opened', 'Answered', 'لم يحدث بعد', 'Decided']);
+  });
+
+  testWidgets('a quiet act beside the cut corner is words that begin where the text begins', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    Widget act(String name) => ActRow([RecordAct(name, () async => null, quiet: true)]);
+    await tester.pumpWidget(
+      host(
+        Gripping(
+          above: (grip) => Tile(
+            rank: Rank.lead,
+            grip: grip,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                act('Elsewhere'),
+                const Text('Text'),
+                AboveGrip(grip, child: act('Show ended ones too')),
+              ],
+            ),
+          ),
+          below: (grip) => Tile(
+            grip: grip,
+            child: BesideGrip(grip, child: const Text('Head')),
+          ),
+        ),
+        locale: 'en',
+      ),
+    );
+
+    await tester.pumpAndSettle();
+
+    expect(
+      tester.getTopLeft(find.text('Show ended ones too')).dx,
+      closeTo(tester.getTopLeft(find.text('Text')).dx, 0.5),
+    );
+    expect(tester.widget<Text>(find.text('Show ended ones too')).textAlign, TextAlign.start);
+    expect(tester.widget<Text>(find.text('Elsewhere')).textAlign, TextAlign.center);
+  });
 }

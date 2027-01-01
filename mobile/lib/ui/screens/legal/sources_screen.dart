@@ -169,19 +169,21 @@ class _Registry extends StatelessWidget {
       spacing: Space.two,
       children: [
         if (sources.isEmpty) ...[
-          Padding(
-            padding: const EdgeInsets.symmetric(vertical: 28),
-            child: StateBlock(
-              state: LoadState.empty,
+          Tile(
+            rank: Rank.lead,
+            child: Blank(
+              sign: Signs.book,
               title: strings(view.isEmpty ? 'legal.source.none' : 'legal.source.noneMatch'),
               body: strings(switch ((view.isEmpty, known.isEmpty)) {
                 (false, _) => 'legal.view.nothing',
                 (_, true) => 'legal.source.noPlaceBody',
                 _ => 'legal.source.noneBody',
               }),
+              act: add == null
+                  ? null
+                  : IntrinsicWidth(child: ActRow([add], done: (answer) => _done(context, answer))),
             ),
           ),
-          if (add != null) ActRow([add], fill: true, done: (answer) => _done(context, answer)),
         ] else ...[
           if (Gripping.isFor(context))
             Gripping(above: (grip) => _lead(strings, grip), below: (grip) => _waits(known, grip))
@@ -694,20 +696,22 @@ class _Waits extends StatelessWidget {
           children: [
             BesideGrip(
               grip,
-              child: Semantics(header: true, child: Headline(strings('legal.change.title'))),
-            ),
-            if (waiting > 0)
-              MergeSemantics(
-                child: Row(
-                  spacing: Space.three,
-                  children: [
-                    Expanded(
-                      child: Text(strings('legal.source.waiting'), style: context.type.bodyMedium),
+              child: waiting == 0
+                  ? Semantics(header: true, child: Headline(strings('legal.change.title')))
+                  : Semantics(
+                      header: true,
+                      child: MergeSemantics(
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          spacing: Space.two,
+                          children: [
+                            Expanded(child: Headline(strings('legal.source.waiting'))),
+                            Figure(counted(waiting), kind: MetricKind.count),
+                          ],
+                        ),
+                      ),
                     ),
-                    Figure(counted(waiting), kind: MetricKind.count, size: FigureSize.head),
-                  ],
-                ),
-              ),
+            ),
             if (answer == null)
               _Feed(desk: desk, view: view, places: places, which: 'open')
             else if (rows.isEmpty)

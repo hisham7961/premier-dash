@@ -48,12 +48,17 @@ either language.
   chose. The choice is kept while they move between pages and is dropped when they sign out.
 - `subject.view` is the country, the activity, the day and the legal form the center is narrowed to, as the
   parameters of a request (a legal form chooses among companies, so a page of one is offered none), and `subject.viewed` says whether anything is. A page names the parts its
-  answer can be narrowed by, `follows: const {ViewPart.place, ViewPart.day}`, and the frame draws the
-  choice in words above the page (`ViewPicker`). Spread `...subject.view` into **every** request behind
+  answer can be narrowed by, `follows: const {ViewPart.place, ViewPart.day}`, and the frame puts
+  the choice beside the row of pages (`ViewPicker`), long words on a line under it. Spread `...subject.view` into **every** request behind
   the page, the first page of a list and the narrowed one alike, and while `viewed` is true an empty
   list says `legal.view.nothing`. The parts are the web's, page by page (`legalView.test.mjs` there). A
   company's own page narrows nothing. A page outside the frame puts a `ViewPicker` in a `Card` itself
   and listens to `filters.legal`, as `industry_coverage_screen.dart` does.
+- The company stands under the name of the page (`WhoseCompany`), its period beside the row of pages (`PeriodPick`). That it has no books, or is not
+  formed yet, is a word beside that name; the whole sentence stands at the foot, where whose books a page reads is always
+  said. A page that leads with why there are none (`LeadWithoutBooks`, or the reason of the server) says so with
+  `saysNoBooks:`, and the frame leaves it out. Over what leads stands only that one company is shown where all were asked
+  for, or a register that is turned off.
 - **Every region is built anew when the entity, the period, the view or the companies change.** One company's
   figures never stand under another's name, not even while the next answer is on its way.
 - `AsyncSection` draws its own waiting, refusal and stale states. What else its question depends on

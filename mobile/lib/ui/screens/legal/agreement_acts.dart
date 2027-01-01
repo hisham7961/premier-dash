@@ -285,7 +285,11 @@ class AgreementActs {
   );
 
   /// What is attached is kept already: a paper in an archive, or a row of either set of books.
-  RecordAct attach(Json one, FilingPeriod period) => RecordAct.asking(_said('attach'), () {
+  RecordAct attach(
+    Json one,
+    FilingPeriod period, {
+    bool primary = false,
+  }) => RecordAct.asking(_said('attach'), primary: primary, () {
     final party = mapOrNull(one['party']);
 
     return ReadySheet<Json>(

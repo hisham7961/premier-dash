@@ -10,6 +10,7 @@ library;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/api_client.dart';
 import '../../../l10n/strings.dart';
 import '../../../models/compliance.dart';
 import '../../../models/compliance_forms.dart';
@@ -22,11 +23,12 @@ import '../../widgets/figures.dart';
 import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
 import 'compliance_dates.dart';
+import 'compliance_every.dart';
 import 'compliance_lists.dart';
 import 'compliance_panels.dart';
 import 'compliance_pieces.dart';
 import 'compliance_register.dart';
-import 'each_company.dart';
+import 'each_company.dart' show namesNone;
 import 'law_pieces.dart' show IfAny;
 import 'legal_modules.dart';
 import 'scenario_words.dart' show liesIn;
@@ -71,11 +73,11 @@ class _ComplianceAreaScreenState extends State<ComplianceAreaScreen> {
   }
 
   /// The same of every company: what the area is, and how much each has on its registers.
-  Future<Json> _held(ComplianceDesk desk, Map<String, String> view) async {
-    final answer = await desk.repository.held(widget.area, view);
-    _head(mapOf(mapOf(answer['meta'])['module']), dated: false);
+  Future<AreaOfEvery> _held(ComplianceDesk desk, Map<String, String> view) async {
+    final found = await AreaOfEvery.read(desk, widget.area, view);
+    _head(found.area, dated: false);
 
-    return answer;
+    return found;
   }
 
   void _head(Json area, {required bool dated}) {
@@ -87,6 +89,16 @@ class _ComplianceAreaScreenState extends State<ComplianceAreaScreen> {
       _name = name;
       _dated = dated;
     });
+  }
+
+  Widget _notHere(BuildContext context) {
+    final strings = Strings.of(context);
+
+    return StateBlock(
+      state: LoadState.empty,
+      title: strings('legal.guardrail.notHere'),
+      body: strings('legal.place.notHereBody'),
+    );
   }
 
   @override
@@ -108,9 +120,10 @@ class _ComplianceAreaScreenState extends State<ComplianceAreaScreen> {
         );
 
         return [
-          AsyncSection<Json>(
+          AsyncSection<AreaOfEvery>(
             load: () => _held(desk, subject.view),
             rows: 5,
+            panel: true,
             builder: (context, answer) => RegistersOfEvery(desk, answer, view: subject.view),
           ),
         ];
@@ -124,15 +137,26 @@ class _ComplianceAreaScreenState extends State<ComplianceAreaScreen> {
       );
 
       return [
-        AsyncSection<Json>(
-          load: () => _load(desk),
+        AsyncSection<Json?>(
+          load: () async {
+            try {
+              return await _load(desk);
+            } on ApiException catch (cause) {
+              // An area nobody knows by this key is not there on a second try either.
+              if (cause.status == 404) return null;
+              rethrow;
+            }
+          },
           rows: 5,
-          builder: (context, answer) => _Area(
-            desk: desk,
-            answer: answer,
-            period: _dated ? subject.period : null,
-            view: subject.view,
-          ),
+          panel: true,
+          builder: (context, answer) => answer == null
+              ? _notHere(context)
+              : _Area(
+                  desk: desk,
+                  answer: answer,
+                  period: _dated ? subject.period : null,
+                  view: subject.view,
+                ),
         ),
       ];
     },
@@ -201,6 +225,7 @@ class _Area extends StatelessWidget {
         if (!tool)
           // Its dates are drawn in the piece that says whether it applies, so both come together.
           AsyncSection<Json>(
+            called: Strings.of(context)('legal.compliance.appliesHere'),
             load: () => desk.repository.due(area: key, view: view),
             rows: 6,
             panel: true,
@@ -288,10 +313,13 @@ class _Area extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 spacing: Space.two,
                 children: [
-                  Text(
-                    strings(appliesKey(state, planned: desk.planned)),
-                    style: (leads ? FigureSize.lead : FigureSize.head).style(context),
-                  ),
+                  if (leads)
+                    LeadWord(strings(appliesKey(state, planned: desk.planned)))
+                  else
+                    Text(
+                      strings(appliesKey(state, planned: desk.planned)),
+                      style: FigureSize.head.style(context),
+                    ),
                   ProseText(
                     said(strings, area['applicability'], 'basis'),
                     style: context.type.bodySmall,
@@ -388,6 +416,7 @@ class _Asked extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => AsyncSection<Json>(
+    called: Strings.of(context)('legal.compliance.asked'),
     load: () => desk.repository.requirements(area: '${area['key']}', withEnded: true, view: view),
     builder: (context, answer) {
       final strings = Strings.of(context);

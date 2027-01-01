@@ -55,10 +55,16 @@ Json saidIn(Json answers) => {
 PageAct actAsking(
   String label, {
   String? title,
+
+  /// What it is done to, by name, where [title] does not say it.
+  String? about,
   String? body,
   String? action,
   String? done,
   bool danger = false,
+
+  /// The questions that stand folded until somebody wants them.
+  Set<String> mayWait = const {},
   Json held = const {},
   List<FormAsk> Function(Json answers)? asks,
   String? Function(String name, Json answers)? wrong,
@@ -73,7 +79,9 @@ PageAct actAsking(
     page,
     FormSheet(
       title: title ?? label,
+      about: about,
       body: body,
+      mayWait: mayWait,
       action: action ?? label,
       danger: danger,
       held: held,

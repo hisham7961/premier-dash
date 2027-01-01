@@ -27,6 +27,10 @@ const { t, tn, locale } = useI18n();
 const words = useLegalVocabulary();
 const route = useRoute();
 
+/** An audit report has no end date to be missing, nor has a contract nobody signed, so their rows do not say that they lack one. */
+const mayEnd = (row) => row.expiry?.expires_on || (row.state !== 'draft' && (words.read('documents')?.expirable_categories ?? []).includes(row.classification));
+const hasEnd = (row) => Boolean(!row.withheld && mayEnd(row));
+
 const isRead = (row) => fileKey(row) === 'extracted';
 /** A file that was read and has nothing else to say for itself. */
 const usual = (row) => isRead(row) && !isShut(row) && !row.is_privileged && !row.legal_hold && !row.content_flags?.length && row.state === 'active';
@@ -35,10 +39,11 @@ const fileWord = (row) => t(`legal.document.file.${fileKey(row)}`);
 const sharedWord = (row) => (isRead(row) && (usual(row) || !props.rows.every(isRead)) ? fileWord(row) : `${row.id}`);
 const { columns, same, isUsual } = useQuietColumns(() => withCompany([
     { key: 'title', label: t('legal.document.column.name'), primary: true, prose: true },
-    { key: 'ends', label: t('legal.document.column.ends') },
+    // Letters and reports have no end: where none of the papers in view has one, no empty column stands for it.
+    props.rows.some(hasEnd) && { key: 'ends', label: t('legal.document.column.ends') },
     { key: 'file', label: t('legal.document.column.file'), of: sharedWord, usual: true },
     { key: 'to_check', label: t('legal.document.column.toCheck'), numeric: true, width: '104px' },
-], props.several, t('legal.frame.company')), () => props.rows);
+].filter(Boolean), props.several, t('legal.frame.company')), () => props.rows);
 const isSpared = computed(() => props.rows.some((row) => isUsual('file', row)));
 
 /** A paper this reader may not open stays where it is when its row is pressed. */
@@ -46,14 +51,13 @@ const open = (row) => (row.withheld
     ? route.fullPath
     : { name: 'legal.document', params: { document: row.id }, query: { entity: row.legal_entity_id } });
 
+/** It stands in the place of a title that is withheld, for ten rows named "withheld" are ten times the same name. */
 const kindOf = (row) => kindText(row, words.label('documents', 'category_labels', row.classification), t);
 
 const foundIn = (row) => t('legal.document.matched', {
     places: formatList(row.matched_in.map((place) => t(`legal.document.matchedIn.${place}`)), locale.value),
 });
 const ending = (row) => endsIn(row.expiry, { t, tn });
-/** An audit report has no end date to be missing, nor has a contract nobody signed, so their rows do not say that they lack one. */
-const mayEnd = (row) => row.expiry?.expires_on || (row.state !== 'draft' && (words.read('documents')?.expirable_categories ?? []).includes(row.classification));
 </script>
 
 <template>
@@ -63,10 +67,10 @@ const mayEnd = (row) => row.expiry?.expires_on || (row.state !== 'draft' && (wor
       <template v-else>
         <OpenableName :to="open(row)" class="name" @click.stop>
           <bdi v-if="titleOf(row, locale)">{{ titleOf(row, locale) }}</bdi>
-          <template v-else>{{ t('legal.document.nameWithheld') }}</template>
+          <template v-else>{{ kindOf(row) }}</template>
         </OpenableName>
         <div class="about">
-          <div>{{ kindOf(row) }}</div>
+          <div>{{ titleOf(row, locale) ? kindOf(row) : t('legal.document.nameWithheld') }}</div>
           <div v-if="row.reference && !row.masked"><bdi>{{ row.reference }}</bdi></div>
           <div v-if="row.authority"><bdi>{{ nameOf(row.authority, locale) }}</bdi></div>
         </div>
@@ -77,7 +81,7 @@ const mayEnd = (row) => row.expiry?.expires_on || (row.state !== 'draft' && (wor
     <template #cell-company="{ row }"><bdi>{{ companyOf(row, locale) }}</bdi></template>
 
     <template #cell-ends="{ row }">
-      <div v-if="!row.withheld && mayEnd(row)" class="stack">
+      <div v-if="hasEnd(row)" class="stack">
         <div v-if="row.expiry?.expires_on" class="figures">{{ isolateFigures(formatDate(row.expiry.expires_on, locale)) }}</div>
         <div class="figures quiet" :class="ending(row).tone ? `tone--${ending(row).tone}` : null">{{ isolateFigures(ending(row).text) }}</div>
       </div>

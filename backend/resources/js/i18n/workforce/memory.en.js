@@ -100,7 +100,7 @@ export default {
 
     reads: {
         subtitle: 'Every time something remembered was looked at or told, and to whom.', none: 'Nothing has been read yet.', only: 'Only what concerns one item is shown.', purpose: 'What for', everyPurpose: 'For anything', employee: 'Through', everyEmployee: 'Anybody',
-        at: 'When', by: 'Who', about: 'Asked about', items: 'What was told', through: 'Through {name}', again: { one: '{n} time since {at}', other: '{n} times since {at}' }, noQuestion: 'No words', purposes: { recall: 'Used for work', search: 'Searched', opened: 'Opened', preview: 'Previewed' }, closed: { one: '{n} not open to you', other: '{n} not open to you' }, records: { one: '{n} from the records', other: '{n} from the records' }, nothing: 'Nothing',
+        at: 'When', by: 'Who', about: 'Asked about', items: 'What was told', through: 'Through {name}', more: { one: 'and {n} more', other: 'and {n} more' }, often: { one: '{n} time', other: '{n} times' }, again: { one: '{n} time since {at}', other: '{n} times since {at}' }, noQuestion: 'No words', purposes: { recall: 'Used for work', search: 'Searched', opened: 'Opened', preview: 'Previewed' }, closed: { one: '{n} not open to you', other: '{n} not open to you' }, records: { one: '{n} from the records', other: '{n} from the records' }, nothing: 'Nothing',
     },
 
     terms: {
@@ -120,7 +120,7 @@ export default {
     common: {
         subtitle: 'Public law, general concepts, observations and templates that every office may use. It names no company, and nobody is told who looked for what.',
         propose: 'Propose something', find: 'Find by words', kind: 'Kind', everyKind: 'Every kind', state: 'Which of them', title: 'What everybody may know',
-        none: 'Nothing is common yet. What is proposed here is read by a person before every office may use it.', noneWaiting: 'Nothing waits for approval.', noneSo: 'Nothing fits what is chosen.', showAll: 'Show all',
+        none: 'Nothing is common yet. What is proposed here is read by a person before every office may use it.', noneWaiting: 'Nothing waits for approval.', noneOf: { refused: 'Nothing was refused.', withdrawn: 'Nothing was withdrawn.', replaced: 'Nothing was replaced by a newer version.' }, noneSo: 'Nothing fits what is chosen.', showAll: 'Show all',
         asOf: 'As of {day}', until: 'Until {day}', over: 'Its last day, {day}, is over.', from: 'Source: {name}', states: { proposed: 'Waiting', approved: 'In use', refused: 'Refused', withdrawn: 'Withdrawn', replaced: 'Replaced' },
         approve: 'Approve', refuse: 'Refuse', withdraw: 'Withdraw', correct: 'Propose a new version', replaces: 'It is to take the place of one in use.',
         formTitle: 'Propose something for everybody', formBody: 'Name no company, no brand and no person. A person reads it before it is in use.', titleField: 'Title', textField: 'Text', sourceName: 'Source', sourceUrl: 'Address of the source', sourceUrlHint: 'A public address that begins with https.', asOfField: 'As of', untilField: 'Holds until', send: 'Send for approval', sent: 'Sent for approval',

@@ -102,7 +102,7 @@ export default {
 
     reads: {
         subtitle: 'كل مرة اطُّلع فيها على شيء من الذاكرة أو قيل لأحد، ولمن.', none: 'لم يُقرأ شيء بعد.', only: 'المعروض ما يخص عنصراً واحداً فقط.', purpose: 'الغرض', everyPurpose: 'كل الأغراض', employee: 'عن طريق', everyEmployee: 'الجميع',
-        at: 'الوقت', by: 'الشخص', about: 'السؤال', items: 'ما قيل', through: 'عن طريق {name}', again: { one: 'مرة منذ {at}', two: 'مرتين منذ {at}', few: '{n} مرات منذ {at}', many: '{n} مرة منذ {at}', other: '{n} مرة منذ {at}' }, noQuestion: 'بلا كلمات', purposes: { recall: 'استُخدم في عمل', search: 'بحث', opened: 'فتح', preview: 'معاينة' }, closed: { one: 'عنصر غير متاح لك', two: 'عنصران غير متاحين لك', few: '{n} عناصر غير متاحة لك', many: '{n} عنصراً غير متاح لك', other: '{n} عنصر غير متاح لك' }, records: { one: 'سجل واحد', two: 'سجلّان', few: '{n} سجلات', many: '{n} سجلاً', other: '{n} سجل' }, nothing: 'لا شيء',
+        at: 'الوقت', by: 'الشخص', about: 'السؤال', items: 'ما قيل', through: 'عن طريق {name}', more: { one: 'وعنصر آخر', two: 'وعنصران آخران', few: 'و{n} عناصر أخرى', many: 'و{n} عنصراً آخر', other: 'و{n} عنصر آخر' }, often: { one: 'مرة واحدة', two: 'مرتين', few: '{n} مرات', many: '{n} مرة', other: '{n} مرة' }, again: { one: 'مرة منذ {at}', two: 'مرتين منذ {at}', few: '{n} مرات منذ {at}', many: '{n} مرة منذ {at}', other: '{n} مرة منذ {at}' }, noQuestion: 'بلا كلمات', purposes: { recall: 'استُخدم في عمل', search: 'بحث', opened: 'فتح', preview: 'معاينة' }, closed: { one: 'عنصر غير متاح لك', two: 'عنصران غير متاحين لك', few: '{n} عناصر غير متاحة لك', many: '{n} عنصراً غير متاح لك', other: '{n} عنصر غير متاح لك' }, records: { one: 'سجل واحد', two: 'سجلّان', few: '{n} سجلات', many: '{n} سجلاً', other: '{n} سجل' }, nothing: 'لا شيء',
     },
 
     terms: {
@@ -122,7 +122,7 @@ export default {
     common: {
         subtitle: 'قانون عام ومفاهيم وملاحظات وقوالب يجوز لكل مكتب استخدامها. لا تذكر اسم أي شركة، ولا يُخبَر أحد بمن بحث عن ماذا.',
         propose: 'اقتراح عنصر', find: 'البحث بالكلمات', kind: 'النوع', everyKind: 'كل الأنواع', state: 'المعروض', title: 'ما يجوز للجميع معرفته',
-        none: 'لا توجد معرفة عامة بعد. ما يُقترح هنا يقرؤه شخص قبل أن تستخدمه المكاتب كلها.', noneWaiting: 'لا شيء بانتظار الاعتماد.', noneSo: 'لا شيء يطابق ما اخترته.', showAll: 'عرض الكل',
+        none: 'لا توجد معرفة عامة بعد. ما يُقترح هنا يقرؤه شخص قبل أن تستخدمه المكاتب كلها.', noneWaiting: 'لا شيء بانتظار الاعتماد.', noneOf: { refused: 'لم يُرفض شيء.', withdrawn: 'لم يُسحب شيء.', replaced: 'لم يحلّ إصدار جديد محل أي عنصر.' }, noneSo: 'لا شيء يطابق ما اخترته.', showAll: 'عرض الكل',
         asOf: 'بتاريخ {day}', until: 'حتى {day}', over: 'انقضى آخر يوم له، وهو {day}.', from: 'المصدر: {name}', states: { proposed: 'بانتظار الاعتماد', approved: 'معتمد', refused: 'مرفوض', withdrawn: 'مسحوب', replaced: 'مستبدل' },
         approve: 'اعتماد', refuse: 'رفض', withdraw: 'سحب', correct: 'اقتراح إصدار جديد', replaces: 'سيحل محل عنصر معتمد.',
         formTitle: 'اقتراح معرفة للجميع', formBody: 'لا تذكر اسم شركة أو علامة تجارية أو شخص. يقرؤه شخص قبل اعتماده.', titleField: 'العنوان', textField: 'النص', sourceName: 'المصدر', sourceUrl: 'عنوان المصدر', sourceUrlHint: 'عنوان عام يبدأ بـ https.', asOfField: 'بتاريخ', untilField: 'يسري حتى', send: 'إرسال للاعتماد', sent: 'أُرسل للاعتماد',

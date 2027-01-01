@@ -262,6 +262,7 @@ class TermForm {
   PageAct end(Json one) => askAct(
     _t('end'),
     title: _t('endTitle'),
+    record: nameOfTerm(strings, one),
     body: _t('endMeans'),
     danger: true,
     held: {'last_day': one['last_day']},

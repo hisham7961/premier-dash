@@ -81,6 +81,7 @@ void main() {
     expect(page.says('Accepted evidence shows that the duty was not met.'), isTrue);
 
     // It stays there while the list under it is narrowed to something else.
+    await tester.ensureVisible(find.text('Non-compliant').first);
     await tester.tap(find.text('Non-compliant').first);
     await page.settle();
     expect(_narrowedBy(page), {'status': 'non_compliant'});
@@ -146,6 +147,8 @@ void main() {
     );
 
     expect(page.says('2 duties that apply'), isTrue);
+    // How many there are stands on its line, and what it means behind it.
+    await page.tap('Earlier periods');
     expect(page.says('Nothing is recorded about 1 duty of an earlier period.'), isTrue);
     expect(page.says('For 3 more, nobody can say whether they were asked for.'), isTrue);
     expect(page.says('Example return 9'), isFalse);
@@ -182,8 +185,9 @@ void main() {
     );
 
     expect(page.says('The reason of 2.'), isTrue);
-    expect(page.says('Due 13 Dec 2026'), isTrue);
-    expect(page.times('Passed'), 1, reason: 'a date still to come has not passed');
+    expect(page.says('13 Dec 2026'), isTrue);
+    expect(page.times('9 days ago'), 2, reason: 'the row, and the piece that leads with it');
+    expect(page.times('days ago'), 2, reason: 'a date still to come has not passed');
     expect(page.says('No date'), isTrue);
     expect(page.says('1 waits for a decision'), isTrue);
     expect(page.says('Rests on: Filing receipt, 14 Oct 2026'), isTrue);
@@ -225,6 +229,7 @@ void main() {
       );
 
       expect(page.says('What nobody has recorded'), isTrue);
+      await page.tap('What nobody has recorded');
       expect(page.says('Nobody has recorded it. Record it on the entity.'), isTrue);
       expect(page.says('Holds up Example return 3 and Example register.'), isTrue);
       expect(page.says('Open the entity'), isTrue);
@@ -316,6 +321,7 @@ void main() {
     );
 
     await page.tap('Second Trading Company W.L.L.');
+    await page.tap('Open its own list');
     expect(page.says('Example return 21'), isTrue);
     expect(page.says('Example return 1'), isFalse, reason: 'nothing of the first one stays');
   });
@@ -333,8 +339,10 @@ void main() {
     );
 
     final lines = page.lines.skipWhile((line) => line != 'Every entity').toList();
-    final second = lines.sublist(lines.indexWhere((line) => line.startsWith('Second Trading')));
-    expect(second[1], 'Nobody can say yet');
+    // Those are one line that says so and names them.
+    final at = lines.indexWhere((line) => line.startsWith('Second Trading'));
+    final second = lines.sublist(at);
+    expect(lines[at - 1], 'Nobody can say yet');
     expect(second.where((line) => line.contains('Confirmed breaches')), isEmpty);
   });
 

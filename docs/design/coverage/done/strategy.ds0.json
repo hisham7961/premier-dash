@@ -1443,20 +1443,19 @@
   },
   "part:strategy/office/GravityField": {
     "rethought": {
-      "by": "ds0",
-      "on": "2026-12-30",
-      "why": "A dot for each point and a row for each gravity: how many there are is seen before the number is read, and a row pressed holds the list below to its own."
+      "by": "rs0",
+      "on": "2026-12-31",
+      "why": "A row for each gravity with a dot for each point; where a dot stands for several it is as many in every row, said once under the last, so that the rows are compared by eye in a hand as well."
     },
     "seen": {
-      "by": "ds0",
-      "on": "2026-12-30",
-      "words": "2026-12-30, ds0, at 1440, 1000 and 390, saw it on /strategy/briefings/82 and pressed its rows on /strategy/decisions"
+      "by": "rs0",
+      "on": "2026-12-31"
     },
     "with": {},
     "judged": {
-      "by": "judge-ds0",
-      "on": "2026-12-30",
-      "words": "A dot for every matter, four rows from critical to low, and pressing a row narrows the list below."
+      "by": "judge-rs0",
+      "on": "2027-01-01",
+      "words": "Critical, high, medium and low in four rows with their mark, hue and number; a dot is worth two in all of them at 390 and that is written under it."
     }
   },
   "part:strategy/office/GravityMark": {
@@ -2258,15 +2257,15 @@
   },
   "web:strategy.briefing": {
     "rethought": {
-      "by": "ds0",
-      "on": "2026-12-30",
-      "question": "What came of yesterday, and what is critical now?",
-      "leads": "the figures of the last finished day over their course",
-      "why": "What was critical and what waits for this reader stand beside it; the points come next, a line each, and open under themselves."
+      "by": "rs0",
+      "on": "2026-12-31",
+      "question": "What came of yesterday, and what wants me now?",
+      "leads": "The gravest finding of the day over its course, with what waits for the reader on the signal beside it",
+      "why": "A day on which nothing was critical left a tall empty piece beside the brief. What waits stands there now, with the next ones in it, and that nothing was critical is one low piece under it that says when it was last looked for. A critical event takes the place beside the brief as before."
     },
     "seen": {
-      "by": "ds0",
-      "on": "2026-12-30"
+      "by": "rs0",
+      "on": "2026-12-31"
     },
     "exceptions": [
       {
@@ -2281,9 +2280,9 @@
       }
     },
     "judged": {
-      "by": "judge-ds0",
-      "on": "2026-12-30",
-      "words": "The brief on black and the critical on coral lead, what waits is one row under them; how I am told is a tab of its own, and an onlooker sees amber and no buttons."
+      "by": "judge-rs0",
+      "on": "2027-01-01",
+      "words": "The gravest line of the day is the heading over thirty days of sales whose last point is nought; 131 matters wait on lime, and that the last look for critical events is three hours old has its own piece."
     }
   },
   "web:strategy.briefings": {
@@ -2302,9 +2301,9 @@
       "filter:BriefingsPage": "Whether somebody took it on stands in the bar, the days from and to one press behind it."
     },
     "judged": {
-      "by": "judge-ds0",
-      "on": "2026-12-30",
-      "words": "77 written and 76 not taken on stand side by side, and the lime one narrows the list. Rows are told apart by what happened. Annual gives an honest nought with the way back to all. The two dates behind More filters open on a phone."
+      "by": "judge-rs0",
+      "on": "2027-01-01",
+      "words": "72 briefs, 71 of them taken on by nobody, on lime with the way to them. A row is led by what happened and opens by a press or Enter; where the list cannot be had, no empty place for its count is left standing over the message."
     }
   },
   "web:strategy.decision": {
@@ -2330,22 +2329,22 @@
       }
     ],
     "judged": {
-      "by": "judge-ds0",
-      "on": "2026-12-30",
-      "words": "With a choice made it is the largest thing in the window, with none made the options themselves stand there, and seven steps under it say how far the question came."
+      "by": "judge-rs0",
+      "on": "2027-01-01",
+      "words": "The chosen way is written as large as its page allows and under it 512 visitors measured against 400 expected; seven stations close the piece, and a settled question has no lime."
     }
   },
   "web:strategy.decisions": {
     "rethought": {
-      "by": "ds0",
-      "on": "2026-12-30",
+      "by": "rs0",
+      "on": "2026-12-31",
       "question": "What waits for me, and what is past its day?",
       "leads": "how many matters wait of each gravity, as a field that narrows the list",
-      "why": "The first past its day stands beside it on lime, or on amber for whoever cannot answer. All three lists are lines along their days up to today, and a matter is answered in its own line."
+      "why": "The first past its day stands beside it on lime, or on amber for whoever cannot answer. All three lists are lines along their days up to today, and a matter is answered in its own line. Under the first request stands how many wait for an answer, under the first question how many nobody has taken. In a hand a dot of the field stands for as many in every row, so that 58 is longer than 27."
     },
     "seen": {
-      "by": "ds0",
-      "on": "2026-12-30"
+      "by": "rs0",
+      "on": "2026-12-31"
     },
     "with": {
       "tabs:DecisionsPage.view": "What waits, the questions and the requests: three words over one register.",
@@ -2356,10 +2355,16 @@
       "filter:DecisionList": "How a question stands is a select; how grave it is are presses, since that is asked most.",
       "filter:RequestList": "Whose requests and in which state: two selects in the one bar of the register."
     },
+    "exceptions": [
+      {
+        "what": "old clothes",
+        "why": "In a hand the gravest matter is read first, a sentence with its day in it; how many wait of each gravity follows as dots with their counts at the end of the row."
+      }
+    ],
     "judged": {
-      "by": "judge-ds0",
-      "on": "2026-12-30",
-      "words": "Dots by gravity make 128 matters readable at a glance, the gravest stands on lime with its way in, and the list says that more waits than was gathered."
+      "by": "judge-rs0",
+      "on": "2027-01-01",
+      "words": "131 matters wait and the gravest of them has the lime with its day; the four weights stand as rows of dots with one worth for all, and the three past their day are a coral block. Read as onlooker the same matter stands on amber with nothing to press."
     }
   },
   "web:strategy.health": {
@@ -2399,22 +2404,28 @@
       "on": "2026-12-30"
     },
     "judged": {
-      "by": "judge-ds0",
-      "on": "2026-12-30",
-      "words": "Results stand under the objective they belong to with now, target and what is left in the same columns, so the one furthest away is found without opening a row."
-    }
+      "by": "judge-rs0",
+      "on": "2027-01-01",
+      "words": "Five results on the way from their start to their goal with a white post where each should be by now; the one furthest behind is amber beside them with 2 pharmacies of 30."
+    },
+    "exceptions": [
+      {
+        "what": "old clothes",
+        "why": "It is led by the results laid as tracks with the mark of where each should be today; on a phone the share stands under its own track, and the first is the farthest behind"
+      }
+    ]
   },
   "web:strategy.office": {
     "rethought": {
-      "by": "ds0",
-      "on": "2026-12-30",
-      "question": "What does the week come to, and what do I have to answer?",
-      "leads": "the answer to the open one of six questions",
-      "why": "The six questions are the way through the meeting. What waits stands on lime with its number and its first matters, asking on stands under it, and the reports lie at the end."
+      "by": "rs0",
+      "on": "2026-12-31",
+      "question": "What do the specialists say about the latest brief?",
+      "leads": "The six questions of the meeting with the answer to the chosen one, or the way into a meeting where none runs",
+      "why": "Between two meetings the page was a small form over a list. The way in is one form now for all three cases: over the whole window before the first meeting, as the lead over the earlier ones, and small under one that is read again."
     },
     "seen": {
-      "by": "ds0",
-      "on": "2026-12-30"
+      "by": "rs0",
+      "on": "2026-12-31"
     },
     "with": {
       "dialog:strategy.office.office.addReport": "What the report is about is asked first, and what may be left out is folded at the end.",
@@ -2427,9 +2438,9 @@
       }
     ],
     "judged": {
-      "by": "judge-ds0",
-      "on": "2026-12-30",
-      "words": "The six questions of the meeting lead on black with who answers each, the count that waits is lime, and asking on has reports, earlier meetings and the end at its side with no hole between."
+      "by": "judge-rs0",
+      "on": "2027-01-01",
+      "words": "Six questions of the morning stand beside the answer to the one that is chosen, the gravest line of it first; what waits is beside them on lime, and ending the meeting has a piece of its own at the foot."
     }
   },
   "web:strategy.officer": {
@@ -2454,22 +2465,22 @@
       }
     ],
     "judged": {
-      "by": "judge-ds0",
-      "on": "2026-12-30",
-      "words": "Fifteen days of work as stacked lights lead on black, the six tasks that wait for a yes are answered on the lime itself, and an old rule stands struck through before the new one of the proposed mandate."
+      "by": "judge-rs0",
+      "on": "2027-01-01",
+      "words": "Ten days of its work are columns of small bars, what it asks first in lime at their foot, and seven such works stand beside them each with yes or no; stopping and pausing are in the head of the same piece."
     }
   },
   "web:strategy.onboarding": {
     "rethought": {
-      "by": "ds0",
-      "on": "2026-12-30",
-      "question": "What is still to be said about this company?",
-      "leads": "one question, large on the black piece, with what the records say and the one press that settles it",
-      "why": "A form of everything at once became one question at a time. The answer found in the records waits for a yes on the piece itself; how far one is, what it is for and what comes next stand beside it, and what is settled is folded."
+      "by": "rs0",
+      "on": "2026-12-31",
+      "question": "What does nobody know about this company yet, and what do I only have to confirm?",
+      "leads": "One question at the size of a lead with what was found for it, beside a ring of 26 petals that fills as the company becomes known",
+      "why": "The bar of a share became a ring with a petal for every question, by the part of the company it asks after, and each opens from it. What was found for the other questions was a grey remark in a list and stands on the signal with its count. What the answers are needed for went into the bar, and the open questions stand side by side by their part; what is settled is folded."
     },
     "seen": {
-      "by": "ds0",
-      "on": "2026-12-30"
+      "by": "rs0",
+      "on": "2026-12-31"
     },
     "with": {
       "panel:QuestionPanel": "The question at the size of a head, what was found for it as lines to press, then the field.",
@@ -2478,13 +2489,13 @@
     "exceptions": [
       {
         "what": "old clothes",
-        "why": "The page is led by a question in words, and how many are settled follows it on a phone."
+        "why": "The page is led by a question in words and by the ring under it at 390; its count of settled questions is the middle of the ring and no figure the page is opened for."
       }
     ],
     "judged": {
-      "by": "judge-ds0",
-      "on": "2026-12-30",
-      "words": "The question reads across the room, what the register of the company says lies under it, and one bright press settles it. With several countries found each has its own yes and no; for a reader who may not write the page says from whom answers come."
+      "by": "judge-rs0",
+      "on": "2027-01-01",
+      "words": "One question is asked with its fields at hand, and beside it a ring has a petal for each of the 26, the one being asked in white; 103 things found wait on lime as dots worth five."
     }
   },
   "web:strategy.plan": {
@@ -2552,9 +2563,9 @@
       "on": "2026-12-30"
     },
     "judged": {
-      "by": "judge-ds0",
-      "on": "2026-12-30",
-      "words": "Seen on a decision, a plan and a refused mandate, as owner and as onlooker: the name of what is asked leads on black, the three answers stand on the only lime with the sentence that nothing has moved, and at 390 the answer follows what was read. Whoever may not see what it rests on is told so, without an empty black field."
+      "by": "judge-rs0",
+      "on": "2027-01-01",
+      "words": "The mandate's fourth version is named large over the lines that are signed, with approve, refuse and take back on lime beside it. Both windows say what a yes or a no does before it is sent, and a reader without the right is told which permission it takes, without lime."
     }
   },
   "web:strategy.settings": {
@@ -2623,9 +2634,9 @@
       "on": "2026-12-30"
     },
     "judged": {
-      "by": "judge-ds0",
-      "on": "2026-12-30",
-      "words": "Four meetings on black, two questions not settled on amber, and the rows say only what differs: the question, who called it when, and where the question is now. Everything stands in one window of a desk, and the one act opens a short form."
+      "by": "judge-rs0",
+      "on": "2027-01-01",
+      "words": "Four meetings with the choice of their state in one black piece and two unsettled questions in amber. A press or Enter on a row opens the meeting at both widths, the form for a question asks three things first, and before the first meeting the page says how the board is called."
     }
   },
   "web:strategy.workspace": {
@@ -2641,9 +2652,9 @@
       "on": "2026-12-30"
     },
     "judged": {
-      "by": "judge-ds0",
-      "on": "2026-12-30",
-      "words": "The company's name and the box to write in stand first on black, in the first window of a phone too; eight questions lie under them in two even rows. A reader without the right to ask sees which right is missing, and five pages that need no assistant."
+      "by": "judge-rs0",
+      "on": "2027-01-01",
+      "words": "The field comes before the eight ready questions, at 390 as at a desk, and says that the adviser approves nothing. Whoever may not ask has the field and the questions dimmed, the missing permission over them and the ways that need no assistant."
     }
   }
 }

@@ -46,6 +46,11 @@ on:
         description: 'With "proof": which pages, as "sales customers", "legal:^legal\.risk", "phone/sales" or "everything"; "device" is the app itself on two telephones'
         type: string
         default: ''
+      windows:
+        description: 'With "proof": "all" opens every window, state and reader; "first" presses through the first window alone and keeps no picture, which says within a quarter of an hour what is lost'
+        type: choice
+        default: all
+        options: [all, first]
       clock:
         description: 'Run the tests as if it were this moment, in UTC ("2027-02-28 22:30"), to find one that holds only today'
         type: string
@@ -395,7 +400,17 @@ jobs:
 
       # compile_test.dart imports the widget tree, so this compiles every screen rather than
       # only the libraries the unit tests happen to touch.
-      - run: flutter test
+      - name: Run the tests of the app
+        env:
+          CLOCK: ${{ inputs.clock }}
+        # Another clock is laid under the app as the walk through it lays one: faketime stops its tests from ending.
+        run: |
+          if [ -n "$CLOCK" ]; then
+            cc -shared -fPIC -O1 -o "$RUNNER_TEMP/clock.so" ../tools/screens/tour/clock.c
+            NOW=$(date -u -d "$CLOCK" +%s)
+            export LD_PRELOAD="$RUNNER_TEMP/clock.so" NOW TZ=UTC
+          fi
+          flutter test
 
   # ─── Android release build ──────────────────────────────────────────────────────────────
   #
@@ -1188,9 +1203,12 @@ jobs:
   # is made by `tools/screens/proof/world.sh` and nothing of anybody's is in it.
   #
   #   gh workflow run ci.yml --ref BRANCH -f only=proof -f pages='sales customers phone/sales'
+  #
+  # The first job runs on a machine of the other kind: those are given out from a store of their own. It takes less than a minute
+  # once the world is made, and where the usual ones are short, every page behind it waited for one twice.
   proof-world:
     name: Proof — the invented world, and which pages where
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04-arm
     timeout-minutes: 90
     if: github.event_name == 'workflow_dispatch' && inputs.only == 'proof'
     outputs:
@@ -1323,13 +1341,15 @@ jobs:
       # How that release was taken down: `hashFiles` of tools/screens/{proof,tour}/**, tour*.mjs and mobile/test/live_*.dart
       # when it was. A tour that only finds more leaves the name as it is: more that was said before can take nothing from
       # the pages of today. One that would say less of that release, or say it in other words, gives a new name.
-      TAKEN_DOWN: ca4d4c6f40da193928568379b7662b8861de456f8002039a01d96e567aec3fd3
+      TAKEN_DOWN: ${{ matrix.phone && 'dc0a52792eb961e20fe2dec514f8cb560efd7d3f014f8f5ae3a387cd31d36437' || 'ca4d4c6f40da193928568379b7662b8861de456f8002039a01d96e567aec3fd3' }}
       DB_HOST: 127.0.0.1
       DB_PORT: 5432
       DB_USERNAME: premier
       DB_PASSWORD: premier
       REDIS_PASSWORD: ''
       PHONE: ${{ matrix.phone && '--phone' || '' }}
+      # What is said and done, in the first window alone.
+      WORDS: ${{ inputs.windows == 'first' && '--words' || '' }}
 
     services: *world-services
 
@@ -1347,7 +1367,17 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: ${{ runner.temp }}/home/before${{ matrix.phone && '-phone' || '' }}
-          key: proof-before-${{ env.BEFORE }}-${{ matrix.key }}-${{ env.TAKEN_DOWN }}-${{ needs.proof-world.outputs.world }}
+          key: proof-before-${{ env.BEFORE }}-${{ matrix.key }}-${{ env.TAKEN_DOWN }}-${{ needs.proof-world.outputs.world }}${{ inputs.windows == 'first' && '-words' || '' }}
+
+      # Which address, which row of the menu and which press leads to each page of that release is found by a walk of half an hour
+      # through the whole app, and is the same for every part.
+      - name: Where the pages of the app were
+        id: walk
+        if: matrix.phone && steps.before.outputs.cache-hit != 'true'
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ runner.temp }}/home/before-phone
+          key: proof-walk-${{ env.BEFORE }}-${{ env.TAKEN_DOWN }}-${{ needs.proof-world.outputs.world }}
 
       - name: Set up PHP
         uses: shivammathur/setup-php@v2
@@ -1391,13 +1421,27 @@ jobs:
           fi
           wait "$here"; wait "$home"
 
+      - name: The app as it was, walked through once for all
+        if: matrix.phone && steps.before.outputs.cache-hit != 'true' && steps.walk.outputs.cache-hit != 'true'
+        env:
+          PROOF_HOME: ${{ runner.temp }}/home
+          TOUR_SERVER_LOG: ${{ runner.temp }}/server.log
+        run: node tools/screens/prove.mjs '${{ matrix.center }}' --workers=4 --phone --before --walk
+
+      - name: Keep the walk for every other part
+        if: matrix.phone && steps.before.outputs.cache-hit != 'true' && steps.walk.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: ${{ runner.temp }}/home/before-phone
+          key: ${{ steps.walk.outputs.cache-primary-key }}
+
       - name: The pages as they were
         if: steps.before.outputs.cache-hit != 'true'
         env:
           PROOF_HOME: ${{ runner.temp }}/home
           TOUR_SERVER_LOG: ${{ runner.temp }}/server.log
         run: |
-          node tools/screens/prove.mjs '${{ matrix.center }}' --only='${{ matrix.only }}' --workers=4 $PHONE --before || {
+          node tools/screens/prove.mjs '${{ matrix.center }}' --only='${{ matrix.only }}' --workers=4 $PHONE $WORDS --before || {
             code=$?; grep -vE ' (Accepted|Closing|\[200\])' "$RUNNER_TEMP/server.log" | tail -40; sudo dmesg 2>/dev/null | grep -i php | tail -5; exit $code; }
 
       - name: Keep that for the next time
@@ -1411,7 +1455,7 @@ jobs:
         env:
           PROOF_HOME: ${{ runner.temp }}/home
         # 1 says that something is gone or broken, which is for whoever designs the page. Only 2 says that there is no proof.
-        run: node tools/screens/prove.mjs '${{ matrix.center }}' --only='${{ matrix.only }}' --workers=4 $PHONE --after --dry || test $? = 1
+        run: node tools/screens/prove.mjs '${{ matrix.center }}' --only='${{ matrix.only }}' --workers=4 $PHONE $WORDS --after --dry || test $? = 1
 
       - name: What was found
         env:
@@ -1421,10 +1465,11 @@ jobs:
           mv after-* after && mv sheets/*/"$CENTER" found && rm -rf sheets
           for one in whole faults clothes; do echo "::group::$one.md"; head -c 60000 "found/$one.md"; echo; echo "::endgroup::"; done
 
+      # What came of the first window alone has a name of its own: it is no answer for the others.
       - name: Hand over what was said
         uses: actions/upload-artifact@v4
         with:
-          name: told-${{ matrix.key }}
+          name: ${{ inputs.windows == 'first' && 'words' || 'told' }}-${{ matrix.key }}
           path: |
             ${{ runner.temp }}/home/before*/says
             ${{ runner.temp }}/home/before*/held
@@ -1434,6 +1479,7 @@ jobs:
           retention-days: 5
 
       - name: Hand over the pictures
+        if: inputs.windows != 'first'
         uses: actions/upload-artifact@v4
         with:
           name: seen-${{ matrix.key }}

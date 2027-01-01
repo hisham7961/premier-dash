@@ -19,8 +19,8 @@ import '../../../kit/kit.dart';
 import '../office/brief_points.dart' show PointLight;
 import '../parts/said.dart';
 import '../parts/words.dart' show beside;
-import 'calculation.dart';
 import 'plans_words.dart';
+import '../parts/project.dart' show ProjectFigures;
 
 String _t(BuildContext context, String key, [Map<String, Object?>? args]) =>
     say(context, 'work.$key', args);
@@ -315,7 +315,7 @@ class WorkRows extends StatelessWidget {
             ],
           ),
         if (mapOrNull(line['figures']) case final figures?)
-          FoldRow(name: _t(context, 'calculation'), within: (_) => Calculation(figures)),
+          FoldRow(name: _t(context, 'calculation'), within: (_) => ProjectFigures(figures)),
       ],
     );
   }

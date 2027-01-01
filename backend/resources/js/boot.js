@@ -7,8 +7,9 @@
  *
  * This module is imported first in app.js, before anything else, because a few modules read
  * the API base and the timezone at the top level — ES modules evaluate in the order their
- * imports are declared, so first means first.
+ * imports are declared, so first means first. What an older browser lacks comes before even this.
  */
+import './platform/older.js';
 
 const FALLBACK = {
     appName: 'Premier Dashboard',

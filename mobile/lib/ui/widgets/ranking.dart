@@ -22,6 +22,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../core/formats.dart';
 import '../../core/api_client.dart';
 import '../../l10n/strings.dart';
+import '../../models/papers.dart' show amidLine;
 import '../../models/analysis.dart';
 import '../../models/metric.dart';
 import '../../state/app_state.dart';
@@ -224,43 +225,34 @@ class _RankingPanelState extends State<RankingPanel> with FollowsReading<Ranking
     final everything = ValueNotifier(false);
     final more = result.totalGroups > result.rows.length;
 
-    final format = await openBareSheet<String>(
-      context: context,
-      showDragHandle: true,
-      builder: (sheetContext) => SafeArea(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Padding(
-              padding: const EdgeInsetsDirectional.only(start: 20, end: 20, bottom: 6),
-              child: Text(
-                strings('ranking.export'),
-                style: Theme.of(sheetContext).textTheme.titleMedium,
-              ),
-            ),
-            if (more)
-              ValueListenableBuilder<bool>(
-                valueListenable: everything,
-                builder: (_, all, _) => SwitchListTile.adaptive(
-                  value: all,
-                  onChanged: (value) => everything.value = value,
-                  title: Text(
-                    strings('ranking.exportAll', {
-                      'total': Formats(strings.isArabic ? 'ar' : 'en').count(result.totalGroups),
-                    }),
-                  ),
+    final format = await openSheet<String>(
+      context,
+      title: strings('ranking.export'),
+      fits: true,
+      builder: (sheet) => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (more)
+            ValueListenableBuilder<bool>(
+              valueListenable: everything,
+              builder: (_, all, _) => SwitchListTile.adaptive(
+                contentPadding: EdgeInsets.zero,
+                value: all,
+                onChanged: (value) => everything.value = value,
+                title: Text(
+                  strings('ranking.exportAll', {
+                    'total': Formats(strings.isArabic ? 'ar' : 'en').count(result.totalGroups),
+                  }),
                 ),
               ),
-            for (final format in const ['csv', 'xlsx', 'pdf'])
-              EntryRow(
-                name: format.toUpperCase(),
-                lead: const SignMark(Signs.download),
-                onTap: () => Navigator.of(sheetContext).pop(format),
-              ),
-            const SizedBox(height: 8),
-          ],
-        ),
+            ),
+          for (final format in const ['csv', 'xlsx', 'pdf'])
+            EntryRow(
+              name: format.toUpperCase(),
+              lead: const SignMark(Signs.download),
+              onTap: () => Navigator.of(sheet).pop(format),
+            ),
+        ],
       ),
     );
 
@@ -467,6 +459,44 @@ class _RankingPanelState extends State<RankingPanel> with FollowsReading<Ranking
     if (chosen != null) onPick(chosen);
   }
 
+  /// In which order the rows stand and how many of them: both change how the same answer is read, so they are asked
+  /// together, away from what it is about.
+  Future<void> _pickOrder() {
+    final strings = Strings.of(context);
+    final formats = Formats(strings.locale.languageCode);
+
+    return openSheet<void>(
+      context,
+      title: strings('ranking.order'),
+      fits: true,
+      builder: (sheet) => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Choices<String>(
+            choices: [for (final id in _orders) (id, strings('ranking.$id'), null)],
+            chosen: _order,
+            onChoose: (id) {
+              Navigator.of(sheet).pop();
+              _choose(order: id);
+            },
+          ),
+          const SizedBox(height: Space.three),
+          Headline(strings('ranking.size')),
+          const SizedBox(height: Space.two),
+          Segments<int>(
+            choices: [for (final size in _sizes) (size, formats.count(size))],
+            chosen: _size,
+            isWide: true,
+            onChoose: (size) {
+              Navigator.of(sheet).pop();
+              _choose(size: size);
+            },
+          ),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
@@ -489,10 +519,15 @@ class _RankingPanelState extends State<RankingPanel> with FollowsReading<Ranking
           (id: id, label: _metricName(id, arabic)),
     ];
 
-    return SectionCard(
+    return Tile(
       title: widget.title ?? strings('ranking.title'),
+      beside: ScopePick(
+        label: strings('ranking.order'),
+        value: strings('ranking.$_order'),
+        onTap: _pickOrder,
+      ),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           NamedPicks([
             NamedPick(
@@ -513,29 +548,6 @@ class _RankingPanelState extends State<RankingPanel> with FollowsReading<Ranking
                 options: metricOptions,
                 selected: _metric,
                 onPick: (id) => _choose(metric: id),
-              ),
-            ),
-            NamedPick(
-              label: strings('ranking.order'),
-              value: strings('ranking.$_order'),
-              onTap: () => _pick(
-                title: strings('ranking.order'),
-                options: [for (final id in _orders) (id: id, label: strings('ranking.$id'))],
-                selected: _order,
-                onPick: (id) => _choose(order: id),
-              ),
-            ),
-            NamedPick(
-              label: strings('ranking.size'),
-              value: Formats(arabic ? 'ar' : 'en').count(_size),
-              onTap: () => _pick(
-                title: strings('ranking.size'),
-                options: [
-                  for (final size in _sizes)
-                    (id: '$size', label: Formats(arabic ? 'ar' : 'en').count(size)),
-                ],
-                selected: '$_size',
-                onPick: (id) => _choose(size: int.parse(id)),
               ),
             ),
           ]),
@@ -611,55 +623,44 @@ class _RankingPanelState extends State<RankingPanel> with FollowsReading<Ranking
               rows: result.rows,
               nameOf: (row) => row.labelFor(arabic) ?? '—',
             ),
-            const SizedBox(height: 10),
+            const SizedBox(height: Space.two),
+            // How the answer is to be read, in one quiet paragraph.
             Text(
-              strings('ranking.summary', {
-                'shown': Formats(arabic ? 'ar' : 'en').count(result.rows.length),
-                'total': Formats(arabic ? 'ar' : 'en').count(result.totalGroups),
-                'metric': _metricName(_metric, arabic),
-                'order': strings('ranking.$_order'),
-              }),
-              style: Theme.of(context).textTheme.bodySmall?.copyWith(color: colors.muted),
-            ),
-            if ((result.definition(_metric)?.isMoney ?? false) &&
-                result.conditions.currency != null)
-              Padding(
-                padding: const EdgeInsets.only(top: 2),
-                child: Text(
+              [
+                strings('ranking.summary', {
+                  'shown': Formats(arabic ? 'ar' : 'en').count(result.rows.length),
+                  'total': Formats(arabic ? 'ar' : 'en').count(result.totalGroups),
+                  'metric': amidLine(_metricName(_metric, arabic)),
+                  'order': amidLine(strings('ranking.$_order')),
+                }),
+                if ((result.definition(_metric)?.isMoney ?? false) &&
+                    result.conditions.currency != null)
                   strings('ranking.currencyNote', {
                     'currency': result.conditions.currency,
                     'days': Formats(arabic ? 'ar' : 'en').count(_days(result)),
                   }),
-                  style: Theme.of(context).textTheme.bodySmall?.copyWith(color: colors.subtle),
-                ),
-              ),
-            Padding(
-              padding: const EdgeInsets.only(top: 2),
-              child: Text(
+              ].join(' '),
+              style: context.type.bodySmall?.copyWith(color: context.shades.text2),
+            ),
+            // Said where a row can be pressed, and to nobody whose rows lead nowhere.
+            if (_canDrill || _leadsToARecord)
+              Text(
                 _canDrill
                     ? strings('ranking.drillHint', {
                         'group': _dimensionName(_next[_dimension]!, arabic),
                       })
                     : strings('ranking.openHint'),
-                style: Theme.of(context).textTheme.bodySmall?.copyWith(color: colors.subtle),
+                style: context.type.bodySmall?.copyWith(color: context.shades.text2),
               ),
-            ),
             if (widget.auth.user?.can('reports.export') ?? false) ...[
-              const Divider(height: 20),
+              const SizedBox(height: Space.three),
               Align(
                 alignment: AlignmentDirectional.centerStart,
-                child: TextButton.icon(
+                child: Act(
+                  _taking == null ? strings('ranking.export') : strings('ranking.exporting'),
+                  sign: Signs.share,
+                  isUnderWay: _taking != null,
                   onPressed: _taking == null ? _take : null,
-                  icon: _taking == null
-                      ? const Icon(Signs.share, size: 18)
-                      : const SizedBox(
-                          width: 16,
-                          height: 16,
-                          child: CircularProgressIndicator(strokeWidth: 2),
-                        ),
-                  label: Text(
-                    _taking == null ? strings('ranking.export') : strings('ranking.exporting'),
-                  ),
                 ),
               ),
             ],
@@ -737,26 +738,35 @@ class _RankedRow extends StatelessWidget {
       ),
       figure: MetricFigure(metric: figure, info: info, strong: true, fontSize: TypeStep.two),
       onTap: onTap,
-      beneath: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: Space.two,
+      goesOn: onTap != null,
+      // The bar and how far it moved are one line: a name, its figure, and under both what the figure is worth.
+      beneath: Row(
+        spacing: Space.three,
         children: [
+          Expanded(child: Bullet(value: share, of: 100, high: 8)),
           // A figure that moved says how far; one that had nothing to move from says "New". Whether a rise
           // is good comes off the row, which is the registry's own verdict.
-          if (series?.movement != null)
-            ChangeBadge(
-              series!.percent,
-              points: series.points,
-              direction: series.direction,
-              favourable: series.favourable,
-              compact: true,
-            )
-          else if (isNew)
-            Text(
-              strings('ranking.new'),
-              style: context.type.labelSmall?.copyWith(color: context.shades.text3),
+          // It has the same room in every row, so that the bars stay on one scale.
+          SizedBox(
+            width: MediaQuery.textScalerOf(context).scale(78),
+            child: Align(
+              alignment: AlignmentDirectional.centerEnd,
+              child: series?.movement != null
+                  ? ChangeBadge(
+                      series!.percent,
+                      points: series.points,
+                      direction: series.direction,
+                      favourable: series.favourable,
+                      compact: true,
+                    )
+                  : isNew
+                  ? Text(
+                      strings('ranking.new'),
+                      style: context.type.labelSmall?.copyWith(color: context.shades.text3),
+                    )
+                  : null,
             ),
-          ProgressBar(percent: share, height: 8),
+          ),
         ],
       ),
     );

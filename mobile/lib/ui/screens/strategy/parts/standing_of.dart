@@ -9,16 +9,17 @@ import '../../../../models/compliance.dart' show Signal;
 import '../../../../models/json.dart';
 import '../../../../models/metric.dart';
 import '../../../../models/papers.dart' show inLanguage;
-import '../../../../theme/app_theme.dart';
+import '../../../kit/kit.dart' hide Choice;
 import '../../../widgets/figures.dart' show figureNotes;
 import '../../../widgets/metrics.dart';
 import '../../../widgets/primitives.dart';
 import '../../legal/compliance_pieces.dart';
 import 'facts.dart';
 import 'figures.dart';
+import 'lights.dart';
 import 'said.dart';
 
-/// The steps of a record with the one it stands at. Those before it are done; where it was stopped, it says so.
+/// The steps of a record with the one it stands at: teal behind it, sky where it stands. Where it was stopped, it says so.
 /// Nothing is drawn for a step that is none of them.
 class StageBar extends StatelessWidget {
   const StageBar({super.key, required this.steps, required this.at, this.isStopped = false});
@@ -34,28 +35,29 @@ class StageBar extends StatelessWidget {
   Widget build(BuildContext context) {
     if (at < 0 || at >= steps.length) return const SizedBox.shrink();
     final strings = Strings.of(context);
-    final colors = PremierColors.of(context);
     final formats = Formats(strings.locale.languageCode);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 6,
+      spacing: Space.two,
       children: [
         ExcludeSemantics(
           child: Row(
-            spacing: 3,
+            spacing: Space.one,
             children: [
               for (final (index, _) in steps.indexed)
                 Expanded(
                   child: Container(
-                    height: 6,
-                    decoration: BoxDecoration(
-                      color: index > at
-                          ? colors.subtle.withValues(alpha: 0.3)
+                    height: Space.two,
+                    decoration: bead(
+                      context,
+                      index > at
+                          ? context.hues.track
                           : isStopped
-                          ? colors.muted
-                          : colors.brand,
-                      borderRadius: BorderRadius.circular(3),
+                          ? context.shades.text3
+                          : index < at
+                          ? context.hues.teal.hue
+                          : context.hues.sky.hue,
                     ),
                   ),
                 ),
@@ -70,21 +72,41 @@ class StageBar extends StatelessWidget {
                   'n': formats.count(at + 1),
                   'of': formats.count(steps.length),
                 }),
-          style: Theme.of(context).textTheme.bodySmall,
+          style: context.type.bodyMedium,
         ),
       ],
     );
   }
 }
 
+/// The hue of what the law says: teal where nothing is in the way, amber where part is open, coral where something stands
+/// there. What nobody looked into is an outline.
+HueStep? hueOfLaw(Object? state, Spectrum hues) => switch (state) {
+  'clear' => hues.teal,
+  'blocked' => hues.coral,
+  'partly_known' => hues.amber,
+  _ => null,
+};
+
 /// What the compliance center says about a plan: `{state, said, blockers, conditions, costs, references, as_of}`. It is
-/// read there, and never decided here.
+/// read there, and never decided here. What stands in the way is said whole; what has to be met, what it costs and where
+/// it is written down are a row each with how many there are, and open on them.
 class LawCard extends StatelessWidget {
-  const LawCard(this.standing, {super.key, this.title, this.onTap, this.opens});
+  const LawCard(
+    this.standing, {
+    super.key,
+    this.title,
+    this.onTap,
+    this.opens,
+    this.isInItsRow = false,
+  });
 
   final Map<String, dynamic> standing;
 
   final String? title;
+
+  /// It lies under a row that says whose law this is and how it stands, and does not say it again.
+  final bool isInItsRow;
 
   /// Opens it in the compliance center, where it is theirs.
   final VoidCallback? onTap;
@@ -92,79 +114,77 @@ class LawCard extends StatelessWidget {
   /// Opens what a reference names, or null where it is not theirs. Such a one is named and is no link.
   final VoidCallback? Function(String? link)? opens;
 
-  static Signal _signal(Object? state) => switch (state) {
-    'clear' => Signal.positive,
-    'blocked' => Signal.danger,
-    'partly_known' => Signal.warning,
-    _ => Signal.none,
-  };
-
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
+    final formats = Formats(strings.locale.languageCode);
     String t(String key) => strings('strategy.parts.law.$key');
     final state = '${standing['state'] ?? 'not_researched'}';
+    final conditions = sentencesOf(strings, standing['conditions']);
     final costs = [for (final cost in listOf(standing['costs'])) mapOf(cost)];
-    final references = [for (final one in listOf(standing['references'])) mapOf(one)];
+    final references = [
+      for (final one in listOf(standing['references']).map(mapOf))
+        if (inLanguage(strings, one['title'], one['title_ar']) case final name?)
+          (isolated(name), opens?.call(one['link'] as String?)),
+    ];
+    Widget part(String key, int count, List<Widget> rows) =>
+        FoldRow(name: t(key), figureText: formats.count(count), within: (_) => ShortList(rows));
 
-    return SectionCard(
-      title: title ?? t('title'),
-      trailing: StateChip(t('states.$state'), _signal(state)),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: 12,
-        children: [
-          if (sentenceOf(strings, standing['said']) case final said?) ProseText(said),
-          SaidLines(standing['blockers'], title: t('blockers'), isInTheWay: true),
-          // What stands in the way is shown whole. Of what is to be met there can be forty.
-          if (sentencesOf(strings, standing['conditions']) case final met when met.isNotEmpty)
-            FirstFew(
-              count: met.length,
-              most: 5,
-              builder: (context, shown, more) => Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  SaidLines(met.take(shown).toList(), title: t('conditions')),
-                  ...more,
-                ],
-              ),
-            ),
-          if (costs.isNotEmpty) Text(t('costs'), style: Theme.of(context).textTheme.titleSmall),
-          for (final cost in costs)
-            CenterFigure(
-              label: sentenceOf(strings, cost['what']) ?? '',
-              figure: {'metric': cost['metric']},
-              kind: MetricKind.money,
-            ),
-          if (references.isNotEmpty) ...[
-            Text(t('references'), style: Theme.of(context).textTheme.titleSmall),
-            FirstFew(
-              count: references.length,
-              most: 5,
-              builder: (context, shown, more) => Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                spacing: 12,
-                children: [
-                  for (final one in references.take(shown))
-                    if (inLanguage(strings, one['title'], one['title_ar']) case final name?)
-                      if (opens?.call(one['link'] as String?) case final open?)
-                        LinkLine(isolated(name), open)
-                      else
-                        ProseText(isolated(name)),
-                  ...more,
-                ],
-              ),
-            ),
+    final says = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: Space.two,
+      children: [
+        if (!isInItsRow)
+          Row(
+            spacing: Space.two,
+            children: [
+              PointLight(hueOfLaw(state, context.hues)),
+              Flexible(child: Text(t('states.$state'), style: context.type.titleMedium)),
+            ],
+          ),
+        if (sentenceOf(strings, standing['said']) case final said?) ProseText(said),
+        SaidLines(standing['blockers'], title: t('blockers'), isInTheWay: true),
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (conditions.isNotEmpty)
+              part('conditions', conditions.length, [
+                for (final one in conditions)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(vertical: Space.one),
+                    child: ProseText(one),
+                  ),
+              ]),
+            if (costs.isNotEmpty)
+              part('costs', costs.length, [
+                // A name, its amount and what is said of it are one thing, apart from the next.
+                for (final (index, cost) in costs.indexed)
+                  Padding(
+                    padding: EdgeInsets.only(top: index == 0 ? 0 : Space.four),
+                    child: CenterFigure(
+                      label: sentenceOf(strings, cost['what']) ?? '',
+                      figure: {'metric': cost['metric']},
+                      kind: MetricKind.money,
+                    ),
+                  ),
+              ]),
+            if (references.isNotEmpty)
+              part('references', references.length, [
+                for (final (name, open) in references)
+                  EntryRow(name: name, onTap: open, goesOn: open != null),
+              ]),
           ],
-          if (standing['as_of'] case final String day) Freshness(asOf: day),
-          if (onTap case final open?)
-            Align(
-              alignment: AlignmentDirectional.centerStart,
-              child: TextButton(onPressed: open, child: Text(t('open'))),
-            ),
-        ],
-      ),
+        ),
+        if (standing['as_of'] case final String day) Freshness(asOf: day),
+        if (onTap case final open?)
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: WordLink.on(t('open'), onPressed: open),
+          ),
+      ],
     );
+
+    return isInItsRow ? says : Tile(title: title ?? t('title'), child: says);
   }
 }
 

@@ -65,6 +65,13 @@ const columns = computed(() => props.risks.map((risk) => {
 .looks__steps i:nth-child(3) { --at: 3; }
 .looks__steps i:nth-child(n + 4) { --at: 4; }
 .looks__steps i.is-on { background: var(--hue); }
+@media (max-width: 640px) {
+    /* In a hand the steps stand beside the kinds of work and not between them and what they ask for. */
+    .looks__group { grid-template-columns: minmax(0, 1fr) auto; gap: 0 var(--space-4); align-items: center; }
+    .looks dt { grid-area: 1 / 1; font-size: var(--type-2); }
+    .looks dd { display: contents; }
+    .looks__steps { grid-area: 1 / 2 / span 2; }
+}
 .looks__drawn { display: grid; gap: var(--space-2); margin: auto 0 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
 .looks__share { display: block; block-size: 6px; border-radius: var(--corner-pill); background: var(--ring-rest); }
 .looks__share i { display: block; block-size: 100%; border-radius: inherit; background: var(--amber-hue); }

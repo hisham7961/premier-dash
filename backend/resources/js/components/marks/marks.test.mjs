@@ -26,6 +26,7 @@ const MARKS = {
     Orbit: { groups: [{ key: 'g', name: 'What runs out?', items: items.map((one, n) => ({ key: one.key, name: one.name, state: n === 2 ? 'none' : 'act', count: n === 2 ? null : n + 1, say: `${n + 1} papers` })) }], states: [{ key: 'act', name: 'Pressing', hue: 'coral' }, { key: 'none', name: 'Not known', hue: null }], label },
     Abacus: { things: items.map(({ key }) => ({ key })), rows: [{ key: 'late', name: 'Late', say: '2', hue: 'coral', has: ['a', 'c'] }, { key: 'none', name: LONG, say: 'Not known', hue: 'graphite', has: ['d'], isUnsure: true }], label },
     Arches: { arches: [{ key: 'near', hue: 'sky', radius: 136 }, { key: 'far', hue: 'orchid', radius: 204 }], beads: [{ one: { id: 1 }, key: 'near', hue: 'sky', waits: false, says: 'One', x: 184, y: 292, r: 11 }, { one: { id: 2 }, key: 'far', hue: 'orchid', waits: true, says: 'Two', x: 524, y: 292, r: 11 }], chosen: 'near', label: 'Each on its day', wide: 640, foot: 292 },
+    KnownRing: { petals: [{ key: 'a', part: 'identity', partName: 'Identity', name: 'What is it called?', stands: 'Settled', state: 'done', waits: false, isNow: false }, { key: 'b', part: 'limits', partName: 'Limits', name: 'How much may be spent?', stands: 'To confirm', state: 'to_confirm', waits: true, isNow: true }], done: 1, of: 'settled of 2', label: 'Every question' },
     Pair: { now: '12.2', before: '11.2' }, Posts: { items, label, ...KD },
     Reaches: { items: [{ key: 'a', name: 'Quality', value: 92 }, { key: 'b', name: 'On time', value: 0 }] }, Ring: { parts, label }, Split: { parts, label },
     Stations: { items: ['done', 'late', 'now', 'ahead', 'unknown'].map((state, key) => ({ key, state, name: `Station ${key}`, stateName: state })), label },
@@ -41,6 +42,7 @@ const MARKS = {
     KindShape: { kind: 'forces', isOpen: true },
     Strokes: { parts: [['in', 'teal', 184250, '184,250', 'full'], ['rest', 'teal', 3, null, 'open'], ['out', 'coral', 1, '1', 'empty']].map(([key, hue, n, figure, look]) => ({ key, name: key === 'in' ? LONG : key, hue, n, figure, look })), beside: [{ key: 'gone', name: 'Gone', figure: '2' }], eachSays: (n) => `About ${n}` },
     Fan: { ends: [{ key: 'orders', name: LONG }, { key: 'lots', name: 'stock.lots', isCode: true }], hue: 'teal', look: 'waits' },
+    OpenThreads: { n: 6, hue: 'orchid' },
     AgainstUsual: { groups: [{ key: 'a', name: LONG, lanes: [{ key: 'x', name: 'USD', items: [{ id: 1, day: '2026-12-29', found: '0', usual: '455.85' }, { id: 2, day: '2026-12-22', found: '28018.564', usual: '2423.567' }] }, { key: 'y', name: 'tax', items: [{ id: 3, day: '2026-12-01', found: null, usual: null }] }] }], until: '2026-12-30', dayName: (day) => day },
     Threads: { rows: [{ key: 'a', name: LONG, says: 'Counts', ends: [{ key: 'one', look: 'firm' }, { key: 'two', look: 'open' }] }, { key: 'b', name: 'b', says: 'Nobody', ends: [] }], ends: [{ key: 'one', name: LONG }, { key: 'two', name: 'two' }], label },
     Gates: { gates: [{ key: 'a', name: LONG, says: 'The smallest coin', open: null, asked: null }, { key: 'b', name: 'b', says: '1.500', open: 1, asked: 0.4 }], label },
@@ -48,6 +50,7 @@ const MARKS = {
     AgreedWay: { steps: [{ key: 'in', name: 'In', says: 'It begins with', look: 'edge' }, { key: 'made', name: LONG, says: null, look: 'left' }, { key: 'lost', name: 'Lost', says: null, look: 'over' }], between: ['work', null], times: [{ key: 'all', from: 0, to: 2, says: '24 hours' }], label },
     Skyline: { floors: [{ key: 'written', name: 'Written' }, { key: 'seen', name: 'Seen' }], houses: [{ key: 1, name: 'CART-1', says: `CART-1 ${LONG}. Done`, weight: 30, floors: ['full', 'open'] }, { key: 2, name: LONG, says: LONG, weight: 1, floors: ['unknown'] }, { key: 3, name: 'c', says: 'c', weight: 0, floors: [] }], label },
     WayAround: { from: 48, broad: 11 },
+    DotLine: { count: 31, added: 2, most: 40 },
     DayThreads: { days: [{ day: '2026-12-01', at: 0, middle: 25 }, { day: '2026-12-03', at: 4, middle: 75, isSeen: true }] },
     HeldMark: { look: 'ahead' }, DoorMark: { state: 'on', isDouble: true }, OpenRing: { open: 18 }, StandMark: { code: 'fresh' }, VisitMark: { look: 'held' }, Seal: { held: 3, begun: 1, of: 8, label },
 };

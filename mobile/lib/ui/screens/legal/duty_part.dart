@@ -5,12 +5,18 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../data/duties_repository.dart';
 import '../../../l10n/strings.dart';
+import '../../../models/duties.dart';
 import '../../../models/json.dart';
 import '../../../models/papers.dart';
 import '../../../theme/app_theme.dart';
 import '../../widgets/primitives.dart';
 import 'act_sheet.dart';
 import 'paper_pieces.dart';
+
+/// The same duty in the ink of the piece it is told on.
+class DutyOn extends DutyPart {
+  DutyOn(BuildContext context, DutyPart page) : super(context, page.desk, page.answer);
+}
 
 abstract class DutyPart {
   DutyPart(this.context, this.desk, this.answer)
@@ -41,6 +47,16 @@ abstract class DutyPart {
   /// Said of the reader and of the duty: nothing more is recorded on one that was closed.
   bool get mayWork => desk.mayOblige && !closed;
 
+  /// Which duty a sheet is about, said under its title: the page lies under it.
+  String get itself => together(strings, [
+    named(saidOf(strings, duty['title'])),
+    placeAndPeriod(
+      strings,
+      inLanguage(strings, duty['jurisdiction_name'], duty['jurisdiction_name_ar']),
+      duty['period_key'],
+    ),
+  ]);
+
   bool get mayApprove => desk.auth.user?.can('legal.approve_actions') ?? false;
 
   TextTheme get textTheme => Theme.of(context).textTheme;
@@ -53,12 +69,23 @@ abstract class DutyPart {
 
   Widget quiet(String words) => ProseText(words, style: textTheme.bodySmall);
 
+  /// Lines that belong together, inside a piece that keeps them clear of its edges.
+  Widget lines(List<Widget> children) => Padding(
+    padding: const EdgeInsets.symmetric(vertical: Space.two),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: Space.one,
+      children: children,
+    ),
+  );
+
   Future<bool> onDuty(String act, [Json body = const {}]) =>
       DutiesRepository(desk.auth.api).act(id, act, body);
 
   FormSheet askWhy({
     required String title,
     required Future<Object?> Function(Json body) send,
+    String? about,
     String? body,
     String? action,
     bool needed = true,
@@ -66,6 +93,7 @@ abstract class DutyPart {
     List<FormAsk> before = const [],
   }) => FormSheet(
     title: title,
+    about: about ?? itself,
     body: body,
     action: action ?? title,
     danger: danger,

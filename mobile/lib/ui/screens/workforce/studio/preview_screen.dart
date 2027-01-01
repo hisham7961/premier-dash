@@ -12,19 +12,19 @@ import '../../../kit/kit.dart';
 import '../../../widgets/primitives.dart';
 import '../../strategy/parts/record.dart';
 import '../../strategy/parts/words.dart' show countOf;
-import '../parts/amounts.dart' show levelTold;
-import '../parts/few_rows.dart';
-import '../parts/who.dart' show Somebody, WhoFace;
 import '../academy/academy_words.dart' show Quiet;
 import '../academy/led_list.dart' show InFoot, LedPair;
+import '../memory/memory_words.dart' show anywhere;
+import '../parts/amounts.dart' show levelTold;
+import '../parts/few_rows.dart';
 import '../parts/states.dart';
+import '../parts/ways_out.dart';
+import '../parts/who.dart' show Somebody, WhoFace;
 import '../skills/skill_words.dart' show standingOf;
 import '../workforce_page.dart';
 import 'step_asks.dart';
 import 'studio_drawings.dart';
 import 'studio_parts.dart';
-import '../parts/ways_out.dart';
-import '../memory/memory_words.dart' show anywhere;
 
 class PreviewScreen extends StatelessWidget {
   const PreviewScreen({

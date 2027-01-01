@@ -84,15 +84,26 @@ void main() {
 
     await tester.tap(find.byIcon(Signs.more));
     await page.settle();
-    final offered = tester
-        .widgetList<ListTile>(
-          find.descendant(
-            of: find.byType(DraggableScrollableSheet),
-            matching: find.byType(ListTile),
-          ),
-        )
-        .map((row) => (row.title as Text).data);
-    expect(offered, [en('nav.notifications'), en('app.settings')]);
+    // Everything that can be pressed in the map, whatever it is drawn as: a block, a row or a word.
+    final map = find.byType(BottomSheet);
+    final offered = [
+      for (final press
+          in find
+              .descendant(of: map, matching: find.byWidgetPredicate((one) => one is InkResponse))
+              .evaluate())
+        if ((press.widget as InkResponse).onTap != null)
+          tester
+              .widgetList<Text>(
+                find.descendant(of: find.byWidget(press.widget), matching: find.byType(Text)),
+              )
+              .map((text) => text.data)
+              .join(' '),
+    ];
+    // The one without a word is the cross that closes the map.
+    expect(find.descendant(of: map, matching: find.byIcon(Signs.close)), findsOneWidget);
+    expect(offered, ['', en('nav.notifications'), en('app.settings')]);
+    // Nothing is found by its name either: the field looks through pages and records that are not theirs.
+    expect(find.descendant(of: map, matching: find.byType(EditableText)), findsNothing);
   });
 
   testWidgets('an engagement that ends while a page of it is open leads back to where they start', (
@@ -391,6 +402,9 @@ void main() {
     // Its areas are a list of the business, and this engagement lets no file be taken.
     expect(page.didAsk('/legal/compliance-modules'), isFalse);
     expect(page.says(en('legal.compliance.report.take', {'format': 'CSV'})), isFalse);
+    expect(page.lines, isNot(contains('CSV')));
+    expect(page.says(en('legal.portal.reports.take')), isFalse);
+    expect(page.says(en('legal.adviser.assign.toRead')), isTrue);
 
     // Neither where it was not opened, nor where both parts they belong to are turned off.
     for (final (terms, off) in [

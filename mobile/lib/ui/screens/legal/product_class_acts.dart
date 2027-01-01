@@ -8,6 +8,7 @@ import '../../../l10n/strings.dart';
 import '../../../models/json.dart';
 import '../../../models/papers.dart';
 import '../../../state/app_state.dart';
+import '../../widgets/primitives.dart' show isolated;
 import 'act_sheet.dart';
 import 'choosing.dart';
 import 'common_asks.dart';
@@ -69,6 +70,7 @@ class ProductClassActs {
 
     return AskSheet(
       title: _said('correctClass'),
+      about: isolated('${held['scheme']} ${held['code']}'),
       body: _said('correctClassIntro'),
       action: strings('app.save'),
       held: {
@@ -96,6 +98,7 @@ class ProductClassActs {
 
   Widget end(Json held) => AskSheet(
     title: _said('endClass'),
+    about: isolated('${held['scheme']} ${held['code']}'),
     body: _shared('endIntro'),
     action: _shared('end'),
     held: {'effective_to': today},

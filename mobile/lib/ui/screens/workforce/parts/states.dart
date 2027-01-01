@@ -7,9 +7,9 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../l10n/strings.dart';
 import '../../../../models/compliance.dart' show Signal;
 import '../../../kit/signs.dart';
-import '../../../widgets/primitives.dart';
-import '../../legal/compliance_pieces.dart' show signalColor;
 import '../../strategy/parts/said.dart' show sentenceOf;
+import 'asking.dart' show QuietLine;
+import 'said_mark.dart';
 
 /// Whose state it is: the names of the web's `STATES` (`lib/workforce/states.js`).
 enum StateOf {
@@ -295,6 +295,10 @@ List<(String, String, String?)> stateChoices(Strings strings, StateOf of) => [
   for (final state in _states[of]!.keys) (state, stateWord(strings, of, state), null),
 ];
 
+/// The sign of a state and what it asks of the reader, for whoever draws it without its word.
+(Signal, IconData) stateLook(StateOf of, Object? state) =>
+    _states[of]![state] ?? (Signal.none, _unknown);
+
 class StateMark extends StatelessWidget {
   const StateMark(this.of, this.state, {super.key, this.why});
 
@@ -307,24 +311,8 @@ class StateMark extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
-    final theme = Theme.of(context).textTheme;
-    final (signal, icon) = _states[of]![state] ?? (Signal.none, _unknown);
-    final tone = signalColor(context, signal) ?? theme.bodySmall?.color;
-    final mark = Text.rich(
-      TextSpan(
-        children: [
-          WidgetSpan(
-            alignment: PlaceholderAlignment.middle,
-            child: Padding(
-              padding: const EdgeInsetsDirectional.only(end: 4),
-              child: UprightIcon(icon, size: 16, color: tone),
-            ),
-          ),
-          TextSpan(text: stateWord(strings, of, state)),
-        ],
-      ),
-      style: theme.bodySmall?.copyWith(color: tone, fontWeight: FontWeight.w500),
-    );
+    final (signal, icon) = stateLook(of, state);
+    final mark = SaidMark(stateWord(strings, of, state), signal, icon);
     final reason = sentenceOf(strings, why);
 
     return reason == null
@@ -333,10 +321,7 @@ class StateMark extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisSize: MainAxisSize.min,
             spacing: 2,
-            children: [
-              mark,
-              ProseText(reason, style: theme.bodySmall),
-            ],
+            children: [mark, QuietLine(reason)],
           );
   }
 }

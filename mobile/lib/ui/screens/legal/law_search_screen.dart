@@ -13,13 +13,15 @@ import '../../../models/json.dart';
 import '../../../models/papers.dart';
 import '../../../models/sources.dart';
 import '../../../state/app_state.dart';
-import '../../../theme/app_theme.dart';
+import '../../kit/kit.dart' hide Choice;
 import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
 import 'act_sheet.dart';
+import 'area_pieces.dart' show gripped;
 import 'company_law_search_screen.dart';
-import 'compliance_pieces.dart' show LinkLine, RowTile, RowsCard;
+import 'compliance_pieces.dart' show LeadWord;
 import 'duty_pieces.dart';
+import 'law_pieces.dart' show IfAny;
 import 'legal_links.dart';
 import 'legal_modules.dart';
 import 'legal_page.dart';
@@ -60,16 +62,6 @@ class LawSearchScreen extends StatelessWidget {
             load: LawSearchRepository(auth.api).rules,
             builder: (context, answer) => _Rules(auth: auth, filters: filters, answer: answer),
           ),
-          Card(
-            clipBehavior: Clip.antiAlias,
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-              child: LinkLine(
-                strings('legal.lawSearch.company.heading'),
-                () => openPage<void>(context, CompanyLawSearchScreen(auth: auth, filters: filters)),
-              ),
-            ),
-          ),
         ],
       ],
     );
@@ -108,91 +100,184 @@ class _Rules extends StatelessWidget {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    spacing: Space.two,
+    children: [
+      ...gripped(
+        context,
+        above: (grip) => _lead(context, grip),
+        below: (grip) => _sites(context, grip),
+      ),
+      _rest(context),
+      _ways(context),
+    ],
+  );
+
+  /// Whether it searches by itself, and how much of what a day may take today has taken: a bar for each limit of a day.
+  Widget _lead(BuildContext context, Cuts? grip) {
     final strings = Strings.of(context);
-    final colors = PremierColors.of(context);
     String w(String key, [Map<String, Object?>? args]) => strings('legal.lawSearch.$key', args);
     final on = _now['is_unattended'] == true;
     final today = mapOf(_now['used_today']);
-    final only = listOf(_now['only_these_hosts']);
-    final sites = rowsOf(_now['sites']);
+    // At the foot where nothing is to be done there.
+    final means = Builder(
+      builder: (context) =>
+          ProseText(w(on ? 'rules.onMeans' : 'rules.offMeans'), style: context.type.bodySmall),
+    );
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: Space.two,
-      children: [
-        Panel(
-          title: w('rules.title'),
-          note: w('rules.note'),
-          rows: [
-            PanelRow(
+    return Tile(
+      title: w('rules.title'),
+      rank: Rank.lead,
+      grip: grip,
+      child: Builder(
+        builder: (context) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: Space.three,
+          children: [
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: Space.one,
               children: [
-                Align(
-                  alignment: AlignmentDirectional.centerStart,
-                  child: StatusChip(
-                    w(on ? 'rules.on' : 'rules.off'),
-                    tone: on ? colors.positive : null,
-                  ),
-                ),
-                ProseText(w(on ? 'rules.onMeans' : 'rules.offMeans')),
-                if (only.isNotEmpty)
-                  NoteBox(
-                    title: w('rules.only'),
-                    lines: [for (final host in only) isolated('$host')],
-                  ),
+                LeadWord(w(on ? 'rules.on' : 'rules.off')),
+                if (_mayChange || grip == null) means,
               ],
             ),
-            PanelRow(
-              children: [
-                for (final one in rowsOf(_now['limits']))
-                  Fact(
-                    saidOf(strings, one) ?? '',
-                    _taken[one['code']] == null
-                        ? _number(context, one['is'])
-                        : w('rules.ofLimit', {
-                            'used': _number(context, today[_taken[one['code']]]),
-                            'limit': _number(context, one['is']),
-                          }),
-                  ),
-                Text(w('rules.paid'), style: Theme.of(context).textTheme.bodySmall),
-                ProseText(
-                  w(_now['paid_research_is_on'] == true ? 'rules.paidOn' : 'rules.paidOff'),
-                ),
-              ],
+            InHue(
+              (hues) => on ? hues.sky : hues.petrol,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: Space.three,
+                children: [
+                  for (final one in rowsOf(_now['limits']))
+                    if (_taken[one['code']] case final taken?)
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        spacing: Space.one,
+                        children: [
+                          NameAndFigure(
+                            least: 120,
+                            way: Directionality.of(context),
+                            children: [
+                              Text(saidOf(strings, one) ?? '', style: context.type.bodySmall),
+                              Text(
+                                w('rules.ofLimit', {
+                                  'used': _number(context, today[taken]),
+                                  'limit': _number(context, one['is']),
+                                }),
+                                textAlign: TextAlign.end,
+                                style: context.type.labelLarge,
+                              ),
+                            ],
+                          ),
+                          Bullet(
+                            value: (today[taken] as num?)?.toDouble() ?? 0,
+                            of: (one['is'] as num?)?.toDouble() ?? 0,
+                          ),
+                        ],
+                      ),
+                ],
+              ),
             ),
-          ],
-          foot: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              for (final (words, address) in const [
-                ('rules.toShared', '/strategy/sources'),
-                ('rules.toBudget', '/strategy/budget'),
-              ])
-                if (legalLink(context, address, auth: auth, filters: filters) case final open?)
-                  LinkLine(w(words), open),
-              if (_mayChange)
-                ActRow([
+            if (_mayChange)
+              AboveGrip(
+                grip,
+                child: ActRow([
                   RecordAct.asking(w('rules.change'), () => _limits(strings)),
                 ], done: (_) => SectionedPage.refresh(context)),
-            ],
-          ),
+              )
+            else if (grip != null)
+              AboveGrip(grip, child: means),
+          ],
         ),
-        RowsCard(
-          title: w('sites.title'),
-          note: w('sites.note'),
-          most: 6,
-          rows: [for (final site in sites) _site(context, strings, site)],
-          empty: w('sites.none'),
-          action: _mayChange
-              ? (
-                  w('sites.add'),
-                  () async {
-                    final named = await showSheet<Object>(context, _name(strings));
-                    if (named != null && context.mounted) await SectionedPage.refresh(context);
-                  },
-                )
-              : null,
+      ),
+    );
+  }
+
+  /// The sites named for the law: those that are searched, then those that are ruled out. Each opens on who named it and
+  /// where it begins.
+  Widget _sites(BuildContext context, Cuts? grip) {
+    final strings = Strings.of(context);
+    String w(String key) => strings('legal.lawSearch.$key');
+    final only = listOf(_now['only_these_hosts']);
+    bool isRefused(Json site) => mapOf(site['standing'])['code'] == 'refused';
+    final all = rowsOf(_now['sites']);
+    final sites = [
+      for (final refused in const [false, true])
+        for (final site in all)
+          if (isRefused(site) == refused) site,
+    ];
+
+    return Tile(
+      grip: grip,
+      child: Builder(
+        builder: (context) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            BesideGrip(grip, child: Semantics(header: true, child: Headline(w('sites.title')))),
+            if (only.isNotEmpty)
+              StateLine([
+                Caution(
+                  title: w('rules.only'),
+                  points: [for (final host in only) isolated('$host')],
+                ),
+              ], inFull: true),
+            ProseText(
+              w(sites.isEmpty ? 'sites.none' : 'sites.note'),
+              style: context.type.bodySmall,
+            ),
+            ShortList([
+              for (final site in sites) _site(context, strings, site, isRefused: isRefused(site)),
+            ], first: 6),
+            if (_mayChange)
+              ActRow([
+                RecordAct.asking(w('sites.add'), () => _name(strings)),
+              ], done: (_) => SectionedPage.refresh(context)),
+          ],
         ),
+      ),
+    );
+  }
+
+  /// How far one walk goes and how often it comes back, and whether anything of it may be paid for.
+  Widget _rest(BuildContext context) {
+    final strings = Strings.of(context);
+    String w(String key) => strings('legal.lawSearch.rules.$key');
+
+    return Tile(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: Space.three,
+        children: [
+          ProseText(w('note'), style: context.type.bodySmall),
+          Pairs([
+            for (final one in rowsOf(_now['limits']))
+              if (_taken[one['code']] == null)
+                (saidOf(strings, one) ?? '', _number(context, one['is'])),
+            (w('paid'), w(_now['paid_research_is_on'] == true ? 'paidOn' : 'paidOff')),
+          ]),
+        ],
+      ),
+    );
+  }
+
+  Widget _ways(BuildContext context) {
+    final strings = Strings.of(context);
+
+    return RowPanel(
+      children: [
+        EntryRow(
+          name: strings('legal.lawSearch.company.heading'),
+          goesOn: true,
+          onTap: () =>
+              openPage<void>(context, CompanyLawSearchScreen(auth: auth, filters: filters)),
+        ),
+        for (final (words, address) in const [
+          ('rules.toShared', '/strategy/sources'),
+          ('rules.toBudget', '/strategy/budget'),
+        ])
+          if (legalLink(context, address, auth: auth, filters: filters) case final open?)
+            EntryRow(name: strings('legal.lawSearch.$words'), goesOn: true, onTap: open),
       ],
     );
   }
@@ -263,6 +348,7 @@ class _Rules extends StatelessWidget {
         title: w('add'),
         action: w('add'),
         held: const {'standing': 'official'},
+        mayWait: const {'with_subdomains', 'start_address', 'note'},
         asks: asks,
         send: (answers) {
           final body = filledIn([for (final ask in asks(answers)) ask.name], answers);
@@ -280,46 +366,51 @@ class _Rules extends StatelessWidget {
     },
   );
 
-  Widget _site(BuildContext context, Strings strings, Json site) {
+  Widget _site(BuildContext context, Strings strings, Json site, {required bool isRefused}) {
     String w(String key, [Map<String, Object?>? args]) =>
         strings('legal.lawSearch.sites.$key', args);
-    final standing = mapOf(site['standing']);
     final host = named(site['host']);
+    final standing = saidOf(strings, mapOf(site['standing'])) ?? '';
 
-    return RowTile(
-      title: isolated('${site['host']}'),
-      chips: [
-        StatusChip(
-          saidOf(strings, standing) ?? '',
-          tone: standing['code'] == 'official' ? PremierColors.of(context).positive : null,
-        ),
-      ],
-      lines: [
-        nameOf(strings, site['jurisdiction']),
+    return FoldRow(
+      name: isolated('${site['host']}'),
+      about: [
+        nameOf(strings, site['jurisdiction']) ?? '',
         if (site['with_subdomains'] == true) w('withBeneath'),
-        if (site['start_address'] case final String start) w('startsAt', {'address': named(start)}),
-        w('setBy', {
-          'name': site['set_by'] == null ? strings('legal.source.somebody') : named(site['set_by']),
-          'when': isolated(formatsOf(context).dateTime(site['set_at'] as String?)),
-        }),
-      ],
-      children: [
-        if (site['note'] case final String note) QuoteText(note),
-        if (_mayChange)
-          ActRow([
-            RecordAct.asking(
-              w('remove'),
-              () => FormSheet(
-                title: w('removeOf', {'name': host}),
-                body: w('removeBody'),
-                action: w('remove'),
-                danger: true,
-                send: (_) => _api.removeSite(idOf(site['id'])).then((_) => true),
+      ].where((line) => line.isNotEmpty).join('\n').ifAny,
+      state: NewsMark(standing, news: isRefused ? News.watch : News.calm),
+      within: (context) => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: Space.two,
+        children: [
+          if (site['note'] case final String note) QuoteText(note),
+          for (final line in [
+            if (site['start_address'] case final String start)
+              w('startsAt', {'address': named(start)}),
+            w('setBy', {
+              'name': site['set_by'] == null
+                  ? strings('legal.source.somebody')
+                  : named(site['set_by']),
+              'when': isolated(formatsOf(context).dateTime(site['set_at'] as String?)),
+            }),
+          ])
+            ProseText(line, style: context.type.bodySmall),
+          if (_mayChange)
+            ActRow([
+              RecordAct.asking(
+                w('remove'),
+                () => FormSheet(
+                  title: w('removeOf', {'name': host}),
+                  body: w('removeBody'),
+                  action: w('remove'),
+                  danger: true,
+                  send: (_) => _api.removeSite(idOf(site['id'])).then((_) => true),
+                ),
+                quiet: true,
               ),
-              quiet: true,
-            ),
-          ], done: (_) => SectionedPage.refresh(context)),
-      ],
+            ], done: (_) => SectionedPage.refresh(context)),
+        ],
+      ),
     );
   }
 }

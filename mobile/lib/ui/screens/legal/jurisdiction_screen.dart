@@ -829,59 +829,6 @@ class RuleInForce extends StatelessWidget {
   }
 }
 
-/// The rules that govern the place on a day. Two versions that claim the same day are shown as
-/// that, and neither is called the law.
-class RulesInForce extends StatelessWidget {
-  const RulesInForce({super.key, required this.desk, required this.place, this.day, this.more});
-
-  final Desk desk;
-  final int place;
-  final String? day;
-
-  /// The way on from here, where there is one.
-  final Widget? more;
-
-  @override
-  Widget build(BuildContext context) => AsyncSection<Json>(
-    rows: 3,
-    panel: true,
-    load: () => desk.rules.inForce(place, day: day),
-    builder: (context, answer) {
-      final strings = Strings.of(context);
-      final data = mapOf(answer['data']);
-      final contested = [
-        for (final group in rowsOf(data['ambiguous'])) ...rowsOf(group['versions']),
-      ];
-      final rules = [...contested, ...rowsOf(data['governing'])];
-
-      return RowPanel(
-        title: strings('legal.place.rulesInForce'),
-        about: day == null
-            ? null
-            : strings('legal.place.onDay', {'date': isolated(formatsOf(context).date(day))}),
-        foot: more,
-        children: [
-          if (rules.isEmpty)
-            Blank(
-              room: Room.row,
-              title: strings(day == null ? 'legal.place.noRuleNow' : 'legal.place.noRuleThen'),
-            ),
-          // Two versions that claim one day are first, and never among the ones behind a press.
-          ShortList([
-            for (final (at, rule) in rules.indexed)
-              RuleInForce(
-                rule,
-                desk: desk,
-                state: at < contested.length ? News.critical : null,
-                saysDays: true,
-              ),
-          ], first: contested.length > 8 ? contested.length : 8),
-        ],
-      );
-    },
-  );
-}
-
 /// The subjects nobody has recorded, by their names.
 class _Untouched extends StatelessWidget {
   const _Untouched({required this.desk, required this.place, required this.subjects, this.grip});

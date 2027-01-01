@@ -43,7 +43,7 @@ const rooms = computed(() => props.rows.map((one) => {
 .rooms { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr)); gap: var(--space-6) var(--space-5); margin: 0; padding: 0; list-style: none; }
 .rooms li { display: grid; align-content: start; justify-items: start; gap: var(--space-2); min-width: 0; }
 .rooms h3 { margin: 0; font-size: var(--type-3); font-weight: var(--weight-name); line-height: var(--leading-head); }
-.rooms__room { direction: ltr; display: block; inline-size: 100%; block-size: 64px; margin-block: var(--space-2); border-radius: 18px; background: linear-gradient(90deg, var(--azure-deep), var(--azure-lit)); overflow: hidden; }
+.rooms__room { direction: ltr; display: block; inline-size: 100%; block-size: 64px; margin-block: var(--space-2); border-radius: var(--corner-inner); background: linear-gradient(90deg, var(--azure-deep), var(--azure-lit)); overflow: hidden; }
 .rooms__room i { display: block; block-size: 100%; border-inline-end: 3px solid var(--tile); background: var(--rest-lit); }
 .rooms__room.is-shut { background: repeating-linear-gradient(135deg, var(--rest-lit) 0 2px, transparent 2px 8px); }
 .rooms dl { display: flex; flex-wrap: wrap; align-items: end; gap: var(--space-3) var(--space-5); margin: 0; }

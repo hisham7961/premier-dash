@@ -106,6 +106,8 @@ class _Holding extends StatelessWidget {
         if (_share(mapOf(fact['value'])['percentage']) > 0) fact,
     ];
     final isOpen = one['state'] == 'incomplete';
+    // One owner of the whole is a full band: where a row says who and how much, it would say it once more.
+    final isOneAlone = !isListed && holders.length == 1 && one['state'] == 'complete';
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -116,11 +118,12 @@ class _Holding extends StatelessWidget {
             isolated('${one['class'] ?? strings('legal.owners.noClass')}'),
             style: context.type.titleSmall,
           ),
-        ShareBand(
-          [for (final fact in holders) _share(mapOf(fact['value'])['percentage'])],
-          unknown: isOpen ? _share(one['unknown']) : 0,
-          isWrong: one['state'] == 'over_one_hundred',
-        ),
+        if (!isOneAlone)
+          ShareBand(
+            [for (final fact in holders) _share(mapOf(fact['value'])['percentage'])],
+            unknown: isOpen ? _share(one['unknown']) : 0,
+            isWrong: one['state'] == 'over_one_hundred',
+          ),
         if (isListed)
           for (final (name, share) in [
             for (final fact in holders)

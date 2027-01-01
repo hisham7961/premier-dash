@@ -11,7 +11,7 @@ export default {
     },
     missing: { title: 'This is not here', body: 'It was removed, or it belongs to another company. Go back to the list.' },
     decide: {
-        waits: { one: '{n} waits for your word', other: '{n} wait for your word' },
+        title: 'Waits for your word', titlePage: 'Waits for your word on this page',
         all: 'Choose all on this page', chosen: { one: '{n} chosen', other: '{n} chosen' }, public: 'May be used in public searches', confirm: 'Confirm', refuse: 'Refuse',
         confirmOf: 'It is so: {name}', refuseOf: 'It is not so: {name}', isSo: 'It is so', isNotSo: 'It is not so',
         confirmDone: { one: '{n} confirmed.', other: '{n} confirmed.' }, refuseDone: { one: '{n} refused.', other: '{n} refused.' },
@@ -75,7 +75,7 @@ export default {
     },
     versions: {
         holds: 'The version in use',
-        next: 'What the next version would change', nextNote: 'Confirmed since the last version. Research, comparisons and advice use a version, so nothing changes for them until you make one.',
+        next: 'What the next version would change', notIn: 'confirmed, not in the profile yet', nextNote: 'Confirmed since the last version. Research, comparisons and advice use a version, so nothing changes for them until you make one.',
         make: 'Make the version', makeTitle: 'Make this version of the profile?', makeBody: 'It is kept as it is and never changed. Advice that rests on what changed is looked at again.', made: 'The new version holds from now on.', note: 'Note', noteHint: 'What was the reason for the change?',
         somebodyElse: 'Somebody who may see every change has to make this version.', all: 'Versions', none: 'No version has been made yet.', version: 'Version', madeOn: 'Made on', madeBy: 'Made by', number: 'Version {n}', madeLine: 'Made on {day} by {name}.',
         back: 'All versions', against: 'What changed since version {n}', compareWith: 'Compare with',
@@ -98,7 +98,7 @@ export default {
         found: 'New: {new}. Known already: {known}.', nothingNew: 'Nothing new was found. Known already: {known}.', couldNot: 'What could not be read',
     },
     onboarding: {
-        far: 'How far you are',
+        ring: 'Every question about the company, by the part it asks after', settledOf: 'settled of {of}', found: 'Found, and waits for a word', stillOpen: 'Questions still open', orderedBy: 'What it is needed for, chosen above, decides which come first.',
         title: 'Getting to know the company', subtitle: 'Confirm what the records say, and answer only what nobody has said yet. Stop whenever you like.', purpose: 'What it is needed for', purposeHint: 'It decides which questions come first.', done: '{done} of {of} questions are settled',
         finished: 'Every question has an answer', finishedNote: 'Look through the changes and make a version of the profile. Research and comparisons start from it.', toVersion: 'See the changes', toKnowledge: 'Everything that is known about the company',
         groups: { first: 'Needed first', then: 'Makes the result better', later: 'Can wait', done: 'Settled' }, states: { to_confirm: 'To confirm', to_answer: 'Open', not_known: 'Nobody knows', done: 'Settled' }, questions: { one: '{n} question', other: '{n} questions' }, waits: { one: '{n} finding to confirm', other: '{n} findings to confirm' },
@@ -138,7 +138,7 @@ export default {
     brand: {
         nameProof: 'Name a document',
         title: 'Brand', roleIs: 'What the company is to this brand', noRole: 'Not said yet', roles: 'Role by country', rolesNote: 'A role is never concluded from sales. It is said by a person and proven by a document.', noRoles: 'Nobody has said yet what the company is to this brand.', everywhere: 'everywhere',
-        fromTo: 'From {from} to {to}', from: 'Since {from}', to: 'Until {to}', proof: 'Proven by: {title}', proofNotOpen: 'Proven by a document that is not open to you', noProof: 'No proof named', proofLapsed: 'The document or registration that was named no longer holds. Name a newer one.', saidBy: 'Stated by {name}', withdrawn: 'Withdrawn on {day}', isWithdrawn: 'Withdrawn', isProven: 'Proven', notProven: 'Not proven', hasLapsed: 'Proof has lapsed', openProof: 'Open the document',
+        fromTo: 'From {from} to {to}', from: 'Since {from}', to: 'Until {to}', proof: 'Proven by: {title}', proofNotOpen: 'Proven by a document that is not open to you', noProof: 'No proof named', noPaper: 'No document that proves this role was named yet.', proofLapsed: 'The document or registration that was named no longer holds. Name a newer one.', saidBy: 'Stated by {name}', withdrawn: 'Withdrawn on {day}', isWithdrawn: 'Withdrawn', isProven: 'Proven', notProven: 'Not proven', hasLapsed: 'Proof has lapsed', openProof: 'Open the document',
         offers: 'What is sold under it', noOffers: 'No product or service is entered for this brand.', assets: 'Where it is found', noAssets: 'No address and no name is entered for this brand.', about: 'About it', otherName: 'Other name', books: 'In the books', inBooks: 'Linked to a brand of the books.', notInBooks: 'Not linked to a brand of the books.',
     },
     form: {
