@@ -76,7 +76,7 @@ class StockItemRow extends StatelessWidget {
         if (filters case final controller?) ?companyRowWord(controller, item.companyId),
         // Counted from the payload, including the place whose warehouse the mirror could not name: a row promising
         // two warehouses and opening on three lines would be the breakdown contradicting its own summary.
-        if (item.places.length > 1)
+        if (item.places.length != 1)
           strings('stock.placesCount', {'n': formats.count(item.places.length)}),
       ]),
       state: item.hasUnplacedStock

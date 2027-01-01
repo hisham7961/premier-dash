@@ -1,0 +1,580 @@
+/// What a page of the trade tells in the states that are rare: an order nobody has billed, a list with nothing in it, a
+/// figure the server does not know, an account with fewer rights. Each of these was said before the pages were thought
+/// anew, and is said in their own design now.
+library;
+
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:flutter_localizations/flutter_localizations.dart'
+    hide GlobalCupertinoLocalizations, GlobalMaterialLocalizations;
+import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:material_ui/material_ui.dart';
+import 'package:premier_dashboard/core/api_client.dart' show contractHeader;
+import 'package:premier_dashboard/core/env.dart';
+import 'package:premier_dashboard/core/secure_store.dart';
+import 'package:premier_dashboard/l10n/strings.dart';
+import 'package:premier_dashboard/models/records.dart' show Company;
+import 'package:premier_dashboard/state/app_state.dart';
+import 'package:premier_dashboard/ui/screens/analytics_screens.dart';
+import 'package:premier_dashboard/ui/kit/segments.dart';
+import 'package:premier_dashboard/ui/screens/customers_screen.dart';
+import 'package:premier_dashboard/ui/screens/filter_sheet.dart';
+import 'package:premier_dashboard/ui/screens/outlook_screen.dart';
+import 'package:premier_dashboard/ui/screens/what_if_screen.dart';
+import 'package:premier_dashboard/ui/screens/assistant_screen.dart';
+import 'package:premier_dashboard/ui/screens/budgets_screen.dart';
+import 'package:premier_dashboard/ui/screens/reorder_screen.dart';
+import 'package:premier_dashboard/ui/screens/list_screens.dart';
+import 'package:premier_dashboard/ui/screens/logistics_screens.dart';
+import 'package:premier_dashboard/ui/screens/purchase_orders_screen.dart';
+import 'package:premier_dashboard/ui/screens/suppliers_screen.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+typedef _Answer = Object? Function(Uri asked);
+
+void main() {
+  late AuthController auth;
+  late FiltersController filters;
+
+  Future<void> open(
+    WidgetTester tester,
+    Map<String, _Answer> answers,
+    Widget Function() page, {
+    List<String> may = const [],
+  }) async {
+    SharedPreferences.setMockInitialValues({
+      'premier.server_base': 'https://fixtures.test/api/v1',
+      'premier.locale': 'en',
+    });
+    auth = AuthController(store: _Store(), httpClient: _Client(answers, may));
+    await auth.bootstrap(biometricRequired: false);
+    filters = FiltersController()
+      ..available = const [
+        Company(id: 1, name: 'Cedarline', displayName: 'Cedarline', color: '#1D4ED8'),
+      ];
+    // Tall enough that all of a page is built.
+    tester.view.physicalSize = const Size(700, 4200);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        locale: const Locale('en'),
+        supportedLocales: const [Locale('ar'), Locale('en')],
+        localizationsDelegates: const [
+          Strings.delegate,
+          ...GlobalMaterialLocalizations.delegates,
+          GlobalWidgetsLocalizations.delegate,
+        ],
+        home: page(),
+      ),
+    );
+    for (var i = 0; i < 12; i++) {
+      await tester.pump(const Duration(milliseconds: 120));
+    }
+  }
+
+  Finder says(String words) => find.textContaining(words, findRichText: true);
+
+  group('purchase orders', () {
+    String day(int from) =>
+        DateTime.now().add(Duration(days: from)).toIso8601String().substring(0, 10);
+    Map<String, Object?> order(int id, {String state = 'purchase', String? billed, int? due}) => {
+      'id': id,
+      'number': 'P000$id',
+      'state': state,
+      'supplier': {'id': id, 'name': 'Supplier $id'},
+      'date_order': day(-20),
+      if (due != null) 'expected_date': day(due),
+      'amount_total': '100',
+      'currency': 'KWD',
+      'currency_decimals': 3,
+      'receipt_status': due == null ? 'full' : 'partial',
+      'invoice_status': billed,
+      'company_id': 1,
+    };
+
+    Future<void> list(
+      WidgetTester tester,
+      List<Map<String, Object?>> rows, {
+      List<Map<String, Object?>> open_ = const [],
+    }) => open(tester, {
+      '/purchase-orders': (asked) => _rows(
+        asked.queryParameters['receipt_status'] == null
+            ? rows
+            : asked.queryParameters['receipt_status'] == 'partial'
+            ? open_
+            : const [],
+      ),
+    }, () => PurchaseOrdersScreen(auth: auth, filters: filters));
+
+    testWidgets('an order that nobody has billed says so, late or not', (tester) async {
+      await list(tester, [
+        order(1, billed: 'invoiced'),
+        order(2, billed: 'no'),
+        order(3, billed: 'to invoice', due: -4),
+      ]);
+
+      expect(says('nothing to bill'), findsOneWidget);
+      expect(says('4 days late'), findsOneWidget);
+      expect(says('to bill'), findsNWidgets(2), reason: 'late and waiting for its bill as well');
+    });
+
+    testWidgets('an order that is locked says so', (tester) async {
+      await list(tester, [order(1, state: 'done', billed: 'invoiced'), order(2)]);
+
+      expect(says('locked'), findsOneWidget);
+    });
+
+    testWidgets('what an order is, and is not, stands where nothing is outstanding', (
+      tester,
+    ) async {
+      await list(tester, const []);
+
+      expect(says('No purchase orders in this period.'), findsOneWidget);
+      expect(says('A purchase order is a commitment, not an expense.'), findsOneWidget);
+    });
+
+    testWidgets('orders without a day are counted, and none is named as the next', (tester) async {
+      await list(tester, [order(1)], open_: [order(5)]);
+
+      expect(says('Part arrived'), findsWidgets);
+      expect(says('Expected next'), findsNothing);
+      expect(says('Ask about first'), findsNothing);
+    });
+  });
+
+  group('suppliers', () {
+    testWidgets('what is owed and not known is not read as nothing owed', (tester) async {
+      Map<String, Object?> one(int id, Object owed) => {
+        'id': '$id',
+        'name': 'Supplier $id',
+        'orders': 2,
+        'committed': _ok('50'),
+        'open_payable': owed,
+        'company_ids': [1],
+      };
+      await open(
+        tester,
+        {
+          '/suppliers': (_) => _rows([
+            one(1, _ok('0')),
+            one(2, {'state': 'unavailable', 'reason': 'no_rate'}),
+          ]),
+        },
+        () => SuppliersScreen(auth: auth, filters: filters),
+        may: ['finance.view_payables'],
+      );
+
+      expect(says('Open payable: not available'), findsOneWidget);
+    });
+
+    testWidgets('that nothing arrived without a bill is said', (tester) async {
+      await open(
+        tester,
+        {
+          '/suppliers/7': (_) => {
+            'data': {
+              'id': '7',
+              'name': 'Supplier 7',
+              'lifetime': {'orders': 1, 'committed': _ok('50')},
+              'window': {'committed': _ok('50'), 'billed': _ok('0'), 'paid': _ok('0')},
+              'open_payable': _ok('0'),
+              'aging': {'current': _ok('0')},
+              'open_commitments': {
+                'orders_awaiting_receipt': 0,
+                'awaiting_receipt': _ok('0'),
+                'orders_awaiting_bill': 0,
+                'awaiting_bill': _ok('0'),
+              },
+            },
+          },
+        },
+        () => SupplierDetailScreen(auth: auth, filters: filters, id: '7', title: 'Supplier 7'),
+        may: ['purchases.view'],
+      );
+
+      expect(says('not_permitted'), findsNothing);
+      expect(says('Received, not yet billed'), findsOneWidget);
+      expect(says('0 purchase orders'), findsOneWidget);
+    });
+  });
+
+  group('customers', () {
+    Map<String, Object?> one(int id, Object owed) => {
+      'id': '$id',
+      'name': 'Customer $id',
+      'orders': 2,
+      'revenue': _ok('50'),
+      'open_balance': owed,
+    };
+
+    testWidgets('a balance that is not known is not read as nothing owed', (tester) async {
+      await open(
+        tester,
+        {
+          '/customers': (_) => _rows([
+            one(1, _ok('0')),
+            one(2, {'state': 'unavailable', 'reason': 'no_rate'}),
+          ]),
+        },
+        () => CustomersScreen(auth: auth, filters: filters),
+        may: ['finance.view_receivables'],
+      );
+
+      expect(says('Open balance: not available'), findsOneWidget);
+    });
+
+    testWidgets('the segments are reached from an empty list, and the list from no segments', (
+      tester,
+    ) async {
+      await open(tester, {
+        '/customers/segments': (_) => {
+          'data': {'state': 'unavailable', 'reason': 'not_permitted'},
+        },
+      }, () => CustomersScreen(auth: auth, filters: filters));
+      Future<void> settle() async {
+        for (var i = 0; i < 12; i++) {
+          await tester.pump(const Duration(milliseconds: 120));
+        }
+      }
+
+      await tester.tap(says('Segments'));
+      await settle();
+      expect(find.byType(FilterButton), findsNothing);
+      await tester.tap(find.byTooltip('List'));
+      await settle();
+      expect(find.byType(FilterButton), findsOneWidget);
+    });
+
+    testWidgets('what is owed and may not be seen is named with its reason', (tester) async {
+      await open(
+        tester,
+        {
+          '/customers/7': (_) => {
+            'data': {
+              'id': '7',
+              'name': 'Customer 7',
+              'lifetime': {'orders': 1, 'revenue': _ok('50')},
+              'window': {
+                'revenue': _ok('50'),
+                'invoiced': {'state': 'unavailable', 'reason': 'not_permitted'},
+                'collected': _ok('0'),
+              },
+              'open_balance': {'state': 'unavailable', 'reason': 'not_permitted'},
+            },
+          },
+        },
+        () => CustomerDetailScreen(auth: auth, filters: filters, id: '7', title: 'Customer 7'),
+        may: ['sales.view_customers'],
+      );
+
+      expect(says('Open balance'), findsOneWidget);
+      expect(
+        says(const Strings(Locale('en'))('metric.reason.not_permitted')),
+        findsNWidgets(2),
+        reason: 'of what is owed and of what was invoiced',
+      );
+    });
+  });
+
+  group('forecasts', () {
+    Map<String, dynamic> kept(String name) =>
+        jsonDecode(File('../tools/screens/fixtures/$name.json').readAsStringSync())
+            as Map<String, dynamic>;
+    Map<String, dynamic> within(Map<String, dynamic> map, String key) =>
+        map[key] as Map<String, dynamic>;
+    const notKnown = {'state': 'unavailable', 'reason': 'not_permitted'};
+    final why = const Strings(Locale('en'))('metric.reason.not_permitted');
+
+    testWidgets('what was looked for is said where nothing unusual was found', (tester) async {
+      final answer = kept('analytics-forecast-weekly');
+      within(answer, 'data')['anomalies'] = <Object>[];
+      await open(tester, {
+        '/analytics/metrics': (_) => kept('analytics-metrics'),
+        '/analytics/forecast': (_) => answer,
+      }, () => OutlookScreen(auth: auth, filters: filters));
+
+      expect(says(const Strings(Locale('en'))('outlook.nothingUnusual')), findsOneWidget);
+      expect(says(const Strings(Locale('en'))('outlook.anomaliesNote')), findsOneWidget);
+    });
+
+    testWidgets('every line says how far in percent it goes, and why nothing breaks even', (
+      tester,
+    ) async {
+      final answer = kept('what-if');
+      final data = within(answer, 'data');
+      within(data, 'impact')['revenue'] = {
+        'change': _ok('12'),
+        'change_percent': {'state': 'ok', 'value': '37.5', 'unit': 'percent'},
+      };
+      data['break_even'] = {'revenue': notKnown, 'distance': notKnown};
+      await open(tester, {
+        '/analytics/what-if/levers': (_) => kept('what-if-levers'),
+        '/analytics/what-if': (_) => answer,
+      }, () => WhatIfScreen(auth: auth, filters: filters));
+      await tester.tap(find.byType(Choice).first);
+      await tester.pump();
+      await tester.tap(says('Run').last);
+      for (var i = 0; i < 12; i++) {
+        await tester.pump(const Duration(milliseconds: 120));
+      }
+
+      expect(says('37.5'), findsOneWidget);
+      expect(says(why), findsNWidgets(2));
+    });
+
+    testWidgets('a plan says why one of its figures is not known', (tester) async {
+      await open(tester, {
+        '/budgets': (_) => {
+          'data': [
+            {
+              'subject': {'company_id': 1, 'measure': 'revenue', 'measure_label': 'Revenue'},
+              'periods': [
+                {
+                  'period': {'type': 'month', 'start': '2026-12-01', 'end': '2026-12-31'},
+                  'budget': _ok('10'),
+                  'actual': _ok('5'),
+                  'variance': notKnown,
+                },
+              ],
+              'year': {
+                'fiscal_year': 2026,
+                'forecast': notKnown,
+                'actual_to_date': {'state': 'unavailable', 'reason': 'no_rate'},
+              },
+            },
+          ],
+          'meta': <String, Object?>{},
+        },
+      }, () => BudgetsScreen(auth: auth, filters: filters));
+
+      expect(says(why), findsNWidgets(2));
+      expect(says(const Strings(Locale('en'))('budgets.yearActual')), findsOneWidget);
+    });
+
+    testWidgets('what is worth ordering is said over a band without a row', (tester) async {
+      final answer = kept('reorder')..['data'] = <Object>[];
+      within(answer, 'meta')['actionable'] = 3;
+      await open(tester, {
+        '/analytics/reorder': (_) => answer,
+      }, () => ReorderScreen(auth: auth, filters: filters));
+
+      expect(says(const Strings(Locale('en'))('reorder.actionable', {'n': 3})), findsOneWidget);
+    });
+  });
+
+  group('assistant', () {
+    testWidgets('a conversation of which nothing may be seen can still be gone on with', (
+      tester,
+    ) async {
+      final words = const Strings(Locale('en'));
+      await open(tester, {
+        '/ai/conversations/5': (_) => {
+          'data': {'id': 5, 'title': '', 'title_withheld': true, 'messages': <Object>[]},
+          'meta': {'withheld': 2},
+        },
+      }, () => ConversationScreen(auth: auth, filters: filters, conversation: 5));
+
+      expect(says(words.plural('assistant.withheld', 2)), findsOneWidget);
+      expect(says(words('assistant.openerTitle')), findsOneWidget);
+    });
+  });
+
+  group('stock', () {
+    testWidgets('a balance says what is free where that is not what is there', (tester) async {
+      Map<String, Object?> row(int id, String free) => {
+        'id': id,
+        'product': {'id': id, 'name': 'Product $id'},
+        'warehouse': 'Main',
+        'quantity': '40',
+        'reserved': '0',
+        'available': free,
+        'value': '5',
+        'value_currency': 'KWD',
+        'company_id': 1,
+      };
+      await open(
+        tester,
+        {
+          '/inventory/balances': (_) => _rows([row(1, '40'), row(2, '31')]),
+        },
+        () => StockScreen(auth: auth, filters: filters),
+        may: ['inventory.view'],
+      );
+      await tester.tap(says('By location').first);
+      for (var i = 0; i < 12; i++) {
+        await tester.pump(const Duration(milliseconds: 120));
+      }
+
+      expect(says('31 free to use'), findsOneWidget);
+      expect(says('40 free to use'), findsNothing);
+    });
+
+    testWidgets('an item without any place says so before it is opened', (tester) async {
+      await open(
+        tester,
+        {
+          '/inventory/by-item': (_) => _rows([
+            {
+              'product': {'id': 1, 'name': 'Loose goods'},
+              'total': {'on_hand': '3', 'reserved': '0', 'free_to_use': '3'},
+              'places': <Object>[],
+              'company_id': 1,
+            },
+          ]),
+        },
+        () => StockScreen(auth: auth, filters: filters),
+        may: ['inventory.view'],
+      );
+
+      expect(says('Places: 0'), findsOneWidget);
+    });
+
+    testWidgets('where no product is watched it says of how many', (tester) async {
+      await open(
+        tester,
+        {
+          '/inventory': (_) => {
+            'data': {
+              'position': {'stock_value': _ok('900')},
+              'attention': {
+                'thresholds_not_set': {'count': 66, 'covered': 0},
+              },
+            },
+            'meta': <String, Object?>{},
+          },
+        },
+        () => InventoryScreen(auth: auth, filters: filters),
+        may: ['inventory.view'],
+      );
+
+      expect(says('0 of 66 products monitored'), findsOneWidget);
+    });
+  });
+
+  group('sales', () {
+    testWidgets('an average that cannot be told says why, in the month without an order', (
+      tester,
+    ) async {
+      const none = {'state': 'unavailable', 'reason': 'no_orders'};
+      await open(
+        tester,
+        {
+          '/sales': (_) => {
+            'data': {
+              'totals': {
+                'order_count': {'state': 'ok', 'value': 0},
+                'average_order_value': none,
+                'tax': none,
+              },
+              'comparison': {
+                'confirmed_orders': {'current': _ok('0')},
+              },
+            },
+            'meta': <String, Object?>{},
+          },
+        },
+        () => SalesScreen(auth: auth, filters: filters),
+        may: ['sales.view_customers'],
+      );
+
+      expect(says('No orders in this period'), findsOneWidget);
+      await tester.tap(says(const Strings(Locale('en'))('kpi.tax')).first);
+      await tester.pump(const Duration(seconds: 1));
+      await tester.pump(const Duration(seconds: 1));
+      expect(says('No orders in this period'), findsNWidgets(2));
+    });
+  });
+
+  group('orders', () {
+    testWidgets('one that is completed says so', (tester) async {
+      Map<String, Object?> order(int id, String state) => {
+        'id': id,
+        'number': 'S000$id',
+        'state': state,
+        'partner': {'id': id, 'name': 'Customer $id'},
+        'date_order': '2026-12-02',
+        'amount_total': '100',
+        'currency': 'KWD',
+        'company_id': 1,
+      };
+      await open(tester, {
+        '/orders': (asked) => _rows(
+          asked.queryParameters['invoice_status'] == null
+              ? [order(1, 'sale'), order(2, 'done')]
+              : const [],
+        ),
+      }, () => OrdersScreen(auth: auth, filters: filters));
+
+      expect(says('completed'), findsOneWidget);
+    });
+  });
+}
+
+Map<String, Object?> _ok(String value) => {
+  'state': 'ok',
+  'value': value,
+  'currency': 'KWD',
+  'decimals': 3,
+};
+
+Map<String, Object?> _rows(
+  List<Map<String, Object?>> rows, [
+  Map<String, Object?> more = const {},
+]) => {
+  'data': rows,
+  'meta': {'current_page': 1, 'last_page': 1, 'total': rows.length, 'per_page': 25, ...more},
+};
+
+class _Store extends SecureStore {
+  @override
+  Future<String?> readToken() async => 'fixture-token';
+  @override
+  Future<void> writeToken(String token) async {}
+  @override
+  Future<void> clearToken() async {}
+  @override
+  Future<String?> readDeviceId() async => 'fixture-device';
+  @override
+  Future<void> writeDeviceId(String id) async {}
+}
+
+class _Client extends http.BaseClient {
+  _Client(this.answers, this.may);
+
+  final Map<String, _Answer> answers;
+  final List<String> may;
+
+  @override
+  Future<http.StreamedResponse> send(http.BaseRequest request) async {
+    final path = request.url.path.replaceFirst('/api/v1', '');
+    final body = path == '/auth/me'
+        ? {
+            'user': {
+              'id': 1,
+              'name': 'Owner',
+              'email': 'owner@example.test',
+              'permissions': ['dashboard.view', ...may],
+              'companies': [
+                {'id': 1, 'name': 'Cedarline', 'currency_code': 'KWD', 'accent_color': '#1D4ED8'},
+              ],
+              'must_change_password': false,
+              'two_factor_enabled': true,
+            },
+          }
+        : answers[path]?.call(request.url) ?? {'data': <Object>[], 'meta': <String, Object?>{}};
+
+    return http.StreamedResponse(
+      Stream.value(utf8.encode(jsonEncode(body))),
+      200,
+      headers: {
+        'content-type': 'application/json',
+        contractHeader.toLowerCase(): '${Env.contract}',
+      },
+      request: request,
+    );
+  }
+}
