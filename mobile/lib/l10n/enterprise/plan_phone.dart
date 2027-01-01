@@ -6,4 +6,7 @@ const Map<String, String> planPhoneEn = {
   'enterprise.plan.leftEmpty': 'Worked out where you leave them empty',
 };
 
-const Map<String, String> planPhoneAr = {'enterprise.plan.leftEmpty': 'تُحسب إن تركتها فارغة'};
+const Map<String, String> planPhoneAr = {
+  // The same line.
+  'enterprise.plan.leftEmpty': 'تُحسب إن تركتها فارغة',
+};
