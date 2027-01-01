@@ -72,7 +72,7 @@ function goneOf({ year, set, periods }) {
 /** What two people agreed on has a version, and is changed by another one, where this reader may write one. */
 const versionOf = ({ periods }) => periods.findLast((one) => one.version)?.version ?? null;
 const pageOf = ({ id, legal_entity_id: entity }) => opens(`/enterprise/budgets/${id}?entity=${entity}`);
-const saidIn = ({ number, approved_at: at }) => (at ? t('budgets.version', { number, day: formatDate(at.slice(0, 10), locale.value) }) : t('budgets.versionWasThere', { number }));
+const saidIn = ({ number, approved_at: at }) => (at ? t('budgets.version', { number, day: formatDate(at, locale.value) }) : t('budgets.versionWasThere', { number }));
 const owed = computed(() => ({
     key: 'owed',
     label: word('owed', { date: formatDate(answer.value.expected.to, locale.value) }),

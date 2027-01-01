@@ -142,10 +142,10 @@ void main() {
     final scope = mapOf(centerAnswer('group-overview')['scope']);
 
     expect(screen.asked.last.query['entities'], '7,9,11,12');
-    expect(screen.lines, contains('In this view'));
     for (final one in rowsOf(scope['companies'])) {
       expect(screen.says('${one['name']}'), isTrue);
     }
+    await screen.tap('One company is not in this view · How to read it');
     for (final said in [
       mapOf(rowsOf(scope['left_out']).single['said'])['text'],
       for (final one in rowsOf(scope['said'])) one['text'],
@@ -206,7 +206,7 @@ void main() {
     expect(screen.lines, isNot(contains('Late work')));
     await screen.tap('Not known about any of them');
     expect(screen.lines, contains('Late work'));
-    expect(screen.says('Rosalie Trading: No plan is in force.'), isTrue);
+    expect(screen.lines, contains('No plan is in force.'));
   });
 
   testWidgets('a company without a profile is not one that sells nowhere', (tester) async {

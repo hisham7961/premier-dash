@@ -103,6 +103,17 @@ class _CostScreenState extends State<CostScreen> {
     final nothingWaits = isNow && !waits
         ? [t('waits.none'), if (now['may_be_more'] == true) t('load.more')].join(' ')
         : null;
+    final isWide = MediaQuery.sizeOf(context).width >= Sides.window;
+    final Widget Function(Cuts? grip)? below = waits
+        ? (grip) => WaitingForMoney(
+            now,
+            grip: grip,
+            tap: (link) => _tap(context, office, link),
+            onBudget: may.contains('ask') ? toBudgets : null,
+          )
+        : nearest == null
+        ? null
+        : (grip) => NearestLimit(nearest, grip: grip, onOpen: toBudgets);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -127,26 +138,11 @@ class _CostScreenState extends State<CostScreen> {
         ]),
         if (now['pays_for_something'] != true)
           _NobodyIsPaid(says: t(may.contains('ask') ? 'off.set' : 'off.see'), onOpen: toBudgets),
-        if (waits)
-          LedPair(
-            isBeside: true,
-            above: lead,
-            below: (grip) => WaitingForMoney(
-              now,
-              grip: grip,
-              tap: (link) => _tap(context, office, link),
-              onBudget: may.contains('ask') ? toBudgets : null,
-            ),
-          )
-        else if (nearest != null)
-          LedPair(
-            isBeside: true,
-            above: lead,
-            below: (grip) => NearestLimit(nearest, grip: grip, onOpen: toBudgets),
-          )
-        else
-          lead(null),
+        if (!isWide)
+          if (below != null) LedPair(above: lead, below: below) else lead(null),
         Sides([
+          // In two columns each goes on by itself, so that nothing stands empty under a low head.
+          if (isWide) ...[lead(null), if (below != null) Aside(below(null))],
           if (hasLimits)
             Tile(
               title: t('limits.title'),

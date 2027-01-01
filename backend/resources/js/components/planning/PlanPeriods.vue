@@ -50,7 +50,7 @@ const rows = computed(() => props.entry.periods.map((one) => ({
 })));
 
 /** An amount two people agreed on has a version, and the page with all of them where this reader may open it. */
-const versionSaid = ({ number, approved_at: at }) => (at ? t('budgets.version', { number, day: formatDate(at.slice(0, 10), locale.value) }) : t('budgets.versionWasThere', { number }));
+const versionSaid = ({ number, approved_at: at }) => (at ? t('budgets.version', { number, day: formatDate(at, locale.value) }) : t('budgets.versionWasThere', { number }));
 const versionAt = ({ id, legal_entity_id: entity }) => opens(`/enterprise/budgets/${id}?entity=${entity}`);
 /** The sentence is its own key: two periods approved in the same version say the same and lead to the same place. */
 const versions = computed(() => new Map(props.entry.periods.filter(({ version }) => version && versionAt(version)).map(({ version }) => [versionSaid(version), versionAt(version)])));
