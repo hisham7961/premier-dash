@@ -142,7 +142,7 @@ export default {
     keep: 'Save the draft',
     kept: 'The draft is saved.',
     done: 'It is on record.',
-    mayStayOpen: 'May stay empty.',
+    neededToWorkOut: 'Needed to work it out.',
     supplier: 'Supplier',
     source: 'Connected source',
     partHint: 'Type a part of its name.',

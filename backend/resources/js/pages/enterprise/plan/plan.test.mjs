@@ -57,7 +57,7 @@ test('a department is written in two steps: what it is made of, and then its amo
     says(page, 'No budget yet');
     await page.click('Write a budget');
     await page.fill('Figure', 'ad_spend');
-    await page.fill('For', 'department');
+    await page.fill('What it covers', 'department');
     await page.fill('Made up of', 'campaign');
     await page.fill('Periods', 'quarter');
     await page.click('Next');
