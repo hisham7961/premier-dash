@@ -208,7 +208,12 @@ class _PermissionsState extends State<_Permissions> {
               AboveGrip(
                 grip,
                 child: Text(
-                  '${said('tally.sensitive')}: ${isolated(formatsOf(context).count(counts['sensitive'] as num?))}',
+                  [
+                    '${said('tally.sensitive')}: ${isolated(formatsOf(context).count(counts['sensitive'] as num?))}',
+                    // Kept from before, and deciding nothing: the piece that names them is not here.
+                    if (!_isGivenHere && ((counts['overridden'] as num?) ?? 0) > 0)
+                      '${said('tally.overridden')}: ${isolated(formatsOf(context).count(counts['overridden'] as num?))}',
+                  ].join('\n'),
                   style: context.type.bodySmall,
                 ),
               ),

@@ -64,6 +64,15 @@ class AccountChoice extends StatelessWidget {
   }
 }
 
+/// The state of an account in its word, where what [leads] the piece is something else; null where that says it.
+String? stateBeside(Strings strings, OdooAccountHealth health, String? leads) {
+  final state = health.state ?? 'unknown';
+  final word = strings.or('odoo.states.$state', state);
+  final isSaid = leads == null || leads == word || (state == 'unknown' && health.checkedAt == null);
+
+  return isSaid ? null : word;
+}
+
 /// How an account is doing, in one word.
 class AccountHealthChip extends StatelessWidget {
   const AccountHealthChip(this.state, {super.key});
@@ -99,7 +108,12 @@ class AccountHealthNote extends StatelessWidget {
     super.key,
     this.evidence = false,
     this.isTitleSaid = false,
+    this.leads,
   });
+
+  /// What the piece leads with. Where it is not the state itself, the state is said here: a hue alone does not say
+  /// whether an account is degraded or failing.
+  final String? leads;
 
   /// True where the piece leads with it already.
   final bool isTitleSaid;
@@ -118,6 +132,7 @@ class AccountHealthNote extends StatelessWidget {
     final what = saidBoth(strings, health.title);
     final at = health.checkedAt;
     final asked = [
+      ?stateBeside(strings, health, leads),
       // Said already where the piece leads with the state, and the state is that nobody has looked.
       if (at != null)
         strings('odoo.lastAsked', {'when': isolated(formats.dateTime(at))})
