@@ -1210,7 +1210,7 @@ A part that only one page uses stands in the line of that page.
 | rs··j | `phonepart:SocketMark` | part | screens/enterprise/connect/sockets.dart, on 2 pages, not reached: no press led to it |  |
 | rs··j | `phonepart:WayThere` | part | screens/enterprise/connect/way_there.dart, on 2 pages, not reached: no press led to it |  |
 | rs··j | `phonepart:WhatItAsks` | part | screens/enterprise/connect/what_it_asks.dart, on 2 pages |  |
-| ····· | `phonepart:enterprise/connect/WhatPasses` | part | screens/enterprise/connect/what_passes.dart, on 2 pages, not reached: no press led to it |  |
+| rs··· | `phonepart:enterprise/connect/WhatPasses` | part | screens/enterprise/connect/what_passes.dart, on 2 pages, not reached: no press led to it |  |
 | rs··j | `phonepart:RowsByDay` | part | screens/enterprise/hub/event_days.dart, on 2 pages, not reached: no press led to it |  |
 | rs··j | `phonepart:SpanLead` | part | screens/enterprise/keep/keep_parts.dart, on 3 pages, not reached: no press led to it |  |
 | rs··j | `phonepart:WhatItSays` | part | screens/enterprise/keep/procedure_parts.dart, on 2 pages, not reached: no press led to it |  |

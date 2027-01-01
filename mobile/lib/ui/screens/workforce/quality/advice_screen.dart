@@ -142,8 +142,14 @@ class AdviceScreen extends StatelessWidget {
           grip: grip,
           rows: 2,
           load: () => _done(office),
-          builder: (context, answer) =>
-              AdviceFollowed(rowsOf(answer['data']), title: t('carriedOut'), wayOf: toWhatCame),
+          builder: (context, answer) => rowsOf(answer['data']).isEmpty
+              ? Tile(title: t('carriedOut'), grip: grip, child: ProseText(t('nothingCarriedOut')))
+              : AdviceFollowed(
+                  rowsOf(answer['data']),
+                  title: t('carriedOut'),
+                  wayOf: toWhatCame,
+                  grip: grip,
+                ),
         )
       else if (earlier.isNotEmpty)
         (Cuts? grip) => AdviceFollowed(
@@ -166,11 +172,15 @@ class AdviceScreen extends StatelessWidget {
           grip: grip,
           rows: 2,
           load: _sharing,
-          builder: (context, answer) => Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: Space.two,
-            children: [for (final one in rowsOf(answer['data'])) _Other(_between(context, one))],
-          ),
+          builder: (context, answer) => rowsOf(answer['data']).isEmpty
+              ? Tile(title: t('between'), grip: grip, child: ProseText(t('noneBetween')))
+              : Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  spacing: Space.two,
+                  children: [
+                    for (final one in rowsOf(answer['data'])) _Other(_between(context, one)),
+                  ],
+                ),
         ),
     ];
 

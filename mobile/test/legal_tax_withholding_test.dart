@@ -131,6 +131,47 @@ void main() {
     expect(page.says('Nothing is withheld or paid from here.'), isTrue);
   });
 
+  testWidgets('a figure that is missing is named with its reason, and so is what each rests on', (
+    tester,
+  ) async {
+    const why = 'Some invoices have no exchange rate.';
+    final answer = _answer();
+    final data = answer['data'] as Map<String, dynamic>;
+    final page = await open(tester, {
+      ...answer,
+      'data': {
+        ...data,
+        'figures': {
+          ...data['figures'] as Map<String, dynamic>,
+          'left_out': unavailable('missing_exchange_rate', why),
+        },
+        'lines': [
+          _line(
+            2,
+            'Sample Labs',
+            unavailable('no_rate', 'No rate is known yet.'),
+            treaty: _unasked,
+          ),
+        ],
+      },
+    });
+
+    expect(page.says('Left out of the figure: $why'), isTrue);
+    expect(
+      find.descendant(
+        of: find.ancestor(
+          of: find.text('Nobody has asked whether this supplier may claim its rate.'),
+          matching: find.byType(Tile),
+        ),
+        matching: find.textContaining('No rate is known yet.'),
+      ),
+      findsOneWidget,
+    );
+    await press(tester, find.text('How these figures are worked out'));
+    expect(page.says('Tax to hold back: The approved rate on a derived base.'), isTrue);
+    expect(page.says('Billed by suppliers abroad: Country is a proxy for tax residence.'), isTrue);
+  });
+
   testWidgets('the first supplier nobody has asked about waits with the question', (tester) async {
     final page = await open(tester, _answer());
 

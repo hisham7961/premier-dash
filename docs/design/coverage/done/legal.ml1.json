@@ -272,9 +272,9 @@
       "phonesheet:Next._classify": "the sheet that says what a product is, under its name: the kind, what it rests on and the accepted text in sight, the day and what it was checked against folded; opened in Arabic, filled and saved in a test"
     },
     "judged": {
-      "by": "judge-ml1",
+      "by": "judge-ml4",
       "on": "2027-01-01",
-      "words": "One blue dot among eighty-four rings, and the first ring is a product on lime that is classified there. The rows keep what the books call a product only where it is not the usual word, and the one stated but not confirmed lies open with both its acts."
+      "words": "Eighty-five dots, one of them blue, and two counts that narrow the rows. The next product is classified on lime; a company without products reads that its books hold none, where a nought stood over an empty search."
     }
   },
   "phone:TaxAlternativesScreen": {

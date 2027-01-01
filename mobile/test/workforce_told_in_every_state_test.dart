@@ -197,6 +197,36 @@ void main() {
       expect(page.says('Not known'), isTrue);
     });
 
+    testWidgets('a value of before says itself that it is an estimate', (tester) async {
+      final result = _copy(kept('work')['$office/results/9']);
+      Json figure(String key, String value, {required bool isEstimate}) => {
+        'key': key,
+        'part': 'a',
+        'label': {'en': 'Cash'},
+        'value': value,
+        'currency': 'KWD',
+        'unit': 'money',
+        'as_of': null,
+        'unknown': null,
+        'estimated': isEstimate,
+        'said': null,
+      };
+      mapOf(result['data']).addAll({
+        'figures': [
+          figure('cash', '10.000', isEstimate: false),
+          figure('cash.before', '75.000', isEstimate: true),
+        ],
+        'unknown': <Object>[],
+      });
+      final page = await _open(
+        tester,
+        (auth, filters) => ResultScreen(9, auth: auth, filters: filters),
+        answers({'$office/results/9': result}),
+      );
+
+      expect(page.lines.where((one) => one.contains('75')).join('|'), contains('(estimated)'));
+    });
+
     testWidgets('somebody who cannot take it is told with their post, beside the reason', (
       tester,
     ) async {
@@ -371,6 +401,37 @@ void main() {
       expect(page.says('Needs an answer'), isTrue);
     });
 
+    testWidgets('work with a reason of its own says where it stands as well', (tester) async {
+      final stuck = _copy(kept('ops')['$office/tower/work.stuck']);
+      rowsOf(stuck['data']).first
+        ..['stage'] = 'needs_answer'
+        ..['why'] = {'text': 'The bank has not written.', 'text_ar': 'لم يكتب المصرف.'};
+      final page = await _open(
+        tester,
+        (auth, filters) => TowerScreen(auth: auth, filters: filters),
+        answers({'$office/tower/work.stuck': stuck}),
+      );
+
+      expect(page.says('The bank has not written.'), isTrue);
+      expect(page.says('needs an answer'), isTrue);
+    });
+
+    testWidgets('where only the first of many are read out, that is said', (tester) async {
+      for (final (many, isSaid) in const [(4, true), (1, false)]) {
+        final page = await _open(
+          tester,
+          (auth, filters) => TowerScreen(key: ValueKey(many), auth: auth, filters: filters),
+          answers({
+            '$office/tower': towerWith({
+              for (final key in needsSomebody) key: key == 'work.stuck' ? many : 0,
+            }),
+          }),
+        );
+
+        expect(page.says('The first of them. Each number opens all it counted.'), isSaid);
+      }
+    });
+
     testWidgets('what was finished with a result opens its list', (tester) async {
       final page = await _open(
         tester,
@@ -431,6 +492,26 @@ void main() {
       expect(page.says('Change quiet hours'), isTrue);
       expect(page.says('Use'), isTrue);
     });
+
+    testWidgets(
+      'a schedule that begins a project says so among those that begin one piece of work',
+      (tester) async {
+        final schedules = _copy(kept('ops')['$office/schedules']);
+        final row = rowsOf(schedules['data']).firstWhere((one) => one['does'] == 'work');
+        schedules['data'] = [
+          {...row, 'does': 'project'},
+          {...row, 'id': 71},
+        ];
+        final page = await _open(
+          tester,
+          (auth, filters) => SchedulesScreen(auth: auth, filters: filters),
+          answers({'$office/schedules': schedules}),
+          may: const ['workforce.view', 'workforce.schedule'],
+        );
+
+        expect(page.times('a project with a plan for several'), 1);
+      },
+    );
   });
 
   group('quality', () {
@@ -445,6 +526,24 @@ void main() {
       );
 
       expect(page.says('In this office: nothing speaks for a change now. Counted over'), isTrue);
+    });
+
+    testWidgets('what was carried out is asked for again alone, and none of it is an answer', (
+      tester,
+    ) async {
+      var asked = 0;
+      final page = await _open(
+        tester,
+        (auth, filters) => AdviceScreen(auth: auth, filters: filters),
+        {
+          ...kept('quality'),
+          '$office/quality/advice/carried-out': (Asked _) =>
+              asked++ == 0 ? (500, const {'message': 'Not now.'}) : const {'data': <Object>[]},
+        },
+      );
+
+      expect(asked, 2);
+      expect(page.says('Nothing was carried out about an advice yet.'), isTrue);
     });
 
     testWidgets('what waits for the reader says which kind it is, why and since when', (

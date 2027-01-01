@@ -555,6 +555,7 @@ class _Supplier extends StatelessWidget {
     final orders = open['orders_awaiting_bill'] as int? ?? 0;
     if (held.isEmpty && open.isEmpty) return null;
     final known = held.where((one) => one.$2.isAvailable).firstOrNull?.$2;
+    final why = {for (final (_, metric) in held) ?whyUnknown(strings, metric)};
 
     return Tile(
       title: held.isEmpty ? null : strings('suppliers.aging'),
@@ -580,10 +581,16 @@ class _Supplier extends StatelessWidget {
                 says: strings('suppliers.aging'),
                 measure: Measure(currency: known?.currency, decimals: known?.displayDecimals ?? 3),
               ),
+            for (final one in why)
+              ProseText(one, style: context.type.bodySmall?.copyWith(color: context.shades.text2)),
             if (open.isNotEmpty)
               EntryRow(
                 name: strings('suppliers.awaitingBill'),
-                about: strings.plural('purchases.counted', orders),
+                about: switch (whyUnknown(strings, toBill)) {
+                  final said? when !why.contains(said) =>
+                    '${strings.plural('purchases.counted', orders)}. $said',
+                  _ => strings.plural('purchases.counted', orders),
+                },
                 figure: Figure(toBill, style: EntryRow.figureStyle(context)),
               ),
           ],
@@ -615,19 +622,16 @@ class _Supplier extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             spacing: Space.two,
             children: [
-              if (each.any((one) => _isSome(one.$2)))
+              if (each.every((one) => one.$2.isAvailable && !_isSome(one.$2)))
+                Blank(title: strings('metric.noData'), room: Room.row)
+              else if (known != null)
                 Bars(
                   [
                     for (final (name, metric) in each)
                       if (metric.isAvailable) Bar(name, metric.decimal),
                   ],
-                  measure: Measure(
-                    currency: known?.currency,
-                    decimals: known?.displayDecimals ?? 3,
-                  ),
-                )
-              else
-                Blank(title: strings('suppliers.empty'), room: Room.row),
+                  measure: Measure(currency: known.currency, decimals: known.displayDecimals ?? 3),
+                ),
               for (final (name, metric) in each)
                 if (!metric.isAvailable)
                   EntryRow(
@@ -822,9 +826,15 @@ class _PapersState extends State<_Papers> {
       ]),
       'bills' => switch (row['due_date']) {
         final String due when !(Decimal.tryParse('${row['amount_residual']}')?.isZero ?? true) =>
-          strings(due.compareTo(today) < 0 ? 'customers.lateSince' : 'customers.dueOn', {
-            'date': formats.dayInList(due),
-          }),
+          // The day it was billed first, as every other paper; then until when it is to be paid.
+          formats.facts([
+            formats.dayInList(row['invoice_date'] as String?),
+            switch (strings(due.compareTo(today) < 0 ? 'customers.lateSince' : 'customers.dueOn', {
+              'date': formats.dayInList(due),
+            })) {
+              final said => row['invoice_date'] == null ? said : amidLine(said),
+            },
+          ]),
         _ => formats.dayInList(row['invoice_date'] as String?),
       },
       _ => formats.dayInList(row['date'] as String?),
