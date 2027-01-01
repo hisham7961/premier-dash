@@ -45,10 +45,16 @@ class NameText extends StatelessWidget {
   static const _arabicHeight = 1.35;
   static final _letter = RegExp(r'\p{L}', unicode: true);
 
-  bool get _runsLeft {
+  /// Two things set apart with nothing but a comma between them, such as who and when, stand in the order of the page: counted
+  /// by their words a name of three would turn the two round.
+  TextDirection _wayOf(BuildContext context) {
     final own = name.replaceAll(_apart, '');
+    final isOurs = _letter.hasMatch(own);
+    if (!isOurs && _apart.allMatches(name).length > 1) return Directionality.of(context);
 
-    return Bidi.detectRtlDirectionality(_letter.hasMatch(own) ? own : name);
+    return Bidi.detectRtlDirectionality(isOurs ? own : name)
+        ? TextDirection.rtl
+        : TextDirection.ltr;
   }
 
   /// Large Latin type is set tight. The tails and the points of Arabic letters reach further down, into the next line.
@@ -69,7 +75,7 @@ class NameText extends StatelessWidget {
     softWrap: softWrap,
     // What stands behind a name of two lines stands at its words, and not at the end of the line.
     textWidthBasis: TextWidthBasis.longestLine,
-    textDirection: _runsLeft ? TextDirection.rtl : TextDirection.ltr,
+    textDirection: _wayOf(context),
     textAlign: switch (textAlign ?? TextAlign.start) {
       TextAlign.start => _isRight(context) ? TextAlign.right : TextAlign.left,
       TextAlign.end => _isRight(context) ? TextAlign.left : TextAlign.right,
