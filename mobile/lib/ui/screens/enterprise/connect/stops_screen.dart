@@ -564,6 +564,9 @@ class _Holds extends StatelessWidget {
               : centerSay(strings, 'stops.untilHint2'),
           style: context.type.bodySmall,
         ),
+        // Before its day comes it is not this reader's to lift, and who can is said as well.
+        if (one['until'] != null && it.isEverywhere && it.goOn == null)
+          Text(centerSay(strings, 'stops.everywhereSays'), style: context.type.bodySmall),
         if (it.goOn case final goOn?)
           Padding(
             padding: const EdgeInsets.only(top: Space.two),
