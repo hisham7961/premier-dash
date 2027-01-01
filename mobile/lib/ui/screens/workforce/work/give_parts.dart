@@ -328,7 +328,9 @@ class _EverybodyState extends State<_Everybody> {
                       if (Somebody.from(one) case final who?)
                         ChoiceRow(
                           who.name(strings),
-                          about: isHeld ? _whyNot(strings, one) : _doing(strings, who),
+                          about: isHeld
+                              ? [?_doing(strings, who), _whyNot(strings, one)].join('\n')
+                              : _doing(strings, who),
                           lead: WhoFace(who, size: 38, isMarked: false),
                           isChosen: one['id'] == widget.chosen,
                           onTap: isHeld ? null : () => choose('${one['id']}'),

@@ -54,7 +54,7 @@ const bodies = computed(() => props.things.map((one, at) => {
       <ul>
         <li v-for="one in bodies" :key="one.key" :class="[one.isCovered ? 'hue-teal' : 'hue-coral', { 'is-untold': one.share === null, 'is-far': near !== null && near !== one.key }]" :style="{ insetBlockStart: `${one.y}px`, insetInlineStart: `${one.x}px`, '--size': `${one.size}px`, '--lines': isSlim ? 2 : 1 }" v-on="toward(() => { emit('update:near', one.key); })">
           <i aria-hidden="true" />
-          <button type="button" :style="{ maxInlineSize: `${Math.max(names - 20, width - one.x - one.size - 14)}px` }" @click="emit('choose', one.key)"><bdi>{{ one.name }}</bdi><span><bdi>{{ span(one.minutes) }}</bdi></span></button>
+          <button type="button" :title="one.name" :style="{ maxInlineSize: `${Math.max(names - 20, width - one.x - one.size - 14)}px` }" @click="emit('choose', one.key)"><bdi>{{ one.name }}</bdi><span><bdi>{{ span(one.minutes) }}</bdi></span></button>
         </li>
       </ul>
     </div>
@@ -67,9 +67,11 @@ const bodies = computed(() => props.things.map((one, at) => {
 .without__field { position: relative; overflow: hidden; }
 .without__ring { position: absolute; background: color-mix(in srgb, var(--text) 3%, transparent); border: 1px solid var(--border-strong); border-radius: 50%; }
 ul { position: relative; block-size: 100%; margin: 0; padding: 0; list-style: none; }
-li { position: absolute; display: flex; align-items: center; gap: var(--space-2); transform: translate(calc(var(--size) / -2), -50%); transition: opacity var(--time-quick); }
-li.is-far { opacity: .4; }
-li i { flex: none; inline-size: var(--size); block-size: var(--size); background: var(--hue); border-radius: 50%; }
+li { position: absolute; display: flex; align-items: center; gap: var(--space-2); transform: translate(calc(var(--size) / -2), -50%); }
+/* The marks of the others step back, and their words stay to be read. */
+li.is-far { --text: var(--text-2); }
+li.is-far i { opacity: .4; }
+li i { flex: none; inline-size: var(--size); block-size: var(--size); background: var(--hue); border-radius: 50%; transition: opacity var(--time-quick); }
 .is-untold i { background: var(--tile); border: 3px solid var(--hue); }
 button { display: grid; padding: 0; font: inherit; text-align: start; color: var(--text); background: none; border: 0; cursor: pointer; }
 button > bdi { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: var(--lines, 1); font-size: var(--type-1); font-weight: var(--weight-name); line-height: var(--leading-head); }

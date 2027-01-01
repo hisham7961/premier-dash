@@ -10,6 +10,11 @@
     "seen": {
       "by": "ml3",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-ml3",
+      "on": "2027-01-01",
+      "words": "The file by its name and days with a dot for each of its four entries, the sum that balances gripping in and now at the edge of the reading in Arabic, the lines by account, and the three hands it went through as a line of time."
     }
   },
   "phone:CompaniesScreen": {
@@ -23,6 +28,11 @@
     "seen": {
       "by": "ml3",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ml3",
+      "on": "2027-01-01",
+      "words": "Five companies counted at hero size, each a bar of the facts on record; Not on Odoo stood in four rows and is now counted once in the corner beside the company left half entered, which is the one lime piece with Continue."
     }
   },
   "phone:CompanyDayScreen": {
@@ -40,6 +50,11 @@
     "with": {
       "phonesheet:legal.onADay.link": "The choice of the day is the calendar of the kit and opens on the day that is being read, and nothing after today can be chosen.",
       "phonetabs:CompanyDayScreen.build": "The other parts of that day are one list, each named with what is in it, and open where they stand."
+    },
+    "judged": {
+      "by": "judge-ml3",
+      "on": "2027-01-01",
+      "words": "The days something happened stand on the life of the company and all ten can be reached again; a chosen day leads with how the company stood, a lime mark on its years, the owners of that day gripping in, and a warning that it is not today."
     }
   },
   "phone:CompanyLifeScreen": {
@@ -63,6 +78,11 @@
         "words": "The count of finished steps over a stretch for each, the step it waits at gripping into it with its act, and all steps under it.",
         "looked": "Drawn on companies 4 and 6, late and not late"
       }
+    },
+    "judged": {
+      "by": "judge-ml3",
+      "on": "2027-01-01",
+      "words": "Forming (1 of 7, a step late on coral), closing (1 of 6, the next step on lime) and a company that only has its history: steps nobody has begun were five rows of the same words and are one line over plain names now."
     }
   },
   "phone:CompanyPage": {
@@ -79,6 +99,11 @@
     },
     "with": {
       "phonetabs:CompanyPage.build": "The page asks for its answer once and draws it again when something was written, so a change is seen where it was made."
+    },
+    "judged": {
+      "by": "judge-ml3",
+      "on": "2027-01-01",
+      "words": "Seen as the head every part of a company shares: the name of the part, the company quiet under it, and the lead right below, in the money and the lifecycle, Arabic and English."
     }
   },
   "phone:CompanyPartScreen": {
@@ -117,6 +142,11 @@
         "words": "each dividend with how much of it is on record as paid as a bar; none is one line",
         "looked": "opened the ownership of the trading company"
       }
+    },
+    "judged": {
+      "by": "judge-ml3",
+      "on": "2027-01-01",
+      "words": "The money of company 3: who keeps its accounts leads by name instead of a count of one and a dot, what the record lacks is on lime with its act, and what waits for approval opens the second window with its amount."
     }
   },
   "phone:ContractTextScreen": {
@@ -286,6 +316,11 @@
     "seen": {
       "by": "ml3",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ml3",
+      "on": "2027-01-01",
+      "words": "A dot for each open matter in four kinds under the name of each company shows at once that one carries eighteen; the planned one that is not here and Load more now stand at the foot of the black piece, and the company to begin with is on lime."
     }
   },
   "phone:EntitiesScreen": {
@@ -307,9 +342,9 @@
       }
     },
     "judged": {
-      "by": "judge-ml2",
-      "on": "2026-12-31",
-      "words": "A company with licences leads with 26 January 2027 over its three lanes, one without leads with 6 of 26 as marks; what is missing is named on lime with the part to open, on amber for a reader, to whom the owners are said to be withheld. How much is kept with its paper stands at the foot of the parts."
+      "by": "judge-ml3",
+      "on": "2027-01-01",
+      "words": "Companies 1, 4 and 5 in both languages and at 1.5 of the text: the licence that ends on 26 January leads over three days drawn on one scale, and where nothing ends the share of the record does; what is missing grips in on lime with the way to its first part, and its names now go on small in one sentence."
     }
   },
   "phone:EntityAccessScreen": {
@@ -337,6 +372,11 @@
         "words": "The name somebody signs in with is the first question of letting them in, written from left to right in both languages, with what it must already be under it.",
         "looked": "ml3, by the button that lets somebody in, Arabic on light"
       }
+    },
+    "judged": {
+      "by": "judge-ml3",
+      "on": "2027-01-01",
+      "words": "Thirty-five dots by the way each person reaches the company, and the leave that ends in nine days whole on amber with its reason and the act that takes it back; those without a purpose say so once for all."
     }
   },
   "phone:EntityFileScreen": {
@@ -363,9 +403,9 @@
       }
     },
     "judged": {
-      "by": "judge-dp0",
+      "by": "judge-ml3",
       "on": "2027-01-01",
-      "words": "Went through it with a real file in hand, sent to the server to be looked at: chosen, read, refused in two rows, with a column nobody knows, and ready with three records. The one act at the foot changes from look to take in, is as wide as the page on a phone and at 768 and 1024, and is gone where the file has to be put right first. At large letters nothing of it is cut."
+      "words": "The three steps over the choice of what is brought in, the promise that nothing is kept yet beside the file field, and what the file has to say under it; the columns nobody could tell stand on lime as two questions. The steps are sky now, as on the other ways of the law."
     }
   },
   "phone:EntrySheet": {
@@ -380,7 +420,12 @@
       "by": "ml3",
       "on": "2027-01-01"
     },
-    "with": {}
+    "with": {},
+    "judged": {
+      "by": "judge-ml3",
+      "on": "2027-01-01",
+      "words": "From March 2026 in English on the dark ground: debit and credit stand hatched over the questions and fill as they are answered, amount and accounts first, the number on the paper folded, and who has to review it said before Save the entry."
+    }
   },
   "phone:LetterScreen": {
     "rethought": {
@@ -413,6 +458,11 @@
     "seen": {
       "by": "ml3",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-ml3",
+      "on": "2027-01-01",
+      "words": "March 2026: what went out hangs under the line beside a nought that came in, steps to the month before and after stand on its head, and how complete the books are grips in with a mark for each thing asked; what the month lacks follows with its answers."
     }
   },
   "phone:OnboardingStepsScreen": {
@@ -431,9 +481,9 @@
       "phonetabs:OnboardingStepsScreen.Scaffold": "The foot of the page holds what can be said of the open part: finished with it, later with its reason, on to the next, or the whole company entered."
     },
     "judged": {
-      "by": "judge-dp0",
+      "by": "judge-ml3",
       "on": "2027-01-01",
-      "words": "Third part of nine of the logistics company, beside the release before: its name leads over nine marks, done in green, put off in an amber ring, and what it lacks grips in on amber. Done with this part and Put off stand at the foot where the reading begins, on a phone and on a tablet, level with the edge of the page."
+      "words": "Nine numbered beads say what is done, what is short and where one stands; the part in hand is named large, what it still lacks grips in on amber, and each thing is added from its own line."
     }
   },
   "phone:RecordPage": {
@@ -491,9 +541,9 @@
     },
     "with": {},
     "judged": {
-      "by": "judge-ml2",
+      "by": "judge-ml3",
       "on": "2027-01-01",
-      "words": "Two parties with how and since when they are related; in a quarter without dealings that is one line and no empty bars. On lime both unchecked names have their own Confirm, and only the first is black."
+      "words": "The two parties are counted large with a ring for each that nobody checked, and the same two can be confirmed on the lime that grips in; that no relation is guessed from a name stands at the foot of the black piece."
     }
   },
   "phone:RelatedPartyScreen": {
@@ -508,7 +558,12 @@
       "by": "ml3",
       "on": "2026-12-31"
     },
-    "with": {}
+    "with": {},
+    "judged": {
+      "by": "judge-ml3",
+      "on": "2027-01-01",
+      "words": "Where neither ledger names the other that sentence leads, in place of a nought of entries that do not agree, and the declaration nobody confirmed grips into it on lime with its three acts; what is known for tax follows."
+    }
   },
   "phone:SourceSheet": {
     "rethought": {
@@ -603,7 +658,12 @@
       "by": "ml3",
       "on": "2026-12-31"
     },
-    "with": {}
+    "with": {},
+    "judged": {
+      "by": "judge-ml3",
+      "on": "2027-01-01",
+      "words": "The company left half entered comes first on lime with two of nine parts done; the new one is two questions, where it stands today and what it is called, each choice saying what follows, and the start is black beside that lime."
+    }
   },
   "phonepart:BegunCompanies": {
     "rethought": {
@@ -614,6 +674,11 @@
     "seen": {
       "by": "ml3",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ml3",
+      "on": "2027-01-01",
+      "words": "Nine marks with two filled, the next part by name, who began and when it was last touched, and one act; it carries the lime on the list of companies and on the page where one is added."
     }
   },
   "phonepart:BehindOwners": {
@@ -636,6 +701,11 @@
     "seen": {
       "by": "ml3",
       "on": "2027-01-01"
+    },
+    "judged": {
+      "by": "judge-ml3",
+      "on": "2027-01-01",
+      "words": "Account and day at the start, the amount at the end with debit or credit under it: four lines of a file are checked against each other by going down one edge."
     }
   },
   "phonepart:BooksPanel": {
@@ -647,6 +717,11 @@
     "seen": {
       "by": "ml3",
       "on": "2027-01-01"
+    },
+    "judged": {
+      "by": "judge-ml3",
+      "on": "2027-01-01",
+      "words": "Each file has its days drawn on the days of all files, so that the gap after March shows under the two names, with approved or only read in front."
     }
   },
   "phonepart:BooksRightsPart": {
@@ -680,6 +755,11 @@
     "seen": {
       "by": "ml3",
       "on": "2027-01-01"
+    },
+    "judged": {
+      "by": "judge-ml3",
+      "on": "2027-01-01",
+      "words": "March 2026 of company 3: a nought that came in over the line and 2.4K hanging under it on coral, with both sums in full at the foot."
     }
   },
   "phonepart:CompaniesFound": {
@@ -691,6 +771,11 @@
     "seen": {
       "by": "ml3",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ml3",
+      "on": "2027-01-01",
+      "words": "Country and search share one row over the count, and the bars, the half entered company and those not formed yet follow each other without a second list of the same names."
     }
   },
   "phonepart:CompanyLine": {
@@ -713,6 +798,11 @@
     "seen": {
       "by": "ml3",
       "on": "2027-01-01"
+    },
+    "judged": {
+      "by": "judge-ml3",
+      "on": "2027-01-01",
+      "words": "How complete the year of the books is stands as a word on black with its months on a shelf gripping in, then what is expected of the books, each account with how often and since when."
     }
   },
   "phonepart:EndsDrawn": {
@@ -724,6 +814,11 @@
     "seen": {
       "by": "ml3",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ml3",
+      "on": "2027-01-01",
+      "words": "Three papers on one scale from today: the two of this winter are short strokes near the lime flag and the permit of next year runs the whole line, so what presses is seen before a day is read."
     }
   },
   "phonepart:HandPanel": {
@@ -735,6 +830,11 @@
     "seen": {
       "by": "ml3",
       "on": "2027-01-01"
+    },
+    "judged": {
+      "by": "judge-ml3",
+      "on": "2027-01-01",
+      "words": "The licence of 640 KWD that this reader can approve is read whole, with both accounts and its source, before Approve and Send back; the others wait under it grouped by what they wait for."
     }
   },
   "phonepart:HeldPart": {
@@ -768,6 +868,11 @@
     "seen": {
       "by": "ml3",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ml3",
+      "on": "2027-01-01",
+      "words": "The shares as one band with the fifteen percent nobody knows hatched, the names with their figures under it and one sentence on the gap; the same piece tells the owners of an earlier day."
     }
   },
   "phonepart:LackLines": {
@@ -779,6 +884,11 @@
     "seen": {
       "by": "ml3",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ml3",
+      "on": "2027-01-01",
+      "words": "The bank accounts nobody recorded, named with the reason under them and the act that adds them on the same lime."
     }
   },
   "phonepart:LogPart": {
@@ -801,6 +911,11 @@
     "seen": {
       "by": "ml3",
       "on": "2027-01-01"
+    },
+    "judged": {
+      "by": "judge-ml3",
+      "on": "2027-01-01",
+      "words": "Not complete, and three marks of which the middle one is coral: the reason is one sentence, and the missing things are listed once, in the piece after it."
     }
   },
   "phonepart:MonthsPanel": {
@@ -812,6 +927,11 @@
     "seen": {
       "by": "ml3",
       "on": "2027-01-01"
+    },
+    "judged": {
+      "by": "judge-ml3",
+      "on": "2027-01-01",
+      "words": "One line for the single month of 2027 with its state and the black act that adds an entry; that these figures come from books of the company's own is said once under the name."
     }
   },
   "phonepart:RecordFold": {
@@ -823,6 +943,11 @@
     "seen": {
       "by": "ml3",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ml3",
+      "on": "2027-01-01",
+      "words": "Read in the steps of forming a company: name, state and day in two lines, opening on its proof and its acts, and only the name where the head already says how it stands."
     }
   },
   "phonepart:RecordPanel": {
@@ -834,6 +959,11 @@
     "seen": {
       "by": "ml3",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ml3",
+      "on": "2027-01-01",
+      "words": "Bank accounts with nothing in them shrink to one line with its Add beside it, while the keeper of the accounts has a full panel: a part with nothing takes no more room than that."
     }
   },
   "phonepart:RecordShape": {
@@ -911,6 +1041,11 @@
     "seen": {
       "by": "ml3",
       "on": "2027-01-01"
+    },
+    "judged": {
+      "by": "judge-ml3",
+      "on": "2027-01-01",
+      "words": "Three stretches for prepared, reviewed and approved, the third one lime because it waits now, with the two names and the day under them."
     }
   },
   "phonepart:WrongLine": {
@@ -922,6 +1057,11 @@
     "seen": {
       "by": "ml3",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-ml3",
+      "on": "2027-01-01",
+      "words": "Row 1 of the file with the two columns that go by no known name, each with what to do about it, in the words of the file."
     }
   },
   "phonepart:YearPick": {
@@ -933,6 +1073,11 @@
     "seen": {
       "by": "ml3",
       "on": "2027-01-01"
+    },
+    "judged": {
+      "by": "judge-ml3",
+      "on": "2027-01-01",
+      "words": "One small pill with the year in the head of the piece it changes, on black and on white alike."
     }
   },
   "phonesheet:WritingScreen._cite": {

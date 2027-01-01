@@ -57,6 +57,8 @@ Iterable<String> written(WidgetTester tester) => tester
     .widgetList<Text>(find.byType(Text))
     .map((one) => one.data ?? one.textSpan!.toPlainText());
 
+Widget _nothing(BuildContext context) => const SizedBox.shrink();
+
 void main() {
   setUpAll(loadTestFonts);
 
@@ -285,6 +287,64 @@ void main() {
     expect(tester.getTopLeft(figure).dy, greaterThanOrEqualTo(tester.getBottomLeft(name).dy));
     expect(tester.getTopLeft(figure).dx, tester.getTopLeft(name).dx);
   });
+
+  for (final locale in ['en', 'ar']) {
+    testWidgets(
+      'rows that open keep the figure and the arrow on one line, and all figures in one place ($locale)',
+      (tester) async {
+        tester.view
+          ..physicalSize = const Size(330, 1000)
+          ..devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+        const long = 'Revenue per customer, counted by the orders they placed in those months';
+        FoldRow row(String name, String figure) => FoldRow(
+          name: name,
+          about: 'Cairo',
+          lead: const SizedBox.square(dimension: 40),
+          figure: Text(figure),
+          within: (_) => const FoldRow(name: 'Within', figure: Text('9'), within: _nothing),
+        );
+        Future<void> show(List<Widget> rows) => tester.show(
+          host(
+            locale: locale,
+            Tile(
+              child: Column(mainAxisSize: MainAxisSize.min, children: rows),
+            ),
+          ),
+        );
+        Offset mid(Finder what) => tester.getCenter(what);
+        void onOneLine(String figure, int at) => expect(
+          mid(find.text(figure)).dy,
+          moreOrLessEquals(mid(find.byIcon(Signs.down).at(at)).dy, epsilon: 1),
+        );
+
+        await show([row('Orders', '12'), row('Returns', '1,448,855.450')]);
+        onOneLine('12', 0);
+        onOneLine('1,448,855.450', 1);
+        expect(mid(find.text('12')).dy, moreOrLessEquals(mid(find.text('Orders')).dy, epsilon: 1));
+
+        // One name leaves its figure no room, and so the short one has it under the name as well.
+        await show([row('Orders', '12'), row(long, '1,448,855.450')]);
+        onOneLine('12', 0);
+        onOneLine('1,448,855.450', 1);
+        for (final (name, figure) in [('Orders', '12'), (long, '1,448,855.450')]) {
+          expect(
+            tester.getTopLeft(find.text(figure)).dy,
+            greaterThanOrEqualTo(tester.getBottomLeft(find.text(name)).dy),
+          );
+        }
+
+        // What opens under a row is a list of its own.
+        await tester.tap(find.text('Orders'));
+        await tester.pumpAndSettle();
+        expect(mid(find.text('9')).dy, moreOrLessEquals(mid(find.text('Within')).dy, epsilon: 1));
+
+        // Without it they all go back beside their names.
+        await show([row('Orders', '12')]);
+        expect(mid(find.text('12')).dy, moreOrLessEquals(mid(find.text('Orders')).dy, epsilon: 1));
+      },
+    );
+  }
 
   testWidgets('what is said under a figure in two lines keeps the side the figure stands on', (
     tester,

@@ -61,7 +61,7 @@ A window has one lime block, one to three others, and the rest quiet. A page has
 
 | Part | What for | Example |
 |---|---|---|
-| `RowPanel`, `EntryRow` | names and figures; the figure goes under a name it would break. A panel: one hairline under the head, which ends before the button where one stands in the corner; no rule between the rows, nor before the foot, and none at all where there is no row | `RowPanel(title: 'Position', children: [EntryRow(name: 'Cash', figure: Figure(cash))])` |
+| `RowPanel`, `EntryRow` | names and figures; the figure goes under a name it would break. A panel: one hairline under the head, which ends before the button where one stands in the corner; no rule between the rows, nor before the foot, and none at all where there is no row. The sign that a row opens stands on the line of its figure. The `FoldRow`s of one tile keep their figures in one place (`FiguresTogether`): where one name leaves its figure no room, all of them have it under the name | `RowPanel(title: 'Position', children: [EntryRow(name: 'Cash', figure: Figure(cash))])` |
 | `NameText` | a name that keeps the way of its own script; what is set apart in it (`isolated`) does not turn the words around it | `NameText('Method: ${isolated(name)}')` |
 | `byItsNumber(words)` | words that end in their number (version 3, waiting 12): the number goes into the next line with its word and never alone, also where it was set apart | `Text(byItsNumber('Version ${isolated('3')}'))` |
 | `NameAndFigure` | that rule on its own, for a line that is not a row: the figure beside a name that would read there in two lines, under it otherwise | `NameAndFigure(least: column, way: Directionality.of(context), children: [name, figure])` |
@@ -94,7 +94,7 @@ Each has a sentence for whoever hears the page, a readout under the finger and a
 | `ScopeLine`, `ScopePick` | whom and what a page is shown for | `ScopePick(label: 'Company', value: 'All', onTap: ...)` |
 | `NamedPicks`, `NamedPick` | all choices of one piece in sight, each with its name over what is chosen: two beside each other, four where there is room | `NamedPicks([NamedPick(label: 'Ranked by', value: 'Revenue', onTap: ...)])` |
 | `StepForm`, `FormStep` | a form with one question at a time, and all answers before it is sent | `StepForm(title: ..., steps: [FormStep('How much?', builder: ...)], sends: 'Send', onSend: send)` |
-| `FindField`, `NamedField` | search, on the page and in a sheet; a field under its name | `FindField(says: 'Name or number', onSubmitted: find)`; what asks the server while it is being written takes `onChanged:` with `afterPause: true` |
+| `FindField`, `NamedField` | search, on the page and in a sheet; a field under its name | `FindField(says: 'Name or number', onSubmitted: find)`; what asks the server while it is being written takes `onChanged:` with `afterPause: true`; a list on the page is held against `plainWords(typed)`, which finds عُمان as it is typed |
 | `SheetFrame` | the clothes of a sheet for one that is opened by itself: `isHeld` where it is left by its buttons alone | `SheetFrame(title: title, isHeld: true, acts: acts, child: fields)` |
 | `pickDay` | every question about a day; `act` says what the day will do | `pickDay(context, opensOn: day, first: from, last: until, title: 'Period containing', act: 'Take the period of this day')` |
 | `openSheet`, `AboveKeys`, `toast` | a sheet over the page, and over the keyboard; what was done, with the way back | `toast(context, 'Dismissed', onUndo: undo)` |

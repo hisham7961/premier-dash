@@ -343,7 +343,12 @@ class _Line extends StatelessWidget {
     final why = amount.isAvailable ? null : said.join(' ');
     final about = [?place, if (why != null && why.isNotEmpty) why].join(' ');
     if (!base.isAvailable && converted.isEmpty && (said.isEmpty || !amount.isAvailable)) {
-      return EntryRow(name: name, about: about.isEmpty ? null : about, figure: figure);
+      return EntryRow(
+        name: name,
+        about: about.isEmpty ? null : about,
+        figure: figure,
+        under: percentText(line['rate']),
+      );
     }
 
     return FoldRow(

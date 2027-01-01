@@ -267,21 +267,6 @@ class _ComparedState extends State<_Compared> with Acts {
             if (named.isNotEmpty) begin(),
           ],
           if (refusals.isNotEmpty) RefusalNote(refusals),
-          if (_of('current_page') < _of('last_page'))
-            Act(strings('app.more'), onPressed: busy ? null : _more, isWide: true),
-          // Whoever is not on the page is said without being asked: a company nobody sees is one nobody misses.
-          for (final absent in [
-            if (_of('planned_left_out') > 0)
-              strings.plural('legal.crossBorder.compare.planned', _of('planned_left_out')),
-            if (!widget.auth.may('reports.view_combined')) _said('needsCombining'),
-          ])
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: Space.one, vertical: Space.one),
-              child: ProseText(
-                absent,
-                style: context.type.bodySmall?.copyWith(color: context.shades.text3),
-              ),
-            ),
           RowPanel(
             children: [
               if (missing.isNotEmpty)
@@ -401,7 +386,30 @@ class _ComparedState extends State<_Compared> with Acts {
               ]),
             ),
         ],
-        if (grip != null) const SizedBox(height: 56),
+        // Whoever is not on the page is said without being asked: a company nobody sees is one nobody misses.
+        for (final absent in [
+          if (_of('planned_left_out') > 0)
+            strings.plural('legal.crossBorder.compare.planned', _of('planned_left_out')),
+          if (!widget.auth.may('reports.view_combined')) _said('needsCombining'),
+        ])
+          Padding(
+            padding: const EdgeInsets.only(top: Space.three),
+            child: ProseText(
+              absent,
+              style: context.type.bodySmall?.copyWith(color: context.shades.text3),
+            ),
+          ),
+        if (_of('current_page') < _of('last_page')) ...[
+          const SizedBox(height: Space.three),
+          AboveGrip(
+            grip,
+            child: Align(
+              alignment: AlignmentDirectional.topStart,
+              child: Act(strings('app.more'), onPressed: busy ? null : _more),
+            ),
+          ),
+        ] else if (grip != null)
+          AboveGrip(grip),
       ],
     );
   }
@@ -432,11 +440,14 @@ class _ComparedState extends State<_Compared> with Acts {
               ),
               if (first != null)
                 Text(
-                  together(strings, [
-                    for (final key in const ['in_breach', 'overdue'])
-                      if (_countIn(first, key) > 0)
-                        '${_said('line.$key')}: ${isolated(formatsOf(context).count(_countIn(first, key)))}',
-                  ]),
+                  together(
+                    strings,
+                    amidLines([
+                      for (final key in const ['in_breach', 'overdue'])
+                        if (_countIn(first, key) > 0)
+                          '${_said('line.$key')}: ${isolated(formatsOf(context).count(_countIn(first, key)))}',
+                    ]),
+                  ),
                   style: context.type.bodyMedium,
                 ),
               if (leads)

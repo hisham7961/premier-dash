@@ -324,6 +324,11 @@ class PartnerRow extends StatelessWidget {
         if (saysState) desk.label(one['state']) ?? '',
         if (one['is_a_competitor_too'] == true)
           saysState ? amidLine(desk.t('partners.competitorToo')) : desk.t('partners.competitorToo'),
+        // Over the others their heading says it.
+        if (!saysState && points == null)
+          one['is_a_competitor_too'] == true
+              ? amidLine(desk.t('ranking.noScore'))
+              : desk.t('ranking.noScore'),
       ]),
       beneath: PartsBelow(spacing: Space.one, [
         quietly(context, [

@@ -55,8 +55,9 @@ class FileNeeds extends StatelessWidget {
   List<Widget> _all(BuildContext context, String Function(String, [Map<String, String>]) t) {
     final strings = Strings.of(context);
     final formats = formatsOf(context);
-    String names(Iterable<Json> rows) =>
-        formats.list([for (final row in rows) isolated(nameOf(strings, row) ?? '')]);
+    String names(Iterable<Json> rows) => formats.list([
+      for (final name in amidLines(rows.map((row) => nameOf(strings, row) ?? ''))) isolated(name),
+    ]);
     Widget quiet(BuildContext context, String words) =>
         ProseText(words, style: context.type.bodySmall?.copyWith(color: context.shades.text2));
     FoldRow fold(String title, String? said, List<Widget> Function(BuildContext) children) =>

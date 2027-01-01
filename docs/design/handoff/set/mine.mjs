@@ -65,7 +65,7 @@ const LAST = { rh0: ['dc0', 'df0', 'dt0', 'de0', 'dg0'], rl0: ['dl0', 'dl1', 'dl
 const isOf = (one, piece) => whose(one) === piece || (LAST[piece]?.includes(whose(one)) ?? false);
 // Pictures that are not there are brought by the proof and not by a look.
 const wants = (one, what) => one.open.some((said) => said.startsWith(what) && !said.startsWith('seen: no pictures'));
-if (key === '--map') { console.log(JSON.stringify(Object.fromEntries(lines.map((one) => [one.id, whose(one)])))); process.exit(0); } // for other tools
+if (key === '--map') { await new Promise((said) => { process.stdout.write(JSON.stringify(Object.fromEntries(lines.map((one) => [one.id, whose(one)]))), said); }); process.exit(0); } // for other tools, whole also into a pipe
 if (!key) {
     const rows = new Map();
     for (const one of lines) {

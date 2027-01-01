@@ -100,7 +100,7 @@ Mended after the judge (1 January, 03:00): `budgets`, `budget`, `agreement`, `ag
 
 Mended after the judge (1 January, second half): `project_plans`, `cost_rules`, `price_rules`, `improvement`, `improvement.new`, `procedure`, `procedure.new`, `procedure.writing`, `agreements`, and the head of `Register` on a phone. `creative_themes`, `processes` and `experiments` were looked at anew and stand as they were.
 
-- Settled: several projects or stores of one name say which of them each is, in the order the server offers them: « shop-site (2 of 3) » (`lib/enterprise/ofOneName.js`; `named` and `ofProjects` of `useTechnologyWords` do it). Where the answer holds no list to count in (`project_plan`) the name stays as it was sent. `supply_rules` does not do it yet.
+- Settled: several projects or stores of one name say which of them each is, in the order the server offers them: « shop-site (2 of 3) » (`lib/enterprise/ofOneName.js`; `named` and `ofProjects` of `useTechnologyWords` do it). Where the answer holds no list to count in (`project_plan`) the name stays as it was sent. `supply_rules` does it since the closing.
 - Settled: a step a case went around is told in the words of the version the case was worked by, and only then by the code of its source (`stepSaid`).
 - Settled: where money is missing and that is the cause as well, it is said once (`broughtBy`).
 - Settled: on a phone no act takes a row of its own between the way back and the first figure. On `price_rules` and `agreements` it stands at the head of the rules and of what holds, on `procedure` in the menu beside the way back.
@@ -109,3 +109,33 @@ Mended after the judge (1 January, second half): `project_plans`, `cost_rules`, 
 - Seen: an answer that fails or is refused on all ten pages, 768, 1180 and 1280, the procedure at 1280 (first, then, withheld), a real draft saved, a refusal at its fields, two readers signed in (`analyst`, `enterprise_chief`).
 - Before the next proof is read: « shop-site » on `project_plans` and `cost_rules` is called by its place now; that wants a `renamed`.
 - Left: `shift.mjs` says 0.12 to 0.13 for `budgets` and `project_plans` at 390 in Arabic: the company's pill beside the act is measured again when the letters come. It is the shared bar, seen on the source server alone.
+
+Closed (1 January, after 03:10): what 52958711516, 53072767175, 53075056707 and 53078809136 name is worked through, and `still.mjs` over the eighteen pages they hold says 134 compared, 134 whole.
+
+- Settled: what is not pointed at steps back in its mark alone; its words take `--text-2` and are never made paler by `opacity` (`WithoutIt`, `BackInTime`, `WhatIsDone`, `FirstHours`).
+- Settled: a window opened from a line of a menu leads the keyboard back to the button of that menu at once (`data-passes` of `DropMenu`, `placeOf` of `lib/wayBack.js`), for every page.
+- Settled: no line stands between the rows of things, plans and terms; the space does it.
+- Settled: a heading of a piece names and does not find: "What has no backup", "Proof still to be named", "Not in force: version 1".
+- Put back: who wrote a version that waits, from when it is meant to hold, why it was written, and that nobody has tried it (`plan`; `procedure` says who wrote it).
+- On a phone the acts of `things_we_need` stand at the head of its list, and those of `plan` in the menu beside the way back.
+- To look at it: `tw.mjs?two` (`supply_rules` with two stores of one name).
+- Not read yet: 53076668331, 53080653359, and the proof asked for at the closing. "shop-site" called by its place may want a `renamed` on `project_plans` and `cost_rules`.
+
+Closed a second time (1 January, 04:00): `improvement`, `budget`, `budgets`, `agreement` changed; `improvement.new`, `leak`, `experiments`, `experiment`, `creative_themes`, `processes`, `procedure.new`, `procedure.writing` were looked at and stand as they were. 53076668331 is read and whole.
+
+- Settled: on a phone the worth of an improvement stands in the upper part of the window: what it brings and why it is there stands under its drawing, and its acts beside the company.
+- Settled: on a phone "Write a revision" stands at the head of what the budget says.
+- Settled: the month the budgets begin with is named under the line of months where today stands too close to it (`begins` of `BudgetYears`).
+- Settled: the numbers a contract does not hold are written as the page writes them, 50,000 (`numbers` of `AgreementPage`), in the piece and in the question.
+- "shop-site" called by its place has its reason on `project_plans`.
+- The pill of the company that changes its width on `budgets` and `project_plans` is the letters coming late: the release asks for them ahead (`app.blade.php`), the source server does not. Not measured on a build.
+- Left: a record with a long name moves its page at 390 when the name comes (`improvement` 0.11, four lines of name). It is the shared bar.
+
+Judged once more (1 January, after 04:00): all seventeen pages of the second going back pass. Mended on the way:
+
+- Settled: a percentage in an Arabic sentence is held together with its sign in the words themselves, `\u2066{percent}%\u2069`, on the web and in the app; written bare, the sign lands on the other side. `phone_words.mjs` rewrites whole files and wants `dart format` (`/opt/flutter/bin`) after it.
+- Settled: rows that light up when pointed at (`TermRows`, `ThingRow`) reach past their words by `--space-3`, so the words keep the line of the heading.
+- Settled: a share nobody told is called not known in its row, and the ring of the drawing is explained in its key (`ringKey`).
+- Shared: `Threads` gives its names the width they have and the threads the rest (`supply_rules`, `authority`); `RowFacts` puts a sentence beside the figures from 900 wide and runs it its own way; the name over `ChoiceCards` keeps the line of the other fields.
+- Every reason in `known/` was held against its page; `still.mjs` says 116 compared, 116 whole.
+- Runs not read: 53084235835 and 53082767684 had not begun, of 53080653359 part 2 was still running.

@@ -148,7 +148,8 @@ final readonly class ContractPapers implements KeepsDraftPapers
                 ]);
 
                 $sides .= self::block($in, sprintf(
-                    '<h2><bdi>%d.</bdi> %s</h2><p class="%s">%s</p>%s',
+                    '<h2><bdi dir="%s">%d.</bdi> %s</h2><p class="%s">%s</p>%s',
+                    $in === ContractVocabulary::ARABIC ? 'rtl' : 'ltr',
                     $at + 1,
                     self::marked((string) $heading, $in),
                     $words === null ? 'note' : 'words',
@@ -166,13 +167,14 @@ final readonly class ContractPapers implements KeepsDraftPapers
             $body .= '<section class="clause open">'.implode('', array_map(static fn (string $in): string => self::block($in, sprintf(
                 '<h2>%s</h2><p class="words">%s</p>',
                 e(self::word('open', $in)),
-                implode('<br>', array_map(static fn (array $place): string => e((string) $place['called'][$in]), $open)),
+                implode('<br>', array_map(static fn (array $place): string => e((string) $place['called'][$in]), self::standingIn($in, $open))),
             )), $languages)).'</section>';
         }
 
         $front = implode('', array_map(static fn (string $in): string => self::block($in, sprintf(
-            '<p class="note">%s, %s</p><h1>%s</h1><p>%s</p>',
+            '<p class="note">%s%s %s</p><h1>%s</h1><p>%s</p>',
             e((string) __('legal_contracts.types.'.$text->contract_type, locale: $in)),
+            $in === ContractVocabulary::ARABIC ? '،' : ',',
             e(self::word('draft', $in)),
             e((string) ($in === ContractVocabulary::ARABIC ? $text->title_ar : $text->title)),
             e($text->legalEntity->displayName($in)),
@@ -189,7 +191,8 @@ final readonly class ContractPapers implements KeepsDraftPapers
             header,.clause{display:grid;grid-template-columns:repeat({$columns},minmax(0,1fr));column-gap:10mm;align-items:start}
             header{margin-bottom:12mm}
             h1{font-size:21pt;font-weight:700;line-height:1.3;margin:2mm 0 2.5mm;text-wrap:balance}
-            header p{font-size:11pt}
+            header p{font-size:11pt;text-wrap:balance}
+            .code{white-space:nowrap}
             header .note{font-size:9pt}
             h2{font-size:11.5pt;font-weight:600;line-height:1.45;margin:0 0 1.2mm;break-after:avoid}
             h2 bdi{font-weight:400;color:var(--ink-3)}
@@ -257,13 +260,28 @@ final readonly class ContractPapers implements KeepsDraftPapers
         return $in === ContractVocabulary::ARABIC ? [$clause['heading_ar'], $clause['text_ar']] : [$clause['heading'], $clause['text']];
     }
 
+    /**
+     * The open places under the names of one language. One whose name only its writer knows stands in the language it was
+     * written in, and in the other where that would have none to name.
+     *
+     * @param  list<array<string, mixed>>  $open
+     * @return list<array<string, mixed>>
+     */
+    private static function standingIn(string $in, array $open): array
+    {
+        return array_values(array_filter($open, static fn (array $place): bool => $place['key'] !== null || in_array($in, $place['languages'], true))) ?: $open;
+    }
+
     /** Words as they were written, with a line under each place nobody has filled. */
     private static function marked(string $words, string $in): string
     {
         // An amount in an Arabic clause is printed with its currency at its own end.
         $whole = $in === ContractVocabulary::ARABIC ? Figures::inSentence($words) : $words;
 
-        return (string) preg_replace('/\[[^\[\]\r\n]+\]/u', '<mark>$0</mark>', e($whole));
+        // A number with its hyphen, as of a registration, is one word and is not parted at the end of a line.
+        $kept = (string) preg_replace('/(?<![\w&-])(?=[\w-]*\d)[A-Za-z0-9]{1,16}(?:-[A-Za-z0-9]{1,16}){1,3}(?![\w-])/', '<span class="code">$0</span>', e($whole));
+
+        return (string) preg_replace('/\[[^\[\]\r\n]+\]/u', '<mark>$0</mark>', $kept);
     }
 
     private static function block(string $in, string $html): string

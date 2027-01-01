@@ -528,7 +528,11 @@ class _Body extends StatelessWidget {
     if (found.isEmpty) {
       return RowPanel(
         children: [
-          EntryRow(name: strings('outlook.anomalies'), about: strings('outlook.nothingUnusual')),
+          // What is looked for is said where nothing was found as well: it is what the word unusual means here.
+          EntryRow(
+            name: strings('outlook.anomalies'),
+            about: [strings('outlook.nothingUnusual'), strings('outlook.anomaliesNote')].join(' '),
+          ),
         ],
       );
     }

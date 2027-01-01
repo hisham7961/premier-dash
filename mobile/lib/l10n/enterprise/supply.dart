@@ -181,5 +181,5 @@ const Map<String, String> supplyAr = {
   'enterprise.supply.noLimit': 'لا حدّ مذكور لـ:',
   'enterprise.supply.unknown': 'غير معروف',
   'enterprise.supply.change': 'تعديل',
-  'enterprise.supply.comesTo': 'المجموع {n}% من 100%',
+  'enterprise.supply.comesTo': 'المجموع \u2066{n}%\u2069 من 100%',
 };

@@ -53,7 +53,6 @@ class PortfolioRecordScreen extends StatelessWidget {
         auth: auth,
         filters: filters,
         subject: subject,
-        saysWho: false,
         parts: (context, desk) => [
           RecordSection(
             load: desk.heard(() => desk.repository.record(id)),

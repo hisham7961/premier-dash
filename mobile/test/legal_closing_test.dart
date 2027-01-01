@@ -931,6 +931,7 @@ void main() {
         isTrue,
         reason: '${page.lines}',
       );
+      expect(page.says('Worked on by Example accountant'), isTrue);
       expect(
         page.says('Example reviewer was named to review it, by Example accountant on 12 Dec 2026.'),
         isTrue,
