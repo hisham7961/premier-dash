@@ -53,6 +53,7 @@ class GuardDesk {
   final GuardRepository repository;
 
   bool get mayPrepare => auth.user?.can('strategy.prepare') ?? false;
+  bool get mayApprove => auth.user?.can('strategy.approve') ?? false;
   bool get mayAdminister => auth.user?.can('strategy.administer') ?? false;
 
   /// What a press on something that leads to [link] does. Null where the reader has no such page.

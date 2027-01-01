@@ -230,6 +230,8 @@ class _Comparison extends StatelessWidget {
         load: () => _ask(day),
         rows: 8,
         panel: true,
+        // What the study is, for how many places it can be answered, and its question need no comparison.
+        over: (context) => _lead(context, null, const {}, const []),
         builder: (context, answer) => _sideBySide(context, answer.comparison, answer.advice),
       );
     },

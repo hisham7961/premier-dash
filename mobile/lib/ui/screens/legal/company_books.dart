@@ -419,10 +419,13 @@ class _AddsUp extends StatelessWidget {
               ),
             ),
             if (total['balances'] == true)
-              Digits(
-                _plain(total['debit']),
-                currency: '${total['currency']}',
-                style: FigureSize.high.style(context),
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: Digits(
+                  _plain(total['debit']),
+                  currency: '${total['currency']}',
+                  style: FigureSize.high.style(context),
+                ),
               )
             else
               InHue(

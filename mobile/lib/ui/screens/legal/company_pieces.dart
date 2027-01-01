@@ -392,7 +392,7 @@ class LackLines extends StatelessWidget {
             spacing: 2,
             children: [
               Text(
-                formatsOf(context).list([for (final name in lack.names) isolated(name)]),
+                formatsOf(context).list([for (final name in amidLines(lack.names)) isolated(name)]),
                 style: context.type.titleSmall,
               ),
               ProseText(lack.why, style: context.type.bodyMedium),
