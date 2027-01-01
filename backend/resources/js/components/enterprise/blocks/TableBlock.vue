@@ -195,8 +195,7 @@ const silentSays = computed(() => (silent.value.length === 0 ? null : props.bloc
 const rows = computed(() => props.block.rows.filter((row) => !nothings.value.includes(row) && !silent.value.includes(row)).map((row) => ({ ...row.cells, ' key': row.key, ' link': row.link, ' tone': row.tone })));
 const totals = computed(() => (Object.keys(props.block.sums ?? {}).length > 0 ? props.block.sums : null));
 const meta = computed(() => ({ page: props.block.page, last_page: props.block.pages, per_page: question?.asked.value.size ?? 25, total: props.block.all }));
-const figures = computed(() => props.block.columns.filter(({ type }) => type === 'figure').flatMap(({ key }) => props.block.rows.map(({ cells }) => ({ label: nameOf(cells), metric: cells[key] })))
-    .filter(({ metric }) => metric));
+const figures = computed(() => props.block.columns.filter(({ type }) => type === 'figure').flatMap(({ key }) => props.block.rows.map(({ cells }) => ({ label: nameOf(cells), metric: cells[key] }))).filter(({ metric }) => metric));
 /** A single row is read as what it says. What the opening told by the same name and with the same figure is not told again. */
 const isOne = computed(() => props.block.rows.length === 1 && (props.block.pages ?? 1) <= 1 && props.block.columns.length > 2 && totals.value === null);
 const toldAbove = inject('enterprise.above', null);
