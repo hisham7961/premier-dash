@@ -389,6 +389,27 @@ void main() {
     expect(sent, {'seen_digest': 'abc'});
   });
 
+  testWidgets('what it takes to close a risk is read by whoever answers and after it is closed', (
+    tester,
+  ) async {
+    const needed = {
+      'required_closure_documents': ['filing_receipt'],
+    };
+    for (final (over, closure) in <(Json, Json)>[
+      (
+        const {},
+        const {'state': 'waiting', 'approval_id': 9, 'close_as': 'resolved', 'may_decide': true},
+      ),
+      (const {'is_closed': true, 'may_move_to': <String>[]}, const {}),
+      (const {}, const {}),
+    ]) {
+      final page = await _risk(tester, oneRisk({...needed, ...over}, closure));
+      await _unfold(tester, page);
+      expect(page.times('Documents needed to close it'), 1, reason: '$over $closure');
+      await tester.pumpWidget(const SizedBox());
+    }
+  });
+
   testWidgets('a penalty is worked out from the rule of the day it was due', (tester) async {
     Object? sent;
     final page = await _risk(

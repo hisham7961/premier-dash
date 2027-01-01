@@ -342,6 +342,22 @@ void main() {
     },
   );
 
+  testWidgets('work for a later day and work without one are counted like the rest', (
+    tester,
+  ) async {
+    final page = await _open(
+      tester,
+      _waiting([
+        _work(),
+        _work({'id': 4, 'due': _due['later'], 'on': '2027-06-30', 'days_left': 190}),
+        _toDecide(),
+      ]),
+    );
+    expect(page.says('1 is due in the next 7 days'), isTrue);
+    expect(page.says('1 is due later'), isTrue);
+    expect(page.says('1 has no date'), isTrue);
+  });
+
   testWidgets('work in companies that are not selected is counted and not described', (
     tester,
   ) async {
