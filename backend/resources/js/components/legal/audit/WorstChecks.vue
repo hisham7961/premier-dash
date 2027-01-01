@@ -7,7 +7,7 @@ import { formatNumber } from '../../../lib/format.js';
 import { inLanguage } from '../../../lib/legalAudit.js';
 import { useI18n } from '../../../i18n/index.js';
 
-const props = defineProps({ checks: { type: Array, required: true }, of: { type: Function, required: true }, to: { type: Function, required: true }, most: { type: Number, default: 3 } });
+const props = defineProps({ checks: { type: Array, required: true }, of: { type: Function, required: true }, to: { type: Function, required: true }, most: { type: Number, default: 3 }, /** How its number is written, where it is not the whole of it. */ say: { type: Function, default: null } });
 const { locale } = useI18n();
 const shown = computed(() => [...props.checks].sort((a, b) => props.of(b) - props.of(a)).slice(0, props.most));
 /** More of one check than this is a figure and no row of single ones. */
@@ -17,7 +17,7 @@ const isTold = computed(() => shown.value.every((check) => props.of(check) <= MO
 
 <template>
   <ul class="worst">
-    <li v-for="check in shown" :key="check.check"><router-link :to="to(check)"><b>{{ isolateFigures(formatNumber(of(check), { locale })) }}</b><span>{{ inLanguage(locale, check.title, check.title_ar) }}</span></router-link><DotCount v-if="isTold" :count="of(check)" /></li>
+    <li v-for="check in shown" :key="check.check"><router-link :to="to(check)"><b>{{ isolateFigures(say ? say(check) : formatNumber(of(check), { locale })) }}</b><span>{{ inLanguage(locale, check.title, check.title_ar) }}</span></router-link><DotCount v-if="isTold" :count="of(check)" /></li>
   </ul>
 </template>
 

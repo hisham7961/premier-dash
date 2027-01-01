@@ -635,6 +635,7 @@ export default {
                 never: 'This check has not been made on these books yet.',
                 leftOut: 'What it did not judge',
                 largest: 'The largest amount',
+                largestHere: 'The largest on this page of the list',
                 how: 'How it is checked',
                 another: 'The same check over another period',
                 from: 'From',
