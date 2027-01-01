@@ -33,6 +33,7 @@ class EventScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) => EnterprisePage(
     page: 'enterprise.event',
+    hasSides: true,
     auth: auth,
     filters: filters,
     regions: (context, subject) {
@@ -97,31 +98,29 @@ class _Event extends StatelessWidget {
     ];
     Widget lead(Cuts? grip) => _lead(context, amount, pairs(others.take(beside)), grip);
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: Space.two,
-      children: [
-        if (Gripping.isFor(context))
-          Gripping(above: lead, below: (grip) => _heard(context, grip))
-        else ...[
-          lead(null),
-          _heard(context, null),
-        ],
-        if (others.length > beside || (_isMine && _said(context).isNotEmpty))
-          Tile(
-            title: hubSay(strings, 'trace.fact'),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              spacing: Space.two,
-              children: [
-                if (others.length > beside) Pairs(pairs(others.skip(beside))),
-                if (_isMine) ..._said(context),
-              ],
-            ),
+    return Sides.led([
+      if (Gripping.isFor(context))
+        Gripping(above: lead, below: (grip) => _heard(context, grip))
+      else
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: Space.two,
+          children: [lead(null), _heard(context, null)],
+        ),
+      if (others.length > beside || (_isMine && _said(context).isNotEmpty))
+        Tile(
+          title: hubSay(strings, 'trace.fact'),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            spacing: Space.two,
+            children: [
+              if (others.length > beside) Pairs(pairs(others.skip(beside))),
+              if (_isMine) ..._said(context),
+            ],
           ),
-        if (rowsOf(event['again']) case final again when again.isNotEmpty) _played(context, again),
-      ],
-    );
+        ),
+      if (rowsOf(event['again']) case final again when again.isNotEmpty) _played(context, again),
+    ]);
   }
 
   Widget _lead(BuildContext context, Json? amount, List<(String, Object)> facts, Cuts? grip) {

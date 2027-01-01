@@ -126,6 +126,7 @@ class _MessagesScreenState extends State<MessagesScreen> {
   @override
   Widget build(BuildContext context) => EnterprisePage(
     page: 'enterprise.messages',
+    hasSides: true,
     auth: widget.auth,
     filters: widget.filters,
     regions: (context, subject) {
@@ -136,64 +137,69 @@ class _MessagesScreenState extends State<MessagesScreen> {
       String t(String key) => hubSay(strings, 'messages.$key');
 
       return [
-        AsyncSection<Json>(
-          key: ValueKey('doors${subject.desk}'),
-          called: t('doors'),
-          rows: 5,
-          panel: true,
-          load: hub.doors,
-          builder: (context, now) => _doors(
-            context,
-            hub,
-            rowsOf(now['data']),
-            idOf(now['refused_days']),
-            came,
-            enterpriseLink(
+        Sides.led([
+          AsyncSection<Json>(
+            key: ValueKey('doors${subject.desk}'),
+            called: t('doors'),
+            rows: 5,
+            panel: true,
+            load: hub.doors,
+            builder: (context, now) => _doors(
               context,
-              '/enterprise/integrations/catalogue?entity=$company',
-              auth: widget.auth,
-              filters: widget.filters,
+              hub,
+              rowsOf(now['data']),
+              idOf(now['refused_days']),
+              came,
+              enterpriseLink(
+                context,
+                '/enterprise/integrations/catalogue?entity=$company',
+                auth: widget.auth,
+                filters: widget.filters,
+              ),
             ),
           ),
-        ),
-        KeyedSubtree(
-          key: _list,
-          child: CenterList(
-            key: ValueKey('messages$_turn'),
-            title: t('list'),
-            start: _start,
-            isLed: true,
-            filters: [
-              FormAsk.choice('state', t('state'), switch (_start['state']) {
-                // A link names a state before the server has said what each is called.
-                final state? when _states.isEmpty => [(state, '…', null)],
-                _ => choicesOf(strings, _states),
-              }),
-            ],
-            ask: (narrowed, page) async {
-              final answer = await hub.messages(narrowed, page);
-              if (mounted) _take(company, answer, narrowed, page);
+          KeyedSubtree(
+            key: _list,
+            child: CenterList(
+              key: ValueKey('messages$_turn'),
+              // The piece of its rows says it, with what it is narrowed by.
+              title: '',
+              start: _start,
+              isLed: true,
+              filters: [
+                FormAsk.choice('state', t('state'), switch (_start['state']) {
+                  // A link names a state before the server has said what each is called.
+                  final state? when _states.isEmpty => [(state, '…', null)],
+                  _ => choicesOf(strings, _states),
+                }),
+              ],
+              ask: (narrowed, page) async {
+                final answer = await hub.messages(narrowed, page);
+                if (mounted) _take(company, answer, narrowed, page);
 
-              return answer;
-            },
-            counted: (_, total) => strings.plural('enterprise.hub.messages.many', total),
-            none: (_, {required isNarrowed}) =>
-                isNarrowed ? hubSay(strings, 'noneFits') : t('none'),
-            firstStep: (_) => null,
-            together: (rows, _) {
-              final state = usualOf([for (final one in rows) told(strings, one['state'])]);
-              final source = usualOf([for (final one in rows) _sourceOf(one)]);
+                return answer;
+              },
+              counted: (_, total) => strings.plural('enterprise.hub.messages.many', total),
+              none: (_, {required isNarrowed}) =>
+                  isNarrowed ? hubSay(strings, 'noneFits') : t('none'),
+              firstStep: (_) => null,
+              leads: (_, rows, about) {
+                final state = usualOf([for (final one in rows) told(strings, one['state'])]);
+                final source = usualOf([for (final one in rows) _sourceOf(one)]);
 
-              return RowsByDay(
-                rows,
-                at: 'received_at',
-                usual: [(t('state'), state), (hubSay(strings, 'source'), source)],
-                row: (one) => _message(context, hub, one, usualState: state, usualSource: source),
-              );
-            },
-            row: (_) => const SizedBox.shrink(),
+                return RowsByDay(
+                  rows,
+                  at: 'received_at',
+                  title: t('list'),
+                  line: about.line(),
+                  usual: [(t('state'), state), (hubSay(strings, 'source'), source)],
+                  row: (one) => _message(context, hub, one, usualState: state, usualSource: source),
+                );
+              },
+              row: (_) => const SizedBox.shrink(),
+            ),
           ),
-        ),
+        ]),
       ];
     },
   );
@@ -272,38 +278,29 @@ class _MessagesScreenState extends State<MessagesScreen> {
                     ? null
                     : all.isEmpty
                     ? Text(t('none'), style: context.type.titleLarge)
-                    : Row(
-                        spacing: Space.three,
-                        children: [
-                          MergeSemantics(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Digits(
-                                  Decimal.tryParse(came.total),
-                                  style: FigureSize.lead.style(context),
-                                ),
-                                Text(t('list'), style: context.type.bodySmall),
-                              ],
-                            ),
+                    : countWith(
+                        context,
+                        MergeSemantics(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Digits(
+                                Decimal.tryParse(came.total),
+                                style: FigureSize.lead.style(context),
+                              ),
+                              Text(t('list'), style: context.type.bodySmall),
+                            ],
                           ),
-                          Expanded(
-                            child: Wrap(
-                              spacing: Space.one,
-                              runSpacing: Space.one,
-                              alignment: WrapAlignment.end,
-                              children: [
-                                for (final (state, n) in statesOf(all))
-                                  Choice(
-                                    '${told(strings, state)} $n',
-                                    key: ValueKey('messages.${state['code']}'),
-                                    hue: hueOfMessage(state),
-                                    isOn: _kept == state['code'],
-                                    onChange: (on) => _keepTo(on ? '${state['code']}' : null),
-                                  ),
-                              ],
+                        ),
+                        [
+                          for (final (state, n) in statesOf(all))
+                            Choice(
+                              '${told(strings, state)} $n',
+                              key: ValueKey('messages.${state['code']}'),
+                              hue: hueOfMessage(state),
+                              isOn: _kept == state['code'],
+                              onChange: (on) => _keepTo(on ? '${state['code']}' : null),
                             ),
-                          ),
                         ],
                       ),
               ),

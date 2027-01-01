@@ -129,7 +129,9 @@ export function comparedAll(wasTold, isTold, { renamed = [], reasons = [], fits 
 
 /** The same, for a person. */
 export function written(pages, { all = false } = {}) {
-    const lines = ['# What the pages say and do, before and after', '', `${pages.length} pages, ${pages.filter(({ whole }) => whole).length} of them whole.`, ''];
+    // On the way to these the walk opens others, which it only looks at: whoever keeps what it took down has to know which were asked for.
+    const asked = [...new Set(pages.map(({ page }) => page))].filter((one) => one !== 'frame').sort();
+    const lines = ['# What the pages say and do, before and after', '', `${pages.length} pages, ${pages.filter(({ whole }) => whole).length} of them whole.`, '', `Asked for: ${asked.join(' ')}`, ''];
     const told = new Map();
     for (const page of pages.filter(({ whole }) => !whole || all)) {
         const here = `${page.address} (${page.reader}, ${page.language}, ${page.width})`;

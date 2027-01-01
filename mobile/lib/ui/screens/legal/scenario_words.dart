@@ -221,6 +221,28 @@ List<Json> questionsAsked(Iterable<Json> questions) {
   return asked.values.toList();
 }
 
+/// The same for whoever reads them: two things asked in the same words, for the same reason not to be
+/// answered here, are one entry with every rule that waits for it. Each keeps its own field where it is answered.
+List<Json> questionsRead(Strings strings, Iterable<Json> questions) {
+  final read = <(String, String?), Json>{};
+
+  for (final one in questions) {
+    final key = (
+      questionInWords(strings, one),
+      one['answerable'] == false ? wordsOf(strings, one, 'why_not') : null,
+    );
+    final before = read[key];
+    read[key] = before == null
+        ? one
+        : {
+            ...before,
+            'asked_by': [...rowsOf(before['asked_by']), ...rowsOf(one['asked_by'])],
+          };
+  }
+
+  return read.values.toList();
+}
+
 /// "Taxable turnover, in AED": what is asked for, with the unit it is asked in.
 String questionInWords(Strings strings, Json one) {
   final label = wordsOf(strings, one, 'label') ?? '';

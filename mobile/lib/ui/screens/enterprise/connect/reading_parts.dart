@@ -493,9 +493,7 @@ class RunsOf extends StatelessWidget {
               spacing: Space.two,
               children: [
                 if (rows.isNotEmpty && whose != null) _LastReadings(rows, whose: whose!),
-                its.line(above: 0),
-                if (rows.isNotEmpty)
-                  RowPanel(children: [for (final run in rows) _run(context, run)]),
+                RowPanel(children: [_line(its.line), for (final run in rows) _run(context, run)]),
               ],
             ),
       row: (run) => _run(context, run),
@@ -669,15 +667,8 @@ class RefusedOf extends StatelessWidget {
       none: (_, {required isNarrowed}) => t(isNarrowed ? 'noneFits' : 'none'),
       leads: !isPart
           ? null
-          : (context, rows, its) => Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              spacing: Space.two,
-              children: [
-                its.line(above: 0),
-                if (rows.isNotEmpty)
-                  RowPanel(children: [for (final row in rows) _row(context, row)]),
-              ],
-            ),
+          : (context, rows, its) =>
+                RowPanel(children: [_line(its.line), for (final row in rows) _row(context, row)]),
       row: (row) => _row(context, row),
     );
   }
@@ -719,3 +710,9 @@ class RefusedOf extends StatelessWidget {
     );
   }
 }
+
+/// What a list is narrowed by, at the head of the piece that holds its rows.
+Widget _line(Widget Function({int above}) of) => Padding(
+  padding: const EdgeInsets.only(top: Space.three),
+  child: of(above: 0),
+);

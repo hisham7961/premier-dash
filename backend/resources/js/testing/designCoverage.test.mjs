@@ -176,6 +176,7 @@ test('a page that is not there any more is said', () => {
     const [found] = comparedAll([page()], []);
     assert.equal(found.whole, false);
     assert.match(written([found]), /Gone/);
+    assert.match(written([found, { ...found, page: 'budgets', whole: true }]), /^Asked for: budgets cash-flow$/m, 'a page that is whole is named as well');
 });
 
 test('words are compared bare, and Arabic as it is written with and without its marks', () => {

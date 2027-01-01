@@ -127,3 +127,12 @@ What the web settled for the next ones: `costs.budgets` opens on the budget that
 - The one ruled line in the old clothes.md is the two lines around the years of the calendar of the system (`calendar_date_picker.dart`, `_YearPicker`): every page with a day to choose has it, nothing of ours.
 - Seen now that were not before: an opened book with its grey button, the windows of Refuse and Withdraw, the form of a new version (`books.sh`), the link of a project to the hour it came from and a performance where nothing fell short (`GIVE="/projects/4=$G/project4.json,/offices/1/performance=$G/perf.json" up.sh`), what was paid for, the load, the budgets, the quality and the log on the first day of a month.
 - workforce_office_test "a press on somebody goes to their floor and to them" fails in the app that is up with and without these changes; it is of the office's piece.
+
+**The rest of the judge's list** (1 January, 03:50)
+- All twelve pages left were opened in the full house (390, 360 with 1.5, six of them on a tablet) and nine more with the centre on and nothing in it. `pd_first`, `pd_second` and `tmp/design/tokens-first.json` are on this machine now (`first-day.sh` was run). To look: `XDB=pd_second bash tools/xserve.sh mw2 8543`, then `SHOT_TOKENS=…/tokens-first.json bash tmp/phone/mw2/up.sh real`.
+- PreferencesScreen, nothing said yet: the free places lay under the cut corner; they stand in `AboveGrip`. A test holds it, tried without the change as well.
+- ModelsScreen before a model is approved: `ModelLevels` with the rails of what each kind asks for, nothing to press (`chosen` and `onChoose` may be null), in place of the grey state. "The work that needs none goes on." stays.
+- HealthScreen without a skill used: no "Used" over nothing, and room under the line.
+- ScheduleScreen: `overGrip` (ops_parts.dart) lets the lines of a foot go over the whole piece and only the last beside the corner; "Missed 3 times in a row" stands after the way out now. SetScheduleScreen: "As it stands now" has the whole line.
+- Kit: `ScreenTitle` lays words around an isolated name out as the words are read ("Change “…”" with an Arabic name stood turned round in English).
+- Not seen: a schedule held, due or ended, two versions beside each other, a plan on its way.

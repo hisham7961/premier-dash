@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:premier_dashboard/ui/kit/kit.dart' show Columns;
 import 'package:premier_dashboard/ui/screens/strategy/presence/site_drawn.dart' show VisitDays;
 import 'package:premier_dashboard/ui/screens/strategy/strategy_modules.dart';
 import 'package:premier_dashboard/ui/widgets/metrics.dart' show TrendChart;
@@ -656,6 +657,72 @@ void main() {
       expect(screen.says('84.6'), isFalse);
       expect(screen.lines, isNot(contains('Open the evidence')));
     });
+
+    testWidgets('names the part that stands lowest, with the way to where it was read', (
+      tester,
+    ) async {
+      final screen = await _open(tester, 'strategy.brandScore');
+      expect(screen.lines, contains('The part that stands lowest'));
+      expect(screen.lines, contains('What it is made of'));
+      // Its name and what it was worked out from stand there and in its row.
+      expect(screen.times('The middle of 45 ratings that were seen'), 2);
+      expect(screen.says('What stands in the way'), isFalse);
+    });
+
+    testWidgets(
+      'where nothing is known now the last score leads over its days, and a day is read',
+      (tester) async {
+        final screen = await _open(
+          tester,
+          'strategy.brandScore',
+          answers: {
+            '$_at/score': _changed('presence-score', (data) {
+              final score = data['score'] as Map<String, dynamic>;
+              score
+                ..['value'] = null
+                ..['coverage'] = '0.00'
+                ..['blockers'] = [
+                  {'key': 'b', 'text': 'One site is down.', 'text_ar': 'أحد المواقع متوقف.'},
+                ]
+                ..['why_none'] = {
+                  'key': 'x',
+                  'text': 'Too little is known.',
+                  'text_ar': 'المعروف قليل.',
+                };
+              for (final part in (score['parts'] as List).cast<Map<String, dynamic>>()) {
+                part
+                  ..['value'] = null
+                  ..['missing'] = {
+                    'key': 'y',
+                    'text': 'Nothing was looked at.',
+                    'text_ar': 'لم يُنظر في شيء.',
+                  };
+              }
+              (data['trend'] as Map<String, dynamic>)['points'] = [
+                for (final (at, value) in ['61.00', '72.00', '64.00'].indexed)
+                  {
+                    'on': '2027-06-0${at + 1}',
+                    'value': value,
+                    'coverage': '100.00',
+                    'model_version': 1,
+                  },
+              ];
+            }),
+          },
+        );
+        expect(screen.lines, contains('Too little is known.'));
+        expect(screen.lines, contains('The last score worked out, of 100, on 3 Jun 2027'));
+        expect(screen.lines, contains('One site is down.'));
+        // What six parts lack for one reason is said once.
+        expect(screen.times('Nothing was looked at.'), 1);
+        expect(screen.times('Weight'), 6);
+        expect(screen.lines.where((line) => line == '72'), hasLength(1));
+        await tester.tap(find.byType(Columns));
+        await tester.pumpAndSettle();
+        expect(screen.lines.where((line) => line == '72'), hasLength(2));
+        expect(screen.lines.where((line) => line == '2 Jun 2027'), hasLength(2));
+      },
+    );
 
     testWidgets('draws only days that were worked out the same way', (tester) async {
       Map<String, dynamic> days(List<int> versions) => _changed('presence-score', (data) {

@@ -6,7 +6,6 @@ library;
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../data/workforce/quality_repository.dart';
-import '../../../../l10n/strings.dart';
 import '../../../../models/json.dart';
 import '../../../../models/papers.dart';
 import '../../../../state/app_state.dart';
@@ -15,7 +14,6 @@ import '../../../widgets/states.dart';
 import '../closed_office.dart' show listOfActs;
 import '../workforce_page.dart';
 import 'model_levels.dart';
-import 'quality_words.dart';
 
 class ModelsScreen extends StatefulWidget {
   const ModelsScreen({super.key, required this.auth, required this.filters, this.start = const {}});
@@ -50,15 +48,11 @@ class _ModelsScreenState extends State<ModelsScreen> {
   );
 
   Widget _models(BuildContext context, Json answer) {
-    final strings = Strings.of(context);
     final kinds = rowsOf(answer['data']);
     final meta = mapOf(answer['meta']);
     if (kinds.every((one) => rowsOf(one['models']).isEmpty)) {
-      return StateBlock(
-        state: LoadState.empty,
-        title: qualitySay(strings, 'models.noneApproved'),
-        body: qualitySay(strings, 'models.noneMeans'),
-      );
+      // What each kind of work asks for is known before there is a model.
+      return ModelLevels(kinds, guarded: listOf(meta['never_cheaper']));
     }
     final shown =
         kinds.where((one) => ModelLevels.codeOf(one) == _kind).firstOrNull ??

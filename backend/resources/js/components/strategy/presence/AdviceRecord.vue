@@ -16,7 +16,7 @@ import SaidLines from '../SaidLines.vue';
 import SaidRecord from '../SaidRecord.vue';
 import UiButton from '../../UiButton.vue';
 import { calledApart } from '../../../lib/bilingual.js';
-import { calledOf, dayOf, labelOf } from '../../../lib/strategy/presence.js';
+import { calledOf, dayOf, labelOf, priorityWord } from '../../../lib/strategy/presence.js';
 import { formatList, formatNumber } from '../../../lib/format.js';
 import { isolateFigures } from '../../figureText.js';
 import { sentenceOf, sentencesOf } from '../../../lib/strategy/words.js';
@@ -75,7 +75,7 @@ const give = () => dialog.ask(async () => {
 
 <template>
   <OpenedRecord :resource="advice" :back="word('back')" @back="emit('back')">
-    <SaidRecord :kind="word('priority', { n: formatNumber(one.priority, { locale }) })" :hue="HUES[state] ?? 'graphite'" :open="state !== 'taken' && state !== 'done'" :said="sentenceOf(one.said, locale)" :line="[labelOf(one.state, locale), labelOf(one.effort, locale)]">
+    <SaidRecord :kind="priorityWord(one.priority, t, locale)" :hue="HUES[state] ?? 'graphite'" :open="state !== 'taken' && state !== 'done'" :said="sentenceOf(one.said, locale)" :line="[labelOf(one.state, locale), labelOf(one.effort, locale)]">
       <p v-if="one.decided_by && ['taken', 'done', 'dropped'].includes(state)" class="said">{{ t('strategy.presence.decidedBy', { state: labelOf(one.state, locale), name: one.decided_by, day: day(one.decided_at) }) }}</p>
       <p v-if="one.because" class="said"><bdi>{{ one.because }}</bdi></p>
       <FormerAnswers :answers="one.answered_before" />
