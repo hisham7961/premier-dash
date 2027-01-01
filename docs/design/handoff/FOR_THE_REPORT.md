@@ -95,6 +95,9 @@ BoundedProgram.php (حد الذاكرة بـprlimit) · WorkbookClaims.php (تع
 - فحص ما يجده كل قارئ (٢٦ قارئًا، ٣٥٢ عنوانًا، ٩٬١٥٢ فتحة في الإصدارين؛ التشغيل 52805932836): لا صفحة أُغلقت ولا رقم ضاع على قارئ كان يراه. ما وُجد: الرئيسية والمالية كانتا تسألان عمّا لا يحقّ للقارئ فيُرفض؛ لم تعودا تسألان.
 - الجولة الثانية لفحص القرّاء فوق `0d0486fb8` (التشغيل 52820462124، نجح): بقي سؤال مرفوض واحد في المالية لمن لا يملك `dashboard.view` (محرّك الأرقام كله خلف هذا الحق)، فلم تعد الصفحة تسأله؛ وقائمة التجارب الفارغة كانت بلا زر «كتابة تجربة» فعاد. ما سواه كلمات طُويت أو قُسمت على صفوف.
 
+- التطبيق، تبديل الشركة (١ يناير ٢٠٢٧): ١٦ صفحة (٧ في مكتب الموظفين، ٧ في الشركات المرتبطة، ٢ في الاستراتيجية) كانت تُبقي جواب الشركة السابقة تحت اسم الجديدة حتى تجيب، وفي بعضها إلى أن تُغلق الصفحة. سبع منها فيها شيء من ذلك في V7 أيضاً. هو عرضٌ لا صلاحيات: الخادم يسأل عن الحق في كل طلب. اختبارٌ عام يبدّل الشركة في كل صفحة تُفتح من دون سجل (`another_choice_test.dart`).
+- التطبيق، العلامات التجارية: قاعدة «بحسب الفئة» لم تكن تُحفظ من التطبيق في V7 (يريد الخادم رقم الفئة وحسابها، وكان التطبيق يرسل الكلمات المكتوبة). تُحفظ الآن كما في الويب.
+
 ## فحص كل جملة في القاموس (٣٠ ديسمبر، مساءً)
 - الويب: 49٬045 جملة عربية قبل، 53٬290 الآن. لم يعد يسمّيها شيء في الشيفرة: نحو تسعين، قُرئت واحدة واحدة؛ ست منها ضاعت حقًا (غرض خمس صفحات وسطر في دفتر الضريبة) وعادت، والباقي صار رسمًا أو كلمة أخرى لها المعنى نفسه.
 - التطبيق: 31٬112 قبل، 31٬561 الآن؛ لم يعد يسمّيها شيء: ١٥، تُراجع مع شاشاتها.
@@ -126,6 +129,7 @@ BoundedProgram.php (حد الذاكرة بـprlimit) · WorkbookClaims.php (تع
 - Counted sentences that lack the form of their number: "1 days ago", "394 يوم", "1 things keep customers out." (`backend/lang/en/strategy_presence.php:241`); and in Arabic a per cent sign that stands before its figure.
 - `lang/ar/enterprise_whatif.php`, `demand_is_assumed`: a space stands before the per cent sign ("% 6"), so the sign can fall on the other side of the figure. The same in the release before.
 - A reader without the right is told which right is wanting only where the server's list of pages (`EnterprisePages.php`) holds the page; `project_plans`, `project_plan` and `creative_themes` answer 404 at `auth/pages/NAME`, and there the page says in general that it is not open to them. The same in the release before.
+- The sentence of the cash outlook (`treasury.outlook`) speaks of "the last two columns"; the app draws no columns there. The same in the release before.
 
 ## Acts that no longer stand where the server would refuse them
 
@@ -141,3 +145,4 @@ On FilesScreen a file is brought at each source that takes one, as well as at th
 - `premier:ai-corpus --check` in the pipeline compares a file whose days are counted from today (`resources/ai/evaluation-corpus.json`), so it fails on the first day of every month until the file is written anew. Written anew on 1 January 2027; the command should be given a day of its own (the owner's word is needed: it is PHP).
 - سؤال للمالك (لم يُغيَّر، كما في الإصدار السابق): «أكبر فرق» في صفحة المطابقة مع أودو (الويب والتطبيق) يُختار بالرقم المجرّد بين مبالغ بعملات مختلفة (د.إ، ر.س، د.ك، دولار)، فقد لا يكون الأكبر قيمةً. الاقتراح: أن يُقال لكل عملة. تعريف، فلا يُمسّ بلا إذنه.
 - التطبيق، إضافة مستخدم: كان الدور يبدأ على «مالك» (أول ما يرسله الخادم)، فمن يضغط حفظ بلا انتباه يعطي كل الصلاحيات. صار التطبيق يطلب اختيار الدور كما يفعل الويب (يُنجزه القطاع الرابع، ١ يناير). وإيقاف مستخدم في التطبيق يسأل أولاً كما في الويب.
+- On a paper for going into a market (`strategy/chances/PaperScreen`), "Give out as a task" stands at the next step as well.
