@@ -210,7 +210,7 @@ Counts of everything are in `web.md`.
 | r···· | `phone:AuditScreen` | screen | screens/legal/audit_screen.dart | empty, sending, refused |
 | rs··· | `phone:legal/_FileSheet` | sheet | screens/legal/audit_screen.dart, not reached: its screen was not opened | loading, error, forbidden, offline, old, sending, refused |
 | r···· | `phone:AuditYearScreen` | screen | screens/legal/audit_year_screen.dart, not reached: no address and no press led to it |  |
-| ·s··· | `phone:_LookBackSheet` | sheet | screens/legal/audit_year_screen.dart, not reached: its screen was not opened | sending, refused |
+| rs··· | `phone:_LookBackSheet` | sheet | screens/legal/audit_year_screen.dart, not reached: its screen was not opened | sending, refused |
 | r···· | `phone:OwnFindingScreen` | screen | screens/legal/closing_finding_screen.dart |  |
 | r···· | `phone:ClosingFindingScreen` | screen | screens/legal/closing_finding_screen.dart |  |
 | r···· | `phone:ClosingCleanChecksScreen` | screen | screens/legal/closing_finding_screen.dart |  |
