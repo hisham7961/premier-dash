@@ -352,6 +352,8 @@ class RunRow extends StatelessWidget {
               }),
               if (mapOf(now['owner'])['name'] ?? now['owner'] case final String who)
                 strings('legal.compliance.ownedBy', {'name': isolated(who)}),
+              if (now['due_on'] case final String on)
+                '${strings('legal.compliance.date.due_on')} ${isolated(formats.date(on))}',
             ].join('\n'),
       // Under way is the usual one.
       state: run['state'] == 'running'
