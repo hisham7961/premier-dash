@@ -193,7 +193,7 @@
     {
       "page": "^workforce\\.office$",
       "what": "^\"(يعملون|Working) 0\"|^0 \"Working\" stands under another name",
-      "why": "With nobody at work the bar under the house has no count of nought: the house says 0 of 25 are at work now, and every floor how many of its people. The press Working 0 is in the management view beside the six other states"
+      "why": "Working 0 stands in the bar under the house as it did and rests while nobody is at work: opened in both languages on a desk and in a hand. The walk read the bar once less in this window"
     },
     {
       "page": "^workforce\\.office$",
@@ -285,6 +285,16 @@
       "what": "^(word: )?(ما يستند إليه|What it rests on)$",
       "under": "^(الطريقة الأفضل|The better way)$",
       "why": "For a lesson this heading stood over one press alone, Open the lesson. That press stands at the foot of Request now, and the heading is gone; a version of an employee keeps it with its test (held beside each other on request 399)."
+    },
+    {
+      "page": "^workforce\\.results\\.item$",
+      "what": "^\"(مدفوعات مفترضة|Assumed payments)\" is no column of the table \"(النقد حسب الفترة|Cash by period)\"",
+      "why": "The column is there and its head says what all its amounts are, Assumed payments, estimated, so that the word no longer stands in every row; read on result 52"
+    },
+    {
+      "page": "^workforce\\.approvals$",
+      "what": "^POST /workforce/offices/1/views\\?companies\\[\\]=1 sends .*\"page\":\"workforce\\.(tower|exercises)\"",
+      "why": "The star at the end of the row of pages keeps the view of the page it stands over, as before; the walk kept its one view on the tower or the exercises this time and on the approvals in the release before"
     }
   ],
   "faults": [

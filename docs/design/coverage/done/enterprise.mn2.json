@@ -65,6 +65,19 @@
       "words": "Steps two, four and six of seven on one cable, done ones teal and plugged, the one in hand on lime with its single press; the last step says what reading will do. In large letters the pieces stand under each other, on a tablet the steps already done lie beside."
     }
   },
+  "phone:ConnectorsScreen": {
+    "rethought": {
+      "by": "mn2",
+      "on": "2027-01-01",
+      "question": "What do the connectors we wrote ourselves bring, and does one of them wait for me?",
+      "leads": "The version that waits for this reader, on lime with the way to what it asks; under it each connector in force as a cable with a strand to every kind of data it reads",
+      "why": "Five panels of rows became one drawing: a connector is a plug, its kinds of data are the strands, in dashes where nobody has said yes. What waits stands first only for whoever decides. Being written says at its foot that it is done on the web; earlier versions are folded; before the first one the page says what it is for and leads to what is ready."
+    },
+    "seen": {
+      "by": "mn2",
+      "on": "2027-01-01"
+    }
+  },
   "phone:EventScreen": {
     "rethought": {
       "by": "mn2",
@@ -290,6 +303,19 @@
       "on": "2026-12-31"
     }
   },
+  "phone:enterprise/builder/VersionScreen": {
+    "rethought": {
+      "by": "mn2",
+      "on": "2027-01-01",
+      "question": "May this version be let in: whom does it ask, with which right and for what, and what of it is not as it was?",
+      "leads": "Its server as the plug of a cable with a strand to every question it is asked, and the right it is asked with in the foot; whose the decision is grips in, on lime where it is this reader's",
+      "why": "Servers, rights and questions were three rows of a list and are one drawing now. The state, who wrote and who decided stand with what can be done. Over a hundred differences in one list became a strip by weight: servers, questions and rights first and open where they are few, the meanings counted and opened by the kind of data, and a value that holds several things line by line. Each try has the bar of the rows that fitted."
+    },
+    "seen": {
+      "by": "mn2",
+      "on": "2027-01-01"
+    }
+  },
   "phone:enterprise/connect/SourceScreen": {
     "rethought": {
       "by": "mn2",
@@ -328,6 +354,17 @@
         "words": "What a reader had to find in the rows is said in its order: a secret that is missing, what was set aside, what was turned away, who went quiet; lime only where this reader can have it worked off",
         "looked": "mn2, lime with two set aside, amber with a secret that waits, teal with nothing in the way; key:messages.aside pressed"
       }
+    }
+  },
+  "phonepart:Cable": {
+    "rethought": {
+      "by": "mn2",
+      "on": "2027-01-01",
+      "why": "A plug and a strand to each end: what a connector reads, and what its server is asked. In dashes where nobody has said yes, out of its plug where it is used no more; each line draws its own piece, so it holds at any size of letters."
+    },
+    "seen": {
+      "by": "mn2",
+      "on": "2027-01-01"
     }
   },
   "phonepart:RowsByDay": {
@@ -405,6 +442,17 @@
     "seen": {
       "by": "mn2",
       "on": "2026-12-31"
+    }
+  },
+  "phonepart:WhyWritten": {
+    "rethought": {
+      "by": "mn2",
+      "on": "2027-01-01",
+      "why": "The reason somebody gave stands in their own words and the direction of their language, quieter than the name over it, on both pages alike."
+    },
+    "seen": {
+      "by": "mn2",
+      "on": "2027-01-01"
     }
   }
 }

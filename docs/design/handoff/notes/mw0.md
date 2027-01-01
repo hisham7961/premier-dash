@@ -257,3 +257,13 @@ A word is taken out of `l10n` only after a look for its key in the whole app: `g
 - ResultScreen: in `NameAndFigure` a figure that goes under its name begins some way in, where what it was before is longer ("Revenue per customer (orders)", `/workforce/results/9?office=1`, English, 390). To be mended in the kit.
 - HeldLines gives what is measured a line of its own with large letters; `amountsWhole` keeps an amount and its currency together in the sentence that leads a piece of work; ResultsOfSomebody is a RowPanel as the work beside it is.
 - Not seen, so not judged: `leftOver`, `handTitle@hand_over~2`, WhichWork (no such rows in `pd_mw0`), FormerOf open, `_Sheet`, MarkedLine and VersionChanges of the studio. ReviewNote, ResultCard, OfficeApprovalRow are opened by no page.
+
+**Judged to the end, first hours of 1 January 2027** (`mine.mjs mw0` names nothing any more):
+
+- WorkScreen, OrderScreen, ResultScreen and EmployeeScreen stand, and every line of the walks 53049463478 and 53054247390 about the pages of this piece has its reason or is back on its page (`still.mjs workforce '^(…)$' --phone --words`). What is left of QuestionsScreen is one `gone page`: the walk did not open `/workforce/academy/materials/add` a second time. It gets no reason.
+- `Digits` (kit): of less than one the places after the point are as large as the figure (0.03); a folded amount is as wide as its longer line. `EntryRow`: a figure under its name leaves the column of figures and begins with the name. Tests in `kit_test.dart`.
+- `CostOf`: the total leads; one part alone is named, several are on the band.
+- `WhichWork`: its rows stand apart. `MarkedLine`: the mark is on the middle of its first line in large letters too.
+- To look, with answers by hand (`SHOT_GIVE` where the app is started): `/quality/advice/k1=FILE` and `/workforce/employees/11?office=1&act=hand_over&advice=k1` for the hand-over of an advice; `/versions/77/compare=FILE` and `/workforce/studio/versions/77?office=1` `TAP='ما الذي يتغير|wait:3'` for rights that are added or taken. A right there has `name` and `name_ar`, an advice speaks with `en` and `ar`.
+- `GET deployments/12/versions` answers 500 in `pd_mw0` alone: the stray trial of version 78 written by hand. No fault of the app.
+- `ReviewNote`, `ResultCard` and `OfficeApprovalRow` are opened by no page and stay with their example in the test.

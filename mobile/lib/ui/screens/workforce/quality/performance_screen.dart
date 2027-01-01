@@ -207,7 +207,7 @@ class _FellShort extends StatelessWidget {
               else
                 Headline(t('fellShort')),
               for (final (:one, :measures) in short) _row(context, one, measures),
-              if (grip != null) const SizedBox(height: Space.six),
+              if (grip != null) AboveGrip(grip),
             ],
           );
         },

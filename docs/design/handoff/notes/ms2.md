@@ -56,7 +56,16 @@
 - The list of findings has severity once at the head of each kind; the days stand there too where all rows of the kind share them. A figure in the Arabic name of a row goes through `isolateFiguresInProse`.
 - Not looked at yet: the page with no site and no channel, one with channels alone, more than four sites, a failed answer of the findings, a reader without `mayJudge`, English in the light.
 
-**Next:** SiteScreen, not begun: its head, its tabs and their parts are as before, only the list of findings in it is new. Thought for it: how often it answered over its days leads (`availability.days`; `VisitsByDay` of `fetch/site_drawn.dart` is near but wants one row for each visit), `MendFirst(site:)` grips into it, then speed, its pages and those of competitors under each other; `?tab=answers|pages|beside` has to go on working. RUN 53056694017 holds the nine pages of the markets and the partners; nobody has read its words.
+**Stands as well:** SiteScreen (`presence/site_screens.dart`, drawn in `presence/site_drawn.dart`).
+
+**Settled for one site**
+- `SiteLead` holds the share of answered visits over `VisitDays` (a stone for each visit on its day, the finger reads one); `MendFirst(site:)` grips into it and comes with the record (`gravest`). Three parts are pressed under the pair: findings, pages (with `SiteSpeed` at their head), competitors. `?tab=answers` opens on the lead, for it is the lead now; `?tab=pages|beside` scrolls to its part. `SiteKnown` is the last piece, for it is asked once in a while.
+- `SiteBeside`: ours is the bar, each competitor a stroke on it and a line by name; what nobody is known for is one sentence (`phone.ofNobody`). `/strategy/presence/1` answers always, `/5` never did and has four failures, and was never read through.
+- Not looked at: a site never visited (the state in words leads), a failed answer of the findings, no confirmed competitor, a reader who may not judge (an `AS=onlooker` at the draw alone still drew the lime: readers are given where `phone.sh` starts), a measure with unlike values on the drawing (the invented world knows one measure only; the test holds its words).
+
+**For the reasons of SiteScreen** (no walk was read yet): the tab "How it answers" became the lead and "What is known of it"; the tabs are called Findings, Pages and Competitors; the sentence under the name of the site is in the sheet of all pages; "Opened" as the usual state is not said, any other is, with its reason; "Time" gave way to the figure at the end of the row; the address of a page and all it lacks open under it, and what most lack is said once at the foot; a page without a title goes by its path; "Not known" of ten measures became one sentence; the facts of the measuring are behind "How it was measured"; "Visits" opens to what was counted and the days one by one; the switch between the cards of the competitors is gone, all of them stand under each measure.
+
+RUN 53056694017 holds the nine pages of the markets and the partners; the lead read it, the open lines are in `/tmp/premier-v4/tmp/shots/ms2/first.txt`. **Next:** ChannelsScreen, ChannelScreen, BrandScoreScreen, ReputationScreen.
 
 **For the reasons of PresenceScreen** (no walk was read yet): the sentence under the name of the page is in the sheet of all pages; "Answered", "Open findings", "Last read through" and "Certificate until" as labels gave way to the lights with "100%, of 4 visits", "7 open findings, high" and one line each in "Our sites"; the severity chip of a finding became the head of its kind; the subtitle of the list is behind "What is counted"; "Last look" stands once over the channels where it is the same for all.
 
@@ -75,3 +84,14 @@
 **For the reasons of GapScreen**: "Decided by" and "Reason" gave way to the name with its day and the quoted reason under the state of the gap; "Found through" stands in the foot of the lead; the days have no year in the lead and are whole under "Seen".
 
 **The walks of `both.sh` on 31 December, 23:20** (the reasons are in `known/strategy.ms2.json`; `what` there is the line without "gone word:"): GapScreen lost nothing; GapsScreen and EntryScreen have their reasons. MarketScreen was walked on two different markets, so its list says nothing yet (Bahrain holds its number and its paper, seen on `/strategy/markets/1`). MarketsScreen has its list still to be worked through: the numbers of what is known and of gaps under new words, "Country", the headings of the regions, and the fields of the filters, all of which stand behind the sign before the pills.
+
+**Stands as well:** ChannelsScreen and ChannelScreen (`presence/channel_screens.dart`, drawn in `presence/channels_drawn.dart`).
+
+**Settled for the channels**
+- `WeekRun` is lit for as many weeks as had a post and does not say which. `ChannelShut` is a channel nothing could be read of, on both pages; `LastPost` holds Look now. Both are lime only with `mayManage`.
+- The parts of a channel are Posts (with reactions), Competitors, Our statistics (with comments and the tables). `?tab=rhythm` opens on the lead, `?tab=voices` on Our statistics. Posts are asked for when the page opens, as the web does.
+- `OursAmongTheirs` (`presence/site_drawn.dart`) is the line of a measure with competitors. `/strategy/channels?channel=3` speaks, `=4` is not there and has statistics and comments.
+
+**For the reasons of ChannelsScreen and ChannelScreen** (no walk was read): the sentence under the name is in the sheet of all pages; "Opened" as the usual state is not said; "Counted over" stands once where all agree; a post without words is named by its day; "(from your table)" stands in the fold and once at the foot; origin and problems of a table open under its row.
+
+**Next: BrandScoreScreen** (`score_screen.dart`, read, not changed). The score, or the last one with its day, leads over a rose of its six parts (weight is the width, unknown hatched); what holds it back grips in on lime; the parts are rows, those unknown for one reason together; the course with 30, 90 and 365 days and its days in a fold. Its tests want "Weight" six times, "Our shop", "84.6", one TrendChart and "Open the evidence". **Then ReputationScreen**: months with a ball for each page, the page that waits on lime, rows by kind.
