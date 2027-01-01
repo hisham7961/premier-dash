@@ -45,7 +45,7 @@ Run 53069813868 over 6ac48db95. `look/room` measured 352 addresses in three corn
 - `/strategy/war-room` 48% of 310×202 amber "سؤالها لم يُحسم بعد"
 - `/strategy/war-room/4?entity=1` 51% of 1320×406 plain "ما قد يدرّه كل خيار أو يكلفه"
 
-**enterprise** (7)
+**enterprise** (6)
 
 - `/enterprise/agreements/10?entity=1` 47% of 1320×194 plain "ما أُضيف إلى الحساب"
 - `/enterprise/events/follows` 46% of 500×355 teal "الاختيار"
@@ -53,7 +53,6 @@ Run 53069813868 over 6ac48db95. `look/room` measured 352 addresses in three corn
 - `/enterprise/excellence/plans` 50% of 611×532 lime "غير معتمدة"
 - `/enterprise/integrations` 54% of 1320×159 plain "من هنا"
 - `/enterprise/integrations/hosts` 47% of 611×609 lime "ينتظر رأيك"
-- `/enterprise/marketing` 58% of 324×647 coral "الإنفاق على الإعلانات"; 54% of 213×647 teal "نقرات الإعلانات"; at 390: 83% of 358×786 plain ""; at 390: 82% of 358×704 plain ""; and 6 more at 390
 
 **settings** (6)
 

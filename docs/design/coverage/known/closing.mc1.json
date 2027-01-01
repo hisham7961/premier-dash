@@ -148,9 +148,9 @@
       "why": "The link to the record takes in the line under its name, so it is heard with its state, its day and whom it is with; it opens the same record"
     },
     {
-      "page": "^AuditComparisonScreen$",
-      "what": "^POST /analytics/query$",
-      "why": "The start of the app lies behind the page and its ranking asks this; nothing among the screens of the audit does"
+      "page": "^(AuditComparisonScreen|AuditScreen)$",
+      "what": "^POST /analytics/query(, by a press)?$",
+      "why": "The ranking of customers on the sales place, which lies behind the page. Choosing companies in the sheet over the audit asked it there at once; it asks now when the reader comes to sales. Nothing of the audit asks it"
     },
     {
       "page": "^AuditCheckScreen$",

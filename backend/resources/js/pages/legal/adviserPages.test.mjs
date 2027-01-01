@@ -364,6 +364,17 @@ test('a colleague confirms that the account is the adviser\'s own, and says how 
     });
 });
 
+test('a licence that ran out is named with why it does not hold, and none is said to be on record only where that is so', async () => {
+    const shown = { id: 6, body: 'Bar of Example City', body_ar: 'نقابة المدينة المثال', number: 'X-104', discipline: 'legal', discipline_label: { name: 'Legal', name_ar: 'قانوني' }, place: { name: 'Example City', name_ar: 'المدينة المثال' }, valid_from: '2024-01-01', valid_until: '2026-06-30', attested_by: 'Reem Example', attested_at: '2026-01-05T08:00:00Z', attested_on: 'The card', state: 'ended', state_label: { name: 'Ran out', name_ar: 'انتهى' }, withdrawn_because: null };
+    const answer = adviser({ given: [WORD] });
+    answer.data.standings = [shown];
+    await whose({ [ADVISER]: answer }, (page) => {
+        assert.match(page.text(), /\nBar of Example City, ran out\n/i);
+        assert.doesNotMatch(page.text(), /None is on record\. Without one/);
+    });
+    await whose({ [ADVISER]: adviser({ given: [WORD] }) }, (page) => assert.match(page.text(), /None is on record\. Without one/));
+});
+
 test('whoever let the adviser in is told that somebody else confirms it, and an account nobody opened is not asked about', async () => {
     const YOURS = { key: 'you_let_them_in', text: 'You made the link, so another colleague confirms it.', text_ar: 'أنت من أنشأ الرابط، فيؤكده زميل آخر.' };
 

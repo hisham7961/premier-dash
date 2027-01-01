@@ -73,7 +73,11 @@ class CenterList extends StatefulWidget {
     this.isLed = false,
     this.scope = const [],
     this.stays,
+    this.of,
   });
+
+  /// What the question hangs on that the page itself is told, as [AsyncSection.of]. What the rows are narrowed by stays.
+  final Object? of;
 
   /// What the page offers beside its rows, for where they did not come or none is so narrow: whatever leads the rows says
   /// it otherwise. Told whether an answer is missing.
@@ -194,6 +198,14 @@ class _CenterListState extends State<CenterList> {
   /// Nothing came yet though it was asked for: the piece that says so has the name, and no heading stands over nothing.
   bool _isMissing = false;
   bool get _saysItself => _isMissing && _last == null && _filters.isEmpty && widget.scope.isEmpty;
+
+  @override
+  void didUpdateWidget(CenterList oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.of == widget.of) return;
+    _last = null;
+    _isMissing = false;
+  }
 
   void _narrow(Map<String, String> filters) => setState(
     () => _filters = {
@@ -482,6 +494,7 @@ class _CenterListState extends State<CenterList> {
       AsyncSection<Json>(
         // Named by what is asked for: an answer to another question is never drawn under this one.
         key: ValueKey('$_filters'),
+        of: widget.of,
         load: _first,
         rows: 4,
         // In the shape of what is coming, under the line that is already there: a register being read is
@@ -497,7 +510,10 @@ class _CenterListState extends State<CenterList> {
                   Shape.rows(6),
                 ],
               ),
-        over: _filters.isEmpty && widget.scope.isEmpty
+        // What can be done with the register is not lost with its rows: the press stands over the words that they did not come,
+        // where the page does not hand it over for that by itself.
+        over:
+            _filters.isEmpty && widget.scope.isEmpty && (widget.act == null || widget.stays != null)
             ? null
             : (context) => _isOnePiece
                   ? Padding(

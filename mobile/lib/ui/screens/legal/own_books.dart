@@ -8,6 +8,7 @@ library;
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/api_client.dart';
+import '../../../core/money.dart';
 import '../../../l10n/strings.dart';
 import '../../../models/compliance.dart' show countOf;
 import '../../../models/json.dart';
@@ -30,6 +31,18 @@ import 'company_pieces.dart';
 import 'company_words.dart' show todayHere;
 import 'law_pieces.dart' show IfAny;
 import 'paper_pieces.dart';
+
+/// An amount at the places its currency is written with. The books keep more of them: those that hold nothing are left
+/// out, and one that holds something stays.
+Object? _asWritten(Object? amount, Object? currency) {
+  final parts = '${amount ?? ''}'.split('.');
+  if (amount == null || Decimal.tryParse('$amount') == null) return amount;
+
+  final places = const {'KWD', 'BHD', 'OMR', 'JOD', 'IQD', 'TND', 'LYD'}.contains(currency) ? 3 : 2;
+  final held = (parts.elementAtOrNull(1) ?? '').replaceFirst(RegExp(r'0+$'), '');
+
+  return '${parts.first}.${held.padRight(places, '0')}';
+}
 
 typedef _Days = ({String? from, String? to});
 
@@ -328,22 +341,30 @@ class _StatementsPanelState extends State<StatementsPanel> {
           columns: [for (final column in rowsOf(it['columns'])) ReportColumn.from(column)],
           // It names the company in one language, and the page is read in the other as well.
           rows: [
-            for (final row in rows) {...row, 'company': widget.desk.name(strings)},
+            for (final row in rows)
+              {
+                ...row,
+                'company': widget.desk.name(strings),
+                for (final column in rowsOf(it['columns']))
+                  if (column['type'] == 'money')
+                    '${column['id']}': _asWritten(row['${column['id']}'], row['currency']),
+              },
           ],
           // A line adds up entries of several months, and those are opened by month above.
           opens: (_) => null,
+          foot: widget.desk.mayTakeBooks
+              ? ActRow([
+                  for (final format in const ['xlsx', 'csv'])
+                    RecordAct(
+                      strings('legal.books.statements.exportAs', {
+                        'format': strings('legal.audit.file.$format'),
+                      }),
+                      () => _take(format, it),
+                      quiet: true,
+                    ),
+                ])
+              : null,
         ),
-        if (widget.desk.mayTakeBooks)
-          ActRow([
-            for (final format in const ['xlsx', 'csv'])
-              RecordAct(
-                strings('legal.books.statements.exportAs', {
-                  'format': strings('legal.audit.file.$format'),
-                }),
-                () => _take(format, it),
-                quiet: true,
-              ),
-          ]),
       ],
     );
   }

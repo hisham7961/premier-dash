@@ -491,6 +491,16 @@ class _Record extends StatelessWidget {
                       Figure(Metric.from(figures[key]), kind: kind),
                     ),
               ]),
+              // A figure that is not there says only so: why stands under them, once for all it holds for.
+              if (mapOrNull(it['figures']) case final figures?)
+                for (final note in figureNotes([
+                  for (final (key, name, _) in caseFigures)
+                    (told(context, 'project.figures.$name'), Metric.from(figures[key])),
+                ], strings))
+                  ProseText(
+                    note.all ? note.text : '${formats.list(note.labels)}: ${note.text}',
+                    style: context.type.bodySmall,
+                  ),
             ],
           ),
       for (final all in rowsOf(row['together'])) _all(context, all),

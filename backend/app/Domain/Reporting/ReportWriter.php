@@ -265,6 +265,11 @@ final class ReportWriter
      */
     private function pdf(string $path, string $title, array $headers, Generator $rows, array $meta): array
     {
+        // Names that come as one line are parted by the comma of the language they are read in. One within a name stays.
+        if (self::languageOf($meta) === 'ar' && is_string($meta['companies'] ?? null)) {
+            $meta['companies'] = preg_replace('/, (?!(?:Inc|Ltd|Limited|LLC|L\.L\.C|LLP|PLC|Co|Corp|GmbH|S\.A|W\.?L\.?L|K\.?S\.?C)\b)/iu', '، ', $meta['companies']) ?? $meta['companies'];
+        }
+
         $htmlPath = $path.'.html';
         $rowsPath = $path.'.rows';
         $width = new PageWidth;
@@ -287,7 +292,11 @@ final class ReportWriter
             $count = $isSaid ? $this->nothing($handle, $rows, $meta) : $table->write($handle, $headers, $rows);
             $count > 0 || fwrite($handle, '<p class="nothing">'.e(self::said($meta, 'There are no rows in this file.', 'لا صفوف في هذا الملف.')).'</p>');
             fwrite($handle, $table->style());
-            $leads = $isSaid || $count === 0 || ($table->isPaper() && $table->leads() === []) ? [] : ($table->leads() ?: [['figure' => PaperTable::figure((string) $count), 'says' => e(($meta['columns'][0] ?? '') === 'scenario' ? self::said($meta, 'Scenarios', 'السيناريوهات') : self::said($meta, 'Rows', 'عدد الصفوف'))]]);
+            $leads = $isSaid || $count === 0 || ($table->isPaper() && $table->leads() === []) ? [] : ($table->leads() ?: [['figure' => PaperTable::figure((string) $count), 'says' => e(match ($meta['columns'][0] ?? '') {
+                'scenario' => self::said($meta, 'Scenarios', 'السيناريوهات'),
+                'check' => self::said($meta, 'Findings', 'عدد النتائج'),
+                default => self::said($meta, 'Rows', 'عدد الصفوف'),
+            })]]);
             // What is no figure of the report's own does not stand there a second time.
             $meta['rows'] = $isSaid || $count === 0 || ($table->leads() === [] && ! $table->isPaper()) ? null : PaperTable::figure((string) $count);
         }

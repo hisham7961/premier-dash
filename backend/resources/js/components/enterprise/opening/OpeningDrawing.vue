@@ -14,6 +14,9 @@ import OpenableName from '../../OpenableName.vue';
 import PartBands from './PartBands.vue';
 import Posts from '../../marks/Posts.vue';
 import Split from '../../marks/Split.vue';
+import StandingByName from './StandingByName.vue';
+import WorthInTime from './WorthInTime.vue';
+import { BANDS, COST, COSTS, CUT, HUES, PARTS, ROSE, TONES } from '../../../lib/enterprise/drawnHues.js';
 import { ahead } from '../../../lib/ahead.js';
 import { hueOf } from '../../charts/looks.js';
 import { isolate, isolateFigures } from '../../figureText.js';
@@ -60,14 +63,10 @@ const say = (metric) => written(metric, { t, tn, locale: locale.value });
 const amount = (metric) => isolate(formatDecimal(metric.value, { decimals: placesOf(metric), locale: locale.value }));
 const cellOf = (metric) => say(metric) + (isEstimate(metric) ? ` (${t('metric.estimate')})` : '');
 /** A table is drawn by one of its columns, and that one gives the picture its name. */
-const title = computed(() => (props.drawing.title ? words(props.drawing.title) : block.value ? words(props.drawing.kind === 'table' ? ofBars.value.measure : block.value.title) : null));
+/** The five names are their own heading. */
+const title = computed(() => (props.drawing.kind === 'worth' ? null : props.drawing.title ? words(props.drawing.title) : block.value ? words(props.drawing.kind === 'table' ? ofBars.value.measure : block.value.title) : null));
 const label = computed(() => t('enterprise.ground.pictureOf', { title: title.value ?? props.lead.label }));
 const currency = computed(() => props.drawing.metric?.currency ?? props.lead.value?.currency ?? '');
-/** A cost in its own colour, the goods first; three that follow each other are never one. */
-const COSTS = ['amber', 'coral', 'orchid', 'sky', 'teal', 'azure', 'coral', 'orchid', 'sky', 'teal'];
-
-/** What a cost is called decides its colour, so that the goods or a fee are the same colour on every page they are taken from. */
-const COST = { paid_from_bank: 'coral', store_given_back_of_orders: 'teal', store_goods_cost: 'amber', store_marketplace_fees: 'coral', store_payment_fees: 'orchid', store_delivery_cost: 'sky', store_way_back_cost: 'teal', store_lost_to_disputes: 'graphite', ad_spend: 'coral', goods: 'amber', marketplace_fee: 'coral', payment_fee: 'orchid', delivery: 'sky', way_back: 'teal', dispute: 'graphite' };
 
 const way = computed(() => (props.drawing.kind === 'steps' ? wayOf(block.value) : null));
 const unknownSteps = computed(() => (props.drawing.kind === 'steps' ? block.value.steps.filter(({ value }) => placeOf(value) === null).map(({ title: name }) => words(name)) : []));
@@ -104,8 +103,6 @@ const tiles = computed(() => (props.drawing.kind === 'figures' ? props.drawing.t
 const liesDown = computed(() => tiles.value.length > 0 && (props.drawing.of || tiles.value.length > 4 || tiles.value.some((one) => one.before || one.note || one.value.currency || one.value.state !== 'ok')));
 const figureBars = computed(() => { const taken = []; return tiles.value.map((one) => { const own = hueOfFigure(one.key, taken); taken.push(own); return { ...one, title: one.title, link: one.link ?? null, was: one.before ? props.drawing.tiles.find(({ key }) => key === one.key).before : null, hue: own, isSaid: one.key === props.lead.key }; }); });
 
-/** A state in the colour of its tone; two of one tone are told apart. */
-const TONES = { act: ['coral', 'orchid'], watch: ['amber', 'orchid'], good: ['teal', 'aqua'], unknown: ['graphite'] };
 /** What came in by file is named by all of its files: on a thread it is called by its kind, and the row under it names them. */
 const nameInWeave = (row, group) => { const name = words(row.title); return name.length > 72 && group.rows.length === 1 && group.title ? words(group.title) : name; };
 const woven = computed(() => {
@@ -119,23 +116,19 @@ const woven = computed(() => {
 
 /** The sides of a score: how much each weighs, and how it stands. */
 const petals = computed(() => (props.drawing.kind === 'rose' ? block.value.rows.map(({ key, link, cells }) => ({ key, link, name: words(cells[block.value.columns[0].key]), weight: placeOf(cells.weight) ?? 1, value: placeOf(cells.value), metric: cells.value ?? null })) : []));
-const ROSE = ['teal', 'violet', 'azure', 'amber', 'orchid', 'sky', 'coral'];
 
 /** The parts of one row, or things counted once each: in their order, with what lies in nobody's knowledge hatched. */
-const CUT = { in_30: 'amber', in_60: 'orchid', in_90: 'violet', in_180: 'azure', later: 'teal', not_due: 'teal', week: 'amber', month: 'orchid', longer: 'coral', no_day: 'graphite', none: 'graphite', over: 'coral', up_to_30: 'amber', up_to_90: 'orchid', up_to_180: 'violet', older: 'coral' };
 const cut = computed(() => (props.drawing.kind === 'cut' ? props.drawing.parts.map((one, at) => ({ key: one.key, name: words(one.title), value: one.value.value, hue: CUT[one.key] ?? HUES[at % HUES.length], open: ['no_day', 'none', 'unknown'].includes(one.key) })) : []));
 const noughts = computed(() => cut.value.filter(({ value }) => Number(value) === 0).map(({ name }) => name));
 /** Things on their days, today the line they are measured from. */
 const far = (days) => howFar(days, { t, tn });
 const along = computed(() => (props.drawing.kind === 'along' ? props.drawing.days.map((one) => ({ key: one.key, name: words(one.title), days: daysBetween(today(), one.day) })) : []));
-/** How rows stand: each state with how many are in it. */
-const standing = computed(() => (props.drawing.kind === 'stands' ? props.drawing.stands.map((one, at) => ({ key: one.key, name: words(one.title), value: String(one.count), hue: TONES[one.tone]?.[0] ?? HUES[at % HUES.length], open: one.tone === 'unknown' })) : []));
+/** A band is as thick as its piece has room for, and never thicker than a third of the window. */
+const GROWS = 264;
 const HUNDRED = { state: 'ok', value: 100 };
 const parted = computed(() => (props.drawing.kind === 'parts' ? props.drawing.tiles.map((tile) => ({ key: tile.key, name: words(tile.title), value: tile.value.value, hue: PARTS[tile.key] ?? hueOfFigure(tile.key) })) : []));
 /** What is said of a part that is drawn is said under the picture; the figure that leads says its own. */
 const partNotes = computed(() => (props.drawing.kind === 'parts' ? props.drawing.tiles.filter(({ key, says }) => key !== props.lead.key && says).map(({ title: name, says }) => `${words(name)}: ${words(says)}`) : []));
-const PARTS = { in_force: 'teal', waiting: 'amber', draft: 'graphite', answering: 'teal', old: 'amber', never: 'coral', new: 'orchid', again: 'violet' };
-const BANDS = { goods: 'amber', marketplace_fee: 'coral', payment_fee: 'orchid', delivery: 'sky', way_back: 'teal', dispute: 'graphite', share: 'violet', free: 'azure', reserved: 'violet', damaged: 'coral', late: 'coral', this_month: 'amber', next_month: 'orchid', later: 'azure', no_day: 'graphite', critical: 'coral', high: 'amber', medium: 'sky' };
 const bandHues = computed(() => (props.drawing.kind === 'bands' ? props.drawing.rows[0].parts.map(({ key }) => BANDS[key] ?? 'teal') : []));
 
 const targets = computed(() => (props.drawing.kind === 'targets' ? props.drawing.rows.map((one, at) => ({ key: one.key, title: words(one.title), link: one.link, value: one.now, of: one.goal, isPast: props.drawing.isPast, beyond: one.tone === 'watch' || one.tone === 'act' ? 'coral' : 'teal', from: one.from, soon: one.soon, hue: hueOf(at) })) : []));
@@ -163,7 +156,6 @@ const beside = computed(() => {
 
     return all.map((one, at) => ({ key: one.key, name: words(one.title), value: one.value?.value ?? null, hue: hueOf(at), to: one.link }));
 });
-const HUES = ['violet', 'azure', 'amber', 'orchid', 'teal', 'sky', 'coral', 'graphite'];
 const inHues = computed(() => beside.value.map((one, at) => ({ ...one, hue: props.drawing.kind === 'figures' ? one.hue : HUES[at % HUES.length] })));
 const isMany = computed(() => beside.value.length > 6 && props.drawing.kind !== 'paths');
 
@@ -183,6 +175,11 @@ const table = computed(() => {
     if (props.drawing.kind === 'paths') return {
         columns: [{ key: 'name', label: t('enterprise.ground.step') }, { key: 'number', label: t('enterprise.ground.howOften') }, { key: 'takes', label: t('enterprise.ground.takes') }],
         rows: block.value.activities.map((one) => ({ id: one.key, name: words(one.title), number: isolate(formatNumber(one.number, { locale: locale.value })), takes: one.takes ? cellOf(one.takes) : '–' })),
+    };
+
+    if (props.drawing.kind === 'worth') return {
+        columns: block.value.columns.map(({ key, title: name }) => ({ key, label: words(name) })),
+        rows: props.drawing.rows.map((row) => ({ id: row.key, word: words(row.title), amount: cellOf(row.amount), cost: cellOf(row.cost), net: cellOf(row.net), improvements: cellOf(row.count) })),
     };
 
     if (props.drawing.kind === 'bands') return {
@@ -212,7 +209,7 @@ const table = computed(() => {
     </div>
     <template v-if="drawing.kind === 'steps'">
       <Falls v-if="way === 'falls'" v-bind="falls" :label="label" :height="330" :most="150" :start="128" />
-      <Split v-else-if="way === 'parts'" :parts="parts" :label="label" :height="112" />
+      <Split v-else-if="way === 'parts'" :parts="parts" :label="label" :height="112" :most="GROWS" />
       <WaterfallChart v-else :steps="bridge" :currency="money || null" :decimals="placesOf(block.from.value)" :label="label" />
       <p v-if="unknownSteps.length > 0" class="drawn__none"><i aria-hidden="true" />{{ t('enterprise.ground.notTaken', { names: isolateFigures(unknownSteps.join(t('enterprise.ground.apart'))) }) }}</p>
     </template>
@@ -222,6 +219,7 @@ const table = computed(() => {
       <ol v-if="marks.length > 0" class="drawn__marks"><li v-for="mark in marks" :key="mark.number"><b class="num">{{ mark.number }}</b>{{ ' ' }}<span class="figures">{{ formatDate(mark.day, locale) }}</span>{{ ' ' }}<OpenableName :to="mark.link">{{ isolateFigures(words(mark.said)) }}</OpenableName></li></ol>
     </template>
     <FunnelBlock v-else-if="drawing.kind === 'funnel'" :block="block" />
+    <WorthInTime v-else-if="drawing.kind === 'worth'" :rows="drawing.rows" :names="Object.fromEntries(block.columns.map(({ key, title: name }) => [key, words(name)]))" :lead="lead.key" :label="label" />
     <div v-else-if="drawing.kind === 'way'" class="drawn__way"><section v-for="one in drawing.ways" :key="one.key"><h3>{{ words(one.title) }}</h3><FunnelBlock :block="one" /><p v-if="one.says" class="drawn__says">{{ isolateFigures(words(one.says)) }}</p></section></div>
     <Weave v-else-if="woven" :names="300" :label="label" :groups="woven.groups" :states="woven.states" />
     <div v-else-if="drawing.kind === 'rose'" class="drawn__rose">
@@ -237,24 +235,24 @@ const table = computed(() => {
     <LongBars v-else-if="drawing.kind === 'targets'" :bars="targets" :hue="hue" />
     <Points v-else-if="points" v-bind="points" :label="label" :hue="hue" :height="340" bare />
     <template v-else-if="drawing.kind === 'cut'">
-      <Split :parts="cut" :label="label" :height="isTall ? 176 : 112" />
+      <Split :parts="cut" :label="label" :height="112" :most="GROWS" />
       <p v-if="noughts.length > 0" class="drawn__says">{{ t('enterprise.ground.noneOf', { names: isolateFigures(formatList(noughts, locale)) }) }}</p>
     </template>
-    <Split v-else-if="drawing.kind === 'stands'" :parts="standing" :label="label" :height="isTall ? 144 : 84" />
+    <StandingByName v-else-if="drawing.kind === 'stands'" :stands="drawing.stands" :label="label" />
     <DayLine v-else-if="drawing.kind === 'along'" :items="along" :label="label" :today="t('legal.when.today')" :write="far" :height="250" />
     <figure v-else-if="drawing.kind === 'count'" class="drawn__count" :class="`hue-${hueOfFigure(drawing.tile.key)}`">
       <figcaption><b class="big">{{ say(drawing.tile.value) }}</b> <OpenableName :to="drawing.tile.link">{{ words(drawing.tile.title) }}</OpenableName><small v-if="countNote">{{ isolateFigures(countNote) }}</small></figcaption>
       <DotCount :count="placeOf(drawing.tile.value)" :lines="6" />
     </figure>
     <template v-else-if="drawing.kind === 'parts'">
-      <Split :parts="parted" :label="label" :height="112" />
+      <Split :parts="parted" :label="label" :height="112" :most="GROWS" />
       <p v-if="partNotes.length > 0" class="drawn__says">{{ isolateFigures(partNotes.join(' ')) }}</p>
     </template>
     <LongBars v-else-if="liesDown" :bars="figureBars" :of="drawing.of ?? null" bare />
-    <template v-else-if="drawing.kind === 'shares'"><Split :parts="inHues.filter(({ value }) => Number(value) > 0)" :label="label" :height="112" /></template>
+    <template v-else-if="drawing.kind === 'shares'"><Split :parts="inHues.filter(({ value }) => Number(value) > 0)" :label="label" :height="112" :most="GROWS" /></template>
     <LongBars v-else-if="lies" :bars="ofBars.bars" :of="drawing.isOfHundred ? HUNDRED : null" :measure="drawing.kind === 'bars' ? words(block.measure) : null" :hue="drawing.isRanked ? hueOfFigure(drawing.by) : hue" />
     <Posts v-else-if="isMany" :items="beside" :hue="hue" :label="label" :currency="besideUnit?.currency ?? null" :kind="besideUnit?.currency ? 'money' : 'count'" :decimals="placesOf(besideUnit)" :now="-1" :height="220" />
-    <Blocks v-else-if="['figures', 'table', 'bars', 'paths'].includes(drawing.kind)" :items="inHues" :label="label" :currency="besideUnit?.currency ?? ''" :decimals="placesOf(besideUnit)" :height="250" />
+    <Blocks v-else-if="['figures', 'table', 'bars', 'paths'].includes(drawing.kind)" :items="inHues" :label="label" :currency="besideUnit?.currency ?? ''" :decimals="placesOf(besideUnit)" :height="250" :most="420" />
     <span v-else-if="drawing.kind === 'percent'" class="drawn__reach" :class="`hue-${hue}`" aria-hidden="true"><i :style="{ inlineSize: `${Math.max(0.5, placeOf(lead.value))}%` }" /></span>
     <DotCount v-else-if="drawing.kind === 'dots'" :count="placeOf(lead.value)" :lines="8" />
     <p v-if="block?.says && drawing.isWhole" class="drawn__says">{{ isolateFigures(words(block.says)) }}</p>
@@ -265,7 +263,8 @@ const table = computed(() => {
 <style scoped>
 .drawn { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); }
 .drawn:has(> .long, > .drawn__among > .drawn__each--tall) { display: flex; flex-direction: column; }
-.drawn > :deep(.long) { flex: 1 1 auto; }
+.drawn:has(> .grows, > .standing) { display: flex; flex-direction: column; }
+.drawn > :deep(.long), .drawn > :deep(.grows), .drawn > :deep(.standing) { flex: 1 1 auto; }
 .drawn__head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--space-1) var(--space-4); }
 .drawn__title { margin: 0; color: var(--text-2); font-size: var(--type-1); font-weight: var(--weight-word); line-height: var(--leading-head); }
 .drawn__unit { margin-inline-start: var(--space-2); color: var(--text-3); font-size: var(--type-0); }
