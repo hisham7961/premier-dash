@@ -17,7 +17,7 @@
     },
     {
       "page": "^strategy/group/CompareScreen$",
-      "what": "(التسويات|Adjustments|ما بينها بعد استبعاده|Between them,? taken out|\"الشركات\"|\"Companies\"|يشمل|ما تبلغه معاً|What they come to together|^\"?Holds)|(مجموعة خط الأرز|Cedarline group)|\"(الأصول|الالتزامات|حقوق الملكية|صافي الأصول|الإيرادات|مجمل الربح|المصروفات|النتيجة|اكتمل|من النتيجة لمالكين من خارج المجموعة|من صافي القيمة لمالكين من خارج المجموعة)\"",
+      "what": "^\"مجموعة خط الأرز \\(مثال\\) 1 (يوليو|أبريل) 2026 – 30 (سبتمبر|يونيو) 2026 (توحيد رسمي|عرض مجمّع) .*\" \\(link\\)$|^\"ما تبلغه معاً\" \\(button\\)$|^0 KWD \"(التسويات|ما بينها بعد استبعاده)\" stands under another name: |^[\\d.,]+ KWD \"الشركات\"( stands under another name: .*)?$",
       "why": "The newest finished report stands open with its figures and the others open at one press on their line, so the same figures are not repeated under each. What the companies had before anything between them was taken out is said beside a total only where something was taken out or adjusted; where nothing was, it is the total itself."
     },
     {

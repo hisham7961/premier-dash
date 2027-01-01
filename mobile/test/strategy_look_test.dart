@@ -1394,4 +1394,37 @@ void main() {
       expect(screen.lines, contains('Velvet Lipstick at Lamia'));
     });
   });
+
+  group('a state the kept answers do not hold', () {
+    testWidgets('what is left out is explained to who may add nothing', (tester) async {
+      const said = 'Sites, companies and words that research neither opens nor suggests.';
+      for (final permissions in const [
+        _all,
+        ['strategy.view'],
+      ]) {
+        final screen = await _open(tester, 'exclusions', permissions: permissions);
+        expect(screen.times(said), 1);
+      }
+    });
+
+    testWidgets('a run that took no step yet says so under its steps', (tester) async {
+      final screen = await _open(
+        tester,
+        'run',
+        at: const {'run': '1'},
+        answers: {
+          '$_at/research/runs/1': _but('research-runs-one', {'steps_in_order': <dynamic>[]}),
+        },
+      );
+      expect(screen.lines, contains('Steps'));
+    });
+
+    testWidgets('what was looked for stands where what may be asked could not be read', (
+      tester,
+    ) async {
+      final screen = await _open(tester, 'research', answers: {'$_at/research': 500});
+      expect(screen.lines, contains('Try again'));
+      expect(screen.lines, contains('What each search found'));
+    });
+  });
 }
