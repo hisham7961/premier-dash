@@ -32,6 +32,7 @@ class GuardiansScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) => StrategyPage(
     page: 'strategy.guard',
+    hasSides: true,
     auth: auth,
     filters: filters,
     regions: (context, subject) {
@@ -80,58 +81,56 @@ class _Standing extends StatelessWidget {
     Widget list([Cuts? grip]) => _list(context, say(context, 'guardians.list'), books, grip: grip);
     final below = _begins ? ([Cuts? grip]) => _beginWith(context, grip) : list;
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: Space.two,
-      children: [
-        if (Gripping.isFor(context))
-          Gripping(above: (grip) => _now(context, grip), below: below)
-        else ...[
-          _now(context, null),
-          below(),
-        ],
-        if (now['is_working'] != true || late > 0)
-          StateLine([
-            if (now['is_working'] != true)
-              Caution(title: say(context, 'guardians.paused'), isGrave: true),
-            if (late > 0)
-              Caution(
-                title: sayMany(context, 'guardians.late', late),
-                body: say(context, 'guardians.lateBody'),
-                isGrave: true,
-              ),
-          ]),
-        if (_begins) list(),
-        if (connected.isNotEmpty)
+    return Sides([
+      if (Gripping.isFor(context))
+        Gripping(above: (grip) => _now(context, grip), below: below)
+      else ...[
+        _now(context, null),
+        below(),
+      ],
+      if (now['is_working'] != true || late > 0)
+        StateLine([
+          if (now['is_working'] != true)
+            Caution(title: say(context, 'guardians.paused'), isGrave: true),
+          if (late > 0)
+            Caution(
+              title: sayMany(context, 'guardians.late', late),
+              body: say(context, 'guardians.lateBody'),
+              isGrave: true,
+            ),
+        ]),
+      if (_begins) Aside(list()),
+      if (connected.isNotEmpty)
+        Aside(
           _list(
             context,
             say(context, 'guardians.connected'),
             connected,
             about: say(context, 'guardians.connectedNote'),
           ),
-        if (seen.isNotEmpty)
-          RowPanel(
-            title: say(context, 'guardians.inPart'),
-            about: say(context, 'guardians.inPartNote'),
-            children: [for (final one in seen) PartTile(one)],
-          ),
-        RowPanel(
-          children: [
-            EntryRow(
-              name: say(context, 'guardians.remedies'),
-              figureText: countOf(context, now['remedies_going']),
-              goesOn: desk.tap(context, '/strategy/remediation') != null,
-              onTap: desk.tap(context, '/strategy/remediation'),
-            ),
-            SourcesFold(
-              rowsOf(now['sources']),
-              title: say(context, 'guardians.sources'),
-              note: say(context, 'guardians.sourcesNote'),
-            ),
-          ],
         ),
-      ],
-    );
+      if (seen.isNotEmpty)
+        RowPanel(
+          title: say(context, 'guardians.inPart'),
+          about: say(context, 'guardians.inPartNote'),
+          children: [for (final one in seen) PartTile(one)],
+        ),
+      RowPanel(
+        children: [
+          EntryRow(
+            name: say(context, 'guardians.remedies'),
+            figureText: countOf(context, now['remedies_going']),
+            goesOn: desk.tap(context, '/strategy/remediation') != null,
+            onTap: desk.tap(context, '/strategy/remediation'),
+          ),
+          SourcesFold(
+            rowsOf(now['sources']),
+            title: say(context, 'guardians.sources'),
+            note: say(context, 'guardians.sourcesNote'),
+          ),
+        ],
+      ),
+    ]);
   }
 
   Widget _now(BuildContext context, Cuts? grip) {
@@ -523,6 +522,7 @@ class GuardianScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) => StrategyPage(
     page: 'strategy.guardian',
+    hasSides: true,
     auth: auth,
     filters: filters,
     regions: (context, subject) {
@@ -553,40 +553,41 @@ class _Guardian extends StatelessWidget {
       say(context, 'guardian.$key', args);
 
   @override
-  Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    spacing: Space.two,
-    children: [
-      if (Gripping.isFor(context))
-        Gripping(above: (grip) => _lead(context, grip), below: (grip) => _next(context, grip))
-      else ...[
-        _lead(context, null),
-        _next(context, null),
-      ],
-      GuardianQuestions(one),
-      _learned(context),
-      _watches(context),
-      GuardianPast(one, desk: desk),
+  Widget build(BuildContext context) => Sides([
+    if (Gripping.isFor(context))
+      Gripping(above: (grip) => _lead(context, grip), below: (grip) => _next(context, grip))
+    else ...[
+      _lead(context, null),
+      _next(context, null),
     ],
-  );
+    Aside(GuardianQuestions(one)),
+    _learned(context),
+    Aside(_watches(context)),
+    GuardianPast(one, desk: desk),
+  ]);
+
+  static bool _isWithheld(Json run) => (shareOf(mapOf(run['counts'])['withheld']) ?? 0) > 0;
+
+  /// Null where the look asked nothing, or what it found is not for this reader.
+  static num? _foundIn(Json run) =>
+      _isWithheld(run) || !const {'done', 'partly'}.contains(run['state'])
+      ? null
+      : shareOf(mapOf(run['counts'])['found']) ?? 0;
+
+  /// How the last look ended is the word that leads, and is not said again beside it.
+  bool get _isStateLeading => switch (rowsOf(one['runs']).firstOrNull) {
+    final last? => _foundIn(last) == null && !_isWithheld(last) && last['state_said'] != null,
+    null => false,
+  };
 
   /// What it is there for and what its last look found, over its looks so far.
   Widget _lead(BuildContext context, Cuts? grip) {
     final look = _latest;
     final runs = rowsOf(one['runs']);
     final last = runs.firstOrNull;
-    num? foundIn(Json run) {
-      final counts = mapOf(run['counts']);
-
-      return (shareOf(counts['withheld']) ?? 0) > 0 ||
-              !const {'done', 'partly'}.contains(run['state'])
-          ? null
-          : shareOf(counts['found']) ?? 0;
-    }
-
     final course = [
       for (final run in runs.reversed)
-        Plot(moment(context, run['started_at']) ?? notKnown(context), switch (foundIn(run)) {
+        Plot(moment(context, run['started_at']) ?? notKnown(context), switch (_foundIn(run)) {
           final n? => Decimal.tryParse('$n'),
           null => null,
         }),
@@ -605,11 +606,11 @@ class _Guardian extends StatelessWidget {
             LeadWord(
               last == null
                   ? say(context, 'guardians.notKnown')
-                  : foundIn(last) == null
-                  ? (shareOf(mapOf(last['counts'])['withheld']) ?? 0) > 0
+                  : _foundIn(last) == null
+                  ? _isWithheld(last)
                         ? _t(context, 'countedWithheld')
                         : sentence(context, last['state_said']) ?? notKnown(context)
-                  : sayMany(context, 'guardian.countedOf', foundIn(last)),
+                  : sayMany(context, 'guardian.countedOf', _foundIn(last)),
             ),
             // Looks whose finds this reader may not see are no course.
             if (course.where((one) => one.value != null).length > 1)
@@ -675,7 +676,7 @@ class _Guardian extends StatelessWidget {
               '${_t(context, 'last')}: ${look == null ? say(context, 'guardians.never') : _t(context, 'lastBy', {'day': isolated(moment(context, look['started_at']) ?? ''), 'why': sentence(context, look['because_said']) ?? ''})}',
               style: context.type.bodySmall,
             ),
-            if (look != null && look['state'] != 'done')
+            if (look != null && look['state'] != 'done' && !_isStateLeading)
               SaidLines(look['state_said'], isQuiet: true),
             if (mayLook)
               ActBar(

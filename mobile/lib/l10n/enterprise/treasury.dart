@@ -160,7 +160,7 @@ const Map<String, String> treasuryAr = {
   'enterprise.treasury.said': 'فسّرها شخص',
   'enterprise.treasury.oneOnly': 'تظهر حركة واحدة.',
   'enterprise.treasury.oneIsSettled': 'أصبحت هذه الحركة مفسَّرة.',
-  'enterprise.treasury.showAll': 'اعرض الكل',
+  'enterprise.treasury.showAll': 'عرض الكل',
   'enterprise.treasury.allExplained': 'كل الحركات مفسَّرة.',
   'enterprise.treasury.nothingSaid': 'لم يقل أحد شيئاً عن أي حركة بعد.',
   'enterprise.treasury.noneFits': 'لا شيء يناسب هذا الاختيار.',

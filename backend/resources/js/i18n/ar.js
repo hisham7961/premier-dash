@@ -13046,7 +13046,7 @@ export default {
         kit: {
             asTable: 'اعرضه جدولاً',
             asPicture: 'اعرض الرسم',
-            showAll: 'اعرض الكل: {n}',
+            showAll: 'عرض الكل: {n}',
             showFewer: 'اعرض أقل',
             records: 'افتح السجلات',
             compare: 'مع الفترة السابقة',

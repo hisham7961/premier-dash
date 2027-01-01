@@ -4,6 +4,7 @@ library;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/formats.dart';
 import '../../../data/tax_repository.dart';
 import '../../../l10n/strings.dart';
 import '../../../models/json.dart';
@@ -230,6 +231,14 @@ class EntryActs {
     primary: primary,
   );
 
+  /// The tax, where, and the days it is of.
+  String _called(Json entry) => together(strings, [
+    strings('legal.otherTax.tax.${entry['tax_type']}'),
+    nameOf(strings, entry['jurisdiction']),
+    Formats(strings.locale.languageCode)
+        .range('${mapOf(entry['period'])['from']}', '${mapOf(entry['period'])['to']}'),
+  ]);
+
   /// Carries out what somebody else approved.
   RecordAct _carryOut(
     Json entry,
@@ -242,6 +251,7 @@ class EntryActs {
     _said(action),
     () => AskSheet(
       title: _said(action),
+      about: _called(entry),
       body: _said(body),
       action: _said(action),
       danger: danger,
@@ -279,6 +289,7 @@ class EntryActs {
     _said(label),
     () => AskSheet(
       title: _said(title),
+      about: _called(entry),
       body: body == null ? null : _said(body),
       action: action ?? _said(label),
       danger: danger,

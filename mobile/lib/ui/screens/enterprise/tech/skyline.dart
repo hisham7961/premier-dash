@@ -219,6 +219,7 @@ class _Lot extends StatelessWidget {
       container: true,
       button: site.open != null,
       label: site.says,
+      onTap: site.open,
       child: ExcludeSemantics(
         child: GestureDetector(
           behavior: HitTestBehavior.opaque,

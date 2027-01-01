@@ -236,6 +236,8 @@ class ClosedHouse extends StatelessWidget {
     final strings = Strings.of(context);
     final formats = formatsOf(context);
     final state = '${terms['state']}';
+    // It began, or was opened again, while this page was open: what lies in it is not read yet.
+    final stands = state == 'standing';
     final from = Hold.day(terms['from']);
     final until = Hold.day(terms['until']);
     final ended = Hold.day(terms['ended_at']);
@@ -246,7 +248,7 @@ class ClosedHouse extends StatelessWidget {
     );
 
     return Tile(
-      title: strings('legal.portal.closed.title'),
+      title: strings(stands ? 'legal.portal.house.title' : 'legal.portal.closed.title'),
       // The marks over the first letters of an Arabic word reach up to the name of the piece.
       gap: Space.four,
       rank: Rank.lead,
@@ -258,11 +260,12 @@ class ClosedHouse extends StatelessWidget {
             spacing: Space.four,
             children: [
               LeadWord(nameOf(strings, terms['state_label']) ?? ''),
-              ProseText(switch (state) {
-                'not_begun' => t('notBegun', terms['from']),
-                'revoked' => t('revoked', terms['ended_at'], hasHour: true),
-                _ => t('ended', terms['until']),
-              }, style: context.type.titleMedium),
+              if (!stands)
+                ProseText(switch (state) {
+                  'not_begun' => t('notBegun', terms['from']),
+                  'revoked' => t('revoked', terms['ended_at'], hasHour: true),
+                  _ => t('ended', terms['until']),
+                }, style: context.type.titleMedium),
               if (from != null && until != null && from.isBefore(until))
                 LifeLine(
                   from: from,
@@ -284,7 +287,10 @@ class ClosedHouse extends StatelessWidget {
                   SmallWords([
                     nameOf(strings, terms['discipline_label']),
                     if (terms['purpose'] case final String purpose) isolated(purpose),
-                    if (state != 'not_begun') strings('legal.portal.closed.kept'),
+                    // One day alone has no line to be drawn along.
+                    if (from == null || until == null || !from.isBefore(until))
+                      daysOf(context, terms),
+                    if (state != 'not_begun' && !stands) strings('legal.portal.closed.kept'),
                   ]),
                 ],
               ),
@@ -311,7 +317,15 @@ class AskedRow extends StatelessWidget {
 
     return EntryRow(
       name: isolated(subjectName(strings, review['subject'])),
-      about: subjectLine(context, review['subject']),
+      about: together(strings, [
+        subjectLine(context, review['subject']),
+        if (isOpen && review['wanted_by'] != null)
+          amidLine(
+            strings('legal.adviser.wantedBy', {
+              'date': isolated(formatsOf(context).dayInList('${review['wanted_by']}')),
+            }),
+          ),
+      ]),
       lead: verdict == null
           ? null
           : HueMark((hues) => review['verdict'] == 'queried' ? hues.amber : hues.teal),

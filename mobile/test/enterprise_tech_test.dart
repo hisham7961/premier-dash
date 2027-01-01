@@ -110,6 +110,46 @@ void main() {
     expect(find.bySemanticsLabel(RegExp('Write a plan')), findsNothing);
   });
 
+  testWidgets('a plan that waits alone leaves no empty list under it', (tester) async {
+    final screen = await openEnterprise(
+      tester,
+      page: (auth, filters) => PlansScreen(auth: auth, filters: filters),
+      permissions: _reading,
+      answers: {
+        _plans: {
+          'data': [
+            _plan(1, {'state': _waits, 'decided_by': null, 'progress': null}),
+          ],
+          'meta': _meta(may: false),
+        },
+      },
+    );
+    expect(screen.says('Waits for a second person'), isTrue);
+    expect(screen.says('Plans as they were written'), isFalse);
+  });
+
+  testWidgets('a rule that holds no longer says whether it was refused or replaced', (
+    tester,
+  ) async {
+    final screen = await openEnterprise(
+      tester,
+      page: (auth, filters) => CostRulesScreen(auth: auth, filters: filters),
+      permissions: _reading,
+      answers: {
+        _costs: {
+          'data': [
+            _rule(1, {'state': _word('refused', 'Was refused')}),
+            _rule(2, {'state': _word('replaced', 'Was replaced')}),
+          ],
+          'meta': _meta(may: false),
+        },
+      },
+    );
+    await screen.tap('No longer in force');
+    expect(screen.says('Was refused'), isTrue);
+    expect(screen.says('Was replaced'), isTrue);
+  });
+
   testWidgets('a project without a plan is pressed to write its first one', (tester) async {
     final screen = await openEnterprise(
       tester,
