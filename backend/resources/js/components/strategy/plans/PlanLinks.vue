@@ -49,6 +49,8 @@ const given = computed(() => (tasks.data.value?.data ?? []).map((one) => ({
 /** What has nothing yet is said in one line for all of it. */
 const nothing = computed(() => [[links, hanging.value, canHang.value ? 'none' : 'noneYet'], [analyses, studied.value, 'noAnalyses'], [tasks, given.value, 'noTasks']].filter(([read, rows]) => read.data.value && rows.length === 0).map(([, , key]) => word(key)));
 const takeOff = computed(() => [{ key: 'off', label: word('takeOff'), body: word('takeOffBody'), said: word('takenOff') }]);
+/** What does not come says which of the two it is. */
+const hasFailed = ({ state }) => ['error', 'offline', 'forbidden'].includes(state.value);
 </script>
 
 <template>
@@ -60,8 +62,8 @@ const takeOff = computed(() => [{ key: 'off', label: word('takeOff'), body: word
         <template v-if="mayPrepare" #acts="{ row }"><DecisionBar :acts="takeOff" :act="() => center.delete(`/plans/${plan.id}/links/${row.one.id}`)" :about="row.name" @done="links.load()" /></template>
       </RowList>
     </ResourceState>
-    <ResourceState :resource="analyses" :rows="2"><section v-if="studied.length > 0"><h3>{{ word('analyses') }}</h3><RowList :rows="studied" /></section></ResourceState>
-    <ResourceState :resource="tasks" :rows="2"><section v-if="given.length > 0"><h3>{{ word('tasks') }}</h3><RowList :rows="given" /></section></ResourceState>
+    <section v-if="studied.length > 0 || analyses.state.value !== 'ready'"><h3 v-if="studied.length > 0 || hasFailed(analyses)">{{ word('analyses') }}</h3><ResourceState :resource="analyses" :rows="2"><RowList v-if="studied.length > 0" :rows="studied" /></ResourceState></section>
+    <section v-if="given.length > 0 || tasks.state.value !== 'ready'"><h3 v-if="given.length > 0 || hasFailed(tasks)">{{ word('tasks') }}</h3><ResourceState :resource="tasks" :rows="2"><RowList v-if="given.length > 0" :rows="given" /></ResourceState></section>
     <p v-if="nothing.length > 0" class="links__none">{{ nothing.join(' ') }}</p>
   </Tile>
 </template>

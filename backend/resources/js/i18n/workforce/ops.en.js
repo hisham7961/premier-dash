@@ -72,7 +72,7 @@ export default {
         quality: { waiting: 'Results that wait for a review.', for_you: 'Results you were asked to review.', waiting_long: 'Reviews asked for more than a day ago.', given_today: 'Reviews given since midnight.', sent_back_today: 'Results sent back or refused since midnight.' },
         approvals: { for_you: 'Requests of this office you may answer.' },
     },
-    list: { now: 'At the moment', withWhom: 'With whom', byDepartment: 'By department', eachIs: 'All of them:', mostAre: 'Unless it says otherwise:', notThere: 'Nothing is counted by this name.', total: { one: '{n} at the moment', other: '{n} at the moment' }, none: 'Nothing is in it any more.', closed: 'Work you may not see', closedLook: 'A review you may not see', others: 'Also has the skills for it: {names}.', since: 'Since {when}', more: { one: 'and {n} more', other: 'and {n} more' }, all: 'See all' },
+    list: { now: 'At the moment', withWhom: 'With whom', byDepartment: 'By department', eachIs: 'All shown here:', mostAre: 'Unless it says otherwise:', notThere: 'Nothing is counted by this name.', total: { one: '{n} at the moment', other: '{n} at the moment' }, none: 'Nothing is in it any more.', closed: 'Work you may not see', closedLook: 'A review you may not see', others: 'Also has the skills for it: {names}.', since: 'Since {when}', more: { one: 'and {n} more', other: 'and {n} more' }, all: 'See all' },
     day: {
         byDue: 'Open work by the day it is due', noDay: { one: 'And {n} without a day', other: 'And {n} without a day' },
        

@@ -326,6 +326,14 @@ test('an earlier version that does not come leaves the way to the newest', async
     page.close();
 });
 
+test('where what was chosen leaves only suggested markets, all of them can be shown again from there', async () => {
+    const suggested = changed('markets', (its) => { its.data = its.data.filter(({ state }) => state.value === 'suggested'); });
+    assert.ok(suggested.data.length > 0);
+    const page = await open('markets?state=suggested', { answers: { '/markets': suggested } });
+    assert.ok(buttonsOf(page).includes('Show all'), buttonsOf(page).join(', '));
+    page.close();
+});
+
 test('while an earlier version is read the paper still says how it stands, who decided it and why, and what other numbers come to', async () => {
     const paper = fixture('market-entries-one').data;
     const ready = { ...paper, holds_back: paper.holds_back.filter((one) => !one.is_in_the_way), state: { value: 'ready', label: { text: 'Ready', text_ar: 'جاهزة' } }, decided_by: 'Sara', decided_at: '2026-12-01T08:00:00Z', decided_because: 'The banks have answered.' };

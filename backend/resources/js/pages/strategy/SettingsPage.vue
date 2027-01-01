@@ -51,7 +51,8 @@ const links = computed(() => Object.entries(LINKS).filter(([, to]) => opens(to) 
     </ResourceState>
 
     <!-- Looked up when a role is made, and else in nobody's way. -->
-    <ResourceState :resource="rights" :rows="1">
+    <CenterRegion v-if="['error', 'offline', 'forbidden'].includes(rights.state.value)" :title="t('strategy.web.settings.permissions')" :subtitle="t('strategy.web.settings.permissionsNote')" :resource="rights" />
+    <ResourceState v-else :resource="rights" :rows="1">
       <FoldedPart :label="t('strategy.web.settings.permissions')" :says="t('strategy.web.settings.permissionsNote')">
         <template v-for="group in groups" :key="group.key">
           <h3 v-if="group.name" class="rights__of">{{ group.name }}</h3>
