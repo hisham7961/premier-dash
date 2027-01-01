@@ -377,3 +377,15 @@ test('no figure drifts out of an Arabic decision', async () => {
         assert.match(page.text(), /تاريخ|القرار/);
     });
 });
+
+test('where the register does not answer, a decision is still written and what the company rests on still stands', async () => {
+    const broken = { '/governance-acts': () => new Response('{}', { status: 500 }) };
+    const text = await visit('/legal/governance', recordOf(broken), {}, (page) => {
+        assert.equal(page.all('button').filter((piece) => piece.text() === 'Write down a decision').length, 1);
+    });
+    assert.match(text, /Try again/);
+    assert.match(text, /Its standing\nThe proof that it was formed is not on record/);
+    await visit('/legal/governance', recordOf(broken), { permissions: READER }, (page) => {
+        assert.ok(!page.all('button').some((piece) => piece.text() === 'Write down a decision'));
+    });
+});
