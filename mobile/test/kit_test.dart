@@ -445,6 +445,14 @@ void main() {
     expect(wayOf('شركة الأفق للتجارة'), TextDirection.rtl);
   });
 
+  testWidgets('who and when stand in the order of the page, however long the name is', (
+    tester,
+  ) async {
+    final who = '${isolated('Example office manager')}، ${isolated('31 ديسمبر 2026')}';
+    await tester.show(host(NameText(who), locale: 'ar'));
+    expect(tester.widget<Text>(find.text(who)).textDirection, TextDirection.rtl);
+  });
+
   testWidgets('a head is as high as its letters need', (tester) async {
     Future<double> at(double scale) async {
       await tester.pumpWidget(

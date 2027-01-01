@@ -1102,33 +1102,6 @@ class ReadRow extends StatelessWidget {
   }
 }
 
-/// A count after the word that says what it counts, small enough to share a line.
-class Counted extends StatelessWidget {
-  const Counted(this.label, this.figure, {super.key, this.tone});
-
-  final String label;
-  final String figure;
-  final Urgency? tone;
-
-  @override
-  Widget build(BuildContext context) => Text.rich(
-    TextSpan(
-      text: '$label ',
-      children: [
-        TextSpan(
-          text: isolated(figure),
-          style: TextStyle(
-            color: toneColor(context, tone) ?? PremierColors.of(context).text,
-            fontWeight: FontWeight.w500,
-            fontFeatures: const [FontFeature.tabularFigures()],
-          ),
-        ),
-      ],
-    ),
-    style: Theme.of(context).textTheme.bodyMedium,
-  );
-}
-
 /// A few words whose weight says how much they want attention.
 class SaidText extends StatelessWidget {
   const SaidText(this.said, {super.key});
