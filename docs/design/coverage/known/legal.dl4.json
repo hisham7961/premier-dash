@@ -487,13 +487,8 @@
   },
   {
    "page": "^legal\\.engagement$",
-   "what": "^(مكلَّف|Engaged|بعد # (يوماً|أيام)|In # days)$",
-   "why": "The days that are left are the figure that leads the page, or the word for one that has not begun or has ended, so its state is said by that."
-  },
-  {
-   "page": "^legal\\.engagement$",
-   "what": "^8 \"(بعد أيام|In days)\" stands under another name",
-   "why": "An engagement that has not begun leads with the day it begins; the tour met another eight on the page and took it for this one."
+   "what": "^(مكلَّف|Engaged)$",
+   "why": "The days that are left are the figure that leads the page, so that it holds today is said by that."
   },
   {
    "page": "^legal\\.engagement$",

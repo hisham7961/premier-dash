@@ -4459,7 +4459,7 @@
 {"id":"phonepart:Ground","kind":"part","name":"Ground","file":"kit/tile.dart","center":"dashboard","why":"no press led to it","met":false,"onPages":494},
 {"id":"phonepart:Tile","kind":"part","name":"Tile","file":"kit/tile.dart","center":"dashboard","why":"no press led to it","met":false,"onPages":494},
 {"id":"phonepart:Headline","kind":"part","name":"Headline","file":"kit/tile.dart","center":"dashboard","why":"no press led to it","met":false,"onPages":494},
-{"id":"phonepart:Gripping","kind":"part","name":"Gripping","file":"kit/tile.dart","center":"dashboard","why":"no press led to it","met":false,"onPages":360},
+{"id":"phonepart:Gripping","kind":"part","name":"Gripping","file":"kit/tile.dart","center":"dashboard","why":"no press led to it","met":false,"onPages":361},
 {"id":"phonepart:BesideGrip","kind":"part","name":"BesideGrip","file":"kit/tile.dart","center":"dashboard","why":"no press led to it","met":false,"onPages":494},
 {"id":"phonepart:AboveGrip","kind":"part","name":"AboveGrip","file":"kit/tile.dart","center":"dashboard","why":"no press led to it","met":false,"onPages":494},
 {"id":"phonepart:FigureView","kind":"part","name":"FigureView","file":"office/figure_view.dart","center":"workforce","on":["EmployeeLookScreen","MyLookScreen"]},
