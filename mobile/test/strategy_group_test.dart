@@ -209,6 +209,40 @@ void main() {
     expect(screen.lines, contains('No plan is in force.'));
   });
 
+  testWidgets(
+    'of what waits and what goes wrong each company says its day, and why it asks for nothing',
+    (tester) async {
+      final screen = await _open(
+        tester,
+        'strategy.portfolio',
+        answers: {
+          '$_group/overview': _answer('group-overview', (answer) {
+            for (final line in mapOf(answer['data'])['lines'] as List) {
+              final of = (line as Map)['of'] as List;
+              if (line['key'] == 'group.capital_asked') {
+                (of[1] as Map)
+                  ..['fact'] = null
+                  ..['why_none'] = {
+                    'text': 'No option for capital is asked for.',
+                    'text_ar': 'لا يوجد.',
+                  };
+              }
+              if (line['key'] == 'guard.incidents') {
+                (of.firstWhere((one) => (one as Map)['fact'] != null) as Map)['fact']
+                  ..['as_of'] = '2026-09-03'
+                  ..['coverage'] = '40.0';
+              }
+            }
+          }),
+        },
+      );
+
+      expect(screen.says('No option for capital is asked for.'), isTrue);
+      expect(screen.says('as of 3 Sep 2026'), isTrue);
+      expect(screen.says('40% of what counts is known'), isTrue);
+    },
+  );
+
   testWidgets('a company without a profile is not one that sells nowhere', (tester) async {
     final screen = await _open(tester, 'strategy.portfolio');
 
