@@ -99,6 +99,11 @@ class ApiException implements Exception {
     return reasons.isEmpty ? message : reasons.join(' ');
   }
 
+  /// What the server says of something that is not there, or that it does not tell this reader of. Asking again brings the
+  /// same answer. Null for an address that was not found without a word about it.
+  String? get saidOfNothing =>
+      status == 404 && payload['message_ar'] != null && message.isNotEmpty ? message : null;
+
   /// The token is good; its holder has not proved who they are lately.
   ///
   /// `EnsureRecentAuthentication` answers 403 with this code before an administrative act,
