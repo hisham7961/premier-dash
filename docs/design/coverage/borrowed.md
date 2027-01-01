@@ -5,16 +5,16 @@ Written by `node docs/design/coverage.mjs`. The look the owner settled (`SYSTEM.
 | What | Places in the source | Lines of the register that have it | Of these, built of the new parts already |
 |---|--:|--:|--:|
 | Ruled paper (`paper`) | 161 | 999 | 827 |
-| A flow in bands (`flow`) | 66 | 2408 | 1887 |
+| A flow in bands (`flow`) | 66 | 2431 | 1909 |
 | A heading that states the finding (`finding`) | 91 | 158 | 116 |
-| Any of the three | 318 | 2481 of 3966 | 1919 |
+| Any of the three | 318 | 2504 of 3966 | 1941 |
 
 ## Where mending reaches furthest
 
 A place in a shared part goes from every surface at once.
 
-- flow, `kit/draw/drawing.dart:530`: a shape with edges that curve (1335 lines)
-- flow, `kit/draw/drawing.dart:531`: a shape with edges that curve (1335 lines)
+- flow, `kit/draw/drawing.dart:530`: a shape with edges that curve (1358 lines)
+- flow, `kit/draw/drawing.dart:531`: a shape with edges that curve (1358 lines)
 - flow, `components/ui/FirstShape.vue:43`: a shape with edges that curve (1050 lines)
 - paper, `kit/rows.dart:269`: a line between one row and the next (489 lines)
 - paper, `components/charts/ChartFrame.vue:152`: .drawn__table :is(th, td) has a line of its own (161 lines)
@@ -94,8 +94,8 @@ A place in a shared part goes from every surface at once.
 - flow, `kit/draw/border.dart:166`: a shape with edges that curve (2 lines)
 - flow, `kit/draw/carry.dart:101`: a shape with edges that curve (1 lines)
 - flow, `kit/draw/carry.dart:92`: a shape with edges that curve (1 lines)
-- flow, `kit/draw/drawing.dart:530`: a shape with edges that curve (1335 lines)
-- flow, `kit/draw/drawing.dart:531`: a shape with edges that curve (1335 lines)
+- flow, `kit/draw/drawing.dart:530`: a shape with edges that curve (1358 lines)
+- flow, `kit/draw/drawing.dart:531`: a shape with edges that curve (1358 lines)
 - flow, `kit/draw/flow.dart:210`: a shape with edges that curve (1 lines)
 - flow, `kit/draw/flow.dart:212`: a shape with edges that curve (1 lines)
 - flow, `kit/draw/pattern.dart:105`: a shape with edges that curve (2 lines)
@@ -234,7 +234,7 @@ Built of the new parts, and not finished:
 
 And 2 that wait for their redesign.
 
-## Dashboard and analysis (145 of 214 lines)
+## Dashboard and analysis (149 of 214 lines)
 
 Built of the new parts, and not finished:
 
@@ -333,6 +333,7 @@ Built of the new parts, and not finished:
 - `phonepart:HeadBar`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:HeadRoom`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:Once`: flow ×2; first kit/draw/drawing.dart:530
+- `phonepart:NewsMark`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:Block`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:HueMark`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:Later`: flow ×2; first kit/draw/drawing.dart:530
@@ -344,6 +345,7 @@ Built of the new parts, and not finished:
 - `phonepart:LeadWords`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:LeadShape`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:PageShape`: flow ×2; first kit/draw/drawing.dart:530
+- `phonepart:TimeLine`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:RegisterLine`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:FindPick`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:MoreRows`: flow ×2; first kit/draw/drawing.dart:530
@@ -356,6 +358,7 @@ Built of the new parts, and not finished:
 - `phonepart:RowLine`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:RowPanel`: paper ×1, flow ×2; first kit/rows.dart:269
 - `phonepart:kit/EntryRow`: flow ×2; first kit/draw/drawing.dart:530
+- `phonepart:MatterRow`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:Initial`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:StateLine`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:Blank`: flow ×2; first kit/draw/drawing.dart:530
@@ -371,6 +374,7 @@ Built of the new parts, and not finished:
 - `phonepart:AuthenticatorKey`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:RecoveryCodes`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:CarryOver`: flow ×2; first kit/draw/drawing.dart:530
+- `phonepart:AccountHealthChip`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:screens/Door`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:DoorGround`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:screens/PagedList`: flow ×2; first kit/draw/drawing.dart:530
@@ -598,7 +602,7 @@ Built of the new parts, and not finished:
 
 And 5 that wait for their redesign.
 
-## Legal and compliance (541 of 849 lines)
+## Legal and compliance (553 of 849 lines)
 
 Built of the new parts, and not finished:
 
@@ -913,6 +917,7 @@ Built of the new parts, and not finished:
 - `phonepart:LogPart`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:LinkOnce`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:AnswerOffer`: flow ×2; first kit/draw/drawing.dart:530
+- `phonepart:ApprovalChip`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:legal/area_pieces/PartLead`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:LeadPress`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:CalmLine`: flow ×2; first kit/draw/drawing.dart:530
@@ -950,6 +955,7 @@ Built of the new parts, and not finished:
 - `phonepart:DueCard`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:RequirementsCard`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:RequirementsOfEvery`: flow ×2; first kit/draw/drawing.dart:530
+- `phonepart:StateChip`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:WhereDecided`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:ActBar`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:RowsCard`: flow ×2; first kit/draw/drawing.dart:530
@@ -963,9 +969,11 @@ Built of the new parts, and not finished:
 - `phonepart:ContractRow`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:CostParts`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:legal/PaperRow`: flow ×2; first kit/draw/drawing.dart:530
+- `phonepart:StatusWord`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:ConfirmedFindings`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:MissingPieces`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:EachCompany`: flow ×2; first kit/draw/drawing.dart:530
+- `phonepart:CompanyLine`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:legal/FileNeeds`: paper ×1, flow ×2; first kit/rows.dart:269
 - `phonepart:WrongLine`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:LeadWithoutBooks`: flow ×2; first kit/draw/drawing.dart:530
@@ -987,10 +995,14 @@ Built of the new parts, and not finished:
 - `phonepart:CaseRow`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:LegalBasis`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:NoEntityYet`: flow ×2; first kit/draw/drawing.dart:530
+- `phonepart:RatesInForce`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:ContestedRules`: flow ×2; first kit/draw/drawing.dart:530
+- `phonepart:Unwritten`: flow ×2; first kit/draw/drawing.dart:530
+- `phonepart:Unsupported`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:SourceRow`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:LetterPart`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:ListedMark`: flow ×2; first kit/draw/drawing.dart:530
+- `phonepart:LookResult`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:LookInFull`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:MainButton`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:legal/StandingLead`: flow ×2; first kit/draw/drawing.dart:530
@@ -1012,6 +1024,7 @@ Built of the new parts, and not finished:
 - `phonepart:NoteTalk`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:LoggedDays`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:LogByDay`: flow ×2; first kit/draw/drawing.dart:530
+- `phonepart:LeftUntil`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:WantsAnswer`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:HouseLead`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:ClosedHouse`: flow ×2; first kit/draw/drawing.dart:530
@@ -1043,21 +1056,23 @@ Built of the new parts, and not finished:
 - `phonepart:SignatureRow`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:OptionalPart`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:legal/ChangeRow`: flow ×2; first kit/draw/drawing.dart:530
+- `phonepart:ChangeInFull`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:DocumentHeldBack`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:CreditsHeld`: paper ×1, flow ×2; first kit/rows.dart:269
 - `phonepart:EarlierRegistration`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:WorkingAnswer`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:RulesBehind`: paper ×1, flow ×2; first kit/rows.dart:269
 - `phonepart:WaitingChanges`: paper ×1, flow ×2; first kit/rows.dart:269
+- `phonepart:NeedStanding`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:WorkOn`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:WorkHeld`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:WorkCame`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:WorkRow`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:WorkTurn`: flow ×2; first kit/draw/drawing.dart:530
 
-And 89 that wait for their redesign.
+And 90 that wait for their redesign.
 
-## Strategy (440 of 487 lines)
+## Strategy (444 of 487 lines)
 
 Built of the new parts, and not finished:
 
@@ -1418,7 +1433,11 @@ Built of the new parts, and not finished:
 - `phonepart:ProjectFigures`: paper ×1, flow ×2; first kit/rows.dart:269
 - `phonepart:ProjectLevers`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:ProjectCash`: flow ×2; first kit/draw/drawing.dart:530
+- `phonepart:SaidLines`: flow ×2; first kit/draw/drawing.dart:530
+- `phonepart:strategy/parts/StandingChip`: flow ×2; first kit/draw/drawing.dart:530
+- `phonepart:Freshness`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:Coverage`: flow ×2; first kit/draw/drawing.dart:530
+- `phonepart:RegionNotes`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:ScoreCard`: flow ×4; first screens/strategy/parts/charts.dart:768
 - `phonepart:LawCard`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:EvidenceList`: paper ×1, flow ×2; first kit/rows.dart:269
@@ -1467,7 +1486,7 @@ Built of the new parts, and not finished:
 
 And 37 that wait for their redesign.
 
-## AI workforce and virtual office (264 of 312 lines)
+## AI workforce and virtual office (266 of 312 lines)
 
 Built of the new parts, and not finished:
 
@@ -1644,6 +1663,7 @@ Built of the new parts, and not finished:
 - `phonepart:EachMinute`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:NextTimes`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:StepsDone`: flow ×2; first kit/draw/drawing.dart:530
+- `phonepart:LimitLine`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:BehindIt`: paper ×1, flow ×2; first kit/rows.dart:269
 - `phonepart:FacedRow`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:PanelOfFew`: paper ×1, flow ×2; first kit/rows.dart:269
@@ -1674,6 +1694,7 @@ Built of the new parts, and not finished:
 - `phonepart:BookShelf`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:TakesAndGives`: flow ×3; first screens/workforce/skills/skill_drawings.dart:200
 - `phonepart:SkillWay`: flow ×3; first screens/workforce/skills/skill_drawings.dart:200
+- `phonepart:SkillVersions`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:workforce/studio/BeginWith`: paper ×1, flow ×2; first kit/rows.dart:269
 - `phonepart:LevelField`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:SkillsField`: flow ×2; first kit/draw/drawing.dart:530
@@ -1930,7 +1951,7 @@ Built of the new parts, and not finished:
 
 And 1 that wait for their redesign.
 
-## Between the centers (649 of 1469 lines)
+## Between the centers (650 of 1469 lines)
 
 Built of the new parts, and not finished:
 
@@ -2227,6 +2248,7 @@ Built of the new parts, and not finished:
 - `phonepart:TrendChart`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:BarList`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:OldNote`: flow ×2; first kit/draw/drawing.dart:530
+- `phonepart:StatusChip`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:SectionCard`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:ProgressBar`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:RankingPanel`: flow ×2; first kit/draw/drawing.dart:530

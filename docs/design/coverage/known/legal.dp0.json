@@ -288,6 +288,11 @@
       "page": "^legal\\.filing\\.form$",
       "what": "^\"?العنوان \\((بالعربية|بالإنجليزية)\\)( \\*)?\"?",
       "why": "Counted in both releases on form 1, as the owner: Describe another version and Describe a layout each hold the title in Arabic and the title in English once, with the same six and eight fields as before. The walk met one window fewer times."
+    },
+    {
+      "page": "^legal\\.taxRegistrations$",
+      "what": "^0 \"(الدول والولايات|Countries and states)\"",
+      "why": "A company with no registration had a count of nought countries beside the words No registration in force. The words lead alone now, with the day they hold for and the act that records one; where there is a registration each one names its own place. Seen for company 3 in both releases."
     }
   ]
 }
