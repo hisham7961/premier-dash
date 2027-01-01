@@ -8,6 +8,11 @@
     "seen": {
       "by": "rn0",
       "on": "2027-01-01"
+    },
+    "judged": {
+      "by": "judge-rn0",
+      "on": "2027-01-01",
+      "words": "On version 1 of a connector each key of a map has its own line, the sentence of the reader's language first and the other under it; a single value stays one word of code. No brackets or quotes are left to be read."
     }
   },
   "part:enterprise/opening/CompareHere": {
@@ -19,6 +24,11 @@
     "seen": {
       "by": "rn0",
       "on": "2027-01-01"
+    },
+    "judged": {
+      "by": "judge-rn0",
+      "on": "2027-01-01",
+      "words": "On the companies beside each other the choice of companies is the one white act under the sentence that two are needed, at 1440 and 390, so nobody has to find it in the bar. It is not drawn for whoever may not see several."
     }
   },
   "part:enterprise/opening/StandingByName": {
@@ -30,6 +40,11 @@
     "seen": {
       "by": "rn0",
       "on": "2027-01-01"
+    },
+    "judged": {
+      "by": "judge-rn0",
+      "on": "2027-01-01",
+      "words": "The one project that was down is a large coral stone with its name, the five unwatched are hatched with the name on a clear plate; in a hand they lie two beside each other and the fifth takes the row. Count and state stand over each group."
     }
   },
   "part:enterprise/opening/WorthInTime": {
@@ -41,6 +56,11 @@
     "seen": {
       "by": "rn0",
       "on": "2027-01-01"
+    },
+    "judged": {
+      "by": "judge-rn0",
+      "on": "2027-01-01",
+      "words": "Estimated, its cost and what is left of it lie on one scale from nought, hatched to the least and open to the most; approved, carried out, measured and verified keep an empty hatched lane each, so that it is plain how little of the value is proven."
     }
   },
   "steps:IdeasOpening": {
@@ -52,6 +72,11 @@
     "seen": {
       "by": "rn0",
       "on": "2027-01-01"
+    },
+    "judged": {
+      "by": "judge-rn0",
+      "on": "2027-01-01",
+      "words": "Seen on the second day of a house: two things noticed in large words under their amber cause, each with Begin it, and the ten steps as rings with nought on one thread; at 390 they are one sentence. The window is full although nothing was begun."
     }
   }
 }
