@@ -4,8 +4,8 @@
         "resources/js/i18n/en.js",
         "mobile/lib/l10n/strings.dart"
     ],
-    "count": 37804,
-    "web_count": 34292,
+    "count": 37806,
+    "web_count": 34294,
     "handset_count": 24292,
     "keys": [
         "abc.bandCount",
@@ -8111,6 +8111,7 @@
         "enterprise.terms.noTable",
         "enterprise.terms.none",
         "enterprise.terms.noneEnds",
+        "enterprise.terms.noneForYou",
         "enterprise.terms.noneMeans",
         "enterprise.terms.notInPassage",
         "enterprise.terms.notInPassageNow",
@@ -8198,6 +8199,7 @@
         "enterprise.terms.then",
         "enterprise.terms.thrownAway",
         "enterprise.terms.to",
+        "enterprise.terms.toArchive",
         "enterprise.terms.toHint",
         "enterprise.terms.today",
         "enterprise.terms.verifiedBy",

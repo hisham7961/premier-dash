@@ -161,3 +161,13 @@ test('a supplier is looked for by the words typed, and the articles a term names
     assert.ok(page.text().includes('Second mill'));
     page.close();
 });
+
+test('with no term at all a reader is told what is so for them, and whoever writes them gets the next step', async () => {
+    const may = await list({ [at]: { data: [], meta: { ...meta, papers: [] } } });
+    assert.match(read(may), /A contract has to stand in the archive of the company first/);
+    may.close();
+    const reader = await list({ [at]: { data: [], meta: { ...meta, may_keep: false, papers: [] } } });
+    assert.match(read(reader), /There is no term of a contract here that you may read/);
+    assert.doesNotMatch(read(reader), /was written down yet|archive/);
+    reader.close();
+});
