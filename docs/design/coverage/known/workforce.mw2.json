@@ -2,16 +2,6 @@
   "reasons": [
     {
       "page": "^(QualityScreen|ReviewsScreen|workforce/quality/ReviewScreen|QualityRulesScreen|PerformanceScreen|PerformanceOfScreen|workforce/quality/AdviceScreen|ModelsScreen|MemoryScreen|MemoryItemScreen|PreferencesScreen|PublicKnowledgeScreen)$",
-      "what": "^\"(الحوكمة والرقابة|التعلّم والأداء)\" is \"\\1 ",
-      "why": "The button over the page names the open page of the centre behind the centre itself; it opens the same sheet of pages."
-    },
-    {
-      "page": "^(QualityScreen|ReviewsScreen|workforce/quality/ReviewScreen|QualityRulesScreen|PerformanceScreen|PerformanceOfScreen|workforce/quality/AdviceScreen|ModelsScreen|MemoryScreen|MemoryItemScreen|PreferencesScreen|PublicKnowledgeScreen)$",
-      "what": "^\"(الأكاديمية|الدروس|التكاليف|النماذج|الأداء|الإعدادات|ما يجوز للموظفين|الإيقاف والطوارئ)\" to /",
-      "why": "The tabs of the centre became one button over the page; every page of the centre stands in the sheet it opens, this one among them."
-    },
-    {
-      "page": "^(QualityScreen|ReviewsScreen|workforce/quality/ReviewScreen|QualityRulesScreen|PerformanceScreen|PerformanceOfScreen|workforce/quality/AdviceScreen|ModelsScreen|MemoryScreen|MemoryItemScreen|PreferencesScreen|PublicKnowledgeScreen)$",
       "what": "^\"(الأكاديمية|إجراءات)\" is \"الأكاديمية الأوراق: ",
       "why": "In the sheet of all pages the academy stands with the sentence that says what it is for."
     },
