@@ -213,6 +213,7 @@ class _SkillScreenState extends State<SkillScreen> {
               }),
               _ => word('notKnown'),
             },
+            under: word('took'),
             // One that was done is the usual one.
             beneath: one['state'] == 'done' && saysOf(strings, one['said']) == null
                 ? null
