@@ -18,19 +18,19 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | Kinds of file | 9 | 0 | 9 | 0 |
 | Letters and notices | 4 | 0 | 4 | 0 |
 | Phone screens | 0 | 455 | 455 | 3 |
-| Phone sheets | 0 | 258 | 134 | 0 |
+| Phone sheets | 0 | 258 | 133 | 0 |
 | Phone pickers | 0 | 11 | 6 | 0 |
-| Parts | 1736 | 1553 | 2152 | 5 |
+| Parts | 1736 | 1555 | 2152 | 5 |
 | Tables | 33 | 0 | 21 | 0 |
 | Drawings | 13 | 10 | 21 | 0 |
-| All | 3518 | 2348 | 3958 | 43 |
+| All | 3518 | 2350 | 3957 | 43 |
 
-14 that the release before had and this one has not.
+16 that the release before had and this one has not.
 
 | Center | Web | Phone | Parts | Open lines |
 |---|--:|--:|--:|--:|
 | Entrance (`entrance`) | 37 | 16 | 17 | 27 |
-| Dashboard and analysis (`dashboard`) | 36 | 51 | 195 | 206 |
+| Dashboard and analysis (`dashboard`) | 36 | 51 | 195 | 207 |
 | Forecasts and planning (`forecasts`) | 14 | 4 | 13 | 11 |
 | Finance (`finance`) | 56 | 21 | 51 | 74 |
 | Treasury (`treasury`) | 10 | 3 | 12 | 5 |
@@ -44,7 +44,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | Strategy (`strategy`) | 77 | 137 | 368 | 482 |
 | AI workforce and virtual office (`workforce`) | 72 | 108 | 312 | 312 |
 | Enterprise center (V7) (`enterprise`) | 229 | 74 | 291 | 287 |
-| Settings and administration (`settings`) | 79 | 40 | 60 | 57 |
+| Settings and administration (`settings`) | 79 | 40 | 62 | 57 |
 | Between the centers (`shared`) | 461 | 4 | 1006 | 1472 |
 
 ## Entrance (34 lines, 4 surfaces within them)
