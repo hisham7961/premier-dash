@@ -21,10 +21,19 @@ import 'primitives.dart';
 /// shows none, and a line that should have one and does not says why beneath its name. What somebody
 /// argued about the lines under a heading stands once, between the two.
 class StatementView extends StatelessWidget {
-  const StatementView({super.key, required this.columns, required this.rows, required this.opens});
+  const StatementView({
+    super.key,
+    required this.columns,
+    required this.rows,
+    required this.opens,
+    this.foot,
+  });
 
   final List<ReportColumn> columns;
   final List<Json> rows;
+
+  /// What can be done with the whole of it, at the foot of the last company's.
+  final Widget? foot;
 
   /// Opens what a line came from. Null where there is nothing this reader can open.
   final VoidCallback? Function(Json line) opens;
@@ -49,16 +58,36 @@ class StatementView extends StatelessWidget {
     final figures = columns.where((column) => column.type != 'text').toList();
     final leading =
         figures.where((column) => column.id == 'amount').firstOrNull ?? figures.lastOrNull;
+    final others = figures.where((column) => column != leading).toList();
+
+    /// The figures no line of these books has, such as those of a period before they began: said once over the lines.
+    List<ReportColumn> without(CompanyRows book) {
+      final told = book.rows.where((line) => leading != null && line[leading.id] != null);
+
+      return told.length < 2
+          ? const []
+          : [
+              for (final column in others)
+                if (!_Line._notAlways.contains(column.id) &&
+                    book.rows.every((line) => line[column.id] == null))
+                  column,
+            ];
+    }
 
     return _Books(
       rows: rows,
       over: leading?.name(arabic),
+      without: (book) => [for (final column in without(book)) column.name(arabic)],
+      foot: foot,
       children: (book) => [
         for (final line in book.rows)
           _Line(
             line,
             leading: leading,
-            others: figures.where((column) => column != leading).toList(),
+            others: [
+              for (final column in others)
+                if (!without(book).contains(column)) column,
+            ],
             argued: columns
                 .where((column) => column.type == 'text' && !_named.contains(column.id))
                 .toList(),
@@ -341,7 +370,14 @@ class _Entry extends StatelessWidget {
 /// Each company's rows on a sheet of their own, headed by whose they are. The first leads the page: the paper is what
 /// the page was opened for.
 class _Books extends StatelessWidget {
-  const _Books({required this.rows, required this.children, this.over, this.note});
+  const _Books({
+    required this.rows,
+    required this.children,
+    this.over,
+    this.note,
+    this.without,
+    this.foot,
+  });
 
   final List<Json> rows;
   final List<Widget> Function(CompanyRows book) children;
@@ -349,6 +385,10 @@ class _Books extends StatelessWidget {
   /// What the figures down the side are.
   final String? over;
   final String? Function(CompanyRows book)? note;
+
+  /// The figures that are not known for any of its lines, by name.
+  final List<String> Function(CompanyRows book)? without;
+  final Widget? foot;
 
   @override
   Widget build(BuildContext context) => Column(
@@ -372,9 +412,18 @@ class _Books extends StatelessWidget {
                       start: Text(book.currency ?? '', style: small),
                       end: Text(over ?? '', style: small),
                     ),
+                  for (final name in without?.call(book) ?? const <String>[])
+                    FigureRow(
+                      start: Text(name, style: small),
+                      end: Text(Strings.of(context)('metric.unavailable'), style: small),
+                    ),
                   if (note?.call(book) case final words?) ProseText(words, style: small),
                   const SizedBox(height: Space.one),
                   ...children(book),
+                  if (foot != null && at == booksOf(rows).length - 1) ...[
+                    const SizedBox(height: Space.three),
+                    foot!,
+                  ],
                 ],
               );
             },

@@ -224,7 +224,9 @@ const renewed = computed(() => (link.value ? inLocale(link.value.meta.note, 'tex
             </template>
           </Tile>
           <Tile v-else-if="step === 'licence'" rank="signal" :title="t('legal.adviser.licence.title')" :grips="grips" :wide="12">
-            <p class="next__why">{{ t('legal.adviser.licence.none') }}</p>
+            <!-- One that ran out or has not begun is on record all the same, and says itself why it does not hold. -->
+            <p v-for="one in adviser.standings" :key="one.id" class="next__why">{{ inOneLine([asWritten(inLocale(one, 'body', locale)), name(one.state_label)], locale) }}</p>
+            <p v-if="adviser.standings.length === 0" class="next__why">{{ t('legal.adviser.licence.none') }}</p>
             <p class="next__why">{{ inLocale(meta.standing_note, 'text', locale) }}</p>
             <template #foot><UiButton variant="primary" :loading="dialog.opening.value === 'licence'" @click="dialog.ask(recordLicence, 'licence')">{{ t('legal.adviser.licence.record') }}</UiButton></template>
           </Tile>

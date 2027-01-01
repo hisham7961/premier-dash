@@ -412,6 +412,34 @@
       "page": "^MatchesScreen$",
       "what": "^POST /enterprise/companies/\\d+/matches/several\\?companies\\[\\]=\\d+ with \\{\"matches\":\\[\\{\"id\":\\d+,\"lock_version\":\\d+\\}\\],\"why\":\"Written by the tour to be compared\",\"yes\":(?:true|false)\\}$",
       "why": "Several questions are answered at once as before: chosen by their boxes, then Yes or No with the reason in a sheet. Sent by hand in both releases on 1 January 2027 with the same address and body, 200 in both, and held by enterprise_links_test. The walk presses an act once by its words, and had pressed Yes on the first piece."
+    },
+    {
+      "page": "^QuestionScreen$",
+      "what": "^[\\d.]+(?:%| KWD)? \"الآن(?: KWD| مرة)?\"$",
+      "after": "^الشركات المعروضة",
+      "why": "After the companies shown were chosen anew, the budget question of before was read once more with the values of that choice. Each value of today stands under the name of its box as before, also after the same choice; the walk chose the companies on another question this time. Held beside each other on 1 January 2027: 32.85 %, 124.833, 56.75 %, 18.947."
+    },
+    {
+      "page": "^QuestionScreen$",
+      "what": "تقديري\\.? حتى (?:# \\. )?(?:غير معروف لكل هذه الأيام|لم يُذكر «رسوم الدفع»)",
+      "after": "^الشركات المعروضة",
+      "why": "What a value of today rests on was written out under its box, a day at a time. It lies in the line Estimate at the foot of the boxes, with the name of each value before its reason and the days of one sentence together; opened and read beside the release before."
+    },
+    {
+      "page": "^AreaScreen$",
+      "what": "^سيُنتَج الأموال الناقصة تلقائياً ويظهر ضمن الملفات المصدَّرة",
+      "why": "The sheet that sets a file up regularly says this sentence with the name of its view; the walk opened it on another view of the area, What the figures mean."
+    },
+    {
+      "page": "^AreaScreen$",
+      "what": "^POST /reports/schedules sends .*\"name\":\"معنى الأرقام\"",
+      "why": "The same plan of a file is sent, with the same days, hour and kind; it has the name of the view it was set up on, and the walk set it up on another view this time."
+    },
+    {
+      "page": "^AreaScreen$",
+      "what": "^\"(?:الفترة آخر 30 يوماً|المقارنة بلا مقارنة)\" \\(button\\)$",
+      "after": "^التصفية",
+      "why": "Period and Comparison are the first two fields of the sheet of the filters, each with what it stands at in it: last 30 days, and no comparison. Opened on the view of what looks missing, Comparison has its three choices."
     }
   ]
 }
