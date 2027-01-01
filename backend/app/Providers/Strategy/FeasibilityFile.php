@@ -39,10 +39,13 @@ final readonly class FeasibilityFile
         ]), fn (): array => [
             'title' => $line('title', ['name' => $paper->name]),
             'class' => $told['review']['value'] === 'approved' ? ArtifactClass::MANAGEMENT_REPORT : ArtifactClass::DRAFT,
-            'columns' => ['section', 'item', 'detail', 'amount', 'currency', 'basis', 'source'],
-            'types' => ['text', 'text', 'text', 'money', 'text', 'text', 'text'],
-            'headers' => array_map(static fn (string $one): string => $line('columns.'.$one), ['section', 'item', 'detail', 'amount', 'currency', 'basis', 'source']),
-            'rows' => $this->rows($told, $paper, $line, $locale),
+            // On paper each part has a table of its own, with the columns it says something in. A file for a program is one table.
+            ...($format === 'pdf' ? ['is_of_tables' => true, 'rows' => (new FeasibilityTables($line))->of($this->rows($told, $paper, $line, $locale))] : [
+                'columns' => ['section', 'item', 'detail', 'amount', 'currency', 'basis', 'source'],
+                'types' => ['text', 'text', 'text', 'money', 'text', 'text', 'text'],
+                'headers' => array_map(static fn (string $one): string => $line('columns.'.$one), ['section', 'item', 'detail', 'amount', 'currency', 'basis', 'source']),
+                'rows' => $this->rows($told, $paper, $line, $locale),
+            ]),
             'notes' => [Said::of('strategy_chances.about_paper')->in($locale)],
             'about' => ['legal_entity_ids' => [(int) $entity->id], 'relies_on' => $version->needs],
         ]);
