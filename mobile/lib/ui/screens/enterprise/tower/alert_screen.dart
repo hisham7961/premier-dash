@@ -219,6 +219,7 @@ class _Matter extends StatelessWidget {
             if (worth != null || days != null)
               Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: Space.one,
                 children: [
                   Text(
                     worth != null ? t('worth') : '${t('since')} ${dayIn(strings, since)}',

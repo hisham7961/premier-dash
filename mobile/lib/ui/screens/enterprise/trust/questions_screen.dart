@@ -138,6 +138,7 @@ class _QuestionsScreenState extends State<QuestionsScreen> with Acts {
         CenterList(
           key: ValueKey('${subject.desk}conflicts$_isSettled'),
           title: '',
+          called: t('conflicts'),
           start: widget.start,
           isLed: true,
           isNarrowed: _isSettled,

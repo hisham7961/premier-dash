@@ -50,6 +50,7 @@ class CenterList extends StatefulWidget {
   const CenterList({
     super.key,
     required this.title,
+    this.called,
     required this.ask,
     required this.row,
     required this.none,
@@ -74,6 +75,9 @@ class CenterList extends StatefulWidget {
 
   /// What the register is of. Said to whoever hears the page, and the fall-back name of its count.
   final String title;
+
+  /// What an answer that did not come was about, on a page that asks several questions and names this list by nothing.
+  final String? called;
 
   /// One page of it, given what it is narrowed to by name. What is not narrowed is not in there.
   final Future<Json> Function(Map<String, String> filters, int page) ask;
@@ -425,9 +429,11 @@ class _CenterListState extends State<CenterList> {
                   )
                 : _line(context, const [], 0, const []),
       // The name stands in the piece, and where there is none, in what is said of it.
-      called: _isOnePiece && widget.title.isNotEmpty && _filters.isEmpty && widget.scope.isEmpty
-          ? widget.title
-          : null,
+      called:
+          widget.called ??
+          (_isOnePiece && widget.title.isNotEmpty && _filters.isEmpty && widget.scope.isEmpty
+              ? widget.title
+              : null),
       builder: (context, answer) => PagedRows(
         first: answer,
         page: (page) => widget.ask(_filters, page),
