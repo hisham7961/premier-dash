@@ -121,7 +121,7 @@
 **Known, and for the lead:** the server sends no forecast at all, and no word why, to a reader without the right to its figures (`ReadWithItsNeeds`); the app and the web then say that none was made yet, as the release before did.
 
 **The stop of 1 January 2027, 06:30 UTC.** All is joined. The next one begins here:
-- Read 53096466422 (eight pages) and 53098165776 (three), both the first window alone; then one proof of all pages in every window.
+- 53096466422 is read: its eight pages are whole in the first window and every save is sent. Read 53098165776 (three pages); then one proof of all pages in every window.
 - A judge over the eleven pages changed since the last one.
 - The code of both releases was read beside each other, state by state, for GuardianScreen and `strategy/group/CompareScreen` by their hand; what the hands before wrote of the others stands above. GuardiansScreen and every page not named there as read are open.
 - ForecastsScreen: a reader without the right is told that no forecast was made yet; the server sends no reason, before as well. Told to the lead for the report.
