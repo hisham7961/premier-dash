@@ -154,6 +154,21 @@ class NumbersRead extends StatefulWidget {
 
 class _NumbersReadState extends State<NumbersRead> {
   late String? _chosen = firstMeasure(widget.one);
+  final _read = GlobalKey();
+
+  /// What is chosen far down is read at the head of the piece, which comes back into the window where it had left it.
+  void _choose(String measure) {
+    setState(() => _chosen = measure);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (_read.currentContext case final at? when at.mounted) {
+        Scrollable.ensureVisible(
+          at,
+          duration: MediaQuery.disableAnimationsOf(at) ? Duration.zero : Time.slow,
+          alignmentPolicy: ScrollPositionAlignmentPolicy.keepVisibleAtStart,
+        );
+      }
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -173,7 +188,7 @@ class _NumbersReadState extends State<NumbersRead> {
       if (chosen == null)
         ProseText(desk.t('numbers.none'))
       else ...[
-        PartsBelow(spacing: Space.four, [
+        PartsBelow(key: _read, spacing: Space.four, [
           for (final (index, fact) in rowsOf(chosen['facts']).indexed)
             _Read(
               fact,
@@ -205,7 +220,14 @@ class _NumbersReadState extends State<NumbersRead> {
               spacing: Space.three,
               runSpacing: Space.one,
               children: [
-                for (final number in others) SizedBox(width: wide, child: _other(context, number)),
+                for (final number in others)
+                  // From one amount to another takes the whole line, or it breaks at every word.
+                  SizedBox(
+                    width: rowsOf(number['facts']).any((fact) => fact['value_to'] != null)
+                        ? room.maxWidth
+                        : wide,
+                    child: _other(context, number),
+                  ),
               ],
             );
           },
@@ -225,7 +247,7 @@ class _NumbersReadState extends State<NumbersRead> {
       button: true,
       child: InkWell(
         borderRadius: BorderRadius.circular(Corner.mark),
-        onTap: () => setState(() => _chosen = wordOf(number['measure'])),
+        onTap: () => _choose(wordOf(number['measure'])),
         child: ConstrainedBox(
           constraints: const BoxConstraints(minHeight: 48),
           child: Padding(
@@ -297,6 +319,7 @@ class _Read extends StatelessWidget {
       Decimal.tryParse('${fact['value_to']}'),
     );
     final isSpan = low != null && high != null;
+    final said = desk.number(fact) ?? desk.notKnown;
 
     return PartsBelow(spacing: Space.one, [
       if (isFirst)
@@ -310,8 +333,13 @@ class _Read extends StatelessWidget {
       MediaQuery.withClampedTextScaling(
         maxScaleFactor: 1.25,
         child: Text(
-          desk.number(fact) ?? desk.notKnown,
-          style: (isSpan ? FigureSize.head : FigureSize.lead).style(context),
+          said,
+          // Arabic words reach over and under the line that is made for figures.
+          style:
+              (isSpan || said.contains(RegExp('[\u0620-\u064a]'))
+                      ? FigureSize.head
+                      : FigureSize.lead)
+                  .style(context),
         ),
       ),
       if (isSpan)

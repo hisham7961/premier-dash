@@ -380,6 +380,27 @@ void main() {
       expect(screen.asked.last.path, '$_at/markets/3/facts/$id/evidence');
     });
 
+    testWidgets('shows a number chosen far down where it is read, in the window', (tester) async {
+      final screen = await _open(
+        tester,
+        'strategy.market',
+        at: const {'market': '3'},
+        size: const Size(390, 700),
+      );
+      final cost = find.text('Cost of going in');
+      await tester.scrollUntilVisible(cost, 200, scrollable: find.byType(Scrollable).first);
+      await screen.settle();
+      await tester.tap(cost);
+      await screen.settle();
+      final at = tester.getRect(find.text('Cost of going in'));
+      expect(at.top, inInclusiveRange(0, 699));
+      expect(
+        at.top,
+        lessThan(tester.getRect(find.text('Population')).top),
+        reason: 'it stands over the numbers it was chosen from',
+      );
+    });
+
     testWidgets('takes down what somebody said, with who it was', (tester) async {
       final screen = await _open(
         tester,
@@ -977,7 +998,10 @@ void main() {
       await tester.tap(find.text('Paper it rests on').last);
       await screen.settle();
       expect(screen.says(said), isTrue);
-      expect(screen.lines.skip(screen.lines.indexOf('A paper of the company')), isNot(contains('20 Dec 2026')));
+      expect(
+        screen.lines.skip(screen.lines.indexOf('A paper of the company')),
+        isNot(contains('20 Dec 2026')),
+      );
     });
   });
 }
