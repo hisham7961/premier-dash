@@ -26,3 +26,36 @@ test('a target can be set while the list of targets does not answer, by whoever 
     assert.match(await open(['dashboard.view', 'targets.view', 'targets.manage']), /Set (a )?target/);
     assert.doesNotMatch(await open(['dashboard.view', 'targets.view']), /Set (a )?target/);
 });
+
+test('a register whose list does not come keeps what it is narrowed by, so that the narrowing it failed over can be taken away', async () => {
+    for (const path of ['/orders', '/purchase-orders', '/deliveries']) {
+        const page = await openPage(`${path}?search=Nothing`, { answers: { [path]: wrong }, otherwise: { data: [], meta: {} } });
+        const text = page.text();
+        page.close();
+
+        assert.match(text, /Search/, path);
+        assert.match(text, /Try again|Retry/i, path);
+    }
+});
+
+test('the other ways to look at the stock are there while one of them does not answer', async () => {
+    const page = await openPage('/stock', { answers: { '/inventory/by-item': wrong, '/inventory/lots': { data: [], meta: { total: 0 } } }, otherwise: { data: [], meta: {} } });
+    const text = page.text();
+    page.close();
+
+    assert.match(text, /By location/);
+    assert.match(text, /Batches/);
+    assert.match(text, /Try again|Retry/i);
+});
+
+test('the way back to everything worth ordering is there while one kind of it does not answer', async () => {
+    const row = { company_id: 1, product_id: 4, product: 'Gauze', risk: 'critical', actionable: true, suggested_quantity: '3', unit: 'box' };
+    let asked = 0;
+    const page = await openPage('/reorder', { answers: { '/analytics/reorder': () => { asked += 1; if (asked > 1) wrong(); return { data: [row], meta: { recommendations: 1, actionable: 1, products_asked: 2, by_risk: { critical: 1, at_risk: 1 } } }; } }, otherwise: { data: [], meta: {} } });
+    await page.click('1Critical');
+    const text = page.text();
+    page.close();
+
+    assert.match(text, /Show every suggestion/);
+    assert.match(text, /Try again|Retry/i);
+});

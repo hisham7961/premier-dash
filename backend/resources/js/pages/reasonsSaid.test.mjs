@@ -176,3 +176,71 @@ test('a stock that was not read for every company says so beside its value, and 
     assert.match(text, /Stock value, Quantity on hand: At least one of the accounts has never been read\./);
     assert.equal(times(text, unread), 1);
 });
+
+const unread = 'At least one of the accounts has never been read.';
+const partly = (value) => ({ state: 'estimated', value, currency: 'KWD', decimals: 3, basis: unread, basis_ar: unread });
+const noRate = { state: 'unavailable', value: null, reason: 'no_rate', detail: 'No rate is known for the euro.', detail_ar: 'لا سعر معروف لليورو.' };
+const party = (over) => ({ data: { id: 7, name: 'Northline', contacts: 1, recent_orders: [], recent_invoices: [], recent_bills: [], recent_payments: [], ...over }, meta: { currency: 'KWD', range: { start: '2026-12-01', end: '2026-12-31' } } });
+const AGES = ['current', 'overdue_1_30', 'overdue_31_60', 'overdue_61_90', 'overdue_90_plus'];
+
+test('a customer and a supplier say what their estimates rest on and why another figure is not known', async () => {
+    const customer = await textOf('/customers/7', { '/customers/7': party({ open_balance: partly('9.000'), lifetime: { revenue: partly('80.000'), orders: 3 }, window: { revenue: partly('8.000'), invoiced: noRate, collected: partly('5.000') }, aging: null, payments_unavailable_reason: null }) });
+
+    assert.equal(times(customer, unread), 1, customer);
+    assert.equal(times(customer, 'No rate is known for the euro.'), 1, customer);
+    const supplier = await textOf('/suppliers/7', { '/suppliers/7': party({ open_payable: partly('9.000'), lifetime: { committed: partly('80.000'), orders: 3 }, window: { committed: noRate, billed: partly('8.000'), paid: partly('5.000') }, open_commitments: {}, aging: null, payables_unavailable_reason: null }) });
+
+    assert.equal(times(supplier, unread), 1, supplier);
+    assert.equal(times(supplier, 'No rate is known for the euro.'), 1, supplier);
+});
+
+test('that nothing of a customer or a supplier is late is said by nobody who may not see what is owed', async () => {
+    const no = { state: 'unavailable', value: null, reason: 'not_permitted' };
+    const nought = Object.fromEntries(AGES.map((key) => [key, money('0.000')]));
+    const standing = { segment: { state: 'ok', segment_label: 'Loyal', rule: 'Often', scores: { recency: 5, frequency: 5, monetary: 5 }, evidence: { days_since_order: 2, orders: 3, revenue: '80.000', currency: 'KWD' }, window: { start: '2026-01-01', end: '2026-12-31' } } };
+    const lifetime = { revenue: money('80.000'), committed: money('80.000'), orders: 3 };
+    const customer = (over) => textOf('/customers/7', { '/customers/7': party({ lifetime, window: {}, ...standing, payments_unavailable_reason: null, ...over }) });
+    const supplier = (over) => textOf('/suppliers/7', { '/suppliers/7': party({ lifetime, window: {}, open_commitments: {}, ...over }) });
+
+    assert.match(await customer({ open_balance: money('0.000'), aging: nought }), /No invoice is late/);
+    assert.doesNotMatch(await customer({ open_balance: no, aging: null }), /No invoice is late/);
+    assert.match(await supplier({ open_payable: money('0.000'), aging: nought, payables_unavailable_reason: null }), /none of their bills is late/);
+    const shut = await supplier({ open_payable: no, aging: null, payables_unavailable_reason: 'not_permitted' });
+    assert.doesNotMatch(shut, /none of their bills is late/);
+    assert.match(shut, /No order waits to arrive\./);
+});
+
+test('the figure at the head of a register says what it rests on where it is an estimate', async () => {
+    const points = ['2026-10-01', '2026-11-01'].map((bucket) => ({ bucket, count: 2, value: money('4.000') }));
+    const text = await textOf('/orders', { '/orders': { data: [], meta: { total: 4 } }, '/sales': { data: { totals: { excluding_tax: partly('8.000') }, trend: { points } }, meta: {} } });
+
+    assert.equal(times(text, unread), 1, text);
+});
+
+test('a purchase order that came or was billed otherwise than its word says shows by how much, and an unknown standing is named', async () => {
+    const line = { id: 1, description: 'Gauze', quantity: '10', received: '12', billed: '7', unit_price: '1.000', subtotal: '10.000', currency: 'KWD' };
+    const open = (over) => textOf('/purchase-orders/5', { '/purchase-orders/5': { data: { id: 5, number: 'P00005', state: 'purchase', currency: 'KWD', currency_decimals: 3, amount_untaxed: '10.000', amount_tax: '0.000', amount_total: '10.000', items: [line], ...over }, meta: {} } });
+    const apart = await open({ receipt_status: 'full', invoice_status: 'invoiced' });
+
+    assert.match(apart, /Received/);
+    assert.match(apart, /Billed/);
+    const unknown = await open({ receipt_status: null, invoice_status: null });
+    assert.match(unknown, /Receipt —/);
+    assert.match(unknown, /Billing —/);
+});
+
+test('a product without a course says in which units it was sold, and one place alone says what its count rests on', async () => {
+    const define = (id, type) => ({ id, label: id, label_ar: id, value_type: type });
+    const count = { state: 'estimated', value: '4', basis: unread, basis_ar: unread };
+    const text = await textOf('/products/3', { '/products/3': { data: {
+        id: 3, name: 'Gauze', sku: 'G-3', active: true, currency: 'KWD', quantity_on_hand: '4', is_storable: true,
+        performance: {
+            state: 'ok', definitions: [define('revenue', 'money'), define('qty_delivered', 'quantity')],
+            period: { revenue: noRate, qty_delivered: { state: 'ok', value: '9', meta: { units: ['box', 'kg'] } } },
+            trend: { grain: 'month', points: [] }, warehouses: { available: true, rows: [{ keys: { warehouse: 1 }, labels: { warehouse: 'Main' }, metrics: { stock_quantity: count, available_quantity: count } }], totals: null },
+        },
+    }, meta: { currency: 'KWD' } } }, 'en', { permissions: ['products.view', 'sales.view', 'inventory.view'] });
+
+    assert.match(text, /box، kg/);
+    assert.match(text, new RegExp(unread));
+});
