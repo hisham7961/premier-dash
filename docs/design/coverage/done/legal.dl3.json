@@ -1626,6 +1626,11 @@
       "part:legal/contracts/ClauseWords": "The words of the text with what is still to fill in marked.",
       "part:legal/contracts/ContractAside": "Approval and versions in the margin.",
       "part:legal/contracts/ContractStanding": "Where the text stands; the step that waits beside it, or what the text belongs to."
+    },
+    "judged": {
+      "by": "judge-dp0",
+      "on": "2027-01-01",
+      "words": "The name of the contract, where it stands and its three stations are one black piece, and the next step stands on lime in its corner only while there is one; all eight drafts say every sentence they said before, a refused and a put aside one with the words written about it. Both languages of a clause stand side by side on a tablet again, and a place still open is named once in the language of the reader."
     }
   },
   "web:legal.contractTexts": {
