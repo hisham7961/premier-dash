@@ -352,7 +352,7 @@ Opening? openingOf(ViewAnswer told, {required bool Function(String? link) mayOpe
         else if (block == sentence?.$1)
           ?_unsaid(sentence!.$1, sentence.$2)
         else if (block == ways?.$1)
-          ?_unled(ways!.$1, ways.$2)
+          ?_unled(ways!.$1, ways.$2, mayOpen)
         else
           block,
     ],
@@ -460,11 +460,13 @@ SaidBlock? _unsaid(SaidBlock block, SentenceOf told) {
         });
 }
 
-LeadsBlock? _unled(LeadsBlock block, LeadOf told) {
+/// The other ways on. Where none of them is this reader's there is nothing beneath: it would say that there is no way at
+/// all, under the one that was just shown.
+LeadsBlock? _unled(LeadsBlock block, LeadOf told, bool Function(String? link) mayOpen) {
   final rows = listOf(block.raw['leads']);
   final at = block.leads.indexOf(told);
 
-  return rows.length < 2
+  return !block.leads.any((one) => one != told && mayOpen(one.link))
       ? null
       : LeadsBlock({
           ...block.raw,

@@ -65,7 +65,7 @@ Drawn tableDrawn(BuildContext context, TableBlock block, {String? note}) {
       // Before the rows, or a row that says nothing of it would be a riddle until the last.
       if (usual.isNotEmpty)
         ProseText(phoneSay(strings, 'unlessSaid', {'what': usual}), style: small),
-      if (canSort || isColumnSaid && block.rows.length > 1)
+      if (canSort || isColumnSaid)
         Row(
           spacing: Space.three,
           mainAxisAlignment: canSort ? MainAxisAlignment.spaceBetween : MainAxisAlignment.end,
@@ -233,7 +233,7 @@ String _inTotal(BuildContext context, TableBlock block) =>
     phoneSay(Strings.of(context), 'inTotal', {'n': isolated(formatsOf(context).count(block.all))});
 
 /// A row is called by its first cell, or by what it is where the server names nobody: a stroke stands there then.
-ColumnOf _namedBy(BuildContext context, List<ColumnOf> columns, RowOf row) =>
+ColumnOf namedBy(BuildContext context, List<ColumnOf> columns, RowOf row) =>
     columns
         .where((one) => one == columns.first || one.type == 'words')
         .where((one) => !const {null, '-'}.contains(cellSaid(context, one, row.cells[one.key])))
@@ -241,7 +241,7 @@ ColumnOf _namedBy(BuildContext context, List<ColumnOf> columns, RowOf row) =>
     columns.first;
 
 String _nameOf(BuildContext context, List<ColumnOf> columns, RowOf row) {
-  final column = _namedBy(context, columns, row);
+  final column = namedBy(context, columns, row);
 
   return cellSaid(context, column, row.cells[column.key]) ??
       groundSay(Strings.of(context), 'unnamed');
@@ -262,7 +262,7 @@ class TableRowTile extends StatelessWidget {
     final states = look.told.where((one) => one.type == 'state' && row.cells[one.key] != null);
     // What wants a hand has its colour, what stands as it should is a word.
     final marked = states.where((one) => _toneOf(one) != null && !isUsual(one)).firstOrNull;
-    final called = _namedBy(context, columns, row);
+    final called = namedBy(context, columns, row);
     final told = [
       for (final column in look.told)
         if (column != marked && column != called && !isUsual(column))

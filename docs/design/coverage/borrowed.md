@@ -5,16 +5,16 @@ Written by `node docs/design/coverage.mjs`. The look the owner settled (`SYSTEM.
 | What | Places in the source | Lines of the register that have it | Of these, built of the new parts already |
 |---|--:|--:|--:|
 | Ruled paper (`paper`) | 161 | 999 | 827 |
-| A flow in bands (`flow`) | 66 | 2406 | 1885 |
+| A flow in bands (`flow`) | 66 | 2407 | 1886 |
 | A heading that states the finding (`finding`) | 92 | 164 | 122 |
-| Any of the three | 319 | 2479 of 3964 | 1917 |
+| Any of the three | 319 | 2480 of 3965 | 1918 |
 
 ## Where mending reaches furthest
 
 A place in a shared part goes from every surface at once.
 
-- flow, `kit/draw/drawing.dart:530`: a shape with edges that curve (1333 lines)
-- flow, `kit/draw/drawing.dart:531`: a shape with edges that curve (1333 lines)
+- flow, `kit/draw/drawing.dart:530`: a shape with edges that curve (1334 lines)
+- flow, `kit/draw/drawing.dart:531`: a shape with edges that curve (1334 lines)
 - flow, `components/ui/FirstShape.vue:43`: a shape with edges that curve (1050 lines)
 - paper, `kit/rows.dart:267`: a line between one row and the next (489 lines)
 - paper, `components/charts/ChartFrame.vue:152`: .drawn__table :is(th, td) has a line of its own (161 lines)
@@ -94,8 +94,8 @@ A place in a shared part goes from every surface at once.
 - flow, `kit/draw/border.dart:166`: a shape with edges that curve (2 lines)
 - flow, `kit/draw/carry.dart:101`: a shape with edges that curve (1 lines)
 - flow, `kit/draw/carry.dart:92`: a shape with edges that curve (1 lines)
-- flow, `kit/draw/drawing.dart:530`: a shape with edges that curve (1333 lines)
-- flow, `kit/draw/drawing.dart:531`: a shape with edges that curve (1333 lines)
+- flow, `kit/draw/drawing.dart:530`: a shape with edges that curve (1334 lines)
+- flow, `kit/draw/drawing.dart:531`: a shape with edges that curve (1334 lines)
 - flow, `kit/draw/flow.dart:210`: a shape with edges that curve (1 lines)
 - flow, `kit/draw/flow.dart:212`: a shape with edges that curve (1 lines)
 - flow, `kit/draw/pattern.dart:105`: a shape with edges that curve (2 lines)
@@ -598,7 +598,7 @@ Built of the new parts, and not finished:
 
 And 5 that wait for their redesign.
 
-## Legal and compliance (540 of 848 lines)
+## Legal and compliance (541 of 849 lines)
 
 Built of the new parts, and not finished:
 
@@ -916,6 +916,7 @@ Built of the new parts, and not finished:
 - `phonepart:legal/area_pieces/PartLead`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:LeadPress`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:CalmLine`: flow ×2; first kit/draw/drawing.dart:530
+- `phonepart:InWindow`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:AskedPiece`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:SaidPiece`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:AnswerInSight`: flow ×2; first kit/draw/drawing.dart:530

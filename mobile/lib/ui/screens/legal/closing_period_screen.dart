@@ -12,6 +12,7 @@ import '../../../models/papers.dart';
 import '../../kit/kit.dart';
 import '../../widgets/primitives.dart';
 import 'act_sheet.dart';
+import 'area_pieces.dart' show InWindow;
 import 'closing_acts.dart';
 import 'closing_figures.dart';
 import 'closing_past.dart';
@@ -53,12 +54,12 @@ class ClosingPeriodScreen extends StatelessWidget {
 
         return [
           // In a window what is known of the period stands under whichever of the two is the shorter.
-          _InWindow(
+          InWindow(
             (isWide) => isWide
                 ? Gripping(above: lead, below: turn, beneath: [_Known(one)])
                 : HeldTogether(above: lead, below: turn),
           ),
-          _InWindow(
+          InWindow(
             (isWide) => _Parts(
               desk: desk,
               one: one,
@@ -74,18 +75,6 @@ class ClosingPeriodScreen extends StatelessWidget {
       },
     );
   }
-}
-
-/// Builds a piece for whether there is room for two columns, with letters that leave it.
-class _InWindow extends StatelessWidget {
-  const _InWindow(this.piece);
-
-  final Widget Function(bool isWide) piece;
-
-  @override
-  Widget build(BuildContext context) => LayoutBuilder(
-    builder: (context, room) => piece(room.maxWidth >= Gripping.beside && Gripping.isFor(context)),
-  );
 }
 
 String _dayIn(BuildContext context, Object? on) => isolated(formatsOf(context).date('${on ?? ''}'));
