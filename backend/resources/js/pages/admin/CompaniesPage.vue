@@ -44,7 +44,7 @@ import { useResource } from '../../composables/useResource.js';
 import { useAuthStore } from '../../stores/auth.js';
 import { useUiStore } from '../../stores/ui.js';
 import { useI18n } from '../../i18n/index.js';
-import { formatDate, formatFacts } from '../../lib/format.js';
+import { formatDateTime, formatFacts } from '../../lib/format.js';
 
 const ui = useUiStore();
 const auth = useAuthStore();
@@ -89,7 +89,7 @@ const hidden = computed(() => companies.value.filter((company) => !isShown(compa
 
 /** The latest reading of any of them, said once; a company whose own is older says its own. */
 const lastRead = computed(() => companies.value.map(({ synced_at: at }) => at).filter(Boolean).sort().at(-1) ?? null);
-const day = (moment) => (moment ? formatDate(moment, locale.value) : null);
+const readAt = (moment) => (moment ? formatDateTime(moment, locale.value) : null);
 
 /** What Odoo says of a company, on one line: its own name where it is called something else here. */
 const about = (company) => formatFacts([
@@ -98,7 +98,7 @@ const about = (company) => formatFacts([
     company.vat,
     // One that was never read says so: the day over the page is of the others.
     !company.synced_at && lastRead.value ? t('admin.companies.neverRead') : null,
-    company.synced_at && day(company.synced_at) !== day(lastRead.value) ? t('admin.companies.readOn', { on: day(company.synced_at) }) : null,
+    company.synced_at && readAt(company.synced_at) !== readAt(lastRead.value) ? t('admin.companies.readOn', { on: readAt(company.synced_at) }) : null,
 ].filter(Boolean), locale.value);
 
 /** What is not ordinary: two answers of two people, whether Odoo still uses it and whether it is wanted here. */
@@ -190,7 +190,7 @@ onMounted(load);
                 </template>
                 <template #beside="{ grips }">
                     <Tile hue="teal" :title="t('admin.companies.lastRead')" :wide="12" :grips="grips">
-                        <p class="last"><bdi>{{ lastRead ? day(lastRead) : t('admin.sync.never_synced') }}</bdi></p>
+                        <p class="last"><bdi>{{ lastRead ? readAt(lastRead) : t('admin.sync.never_synced') }}</bdi></p>
                         <!-- What money their books are in, which decides what may be added to what. -->
                         <div class="books">
                             <h3 class="books__name">{{ t('admin.companies.currencies') }}</h3>

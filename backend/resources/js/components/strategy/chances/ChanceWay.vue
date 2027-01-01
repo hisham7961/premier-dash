@@ -31,7 +31,7 @@ const count = (value) => formatNumber(value, { locale: locale.value });
 
 const nextOf = (one) => formatFacts([
     // Of what was only just found, that nobody has it goes without saying.
-    one.owner ? null : word('nobody'),
+    one.owner ? word('of', { name: asWritten(one.owner.name) }) : word('nobody'),
     one.next_step ? word(one.next_step_on ? 'nextOn' : 'next', { step: asWritten(one.next_step), day: one.next_step_on ? formatDate(one.next_step_on, locale.value) : null }) : null,
 ].filter(Boolean), locale.value);
 const stations = computed(() => props.stages.filter(({ stage, total }) => total > 0 && JOURNEY.includes(stage.value)).map(({ stage, total, rows }) => ({
