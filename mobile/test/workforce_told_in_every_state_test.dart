@@ -492,6 +492,26 @@ void main() {
       expect(page.says('Change quiet hours'), isTrue);
       expect(page.says('Use'), isTrue);
     });
+
+    testWidgets(
+      'a schedule that begins a project says so among those that begin one piece of work',
+      (tester) async {
+        final schedules = _copy(kept('ops')['$office/schedules']);
+        final row = rowsOf(schedules['data']).firstWhere((one) => one['does'] == 'work');
+        schedules['data'] = [
+          {...row, 'does': 'project'},
+          {...row, 'id': 71},
+        ];
+        final page = await _open(
+          tester,
+          (auth, filters) => SchedulesScreen(auth: auth, filters: filters),
+          answers({'$office/schedules': schedules}),
+          may: const ['workforce.view', 'workforce.schedule'],
+        );
+
+        expect(page.times('a project with a plan for several'), 1);
+      },
+    );
   });
 
   group('quality', () {
@@ -506,6 +526,24 @@ void main() {
       );
 
       expect(page.says('In this office: nothing speaks for a change now. Counted over'), isTrue);
+    });
+
+    testWidgets('what was carried out is asked for again alone, and none of it is an answer', (
+      tester,
+    ) async {
+      var asked = 0;
+      final page = await _open(
+        tester,
+        (auth, filters) => AdviceScreen(auth: auth, filters: filters),
+        {
+          ...kept('quality'),
+          '$office/quality/advice/carried-out': (Asked _) =>
+              asked++ == 0 ? (500, const {'message': 'Not now.'}) : const {'data': <Object>[]},
+        },
+      );
+
+      expect(asked, 2);
+      expect(page.says('Nothing was carried out about an advice yet.'), isTrue);
     });
 
     testWidgets('what waits for the reader says which kind it is, why and since when', (
