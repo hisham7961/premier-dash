@@ -172,6 +172,7 @@ class _Case extends StatelessWidget {
       title: caseName(context, about),
       about: together(strings, [
         titleIn(strings, one['kind']),
+        if (side != null) ...heldBackOf(strings, side).map(amidLine),
         placeAndDay(context, about['key'] == null ? {'place': about['place']} : about),
       ]),
       rank: Rank.lead,
@@ -191,7 +192,8 @@ class _Case extends StatelessWidget {
                   crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
                     Text(t('difference'), style: context.type.bodySmall),
-                    if (one['closes'] != null) ?caseMark(strings, one['state']),
+                    if (one['closes'] != null || one['request'] != null)
+                      ?caseMark(strings, one['state']),
                   ],
                 ),
                 Figure(difference, size: FigureSize.lead),

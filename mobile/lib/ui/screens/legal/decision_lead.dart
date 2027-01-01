@@ -91,7 +91,7 @@ String? _saidDay(Json act) => _course(act)?.to == 'operative_to'
     ? 'operative_to'
     : const ['operative_from', 'decided_on'].where((key) => _day(act[key]) != null).firstOrNull;
 
-/// The days between which it goes its way, what happened on it, and the day that is looked at.
+/// The days between which it goes its way, what happened on it, and the day that is looked at: today wherever it lies inside.
 typedef _Course = ({
   DateTime from,
   DateTime to,
@@ -99,7 +99,7 @@ typedef _Course = ({
   String ends,
   List<DateTime> happened,
   DateTime? on,
-  bool isLate,
+  DateTime? late,
   Set<String> tells,
 });
 
@@ -115,7 +115,12 @@ typedef _Course = ({
 
   if (act['record_state'] != 'recorded') return null;
   if (dividend != null && runs(decided, dividend['payable_on'])) {
-    return (from: 'decided_on', to: 'payable_on', tells: {'decided_on', 'payment_date'});
+    // Once the day has passed the line ends today, so the day itself is said below, among what was decided.
+    return (
+      from: 'decided_on',
+      to: 'payable_on',
+      tells: {'decided_on', if (!isOverdue(dividend)) 'payment_date'},
+    );
   }
   if (proof != null && runs(decided, proof['registered_on'])) {
     return (from: 'decided_on', to: 'registered_on', tells: {'decided_on'});
@@ -151,7 +156,7 @@ _Course? _courseIn(BuildContext context, Json act) {
     String ends, {
     List<Object?> happened = const [],
     DateTime? on,
-    bool isLate = false,
+    DateTime? late,
   }) => (
     from: _day(from)!,
     to: to,
@@ -159,7 +164,7 @@ _Course? _courseIn(BuildContext context, Json act) {
     ends: ends,
     happened: [for (final one in happened) ?_day(one)],
     on: on,
-    isLate: isLate,
+    late: late,
     tells: course.tells,
   );
 
@@ -178,14 +183,12 @@ _Course? _courseIn(BuildContext context, Json act) {
         act['decided_on'],
         isLate ? today : due,
         decided,
-        line(_nameIn(strings, act, 'payment_date'), dividend['payable_on']),
+        isLate
+            ? strings('legal.shared.today')
+            : line(_nameIn(strings, act, 'payment_date'), dividend['payable_on']),
         happened: paid,
-        on: isLate
-            ? due
-            : due.isAfter(today)
-            ? today
-            : null,
-        isLate: isLate,
+        on: !isLate && due.isAfter(today) ? today : null,
+        late: isLate ? due : null,
       );
     case 'registered_on':
       return made(
@@ -202,7 +205,7 @@ _Course? _courseIn(BuildContext context, Json act) {
         decided,
         strings('legal.shared.today'),
         happened: [for (final one in proofs) one['filed_on']],
-        on: _day(act['decided_on']),
+        on: today,
       );
   }
   final to = _day(act['operative_to'])!;
@@ -429,11 +432,7 @@ class DecidedLead extends StatelessWidget {
     final isAwaited = mapOf(act['effect'])['state'] == 'awaiting_registration';
 
     return InHue(
-      (hues) => course.isLate
-          ? hues.coral
-          : isAwaited
-          ? hues.amber
-          : hues.teal,
+      (hues) => isAwaited ? hues.amber : hues.teal,
       child: LifeLine(
         from: course.from,
         to: course.to,
@@ -441,6 +440,7 @@ class DecidedLead extends StatelessWidget {
         ends: course.ends,
         happened: course.happened,
         on: course.on,
+        late: course.late,
       ),
     );
   }

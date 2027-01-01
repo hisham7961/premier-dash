@@ -184,7 +184,7 @@ watch(() => filters.query, loadAll, { deep: true });
                 What was sold takes the whole first window, on the columns of its days. What waits rises into its foot, one dot for
                 each of them, and what else is under way stands beside it as blocks of its own matter.
             -->
-            <LeadArea :label="t('sales.value')" :period="about" :metric="headline" :finding="finding" :facts="facts" :form="isBeside ? 'bay' : null" :reach="60" :rows="[500, 262]">
+            <LeadArea :label="t('sales.value')" :period="about" :metric="headline" :finding="finding" :facts="facts" facts-told :form="isBeside ? 'bay' : null" :reach="60" :rows="[500, 262]">
                 <template v-if="movement?.percent" #change>
                     <ChangeBadge
                         :percent="movement.percent"

@@ -11360,6 +11360,8 @@ const Map<String, String> _en = {
   'consolidation.chart.nameAr': 'Name in Arabic',
   'consolidation.chart.class': 'Stands under',
   'consolidation.chart.placedHere': 'Company accounts on it',
+  'consolidation.chart.placedNote':
+      'Beside each account stands how many accounts of the companies are on it.',
   'consolidation.chart.changeTitle': 'Change {account}',
   'consolidation.chart.changeBody':
       'Under another code it is a new account, and what stood on it has to be placed again.',
@@ -27879,6 +27881,7 @@ const Map<String, String> _ar = {
   'consolidation.chart.nameAr': 'الاسم بالعربية',
   'consolidation.chart.class': 'يقع تحت',
   'consolidation.chart.placedHere': 'حسابات الشركات عليه',
+  'consolidation.chart.placedNote': 'بجانب كل حساب عدد حسابات الشركات الموضوعة عليه.',
   'consolidation.chart.changeTitle': 'تعديل {account}',
   'consolidation.chart.changeBody':
       'إذا تغيّر الرمز صار حساباً جديداً، ولزم توزيع ما كان عليه من جديد.',

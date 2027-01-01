@@ -234,7 +234,8 @@ const isTaking = takeActs(computed(() => (isWhole.value && props.state === 'empt
     :is(.shell__content, .center__page) > .stateblock { margin: var(--space-2) var(--space-4) 0; }
     .stateblock.state--whole { grid-template: 'says' auto 'body' auto 'acts' auto 'scene' minmax(110px, 1fr) 'shape' minmax(72px, 0.9fr) / minmax(0, 1fr); gap: 0; padding: var(--space-6) var(--space-5) 0; }
     .stateblock.state--opens { grid-template: 'says' auto 'body' auto 'acts' auto 'scene' minmax(110px, 1fr) / minmax(0, 1fr); padding-block-end: var(--space-4); }
-    .state--whole > .state__over { inset-block-start: var(--space-3); inset-inline-start: var(--space-5); font-size: var(--type-1); }
+    .state--whole > .state__over { inset-block-start: var(--space-4); inset-inline-start: var(--space-5); font-size: var(--type-1); }
+    .stateblock.state--whole:has(> .state__over) { padding-block-start: var(--space-7); }
     .state--whole > .state__title, .state--whole > .state__title--long { max-inline-size: none; font-size: var(--type-5); }
     .state--whole > .state__body { font-size: var(--type-2); }
     .state--whole > .state__icon { align-self: stretch; max-inline-size: 420px; margin-block-start: var(--space-4); justify-self: center; }

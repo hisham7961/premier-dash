@@ -74,6 +74,8 @@ class IncidentsScreen extends StatelessWidget {
           none: (filters, {required isNarrowed}) => filters.length == 1 && filters['state'] == _live
               ? t('none')
               : nothingHere(Strings.of(context), isNarrowed: isNarrowed),
+          // What the guardians could look at stands under it, and leads on.
+          firstStep: (_) => null,
           row: (one) => IncidentRow(one, desk: desk),
           leads: (context, rows, about) => _Found(
             rows,
@@ -295,6 +297,7 @@ class RemediesScreen extends StatelessWidget {
           ],
           none: (_, {required isNarrowed}) =>
               nothingHere(Strings.of(context), isNarrowed: isNarrowed, otherwise: t('none')),
+          firstStep: (_) => null,
           row: (one) => RemedyRow(one, desk: desk),
           leads: (context, rows, about) => _Chosen(
             rows,

@@ -195,7 +195,15 @@ class _Experiment extends StatelessWidget {
             )
           else
             for (final group in groups)
-              EntryRow(name: isolated('${group['name']}'), about: _did(context, group)),
+              EntryRow(
+                name: isolated('${group['name']}'),
+                about: [
+                  _did(context, group),
+                  // Where not every group has a share, the one that has it says it in its row.
+                  if (_its['rate_${group['key']}'] case final rate?)
+                    '${t('ofAHundred')}: ${_number(context, rate)}',
+                ].join('\n'),
+              ),
           if (isCompared(one))
             Pairs([
               (
