@@ -107,6 +107,9 @@ const only = computed(() => {
 /** What somebody here can say, and until then a figure waits for it. */
 const waiting = computed(() => rows.value.flatMap((row) => row.waiting.map((one) => ({ key: `${row.tax} ${one.key}`, tax: nameOf(row.tax), text: inThisLanguage(one.text, one.text_ar) }))));
 
+/** Each then says of which tax it is. */
+const severalWait = computed(() => new Set(waiting.value.map(({ tax }) => tax)).size > 1);
+
 /** One that waits for the reader stands on the signal already, and is not listed again where there is nothing more to say of it. */
 const listed = computed(() => silent.value.filter((row) => lead.value.excluded || row.waiting.length === 0 || row.rules.length > 0 || row.contested.length > 0));
 
@@ -138,8 +141,8 @@ function whyNone(row) {
             <p class="said">{{ tn('legal.otherTax.excludedDocuments', lead.excluded.documents) }}</p>
             <p class="said">{{ inThisLanguage(lead.excluded.reason, lead.excluded.reasonAr) }}</p>
           </Tile>
-          <Tile v-else-if="waiting.length > 0" v-bind="onSignal(auth.can('tax.prepare_calculations'))" :title="waiting[0].tax" :grips="grips">
-            <p v-for="one in waiting" :key="one.key" class="asks">{{ isolateFigures(one.text) }}</p>
+          <Tile v-else-if="waiting.length > 0" v-bind="onSignal(auth.can('tax.prepare_calculations'))" :title="severalWait ? t('legal.folder.waits') : waiting[0].tax" :grips="grips">
+            <p v-for="one in waiting" :key="one.key" class="asks"><template v-if="severalWait">{{ one.tax }}{{ ': ' }}</template>{{ isolateFigures(one.text) }}</p>
             <p v-if="classifying" class="way"><router-link :to="classifying">{{ t('legal.otherTax.classify') }}</router-link></p>
           </Tile>
           <Tile v-else :title="t('legal.otherTax.tax.sales_tax')" hue="graphite" :grips="grips">

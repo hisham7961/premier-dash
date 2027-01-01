@@ -425,6 +425,15 @@ test('a tax worked out country by country shows each country, and never the two 
     assert.ok(!text.slice(text.indexOf('Taxes with no figure here')).includes('Corporate income tax'), 'a tax with a figure is not among those without one');
 });
 
+test('where two taxes wait for an answer, each says which it is', async () => {
+    const unknown = unavailable('data_not_available', 'Not known.', 'غير معروف.');
+    const waits = (key, text) => row({ base: unknown, estimated: unknown, places: [], waiting_for: [{ key, documents: 1, names: [], text, text_ar: text }] });
+    const text = await otherTaxes(others({ digital_services: waits('sold', '14 documents sell a service.'), corporate_income: waits('paid', '3 documents pay a service.') }));
+
+    assert.match(text, /Digital services tax: 14 documents sell a service\./);
+    assert.match(text, /Corporate income tax: 3 documents pay a service\./);
+});
+
 test('a digital services tax says which documents wait for somebody to classify them', async () => {
     const waiting = [{ key: 'nobody_has_said_what_was_sold', documents: 14, names: [], text: '14 documents sell a service nobody has classified.', text_ar: '14 مستنداً تبيع خدمة لم يصنّفها أحد.' }];
     const unknown = unavailable('data_not_available', '14 documents sell a service nobody has classified.', '14 مستنداً تبيع خدمة لم يصنّفها أحد.');

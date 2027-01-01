@@ -56,6 +56,8 @@ const title = computed(() => (source.value ? inLocale(source.value, 'name', loca
 const found = computed(() => changes.data.value?.data ?? []);
 /** What waits for a decision stands on the signal; what was settled is a part of the sheet. */
 const waiting = computed(() => found.value.filter(({ state }) => state.code === 'open'));
+/** That a change waits is on the record of the source, whether or not the list of its changes answers. */
+const isWaiting = computed(() => waiting.value.length > 0 || source.value.undecided_changes > 0);
 const settled = computed(() => found.value.filter(({ state }) => state.code !== 'open'));
 
 const reload = () => [record, changes, copies, looks, seen].forEach((resource) => resource?.load());
@@ -125,15 +127,15 @@ function corrected(answer) {
           </Tile>
         </template>
         <template #beside="{ grips }">
-          <Tile v-if="waiting.length > 0" rank="signal" :title="tn('legal.source.changesWaiting', source.undecided_changes)" :grips="grips">
-            <ChangeRows :changes="waiting" of-one />
+          <Tile v-if="isWaiting" rank="signal" :title="tn('legal.source.changesWaiting', source.undecided_changes)" :grips="grips">
+            <ResourceState :resource="changes" :rows="2"><ChangeRows :changes="waiting" of-one /></ResourceState>
           </Tile>
           <Tile v-else hue="sky" :title="t('legal.source.about')" :grips="grips">
             <template v-if="mayKeep" #acts><UiButton size="sm" :loading="correcting && known.length === 0 && !places.error.value" @click="correcting = true">{{ t('legal.source.correct') }}</UiButton></template>
             <SourceFacts :facts="facts" :url="source.url" />
           </Tile>
         </template>
-        <Tile v-if="waiting.length > 0" hue="sky" :title="t('legal.source.about')">
+        <Tile v-if="isWaiting" hue="sky" :title="t('legal.source.about')">
           <template v-if="mayKeep" #acts><UiButton size="sm" :loading="correcting && known.length === 0 && !places.error.value" @click="correcting = true">{{ t('legal.source.correct') }}</UiButton></template>
           <SourceFacts :facts="facts" :url="source.url" />
         </Tile>
@@ -143,9 +145,13 @@ function corrected(answer) {
         <TextsOnRecord :source="source" :meta="meta" @changed="reload" />
         <Copies :source="source" :copies="copies" :may-bring="mayKeep" @changed="reload" />
         <SourceCare :source="source" @changed="reload" />
-        <SheetPart v-if="settled.length > 0 || changes.error.value" :title="t('legal.source.itsChanges')" beside>
+        <SheetPart v-if="settled.length > 0 || (changes.error.value && !isWaiting)" :title="t('legal.source.itsChanges')" beside>
           <ResourceState :resource="changes" :rows="2"><ChangeRows :changes="settled" of-one /></ResourceState>
         </SheetPart>
+      </Sheet>
+
+      <Sheet v-else-if="found.length > 0 || changes.error.value">
+        <SheetPart :title="t('legal.source.itsChanges')" beside><ResourceState :resource="changes" :rows="2"><ChangeRows :changes="found" of-one /></ResourceState></SheetPart>
       </Sheet>
 
       <ResourceState v-if="wasFound && !isEvidence" :resource="seen" :rows="4"><FoundSource v-if="seen.data.value" :found="seen.data.value" @changed="reload" /></ResourceState>
