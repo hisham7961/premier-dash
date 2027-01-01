@@ -1623,10 +1623,18 @@ void main() {
     });
     await page.tap('Add a task');
     await page.enter('Task', 'Call the clinic');
+    await page.enter('Detail', 'Ask which batch it was.');
     await page.tap('Responsible');
     await page.tap('Third Person');
+    await page.tap('Target date');
+    await page.tap('Take this day');
     await page.tap('Save');
-    expect(_sent(page), {'title': 'Call the clinic', 'responsible_user_id': 8});
+    expect(_sent(page), {
+      'title': 'Call the clinic',
+      'detail': 'Ask which batch it was.',
+      'responsible_user_id': 8,
+      'target_on': matches(r'^\d{4}-\d{2}-\d{2}$'),
+    });
   });
 
   testWidgets('the register opens on what is still open, and shows the rest when asked', (

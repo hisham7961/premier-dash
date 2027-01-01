@@ -113,6 +113,31 @@
       "page": "^RelatedPartiesScreen$",
       "what": "^\"(عبر الحدود والتوسّع|عبر الحدود|Cross-border & expansion|Cross-border)\" is ",
       "why": "The group and the page of the center are one button now, which names both and opens the sheet of all pages."
+    },
+    {
+      "page": "MonthScreen",
+      "what": "Measured by what was expected|يُقاس بما كان متوقعاً",
+      "why": "How completeness is measured stands on the shelf of the year, from which every month is opened"
+    },
+    {
+      "page": "MonthScreen",
+      "what": "^(Something that is expected is not there\\.|ينقص شيء مما هو متوقع\\.)$",
+      "why": "The row of the expected account itself says Not there, under What this month lacks; the sentence still stands where no such row can be shown"
+    },
+    {
+      "page": "MonthScreen",
+      "what": "^(An account does not hold what its paper says\\.|رصيد أحد الحسابات لا يطابق مستنده\\.)$",
+      "why": "The row of that account says Differs and by how much; the sentence still stands where no such row can be shown"
+    },
+    {
+      "page": "MonthScreen",
+      "what": "^(Something is noted as missing\\.|ذُكر أن شيئاً ينقص\\.)$",
+      "why": "What was noted stands first under What this month lacks, with the word Missing and its answers"
+    },
+    {
+      "page": "MonthScreen",
+      "what": "^(What the papers show|ما تبيّنه المستندات|Noted as missing|ما سُجّل أنه ناقص)$",
+      "why": "The three headings are two now: What this month lacks and What is there; each row says what it is"
     }
   ]
 }

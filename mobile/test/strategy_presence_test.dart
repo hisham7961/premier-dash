@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:premier_dashboard/ui/kit/kit.dart' show Act, ActKind, Bullet, Columns;
+import 'package:premier_dashboard/ui/screens/strategy/parts/charts.dart' show Rose;
 import 'package:premier_dashboard/ui/screens/strategy/presence/mentions_drawn.dart'
     show FoundMonths, LookFirst;
 import 'package:premier_dashboard/ui/screens/strategy/presence/site_drawn.dart' show VisitDays;
@@ -838,6 +839,28 @@ void main() {
       // Its name and what it was worked out from stand there and in its row.
       expect(screen.times('The middle of 45 ratings that were seen'), 2);
       expect(screen.says('What stands in the way'), isFalse);
+    });
+
+    testWidgets('the finger reads one petal of a brand alone, and lets it go again', (
+      tester,
+    ) async {
+      final screen = await _open(
+        tester,
+        'strategy.brandScore',
+        answers: {'$_at/score': _changed('presence-score', (data) => data['brand'] = 'brand:1')},
+      );
+      expect(screen.lines, contains('Rosalie'));
+      expect(screen.says('Worked out now for one brand.'), isTrue);
+      final drawn = find.byType(Rose);
+      // The second part begins after a fifth of the way round and weighs a quarter of it.
+      final petal = tester.getCenter(drawn) + Offset(tester.getSize(drawn).width * 0.35, 8);
+      final rows = screen.times('Sound pages');
+      await tester.tapAt(petal);
+      await tester.pump();
+      expect(screen.times('Sound pages'), rows + 1);
+      await tester.tapAt(petal);
+      await tester.pump();
+      expect(screen.times('Sound pages'), rows);
     });
 
     testWidgets(

@@ -45,6 +45,13 @@ final class ATableOnPaperTest extends TestCase
     }
 
     #[Test]
+    public function nought_leads_only_where_every_figure_is_nought(): void
+    {
+        self::assertStringContainsString('Not paid', self::written([['Not billed', '0.000 KWD', null], ['Not paid', '19917.081 KWD', null], ['Taken twice', '5.000 KWD', null]])[0]->atAGlance()['says'] ?? '');
+        self::assertStringContainsString('Not billed', self::written([['Not billed', '0.000 KWD', null], ['Not paid', '0.000 KWD', null]])[0]->atAGlance()['says'] ?? '');
+    }
+
+    #[Test]
     public function why_there_is_no_figure_leads_nothing_and_nor_does_another_table(): void
     {
         self::assertNull(self::written([['What is left', 'Not known: No cost is on record for 12 of 40 orders.', null], ['Orders', '40', null]])[0]->atAGlance());
@@ -161,5 +168,88 @@ final class ATableOnPaperTest extends TestCase
         self::assertStringContainsString('class="new ', $html);
         // Nothing is put where a figure is not known, and a remark nobody made has no row.
         self::assertStringNotContainsString('What could not be read', $html);
+    }
+
+    #[Test]
+    public function a_statement_in_parts_is_one_table_and_leads_with_what_only_the_whole_has(): void
+    {
+        $of = static fn (array $last): array => [
+            ['Assets', '1010', 'Bank and cash', '50.000', '50.000', 'KWD'], ['Income', '4010', 'Income', '40.000', '40.000', 'KWD'],
+            [null, null, 'Total: Income', '40.000', '40.000', 'KWD'], [null, null, 'Total: Result', '30.000', '30.000', 'KWD'], ...$last,
+        ];
+        $written = static function (array $rows): array {
+            $table = new PaperTable(new PageWidth, ['columns' => ['section', 'code', 'line', 'companies', 'total', 'currency'], 'column_types' => ['text', 'text', 'text', 'money', 'money', 'text'], 'currency' => 'KWD']);
+            $handle = fopen('php://memory', 'w+b');
+            $table->write($handle, ['Part', 'Code', 'Line', 'Companies', 'Total', 'Currency'], (static fn () => yield from $rows)());
+            rewind($handle);
+
+            return [(string) stream_get_contents($handle), $table->leads()];
+        };
+        [$html, $leads] = $written($of([]));
+
+        self::assertSame(1, substr_count($html, '<table'));
+        self::assertSame(3, substr_count($html, '<tr class="part">'));
+        // The totals have a name over them, and no black band stands there with nothing in it.
+        self::assertStringContainsString('<bdi>Totals</bdi>', $html);
+        self::assertStringNotContainsString('class="whose"', $html);
+        // The head of the file names the currency.
+        self::assertStringNotContainsString('On every row', $html);
+        self::assertSame(['<bdi>Total: Result</bdi>'], array_column($leads, 'says'));
+
+        [, $leads] = $written($of([[null, null, 'Result of its own owners', null, '20.000', 'KWD'], [null, null, 'Net worth of its own owners', null, '90.000', 'KWD']]));
+        self::assertSame(['<bdi>Result of its own owners</bdi>', '<bdi>Net worth of its own owners</bdi>'], array_column($leads, 'says'));
+    }
+
+    #[Test]
+    public function rows_of_which_one_sentence_is_all_there_is_are_named_together_over_it(): void
+    {
+        $why = 'The books of this company were read up to 30 December 2026, and these days go on after it.';
+        $html = self::alone(['columns' => ['part', 'figure', 'one', 'two'], 'column_types' => ['text', 'text', 'number', 'number']], ['Part', 'Figure', 'First Company', 'Second Company'], [
+            ['2026', 'Revenue', $why, $why], ['2026', 'Net profit', $why, $why], ['2026', 'Cash', '5.000', $why],
+            ['2025', 'Revenue', '7.000', '8.000'], ['2025', 'Net profit', $why, $why], ['2025', 'Cash', '1.000', '2.000'],
+        ]);
+
+        self::assertStringContainsString('<bdi>Revenue</bdi>, <bdi>Net profit</bdi></td>', $html);
+        // Said once for the two of them, once for the third, which has a figure, and once under another head.
+        self::assertSame(3, substr_count($html, 'class="told"'));
+        // A figure keeps its own place, though most of its column are sentences.
+        self::assertSame(1, preg_match('~<bdi>Revenue</bdi></td><td[^>]*>.{0,40}7.{0,30}</td><td[^>]*>.{0,40}8~', $html));
+        self::assertLessThan(strpos($html, '<bdi>2025</bdi>'), strpos($html, '<bdi>Cash</bdi>'));
+    }
+
+    #[Test]
+    public function a_reason_longer_than_a_name_stands_under_its_row(): void
+    {
+        $html = self::alone(['columns' => ['figure', 'value', 'reason'], 'column_types' => ['text', 'money', 'text']], ['Figure', 'Value', 'If unavailable, why'], [
+            ['Sales', '1.000', ''], ['Change in points', '', 'This is no share, so it has no change in points to tell.'], ['Profit', '2.000', ''],
+        ]);
+
+        self::assertMatchesRegularExpression('~<tr class="told"><td[^>]*><p><b><bdi>If unavailable, why</bdi></b> This is no share~', $html);
+    }
+
+    #[Test]
+    public function a_name_every_row_has_stands_over_the_table_and_what_tells_the_rows_apart_comes_first(): void
+    {
+        $meta = ['columns' => ['form', 'from', 'state'], 'column_types' => ['text', 'date', 'text']];
+        $heads = ['Form', 'Period from', 'State'];
+        $html = self::alone($meta, $heads, [['VAT', '2026-01-01', 'Draft'], ['VAT', '2026-04-01', 'Sent'], ['VAT', '2026-07-01', 'Draft']]);
+
+        self::assertStringContainsString('<p class="note">On every row: <bdi>Form</bdi>: <b><bdi>VAT</bdi></b>.</p>', $html);
+        self::assertStringContainsString('.t1 tr>:nth-child(1):not([colspan]){display:none}', $html);
+        self::assertStringContainsString('.t1 td:nth-child(2):not([colspan]){font-weight:600}', $html);
+        // Where nothing else tells the rows apart the name stays.
+        self::assertStringNotContainsString(':nth-child(1):not', self::alone($meta, $heads, [['VAT', '2026-01-01', 'Draft'], ['VAT', '2026-01-01', 'Draft'], ['VAT', '2026-01-01', 'Draft']]));
+    }
+
+    #[Test]
+    public function the_heading_of_a_statement_without_accounts_stands_over_its_lines(): void
+    {
+        $html = self::alone(['columns' => ['company', 'account', 'line', 'amount'], 'column_types' => ['text', 'text', 'text', 'money']], ['Company', 'Account', 'Line', 'Amount'], [
+            ['Example', null, 'Operating', null], ['Example', null, 'Received', '5.000'], ['Example', null, 'Paid', '-2.000'],
+        ]);
+
+        // The cell of the account goes from the heading as it does from every other row, or the heading moves one column on.
+        self::assertStringContainsString('<tr class="part"><td></td>', str_replace(['<td><bdi></bdi></td>', '<td class="first"><bdi></bdi></td>'], '<td></td>', $html));
+        self::assertStringContainsString('.t1 tr>:nth-child(1):not([colspan]){display:none}', $html);
     }
 }

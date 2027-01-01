@@ -15,6 +15,7 @@
  */
 
 import { reactive, computed, shallowReactive } from 'vue';
+import { asWritten, drawsIn } from '../lib/bilingual.js';
 import { setRequestLocale } from '../api/client.js';
 import { chosenLocale, LOCALE_KEY, opening, state } from './locale.js';
 import { spokenIn, turner, wordsOf } from './words.js';
@@ -92,13 +93,21 @@ function closesItself(said) {
     return last === undefined || /\p{Script=Arabic}/u.test(last) === (direction.value === 'rtl');
 }
 
-/** The words with what belongs into them. A sentence whose last word brings a stop along is closed by that one. */
+/**
+ * The words with what belongs into them. A sentence whose last word brings a stop along is closed by that one, and a name of the other
+ * script keeps to itself where a figure comes after it ("{name}, {day}").
+ */
 function interpolate(template, values) {
-    return String(template).replace(/\{(\w+)\}(\.(?![.\p{L}\p{N}]))?/gu, (match, key, stop = '') => {
+    const words = String(template);
+
+    return words.replace(/\{(\w+)\}(\.(?![.\p{L}\p{N}]))?/gu, (match, key, stop, at) => {
         if (!(key in values)) return match;
         const said = String(values[key]);
+        const [, follows] = /^(?:[,.;،؛]\s*)(\{\w+\}|\d)/u.exec(words.slice(at + key.length + 2)) ?? [];
+        const next = follows?.startsWith('{') ? values[follows.slice(1, -1)] : follows;
+        const held = drawsIn(said, next, direction.value === 'rtl' ? 'ar' : 'en') ? asWritten(said) : said;
 
-        return stop !== '' && closesItself(said) ? said : said + stop;
+        return stop !== undefined && closesItself(said) ? held : held + (stop ?? '');
     });
 }
 

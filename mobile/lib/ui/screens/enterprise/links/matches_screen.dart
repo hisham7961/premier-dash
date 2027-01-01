@@ -215,10 +215,13 @@ class _Register extends StatelessWidget {
 }
 
 /// How sure, and what speaks for it.
-String _why(Strings strings, Json match) => together(strings, [
-  saidBy(strings, mapOf(match['sureness'])['title']) ?? '',
-  for (final one in rowsOf(match['for'])) saidBy(strings, one['title']) ?? '',
-]);
+String _why(Strings strings, Json match) => together(
+  strings,
+  amidLines([
+    saidBy(strings, mapOf(match['sureness'])['title']) ?? '',
+    for (final one in rowsOf(match['for'])) saidBy(strings, one['title']) ?? '',
+  ]),
+);
 
 /// How many are asked: a lane for each kind, two circles for each question, larger the more money lies on it. A press
 /// on a lane leaves the rest out.

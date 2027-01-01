@@ -34,8 +34,10 @@ export function useTermForm() {
         windows: { add: word('oneMoreWindow'), of: [{ key: 'day', type: 'choice', label: word('windowDay'), options: days() }, { key: 'from', type: 'text', label: word('windowFrom'), placeholder: '02:00' }, { key: 'to', type: 'text', label: word('windowTo'), placeholder: '04:00' }] },
         articles: { add: word('oneMoreArticle'), of: [{ key: 'id', type: 'pick', label: word('article'), search: articles, options: known }] },
     });
-    const field = ({ key, title, type, choices, is_needed: isNeeded }, known) => {
-        const base = { key: IN_BODY + key, label: say(title), hint: isNeeded ? null : word('mayStayOpen') };
+    /** What nothing can be worked out without is told at its box as long as the passage has not said it. All the others may stay empty, which the foot says once. */
+    const field = ({ key, title, type, choices, is_needed: isNeeded }, known, held) => {
+        const isOpen = [null, undefined, ''].includes(held[IN_BODY + key]) || held[IN_BODY + key].length === 0;
+        const base = { key: IN_BODY + key, label: say(title), hint: isNeeded && isOpen ? word('neededToWorkOut') : null };
         if (['steps', 'levels', 'windows', 'articles'].includes(type)) return { ...base, type: 'rows', startsEmpty: !isNeeded, ...rows(known)[type] };
         if (type === 'countries') return { ...base, type: 'several', options: countryOptions(locale.value) };
         if (type === 'choice') return { ...base, type: 'choice', options: named(choices) };
@@ -69,7 +71,7 @@ export function useTermForm() {
         return {
             about: one.partner ? `${say(one.kind.title)}: ${one.partner}` : say(one.kind.title), note: one.passage.words, title: word('changeTitle'), action: word('keep'), body: word('changeMeans'), said: word('kept'), held,
             fields: [
-                ...(offered.forms[one.kind.value] ?? []).map((its) => field(its, known)),
+                ...(offered.forms[one.kind.value] ?? []).map((its) => field(its, known, held)),
                 ...(one.kind.value === 'price_list' ? [{ key: 'table', type: 'choice', label: word('table'), hint: one.prices > 0 ? word('tableHeld', { n: one.prices }) : word(offered.tables.length > 0 ? 'tableHint' : 'noTable'), options: named(offered.tables) }] : []),
                 { key: 'owes', type: 'choice', label: word('owes'), options: named(offered.owes) },
                 { key: 'from', type: 'date', label: word('from') }, { key: 'to', type: 'date', label: word('to'), hint: word('toHint') },

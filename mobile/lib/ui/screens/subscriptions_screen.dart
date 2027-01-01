@@ -166,6 +166,15 @@ class _SubscriptionsScreenState extends State<SubscriptionsScreen> {
       ?answer.history.noteText(arabic),
     };
     final formats = Formats(strings.locale.languageCode);
+    // How many days hold a measurement, how many between them do not, and since when.
+    final observed = coverage.daysObserved == 0 && coverage.gapDays == 0
+        ? null
+        : [
+            strings.plural('subscriptions.daysObserved', coverage.daysObserved),
+            if (coverage.gapDays > 0) strings.plural('subscriptions.gapDays', coverage.gapDays),
+            if (coverage.observedFrom case final from?)
+              '${strings('subscriptions.observedFrom')} ${formats.date(from)}',
+          ].join(' · ');
     final due = _Due(
       renewals,
       error: answer.renewals.error,
@@ -185,17 +194,7 @@ class _SubscriptionsScreenState extends State<SubscriptionsScreen> {
             title: strings('subscriptions.coverage.${coverage.state}'),
             sign: Signs.history,
             news: coverage.state == 'partial' ? News.watch : News.calm,
-            points: [
-              ?coverage.detailText(arabic),
-              if (coverage.daysObserved > 0 || coverage.gapDays > 0)
-                [
-                  strings.plural('subscriptions.daysObserved', coverage.daysObserved),
-                  if (coverage.gapDays > 0)
-                    strings.plural('subscriptions.gapDays', coverage.gapDays),
-                  if (coverage.observedFrom case final from?)
-                    '${strings('subscriptions.observedFrom')} ${formats.date(from)}',
-                ].join(' · '),
-            ],
+            points: [?coverage.detailText(arabic), ?observed],
           ),
         // A total that left out four contracts in dirhams without a word is a total somebody would act on.
         if (unconvertible.isNotEmpty)
@@ -207,14 +206,19 @@ class _SubscriptionsScreenState extends State<SubscriptionsScreen> {
           if (movement.available) Aside(due),
           if (!movement.available)
             Aside(
-              _Unmeasured(coverage.covered ? null : coverage.detailText(arabic), [
-                if (!(cohorts?.hasCohorts ?? false))
-                  (strings('subscriptions.retentionTitle'), strings('subscriptions.noCohorts')),
-                if (!(cohorts?.hasLifetime ?? false))
-                  (strings('subscriptions.lifetimeTitle'), strings('subscriptions.noLifetime')),
-              ]),
+              _Unmeasured(
+                [if (!coverage.covered) ?coverage.detailText(arabic), ?observed],
+                [
+                  if (!(cohorts?.hasCohorts ?? false))
+                    (strings('subscriptions.retentionTitle'), strings('subscriptions.noCohorts')),
+                  if (!(cohorts?.hasLifetime ?? false))
+                    (strings('subscriptions.lifetimeTitle'), strings('subscriptions.noLifetime')),
+                ],
+              ),
             ),
-          if (series != null && series.points.length > 1)
+          // One day makes no course, and still says what the book was worth on it. Once a longer step was chosen the
+          // choice stays in reach, whatever it leaves.
+          if (series != null && (series.points.isNotEmpty || _grain != 'month'))
             _Growth(
               series,
               grain: _grain,
@@ -484,7 +488,24 @@ class _Growth extends StatelessWidget {
             chosen: grain,
             onChoose: onGrain,
           ),
-          Columns(plots, says: strings('subscriptions.growthTitle'), measure: measure),
+          if (plots.length > 1)
+            Columns(plots, says: strings('subscriptions.growthTitle'), measure: measure)
+          else ...[
+            for (final one in series.points)
+              EntryRow(
+                name: formats.date(one.on),
+                about: one.subscriptions == 0
+                    ? null
+                    : strings.plural('subscriptions.contracts', one.subscriptions),
+                figure: Figure(_money(one.amount, series.currency, measure.decimals)),
+              ),
+            if (!series.coverage.covered)
+              ProseText(
+                series.coverage.detailText(strings.isArabic) ??
+                    strings('subscriptions.noMovementBody'),
+                style: context.type.bodySmall,
+              ),
+          ],
           for (final one in series.unconvertible)
             ProseText(
               strings('subscriptions.growthUnconvertible', {
@@ -734,7 +755,7 @@ class _Unmeasured extends StatelessWidget {
   const _Unmeasured(this.observed, this.missing);
 
   /// How much of the period was observed, where it was not all of it.
-  final String? observed;
+  final List<String> observed;
   final List<(String, String)> missing;
 
   @override
@@ -747,7 +768,7 @@ class _Unmeasured extends StatelessWidget {
           Strings.of(context)('subscriptions.noMovementBody'),
           style: context.type.bodySmall,
         ),
-        if (observed case final said?) ProseText(said, style: context.type.bodySmall),
+        for (final said in observed) ProseText(said, style: context.type.bodySmall),
         for (final (name, why) in missing) EntryRow(name: name, about: why),
       ],
     ),

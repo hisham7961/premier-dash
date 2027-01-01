@@ -225,7 +225,7 @@ class _People extends StatelessWidget {
     );
   }
 
-  /// One engagement as a lane: in what, until when, and what the adviser still owes us.
+  /// One engagement as a lane: in what, from when until when, and what the adviser still owes us.
   Hold _hold(BuildContext context, Json row) {
     final strings = Strings.of(context);
     final formats = formatsOf(context);
@@ -251,16 +251,10 @@ class _People extends StatelessWidget {
           : timeLeft(strings, until.difference(now).inDays).text,
       about: together(strings, [
         nameOf(strings, row['discipline_label']),
-        if (state != 'revoked' || row['ended_at'] == null)
-          isOver
-              ? formats.range('${row['from'] ?? ''}', '${row['ended_at'] ?? row['until'] ?? ''}')
-              : state == 'not_begun'
-              ? strings('legal.adviser.startsOn', {
-                  'date': isolated(formats.date('${row['from'] ?? ''}')),
-                })
-              : strings('legal.adviser.untilWhen', {
-                  'date': isolated(formats.date('${row['until'] ?? ''}')),
-                }),
+        formats.range(
+          '${row['from'] ?? ''}',
+          '${(state == 'ended' ? row['ended_at'] : null) ?? row['until'] ?? ''}',
+        ),
         desk.whose(strings, row),
         if (reviews > 0) strings.plural('legal.adviser.waitsForThem', reviews),
         if (state == 'revoked' && row['ended_at'] != null)

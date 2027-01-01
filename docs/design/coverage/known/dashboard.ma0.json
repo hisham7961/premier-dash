@@ -89,7 +89,7 @@
     {
       "page": "SubscriptionsScreen",
       "what": "^(?:كم كان الدفتر يساوي|نقطة لكل تاريخ|What the book was worth|A point for)|^\"(?:أسبوعي|شهري|ربع سنوي|Weekly|Monthly|Quarterly)\"|subscriptions/series\\?",
-      "why": "What the book was worth over time is drawn, with its weeks, months and quarters, as soon as there are two days to draw it between; one day alone makes no course and is not given an empty drawing."
+      "why": "What the book was worth over time is drawn, with its weeks, months and quarters, as soon as there are two days to draw it between; one day alone makes no course and stands as a line with what the book was worth on it, under the same choice of step."
     },
     {
       "page": "DashboardScreen",

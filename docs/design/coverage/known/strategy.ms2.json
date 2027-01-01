@@ -325,6 +325,11 @@
       "page": "^ChannelScreen$",
       "what": "^\"\" \\(text\\)$",
       "why": "Not a box to write in but the address of the channel or of a post, held to be taken down; it stands with the thing it belongs to."
+    },
+    {
+      "page": "^MarketScreen$",
+      "what": "^أحدث رقم من كل نوع مع مصدره\\. وعند اختلاف مصدرين يظهر الرقمان\\.$",
+      "why": "Seen on a suggested market without any number (the United Arab Emirates), where Known in numbers says that none is written down yet; the sentence stands under the numbers wherever there are some, and a test holds it there."
     }
   ]
 }

@@ -64,6 +64,25 @@ void main() {
     expect(page.says('Tax owed through its dealings there'), isTrue);
   });
 
+  testWidgets('where nothing was asked the day up to which that holds is said', (tester) async {
+    final told = taxRegister();
+    final page = await openLegalScreen(
+      tester,
+      LegalModule.taxRegistrations,
+      answers: {
+        _path: {
+          ...told,
+          'data': {...told['data'] as Map<String, dynamic>, 'determinations': <Object>[]},
+          'meta': {...told['meta'] as Map<String, dynamic>, 'as_of': '2026-03-31'},
+        },
+      },
+      page: (auth, filters) => TaxStandingScreen(auth: auth, filters: filters),
+      permissions: _rights,
+    );
+
+    _inOrder(page, ['No question has been asked', '31 Mar 2026']);
+  });
+
   testWidgets('the question that can go further is open, and is sent for approval from there', (
     tester,
   ) async {
