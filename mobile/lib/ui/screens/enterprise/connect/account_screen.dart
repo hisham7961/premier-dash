@@ -183,6 +183,9 @@ class _AccountScreenState extends State<AccountScreen> {
             source,
             of: its.of,
             companies: companies,
+            saidAbove: its.given.length > 1 || health['why'] == null
+                ? null
+                : told(strings, health['why']),
             isOfOne: {for (final one in its.given) mapOf(one['company'])['id']}.length == 1,
           ),
         if (others.isNotEmpty || its.given.isEmpty)
@@ -228,8 +231,10 @@ class _AccountScreenState extends State<AccountScreen> {
         ? told(strings, health['why'])
         : wordOf(strings, account, 'state_why');
     final evidence = mapOf(health['evidence']);
-    String? at(String key) =>
-        evidence[key] == null ? null : isolated(formats.momentInList('${evidence[key]}'));
+    String? at(String key) => evidence[key] == null
+        ? null
+        // The day keeps its month beside it where the corner leaves a short line.
+        : isolated(formats.momentInList('${evidence[key]}').replaceFirst(' ', '\u00A0'));
     final never = isBeginning ? null : t('never');
     final step = _step(its, health);
     final acts = [
