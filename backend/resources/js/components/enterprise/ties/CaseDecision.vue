@@ -41,7 +41,7 @@ const last = computed(() => props.one.steps.at(-1) ?? null);
 <template>
   <Tile v-bind="look" class="decision" :title="title" :wide="12" :grips="grips">
     <RequestCard v-if="waits === 'request'" class="decision__request" :request="one.request" @approve="$emit('approve', $event)" @refuse="$emit('refuse', $event)" />
-    <AskedTie v-else-if="waits === 'tie'" :tie="asked" :may-answer="may" @confirm="$emit('confirm', $event)" @undo="$emit('undo', $event)" />
+    <AskedTie v-else-if="waits === 'tie'" :tie="asked" :about="one.side" :may-answer="may" @confirm="$emit('confirm', $event)" @undo="$emit('undo', $event)" />
     <template v-if="isOpen">
       <h3 v-if="waits !== 'closes'">{{ word('wouldClose') }}</h3>
       <p :class="{ decision__says: waits === 'closes' }">{{ say(one.closes) }}</p>

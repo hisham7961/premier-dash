@@ -65,6 +65,8 @@ const sharesFrom = computed(() => isSame(holds.value, ({ from }) => from) && Boo
 const shared = computed(() => [sharesPaper.value ? word('allIn', { paper: `\u2068${holds.value[0].paper.title}\u2069` }) : null, sharesFrom.value ? word('allFrom', { from: day(holds.value[0].from) }) : null].filter(Boolean).join(' '));
 const titled = (one) => (one.partner ? `${say(one.kind.title)}: ${one.partner}` : say(one.kind.title));
 const lacking = (one) => (one.lacks.length > 0 ? word('lacks', { names: formatList(one.lacks.map(({ title }) => say(title)), locale.value) }) : null);
+/** From when to when it would hold, or nothing where no day is said. */
+const daysOf = (one) => (one.from ? (one.last_day ? word('days', { from: day(one.from), to: day(one.last_day) }) : word('since', { from: day(one.from) })) : null);
 const rowOf = (one) => {
     const isHeld = one.state.value === 'verified';
     const since = one.from ? word('since', { from: day(one.from) }) : null;
@@ -158,7 +160,9 @@ const write = (sentence) => dialog.ask({
             </Tile>
             <Tile v-else v-bind="onSignal(isAsked ? way !== null : meta.may_keep)" class="waits" :title="word('groups.drafts')" :wide="12">
               <p class="waits__name"><OpenableLink :to="pageOf(waits.id)"><bdi>{{ titled(waits) }}</bdi></OpenableLink></p>
-              <p>{{ lacking(waits) ?? word('draftMeans') }}</p>
+              <p dir="auto">{{ inLine([waits.paper?.title, waits.section], locale) }}</p>
+              <p v-if="daysOf(waits)">{{ daysOf(waits) }}</p>
+              <p>{{ isAsked ? say(waits.state.title) : lacking(waits) ?? word('draftMeans') }}</p>
               <div class="acts"><ApprovalsLink v-if="isAsked" act /><UiButton v-else variant="primary" :to="pageOf(waits.id)">{{ word('openDraft') }}</UiButton></div>
               <p class="waits__foot">{{ word('draftsMean') }}</p>
             </Tile>
@@ -168,6 +172,7 @@ const write = (sentence) => dialog.ask({
               <p v-if="gistOf(waits).figure && drawingOf(waits)?.form !== 'steps'" class="waits__gist">{{ gistOf(waits).figure }}</p>
               <p class="waits__name"><OpenableLink :to="pageOf(waits.id)"><bdi>{{ titled(waits) }}</bdi></OpenableLink></p>
               <p dir="auto">{{ inLine([waits.paper?.title, waits.section], locale) }}</p>
+              <p v-if="daysOf(waits)">{{ daysOf(waits) }}</p>
               <PromiseDrawing class="waits__drawing" :term="waits" inked />
               <p class="waits__why">{{ isAsked ? say(waits.state.title) : lacking(waits) ?? word('draftMeans') }}</p>
               <div class="acts"><ApprovalsLink v-if="isAsked" act /><UiButton v-else variant="primary" :to="pageOf(waits.id)">{{ word('openDraft') }}</UiButton></div>

@@ -20,7 +20,7 @@ import TieList from '../../../components/enterprise/ties/TieList.vue';
 import ViewFigure from '../../../components/enterprise/ViewFigure.vue';
 import WayStations from '../../../components/enterprise/ties/WayStations.vue';
 import { entityOf } from '../../../lib/enterprise/money.js';
-import { amidLine, inOneLine } from '../../../lib/bilingual.js';
+import { amidLine, asWritten, inOneLine } from '../../../lib/bilingual.js';
 import { formatDate } from '../../../lib/format.js';
 import { isolateFigures } from '../../../components/figureText.js';
 import { onSignal } from '../../../lib/signal.js';
@@ -83,7 +83,7 @@ const caseName = ({ about }) => (about.key ? about.name : tn('enterprise.ties.of
             <li v-for="one in way.cases" :key="one.id">
               <strong><ViewFigure :metric="one.difference" signed /></strong>
               <OpenableLink :to="{ path: `/enterprise/cases/${one.id}`, query: entityOf(route) }"><bdi>{{ caseName(one) }}</bdi></OpenableLink>
-              <span>{{ isolateFigures(inOneLine([say(one.kind.title), amidLine(say(one.state.title)), tn('enterprise.ties.days', one.days)], locale)) }}</span>
+              <span>{{ isolateFigures(inOneLine([say(one.kind.title), one.about.place && asWritten(one.about.place), amidLine(say(one.state.title)), tn('enterprise.ties.days', one.days)], locale)) }}</span>
               <span>{{ say(one.reason.title) }}</span>
               <dl class="cases__sides"><div v-for="side in ['expected', 'observed']" :key="side"><dt>{{ word(side) }}</dt><dd><ViewFigure v-if="one[side]" :metric="one[side]" /><template v-else>{{ word('none') }}</template></dd></div></dl>
               <span v-if="one.waits_for_a_second">{{ word('waitsForOther') }}</span>
