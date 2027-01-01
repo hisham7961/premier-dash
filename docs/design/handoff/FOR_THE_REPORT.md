@@ -137,3 +137,5 @@ On AccountRolesScreen a role is given from its field on the board as well as fro
 
 On FilesScreen a file is brought at each source that takes one, as well as at the top of the page. On FileScreen leaving a file out is asked once more by its name before it is done, as on the web (`ms1`).
 - `premier:ai-corpus --check` in the pipeline compares a file whose days are counted from today (`resources/ai/evaluation-corpus.json`), so it fails on the first day of every month until the file is written anew. Written anew on 1 January 2027; the command should be given a day of its own (the owner's word is needed: it is PHP).
+- سؤال للمالك (لم يُغيَّر، كما في الإصدار السابق): «أكبر فرق» في صفحة المطابقة مع أودو (الويب والتطبيق) يُختار بالرقم المجرّد بين مبالغ بعملات مختلفة (د.إ، ر.س، د.ك، دولار)، فقد لا يكون الأكبر قيمةً. الاقتراح: أن يُقال لكل عملة. تعريف، فلا يُمسّ بلا إذنه.
+- التطبيق، إضافة مستخدم: كان الدور يبدأ على «مالك» (أول ما يرسله الخادم)، فمن يضغط حفظ بلا انتباه يعطي كل الصلاحيات. صار التطبيق يطلب اختيار الدور كما يفعل الويب (يُنجزه القطاع الرابع، ١ يناير). وإيقاف مستخدم في التطبيق يسأل أولاً كما في الويب.
