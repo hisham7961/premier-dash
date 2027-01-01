@@ -402,16 +402,15 @@ class _Parts extends StatelessWidget {
                     ),
                 ],
               ),
+              if (begun['finished_at'] == null)
+                ProseText(strings('legal.onboarding.stepsBody'), style: quiet),
               AboveGrip(
                 grip,
                 child: ProseText(
-                  [
-                    strings('legal.onboarding.gone', {
-                      'n': formats.count(countOf(begun['gone_through'])),
-                      'all': formats.count(countOf(begun['parts'])),
-                    }),
-                    if (begun['finished_at'] == null) strings('legal.onboarding.stepsBody'),
-                  ].join(' '),
+                  strings('legal.onboarding.gone', {
+                    'n': formats.count(countOf(begun['gone_through'])),
+                    'all': formats.count(countOf(begun['parts'])),
+                  }),
                   style: quiet,
                 ),
               ),
