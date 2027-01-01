@@ -161,6 +161,25 @@ _Json _procedure(String day, [_Json over = const {}]) => {
   },
 };
 
+final _undecided = {
+  'id': 3,
+  'kind': 'tabletop',
+  'kind_title': _say('Talked through'),
+  'on_day': '2026-05-01',
+  'outcome': 'partly',
+  'outcome_title': _say('Partly held'),
+  'played': 'The payer is gone for a day.',
+  'found': 'Nobody knew the number.',
+  'follows': null,
+  'took_minutes': null,
+  'recorded_by': 'Invented Owner',
+  'version': 1,
+  'decision': null,
+  'decided_by': null,
+  'papers': <Object>[],
+  'may_decide': true,
+};
+
 const _at = '/enterprise/companies/1';
 final _oneCompany = enterpriseCenterAnswer(companies: const [{}]);
 const _choices = {
@@ -321,6 +340,58 @@ void main() {
     expect(page.says('Nobody has tried this plan. Whether it works is not known.'), isTrue);
     expect(page.says('Write down a trial'), isTrue);
   });
+
+  testWidgets(
+    'what waits first takes nothing from a plan: its other answers stay, and that its day has come',
+    (tester) async {
+      Future<LegalScreen> open(_Json over) => openEnterprise(
+        tester,
+        page: (auth, filters) => PlanScreen(7, auth: auth, filters: filters),
+        center: _oneCompany,
+        answers: {
+          '$_at/continuity/plans/7': _plan({
+            'is_tried': true,
+            'exercises': [_undecided],
+            ...over,
+          }),
+        },
+      );
+
+      // A version waits for somebody else: what follows from the trial is still to be answered, under its row.
+      var page = await open({
+        'is_due': true,
+        'versions': [
+          _version(2, 'waiting', {'written_by': 'Second Writer'}),
+          _version(1, 'in_force'),
+        ],
+      });
+      expect(page.says('Version 2 waits for approval.'), isTrue);
+      expect(page.says('Written by Second Writer'), isTrue);
+      expect(page.says('The day to look at this plan again has come.'), isTrue);
+      expect(page.says('Decide'), isTrue);
+
+      // The trial waits, and the day to look again has come: the next version can be begun all the same.
+      page = await open({
+        'is_due': true,
+        'versions': [_version(1, 'in_force')],
+      });
+      expect(page.says('The day to look at this plan again has come.'), isTrue);
+      expect(page.says('Decide'), isTrue);
+      await page.tap('Actions');
+      expect(page.says('Write a new version'), isTrue);
+
+      // Nothing is in force: the draft keeps its reason and its acts beside the trial that waits.
+      page = await open({
+        'versions': [
+          _version(2, 'draft'),
+          _version(1, 'replaced', {'to': '2026-04-01'}),
+        ],
+      });
+      expect(page.says('Draft of version 2. A draft rules nothing.'), isTrue);
+      await page.tap('Actions');
+      expect(page.says('Ask for approval'), isTrue);
+    },
+  );
 
   testWidgets('a plan that ended says who ended it and why, and offers nothing', (tester) async {
     final page = await openEnterprise(
