@@ -977,7 +977,7 @@ A part that only one page uses stands in the line of that page.
 | rs··j | `phonepart:PriceMoved` | part | screens/strategy/rivals/rivals_drawn.dart, on 7 pages, not reached: no press led to it |  |
 | rs··j | `phonepart:ViewBar` | part | screens/strategy/view_bar.dart, on 2 pages |  |
 
-## AI workforce and virtual office (147 lines, 0 surfaces within them)
+## AI workforce and virtual office (148 lines, 0 surfaces within them)
 
 | | Surface | Kind | Where | States |
 |---|---|---|---|---|
@@ -988,6 +988,7 @@ A part that only one page uses stands in the line of that page.
 | rs··j | `phonepart:NamesHeld` | part | screens/workforce/academy/academy_drawings.dart, on 38 pages, not reached: no press led to it |  |
 | rs··j | `phonepart:WentStrip` | part | screens/workforce/academy/academy_drawings.dart, on 2 pages, not reached: no press led to it |  |
 | rs··j | `phonepart:Quiet` | part | screens/workforce/academy/academy_words.dart, on 38 pages, not reached: no press led to it |  |
+| ····· | `phonepart:Refused` | part | screens/workforce/academy/academy_words.dart, on 2 pages, not reached: no press led to it |  |
 | rs··j | `phonepart:WayOn` | part | screens/workforce/academy/academy_words.dart, on 12 pages, not reached: no press led to it |  |
 | rs··j | `phonepart:HoldsNow` | part | screens/workforce/academy/academy_words.dart, on 38 pages |  |
 | rs··j | `phonepart:AddedByOffice` | part | screens/workforce/academy/academy_words.dart, on 2 pages |  |
@@ -1052,8 +1053,8 @@ A part that only one page uses stands in the line of that page.
 | rs··j | `phonepart:SaidMark` | part | screens/workforce/parts/said_mark.dart, on 82 pages |  |
 | rs··j | `phonepart:workforce/parts/StateMark` | part | screens/workforce/parts/states.dart, on 82 pages, not reached: no press led to it |  |
 | rs··j | `phonepart:workforce/parts/WaysOut` | part | screens/workforce/parts/ways_out.dart, on 30 pages |  |
-| rs··j | `phonepart:WhoFace` | part | screens/workforce/parts/who.dart, on 81 pages |  |
-| rs··j | `phonepart:WhoLine` | part | screens/workforce/parts/who.dart, on 25 pages |  |
+| rs··j | `phonepart:WhoFace` | part | screens/workforce/parts/who.dart, on 82 pages |  |
+| rs··j | `phonepart:WhoLine` | part | screens/workforce/parts/who.dart, on 26 pages |  |
 | rs··j | `phonepart:OrderRow` | part | screens/workforce/parts/work.dart, on 11 pages |  |
 | rs··j | `phonepart:ReviewNote` | part | screens/workforce/parts/work.dart, on 11 pages, not reached: no press led to it |  |
 | rs··j | `phonepart:ResultCard` | part | screens/workforce/parts/work.dart, not reached: it is on no screen that is known |  |

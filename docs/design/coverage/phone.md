@@ -726,10 +726,10 @@ Counts of everything are in `web.md`.
 | rs··j | `phone:PaperSheet` | sheet | screens/workforce/academy/academy_drawings.dart, not reached: its screen was not opened | empty |
 | r···j | `phone:AcademyScreen` | screen | screens/workforce/academy/academy_screen.dart | empty, waiting |
 | | `phonepart:SkillTowers`* | part | in it | |
-| r···j | `phone:AddPaperScreen` | screen | screens/workforce/academy/add_paper.dart | empty |
+| r···j | `phone:AddPaperScreen` | screen | screens/workforce/academy/add_paper.dart | empty, refused |
 | r···j | `phone:ExercisesScreen` | screen | screens/workforce/academy/exercises_screen.dart | empty |
 | | `phonepart:CurriculumForm`, `phonepart:PracticeBooks` | part | in it | |
-| r···j | `phone:FeedbackScreen` | screen | screens/workforce/academy/feedback_screen.dart | empty |
+| r···j | `phone:FeedbackScreen` | screen | screens/workforce/academy/feedback_screen.dart | empty, refused |
 | r···j | `phone:LearnerScreen` | screen | screens/workforce/academy/learner_screen.dart | empty |
 | | `phonepart:ExerciseRing`*, `phonepart:TrialRow`* | part | in it | |
 | r···j | `phone:LessonScreen` | screen | screens/workforce/academy/lesson_screen.dart | empty |
