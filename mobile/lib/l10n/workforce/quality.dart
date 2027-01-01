@@ -613,7 +613,7 @@ const Map<String, String> qualityAr = {
   'workforce.quality.rules.who': 'من يراجع',
   'workforce.quality.rules.whoHow': 'ما يسري في النهاية حسب نوع العمل ومخاطره. تضع المنصة حداً أدنى للقانون والمالية، ويجوز للمكتب أن يطلب أكثر منه.',
   'workforce.quality.rules.work': 'نوع العمل',
-  'workforce.quality.rules.drawn': 'يُسحب {n}% لنظرة ثانية',
+  'workforce.quality.rules.drawn': 'يُسحب \u2066{n}%\u2069 لنظرة ثانية',
   'workforce.quality.rules.ofDepartments': 'أشد في قسم بعينه',
   'workforce.quality.rules.unnamed': 'قسم',
   'workforce.quality.rules.numbers': 'الأعداد',
