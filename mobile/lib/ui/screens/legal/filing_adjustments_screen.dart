@@ -42,7 +42,6 @@ class FilingAdjustmentsScreen extends StatelessWidget {
   Widget build(BuildContext context) => LegalPage(
     module: LegalModule.filings,
     page: 'legal.filing.adjustments',
-    saysNoBooks: saidByLead,
     title: Strings.of(context)('legal.filing.tabs.adjustments'),
     auth: auth,
     filters: filters,

@@ -49,7 +49,6 @@ class TaxWorkingsScreen extends StatelessWidget {
   Widget build(BuildContext context) => LegalPage(
     module: LegalModule.taxPosition,
     page: 'legal.taxWorkings',
-    saysNoBooks: (_) => true,
     title: Strings.of(context)('legal.taxWork.tabs.working'),
     auth: auth,
     filters: filters,
