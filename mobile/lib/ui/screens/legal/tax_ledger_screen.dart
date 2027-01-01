@@ -60,7 +60,6 @@ class TaxLedgerScreen extends StatelessWidget {
       period: true,
       now: now,
       hasSides: true,
-      saysNoBooks: saidByAnswer,
       follows: const {ViewPart.day, ViewPart.form},
       stillTakes: StillTakes.liability,
       regions: (context, subject) {

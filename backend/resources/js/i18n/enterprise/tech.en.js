@@ -113,4 +113,5 @@ export default {
     days: 'Days',
     people: 'By whom',
     nothingShowsAt: 'Nothing was named that would show: {items}',
+    atEveryItem: 'At every item. {steps}.',
 };

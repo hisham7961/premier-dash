@@ -185,6 +185,10 @@ class _CenterListState extends State<CenterList> {
 
   bool get _isNothing => _last != null && _isUnwritten(_last!);
 
+  /// Nothing came yet though it was asked for: the piece that says so has the name, and no heading stands over nothing.
+  bool _isMissing = false;
+  bool get _saysItself => _isMissing && _last == null && _filters.isEmpty && widget.scope.isEmpty;
+
   void _narrow(Map<String, String> filters) => setState(
     () => _filters = {
       for (final MapEntry(key: name, :value) in filters.entries)
@@ -193,6 +197,15 @@ class _CenterListState extends State<CenterList> {
   );
 
   Future<Json> _first() async {
+    try {
+      return await _asked();
+    } catch (_) {
+      if (mounted) setState(() => _isMissing = true);
+      rethrow;
+    }
+  }
+
+  Future<Json> _asked() async {
     final came = await widget.ask(_filters, 1);
     final opening = widget.opening;
     final answer = opening == null || !opening.stands(_filters)
@@ -224,6 +237,7 @@ class _CenterListState extends State<CenterList> {
     final notes = widget.notes?.call(answer) ?? const <String>[];
 
     return Tile(
+      title: widget.title.isEmpty ? null : widget.title,
       rank: widget.firstRank,
       child: Builder(
         builder: (context) => Column(
@@ -387,9 +401,9 @@ class _CenterListState extends State<CenterList> {
   /// panels of the page's own.
   bool get _isOnePiece => widget.leads == null && widget.together == null && widget.head == null;
 
-  /// The head of that panel.
+  /// The head of that panel. Its name, its picks and its count begin where the rows under them do.
   Widget _headOf(BuildContext context, Widget line) => Padding(
-    padding: const EdgeInsets.fromLTRB(18, 18, 18, 0),
+    padding: const EdgeInsets.fromLTRB(Space.four, 18, Space.four, 0),
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: Space.three,
@@ -410,7 +424,8 @@ class _CenterListState extends State<CenterList> {
   Widget build(BuildContext context) => Section(
     widget.title,
     // A register that is the whole of its page does not say the page's name a second time over its rows.
-    isNamed: widget.title.isNotEmpty && !_isOnePiece && !(widget.isLed && _isNothing),
+    // Before its first record the name stands in the piece that says so, and not on the ground over it.
+    isNamed: widget.title.isNotEmpty && !_isOnePiece && !_isNothing && !_saysItself,
     AsyncSection<Json>(
       // Named by what is asked for: an answer to another question is never drawn under this one.
       key: ValueKey('$_filters'),
@@ -440,7 +455,8 @@ class _CenterListState extends State<CenterList> {
       // The name stands in the piece, and where there is none, in what is said of it.
       called:
           widget.called ??
-          (_isOnePiece && widget.title.isNotEmpty && _filters.isEmpty && widget.scope.isEmpty
+          (widget.title.isNotEmpty &&
+                  (_saysItself || _isOnePiece && _filters.isEmpty && widget.scope.isEmpty)
               ? widget.title
               : null),
       builder: (context, answer) => PagedRows(

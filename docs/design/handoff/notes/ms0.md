@@ -373,3 +373,11 @@
 - DecisionScreen in large letters and on the tablet was not walked by that proof: what lies fetched there is of 31 December, 20:40, before the sentence under The options came back. It stands in all three (drawn at 390, 360 with 1.5, 834); the last proof has both windows.
 - A reason for words names both languages; the days, figures and names of the English walk have the reason of their Arabic twin.
 - The part `LookFirst` of the decision center is called `strategy/board/LookFirst` in the register since the reputation has one of that name; its words went with it. `FoundMonths` and `strategy/presence/LookFirst` are parts of ReputationScreen: their words are of `ms2`, though `mine.mjs ms0` names them.
+- Proof 53069655165 (every window, 1 January) is read: OfficerScreen and DecisionScreen are whole in all sixteen, every save is sent, no fault and nothing of the old clothes. Nothing of the piece is open.
+
+**The judge after the closing** (1 January, from 01:50)
+
+- The 13 pages that had gone back were laid beside the release before (390 in both languages and grounds, 360 with large letters, 1024, four of them as `onlooker`), and the 23 reasons written since 00:33 were held against their pages one by one. None covers a loss; three said something untrue of the page and say now what stands (a day without its year, the fold of the brief that tells when it was written, Show fewer of the onboarding).
+- BudgetScreen: what was spent opened in a column half as wide as the piece. The fold stands over the foot now and opens over the whole width; beside the lime stands what the money is a part of. `ModelAdvice`: kinds of work nothing can be said of stand in one row under the reason they share, and where several profiles carry one name each is called by what it is for (`workforce.cost.purposes`).
+- The scales of the board (`OptionScale`, `_Beside` of the criteria, `OutcomeLane`) ran from left to right in Arabic too. They are amounts and no days: they rise with the reading now, on SessionScreen, DecisionScreen and AccountabilityScreen; a test holds the lane in both languages.
+- The server says ":count things keep customers out." also of one (`backend/lang/en/strategy_presence.php`, seen on the tower in English): PHP is not touched here.

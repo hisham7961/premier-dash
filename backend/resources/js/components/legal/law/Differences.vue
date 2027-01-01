@@ -11,6 +11,8 @@ defineProps({
 });
 
 const { t, locale } = useI18n();
+/** Each cell begins with what it says, so it begins as a line does. */
+const atStart = (line) => line.charAt(0).toUpperCase() + line.slice(1);
 </script>
 
 <template>
@@ -18,8 +20,8 @@ const { t, locale } = useI18n();
     <div v-for="one in differs" :key="one.code" class="differs__row">
       <dt>{{ said(one.label, locale) }}</dt>
       <dd>
-        <span class="differs__was"><span class="sr-only">{{ t('legal.law.was') }}</span> {{ isolateFigures(beside(one.was, locale) || t('legal.law.saidNothing')) }}</span>
-        <span class="differs__now"><span class="sr-only">{{ t('legal.law.becomes') }}</span> {{ isolateFigures(beside(one.now, locale) || t('legal.law.saysNothing')) }}</span>
+        <span class="differs__was"><span class="sr-only">{{ t('legal.law.was') }}</span> {{ isolateFigures(beside(one.was, locale) || atStart(t('legal.law.saidNothing'))) }}</span>
+        <span class="differs__now"><span class="sr-only">{{ t('legal.law.becomes') }}</span> {{ isolateFigures(beside(one.now, locale) || atStart(t('legal.law.saysNothing'))) }}</span>
       </dd>
     </div>
   </dl>

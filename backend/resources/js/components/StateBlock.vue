@@ -18,7 +18,7 @@
  * (`ui/FirstShape.vue`; `shape` says which, else the address does). Where the slot offers nothing to do, what the page offers at the end of
  * the row of its pages comes here for as long.
  */
-import { computed, inject, ref, watch } from 'vue';
+import { computed, inject, onBeforeUnmount, ref, watch } from 'vue';
 import { useI18n } from '../i18n/index.js';
 import { useFillsDown } from '../composables/useFillsDown.js';
 import { useWindowName } from '../composables/useWindowName.js';
@@ -78,6 +78,12 @@ const isLead = computed(() => props.leads || isOnPage.value);
 /* A register with nothing in it says so once: its count of nought steps back while this has the window. */
 const ofRegister = inject('register.nothing', null);
 if (ofRegister) watch(isWhole, (is) => { ofRegister.value = is; });
+/* And it keeps no place for a count that will not come, however small the message stands that says why. */
+const missedBy = inject('register.missed', null);
+if (missedBy) {
+    watch(() => ['error', 'forbidden', 'offline'].includes(props.state), (is) => { missedBy.value = is; }, { immediate: true });
+    onBeforeUnmount(() => { missedBy.value = false; });
+}
 /** What leads: the title that was given, else the first sentence of what is told, with the rest of it under it. */
 const says = computed(() => (isWhole.value && [null, told()].includes(props.title) && told() && (isLine.value || props.state === 'empty') ? firstSentence(told()) : isLine.value && !isWhole.value ? [null, told() || props.title] : [titled(), told()]));
 const isLong = computed(() => (says.value[0] ?? '').length > 58);

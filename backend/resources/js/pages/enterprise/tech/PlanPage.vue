@@ -21,7 +21,7 @@ import Tile from '../../../components/layout/Tile.vue';
 import UiButton from '../../../components/UiButton.vue';
 import UiIcon from '../../../components/UiIcon.vue';
 import ViewFigure from '../../../components/enterprise/ViewFigure.vue';
-import { asWritten, calledBy, inOneLine } from '../../../lib/bilingual.js';
+import { amidLine, asWritten, calledBy, inOneLine } from '../../../lib/bilingual.js';
 import { formatNumber } from '../../../lib/format.js';
 import { glide } from '../../../lib/motion.js';
 import { onSignal } from '../../../lib/signal.js';
@@ -57,13 +57,16 @@ const houses = computed(() => items.value.map((one) => ({
     floors: one.steps.slice(0, one.steps.findIndex(({ key }) => key === one.needs.value) + 1).map((step) => LOOKS[kindOf(step)]),
 })));
 
+/** Where every item stands at the same steps they are said once under all of them. */
+const stepsOfAll = computed(() => { const [first, ...rest] = items.value.map((one) => stepsOf(one).join('. ')); return rest.length > 0 && rest.every((one) => one === first) ? first : null; });
+
 const TONES = { true: 'positive', false: 'warning' };
 const pressed = ref(null);
 const rows = computed(() => items.value.map((one) => ({
     key: one.id, id: `item-${one.id}`, marked: pressed.value === one.id, one, name: nameOf(one), state: doneAs(one), tone: TONES[one.is_done] ?? 'neutral',
     about: [
-        `${word('doneAt', { step: say(one.needs.title) })} · ${word('weightOf', { n: formatNumber(one.weight, { locale: locale.value }) })}`,
-        stepsOf(one).join(' · '), one.shown_by.length > 0 ? word('shownWith', { what: line(one.shown_by.map(shownAs)) }) : null,
+        line([word('doneAt', { step: say(one.needs.title) }), amidLine(word('weightOf', { n: formatNumber(one.weight, { locale: locale.value }) }))]),
+        stepsOfAll.value ? null : stepsOf(one).join('. '), one.shown_by.length > 0 ? word('shownWith', { what: line(one.shown_by.map(shownAs)) }) : null,
         one.seen ? word('seenBy', { name: one.seen.by, day: day(one.seen.at), how: one.seen.how }) : null,
     ],
 })));
@@ -139,6 +142,7 @@ const calledAt = (one) => calledBy(word('seenAct'), `${word('seenAct')}: ${asWri
         <RowList :rows="rows" bare>
           <template v-if="mayAct" #acts="{ row }"><UiButton v-if="!row.one.seen" size="sm" variant="secondary" :aria-label="calledAt(row.one)" @click="see(row.one)">{{ word('seenAct') }}</UiButton></template>
         </RowList>
+        <p v-if="stepsOfAll" class="unnamed">{{ word('atEveryItem', { steps: stepsOfAll }) }}</p>
         <p v-if="unnamed.length > 0" class="unnamed">{{ word('nothingShowsAt', { items: line(unnamed.map(({ code }) => code)) }) }}</p>
       </Tile>
     </ResourceState>

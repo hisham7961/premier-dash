@@ -41,7 +41,7 @@ List<String> besideSaid(BoardWords words, Json one) => [
 ];
 
 /// One line from the least to the most of it: a ring where it was expected, a ball where it came, the way between them
-/// whole, and a small mark where it stood before. From left to right in both languages, as every line of amounts here.
+/// whole, and a small mark where it stood before. It rises with the reading, as every amount does.
 class OutcomeLane extends StatelessWidget {
   const OutcomeLane(this.one, {super.key, this.hue});
 
@@ -72,8 +72,8 @@ class OutcomeLane extends StatelessWidget {
         child: LayoutBuilder(
           builder: (context, room) {
             double x(double value) => at(value) * (room.maxWidth - _tall);
-            Widget mark(double value, Widget child) => Positioned(
-              left: x(value),
+            Widget mark(double value, Widget child) => PositionedDirectional(
+              start: x(value),
               width: _tall,
               top: 0,
               bottom: 0,
@@ -81,7 +81,7 @@ class OutcomeLane extends StatelessWidget {
             );
 
             return Stack(
-              alignment: Alignment.centerLeft,
+              alignment: AlignmentDirectional.centerStart,
               children: [
                 Container(
                   height: Space.three,
@@ -91,8 +91,8 @@ class OutcomeLane extends StatelessWidget {
                   ),
                 ),
                 if (expected != null && came != null && expected != came)
-                  Positioned(
-                    left: x(expected < came ? expected : came) + _tall / 2,
+                  PositionedDirectional(
+                    start: x(expected < came ? expected : came) + _tall / 2,
                     width: (x(came) - x(expected)).abs(),
                     height: Space.two,
                     top: (_tall - Space.two) / 2,

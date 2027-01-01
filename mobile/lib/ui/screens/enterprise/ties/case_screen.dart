@@ -195,7 +195,15 @@ class _Case extends StatelessWidget {
                   ],
                 ),
                 Figure(difference, size: FigureSize.lead),
-                Text(titleIn(strings, one['reason'])),
+                // How much may pass belongs to how much it is.
+                Text(
+                  together(strings, [
+                    titleIn(strings, one['reason']),
+                    amidLine(
+                      '${t(version == null ? 'tolerated' : 'toleratedBy', {'version': version})} ${amountSaid(strings, one['tolerance'])}',
+                    ),
+                  ]),
+                ),
               ],
             ),
             BothSides(one),
@@ -221,18 +229,14 @@ class _Case extends StatelessWidget {
                 if (side != null && rowsOf(one['ties']).isEmpty) Text(t('nothingTied')),
                 if (!isSaid)
                   Text('${sideName(strings, side!)}: $own', style: context.type.bodySmall),
-                Text(
-                  [
-                    strings.plural('enterprise.ties.openSince', idOf(one['days'])),
-                    if (one['due_on'] != null)
-                      t('dueOn', {'day': isolated(formats.dayInList('${one['due_on']}'))}),
-                  ].join(' '),
-                  style: context.type.bodySmall,
-                ),
                 AboveGrip(
                   grip,
                   child: Text(
-                    '${t(version == null ? 'tolerated' : 'toleratedBy', {'version': version})} ${amountSaid(strings, one['tolerance'])}',
+                    [
+                      strings.plural('enterprise.ties.openSince', idOf(one['days'])),
+                      if (one['due_on'] != null)
+                        t('dueOn', {'day': isolated(formats.dayInList('${one['due_on']}'))}),
+                    ].join(' '),
                     style: context.type.bodySmall,
                   ),
                 ),
