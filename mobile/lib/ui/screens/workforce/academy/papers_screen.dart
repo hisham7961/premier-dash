@@ -146,12 +146,6 @@ class _PapersScreenState extends State<PapersScreen> {
   Widget _row(BuildContext context, Json one) {
     final strings = Strings.of(context);
     final stands = standsOf(one);
-    final day = mapOf(one['standing'])['key'] == 'coming'
-        ? dayLine(context, 'from', one['effective_from'])
-        : one['until'] == null
-        ? null
-        : dayLine(context, 'until', one['until']);
-
     return EntryRow(
       lead: ExcludeSemantics(
         child: InHue(
@@ -168,7 +162,7 @@ class _PapersScreenState extends State<PapersScreen> {
       ),
       name: isolated('${one['title']}'),
       about: together(strings, [
-        day,
+        ..._heldFor(context, one),
         wordOf(strings, one['kind']),
         forWhom(strings, one),
         if (countIn(one['version']) > 1) academySay(strings, 'version', {'n': one['version']}),
@@ -196,6 +190,13 @@ class _PapersScreenState extends State<PapersScreen> {
     );
   }
 }
+
+/// From when it holds and until when, as far as anybody said.
+List<String> _heldFor(BuildContext context, Json one) => [
+  ?dayLine(context, 'from', one['effective_from']),
+  if (dayLine(context, 'until', one['until']) case final until?)
+    one['effective_from'] == null ? until : amidLine(until),
+];
 
 /// The papers of the list as they lie on the desk, how many of them are in use, and what the one under the finger is.
 class _Laid extends StatefulWidget {

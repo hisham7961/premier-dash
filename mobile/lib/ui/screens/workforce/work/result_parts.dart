@@ -137,7 +137,7 @@ String _aboutFigure(BuildContext context, Json one, {bool withDay = true}) {
     if (mapOrNull(one['was']) case final was? when isKnownIn(was))
       // A value from before is of a day of its own.
       '${one['estimated'] == true ? amidLine(_t(strings, 'before')) : _t(strings, 'before')} ${resultValue(context, was)}'
-          '${was['as_of'] == null ? '' : ' (${dayOf(context, was['as_of'])})'}',
+          '${_aboutBefore(context, was)}',
     if (withDay)
       if (one['as_of'] case final day?)
         one['estimated'] == true || isKnownIn(mapOf(one['was']))
@@ -145,6 +145,17 @@ String _aboutFigure(BuildContext context, Json one, {bool withDay = true}) {
             : '${_t(strings, 'asOf')} ${dayOf(context, day)}',
     if (mapOrNull(one['said']) case final said?) inLanguage(strings, said['text'], said['text_ar']),
   ]);
+}
+
+/// That a value from before is an estimate, and of which day it is.
+String _aboutBefore(BuildContext context, Json was) {
+  final strings = Strings.of(context);
+  final said = together(strings, [
+    if (was['estimated'] == true) amidLine(_t(strings, 'estimated')),
+    if (was['as_of'] case final day?) dayOf(context, day),
+  ]);
+
+  return said.isEmpty ? '' : ' ($said)';
 }
 
 /// An amount in the size of a lead, with its places as they came; whatever is no amount as its unit writes it.
