@@ -342,6 +342,11 @@ class _UsersScreenState extends State<UsersScreen> {
             Blank(title: strings('users.none'), body: strings('users.noneBody'))
           else
             for (final user in shown) _row(context, user, directory.options, usual),
+          if (_includeDeactivated)
+            Padding(
+              padding: const EdgeInsets.only(top: Space.three),
+              child: Text(strings('users.showDeactivatedHint'), style: context.type.bodySmall),
+            ),
           if (usual != null)
             Padding(
               padding: const EdgeInsets.only(top: Space.three),

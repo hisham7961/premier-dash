@@ -31,6 +31,7 @@ import { today } from '../../../lib/legalRisk.js';
 import { useApprovalsWay } from '../../../composables/useApprovalsWay.js';
 import { useBudgetForms } from './useBudgetForms.js';
 import { useDialog } from '../../../composables/useDialog.js';
+import { useNarrow } from '../../../composables/useNarrow.js';
 import { useEnterpriseApi, useEnterpriseResource } from '../../../composables/useEnterpriseView.js';
 import { usePlanningWords } from '../../../lib/enterprise/planning.js';
 
@@ -45,6 +46,9 @@ const mayPlan = computed(() => answer.data.value?.meta?.may_plan === true);
 const isDraft = computed(() => plan.value?.state.value === 'draft');
 const inWork = computed(() => plan.value?.versions.some(({ state }) => ['draft', 'asked'].includes(state.value)));
 const holds = computed(() => plan.value?.versions.find(({ state }) => state.value === 'approved'));
+const mayRevise = computed(() => mayPlan.value && !isDraft.value && !inWork.value);
+/** On a phone the act stands at the head of what the budget says, so that no row of its own stands over the first figure. */
+const isPhone = useNarrow('row');
 const isHeld = computed(() => plan.value?.state.value === 'approved');
 
 /* What it needs from somebody: to be asked for, or to be answered. */
@@ -101,13 +105,14 @@ const throwAway = () => dialog.ask({ title: word('throwTitle'), ...ofThis(), act
         <template #opener>{{ word('moreActs') }}<UiIcon name="down" :size="14" /></template>
         <button type="button" @click="throwAway">{{ word('throwAway') }}</button>
       </DropMenu>
-      <UiButton v-else-if="!inWork" :disabled="dialog.opening.value !== null" @click="revise(plan.about, { total: plan.total })">{{ word('revise') }}</UiButton>
+      <UiButton v-else-if="mayRevise && !isPhone" :disabled="dialog.opening.value !== null" @click="revise(plan.about, { total: plan.total })">{{ word('revise') }}</UiButton>
     </template>
     <ResourceState :resource="answer" page>
       <template #coming="{ state, again }"><PageComing :state="state" form="step" :wide="7" :rows="[420]" @retry="again" /></template>
       <WhereItGoes v-if="isHeld" :key="plan.id" :plan="plan">
         <template #beside="{ grips }">
           <Tile :title="word('whatItSays')" :wide="12" :grips="grips">
+            <template v-if="mayRevise && isPhone" #acts><UiButton size="sm" :disabled="dialog.opening.value !== null" @click="revise(plan.about, { total: plan.total })">{{ word('revise') }}</UiButton></template>
             <p class="why" dir="auto">{{ plan.why }}</p>
             <p v-for="who in signed(plan).filter(Boolean)" :key="who" class="signed">{{ who }}</p>
             <FactList class="facts" :facts="facts" />
@@ -136,6 +141,7 @@ const throwAway = () => dialog.ask({ title: word('throwTitle'), ...ofThis(), act
         </template>
         <template #[waits?`default`:`beside`]="told">
           <Tile :title="word('whatItSays')" :wide="12" :grips="waits ? {} : told.grips">
+            <template v-if="mayRevise && isPhone" #acts><UiButton size="sm" :disabled="dialog.opening.value !== null" @click="revise(plan.about, { total: plan.total })">{{ word('revise') }}</UiButton></template>
             <template v-if="!waits"><p class="why" dir="auto">{{ plan.why }}</p><p v-for="who in signed(plan).filter(Boolean)" :key="who" class="signed">{{ who }}</p></template>
             <FactList class="facts" :facts="facts" />
           </Tile>

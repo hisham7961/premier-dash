@@ -8,6 +8,11 @@
     "seen": {
       "by": "ml3",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-ml3",
+      "on": "2027-01-01",
+      "words": "Keeps one short line, a button or the last fact beside the corner that is taken out; four pages that left that corner empty fill it with it now."
     }
   },
   "phonepart:AskedMarks": {
@@ -19,6 +24,11 @@
     "seen": {
       "by": "ml3",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ml3",
+      "on": "2027-01-01",
+      "words": "Read large on the related parties and small beside the parts of a company: whole for what holds, a ring for what nobody checked, coral for what falls short and an empty place for what is missing, always with the count in words near it."
     }
   },
   "phonepart:LifeLine": {
@@ -30,6 +40,11 @@
     "seen": {
       "by": "ml3",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ml3",
+      "on": "2027-01-01",
+      "words": "The same bar carries the events of a company since 2015 as stacked beads and, for one day, a lime mark with the time after it hatched; its two ends are named and it runs from left to right in Arabic."
     }
   },
   "phonepart:ShareBand": {
@@ -41,6 +56,11 @@
     "seen": {
       "by": "ml3",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ml3",
+      "on": "2027-01-01",
+      "words": "Sixty, twenty-five and a hatched fifteen on one band: the share nobody knows is as wide as it is and is not mistaken for an owner."
     }
   }
 }

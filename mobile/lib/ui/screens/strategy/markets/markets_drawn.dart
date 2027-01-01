@@ -33,7 +33,10 @@ String? aboutMarket(MarketDesk desk, Json one, {bool saysRelation = false}) {
           if (saysRelation) desk.label(one['relation']),
           if (wordOf(one['kind']) != 'country') desk.label(one['kind']),
           if (mapOrNull(mapOf(one['place'])['region']) case final region?)
-            isolated(desk.name(region)),
+            isolated(desk.name(region))
+          // Of a place on record it is known that its region is missing.
+          else if (mapOrNull(one['place']) != null)
+            desk.t('list.noRegion'),
           if (mapOrNull(one['parent']) case final parent?)
             desk.t('list.within', {'name': named(desk.name(parent))}),
           desk.label(one['buyers']),

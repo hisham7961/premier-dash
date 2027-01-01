@@ -217,20 +217,21 @@ class _MarketsState extends State<_Markets> {
           title: desk.t('phone.nothingKnown'),
           children: [for (final one in unknown) _row(context, one)],
         ),
-      if (aside.isNotEmpty || gone.isNotEmpty)
-        // Asked for alone they stand open.
-        if (head == null)
-          kit.RowPanel(
-            title: desk.t(gone.isEmpty ? 'phone.setAside' : 'phone.gone'),
-            children: [for (final one in rows) _row(context, one)],
-          )
-        else
-          kit.RowPanel(
-            children: [
-              if (aside.isNotEmpty) folded(desk.t('phone.setAside'), 'list.setAside', aside),
-              if (gone.isNotEmpty) folded(desk.t('phone.gone'), 'list.gone', gone),
-            ],
-          ),
+      // Asked for alone they stand open, each kind under its own name.
+      if (head == null)
+        for (final (name, some) in [('phone.setAside', aside), ('phone.gone', gone)])
+          if (some.isNotEmpty)
+            kit.RowPanel(
+              title: desk.t(name),
+              children: [for (final one in some) _row(context, one)],
+            ),
+      if (head != null && (aside.isNotEmpty || gone.isNotEmpty))
+        kit.RowPanel(
+          children: [
+            if (aside.isNotEmpty) folded(desk.t('phone.setAside'), 'list.setAside', aside),
+            if (gone.isNotEmpty) folded(desk.t('phone.gone'), 'list.gone', gone),
+          ],
+        ),
     ]);
 
     return head == null ? rest : kit.Sides.led([head, rest]);

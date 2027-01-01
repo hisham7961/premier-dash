@@ -406,7 +406,7 @@ const Map<String, String> termsAr = {
   'enterprise.terms.once': '{n} مرة واحدة',
   'enterprise.terms.levelBelow': 'أقل من، بالمئة',
   'enterprise.terms.levelPercent': 'المبلغ المضاف، بالمئة',
-  'enterprise.terms.level': 'أقل من {below}%: يُضاف {percent}%',
+  'enterprise.terms.level': 'أقل من \u2066{below}%\u2069: يُضاف \u2066{percent}%\u2069',
   'enterprise.terms.windowDay': 'يوم الأسبوع',
   'enterprise.terms.windowFrom': 'من',
   'enterprise.terms.windowTo': 'إلى',

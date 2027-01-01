@@ -49,6 +49,21 @@ bool _saysTheStage(Json order) => switch ((order['stage'], mapOrNull(order['why'
   (final stage, final key) => stage != null && stage == key,
 };
 
+/// What the marks of a row say of a piece of work, in words: where it stands, how it presses and until when. For the
+/// piece that leads a page, which has no row to say it. Where the sentence beside it says the stage in other words, or
+/// its heading does, the stage is left out.
+String standsSaid(BuildContext context, Json order, {bool withStage = true}) {
+  final strings = Strings.of(context);
+  final priority = order['priority'];
+
+  return together(strings, [
+    if (withStage && order['stage'] != null)
+      stateWord(strings, order['of'] == 'task' ? StateOf.task : StateOf.order, order['stage']),
+    if (const {'high', 'urgent'}.contains(priority)) strings('workforce.parts.priority.$priority'),
+    ?dueTold(context, order),
+  ]);
+}
+
 /// One piece of work in a line: what, who has it, where it stands, how far it is and until when.
 class OrderRow extends StatelessWidget {
   const OrderRow(

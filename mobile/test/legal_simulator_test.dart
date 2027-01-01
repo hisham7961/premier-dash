@@ -236,6 +236,7 @@ void main() {
     await page.tap('In Kuwait instead');
     await page.tap('Compare');
     expect(page.says('Scenarios side by side'), isTrue);
+    expect(page.says('Line by line. Nothing is ranked.'), isTrue);
     expect(page.last('$simulations/comparison').query['ids[]'], '8');
   });
 

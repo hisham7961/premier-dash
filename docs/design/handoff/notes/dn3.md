@@ -120,3 +120,22 @@ Closed (1 January, after 03:10): what 52958711516, 53072767175, 53075056707 and 
 - On a phone the acts of `things_we_need` stand at the head of its list, and those of `plan` in the menu beside the way back.
 - To look at it: `tw.mjs?two` (`supply_rules` with two stores of one name).
 - Not read yet: 53076668331, 53080653359, and the proof asked for at the closing. "shop-site" called by its place may want a `renamed` on `project_plans` and `cost_rules`.
+
+Closed a second time (1 January, 04:00): `improvement`, `budget`, `budgets`, `agreement` changed; `improvement.new`, `leak`, `experiments`, `experiment`, `creative_themes`, `processes`, `procedure.new`, `procedure.writing` were looked at and stand as they were. 53076668331 is read and whole.
+
+- Settled: on a phone the worth of an improvement stands in the upper part of the window: what it brings and why it is there stands under its drawing, and its acts beside the company.
+- Settled: on a phone "Write a revision" stands at the head of what the budget says.
+- Settled: the month the budgets begin with is named under the line of months where today stands too close to it (`begins` of `BudgetYears`).
+- Settled: the numbers a contract does not hold are written as the page writes them, 50,000 (`numbers` of `AgreementPage`), in the piece and in the question.
+- "shop-site" called by its place has its reason on `project_plans`.
+- The pill of the company that changes its width on `budgets` and `project_plans` is the letters coming late: the release asks for them ahead (`app.blade.php`), the source server does not. Not measured on a build.
+- Left: a record with a long name moves its page at 390 when the name comes (`improvement` 0.11, four lines of name). It is the shared bar.
+
+Judged once more (1 January, after 04:00): all seventeen pages of the second going back pass. Mended on the way:
+
+- Settled: a percentage in an Arabic sentence is held together with its sign in the words themselves, `\u2066{percent}%\u2069`, on the web and in the app; written bare, the sign lands on the other side. `phone_words.mjs` rewrites whole files and wants `dart format` (`/opt/flutter/bin`) after it.
+- Settled: rows that light up when pointed at (`TermRows`, `ThingRow`) reach past their words by `--space-3`, so the words keep the line of the heading.
+- Settled: a share nobody told is called not known in its row, and the ring of the drawing is explained in its key (`ringKey`).
+- Shared: `Threads` gives its names the width they have and the threads the rest (`supply_rules`, `authority`); `RowFacts` puts a sentence beside the figures from 900 wide and runs it its own way; the name over `ChoiceCards` keeps the line of the other fields.
+- Every reason in `known/` was held against its page; `still.mjs` says 116 compared, 116 whole.
+- Runs not read: 53084235835 and 53082767684 had not begun, of 53080653359 part 2 was still running.

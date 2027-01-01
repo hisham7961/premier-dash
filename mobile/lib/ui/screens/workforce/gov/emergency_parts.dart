@@ -272,7 +272,7 @@ class RestsNow extends StatelessWidget {
                 isLiftToldBelow: others != null,
               ),
             if (usual != null) UsualLine([usual]),
-            if (others ?? whoLifts case final words?)
+            for (final words in {?others, ?whoLifts})
               Text(words, style: context.type.bodySmall?.copyWith(color: context.shades.text2)),
           ],
         );
@@ -432,11 +432,12 @@ class _HoldRowState extends State<HoldRow> with Acts {
 }
 
 /// The one switch each of research on the web, a provider and a model has. Which of them is off says so in its row; that
-/// the others run is said once.
+/// the others run is said once. The only one there is says both.
 class TurnRow extends StatefulWidget {
-  const TurnRow(this.one, {super.key, required this.turn});
+  const TurnRow(this.one, {super.key, required this.turn, this.isAlone = false});
 
   final Json one;
+  final bool isAlone;
   final PageAct turn;
 
   @override
@@ -465,7 +466,8 @@ class _TurnRowState extends State<TurnRow> with Acts {
                 children: [
                   Text(named ?? nameIn(strings, one['what']) ?? '', style: context.type.titleSmall),
                   if (named != null) Text(nameIn(strings, one['what']) ?? '', style: quiet),
-                  if (one['on'] != true) const StateMark(StateOf.office, 'off'),
+                  if (one['on'] != true || widget.isAlone)
+                    StateMark(StateOf.office, one['on'] == true ? 'on' : 'off'),
                   if (stopped != null)
                     Text(
                       govSay(strings, 'emergency.since', {

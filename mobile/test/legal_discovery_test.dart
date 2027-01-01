@@ -107,6 +107,11 @@ Future<LegalScreen> _open(
 );
 
 void main() {
+  testWidgets('what an exemption let go is said to be that', (tester) async {
+    final page = await _open(tester, _known);
+    expect(page.lines, containsAllInOrder([en('legal.applies.counts.exempt'), '3']));
+  });
+
   testWidgets('how many apply leads, and what nobody can decide names the companies to ask', (
     tester,
   ) async {
