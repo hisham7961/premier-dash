@@ -199,12 +199,15 @@
     "rethought": {
       "by": "mc1",
       "on": "2027-01-01",
-      "why": "An empty field that meant the beginning became two choices, from the day of formation or the first record, and from a day of one's own; the calendar stands only under the second, and what the run does is said beside its button"
+      "why": "An empty field that meant the beginning became two choices, from the day of formation or the first record, and from a day of one's own; the calendar stands only under the second, and what the run does is said beside its button",
+      "question": "From which day should the years be looked through?",
+      "leads": "Two choices, the usual one first and chosen: from the day of formation, or from a day of one's own"
     },
     "seen": {
       "by": "mc1",
       "on": "2027-01-01"
-    }
+    },
+    "with": {}
   },
   "phone:legal/_FileSheet": {
     "rethought": {
@@ -334,6 +337,17 @@
       "by": "mc1",
       "on": "2027-01-01",
       "why": "The paragraph on how a check is made is the same every time it is read, so it lies folded under the records by its name and stood open on the bare ground before."
+    },
+    "seen": {
+      "by": "mc1",
+      "on": "2027-01-01"
+    }
+  },
+  "phonepart:HowLookedAt": {
+    "rethought": {
+      "by": "mc1",
+      "on": "2027-01-01",
+      "why": "New: the foot of a page of the audit, with its days as the name, when it was looked at, that this is no audit opinion, and the one act that looks again; these lines stood in the lead and bare between two pieces"
     },
     "seen": {
       "by": "mc1",

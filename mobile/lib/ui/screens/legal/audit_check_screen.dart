@@ -332,10 +332,7 @@ class _FoundState extends State<_Found> {
     final lookedAt = mapOrNull(meta['looked_at']);
 
     final quiet = context.type.bodyMedium;
-    final amounts = [
-      for (final row in rows)
-        if (_amountOf(row) case final amount?) amount,
-    ];
+    final amounts = [for (final row in rows) ?_amountOf(row)];
     final currencies = {
       for (final row in rows)
         if (row['amount'] != null) row['currency'],

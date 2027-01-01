@@ -271,7 +271,7 @@ A part that only one page uses stands in the line of that page.
 | ····· | `phonepart:AuditComparisons` | part | screens/legal/audit_comparison_screen.dart, on 2 pages, not reached: no press led to it |  |
 | ····· | `phonepart:DutyYears` | part | screens/legal/audit_duties_screen.dart, on 2 pages, not reached: no press led to it |  |
 | rs··· | `phonepart:AuditNotHere` | part | screens/legal/audit_pieces.dart, on 4 pages, not reached: no press led to it |  |
-| ····· | `phonepart:HowLookedAt` | part | screens/legal/audit_pieces.dart, on 2 pages, not reached: its screen was not opened |  |
+| rs··· | `phonepart:HowLookedAt` | part | screens/legal/audit_pieces.dart, on 2 pages, not reached: its screen was not opened |  |
 | rs··· | `phonepart:AuditStanding` | part | screens/legal/audit_pieces.dart, on 12 pages |  |
 | ····· | `phonepart:AuditLead` | part | screens/legal/audit_pieces.dart, on 2 pages |  |
 | rs··· | `phonepart:AuditButton` | part | screens/legal/audit_pieces.dart, on 7 pages |  |
