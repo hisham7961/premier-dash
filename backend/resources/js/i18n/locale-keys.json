@@ -4,7 +4,7 @@
         "resources/js/i18n/en.js",
         "mobile/lib/l10n/strings.dart"
     ],
-    "count": 37817,
+    "count": 37818,
     "web_count": 34295,
     "handset_count": 24301,
     "keys": [
@@ -10316,6 +10316,7 @@
         "legal.audit.law.foundNone",
         "legal.audit.law.frequency",
         "legal.audit.law.from",
+        "legal.audit.law.fromFormed",
         "legal.audit.law.fromHint",
         "legal.audit.law.goesOnAlone",
         "legal.audit.law.lead",
