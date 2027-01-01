@@ -4789,7 +4789,7 @@
 {"id":"phonepart:ActsMark","kind":"part","name":"ActsMark","file":"screens/legal/compliance_pieces.dart","center":"legal","why":"no press led to it","met":false,"on":["AccountScreen","MineScreen"]},
 {"id":"phonepart:RowTile","kind":"part","name":"RowTile","file":"screens/legal/compliance_pieces.dart","center":"legal","onPages":80},
 {"id":"phonepart:FactRow","kind":"part","name":"FactRow","file":"screens/legal/compliance_pieces.dart","center":"legal","onPages":128},
-{"id":"phonepart:LinkLine","kind":"part","name":"LinkLine","file":"screens/legal/compliance_pieces.dart","center":"legal","onPages":134},
+{"id":"phonepart:LinkLine","kind":"part","name":"LinkLine","file":"screens/legal/compliance_pieces.dart","center":"legal","onPages":136},
 {"id":"phonepart:LinksBeside","kind":"part","name":"LinksBeside","file":"screens/legal/compliance_pieces.dart","center":"legal","on":["BrandScoreScreen","RivalChangesScreen","EffectScreen","RivalAnswerScreen","strategy/rivals/CompareScreen","StudioScreen"]},
 {"id":"phonepart:Folded","kind":"part","name":"Folded","file":"screens/legal/compliance_pieces.dart","center":"legal","onPages":494},
 {"id":"phonepart:FirstFew","kind":"part","name":"FirstFew","file":"screens/legal/compliance_pieces.dart","center":"legal","onPages":53},
