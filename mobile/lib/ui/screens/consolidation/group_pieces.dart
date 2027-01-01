@@ -272,6 +272,7 @@ class GroupLead extends StatelessWidget {
     this.about,
     this.state,
     this.metric,
+    this.since,
     this.reading,
     this.onOpen,
     this.under = const [],
@@ -286,6 +287,9 @@ class GroupLead extends StatelessWidget {
   /// What it comes to, where it is an amount.
   final Metric? metric;
 
+  /// The day it counts from and what that day is, where it is a day and no amount that is asked for: the day leads.
+  final (String, String)? since;
+
   /// What it means, quiet under it.
   final String? reading;
   final VoidCallback? onOpen;
@@ -293,7 +297,9 @@ class GroupLead extends StatelessWidget {
 
   /// A name out of the books keeps its own direction, so that the code of an account stays before it.
   Widget _named(BuildContext context) {
-    final style = metric == null ? context.type.headlineSmall : context.type.titleMedium;
+    final style = metric == null && since == null
+        ? context.type.headlineSmall
+        : context.type.titleMedium;
     final own = directionOf(name);
 
     return own == Directionality.of(context)
@@ -321,6 +327,17 @@ class GroupLead extends StatelessWidget {
               ),
             ),
           Semantics(header: true, child: _named(context)),
+          if (since case (final words, final day))
+            MergeSemantics(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: Space.one,
+                children: [
+                  Text(words, style: context.type.bodySmall?.copyWith(color: context.shades.text2)),
+                  ProseText(day, style: context.type.displaySmall),
+                ],
+              ),
+            ),
           if (state case final mark?)
             Align(alignment: AlignmentDirectional.centerStart, child: mark),
           if (metric case final metric?) Figure(metric, size: FigureSize.lead, marked: false),

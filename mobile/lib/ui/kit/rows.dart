@@ -249,7 +249,8 @@ class _RowPanelState extends State<RowPanel> {
     beside: widget.beside,
     onOpen: widget.onOpen,
     rank: widget.rank,
-    gap: Space.one,
+    // Several lines of words want more room over the hairline than a title alone.
+    gap: widget.about == null ? Space.one : Space.two,
     padding: EdgeInsets.fromLTRB(
       18,
       // Rows alone bring their own room with them; words over them do not.
