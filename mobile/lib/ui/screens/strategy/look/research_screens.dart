@@ -105,6 +105,8 @@ class _ResearchScreenState extends State<ResearchScreen> with NamedByItsList {
             load: repository.research,
             rows: 5,
             panel: true,
+            // What was looked for is known from the list and stands all the same.
+            over: (_) => lead?.call(null) ?? const SizedBox.shrink(),
             builder: (context, known) => PartsBelow(spacing: Space.two, [
               if (mayAsk)
                 _Asking(

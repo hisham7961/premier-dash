@@ -531,4 +531,22 @@ void main() {
       expect(screen.lines, isNot(contains('Translate the words')));
     });
   });
+
+  testWidgets('a list that is on says so until the day it was read says it', (tester) async {
+    for (final read in [null, _day]) {
+      final list = ((_sources()['data'] as Map)['lists'] as List).single as Map<String, dynamic>;
+      final screen = await _open(
+        tester,
+        'strategy.sources',
+        answers: {
+          _at: _sources({
+            'lists': [
+              {...list, 'read_at': read},
+            ],
+          }),
+        },
+      );
+      expect(screen.says('Searched'), read == null);
+    }
+  });
 }

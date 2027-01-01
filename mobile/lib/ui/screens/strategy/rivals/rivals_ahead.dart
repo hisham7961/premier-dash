@@ -158,15 +158,30 @@ class AheadLead extends StatelessWidget {
 /// The first that nobody can foretell yet: what to look at, what is missing for more, and the press that makes it
 /// somebody's task.
 class WatchFirst extends StatelessWidget {
-  const WatchFirst(this.one, {super.key, required this.act, this.grip});
+  const WatchFirst(this.one, {super.key, required this.act, this.isTold = false, this.grip});
 
   final Json one;
+
+  /// What it means that something is only watched is said on the page already.
+  final bool isTold;
   final Widget act;
   final Cuts? grip;
 
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
+    String t(String key, [Map<String, Object?>? args]) => rivalSays(context, 'ahead.$key', args);
+    final instead = sentencesOf(strings, one['instead']);
+    final quiet = [
+      if (!isTold) t('means.to_watch'),
+      if (expectedDays(strings, one) case final days?) t('expected', {'days': days}),
+      if (instead.isNotEmpty) t('instead', {'why': instead.join(' ')}),
+      if (sentenceOf(strings, one['out_of_date']) case final before?) ...[
+        before,
+        if (dayOf(context, one['worked_on']) case final day?)
+          '${rivalSays(context, 'effect.workedOn')}: $day',
+      ],
+    ];
 
     return Tile(
       rank: Rank.signal,
@@ -191,6 +206,7 @@ class WatchFirst extends StatelessWidget {
           ),
           if (sentencesOf(strings, one['limits']) case final limits when limits.isNotEmpty)
             ProseText(limits.join(' ')),
+          if (quiet.isNotEmpty) ProseText(quiet.join('\n'), style: context.type.bodySmall),
           act,
         ]),
       ),
