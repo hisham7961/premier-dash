@@ -685,11 +685,21 @@ class SiteBeside extends StatelessWidget {
         for (final (name, fact) in theirs)
           '$name: ${said(fact) ?? amidLine(notKnown)}${of(fact) == null ? '' : ' (${of(fact)})'}',
       ].join('\n'),
-      beneath: _line(context, values, most),
+      beneath: OursAmongTheirs(values, most: most),
     );
   }
+}
 
-  Widget _line(BuildContext context, List<num?> values, num most) => ExcludeSemantics(
+/// Ours as the bar and each of theirs as a stroke on the same line. What is not known of somebody has no stroke.
+class OursAmongTheirs extends StatelessWidget {
+  const OursAmongTheirs(this.values, {super.key, required this.most});
+
+  /// Ours first.
+  final List<num?> values;
+  final num most;
+
+  @override
+  Widget build(BuildContext context) => ExcludeSemantics(
     child: SizedBox(
       height: Space.four,
       child: Stack(

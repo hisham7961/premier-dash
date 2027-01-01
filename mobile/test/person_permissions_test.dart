@@ -150,6 +150,10 @@ Future<LegalScreen> _open(
   },
 );
 
+/// How often the words stand there: the page under the sheet names what was decided by the same words, so a choice of
+/// the sheet is one more of them.
+int _often(LegalScreen page, String words) => page.lines.where((line) => line == words).length;
+
 void main() {
   testWidgets('a decision about one permission is sent with every earlier one', (tester) async {
     final page = await _open(tester);
@@ -176,11 +180,13 @@ void main() {
     final page = await _open(tester);
 
     await page.tap('Tax');
+    final allows = _often(page, 'Always allow');
+    final denies = _often(page, 'Always deny');
     await page.tap('Prepare tax returns');
     await page.tap('For this person');
 
-    expect(page.lines, contains('Always deny'));
-    expect(page.lines, isNot(contains('Always allow')));
+    expect(_often(page, 'Always deny'), denies + 1);
+    expect(_often(page, 'Always allow'), allows);
   });
 
   testWidgets(
@@ -190,6 +196,7 @@ void main() {
       final page = await _open(tester, grantable: const ['finance.view', 'tax.export']);
 
       expect(page.says('Who may decide today'), isTrue);
+      await page.tap('Who may decide today');
       expect(page.says('Every owner holds them all: Example owner.'), isTrue);
       expect(page.says('Example reviewer, with their role'), isTrue);
       expect(page.says('Example accountant, only for Second Trading'), isTrue);
@@ -197,9 +204,12 @@ void main() {
 
       await page.tap('Tax');
       expect(page.says('Only an owner gives this permission.'), isTrue);
+      final allows = _often(page, 'Always allow');
+      final denies = _often(page, 'Always deny');
       await page.tap('Approve tax returns');
       await page.tap('For this person');
-      expect(page.lines, isNot(contains('Always allow')));
+      expect(_often(page, 'Always deny'), denies + 1);
+      expect(_often(page, 'Always allow'), allows);
     },
   );
 

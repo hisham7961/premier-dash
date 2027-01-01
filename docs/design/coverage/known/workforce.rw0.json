@@ -193,7 +193,7 @@
     {
       "page": "^workforce\\.office$",
       "what": "^\"(يعملون|Working) 0\"|^0 \"Working\" stands under another name",
-      "why": "With nobody at work the bar under the house has no count of nought: the house says 0 of 25 are at work now, and every floor how many of its people. The press Working 0 is in the management view beside the six other states"
+      "why": "Working 0 stands in the bar under the house as it did and rests while nobody is at work: opened in both languages on a desk and in a hand. The walk read the bar once less in this window"
     },
     {
       "page": "^workforce\\.office$",
@@ -285,6 +285,66 @@
       "what": "^(word: )?(ما يستند إليه|What it rests on)$",
       "under": "^(الطريقة الأفضل|The better way)$",
       "why": "For a lesson this heading stood over one press alone, Open the lesson. That press stands at the foot of Request now, and the heading is gone; a version of an employee keeps it with its test (held beside each other on request 399)."
+    },
+    {
+      "page": "^workforce\\.results\\.item$",
+      "what": "^\"(مدفوعات مفترضة|Assumed payments)\" is no column of the table \"(النقد حسب الفترة|Cash by period)\"",
+      "why": "The column is there and its head says what all its amounts are, Assumed payments, estimated, so that the word no longer stands in every row; read on result 52"
+    },
+    {
+      "page": "^workforce\\.approvals$",
+      "what": "^POST /workforce/offices/1/views\\?companies\\[\\]=1 sends .*\"page\":\"workforce\\.(tower|exercises)\"",
+      "why": "The star at the end of the row of pages keeps the view of the page it stands over, as before; the walk kept its one view on the tower or the exercises this time and on the approvals in the release before"
+    },
+    {
+      "page": "^workforce\\.(quality|results)\\.item$",
+      "what": "2293\\.445",
+      "why": "A product's revenue stands in Product analysis and in ABC classes, which are two names on one bar now and read one at a time; the figure is in each of them, as pressed on review 28"
+    },
+    {
+      "page": "^workforce\\.quality\\.item$",
+      "what": "^(تقرير|Report)$",
+      "why": "The kind of a source stands beside its name in the fold Sources of What it rests on; opened on review 35 it says Report and its day"
+    },
+    {
+      "page": "^workforce\\.quality\\.item$",
+      "what": "^الملخص المالي$",
+      "why": "The table Financial summary keeps its name over it or on the bar of the tables of its part, as read on review 35"
+    },
+    {
+      "page": "^workforce\\.(quality|results)\\.item$",
+      "what": "^Amount$",
+      "why": "At 390 a row of the financial summary opens at a press and says there what the row is, Amount; counted on review 35, fourteen rows before and now"
+    },
+    {
+      "page": "^workforce\\.results\\.item$",
+      "what": "6150\\.5",
+      "why": "Operating expenses stand in the remark of What stands out and in the table Financial summary, one table and one part of a result at a time; all found on results 21 and 34 by pressing each name"
+    },
+    {
+      "page": "^workforce\\.results\\.item$",
+      "what": "4800\\.5",
+      "why": "The day on which 4,800.500 was spent is in the table Expenses over time, the second name on the bar of Expense analysis; pressed on results 21 and 34 at 390 it says it in both columns"
+    },
+    {
+      "page": "^workforce\\.results\\.item$",
+      "what": "^(less figure: )?0 \"(المصروفات التشغيلية|Operating expenses)\"",
+      "why": "The days on which nothing was spent are rows of Expenses over time, behind its name on the bar of the tables, seen on result 34 at 390"
+    },
+    {
+      "page": "^workforce\\.results\\.item$",
+      "what": "0 \"(مدفوعات مفترضة|Assumed payments)\"|مدفوعات مفترضة، تقديري",
+      "why": "Every assumed payment is estimated, so the head of the column says it once, Assumed payments, estimated, in the table Cash by period of result 34"
+    },
+    {
+      "page": "^workforce\\.results\\.item$",
+      "what": "stands under another name: \"(عرض الكل|تقديري|فحوص لا تنطبق|do not apply)\"",
+      "why": "The same number was met beside another word of the page; the values of the financial summary and its count of expense postings stand in the opened table and in What stands out"
+    },
+    {
+      "page": "^workforce\\.performance\\.item$",
+      "what": "is no column of the table \"Versions\" any more",
+      "why": "The versions of an employee are lines and no table: the number and state of each, its results at the end and a bar as long as its share of them"
     }
   ],
   "faults": [

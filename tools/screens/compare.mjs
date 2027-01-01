@@ -17,7 +17,7 @@
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { asFirstScoped, compared, explained, flat, formsOf, lost, patternOf, place, poolOf } from './tour/compared.mjs';
+import { asFirstScoped, asInTheOther, compared, explained, flat, formsOf, lost, patternOf, place, poolOf } from './tour/compared.mjs';
 import { keptBefore, toldIn } from './tour/kept.mjs';
 
 const KNOWN = fileURLToPath(new URL('../../docs/design/coverage/known', import.meta.url));
@@ -29,7 +29,26 @@ export function knownIn(folder = KNOWN) {
     for (const { name, renamed = [], reasons = [], faults = [] } of all) for (const one of [...renamed, ...reasons, ...faults]) if (!one.why || one.why.length < 12) throw new Error(`${name}: every name and every reason says why: ${JSON.stringify(one)}`);
     for (const { name, faults = [] } of all) for (const one of faults) if (!OF_WORDS.includes(one.kind) || !one.page || !one.what) throw new Error(`${name}: a reason for a fault names its page, its words and one of the kinds ${OF_WORDS.join(', ')}: ${JSON.stringify(one)}`);
 
-    return { renamed: all.flatMap(({ renamed = [] }) => renamed), reasons: all.flatMap(({ reasons = [] }) => reasons), faults: all.flatMap(({ faults = [] }) => faults) };
+    return { renamed: all.flatMap(({ renamed = [] }) => renamed), reasons: all.flatMap(({ reasons = [] }) => reasons), faults: all.flatMap(({ faults = [] }) => faults), tongues: tonguesIn(join(folder, '../../../../mobile/lib/l10n')) };
+}
+
+/**
+ * What the app says in both languages, as `asInTheOther` asks for it: `words` the English texts, each with the Arabic ones that stand for it,
+ * `back` the other way, `others` every Arabic text. Null where the folder is not there.
+ */
+export function tonguesIn(folder) {
+    if (!existsSync(folder)) return null;
+    const said = { en: new Map(), ar: new Map() };
+    for (const file of readdirSync(folder, { recursive: true }).filter((name) => name.endsWith('.dart'))) {
+        let tongue = null;
+        for (const [, map, key, text] of readFileSync(join(folder, file), 'utf8').matchAll(/^(?:const|final)[^\n]*?(?:_|[a-z\d])(en|ar|En|Ar)\b[^\n]*\{$|^ {2}'([\w.-]+)':\s*((?:'(?:[^'\\]|\\.)*'\s*)+),$/gm)) {
+            if (map) tongue = map.toLowerCase();
+            else if (tongue) said[tongue].set(key, flat([...text.matchAll(/'((?:[^'\\]|\\.)*)'/g)].map(([, part]) => part).join('').replace(/\\(.)/g, '$1').replace(/\{\w+\}/g, ' ')));
+        }
+    }
+    const pairs = (from, to) => { const all = new Map(); for (const [key, text] of from) if (text !== '' && to.get(key)) all.set(text, (all.get(text) ?? new Set()).add(to.get(key))); return all; };
+
+    return { words: pairs(said.en, said.ar), back: pairs(said.ar, said.en), others: new Set(said.ar.values()) };
 }
 
 /**
@@ -61,7 +80,7 @@ export function explainedHere(found, page, reasons) {
 const keyOf = (one) => [one.reader, one.language, one.width, one.address].join(' ');
 
 /** Every page of a run beside itself in another. */
-export function comparedAll(wasTold, isTold, { renamed = [], reasons = [], fits = () => true } = {}) {
+export function comparedAll(wasTold, isTold, { renamed = [], reasons = [], fits = () => true, tongues = null } = {}) {
     const [before, after] = [wasTold.map((one) => asFirstScoped(one)), isTold.map((one) => asFirstScoped(one, { isHeld: true }))];
     const now = new Map(after.map((one) => [keyOf(one), one]));
     const windowOf = ({ reader, language, width }) => `${reader} ${language} ${width}`;
@@ -84,6 +103,15 @@ export function comparedAll(wasTold, isTold, { renamed = [], reasons = [], fits 
         const { open, told } = explainedHere(found, one.name, reasons);
         pages.push({ page: one.name, address: one.address, reader: one.reader, language: one.language, width: one.width, whole: lost(open) === 0, ...open, told, said: one.things.length + one.presses.reduce((sum, { things }) => sum + things.length, 0), ...(one.left || other?.left ? { left: Math.max(one.left ?? 0, other?.left ?? 0) } : {}) });
     }
+    // A page that was gone through in both languages is asked once for what it lost: the first is Arabic, which the app is read in.
+    const was = new Map(before.map((one) => [keyOf(one), one]));
+    for (const page of tongues === null ? [] : pages.filter(({ language, whole }) => language === 'en' && !whole)) {
+        const [here, there] = [page, { ...page, language: 'ar' }].map(keyOf), other = pages.find((one) => keyOf(one) === there);
+        // The dictionary is the app's, and so are the pages it is asked about.
+        if (!other || ![was.get(here), was.get(there), now.get(here), now.get(there)].every((one) => one?.things && one.file?.startsWith('mobile/'))) continue;
+        const { open, told } = asInTheOther(Object.fromEntries(['gone', 'changed', 'less', 'hidden', 'added', 'asks'].map((kind) => [kind, page[kind]])), { open: { gone: other.gone, changed: other.changed, less: other.less, asks: other.asks }, told: other.told }, { was: was.get(here), is: now.get(here), otherWas: was.get(there), otherIs: now.get(there) }, tongues);
+        Object.assign(page, open, { told: [...page.told, ...told], whole: lost(open) === 0 });
+    }
     for (const [key, all] of Map.groupBy(before.filter((each) => each.things && fits(each)), windowOf)) {
         const mine = all.flatMap(({ things, presses }) => [{ path: null, things: things.filter(({ part }) => part === 'frame') }, ...presses.filter(({ frame }) => frame)]);
         const others = after.filter((each) => windowOf(each) === key && each.things);
@@ -101,7 +129,9 @@ export function comparedAll(wasTold, isTold, { renamed = [], reasons = [], fits 
 
 /** The same, for a person. */
 export function written(pages, { all = false } = {}) {
-    const lines = ['# What the pages say and do, before and after', '', `${pages.length} pages, ${pages.filter(({ whole }) => whole).length} of them whole.`, ''];
+    // On the way to these the walk opens others, which it only looks at: whoever keeps what it took down has to know which were asked for.
+    const asked = [...new Set(pages.map(({ page }) => page))].filter((one) => one !== 'frame').sort();
+    const lines = ['# What the pages say and do, before and after', '', `${pages.length} pages, ${pages.filter(({ whole }) => whole).length} of them whole.`, '', `Asked for: ${asked.join(' ')}`, ''];
     const told = new Map();
     for (const page of pages.filter(({ whole }) => !whole || all)) {
         const here = `${page.address} (${page.reader}, ${page.language}, ${page.width})`;

@@ -53,12 +53,10 @@ class FilingAdjustmentsScreen extends StatelessWidget {
       final book = bookInUse(desk);
       if (book == null) {
         return [
-          Padding(
-            padding: const EdgeInsets.symmetric(vertical: 28),
-            child: StateBlock(
-              state: LoadState.empty,
-              body: withoutBooks(Strings.of(context), desk, 'legal.filing.adjustments.noBooks'),
-            ),
+          LeadWithoutBooks(
+            desk,
+            title: 'legal.filing.adjustments.lead',
+            none: 'legal.filing.adjustments.noBooks',
           ),
         ];
       }
@@ -355,7 +353,8 @@ class _Adjustments extends StatelessWidget {
               ProseText(first.why, style: context.type.bodyMedium),
             ],
           ),
-          if (first.act case final act?) ActRow([act], done: (_) => SectionedPage.refresh(context)),
+          if (first.act case final act?)
+            ActRow([act.leading], done: (_) => SectionedPage.refresh(context)),
         ],
       ),
     ),

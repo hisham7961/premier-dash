@@ -10,6 +10,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/money.dart';
 import '../../../theme/app_theme.dart';
+import '../../widgets/figure_text.dart';
 import '../hatch.dart';
 import '../light.dart';
 import '../signs.dart';
@@ -523,7 +524,11 @@ class WasNow extends StatelessWidget {
               child: FittedBox(
                 fit: BoxFit.scaleDown,
                 alignment: AlignmentDirectional.centerStart,
-                child: Text(says, style: context.type.titleSmall, textDirection: TextDirection.ltr),
+                child: Text(
+                  inOwnOrder(says),
+                  style: context.type.titleSmall,
+                  textDirection: TextDirection.ltr,
+                ),
               ),
             ),
             Expanded(

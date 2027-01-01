@@ -3,12 +3,12 @@
         {
             "page": "^workforce\\.results$",
             "what": "^\"?(النوع|أُعدت من|أُعدت حتى|Kind|Made from|Made until)\"? \\((choice|date)",
-            "why": "On a phone the filters open from one button, and these stand in the same sheet behind More filters, one press further"
+            "why": "In a hand one button, Filters, lays out the search, the state, the kind and the two days of making together: opened at 390, where all of them stand with their choices"
         },
         {
             "page": "^workforce\\.work$",
             "what": "^\"?(مصدره|الترتيب حسب|Where it comes from|In the order of)\"? \\((choice|date)",
-            "why": "On a phone the filters open from one button, and these stand in the same sheet behind More filters, one press further"
+            "why": "In a hand one button, Filters, lays out how it stands, who has it, where it comes from and the order together on the list of the work"
         },
         {
             "page": "^workforce\\.organisation$",
@@ -76,7 +76,7 @@
         {
             "page": "^workforce\\.mine$",
             "what": "^(لا عمل بين يديك\\.|لم يُعتذر عن أي عمل\\.|لا شيء متوقف\\.)$",
-            "why": "A kind with nothing in it says 0 beside its name in the ink piece and opens no empty list"
+            "why": "Kinds with nothing in them are named together in one line at the foot of the ink piece, after Nothing in, each still to be pressed; seen as a colleague with one kind of five and as a manager with four"
         },
         {
             "page": "^workforce\\.work$",

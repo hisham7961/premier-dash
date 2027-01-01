@@ -14,7 +14,9 @@ import 'builder_phone.dart';
 import 'center.dart';
 import 'center_phone.dart';
 import 'commerce.dart';
+import 'tech_phone.dart';
 import 'terms.dart';
+import 'terms_phone.dart';
 import 'files.dart';
 import 'files_phone.dart';
 import 'ground.dart';
@@ -50,6 +52,7 @@ const Map<String, String> enterpriseEn = {
   ...centerPhoneEn,
   ...commerceEn,
   ...termsEn,
+  ...termsPhoneEn,
   ...filesEn,
   ...filesPhoneEn,
   ...groundEn,
@@ -60,6 +63,7 @@ const Map<String, String> enterpriseEn = {
   ...keepPhoneEn,
   ...linksEn,
   ...techEn,
+  ...techPhoneEn,
   ...planEn,
   ...marketingEn,
   ...opsEn,
@@ -86,6 +90,7 @@ const Map<String, String> enterpriseAr = {
   ...centerPhoneAr,
   ...commerceAr,
   ...termsAr,
+  ...termsPhoneAr,
   ...filesAr,
   ...filesPhoneAr,
   ...groundAr,
@@ -96,6 +101,7 @@ const Map<String, String> enterpriseAr = {
   ...keepPhoneAr,
   ...linksAr,
   ...techAr,
+  ...techPhoneAr,
   ...planAr,
   ...marketingAr,
   ...opsAr,

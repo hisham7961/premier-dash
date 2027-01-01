@@ -20,7 +20,9 @@ import PageComing from '../../../components/layout/PageComing.vue';
 import ResourceState from '../../../components/ResourceState.vue';
 import StrategyPage from '../../../components/strategy/StrategyPage.vue';
 import Tile from '../../../components/layout/Tile.vue';
+import DropMenu from '../../../components/ui/DropMenu.vue';
 import UiButton from '../../../components/UiButton.vue';
+import UiIcon from '../../../components/UiIcon.vue';
 import WhoTheyAre from '../../../components/strategy/group/WhoTheyAre.vue';
 import { callsBy } from '../../../lib/strategy/group.js';
 import { exportsApi } from '../../../api/endpoints.js';
@@ -33,6 +35,7 @@ import { useDialog } from '../../../composables/useDialog.js';
 import { useDownload } from '../../../composables/useDownload.js';
 import { useGroupForms } from '../../../composables/useGroupForms.js';
 import { useI18n } from '../../../i18n/index.js';
+import { useNarrow } from '../../../composables/useNarrow.js';
 import { useStrategyApi, useStrategyResource } from '../../../composables/useStrategyView.js';
 
 const { t, locale } = useI18n();
@@ -62,6 +65,8 @@ const laid = computed(() => laidByMatter(lines.value, (key) => leads.value && is
 const mayDecide = computed(() => auth.can('strategy.approve') && (waiting.value.decisions?.of ?? []).some((of) => numberOf(of) > 0));
 
 const { fetching, download } = useDownload();
+const narrow = useNarrow('row');
+const mayKeep = computed(() => writes.value && scope.value?.companies.length > 1);
 const mayTake = computed(() => ['strategy.view_finance', 'strategy.export', 'reports.export'].every((one) => auth.can(one)));
 const file = useDialog(({ file: made }) => download(() => exportsApi.download(tokenOf(made.download_url)), `${t('strategy.group.pages.portfolio')}.${made.format}`, 'file'));
 const take = () => file.ask({
@@ -73,11 +78,21 @@ const take = () => file.ask({
 
 <template>
   <StrategyPage :title="t('strategy.group.pages.portfolio')" :subtitle="word('subtitle')">
-    <template #actions>
+    <template v-if="!narrow" #actions>
       <UiButton v-if="mayTake" :loading="fetching === 'file'" @click="take">{{ word('file') }}</UiButton>
-      <UiButton v-if="writes && scope?.companies.length > 1" @click="forms.begin('selection')">{{ word('keep') }}</UiButton>
+      <UiButton v-if="mayKeep" @click="forms.begin('selection')">{{ word('keep') }}</UiButton>
     </template>
-    <GroupHead />
+    <!-- In a hand both acts stand behind one mark at the end of the parts, so that the first figure begins a row sooner. -->
+    <GroupHead v-if="narrow && (mayTake || mayKeep)">
+      <DropMenu class="acts" look="round" :label="t('strategy.parts.decision.more')">
+        <template #opener><UiIcon name="more" :size="20" /></template>
+        <template #default="{ close }">
+          <button v-if="mayTake" type="button" :disabled="fetching === 'file'" @click="close(); take()">{{ word('file') }}</button>
+          <button v-if="mayKeep" type="button" @click="close(); forms.begin('selection')">{{ word('keep') }}</button>
+        </template>
+      </DropMenu>
+    </GroupHead>
+    <GroupHead v-else />
     <ResourceState :resource="overview" :rows="8">
       <template #coming="{ state, closed, again }"><PageComing :state="state" :told="closed ?? {}" form="step" :wide="8" :rows="[230, 170]" @retry="again" /></template>
       <template v-if="lines.length > 0">
@@ -99,3 +114,8 @@ const take = () => file.ask({
     <LegalDialog :dialog="file" />
   </StrategyPage>
 </template>
+
+<style scoped>
+/* The mark stands in the row of the parts and takes no height of its own. */
+.acts { z-index: 1; display: grid; place-content: end; block-size: 0; margin-block-start: calc(-1 * var(--space-3)); }
+</style>
