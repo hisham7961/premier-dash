@@ -191,3 +191,8 @@ KEPT: SupplyRulesScreen, enterprise/tech/PlansScreen, enterprise/tech/PlanScreen
 - Beside that: `PriceRulesScreen` with every rule over leads with what that means; `tech/PlansScreen` with one plan that waits draws no empty list. Nothing was missing on `tech/PlanScreen`.
 - Seen with answers by hand (`tmp/here/mn1/v`, a word of the server is `{text, text_ar}`): `keep/PlanScreen` in three states (Arabic light, English dark, one at 360 with large letters), `LeakScreen` (Arabic, 390 and 360), `CostRulesScreen` and `tech/PlansScreen` (Arabic light). `PriceRulesScreen` with all over, `ExperimentsScreen` with a failed list and the right on `AccountScreen` rest on their tests.
 - **Begin here:** read RUN 53096798359 (still waiting for a machine at 06:01), then whatever `proof.sh --kept mn1` has. `BudgetScreen` is named in `still.mjs` by a proof of 05:10 for a sentence that is back since.
+
+**The stop of 1 January 2027, 06:30 UTC.** Put back by the lead: while no version of a procedure holds, its page says why nothing is known of how it is followed, and a draft beside a version that waits can be changed; each has a test, neither was drawn. The next one begins here:
+- Read 53096798359 and 53098680176; then one proof of all pages in every window, and a judge over what changed since the last one.
+- Still without a judge: DaysAsked on ProcessesScreen, `enterprise/connect/WhatPasses` on AccountScreen.
+- The code of both releases was read beside each other for every page but AccountsScreen, BudgetScreen, AgreementsScreen, SupplyRulesScreen, HangsOnScreen, BeginImprovementScreen, ImprovementScreen, ThemesScreen, WriteProcedureScreen and PlansScreen of keep. Of AccountScreen StreamsOf, SourcesFound and the rows of runs and refusals are open.
