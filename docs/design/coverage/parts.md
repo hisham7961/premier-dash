@@ -645,9 +645,9 @@ A part that only one page uses stands in the line of that page.
 | rs··j | `phonepart:BeadKey` | part | screens/legal/review_pieces.dart, on 2 pages, not reached: no press led to it |  |
 | rs··j | `phonepart:FoundBead` | part | screens/legal/review_pieces.dart, on 5 pages, not reached: no press led to it |  |
 | rs··j | `phonepart:StepNumber` | part | screens/legal/review_pieces.dart, on 2 pages, not reached: no press led to it |  |
-| ····· | `phonepart:CellView` | part | screens/legal/scenario_parts.dart, on 2 pages |  |
-| ····· | `phonepart:ScenarioPanel` | part | screens/legal/scenario_parts.dart, on 2 pages |  |
-| ····· | `phonepart:legal/WhatDiffers` | part | screens/legal/scenario_parts.dart, on 2 pages, not reached: no press led to it |  |
+| rs··j | `phonepart:CellView` | part | screens/legal/scenario_parts.dart, on 2 pages |  |
+| rs··j | `phonepart:ScenarioPanel` | part | screens/legal/scenario_parts.dart, on 2 pages |  |
+| rs··j | `phonepart:legal/WhatDiffers` | part | screens/legal/scenario_parts.dart, on 2 pages, not reached: no press led to it |  |
 | ····· | `phonepart:ViewPresses` | part | screens/legal/searched_list.dart, on 186 pages, not reached: no press led to it |  |
 | rs··· | `phonepart:SearchedList` | part | screens/legal/searched_list.dart, on 2 pages |  |
 | ····· | `phonepart:SearchField` | part | screens/legal/searched_list.dart, on 8 pages |  |

@@ -313,8 +313,15 @@ class ScenarioScreen extends StatelessWidget {
           Aside(FigureStrip(figures: beside)),
         if (nothing != null && nothing != said)
           ProseText(nothing, style: Theme.of(context).textTheme.bodySmall),
-        for (final table in does.tables) ScenarioPanel(reading, table, said: said),
-        if (does.notes.isNotEmpty) SaidOfAll(does.notes),
+        // What holds for all of them stands at the foot of the last, and not on the ground between two pieces.
+        for (final (at, table) in does.tables.indexed)
+          ScenarioPanel(
+            reading,
+            table,
+            said: said,
+            more: does.notes.isEmpty || at < does.tables.length - 1 ? null : SaidOfAll(does.notes),
+          ),
+        if (does.tables.isEmpty && does.notes.isNotEmpty) SaidOfAll(does.notes),
         for (final one in differences(reading)) WhatDiffers(reading, one),
         for (final table in figures)
           if (!isDrawn(table)) ScenarioPanel(reading, table, said: said),
@@ -509,7 +516,7 @@ class _StillAsked extends StatelessWidget {
           spacing: Space.three,
           children: [
             BesideGrip(grip, child: Headline(strings('legal.scenario.openQuestions'))),
-            for (final one in questions)
+            for (final one in questionsRead(strings, questions))
               Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 spacing: Space.one,

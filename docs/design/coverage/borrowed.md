@@ -190,7 +190,7 @@ A place in a shared part goes from every surface at once.
 - finding, `screens/legal/pricing_files_screen.dart:182`: "Files nobody has approved" (1 lines)
 - finding, `screens/legal/rule_version_screen.dart:624`: "Cases it has to pass" (1 lines)
 - finding, `screens/legal/scenario_payments.dart:195`: "This scenario cannot be laid beside your bills" (1 lines)
-- finding, `screens/legal/scenario_screen.dart:438`: "This scenario cannot be worked out as it stands" (1 lines)
+- finding, `screens/legal/scenario_screen.dart:445`: "This scenario cannot be worked out as it stands" (1 lines)
 - finding, `screens/legal/searched_list.dart:602`: "{shown} of {total}" (6 lines)
 - finding, `screens/legal/sources_screen.dart:172`: "No source is on record yet" (1 lines)
 - finding, `screens/legal/thresholds_screen.dart:234`: "Limits this business is not held against" (1 lines)
@@ -820,7 +820,7 @@ Built of the new parts, and not finished:
 - `phone:RuleVersionScreen`: finding ×1, paper ×1, flow ×2; first screens/legal/rule_version_screen.dart:624
 - `phone:RulesScreen`: paper ×1, flow ×2; first kit/rows.dart:177
 - `phone:ScenarioCompareScreen`: flow ×2; first kit/draw/drawing.dart:528
-- `phone:ScenarioScreen`: finding ×1, paper ×1, flow ×2; first screens/legal/scenario_screen.dart:438
+- `phone:ScenarioScreen`: finding ×1, paper ×1, flow ×2; first screens/legal/scenario_screen.dart:445
 - `phone:SimulatorScreen`: paper ×1, flow ×3; first kit/rows.dart:177
 - `phone:TextScreen`: flow ×2; first kit/draw/drawing.dart:528
 - `phone:legal/SourceScreen`: paper ×1, flow ×2; first kit/rows.dart:177

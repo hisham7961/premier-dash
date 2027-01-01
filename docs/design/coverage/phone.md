@@ -329,7 +329,7 @@ Counts of everything are in `web.md`.
 | | `phonetabs:DealingRecordsScreen.build`* | tabs | in it | |
 | r···· | `phone:DealingsScreen` | screen | screens/legal/dealings_screen.dart | empty |
 | | `phonepart:AcrossBorder`*, `phonepart:WayLane`*, `phonepart:ComesToNought`*, `phonepart:HowFound`*, `phonepart:WhatIsTraded` | part | in it | |
-| r···· | `phone:legal/DecisionScreen` | screen | screens/legal/decision_screen.dart | empty, waiting |
+| r···j | `phone:legal/DecisionScreen` | screen | screens/legal/decision_screen.dart | empty, waiting |
 | | `phonepart:DividendOwners`*, `phonepart:PaymentDue`*, `phonepart:DecidedLead`* | part | in it | |
 | r···j | `phone:DiscoveryScreen` | screen | screens/legal/discovery_screen.dart | empty |
 | ····· | `phone:LinkSheet` | sheet | screens/legal/document_acts.dart, not reached: its screen was not opened | empty, refused |
@@ -452,7 +452,7 @@ Counts of everything are in `web.md`.
 | r···· | `phone:RedactedCopyScreen` | screen | screens/legal/redacted_copy_screen.dart, not reached: no address and no press led to it | loading, error, forbidden, offline, old, empty |
 | | `phonesheet:legal.redaction.choose`* | sheet | in it | |
 | | `phonepart:PaperLeaf`* | part | in it | |
-| r···· | `phone:RelatedPartiesScreen` | screen | screens/legal/related_parties_screen.dart | empty, refused, waiting |
+| r···j | `phone:RelatedPartiesScreen` | screen | screens/legal/related_parties_screen.dart | empty, refused, waiting |
 | r···· | `phone:RelatedPartyScreen` | screen | screens/legal/related_party_screen.dart | empty, refused |
 | rs··j | `phone:EstimateSheet` | sheet | screens/legal/risk_acts.dart, not reached: its screen was not opened | empty, sending, refused, waiting |
 | rs··j | `phone:RuleSheet` | sheet | screens/legal/risk_rule.dart, not reached: its screen was not opened | empty, sending, refused |
