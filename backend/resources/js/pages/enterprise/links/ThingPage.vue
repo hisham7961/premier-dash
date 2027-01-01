@@ -80,7 +80,7 @@ const beside = (part) => part.values.filter(({ value }) => String(value).trim().
           </Tile>
         </template>
         <template #beside="{ grips }">
-          <InHand v-if="first" :match="first" :to="at(`matches/${first.id}`)" :title="word('stillAsked')" :is-waiting="ticked.length > 0" :grips="grips" @yes="yes(first)" @no="no(first)" />
+          <InHand v-if="first" :match="first" :to="at(`matches/${first.id}`)" :title="word('stillAsked')" whole :is-waiting="ticked.length > 0" :grips="grips" @yes="yes(first)" @no="no(first)" />
           <DecisionsMade v-else :changes="thing.changes" :may-undo="mayDecide" :grips="grips" @undo="undo" />
         </template>
       </Gripping>

@@ -66,12 +66,19 @@ const fits = (one) => {
 
     return typed === '' || [one.name, one.name_ar, one.key, ...one.datasets.flatMap((it) => [it.name, it.name_ar])].some((text) => text.toLocaleLowerCase().includes(typed));
 };
+/** Whoever looks for what a provider tells reads that first, and not among those that are only counted. */
+const soughtFirst = (datasets) => {
+    const typed = search.value.trim().toLocaleLowerCase();
+    const isSought = (one) => typed !== '' && [one.name, one.name_ar].some((text) => text.toLocaleLowerCase().includes(typed));
+
+    return [...datasets.filter(isSought), ...datasets.filter((one) => !isSought(one))];
+};
 /** The register as rows, before it is cut into areas: what repeats itself is weighed over the whole of it, not area by area. */
 const all = computed(() => (known.data.value?.connectors ?? []).map((one) => ({
     ...one,
     id: one.key,
     accounts: accountsOf(one),
-    tells: one.datasets.length === 0 ? null : fewOf(one.datasets.map(named)),
+    tells: one.datasets.length === 0 ? null : fewOf(soughtFirst(one.datasets).map(named)),
     asks: one.signs_in === null ? null : one.has_consent ? word('consent') : word(`signs.${one.signs_in}`),
     proven: inLanguage(locale.value, one.state_label, one.state_label_ar),
     file: one.by_file_named.length === 0 ? null : list(one.by_file_named.map(named)),

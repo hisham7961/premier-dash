@@ -53,6 +53,8 @@ const ORDER = ['right', 'wrong', 'not_run'];
 /** What was right stands together from the start of the arc, so that how far it came is one stretch. */
 const tasks = computed(() => ORDER.flatMap((state) => of(state).map((one) => ({ key: one.exercise, name: one.title[locale.value], state, stateName: one.state[locale.value], group: state }))));
 const others = computed(() => [['wrong', trial.value.counts.wrong], ['notRun', trial.value.counts.not_run]].filter(([, count]) => count > 0));
+/** Nothing was worked through at all: then no nought leads, for nobody counted one. */
+const isUntried = computed(() => trial.value.counts.right + trial.value.counts.wrong === 0 && tasks.value.length > 0);
 const isShort = computed(() => trial.value.is_whole && trial.value.skills_not_covered.length > 0);
 const open = (key) => {
     const answer = document.getElementById(`an-${key}`);
@@ -70,13 +72,14 @@ const open = (key) => {
         <Gripping :wide="7" :rows="[220, 180]" :form="trial.is_whole && !runs ? 'step' : 'plain'">
           <template #lead="{ grips }">
             <Tile rank="lead" :wide="12" :title="word(runs ? 'runsNow' : 'everyThing')" :grips="grips">
-              <div v-if="runs" class="trial__runs" role="status"><WhoFace :who="whoOf(trial.employee)" :size="120" /><div><strong>{{ trial.verdict[locale] }}</strong><p>{{ word('runningBody') }}</p></div></div>
+              <div v-if="runs" class="trial__runs" role="status"><WhoFace :who="whoOf(trial.employee)" :size="120" /><div><strong>{{ trial.verdict[locale] }}</strong><p>{{ word('runningBody') }}</p><p class="trial__ways"><OpenableLink :to="`/workforce/academy/employees/${trial.employee.id}`">{{ word('toEmployee') }}</OpenableLink><OpenableLink v-if="trial.advice" :to="trial.advice.to">{{ t('workforce.parts.events.advised', { advice: trial.advice.kind[locale] }) }}</OpenableLink></p></div></div>
               <div v-else class="trial__arc">
                 <TaskArc v-if="tasks.length > 0" :label="word('everyThing')" :items="tasks" :size="520" :thick="58" @pick="open">
-                  <span class="trial__count big"><FigureText :value="trial.counts.right" kind="count" /></span>
-                  <span class="trial__of">{{ isolateFigures(word('ofAll', { n: tasks.length })) }}</span>
+                  <span class="trial__count big"><FigureText :value="isUntried ? trial.counts.not_run : trial.counts.right" kind="count" /></span>
+                  <span class="trial__of">{{ isUntried ? word('notRun') : isolateFigures(word('ofAll', { n: tasks.length })) }}</span>
                 </TaskArc>
-                <p v-if="others.length > 0" class="trial__key"><span v-for="[key, count] in others" :key="key" :class="`is-${key}`"><i aria-hidden="true" />{{ word(key) }} <strong>{{ isolateFigures(String(count)) }}</strong></span></p>
+                <p v-else>{{ word('notRunNote') }}</p>
+                <p v-if="others.length > 0 && !isUntried" class="trial__key"><span v-for="[key, count] in others" :key="key" :class="`is-${key}`"><i aria-hidden="true" />{{ word(key) }} <strong>{{ isolateFigures(String(count)) }}</strong></span></p>
               </div>
               <template #foot><p class="trial__note">{{ word('invented') }}</p></template>
             </Tile>

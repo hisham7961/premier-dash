@@ -26,7 +26,8 @@ const props = defineProps({
 const restsOn = computed(() => basesOf([{ name: props.label, metric: props.metric }], { t, locale: locale.value }).map(({ why }) => `${props.label}: ${why}`));
 const ofRegister = inject('register.rests', null);
 if (ofRegister) {
-    watch(restsOn, (now) => { ofRegister.value = now; }, { immediate: true });
+    // Told again only when the words are others: the register draws itself anew for them, and this figure with it.
+    watch(() => restsOn.value.join('\n'), () => { ofRegister.value = restsOn.value; }, { immediate: true });
     onBeforeUnmount(() => { ofRegister.value = []; });
 }
 </script>

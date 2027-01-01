@@ -55,8 +55,16 @@ export const listOver = (useScopeOf, useAnswer) => function useCenterList(loader
         return { path: here, query: Object.fromEntries(Object.entries(query).filter(([, value]) => value !== undefined && value !== null && value !== '').map(([name, value]) => [name, String(value)])) };
     }
 
+    /**
+     * The rows of a narrowing did not come, or are asked for again after that: what narrows the list, its pager and what is known of
+     * the whole of it stay, and the rows alone say that they are missing (`<ResourceState v-if="rowsAreOut" …>` in their place).
+     */
+    const rowsAreOut = computed(() => resource.data.value === null && !['forbidden', 'off'].includes(resource.state.value)
+        && (meta.value !== null || (['error', 'offline'].includes(resource.state.value) && names.some((name) => asked.value[name]))));
+
     return {
         resource,
+        rowsAreOut,
         meta,
         rows: computed(() => resource.data.value?.data ?? []),
         filters: computed(() => Object.fromEntries(names.map((name) => [name, asked.value[name] ?? '']))),

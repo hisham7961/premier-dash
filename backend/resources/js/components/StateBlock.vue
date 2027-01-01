@@ -18,7 +18,7 @@
  * (`ui/FirstShape.vue`; `shape` says which, else the address does). Where the slot offers nothing to do, what the page offers at the end of
  * the row of its pages comes here for as long.
  */
-import { computed, inject, onBeforeUnmount, ref, watch } from 'vue';
+import { computed, getCurrentInstance, inject, onBeforeUnmount, ref, watch } from 'vue';
 import { useI18n } from '../i18n/index.js';
 import { useFillsDown } from '../composables/useFillsDown.js';
 import { useWindowName } from '../composables/useWindowName.js';
@@ -72,6 +72,8 @@ const coming = ref(null);
 useFillsDown(coming);
 const acts = ref(null);
 const isLine = computed(() => props.depth === 'line' && !props.page);
+/** In a line the act stands where the page listens for it; a page with another way out writes that into the slot. */
+const isHeard = getCurrentInstance()?.vnode.props?.onRetry !== undefined;
 const { room, isLead: isOnPage, isLast, isWholeWindow } = useFirstWindow(host, () => props.state !== 'loading' && !props.stays, () => isLine.value && !props.leads);
 const isWhole = computed(() => (room.value !== null || props.leads) && props.state !== 'loading');
 const isLead = computed(() => props.leads || isOnPage.value);
@@ -115,6 +117,7 @@ const isTaking = takeActs(computed(() => (isWhole.value && props.state === 'empt
             <template v-if="!isLine"><UiButton v-if="retryable && (state === 'error' || state === 'offline' || state === 'old')" variant="primary" :size="page || isWhole ? 'md' : 'sm'" icon="sync" @click="$emit('retry')">
                 {{ t('app.retry') }}
             </UiButton></template>
+            <UiButton v-else-if="isHeard && retryable && ['error', 'offline', 'old'].includes(state)" size="sm" @click="$emit('retry')">{{ t('app.retry') }}</UiButton>
             <slot />
         </div>
         <FirstShape v-if="outline !== 'none'" :shape="outline" class="state__shape" />

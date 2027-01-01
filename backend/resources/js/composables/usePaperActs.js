@@ -56,7 +56,7 @@ export function usePaperActs(after) {
     const act = (paper, body) => office.post(`/academy/materials/${paper.id}/act`, { ...body, lock_version: paper.lock_version });
     const forms = {
         read: (paper) => ({
-            title: word('readTitle'), body: word('readBody'), action: word('read'), said: word('readDone'), size: 'lg', held: { text: paper.text ?? paper.proposed?.text ?? '' },
+            title: word('readTitle'), about: asWritten(paper.title), body: word('readBody'), action: word('read'), said: word('readDone'), size: 'lg', held: { text: paper.text ?? paper.proposed?.text ?? '' },
             fields: [{ key: 'text', type: 'long', label: word('words'), required: true }],
             // What was not changed is still what a person read, and is sent as it stands.
             send: ({ text }) => act(paper, { act: 'read', text: text ?? paper.text ?? paper.proposed?.text }),
