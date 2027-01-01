@@ -88,7 +88,7 @@ const { write, revise } = useBudgetForms(dialog, api, ({ data }) => router.push(
     <template v-if="meta.may_plan && lanes.length + all.length > 0" #actions><UiButton :disabled="dialog.opening.value !== null" @click="write">{{ word('write') }}</UiButton></template>
     <ResourceState :resource="answer" page>
       <template #coming="{ state, again }"><PageComing :state="state" form="step" :wide="8" :rows="[430]" @retry="again" /></template>
-      <NothingYet v-if="lanes.length + all.length === 0" :text="word('none')" :means="word('noneMeans')"><UiButton v-if="meta.may_plan" variant="primary" :disabled="dialog.opening.value !== null" @click="write">{{ word('write') }}</UiButton></NothingYet>
+      <NothingYet v-if="lanes.length + all.length === 0" :text="meta.not_yours ? word('notYours', { n: meta.not_yours }) : word('none')" :means="meta.not_yours ? null : word('noneMeans')"><UiButton v-if="meta.may_plan" variant="primary" :disabled="dialog.opening.value !== null" @click="write">{{ word('write') }}</UiButton></NothingYet>
       <template v-else>
         <Gripping v-if="lanes.length > 0" form="step" stacked :wide="hasBeside ? 8 : 12" :rows="[250, 180]">
           <template #lead="{ grips }">
@@ -122,7 +122,7 @@ const { write, revise } = useBudgetForms(dialog, api, ({ data }) => router.push(
           <RowList v-else :rows="lines" />
         </Register>
       </template>
-      <p v-if="meta.not_yours" class="quiet under">{{ word('notYours', { n: meta.not_yours }) }}</p>
+      <p v-if="meta.not_yours && lanes.length + all.length > 0" class="quiet under">{{ word('notYours', { n: meta.not_yours }) }}</p>
       <p class="under"><OpenableLink :to="{ path: '/enterprise/treasury', query: { view: 'treasury.plan', ...entity } }">{{ word('openPlan') }}</OpenableLink></p>
     </ResourceState>
     <LegalDialog :dialog="dialog" />
