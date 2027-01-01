@@ -121,6 +121,7 @@ class AdviceScreen extends StatelessWidget {
             foot: [
               if (first?.isShared ?? false) t('betweenHow') else counted,
               if (first == null) t('noneMeans'),
+              if (known.sharing != null && rowsOf(known.sharing?['data']).isEmpty) t('noneBetween'),
               if (known.done != null && carried.isEmpty) t('nothingCarriedOut'),
             ].join(' '),
             grip: grip,

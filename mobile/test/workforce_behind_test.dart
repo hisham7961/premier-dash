@@ -128,12 +128,13 @@ void main() {
       ),
       answers: {
         '/workforce/mine/who-works-on': {
-          'data': [at(1, 'First Trading'), at(2, 'Second Holding')],
+          // The third is of a company the page does not look at, and its office comes without a name.
+          'data': [at(1, 'First Trading'), at(2, 'Second Holding'), at(907, '')],
         },
       },
     );
     expect(find.textContaining('Layla'), findsOneWidget);
-    for (final office in ['First Trading', 'Second Holding']) {
+    for (final office in ['First Trading', 'Second Holding', 'An office']) {
       expect(find.widgetWithText(LinkLine, isolated(office)), findsOneWidget, reason: office);
     }
   });

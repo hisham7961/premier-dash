@@ -21,7 +21,7 @@ import '../../kit/kit.dart';
 import '../../widgets/primitives.dart' show isolated;
 import '../../widgets/states.dart';
 import 'area_pieces.dart';
-import 'filing_pieces.dart' show bookInUse, booksOfEntity, chooseBook;
+import 'filing_pieces.dart' show bookPick;
 import 'legal_modules.dart';
 import 'market_pieces.dart';
 import 'paper_pieces.dart';
@@ -53,8 +53,6 @@ class _HeldBackAbroadState extends State<HeldBackAbroad> {
     final period = scope.periodIn(_periods);
     final book = desk.book;
 
-    final books = booksOfEntity(desk.desk);
-
     return RowPanel(
       title: _said(strings, 'title'),
       about: _said(strings, 'body'),
@@ -62,20 +60,7 @@ class _HeldBackAbroadState extends State<HeldBackAbroad> {
         Padding(
           padding: const EdgeInsets.symmetric(vertical: Space.two),
           child: ScopeLine([
-            if (books.length > 1)
-              ScopePick(
-                label: strings('legal.filing.books'),
-                value: bookInUse(desk.desk)!.called(strings),
-                onTap: () async {
-                  final key = await showChoiceSheet<int>(
-                    context,
-                    title: strings('legal.filing.books'),
-                    value: bookInUse(desk.desk)!.key,
-                    choices: [for (final one in books) (one.key, one.called(strings), null)],
-                  );
-                  if (key != null) chooseBook(desk.desk, key);
-                },
-              ),
+            ?bookPick(context, desk.desk),
             ScopePick(
               label: strings('legal.frame.period'),
               value: period.label(strings),
@@ -134,7 +119,7 @@ class _Found extends StatelessWidget {
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: Space.two,
+      spacing: Space.three,
       children: [
         if (countries.isEmpty) Text(said('none'), style: context.type.bodyLarge),
         for (final country in countries) _country(context, strings, country, found, meta),
@@ -148,12 +133,15 @@ class _Found extends StatelessWidget {
             said('sort'),
             () => openPage<void>(context, LegalModule.tax.screen(desk.auth, desk.filters)),
           ),
-        SmallWords([
-          why(found['incomplete']),
-          if (countries.isNotEmpty && meta['names_withheld'] == true)
-            strings('legal.shared.namesWithheld'),
-          inLanguage(strings, meta['note'], meta['note_ar']),
-        ]),
+        Padding(
+          padding: const EdgeInsets.only(bottom: Space.two),
+          child: SmallWords([
+            why(found['incomplete']),
+            if (countries.isNotEmpty && meta['names_withheld'] == true)
+              strings('legal.shared.namesWithheld'),
+            inLanguage(strings, meta['note'], meta['note_ar']),
+          ]),
+        ),
       ],
     );
   }
@@ -177,18 +165,14 @@ class _Found extends StatelessWidget {
               ? strings.plural('legal.taxEntry.credits.abroad.waiting', waiting)
               : said('allOn'),
           figure: country['held_back'] == null ? null : Figure(Metric.from(country['held_back'])),
-          state: !onRecord && waiting > 0
-              ? NewsMark(said('notOnRecord'), news: News.critical)
-              : null,
         ),
-        SmallWords([
-          if (country['income'] != null)
-            strings('legal.taxEntry.credits.income', {
-              'amount': amountIn(strings, country['income']),
-            }),
-        ]),
         FoldRow(
           name: strings.plural('legal.taxEntry.credits.documents', documents.length),
+          about: country['income'] == null
+              ? null
+              : strings('legal.taxEntry.credits.income', {
+                  'amount': amountIn(strings, country['income']),
+                }),
           within: (context) => Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -199,14 +183,21 @@ class _Found extends StatelessWidget {
                   tax: one['held_back'],
                   income: one['income'],
                   currency: '${one['currency']}',
-                  lines: [
-                    if (mapOf(one['customer'])['name'] case final customer?) named(customer),
-                    if (one['credit_id'] != null) said('onRegister'),
-                  ],
+                  customer: switch (mapOf(one['customer'])['name']) {
+                    final name? => named(name),
+                    null => null,
+                  },
+                  state: one['credit_id'] == null ? null : said('onRegister'),
                 ),
             ],
           ),
         ),
+        // What keeps them off the register stands where the press that puts them there would.
+        if (!onRecord && waiting > 0)
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: Space.two),
+            child: NewsMark(said('notOnRecord'), news: News.critical),
+          ),
         if (mayPut && onRecord && waiting > 0)
           ActRow([
             acts.putHeldBack(country, found, [

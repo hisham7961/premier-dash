@@ -4,6 +4,7 @@ library;
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:premier_dashboard/core/formats.dart';
 import 'package:premier_dashboard/ui/screens/enterprise/hub/event_screen.dart';
 import 'package:premier_dashboard/ui/screens/enterprise/hub/events_screen.dart';
 import 'package:premier_dashboard/ui/screens/enterprise/hub/follows_screen.dart';
@@ -222,6 +223,64 @@ void main() {
     final asked = screen.asked.firstWhere((one) => one.path.endsWith('/events'));
     expect(asked.query['severity'], 'info');
     expect(screen.says('For information'), isTrue);
+  });
+
+  testWidgets('a row of an event is one sentence, and its days leave out the year that runs', (
+    tester,
+  ) async {
+    final day = DateTime.now()
+        .subtract(const Duration(days: 20))
+        .toIso8601String()
+        .substring(0, 10);
+    final screen = await openEnterprise(
+      tester,
+      page: (auth, filters) => EventsScreen(auth: auth, filters: filters),
+      permissions: _view,
+      answers: {
+        '$_at/events': {
+          'data': [
+            _event(1, {
+              'facts': [
+                {
+                  'key': 'due',
+                  'name': _w('due', 'Expected on'),
+                  'kind': 'day',
+                  'value': day,
+                  'words': null,
+                },
+                {
+                  'key': 'before',
+                  'name': _w('before', 'Before that on'),
+                  'kind': 'day',
+                  'value': '2019-03-15',
+                  'words': null,
+                },
+              ],
+            }),
+          ],
+          'meta': {
+            'current_page': 1,
+            'last_page': 1,
+            'total': 1,
+            'types': <Object>[],
+            'severities': <Object>[],
+            'sources': <Object>[],
+            'turns': <Object>[],
+            'hearers': <Object>[],
+            'health': {'state': 'fine', 'minutes': 0, 'turned_away': 0, 'aside': 0, 'held_back': 0},
+            'may': <Object>[],
+          },
+        },
+      },
+    );
+
+    final said = screen.lines.join('\n').replaceAll('\u00A0', ' ');
+    final short = const Formats('en').dayInList(day).replaceAll(RegExp('[\u2066-\u2069]'), '');
+    expect(short, isNot(contains(day.substring(0, 4))));
+    expect(
+      said,
+      contains('For information, orders INV-1, expected on: $short, before that on: 15 Mar 2019'),
+    );
   });
 
   testWidgets('before anything happened the list says so, and how it stands', (tester) async {

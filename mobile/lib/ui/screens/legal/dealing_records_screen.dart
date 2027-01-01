@@ -251,19 +251,8 @@ class _DealingRecordsScreenState extends State<DealingRecordsScreen> {
   }
 
   /// What more than half of the records say of the other party; null where no one thing is.
-  String? _usual(List<Json> rows) {
-    final said = <String, int>{};
-    for (final row in rows) {
-      said.update(_liesOf(row), (count) => count + 1, ifAbsent: () => 1);
-    }
-
-    return rows.length < 3
-        ? null
-        : said.entries
-              .where((one) => one.key.isNotEmpty && one.value * 2 > rows.length)
-              .firstOrNull
-              ?.key;
-  }
+  String? _usual(List<Json> rows) =>
+      rows.length < 3 ? null : usualAmong([for (final row in rows) _liesOf(row)]);
 }
 
 /// The day of a record, its number over its month, with the year where nobody can do without it. A record of the same day

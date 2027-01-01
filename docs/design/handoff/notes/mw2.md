@@ -142,3 +142,8 @@ What the web settled for the next ones: `costs.budgets` opens on the budget that
 - "asks gone … by a press" behind a pick: the walk does send them, the comparison leaves out what stands behind a sheet (`isShared` in `askedOf`). Look into the record before looking for a loss.
 - SetScheduleScreen: Continue without an employee asked the server for the work of `null`. It says at the question now that this is needed first; a test holds it.
 - Seen: a schedule held (`/22`) and one that is due (`/18`). Not seen: an ended one, two versions of a plan, a plan on its way.
+
+**Judged a second time** (1 January, 04:30 by the world of the app)
+- All reasons in `known/workforce.mw2.json` read against both releases. One is gone: the longest wait of LoadScreen says its hour again. The one of the empty pieces of AdviceScreen was not true for "between your offices"; `noneBetween` is said in the lead again to whoever it was asked for.
+- On a tablet: CostScreen puts its lead and the nearest limit into the same `Sides` as the rest (`LedPair` followed by another `Sides` left a hole under a low lead); PerformanceScreen lays more than two who fell short in two columns over the whole width with the tables under them; AskScreen has `hasSides`.
+- Left on a tablet: room under the lime block of MemoryScreen and of ReviewsScreen, whose lists go over the whole width below.

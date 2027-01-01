@@ -145,6 +145,20 @@ class _ChangesLeadState extends State<ChangesLead> {
     final read = [for (final one in all) ?AgainstUsual.of(one)];
     String iso(DateTime day) => day.toIso8601String().substring(0, 10);
 
+    // The days somebody points at, or what the colours say: beside what grips in, so that the lime comes up.
+    Widget footOf(BuildContext context) => _near != null
+        ? ProseText(
+            '${isolated(formats.dayInList('${_near!['day']}'))}: ${wordsOf(strings, _near!['says'])}',
+            style: context.type.bodyMedium,
+          )
+        : read.isEmpty
+        ? const SizedBox.shrink()
+        : DrawingKey([
+            (_t(strings, 'upToUsual'), context.shades.text3),
+            if (read.any((one) => one.isOver)) (_t(strings, 'overUsual'), context.hues.amber.hue),
+            if (read.any((one) => !one.isOver)) (_t(strings, 'underUsual'), null),
+          ]);
+
     return Tile(
       rank: Rank.lead,
       title: _t(strings, 'drifts'),
@@ -187,7 +201,7 @@ class _ChangesLeadState extends State<ChangesLead> {
               ),
             ),
             // The first of them say what kind of thing it is; each stands by its source further down as well.
-            ShortList(first: 3, [
+            ShortList(first: 2, [
               for (final group in widget.groups)
                 for (final (at, lane) in group.lanes.values.indexed)
                   Padding(
@@ -195,19 +209,7 @@ class _ChangesLeadState extends State<ChangesLead> {
                     child: _lane(context, strings, lane, (first, last), isFirst: at == 0),
                   ),
             ]),
-            if (_near case final near?)
-              ProseText(
-                '${isolated(formats.dayInList('${near['day']}'))}: ${wordsOf(strings, near['says'])}',
-                style: context.type.bodyMedium,
-              )
-            else if (read.isNotEmpty)
-              DrawingKey([
-                (_t(strings, 'upToUsual'), context.shades.text3),
-                if (read.any((one) => one.isOver))
-                  (_t(strings, 'overUsual'), context.hues.amber.hue),
-                if (read.any((one) => !one.isOver)) (_t(strings, 'underUsual'), null),
-              ]),
-            AboveGrip(widget.grip),
+            AboveGrip(widget.grip, child: footOf(context)),
           ],
         ),
       ),

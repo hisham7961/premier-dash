@@ -437,10 +437,21 @@ class _WhatMovesState extends State<WhatMoves> {
     ];
     final scale = CaseScale(places);
     final middle = _placeOf(widget.result);
+    String? partOf(Json row) => switch (row['part']) {
+      final String part when part.isNotEmpty => part,
+      final Map<dynamic, dynamic> part => saidIn(strings, part),
+      _ => null,
+    };
+    final parts = {for (final row in rows) partOf(row)};
+    // Where every row is of one company or article it is said once over them.
+    final isOfOne = rows.length > 1 && parts.length == 1;
 
     return RowPanel(
       title: saidIn(strings, widget.table['title']),
-      about: saidIn(strings, widget.table['says']),
+      about: [
+        saidIn(strings, widget.table['says']),
+        if (isOfOne) ?parts.single,
+      ].where((words) => words.isNotEmpty).join('\n'),
       foot: rows.length <= _few + 1
           ? null
           : Align(
@@ -455,11 +466,7 @@ class _WhatMovesState extends State<WhatMoves> {
         for (final row in rows.take(_isWhole || rows.length <= _few + 1 ? rows.length : _few))
           EntryRow(
             name: saidIn(strings, row['lever']),
-            about: switch (row['part']) {
-              final String part when part.isNotEmpty => part,
-              final Map<dynamic, dynamic> part => saidIn(strings, part),
-              _ => null,
-            },
+            about: isOfOne ? null : partOf(row),
             figure: ViewFigure(_plain(figureOf(row['moves']))),
             beneath: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
