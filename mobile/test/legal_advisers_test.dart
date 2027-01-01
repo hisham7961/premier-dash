@@ -347,6 +347,36 @@ void main() {
     },
   );
 
+  testWidgets('an engagement that is over says as well that nobody wrote a note', (tester) async {
+    final page = await theirPage(
+      tester,
+      const [],
+      more: {
+        '$_engaged/4': {
+          'data': engagement({
+            'state': 'ended',
+            'state_label': named('Ended', 'انتهى'),
+            'ended_at': '2026-12-20T10:00:00Z',
+            'ended_by': 'Huda Example',
+            for (final list in const ['reviews', 'requests', 'notes', 'documents'])
+              list: const <Json>[],
+          }),
+          'meta': const <String, Object?>{},
+        },
+      },
+    );
+
+    expect(
+      page.reads([
+        en('legal.adviser.notes'),
+        en('legal.adviser.notesBody'),
+        en('legal.adviser.note.none'),
+      ]),
+      isTrue,
+    );
+    expect(page.says(en('legal.adviser.note.write')), isFalse);
+  });
+
   testWidgets(
     'an engagement says what the adviser sees, and that it is nothing until it is given',
     (tester) async {
