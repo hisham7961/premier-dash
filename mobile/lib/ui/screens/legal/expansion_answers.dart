@@ -229,7 +229,7 @@ class SubjectAnswers extends StatelessWidget {
       )
     else if (isFound(cell))
       ProseText(written(wordsOf(strings, cell, 'statement') ?? ''), style: context.type.bodyMedium),
-    SmallWords([_unchecked(strings, cell)]),
+    SmallWords([...nearOf(strings, cell), _unchecked(strings, cell)]),
   ];
 
   // ─── What is asked for ───
