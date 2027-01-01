@@ -92,7 +92,7 @@ async function find({ section, key, market }) {
       <VersionRecord v-else-if="opened.version.id.value" :id="opened.version.id.value" @back="opened.version.close()" />
       <ImportRecord v-else-if="opened.import.id.value" :id="opened.import.id.value" @back="opened.import.close()" @changed="profile.load()" />
       <PaperRecord v-else-if="opened.paper.id.value" :id="opened.paper.id.value" @back="opened.paper.close()" />
-      <div v-else class="tabs">
+      <div v-else class="tabs" :class="{ 'tabs--narrowed': tab === 'waiting' }">
         <SegmentedTabs :model-value="tab" :options="tabs" :aria-label="word('title')" @update:model-value="go" />
         <ResourceState v-if="tab === 'known'" :resource="profile" :rows="8">
           <div v-if="profile.data.value" class="tabs__parts">
@@ -116,6 +116,17 @@ async function find({ section, key, market }) {
 <style scoped>
 .tabs { display: flex; flex-direction: column; gap: var(--space-4); min-width: 0; }
 .tabs > :deep(.seg) { align-self: flex-start; }
+/* What waits is narrowed in the row of the parts: at a desk beside them, on a phone by the button at their end, so that how many wait stands in the first window. */
+.tabs--narrowed { flex-flow: row wrap; align-items: center; gap: var(--space-3); }
+.tabs--narrowed > :deep(.seg) { flex: 0 1 auto; align-self: center; margin-inline-end: auto; }
+.tabs--narrowed > :deep(.list) { display: contents; }
+.tabs--narrowed > :deep(.list > *), .tabs--narrowed > :deep(.list > .answer > *) { flex: 1 1 100%; min-width: 0; }
+.tabs--narrowed > :deep(.list > .filters) { flex: none; max-inline-size: 100%; }
+@media (max-width: 640px) {
+  .tabs--narrowed { gap: var(--space-2); }
+  .tabs--narrowed > :deep(.seg) { flex: 1 1 0; min-width: 0; }
+  .tabs--narrowed > :deep(.list > .filters.is-open), .tabs--narrowed > :deep(.list > .filters:has(.filters__chosen)) { flex: 1 1 100%; }
+}
 .tabs__parts { display: flex; flex-direction: column; gap: var(--space-5); min-width: 0; }
 .reading { min-width: 0; scroll-margin-block: var(--space-5); }
 .note { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text); }

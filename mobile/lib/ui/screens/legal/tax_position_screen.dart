@@ -25,6 +25,7 @@ import '../../widgets/figures.dart' show ExplainNotes;
 import '../../widgets/primitives.dart' show isolated;
 import '../../widgets/states.dart';
 import 'area_pieces.dart';
+import 'compliance_pieces.dart' show LeadWord;
 import 'filing_pieces.dart' show bookInUse;
 import 'legal_modules.dart';
 import 'legal_page.dart';
@@ -337,7 +338,10 @@ class _Lead extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           spacing: Space.three,
           children: [
-            Figure(isByRules ? estimated : net, size: FigureSize.lead),
+            if (isByRules || net.isAvailable)
+              Figure(isByRules ? estimated : net, size: FigureSize.lead)
+            else
+              LeadWord(strings('metric.unavailable')),
             if (!saysTax) ...[
               SmallWords([
                 ...whyMissing(strings, [net]),

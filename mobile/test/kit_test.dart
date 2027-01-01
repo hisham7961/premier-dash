@@ -394,6 +394,16 @@ void main() {
     expect(name.textAlign, TextAlign.right);
   });
 
+  testWidgets('words around a name in the head are laid out as the words are read', (tester) async {
+    final title = 'Change “${isolated('السيولة كل صباح أحد')}”';
+    await tester.show(host(ScreenTitle(title)));
+    expect(tester.widget<Text>(find.text(title)).textDirection, TextDirection.ltr);
+
+    final name = isolated('السيولة كل صباح أحد');
+    await tester.show(host(ScreenTitle(name)));
+    expect(tester.widget<Text>(find.text(name)).textDirection, TextDirection.rtl);
+  });
+
   testWidgets('a label keeps its way where the name after it runs the other', (tester) async {
     final labelled = 'Method: ${isolated('شركة الأفق للتجارة العامة')}';
     await tester.show(
@@ -522,6 +532,55 @@ void main() {
     );
     expect(find.text(isolated('Nothing is known.')), findsOneWidget);
   });
+
+  testWidgets(
+    'two pieces beside each other end together where little is missing, and a hole is not filled',
+    (tester) async {
+      tester.view
+        ..physicalSize = const Size(1024, 900)
+        ..devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      Future<List<double>> ends(List<double> highs) async {
+        await tester.show(
+          host(
+            Gripping(
+              above: (_) => Tile(
+                key: const Key('above'),
+                child: SizedBox(height: highs[0]),
+              ),
+              below: (_) => Tile(
+                key: const Key('below'),
+                child: SizedBox(height: highs[1]),
+              ),
+              beneath: [
+                for (final (at, high) in highs.skip(2).indexed)
+                  Tile(
+                    key: Key('beneath $at'),
+                    child: SizedBox(height: high),
+                  ),
+              ],
+            ),
+          ),
+        );
+        expect(tester.takeException(), isNull);
+
+        return [
+          for (var at = 0; at < highs.length; at++)
+            tester.getBottomLeft(find.byKey(Key(['above', 'below', 'beneath 0'][at]))).dy,
+        ];
+      }
+
+      final near = await ends([300, 240]);
+      expect(near[0], near[1]);
+      final far = await ends([600, 100]);
+      expect(far[0] - far[1], 500);
+
+      // What follows stands under the shorter one, and it is the last of a column that grows.
+      final under = await ends([500, 200, 220]);
+      expect(under[2], under[0]);
+      expect(under[0] - under[1], greaterThan(220));
+    },
+  );
 
   testWidgets('a choice says all of its words, in large letters on a narrow phone as well', (
     tester,
