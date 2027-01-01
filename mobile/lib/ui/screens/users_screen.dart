@@ -288,7 +288,12 @@ class _UsersScreenState extends State<UsersScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Headline(strings.plural('users.people', shown.length)),
+                Headline(
+                  // Their number leads the page already where the list is narrowed by nothing.
+                  _reads == null && shown.length == directory.users.where(_comesIn).length
+                      ? strings('app.all')
+                      : strings.plural('users.people', shown.length),
+                ),
                 if (_reads != null) NameText(chosen, style: context.type.bodySmall),
               ],
             ),

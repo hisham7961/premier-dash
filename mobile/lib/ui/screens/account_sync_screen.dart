@@ -204,7 +204,7 @@ class _AccountSyncScreenState extends State<AccountSyncScreen> with Acts {
                     'failing' => Lamp.refused,
                     _ => Lamp.out,
                   },
-              ], hue: (hues) => hues.teal),
+              ], hue: (hues) => hues.teal, half: (hues) => hues.amber),
               const SizedBox(height: Space.three),
             ],
             Text(switch (data['last_successful_sync_at']) {
