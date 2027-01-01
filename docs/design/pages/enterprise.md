@@ -89,7 +89,7 @@ no view to show. Companies that were never turned on are one line of names.
 | `report` | First of all, by how they stand |  |
 | `risks` | Where the risks are, drawn from the rows it is made of |  |
 | `targets` | On track or reached, drawn from the same measure beside each other | Behind or missed |
-| `today` | what wants a hand, as a list and the one that is read, over the days it has been open | Connected systems |
+| `today` | what wants a hand: a list with how long each has been open, and the one that is read, on a line where the others are beads without a name | Connected systems |
 
 ### `/enterprise/integrations` — the integration centre
 
