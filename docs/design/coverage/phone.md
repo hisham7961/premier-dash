@@ -69,9 +69,9 @@ Counts of everything are in `web.md`.
 | r···j | `phone:SubscriptionsScreen` | screen | screens/subscriptions_screen.dart | loading, error, forbidden, offline, old, empty, refused |
 | r···j | `phone:TargetsScreen` | screen | screens/targets_screen.dart | loading, error, forbidden, offline, old, empty, refused |
 | rs··j | `phone:_TargetSheet` | sheet | screens/targets_screen.dart, not reached: its screen was not opened | empty, refused |
-| rs··j | `phonesheet:sheet` | sheet | kit/sheet.dart, on 331 pages, not reached: no press led to it |  |
-| rs··j | `phonesheet:kit.day.title` | picker | kit/sheet.dart, on 331 pages, not reached: no press led to it |  |
-| rs··j | `phonesheet:SheetFoot.askToLeave` | sheet | kit/sheet.dart, on 331 pages, not reached: no press led to it |  |
+| rs··j | `phonesheet:sheet` | sheet | kit/sheet.dart, on 333 pages, not reached: no press led to it |  |
+| rs··j | `phonesheet:kit.day.title` | picker | kit/sheet.dart, on 333 pages, not reached: no press led to it |  |
+| rs··j | `phonesheet:SheetFoot.askToLeave` | sheet | kit/sheet.dart, on 333 pages, not reached: no press led to it |  |
 | rs··j | `phonesheet:list.view@list_screens` | sheet | screens/list_screens.dart, on 3 pages |  |
 | rs··j | `phonesheet:stock.sortBy@list_screens` | sheet | screens/list_screens.dart, on 3 pages |  |
 | ····· | `phonesheet:explorer.ways` | sheet | screens/statistics_screen.dart, on 2 pages |  |
@@ -1041,7 +1041,7 @@ Counts of everything are in `web.md`.
 | | `phonesheet:app.cancel@settings_pieces`* | sheet | in it | |
 | | `phonepart:LockRings`*, `phonepart:ThemePages`* | part | in it | |
 | ····· | `phone:UserFormScreen` | screen | screens/user_form_screen.dart | empty, refused |
-| ····· | `phone:SetPasswordScreen` | screen | screens/user_form_screen.dart, not reached: no address and no press led to it | empty, refused |
+| r···· | `phone:SetPasswordScreen` | screen | screens/user_form_screen.dart, not reached: no address and no press led to it | empty, refused |
 | r···· | `phone:UsersScreen` | screen | screens/users_screen.dart | loading, error, forbidden, offline, old, empty, refused, waiting |
 | | `phonesheet:UsersScreen._act` | sheet | in it | |
 | ····· | `phonesheet:BrandsScreen._create` | sheet | screens/brands_screen.dart, on 3 pages |  |

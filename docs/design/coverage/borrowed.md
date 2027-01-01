@@ -5,9 +5,9 @@ Written by `node docs/design/coverage.mjs`. The look the owner settled (`SYSTEM.
 | What | Places in the source | Lines of the register that have it | Of these, built of the new parts already |
 |---|--:|--:|--:|
 | Ruled paper (`paper`) | 173 | 982 | 779 |
-| A flow in bands (`flow`) | 63 | 2351 | 1740 |
+| A flow in bands (`flow`) | 63 | 2351 | 1743 |
 | A heading that states the finding (`finding`) | 89 | 159 | 122 |
-| Any of the three | 325 | 2431 of 3913 | 1775 |
+| Any of the three | 325 | 2431 of 3913 | 1778 |
 
 ## Where mending reaches furthest
 
@@ -1769,9 +1769,12 @@ Built of the new parts, and not finished:
 - `web:admin.integrations`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:settings`: flow ×1; first components/ui/FirstShape.vue:43
 - `phone:SettingsScreen`: paper ×1, flow ×2; first kit/rows.dart:178
+- `phone:UserFormScreen`: flow ×2; first kit/draw/drawing.dart:528
+- `phone:SetPasswordScreen`: flow ×2; first kit/draw/drawing.dart:528
 - `phone:UsersScreen`: flow ×2; first kit/draw/drawing.dart:528
+- `phoneform:user_form_screen`: flow ×2; first kit/draw/drawing.dart:528
 
-And 20 that wait for their redesign.
+And 17 that wait for their redesign.
 
 ## Between the centers (657 of 1470 lines)
 
