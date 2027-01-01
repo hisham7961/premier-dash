@@ -672,6 +672,16 @@
       "page": "^LearnerScreen$",
       "what": "^\\\"رجوع\\\"",
       "why": "The way back stands in the head of the page as before; it is counted as often as the tour took the page down between its presses."
+    },
+    {
+      "page": "^TemplatesScreen$",
+      "what": "^\"(مدقق التقارير|مدقق المخاطر|مدقق توصيات الذكاء الاصطناعي)\" \\(button\\)$",
+      "why": "The last three of the fifty roles in the sheet to choose from. Its list is built as it is scrolled, and the walk reads it before its end."
+    },
+    {
+      "page": "^TemplatesScreen$",
+      "what": "^POST /workforce/offices/\\d+/views\\?companies\\[\\]=\\d+ sends .*\"page\":\"workforce\\.materials\"",
+      "why": "The walk kept a view on the page of the papers, where it had gone from here. This page keeps its views under its own name, workforce.studio.templates."
     }
   ]
 }

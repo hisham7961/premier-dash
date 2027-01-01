@@ -74,7 +74,7 @@
     {
       "page": "^ClosingPeopleScreen$",
       "what": "صلاحية لشخص واحد في شركة واحدة",
-      "why": "What a permission for a time opens stands over the list as soon as somebody has one; that a company not on Odoo gives none stands in the piece on approvers"
+      "why": "What a permission for a time opens stands over the list, also where nobody has one yet; that a company not on Odoo gives none stands in the piece on approvers."
     },
     {
       "page": "^ClosingScreen$",
@@ -284,6 +284,46 @@
       "page": "^ClosingPeriodScreen$",
       "what": "^\"مطابقة الأرصدة مع الشركات الشقيقة أتمّها [^\"]*\" is \"",
       "why": "Steps that one person did on one day say who and when once, in the line over all of them; where they differ each says its own."
+    },
+    {
+      "page": "^AuditComparisonScreen$",
+      "what": "^(يُحكَم على كل فترة بنسخة القاعدة|هذه مجموعة فحوص على بيانات مسجَّلة|يقرأ التدقيق المصدر المحاسبي)",
+      "why": "The three sentences on what these findings are stand behind the mark on the piece that leads, one press away on the same page."
+    },
+    {
+      "page": "^(AuditComparisonScreen|AuditFindingScreen|AuditScreen)$",
+      "what": "^GET /customers/payment-behaviour\\?companies\\[\\]=\\d+$",
+      "why": "Not of this page: the finance place asks it, which lies behind it in the bar."
+    },
+    {
+      "page": "^ClosingPeopleScreen$",
+      "what": "^(Prepares|Reviews|Approves): Owner \\(owner\\)$",
+      "why": "Each company opens in the lead to its three parts with the names; that a name without a further word has it by role is said once under them."
+    },
+    {
+      "page": "^ClosingPeopleScreen$",
+      "what": "^POST /analytics/query, by a press$",
+      "why": "Not of this page: the sales place asks it, which lies behind it in the bar."
+    },
+    {
+      "page": "^ClosingFindingScreen$",
+      "what": "^(المدين|الدائن|15 KWD \"MISC A 0007\")$",
+      "why": "Of an entry that does not balance, debit and credit stand with their amounts in the sentence under its name, and what they differ by is the large figure the page leads with."
+    },
+    {
+      "page": "^AuditScreen$",
+      "what": "^((15|11|782) \")?(# )?منها لا ينبغي أن تنتظر|^ما وُجد$",
+      "why": "One sentence held both counts. Each is a row of its own in the piece that leads: what should not wait, and what the run before had not seen, under the open findings they are part of."
+    },
+    {
+      "page": "^ClosingPeriodScreen$",
+      "what": "^يُحتاج إليه حتى #$",
+      "why": "The day stands as a figure beside Needed by."
+    },
+    {
+      "page": "^ClosingScreen$",
+      "what": "^الشركة$|^\"Financial audit\" is \"Financial audit What stands out",
+      "why": "The pages of the centre are opened from the switch at the head, each with what it is for; the company is the name over its periods and needs no label."
     }
   ]
 }
