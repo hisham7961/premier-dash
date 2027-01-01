@@ -141,6 +141,8 @@ const addList = () => props.actions.ask({
               <UiButton v-if="decides" size="sm" variant="primary" @click="decide(row)">{{ t('legal.compliance.screening.decide') }}</UiButton>
             </li>
           </ul>
+          <!-- One that was confirmed to be on a list is counted also where the decision is not among those shown. -->
+          <p v-if="meta.listed > 0 && marked.length === 0" class="listed">{{ isolateFigures(tn('legal.compliance.screening.listed', meta.listed, { n: count(meta.listed) })) }}</p>
           <NoteLine class="foot" :notes="[t('legal.compliance.screening.neverClear')]" />
         </Tile>
       </template>
@@ -190,7 +192,7 @@ const addList = () => props.actions.ask({
           <ul class="runs">
             <li v-for="row in silent" :key="row.id">
               <span class="runs__who"><bdi>{{ row.subject_label }}</bdi> <small>{{ wordFor(meta.words.subject_kinds, row.subject_kind, locale) }}</small></span>
-              <span class="quiet">{{ wordFor(meta.words.outcomes, row.outcome, locale) }}<template v-if="row.list && sameList === null">{{ ' ' }}{{ listNamed(row.list) }}</template></span>
+              <span class="quiet">{{ wordFor(meta.words.outcomes, row.outcome, locale) }}<template v-if="row.list && sameList === null">{{ ' ' }}{{ listNamed(row.list) }}</template><template v-if="said(row, locale, 'because')">{{ ' ' }}{{ said(row, locale, 'because') }}</template></span>
               <span class="quiet runs__when">{{ formatDateTime(row.ran_at, locale) }}</span>
             </li>
           </ul>
