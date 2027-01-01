@@ -7804,6 +7804,11 @@ const Map<String, String> _en = {
   'permissions.group.enterprise': 'Connectivity and Operational Intelligence Center',
   'permissions.tally.of': 'Out of {n}',
   'permissions.decision': 'For this person',
+  'permissions.byArea': 'Every permission by area',
+  'permissions.allAreas': 'Show all areas',
+  'permissions.fewerAreas': 'Show fewer areas',
+  'permissions.usualRole': 'Where nothing else is said, the role decides.',
+  'permissions.noneDecided': 'Nothing is decided for this person alone. What they may do follows from the role.',
 
   // User administration — note ٤. The handset had none of this because every act here sits
   // behind `reauth` and the app had no way to clear that window; `ReauthSheet` is that way.
@@ -24025,6 +24030,11 @@ const Map<String, String> _ar = {
   'permissions.group.enterprise': 'مركز التكاملات والذكاء التشغيلي المؤسسي',
   'permissions.tally.of': 'من أصل {n}',
   'permissions.decision': 'لهذا الشخص',
+  'permissions.byArea': 'كل الصلاحيات حسب القسم',
+  'permissions.allAreas': 'عرض كل الأقسام',
+  'permissions.fewerAreas': 'عرض أقسام أقل',
+  'permissions.usualRole': 'ما لم يُذكر غير ذلك فالدور هو الذي يقرّر.',
+  'permissions.noneDecided': 'لا قرار يخصّ هذا الشخص وحده. ما يستطيعه يأتي من دوره.',
 
   // إدارة المستخدمين — الملاحظة ٤.
   'users.title': 'الأشخاص',
