@@ -252,6 +252,12 @@
     "seen": {
       "by": "mc1",
       "on": "2027-01-01"
+    },
+    "with": {
+      "phonesheet:OverDays.ScopeLine": {
+        "words": "the one pick over the checks says the days that hold now and opens this sheet",
+        "looked": "opened by its pick on the page of own books"
+      }
     }
   },
   "phone:_ExplainSheet": {

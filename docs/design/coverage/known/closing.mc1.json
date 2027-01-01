@@ -1,0 +1,111 @@
+{
+  "reasons": [
+    {
+      "page": "^(AuditScreen|ClosingScreen|ClosingPeopleScreen)$",
+      "what": "التدقيق والإقفال\" is \"التدقيق والإقفال (التدقيق|الإقفال) المالي\"",
+      "why": "The switch of the parts says the part that is open beside the name of the group; the press is the same"
+    },
+    {
+      "page": "^(ClosingScreen|ClosingPeopleScreen)$",
+      "what": "^.*\"الإقفال المالي\" is \"التدقيق والإقفال الإقفال المالي\"",
+      "why": "The name of the part that is open stands in the one switch of the group and opens the same list of parts"
+    },
+    {
+      "page": "^AuditScreen$",
+      "what": "\"الإقفال المالي\" (is \"الإقفال المالي ما الذي|to /ClosingScreen)",
+      "why": "The closing is opened from the list of parts behind the switch at the head, where it also says what it is for"
+    },
+    {
+      "page": "^ClosingPeopleScreen$",
+      "what": "\"التدقيق المالي\" to /AuditScreen",
+      "why": "The audit is opened from the list of parts behind the switch at the head, one press away as before"
+    },
+    {
+      "page": "^AuditScreen$",
+      "what": "\"العرض (النتائج المفتوحة|قانون الفترات السابقة|السنوات السابقة)\" is \"",
+      "why": "The three views are a switch in sight, heard with the name of the view alone; the same three are there"
+    },
+    {
+      "page": "^AuditScreen$",
+      "what": "\"الكيان القانوني (شركة خط الأرز|خط الأرز).*\" is \"",
+      "why": "Whose books these are is a pick that says the entity; where its figures come from is said with each entity in the list it opens"
+    },
+    {
+      "page": "^AuditScreen$",
+      "what": "القيود المقروءة",
+      "why": "How many entries were read stands in the line that says what the checks read, with its number behind it, and no longer as a label of its own"
+    },
+    {
+      "page": "^AuditScreen$",
+      "what": "(تغطية أسعار الصرف للمدة|اتفاق الدفاتر مع كشف البنك) لا ينبغي أن ينتظر مفتوحة [0-9]+\"",
+      "why": "Both checks stand in the block of what should not wait, which says so once at its head, each with its count open, and open the same page"
+    },
+    {
+      "page": "^AuditScreen$",
+      "what": "(يستحق النظر|للعلم) مفتوحة [0-9]+.*without \"(يستحق النظر|للعلم)\"",
+      "why": "How grave a check is (worth a look, for information) is said once over the group it stands in; the count and the new ones stay with each"
+    },
+    {
+      "page": "^AuditScreen$",
+      "what": "(\"مفتوحة\" is |أي النتائج (مفتوحة|موضَّحة|لم تعد موجودة)|نوع الملف (Excel|CSV|PDF)|\"Excel\")",
+      "after": "تنزيل",
+      "why": "In the sheet of the file the state of the findings and the kind of file are choices in sight, each under its question; nothing has to be opened to choose another"
+    },
+    {
+      "page": "^(ClosingFindingScreen|OwnFindingScreen)$",
+      "what": "مجموعها # KWD",
+      "why": "What the records come to is the large figure the page leads with and needs no word before it"
+    },
+    {
+      "page": "^ClosingFindingScreen$",
+      "what": "^التفسير$",
+      "why": "The explanation stands in the piece that says the finding is explained, which is its heading now; the words, who wrote them and when are in it"
+    },
+    {
+      "page": "^ClosingPeopleScreen$",
+      "what": "^بحسب الشركة$",
+      "why": "The companies are the rows of the piece that leads, each drawn by how many can approve it"
+    },
+    {
+      "page": "^ClosingPeopleScreen$",
+      "what": "(يُعدّ|يراجع|يعتمد): Owner \\(مالك\\)",
+      "why": "Each company opens in the lead to its three parts with the names; that a name without a further word has it by role is said once under them"
+    },
+    {
+      "page": "^ClosingPeopleScreen$",
+      "what": "صلاحية لشخص واحد في شركة واحدة",
+      "why": "What a permission for a time opens stands over the list as soon as somebody has one; that a company not on Odoo gives none stands in the piece on approvers"
+    },
+    {
+      "page": "^ClosingScreen$",
+      "what": "(2026-10-22 \"يوليو إلى\"|2026-07-20 \"أبريل إلى\"|2026-04-18 \"يناير إلى\")",
+      "why": "The day each of these quarters was approved stands at the end of its own row; the label was a cut piece of the name of the period"
+    },
+    {
+      "page": "^ClosingScreen$",
+      "what": "(^ما يُقدَّم$|2026-01-04 \"تقديم البيانات المالية)",
+      "why": "What is filed next, its day and how late it is lead the page once, for both periods it rests on, and no longer in each of their rows"
+    },
+    {
+      "page": "^ClosingScreen$",
+      "what": "(أكتوبر 2026 قيد المراجعة|نوفمبر 2026 قيد العمل|أكتوبر ⁦2026⁩ قيد المراجعة)",
+      "why": "October waits for an approval and stands in the piece on lime with the press that opens it; November is a row with what is missing, and being worked on is the usual state"
+    },
+    {
+      "page": "^ClosingScreen$",
+      "what": "2026-10-12 \"لم تكتمل\" is 2026-11",
+      "why": "The twelfth of October is the day September was approved and stands in its row under the approved ones"
+    },
+    {
+      "page": "^ClosingScreen$",
+      "what": "(سبتمبر|يونيو|مارس) 2026 .*اعتمدها: Owner\" is \"",
+      "why": "One person approved all of them, which is said once under the heading; where several did, each row names its own"
+    },
+    {
+      "page": "^AuditScreen$",
+      "what": "(إضافة شركة\" to /legal/OnboardingScreen|إعدادات الضرائب\" to /TaxSettingsScreen)",
+      "after": "التدقيق والإقفال",
+      "why": "Both stand in the list of pages of the centre that the switch at the head opens, the tax settings under the taxes and adding a company with the companies"
+    }
+  ]
+}

@@ -18,6 +18,8 @@
 
 **Untouched:** the four parts of ClosingPeriodScreen named above; it still has no words in the register, nor have `SignatureRow`, `askOver`, `DayField` and the `LeftOut` of `each_company.dart`, which stand on it.
 
+**Proofs.** 53072395004 is worked through for all its pages but ClosingPeriodScreen: the reasons are in `known/closing.mc1.json`. Open there: on AuditScreen the questions to `/analytics/query` (one by a press gone, others more), which no reason explains yet. ClosingPeriodScreen has its losses still to be read, one of them a save: `DELETE …/checklist/supplier_documents_entered` was not pressed any more. 53078888076 (five pages of the audit, the finding among them) is not read; expect there that "Record", "Date" and "With" are no labels any more and "No longer found since" is "No longer found" under its day.
+
 **To be seen, or to get a reason, when the proof answers**
 - The line of a permission for a time (`CompanyGrantRow`) also stands on `person_permissions_screen.dart`, which was not looked at after it changed. "Counts now" is no longer said there: the lane shows it. That wants a reason on both pages.
 - "(by role)" behind every name of who closes the books is said once under them.
