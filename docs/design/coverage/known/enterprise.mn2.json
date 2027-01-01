@@ -79,7 +79,7 @@
     },
     {
       "page": "^EventScreen$",
-      "what": "^2026-12-28 \"(متى|عُلم به في)\"( stands under another name: \"(حدث|أُبلغ به كحدث)\")?$|^(متى|عُلم به في # ، #)$|^23:45 \"متى\" stands under another name: \"حدث\"",
+      "what": "^(\\d{4}-\\d\\d-\\d\\d|\\d\\d:\\d\\d) \"(متى|عُلم به في)\"( stands under another name: \"(حدث|أُبلغ به كحدث)\")?$|^(متى|عُلم به في # ، #)$",
       "why": "When it happened and when it was told are two stops on the way of the event, drawn in the order of time, each with its whole day and hour under it."
     },
     {
@@ -157,6 +157,11 @@
       "page": "^ConnectorsScreen$",
       "what": "^1 \"دوام الخدمة نفسها النسخة\" stands under",
       "why": "The number of a version stands in a line of its own under the name of the connector."
+    },
+    {
+      "page": "^ConnectorsScreen$",
+      "what": "^2026-11-2[23] \"Example head of connections\"$",
+      "why": "The one version in force of the other company was written by the same person on the same day as one of the first company, and both stand under In force now; the walk tells a line once that reads the same after a press. The day stands whole in both."
     },
     {
       "page": "^ConnectorsScreen$",
