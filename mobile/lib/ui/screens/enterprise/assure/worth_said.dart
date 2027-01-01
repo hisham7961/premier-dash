@@ -112,13 +112,16 @@ class WorthSaid extends StatelessWidget {
   /// From the least to the most is two figures and stands smaller than one.
   static Widget _amount(BuildContext context, Metric amount) => MediaQuery.withClampedTextScaling(
     maxScaleFactor: 1.25,
-    child: amount.isRange
+    child: !amount.isRange
+        ? Figure(amount, size: FigureSize.lead)
+        // With large letters the two stand under each other, and are not drawn small to fit one line.
+        : Gripping.isFor(context)
         ? FittedBox(
             fit: BoxFit.scaleDown,
             alignment: AlignmentDirectional.centerStart,
             child: ViewFigure(amount, style: FigureSize.head.words(context)),
           )
-        : Figure(amount, size: FigureSize.lead),
+        : ViewFigure(amount, style: FigureSize.head.words(context)),
   );
 
   static (double, double)? _ends(Metric amount) {

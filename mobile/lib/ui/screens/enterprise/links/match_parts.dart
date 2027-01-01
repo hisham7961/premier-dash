@@ -110,7 +110,7 @@ String reasonOf(BuildContext context, Json reason) {
 }
 
 class Reasons extends StatelessWidget {
-  const Reasons(this.reasons, {super.key, this.against = false, this.within});
+  const Reasons(this.reasons, {super.key, this.against = false, this.within, this.flows = false});
 
   final List<Json> reasons;
   final bool against;
@@ -118,38 +118,43 @@ class Reasons extends StatelessWidget {
   /// The question they belong to, where what both sides say stands beside them already.
   final Json? within;
 
+  /// Short ones stand beside each other where the line has room for two.
+  final bool flows;
+
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
     final tone = signalColor(context, against ? Signal.warning : Signal.positive);
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: Space.one,
-      children: [
-        for (final one in reasons)
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            spacing: Space.two,
-            children: [
-              Icon(
-                against ? Signs.warning : Signs.check,
-                size: 18,
-                color: tone,
-                semanticLabel: linkSay(strings, against ? 'speaksAgainst' : 'speaksFor'),
+    final all = [
+      for (final one in reasons)
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: flows ? MainAxisSize.min : MainAxisSize.max,
+          spacing: Space.two,
+          children: [
+            Icon(
+              against ? Signs.warning : Signs.check,
+              size: 18,
+              color: tone,
+              semanticLabel: linkSay(strings, against ? 'speaksAgainst' : 'speaksFor'),
+            ),
+            Flexible(
+              fit: flows ? FlexFit.loose : FlexFit.tight,
+              child: ProseText(
+                within != null && isTold(one, within!)
+                    ? saidBy(strings, one['title']) ?? ''
+                    : reasonOf(context, one),
+                style: context.type.bodyMedium,
               ),
-              Expanded(
-                child: ProseText(
-                  within != null && isTold(one, within!)
-                      ? saidBy(strings, one['title']) ?? ''
-                      : reasonOf(context, one),
-                  style: context.type.bodyMedium,
-                ),
-              ),
-            ],
-          ),
-      ],
-    );
+            ),
+          ],
+        ),
+    ];
+
+    return flows
+        ? Wrap(spacing: Space.five, runSpacing: Space.one, children: all)
+        : Column(crossAxisAlignment: CrossAxisAlignment.stretch, spacing: Space.one, children: all);
   }
 }
 
