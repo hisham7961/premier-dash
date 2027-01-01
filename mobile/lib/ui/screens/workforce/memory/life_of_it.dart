@@ -9,6 +9,7 @@ import '../../../../models/json.dart';
 import '../../../../models/papers.dart';
 import '../../../kit/kit.dart' hide openPage;
 import '../../../widgets/primitives.dart';
+import '../../legal/act_sheet.dart' show formatsOf;
 import '../ops/ops_words.dart' show todayThere;
 import '../parts/moments.dart' show dayOf;
 import 'memory_words.dart';
@@ -18,26 +19,24 @@ class LifeOfIt extends StatelessWidget {
 
   final Json item;
 
-  static DateTime? _day(Object? at) => DateTime.tryParse('$at'.split('T').first);
-
   /// The last day it held: the one agreed on, or the one it was ended, replaced or removed on.
-  static DateTime? _until(Json one) =>
-      _day(mapOrNull(one['ended'])?['at']) ??
-      _day(mapOrNull(one['forgotten'])?['at']) ??
-      _day(one['valid_until']);
+  static Object? _until(Json one) =>
+      mapOrNull(one['ended'])?['at'] ?? mapOrNull(one['forgotten'])?['at'] ?? one['valid_until'];
 
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
-    final seen = _day(item['observed_on']);
+    final formats = formatsOf(context);
+    DateTime? lies(Object? at) => DateTime.tryParse(formats.dayOn(at));
+    final seen = lies(item['observed_on']);
     if (seen == null) return const SizedBox.shrink();
-    final today = _day(todayThere(context)) ?? seen;
+    final today = lies(todayThere(context)) ?? seen;
     final before = [
       for (final one in rowsOf(item['history']))
         if (one['id'] != item['id'])
-          if (_day(one['observed_on']) case final day? when !day.isAfter(seen)) (one, day),
+          if (lies(one['observed_on']) case final day? when !day.isAfter(seen)) (one, day),
     ];
-    final until = _until(item);
+    final until = lies(_until(item));
     final from = before.fold(seen, (first, one) => one.$2.isBefore(first) ? one.$2 : first);
     final end = [today, ?until, seen].reduce((a, b) => a.isAfter(b) ? a : b);
     final span = end.difference(from).inDays;
@@ -94,7 +93,7 @@ class LifeOfIt extends StatelessWidget {
             style: quiet,
           ),
           ExcludeSemantics(
-            child: band(day, _until(one) ?? seen, color: context.shades.text3, high: 10),
+            child: band(day, lies(_until(one)) ?? seen, color: context.shades.text3, high: 10),
           ),
         ],
         ExcludeSemantics(

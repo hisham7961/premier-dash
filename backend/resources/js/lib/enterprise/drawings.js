@@ -3,6 +3,7 @@
  * taken together, things that come on a day, budgets against what they allow. Each is drawn only where it holds: parts that do not
  * come to their whole, or amounts of two currencies, are no picture, and the view is then drawn as any other.
  */
+import { dayOn } from '../format.js';
 import { comesOut, isAlike, isKnown } from './composition.js';
 import { placeOf } from './figures.js';
 
@@ -53,7 +54,7 @@ export function sumOf({ of = null, by = null, counted = null, plus = [], less = 
 /** Rows that come on a day, the first of their days that is known; without those that have come already, or those that stand (`stands`) as the figure beside them says. */
 export function alongOf({ of, day, unless = null, name = null, stands = null }, { blocks }) {
     const block = partOf(blocks, of);
-    if (block?.kind === 'timeline') return block.entries.length === 0 ? null : { kind: 'along', title: block.title, days: block.entries.map((one, at) => ({ key: String(at), link: one.link ?? null, title: one.title, day: one.at.slice(0, 10) })), told: [] };
+    if (block?.kind === 'timeline') return block.entries.length === 0 ? null : { kind: 'along', title: block.title, days: block.entries.map((one, at) => ({ key: String(at), link: one.link ?? null, title: one.title, day: dayOn(one.at) })), told: [] };
     if (!block || block.kind !== 'table') return null;
     const dayOf = ({ cells }) => [day].flat().map((key) => cells[key]).find(Boolean) ?? null;
     const rows = block.rows.filter((row) => dayOf(row) !== null && (unless === null || !row.cells[unless]) && (stands === null || Object.values(row.cells).some((cell) => `${cell?.said?.key ?? cell?.key ?? ''}`.endsWith(`.${stands}`))));

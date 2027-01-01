@@ -24,7 +24,7 @@ const n = (value) => formatNumber(value, { locale: locale.value });
 const end = (row) => dialog.ask({
     title: word('endTitle', { name: asWritten(row.name) }), about: inLanguage(locale.value, row.kind.name, row.kind.name_ar), body: word('endBody'), action: word('end'), said: word('ended'), send: () => center.delete(`/files/shapes/${row.id}`),
 });
-const by = (row) => word('by', { name: row.confirmed_by ?? '', day: formatDate(row.confirmed_at.slice(0, 10), locale.value) });
+const by = (row) => word('by', { name: row.confirmed_by ?? '', day: formatDate(row.confirmed_at, locale.value) });
 </script>
 
 <template>

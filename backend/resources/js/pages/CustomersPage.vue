@@ -65,7 +65,7 @@ import { useFilterStore } from '../stores/filters.js';
 import { useAuthStore } from '../stores/auth.js';
 import { useTerminologyStore } from '../stores/terminology.js';
 import { useI18n } from '../i18n/index.js';
-import { formatDate, formatNumber } from '../lib/format.js';
+import { dayOn, formatDate, formatNumber } from '../lib/format.js';
 import { isAvailable, unavailableText } from '../lib/metric.js';
 
 const filters = useFilterStore();
@@ -150,7 +150,7 @@ const bodies = computed(() => {
     const known = new Map((habits.data.value?.data?.rows ?? []).map((row) => [row.id, Number(row.average_days)]));
 
     return (crowd.data.value?.data ?? []).filter((row) => row.last_order_at && isAvailable(row.open_balance) && isAvailable(row.revenue)).map((row) => {
-        const days = Math.max(0, Math.round((Date.parse(until) - Date.parse(row.last_order_at.slice(0, 10))) / DAY));
+        const days = Math.max(0, Math.round((Date.parse(until) - Date.parse(dayOn(row.last_order_at))) / DAY));
         const late = known.get(row.id);
         const kind = late === undefined ? 'unknown' : late <= 0 ? 'on' : late <= 30 ? 'late' : 'very';
 

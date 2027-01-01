@@ -27,7 +27,7 @@ import { asWritten, calledBy, inLocale, inOneLine } from '../../lib/bilingual.js
 import { companyOf } from '../../lib/everyCompany.js';
 import { counted } from '../../lib/legalRisk.js';
 import { daysText } from '../../lib/legalProducts.js';
-import { formatDate, formatDateRange, formatDateTime, formatList } from '../../lib/format.js';
+import { dayOn, formatDate, formatDateRange, formatDateTime, formatList } from '../../lib/format.js';
 import { isolateFigures } from '../../components/figureText.js';
 import { legalAdvisers as api } from '../../api/endpoints.js';
 import { useLegalEntity } from '../../composables/useLegalScope.js';
@@ -109,7 +109,7 @@ const past = computed(() => over.value.map((one) => ({
     under: whom(one),
     note: [ended(one), one.ended_because && asWritten(one.ended_because)].filter(Boolean).join(' '),
     from: one.from,
-    until: one.ended_at?.slice(0, 10) ?? one.until,
+    until: (one.ended_at ? dayOn(one.ended_at) : null) ?? one.until,
     looks: 'over',
     days: formatDateRange(one.from, one.until, locale.value),
 })));
