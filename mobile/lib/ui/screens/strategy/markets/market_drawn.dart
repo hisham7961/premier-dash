@@ -231,9 +231,18 @@ class _NumbersReadState extends State<NumbersRead> {
           child: Padding(
             padding: const EdgeInsets.symmetric(vertical: Space.two),
             child: PartsBelow(spacing: 2, [
-              Text(
-                desk.label(number['measure']) ?? '',
-                style: context.type.bodySmall?.copyWith(color: context.shades.text3),
+              // The sign of a choice: pressed, this number takes the place of the one above.
+              Row(
+                spacing: Space.one,
+                children: [
+                  Flexible(
+                    child: Text(
+                      desk.label(number['measure']) ?? '',
+                      style: context.type.bodySmall?.copyWith(color: context.shades.text3),
+                    ),
+                  ),
+                  Icon(Signs.upDown, size: 14, color: context.shades.text3),
+                ],
               ),
               for (final fact in facts)
                 Text(desk.number(fact) ?? desk.notKnown, style: context.type.titleMedium),

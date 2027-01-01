@@ -951,6 +951,34 @@ void main() {
       await screen.tap('Save the answer');
       expect(_sent(screen).single.body, containsPair('evidence_id', 42));
     });
+
+    testWidgets('a day the sentence of a paper names is not said under it again', (tester) async {
+      final papers = centerAnswer('market-papers');
+      final first = (papers['data'] as List).first as Map<String, dynamic>;
+      const said = 'Read on 20 December 2026 at the register.';
+      (first['said'] as Map<String, dynamic>).addAll({'text': said, 'text_ar': said});
+      final screen = await _open(
+        tester,
+        'strategy.partner',
+        at: const {'party': '2'},
+        answers: {
+          '$_at/market-papers': {
+            ...papers,
+            'data': [first],
+          },
+        },
+      );
+      await tester.tap(find.text('Answer').at(2));
+      await screen.settle();
+      await tester.tap(find.text('Not known').last);
+      await screen.settle();
+      await tester.tap(find.text('Yes').last);
+      await screen.settle();
+      await tester.tap(find.text('Paper it rests on').last);
+      await screen.settle();
+      expect(screen.says(said), isTrue);
+      expect(screen.lines.skip(screen.lines.indexOf('A paper of the company')), isNot(contains('20 Dec 2026')));
+    });
   });
 }
 
