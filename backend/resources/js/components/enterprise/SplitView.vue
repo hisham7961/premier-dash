@@ -1,7 +1,8 @@
 <script setup>
 /*
  * What wants a hand, as a list beside the one that is read: names on the one side, and everything the server says of the chosen one on
- * the other, large, over the days each of them has been open. What waits for a decision and what is said of the sources stand under it.
+ * the other, large, over the days each of them has been open. Those days are named in the list, where the names are, and are beads
+ * alone on the line: no matter is called by its name twice. What waits for a decision and what is said of the sources stand under it.
  *
  * One alone is no list: it is read across the page, large, and what waits and what is said of the sources stand under it.
  * It says nothing the table of the same block does not. Where there is no room for two (`tight`) the one that is read leads, what
@@ -71,9 +72,9 @@ const more = computed(() => props.waits.columns.slice(1).map((column) => {
 </script>
 
 <template>
-  <Gripping form="step" :wide="5" :rows="[470, 190]" class="split" :class="{ 'split--alone': isAlone }">
+  <Gripping form="step" :wide="5" :rows="first ? [380, 220] : [440, 132]" class="split" :class="{ 'split--alone': isAlone }">
     <template v-if="!tight && !isAlone" #lead="{ grips }">
-      <SplitList v-model="chosen" :now="now" :name="NAME" :state="STATE" :grips="grips" />
+      <SplitList v-model="chosen" :now="now" :name="NAME" :state="STATE" :since="SINCE" :grips="grips" />
     </template>
     <template #[record]="{ grips }">
       <Piece as="section" hue="ink" class="split__record" :grips="grips" :cuts="openable(row.link) ? { te: [60, 60] } : {}" aria-live="polite">
@@ -82,7 +83,7 @@ const more = computed(() => props.waits.columns.slice(1).map((column) => {
           <component :is="record === 'lead' ? 'h2' : 'h3'" id="split-chosen" class="split__title" :dir="runs(words(row.cells[NAME]), locale)"><OpenableName :to="row.link">{{ words(row.cells[NAME]) }}</OpenableName></component>
           <p v-if="row.cells[WHY]" class="split__why">{{ words(row.cells[WHY]) }}</p>
           <dl class="split__facts"><div v-for="fact in facts" :key="fact.key"><dt>{{ fact.label }}</dt><dd>{{ fact.value ?? t('enterprise.ground.notKnown') }}</dd></div></dl>
-          <DayLine v-if="days.length > 1" class="split__days" :chosen="row.key" :items="days" :label="words(now.title)" :today="t('range.today')" :write="away" :height="140" @choose="chosen = $event" />
+          <DayLine v-if="days.length > 1" class="split__days" :chosen="row.key" :items="days" :label="words(now.title)" :today="t('range.today')" :write="away" :names="false" :height="112" @choose="chosen = $event" />
         </div>
         <template v-if="openable(row.link)" #cut><RoundWay :to="openable(row.link)" labelledby="split-chosen" /></template>
       </Piece>
@@ -94,9 +95,9 @@ const more = computed(() => props.waits.columns.slice(1).map((column) => {
       <DotCount :count="allOf(waits)" class="split__dots" />
     </Tile>
     <Tile v-if="said" :title="words(said.title)" :wide="12" :hue="said.sentences.some(({ tone }) => ['act', 'watch'].includes(tone)) ? 'amber' : 'teal'" :to="said.sentences.find(({ link }) => link)?.link">
-      <p v-for="one in said.sentences" :key="one.said.text" class="split__waits"><ToneMark v-if="one.tone" :tone="one.tone" class="split__tone" />{{ words(one.said) }}</p>
+      <p v-for="one in said.sentences" :key="one.said.text" class="split__waits" :class="{ 'split__alone': said.sentences.length === 1 }"><ToneMark v-if="one.tone" :tone="one.tone" class="split__tone" />{{ words(one.said) }}</p>
     </Tile>
-    <SplitList v-if="tight && !isAlone" v-model="chosen" :now="now" :name="NAME" :state="STATE" />
+    <SplitList v-if="tight && !isAlone" v-model="chosen" :now="now" :name="NAME" :state="STATE" :since="SINCE" />
   </Gripping>
 </template>
 
@@ -119,6 +120,8 @@ const more = computed(() => props.waits.columns.slice(1).map((column) => {
 .split--alone .split__facts { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); margin-block-start: var(--space-6); }
 .split--alone .split__facts dd { font-size: var(--type-2); }
 .split__waits { margin: 0; font-size: var(--type-2); font-weight: var(--weight-name); line-height: var(--leading-body); overflow-wrap: anywhere; }
+/* One sentence on a piece of its own is read from afar. */
+.split__alone { margin-block-start: auto; font-size: var(--type-4); line-height: var(--leading-head); text-wrap: balance; }
 .split__foot { margin-block-start: auto; padding-block-start: var(--space-3); }
 .split__dots { max-inline-size: 220px; margin-block-start: var(--space-2); }
 </style>

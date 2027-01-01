@@ -153,7 +153,7 @@ class SeenMonths extends StatelessWidget {
 
 /// What a record rests on, on the page itself: asked for by itself, so that the record stands before it.
 class RestsOn extends StatelessWidget {
-  const RestsOn(this.reader, this.of, this.id, {super.key, this.grip, this.foot = const []});
+  const RestsOn(this.reader, this.of, this.id, {super.key, this.grip});
 
   final PresenceReader reader;
 
@@ -161,9 +161,6 @@ class RestsOn extends StatelessWidget {
   final String of;
   final int id;
   final Cuts? grip;
-
-  /// Where the reader goes on from here.
-  final List<Widget> foot;
 
   @override
   Widget build(BuildContext context) {
@@ -180,7 +177,6 @@ class RestsOn extends StatelessWidget {
           builder: (context) => PartsBelow(spacing: Space.three, [
             BesideGrip(grip, child: Text(title, style: context.type.titleMedium)),
             EvidenceList(answer, most: 2),
-            ...foot,
           ]),
         ),
       ),

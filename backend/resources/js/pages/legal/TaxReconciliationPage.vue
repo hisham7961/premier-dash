@@ -136,7 +136,7 @@ const accountColumns = computed(() => [
     <ResourceState :resource="compared" :rows="6">
       <NothingYet v-if="books.length === 0" :text="t(closed ? 'legal.frame.closedBooks' : 'legal.taxWork.noBooks')" />
       <template v-for="book in books" :key="book.id">
-        <LeadArea v-if="book.says" :form="book.owed ? 'bay' : null" :rows="[380, 200]" :label="word('lead')" :period="filingPeriodLabel(period, t)" :metric="book.net.difference" :facts="book.facts">
+        <LeadArea v-if="book.says" :form="book.owed ? 'bay' : null" :rows="[380, 200]" :label="word('lead')" :period="filingPeriodLabel(period, t)" :metric="book.net.difference" :facts="book.facts" facts-told>
           <Waterfall v-if="book.way.length > 0" :steps="book.way" :label="word('lead')" :currency="book.net.modelled.currency" :decimals="book.net.modelled.decimals" :height="230" />
           <template v-else>
             <h3 class="of">{{ book.net.name }}</h3>
@@ -150,7 +150,7 @@ const accountColumns = computed(() => [
             <MeasureTile v-if="book.paid" :row="book.paid"><OpenableLink class="go" :to="{ name: 'legal.taxLedger' }">{{ t('legal.taxWork.openLedger') }}</OpenableLink></MeasureTile>
           </template>
         </LeadArea>
-        <LeadArea v-else :label="word('lead')" :period="filingPeriodLabel(period, t)" :metric="book.measures[0].recorded" :facts="book.facts" />
+        <LeadArea v-else :label="word('lead')" :period="filingPeriodLabel(period, t)" :metric="book.measures[0].recorded" :facts="book.facts" facts-told />
 
         <Sheet v-if="book.says || book.on_purchases.length > 0 || book.accounts.length > 0">
           <SheetPart v-if="book.rest.length > 0 && book.says" :title="word('title')" :note="locale === 'ar' ? found.what_this_is.ar : found.what_this_is.en">

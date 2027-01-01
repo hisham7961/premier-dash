@@ -453,6 +453,9 @@ void main() {
     await screen.tap('Harbour Dubai', first: true);
     expect(screen.says('230,880.000'), isFalse, reason: 'the other one is read now');
     expect(screen.times('Harbour Riyadh'), greaterThan(1));
+    // Why nothing is told over both of them is said once, under the last.
+    final apart = mapOf(rows[1]['net_margin'])['detail'];
+    expect(screen.times('Profit of each 100 in revenue: $apart'), 1);
 
     // Of one nobody knows anything about there is a reason, and no nought.
     await screen.tap('Quiet Studio', first: true);
@@ -1169,5 +1172,20 @@ void main() {
     await screen.tap('12 months');
     await screen.tap('Last whole month');
     expect(screen.lines, isNot(contains('Try again')));
+  });
+
+  testWidgets('a part of the figures that did not come is called by its name', (tester) async {
+    final screen = await _open(
+      tester,
+      'strategy.portfolioCompare',
+      answers: {
+        '$_group/regions': (Asked _) => (500, const <String, dynamic>{}),
+        '$_group/reports': (Asked _) => (500, const <String, dynamic>{}),
+      },
+    );
+    expect(screen.times('Try again'), 2);
+    expect(screen.says('Where they sell'), isTrue);
+    expect(screen.says('Added up, from finished reports'), isTrue);
+    expect(screen.lines, contains('How they did'));
   });
 }

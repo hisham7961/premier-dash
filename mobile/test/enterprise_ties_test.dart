@@ -282,6 +282,51 @@ void main() {
     });
   });
 
+  testWidgets('a case says that its record is there no more', (tester) async {
+    final screen = await openEnterprise(
+      tester,
+      page: (auth, filters) => CaseScreen(5, auth: auth, filters: filters),
+      permissions: const ['enterprise.view'],
+      answers: {
+        '$_at/cases/5': {
+          'data': _one({
+            'side': {..._payout, 'gone': true, 'amount': null},
+          }),
+        },
+      },
+    );
+
+    expect(screen.says('no longer there'), isTrue);
+  });
+
+  testWidgets('a record beyond those shown on its way says itself what it is', (tester) async {
+    final start = _side('order', 'Order', '1001', {'gone': true});
+    final screen = await openEnterprise(
+      tester,
+      page: (auth, filters) => WayScreen(
+        kind: 'order',
+        origin: 'source:4',
+        number: '1001',
+        auth: auth,
+        filters: filters,
+      ),
+      permissions: const ['enterprise.view'],
+      answers: {
+        '$_at/money/way/order/source%3A4/1001': {
+          'data': {
+            'start': start,
+            'sale': null,
+            'levels': <Object>[],
+            'ties': <Object>[],
+            'cases': <Object>[],
+          },
+        },
+      },
+    );
+
+    expect(screen.says('No longer there'), isTrue);
+  });
+
   testWidgets('what waits for a second person is answered with exactly what was read', (
     tester,
   ) async {

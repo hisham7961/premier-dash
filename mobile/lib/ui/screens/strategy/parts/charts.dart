@@ -1365,9 +1365,11 @@ class Vessel extends StatelessWidget {
     super.key,
     this.isLoss = false,
     this.isChosen = false,
-    this.high = 132,
+    this.high = whole,
     this.child,
   });
+
+  static const double whole = 132;
 
   /// Of a hundred. Null where it is not known.
   final double? share;

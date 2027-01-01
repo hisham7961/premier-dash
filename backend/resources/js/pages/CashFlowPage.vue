@@ -61,7 +61,7 @@ import { isolateFigures } from '../components/figureText.js';
 import { formatBucket, formatDate, formatDateTime } from '../lib/format.js';
 import { decimalSign } from '../lib/money.js';
 import { inView } from '../lib/share.js';
-import { isAvailable } from '../lib/metric.js';
+import { isAvailable, unavailableText } from '../lib/metric.js';
 import { refusalsOf } from '../lib/refusals.js';
 
 const { t, tn, locale } = useI18n();
@@ -223,13 +223,14 @@ const same = (one, other) => isAvailable(one) && isAvailable(other) && one.value
 const endsLowest = computed(() => same(plan.value?.closing_cash, plan.value?.minimum_cash));
 const endsLowestPlanned = computed(() => same(plan.value?.closing_cash_with_assumptions, plan.value?.minimum_cash_with_assumptions));
 const lowName = computed(() => t(endsLowest.value ? 'cashFlow.minimumAndClosing' : 'cashFlow.minimumLabel'));
-/** Where the lowest balance is not known every balance after the first is not either: the reason leads, and no row of words repeats it. */
+const whyNot = (metric) => unavailableText(metric, t, locale.value);
+/** Where the lowest balance is not known every balance after the first is not either: the reason leads, and no row of words repeats it. One missing for another reason says its own. */
 const facts = computed(() => [
     { key: 'opening', label: t('cashFlow.openingTitle'), metric: plan.value.opening_cash },
     ...(endsLowest.value ? [] : [{ key: 'closing', label: t('cashFlow.closing'), metric: plan.value.closing_cash }]),
     ...(plan.value.has_assumptions && !endsLowestPlanned.value ? [{ key: 'closing_planned', label: t('cashFlow.closingWithAssumptions'), metric: plan.value.closing_cash_with_assumptions }] : []),
     ...(plan.value.has_assumptions ? [{ key: 'planned', label: t(endsLowestPlanned.value ? 'cashFlow.minimumAndClosingPlanned' : 'cashFlow.minimumWithAssumptions'), metric: plan.value.minimum_cash_with_assumptions }] : []),
-].filter(({ metric }) => isAvailable(metric) || isAvailable(plan.value.minimum_cash)));
+].filter(({ metric }) => isAvailable(metric) || isAvailable(plan.value.minimum_cash) || whyNot(metric) !== whyNot(plan.value.minimum_cash)));
 
 /** The period in which most goes out: one of the rows below, picked out and not worked out. */
 const heaviest = computed(() => {
