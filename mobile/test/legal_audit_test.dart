@@ -972,6 +972,39 @@ void main() {
       expect(nameless.times(note), 2, reason: 'nothing else tells one row from the other');
     });
 
+    testWidgets('says once what nearly every record says, and the others keep their own words', (
+      tester,
+    ) async {
+      const other = 'It is marked unpaid and nothing is owed.';
+      final usual = '${_line(1)['note']}'.replaceFirst(RegExp(r'\.$'), '');
+      Future<LegalScreen> shown(List<Map<String, dynamic>> lines) =>
+          open(tester, {'$_books/findings': _list(lines)}, page: page);
+
+      final screen = await shown([
+        for (var id = 1; id <= 4; id++) _line(id),
+        _line(5, {'note': other}),
+      ]);
+      expect(screen.times(usual), 1, reason: '${screen.lines}');
+      expect(screen.says('$usual, where nothing else is said.'), isTrue);
+      expect(screen.says(other), isTrue);
+
+      // Two in four is not the usual, and one that says nothing would be read as saying the same.
+      for (final lines in [
+        [
+          _line(1),
+          _line(2),
+          _line(3, {'note': other}),
+          _line(4, {'note': other}),
+        ],
+        [
+          for (var id = 1; id <= 4; id++) _line(id),
+          _line(5, {'note': null, 'note_ar': null}),
+        ],
+      ]) {
+        expect((await shown(lines)).says('where nothing else is said'), isFalse);
+      }
+    });
+
     testWidgets('lists one state of it at a time, and another page when asked', (tester) async {
       final screen = await open(
         tester,
