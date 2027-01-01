@@ -23,3 +23,4 @@ Done (1 January): `enterprise.excellence` (the value on one scale with its cost,
 - To look at it: `g-messages.mjs` (`HOOKS=quiet`, `MAY=no`), `g-half.mjs` (`HALF=hooks|messages`), `g-tol.mjs` (`MINE=1`, `ASK=no`, `ALONE=no`), `g-denied.mjs` (`WHAT=regex STATUS=500`) for `look.mjs`; `FIT=window` keeps the window for a dialog; `put.py OUT HEIGHT COLS SCALE PICTURES` lays them on one sheet.
 - Settled: a page of two answers waits for both, and then each half fails for itself under its own name (`stillOut` in `MessagesPage.vue`).
 - Not done: the three runs are unread; on the front page the amber piece "Connected systems" is half empty at 1280 and 1440, its loading and failed states were not opened.
+- RUN 53095106450: messages, matches, tolerances, agreements and the front page, asked at the end of the fourth part. Not read yet.
