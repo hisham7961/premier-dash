@@ -351,12 +351,7 @@ class _Ghost extends StatelessWidget {
 
 /// The foot of a page, under which the rest of it goes away. The last of what is above it fades into the page.
 class ReachBar extends StatelessWidget {
-  const ReachBar({
-    super.key,
-    required this.child,
-    this.onSheet = false,
-    this.hasSides = false,
-  });
+  const ReachBar({super.key, required this.child, this.onSheet = false, this.hasSides = false});
 
   final Widget child;
 
