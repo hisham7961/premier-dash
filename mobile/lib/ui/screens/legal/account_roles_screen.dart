@@ -139,6 +139,7 @@ class _AccountRolesScreenState extends State<AccountRolesScreen> {
                 name: named(book['entity_name']),
                 within: (context) => Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
+                  spacing: Space.two,
                   children: closedAccountRows(
                     context,
                     closed: rowsOf(book['closed_accounts']),
