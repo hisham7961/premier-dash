@@ -532,6 +532,18 @@ void main() {
       ]);
     });
 
+    testWidgets('ask for no kinds of work before it is said whose they are', (tester) async {
+      final screen = await open(tester, _adding);
+      await screen.tap('Continue');
+      await screen.tap('Continue');
+      expect(screen.says('Question 2 of 5'), isTrue, reason: 'nobody was chosen yet');
+      expect(screen.says('This is needed first.'), isTrue);
+      expect(screen.asked.where((one) => one.path == '$office/methods'), isEmpty);
+      await screen.tap('Layla');
+      expect(screen.says('This is needed first.'), isFalse);
+      expect(screen.says('What is done each time?'), isTrue);
+    });
+
     testWidgets('begin a project where the Chief of Staff plans what comes again', (tester) async {
       final chief = {
         'id': 'd15',
