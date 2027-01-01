@@ -595,9 +595,21 @@ class _Places extends StatelessWidget {
                         : named(fact['source_note']),
                     acts: [
                       if (mayWrite && fact['is_confirmed'] != true)
-                        acts.confirm((body) => api.confirm(entity, idOf(fact['id']), body)),
+                        acts.confirm(
+                          (body) => api.confirm(entity, idOf(fact['id']), body),
+                          about: together(strings, [
+                            isolated(countryName(strings, mapOf(fact['value'])['country']) ?? ''),
+                            reached(fact['kind']),
+                          ]),
+                        ),
                       if (mayWrite && fact['effective_to'] == null)
-                        acts.end((body) => api.end(entity, idOf(fact['id']), body)),
+                        acts.end(
+                          (body) => api.end(entity, idOf(fact['id']), body),
+                          about: together(strings, [
+                            isolated(countryName(strings, mapOf(fact['value'])['country']) ?? ''),
+                            reached(fact['kind']),
+                          ]),
+                        ),
                     ],
                     done: (_) => _recorded(context),
                   ),

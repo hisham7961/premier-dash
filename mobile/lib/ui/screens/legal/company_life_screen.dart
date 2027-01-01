@@ -832,7 +832,7 @@ RecordPanel _passed(
       if (mayWrite)
         RecordAct(
           strings('legal.record.never.action'),
-          () => forms.takeBackSuccession(context, row.record),
+          () => forms.takeBackSuccession(context, row.record, about: isolated(row.name)),
           quiet: true,
         ),
     ],

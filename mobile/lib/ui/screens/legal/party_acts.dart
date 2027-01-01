@@ -139,8 +139,11 @@ class PartyActs {
   RecordAct end(Json party) => RecordActs(
     strings,
   ).end((body) => _read(api.endParty(idOf(party['id']), body)), about: partyName(strings, party));
-  RecordAct refuse(Json party) =>
-      RecordActs(strings).refuse(party, (body) => _read(api.endParty(idOf(party['id']), body)));
+  RecordAct refuse(Json party) => RecordActs(strings).refuse(
+    party,
+    (body) => _read(api.endParty(idOf(party['id']), body)),
+    about: partyName(strings, party),
+  );
 
   /// Records one of the two things relief from a tax depends on.
   RecordAct learn(int party) => RecordAct.asking(
@@ -169,10 +172,14 @@ class PartyActs {
       send: (body) => _read(api.recordFact(party, body)),
     ),
   );
-  RecordAct confirmFact(int party, Json fact) =>
-      RecordActs(strings).confirm((body) => _read(api.confirmFact(party, idOf(fact['id']), body)));
-  RecordAct endFact(int party, Json fact) =>
-      RecordActs(strings).end((body) => _read(api.endFact(party, idOf(fact['id']), body)));
+  RecordAct confirmFact(int party, Json fact) => RecordActs(strings).confirm(
+    (body) => _read(api.confirmFact(party, idOf(fact['id']), body)),
+    about: isolated(partyFactText(strings, fact)),
+  );
+  RecordAct endFact(int party, Json fact) => RecordActs(strings).end(
+    (body) => _read(api.endFact(party, idOf(fact['id']), body)),
+    about: isolated(partyFactText(strings, fact)),
+  );
 
   // ─── The two ledgers ───
 

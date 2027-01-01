@@ -1443,6 +1443,52 @@ void main() {
     );
   });
 
+  testWidgets('a window about one record of several says which one it is', (tester) async {
+    Future<void> asks(LegalScreen page, String act, String title, String about) async {
+      await page.tap(act);
+      expect(page.lines[page.lines.lastIndexOf(title) + 1], about);
+    }
+
+    for (final (act, title) in const [
+      ('Confirm', 'Confirm what was recorded'),
+      ('End', 'End this record'),
+    ]) {
+      await asks(
+        await _open(tester, _presencePage, {_presence: _presences(null)}),
+        act,
+        title,
+        'People working there, Sales team, United Arab Emirates',
+      );
+      await asks(
+        await _open(
+          tester,
+          _partyPage,
+          _compared(
+            null,
+            _register([
+              _party({
+                'facts': [
+                  {
+                    'id': 4,
+                    'kind': 'tax_residency',
+                    'country_code': 'AE',
+                    'holds': null,
+                    'withheld': false,
+                    'legal_document_id': null,
+                    ..._stamp({'provenance': 'asserted', 'is_confirmed': false}),
+                  },
+                ],
+              }),
+            ]),
+          ),
+        ),
+        act,
+        title,
+        'Resident for tax in United Arab Emirates',
+      );
+    }
+  });
+
   testWidgets('a country nobody asked the rules about is not one with no exposure', (tester) async {
     final page = await _open(tester, _presencePage, {_presence: _presences(null)});
 
