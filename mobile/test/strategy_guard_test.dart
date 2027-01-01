@@ -2,8 +2,11 @@ import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:premier_dashboard/ui/kit/kit.dart' show Columns, Course, EntryRow, FoldRow;
+import 'package:premier_dashboard/ui/kit/kit.dart'
+    show Columns, Course, EntryRow, FoldRow, Gripping;
 import 'package:premier_dashboard/ui/screens/strategy/guard/forecasts_drawn.dart' show SaidMonths;
+import 'package:premier_dashboard/ui/screens/strategy/guard/guardian_parts.dart'
+    show GuardianQuestions;
 import 'package:premier_dashboard/ui/screens/strategy/guard/guardians_screens.dart'
     show SeverityCount;
 import 'package:premier_dashboard/ui/screens/strategy/guard/incident_screen.dart' show stepOf;
@@ -314,6 +317,22 @@ void main() {
       expect(screen.says('Days it looked at'), isFalse);
     });
 
+    testWidgets('on a tablet has what it asks beside what its last look found', (tester) async {
+      await _open(
+        tester,
+        'strategy.guardian',
+        at: const {'guardian': 'revenue'},
+        size: const Size(1024, 3000),
+      );
+      final (lead, asks) = (
+        tester.getRect(find.byType(Gripping).first),
+        tester.getRect(find.byType(GuardianQuestions)),
+      );
+
+      expect(asks.top, lead.top);
+      expect(asks.left, greaterThan(lead.right));
+    });
+
     testWidgets('draws no course of looks whose finds are withheld', (tester) async {
       final runs = _of(centerAnswer('guard-guardians-revenue')['data'])['runs'] as List;
       Future<int> drawn(int withheld) async {
@@ -424,6 +443,7 @@ void main() {
       Map<String, dynamic> look(Map<String, dynamic> over) => {
         'data': {
           ...one,
+          'latest': {..._of(one['latest']), ...over},
           'runs': [
             {...run, ...over},
           ],
@@ -454,6 +474,8 @@ void main() {
         );
         expect(screen.lines, contains(words));
         expect(screen.lines.contains('0 findings'), words == '0 findings');
+        // How it ended leads, and is not said again beside the next look.
+        if (words == 'Held back') expect(screen.times(words), 1);
       }
     });
   });

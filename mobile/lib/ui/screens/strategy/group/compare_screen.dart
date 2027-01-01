@@ -188,6 +188,7 @@ class _CompareScreenState extends State<CompareScreen> {
               AsyncSection<Json>(
                 key: ValueKey('regions $_days'),
                 load: desk.heard(orRefused(() => desk.repository.regions(_days))),
+                called: told(context, 'compare.regions'),
                 panel: true,
                 builder: (context, answer) => switch (answer['refused']) {
                   // It is said once, where the days are read first.
@@ -209,6 +210,7 @@ class _CompareScreenState extends State<CompareScreen> {
             ),
             AsyncSection<Json>(
               load: desk.heard(desk.repository.reports),
+              called: told(context, 'compare.reports'),
               panel: true,
               builder: (context, answer) => AddedUp(desk, answer),
             ),
