@@ -38,7 +38,7 @@ A part that only one page uses stands in the line of that page.
 | rs··· | `phonepart:Reach` | part | kit/draw/bars.dart, on 8 pages, not reached: no press led to it |  |
 | rs··j | `phonepart:Bodies` | part | kit/draw/bodies.dart, on 13 pages, not reached: no press led to it |  |
 | rs··· | `phonepart:BorderDrawing` | part | kit/draw/border.dart, on 2 pages, not reached: no press led to it |  |
-| rs··j | `phonepart:Columns` | part | kit/draw/columns.dart, on 433 pages, not reached: no press led to it |  |
+| rs··j | `phonepart:Columns` | part | kit/draw/columns.dart, on 432 pages, not reached: no press led to it |  |
 | rs··· | `phonepart:Spark` | part | kit/draw/columns.dart, not reached: it is on no screen that is known |  |
 | rs··j | `phonepart:HouseCurrent` | part | kit/draw/current.dart, on 494 pages, not reached: no press led to it |  |
 | rs··j | `phonepart:DueDays` | part | kit/draw/dates.dart, on 9 pages, not reached: no press led to it |  |
@@ -115,7 +115,7 @@ A part that only one page uses stands in the line of that page.
 | rs··j | `phonepart:Unfold` | part | kit/page/known.dart, on 494 pages, not reached: no press led to it |  |
 | rs··j | `phonepart:LeadTile` | part | kit/page/lead.dart, on 24 pages, not reached: no press led to it |  |
 | rs··j | `phonepart:LeadWords` | part | kit/page/lead.dart, on 19 pages, not reached: no press led to it |  |
-| rs··j | `phonepart:LeadShape` | part | kit/page/lead.dart, on 402 pages, not reached: no press led to it |  |
+| rs··j | `phonepart:LeadShape` | part | kit/page/lead.dart, on 401 pages, not reached: no press led to it |  |
 | rs··j | `phonepart:PageShape` | part | kit/page/lead.dart, on 27 pages, not reached: no press led to it |  |
 | rs··j | `phonepart:Pairs` | part | kit/page/record.dart, on 236 pages, not reached: no press led to it |  |
 | rs··j | `phonepart:ThumbBar` | part | kit/page/record.dart, on 143 pages, not reached: no press led to it |  |
@@ -140,7 +140,7 @@ A part that only one page uses stands in the line of that page.
 | rs··j | `phonepart:StateLine` | part | kit/said.dart, on 494 pages, not reached: no press led to it |  |
 | rs··j | `phonepart:Blank` | part | kit/said.dart, on 494 pages, not reached: no press led to it |  |
 | rs··j | `phonepart:Shape` | part | kit/said.dart, on 494 pages, not reached: no press led to it |  |
-| rs··j | `phonepart:Again` | part | kit/said.dart, on 382 pages, not reached: no press led to it |  |
+| rs··j | `phonepart:Again` | part | kit/said.dart, on 381 pages, not reached: no press led to it |  |
 | rs··j | `phonepart:ScopePick` | part | kit/scope.dart, on 256 pages, not reached: no press led to it |  |
 | rs··j | `phonepart:ScopeLine` | part | kit/scope.dart, on 223 pages, not reached: no press led to it |  |
 | rs··j | `phonepart:NamedPick` | part | kit/scope.dart, on 14 pages, not reached: no press led to it |  |
@@ -2241,8 +2241,8 @@ A part that only one page uses stands in the line of that page.
 | rs··j | `phonepart:SegmentRulesPanel` | part | widgets/standing.dart, on 2 pages, not reached: no press led to it |  |
 | rs··j | `phonepart:AsyncView` | part | widgets/states.dart |  |
 | rs··j | `phonepart:SectionedPage` | part | widgets/states.dart, on 316 pages |  |
-| rs··j | `phonepart:AsyncSection` | part | widgets/states.dart, on 381 pages |  |
-| rs··j | `phonepart:StaleNotice` | part | widgets/states.dart, on 381 pages, not reached: no press led to it |  |
-| rs··j | `phonepart:StateBlock` | part | widgets/states.dart, on 381 pages |  |
-| rs··j | `phonepart:PanelSkeleton` | part | widgets/states.dart, on 381 pages, not reached: no press led to it |  |
-| rs··j | `phonepart:Skeleton` | part | widgets/states.dart, on 381 pages |  |
+| rs··j | `phonepart:AsyncSection` | part | widgets/states.dart, on 380 pages |  |
+| rs··j | `phonepart:StaleNotice` | part | widgets/states.dart, on 380 pages, not reached: no press led to it |  |
+| rs··j | `phonepart:StateBlock` | part | widgets/states.dart, on 380 pages |  |
+| rs··j | `phonepart:PanelSkeleton` | part | widgets/states.dart, on 380 pages, not reached: no press led to it |  |
+| rs··j | `phonepart:Skeleton` | part | widgets/states.dart, on 380 pages |  |
