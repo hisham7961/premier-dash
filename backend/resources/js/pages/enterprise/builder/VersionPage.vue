@@ -89,7 +89,7 @@ const groups = computed(() => FIRST.map((what) => {
         const isUnder = label !== null && said.startsWith(`${label}: `);
         const key = isUnder ? label : '';
         if (!sets.has(key)) sets.set(key, []);
-        sets.get(key).push({ key: its.at + its.change, name: isUnder ? said.slice(label.length + 2) : said, change: say(its.change_label), isNew: its.change === 'added', before: written(its.before), now: written(its.now), isPart: its.is_part });
+        sets.get(key).push({ key: its.at + its.change, name: isUnder ? said.slice(label.length + 2) : said, change: say(its.change_label), isNew: its.change === 'added', before: its.before ?? null, now: its.now ?? null, isPart: its.is_part });
     }
 
     return { what, label: rows.length > 0 ? say(rows[0].what_label) : '', count: rows.length, sets: [...sets].map(([label, its]) => ({ label, rows: its })) };

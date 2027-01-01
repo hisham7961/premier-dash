@@ -61,6 +61,8 @@ const isComing = computed(() => unread.data.value === null && !unread.error.valu
 const way = (one) => ({ path: `/enterprise/marketing/experiments/${one.id}`, query: entityOf(route) });
 /** The one that wants somebody first: what is over and unread, or else what runs. */
 const open = computed(() => waits.value ?? running.value);
+/** Whether a piece stands over the list, or will once its answers are here. */
+const isLed = computed(() => isComing.value || compared.value.length > 0 || open.value !== null);
 const isBoth = computed(() => waits.value !== null && running.value !== null);
 
 /* "All of them" is not a state of an experiment: it is the lens that clears the narrowing, and it is named apart. */
@@ -135,7 +137,8 @@ const notes = computed(() => [
           </template>
           <Tile v-if="isBoth" hue="sky" :title="word('runsNow')" :wide="12"><p class="name name--small"><OpenableLink :to="way(running)"><bdi>{{ running.title }}</bdi></OpenableLink></p><DaysOfTrial :one="running" inked /></Tile>
         </Gripping>
-        <Register class="under" opening="line" :label="word('noun')" :noun="word('noun')" :held="meta?.total ?? rows.length" :notes="notes" :lenses="lenses" :on="on" @lens="choose">
+        <!-- Nothing read and nothing under way: no piece leads over the list, and its own head does. -->
+        <Register :class="{ under: isLed }" :opening="isLed ? 'line' : 'band'" :label="word('noun')" :noun="word('noun')" :held="meta?.total ?? rows.length" :notes="notes" :lenses="lenses" :on="on" @lens="choose">
           <StateBlock v-if="rows.length === 0" state="empty" depth="line" :body="word('noneInLens')" :retryable="false" />
           <RowList v-else :rows="lines" />
           <template v-if="meta && meta.last_page > 1" #foot><TablePager :meta="meta" @page="(page) => set({ page })" /></template>

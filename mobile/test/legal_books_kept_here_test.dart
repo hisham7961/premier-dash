@@ -178,11 +178,12 @@ Future<LegalScreen> _open(
   WidgetTester tester,
   Map<String, Object> answers, {
   List<String> permissions = const ['legal.view', 'finance.view'],
+  bool hasEntries = false,
 }) => openCompany(
   tester,
   recordOf(sections: [sectionOf('money', 'Bank accounts and books', 'unknown')], more: answers),
-  company: const {
-    'own_books': {'are_read': true, 'have_entries': false},
+  company: {
+    'own_books': {'are_read': true, 'have_entries': hasEntries},
   },
   permissions: permissions,
   then: const ['Bank accounts and books'],
@@ -451,5 +452,61 @@ void main() {
     await page.tap('Remove the mark');
     await page.tap('Remove the mark');
     expect(page.sent('$_books/closed-accounts'), containsPair('sensitive', false));
+  });
+
+  testWidgets('a statement is written in the places of its currency and says once what it lacks', (
+    tester,
+  ) async {
+    Json column(String id, String label, String type) => {
+      'id': id,
+      'label': label,
+      'label_ar': label,
+      'type': type,
+      'localised': id == 'line',
+    };
+    Json line(String level, String name, Object? amount) => {
+      'id': '$level-$name',
+      'level': level,
+      'line': name,
+      'line_ar': name,
+      'amount': amount,
+      'prior': null,
+      'currency': 'KWD',
+    };
+    final page = await _open(tester, hasEntries: true, {
+      ..._answers(),
+      '$_books/statements/profit_and_loss': {
+        'data': {
+          'statement': 'profit_and_loss',
+          'from': '2026-01-01',
+          'to': '2026-01-31',
+          'columns': [
+            column('line', 'Line', 'text'),
+            column('amount', 'This period', 'money'),
+            column('prior', 'Period before', 'money'),
+          ],
+          'rows': [
+            line('account', 'Management fees', '12500.0000'),
+            line('total', 'Total expenses', '0'),
+            line('total', 'Net profit', '12499.9995'),
+          ],
+        },
+        'meta': {
+          'statements': [
+            {'key': 'profit_and_loss', 'en': 'Profit and loss', 'ar': 'قائمة الأرباح والخسائر'},
+          ],
+        },
+      },
+    });
+
+    expect(page.says('12,500.000'), isTrue);
+    expect(page.says('12,500.0000'), isFalse);
+    expect(page.says('0.000'), isTrue);
+    expect(
+      page.says('12,499.9995'),
+      isTrue,
+      reason: 'a place that holds something is never left out',
+    );
+    expect(page.lines.where((one) => one.contains('Period before')), hasLength(1));
   });
 }
