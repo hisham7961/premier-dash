@@ -391,6 +391,7 @@ class _AskingState extends State<_Asking> with Acts {
           name: chiefSay(strings, 'understood.title'),
           about: short,
           isAboutKept: false,
+          beneath: notDone(strings, plan),
           within: (_) => Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             spacing: Space.four,

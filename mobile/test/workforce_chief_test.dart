@@ -120,6 +120,18 @@ void main() {
       expect(closed.says('Something this office heard of'), isTrue);
     });
 
+    testWidgets('says what will not happen before anything is opened', (tester) async {
+      final asking = await open(tester, _ask);
+      await asking.tap('Will we be short of cash in the next two months?');
+      expect(asking.times('It orders nothing.'), 1);
+      await asking.tap('What was understood');
+      expect(asking.times('It orders nothing.'), 1, reason: 'once, and not under the fold again');
+
+      final project = await open(tester, _project(4));
+      expect(project.says('Asked for, and it will not happen'), isTrue);
+      expect(project.says('It orders nothing.'), isTrue);
+    });
+
     testWidgets('gives a part to somebody else only by a press', (tester) async {
       final screen = await open(tester, _ask);
 
