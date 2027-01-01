@@ -17,6 +17,19 @@
       "phonepart:InvoiceLines": "One row that says settled or not; its sentence and its numbers two by two open under it, and it opens itself where somebody has to read the lines again"
     }
   },
+  "phone:DataQualityScreen": {
+    "rethought": {
+      "by": "mc0",
+      "on": "2027-01-01",
+      "question": "What is wrong in the data, which figures does it spoil, and what do I do about it?",
+      "leads": "How many conditions are confirmed, on black, over the figures they spoil with a stone for each cause; the gravest grips in under it with what to do",
+      "why": "One card for each of forty findings became seven rows: what one cause did thirty-two times is one row that says of how many, and each of them opens under it. The four groups left the sheet of filters and are heaps of beads that are pressed; the grade is said once over its rows; a figure that is pressed leaves only what spoils it. How many checks ran, over whose data and as of when is one piece at the end with the press that runs them again. Drawn with the invented house in both languages and grounds, at 360 with large letters and on a tablet; nothing confirmed, a failed read and a refused one are held by tests and were not drawn."
+    },
+    "seen": {
+      "by": "mc0",
+      "on": "2027-01-01"
+    }
+  },
   "phone:ErrorsScreen": {
     "rethought": {
       "by": "mc0",
