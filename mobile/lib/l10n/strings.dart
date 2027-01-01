@@ -9322,8 +9322,7 @@ const Map<String, String> _en = {
   'suppliers.byOwed': 'Most owed first',
   'suppliers.owedShort': 'owed {amount}',
   'suppliers.orderedShort': 'ordered {amount}',
-  'suppliers.orderedIs':
-      'What was ordered is the value of confirmed purchase orders: a commitment, not money spent.',
+  'suppliers.orderedIs': 'What was ordered is a commitment, not money spent.',
   'suppliers.betweenUs': 'Between us',
   'suppliers.owedNow': 'Owed to them',
   'suppliers.dueHere': 'Ordered, still to come',
@@ -25608,7 +25607,7 @@ const Map<String, String> _ar = {
   'suppliers.byOwed': 'الأكثر استحقاقاً أولاً',
   'suppliers.owedShort': 'لهم {amount}',
   'suppliers.orderedShort': 'طُلب {amount}',
-  'suppliers.orderedIs': 'ما طُلب هو قيمة أوامر الشراء المؤكدة: التزام، وليس مبالغ مصروفة.',
+  'suppliers.orderedIs': 'ما طُلب التزام، وليس مبالغ مصروفة.',
   'suppliers.betweenUs': 'ما بيننا',
   'suppliers.owedNow': 'لهم علينا',
   'suppliers.dueHere': 'طلبناه ولم يكتمل',

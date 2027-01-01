@@ -4,9 +4,9 @@
 
 Read `../OWNER_DIRECTIVE.md` (the owner's words, the last ones at its end), then `../SYSTEM.md` (binding) and `../COVERAGE.md` (when a surface is done, and how it is proven). What is done is counted by nobody by hand: `node docs/design/coverage.mjs` writes the register from the source and from `../coverage/done`.
 
-## Where it stands (1 January 2027, 01:15 UTC)
+## Where it stands (31 December 2026, 08:00 UTC)
 
-**`LEAD.md` is the newest word: read it right after this page.** It says what is not finished, in which order it goes on, how a proof is read and what the closing asks for. Before it is done, `python3 set/howfar.py` counts what is thought anew and what is judged.
+**`LEAD.md` is the newest word: read it right after this page.** It says what was open when the work stopped, where its patches lie (`open/`), which proofs nobody has read, what is left of every piece and what the closing asks for.
 
 The whole pipeline ran green over `cb296e5b` (run 52623336772, all fifteen jobs) and, as a milestone, over `ef80424a` (run
 52657638921: two small things it named are put right and proven since). Nothing is in `main` and nothing is deployed.
@@ -33,15 +33,19 @@ a page") and `BRIEF.md`:
   (`composables/useFillsDown.js`), and what will stand in the command bar has its place there from the first moment (`InBar coming`);
 - the code of a page is fetched beside the question who reads it, and from the press on a link.
 
-| Pieces | Stand |
-|---|---|
-| web `dc0 de0 df0 dg0 dl0 dl1 dl2 dl3 dl4 dn1 dn2 ds0 ds1 ds2 dt0 dw0 dw1 dw2 rl0`, app `ma0 mb0 ml0 mw1` and the foundation (frame, drawings, registers, forms, office, phone kit) | finished, judged by others, closed; what is left of each stands in `LEFT.md` |
-| web `rs0` (strategy), `rw0` (workforce) | what is left of each centre: built and mended, with their last judges |
-| web `dp0` (what all pages share, papers and letters), `dn3` (what people write about the connected companies) | built, and passed by their judges; three small things and the reading of their proofs are left. After them `rh0` (the home centres) and `rn0` (the connected companies) |
-| app `ml1 ml2 ml4 mn0 mn1 mn2 ms0 ms1 mw0 mw2` | built, with their judges or closing |
-| app `ml3` | built but for fourteen of its parts; then its judges |
-| app `ms2 ms3 mc0 mc1` | being built |
-| `rp0` | what the judges named for every page, last of all |
+| Piece | Pages | Stands |
+|---|---|---|
+| foundation (frame, drawings, registers, forms, office, phone kit) | | finished; what the judges name for all pages is mended in it as it comes |
+| `dc0` `de0` `df0` `dg0` `dl0` `dl1` `dl2` `dl3` `dl4` `dn1` `dn2` `ds0` `ds1` `ds2` `dt0` `dw0` `dw1` `ma0` `mw1` | the first round | finished, judged by others, closed; what is left of each stands in `LEFT.md` |
+| `dp0` what all pages share, papers and letters | | built, judged and mended twice; its last judge had begun |
+| `dw2` costs, quality and memory of the workforce | 26 | built whole; its first judging had begun |
+| `dn3` what people write about the connected companies | 29 | four parts of six are built, the fifth lies in `open/dn3.patch` |
+| `ms0` the front rooms of the strategy, in the app | 28 | twenty-four have passed, four go back; `open/ms0.patch` |
+| `ml2` rules, sources and what would happen if, in the app | 29 | twenty have passed, nine go back; `open/ml2.patch` |
+| `ml3` borders and industries, in the app | 30 | two parts of four are built, the third lies in `open/ml3.patch` |
+| `mc0` `mc1` `ms2` `ms3` `mn0` `mn2` | | not begun on 31 December, 20:15; `pieces/KEY.md`; `set/waves.py` holds how each is cut |
+| `rl0` what is left of the law | | workspace, risks and officer are built; the second part had begun |
+| `rh0` `rs0` `rw0` `rn0` `rp0` what is left of each other centre once its pieces are closed | | not begun; `LEFT.md` holds the list of each, `pieces/_rest.md` how it is worked; `rs0` can begin, `rh0` once `dp0` is closed |
 
 `FOR_THE_REPORT.md` holds what is to go into the last report to the owner, `server-mends/` two mends of the server that wait for the owner's word, `set/owner/` the pages of before and after, `set/look/` small scripts for a look at one page. `notes/KEY.md` is what each of them wrote down as they worked: what stands, what is left, what was settled, and how they look
 at a page quickly. Whoever takes a piece up reads it first, and keeps it current. `node set/mine.mjs KEY` (from the root of a
