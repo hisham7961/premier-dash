@@ -286,7 +286,6 @@ class _WorkingState extends State<_Working> {
               about: together(strings, [
                 widget.desk.period.label(strings),
                 if (nameOf(strings, working['place']) case final place?) isolated(place),
-                ?whoseBooks(strings, widget.desk),
               ]),
             ),
             answer(context),
