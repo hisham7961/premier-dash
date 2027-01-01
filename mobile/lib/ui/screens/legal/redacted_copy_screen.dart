@@ -299,7 +299,15 @@ class _RedactedCopyScreenState extends State<RedactedCopyScreen> {
               if (_cautions(strings) case final said when said.isNotEmpty) StateLine(said),
             ];
             if (!isWide) {
-              return _Paper(head: head, room: room, scroll: _scroll, sheets: _drawn(strings));
+              return _Paper(
+                head: head,
+                room: room,
+                scroll: _scroll,
+                sheets: [
+                  ..._drawn(strings),
+                  if (_isForeword && !Gripping.isFor(context)) _foreword,
+                ],
+              );
             }
 
             return Padding(
@@ -312,7 +320,10 @@ class _RedactedCopyScreenState extends State<RedactedCopyScreen> {
                     child: _Paper(
                       room: EdgeInsets.only(top: room.top, bottom: room.bottom),
                       scroll: _scroll,
-                      sheets: _drawn(strings),
+                      sheets: [
+                        ..._drawn(strings),
+                        if (_isForeword && !Gripping.isFor(context)) _foreword,
+                      ],
                     ),
                   ),
                   SizedBox(
@@ -369,15 +380,19 @@ class _RedactedCopyScreenState extends State<RedactedCopyScreen> {
                 ),
             ],
           ),
-          // Said before anything is taken out: what comes of it is a paper of its own.
-          if (_parts.isEmpty && !_isCopy)
-            ProseText(
-              strings('legal.redaction.subtitle'),
-              style: context.type.bodyMedium?.copyWith(color: context.shades.text2),
-            ),
+          if (_isForeword && Gripping.isFor(context)) _foreword(context),
         ],
       ),
     ),
+  );
+
+  /// Said before anything is taken out: what comes of it is a paper of its own. In large letters it stands under the
+  /// sheets, so that the words to be held are in sight.
+  bool get _isForeword => _parts.isEmpty && !_isCopy;
+
+  Widget _foreword(BuildContext context) => ProseText(
+    Strings.of(context)('legal.redaction.subtitle'),
+    style: context.type.bodyMedium?.copyWith(color: context.shades.text2),
   );
 
   /// What a redacted copy is and what it is not, as the server says it.
