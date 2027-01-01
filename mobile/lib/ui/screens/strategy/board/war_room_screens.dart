@@ -135,7 +135,7 @@ class _WarRoomScreenState extends State<WarRoomScreen> {
   );
 }
 
-/// A meeting in the list: its question, where that stands by now, and who called it. Where the meeting itself is not
+/// A meeting in the list: its question, where that stands by now, who called it and why. Where the meeting itself is not
 /// over, or came to nothing, that is said first.
 class _SessionRow extends StatelessWidget {
   const _SessionRow(this.one, {required this.desk});
@@ -160,6 +160,7 @@ class _SessionRow extends StatelessWidget {
             words.said(decision['kind_name']),
           ]),
           '${words('room.called')}: ${beside(words.strings, [words.person(one['called_by']), words.moment(one['called_at']) ?? words.notKnown])}',
+          if (one['because_name'] case final why?) '${words('room.why')}: ${words.named(why)}',
         ]),
         lead: PointLight(
           isHeard ? hueOfStage('${decision['state']}', context.hues) : hueOfMeeting(one, context),

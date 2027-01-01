@@ -18,6 +18,8 @@
 /// `SHOT_DRAG`     how far to scroll once the page is up
 /// `SHOT_RANGE`    the days the figures are of, `last_30_days` unless said otherwise
 /// `SHOT_NAME`     put before the name of every picture
+/// `SHOT_HOLD`     `offline`, `loading`, `error` or `forbidden`: what comes back in place of the answers, of all of them or, behind an `@`, of the
+///                 addresses that match: `error@/legal/entities$`
 /// `SHOT_ASK`      a file that says all of these, `{"SHOT_PAGES": "tab:0"}`, read again at every start. It is for an app that stays
 ///                 up and is started anew with what was changed since (`docs/design/handoff/set/phone.sh`): two or three
 ///                 seconds a picture where a run of the tests takes a minute. What was drawn and what broke comes into `SHOT_ASK.done`
@@ -114,6 +116,12 @@ void main() {
         addTearDown(tester.view.reset);
 
         final client = LiveClient();
+        if ((_env['SHOT_HOLD'] ?? '').split('@') case [final state, ...final only]
+            when state.isNotEmpty) {
+          client
+            ..hold = state
+            ..holdOnly = only.isEmpty ? null : RegExp(only.join('@'));
+        }
         final auth = AuthController(
           store: LiveStore(liveTokens()[_env['SHOT_AS'] ?? 'owner'] as String?),
           httpClient: client,

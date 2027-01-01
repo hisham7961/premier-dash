@@ -1063,13 +1063,14 @@ void main() {
       );
     });
 
-    testWidgets('say who called each', (tester) async {
+    testWidgets('say who called each and why', (tester) async {
       final screen = await _open(tester, 'warRoom');
 
       expect(
         screen.lines.any((line) => line.contains('Called: ') && line.contains('Noura Al Salem')),
         isTrue,
       );
+      expect(screen.says('Why it was called: Somebody called it'), isTrue);
     });
   });
 
