@@ -519,6 +519,26 @@ void main() {
       ]);
     });
 
+    testWidgets('what was signed is named over the signatures, and not where there is none', (
+      tester,
+    ) async {
+      final signed = await _filing(
+        tester,
+        wholeFiling(
+          1,
+          'approved',
+          over: {
+            'requests': [filingRequest(41, 'legal.filing.approve', 'approved')],
+          },
+        ),
+        view: 'signing',
+      );
+      _inOrder(signed, ['What has been signed', 'Final approval', 'Asked by']);
+
+      final none = await _filing(tester, wholeFiling(1, 'draft'), view: 'signing');
+      expect(none.says('What has been signed'), isFalse, reason: '${none.lines}');
+    });
+
     testWidgets('is waited for by whoever may not give it', (tester) async {
       final page = await _filing(tester, asked(mayDecide: false), permissions: ['legal.view']);
 
@@ -1269,6 +1289,9 @@ void main() {
         );
         expect(none.says('Nothing recorded for this period'), isTrue);
         expect(none.says('Nothing is put back'), isTrue);
+        // What each side is for is said where nothing stands in it, too.
+        expect(none.says('Costs in the books that the rules do not accept as costs.'), isTrue);
+        expect(none.says('Income in the books that the rules do not tax.'), isTrue);
 
         final reader = await open(
           tester,

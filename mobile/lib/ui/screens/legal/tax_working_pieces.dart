@@ -380,7 +380,8 @@ class _Line extends StatelessWidget {
   }
 }
 
-/// The versions of the rules a working rests on, each with the rules that were read.
+/// The versions of the rules a working rests on, each with the rules that were read. Folded, it names them; open, each
+/// stands with its version, which never stands on a line alone.
 class RulesBehind extends StatelessWidget {
   const RulesBehind(this.rules, {super.key});
 
@@ -394,16 +395,20 @@ class RulesBehind extends StatelessWidget {
       children: [
         FoldRow(
           name: _word(strings, 'rules'),
+          about: formatsOf(context).list([for (final pack in rules) named(titleOf(strings, pack))]),
+          isAboutKept: false,
           figureText: formatsOf(context).count(rules.length),
           within: (context) => Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               for (final pack in rules)
                 EntryRow(
-                  name: _word(strings, 'rule', {
-                    'pack': named(titleOf(strings, pack)),
-                    'version': named(pack['version']),
-                  }),
+                  name: byItsNumber(
+                    _word(strings, 'rule', {
+                      'pack': named(titleOf(strings, pack)),
+                      'version': named(pack['version']),
+                    }),
+                  ),
                   about: formatsOf(
                     context,
                   ).list([for (final rule in rowsOf(pack['rules'])) named(titleOf(strings, rule))]),
