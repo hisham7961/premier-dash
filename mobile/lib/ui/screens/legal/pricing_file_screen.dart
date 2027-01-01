@@ -354,7 +354,15 @@ class _Priced extends StatelessWidget {
                     ),
                   )
                 else
-                  for (final total in under) EntryRow(name: flow(total), about: counted(total)),
+                  for (final total in under)
+                    EntryRow(
+                      name: flow(total),
+                      about: counted(total),
+                      figure: switch (figureOf(total['amount'])) {
+                        final amount? => MetricText(amount),
+                        null => null,
+                      },
+                    ),
             if (rows.isNotEmpty)
               ShortList([
                 for (final row in rows)
