@@ -6,6 +6,10 @@ What was lost, and what holds it now (`pages/admin/adminStates.test.mjs`, `pages
 
 **Looked at and right as they are**: a brand with products has no delete (the server refuses it, and the foot says so); the description of a role of the platform is left out in Arabic because it is written in English alone; the addresses of several Odoo accounts stand in the record of the one that is chosen.
 
-**Still to be read, in this order**: `admin.sync` (of its parts `InvoiceLines` and `FirstReading` are read and right), `admin.reconciliation`, `admin.dataQuality` with the reason `"what": "."` in `known/settings.rh0.json`, and the rest of the centre. `sayable.py web '^admin\.(sync|dataQuality)$' --unread` names `stale_steps`: the steps that are behind were named in a sentence of the sync page.
+**1 January, 07:53 to 08:10 UTC, the second hand.** Read to their end in the same way: `admin.sync`, `admin.reconciliation`, `admin.dataQuality`, `admin.accounts` (with the sheet of roles), `admin.ai`, `admin.audit`, `admin.benchmarks`, `admin.errors` (with the work of the law), `admin.files`, `admin.recoveries`, `admin.recovery`, `admin.thresholds`, `notifications` (with its parts), `assistant` (with the files and the earlier talks), `login`, `password`, `forbidden`, `not-found`, `unreached`. What was lost and what holds it: `pages/admin/centreStates.test.mjs`, a test for each.
+
+**Looked at and right as they are**: the comparison of the figures offers no run while its answer fails, for it could not name the account it would read; the errors page gives way whole where its list fails, as it did before; the names of earlier talks are deleted from the open talk alone.
+
+**Still open**: the reason `"what": "."` for `admin.dataQuality` in `known/settings.rh0.json`. No run that holds the page on the web was fetched or finished. Once one is: take it out, `told.sh RUN settings`, `still.mjs settings '^admin\.dataQuality$'`, and write narrow ones over what it names.
 
 **How to read cheaply**: two sources without comments and styles are a third as long; read only the lines that differ of a part that was not thought anew.

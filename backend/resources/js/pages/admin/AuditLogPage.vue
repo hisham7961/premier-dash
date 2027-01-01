@@ -150,9 +150,10 @@ onMounted(load);
     <PageBody>
         <PageHeader :title="t('admin.audit.title')" />
 
-        <StateBlock v-if="blocked" :state="state" page @retry="load" />
+        <!-- Only whoever may not read it is turned away whole. A question that fails leaves what it was narrowed by, for that may be what is wrong. -->
+        <StateBlock v-if="blocked && ['forbidden', 'off'].includes(state)" :state="state" page @retry="load" />
         <template v-else>
-            <Tile :title="alarm ? isolateFigures(alarm.title) : t('admin.audit.isWhole')" rank="lead" :wide="12">
+            <Tile v-if="!blocked || meta" :title="alarm ? isolateFigures(alarm.title) : t('admin.audit.isWhole')" rank="lead" :wide="12">
                 <div class="whole">
                     <div>
                         <p v-if="alarm" class="tells" role="alert">{{ isolateFigures(alarm.body) }}</p>
@@ -178,7 +179,8 @@ onMounted(load);
                         </UiField>
                     </FilterBar>
                 </template>
-                <StateBlock v-if="state === 'loading' && !rows.length" state="loading" :rows="6" />
+                <StateBlock v-if="blocked" :state="state" @retry="load" />
+                <StateBlock v-else-if="state === 'loading' && !rows.length" state="loading" :rows="6" />
                 <ListAndReading v-else v-model:chosen="chosen" :items="runs" :label="t('admin.audit.entries')" :name-of="(run) => actionLabel(run.action)">
                     <template #nothing><StateBlock state="empty" depth="line" :body="t('admin.audit.empty')" /></template>
                     <template #item="{ item: run }">

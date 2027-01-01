@@ -54,7 +54,9 @@ const line = (row) => ({
     key: row.id,
     name: asWritten(row.account.name),
     to: `/admin/recoveries/${row.id}`,
+    account: asWritten(row.account.signs_in_as),
     about: [
+        asWritten(row.account.signs_in_as),
         t('recovery.openedByAt', { name: asWritten(row.opened_by), at: at(row.opened_at) }),
         row.ended_at ? t('recovery.endedOn', { at: at(row.ended_at) }) : null,
     ],
@@ -170,6 +172,7 @@ onMounted(async () => {
                   <StatusChip :tone="toneOf(row.state)" :label="word(row.state, locale)" />
                 </div>
                 <WayBack :recovery="row" />
+                <p class="waiting__by">{{ t('recovery.one.signsInAs') }}: <bdi>{{ row.account.signs_in_as }}</bdi></p>
                 <p class="waiting__by">{{ t('recovery.openedBy') }}: <bdi>{{ row.opened_by }}</bdi></p>
               </li>
             </ul>
@@ -220,6 +223,7 @@ onMounted(async () => {
         size="sm"
         danger
         :title="t('recovery.one.withdrawTitle')"
+        :about="withdrawing ? [withdrawing.name, withdrawing.account] : null"
         :body="t('recovery.one.ends', { name: withdrawing?.name ?? '' })"
         :action="t('recovery.one.withdraw')"
         :busy="busy"
