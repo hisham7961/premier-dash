@@ -54,11 +54,6 @@ String toldOf(Strings strings, Figure figure) => together(strings, [
   ?mapOrNull(figure['doing'])?['title'] as String?,
 ]);
 
-String plainWords(Object? text) => '${text ?? ''}'
-    .replaceAll(RegExp('[\u064b-\u0652\u2066-\u2069]'), '')
-    .replaceAll(RegExp('[أإآ]'), 'ا')
-    .toLowerCase();
-
 /// How many take part in a meeting who have no desk in the house. They are in no picture of it.
 int othersOf(Json gathering) => (mapOrNull(gathering['others'])?['count'] as num?)?.toInt() ?? 0;
 

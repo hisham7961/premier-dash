@@ -96,10 +96,10 @@ class _ChoiceRowsState<T> extends State<_ChoiceRows<T>> {
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
-    final asked = _words.text.trim().toLowerCase();
+    final asked = plainWords(_words.text.trim());
     final found = [
       for (final one in widget.choices)
-        if (asked.isEmpty || '${one.$2} ${one.$3 ?? ''}'.toLowerCase().contains(asked)) one,
+        if (asked.isEmpty || plainWords('${one.$2} ${one.$3 ?? ''}').contains(asked)) one,
     ];
 
     return Column(
