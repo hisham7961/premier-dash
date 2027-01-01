@@ -43,7 +43,9 @@ import { useResource } from '../composables/useResource.js';
 import { figure, isolate } from '../components/figureText.js';
 import { formatDecimal, formatPercent } from '../lib/money.js';
 import { isAvailable } from '../lib/metric.js';
+import { basesOf } from '../lib/untold.js';
 import { whyMissing } from '../lib/figureNotes.js';
+import { formatList } from '../lib/format.js';
 import { refusalsOf } from '../lib/refusals.js';
 import { useFilterStore } from '../stores/filters.js';
 import { useOpenable } from '../composables/useOpenable.js';
@@ -186,6 +188,15 @@ const simulationBasis = computed(() => {
     return null;
 });
 
+/** What some of the lines rest on beyond that: an account that was never read, a cost nobody has named. Each once, with the lines it holds for. */
+const restsOn = computed(() => basesOf(rows.value.flatMap((row) => [row.baseline, row.scenario].filter(Boolean)
+    .map((metric) => ({ name: row.label, metric: strip(metric) }))), { t, locale: locale.value }).map(({ why, names }) => `${formatList(names, locale.value)}: ${why}`));
+function strip(metric) {
+    const rest = (text) => (text && simulationBasis.value ? text.replace(simulationBasis.value, '').trim() : text);
+
+    return { ...metric, basis: rest(metric.basis), basis_ar: rest(metric.basis_ar) };
+}
+
 /** The lines the engine would not simulate, each with its own reason. */
 const refused = computed(() => rows.value.filter((row) => said(row.scenario)));
 
@@ -282,7 +293,7 @@ watch(() => filters.analyticsQuery, () => simulated.value && run(), { deep: true
                 <template v-if="simulated">
                     <Range :rows="course" from-nought :currency="lead?.scenario?.currency ?? null" :decimals="lead?.scenario?.decimals ?? 3" :label="t('whatIf.resultTitle')" :height="320" :notes="[t('whatIf.howDrawn')]" />
                     <!-- Every simulated line carries the same sentence, so it is said once. -->
-                    <NoteLine :notes="[simulationBasis]" />
+                    <NoteLine :notes="[simulationBasis, ...restsOn]" />
                 </template>
 
                 <template v-if="!isUntried" #beside>

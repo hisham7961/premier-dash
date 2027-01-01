@@ -14,10 +14,11 @@ const plain = (page) => page.text().replace(/[\u2066-\u2069]/g, '').replace(/\s+
 const read = (name) => JSON.parse(readFileSync(new URL(`../../../../tools/screens/fixtures/${name}.json`, import.meta.url)));
 
 test('a simulation says why a figure it could not work out is not known, and which way the cash goes', async () => {
-    const supposed = (value) => ({ ...money(value), state: 'estimated', basis: 'Supposed from the levers.', basis_ar: 'مفترض.' });
+    const supposed = (value, also = '') => ({ ...money(value), state: 'estimated', basis: `Supposed from the levers.${also}`, basis_ar: 'مفترض.' });
+    const unread = 'One account was never read.';
     const answer = { data: {
-        baseline: { revenue: money('100.000'), operating_expenses: unavailable('no_account_mapping', 'No account is called an expense.') },
-        scenario: { revenue: supposed('110.000'), operating_expenses: null },
+        baseline: { revenue: money('100.000'), cost_of_sales: { ...money('40.000'), state: 'estimated', basis: unread, basis_ar: unread }, operating_expenses: unavailable('no_account_mapping', 'No account is called an expense.') },
+        scenario: { revenue: supposed('110.000'), cost_of_sales: supposed('44.000', ` ${unread}`), operating_expenses: null },
         impact: { revenue: { change: supposed('10.000'), change_percent: { state: 'estimated', value: '10.00', basis: 'x y' } } },
         cash_flow_impact: { eventual_cash_change: supposed('8.000'), is_dated: false, why: 'Nobody knows the day.', why_ar: '' },
         break_even: { revenue: unavailable('missing_cost', 'The margin is nought, so no revenue covers the costs.'), distance: unavailable('missing_cost', 'The margin is nought, so no revenue covers the costs.'), assumes: 'The mix stays.', assumes_ar: '' },
@@ -32,6 +33,8 @@ test('a simulation says why a figure it could not work out is not known, and whi
         assert.match(text, /The margin is nought, so no revenue covers the costs\./);
         assert.match(text, /No account is called an expense\./);
         assert.match(text, /\+8\.000/);
+        assert.equal(text.split(unread).length - 1, 1, 'what a line rests on beyond the levers is read, once');
+        assert.match(text, /Cost of sales: One account was never read\./i);
     } finally {
         page.close();
     }
