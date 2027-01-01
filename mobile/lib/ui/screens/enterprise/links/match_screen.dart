@@ -11,11 +11,11 @@ import '../../../../models/papers.dart';
 import '../../../../state/app_state.dart';
 import '../../../kit/kit.dart';
 import '../../../widgets/primitives.dart' show ProseText, isolated;
-import '../../../widgets/states.dart';
 import '../../legal/area_pieces.dart' show SmallWords;
 import '../../legal/compliance_pieces.dart';
 import '../../legal/legal_links.dart';
 import '../enterprise_page.dart';
+import '../record_of.dart';
 import 'match_parts.dart';
 import 'two_sides.dart';
 
@@ -36,10 +36,9 @@ class MatchScreen extends StatelessWidget {
       final things = ThingsRepository(subject.desk);
 
       return [
-        AsyncSection<Json>(
-          key: ValueKey('${subject.desk}$match'),
-          rows: 6,
-          panel: true,
+        RecordSection<Json>(
+          subject,
+          record: match,
           load: () => things.match(match),
           builder: (context, told) => _Question(
             told,

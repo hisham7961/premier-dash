@@ -5,16 +5,16 @@ Written by `node docs/design/coverage.mjs`. The look the owner settled (`SYSTEM.
 | What | Places in the source | Lines of the register that have it | Of these, built of the new parts already |
 |---|--:|--:|--:|
 | Ruled paper (`paper`) | 164 | 993 | 816 |
-| A flow in bands (`flow`) | 66 | 2390 | 1836 |
+| A flow in bands (`flow`) | 66 | 2391 | 1837 |
 | A heading that states the finding (`finding`) | 90 | 152 | 119 |
-| Any of the three | 320 | 2465 of 3955 | 1870 |
+| Any of the three | 320 | 2466 of 3956 | 1871 |
 
 ## Where mending reaches furthest
 
 A place in a shared part goes from every surface at once.
 
-- flow, `kit/draw/drawing.dart:528`: a shape with edges that curve (1317 lines)
-- flow, `kit/draw/drawing.dart:529`: a shape with edges that curve (1317 lines)
+- flow, `kit/draw/drawing.dart:528`: a shape with edges that curve (1318 lines)
+- flow, `kit/draw/drawing.dart:529`: a shape with edges that curve (1318 lines)
 - flow, `components/ui/FirstShape.vue:43`: a shape with edges that curve (1050 lines)
 - paper, `kit/rows.dart:177`: a line between one row and the next (458 lines)
 - paper, `components/charts/ChartFrame.vue:152`: .drawn__table :is(th, td) has a line of its own (161 lines)
@@ -93,8 +93,8 @@ A place in a shared part goes from every surface at once.
 - flow, `kit/draw/border.dart:166`: a shape with edges that curve (2 lines)
 - flow, `kit/draw/carry.dart:101`: a shape with edges that curve (1 lines)
 - flow, `kit/draw/carry.dart:92`: a shape with edges that curve (1 lines)
-- flow, `kit/draw/drawing.dart:528`: a shape with edges that curve (1317 lines)
-- flow, `kit/draw/drawing.dart:529`: a shape with edges that curve (1317 lines)
+- flow, `kit/draw/drawing.dart:528`: a shape with edges that curve (1318 lines)
+- flow, `kit/draw/drawing.dart:529`: a shape with edges that curve (1318 lines)
 - flow, `kit/draw/flow.dart:210`: a shape with edges that curve (1 lines)
 - flow, `kit/draw/flow.dart:212`: a shape with edges that curve (1 lines)
 - flow, `kit/draw/pattern.dart:105`: a shape with edges that curve (2 lines)
@@ -167,7 +167,7 @@ A place in a shared part goes from every surface at once.
 - flow, `screens/enterprise/hub/event_way.dart:135`: a shape with edges that curve (1 lines)
 - flow, `screens/enterprise/keep/road_of_steps.dart:232`: a shape with edges that curve (4 lines)
 - flow, `screens/enterprise/keep/road_of_steps.dart:234`: a shape with edges that curve (4 lines)
-- flow, `screens/enterprise/links/thing_screen.dart:345`: a shape with edges that curve (1 lines)
+- flow, `screens/enterprise/links/thing_screen.dart:344`: a shape with edges that curve (1 lines)
 - flow, `screens/enterprise/threads.dart:217`: a shape with edges that curve (6 lines)
 - finding, `screens/enterprise/ties/cases_screen.dart:229`: "{n} open cases" (1 lines)
 - flow, `screens/enterprise/ties/money_way.dart:188`: a shape with edges that curve (1 lines)
@@ -1651,7 +1651,7 @@ Built of the new parts, and not finished:
 
 And 35 that wait for their redesign.
 
-## Enterprise center (V7) (199 of 287 lines)
+## Enterprise center (V7) (200 of 288 lines)
 
 Built of the new parts, and not finished:
 
@@ -1745,7 +1745,7 @@ Built of the new parts, and not finished:
 - `phone:WriteProcedureScreen`: paper ×1, flow ×4; first kit/rows.dart:177
 - `phone:MatchScreen`: paper ×1, flow ×2; first kit/rows.dart:177
 - `phone:MatchesScreen`: paper ×1, flow ×2; first kit/rows.dart:177
-- `phone:ThingScreen`: flow ×3, paper ×1; first screens/enterprise/links/thing_screen.dart:345
+- `phone:ThingScreen`: flow ×3, paper ×1; first screens/enterprise/links/thing_screen.dart:344
 - `phone:ExperimentScreen`: flow ×2; first kit/draw/drawing.dart:528
 - `phone:ExperimentsScreen`: paper ×1, flow ×2; first kit/rows.dart:177
 - `phone:ThemesScreen`: paper ×1, flow ×2; first kit/rows.dart:177
@@ -1800,6 +1800,7 @@ Built of the new parts, and not finished:
 - `phonepart:ThoughtTold`: flow ×2; first kit/draw/drawing.dart:528
 - `phonepart:enterprise/ops/ForAndAgainst`: flow ×2; first kit/draw/drawing.dart:528
 - `phonepart:enterprise/ops/WhatPasses`: flow ×2; first kit/draw/drawing.dart:528
+- `phonepart:enterprise/RecordSection`: flow ×2; first kit/draw/drawing.dart:528
 - `phonepart:Stretches`: flow ×2; first kit/draw/drawing.dart:528
 - `phonepart:HouseFront`: flow ×2; first kit/draw/drawing.dart:528
 - `phonepart:FloorKey`: flow ×2; first kit/draw/drawing.dart:528
