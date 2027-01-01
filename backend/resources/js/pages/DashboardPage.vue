@@ -63,7 +63,7 @@ import { formatDate, formatNumber } from '../lib/format.js';
 import { formatPercent } from '../lib/money.js';
 import { formatDecimal } from '../lib/money.js';
 import { isAvailable, unavailableText } from '../lib/metric.js';
-import { untoldOf } from '../lib/untold.js';
+import { basesOf, untoldOf } from '../lib/untold.js';
 
 const filters = useFilterStore();
 const auth = useAuthStore();
@@ -231,6 +231,8 @@ const targets = computed(() => {
         }));
 });
 
+const withoutOne = (one) => t('targets.withoutTarget', { names: one.others.join(locale.value === 'ar' ? '، ' : ', ') });
+
 const maySetTargets = computed(() => auth.can('targets.manage') && auth.pageOf('targets') !== null);
 
 const customers = computed(() => ['new', 'returning', 'total'].map((key) => ({
@@ -291,6 +293,19 @@ const words = computed(() => ({ t, locale: locale.value }));
 const stands = computed(() => untoldOf(standing.value.map((one) => ({ name: one.label, metric: one.value })), { ...words.value, least: 1 }));
 const bought = computed(() => untoldOf(customers.value.map((one) => ({ ...one, name: one.label })), words.value));
 const headlines = computed(() => untoldOf(figures.value.map((one) => ({ ...one, name: one.label })), words.value));
+/* What an estimate rests on stands in the piece the figure is in, once for all it holds for. */
+const standsOn = computed(() => basesOf(standing.value.map((one) => ({ name: one.label, metric: one.value })), words.value));
+const headlinesOn = computed(() => basesOf([{ name: t('dashboard.heroLabel'), metric: hero.value?.current }, ...figures.value.map((one) => ({ name: one.label, metric: one.metric }))], words.value));
+/** Why there is no course where there is none, unless the figure over it has said so. */
+const courseWhy = computed(() => {
+    const total = payload.value?.trend?.total;
+    if (course.value.length || total?.state !== 'unavailable') return null;
+    const why = unavailableText(total, t, locale.value);
+
+    return why === unavailableText(hero.value?.current, t, locale.value) ? null : why;
+});
+/** No target is set, or this reader may not see the one that is: the two are not the same news. */
+const noTarget = computed(() => (payload.value?.target?.target?.reason === 'not_permitted' ? unavailableText(payload.value.target.target, t, locale.value) : t('targets.empty')));
 const standsAs = computed(() => [
     { key: 'stock_value', hue: 'amber' }, { key: 'cash', hue: 'azure' }, { key: 'receivables', hue: 'violet' }, { key: 'payables', hue: 'coral', down: true },
 ].map((one) => ({ ...one, name: t(`dashboard.${one.key}`), value: shown(position.value[one.key]) })).filter(({ value }) => value !== null));
@@ -349,6 +364,7 @@ watch(() => filters.query, () => {
                 <ChartFrame v-if="course.length" class="lead__chart" quiet :label="t('dashboard.trend')" :table="courseTable" :height="240">
                   <Posts :items="course" hue="violet" :height="240" :label="t('dashboard.trend')" :currency="courseMoney.currency" :decimals="courseMoney.decimals" />
                 </ChartFrame>
+                <p v-else-if="courseWhy" class="lead__before">{{ t('dashboard.trend') }}: {{ courseWhy }}</p>
               </Piece>
               </template>
 
@@ -421,7 +437,7 @@ watch(() => filters.query, () => {
               <!-- Where the money stands: ours stands up, what is owed hangs under the line. -->
               <Tile :tall="2" :title="t('dashboard.position')">
                 <Blocks v-if="standsAs.length" :items="standsAs" :label="t('dashboard.position')" :height="350" :currency="money.currency" :decimals="money.decimals" />
-                <Untold :class="{ gap: standsAs.length }" :groups="stands.untold" />
+                <Untold :class="{ gap: standsAs.length }" :groups="[...stands.untold, ...standsOn]" />
               </Tile>
 
               <!-- Who bought: one dot, one customer. -->
@@ -443,11 +459,22 @@ watch(() => filters.query, () => {
                   </dl>
                   <p v-if="targets[0].pace" class="quiet target__pace">{{ targets[0].pace }}</p>
                   <Units class="target__units" hue="teal" :percent="targets[0].percent" :label="`${t('look.times')}: ${targets[0].percent}%`" />
-                  <ul v-if="targets.length > 1" class="target__others"><li v-for="one in targets.slice(1)" :key="one.key"><span>{{ one.name }}</span><FigureText v-if="one.percent" :value="one.percent" kind="percent" /><small v-else>{{ t('targets.achievementUnknown') }}</small></li></ul>
                 </template>
-                <template v-else-if="targets[0]"><p class="mid big"><FigureText :metric="targets[0].target" /></p><p class="quiet">{{ targets[0].why }}</p></template>
-                <StateBlock v-else state="empty" depth="line" :body="t('targets.empty')" :retryable="false"><OpenableLink v-if="maySetTargets" to="/targets">{{ t('targets.setTarget') }}</OpenableLink></StateBlock>
-                <p v-if="targets[0]?.others.length" class="quiet target__pace">{{ t('targets.withoutTarget', { names: targets[0].others.join(locale === 'ar' ? '، ' : ', ') }) }}</p>
+                <template v-else-if="targets[0]"><p class="mid big"><FigureText :metric="targets[0].target" /></p><p v-if="targets[0].note" class="quiet">{{ targets[0].note }}</p><p class="quiet">{{ targets[0].why }}</p></template>
+                <StateBlock v-else state="empty" depth="line" :body="noTarget" :retryable="false"><OpenableLink v-if="maySetTargets" to="/targets">{{ t('targets.setTarget') }}</OpenableLink></StateBlock>
+                <p v-if="targets[0]?.others.length" class="quiet target__pace">{{ withoutOne(targets[0]) }}</p>
+                <!-- A target for sales and one for profit are two answers: each says what was reached of what, and how it runs, or why nobody can say. -->
+                <ul v-if="targets.length > 1" class="target__others">
+                  <li v-for="one in targets.slice(1)" :key="one.key">
+                    <p><span>{{ one.name }}</span><FigureText v-if="one.percent" :value="one.percent" kind="percent" /></p>
+                    <dl class="target__facts">
+                      <div v-if="one.percent"><dt>{{ t('targets.achieved') }}</dt><dd><FigureText :metric="one.achieved" /></dd></div>
+                      <div><dt>{{ t('targets.target') }}</dt><dd><FigureText :metric="one.target" /></dd></div>
+                    </dl>
+                    <p v-if="one.pace ?? one.why" class="quiet">{{ one.pace ?? one.why }}</p>
+                    <p v-if="one.others.length" class="quiet">{{ withoutOne(one) }}</p>
+                  </li>
+                </ul>
               </Tile>
 
               <Tile :wide="5" :title="t('dashboard.order_count')" to="/orders">
@@ -487,7 +514,7 @@ watch(() => filters.query, () => {
                     </dd>
                   </div>
                 </dl>
-                <Untold class="gap" :groups="headlines.untold" />
+                <Untold class="gap" :groups="[...headlines.untold, ...headlinesOn]" />
               </Tile>
               <Tile v-if="byPerson.length" class="single" :title="t('look.byPerson')" :period="t('current.byOrders')" :wide="4">
                 <ol class="ranks">
@@ -580,8 +607,8 @@ watch(() => filters.query, () => {
 .target__pace { margin: var(--space-1) 0 0; }
 /* The capsules take the room the piece has: a share of the goal is read from how far one is filled. */
 .target__units { flex: 1; --units: auto; min-block-size: 72px; max-block-size: 240px; margin-block: var(--space-4) var(--space-2); }
-.target__others { display: grid; gap: var(--space-1); margin: var(--space-3) 0 0; padding: 0; list-style: none; font-size: var(--type-1); }
-.target__others li { display: flex; justify-content: space-between; gap: var(--space-3); }
+.target__others { display: grid; gap: var(--space-4); margin: var(--space-3) 0 0; padding: 0; list-style: none; font-size: var(--type-1); }
+.target__others p { display: flex; justify-content: space-between; gap: var(--space-3); margin: var(--space-1) 0 0; }
 
 .parts { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-5); margin-block: auto; }
 .parts__names { flex: 1 1 210px; }
