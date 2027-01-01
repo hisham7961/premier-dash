@@ -345,7 +345,6 @@ class _LegalPageState extends State<LegalPage> {
   ];
 
   Widget _forEntity(BuildContext context, Map<String, dynamic> directory) {
-    final strings = Strings.of(context);
     final entity = _scope.entityIn(_entitiesIn(directory));
 
     if (entity == null) {
