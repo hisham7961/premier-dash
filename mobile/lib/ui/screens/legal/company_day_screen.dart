@@ -21,6 +21,7 @@ import 'company_owners.dart';
 import 'company_pieces.dart';
 import 'company_signers.dart' show signerRow;
 import 'company_words.dart';
+import 'paper_pieces.dart' show HeldTogether;
 
 /// The parts of the record in the order they are read, after who it was, who owned it, who could
 /// sign and its capital.
@@ -360,17 +361,17 @@ class _ThatDay extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: Space.two,
       children: [
-        if (Gripping.isFor(context))
-          Gripping(above: _lead, below: owned)
-        else ...[
-          _lead(),
-          owned(),
-        ],
-        RowPanel(
-          title: heading('signing'),
-          children: [
-            if (signers.isEmpty) SaidInstead(strings('legal.onADay.nobodySigned')),
-            for (final row in signers) RecordFold(row),
+        HeldTogether(
+          above: _lead,
+          below: owned,
+          beneath: [
+            RowPanel(
+              title: heading('signing'),
+              children: [
+                if (signers.isEmpty) SaidInstead(strings('legal.onADay.nobodySigned')),
+                for (final row in signers) RecordFold(row),
+              ],
+            ),
           ],
         ),
         RowPanel(
