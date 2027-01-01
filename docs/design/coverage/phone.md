@@ -997,7 +997,7 @@ Counts of everything are in `web.md`.
 | rs··· | `phonesheet:view_file._asking` | sheet | screens/enterprise/views/view_file.dart, not reached: it is on no screen that is known |  |
 | rs··· | `phonesheet:view_filters.ChoiceCell` | sheet | screens/enterprise/views/view_filters.dart, not reached: it is on no screen that is known |  |
 
-## Settings and administration (27 lines, 28 surfaces within them)
+## Settings and administration (27 lines, 29 surfaces within them)
 
 | | Surface | Kind | Where | States |
 |---|---|---|---|---|
@@ -1028,9 +1028,10 @@ Counts of everything are in `web.md`.
 | | `phonepart:ProtocolRow`*, `phonepart:ReleaseRow`*, `phonepart:AccountOutlet`*, `phonepart:PrivateOdooCard` | part | in it | |
 | r···j | `phone:PersonPermissionsScreen` | screen | screens/person_permissions_screen.dart, not reached: no address and no press led to it | empty, refused, waiting |
 | | `phonesheet:state.inherit`* | sheet | in it | |
-| r···j | `phone:RecoveriesScreen` | screen | screens/recoveries_screen.dart | empty, refused, waiting |
+| ····j | `phone:RecoveriesScreen` | screen | screens/recoveries_screen.dart | empty, refused, waiting |
 | | `phonesheet:RecoveriesScreen._open`, `phonesheet:recovery.terms.change` | sheet | in it | |
 | | `phonetabs:RecoveriesScreen.build` | tabs | in it | |
+| | `phonepart:NoHours`* | part | in it | |
 | r···j | `phone:RecoveryScreen` | screen | screens/recovery_screen.dart | empty, waiting |
 | r···j | `phone:SettingsScreen` | screen | screens/settings_screen.dart | empty, refused, waiting |
 | | `phonepart:LockRings`*, `phonepart:ThemePages`* | part | in it | |
