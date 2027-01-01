@@ -631,8 +631,8 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | | `filter:RisksPage` | filter | in it | |
 | | `part:legal/risk/CriticalBreaches`, `part:legal/risk/PenaltyForecast` | part | in it | |
 | | `part:legal/risk/RiskGrid`, `part:legal/risk/RiskTable` | table | in it | |
-| r···j | `web:legal.cases` | T4 Work queue | `/legal/cases` | loading, error, forbidden, offline, old, empty, off, sending, done, refused, waiting |
-| | `filter:CasesPage@CasesPage~2` | filter | in it | |
+| ····j | `web:legal.cases` | T4 Work queue | `/legal/cases` | loading, error, forbidden, offline, old, empty, off, sending, done, refused, waiting |
+| | `filter:CasesPage` | filter | in it | |
 | r···j | `web:legal.expansion` | T3 Register | `/legal/expansion` | loading, error, forbidden, offline, old, empty, off, sending, done, refused, waiting |
 | | `part:legal/expansion/PlaceWanted`*, `part:legal/expansion/StudyPlaces`* | part | in it | |
 | r···j | `web:legal.simulator` | T8 Workbench | `/legal/simulator` | loading, error, forbidden, offline, old, empty, off, sending, done, refused, waiting |
@@ -1138,8 +1138,8 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | | `dialog:AgreementsPage.readTitle@AgreementsPage`*, `dialog:AgreementsPage.writeTitle`* | dialog | in it | |
 | | `dialog:AgreementsPage.readTitle@AgreementsPage~2`* | question | in it | |
 | | `part:enterprise/terms/HoldingStairs`*, `part:enterprise/terms/TermRows`* | part | in it | |
-| r···j | `web:enterprise.cases` | T4 Work queue | `/enterprise/cases` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
-| | `filter:CasesPage@CasesPage` | filter | in it | |
+| ····j | `web:enterprise.cases` | T4 Work queue | `/enterprise/cases` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| | `filter:CaseFilters`* | filter | in it | |
 | | `part:enterprise/ties/CaseTable` | table | in it | |
 | | `part:enterprise/ties/FacingRows`*, `part:enterprise/ties/FirstCase`*, `part:marks/Reflection`* | part | in it | |
 | r···j | `web:enterprise.money` | T3 Register | `/enterprise/money` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
