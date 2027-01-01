@@ -130,3 +130,10 @@ test('a work without a proposal still says which model it asks now, how often th
     assert.match(view.text(), /Measured on .*12/);
     view.close();
 });
+
+test('what was taken today is said of a unit without a limit for the day as well', async () => {
+    const opened = await open({ '/strategy/companies/7/budget': page((data) => ({ ...data, units: data.units.map((one, n) => (n === 0 ? { ...one, day: { taken: one.day.taken, most: null } } : one)) })) });
+    if (!/with no limit for the day/.test(opened.text())) await opened.click('By the day and by the run');
+    assert.match(opened.text().replace(/[\u2066-\u2069]/g, ''), /Today .*, with no limit for the day\./);
+    opened.close();
+});

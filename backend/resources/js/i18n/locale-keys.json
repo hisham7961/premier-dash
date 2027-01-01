@@ -4,8 +4,8 @@
         "resources/js/i18n/en.js",
         "mobile/lib/l10n/strings.dart"
     ],
-    "count": 37894,
-    "web_count": 34321,
+    "count": 37895,
+    "web_count": 34322,
     "handset_count": 24391,
     "keys": [
         "abc.bandCount",
@@ -31682,6 +31682,7 @@
         "strategy.spend.limits.run",
         "strategy.spend.limits.title",
         "strategy.spend.limits.today",
+        "strategy.spend.limits.todayOpen",
         "strategy.spend.limits.unit",
         "strategy.spend.minutes",
         "strategy.spend.pages.budget",
