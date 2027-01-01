@@ -78,14 +78,20 @@ class BooksFootprint extends StatelessWidget {
 
     return RowPanel(
       title: strings('legal.activity.inBooks', {'what': nameOf(strings, side) ?? ''}),
-      about: together(strings, [
+      about: [
         ?note,
         if (rows.isNotEmpty && metrics.isNotEmpty)
           strings('legal.activity.metric.${metrics.first}'),
-      ]).ifAny,
+      ].join('\n').ifAny,
       children: [
         if (isOne)
-          Align(alignment: AlignmentDirectional.centerStart, child: mark(isStated(rows.first))),
+          Padding(
+            padding: const EdgeInsets.only(top: Space.two),
+            child: Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: mark(isStated(rows.first)),
+            ),
+          ),
         if (rows.isEmpty && notSeen.isEmpty)
           SaidInstead(strings('legal.activity.seen.${observed['state']}')),
         if (rows.isNotEmpty && metrics.isNotEmpty)

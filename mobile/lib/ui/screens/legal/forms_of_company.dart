@@ -104,20 +104,29 @@ class FormOfCompany extends StatelessWidget {
       final unsettled = unsettledIn(strings, answer['unsettled']);
       final laws = Desk(auth: desk.auth, filters: desk.filters, entity: desk.company);
 
+      // Nothing is said of it: one line under its name, and no empty piece.
+      if (asks.isEmpty) {
+        return RowPanel(
+          children: [
+            EntryRow(
+              name: strings('legal.record.particulars.formAsks'),
+              about:
+                  unsettled ??
+                  (offered.isEmpty
+                      ? strings('legal.record.particulars.noForms')
+                      : strings('legal.record.particulars.formUnknown', {
+                          'forms': formatsOf(context)
+                              .list([for (final form in offered) named(nameOf(strings, form))]),
+                        })),
+            ),
+          ],
+        );
+      }
+
       return RowPanel(
         title: strings('legal.record.particulars.formAsks'),
         children: [
           for (final form in asks) ..._asked(context, strings, laws, form),
-          if (asks.isEmpty && unsettled == null)
-            ProseText(
-              offered.isEmpty
-                  ? strings('legal.record.particulars.noForms')
-                  : strings('legal.record.particulars.formUnknown', {
-                      'forms': formatsOf(context)
-                          .list([for (final form in offered) named(nameOf(strings, form))]),
-                    }),
-              style: theme.bodySmall,
-            ),
           if (unsettled != null) ProseText(unsettled, style: theme.bodySmall),
         ],
       );

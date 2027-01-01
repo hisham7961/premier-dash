@@ -322,7 +322,7 @@ class HandPanel extends StatelessWidget {
       name: _nameOf(context, one),
       // The list it stands in says of most of them how they stand.
       about: isNews || list == 'to_review' || list == 'to_approve' ? null : standing.label,
-      state: isNews ? NewsMark(standing.label, news: News.watch) : null,
+      state: isNews && news.isEmpty ? NewsMark(standing.label, news: News.watch) : null,
       figureText: one['amount'] == null ? null : amountText(one['amount'], one['currency']),
       // Why it came back is read before it is opened.
       beneath: news.isEmpty
