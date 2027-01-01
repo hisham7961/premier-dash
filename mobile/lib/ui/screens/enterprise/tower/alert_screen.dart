@@ -64,6 +64,7 @@ class _AlertScreenState extends State<AlertScreen> {
     page: 'enterprise.alert',
     auth: auth,
     filters: filters,
+    hasSides: true,
     regions: (context, subject) {
       final repository = TowerRepository(subject.desk);
 
@@ -156,12 +157,16 @@ class _Matter extends StatelessWidget {
       spacing: Space.two,
       children: [
         if (Gripping.isFor(context))
-          Gripping(above: (grip) => _lead(context, grip), below: (grip) => _hand(context, grip))
+          Gripping(
+            above: (grip) => _lead(context, grip),
+            below: (grip) => _hand(context, grip),
+            beneath: [_seen(context), _why(context, strings)],
+          )
         else ...[
           _lead(context, null),
           _hand(context, null),
+          Sides([_seen(context), Aside(_why(context, strings))]),
         ],
-        Sides([_seen(context), Aside(_why(context, strings))]),
       ],
     );
   }
@@ -214,6 +219,7 @@ class _Matter extends StatelessWidget {
             if (worth != null || days != null)
               Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: Space.one,
                 children: [
                   Text(
                     worth != null ? t('worth') : '${t('since')} ${dayIn(strings, since)}',

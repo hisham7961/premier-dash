@@ -5,11 +5,11 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | Kind | Web | Phone | A line of its own | Done |
 |---|--:|--:|--:|--:|
 | Pages | 428 | 0 | 428 | 0 |
-| Rows of tabs | 92 | 29 | 65 | 0 |
+| Rows of tabs | 92 | 28 | 64 | 0 |
 | Dialogs and forms over a page | 717 | 0 | 343 | 1 |
 | Questions before an act | 155 | 4 | 81 | 0 |
 | Forms in a page | 56 | 20 | 36 | 4 |
-| Filters and searches | 141 | 13 | 99 | 0 |
+| Filters and searches | 141 | 9 | 94 | 0 |
 | Side panels | 38 | 0 | 32 | 0 |
 | Steps and wizards | 37 | 0 | 19 | 0 |
 | Outside pages | 23 | 0 | 23 | 20 |
@@ -18,19 +18,19 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | Kinds of file | 9 | 0 | 9 | 0 |
 | Letters and notices | 4 | 0 | 4 | 0 |
 | Phone screens | 0 | 455 | 455 | 3 |
-| Phone sheets | 0 | 256 | 133 | 0 |
+| Phone sheets | 0 | 258 | 134 | 0 |
 | Phone pickers | 0 | 11 | 6 | 0 |
-| Parts | 1736 | 1551 | 2150 | 5 |
+| Parts | 1736 | 1553 | 2152 | 5 |
 | Tables | 33 | 0 | 21 | 0 |
 | Drawings | 13 | 10 | 21 | 0 |
-| All | 3518 | 2349 | 3961 | 43 |
+| All | 3518 | 2348 | 3958 | 43 |
 
 14 that the release before had and this one has not.
 
 | Center | Web | Phone | Parts | Open lines |
 |---|--:|--:|--:|--:|
 | Entrance (`entrance`) | 37 | 16 | 17 | 27 |
-| Dashboard and analysis (`dashboard`) | 36 | 51 | 194 | 205 |
+| Dashboard and analysis (`dashboard`) | 36 | 51 | 195 | 206 |
 | Forecasts and planning (`forecasts`) | 14 | 4 | 13 | 11 |
 | Finance (`finance`) | 56 | 21 | 51 | 74 |
 | Treasury (`treasury`) | 10 | 3 | 12 | 5 |
@@ -39,8 +39,8 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | Stock and products (`stock`) | 7 | 3 | 4 | 7 |
 | Supply (`supply`) | 10 | 10 | 2 | 18 |
 | AI assistant and notices (`assistant`) | 12 | 11 | 16 | 24 |
-| Legal: audit and closing (`closing`) | 42 | 31 | 89 | 86 |
-| Legal and compliance (`legal`) | 579 | 270 | 899 | 854 |
+| Legal: audit and closing (`closing`) | 42 | 26 | 90 | 82 |
+| Legal and compliance (`legal`) | 579 | 272 | 899 | 854 |
 | Strategy (`strategy`) | 77 | 137 | 368 | 482 |
 | AI workforce and virtual office (`workforce`) | 72 | 108 | 312 | 312 |
 | Enterprise center (V7) (`enterprise`) | 229 | 74 | 291 | 287 |

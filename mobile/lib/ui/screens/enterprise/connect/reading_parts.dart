@@ -546,14 +546,19 @@ class RunsOf extends StatelessWidget {
         sureAct(t('goOn'), about: run['id'], send: () => of.goOnRun(run), done: t('wentOn')),
     ];
 
+    final when = isolated(
+      formats.momentInList('${run['ended_at'] ?? run['began_at'] ?? run['asked_at']}'),
+    );
+    // In large letters a moment beside the words leaves them half a line: it heads them instead, in every row alike.
+    final isLarge = MediaQuery.textScalerOf(context).scale(1) > 1.2;
+
     return EntryRow(
       name: told(strings, run['dataset']),
       // One that came to its end is the usual one, and what came of it says so.
       state: codeOf(run['state']) == 'whole' ? null : runMark(strings, run['state']),
-      figureText: isolated(
-        formats.momentInList('${run['ended_at'] ?? run['began_at'] ?? run['asked_at']}'),
-      ),
+      figureText: isLarge ? null : when,
       about: [
+        if (isLarge) when,
         what == null ? how : '$how: $what',
         if (run['why'] != null) told(strings, run['why']),
       ].join('\n'),

@@ -3,6 +3,7 @@
 library;
 
 import 'dart:async';
+import 'dart:math' show max;
 
 import 'package:material_ui/material_ui.dart';
 
@@ -17,21 +18,19 @@ import '../../../models/json.dart';
 import '../../../models/metric.dart';
 import '../../../models/papers.dart' show titleOf;
 import '../../../state/app_state.dart';
-import '../../../theme/app_theme.dart';
-import '../../kit/head.dart';
-import '../../kit/signs.dart';
+import '../../kit/kit.dart';
 import '../../widgets/figures.dart';
-import '../../widgets/metrics.dart';
 import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
 import '../purchase_orders_screen.dart';
 import '../record_detail_screens.dart';
 import 'act_sheet.dart';
+import 'compliance_pieces.dart' show FirstFew;
 import 'document_screen.dart';
 import 'finish_work.dart';
 import 'legal_modules.dart';
-import 'market_pieces.dart' show Rights;
-import 'paper_pieces.dart' show ActRow, Desk, LinkText;
+import 'market_pieces.dart' show PlainPage, Rights;
+import 'paper_pieces.dart' show ActRow, Desk;
 import 'product_markets_screen.dart';
 import 'work_pieces.dart';
 
@@ -71,18 +70,18 @@ void sayDone(BuildContext context, String words) =>
 Future<void> askAgain(BuildContext context) async =>
     context.findAncestorStateOfType<AsyncSectionState<Map<String, dynamic>>>()?.refresh();
 
-/// The frame of a page opened from the audit's own.
+/// The frame of a page opened from the audit's own. In a wide window its pieces stand in two columns where they are laid in
+/// [Sides] or [Gripping]; one that lays them itself keeps the width a line is read at.
 class AuditPage extends StatelessWidget {
-  const AuditPage({super.key, required this.title, required this.child});
+  const AuditPage({super.key, required this.title, required this.child, this.hasSides = false});
 
   final String title;
   final Widget child;
+  final bool hasSides;
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: HeadBar(title: ScreenTitle(title)),
-    body: SectionedPage(child: child),
-  );
+  Widget build(BuildContext context) =>
+      PlainPage(title: title, hasSides: hasSides, regions: (context) => [child]);
 }
 
 /// A page about one thing: a check, a finding or a comparison.
@@ -626,11 +625,146 @@ class LeftOut extends StatelessWidget {
   }
 }
 
+/// How grave what a check found is, the gravest first.
+const _graveness = ['urgent', 'notable', 'informational'];
+
+/// Every check as a column of the skyline, the gravest and the largest first. [count] says how much one found.
+List<CheckColumn> columnsOf(
+  Strings strings,
+  Formats formats,
+  List<AuditRow> checks,
+  int Function(AuditRow check) count,
+) {
+  final found = worstFirst([
+    for (final check in checks)
+      if (count(check) > 0) check,
+  ], count);
+  final rest = Outcomes([
+    for (final check in checks)
+      if (count(check) == 0) check,
+  ]);
+  CheckColumn column(AuditRow check, CheckIs how) => CheckColumn(
+    wordsOf(strings, check, 'title') ?? '',
+    how,
+    how.hasFound
+        ? check['capped'] == true && check['open'] == null
+              ? strings('legal.audit.atLeast', {'n': formats.count(count(check))})
+              : formats.count(count(check))
+        : checkNames(strings)[how]!,
+    found: count(check),
+  );
+
+  return [
+    for (final check in found)
+      column(check, switch (check['severity']) {
+        'urgent' => CheckIs.urgent,
+        'notable' => CheckIs.notable,
+        _ => CheckIs.informational,
+      }),
+    // What it found has been explained since: nothing of it is open.
+    for (final check in [...rest.clean, ...rest.found]) column(check, CheckIs.clean),
+    for (final check in rest.nothingOfTheKind) column(check, CheckIs.nothing),
+    for (final check in rest.notMade) column(check, CheckIs.notMade),
+    for (final check in rest.notReached) column(check, CheckIs.notReached),
+  ];
+}
+
+Map<CheckIs, String> checkNames(Strings strings) => {
+  CheckIs.urgent: strings('legal.audit.severity.urgent'),
+  CheckIs.notable: strings('legal.audit.severity.notable'),
+  CheckIs.informational: strings('legal.audit.severity.informational'),
+  CheckIs.clean: strings('legal.audit.col.clean'),
+  CheckIs.nothing: strings('legal.audit.col.nothingOfTheKind'),
+  CheckIs.notMade: strings('legal.audit.col.notMade'),
+  CheckIs.notReached: strings('legal.audit.col.notReached'),
+};
+
+/// The checks that found something of one gravity, each pressed whole: its name, how much it found, what of that is new or
+/// has been explained. [most] is the largest count of the page, so that every panel is drawn on one scale.
+class FoundChecks extends StatelessWidget {
+  const FoundChecks(
+    this.checks, {
+    super.key,
+    required this.title,
+    required this.hue,
+    required this.standing,
+    required this.onOpen,
+    this.most = 0,
+    this.grip,
+    this.isBlock = false,
+  });
+
+  final List<AuditRow> checks;
+  final String title;
+  final HueStep Function(Spectrum hues) hue;
+  final bool standing;
+  final void Function(AuditRow check) onOpen;
+  final int most;
+  final Cuts? grip;
+
+  /// The whole piece is in the hue: what should not wait.
+  final bool isBlock;
+
+  @override
+  Widget build(BuildContext context) => Tile(
+    grip: grip,
+    block: isBlock ? hue : null,
+    child: FirstFew(
+      count: checks.length,
+      most: 6,
+      builder: (context, shown, more) => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          BesideGrip(grip, child: Headline(title)),
+          const SizedBox(height: Space.one),
+          for (final check in checks.take(shown)) _row(context, check),
+          ...more,
+        ],
+      ),
+    ),
+  );
+
+  Widget _row(BuildContext context, AuditRow check) {
+    final strings = Strings.of(context);
+    final formats = formatsOf(context);
+    final count = countOf(check[standing ? 'open' : 'affected']);
+    final written = !standing && check['capped'] == true
+        ? strings('legal.audit.atLeast', {'n': formats.count(count)})
+        : formats.count(count);
+    final beside = [
+      if (standing)
+        for (final key in ['new', 'explained'])
+          if (countOf(check[key]) case final n when n > 0)
+            strings.plural('legal.audit.${key == 'new' ? 'freshHere' : 'explainedHere'}', n),
+    ];
+
+    return EntryRow(
+      name: wordsOf(strings, check, 'title') ?? '',
+      about: beside.isEmpty ? null : beside.join(strings.isArabic ? '، ' : ', '),
+      figure: Semantics(
+        label: '${strings('legal.audit.col.${standing ? 'open' : 'findings'}')}: $written',
+        excludeSemantics: true,
+        child: Text(written, style: FigureSize.row.style(context)),
+      ),
+      beneath: isBlock || most == 0 || count == 0
+          ? null
+          : InHue(
+              hue,
+              child: ExcludeSemantics(
+                child: Bullet(value: count.toDouble(), of: most.toDouble(), high: Space.two),
+              ),
+            ),
+      goesOn: true,
+      onTap: () => onOpen(check),
+    );
+  }
+}
+
 /// What each check said about one stretch of a company's books.
 ///
-/// What was found leads, what could not be looked at follows with its reasons, and the checks that
-/// found nothing, or that this reader may not open, are counted and named only when asked for. They
-/// are never folded together: a check that could not be made has not found nothing.
+/// What was found leads, a panel for each gravity, so that no row repeats how grave it is. What could not be looked at
+/// follows with its reasons, and the checks that found nothing, or that this reader may not open, are counted and named only
+/// when asked for. They are never folded together: a check that could not be made has not found nothing.
 class AuditOutcomes extends StatelessWidget {
   const AuditOutcomes({
     super.key,
@@ -638,6 +772,7 @@ class AuditOutcomes extends StatelessWidget {
     required this.withheld,
     required this.onOpen,
     this.standing = false,
+    this.leads,
     this.onClassify,
     this.about,
   });
@@ -649,28 +784,75 @@ class AuditOutcomes extends StatelessWidget {
   /// The counts are of the findings open now, and not of the records one run named.
   final bool standing;
 
+  /// The gravity whose checks stand in the first window already.
+  final String? leads;
+
   /// Says what each account is for, which some checks wait for. Null for whoever may not.
   final VoidCallback? onClassify;
 
-  /// The page's own explanation, last among what is folded away.
-  final Widget? about;
+  /// The page's own explanation, last among what is folded away: its name and its paragraphs.
+  final (String, List<String?>)? about;
+
+  /// How many of it there are.
+  static int countIn(AuditRow check, {required bool standing}) =>
+      countOf(check[standing ? 'open' : 'affected']);
+
+  /// Those of one gravity that found something, the largest first.
+  static List<AuditRow> ofGravity(
+    List<AuditRow> checks,
+    String severity, {
+    required bool standing,
+  }) => worstFirst([
+    for (final check in checks)
+      if (countIn(check, standing: standing) > 0 &&
+          (check['severity'] == severity ||
+              severity == _graveness.last && !_graveness.contains(check['severity'])))
+        check,
+  ], (check) => countIn(check, standing: standing));
+
+  /// The gravest there is anything of.
+  static String? gravest(List<AuditRow> checks, {required bool standing}) =>
+      _graveness.where((one) => ofGravity(checks, one, standing: standing).isNotEmpty).firstOrNull;
+
+  static HueStep Function(Spectrum hues) hueOf(String severity) => switch (severity) {
+    'urgent' => (hues) => hues.coral,
+    'notable' => (hues) => hues.amber,
+    _ => (hues) => hues.sky,
+  };
+
+  static int mostOf(List<AuditRow> checks, {required bool standing}) =>
+      checks.map((check) => countIn(check, standing: standing)).fold(0, max);
 
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
-    final formats = formatsOf(context);
-    final small = Theme.of(context).textTheme.bodyMedium;
+    final small = context.type.bodyMedium;
     final outcomes = Outcomes(checks);
 
     String titled(AuditRow check) => wordsOf(strings, check, 'title') ?? '';
-    String number(Object? value) => formats.count(countOf(value));
 
-    final found = standing
-        ? worstFirst([
-            for (final check in checks)
-              if (countOf(check['open']) + countOf(check['explained']) > 0) check,
-          ], (check) => countOf(check['open']))
-        : worstFirst(outcomes.found, (check) => countOf(check['affected']));
+    final most = mostOf(checks, standing: standing);
+    final found = [
+      for (final severity in _graveness)
+        if (severity != leads)
+          if (ofGravity(checks, severity, standing: standing) case final these
+              when these.isNotEmpty)
+            FoundChecks(
+              these,
+              title: strings('legal.audit.severity.$severity'),
+              hue: hueOf(severity),
+              standing: standing,
+              most: most,
+              onOpen: onOpen,
+            ),
+    ];
+
+    /// Nothing of it is open any more, and what was said of it is still read on its page.
+    final settled = [
+      if (standing)
+        for (final check in checks)
+          if (countOf(check['open']) == 0 && countOf(check['explained']) > 0) check,
+    ];
 
     // A check that was made, and did not judge all of what it met.
     final partial = [
@@ -678,106 +860,99 @@ class AuditOutcomes extends StatelessWidget {
         if (rowsOf(check['unjudged']).isNotEmpty) check,
     ];
 
-    final quiet = [
-      ('nothingFound', outcomes.clean),
-      ('nothingOfTheKind', outcomes.nothingOfTheKind),
-      ('notReached', outcomes.notReached),
-      ('withheld', withheld),
-    ];
-
-    final notes = [
-      if (partial.isNotEmpty)
-        AuditNote(
-          title: strings.plural('legal.audit.unjudged', partial.length),
-          children: [
-            for (final (index, check) in partial.indexed)
-              Padding(
-                padding: EdgeInsets.only(top: index == 0 ? 0 : 12),
-                child: LeftOut(titled(check), rowsOf(check['unjudged'])),
-              ),
-          ],
-        ),
-      for (final (key, these) in quiet)
-        if (these.isNotEmpty)
-          AuditNote(
-            title: strings.plural('legal.audit.$key', these.length),
+    final folds = [
+      if (settled.isNotEmpty)
+        FoldRow(
+          name: strings('legal.audit.state.explained'),
+          within: (context) => Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              for (final check in these)
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 6),
-                  child: FigureRow(
-                    start: Text(titled(check), style: small),
-                    end: key == 'nothingFound' && check['examined'] != null
-                        ? Text(
-                            strings.plural('legal.audit.examined', countOf(check['examined'])),
-                            style: Theme.of(context).textTheme.bodySmall,
-                          )
-                        : const SizedBox.shrink(),
-                  ),
+              for (final check in settled)
+                EntryRow(
+                  name: titled(check),
+                  about: strings.plural('legal.audit.explainedHere', countOf(check['explained'])),
+                  goesOn: true,
+                  onTap: () => onOpen(check),
                 ),
             ],
           ),
-      ?about,
+        ),
+      if (partial.isNotEmpty)
+        FoldRow(
+          name: strings.plural('legal.audit.unjudged', partial.length),
+          within: (context) => Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: Space.three,
+            children: [
+              for (final check in partial) LeftOut(titled(check), rowsOf(check['unjudged'])),
+            ],
+          ),
+        ),
+      for (final (key, these) in [
+        ('nothingFound', outcomes.clean),
+        ('nothingOfTheKind', outcomes.nothingOfTheKind),
+        ('notReached', outcomes.notReached),
+        ('withheld', withheld),
+      ])
+        if (these.isNotEmpty)
+          FoldRow(
+            name: strings.plural('legal.audit.$key', these.length),
+            within: (context) => Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                for (final check in these)
+                  EntryRow(
+                    name: titled(check),
+                    about: key == 'nothingFound' && check['examined'] != null
+                        ? strings.plural('legal.audit.examined', countOf(check['examined']))
+                        : null,
+                  ),
+              ],
+            ),
+          ),
+      if (about case (final name, final words)?)
+        FoldRow(
+          name: name,
+          within: (context) => Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: Space.two,
+            children: [for (final said in words.whereType<String>()) ProseText(said, style: small)],
+          ),
+        ),
     ];
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: Space.two,
-      children: [
-        AuditList(
+    return Sides([
+      if (most == 0)
+        Tile(
           title: strings('legal.audit.found'),
-          empty: strings('legal.audit.foundNone'),
-          rows: [
-            for (final check in found)
-              AuditRowTile(
-                title: titled(check),
-                onTap: () => onOpen(check),
-                children: [
-                  SeverityChip(check['severity']),
-                  if (standing) ...[
-                    Counted(strings('legal.audit.col.open'), number(check['open'])),
-                    for (final (key, count) in [
-                      ('freshHere', countOf(check['new'])),
-                      ('explainedHere', countOf(check['explained'])),
-                    ])
-                      if (count > 0)
-                        ProseText(
-                          strings.plural('legal.audit.$key', count),
-                          style: Theme.of(context).textTheme.bodySmall,
-                        ),
-                  ] else
-                    Counted(
-                      strings('legal.audit.col.findings'),
-                      check['capped'] == true
-                          ? strings('legal.audit.atLeast', {'n': number(check['affected'])})
-                          : number(check['affected']),
-                    ),
-                ],
-              ),
-          ],
+          child: ProseText(strings('legal.audit.foundNone'), style: small),
         ),
-        if (outcomes.notMade.isNotEmpty)
-          AuditList(
+      ...found,
+      if (outcomes.notMade.isNotEmpty)
+        Aside(
+          RowPanel(
             title: strings('legal.audit.notMade'),
-            note: strings('legal.audit.notMadeBody'),
-            rows: [
+            about: strings('legal.audit.notMadeBody'),
+            // How to settle what some of them wait for, once under them all.
+            foot:
+                onClassify != null &&
+                    outcomes.notMade.any((check) => check['code'] == 'accounts_not_named')
+                ? Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: WordLink.on(strings('legal.audit.classify'), onPressed: onClassify),
+                  )
+                : null,
+            children: [
               for (final group in ReasonGroup.of(strings, outcomes.notMade))
-                ReasonRow(
-                  names: [for (final check in group.rows) titled(check)],
-                  reason: group.reason,
-                ),
-              // How to settle what some of them wait for, once under them all.
-              if (onClassify != null &&
-                  outcomes.notMade.any((check) => check['code'] == 'accounts_not_named'))
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
-                  child: LinkText(strings('legal.audit.classify'), onTap: onClassify),
+                EntryRow(
+                  name: formatsOf(context).list([for (final check in group.rows) titled(check)]),
+                  about: group.reason,
                 ),
             ],
           ),
-        if (notes.isNotEmpty) AuditNotes(notes),
-      ],
-    );
+        ),
+      if (folds.isNotEmpty) Aside(RowPanel(children: folds)),
+    ]);
   }
 }
 
@@ -828,28 +1003,25 @@ class RunProgress extends StatelessWidget {
   final VoidCallback? onAct;
 
   @override
-  Widget build(BuildContext context) => Card(
-    child: Padding(
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          ProseText(said, style: Theme.of(context).textTheme.bodyLarge),
-          const SizedBox(height: 10),
-          ProgressBar(percent: percent, height: 6),
-          if (last case final words?) ...[
-            const SizedBox(height: 8),
-            ProseText(words, style: Theme.of(context).textTheme.bodySmall),
-          ],
-          if (action case final words?) ...[
-            const SizedBox(height: 10),
-            Align(
-              alignment: AlignmentDirectional.centerStart,
-              child: AuditButton(words, onPressed: onAct),
-            ),
-          ],
-        ],
-      ),
+  Widget build(BuildContext context) => Tile(
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: Space.three,
+      children: [
+        ProseText(said, style: context.type.titleMedium),
+        InHue(
+          (hues) => hues.aqua,
+          child: ExcludeSemantics(
+            child: Bullet(value: percent, of: 100, high: Space.three),
+          ),
+        ),
+        if (last case final words?) ProseText(words, style: context.type.bodySmall),
+        if (action case final words?)
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: Act(words, onPressed: onAct),
+          ),
+      ],
     ),
   );
 }

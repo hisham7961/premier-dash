@@ -98,17 +98,18 @@
   "phone:EnterprisePage": {
     "rethought": {
       "by": "mn0",
-      "on": "2026-12-31",
+      "on": "2027-01-01",
       "question": "Which page of the centre am I on, and of which company?",
       "leads": "the page of the area itself, one row under its choices",
       "why": "The frame gives every page of an area two columns from 780, and the choice of which page is read stands before the company, since it is chosen far more often."
     },
     "seen": {
       "by": "mn0",
-      "on": "2026-12-31"
+      "on": "2027-01-01"
     },
     "with": {
-      "phonepart:EnterpriseNav": "one press names all areas, each with what it is for; it is unchanged and holds the sentence the pages no longer begin with"
+      "phonepart:EnterpriseNav": "one press names all areas, each with what it is for; it is unchanged and holds the sentence the pages no longer begin with",
+      "phonepart:Notice": "Where somebody stopped the work of the company one piece under its name says so and that what was read stays; otherwise nothing stands there. Seen in both languages with the state given by hand."
     },
     "judged": {
       "by": "judge-mn0",
@@ -207,14 +208,14 @@
   "phone:QuestionScreen": {
     "rethought": {
       "by": "mn0",
-      "on": "2026-12-31",
+      "on": "2027-01-01",
       "question": "What would be left if I changed this price, this budget or these days?",
       "leads": "Before a try the first thing the question is about, its value now and the box for another; or its accounts, suppliers and what each spends as bars. After it the figure that decides, between its cases",
-      "why": "Fifteen boxes one under another with a paragraph under each became rows with the box at the end of the line; where the values come from is one line at the foot; what nobody has to say is folded and named; accounts and suppliers open one by one; the answer takes the place of the question at the head, and what was tried stays under it to be changed again; Try it stays under the thumb"
+      "why": "Fifteen boxes one under another with a paragraph under each became rows with the box at the end of the line; where the values come from is one line at the foot; what nobody has to say is folded and named; accounts and suppliers open one by one; the answer takes the place of the question at the head, and what was tried stays under it to be changed again; Try it stays under the thumb; six levers are in sight before an answer and the others folded by name; why no answer came stands over the question, in sight after the press"
     },
     "seen": {
       "by": "mn0",
-      "on": "2026-12-31"
+      "on": "2027-01-01"
     },
     "with": {
       "phonesheet:QuestionScreen._keep": "Asks for a name, what it is for and whether others may see it; opened by Keep it on the answer, which goes as soon as a value is changed",
@@ -231,11 +232,6 @@
         "words": "The unit stands in the empty box and after the digits once there are some; a minus only where a value may fall",
         "looked": "seen on the lead and in the rows"
       }
-    },
-    "judged": {
-      "by": "judge-mn0",
-      "on": "2027-01-01",
-      "words": "Supplier and quantity: the suppliers as bars by pieces ordered, the boxes at the end of their lines with what holds now, freight that is unknown said at its field, Try it under the thumb."
     }
   },
   "phone:ThingScreen": {

@@ -15,14 +15,16 @@ import '../../../models/audit.dart';
 import '../../../models/json.dart';
 import '../../../state/app_state.dart';
 import '../../../state/legal_scope.dart' show isNotOnOdoo;
-import '../../../theme/app_theme.dart';
-import '../../widgets/choice_menu.dart';
+import '../../kit/kit.dart';
+import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
 import 'account_roles_screen.dart';
+import 'area_pieces.dart' show gripped;
 import 'audit_check_screen.dart';
 import 'audit_comparison_screen.dart';
 import 'audit_pieces.dart';
 import 'audit_year_screen.dart';
+import 'choosing.dart' show chooseOne;
 import 'company_pieces.dart' show CompanyDesk;
 import 'legal_modules.dart';
 import 'legal_page.dart';
@@ -55,6 +57,7 @@ class _AuditScreenState extends State<AuditScreen> {
       auth: widget.auth,
       filters: widget.filters,
       entity: true,
+      hasSides: true,
       regions: (context, subject) {
         final books = AuditBooks(
           auth: widget.auth,
@@ -70,15 +73,15 @@ class _AuditScreenState extends State<AuditScreen> {
         final shown = views.contains(_view) ? _view : views.first;
 
         return [
-          ChoiceMenu<String>(
-            // Another company can have other questions, and the menu keeps what it was first given.
-            key: ValueKey(ofItsOwn),
-            value: shown,
+          Semantics(
+            container: true,
             label: strings('legal.audit.show'),
-            choices: [for (final view in views) (view, strings('legal.audit.view.$view'))],
-            onChanged: (view) {
-              if (view != null) setState(() => _view = view);
-            },
+            child: Segments<String>(
+              isWide: true,
+              choices: [for (final view in views) (view, strings('legal.audit.view.$view'))],
+              chosen: shown,
+              onChoose: (view) => setState(() => _view = view),
+            ),
           ),
           if (shown == 'periods')
             AsyncSection<Map<String, dynamic>>(
@@ -126,12 +129,12 @@ class _Books extends StatelessWidget {
     final company = mapOrNull(data['company']);
 
     if (company == null) {
-      return Padding(
-        padding: const EdgeInsets.symmetric(vertical: 28),
-        child: StateBlock(
-          state: LoadState.empty,
+      return Tile(
+        rank: Rank.lead,
+        child: Blank(
           title: strings('legal.audit.noBooks'),
           body: strings('legal.audit.noBooksBody'),
+          sign: Signs.paper,
         ),
       );
     }
@@ -178,28 +181,28 @@ class _Whose extends StatelessWidget {
     final companies = rowsOf(answer['companies']);
     final closed = countOf(answer['companies_not_open']);
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 6,
-      children: [
-        if (companies.length > 1)
-          ChoiceMenu<int>(
-            value: books.companyId,
-            label: strings('legal.audit.company'),
-            choices: [
-              for (final company in companies) (countOf(company['id']), '${company['name']}'),
-            ],
-            onChanged: (company) {
-              if (company != null) books.filters.legal.chooseBooks(company);
-            },
-          ),
-        if (closed > 0)
-          Text(
-            strings.plural('legal.audit.notOpen', closed),
-            style: Theme.of(context).textTheme.bodySmall,
-          ),
-      ],
-    );
+    final notes = [if (closed > 0) strings.plural('legal.audit.notOpen', closed)];
+    Future<void> choose() async {
+      final chosen = await chooseOne(
+        context,
+        title: strings('legal.audit.company'),
+        chosen: '${books.companyId}',
+        choices: [
+          for (final company in companies) ('${company['id']}', '${company['name']}', null),
+        ],
+      );
+      if (chosen != null) books.filters.legal.chooseBooks(int.parse(chosen.$1));
+    }
+
+    return ScopeLine([
+      if (companies.length > 1)
+        ScopePick(
+          label: strings('legal.audit.company'),
+          value:
+              '${companies.where((one) => countOf(one['id']) == books.companyId).firstOrNull?['name'] ?? strings('legal.audit.company')}',
+          onTap: choose,
+        ),
+    ], notes: notes);
   }
 }
 
@@ -241,89 +244,216 @@ class _NowState extends State<_Now> with Acts {
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
-    final formats = formatsOf(context);
     final data = mapOf(widget.answer['data']);
     final meta = mapOf(widget.answer['meta']);
     final last = mapOrNull(data['last_run']);
     final running = rowsOf(data['running']);
     final checks = rowsOf(data['checks']);
     final mayRun = widget.may['run'] == true;
-    final urgent = countOf(data['urgent']);
-    final fresh = countOf(data['new']);
-    final explained = countOf(data['explained']);
+    final gravest = AuditOutcomes.gravest(checks, standing: true);
+    final runs = [
+      for (final run in running)
+        RunProgress.of(
+          context,
+          run,
+          action: mayRun ? strings('legal.audit.stop') : null,
+          onStop: busy ? null : () => _stop(run),
+        ),
+      if (refusals.isNotEmpty) RefusalNote(refusals),
+    ];
+    final mayStart = mayRun && !running.any((run) => run['span'] == 'recent');
+
+    if (last == null) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: Space.two,
+        children: [
+          Tile(
+            rank: Rank.lead,
+            child: Builder(
+              builder: (context) => Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: Space.four,
+                children: [
+                  Blank(
+                    title: strings('legal.audit.never'),
+                    body: strings('legal.audit.neverBody'),
+                    sign: Signs.paper,
+                    act: mayStart
+                        ? Act(
+                            strings('legal.audit.runNow'),
+                            kind: ActKind.main,
+                            onPressed: busy ? null : _run,
+                          )
+                        : null,
+                  ),
+                  const AuditStanding(),
+                ],
+              ),
+            ),
+          ),
+          ...runs,
+        ],
+      );
+    }
+
+    void open(AuditRow check) => openPage<void>(
+      context,
+      AuditCheckScreen(
+        books: _books,
+        check: '${check['check']}',
+        onChanged: () => SectionedPage.refresh(this.context),
+      ),
+    );
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: Space.two,
       children: [
-        for (final run in running)
-          RunProgress.of(
-            context,
-            run,
-            action: mayRun ? strings('legal.audit.stop') : null,
-            onStop: busy ? null : () => _stop(run),
-          ),
-        if (refusals.isNotEmpty) RefusalNote(refusals),
-        AuditLead(
-          label: strings('legal.audit.open'),
-          count: countOf(data['open']),
-          statement: last == null ? strings('legal.audit.never') : null,
-          said: last == null
-              ? strings('legal.audit.neverBody')
-              : [
-                  if (urgent > 0) strings.plural('legal.audit.urgent', urgent),
-                  if (fresh > 0) strings.plural('legal.audit.fresh', fresh),
-                ].join(' '),
-          days: last == null ? null : formats.range('${last['from']}', '${last['to']}'),
-          lines: [
-            if (last != null) ...[
-              strings('legal.audit.made', {
-                'done': formats.count(Outcomes(checks).made),
-                'total': formats.count(checks.length),
-              }),
-              if (explained > 0) strings.plural('legal.audit.explained', explained),
-              strings('legal.audit.lookedAt', {'when': formats.dateTime('${last['finished_at']}')}),
-            ],
-          ],
-          actions: [
-            if (mayRun && !running.any((run) => run['span'] == 'recent'))
-              AuditButton(
-                strings('legal.audit.runNow'),
-                primary: last == null,
-                onPressed: busy ? null : _run,
-              ),
-            if (widget.may['export'] == true && last != null)
-              AuditButton(strings('legal.audit.file.action'), onPressed: _save),
+        ...gripped(
+          context,
+          above: (grip) => _Open(data: data, checks: checks, grip: grip),
+          // What should not wait is a block of its own; where nothing presses, the gravest there is grips instead.
+          below: gravest == null
+              ? null
+              : (grip) => FoundChecks(
+                  AuditOutcomes.ofGravity(checks, gravest, standing: true),
+                  title: gravest == 'urgent'
+                      ? strings.plural('legal.audit.urgent', countOf(data['urgent']))
+                      : strings('legal.audit.severity.$gravest'),
+                  hue: AuditOutcomes.hueOf(gravest),
+                  isBlock: gravest == 'urgent',
+                  standing: true,
+                  most: AuditOutcomes.mostOf(checks, standing: true),
+                  grip: grip,
+                  onOpen: open,
+                ),
+          beneath: [
+            _LastRun(
+              last,
+              explained: countOf(data['explained']),
+              acts: [
+                if (mayStart) Act(strings('legal.audit.runNow'), onPressed: busy ? null : _run),
+                if (widget.may['export'] == true)
+                  Act(strings('legal.audit.file.action'), kind: ActKind.plain, onPressed: _save),
+              ],
+            ),
           ],
         ),
-        const AuditStanding(),
-        if (last != null)
-          AuditOutcomes(
-            checks: checks,
-            withheld: rowsOf(data['withheld']),
-            standing: true,
-            onClassify: widget.may['classify'] == true
-                ? () => nameAccounts(context, _books.auth, _books.filters, _books.companyId)
-                : null,
-            onOpen: (check) => openPage<void>(
-              context,
-              AuditCheckScreen(
-                books: _books,
-                check: '${check['check']}',
-                onChanged: () => SectionedPage.refresh(this.context),
-              ),
-            ),
-            about: AuditNote(
-              title: strings('legal.audit.about'),
-              children: paragraphs(context, [
-                strings('legal.audit.aboutOpen'),
-                strings('legal.audit.aboutNew'),
-                wordsOf(strings, meta, 'not_an_audit_opinion'),
-                wordsOf(strings, meta, 'source_is_read_only'),
-              ]),
-            ),
+        ...runs,
+        AuditOutcomes(
+          checks: checks,
+          withheld: rowsOf(data['withheld']),
+          standing: true,
+          leads: gravest,
+          onClassify: widget.may['classify'] == true
+              ? () => nameAccounts(context, _books.auth, _books.filters, _books.companyId)
+              : null,
+          onOpen: open,
+          about: (
+            strings('legal.audit.about'),
+            [
+              strings('legal.audit.aboutOpen'),
+              strings('legal.audit.aboutNew'),
+              wordsOf(strings, meta, 'not_an_audit_opinion'),
+              wordsOf(strings, meta, 'source_is_read_only'),
+            ],
           ),
+        ),
       ],
+    );
+  }
+}
+
+/// How many findings stand open, how many of them are new, and every check of the run as a column of what it found.
+class _Open extends StatelessWidget {
+  const _Open({required this.data, required this.checks, this.grip});
+
+  final Map<String, dynamic> data;
+  final List<AuditRow> checks;
+  final Cuts? grip;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+    final formats = formatsOf(context);
+    final fresh = countOf(data['new']);
+    final made = strings('legal.audit.made', {
+      'done': formats.count(Outcomes(checks).made),
+      'total': formats.count(checks.length),
+    });
+
+    return Tile(
+      title: strings('legal.audit.open'),
+      rank: Rank.lead,
+      grip: grip,
+      child: Builder(
+        builder: (context) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: Space.three,
+          children: [
+            Text(formats.count(countOf(data['open'])), style: FigureSize.lead.style(context)),
+            CheckSkyline(
+              columnsOf(
+                strings,
+                formats,
+                checks,
+                (check) => AuditOutcomes.countIn(check, standing: true),
+              ),
+              says: made,
+              names: checkNames(strings),
+              atRest: ProseText(made, style: context.type.labelLarge),
+            ),
+            if (grip != null || fresh > 0)
+              AboveGrip(
+                grip,
+                child: fresh == 0
+                    ? null
+                    : ProseText(
+                        strings.plural('legal.audit.fresh', fresh),
+                        style: context.type.bodyMedium,
+                      ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Over which days the checks were made and when, what they are worth, and the two things done with them.
+class _LastRun extends StatelessWidget {
+  const _LastRun(this.run, {required this.explained, required this.acts});
+
+  final Map<String, dynamic> run;
+  final int explained;
+  final List<Widget> acts;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+    final formats = formatsOf(context);
+
+    return Tile(
+      title: strings('legal.audit.check.last'),
+      about: isolated(formats.range('${run['from']}', '${run['to']}') ?? ''),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: Space.two,
+        children: [
+          ProseText(
+            strings('legal.audit.lookedAt', {'when': formats.dateTime('${run['finished_at']}')}),
+            style: context.type.bodyMedium,
+          ),
+          if (explained > 0)
+            ProseText(
+              strings.plural('legal.audit.explained', explained),
+              style: context.type.bodyMedium,
+            ),
+          const AuditStanding(),
+          if (acts.isNotEmpty) Wrap(spacing: Space.two, runSpacing: Space.two, children: acts),
+        ],
+      ),
     );
   }
 }
@@ -389,23 +519,31 @@ class _FileSheetState extends State<_FileSheet> with Acts {
       refusals: refusals,
       onDone: _save,
       children: [
-        ChoiceMenu<String>(
-          value: _state,
-          label: strings('legal.audit.file.which'),
-          choices: [
-            for (final state in ['open', 'explained', 'gone'])
-              (state, strings('legal.audit.state.$state')),
-          ],
-          onChanged: (state) => setState(() => _state = state ?? _state),
+        NamedField(
+          strings('legal.audit.file.which'),
+          isAsked: false,
+          child: Segments<String>(
+            isWide: true,
+            choices: [
+              for (final state in ['open', 'explained', 'gone'])
+                (state, strings('legal.audit.state.$state')),
+            ],
+            chosen: _state,
+            onChoose: (state) => setState(() => _state = state),
+          ),
         ),
-        ChoiceMenu<String>(
-          value: _format,
-          label: strings('legal.audit.file.format'),
-          choices: [
-            for (final format in ['xlsx', 'csv', 'pdf'])
-              (format, strings('legal.audit.file.$format')),
-          ],
-          onChanged: (format) => setState(() => _format = format ?? _format),
+        NamedField(
+          strings('legal.audit.file.format'),
+          isAsked: false,
+          child: Segments<String>(
+            isWide: true,
+            choices: [
+              for (final format in ['xlsx', 'csv', 'pdf'])
+                (format, strings('legal.audit.file.$format')),
+            ],
+            chosen: _format,
+            onChoose: (format) => setState(() => _format = format),
+          ),
         ),
       ],
     );
