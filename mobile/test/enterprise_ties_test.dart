@@ -4,8 +4,11 @@ library;
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:premier_dashboard/l10n/strings.dart';
+import 'package:premier_dashboard/ui/kit/kit.dart' show Tile;
 import 'package:premier_dashboard/ui/screens/enterprise/ties/case_screen.dart';
 import 'package:premier_dashboard/ui/screens/enterprise/ties/cases_screen.dart';
+import 'package:premier_dashboard/ui/screens/enterprise/ties/money_parts.dart' show sidesSaid;
 import 'package:premier_dashboard/ui/screens/enterprise/ties/money_screen.dart';
 import 'package:premier_dashboard/ui/screens/enterprise/ties/tolerances_screen.dart';
 import 'package:premier_dashboard/ui/screens/enterprise/ties/way_screen.dart';
@@ -172,6 +175,55 @@ void main() {
     }
     expect(screen.says('46.000'), isFalse, reason: 'two currencies were added');
     expect(screen.says('Compare now'), isFalse);
+  });
+
+  testWidgets('with nothing open the page says so, and leads to what was settled', (tester) async {
+    final screen = await openEnterprise(
+      tester,
+      page: (auth, filters) => CasesScreen(auth: auth, filters: filters),
+      permissions: const ['enterprise.view', 'enterprise.reconcile'],
+      answers: {
+        '$_at/cases': {
+          'data': <Object>[],
+          'meta': {
+            'page': 1,
+            'last_page': 1,
+            'total': 0,
+            'kinds': <Object>[],
+            'open': <Object>[],
+            'explained': 0,
+            'states': [_word('unsettled', 'Not settled'), _word('settled', 'Settled')],
+          },
+        },
+      },
+    );
+
+    for (final words in ['Nothing is open', 'Compare now', 'State: Settled']) {
+      expect(screen.says(words), isTrue, reason: words);
+    }
+    expect(screen.says('Kind'), isFalse, reason: 'there is nothing to narrow');
+  });
+
+  testWidgets('two sides of one amount are said in one line', (tester) async {
+    const strings = Strings(Locale('en'));
+    expect(sidesSaid(strings, _row(5)), hasLength(2));
+    final same = sidesSaid(strings, _row(5, {'observed': _sum('300.000')}));
+    expect(same.single, allOf(contains('Expected, seen'), contains('300.000')));
+  });
+
+  testWidgets('where what is tied did not come, its second try stands clear of the search', (
+    tester,
+  ) async {
+    await openEnterprise(
+      tester,
+      page: (auth, filters) => MoneyScreen(auth: auth, filters: filters),
+      permissions: const ['enterprise.view'],
+      answers: {'$_at/money/agreed': 500},
+    );
+
+    final again = find.ancestor(of: find.text('Try again'), matching: find.byType(InkWell)).first;
+    final search = find.ancestor(of: find.text('Follow one number'), matching: find.byType(Tile));
+    expect(tester.getRect(again).bottom, lessThan(tester.getRect(search.first).top));
   });
 
   testWidgets('one case is accepted with a reason, and two records are tied from their own ends', (

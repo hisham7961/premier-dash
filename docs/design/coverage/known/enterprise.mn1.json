@@ -261,6 +261,157 @@
       "page": "^WayScreen$",
       "what": "^[\\d.]+ [A-Z]{3} \"(طلب|دفعة) NK 2\\d{4}\"$",
       "why": "Where a station of the way holds more than three records it is one bead with their count, and a press opens the sheet with every record, its place, its day and its own amount."
+    },
+    {
+      "page": "^(WayScreen|enterprise/plan/BudgetScreen|enterprise/terms/AgreementScreen|enterprise/ties/CaseScreen)$",
+      "what": "^(حدث خطأ|لم يكتمل الطلب\\. قد ينجح عند إعادة المحاولة\\.|\"إعادة المحاولة\" \\(button\\))$",
+      "after": "^الشركة ",
+      "why": "Under another company the server knows no record of this address and says so in both languages. The page shows those words, and offers no second try that would be answered the same way."
+    },
+    {
+      "page": "^enterprise/(plan/BudgetScreen|terms/AgreementScreen|ties/(CaseScreen|CasesScreen))$",
+      "what": "^\"(المجالات|ذكاء (التجارة|المدفوعات والخزينة))\" (is \"|to /AreaScreen)",
+      "why": "The press that opens the areas of the centre names the area this page is in, and every area is a row of the sheet behind it with what it is for, so none is a link of the page."
+    },
+    {
+      "page": "^enterprise/ties/CasesScreen$",
+      "what": "^(عوامل التصفية|\"(عوامل التصفية|تطبيق|مسح|رفض|إلغاء)\" \\(button\\))$",
+      "after": "^(عوامل التصفية.*)?$",
+      "why": "Kind, state and order of the cases are three picks over the list, each opens its own choices and holds at once; the one sheet for all three with its Apply, Clear and Cancel went with that, and a pick that is set carries the cross that takes it back."
+    },
+    {
+      "page": "^enterprise/ties/CasesScreen$",
+      "what": "^\"(تحويل|حركة بنكية|فاتورة|طلب|دفعة) .*\" is \".*\" now, without \"(مفتوحة|المتوقع|ما ظهر| |ب|يوماً?|يوم)+\"$",
+      "why": "Open is the usual state of this list and has no word. Of a case with one side only the row names the side that is not there; the other side is the amount at the end of the row, and its name is that of the colour in the drawing above."
+    },
+    {
+      "page": "^WayScreen$",
+      "what": "^المفوتر$",
+      "after": "^طلب ",
+      "why": "Words of a sale that nobody knows anything of are named together in one sentence under the two that are known: invoiced, what the customer paid, and the others."
+    },
+    {
+      "page": "^WayScreen$",
+      "what": "^\"(أين لا يتطابق )?تحويل .*\" is \".*\" now, without \"(أين لا يتطابق|مفتوحة|يوماً?| )+\"$|^the link to /enterprise/ties/CaseScreen was called \"أين لا يتطابق ",
+      "why": "Where it does not agree is the head of the coral piece, open is the usual state and has no word, and the record of the case is the link to it under the amount."
+    },
+    {
+      "page": "^WayScreen$",
+      "what": "^\"طلب NK-20\\d{3} [\\d,.]+ AED Nakhla Marketplace example، \\d+ نوفمبر 2026\"$",
+      "why": "Each order of the transfer is a row of the sheet that its bead opens, and no longer a second time among the reasons why they are tied unless Show all is pressed there."
+    },
+    {
+      "page": "^enterprise/ties/CaseScreen$",
+      "what": "^\"(موضوعها|ما يرتبط بها) .*\" \\(button\\)$|^ما يعتمد عليها$|^the link to /WayScreen was called \"موضوعها ",
+      "why": "What the case is about is the name of the black piece, and the round press at its corner leads to the way of its money; what is tied to it is a row under Tied to, and what rests on it is the sentence under the two sides."
+    },
+    {
+      "page": "^enterprise/ties/CaseScreen$",
+      "what": "^2026-12-\\d\\d \"(Nakhla Marketplace example|Rimal Bank dirham account example|عمرها .* تستحق حتى)\"( is \\*-12-\\d\\d now)?$",
+      "why": "The day stands at the same record and beside the age of the case without the year that everybody knows, as in every list of the app."
+    },
+    {
+      "page": "^enterprise/terms/AgreementScreen$",
+      "what": "^يسري من$|^2026-11-02 \"يسري من\" stands|^آخر يوم$|^2028-09-18 \"آخر يوم\" stands",
+      "why": "The last day is the large day under Until when, over the line of its whole time, and the first day is the line under that, from that day on."
+    },
+    {
+      "page": "^enterprise/terms/AgreementScreen$",
+      "what": "^(متحقق منه|Owner)$",
+      "why": "That a term was verified is said by who verified it, at the foot of the black piece, and no more as a word of its own besides."
+    },
+    {
+      "page": "^enterprise/terms/AgreementScreen$",
+      "what": "^(إجراءات|\"إجراءات\" \\(button\\))$",
+      "why": "The one act a term has in its state, to end it, to take a dropped draft up again or to open the approvals, stands in the piece that says what comes next, and there is no menu for one act."
+    },
+    {
+      "page": "^enterprise/terms/AgreementScreen$",
+      "what": "^هذه الأرقام ليست في النص: [# ,.]+راجعها قبل الطلب\\.$",
+      "why": "The numbers that are not in the text are named under the text of every term as before; to look at them before asking is said only of a draft, where somebody can still ask."
+    },
+    {
+      "page": "^enterprise/plan/BudgetScreen$",
+      "what": "^(ما حدث حتى الآن وما التُزم به سلفاً وما قد تأتي به الفترات القادمة\\. ولا يغيّر ذلك الميزانية أبداً\\.|نظرة سريعة)$|\"نظرة سريعة\" stands under another name: ",
+      "why": "The figures at a glance are the large figure of the black piece with what happened, what is planned and what is committed under its drawing, and what the expected figure is made of is said there under its name."
+    },
+    {
+      "page": "^enterprise/plan/BudgetScreen$",
+      "what": "^\"(كل ما يخصه|تفاصيل أقل|كل هذه الأرقام)\" \\(button\\)$",
+      "why": "The periods open where their name Period by period is pressed, each with its least, its most and its source, and the drawing has a press of its own that turns it into its table."
+    },
+    {
+      "page": "^enterprise/ties/CasesScreen$",
+      "what": "^\"(حركة بنكية|تحويل|فاتورة|طلب|دفعة|[\\d,]+ سجل\\S*|سجل\\S*) .*\" is \".*\" now, without \"((usd|kwd|aed|sar) )?(مفتوحة|المتوقع|ما ظهر|من|في|ال|[ \\d])*\"$",
+      "why": "The amount is the figure at the end of the same row with its currency; open is the usual state and has no word, and of a case with one side only the row names the side that is not there."
+    },
+    {
+      "page": "^enterprise/ties/CasesScreen$",
+      "what": "^\"عوامل التصفية\" \\(button\\)$",
+      "why": "Kind, state and order stand as three picks over the cases, each one press away, so there is no button before them that opens all three in one sheet."
+    },
+    {
+      "page": "^enterprise/ties/CaseScreen$",
+      "what": "^99533\\.36 AED \"حركة بنكية mov 5\"$",
+      "why": "The movement is a row under Tied to with this amount; it was said there and once more beside what the case is about."
+    },
+    {
+      "page": "^WayScreen$",
+      "what": "^[25] \"مدرج في التحويل\"$",
+      "why": "By what the records are tied is said once over the rows where all agree on it, so the number of a row does not stand under those words any more."
+    },
+    {
+      "page": "^WayScreen$",
+      "what": "^\"إرجاع mrt-20164 270\\.00 AED مرتبطان .*\" \\(button\\)$",
+      "why": "The refund is a station of the way and a row of Why they are tied with its amount; that the two are tied is what the heading says."
+    },
+    {
+      "page": "^WayScreen$",
+      "what": "^GET /enterprise/companies/1/money/way/order/source%3A2/mkt-20094\\?companies\\[\\]=1, by a press$",
+      "why": "The sheet behind the bead of a transfer has every order of it as a row that opens its way; the walk pressed other orders of the same sheet."
+    },
+    {
+      "page": "^AccountsScreen$",
+      "what": "^بتاريخ$",
+      "why": "The day of a balance is said in one line with what it is the day of, booked on the 30th of December, and only where the line begins with the day has it this word."
+    },
+    {
+      "page": "^enterprise/plan/BudgetScreen$",
+      "what": "^\"المتوقع للفترة نوفمبر 2026 – أكتوبر 2027\" \\(number\\)$|^2026-11 \"المتوقع للفترة\" stands",
+      "after": "^احفظ هذا التوقع$",
+      "why": "A budget of one period has this one field in the sheet, with these words, and the hand is in it as the sheet opens."
+    },
+    {
+      "page": "^enterprise/plan/BudgetScreen$",
+      "what": "^(0|\\*-11-26) \"تقدير\"$|^\\*-10-27 \"المتوقع بلوغه\"$|\"(فترة بعد فترة .*|محسوب من الأشهر المسجلة .*|و8 أخرى)\" stands under another name: ",
+      "after": "^النسخة ",
+      "why": "The page of another version reads the same way: its periods are columns read by the finger, and each with its least, its most and its source lies under Period by period."
+    },
+    {
+      "page": "^enterprise/plan/BudgetScreen$",
+      "what": "^2480000 USD \"المخطط كاملاً\"$|^GET /enterprise/companies/1/budgets/10/outlooks\\?companies\\[\\]=1$",
+      "why": "All that is planned stands once, at its lane beside what happened; where it goes is asked for once and read by both parts of the page."
+    },
+    {
+      "page": "^enterprise/ties/CasesScreen$",
+      "what": "^\"([\\d,]+ سجل\\S*|سجل واحد) في .*\" is \".*\" now, without \"(أيام )?المتوقع( \\S{1,3})?\"$",
+      "why": "The records of one day are a case like the others: the amount that was expected is the figure at the end of the row, and the row names the side that is not there."
+    },
+    {
+      "page": "^enterprise/ties/CasesScreen$",
+      "what": "^-?[\\d.]+ [A-Z]{3} \"(المتوقع|ما ظهر)\"$",
+      "why": "Of a case with one side only that side is the difference itself, and stands once in the row as its figure; where both sides are told both amounts are in the row."
+    },
+    {
+      "page": "^enterprise/plan/BudgetScreen$",
+      "what": "^\"النسخة 2 96,000\\.000 KWD معتمدة .*\" is \".*\" now, without \"kwd\"$|^104000 KWD \"النسخة\"$|^2026-11 \"معتمدة\"$",
+      "why": "A version has its amount at the end of its row with the currency behind it, and its first month in the row; neither is written beside the word version or approved a second time."
+    },
+    {
+      "page": "^enterprise/plan/BudgetScreen$",
+      "what": "^\"فترة بعد فترة: .*\" is \"",
+      "after": "^النسخة ",
+      "why": "The head of the block that could be pressed is the line Period by period, which opens the same table under it."
     }
   ]
 }

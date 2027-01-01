@@ -203,8 +203,9 @@ class _AccountsScreenState extends State<AccountsScreen> {
     return [
       // What kind of movement the bank says it is. What nobody explained says so once, over all of them.
       if (movement['is_a'] == null && !'${mapOf(movement['kind'])['key']}'.endsWith('unknown'))
-        titleIn(strings, movement['kind']),
-      at('at', mapOf(movement['account'])['name'], movement['day']),
+        '${titleIn(strings, movement['kind'])}${strings.isArabic ? '، ' : ', '}${at('at', mapOf(movement['account'])['name'], movement['day'])}'
+      else
+        at('at', mapOf(movement['account'])['name'], movement['day']),
       if (movement['is_a'] != null && movement['words'] != null) isolated('${movement['words']}'),
       if (movement['said'] != null) isolated('${movement['said']}'),
       for (final side in rowsOf(movement['other_sides']))
