@@ -219,6 +219,17 @@
       "page": "^OutlookScreen$",
       "what": "^2026-12-\\d\\d \"أعلى من المعتاد\" stands under another name: \"مُسقَط\"$",
       "why": "The rows of the unusual periods say the day without the year that everybody knows, so the walk finds the whole day only on the drawing. Each row stands under Unusual periods with what was recorded, what was expected and the gap."
+    },
+    {
+      "page": "^OutlookScreen$",
+      "what": "^\"كل ساعة \\(تلقائي\\)\" \\(button\\)$",
+      "after": "^الشركات المعروضة: ",
+      "why": "How long a period is stands on its pick with the length in use, and its sheet begins with automatic and the length that makes. Every hour is what today gives; the walk of the release before had chosen today in the sheet of the days before it pressed this."
+    },
+    {
+      "page": "^OutlookScreen$",
+      "what": "^4 \"لا يكفي المسجَّل حتى الآن لإعطاء توقّع",
+      "why": "The sentence of the server for a history that is too short is shown as it comes. It stood there for today alone, which the walk of the release before had chosen with one company and the walk now had not."
     }
   ]
 }
