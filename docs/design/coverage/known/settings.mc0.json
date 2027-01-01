@@ -72,13 +72,13 @@
     },
     {
       "page": "^(RecoveriesScreen|UserFormScreen|UsersScreen)$",
-      "what": "^(POST /analytics/query|GET /customers/payment-behaviour\\?companies\\[\\]=1)$",
-      "why": "Not of this page: sales and finance ask them, which lie behind it in the bar, when those parts are come to."
+      "what": "^(POST /analytics/query|GET /customers/payment-behaviour\\?companies\\[\\]=1|GET /analytics/(metrics|dimensions)\\?.*)$",
+      "why": "Not of this page: sales, finance and the analysis ask them, which lie behind it in the bar, when those parts are come to."
     },
     {
       "page": "^UserFormScreen$",
       "what": "^(الاسم الكامل مطلوب\\.|اسم مستخدم أو بريد إلكتروني مطلوب — أحدهما\\.)$",
-      "why": "What is missing keeps its empty place on the pass that leads the page, with the name of what goes there; the button waits until nothing is missing."
+      "why": "What is missing keeps its empty place on the pass that leads the page, with the name of what goes there; the button waits until nothing is missing. Of somebody who is there already the field itself says in an edit that the name or the role is needed."
     },
     {
       "page": "^UserFormScreen$",
@@ -123,7 +123,7 @@
     {
       "page": "^OdooAccountsScreen$",
       "what": "^(المضيف|الحالة|المزامنة)$",
-      "why": "Labels of rows: the address is its own row, approved host; the state is the large word of the chosen account; its synchronisation is the button under it."
+      "why": "Labels of rows: the address is its own row, approved host; the state is the large word of the chosen account, or stands in its word before the moment it was last asked where what was met leads; its synchronisation is the button under it."
     },
     {
       "page": "^OdooAccountsScreen$",
@@ -132,8 +132,8 @@
     },
     {
       "page": "^(AlertRulesScreen|ComparisonScreen|DataQualityScreen|screens/BrandsScreen)$",
-      "what": "^(POST /analytics/query|GET /customers/payment-behaviour\\?companies\\[\\]=1)$",
-      "why": "Not of this page: sales and finance ask them, which lie behind it in the bar, when those parts are come to."
+      "what": "^(POST /analytics/query|GET /customers/payment-behaviour\\?companies\\[\\]=1|GET /analytics/(metrics|dimensions)\\?.*)$",
+      "why": "Not of this page: sales, finance and the analysis ask them, which lie behind it in the bar, when those parts are come to."
     },
     {
       "page": "^AlertRulesScreen$",

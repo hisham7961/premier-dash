@@ -1245,6 +1245,8 @@ void main() {
     const words = 'The document as the books hold it';
 
     final page = await open(['legal.view', 'finance.view', 'sales.view']);
+    // Two names stand beside each other, and the one that is a company of the house says so.
+    expect(page.says('Odoo company: First Trading'), isTrue);
     await page.tap(words);
     expect(page.asked.last.path, '/invoices/41');
     // It does not lead round to where the reader has just come from.

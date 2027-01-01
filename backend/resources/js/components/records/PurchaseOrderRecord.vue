@@ -34,7 +34,8 @@ const props = defineProps({
 const { t, locale } = useI18n();
 
 const places = computed(() => moneyDecimals(props.order.currency_decimals));
-const items = computed(() => props.order.items ?? []);
+/** A heading or a note among the lines is nothing that was ordered. */
+const items = computed(() => (props.order.items ?? []).filter((item) => !item.is_note));
 const showsPricing = computed(() => props.order.pricing_unavailable_reason == null);
 
 /* V3 §22's source company and source connection, in the margin where a record says where it is filed. */

@@ -310,7 +310,7 @@ class _CameTo extends StatelessWidget {
                   (strings('legal.crossBorder.agreement.total.${one['kind']}'), total),
                   if (owed != null) (strings('legal.crossBorder.agreement.outstanding'), owed),
                 ], strings))
-                  ProseText(note.named(strings), style: context.type.bodyMedium),
+                  ProseText(note.said(strings), style: context.type.bodyMedium),
               ],
             ),
             if (owed != null)

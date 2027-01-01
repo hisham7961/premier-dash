@@ -180,7 +180,7 @@ class ProjectFigures extends StatelessWidget {
           (strings('strategy.parts.project.cases.$key'), Metric.from(one)),
     ], strings);
 
-    return [for (final note in notes) tells && notes.length == 1 ? note.text : note.named(strings)];
+    return [for (final note in notes) tells && notes.length == 1 ? note.text : note.said(strings)];
   }
 
   Widget _line(BuildContext context, Strings strings, List<String> cases, String line) {
@@ -346,7 +346,7 @@ class ProjectLevers extends StatelessWidget {
               for (final step in rowsOf(lever['steps']))
                 (changeText(step['change_percent']), Metric.from(step['net_cash'])),
             ], strings))
-              note.named(strings),
+              note.said(strings),
           }),
         ],
       ),
@@ -384,7 +384,7 @@ class ProjectCash extends StatelessWidget {
     // Month nought is the start itself and has no month of its own: what is spent then is in the first sum.
     final months = [
       for (final month in rowsOf(mapOf(mapOf(figures['cases'])['base'])['months']))
-        if (month['month'] != null) month,
+        if ('${month['month'] ?? ''}'.isNotEmpty) month,
     ];
     final known = [
       for (final month in months)

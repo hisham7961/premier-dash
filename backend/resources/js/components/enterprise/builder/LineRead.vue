@@ -1,20 +1,20 @@
 <script setup>
 /* One proposed line: where it goes and what would stand there, how sure it is and why, and the words it was read from. */
 import { sentenceOf } from '../../../lib/strategy/words.js';
+import WrittenValue from './WrittenValue.vue';
 import { useI18n } from '../../../i18n/index.js';
 
 defineProps({ line: { type: Object, required: true }, /** The box it is chosen with. */ labels: { type: String, default: null } });
 const { locale } = useI18n();
 const say = (one) => sentenceOf(one, locale.value);
 const PIPS = { sure: 3, likely: 2, guess: 1 };
-const written = (value) => (typeof value === 'string' ? value : JSON.stringify(value));
 </script>
 
 <template>
   <div class="line">
     <div class="line__what">
       <component :is="labels ? 'label' : 'span'" :for="labels ?? undefined" class="line__where">{{ say(line.where) }}</component>
-      <span><code dir="ltr">{{ written(line.value) }}</code></span>
+      <WrittenValue :value="line.value" />
     </div>
     <div class="line__why">
       <p class="sure"><span :class="['pips', { 'pips--guess': line.sure === 'guess' }]" aria-hidden="true"><i v-for="nth in 3" :key="nth" :class="{ on: nth <= PIPS[line.sure] }" /></span>{{ say(line.sure_label) }}</p>
@@ -29,7 +29,6 @@ const written = (value) => (typeof value === 'string' ? value : JSON.stringify(v
 .line { display: grid; flex: 1; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: var(--space-2) var(--space-5); min-inline-size: 0; font-size: var(--type-1); line-height: var(--leading-body); }
 .line__what { display: grid; align-content: start; gap: var(--space-1); min-inline-size: 0; }
 .line__where { font-size: var(--type-2); font-weight: var(--weight-name); }
-code { font-size: var(--type-1); overflow-wrap: anywhere; text-align: start; }
 .line p { margin: 0; }
 .line__why, .line__from { color: var(--text-muted); overflow-wrap: anywhere; }
 .sure { display: flex; align-items: center; gap: var(--space-2); font-weight: var(--weight-name); color: var(--text); }

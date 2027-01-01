@@ -219,6 +219,64 @@ void main() {
     expect(next, findsOneWidget);
   });
 
+  testWidgets('while one right of an account is over, another that is about to end is named too', (
+    tester,
+  ) async {
+    final account = _copy(_told['accounts/9']);
+    final right = _copy((account['data']['secrets'] as List).first as Map<String, dynamic>);
+    (account['data'] as Map<String, dynamic>)['secrets'] = [
+      {
+        ...right,
+        'is_there': true,
+        'until': '2026-12-01T00:00:00Z',
+        'is_over': true,
+        'ends_soon': false,
+      },
+      {
+        ...right,
+        'is_there': true,
+        'until': '2027-02-03T00:00:00Z',
+        'is_over': false,
+        'ends_soon': true,
+      },
+    ];
+    await openEnterprise(
+      tester,
+      page: (auth, filters) => _account(9, auth, filters),
+      permissions: _all,
+      size: const Size(390, 5000),
+      answers: _answers(over: {'$_at/accounts/9': account}),
+    );
+    final said = _words(tester).replaceAll(RegExp('[\u2066-\u2069]'), '');
+    expect(said, contains('Ended on'));
+    expect(said, contains('Ends on 3 Feb 2027'));
+    expect(said, contains('It ends within a week.'));
+  });
+
+  testWidgets(
+    'an account that is given a rest says until when, though all it read before is whole',
+    (tester) async {
+      final health = _copy(_told['accounts/1/health']);
+      (health['data'] as Map<String, dynamic>)['next'] = null;
+      (health['data']['evidence'] as Map<String, dynamic>).addAll({
+        'whole_at': '2026-12-30T08:00:00Z',
+        'failing_since': null,
+        'resting_until': '2026-12-31T09:30:00Z',
+      });
+      await openEnterprise(
+        tester,
+        page: (auth, filters) => _account(1, auth, filters),
+        permissions: _all,
+        size: const Size(390, 5000),
+        answers: _answers(over: {'$_at/accounts/1/health': health}),
+      );
+      final said = _words(tester)
+          .replaceAll(RegExp('[\u2066-\u2069]'), '')
+          .replaceAll('\u00A0', ' ');
+      expect(said, contains('Asks again at: 31 Dec 2026'));
+    },
+  );
+
   testWidgets('each other part of an account says what it holds and opens on a page of its own', (
     tester,
   ) async {

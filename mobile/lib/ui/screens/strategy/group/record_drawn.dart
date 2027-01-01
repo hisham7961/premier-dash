@@ -12,7 +12,6 @@ import '../../../../models/metric.dart';
 import '../../../../models/papers.dart';
 import '../../../kit/kit.dart';
 import '../../../widgets/figures.dart' show figureNotes;
-import '../../../widgets/primitives.dart' show ProseText;
 import '../../../widgets/primitives.dart' show isolated;
 import '../../legal/act_sheet.dart' show formatsOf;
 import '../parts/said.dart';
@@ -221,19 +220,31 @@ class CarriesIt extends StatelessWidget {
             else
               _Alone(told(context, 'scenario.most'), need),
         for (final (of, metric) in cash.known)
-          if (!together.any((all) => mapOf(all['need'])['currency'] == metric.currency))
+          if (!together.any((all) {
+            final need = Metric.from(all['need']);
+
+            return need.isAvailable && need.currency == metric.currency;
+          }))
             _Alone(of == null ? bare(said) : isolated(of), metric),
-        // Of two accounts one can be known and the other not.
-        if (cash.known.isNotEmpty)
-          for (final note in figureNotes(
-            [
+        // Only a sum was said for these, so nothing is added up: each stands with what it takes.
+        if (together.isEmpty)
+          for (final it in rowsOf(row['options']))
+            if (Metric.from(it['need']) case final need when need.isAvailable)
+              _Alone(isolated('${mapOf(it['option'])['title']}'), need),
+        // One account that did not answer is not left out where another did.
+        for (final note in figureNotes(
+          [
+            if (cash.known.isNotEmpty)
               for (final (of, metric) in cash.books)
                 (of == null ? bare(said) : isolated(of), metric),
-            ],
-            Strings.of(context),
-            basis: true,
-          ))
-            ProseText(note.named(Strings.of(context)), style: context.type.bodySmall),
+          ],
+          Strings.of(context),
+          basis: true,
+        ))
+          Text(
+            note.all ? note.text : '${formatsOf(context).list(note.labels)}: ${note.text}',
+            style: context.type.bodySmall,
+          ),
         if (saysWhy)
           if (cash.unknown(context) case final why?) Text(why, style: context.type.bodySmall),
         if (rowsOf(row['options']).isEmpty)

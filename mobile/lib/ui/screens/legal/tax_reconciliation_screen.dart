@@ -251,7 +251,7 @@ class _Owed extends StatelessWidget {
         for (final one in [owed, ?paid])
           for (final metric in one.figures) (_nameOf(strings, one), metric),
       ], strings))
-        if (!told.contains(note.text)) note.named(strings),
+        if (!told.contains(note.text)) note.said(strings),
     ];
 
     return Tile(

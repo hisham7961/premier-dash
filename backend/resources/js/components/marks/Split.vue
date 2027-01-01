@@ -4,16 +4,19 @@
  * borders between them. `parts`: { key, name, value, hue, open }, in the order they are taken. What is an estimate is hatched.
  */
 import { computed, ref } from 'vue';
+import { useTall } from '../charts/tall.js';
 import { useWidth } from '../charts/width.js';
 import { barOf } from '../../lib/pieces.js';
 import { formatDecimal, formatPercent } from '../../lib/money.js';
 import { useI18n } from '../../i18n/index.js';
 import { fillOf } from '../charts/looks.js';
 
-const props = defineProps({ parts: { type: Array, required: true }, label: { type: String, required: true }, height: { type: Number, default: 84 } });
+const props = defineProps({ parts: { type: Array, required: true }, label: { type: String, required: true }, height: { type: Number, default: 84 }, /** How high it may grow in a piece that is higher than it. */ most: { type: Number, default: 0 } });
 const { locale } = useI18n();
 const host = ref(null);
 const width = useWidth(host, 800);
+const room = ref(null);
+const high = useTall(room, () => props.height, () => props.most);
 const near = defineModel('near', { type: String, default: null });
 const sum = computed(() => props.parts.reduce((all, { value }) => all + Number(value), 0) || 1);
 const short = (v) => formatDecimal(String(v), { decimals: 0, locale: locale.value, compact: true });
@@ -29,21 +32,23 @@ const drawn = computed(() => {
         gone += share;
         const wide = Math.max(3, share * width.value - 5), x = rtl ? width.value - from - wide : from;
 
-        return { ...one, i, share, x, wide, mid: x + wide / 2, d: barOf(x, 0, wide, props.height, Math.min(20, wide / 2), Math.min(20, wide / 2)), big: wide > 210, fits: wide > 58, start: rtl ? x + wide - 20 : x + 20 };
+        return { ...one, i, share, x, wide, mid: x + wide / 2, d: barOf(x, 0, wide, high.value, Math.min(20, wide / 2), Math.min(20, wide / 2)), big: wide > 210, fits: wide > 58, start: rtl ? x + wide - 20 : x + 20 };
     });
 });
 const said = computed(() => `${props.label}: ${drawn.value.map((one) => `${one.name} ${percent(one.share)}`).join('، ')}`);
 </script>
 
 <template>
-  <div ref="host" class="split">
-    <svg class="fits" :width="width" :height="height" role="img" tabindex="0" :aria-label="said" @pointerleave="near = null" @keydown.arrow-left.prevent="step(1)" @keydown.arrow-right.prevent="step(-1)" @keydown.esc="near = null" @blur="near = null">
+  <div ref="host" class="split" :class="{ grows: most }">
+    <div ref="room" class="room" :style="{ minBlockSize: `${height}px` }">
+    <svg class="fits" :width="width" :height="high" role="img" tabindex="0" :aria-label="said" @pointerleave="near = null" @keydown.arrow-left.prevent="step(1)" @keydown.arrow-right.prevent="step(-1)" @keydown.esc="near = null" @blur="near = null">
       <g v-for="one in drawn" :key="one.key" class="split__part" :class="[`hue-${one.hue}`, { quiet: near && near !== one.key }]" :style="{ '--i': one.i }" @pointerenter="near = one.key">
         <path :d="one.d" class="split__ground" />
         <path :d="one.d" :fill="one.open ? fillOf('hatch', one.hue) : fillOf('run', one.hue)" />
-        <g v-if="one.fits"><rect class="split__plate" :x="one.mid - (one.big ? 58 : 27)" :y="height / 2 - (one.big ? 22 : 13)" :width="one.big ? 116 : 54" :height="one.big ? 44 : 26" :rx="one.big ? 22 : 13" /><text :x="one.mid" :y="height / 2 + (one.big ? 10 : 6)" class="split__share" :class="{ big: one.big }">{{ percent(one.share) }}</text></g>
+        <g v-if="one.fits"><rect class="split__plate" :x="one.mid - (one.big ? 58 : 27)" :y="high / 2 - (one.big ? 22 : 13)" :width="one.big ? 116 : 54" :height="one.big ? 44 : 26" :rx="one.big ? 22 : 13" /><text :x="one.mid" :y="high / 2 + (one.big ? 10 : 6)" class="split__share" :class="{ big: one.big }">{{ percent(one.share) }}</text></g>
       </g>
     </svg>
+    </div>
     <ul class="split__names">
       <li v-for="one in drawn" :key="one.key" :class="`hue-${one.hue}`" @pointerenter="near = one.key" @pointerleave="near = null">
         <svg width="12" height="12" aria-hidden="true"><rect width="12" height="12" rx="4.5" :fill="one.open ? fillOf('hatch', one.hue) : 'var(--hue)'" /></svg>{{ one.name }}<b class="num">{{ short(one.value) }}</b>
@@ -54,7 +59,11 @@ const said = computed(() => `${props.label}: ${drawn.value.map((one) => `${one.n
 
 <style scoped>
 .split { min-width: 0; }
-.split > svg { display: block; direction: ltr; overflow: visible; font-family: var(--face); }
+.split svg.fits { display: block; direction: ltr; overflow: visible; font-family: var(--face); }
+.grows { display: flex; flex-direction: column; }
+/* The room is the piece's, the drawing lies over it. */
+.grows > .room { position: relative; flex: 1 1 auto; }
+.grows > .room > svg { position: absolute; inset-block-end: 0; inset-inline: 0; }
 .split__part { animation: lay var(--time-slow) var(--spring) backwards; animation-delay: calc(var(--i) * 70ms); }
 /* What steps back keeps its share readable: the colour pales, and the plate with the figure on it does not. */
 .split__part > path { transition: opacity var(--time-quick); }

@@ -470,7 +470,7 @@ class WhatStaysOwed extends StatelessWidget {
           (said('owedInAll', company), inAll),
           for (final row in owed) (taxOf(row), Metric.from(row['outstanding'])),
         ], strings))
-          ProseText(note.named(strings), style: theme.textTheme.bodySmall),
+          ProseText(note.said(strings), style: theme.textTheme.bodySmall),
         for (final row in owed) ...[
           const SizedBox(height: Space.three),
           AmountLine(

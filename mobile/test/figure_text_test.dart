@@ -41,7 +41,8 @@ void main() {
 
   group('figureRun', () {
     test('puts the currency code after the amount, as the server writes it', () {
-      expect(figureRun('463,332.392', currency: 'KWD'), wrap('463,332.392 KWD'));
+      // By a space that no line breaks at: the code never stands alone in the next one.
+      expect(figureRun('463,332.392', currency: 'KWD'), wrap('463,332.392\u00A0KWD'));
     });
 
     test('keeps the per-cent sign inside the same run as the digits', () {

@@ -24,10 +24,13 @@ import 'market_pieces.dart' show Rights;
 import 'paper_pieces.dart';
 
 class ClosingFigures extends StatelessWidget {
-  const ClosingFigures({super.key, required this.desk, required this.one});
+  const ClosingFigures({super.key, required this.desk, required this.one, this.beside = const []});
 
   final Desk desk;
   final Json one;
+
+  /// What the page knows of the period besides, last on a phone and beside the checks in a window.
+  final List<Widget> beside;
 
   int get _id => idOf(one['id']);
 
@@ -35,35 +38,36 @@ class ClosingFigures extends StatelessWidget {
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: Space.two,
-      children: [
-        _Checks(desk: desk, one: one),
-        AsyncSection<Json>(
-          title: strings('legal.closing.bank.title'),
-          load: () => desk.closing.bankAndCash(_id),
-          builder: (context, answer) => Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: Space.two,
-            children: [
-              _BankAndCash(answer),
-              if (mapOrNull(answer['statements']) case final statements?) _Statements(statements),
-            ],
-          ),
+    return Sides([
+      _Checks(desk: desk, one: one),
+      AsyncSection<Json>(
+        title: strings('legal.closing.bank.title'),
+        load: () => desk.closing.bankAndCash(_id),
+        builder: (context, answer) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: Space.two,
+          children: [
+            _BankAndCash(answer),
+            if (mapOrNull(answer['statements']) case final statements?) _Statements(statements),
+          ],
         ),
+      ),
+      Aside(
         AsyncSection<Json>(
           title: strings('legal.closing.tax.title'),
           load: () => desk.closing.tax(_id),
           builder: (context, answer) => _Tax(answer, desk: desk),
         ),
+      ),
+      Aside(
         AsyncSection<Json>(
           title: strings('legal.closing.paper.title'),
           load: () => desk.closing.taxWorkingPaper(_id),
           builder: (context, answer) => _WorkingPaper(answer, desk: desk, one: one),
         ),
-      ],
-    );
+      ),
+      for (final piece in beside) Aside(piece),
+    ]);
   }
 }
 
@@ -96,7 +100,7 @@ Measure _measureOf(Iterable<Metric> metrics) {
 
 /// Why figures of a piece are missing, once for all of them.
 List<String> _whyMissing(BuildContext context, List<(String, Metric)> figures) => [
-  for (final note in figureNotes(figures, Strings.of(context))) note.text,
+  for (final note in figureNotes(figures, Strings.of(context))) note.said(Strings.of(context)),
 ];
 
 /// What each check made of the period's books: every check beside the others, then what was found with who has answered for it. The
@@ -275,11 +279,7 @@ class _BankAndCash extends StatelessWidget {
       about: said('balance'),
       foot: ProseText(
         {
-          for (final account in accounts)
-            ..._whyMissing(context, [
-              (said('balance'), Metric.from(account['recorded_balance'])),
-              (said('unmatched'), Metric.from(account['not_matched_yet'])),
-            ]),
+          ..._whyOf(context, strings, accounts),
           ?inLanguage(strings, about['en'], about['ar']),
         }.join('\n'),
         style: context.type.bodySmall,
@@ -290,6 +290,30 @@ class _BankAndCash extends StatelessWidget {
       ],
     );
   }
+
+  /// Why a figure of an account is missing, once for all accounts it is missing of, and with their names where others have it.
+  List<String> _whyOf(BuildContext context, Strings strings, List<Json> accounts) {
+    final formats = formatsOf(context);
+    final whose = <String, List<String>>{};
+    for (final account in accounts) {
+      final whys = _whyMissing(context, [
+        (strings('legal.closing.bank.balance'), Metric.from(account['recorded_balance'])),
+        (strings('legal.closing.bank.unmatched'), Metric.from(account['not_matched_yet'])),
+      ]);
+      for (final why in whys) {
+        (whose[why] ??= []).add(_nameOf(strings, account));
+      }
+    }
+
+    return [
+      for (final MapEntry(key: why, value: names) in whose.entries)
+        names.length == accounts.length ? why : formats.facts([formats.list(names), amidLine(why)]),
+    ];
+  }
+
+  static String _nameOf(Strings strings, Json account) => isolated(
+    inLanguage(strings, account['name'], account['name_ar']) ?? '${account['code'] ?? ''}',
+  );
 
   Widget _account(
     BuildContext context,
@@ -309,9 +333,7 @@ class _BankAndCash extends StatelessWidget {
     ]);
 
     return FoldRow(
-      name: isolated(
-        inLanguage(strings, account['name'], account['name_ar']) ?? '${account['code'] ?? ''}',
-      ),
+      name: _nameOf(strings, account),
       isOpen: isFirst,
       about: unmatched.isAvailable
           ? '${said('unmatched')}: ${_measureOf([unmatched]).write(_amountOf(unmatched))}'
@@ -495,8 +517,7 @@ class _Tax extends StatelessWidget {
           strings,
           basis: true,
         ))
-          // True of some of them alone, it says of which.
-          note.all ? note.text : '${formatsOf(context).list(note.labels)}: ${note.text}',
+          note.said(strings),
       if (shutToo == null)
         ..._whyMissing(context, [
           (said('estimate'), estimate),

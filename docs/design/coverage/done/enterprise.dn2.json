@@ -1312,24 +1312,19 @@
   },
   "web:enterprise.follows": {
     "rethought": {
-      "by": "dn2",
-      "on": "2026-12-30",
+      "by": "rn0",
+      "on": "2027-01-01",
       "question": "What does each kind of event set off in this company, and has anybody here changed it?",
-      "leads": "The kinds of event as beads over the three things they can set off and the line of those only written down, each with its count; beside it whether this company chose otherwise, and for which kinds.",
-      "why": "A black band with the number of kinds stood over a register whose effects were sentences. The effects are now the lines of a drawing and the columns of ticks under it, so what sets off much or nothing is seen as a shape. What was changed here is named beside the lead with its way back to the usual, its rows come first and then the gravest, and the severity from which it holds is said once where all agree."
+      "leads": "Where nobody chose otherwise that sentence itself, over the kinds as beads on the lines of what they can set off; where somebody did, the beads with the changed kinds beside them",
+      "why": "The effects are lines of a drawing and columns of ticks under it, so what sets off much or nothing is seen as a shape. A whole teal block held one sentence: it is the answer, so it leads over the drawing, which has the width to itself. Only what was changed here takes a piece beside it, by name and with its way back."
     },
     "seen": {
-      "by": "dn2",
-      "on": "2026-12-30"
+      "by": "rn0",
+      "on": "2027-01-01"
     },
     "with": {
       "dialog:enterprise.hub.rules.title@FollowsPage": "Names the kind in its title and how grave it usually is under it, then what follows and from which severity on",
       "dialog:enterprise.hub.rules.title@FollowsPage~2": "Going back to the usual says that the choice of this company goes; it is opened beside the lead where the changed kinds are named"
-    },
-    "judged": {
-      "by": "judge-dn2",
-      "on": "2026-12-30",
-      "words": "Twenty kinds on three wires: that sixteen wake a guardian, six reach the brief and four are only written down is one look. Under it a tick per act instead of a sentence per row, and the window of a kind asks three ticks and a severity."
     }
   },
   "web:enterprise.holders": {
@@ -1355,15 +1350,15 @@
   },
   "web:enterprise.hosts": {
     "rethought": {
-      "by": "dn2",
-      "on": "2026-12-30",
+      "by": "rn0",
+      "on": "2027-01-01",
       "question": "Which servers of our own may be asked, and is one waiting for me at the gate?",
       "leads": "How many of the named servers may be asked, over a way for each that stops at or passes the second person; the first that waits stands on lime",
-      "why": "The three rows of sentences became ways drawn from whoever named a server to the server itself; the first one to decide moved onto the signal with its days of waiting and what approving means beside its button"
+      "why": "The three rows of sentences are ways drawn from whoever named a server to the server itself; the first to decide stands on the signal with its days of waiting and what approving means beside its button. What was said of a server and what can be done about it share one line under its way, so three servers and the first decision fit one window without an empty half."
     },
     "seen": {
-      "by": "dn2",
-      "on": "2026-12-30"
+      "by": "rn0",
+      "on": "2027-01-01"
     },
     "with": {
       "dialog:enterprise.center.hosts.nameTitle": {
@@ -1381,12 +1376,7 @@
         "what": "old clothes",
         "why": "Where a server waits for this reader it leads on a phone, and its days are the first figure; how many may be asked follows under it."
       }
-    ],
-    "judged": {
-      "by": "judge-dn2",
-      "on": "2026-12-30",
-      "words": "Each server is a way with a gate in it, and the line is broken where the second person has not agreed. The one that waits stands on lime with 52 days as 52 dots and its three answers; for a reader who cannot decide the same piece is graphite."
-    }
+    ]
   },
   "web:enterprise.keeping": {
     "rethought": {

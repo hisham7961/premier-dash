@@ -116,7 +116,7 @@ class _CapitalScreenState extends State<CapitalScreen> {
   Widget _otherwise(BuildContext context, GroupDesk desk, {PageAct? keep}) {
     final again = PageAct.asking(
       told(context, 'capital.orderAgain'),
-      (_) async => _order(_asks ?? await desk.repository.capital(1)),
+      (_) async => _order(desk, _asks ?? await desk.repository.capital(1)),
     );
     final close = PageAct.asking(
       told(context, 'capital.close'),
@@ -201,7 +201,11 @@ class _CapitalScreenState extends State<CapitalScreen> {
       // Where an order is laid that order leads, and this is what it was laid of.
       rank: isLaid ? Rank.usual : Rank.lead,
       grip: grip,
-      title: told(context, 'capital.asked'),
+      // Where all of them stand alike the head says how, for no row does.
+      title: switch ({for (final one in rows) one['state']}) {
+        final states when states.length == 1 => told(context, 'states.${states.single}'),
+        _ => told(context, 'capital.asked'),
+      },
       child: AskedFor(
         rows,
         grip: grip,
@@ -225,7 +229,7 @@ class _CapitalScreenState extends State<CapitalScreen> {
                   (grip) => all(rows, grip),
                   (grip) => _WhichFirst(
                     grip: grip,
-                    onOrder: () => unawaited(_order({...answer, 'data': rows})),
+                    onOrder: () => unawaited(_order(desk, {...answer, 'data': rows})),
                   ),
                 ),
           empty: LeadWords(told(context, 'capital.none'), name: told(context, 'capital.asked')),
@@ -235,9 +239,10 @@ class _CapitalScreenState extends State<CapitalScreen> {
     );
   }
 
-  Future<void> _order(Json asks) async {
+  Future<void> _order(GroupDesk desk, Json asks) async {
     final by = await askForOrder(
       context,
+      desk,
       held: _by ?? {'currency': _likely(rowsOf(asks['data']))},
       weights: mapOf(asks['weights']),
     );
@@ -500,7 +505,7 @@ class _Option extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Sides([
     leading(context, (grip) => _takes(context, grip), (grip) => _stands(context, grip)),
-    if (worked case final worked?) ProjectFigures(worked, title: _t(context, 'worked')),
+    if (worked case final worked?) Aside(ProjectFigures(worked, title: _t(context, 'worked'))),
     Aside(_known(context)),
     Aside(Tile(title: _t(context, 'evidence'), child: EvidenceList(mapOrNull(one['evidence'])))),
   ]);

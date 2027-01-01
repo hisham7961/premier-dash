@@ -124,11 +124,14 @@ class ViewOpening extends StatelessWidget {
   bool get _isSaidAtOnce =>
       opening.lead != null && (opening.course != null || opening.alike.isNotEmpty);
 
-  /// Whether the figures are only called what every page calls them: then the piece has the name of its figure.
-  bool get _isPlain => switch (opening.figures?.title) {
-    Told(en: 'At a glance') => true,
-    _ => false,
-  };
+  /// Whether the figures are only called what every page calls them, or the one that leads is none of them: then the piece
+  /// has the name of its figure.
+  bool get _isPlain =>
+      opening.isEnd ||
+      switch (opening.figures?.title) {
+        Told(en: 'At a glance') => true,
+        _ => false,
+      };
 
   List<Widget> _figure(BuildContext context, TileOf lead) {
     final strings = Strings.of(context);
@@ -142,7 +145,13 @@ class ViewOpening extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           if (!_isPlain) Text(lead.title.of(strings), style: context.type.bodyMedium),
-          _Large(lead.value),
+          if (isTold(lead.value))
+            _Large(lead.value)
+          else ...[
+            Text(groundSay(strings, 'notKnown'), style: context.type.headlineMedium),
+            const SizedBox(height: Space.one),
+            ...whyMissing(context, [(lead.title.of(strings), lead.value)]),
+          ],
         ],
       ),
       if (around.isNotEmpty || _isSaidAtOnce && (lead.says?.of(strings) ?? '').isNotEmpty)
@@ -172,7 +181,7 @@ class ViewOpening extends StatelessWidget {
         _OnOneScale([lead, ...opening.alike])
       else if (share != null && share >= 0 && share <= 100)
         InHue(
-          hueOfFigure(lead.key),
+          hueOfTile(lead),
           child: ShareDots(
             share,
             says: '${lead.title.of(strings)}: ${figureSaid(strings, lead.value)}',
@@ -256,6 +265,11 @@ class ViewOpening extends StatelessWidget {
   List<Widget> _unknown(BuildContext context) {
     final strings = Strings.of(context);
     final tiles = opening.figures!.tiles;
+    final meanings = [
+      for (final tile in tiles)
+        if (tile.says?.of(strings) case final says? when says.isNotEmpty)
+          '${tile.title.of(strings)}: $says',
+    ];
 
     return [
       Text(groundSay(strings, 'notKnown'), style: context.type.headlineMedium),
@@ -292,9 +306,18 @@ class ViewOpening extends StatelessWidget {
         spacing: Space.one,
         children: [
           ...whyMissing(context, [for (final tile in tiles) (tile.title.of(strings), tile.value)]),
-          for (final tile in tiles)
-            if (tile.says?.of(strings) case final says? when says.isNotEmpty)
-              ProseText('${tile.title.of(strings)}: $says', style: context.type.bodySmall),
+          // More than two are a page of their own, and the step that brings the figures would stand under it.
+          if (meanings.length > 2)
+            StateLine([
+              Caution(
+                title: phoneSay(strings, 'meanings'),
+                points: meanings,
+                news: News.calm,
+                sign: Signs.help,
+              ),
+            ], isInPiece: true)
+          else
+            for (final one in meanings) ProseText(one, style: context.type.bodySmall),
           if (opening.figures?.says?.of(strings) case final says? when says.isNotEmpty)
             ProseText(says, style: context.type.bodySmall),
         ],
@@ -599,7 +622,7 @@ class _OnOneScale extends StatelessWidget {
                       ViewFigure(one.value),
                     ],
                   ),
-                LengthBar.of(one.value, longest, color: hueOfFigure(one.key)(context.hues).hue),
+                LengthBar.of(one.value, longest, color: hueOfTile(one)(context.hues).hue),
                 if (at > 0) ...aroundTile(context, one),
               ],
             ),

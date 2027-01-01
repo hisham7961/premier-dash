@@ -278,12 +278,12 @@ class _DealingsState extends State<_Dealings> {
               if (first.isLeast) _said('atLeast'),
               for (final note in why)
                 if (note.labels.contains(first.name))
-                  note.labels.length == 1 ? note.text : note.named(strings),
+                  note.labels.length == 1 ? note.text : note.said(strings),
             ]),
             ..._figureLines(rest, isLeastSaid: isLeast),
             SmallWords([
               for (final note in why)
-                if (!note.labels.contains(first.name)) note.named(strings),
+                if (!note.labels.contains(first.name)) note.said(strings),
             ]),
           ],
         ),

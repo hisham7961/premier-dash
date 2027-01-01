@@ -324,7 +324,7 @@ class _UserFormScreenState extends State<UserFormScreen> {
       'users.problem.usernameChars',
       'users.problem.usernameShort',
       'users.problem.email',
-    ].where(missing.contains).firstOrNull;
+    ].where(missing.contains).map((one) => strings(one)).join(' ');
 
     return Tile(
       key: _atPass,
@@ -425,8 +425,8 @@ class _UserFormScreenState extends State<UserFormScreen> {
                   ].join(strings.isArabic ? '، ' : ', '),
                 ),
                 child: Text(
-                  wrongly != null
-                      ? strings(wrongly)
+                  wrongly.isNotEmpty
+                      ? wrongly
                       : username.isEmpty && email.isEmpty
                       ? strings('users.identifierMissing')
                       : [
@@ -434,7 +434,7 @@ class _UserFormScreenState extends State<UserFormScreen> {
                             if (one.isNotEmpty) isolated(one),
                         ].join(strings.isArabic ? '، ' : ', '),
                   style: context.type.titleSmall?.copyWith(
-                    color: wrongly != null
+                    color: wrongly.isNotEmpty
                         ? context.hues.coral.ink
                         : username.isEmpty && email.isEmpty
                         ? context.shades.text3
@@ -493,7 +493,12 @@ class _UserFormScreenState extends State<UserFormScreen> {
             BesideGrip(grip, child: Headline(strings('users.identity'))),
             NamedField(
               strings('users.name'),
-              wrong: _fieldError('name'),
+              // The pass of somebody new shows the empty place; of somebody there is it says why nothing can be kept.
+              wrong:
+                  _fieldError('name') ??
+                  (_isEdit && _problems.contains('users.problem.name')
+                      ? strings('users.problem.name')
+                      : null),
               child: TextField(
                 controller: _name,
                 focusNode: _atName,
@@ -511,7 +516,9 @@ class _UserFormScreenState extends State<UserFormScreen> {
                   value: _called(_roleId),
                   onTap: _busy ? null : _chooseRole,
                 ),
-                if (_fieldError('role_id') case final wrong?)
+                if (_fieldError('role_id') ??
+                        (_isEdit && _roleId == null ? strings('users.problem.role') : null)
+                    case final wrong?)
                   Text(
                     wrong,
                     style: context.type.bodySmall?.copyWith(color: context.hues.coral.ink),

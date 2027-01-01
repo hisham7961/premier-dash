@@ -208,7 +208,7 @@ class CostParts extends StatelessWidget {
 
   /// Why a figure is not there, or what it was worked out from.
   static List<String> _notes(Strings strings, List<(String, Metric)> figures) => [
-    for (final note in figureNotes(figures, strings)) note.named(strings),
+    for (final note in figureNotes(figures, strings)) note.said(strings),
   ];
 
   static double? _length(Metric metric) =>

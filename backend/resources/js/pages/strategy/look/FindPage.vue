@@ -88,6 +88,8 @@ const corrects = (evidence) => dialog.ask({
 
 const score = computed(() => one.value.score ?? { value: one.value.relevance, coverage: one.value.coverage, parts: [], blockers: [] });
 const nameOfPart = (key) => sentenceOf(score.value.parts.find((part) => part.key === key)?.title, locale.value) ?? key;
+/** The day the fit was worked out: what was seen since is not in it. */
+const workedOn = computed(() => (one.value.score?.worked_on ? `${t('strategy.parts.fresh.asOf', { day: day(one.value.score.worked_on) })}.` : null));
 /** Where it stood before, once there are two that can be compared. */
 const before = computed(() => {
     const points = one.value.trend?.points ?? [];
@@ -114,7 +116,7 @@ const same = computed(() => one.value.may_be_the_same.map((other) => ({ key: oth
     <StrategyPage v-if="one" :title="name" :subtitle="said(one.kind, locale)">
       <Gripping form="step" :rows="[190, 176]" :wide="hasSides ? 7 : 8">
         <template #lead="{ grips }">
-          <ScoreRose :title="word('fit')" :period="said(one.strength, locale)" :score="score" :none="t('strategy.look.finds.noFit')" :name-of="nameOfPart" :confidence="one.confidence" :notes="[word('fitSubtitle'), before].filter(Boolean)" :grips="grips"><p v-if="one.strength.code === 'weak'" class="note">{{ t('strategy.look.finds.weak') }}</p><p v-if="one.is_exploratory" class="note">{{ t('strategy.look.exploratory') }}</p></ScoreRose>
+          <ScoreRose :title="word('fit')" :period="said(one.strength, locale)" :score="score" :none="t('strategy.look.finds.noFit')" :name-of="nameOfPart" :confidence="one.confidence" :notes="[word('fitSubtitle'), workedOn, before].filter(Boolean)" :grips="grips"><p v-if="one.strength.code === 'weak'" class="note">{{ t('strategy.look.finds.weak') }}</p><p v-if="one.is_exploratory" class="note">{{ t('strategy.look.exploratory') }}</p></ScoreRose>
         </template>
         <template #beside="{ grips }">
           <Tile :rank="isWaiting && mayDecide ? 'signal' : null" :title="word('answer')" :wide="12" :grips="grips">

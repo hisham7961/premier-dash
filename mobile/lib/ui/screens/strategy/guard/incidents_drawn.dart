@@ -282,6 +282,11 @@ class NobodyHas extends StatelessWidget {
               style: context.type.titleLarge,
             ),
             if (said != null) ProseText(said),
+            quietly(context, [
+              sentence(context, one['guardian_name']),
+              '${say(context, 'incident.urgency')}: '
+                  '${sentence(context, one['urgency_said']) ?? notKnown(context)}',
+            ]),
             if (raised != null) Text(raised, style: context.type.bodySmall),
             if (open != null && desk.mayPrepare)
               Align(

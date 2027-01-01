@@ -77,6 +77,7 @@ const actsOf = (one) => [['approve', 'approve', () => decide(one, true)], ['refu
                   <span class="way__state">{{ way.state }}</span>
                 </div>
                 <div class="way__line" aria-hidden="true"><i class="from" /><i class="line" /><i class="gate" /><i class="line line--on" /><i class="to" /></div>
+                <div class="way__foot">
                 <div class="way__says">
                   <span v-if="way.key !== first?.key">{{ way.by }}</span>
                   <span v-if="way.decided">{{ way.decided }}</span>
@@ -84,6 +85,7 @@ const actsOf = (one) => [['approve', 'approve', () => decide(one, true)], ['refu
                 </div>
                 <div v-if="way.key !== first?.key && actsOf(way.one).length > 0" class="acts" :class="{ 'acts--quiet': !way.one.may.includes('approve') }">
                   <UiButton v-for="act in actsOf(way.one)" :key="act.key" size="sm" :variant="act.key === 'approve' ? 'secondary' : 'ghost'" :aria-label="`${act.label}: ${way.host}`" @click="act.run">{{ act.label }}</UiButton>
+                </div>
                 </div>
               </li>
             </ul>
@@ -124,8 +126,10 @@ const actsOf = (one) => [['approve', 'approve', () => decide(one, true)], ['refu
 .way--waits .line--on, .way--shut .line--on { block-size: 0; border-block-start: 2px dashed var(--text-3); border-radius: 0; background: none; }
 .way--waits .to, .way--shut .to { background: none; border: 2px dashed var(--text-3); }
 .way--shut .way__line { color: var(--text-3); }
-.way__says { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
-.way__says:empty { display: none; }
+.way__says { flex: 1 1 20rem; display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
+/* What was said of it and what can be done about it stand in one line where both have room. */
+.way__foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-4); }
+.way__says:empty, .way__foot:not(:has(.acts)):has(.way__says:empty) { display: none; }
 .acts { display: flex; flex-wrap: wrap; gap: var(--space-2); }
 .acts--quiet { margin-inline-start: calc(-1 * var(--space-3)); }
 .first__host { margin: 0; font-size: var(--type-4); font-weight: var(--weight-lead); line-height: var(--leading-head); }

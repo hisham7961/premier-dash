@@ -374,7 +374,7 @@ class _WorkedOut extends StatelessWidget {
         ),
       if (figureNotes([(said('base'), base), (name, estimated)], strings, basis: true)
           case final notes when notes.isNotEmpty)
-        SmallWords([for (final note in notes) note.named(strings)]),
+        SmallWords([for (final note in notes) note.said(strings)]),
     ];
 
     return RowPanel(

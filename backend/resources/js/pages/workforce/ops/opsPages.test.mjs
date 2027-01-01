@@ -5,7 +5,7 @@ import { openPage } from '../../../testing/openPage.mjs';
 import { byDay, dayFrom, hourOf, rhythmOf, scheduleSays, todayIn, wrongIn } from '../../../lib/workforce/ops.js';
 import { t } from '../../../i18n/index.js';
 import { holderOf, workforceOffices } from '../../../testing/workforce.mjs';
-import { LISTS, OPS_PAGES, SCHEDULES, coming, health, opsAnswers, quietTower, running, schedule, scheduleOf, schedules, tower, troubled } from '../../../testing/workforceOps.mjs';
+import { LISTS, OPS_PAGES, SCHEDULES, coming, day, health, opsAnswers, quietTower, running, schedule, scheduleOf, schedules, tower, troubled } from '../../../testing/workforceOps.mjs';
 
 const BESIDE = ['workforce.work', 'workforce.work.item', 'workforce.results.item', 'workforce.employee', 'workforce.approvals.one', 'workforce.quality.review', 'workforce.projects.item', 'workforce.costs'];
 const open = (path, over = {}, { locale = 'en', beside = {}, pages = [...OPS_PAGES, ...BESIDE], ...held } = {}) => openPage(path, {
@@ -226,6 +226,17 @@ test('a day says its sentence first, what a person closed without a result, and 
     says(page, /The whole day/, /As it is now, not as it was on that day/, /The day after it\s*What was set for the day after is not kept/);
     saysNot(page, /Nothing is planned/, /By schedule/);
     page.close();
+});
+
+test('what is due the day after says how many more there are than stand there, and nothing where all of them do', async () => {
+    const { data } = day();
+    const long = await open('/workforce/day?office=21', { '/day': { data: { ...data, counts: { ...data.counts, due_tomorrow: 53 } } } });
+    says(long, new RegExp(`Due[\\s\\S]*and ${53 - data.tomorrow.due.length} more`));
+    long.close();
+
+    const all = await open('/workforce/day?office=21', { '/day': { data: { ...data, counts: { ...data.counts, due_tomorrow: data.tomorrow.due.length, open: data.open.length, finished: data.finished.length, failed: data.failed.length } } } });
+    saysNot(all, /and \d+ more/);
+    all.close();
 });
 
 test('health says that everything runs, or what does not in the order of what holds up most', async () => {

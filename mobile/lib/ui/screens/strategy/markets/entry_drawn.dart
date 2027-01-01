@@ -141,7 +141,7 @@ class EntryLead extends StatelessWidget {
                   back.meta['why'] == 'never_within_the_plan' &&
                           note.labels.contains(_t('payback_months'))
                       ? note.text
-                      : note.named(desk.strings),
+                      : note.said(desk.strings),
                   style: small,
                 ),
             ]),

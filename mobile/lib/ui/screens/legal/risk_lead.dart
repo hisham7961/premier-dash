@@ -94,7 +94,7 @@ class WhatTheyMayCost extends StatelessWidget {
                   (strings('legal.risk.imposed'), Metric.from(money['imposed'])),
                 ], strings))
                   // What a span means is said further down.
-                  if (note.text != strings('metric.rangeNote')) note.named(strings),
+                  if (note.text != strings('metric.rangeNote')) note.said(strings),
               ]),
               Wrap(
                 spacing: Space.six,

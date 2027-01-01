@@ -51,6 +51,7 @@ const notes = computed(() => [
       <StateMark v-if="stands" :of="stands.of" :state="stands.state" :why="why" />
       <p v-if="step.who"><bdi class="step__who">{{ own(step.who, 'name') }}</bdi>{{ ' ' }}<bdi>{{ does }}</bdi></p>
       <p v-else-if="!isOut">{{ word('nobody', { role: asWritten(own(step.role, 'name')) }) }}</p>
+      <p v-if="!step.who && !isOut && step.may_be_missing">{{ word('mayMiss') }}</p>
       <p v-if="['moderate', 'sensitive'].includes(step.risk)" class="step__risk">{{ word(`risk.${step.risk}`) }}</p>
       <p v-if="names.length > 0" :class="{ 'sr-only': drawn }">{{ isolateFigures(word('after', { names: formatList(names, locale) })) }}</p>
       <p v-for="note in notes" :key="note">{{ isolateFigures(note) }}</p>

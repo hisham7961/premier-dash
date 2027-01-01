@@ -159,7 +159,7 @@ Set<String> whyMissing(Strings strings, Iterable<Metric> metrics) => {
 /// The same where several figures stand together: each sentence once, led by the figures it is about unless it holds for
 /// all of them. With [basis] what the estimated ones rest on as well.
 Set<String> whyOfEach(Strings strings, List<(String, Metric)> figures, {bool basis = false}) => {
-  for (final note in figureNotes(figures, strings, basis: basis)) note.named(strings),
+  for (final note in figureNotes(figures, strings, basis: basis)) note.said(strings),
 };
 
 /// What estimates rest on, for the fold at the foot of a page that says how its figures are worked out.

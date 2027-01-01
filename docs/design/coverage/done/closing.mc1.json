@@ -237,7 +237,7 @@
       "on": "2027-01-01",
       "question": "Can this period be closed, what still holds it, and whose turn is it?",
       "leads": "The state in one word over the three parts of a closing with who holds each; the next act, or what holds the period counted by kind, grips into it",
-      "why": "The state, the three parts and the next act became one pair of pieces; the five parts under it lost their chips and label rows: checks are a skyline, balances and the bank statement are drawn on one scale, and who does what names only the parts still to be done"
+      "why": "In a window the facts and what others owe stand beside the rows of the open part"
     },
     "seen": {
       "by": "mc1",
@@ -262,12 +262,11 @@
       "phonepart:ClosingSignatures": {
         "words": "Who does what names only the parts still to be done, since the lead draws the others; then what was signed, then the package with why it cannot be made in its foot",
         "looked": "mc1, with ?view=signing of period 7, Arabic light at 390"
+      },
+      "phonesheet:Step._tick": {
+        "words": "the sheet of one step asks what shows it, or names the step that is taken back, with what follows beside the button",
+        "looked": "by pressing a step that is open, and one that is done, in Arabic on black"
       }
-    },
-    "judged": {
-      "by": "judge-mc1",
-      "on": "2027-01-01",
-      "words": "The state is the largest line, the three parts of the way run under it with who holds each, and the next act or the eight things in its way grip in. Five parts in sight instead of a menu. Held beside the release before for periods 1, 2 and 7 in all five parts; the tax says again which figures a reason is about."
     }
   },
   "phone:ClosingScreen": {
@@ -582,6 +581,15 @@
       "by": "judge-mc1",
       "on": "2027-01-01",
       "words": "A named box that opens the system's calendar, seen for the last day of a comparison and the day of a request. It names itself once it is filled and shows its sign at the end of the line in both directions."
+    },
+    "rethought": {
+      "by": "mc1",
+      "on": "2027-01-01",
+      "why": "A day is chosen in the phone's own sheet and stands in its box as it is read on the page; only a day that may stay open can be emptied"
+    },
+    "seen": {
+      "by": "mc1",
+      "on": "2027-01-01"
     }
   },
   "phonepart:DutyCells": {
@@ -696,6 +704,17 @@
       "words": "The foot of every page of the audit: which days, since when records are held, when it was looked at, and that it is no audit opinion, with the quiet act that belongs there. What is asked once a year opens below it."
     }
   },
+  "phonepart:LeftOut": {
+    "rethought": {
+      "by": "mc1",
+      "on": "2027-01-01",
+      "why": "What a check met and did not judge is a column of numbers with what each counts beside it, under the last run of that check and in a fold of the first view"
+    },
+    "seen": {
+      "by": "mc1",
+      "on": "2027-01-01"
+    }
+  },
   "phonepart:MonthShelf": {
     "rethought": {
       "by": "mc1",
@@ -733,6 +752,15 @@
       "by": "judge-mc1",
       "on": "2027-01-01",
       "words": "Opened under Cedarline: ten people down the side, prepares, reviews and approves across, a bead where each may. The accountant who may only prepare stands out at once, which three paragraphs of the same names never showed. With large letters the parts are written out."
+    },
+    "rethought": {
+      "by": "mc1",
+      "on": "2027-01-01",
+      "why": "Every person once with a disc under each part that is theirs, so that a part nobody holds and one person who holds all of them are both seen at once"
+    },
+    "seen": {
+      "by": "mc1",
+      "on": "2027-01-01"
     }
   },
   "phonepart:PastPeriods": {
@@ -836,6 +864,15 @@
       "by": "judge-mc1",
       "on": "2027-01-01",
       "words": "Step, signed or waiting, who asked, who signed and as what, and whether it still covers the period. It was left in the order it had, which is right for a record one reads from top to foot; the mark has its word beside it."
+    },
+    "rethought": {
+      "by": "mc1",
+      "on": "2027-01-01",
+      "why": "Kept in its shape: which signature, who asked and who gave it on which day, in what capacity, and the way to take it back in the same row"
+    },
+    "seen": {
+      "by": "mc1",
+      "on": "2027-01-01"
     }
   },
   "phonepart:legal/FactValue": {
@@ -843,6 +880,15 @@
       "by": "judge-mc1",
       "on": "2027-01-01",
       "words": "Writes an amount with its currency's places, a day, a month or a count by the kind the server names, and carries the large figure of a finding as well as its small rows. The minus stands at the right end of an Arabic line."
+    },
+    "rethought": {
+      "by": "mc1",
+      "on": "2027-01-01",
+      "why": "A value of a finding is written by what it is, an amount with its currency, a day, a name or a word of the record, so each row reads the same everywhere"
+    },
+    "seen": {
+      "by": "mc1",
+      "on": "2027-01-01"
     }
   },
   "phonesheet:AuditComparisons._compare": {

@@ -24,6 +24,7 @@ import '../parts/project.dart' show ProjectCash;
 import '../parts/record.dart';
 import '../parts/said.dart';
 import '../parts/standing_of.dart';
+import '../parts/words.dart' show PartsBelow;
 import '../strategy_page.dart';
 import 'group_forms.dart';
 import 'group_frame.dart';
@@ -90,22 +91,29 @@ class _Record extends StatelessWidget {
   Widget build(BuildContext context) {
     final show = _show(context);
     final since = _since(context);
-    final foot = AsyncSection<List<Json>>(
+    final versions = AsyncSection<List<Json>>(
       load: () => desk.repository.versions(one['id'] as int),
       rows: 1,
-      builder: (context, rows) => RowPanel(
-        children: [
-          if (kind != 'selection' && show != null)
-            EntryRow(
-              lead: const SignMark(Signs.building),
-              name: told(context, 'record.show'),
-              goesOn: true,
-              onTap: show,
-            ),
-          if (rows.isNotEmpty) _versions(context, rows),
-        ],
-      ),
+      called: told(context, 'versions.title'),
+      builder: (context, rows) =>
+          rows.isEmpty ? const SizedBox.shrink() : RowPanel(children: [_versions(context, rows)]),
     );
+    // The way to the companies stands whatever becomes of the answer under it.
+    final foot = kind == 'selection' || show == null
+        ? versions
+        : PartsBelow(spacing: Space.two, [
+            RowPanel(
+              children: [
+                EntryRow(
+                  lead: const SignMark(Signs.building),
+                  name: told(context, 'record.show'),
+                  goesOn: true,
+                  onTap: show,
+                ),
+              ],
+            ),
+            versions,
+          ]);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -468,11 +476,13 @@ class _Record extends StatelessWidget {
                       toldOf(context, 'scenario.later', later.toInt()),
                   ]),
                 ].join('\n'),
-                goesOn: true,
+                goesOn: desk.tap(context, optionLink(option['id'], row['company_id'])) != null,
                 onTap: desk.tap(context, optionLink(option['id'], row['company_id'])),
               ),
               if (mapOrNull(it['figures']) == null)
                 ProseText(sentenceOf(strings, it['why_none']) ?? notKnown(context)),
+              if (!Metric.from(it['need']).isAvailable)
+                ProseText('${t('need')}: ${metricTold(context, it['need'])}'),
               Pairs([
                 (t('need'), Figure(Metric.from(it['need']))),
                 if (mapOrNull(it['figures']) case final figures?)
@@ -484,6 +494,16 @@ class _Record extends StatelessWidget {
               ]),
               if (!Metric.from(it['need']).isAvailable)
                 quietly(context, [metricTold(context, it['need'])]),
+              // A figure that is not there says only so: why stands under them, once for all it holds for.
+              if (mapOrNull(it['figures']) case final figures?)
+                for (final note in figureNotes([
+                  for (final (key, name, _) in caseFigures)
+                    (told(context, 'project.figures.$name'), Metric.from(figures[key])),
+                ], strings))
+                  ProseText(
+                    note.all ? note.text : '${formats.list(note.labels)}: ${note.text}',
+                    style: context.type.bodySmall,
+                  ),
             ],
           ),
       for (final all in rowsOf(row['together'])) _all(context, all),
@@ -533,11 +553,12 @@ class _Record extends StatelessWidget {
                 Strings.of(context),
                 basis: true,
               ))
-                note.named(Strings.of(context)),
+                note.said(Strings.of(context)),
             ]),
           ],
         ),
-        if (!need.isAvailable) Text('${t('most')}: ${metricTold(context, all['need'])}'),
+        if (!need.isAvailable || months.isEmpty)
+          Text('${t('most')}: ${metricTold(context, all['need'])}'),
         if (months.isNotEmpty) ...[
           ProjectCash(
             {
