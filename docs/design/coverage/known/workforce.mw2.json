@@ -639,6 +639,22 @@
       "page": "^SetScheduleScreen$",
       "what": "^\"هل هذا صحيح؟ [^\"]*\" is \"كل يوم\" now$|^GET /workforce/offices/\\d+/schedules(/fits)?\\?companies\\[\\]=\\d+$",
       "why": "The sentence leads the form and its words are pressed one by one. What fits and what stands is asked by the page of the schedules under the form, and not once more for the form."
+    },
+    {
+      "page": "^MemoryItemScreen$",
+      "what": "^2026-12(-\\d\\d)? \"|^(الاثنين|الثلاثاء|الأربعاء|الخميس|الجمعة|السبت|الأحد)، #|^\"?(\\d{1,2}[,،] |اختيار العام|ديسمبر|الشهر |اختر )",
+      "after": "^لوحظ في$",
+      "why": "The same calendar opens from the day it was seen, in the fold of what can be added later on the same form."
+    },
+    {
+      "page": "^MemoryItemScreen$",
+      "what": "^\"(التبديل إلى الإدخال\" \\(button\\)|درجة الثقة (عالية|متوسطة|منخفضة)\" is \"درجة الثقة\" now)",
+      "why": "How sure it is and the day it was seen are asked in the fold of what can be added later, on the same form with the same choices and the same calendar."
+    },
+    {
+      "page": "^MemoryItemScreen$",
+      "what": "^POST /workforce/offices/\\d+/knowledge/11/corrections\\?companies\\[\\]=\\d+ with ",
+      "why": "Correct saves as before, to the same address: the walk of this release corrected number 16, and number 11 in the release before. A test holds what is sent."
     }
   ]
 }
