@@ -938,6 +938,11 @@
       "page": "^ProductReportScreen$",
       "what": "^2026-12-25 \"تاريخ البلاغ\"$",
       "why": "The day report 2 was made stood once more in Correct, which the walk filled in on report 1 this time; on the page of report 2 it stands as before."
+    },
+    {
+      "page": "^AdviserScreen$",
+      "what": "^POST /legal/advisors/\\d+/credentials\\?.* sends \\{[^}]*\"body\":\"[^\"]*\",\"discipline\".* and sent \\{[^}]*\"body\":\"[^\"]*\",\"body_ar\":",
+      "why": "The name of the body in Arabic may be left out, in both releases, and lies in the same form under What can be added later. The walk fills in what is in sight and left it out; everything else it sent is the same. A test opens the fold, fills it in and holds that it is sent."
     }
   ]
 }

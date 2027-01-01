@@ -12,6 +12,7 @@ import '../../../kit/kit.dart' hide openPage;
 import '../../../widgets/primitives.dart';
 import '../../legal/act_sheet.dart';
 import '../../strategy/parts/listing.dart' show CenterList;
+import '../../strategy/parts/said.dart' show sentenceOf;
 import '../academy/led_list.dart' show LedPair;
 import '../memory/memory_words.dart' show anywhere;
 import '../parts/faced_row.dart' show UsualLine, usualOf;
@@ -230,10 +231,14 @@ class _Newest extends StatelessWidget {
                         together(strings, [
                           if (who != null) isolated(who.name(strings)),
                           strings.or('workforce.work.form.${result['form']}', ''),
+                          if (result['is_of_a_former_aim'] == true)
+                            workSay(strings, 'results.former'),
                           momentOf(context, result['at']),
                         ]),
                         style: context.type.bodySmall,
                       ),
+                      if (sentenceOf(strings, result['why']) case final why?)
+                        ProseText(why, style: context.type.bodyMedium),
                     ],
                   ),
                 ),
