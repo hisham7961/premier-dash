@@ -4,10 +4,10 @@ Written by `node docs/design/coverage.mjs`. The look the owner settled (`SYSTEM.
 
 | What | Places in the source | Lines of the register that have it | Of these, built of the new parts already |
 |---|--:|--:|--:|
-| Ruled paper (`paper`) | 164 | 990 | 813 |
-| A flow in bands (`flow`) | 65 | 2389 | 1826 |
+| Ruled paper (`paper`) | 164 | 992 | 815 |
+| A flow in bands (`flow`) | 65 | 2389 | 1828 |
 | A heading that states the finding (`finding`) | 90 | 152 | 119 |
-| Any of the three | 319 | 2464 of 3958 | 1860 |
+| Any of the three | 319 | 2464 of 3957 | 1862 |
 
 ## Where mending reaches furthest
 
@@ -16,7 +16,7 @@ A place in a shared part goes from every surface at once.
 - flow, `kit/draw/drawing.dart:528`: a shape with edges that curve (1316 lines)
 - flow, `kit/draw/drawing.dart:529`: a shape with edges that curve (1316 lines)
 - flow, `components/ui/FirstShape.vue:43`: a shape with edges that curve (1050 lines)
-- paper, `kit/rows.dart:177`: a line between one row and the next (455 lines)
+- paper, `kit/rows.dart:177`: a line between one row and the next (457 lines)
 - paper, `components/charts/ChartFrame.vue:152`: .drawn__table :is(th, td) has a line of its own (161 lines)
 - paper, `components/layout/LeadArea.vue:150`: .is-gripping.gripping--bay:not(.area--across) .area__facts > div + div has a line of its own (110 lines)
 - paper, `components/layout/NeedsYou.vue:116`: .needs__others li + li has a line of its own (98 lines)
@@ -184,7 +184,7 @@ A place in a shared part goes from every surface at once.
 - finding, `screens/legal/everybodys_work_screen.dart:243`: "There is no work to do" (1 lines)
 - finding, `screens/legal/governance_screen.dart:333`: "Nothing waits in these" (1 lines)
 - finding, `screens/legal/inbox_screen.dart:240`: "Nothing waits for you in the selected companies" (1 lines)
-- finding, `screens/legal/jurisdiction_screen.dart:224`: "Percentages of something the platform cannot read" (1 lines)
+- finding, `screens/legal/jurisdiction_screen.dart:213`: "Percentages of something the platform cannot read" (1 lines)
 - finding, `screens/legal/jurisdictions_screen.dart:230`: "No place has that name." (1 lines)
 - finding, `screens/legal/jurisdictions_screen.dart:99`: "No country is on record yet" (1 lines)
 - finding, `screens/legal/portal_pieces.dart:248`: "These pages are closed to you now" (6 lines)
@@ -798,7 +798,7 @@ Built of the new parts, and not finished:
 - `phone:InboxScreen`: finding ×1, paper ×1, flow ×2; first screens/legal/inbox_screen.dart:240
 - `phone:IndustriesScreen`: paper ×1, flow ×2; first kit/rows.dart:177
 - `phone:IndustryCoverageScreen`: flow ×2; first kit/draw/drawing.dart:528
-- `phone:JurisdictionScreen`: finding ×1, paper ×1, flow ×2; first screens/legal/jurisdiction_screen.dart:224
+- `phone:JurisdictionScreen`: finding ×1, paper ×1, flow ×2; first screens/legal/jurisdiction_screen.dart:213
 - `phone:JurisdictionsScreen`: finding ×2, flow ×2; first screens/legal/jurisdictions_screen.dart:99
 - `phone:LawSearchScreen`: paper ×1, flow ×2; first kit/rows.dart:177
 - `phone:LegalHistoryScreen`: flow ×2; first kit/draw/drawing.dart:528
@@ -1821,7 +1821,7 @@ Built of the new parts, and not finished:
 
 And 35 that wait for their redesign.
 
-## Settings and administration (45 of 57 lines)
+## Settings and administration (45 of 56 lines)
 
 Built of the new parts, and not finished:
 
@@ -1846,6 +1846,8 @@ Built of the new parts, and not finished:
 - `web:admin.integrations`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:settings`: flow ×1; first components/ui/FirstShape.vue:43
 - `phone:AccountSyncScreen`: paper ×1, flow ×2; first kit/rows.dart:177
+- `phone:AlertRulesScreen`: paper ×1, flow ×2; first kit/rows.dart:177
+- `phone:DataQualityScreen`: paper ×1, flow ×2; first kit/rows.dart:177
 - `phone:ErrorsScreen`: flow ×2; first kit/draw/drawing.dart:528
 - `phone:FilesSetAsideScreen`: flow ×2; first kit/draw/drawing.dart:528
 - `phone:OdooAccountsScreen`: finding ×1, flow ×3, paper ×1; first screens/odoo_accounts_screen.dart:240
@@ -1861,7 +1863,7 @@ Built of the new parts, and not finished:
 - `phoneform:user_form_screen`: flow ×2; first kit/draw/drawing.dart:528
 - `phonepart:Lamps`: flow ×2; first kit/draw/drawing.dart:528
 
-And 10 that wait for their redesign.
+And 8 that wait for their redesign.
 
 ## Between the centers (655 of 1471 lines)
 

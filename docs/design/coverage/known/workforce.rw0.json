@@ -385,7 +385,7 @@
     },
     {
       "page": "^workforce/cost/BudgetsScreen$",
-      "what": "^POST /workforce/offices/1/costs/budgets/now\\?companies\\[\\]=1 sends .*\"paid_sources\":\\[\\]",
+      "what": "^POST /workforce/offices/1/costs/budgets/now\\?companies\\[\\]=1 sends \\{\"because\":\"[^\"]*\",\"currency\":\"USD\",\"day_money\":\"7\",\"limits\":\\{\\},\"month_money\":\"0\\.025\",\"paid_sources\":\\[\\],",
       "why": "The walk pressed the cross of Who may be paid before it saved. The window opens with the provider of the budget in it, as before, and a test holds that it is sent again"
     },
     {
@@ -449,9 +449,120 @@
       "why": "In the window of the answer the records it points to and the colleagues it names wait under what may be added. Opened by hand: the boxes of the colleagues, Add a record and its search stand there with both hints"
     },
     {
-      "page": "^workforce\\.messages\\.one$",
-      "what": "^POST /workforce/offices/1/messages\\?companies\\[\\]=1 sends .*\"key\":\"web-",
+      "page": "^workforce\\.messages(\\.one)?$",
+      "what": "^POST /workforce/offices/1/messages\\?companies\\[\\]=1 sends (.*\"key\":\")web-[a-z0-9-]+(\".*) and sent \\1web-[a-z0-9-]+\\2$",
       "why": "Only the key differs, which every window makes anew so that nothing is sent twice. Sent by hand in both releases: the same kind, words, department, reader and message it answers"
+    },
+    {
+      "page": "^workforce\\.(performance|schedules\\.item)$",
+      "what": "^the link to /workforce/employees/(11\\?office=1 was called \"ريم\" and is \"Reem\"|12\\?office=1 was called \"نورة\" and is \"Noura\"|15\\?office=1 was called \"سعد\" and is \"Saad\"|8\\?office=1 was called \"غادة\" and is \"Ghada\"|19\\?office=1 was called \"رنا\" and is \"Rana\"|25\\?office=1 was called \"وفاء\" and is \"Wafa\")",
+      "why": "The walk took these down while the language was changed. Changed by hand at 390 to English and back, every name on both pages follows at once and is Arabic again"
+    },
+    {
+      "page": "^workforce\\.results\\.item$",
+      "what": "^(Categories are this platform's own grouping of Odoo's expense accounts|Posted expense entries on their accounting date|Every figure the finance screen computes, including the unavailable ones)",
+      "under": "^What stands out$",
+      "why": "What stands out is one fold that shows its first remark; the others stand in it. Opened in English on result 21, all three are there, as in Arabic"
+    },
+    {
+      "page": "^workforce\\.results\\.item$",
+      "what": "^5 KWD \"Operating expenses is an estimate for this period",
+      "why": "Five is the number of postings whose kind is not known, in the first remark of What stands out; the same sentence stood twice and stands once"
+    },
+    {
+      "page": "^workforce\\.messages$",
+      "what": "^(لا يرى القارئ منها إلا ما يملك صلاحيته\\.|ذكر زملاء|يجدونها في رسائلهم الواردة\\.)$|^\"إضافة سجل\" \\(button\\)$|^\"(Example [a-z ]+|Ruba Al-Kawthar)\" \\(checkbox\\)$|^\"نتيجة أو عمل أو اجتماع\" \\(search\\)$",
+      "after": "^كتابة رسالة",
+      "why": "In the window of a new message the records it points to and the colleagues it names wait under what may be added. Opened by hand beside the release before: both hints, Add a record and the box of each of the eleven colleagues are there"
+    },
+    {
+      "page": "^workforce\\.messages$",
+      "what": "^\"[^\"]+\" to /workforce/(messages/[1-8]|work/8\\?office=1|meetings/1\\?office=1)$",
+      "after": "^الكل$",
+      "why": "Under All stand the same eight messages. A row is pressed and its message opens beside the list, where the piece of work or the meeting it is about is a link; counted in both releases"
+    },
+    {
+      "page": "^workforce\\.messages$",
+      "what": "^\"العروض المحفوظة\" \\(button\\)$",
+      "why": "The saved views are the star at the end of the row of pages, called Saved views for whoever hears it"
+    },
+    {
+      "page": "^workforce\\.messages$",
+      "what": "^\"المكتب\" \\(choice\\)$",
+      "why": "The office is chosen in the bar over every page of the centre, where its name stands"
+    },
+    {
+      "page": "^workforce\\.messages$",
+      "what": "^\"Dalal Al-Marsa\" is \"Dalal Al-Marsa المستشارة القانونية\" now$",
+      "why": "The same name was met on a colleague in another list, which writes the title under it; her box under Mention says the name alone, as before"
+    },
+    {
+      "page": "^workforce\\.messages$",
+      "what": "^GET /workforce/offices/1/messages\\?box=inbox&companies\\[\\]=1&kind=note",
+      "why": "The inbox of this reader is empty, and an empty box offers no kinds to choose from: the boxes stand over one sentence. Under All the kind is a pill beside them, and asks the same address"
+    },
+    {
+      "page": "^workforce\\.messages$",
+      "what": "^POST /workforce/offices/1/views\\?companies\\[\\]=1 sends \\{\"name\":\"[^\"]*\",\"page\":\"workforce\\.exercises\",\"view\":\\{\\}\\} and sent \\{\"name\":\"[^\"]*\",\"page\":\"workforce\\.messages\",\"view\":\\{\\}\\}$",
+      "why": "The window that saves a view is one for the whole centre and the walk saves it once; the two differ in the page it was opened on and in nothing else"
+    },
+    {
+      "page": "^workforce\\.office$",
+      "what": "^(أُوقف عمل هذا القسم\\.|بانتظار عمل آخر، موقوف مؤقتاً\\.|موقوف مؤقتاً، أوقفه شخص مؤقتاً\\.|لم ينجح، رفضت المراجعة النتيجة\\.|تقديراً|أفضل عشرة منتجات هذا الشهر|Which products to show at the fair|المنتجات الراكدة بكلمات قليلة)$|^0\\.024648 \"تقديراً\"$|^\"فرح( موظف ذكاء اصطناعي موقوف مؤقتاً أُوقف عمل هذا القسم\\.)?\"|^\"(عرض المراجعة|المنتجات الراكدة بكلمات قليلة|أفضل عشرة منتجات هذا الشهر|Which products to show at the fair|Products that lie too long)\" to /workforce/(quality/reviews/28|work/(41|64|60|17))\\?",
+      "why": "Pressed by hand on the first floor: the room of products lists Farah, paused with her department, and her panel has the review 28, what comes next, the three tasks that are stuck with the reason of each, and what the month cost, as an estimate. The walk pressed others in this window"
+    },
+    {
+      "page": "^workforce\\.office$",
+      "what": "^(ويخطط أيضاً ويوزّع العمل على موظفين آخرين\\.|An expensive month|ضغط السيولة في نهاية العام|Entries that do not fit)$|^\"(يوسف|An expensive month|ضغط السيولة في نهاية العام|تحصيل المستحقات قبل نهاية الشهر|المراجعة المالية للشهر الماضي|نظرة ثانية على الأرقام)\" to /workforce/(employees/3|work/(23|26|9|43|47))\\?",
+      "why": "Pressed by hand on the first floor: the panel of Yousef has the task he waits with, the three he finished lately, that he plans and hands out work, and what happened; the second look stands with the auditors. The walk pressed others in this window"
+    },
+    {
+      "page": "^workforce\\.office$",
+      "what": "^(محللة قانونية|Which rules on value added tax hold in Kuwait today)$|^\"(سارة|Which rules on value added tax hold in Kuwait today|Dalal Al-Marsa)\" to /workforce/(employees/23|work/15|people/36)(\\?|$)",
+      "why": "Pressed by hand on the ground floor: the legal room opens with Sarah, and her panel has her title, the question on value added tax she finished and Dalal, whom she works for. The walk pressed others in this window"
+    },
+    {
+      "page": "^workforce\\.office$",
+      "what": "^لا اجتماع هنا الآن\\.$|^\"(وليد|هلا|طارق السحابي)\" to /workforce/(employees/(16|4)|people/34)\\?|^(مساعدة شخصية|المدير العام|لم يحدد حالته بعد\\.)$",
+      "why": "Pressed by hand on the first floor, all seven plates: the meeting room says that nobody meets there now, the cold chain opens with Waleed and the executive office with Hala and Tareq, each with title, state and the way to their page"
+    },
+    {
+      "page": "^workforce\\.office$",
+      "what": "^GET /workforce/offices/1/figures/d(3|16|22|23)\\?companies\\[\\]=1",
+      "why": "The panels of Yousef, Waleed, Farah and Sarah each ask the server for their figures when they open; seen asked as each was pressed by hand. The walk pressed others in this window"
+    },
+    {
+      "page": "^workforce\\.office$",
+      "what": "^\"عرض الكل \\((8|23|25)\\)\"|^(25|23|4) \"(عرض الكل|خطوات)\"|^2026-12-(11|25) \"ما حدث\"",
+      "why": "Each panel ends its history with Show all and how many there are, and a day stands over every thing that happened; the walk opened fewer panels in this window, so it met them fewer times. All thirteen who were pressed by hand have both"
+    },
+    {
+      "page": "^workforce\\.office$",
+      "after": "عرض الإدارة",
+      "what": "^0\\.015 \"أُنفقت\"$|^(طُلب اعتماد\\.|حالة العمل الآن: (بانتظار الاعتماد|متعطل)\\.|أُنفقت|هل تريد الإيقاف المؤقت: (فهد|مبيعات الشهر الماضي كملف)؟|عملان ينتظران وموظف واحد|هل تريد إيقاف «مبيعات الشهر الماضي كملف»؟|متعطل، تنقصه صلاحية\\.|ويبدأ أيضاً أعمالاً داخلية من تلقاء نفسه ضمن حدوده\\.)$|^\"(البت في الموافقة|Sales of the last month by product|ماذا لو ارتفعت أسعار البيع؟|ما على العملاء)\" to /workforce/(approvals/400|work/(7|16|28))\\?",
+      "why": "Management view, pressed by hand in both releases: the panel of Fahad has his approval, his task of the last month, what was spent and the three windows that pause or end, and those of Khalid and Omar their tasks and what is stuck. The walk pressed others in this window"
+    },
+    {
+      "page": "^workforce\\.office$",
+      "after": "^عرض الإدارة$",
+      "what": "^\"البحث بالاسم أو العمل أو الغرفة\" \\(search\\)$|^the column \"(الحالة|المكان)\" of the table \"كل من في هذا المكتب\"",
+      "why": "Opened by hand, the table of everyone in this office has the same five columns as before, state and place among them, and its search by name, work or room over it"
+    },
+    {
+      "page": "^workforce\\.office$",
+      "after": "عرض الإدارة",
+      "what": "^(16|27) \"عرض الكل\" stands under another name|^(23:31|2026-12-(27|07)) \"ما حدث\" |^09:01 \"منذ\" stands under another name|^the link to /workforce/approvals/401\\?office=1 was called \"البت في الموافقة\" and is \"إلى الصفحة\"$",
+      "why": "The same number, day or address was met first at another place of the panel; opened by hand for Khalid, Layan, Omar and Sultan, each ends its history with Show all, and Layan's way to the approval stands in hers"
+    },
+    {
+      "page": "^workforce\\.office$",
+      "what": "^GET /workforce/offices/1/(figures/d(5|7|13|17|20|57)\\?companies\\[\\]=1|emergency/foreseen\\?companies\\[\\]=1&kind=pause&scope=(employee&target=17|run&target=65))",
+      "why": "A panel asks for the figures of whom it tells, and a window of a pause for what it would touch, which it says as two tasks that wait and one employee; seen when Fahad, Khalid, Omar, Layan and Sultan were pressed by hand in the management view"
+    },
+    {
+      "page": "^workforce\\.office$",
+      "what": "^(2026-12-(21|28)|18:00|23:32) \"ما حدث\"|^\"عرض أقل\"",
+      "why": "The days and hours of what happened stand in the history of each panel, and Show less where Show all was pressed; the walk opened fewer panels in this window and met them fewer times"
     }
   ],
   "faults": [

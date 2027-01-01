@@ -81,15 +81,18 @@ class GuardrailDecisionScreen extends StatelessWidget {
         if (waits) Aside(_tried(context, strings, decision, words, null)),
         Aside(_since(context, strings, decision, words)),
         WorkOn(rowsOf(decision['work']), auth: desk.auth),
+        // Beside what was tried on a tablet, where it is seen without a scroll.
+        Aside(
+          HowReached(
+            desk: desk,
+            words: words,
+            title: strings('legal.guardrail.how'),
+            answer: mapOf(decision['trace']),
+            entity: mapOrNull(decision['entity']),
+            companies: rowsOf(decision['companies']),
+          ),
+        ),
       ]),
-      HowReached(
-        desk: desk,
-        words: words,
-        title: strings('legal.guardrail.how'),
-        answer: mapOf(decision['trace']),
-        entity: mapOrNull(decision['entity']),
-        companies: rowsOf(decision['companies']),
-      ),
     ];
   }
 

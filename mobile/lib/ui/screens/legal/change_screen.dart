@@ -85,13 +85,7 @@ class _Change {
     final isMine = _acts.isNotEmpty;
     final below = isMine || !_steps.isWaiting ? _reading : _steps.tile;
 
-    return [
-      if (Gripping.isFor(context))
-        Gripping(above: _compared, below: below)
-      else ...[
-        _compared(),
-        below(),
-      ],
+    final rest = [
       if (mapOf(source['review_state'])['code'] == 'observed') OnlyObserved(desk, source),
       isMine || !_steps.isWaiting ? _steps.rest() : _reading(),
       // Whom it concerns is counted among every business here, which is not an adviser's to read.
@@ -112,6 +106,11 @@ class _Change {
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: rows),
         ),
     ];
+
+    // What to do about it stands under its answer on a tablet, and not under the long text.
+    return Gripping.isFor(context)
+        ? [Gripping(above: _compared, below: below, beneath: rest)]
+        : [_compared(), below(), ...rest];
   }
 
   // ─── What the text says now that it did not ───

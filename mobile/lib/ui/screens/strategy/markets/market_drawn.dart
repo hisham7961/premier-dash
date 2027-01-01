@@ -237,6 +237,13 @@ class _NumbersReadState extends State<NumbersRead> {
               ),
               for (final fact in facts)
                 Text(desk.number(fact) ?? desk.notKnown, style: context.type.titleMedium),
+              // Whose number it is stands beside it; its day and what it counts come with the press.
+              if (facts.map((fact) => fact['source_name']).nonNulls.toSet().join(', ')
+                  case final from when from.isNotEmpty)
+                Text(
+                  isolated(from),
+                  style: context.type.bodySmall?.copyWith(color: context.shades.text3),
+                ),
               if (assumed != null)
                 Text(
                   desk.label(assumed['basis']) ?? '',

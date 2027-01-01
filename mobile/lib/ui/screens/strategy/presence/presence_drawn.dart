@@ -259,7 +259,8 @@ class MendFirst extends StatelessWidget {
           alignment: AlignmentDirectional.centerStart,
           child: Act(
             presenceSays(context, 'phone.openFinding'),
-            kind: ActKind.main,
+            // The signal is for a step this reader can take.
+            kind: reader.mayJudge ? ActKind.main : ActKind.usual,
             after: Signs.onward,
             onPressed: open,
           ),

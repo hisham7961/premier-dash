@@ -9,6 +9,7 @@ import '../../../../l10n/strings.dart';
 import '../../../../models/json.dart';
 import '../../../../models/papers.dart';
 import '../../../kit/kit.dart';
+import '../../../widgets/figure_text.dart' show isolateFigure;
 import '../../../widgets/primitives.dart' show isolated;
 import '../trust/trust_words.dart' show wordsOf;
 import 'builder_parts.dart';
@@ -172,6 +173,12 @@ class _Thing extends StatelessWidget {
 
   static String _written(Object value) => value is String ? value : jsonEncode(value);
 
+  /// An address within words of Arabic keeps its own order: "https://", and not its signs before it.
+  static String _addressesApart(String words) => words.replaceAllMapped(
+    RegExp(r'[A-Za-z][A-Za-z0-9+.-]*://[A-Za-z0-9./_-]*'),
+    (one) => isolateFigure(one[0]!),
+  );
+
   /// What holds several things has each of them on a line of its own, by its place and what stands there.
   static String _laidOut(Object value) {
     Object? held = value;
@@ -186,7 +193,7 @@ class _Thing extends StatelessWidget {
     if (held is! Map) return _written(value);
     List<String> leaves(String at, Object? one) => one is Map && one.isNotEmpty
         ? [for (final MapEntry(:key, :value) in one.entries) ...leaves('$at.$key', value)]
-        : ['${at.substring(1)}: ${isolated(one is String ? one : jsonEncode(one))}'];
+        : ['${at.substring(1)}: ${isolated(one is String ? _addressesApart(one) : jsonEncode(one))}'];
 
     return leaves('', held).join('\n');
   }
@@ -208,7 +215,7 @@ class _Thing extends StatelessWidget {
             Text(
               isNew
                   ? isolated(name)
-                  : '${isolated(name)}${strings.isArabic ? '، ' : ', '}${isolated(wordsOf(strings, one['change_label']))}',
+                  : '${isolated(name)}${strings.isArabic ? '، ' : ', '}${isolated(amidLine(wordsOf(strings, one['change_label'])))}',
               style: quiet,
             ),
             if (one['before'] case final before?)

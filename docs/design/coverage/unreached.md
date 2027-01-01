@@ -28,9 +28,9 @@ Written by `node docs/design/coverage.mjs` from `found/`. A person opens these, 
 
 ## Its screen was not opened (71)
 
-- Dashboard and analysis: `phone:_FindSheet`, `phone:ReauthSheet`, `phone:_TargetSheet`, `phonesheet:finance.accounts`, `phonesheet:reauth_sheet`, `phoneform:reauth_sheet`
+- Dashboard and analysis: `phone:_FindSheet`, `phone:_FilterSheet`, `phone:ReauthSheet`, `phone:_TargetSheet`, `phonesheet:finance.accounts`, `phonesheet:reauth_sheet`, `phoneform:reauth_sheet`
 - AI assistant and notices: `phone:screens/_AskSheet`, `phone:AttachmentSheet`
-- Settings and administration: `phone:_BrandSheet`, `phone:_RuleSheet`, `phone:screens/data_quality_screen/_FilterSheet`, `phonesheet:state.inherit`
+- Settings and administration: `phone:_BrandSheet`, `phone:_RuleSheet`, `phonesheet:state.inherit`
 - Finance: `phone:consolidation/_AskSheet`
 - Legal and compliance: `phone:ApprovalSheet`, `phone:AskSheet`, `phone:ReadySheet`, `phone:_ChooseSheet`, `phone:BoxSheet`, `phone:_ChoiceSheet`, `phone:EntrySheet`, `phone:QuestionSheet`, `phone:_PickSheet`, `phone:LinkSheet`, `phone:LoadedSheet`, `phone:PickSheet`, `phone:AnswerSheet`, `phone:SourceSheet`, `phone:_DaysSheet`, `phone:_PlaceSheet`, `phone:EstimateSheet`, `phone:RuleSheet`, `phone:KindSheet`, `phonesheet:choosing.chooseOne`, `phonesheet:choosing.chooseSeveral`, `phonesheet:ChooseField.build`, `phonesheet:legal.shared.addOne`, `phonesheet:BoxSheet._field`, `phonesheet:ChoiceSheet.tell`, `phonesheet:ChoiceSheet.open`, `phonesheet:legal.shared.why`, `phonesheet:ChoiceSheet.sure`, `phonesheet:legal.record.end.title`, `phonesheet:legal.record.companies.confirm`, `phonesheet:MomentField._choose`, `phonesheet:legal.compliance.workflow.addStep`, `phonesheet:PickField.PressField@compliance_form`, `phonesheet:PaperField.PressField`, `phonesheet:WritingScreen._cite`, `phonesheet:legal.redaction.choose`, `phoneform:choosing`, `phonetabs:DealingRecordsScreen.build`, `phonetabs:PortalRoomScreen.build`
 - Legal: audit and closing: `phone:_StartSheet`, `phone:CorrectionSheet`, `phone:_ExplainSheet`, `phone:legal/_FileSheet`, `phone:_LookBackSheet`
