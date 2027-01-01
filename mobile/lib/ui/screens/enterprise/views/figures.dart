@@ -295,8 +295,12 @@ class LengthBar extends StatelessWidget {
 const _named = 3;
 
 /// Why some figures of a part are missing, and what the estimated ones rest on: each reason once, with what it is
-/// about.
-List<Widget> whyMissing(BuildContext context, List<(String, Metric?)> figures) {
+/// about. Without [isOfEstimates] only why they are missing, and what a range is.
+List<Widget> whyMissing(
+  BuildContext context,
+  List<(String, Metric?)> figures, {
+  bool isOfEstimates = true,
+}) {
   final strings = Strings.of(context);
   final small = Theme.of(context).textTheme.bodySmall;
 
@@ -307,7 +311,7 @@ List<Widget> whyMissing(BuildContext context, List<(String, Metric?)> figures) {
           if (metric != null) (label, metric),
       ],
       strings,
-      basis: true,
+      basis: isOfEstimates,
     ))
       Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
