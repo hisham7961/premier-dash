@@ -151,10 +151,12 @@ class _SubscriptionsScreenState extends State<SubscriptionsScreen> {
       answer.renewals.value,
       answer.cohorts.value,
     );
-    final unconvertible = {
-      for (final one in [...movement.unconvertible, ...?renewals?.unconvertible])
+    // The book and what renews in the window leave out different contracts: each says which are its own.
+    final apart = [for (final one in movement.unconvertible) _outside(strings, one)];
+    final unrenewed = [
+      for (final one in renewals?.unconvertible ?? const <UnconvertibleCurrency>[])
         _outside(strings, one),
-    };
+    ];
     final notes = <String>{
       if (movement.available) strings('subscriptions.bridgeSubtitle'),
       if (movement.available) ?movement.basisText(arabic),
@@ -185,10 +187,12 @@ class _SubscriptionsScreenState extends State<SubscriptionsScreen> {
     );
 
     // Which of the two parts that follow those who began cannot be told yet.
+    // One that was refused or failed says that, not that there is nothing to follow.
+    final isUntold = cohorts == null && !movement.available && answer.cohorts.error == null;
     final missing = [
-      if (cohorts != null && !cohorts.hasCohorts || cohorts == null && !movement.available)
+      if (cohorts != null && !cohorts.hasCohorts || isUntold)
         (strings('subscriptions.retentionTitle'), strings('subscriptions.noCohorts')),
-      if (cohorts != null && !cohorts.hasLifetime || cohorts == null && !movement.available)
+      if (cohorts != null && !cohorts.hasLifetime || isUntold)
         (strings('subscriptions.lifetimeTitle'), strings('subscriptions.noLifetime')),
     ];
 
@@ -205,8 +209,15 @@ class _SubscriptionsScreenState extends State<SubscriptionsScreen> {
             points: [?coverage.detailText(arabic), ?observed],
           ),
         // A total that left out four contracts in dirhams without a word is a total somebody would act on.
-        if (unconvertible.isNotEmpty)
-          Caution(title: strings('subscriptions.unconvertibleTitle'), points: [...unconvertible]),
+        for (final (whose, lines) in [
+          ('subscriptions.view.movement', apart),
+          ('subscriptions.view.renewals', unrenewed),
+        ])
+          if (lines.isNotEmpty)
+            Caution(
+              title: '${strings('subscriptions.unconvertibleTitle')} · ${strings(whose)}',
+              points: lines,
+            ),
       ],
       pieces: [
         Sides([
@@ -215,13 +226,18 @@ class _SubscriptionsScreenState extends State<SubscriptionsScreen> {
           if (!movement.available)
             Aside(
               _Unmeasured([
+                if (!coverage.covered) strings('subscriptions.coverage.${coverage.state}'),
                 if (!coverage.covered) ?coverage.detailText(arabic),
                 ?observed,
               ], missing),
             ),
           // One day makes no course, and still says what the book was worth on it. Once a longer step was chosen the
           // choice stays in reach, whatever it leaves.
-          if (series != null && (series.points.isNotEmpty || _grain != 'month'))
+          if (series != null &&
+              (series.points.isNotEmpty ||
+                  _grain != 'month' ||
+                  movement.available ||
+                  series.unconvertible.isNotEmpty))
             _Growth(
               series,
               grain: _grain,
@@ -514,7 +530,7 @@ class _Growth extends StatelessWidget {
                     : strings.plural('subscriptions.contracts', one.subscriptions),
                 figure: Figure(_money(one.amount, series.currency, measure.decimals)),
               ),
-            if (!series.coverage.covered)
+            if (!series.coverage.covered || series.points.isEmpty)
               ProseText(
                 series.coverage.detailText(strings.isArabic) ??
                     strings('subscriptions.noMovementBody'),

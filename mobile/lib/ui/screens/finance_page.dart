@@ -680,12 +680,30 @@ class _SlowPayers extends StatelessWidget {
       title: strings('payment.slowest'),
       load: () => auth.records.paymentBehaviour({'company_id': ?company}),
       builder: (context, payers) {
+        final note = ProseText(
+          [
+            if (payers.excludedTooFew > 0)
+              strings.plural('payment.excludedTooFew', payers.excludedTooFew, {
+                'count': formats.count(payers.excludedTooFew),
+              }),
+            payers.caveatText(strings.isArabic),
+          ].join(' '),
+          style: quiet,
+        );
         if (!payers.isAvailable || payers.rows.isEmpty) {
           return Tile(
             title: strings('payment.slowest'),
-            child: Text(
-              strings(payers.isAvailable ? 'payment.rankEmpty' : 'payment.notPermitted'),
-              style: quiet,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: Space.two,
+              children: [
+                Text(
+                  strings(payers.isAvailable ? 'payment.rankEmpty' : 'payment.notPermitted'),
+                  style: quiet,
+                ),
+                // Nobody may be in it because nobody has paid often enough to be told of.
+                if (payers.isAvailable) note,
+              ],
             ),
           );
         }
@@ -694,16 +712,7 @@ class _SlowPayers extends StatelessWidget {
           title: strings('payment.slowest'),
           foot: Padding(
             padding: const EdgeInsets.symmetric(vertical: Space.three),
-            child: ProseText(
-              [
-                if (payers.excludedTooFew > 0)
-                  strings.plural('payment.excludedTooFew', payers.excludedTooFew, {
-                    'count': formats.count(payers.excludedTooFew),
-                  }),
-                payers.caveatText(strings.isArabic),
-              ].join(' '),
-              style: quiet,
-            ),
+            child: note,
           ),
           children: [for (final payer in payers.rows) _row(context, payer, formats)],
         );
