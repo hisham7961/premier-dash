@@ -137,3 +137,34 @@ test('a creative says whether somebody gave it a theme', async () => {
     for (const words of ['A box to give', 'Gift', 'k2', 'Not said', 'Give a theme', 'Change']) assert.ok(text.includes(words), words);
     page.close();
 });
+
+const silent = () => { throw new Error('this does not answer'); };
+
+test('an experiment can be written while the list of them does not answer, and the state it failed over can be taken away', async () => {
+    const page = await open('/enterprise/marketing/experiments?entity=7', { [`${at}/experiments`]: silent });
+    assert.match(read(page), /Write an experiment/);
+    page.close();
+    const narrowed = await open('/enterprise/marketing/experiments?entity=7&state=ended', { [`${at}/experiments`]: silent });
+    assert.match(read(narrowed), /Try again|Retry/i);
+    await narrowed.click('All of them');
+    assert.equal(narrowed.where().query.state, undefined);
+    narrowed.close();
+});
+
+test('an experiment the board was asked about before it was read says what came of that and leads there', async () => {
+    const asked = one({ state: 'ended', starts_on: '2026-04-01', ends_on: '2026-04-20', decision: { id: 9, link: '/strategy/decisions/9', lessons: [{ id: 1, language: 'en', text: 'Ask fewer people next time' }] } });
+    const page = await open('/enterprise/marketing/experiments/5?entity=7', { [`${at}/experiments/5`]: { data: asked } });
+    assert.match(read(page), /Ask fewer people next time/);
+    page.close();
+    const hidden = await open('/enterprise/marketing/experiments/5?entity=7', { [`${at}/experiments/5`]: { data: { ...asked, decision: { id: null, link: null, lessons: [] } } } });
+    assert.match(read(hidden), /It was brought before the board\. The strategic center is not open to you\./);
+    hidden.close();
+});
+
+test('creatives that do not come keep what they are searched for', async () => {
+    const page = await open('/enterprise/marketing/themes?entity=7&search=Boxes', { [`${at}/creative-themes`]: silent });
+    assert.match(read(page), /Try again|Retry/i);
+    await page.click('Without a theme');
+    assert.deepEqual([page.where().query.search, page.where().query.without], ['Boxes', '1']);
+    page.close();
+});

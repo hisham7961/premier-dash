@@ -78,7 +78,9 @@ const rows = computed(() => plans.value.map((one) => ({
     key: one.id, one, name: one.name, to: pageOf(one.id), state: one.state === usual.value ? null : say(one.state_title), tone: TONES[one.state] ?? 'neutral',
     about: [
         word('forWhat', { what: named(say(one.for)) }), one.owner && one.owner !== owner.value ? word('ownedBy', { name: one.owner }) : null,
-        one.last_tried ? word('lastTried', { day: day(one.last_tried), how: say(one.last_outcome) }) : null,
+        /* The drawing holds the first few: how soon work goes on by the others, and by one that ended, is said here. */
+        one.version && !columns.value.some(({ key }) => key === one.id) ? `${word('backWithinIs')}: ${span(one.back_within_minutes)}` : null,
+        one.last_tried ? word('lastTried', { day: day(one.last_tried), how: say(one.last_outcome) }) : one.version && one.state !== 'never_tried' ? word('neverTried') : null,
         one.waits ? word('waits') : one.has_draft ? word('hasDraft') : null,
     ].filter(Boolean),
     loses: one.version ? span(one.loses_at_most_minutes) : null,
@@ -116,8 +118,9 @@ const stop = watch([choices, mayKeep], () => {
     <ResourceState :resource="told" page>
       <template #coming="{ state, again }"><PageComing :state="state" form="step" :wide="8" :rows="[430]" @retry="again" /></template>
       <PageComing v-if="isHalf" state="loading" form="step" :wide="8" :rows="[430]" />
-      <NothingYet v-else-if="rows.length === 0" :text="word(choices.length > 0 ? 'noPlans' : 'noPlansNoThings')">
+      <NothingYet v-else-if="rows.length === 0" :text="word(choices.length > 0 || things.data.value === null ? 'noPlans' : 'noPlansNoThings')">
         <UiButton v-if="choices.length > 0 && mayKeep" variant="primary" :loading="dialog.opening.value !== null" @click="write()">{{ word('writePlan') }}</UiButton>
+        <UiButton v-else-if="things.data.value === null" variant="secondary" @click="things.load()">{{ t('app.retry') }}</UiButton>
         <OpenableLink v-else-if="choices.length === 0" :to="{ path: '/enterprise/excellence/hangs-on', query: { entity: scope?.id } }">{{ t('enterprise.keep.pages.hangsOn') }}</OpenableLink>
       </NothingYet>
       <template v-else>

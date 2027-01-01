@@ -133,3 +133,9 @@ test('what it waits for is told to whoever may not do it, and the other way to t
     assert.equal(notLateBefore({ state: 'explained', reason: 'grace', due_on: '2026-05-01' }), '2026-05-01');
     assert.equal(notLateBefore({ state: 'explained', reason: 'too_little_evidence', due_on: '2026-05-01' }), null);
 });
+
+test('an improvement says what it is judged by before anybody said its worth, what came of it while a step waits, and that nobody wrote what is behind it', async () => {
+    const page = await open(its, { [`${at}/improvements/3`]: improvement({ stage: 'verified', outcome: 'won', measure: { key: 'seats', name: said('Seats in use') }, may: ['write_lesson', 'look_into'] }) });
+    has(page, ['Seats in use', 'What came of it', 'Nobody wrote down yet what is behind it.']);
+    page.close();
+});

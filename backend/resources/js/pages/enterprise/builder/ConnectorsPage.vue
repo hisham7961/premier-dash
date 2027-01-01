@@ -55,6 +55,8 @@ const plug = (one) => ({
 });
 const all = computed(() => versions.data.value?.data ?? []);
 const waiting = computed(() => all.value.filter(({ state }) => state === 'waiting').map(plug).sort((one, other) => Number(other.isMine) - Number(one.isMine)));
+/** What each of the others would read, why, by whom and whose it is. */
+const toldOf = (one) => [one.because, inOneLine(one.ends.map(({ name }) => name), locale.value), one.by, one.whose].filter(Boolean);
 /** Whoever wrote it may take it back and not decide on it. */
 const isYours = computed(() => waiting.value[0]?.isMine === true);
 const inForce = computed(() => all.value.filter(({ state }) => state === 'in_force').map(plug));
@@ -118,10 +120,11 @@ const begin = () => dialog.ask(async () => {
             <h3 class="first"><bdi>{{ waiting[0].name }}</bdi></h3>
             <p class="says"><bdi v-if="waiting[0].because" dir="auto"><q>{{ waiting[0].because }}</q></bdi></p>
             <p class="says">{{ isolateFigures(waiting[0].nth) }}<template v-if="waiting[0].by"><br>{{ isolateFigures(waiting[0].by) }}</template></p>
+            <p v-if="waiting[0].whose" :class="waiting[0].isWrong ? 'wrong' : 'says'">{{ waiting[0].whose }}</p>
             <Fan class="first__fan" :ends="waiting[0].ends" look="waits" />
             <p class="says">{{ word('waitingSays') }}</p>
             <div class="acts"><UiButton variant="primary" :to="waiting[0].to">{{ word('readFirst') }}</UiButton><ApprovalsLink /></div>
-            <div v-if="waiting.length > 1" class="also"><h4>{{ word('alsoWait') }}</h4><ul><li v-for="one in waiting.slice(1)" :key="one.key"><OpenableLink :to="one.to"><bdi>{{ word('versionOf', { name: one.name, n: one.n }) }}</bdi></OpenableLink></li></ul></div>
+            <div v-if="waiting.length > 1" class="also"><h4>{{ word('alsoWait') }}</h4><ul><li v-for="one in waiting.slice(1)" :key="one.key"><OpenableLink :to="one.to"><bdi>{{ word('versionOf', { name: one.name, n: one.n }) }}</bdi></OpenableLink><p v-for="line in toldOf(one)" :key="line" class="says"><bdi dir="auto">{{ isolateFigures(line) }}</bdi></p></li></ul></div>
           </Tile>
           <BeingWritten v-else :resource="writing" :papers="proposals" :grips="grips" />
         </template>

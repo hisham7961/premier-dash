@@ -159,7 +159,8 @@ const proven = computed(() => one.value.proven.map((its) => ({
 
     <Sheet :title="isAllNew ? word('allNew') : word('differs', { n: one.follows })">
       <SheetPart>
-      <NothingYet v-if="groups.length === 0" :text="word('same')" stays />
+      <p v-if="groups.length === 0 && one.not_shown > 0" class="line">{{ isolateFigures(word('notShown', { n: number(one.not_shown) })) }}</p>
+        <NothingYet v-else-if="groups.length === 0" :text="word('same')" stays />
       <div v-else class="weights">
         <div class="weigh" aria-hidden="true"><i v-for="its in groups" :key="its.what" :class="`is-${its.what}`" :style="{ flexGrow: its.count }" /></div>
         <ul class="weigh__key"><li v-for="its in groups" :key="its.what"><i :class="`is-${its.what}`" aria-hidden="true" />{{ its.label }} <b class="num">{{ number(its.count) }}</b></li></ul>

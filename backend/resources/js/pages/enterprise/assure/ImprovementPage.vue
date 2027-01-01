@@ -24,7 +24,7 @@ import UiButton from '../../../components/UiButton.vue';
 import UiIcon from '../../../components/UiIcon.vue';
 import WorthSaid from '../../../components/enterprise/assure/WorthSaid.vue';
 import WorthTable from '../../../components/enterprise/assure/WorthTable.vue';
-import { OUTCOME_TONES, besideNext, broughtBy, nextOf, roadOf } from '../../../lib/enterprise/improvements.js';
+import { OUTCOME_TONES, awaits, besideNext, broughtBy, isOutcomeTold, nextOf, roadOf } from '../../../lib/enterprise/improvements.js';
 import { amidLine, asWritten, calledBy, inOneLine } from '../../../lib/bilingual.js';
 import { formatDate, formatDateTime } from '../../../lib/format.js';
 import { sentenceOf } from '../../../lib/strategy/words.js';
@@ -63,7 +63,7 @@ const lessonActs = computed(() => some('write_lesson', 'read_lesson'));
 const stations = computed(() => roadOf(one.value).map((its) => ({ key: its.stage, name: word(`stages.${its.stage}`), when: day(its.day), state: its.state, note: its.by })));
 const hands = computed(() => [
     { key: 'leads', label: word('leads'), value: one.value.owner?.name ?? word('nobody') }, { key: 'does', label: word('does'), value: one.value.assignee?.name },
-    { key: 'look', label: word('lookOn'), value: day(one.value.look_on) }, { key: 'areas', label: word('seenIn'), value: line(one.value.areas.map((area) => word(`areas.${area}`))), sentence: true }, { key: 'about', label: word('about'), value: one.value.about },
+    { key: 'look', label: word('lookOn'), value: day(one.value.look_on) }, { key: 'outcome', label: word('outcome'), value: one.value.outcome && !isOutcomeTold(one.value) ? word(`outcomes.${one.value.outcome}`) : null }, { key: 'judged', label: word('judgedBy'), value: one.value.measure && !isSaid.value ? say(one.value.measure.name) : null }, { key: 'areas', label: word('seenIn'), value: line(one.value.areas.map((area) => word(`areas.${area}`))), sentence: true }, { key: 'about', label: word('about'), value: one.value.about },
     { key: 'days', label: word('days'), value: isSaid.value ? null : span(one.value), sentence: true },
 ]);
 const said = computed(() => one.value.values.filter((its) => its.version));
@@ -81,7 +81,7 @@ const before = computed(() => one.value.before.map((its) => ({ key: its.id, name
 const steps = computed(() => one.value.steps.map((its, at) => ({ key: at, name: word(`steps.${its.what}`), quote: its.why, about: [word(its.by ? 'stepBy' : 'stepAlone', { name: asWritten(its.by), when: formatDateTime(its.at, locale.value) })] })));
 const lesson = computed(() => one.value.lesson);
 const lessonSays = computed(() => line([word(`lessonStates.${lesson.value.state}`), lesson.value.by ? amidLine(word('lessonBy', { name: asWritten(lesson.value.by) })) : null, lesson.value.read_by ? amidLine(word('lessonRead', { name: asWritten(lesson.value.read_by) })) : null]));
-const hasFound = computed(() => Boolean(one.value.found || one.value.done_note || one.value.options?.length));
+const hasFound = computed(() => Boolean(one.value.found || one.value.done_note || one.value.options?.length) || foundActs.value.length > 0 || (nextOf(one.value) ?? awaits(one.value)) !== 'find');
 </script>
 
 <template>

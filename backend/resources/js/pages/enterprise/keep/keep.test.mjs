@@ -166,3 +166,39 @@ test('its words stand here or in a paper, and only the one that is chosen is sen
     assert.equal(sent[0].text ?? null, null);
     assert.ok(!('says_in' in sent[0]));
 });
+
+test('a plan whose day has come and that nobody tried says both while another version of it waits', async () => {
+    const page = await open('plans/5', { [`${at}/continuity/plans/5`]: { data: plan({ is_due: true, waits: true, versions: [version(2, 'waiting'), version(1, 'in_force')] }) } });
+    for (const words of ['Version 2 waits for approval.', 'The day to look at this plan again has come.', 'Nobody has tried this plan. Whether it works is not known.']) assert.ok(read(page).includes(words), words);
+    page.close();
+});
+
+test('each plan says how soon work goes on, past those that are drawn too, and that nobody tried it where its state says another thing', async () => {
+    const many = [1, 2, 3, 4, 5, 6, 7, 8].map((id) => plan({ id, name: `Plan ${id}`, back_within_minutes: id * 60 }));
+    const page = await open('plans', { [`${at}/continuity/plans`]: { data: [...many, plan({ id: 9, name: 'Plan 9', is_over: true, state: 'over', state_title: said('Ended'), back_within_minutes: 600 })], meta: { may_keep: true } }, [`${at}/continuity/things`]: told([]) });
+    assert.match(read(page), /Back within: 8 hours/);
+    assert.doesNotMatch(read(page), /Back within: 7 hours/);
+    assert.match(read(page), /Back within: 10 hours/);
+    page.close();
+    const due = await open('plans', { [`${at}/continuity/plans`]: { data: [plan({ state: 'due', state_title: said('To be looked at'), is_due: true })], meta: { may_keep: true } }, [`${at}/continuity/things`]: told([]) });
+    assert.match(read(due), /Nobody has tried it yet\./);
+    due.close();
+});
+
+test('that nothing is there to plan for is not said where the things did not answer', async () => {
+    const page = await open('plans', { [`${at}/continuity/plans`]: { data: [], meta: { may_keep: true } }, [`${at}/continuity/things`]: () => { throw new Error('this does not answer'); } });
+    assert.match(read(page), /No plan is written yet\./);
+    assert.doesNotMatch(read(page), /Say first what that is/);
+    assert.match(read(page), /Try again|Retry/i);
+    page.close();
+});
+
+test('a procedure whose day has come says so while its next version waits, and a draft is there to be read where nothing that holds may be', async () => {
+    const page = await open('procedures/9', { [`${at}/procedures/9`]: procedure({ versions: [says(3, 'waiting', { from: null }), says(2, 'in_force', { is_due: true })] }) });
+    for (const words of ['Version 3 waits for approval.', 'The day to look at this again has come.']) assert.ok(read(page).includes(words), words);
+    page.close();
+    const closed = await open('procedures/9', { [`${at}/procedures/9`]: procedure({ holds: null, is_withheld: true, versions: [says(3, 'draft', { from: null, title: 'Take back two orders', text: 'Look at both parcels.' })] }) });
+    await closed.click('Other versions');
+    assert.match(read(closed), /Take back two orders/);
+    closed.close();
+});
