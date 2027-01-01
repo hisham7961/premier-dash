@@ -266,6 +266,17 @@
       "page": "^legal\\.taxRegistrations$",
       "what": "^(0 )?\"?(المسجَّل|On record|الدول والولايات|Countries and states|فروق عن أودو|Differences from Odoo|لم تُقارَن|Not compared)\"?$",
       "why": "A company with no registration and no company on Odoo had a second piece with a count of nought and the word not compared. Both are one piece now: No registration in force, and under it the sentence why nothing there can be compared. With a registration on record the piece with both counts stands as before."
+    },
+    {
+      "page": "^legal\\.contractText$",
+      "what": "^\"الشركات المعروضة: كل الشركات\" is \"كل الشركات\" now$",
+      "after": "^قراءة الطلب",
+      "why": "Reading the request leads from the draft to the page of the approvals. The choice of the companies stands in its bar as on every page, and its name there is what is chosen, every company."
+    },
+    {
+      "page": "^ContractTextScreen$",
+      "what": "^\"حراسة المكتب الرئيسي\" is \"حراسة المكتب الرئيسي العقد في السجل\" now$",
+      "why": "The way from the written text to the contract it belongs to is the same press under the name of the contract. What it is, the contract on record, stands in the same piece and is heard with the name."
     }
   ]
 }
