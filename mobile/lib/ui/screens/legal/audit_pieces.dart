@@ -14,6 +14,7 @@ import '../../../data/audit_repository.dart';
 import '../../../data/work_repository.dart';
 import '../../../l10n/strings.dart';
 import '../../../models/audit.dart';
+import '../../../models/compliance.dart' show Signal;
 import '../../../models/json.dart';
 import '../../../models/metric.dart';
 import '../../../models/papers.dart' show titleOf;
@@ -25,7 +26,7 @@ import '../../widgets/states.dart';
 import '../purchase_orders_screen.dart';
 import '../record_detail_screens.dart';
 import 'act_sheet.dart';
-import 'compliance_pieces.dart' show FirstFew;
+import 'compliance_pieces.dart' show FirstFew, StateChip;
 import 'document_screen.dart';
 import 'finish_work.dart';
 import 'legal_modules.dart';
@@ -73,15 +74,24 @@ Future<void> askAgain(BuildContext context) async =>
 /// The frame of a page opened from the audit's own. In a wide window its pieces stand in two columns where they are laid in
 /// [Sides] or [Gripping]; one that lays them itself keeps the width a line is read at.
 class AuditPage extends StatelessWidget {
-  const AuditPage({super.key, required this.title, required this.child, this.hasSides = false});
+  const AuditPage({
+    super.key,
+    required this.title,
+    required this.child,
+    this.about,
+    this.hasSides = false,
+  });
 
   final String title;
+
+  /// What kind of page it is, for whoever hears its name, where the name is a period or a record.
+  final String? about;
   final Widget child;
   final bool hasSides;
 
   @override
   Widget build(BuildContext context) =>
-      PlainPage(title: title, hasSides: hasSides, regions: (context) => [child]);
+      PlainPage(title: title, about: about, hasSides: hasSides, regions: (context) => [child]);
 }
 
 /// A page about one thing: a check, a finding or a comparison.
@@ -229,7 +239,7 @@ class AuditButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const size = Size(0, 44);
+    const size = Size(0, 48);
     const padding = EdgeInsets.symmetric(horizontal: 18);
 
     return primary
@@ -1182,31 +1192,43 @@ class _Opens extends StatelessWidget {
   );
 }
 
-/// What has already been asked for about a finding, how far whoever has it has got, and once it is
-/// done what was done and the paper that shows it.
+/// What has already been asked for about a finding, how far whoever has it has got, and once it is done what was done and
+/// the paper that shows it. On lime where one of them is this reader's to finish.
 class RequestList extends StatelessWidget {
-  const RequestList(this.requests, {super.key, required this.books, required this.onFinished});
+  const RequestList(
+    this.requests, {
+    super.key,
+    required this.books,
+    required this.onFinished,
+    this.grip,
+    this.rank = Rank.usual,
+  });
 
   final List<AuditRow> requests;
   final AuditBooks books;
 
   /// Somebody said that one of them is done, so what stands here is no longer so.
   final VoidCallback onFinished;
-
-  static Color _tone(PremierColors colors, Object? state) => switch (state) {
-    'in_progress' => colors.brand,
-    'blocked' => colors.warning,
-    'done' => colors.positive,
-    _ => colors.muted,
-  };
+  final Cuts? grip;
+  final Rank rank;
 
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
 
-    return AuditList(
-      title: strings('legal.audit.finding.requests'),
-      rows: [for (final request in requests) _one(context, strings, request)],
+    return Tile(
+      rank: rank,
+      grip: grip,
+      child: Builder(
+        builder: (context) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: Space.four,
+          children: [
+            BesideGrip(grip, child: Headline(strings('legal.audit.finding.requests'))),
+            for (final request in requests) _one(context, strings, request),
+          ],
+        ),
+      ),
     );
   }
 
@@ -1231,99 +1253,103 @@ class RequestList extends StatelessWidget {
   }
 
   /// Words somebody wrote, or that they are withheld.
-  Widget _words(BuildContext context, Strings strings, Object? words, {required bool withheld}) =>
-      Text(
-        withheld ? strings('legal.audit.finding.wordsWithheld') : isolated('${words ?? ''}'),
-        style: Theme.of(context).textTheme.bodyLarge
-            ?.copyWith(color: withheld ? PremierColors.of(context).muted : null),
-      );
+  Widget _words(Strings strings, Object? words, TextStyle? style, {required bool withheld}) => Text(
+    withheld ? strings('legal.audit.finding.wordsWithheld') : isolated('${words ?? ''}'),
+    style: style,
+  );
 
   Widget _one(BuildContext context, Strings strings, AuditRow request) {
-    final theme = Theme.of(context);
-    final colors = PremierColors.of(context);
+    final type = context.type;
     final formats = formatsOf(context);
     final task = mapOrNull(request['task']);
+    final isWithheld = request['withheld'] == true;
+    final state = '${task?['state']}';
+    final isDone = task?['completed_at'] != null;
 
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 14),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          _words(context, strings, request['note'], withheld: request['withheld'] == true),
-          const SizedBox(height: 2),
-          SaidBy(request['requested_by'], request['requested_at']),
-          if (task != null) ...[
-            const SizedBox(height: 8),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: Space.two,
+      children: [
+        // Who has it and by when is what is asked here; the words it was asked in stand under that.
+        if (task != null)
+          Wrap(
+            spacing: 12,
+            runSpacing: 4,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              if (!isDone)
+                Text(
+                  task['assigned_to'] == null
+                      ? strings('legal.audit.finding.nobodyYet')
+                      : isolated('${task['assigned_to']}'),
+                  style: FigureSize.head.words(context),
+                ),
+              StateChip(strings('legal.audit.task.$state'), switch (state) {
+                'in_progress' => Signal.info,
+                'blocked' => Signal.warning,
+                'done' => Signal.positive,
+                _ => Signal.none,
+              }),
+              if (isDone)
+                SaidBy(task['completed_by'], task['completed_at'])
+              else if (task['target_on'] != null)
+                ProseText(
+                  strings('legal.audit.finding.due', {
+                    'date': formats.date('${task['target_on']}'),
+                  }),
+                  style: type.bodyMedium,
+                ),
+            ],
+          ),
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            _words(strings, request['note'], type.bodyLarge, withheld: isWithheld),
+            SaidBy(request['requested_by'], request['requested_at']),
+          ],
+        ),
+        if (task != null) ...[
+          if (task['completion_note'] != null || task['completion_note_withheld'] == true)
+            _words(
+              strings,
+              task['completion_note'],
+              type.bodyLarge,
+              withheld: task['completion_note_withheld'] == true,
+            ),
+          if (mapOrNull(task['completion_document']) case final paper?)
             Wrap(
-              spacing: 12,
-              runSpacing: 4,
+              spacing: 6,
               crossAxisAlignment: WrapCrossAlignment.center,
               children: [
-                StatusChip(
-                  strings('legal.audit.task.${task['state']}'),
-                  tone: _tone(colors, task['state']),
-                ),
-                if (task['completed_at'] != null)
-                  SaidBy(task['completed_by'], task['completed_at'])
-                else ...[
-                  Text(
-                    task['assigned_to'] == null
-                        ? strings('legal.audit.finding.nobodyYet')
-                        : isolated('${task['assigned_to']}'),
-                    style: theme.textTheme.bodySmall,
+                Text(strings('legal.audit.finding.shownWith'), style: type.bodySmall),
+                _Opens(
+                  titleOf(strings, paper) ?? strings('legal.document.nameWithheld'),
+                  () => openPage<void>(
+                    context,
+                    DocumentScreen(desk: books.desk, id: countOf(paper['id'])),
                   ),
-                  if (task['target_on'] != null)
-                    ProseText(
-                      strings('legal.audit.finding.due', {
-                        'date': formats.date('${task['target_on']}'),
-                      }),
-                      style: theme.textTheme.bodySmall,
-                    ),
-                ],
+                ),
               ],
             ),
-            if (task['completion_note'] != null || task['completion_note_withheld'] == true) ...[
-              const SizedBox(height: 6),
-              _words(
-                context,
-                strings,
-                task['completion_note'],
-                withheld: task['completion_note_withheld'] == true,
-              ),
-            ],
-            if (mapOrNull(task['completion_document']) case final paper?)
-              Wrap(
-                spacing: 6,
-                crossAxisAlignment: WrapCrossAlignment.center,
-                children: [
-                  Text(strings('legal.audit.finding.shownWith'), style: theme.textTheme.bodySmall),
-                  _Opens(
-                    titleOf(strings, paper) ?? strings('legal.document.nameWithheld'),
-                    () => openPage<void>(
-                      context,
-                      DocumentScreen(desk: books.desk, id: countOf(paper['id'])),
-                    ),
-                  ),
-                ],
-              ),
-            if (task['may_finish'] == true) ...[
-              const SizedBox(height: 8),
-              AuditButton(
+          if (task['may_finish'] == true)
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: AuditButton(
                 strings('legal.audit.finding.finish'),
+                primary: rank == Rank.signal,
                 onPressed: () => _finish(context, strings, task),
               ),
-            ],
-            ActRow([
-              handOn(
-                strings,
-                books.desk.auth,
-                task['hand_on'],
-                title: request['withheld'] == true ? null : request['note'] as String?,
-              ),
-            ], done: (answer) => workDone(context, answer)),
-          ],
+            ),
+          ActRow([
+            handOn(
+              strings,
+              books.desk.auth,
+              task['hand_on'],
+              title: isWithheld ? null : request['note'] as String?,
+            ),
+          ], done: (answer) => workDone(context, answer)),
         ],
-      ),
+      ],
     );
   }
 }

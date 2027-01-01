@@ -8,6 +8,7 @@ import 'package:premier_dashboard/core/formats.dart';
 import 'package:premier_dashboard/l10n/strings.dart';
 import 'package:premier_dashboard/models/audit.dart';
 import 'package:premier_dashboard/state/app_state.dart';
+import 'package:premier_dashboard/ui/kit/kit.dart' show Bullet;
 import 'package:premier_dashboard/ui/screens/legal/audit_check_screen.dart';
 import 'package:premier_dashboard/ui/screens/legal/audit_comparison_screen.dart';
 import 'package:premier_dashboard/ui/screens/legal/audit_duties_screen.dart';
@@ -1755,6 +1756,92 @@ void main() {
       final sent = _sent(screen, 'POST').single.body! as Map<String, dynamic>;
       expect(sent, containsPair('subject', 'duties'));
       expect(sent, isNot(contains('frequency')));
+    });
+
+    testWidgets('a finding leads with how far its two amounts lie apart', (tester) async {
+      final screen = await open(tester, {'$_periods/9': _compared()}, page: page);
+      await screen.tap('Q3 2025');
+
+      expect(screen.lines, contains('Q3 2025'), reason: 'the page is called by its period');
+      expect(
+        screen.lines,
+        containsAllInOrder([
+          'Difference',
+          '87.500 KWD',
+          'Tax on record',
+          '500.000 KWD',
+          'By the rule',
+          '412.500 KWD',
+          'The tax on record differs from the rule in force then.',
+          'What to do',
+          'How it was found',
+          'Sales of the period',
+          '10,000.000 KWD',
+          'Rules used',
+          'How sure this is',
+          'These are checks on what is recorded. They are not an audit opinion.',
+        ]),
+      );
+      final bars = tester.widgetList<Bullet>(find.byType(Bullet)).toList();
+      expect([for (final bar in bars) bar.value], [500, 412.5]);
+      expect(
+        [for (final bar in bars) bar.isNotYet],
+        [false, true],
+        reason: 'a rule’s is worked out',
+      );
+      expect([for (final bar in bars) bar.gapTo], everyElement(500));
+    });
+
+    testWidgets('amounts a role may not see are said to be withheld, and none is drawn', (
+      tester,
+    ) async {
+      final screen = await open(tester, {
+        '$_periods/9': _compared(
+          may: false,
+          over: {
+            'findings': [
+              _differs({
+                'figures': <String, dynamic>{},
+                'figures_state': 'not_permitted',
+                'figures_reason': 'Your role does not show these amounts.',
+              }),
+            ],
+          },
+        ),
+      }, page: page);
+      await screen.tap('Q3 2025');
+
+      expect(screen.lines, contains('Your role does not show these amounts.'));
+      expect(find.byType(Bullet), findsNothing);
+      expect(screen.lines, isNot(contains('Ask for it to be put right')));
+    });
+
+    testWidgets('what is in somebody’s hands says whose before what is to be done', (tester) async {
+      final screen = await open(tester, {
+        '$_periods/9': _compared(
+          over: {
+            'findings': [
+              _differs({
+                'requests': [_request],
+              }),
+            ],
+          },
+        ),
+      }, page: page);
+      await screen.tap('Q3 2025');
+
+      expect(
+        screen.lines,
+        containsAllInOrder([
+          'What has been asked for',
+          'The bookkeeper',
+          'Under way',
+          'By 15 Jan 2027',
+          'Match it to its payment.',
+          'What to do',
+          'Ask for it to be put right',
+        ]),
+      );
     });
 
     testWidgets('a finding of theirs becomes a task from its own page', (tester) async {
