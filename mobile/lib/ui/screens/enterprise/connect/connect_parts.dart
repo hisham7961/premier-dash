@@ -28,10 +28,13 @@ String centerSay(Strings strings, String key, [Map<String, Object?>? args]) =>
 String namedOf(Strings strings, Object? one) =>
     inLanguage(strings, mapOf(one)['name'], mapOf(one)['name_ar']) ?? '';
 
-/// An address or a right as a system writes it. In large letters it may break after a point or a low line, and so never in
-/// the middle of a word.
+/// An address or a right as a system writes it, alone or within a sentence. In large letters it may break after a point
+/// or a low line, and so never in the middle of a word; what it breaks after stays with the letters before it in Arabic.
 String inParts(BuildContext context, String code) => MediaQuery.textScalerOf(context).scale(1) > 1.2
-    ? code.replaceAllMapped(RegExp('[._]'), (hit) => '${hit[0]}\u200B')
+    ? code.replaceAllMapped(
+        RegExp(r'(?<=[A-Za-z0-9])[._](?=[A-Za-z])'),
+        (hit) => '${hit[0]}\u200E\u200B',
+      )
     : code;
 
 /// An account that is on its way: described, and not yet switched on.
