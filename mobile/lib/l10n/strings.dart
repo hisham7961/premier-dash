@@ -7808,7 +7808,8 @@ const Map<String, String> _en = {
   'permissions.allAreas': 'Show all areas',
   'permissions.fewerAreas': 'Show fewer areas',
   'permissions.usualRole': 'Where nothing else is said, the role decides.',
-  'permissions.noneDecided': 'Nothing is decided for this person alone. What they may do follows from the role.',
+  'permissions.noneDecided':
+      'Nothing is decided for this person alone. What they may do follows from the role.',
 
   // User administration — note ٤. The handset had none of this because every act here sits
   // behind `reauth` and the app had no way to clear that window; `ReauthSheet` is that way.
