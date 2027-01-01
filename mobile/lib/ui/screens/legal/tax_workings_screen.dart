@@ -181,7 +181,7 @@ class _WorkingState extends State<_Working> {
       if (_places.isEmpty) ?whose,
     ];
 
-    if (_places.isEmpty || whose == null) return ScopeLine(line);
+    if (line.length < 2) return ScopeLine(line);
 
     return LayoutBuilder(
       builder: (context, room) => Column(
@@ -203,7 +203,7 @@ class _WorkingState extends State<_Working> {
             )
           else
             ScopeLine(line),
-          whose,
+          if (_places.isNotEmpty) ?whose,
         ],
       ),
     );
