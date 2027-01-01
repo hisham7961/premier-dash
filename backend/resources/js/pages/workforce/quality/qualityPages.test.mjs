@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { openPage } from '../../../testing/openPage.mjs';
 import { holderOf, workforceOffices } from '../../../testing/workforce.mjs';
-import { SALEM, advice, beside, byAnAi, carriedOut, checks, contradiction, line, models, noQuality, oneOf, performance, quality, review, reviews, rules, sentBack, sharing, workQuality } from '../../../testing/workforceQuality.mjs';
+import { SALEM, advice, beside, byAnAi, carriedOut, checks, contradiction, line, measure, models, noQuality, oneOf, performance, quality, review, reviews, rules, sentBack, sharing, workQuality } from '../../../testing/workforceQuality.mjs';
 import { costOf } from '../../../testing/workforceCost.mjs';
 import { orderIn, resultLine, results, run, runs } from '../../../testing/workforceWork.mjs';
 
@@ -196,6 +196,19 @@ test('one employee shows its goals, its months by version, and is set beside ano
     all(apart, /They cannot be compared.*They did no work of the same kind/);
     assert.doesNotMatch(read(apart), /What it cost/);
     apart.close();
+});
+
+test('how each measure is counted stands open under the work where nothing is unknown, and is folded where something is', async () => {
+    const counted = [measure('accuracy', '98.4', 246, 250, { target: '99.0', reaches: false }), measure('accepted_first_time', '90.0', 27, 30, { state: 'sampled', of_all: 84, extra: { by_people: 18, by_ai: 12 } })];
+    const open_ = await open('/workforce/performance/12', { [`${HERE}/performance/12`]: oneOf({ measures: counted, versions: [{ id: 73, number: 3, state: 'approved', results: 52 }] }) });
+    for (const { how } of counted) assert.ok(read(open_).includes(how));
+    all(open_, /How each is counted/, /18.*12/, /Only the results of the work are measured/);
+    assert.equal(read(open_).split('How each is counted').length, 2);
+    open_.close();
+    const folded = await open('/workforce/performance/12', { [`${HERE}/performance/12`]: oneOf() });
+    all(folded, /What is not known.*How each is counted.*Measure/);
+    assert.equal(read(folded).split('How each is counted').length, 2);
+    folded.close();
 });
 
 test('a cost nobody knows is not told as nothing, and one known in part is at least that', async () => {
