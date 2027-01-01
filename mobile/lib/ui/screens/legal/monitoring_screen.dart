@@ -134,8 +134,8 @@ class _Watched extends StatelessWidget {
     ];
 
     // On a tablet the list is far longer than the count, so what follows stands under whichever ends higher.
-    return parts.isNotEmpty && Gripping.isFor(context)
-        ? Gripping(above: (grip) => _lead(context, grip), below: parts.first, beneath: rest)
+    return Gripping.isFor(context)
+        ? Gripping(above: (grip) => _lead(context, grip), below: parts.firstOrNull, beneath: rest)
         : Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             spacing: Space.two,
