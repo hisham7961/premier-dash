@@ -3178,7 +3178,10 @@ class WayThreads extends StatelessWidget {
                 else
                   FittedBox(
                     fit: BoxFit.scaleDown,
-                    child: Text(place, maxLines: 1, style: context.type.labelSmall),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: Space.one),
+                      child: Text(place, maxLines: 1, style: context.type.labelSmall),
+                    ),
                   ),
             ]),
           ),
