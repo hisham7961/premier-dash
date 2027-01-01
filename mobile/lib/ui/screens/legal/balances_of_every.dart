@@ -113,6 +113,7 @@ class BalancesOfEvery extends StatelessWidget {
           desk: desk.desk,
           below: grip,
           saysNoughts: true,
+          isFirstUnknown: !someOwe,
           figures: [
             // Where nobody is known to owe anything, how many are not known is the count that says
             // something, and a nought before it would read as nothing owed.

@@ -17,6 +17,7 @@ import 'choosing.dart';
 import 'common_asks.dart';
 import 'dated_records.dart' show periodOf;
 import 'paper_pieces.dart';
+import 'pricing_pieces.dart' show pricingName;
 
 /// What the file is about when it is about no agreement: what the two bought and sold.
 const _dealings = 'dealings';
@@ -44,7 +45,7 @@ class PricingActs {
   }
 
   /// Answers with the new file, which is what somebody who drew it up goes on to.
-  RecordAct draft(FilingPeriod period) => RecordAct.asking(
+  RecordAct draft(FilingPeriod period, {bool primary = false}) => RecordAct.asking(
     _said('draft'),
     () => ReadySheet<List<Json>>(
       load: () => Future.wait([api.parties(), api.agreements()]),
@@ -103,6 +104,7 @@ class PricingActs {
         ),
       ),
     ),
+    primary: primary,
   );
 
   /// A change to an approved file starts its next version, which is another record.
@@ -110,8 +112,23 @@ class PricingActs {
     _said('change'),
     () => AskSheet(
       title: _said('change'),
+      about: pricingName(strings, file),
       body: _said('draftIntro'),
       action: strings('app.save'),
+      // What was found and what follows from it is asked in sight; what it rests on says what it is set to.
+      folds: [
+        (name: _said('methodLabel'), asks: const {'method', 'method_reason', 'tested_party'}),
+        (
+          name: _said('benchmark'),
+          asks: const {
+            'benchmark_source',
+            'benchmark_document_id',
+            'range_unit',
+            'range_low',
+            'range_high',
+          },
+        ),
+      ],
       held: {
         for (final name in const [
           'method',
@@ -169,7 +186,7 @@ class PricingActs {
     ),
   );
 
-  RecordAct approve(Json file) => RecordAct.asking(
+  RecordAct approve(Json file, {bool primary = true}) => RecordAct.asking(
     _said('approve'),
     () => AskSheet(
       title: _said('approve'),
@@ -181,7 +198,7 @@ class PricingActs {
         }),
       ),
     ),
-    primary: true,
+    primary: primary,
   );
 
   /// Made by the server from what this reader is shown, and handed to the phone to open or keep.

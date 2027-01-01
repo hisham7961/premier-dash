@@ -96,8 +96,7 @@ class WayStations extends StatelessWidget {
       final own = said(side['amount']);
       stop(
         (at) => _Stop(
-          // A number with strokes in it is not parted at one of them.
-          name: sideName(strings, side).replaceAll('/', '/\u2060'),
+          name: sideName(strings, side),
           about: together(strings, [
             if (isAsked) moneySay(strings, 'askedHere'),
             if (side['hidden'] == true) moneySay(strings, 'hidden'),

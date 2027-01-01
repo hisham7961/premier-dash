@@ -38,7 +38,7 @@
     "judged": {
       "by": "judge-rs0",
       "on": "2027-01-01",
-      "words": "Six doors, teal where the address opened and crossed in coral where it did not, sorted into sites and accounts; three of six is the figure, and the page that vanished is the lime."
+      "words": "Six addresses are six doors, three of them open in teal and three crossed in coral, parted into sites and accounts. The account that is gone is named on the lime with its day, and the rows below repeat neither."
     }
   },
   "web:strategy.brand": {
@@ -56,7 +56,7 @@
     "judged": {
       "by": "judge-rs0",
       "on": "2027-01-01",
-      "words": "Exclusive distributor is said in one line over the country it holds for, hatched because nobody named the proof, and the lime asks for that document; the goods and the lines it rests on stand under and beside it."
+      "words": "Exclusive distributor is the largest word and Kuwait a hatched field under it, for nobody has named the paper that proves it; the lime asks for that paper and nothing else. Goods, addresses and what it rests on follow without a table."
     }
   },
   "web:strategy.brandScore": {
@@ -77,7 +77,7 @@
     "judged": {
       "by": "judge-rs0",
       "on": "2027-01-01",
-      "words": "62.2 is said to be the last score of 17 December, and the six parts of the ring are hatched today because none is known; the course of ninety days stands beside it."
+      "words": "62.2 of 17 December leads over six petals, all hatched because none is known today, with one reason said once for three of them. The lime names the site that turns everybody away and leads to it; the button for the evidence stands clear of the note."
     }
   },
   "web:strategy.brands": {
@@ -102,7 +102,12 @@
         "what": "old clothes",
         "why": "What leads is a name: the first brand with what it is to us, and its goods as balls; the count of them is written under those."
       }
-    ]
+    ],
+    "judged": {
+      "by": "judge-rs0",
+      "on": "2027-01-01",
+      "words": "Four brands stand beside each other with a ball for every product and the hatch under those nobody has proven; the one without a role is the lime. On the goods, fifty of them in shelves by kind, the word about what is ticked is there at the head and at the foot."
+    }
   },
   "web:strategy.budget": {
     "rethought": {
@@ -173,6 +178,11 @@
     },
     "with": {
       "filter:CoveragePage": "A press on a column leaves only what is in it, and the press that takes it off stands over the list."
+    },
+    "judged": {
+      "by": "judge-rs0",
+      "on": "2027-01-01",
+      "words": "None of six was seen on time, and the circles over each reason say why before a row is read: half full for too long ago, hatched for shut out. Under it every thread ends where somebody last looked."
     }
   },
   "web:strategy.exclusions": {
@@ -290,7 +300,12 @@
         "what": "old clothes",
         "why": "The files and the statements of one part begin with a name: a table is known by what it is called and whether it was read, a statement by its words, and a count of them answers nobody."
       }
-    ]
+    ],
+    "judged": {
+      "by": "judge-rs0",
+      "on": "2027-01-01",
+      "words": "Fourteen parts of the profile with a stone for every statement, the disputed ones hatched, beside what waits. The next version leads with its three changes, old words struck through over new; whoever makes none reads the version in use beside it and no invitation."
+    }
   },
   "web:strategy.presence": {
     "rethought": {
@@ -310,7 +325,7 @@
     "judged": {
       "by": "judge-rs0",
       "on": "2027-01-01",
-      "words": "Three sites with a post for each visit, full where it answered and a coral ball where it did not; the site that fails is the lime, and the score of the brand a small arch beside it."
+      "words": "A column for each visit of ours, full where the site answered, a coral ball where it did not, hatched where nobody can tell. The lime is the failing site with its sentence, nine findings stand by weight under it, and without a site the page leads to the profile."
     }
   },
   "web:strategy.presenceAdvice": {
@@ -327,6 +342,11 @@
     },
     "with": {
       "steps:AdviceRecord": "The steps stand beside the advice, each with its number large, and what is supposed to come of them under them."
+    },
+    "judged": {
+      "by": "judge-rs0",
+      "on": "2027-01-01",
+      "words": "A field with work from left to right and weight from top to foot: what is small work and weighs much is found without reading. The lime names the one to begin with, those taken up stand under it with their day, and the steps of each stand beside its two answers."
     }
   },
   "web:strategy.presenceSite": {
@@ -595,7 +615,7 @@
     "judged": {
       "by": "judge-rs0",
       "on": "2027-01-01",
-      "words": "Seven ways to the web as lines, run through where they work, hatched for the browser that is missing and bare where they are off, each with what it costs; stopping all reading stands apart in coral."
+      "words": "Seven lanes to the web tell ready, broken and off apart without reading; stopped, all seven turn amber and the lime offers to go on. The three counts of the last day fill the piece beside them, where half of it stood empty."
     }
   },
   "web:strategy.watched": {

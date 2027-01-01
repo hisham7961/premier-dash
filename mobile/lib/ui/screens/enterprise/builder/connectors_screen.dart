@@ -172,6 +172,7 @@ class _Connectors extends StatelessWidget {
                 padding: EdgeInsets.only(top: nth == 0 ? 0 : Space.three),
                 child: _plug(context, one, goesOn: true),
               ),
+          if (grip?.bottomEnd != null) AboveGrip(grip),
         ],
       ),
     ),
@@ -249,18 +250,23 @@ class _Connectors extends StatelessWidget {
                 isWide: true,
                 onPressed: open,
               ),
-            if (approvals != null)
-              Align(
-                alignment: AlignmentDirectional.centerStart,
-                child: WordLink.on(
-                  strings('legal.shared.openApprovals'),
-                  onPressed: () => approvals(),
-                ),
-              ),
             if (others.isNotEmpty) ...[
               Text(_t(context, 'alsoWait'), style: context.type.titleSmall),
               for (final one in others) _row(context, one, saysState: false),
             ],
+            // The foot of the piece, where the other one may grip into it: short, and never the words of a version.
+            AboveGrip(
+              grip,
+              child: approvals == null
+                  ? null
+                  : Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: WordLink.on(
+                        strings('legal.shared.openApprovals'),
+                        onPressed: () => approvals(),
+                      ),
+                    ),
+            ),
           ],
         );
       },

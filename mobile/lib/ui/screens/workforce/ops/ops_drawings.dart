@@ -664,8 +664,6 @@ class TimesAhead extends StatelessWidget {
   /// Their day stands over them already.
   final bool isOfOneDay;
 
-  static String _dayOf(Json time) => '${time['there'] ?? time['at']}'.substring(0, 10);
-
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
@@ -677,7 +675,7 @@ class TimesAhead extends StatelessWidget {
         for (final time in times)
           Builder(
             builder: (context) {
-              final day = _dayOf(time);
+              final day = formatsOf(context).dayOn(time['there'] ?? time['at']);
               final isFirst = day != before;
               before = day;
               final who = Somebody.from(time['who']);

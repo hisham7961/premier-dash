@@ -91,12 +91,17 @@ class _Files extends StatelessWidget {
       context,
       PricingFileScreen(auth: auth, filters: filters, entity: entity, id: idOf(id)),
     );
+    // It is what a page without a file is for, and runs its whole width there.
     final draw = mayWrite
-        ? ActRow([
-            PricingActs(context, auth, filters, entity).draft(period),
+        ? ActRow(fill: files.isEmpty, [
+            PricingActs(context, auth, filters, entity).draft(period, primary: files.isEmpty),
           ], done: (answer) async => open(mapOf(answer)['id']))
         : null;
     final note = inLanguage(strings, meta['note'], meta['note_ar']);
+    String daysOf(Json file) =>
+        formatsOf(context).range('${file['period_from']}', '${file['period_to']}') ?? '';
+    // Files of one quarter are of the same days: that is said once, and by a file only where it is of others.
+    final usual = usualAmong(rest.map(daysOf));
 
     return Sides([
       ...gripped(
@@ -134,7 +139,11 @@ class _Files extends StatelessWidget {
       if (rest.isNotEmpty || waits != null)
         RowPanel(
           title: said('list'),
-          about: note,
+          about: [
+            if (usual != null)
+              strings('legal.law.sameForMost', {'name': strings('filters.period'), 'value': usual}),
+            ?note,
+          ].join(' '),
           foot: draw,
           children: [
             for (final file in rest)
@@ -143,7 +152,7 @@ class _Files extends StatelessWidget {
                 about: [
                   if (file['state'] == 'draft') said('state.draft'),
                   _whose(strings, file),
-                  ?formatsOf(context).range('${file['period_from']}', '${file['period_to']}'),
+                  if (daysOf(file) case final days when days.isNotEmpty && days != usual) days,
                   testedSaid(strings, file),
                 ].join('\n'),
                 goesOn: true,

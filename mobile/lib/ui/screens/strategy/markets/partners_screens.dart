@@ -99,20 +99,8 @@ class PartnersScreen extends StatelessWidget {
     final waiting = meant.where((one) => wordOf(one['state']) == 'suggested').firstOrNull;
     final groups = partnersByStanding(rows).entries.toList();
 
-    return PartsBelow(spacing: Space.two, [
-      if (meant.isNotEmpty)
-        leading(
-          context,
-          (grip) => PartnersOnTheWay(
-            meant,
-            desk: desk,
-            isWhole: isWhole,
-            onRole: narrow,
-            onSearch: research,
-            grip: grip,
-          ),
-          waiting == null ? null : (grip) => FirstPartner(waiting, desk: desk, grip: grip),
-        ),
+    // In two columns the list stands under whichever of the two ends higher.
+    final list = [
       line,
       for (final (index, MapEntry(:key, value: some)) in groups.indexed)
         PartnersOfOneStanding(
@@ -123,7 +111,22 @@ class PartnersScreen extends StatelessWidget {
               ? OnTheWeb(desk.t('phone.partnersOnTheWeb'))
               : null,
         ),
-    ]);
+    ];
+    if (meant.isEmpty) return PartsBelow(spacing: Space.two, list);
+
+    return leading(
+      context,
+      (grip) => PartnersOnTheWay(
+        meant,
+        desk: desk,
+        isWhole: isWhole,
+        onRole: narrow,
+        onSearch: research,
+        grip: grip,
+      ),
+      waiting == null ? null : (grip) => FirstPartner(waiting, desk: desk, grip: grip),
+      beneath: [PartsBelow(spacing: Space.two, list)],
+    );
   }
 }
 

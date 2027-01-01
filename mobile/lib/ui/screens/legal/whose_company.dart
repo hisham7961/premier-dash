@@ -42,40 +42,42 @@ class WhoseCompany {
       label: strings('legal.frame.entity'),
       value: several.every
           ? strings('legal.frame.everyCompany')
-          : isolated(legalEntityName(strings, entity!)),
+          : [
+              isolated(legalEntityName(strings, entity!)),
+              if (!_hasBooks) strings('legal.frame.without.${_lack(entity!)}'),
+            ].join(strings.isArabic ? '، ' : ', '),
       onTap: entities.length > (several.every ? 0 : 1) || (several.offered && !several.every)
           ? () => _choose(context, strings)
           : null,
     );
   }
 
-  /// What has to be known before the page is read: that one company is shown where all were asked for, or that there are no
-  /// books behind it.
-  String? before(Strings strings) {
-    if (several.every) return null;
-    final said = [
-      if (several.asked)
-        strings(several.here ? 'legal.frame.everyCompanyNotYours' : 'legal.frame.oneAtATime', {
+  /// What has to be known before the page is read: that one company is shown where all were asked for.
+  String? before(Strings strings) => several.every || !several.asked
+      ? null
+      : strings(several.here ? 'legal.frame.everyCompanyNotYours' : 'legal.frame.oneAtATime', {
           'company': isolated(legalEntityName(strings, entity!)),
-        }),
-      if (!_hasBooks) _books(strings, entity!),
-    ];
+        });
 
-    return said.isEmpty ? null : said.join(' ');
-  }
-
-  /// What is as usual, and stands at the foot of the page: whose books the one is read from, or that nothing is added up over
-  /// all of them.
-  String? after(Strings strings) => several.every
+  /// What stands at the foot of the page: whose books the one is read from or why there are none, or that nothing is added
+  /// up over all of them. [isSaid] holds for a page that leads with why there are none.
+  String? after(Strings strings, {bool isSaid = false}) => several.every
       ? strings('legal.frame.everyCompanyNote')
-      : _hasBooks
-      ? _books(strings, entity!)
-      : null;
+      : isSaid && !_hasBooks
+      ? null
+      : _books(strings, entity!);
 
   /// Figures can stand on the page at all.
   bool get _hasBooks =>
       entity!['kind'] != 'planned' &&
       (booksOf(entity!).isNotEmpty || !booksAreKept(entity!) && readsOwnEntries(entity!));
+
+  /// Why there are none, as one word beside the name.
+  static String _lack(Map<String, dynamic> entity) => entity['kind'] == 'planned'
+      ? 'planned'
+      : booksAreKept(entity)
+      ? 'closed'
+      : 'none';
 
   /// A legal entity and an Odoo company are different things: one with no verified link has no
   /// figures at all, and a reader who is not told that takes the page for a broken one.

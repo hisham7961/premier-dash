@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:premier_dashboard/ui/kit/kit.dart' show Columns;
+import 'package:premier_dashboard/ui/kit/kit.dart' show Act, ActKind, Bullet, Columns;
 import 'package:premier_dashboard/ui/screens/strategy/presence/site_drawn.dart' show VisitDays;
 import 'package:premier_dashboard/ui/screens/strategy/strategy_modules.dart';
 import 'package:premier_dashboard/ui/widgets/metrics.dart' show TrendChart;
@@ -448,6 +448,36 @@ void main() {
       expect(apart.lines, isNot(contains('410')));
     });
 
+    testWidgets('each competitor has a lane by name, and one never read is named once', (
+      tester,
+    ) async {
+      final screen = await _open(
+        tester,
+        'strategy.channels',
+        at: const {'channel': '2', 'tab': 'beside'},
+        answers: {
+          '$_at/channels/2': _changed('presence-channels-one', (data) {
+            final peers = data['beside_peers'] as List;
+            peers.add({
+              ...peers.first as Map<String, dynamic>,
+              'place_id': 7,
+              'name': 'Olive and Salt',
+              'read_at': null,
+              'rhythm': null,
+              'reactions': <Object>[],
+              'why_not_read': {'text': 'It turns visitors away.', 'text_ar': 'لا تفتح للزوار.'},
+            });
+          }),
+        },
+      );
+      // Posts a week, weeks with a post, the longest pause and the views: ours and theirs on each.
+      expect(find.byType(Bullet), findsNWidgets(8));
+      expect(screen.says('0.8'), isTrue);
+      expect(screen.says('410'), isTrue);
+      expect(screen.says('Not known: Olive and Salt'), isTrue);
+      expect(screen.says('It turns visitors away.'), isTrue);
+    });
+
     testWidgets('posts of a competitor are asked for at their own channel', (tester) async {
       final screen = await _open(
         tester,
@@ -463,6 +493,28 @@ void main() {
       expect(screen.asked.last.query, isNot(contains('of')));
     });
   });
+
+  for (final (page, press) in const [
+    ('strategy.presence', 'See this finding'),
+    ('strategy.brandScore', 'Digital presence'),
+  ]) {
+    testWidgets('$page has the signal only for who may judge', (tester) async {
+      Act act() =>
+          find.byWidgetPredicate((one) => one is Act && one.words == press).evaluate().first.widget
+              as Act;
+      final answers = {
+        '$_at/score': _changed('presence-score', (data) {
+          (data['score'] as Map)['blockers'] = [
+            {'text': 'A site turns everybody away.', 'text_ar': 'موقع يمنع كل زائر.'},
+          ];
+        }),
+      };
+      await _open(tester, page, answers: answers);
+      expect(act().kind, ActKind.main);
+      await _open(tester, page, answers: answers, permissions: const ['strategy.view']);
+      expect(act().kind, ActKind.usual);
+    });
+  }
 
   group('our channels', () {
     testWidgets('one that is not there says why, and leads to where its address is kept', (
@@ -508,6 +560,69 @@ void main() {
       expect(screen.says('About delivery: 2 pages on 2 sites'), isTrue);
       expect(screen.narrowedTo('State'), 'To look at');
     });
+
+    testWidgets('the first that waits leads to its page, and nothing else does where none waits', (
+      tester,
+    ) async {
+      final screen = await _open(tester, 'strategy.reputation');
+      expect(screen.lines, contains('See this page'));
+      expect(screen.says('Nothing waits to be looked into.'), isFalse);
+
+      final answer = centerAnswer('presence-mentions');
+      final calm = await _open(
+        tester,
+        'strategy.reputation',
+        answers: {
+          '$_at/mentions': {
+            'data': [
+              for (final one in answer['data'] as List)
+                {
+                  ...one as Map<String, dynamic>,
+                  'state': {
+                    'value': 'looked_at',
+                    'label': {'text': 'Dealt with', 'text_ar': 'عولجت'},
+                  },
+                },
+            ],
+            'meta': {...answer['meta'] as Map<String, dynamic>, 'recurring': <Object>[]},
+          },
+        },
+      );
+      expect(calm.says('Nothing waits to be looked into.'), isTrue);
+      expect(calm.says('No concern stands on more than one site.'), isTrue);
+      expect(calm.lines, isNot(contains('See this page')));
+      expect(calm.says('With something to ask: 2'), isTrue);
+    });
+
+    testWidgets('the list is searched by words', (tester) async {
+      final screen = await _open(tester, 'strategy.reputation');
+      await screen.tap('Search');
+      await screen.enter('Search', 'rose');
+      await screen.tap('Search');
+      expect(screen.asked.last.query, containsPair('words', 'rose'));
+    });
+
+    testWidgets(
+      'a list narrowed to nothing keeps the months, and does not say that nothing waits',
+      (tester) async {
+        final answer = centerAnswer('presence-mentions');
+        final screen = await _open(
+          tester,
+          'strategy.reputation',
+          at: const {'state': 'set_aside'},
+          answers: {
+            '$_at/mentions': {
+              'data': <Object>[],
+              'meta': {...answer['meta'] as Map<String, dynamic>, 'total': 0},
+            },
+          },
+        );
+        expect(screen.says('Pages by the month they were found'), isTrue);
+        expect(screen.says('About delivery: 2 pages on 2 sites'), isTrue);
+        expect(screen.lines, contains('Name a page'));
+        expect(screen.says('Nothing waits to be looked into.'), isFalse);
+      },
+    );
 
     testWidgets('no word of the page accuses anybody', (tester) async {
       for (final at in const [

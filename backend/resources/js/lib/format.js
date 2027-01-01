@@ -10,7 +10,7 @@ import { shallowRef } from 'vue';
 import { roundDecimalString } from './money.js';
 import { daysIn, listsIn, numbersIn } from './intl.js';
 
-const TZ = window.__PREMIER__?.timezone ?? 'Asia/Kuwait';
+const TZ = globalThis.window?.__PREMIER__?.timezone ?? 'Asia/Kuwait';
 
 /**
  * The clock moments are told by: that of the business, and inside the AI Workforce Center that of the office in view,
@@ -146,6 +146,12 @@ export function formatDateTime(value, locale = 'en', zone = toldBy.value) {
 
 /** The calendar day a moment falls on by the clock in view: `2026-12-29`. */
 export const dayIn = (moment) => dtf('en-CA', { year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(moment));
+
+/**
+ * The calendar day something lies on: a moment by the clock in view, and a day stays the day it is. A moment that is cut after its
+ * tenth letter is the day in London, which is a day early here until three in the morning.
+ */
+export const dayOn = (value) => (String(value).length > 10 ? dayIn(value) : String(value));
 
 /** 15:04 — used where the date is already obvious from context. */
 export function formatTime(value, locale = 'en', zone = toldBy.value) {

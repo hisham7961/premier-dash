@@ -191,6 +191,7 @@ class AuditYearScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) => AuditPage(
     title: Strings.of(context)('legal.audit.title'),
+    hasSides: true,
     child: AsyncSection<Map<String, dynamic>>(
       rows: 6,
       initial: history,

@@ -266,6 +266,30 @@ void main() {
     expect(screen.says('0 of 30 cases asked'), isTrue);
   });
 
+  testWidgets('before a model is approved the rails say what each kind of work asks for', (
+    tester,
+  ) async {
+    final models = kept('quality')['$office/quality/models']! as Map;
+    final screen = await open(
+      tester,
+      _pages['models']!,
+      answers: {
+        '$office/quality/models': {
+          ...models,
+          'data': [
+            for (final one in models['data'] as List) {...one as Map, 'models': <Object>[]},
+          ],
+        },
+      },
+    );
+
+    expect(screen.says('No model is approved yet'), isTrue);
+    expect(screen.says('The work that needs none goes on.'), isTrue);
+    expect(screen.says('Never handed to a cheaper model to save money'), isTrue);
+    expect(screen.says('95%'), isTrue);
+    expect(screen.says('proves nothing'), isFalse);
+  });
+
   testWidgets('what offices could share is only asked for whoever may change the staff', (
     tester,
   ) async {
@@ -284,6 +308,29 @@ void main() {
       screen.asked.map((one) => one.path),
       isNot(contains('/workforce/center/advice/sharing')),
     );
+    expect(screen.says('No role is held twice with little work.'), isFalse);
+  });
+
+  testWidgets('that the offices hold no role twice is said to whoever it was asked for', (
+    tester,
+  ) async {
+    final screen = await open(
+      tester,
+      _pages['advice']!,
+      answers: {
+        '$office/quality/advice': {
+          'data': <Object>[],
+          'meta': {
+            'days': 90,
+            'may': ['change_staff'],
+          },
+        },
+        '/workforce/center/advice/sharing': {'data': <Object>[]},
+      },
+    );
+
+    expect(screen.says('Nothing speaks for a change now.'), isTrue);
+    expect(screen.says('No role is held twice with little work.'), isTrue);
   });
 
   testWidgets('the advice a history led to stands first, however old it is', (tester) async {

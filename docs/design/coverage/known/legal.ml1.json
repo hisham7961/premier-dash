@@ -375,6 +375,31 @@
       "what": "^0 \"المسجَّل\" is \\d+ now",
       "after": "جميع الشركات المصرَّح لي بها",
       "why": "The figure beside Nothing on record here is how many companies have no registration; the nought each of them had for On record is gone with its own row."
+    },
+    {
+      "page": "^DealingsScreen$",
+      "what": "^\"(التوسّع|المحاكاة)\" to /(legal/ExpansionScreen|SimulatorScreen)$",
+      "why": "Expansion and the simulator stand beside each other in the sheet that the pill Cross-border and expansion opens over the dealings, right under the page that is open."
+    },
+    {
+      "page": "^TaxAlternativesScreen$",
+      "what": "^\"كيف تُحسب هذه الأرقام\" \\(button\\)$",
+      "why": "What the reliefs rest on stands open in a piece of its own under them, called What they rest on, so there is no fold to press for it."
+    },
+    {
+      "page": "^TaxAlternativesScreen$",
+      "what": "^POST /analytics/query, by a press$",
+      "why": "The start of the app asks it when the days and the companies are applied, whichever page lies over it; the alternatives ask for their own answer alone."
+    },
+    {
+      "page": "^TaxAlternativesScreen$",
+      "what": "^\"الموقف الضريبي\" is \"",
+      "why": "The sheet of pages says under Tax position what that page is for, and its name is the first thing read there."
+    },
+    {
+      "page": "^TaxAlternativesScreen$",
+      "what": "^the link to /ControlTowerScreen was called \"كيف تُحسب هذه الأرقام\"",
+      "why": "Opening the figures never led to the control tower; that page is reached by its own name in the sheet of pages."
     }
   ]
 }

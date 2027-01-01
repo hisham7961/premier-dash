@@ -166,10 +166,11 @@ class _BehindItState extends State<BehindIt> {
       children: [
         if (alike.length > 1)
           for (final each in alike)
-            if ((office(each), opens(each)) case (final name?, final open?))
-              LinkLine(isolated(name), open)
-            else if (office(each) case final name?)
-              QuietLine(isolated(name)),
+            if ((office(each) ?? _officeElsewhere(strings, each), opens(each)) case (
+              final name,
+              final open,
+            ))
+              open == null ? QuietLine(isolated(name)) : LinkLine(isolated(name), open),
         if (work != null) ...[
           const SizedBox(height: Space.one),
           if (title != null) ProseText(isolated(title), style: context.type.labelLarge),
@@ -178,6 +179,18 @@ class _BehindItState extends State<BehindIt> {
         ],
       ],
     );
+  }
+
+  /// An office of a company the page does not look at comes without its name: the offices this reader may open know it,
+  /// and where they were not asked for yet the way there stands all the same.
+  String _officeElsewhere(Strings strings, Json one) {
+    final id = mapOf(one['office'])['id'];
+    final known = widget.filters.workforce.offices
+        .where((its) => '${its['id']}' == '$id')
+        .firstOrNull;
+
+    return inLanguage(strings, known?['name'], known?['name_ar']) ??
+        strings('workforce.quality.advice.anOffice');
   }
 
   /// A task is known by its title, the one it has in the list above; whoever has it follows.

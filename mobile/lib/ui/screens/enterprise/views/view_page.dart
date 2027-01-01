@@ -140,7 +140,7 @@ class ViewPage extends StatelessWidget {
             OldNote(reply.envelope),
             ?says,
             if (opening != null) ViewOpening(opening),
-            CoverageLine(told, isAsked: opening != null),
+            CoverageLine(told),
             if (opening != null && OtherFigures.isFor(opening)) OtherFigures(opening),
           ],
         ),
@@ -148,7 +148,10 @@ class ViewPage extends StatelessWidget {
           ViewBlockCard(
             block,
             key: ValueKey(block.key),
-            isHeaded: opening?.register?.key != block.key || block != opening?.rest.first,
+            isHeaded:
+                opening?.by != null ||
+                opening?.register?.key != block.key ||
+                block != opening?.rest.first,
           ),
         if (told.withheld.isNotEmpty)
           ProseText(

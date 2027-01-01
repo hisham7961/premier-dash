@@ -41,7 +41,16 @@ class Caution {
 /// One line for everything that is to be known before the figures are read. It cannot be put away. A touch says
 /// each of them in full; a screen reader hears them in full at once.
 class StateLine extends StatefulWidget {
-  const StateLine(this.cautions, {super.key, this.act, this.inFull = false});
+  const StateLine(
+    this.cautions, {
+    super.key,
+    this.act,
+    this.inFull = false,
+    this.isInPiece = false,
+  });
+
+  /// At the foot of a piece it is a line of that piece: no box of its own, and its sign at the edge of the text.
+  final bool isInPiece;
 
   /// Said in full without a touch, though nothing in it is grave.
   final bool inFull;
@@ -76,9 +85,9 @@ class _StateLineState extends State<StateLine> {
       container: true,
       liveRegion: first.isGrave,
       child: Material(
-        color: shades.tile,
+        color: widget.isInPiece ? shades.tile.withValues(alpha: 0) : shades.tile,
         clipBehavior: Clip.antiAlias,
-        borderRadius: BorderRadius.circular(22),
+        borderRadius: BorderRadius.circular(widget.isInPiece ? Corner.mark : 22),
         child: InkWell(
           onTap: mayFold ? () => setState(() => _isOpen = !_isOpen) : null,
           child: AnimatedSize(
@@ -89,7 +98,10 @@ class _StateLineState extends State<StateLine> {
               // The whole line is pressed, so it is as high as a finger, also with small words alone in it.
               constraints: const BoxConstraints(minHeight: 48),
               alignment: AlignmentDirectional.centerStart,
-              padding: const EdgeInsets.symmetric(horizontal: Space.four, vertical: 11),
+              padding: EdgeInsets.symmetric(
+                horizontal: widget.isInPiece ? 0 : Space.four,
+                vertical: 11,
+              ),
               child: Row(
                 // One line beside a button that is higher than it stands in the middle of it.
                 crossAxisAlignment: does != null && isBeside && !inFull

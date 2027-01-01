@@ -98,17 +98,18 @@
   "phone:EnterprisePage": {
     "rethought": {
       "by": "mn0",
-      "on": "2026-12-31",
+      "on": "2027-01-01",
       "question": "Which page of the centre am I on, and of which company?",
       "leads": "the page of the area itself, one row under its choices",
       "why": "The frame gives every page of an area two columns from 780, and the choice of which page is read stands before the company, since it is chosen far more often."
     },
     "seen": {
       "by": "mn0",
-      "on": "2026-12-31"
+      "on": "2027-01-01"
     },
     "with": {
-      "phonepart:EnterpriseNav": "one press names all areas, each with what it is for; it is unchanged and holds the sentence the pages no longer begin with"
+      "phonepart:EnterpriseNav": "one press names all areas, each with what it is for; it is unchanged and holds the sentence the pages no longer begin with",
+      "phonepart:Notice": "Where somebody stopped the work of the company one piece under its name says so and that what was read stays; otherwise nothing stands there. Seen in both languages with the state given by hand."
     },
     "judged": {
       "by": "judge-mn0",
@@ -207,14 +208,14 @@
   "phone:QuestionScreen": {
     "rethought": {
       "by": "mn0",
-      "on": "2026-12-31",
+      "on": "2027-01-01",
       "question": "What would be left if I changed this price, this budget or these days?",
       "leads": "Before a try the first thing the question is about, its value now and the box for another; or its accounts, suppliers and what each spends as bars. After it the figure that decides, between its cases",
-      "why": "Fifteen boxes one under another with a paragraph under each became rows with the box at the end of the line; where the values come from is one line at the foot; what nobody has to say is folded and named; accounts and suppliers open one by one; the answer takes the place of the question at the head, and what was tried stays under it to be changed again; Try it stays under the thumb"
+      "why": "Fifteen boxes one under another with a paragraph under each became rows with the box at the end of the line; where the values come from is one line at the foot; what nobody has to say is folded and named; accounts and suppliers open one by one; the answer takes the place of the question at the head, and what was tried stays under it to be changed again; Try it stays under the thumb; six levers are in sight before an answer and the others folded by name; why no answer came stands over the question, in sight after the press"
     },
     "seen": {
       "by": "mn0",
-      "on": "2026-12-31"
+      "on": "2027-01-01"
     },
     "with": {
       "phonesheet:QuestionScreen._keep": "Asks for a name, what it is for and whether others may see it; opened by Keep it on the answer, which goes as soon as a value is changed",
@@ -231,11 +232,6 @@
         "words": "The unit stands in the empty box and after the digits once there are some; a minus only where a value may fall",
         "looked": "seen on the lead and in the rows"
       }
-    },
-    "judged": {
-      "by": "judge-mn0",
-      "on": "2027-01-01",
-      "words": "Supplier and quantity: the suppliers as bars by pieces ordered, the boxes at the end of their lines with what holds now, freight that is unknown said at its field, Try it under the thumb."
     }
   },
   "phone:ThingScreen": {
@@ -364,6 +360,15 @@
       "by": "judge-mn0",
       "on": "2027-01-01",
       "words": "One piece under the lead names the assumption nobody has tried, six per cent more or fewer pieces, before any line of the answer is read."
+    },
+    "rethought": {
+      "by": "mn0",
+      "on": "2027-01-01",
+      "why": "What speaks against the result grips into it and is read before the levers, the gravest first with its sign: in the release before it stood under the tables, where a good figure had been believed already."
+    },
+    "seen": {
+      "by": "mn0",
+      "on": "2027-01-01"
     }
   },
   "phonepart:CaseLane": {
@@ -387,6 +392,15 @@
       "by": "judge-mn0",
       "on": "2027-01-01",
       "words": "The figure that decides with the careful case at its near end and the hopeful at the far one, the days and for whom beneath."
+    },
+    "rethought": {
+      "by": "mn0",
+      "on": "2027-01-01",
+      "why": "The middle case is the one large figure, and careful and hopeful are the two ends of one band under it: three columns of equal weight made the reader look for the one that counts."
+    },
+    "seen": {
+      "by": "mn0",
+      "on": "2027-01-01"
     }
   },
   "phonepart:CourseLately": {
@@ -442,6 +456,15 @@
       "by": "judge-mn0",
       "on": "2027-01-01",
       "words": "Four lines of an answer under each other share the scale of the money, while the pieces sold stand without a bar since they are counted otherwise."
+    },
+    "rethought": {
+      "by": "mn0",
+      "on": "2027-01-01",
+      "why": "Every line of the three cases is a figure over its own band, whole as far as all cases go and hatched between the outer ones; figures that share a measure share a scale, and a nought is one line of words."
+    },
+    "seen": {
+      "by": "mn0",
+      "on": "2027-01-01"
     }
   },
   "phonepart:QuestionInHand": {
@@ -475,6 +498,17 @@
       "by": "judge-mn0",
       "on": "2027-01-01",
       "words": "Two circles read at the size of a dot in the lanes and at the head of a question alike; the overlap is lit, and the word Likely stands beside it once."
+    }
+  },
+  "phonepart:SourcesTold": {
+    "rethought": {
+      "by": "mn0",
+      "on": "2027-01-01",
+      "why": "A source that lacks something stands first with its word and the last day it told of; what the sound ones share is one line over them, so a row is a name and a day, and the same source told twice in the same words is one row."
+    },
+    "seen": {
+      "by": "mn0",
+      "on": "2027-01-01"
     }
   },
   "phonepart:TableRowTile": {
@@ -552,6 +586,17 @@
       "words": "Looked at in heads, rows and blocks: places and currency quiet, a range in words, the estimate marked with hatching and its word."
     }
   },
+  "phonepart:WhatMoves": {
+    "rethought": {
+      "by": "mn0",
+      "on": "2027-01-01",
+      "why": "Each value is a hatched stretch between a tenth less and a tenth more on one scale with a stroke at the middle case, so the widest is seen before a figure is read; four stand first, and the company all of them are of is said once over them."
+    },
+    "seen": {
+      "by": "mn0",
+      "on": "2027-01-01"
+    }
+  },
   "phonepart:enterprise/links/Compared": {
     "rethought": {
       "by": "mn0",
@@ -625,6 +670,32 @@
       "by": "judge-mn0",
       "on": "2027-01-01",
       "words": "Most of it goes through one, on lime in the ink of the block with its circle: read without a second colour on the signal."
+    }
+  },
+  "phonesheet:view_file._asking": {
+    "rethought": {
+      "by": "mn0",
+      "on": "2027-01-01",
+      "question": "As what do I want this page, and if regularly, when?",
+      "leads": "The kinds of the file, all in sight; for a planned one how often it comes.",
+      "why": "The three kinds of a file lie open and take one press in place of a list that opens; a planned file asks first when it comes, says day and hour back in one sentence, and folds its name and kind, which have their usual answer."
+    },
+    "seen": {
+      "by": "mn0",
+      "on": "2027-01-01"
+    }
+  },
+  "phonesheet:view_filters.ChoiceCell": {
+    "rethought": {
+      "by": "mn0",
+      "on": "2027-01-01",
+      "question": "Which days is this page to be of, and what beside them?",
+      "leads": "The days, with what they are compared with under them.",
+      "why": "Days and what they are compared with are asked in sight, with whatever the page itself can be narrowed by; currency and tax hold for the whole app and wait in one fold that says what they are set to, and no currency reads as each its own."
+    },
+    "seen": {
+      "by": "mn0",
+      "on": "2027-01-01"
     }
   }
 }

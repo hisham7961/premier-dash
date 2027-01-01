@@ -175,7 +175,8 @@ class _Open extends StatelessWidget {
               child: ProseText(
                 [
                   if (waiting > 0) '${strings.plural('workforce.cost.load.nWaiting', waiting)}.',
-                  if (now['waiting_since'] case final at?) t('since', {'when': dayOf(context, at)}),
+                  if (now['waiting_since'] case final at?)
+                    t('since', {'when': momentInRow(context, at)}),
                   if (now['may_be_more'] == true) t('more'),
                 ].join(' '),
                 style: context.type.bodySmall?.copyWith(color: context.shades.text2),

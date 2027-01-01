@@ -7,7 +7,7 @@ import { computed } from 'vue';
 import OpenableName from '../../OpenableName.vue';
 import { isolateFigures } from '../../figureText.js';
 import { inLocale } from '../../../lib/bilingual.js';
-import { formatDate } from '../../../lib/format.js';
+import { dayOn, formatDate } from '../../../lib/format.js';
 import { daysBetween, inOneLine, said } from '../../../lib/legalDuty.js';
 import { byUrgency, placeName } from '../../../lib/legalSources.js';
 import { today } from '../../../lib/legalRisk.js';
@@ -23,7 +23,7 @@ const now = today();
 
 const rows = computed(() => {
     const watched = byUrgency(props.sources.filter(({ health }) => health.code !== 'not_watched'), locale.value).slice(0, props.most).map((one) => ({
-        ...one, age: one.last_succeeded_at ? Math.max(0, daysBetween(one.last_succeeded_at.slice(0, 10), now)) : null,
+        ...one, age: one.last_succeeded_at ? Math.max(0, daysBetween(dayOn(one.last_succeeded_at), now)) : null,
     }));
     const most = Math.max(7, ...watched.flatMap(({ age, staleness_days: every }) => [age ?? 0, every ?? 0]));
     const share = (days) => `${Math.max(1.5, (days / most) * 100)}%`;

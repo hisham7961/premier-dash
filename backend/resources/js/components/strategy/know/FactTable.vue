@@ -82,7 +82,7 @@ const { isSaid, usual } = useUsualState(() => list.rows.value.map(stateOf));
       <ConflictPairs v-else-if="state === 'conflicts'" :facts="list.rows.value" @changed="list.resource.load(); emit('changed')" />
       <template v-else>
         <DecideBeside>
-          <template v-if="mayDecide" #word><DecideChosen :count="chosen.length" :waiting="list.rows.value.filter((one) => one.state === 'proposed').length" :is-all="isAll" :may-be-public="mayBePublic" :busy="busy" :refusals="refusals" @all="all" @confirm="decide('/facts', chosen, 'confirm', { is_public: $event })" @refuse="decide('/facts', chosen, 'refuse')" /></template>
+          <template v-if="mayDecide" #word><DecideChosen :is-part="list.meta.value?.last_page > 1" :count="chosen.length" :waiting="list.rows.value.filter((one) => one.state === 'proposed').length" :is-all="isAll" :may-be-public="mayBePublic" :busy="busy" :refusals="refusals" @all="all" @confirm="decide('/facts', chosen, 'confirm', { is_public: $event })" @refuse="decide('/facts', chosen, 'refuse')" /></template>
           <Tile :title="state === 'all' ? word('says') : know.nameOf('fact_states', state)" :wide="12">
             <TickShelves :shelves="shelves" :choose="word('choose')" :chosen="chosen" :may="mayDecide" @tick="tick">
               <template #after="{ row }"><StatusChip v-if="isSaid(stateOf(row))" :tone="stateOf(row).tone" :label="stateOf(row).state" /><StandingChip v-if="row.is_disputed" standing="conflicting" /></template>

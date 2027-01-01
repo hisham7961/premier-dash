@@ -458,7 +458,7 @@ class NumbersBeside extends StatelessWidget {
     }
 
     return desk.t('beside.inOne', {
-      'amount': desk.amount(one['amount'], one['currency']),
+      'amount': desk.amount(one['amount'], one['currency'], isWorkedOut: true),
       'day': desk.day(one['on']),
     });
   }
