@@ -49,7 +49,10 @@ const states = computed(() => ['', 'draft', 'waiting', 'approved'].map((value) =
           <PaperWaits v-if="wantsMore" next :papers="list.rows.value" />
         </Gripping>
         <Tile v-else-if="list.rows.value.length > 0" rank="lead" :title="word('lead')" :wide="12"><p class="withheld">{{ word('noneWaits') }}</p><p v-if="list.meta.value?.withheld" class="withheld">{{ t('strategy.parts.region.withheld') }}</p><PaperList :papers="list.rows.value" /></Tile>
-        <NothingHere v-else :list="list" :none="word('none')"><OpenableLink class="way" to="/strategy/pipeline">{{ word('toPipeline') }}</OpenableLink></NothingHere>
+        <template v-else>
+          <NothingHere :list="list" :none="word('none')"><OpenableLink class="way" to="/strategy/pipeline">{{ word('toPipeline') }}</OpenableLink></NothingHere>
+          <p v-if="list.meta.value?.withheld" class="withheld">{{ t('strategy.parts.region.withheld') }}</p>
+        </template>
       </ResourceState>
       <TablePager v-if="list.meta.value?.last_page > 1" :meta="list.meta.value" @page="list.set({ page: $event })" @per-page="list.set({ per_page: $event })" />
     </template>

@@ -107,7 +107,7 @@ const add = () => dialog.ask(forms.namePartner((body) => center.post('/partners'
             <Tile rank="lead" :title="word('threads')" :wide="12" :grips="grips"><PartnerThreads :rows="meant" :roles="choices.options('roles')" :says-none="!isNarrowed && pager === null" /></Tile>
           </template>
           <template v-if="first" #beside="{ grips }">
-            <Tile v-bind="onSignal(mayJudge)" :title="word('suggested')" :period="count(suggested.length)" :wide="12" :grips="grips">
+            <Tile v-bind="onSignal(mayJudge)" :title="word('suggested')" :period="pager ? null : count(suggested.length)" :wide="12" :grips="grips">
               <div class="first">
                 <p class="first__name"><OpenableName :to="link(first)"><bdi>{{ nameOf(first) }}</bdi></OpenableName></p>
                 <p>{{ inShort(first, locale) }}</p>
@@ -118,7 +118,7 @@ const add = () => dialog.ask(forms.namePartner((body) => center.post('/partners'
           </template>
           <Tile v-if="others.length > 0" :title="word('alsoSuggested')" :wide="12">
             <RowList :rows="others.slice(0, MOST)" bare><template v-if="mayJudge" #acts="{ row }"><DecisionBar :acts="keepsOrNot(row.one)" :act="decide(row.one)" @done="resource.load()" /></template></RowList>
-            <template v-if="others.length > MOST && !filters.state" #foot><UiButton size="sm" variant="ghost" @click="set({ state: 'suggested' })">{{ word('allSuggested', { n: count(suggested.length) }) }}</UiButton></template>
+            <template v-if="others.length > MOST && !filters.state" #foot><UiButton size="sm" variant="ghost" @click="set({ state: 'suggested' })">{{ pager ? t('strategy.markets.showAll') : word('allSuggested', { n: count(suggested.length) }) }}</UiButton></template>
           </Tile>
         </Gripping>
         <CenterRegion v-if="listed.length > 0" :title="word('title')" :subtitle="word('note')">
@@ -133,7 +133,7 @@ const add = () => dialog.ask(forms.namePartner((body) => center.post('/partners'
             <template #cell-fit="{ row }">
               <span class="fit">
                 <b v-if="pointsOf(row.fit?.value, locale)">{{ isolateFigures(t('strategy.parts.score.of', { value: pointsOf(row.fit.value, locale) })) }}</b>
-                <span v-else>{{ isolateFigures(row.fit ? word('knownOf', { share: shareOf(row.fit.coverage, locale) }) : t('strategy.markets.ranking.noScore')) }}</span>
+                <span v-if="!pointsOf(row.fit?.value, locale) || shareOf(row.fit?.coverage, locale)">{{ isolateFigures(row.fit ? word('knownOf', { share: shareOf(row.fit.coverage, locale) }) : t('strategy.markets.ranking.noScore')) }}</span>
                 <ScoreBar :parts="row.fit?.parts ?? []" hue="teal" small />
               </span>
             </template>

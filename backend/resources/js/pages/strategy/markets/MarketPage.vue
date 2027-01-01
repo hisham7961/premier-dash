@@ -57,7 +57,7 @@ const lawIsNear = computed(() => numbersLead.value && one.value.numbers.length >
 const labels = (list) => (list.length > 0 ? formatList(list.map((each) => labelOf(each, locale.value)), locale.value) : null);
 
 const facts = computed(() => [
-    { key: 'because', label: word('because'), value: isFollowed.value ? sentencesOf(one.value.because, locale.value).join(' ') || null : null, sentence: true },
+    { key: 'because', label: word('because'), value: isFollowed.value || one.value.decided_because ? sentencesOf(one.value.because, locale.value).join(' ') || null : null, sentence: true },
     { key: 'kind', label: t('strategy.markets.form.kind'), value: labelOf(one.value.kind, locale.value), sentence: true },
     { key: 'about', label: t('strategy.markets.form.about'), value: one.value.about },
     { key: 'countries', label: t('strategy.markets.form.countries'), value: one.value.countries.length > 0 ? formatList(one.value.countries.map((place) => inLocale(place, 'name', locale.value)), locale.value) : null, sentence: true },
@@ -104,7 +104,10 @@ const write = () => dialog.ask(forms.writeEntry((body) => center.post('/market-e
         <template #lead="{ grips }">
           <Tile v-if="numbersLead" rank="lead" :title="t('strategy.markets.numbers.title')" :wide="12" :grips="grips">
             <MarketNumbers :numbers="one.numbers" :market="one.id" :offer-name="choices.offerName" :may-replace="may.judge" @replace="enter({ fact: $event })" />
-            <template v-if="one.withheld" #foot><p class="quiet">{{ t('strategy.parts.region.withheld') }}</p></template>
+            <template v-if="one.withheld || (!isFollowed && may.judge)" #foot>
+              <p v-if="one.withheld" class="quiet">{{ t('strategy.parts.region.withheld') }}</p>
+              <UiButton v-if="!isFollowed && may.judge" size="sm" :disabled="!areReady" @click="enter()">{{ t('strategy.markets.numbers.enter') }}</UiButton>
+            </template>
           </Tile>
           <Tile v-else rank="lead" :title="word('hasToHold')" :wide="12" :grips="grips">
             <MarketHolds large :said="one.has_to_hold" />
