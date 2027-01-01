@@ -743,6 +743,38 @@ void main() {
       expect(_sent(page).length, after, reason: 'and stops asking when none is');
     });
 
+    testWidgets(
+      'the last run follows the one under way, and in a window opens the next row beside the findings',
+      (tester) async {
+        final answers = {
+          _books: _now(
+            over: {
+              'running': [
+                _run({'id': 41, 'state': 'open', 'checks_settled': 4, 'finished_at': null}),
+              ],
+            },
+          ),
+        };
+        final phone = await open(tester, answers);
+        expect(
+          phone.lines,
+          containsAllInOrder([
+            'The checks are running: 4 of 7 done.',
+            'The last run',
+            'Worth a look',
+          ]),
+        );
+
+        await open(tester, answers, size: const Size(1024, 3000));
+        // The heading, and not the same word in the key of the drawing above it.
+        Rect of(String words) => tester.getRect(find.text(words).last);
+        final last = of('The last run');
+        expect(last.top, closeTo(of('Worth a look').top, 2));
+        expect(last.left, greaterThan(of('Worth a look').right));
+        expect(of('The checks are running: 4 of 7 done.').bottom, lessThan(last.top));
+      },
+    );
+
     testWidgets('a reader is offered what they may do and told what their role leaves out', (
       tester,
     ) async {
