@@ -502,8 +502,8 @@ class FloorsRow extends StatelessWidget {
               one(
                 [
                   labelOf(strings, floor),
-                  // Over the whole house the count of a floor stands on its plate.
-                  if (isHere && session.floor != null)
+                  // Over the whole house the count of a floor stands on its plate. Among the houses there is no plate.
+                  if (!isHere || session.floor != null)
                     ?manyOf(strings, picture.countOf('floors', '${floor['id']}')),
                   if (meets(floor)) officeSay(strings, 'floors.meets'),
                 ].join('  '),

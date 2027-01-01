@@ -473,6 +473,20 @@ void main() {
       await tester.tap(chip.first);
       await screen.settle();
       expect(tester.widget<ChoiceChip>(chip.first).selected, isTrue);
+      expect(
+        find.descendant(of: chip.first, matching: find.textContaining(RegExp(r'\d+ of \d+'))),
+        findsOneWidget,
+        reason: 'how many are at work there',
+      );
+      await tester.ensureVisible(find.text('All houses'));
+      await tester.pump();
+      await tester.tap(find.text('All houses'));
+      await screen.settle();
+      expect(
+        find.descendant(of: chip.first, matching: find.textContaining(RegExp(r'\d+ of \d+'))),
+        findsOneWidget,
+        reason: 'among the houses no plate says it',
+      );
     });
 
     testWidgets(

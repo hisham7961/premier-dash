@@ -163,6 +163,8 @@ void main() {
       ];
       expect(order, isNot(contains(-1)), reason: '$order');
       expect(order, [...order]..sort());
+      // Who does it is told with what they are.
+      expect(screen.lines, contains('Financial analyst'));
     });
 
     testWidgets('shows no progress the server does not tell', (tester) async {
