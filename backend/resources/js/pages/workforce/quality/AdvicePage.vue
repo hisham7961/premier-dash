@@ -71,7 +71,9 @@ const isPending = (one) => one.data.value === null && one.state.value === 'loadi
 const isComing = computed(() => isPending(taken) || (here.value.length === 0 && may.value && isPending(sharing)));
 const isBare = computed(() => all.value.length === 0 && done.value.length === 0 && taken.data.value !== null && (!may.value || sharing.data.value !== null));
 /** Over which days it is counted, and where nothing was ever done about one, that too. */
-const days = computed(() => isolateFigures([tn('workforce.quality.advice.how', advice.data.value.meta.days), ...(hasFollowed.value || asked.value ? [] : [word('nothingCarriedOut')])].join(' ')));
+/** Whoever may see all offices is told as well that none of them holds a role twice. */
+const isNoneBetween = computed(() => may.value && sharing.data.value !== null && between.value.length === 0);
+const days = computed(() => isolateFigures([tn('workforce.quality.advice.how', advice.data.value.meta.days), ...(isNoneBetween.value ? [word('noneBetween')] : []), ...(hasFollowed.value || asked.value ? [] : [word('nothingCarriedOut')])].join(' ')));
 </script>
 
 <template>

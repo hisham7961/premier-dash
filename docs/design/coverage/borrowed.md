@@ -7,7 +7,7 @@ Written by `node docs/design/coverage.mjs`. The look the owner settled (`SYSTEM.
 | Ruled paper (`paper`) | 159 | 993 | 821 |
 | A flow in bands (`flow`) | 66 | 2406 | 1883 |
 | A heading that states the finding (`finding`) | 92 | 155 | 122 |
-| Any of the three | 317 | 2476 of 3959 | 1912 |
+| Any of the three | 317 | 2476 of 3961 | 1912 |
 
 ## Where mending reaches furthest
 
@@ -1507,7 +1507,7 @@ Built of the new parts, and not finished:
 - `web:workforce.skills`: finding ×1, flow ×1; first pages/workforce/skills/SkillsPage.vue:65
 - `web:workforce.work`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:workforce.results`: paper ×1, flow ×1; first pages/workforce/work/ResultsPage.vue:83
-- `web:workforce.day`: paper ×2, flow ×1; first components/workforce/ops/DayAhead.vue:45
+- `web:workforce.day`: paper ×2, flow ×1; first components/workforce/ops/DayAhead.vue:49
 - `web:workforce.schedules`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:workforce.health`: paper ×2, flow ×1; first components/workforce/ops/RunningWay.vue:66
 - `web:workforce.meetings`: flow ×1; first components/ui/FirstShape.vue:43
@@ -1700,7 +1700,7 @@ Built of the new parts, and not finished:
 
 And 35 that wait for their redesign.
 
-## Enterprise center (V7) (200 of 288 lines)
+## Enterprise center (V7) (200 of 289 lines)
 
 Built of the new parts, and not finished:
 
@@ -1924,7 +1924,7 @@ Built of the new parts, and not finished:
 
 And 1 that wait for their redesign.
 
-## Between the centers (649 of 1470 lines)
+## Between the centers (649 of 1471 lines)
 
 Built of the new parts, and not finished:
 
@@ -2166,7 +2166,7 @@ Built of the new parts, and not finished:
 - `part:workforce/memory/TermsPart`: paper ×1, flow ×1; first components/workforce/memory/TermsDrawn.vue:40
 - `part:workforce/ops/ComingLine`: flow ×1; first components/ui/FirstShape.vue:43
 - `part:workforce/ops/ComingPart`: flow ×1; first components/ui/FirstShape.vue:43
-- `part:workforce/ops/DayAhead`: paper ×1; first components/workforce/ops/DayAhead.vue:45
+- `part:workforce/ops/DayAhead`: paper ×1; first components/workforce/ops/DayAhead.vue:49
 - `part:workforce/ops/HealthOf`: paper ×2, flow ×1; first components/workforce/ops/RunningWay.vue:66
 - `part:workforce/ops/RunningWay`: paper ×2; first components/workforce/ops/RunningWay.vue:66
 - `part:workforce/ops/ThisTower`: paper ×1, flow ×1; first components/layout/LeadArea.vue:150

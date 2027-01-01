@@ -115,6 +115,8 @@ class RemedyWaits extends StatelessWidget {
               if (one['asked_by'] case final name?)
                 say(context, 'remedies.askedBy', {'name': isolated('$name')}),
               _holderOf(context, one),
+              // Of one that is late its head says only that.
+              if (!waits) sentence(context, one['state_said']),
               sentence(context, one['waits_for']),
             ]),
             if (request != null && incident != null)

@@ -1,0 +1,99 @@
+{
+  "reasons": [
+    {
+      "page": "^(CapitalScreen|PortfolioRecordsScreen|PortfolioRecordScreen)$",
+      "what": "^(الشركات المعروضة|In this view)$|^شركة خط الأرز لتجارة المستلزمات الطبية ذ.م.م وخط الأرز للتجارة م.م.ح$",
+      "why": "The companies in view stand under the name of the page, in its head, and the press that changes them is there. That nothing is added up over them is said where the figures are explained, at the foot."
+    },
+    {
+      "page": "^PortfolioRecordScreen$",
+      "what": "^(ما هو|Kind|مجاله|What it is about)$",
+      "why": "The kind of a record is the title of its black piece, and what working together is about stands in the line of its purpose; neither needs a name of its own beside it."
+    },
+    {
+      "page": "^PortfolioRecordScreen$",
+      "what": "السابق|التالي|^# \"من\"|^\\S+ \"من\"",
+      "why": "What each company gives and gets stood on cards of which one was seen at a time. The two stand beside each other on one thread now, so nothing has to be turned over."
+    },
+    {
+      "page": "^PortfolioRecordsScreen$",
+      "what": "(عوامل التصفية|تطبيق|مسح|المستخدم)",
+      "why": "The kind is one pick in sight that narrows at once and is taken back by its own cross; In use and With those set aside are two halves of one switch beside it. No sheet of filters has to be opened, applied and cleared."
+    },
+    {
+      "page": "^PortfolioRecordsScreen$",
+      "what": "\"عُدّل في\"$",
+      "why": "The record that was changed last says so in words; each other row has the day it was changed at its end, and says the day alone."
+    },
+    {
+      "page": "^PortfolioRecordsScreen$",
+      "what": "^\"(مخزن واحد للشركتين|Oman and the desk|Both companies that trade) ",
+      "why": "A row names companies only where they are not all of those in view, whom the head of the page names; its day of change stands at its end without the words."
+    },
+    {
+      "page": "^CapitalScreen$",
+      "what": "^\"تغيير الأوزان\"",
+      "why": "The five weights lie in the sheet that lays the order, under What it is weighed by, which says each of them before it is opened."
+    },
+    {
+      "page": "^Capital(Options)?Screen$",
+      "what": "^\"?(مطلوب )?(Six articles in Oman|سيارة توزيع ثانية|The old warehouse in the north|A desk in the free zone) ",
+      "why": "How each use of capital stands is the heading over those that stand alike, with its length whole where it is asked for and hatched where it is a draft. That a month or a worse sum was never written is said once under all of them."
+    },
+    {
+      "page": "^CapitalOptionScreen$",
+      "what": "^(\\S+ )?\"من\"|^ما تنتهي إليه الخطة$",
+      "why": "The plan stood on three cards, one seen at a time. As planned, worse and better stand under each other on one scale now, and each further figure says all three."
+    },
+    {
+      "page": "^CapitalOptionsScreen$",
+      "what": "^\"الكل\" is \"عرض الكل\"",
+      "why": "All of them are shown by the cross of the pick that says Open, or by the press that says how many it hides."
+    },
+    {
+      "page": "^CapitalOptionsScreen$",
+      "what": "^المبادرات$",
+      "why": "The name of a neighbouring page, said by the old row of pages; it stands in the sheet of all pages of the centre."
+    },
+    {
+      "page": "^IncidentsScreen$",
+      "what": "\"(لا يتولاها أحد|من يتولاها \\w+) مفتوحة منذ\"",
+      "why": "Since when it is open stands beside its guardian, and who has it after that. That nobody has it is the usual and is said once under the list."
+    },
+    {
+      "page": "^IncidentsScreen$",
+      "what": "\" is \".*without \"[^\"]*(مرتفع|حرج|متوسط|منخفض)|^the link to /IncidentScreen was called|^\"في \\S*cedarline\\.example",
+      "why": "How grave it is stands over all that are equally grave, with when to act where it is the same for them; open is the usual. The gravest that nobody has leads in full on a piece of its own, with its guardian and when to act, and is opened by Read it in full."
+    },
+    {
+      "page": "^IncidentsScreen$",
+      "what": "^\"تطبيق\"",
+      "why": "State, guardian, gravity and whose are four picks in sight; each narrows the moment it is chosen."
+    },
+    {
+      "page": "^RemediesScreen$",
+      "what": "^المعالجات$|عوامل التصفية|^\"(تطبيق|إلغاء|مسح)\"",
+      "why": "State and whose are two picks in sight that narrow at once and are taken back by their own cross. The list is the page and is not named a second time over its rows."
+    },
+    {
+      "page": "^RemediesScreen$",
+      "what": "^\"منافس جديد: Wardelia ",
+      "why": "What is done is the name of the row, how far it came is drawn as its steps, and the incident it is against stands over all that are against the same."
+    },
+    {
+      "page": "^(CapitalScreen|PortfolioRecordsScreen|PortfolioRecordScreen)$",
+      "what": "^\"(عدة شركات|المدوّن|رأس المال|العروض المحفوظة العروض المحفوظة)\" is \"",
+      "why": "The press of the frame that names the page, its centre or the saved views says more or says it once: the sheet of all pages tells what each page is for."
+    },
+    {
+      "page": "^PortfolioRecordScreen$",
+      "what": "^\"مخزن واحد للشركتين فكرة النوع عمل مشترك ",
+      "why": "The card of a record was one press that read all its rows at once. Its name, kind, state and companies stand in the black piece and the one gripping into it, each read by itself."
+    },
+    {
+      "page": "^RemediesScreen$",
+      "what": "^\"في cedarline\\.example: لم نجد صفحة عربية .* is \"المعالجة\"",
+      "why": "The remedy that waits with the earliest day leads on lime with what it is against, and opens that incident by Open the incident."
+    }
+  ]
+}

@@ -469,6 +469,39 @@ void main() {
     expect(screen.says('Some figures were missing when it was made.'), isTrue);
   });
 
+  testWidgets('a company without a line still says why it is not added, and until when', (
+    tester,
+  ) async {
+    Future<LegalScreen> with_(String? other) => _open(
+      tester,
+      'strategy.portfolioCompare',
+      answers: {
+        '$_group/ahead': _answer('group-ahead', (answer) {
+          final companies = rowsOf(mapOf(answer['data'])['companies']);
+          companies[0]['until'] = '2026-08-31';
+          companies[1]
+            ..['state'] = 'told'
+            ..['until'] = other
+            ..['why_not_added'] = {
+              'text': 'Its two books are kept in two currencies.',
+              'text_ar': 'دفتراها بعملتين.',
+            }
+            ..['lines'] = <Object>[];
+        }),
+      },
+    );
+
+    // Known up to another day than the others: its own day stands with it.
+    final apart = await with_('2026-06-30');
+    expect(apart.says('Its two books are kept in two currencies.'), isTrue);
+    expect(apart.says('Known up to 30 Jun 2026'), isTrue);
+
+    // Known up to the same day, which is said once for all of them.
+    final same = await with_('2026-08-31');
+    expect(same.says('Its two books are kept in two currencies.'), isTrue);
+    expect(same.times('Known up to'), 1);
+  });
+
   testWidgets('what is not known yet still says what it was', (tester) async {
     final answer = _answer('group-performance', (answer) {
       for (final figure in mapOf(rowsOf(answer['data'])[0]['figures']).values) {
@@ -828,6 +861,82 @@ void main() {
       ),
       hasLength(2),
     );
+  });
+
+  testWidgets(
+    'a what if names a sum without a plan, an account that did not answer, and its ground',
+    (tester) async {
+      final screen = await _open(
+        tester,
+        'strategy.portfolioRecord',
+        at: const {'record': '3'},
+        answers: {
+          '$_group/records/3': _answer('group-records-3', (answer) {
+            final then = mapOf(answer['data'])['companies_then'] as List;
+            final books = (((then[1] as Map)['cash_now'] as Map)['figure'] as Map)['parts'] as List;
+            (books.last as Map)['metric'] = {
+              'state': 'unavailable',
+              'value': null,
+              'reason': 'data_not_available',
+              'detail': 'These books did not answer.',
+              'detail_ar': 'لم تُجب هذه الدفاتر.',
+            };
+          }),
+        },
+      );
+
+      expect(
+        screen.lines.where((one) => one == 'Open in Oman through a distributor'),
+        hasLength(2),
+      );
+      expect(screen.says('These books did not answer.'), isTrue);
+      expect(screen.says('Worked out from the lines of the plan (quoted: 1'), isTrue);
+    },
+  );
+
+  testWidgets('a step names the record it is taken with', (tester) async {
+    final screen = await _open(tester, 'strategy.portfolioRecord', at: const {'record': '2'});
+    final name = '${mapOf(centerAnswer('group-records-2')['data'])['name']}';
+    final before = screen.lines.where((one) => one == name).length;
+    await screen.tap('Set aside');
+
+    expect(screen.lines.where((one) => one == name), hasLength(before + 1));
+  });
+
+  testWidgets('the companies of a record can be shown where its earlier state did not come', (
+    tester,
+  ) async {
+    final screen = await _open(
+      tester,
+      'strategy.portfolioRecord',
+      at: const {'record': '3'},
+      answers: {
+        '$_group/records/3/versions': (500, {'message': 'no'}),
+      },
+    );
+
+    expect(screen.lines, contains('Show these companies'));
+  });
+
+  testWidgets('a worst that is no worse is said, and one state of all is named once', (
+    tester,
+  ) async {
+    final screen = await _open(
+      tester,
+      'strategy.portfolioCapital',
+      answers: {
+        '$_group/capital': _answer('group-capital', (answer) {
+          for (final one in rowsOf(mapOf(answer['data'])['options'])) {
+            one['state'] = 'draft';
+            one['need_at_worst'] = one['need'];
+          }
+        }),
+      },
+    );
+
+    expect(screen.says('If it goes worse: '), isTrue);
+    expect(screen.lines.where((one) => one == 'Draft'), hasLength(1));
+    expect(screen.lines, isNot(contains('Asked for and in draft')));
   });
 
   testWidgets('what two begin together asks why it goes on where the law is not settled', (

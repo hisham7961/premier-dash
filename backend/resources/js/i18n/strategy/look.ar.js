@@ -265,6 +265,7 @@ export default {
         items: { zero: 'بلا عناصر', one: 'عنصر واحد', two: 'عنصران', few: '{n} عناصر', many: '{n} عنصراً', other: '{n} عنصر' },
         ownedBy: 'المسؤول: {name}',
         noOwner: 'لا أحد بعد',
+        pagesUsed: 'صفحات قُرئت هذا الشهر: {n}، والمتوقع شهرياً نحو {expected}',
         pagesOf: 'صفحات قُرئت هذا الشهر: {n} من {most}، والمتوقع شهرياً نحو {expected}',
         lastChange: 'آخر تغيير: {when}',
         pausedBecause: 'متوقف مؤقتاً: {because}',
