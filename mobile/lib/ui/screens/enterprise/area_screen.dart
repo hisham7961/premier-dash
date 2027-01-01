@@ -51,6 +51,9 @@ class AreaScreen extends StatefulWidget {
 class _AreaScreenState extends State<AreaScreen> {
   late final _question = ViewQuestion(widget.filters, widget.said, area: area);
 
+  /// Which pages it has did not come: the areas and the companies came with the center, and stand by themselves then.
+  bool _isUntold = false;
+
   String get area => widget.area;
   AuthController get auth => widget.auth;
   FiltersController get filters => widget.filters;
@@ -102,12 +105,12 @@ class _AreaScreenState extends State<AreaScreen> {
       if (isReady) _pages(subject) else _state(context, strings, subject, own),
       if (isFirst &&
           (tells == null
-              ? !isReady || (_question.offered?.isEmpty ?? false)
+              ? !isReady || _isUntold || (_question.offered?.isEmpty ?? false)
               : tells == 'tower.areas'))
         _areas(context, strings, areas),
       if (isFirst &&
           (tells == null
-              ? !isReady || (_question.offered?.isEmpty ?? false)
+              ? !isReady || _isUntold || (_question.offered?.isEmpty ?? false)
               : tells == 'tower.companies'))
         _companies(context, strings, listOf(subject.center['companies']).map(mapOf)),
       ?_besides(context, strings),
@@ -120,10 +123,16 @@ class _AreaScreenState extends State<AreaScreen> {
     return AsyncSection<List<ViewHead>>(
       initial: _question.offered,
       load: () async {
-        final offered = await views.offered(area);
-        _question.learnOffered(subject.desk.companies, offered);
+        try {
+          final offered = await views.offered(area);
+          if (mounted && _isUntold) setState(() => _isUntold = false);
+          _question.learnOffered(subject.desk.companies, offered);
 
-        return offered;
+          return offered;
+        } catch (_) {
+          if (mounted) setState(() => _isUntold = true);
+          rethrow;
+        }
       },
       rows: 6,
       panel: true,
@@ -149,7 +158,11 @@ class _AreaScreenState extends State<AreaScreen> {
       return StateBlock(
         state: LoadState.forbidden,
         title: t('closed'),
-        body: inLanguage(strings, mapOf(own['needs'])['en'], mapOf(own['needs'])['ar']),
+        // What it is about is told also to whoever may not open it.
+        body: [
+          ?_said(strings, own['about']),
+          ?inLanguage(strings, mapOf(own['needs'])['en'], mapOf(own['needs'])['ar']),
+        ].join('\n'),
       );
     }
     // Each thing it waits for is said of the companies it is true of, and of no other.

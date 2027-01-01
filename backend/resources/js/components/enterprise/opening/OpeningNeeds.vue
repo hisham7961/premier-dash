@@ -67,8 +67,8 @@ const all = computed(() => (props.block.kind === 'rows' ? props.block.rows.map((
 const first = computed(() => all.value[0] ?? null);
 const others = computed(() => all.value.slice(1, isAll.value ? undefined : 1 + props.most));
 const hidden = computed(() => all.value.length - 1 - props.most);
-/** Two or three that are said shortly have the room to be read from afar: they are as large as what is decided on. */
-const areFew = computed(() => all.value.length > 1 && all.value.length <= 3 && facts.value.length === 0 && all.value.every(({ said }) => said.length <= 180));
+/** Up to four that are said shortly have the room to be read from afar: they are as large as what is decided on. */
+const areFew = computed(() => all.value.length > 1 && all.value.length <= 4 && facts.value.length === 0 && all.value.every(({ said }) => said.length <= 180));
 </script>
 
 <template>
@@ -110,13 +110,13 @@ const areFew = computed(() => all.value.length > 1 && all.value.length <= 3 && f
 .needs-of__others li { padding-block-start: var(--space-4); font-weight: var(--weight-name); }
 .needs-of--whole .needs-of__under { margin-block-start: var(--space-1); font-size: var(--type-1); font-weight: var(--weight-text); }
 .needs-of__more { margin: var(--space-1) 0 0; font-size: var(--type-1); line-height: var(--leading-body); }
-/* Few of them beside a tall drawing: larger, and each with its share of the height. */
+/* Few of them beside a tall drawing: larger, and each on a line of its own with its share of the height, down to the foot of the piece. */
 @media (min-width: 1080px) {
     .needs-of--few .needs-of__first:not(.needs-of__first--long) { font-size: var(--type-4); }
     .needs-of--few .needs-of__first--long { font-size: var(--type-3); line-height: var(--leading-head); }
     .needs-of--few .needs-of__more, .needs-of--few .needs-of__under { font-size: var(--type-2); }
-    .needs-of--few .needs-of__others { grid-auto-rows: minmax(min-content, 128px); margin-block-start: var(--space-2); font-size: var(--type-2); }
-    .needs-of--few .needs-of__others li { padding-block-start: var(--space-4); font-weight: var(--weight-name); }
+    .needs-of--few .needs-of__others { grid-auto-rows: minmax(min-content, 1fr); gap: 0; margin-block-start: var(--space-6); font-size: var(--type-3); line-height: var(--leading-head); }
+    .needs-of--few .needs-of__others li { align-self: stretch; padding-block: var(--space-4); font-weight: var(--weight-name); border-block-start: 1px solid color-mix(in srgb, currentColor 26%, transparent); }
     .needs-of--few .needs-of__under { font-weight: var(--weight-text); }
 }
 /* Beside a tall drawing its rows part the height among them, each at the foot of its share: so the first is as far from the second as that from the third. */

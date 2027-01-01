@@ -107,12 +107,16 @@ test('the reports an adviser draws up do not wait for what was handed to them', 
     const page = await openPage('/legal/portal/reports', {
         answers: {
             '/auth/me': who, '/legal/entities': legalEntities(), [PORTAL]: () => new Response('{}', { status: 500 }),
-            [`${DESK}/compliance-reports`]: { data: [{ key: 'requirements', label: 'Requirements', label_ar: 'المتطلبات', about: 'What is asked.', about_ar: 'ما هو مطلوب.', columns: [], dates: false, counts_documents: false, statuses: [] }], meta: { saved: [], jurisdictions: [] } },
+            '/legal/jurisdictions': { data: [] },
+            [`${DESK}/compliance-reports/requirements`]: { data: { dataset: 'requirements', columns: [], rows: [] }, meta: { legal_entity_id: 1, total: 0, page: 1, per_page: 50, pages: 1, withheld: 0, undated: 0 } },
+            [`${DESK}/compliance-reports`]: {
+                data: { reports: [{ key: 'requirements', label: 'Requirements', label_ar: 'المتطلبات', about: 'What is required.', about_ar: 'ما هو مطلوب.', columns: [], statuses: [], period: null, period_ar: null, counts_documents: false }], saved: [] },
+                meta: { formats: ['csv'], entities: [], documents: [] },
+            },
         },
     });
     try {
-        assert.ok(page.asked.some(({ path }) => path === `${DESK}/compliance-reports`), page.text());
-        assert.match(page.text(), /Something went wrong/);
+        assert.match(page.text(), /What is required\.[\s\S]*Something went wrong/);
     } finally {
         page.close();
     }

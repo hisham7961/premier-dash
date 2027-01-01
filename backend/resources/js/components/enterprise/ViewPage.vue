@@ -24,6 +24,7 @@ import TileGrid from '../layout/TileGrid.vue';
 import UiButton from '../UiButton.vue';
 import UnknownOpening from './opening/UnknownOpening.vue';
 import ViewBlock from './ViewBlock.vue';
+import Tile from '../layout/Tile.vue';
 import ViewFile from './ViewFile.vue';
 import ViewFilters from './ViewFilters.vue';
 import ViewOpening from './opening/ViewOpening.vue';
@@ -119,7 +120,14 @@ const only = computed(() => {
 
     return said.length === 1 && full.value.every(({ kind }) => ['said', 'leads'].includes(kind)) ? said[0] : null;
 });
-const isSilent = computed(() => isBare.value || only.value !== null || ['empty', 'unavailable', 'withheld'].includes(told.value.state));
+/** Nothing is connected besides the books, and yet the view tells something of what there is: that answer leads, and what is not there stands under it on one quiet piece. */
+const answers = computed(() => {
+    if (told.value.state !== 'unavailable' || question.isNarrowed.value || split.value !== null || only.value !== null || isBare.value) return false;
+    const { opening } = composed(blocks.value.filter(({ kind }) => kind !== 'leads'), props.view);
+
+    return opening !== null && !opening.isUnknown && !opening.isNought;
+});
+const isSilent = computed(() => !answers.value && (isBare.value || only.value !== null || ['empty', 'unavailable', 'withheld'].includes(told.value.state)));
 const ways = computed(() => (isSilent.value ? blocks.value.find(({ kind, leads }) => kind === 'leads' && leads.length > 0) ?? null : null));
 /**
  * Where a page is of no days, others cannot help: it says what is not there yet in the server's words, and what it is there for.
@@ -172,7 +180,7 @@ const hasFile = computed(() => told.value.view.is_exported && !['empty', 'unavai
         <NoAnswer v-else-if="told.state === 'unavailable' && question.isNarrowed.value" state="unknown" :ways="ways" :title="t('enterprise.ground.nothingCame')" :body="isolateFigures(missing.join(' '))">
           <UiButton size="sm" variant="primary" @click="question.widen()">{{ t('enterprise.ground.widen') }}</UiButton>
         </NoAnswer>
-        <NoAnswer v-else-if="told.state === 'unavailable'" state="unknown" :ways="ways" :title="t('enterprise.ground.notConnected')" :body="isolateFigures(missing.join(' ')) || t('enterprise.ground.notConnectedBody')">
+        <NoAnswer v-else-if="told.state === 'unavailable' && !answers" state="unknown" :ways="ways" :title="t('enterprise.ground.notConnected')" :body="isolateFigures(missing.join(' ')) || t('enterprise.ground.notConnectedBody')">
           <UiButton v-if="opens(CONNECT)" size="sm" variant="primary" @click="router.push(CONNECT)">{{ t('enterprise.center.pages.catalogue') }}</UiButton>
         </NoAnswer>
         <NoAnswer v-else-if="isBare" :state="ways ? 'unknown' : 'empty'" :ways="ways" :title="ways && told.view.is_of_days ? t('enterprise.ground.noneYet') : nothing.title" :body="(noGoal ? '' : isolateFigures(missing.join(' '))) || nothing.body" />
@@ -186,6 +194,10 @@ const hasFile = computed(() => told.value.view.is_exported && !['empty', 'unavai
         <IdeasOpening v-else-if="set.opening?.ideas" :opening="set.opening" />
         <RegisterOpening v-else-if="set.opening?.register" :opening="set.opening" />
         <ViewOpening v-else-if="set.opening" :opening="set.opening" />
+        <Tile v-if="answers" class="view__beside" :title="t('enterprise.ground.notConnected')" :wide="12">
+          <template v-if="opens(CONNECT)" #acts><UiButton size="sm" variant="secondary" @click="router.push(CONNECT)">{{ t('enterprise.center.pages.catalogue') }}</UiButton></template>
+          <p class="view__besides">{{ isolateFigures(missing.join(' ')) || t('enterprise.ground.notConnectedBody') }}</p>
+        </Tile>
         <TileGrid v-if="rows.length > 0">
           <template v-for="row in rows" :key="row[0].key"><ViewBlock v-for="(block, at) in row" :key="block.key" :block="block" :wide="row.length === 1 || (isTight && row.some(({ kind }) => kind === 'table')) ? 12 : at === 0 ? 7 : 5" :companies="told.asked.companies" :leads="isFirst(block)" :is-named="block === set.opening?.register" /></template>
         </TileGrid>
@@ -213,6 +225,8 @@ const hasFile = computed(() => told.value.view.is_exported && !['empty', 'unavai
 .view__about { flex: 1 1 280px; color: var(--text-3); }
 .view__choices { flex: 0 1 auto; min-width: 0; }
 .view :deep(.says-once .estimate) { position: absolute; overflow: hidden; inline-size: 1px; block-size: 1px; clip-path: inset(50%); }
+.view__answer > .view__beside { grid-column: auto; }
+.view__besides { margin: var(--space-1) 0 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
 .view__withheld { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
 .view__withheld span + span::before { content: ', '; }
 :dir(rtl) .view__withheld span + span::before { content: '، '; }

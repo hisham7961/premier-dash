@@ -108,3 +108,5 @@ export const OPENINGS = {
 
 /** Tables whose rows are worked through one by one: words to read, and not figures to hold against each other. */
 export const READ_ONE_BY_ONE = ['tower.alerts/alerts', 'commerce.audit/findings', 'data.trust/matrix', 'data.figures/figures'];
+/** Of these a phone shows the names alone, and a name opens what is said of it in the place of the list: a hundred and forty-eight meanings under each other are read by nobody. */
+export const NAMES_ON_A_PHONE = ['data.figures/figures'];
