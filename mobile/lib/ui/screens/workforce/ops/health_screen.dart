@@ -317,9 +317,13 @@ class _Skills extends StatelessWidget {
 
     return RowPanel(
       title: opsSay(strings, 'health.tools'),
-      about: opsSay(strings, 'health.used'),
+      about: tools.isEmpty ? null : opsSay(strings, 'health.used'),
       children: [
-        if (tools.isEmpty) ProseText(opsSay(strings, 'health.noTools')),
+        if (tools.isEmpty)
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: Space.three),
+            child: ProseText(opsSay(strings, 'health.noTools')),
+          ),
         for (final tool in tools)
           EntryRow(
             name: skillCalled(strings, tool['names']),

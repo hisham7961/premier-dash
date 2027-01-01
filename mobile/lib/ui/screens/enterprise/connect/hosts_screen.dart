@@ -129,14 +129,7 @@ String _t(Strings strings, String key, [Map<String, Object?>? args]) =>
 String _said(Strings strings, Formats formats, String how, Object? who, Object? at) =>
     _t(strings, how, {'name': isolated('$who'), 'at': isolated(formats.dateTime('$at'))});
 
-/// Its address. In large letters it may break after a point, and so never in the middle of a word.
-String _addressOf(BuildContext context, Json host) {
-  final name = '${host['host']}';
-
-  return isolated(
-    MediaQuery.textScalerOf(context).scale(1) > 1.2 ? name.replaceAll('.', '.\u200B') : name,
-  );
-}
+String _addressOf(BuildContext context, Json host) => isolated(inParts(context, '${host['host']}'));
 
 /// Where a server stands: let through, held for the second person, or turned away and taken back.
 enum _Gate {

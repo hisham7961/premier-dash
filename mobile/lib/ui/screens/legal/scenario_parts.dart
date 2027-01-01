@@ -57,8 +57,20 @@ class _Row extends StatelessWidget {
   /// Its two figures stand under names that are said once over the list.
   final bool isPair;
 
+  /// What is today is what would be: one word in the place of the change, and the figure once.
+  bool get _stays => switch ((row.beside, row.lines)) {
+    (
+      FigureCell(metric: final change, signed: true),
+      [(_, FigureCell(metric: final today)), (_, FigureCell(metric: final then))],
+    ) =>
+      isPair && (change.decimal?.isZero ?? false) && today.raw == then.raw,
+    _ => false,
+  };
+
   @override
   Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+    final stays = _stays;
     final theme = Theme.of(context);
     final name = Text(
       written(row.what),
@@ -73,7 +85,10 @@ class _Row extends StatelessWidget {
             spacing: Space.three,
             children: [
               Expanded(child: name),
-              CellView(cell, strong: true),
+              if (stays)
+                Text(strings('whatIf.stays'), style: theme.textTheme.bodySmall)
+              else
+                CellView(cell, strong: true),
             ],
           ),
           final cell? => FigureRow(start: name, end: CellView(cell, strong: true)),
@@ -83,7 +98,7 @@ class _Row extends StatelessWidget {
           if (line.isNotEmpty) ProseText(line, style: theme.textTheme.bodySmall),
         if (isPair)
           _Halves([
-            for (final (label, cell) in row.lines)
+            for (final (label, cell) in row.lines.take(stays ? 1 : 2))
               // Whoever hears the row is told which of the two it is.
               MergeSemantics(
                 child: Semantics(label: label, child: CellView(cell)),
@@ -225,22 +240,66 @@ Widget? closedList(BuildContext context, String title, List<String> items) => it
       );
 
 /// A choice or a change as its two sides, and behind them the duties that apply either way.
+///
+/// Several that have one and the same answer on both sides, as where neither is settled yet, tell the two
+/// apart by nothing: they stand together behind that answer and how many they are, under those that differ.
 class WhatDiffers extends StatelessWidget {
   const WhatDiffers(this.reading, this.difference, {super.key});
 
   final Reading reading;
   final Difference difference;
 
+  static String? _onBothSides(ScenarioRow row) => switch (row.lines) {
+    [(_, AnswerCell(words: final one)), (_, AnswerCell(words: final other))] when one == other =>
+      one,
+    _ => null,
+  };
+
   @override
   Widget build(BuildContext context) {
     final strings = reading.strings;
+    final ScenarioTable(:title, :rows, :heading, :total, :notes, :said) = difference.table;
     final same = difference.same;
+    final found = [
+      for (final row in rows)
+        if (_onBothSides(row) != null) row,
+    ];
+    final alike = found.length > 1 ? found : const <ScenarioRow>[];
+    final either = closedList(
+      context,
+      strings.plural('legal.scenario.differs.same', same.length),
+      same,
+    );
 
     return ScenarioPanel(
       reading,
-      difference.table,
-      empty: strings('legal.scenario.differs.nothing'),
-      more: closedList(context, strings.plural('legal.scenario.differs.same', same.length), same),
+      ScenarioTable(
+        title,
+        [
+          for (final row in rows)
+            if (!alike.contains(row)) row,
+        ],
+        heading: heading,
+        total: total,
+        notes: notes,
+        said: said,
+      ),
+      empty: alike.isEmpty ? strings('legal.scenario.differs.nothing') : null,
+      more: alike.isEmpty
+          ? either
+          : Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                FoldedPart(
+                  title: countsOf(strings, [for (final row in alike) ?_onBothSides(row)]),
+                  inset: 0,
+                  children: [
+                    for (final row in alike) _Row(ScenarioRow(row.what, under: row.under)),
+                  ],
+                ),
+                ?either,
+              ],
+            ),
     );
   }
 }

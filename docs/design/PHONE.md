@@ -172,3 +172,5 @@ These five shapes were settled on the screens the owner opens every day. A scree
 The opening pages of `insights_screen.dart`, `assistant_screen.dart`, `search_screen.dart`, `legal/control_tower_screen.dart` and `strategy/office/tower_screen.dart` show how a page of a centre begins: one piece leads with a count or an act, what is first or wrong grips into it, and the rest is shorter.
 
 To see a part or a page: `test/kit_pictures.dart` draws the kit, `test/live_pages.dart` the app itself against a local server, in either language, light or dark, at any width and size of text.
+
+**A list of a centre is one piece.** `CenterList` holds its name, what narrows it, its count and its rows on one ground, also while it comes, where it is empty and where it failed. A page that draws its rows itself (`leads`, `together`, `head`) lays that line into a piece of its own.

@@ -122,3 +122,14 @@ KEPT: SupplyRulesScreen, enterprise/tech/PlansScreen, enterprise/tech/PlanScreen
 - **Expect in a proof:** "It waits for a second person." of a term is "It counts nowhere until then."; "Expected" of the first case is its figure.
 - Words are still wanted for `WhatItSays`, `SpanAxis`, `DaysOfTrial`, `ops/WhatPasses`, `ThoughtTold`.
 - The words of 53056315059 and 53058248813 (`still.mjs … --phone --words`) have been gone through for saves (none is gone) and for what is truly lost (the periods of a budget); most lines are days without their year, the usual state, rows that carry less because the heading or the drawing says it. Their reasons are still to be written, over the next proof.
+
+**Mended after the judges (1 January 2027):**
+- Kit: `StateBlock.of(result)` and `ApiException.saidOfNothing`: a 404 with a message in both languages is said in those words, without "again". `ScopeLine` gives a chosen `Choice` the whole line. `AboveGrip` without a child keeps 8 more, so a drawing stands clear of the corner. `StateLine(isInPiece: true)` is a line of its piece and no box (used by `whyLine` of the generic blocks). `FormAsk.words(emptyMeans:)`: what follows where it is left empty, said once on the line it is folded under.
+- `sideName` keeps a number with strokes whole (a word joiner after each stroke). The walk takes U+2060 for a letter (`clean` in `tour-phone.mjs`, `_marks` in `live_says.dart` strip the other marks alone), so such a number may come as gone: tell the lead, it is none.
+- `AccountsScreen`: the kind of a movement (card, transfer, transfer of a provider) stands in its row again, and an account whose bank does not tell what is held back says so. Both were gone.
+- `BudgetScreen`: with one version alone the last line is "Planned", for "Period by period" stands over what is seen to come.
+- Seen as a reader without acts, in Arabic and light: 18 of the pages; no act stands there. The two pages that write are closed to such a reader. To do it again: an account of the tree's own database, with the rights of the treasurer and every `*.view*`; tokens in `tmp/shots/mn1/tokens-reader.json` (`SHOT_TOKENS`, `AS=mn1_reader`).
+- "Open the approvals" on lime for whoever may open them is as the web has it (`useApprovalsWay`): there is a place to go for everybody who reads the centre.
+- `MatchTile` is of the rivals in the strategy now and has its words there; nothing of that name is left here.
+- 53060458517 and 53063944678 read: no fault. Two saves the walk did not reach: `POST improvements`, `POST procedures`; `enterprise_assure_test` and `enterprise_keep_test` hold both. Reasons are written for fourteen pages.
+- Without a reason yet: the last lines of `BeginImprovementScreen`, `ImprovementScreen` ("Add a record" and "the same money in another"), `HangsOnScreen`, `ThemesScreen`, `WriteProcedureScreen`, `keep/PlansScreen`, and single ones of `WayScreen`.
