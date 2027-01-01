@@ -134,10 +134,11 @@
 - Two sets of books by hand: a second link in `company_links` of `/legal/entities`, given with `SHOT_GIVE`.
 
 **Mended on 1 January, after the judge** (`ml1`):
+- Proof 53067899589 over the twelve changed pages waits to be read.
 - Frame of the law: that a company has no books is a word beside its name ("no books", "not formed yet", "books not open to you"), the whole sentence stands at the foot of the page. `LegalPage(saysNoBooks:)` leaves it out where the page leads with the reason: `saidByLead` (`LeadWithoutBooks`), `saidByAnswer` (the server says it, but not of books that are closed to the reader). The sentence that one company is shown where all were asked for stays over the lead.
 - `NoBooks(desk, lead)` is a `LeadWithoutBooks` now (alternatives, withholding, ledger, comparison, workings); a planned company is called that in it. `bookPick` is the same pick on a line with others, `hasBookChoice` asks whether there is one (no gap where there is none); on the tax position it stands inside the piece of the reports.
 - `usualAmong` (`market_pieces.dart`): what more than half of the rows say is said once under them, the others say theirs; null where a row says nothing. SupplyKindsScreen and DealingRecordsScreen take it.
 - `DocumentHeldBack` is one row of three short lines; a country that is no place on record says so where the press would stand.
 - `WaitingChanges` is a `RowPanel` with the words of the kit.
 - Answers by hand, made by `python3 third.py` and `held.json`, `cred.json`, `ent-two.json`, `kinds-mixed.json`, `set-wait.json` in `/tmp/premier-v4/tmp/shots/ml1`: `SHOT_GIVE="/legal/entities=$D/ent-two.json,/tax-withheld-abroad=$D/held.json,/1/tax-credits=$D/cred.json,/crossings/classifications=$D/kinds-mixed.json,/tax/settings=$D/set-wait.json"`; `/legal/tax-ledger/credits?entity=1` with `TAP='3 documents'`, in Arabic `TAP='مستندات'`; `/legal/cross-border/classifications?entity=1`.
-- Not seen: `DocumentHeldBack` with letters at 1.5; on TaxWorkingsScreen with two sets of books and a place to choose the pick of the books begins past the edge at 390 and is reached by a swipe.
+- Still to do: on TaxWorkingsScreen with two sets of books and a place to choose the pick of the books begins past the edge at 390 and is reached by a swipe.
