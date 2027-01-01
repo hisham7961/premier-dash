@@ -1306,21 +1306,29 @@ class _FormSheetState extends State<FormSheet> with Acts {
     _ => null,
   };
 
-  /// What stands in the fold: what is set already a line each with what it is set to, and the names of the others.
-  String _waiting(List<FormAsk> waits) => [
-    for (final ask in waits)
-      if (_setTo(ask) case final said?) '${ask.label}: ${isolated(said)}',
-    if ([
-          for (final ask in waits)
-            if (_setTo(ask) == null && ask.emptyMeans == null) ask.label,
-        ]
-        case final rest when rest.isNotEmpty)
-      formatsOf(context).list(amidLines(rest)),
-    ...{
+  /// What stands in the fold: what is set already a line each with what it is set to, and the names of the others. Where
+  /// more is set than is read at a glance, the names alone: what each says is read once it is open.
+  String _waiting(List<FormAsk> waits) {
+    final isMuch = waits.where((ask) => _setTo(ask) != null).length > _readAtAGlance;
+    final rest = [
       for (final ask in waits)
-        if (_setTo(ask) == null) ?ask.emptyMeans,
-    },
-  ].join('\n');
+        if (isMuch || _setTo(ask) == null && ask.emptyMeans == null) ask.label,
+    ];
+
+    return [
+      if (!isMuch)
+        for (final ask in waits)
+          if (_setTo(ask) case final said?)
+            '${ask.label}${RegExp(r'[?؟]$').hasMatch(ask.label) ? '' : ':'} ${isolated(said)}',
+      if (rest.isNotEmpty) formatsOf(context).list(amidLines(rest)),
+      if (!isMuch) ...{
+        for (final ask in waits)
+          if (_setTo(ask) == null) ?ask.emptyMeans,
+      },
+    ].join('\n');
+  }
+
+  static const _readAtAGlance = 5;
 
   String? _wrongAt(FormAsk ask) => _tried ? _error(ask) ?? _refusedAt[ask.name] : null;
 
