@@ -75,8 +75,9 @@ const cost = computed(() => [
             </Tile>
           </template>
           <template #beside="{ grips }"><NeedsYou :title="word('stands')" :items="refused" :nothing="word('allSeen')" :grips="grips" /></template>
-          <Tile :title="word('cost')" :period="word('costSubtitle')" hue="sky" :wide="12">
+          <Tile :title="word('cost')" hue="sky" :wide="12">
             <p class="cost__lead"><b class="num">{{ count(all.cost.pages) }}</b><span>{{ word('pagesRead') }}</span></p>
+            <p class="cost__since">{{ word('costSubtitle') }}</p>
             <dl class="cost"><div v-for="one in cost" :key="one.key"><dt>{{ one.label }}</dt><dd>{{ isolateFigures(one.value) }}</dd></div></dl>
           </Tile>
         </Gripping>
@@ -109,8 +110,9 @@ const cost = computed(() => [
 .resting a:hover { text-decoration: underline; }
 .resting small { display: block; font-size: var(--type-1); color: var(--text-3); }
 .note { margin: 0; max-width: 46rem; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
-.cost__lead { display: flex; align-items: baseline; gap: var(--space-2); margin: 0 0 var(--space-3); font-size: var(--type-2); }
+.cost__lead { display: flex; align-items: baseline; gap: var(--space-2); margin: 0; font-size: var(--type-2); }
 .cost__lead b { font-size: var(--type-5); font-weight: var(--weight-lead); line-height: var(--leading-tight); }
+.cost__since { margin: var(--space-1) 0 var(--space-3); font-size: var(--type-1); line-height: var(--leading-head); }
 .cost { display: grid; gap: var(--space-1); margin: 0; font-size: var(--type-1); }
 .cost div { display: flex; justify-content: space-between; gap: var(--space-3); }
 .cost dd { margin: 0; font-weight: var(--weight-figure); }
