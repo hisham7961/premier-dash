@@ -67,6 +67,7 @@ class PlanLead extends StatelessWidget {
               Later<Json>(
                 beside: plan,
                 load: card,
+                failed: (context, missed) => missed,
                 refused: (context) => ProseText(
                   Strings.of(context)('strategy.phone.plan.noResults'),
                   style: context.type.bodySmall,

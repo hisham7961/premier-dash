@@ -611,6 +611,7 @@ class _Kept extends StatelessWidget {
                 'grain': grain,
                 'limit': 60,
               }),
+              failed: (context, missed) => missed,
               builder: (context, found) {
                 final plots = courseOf(strings, found, 'collections', grain: grain);
 
@@ -790,6 +791,17 @@ class _Flow extends StatelessWidget {
                 'dimensions': ['country'],
                 'limit': 6,
               }),
+              // The current runs without the countries, and says that they did not come.
+              failed: (context, missed) => Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  _river(context, null, total: total, gap: gap, left: left),
+                  Padding(
+                    padding: Tile.room.copyWith(top: Space.two, bottom: 0),
+                    child: missed,
+                  ),
+                ],
+              ),
               builder: (context, found) =>
                   _river(context, found, total: total, gap: gap, left: left),
             ),

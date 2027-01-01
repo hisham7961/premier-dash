@@ -111,7 +111,7 @@ const Map<String, String> linksAr = {
   'enterprise.links.none':
       'لا يوجد سؤال مفتوح. ما هو مؤكد يُربط تلقائياً، وتظهر الأسئلة الجديدة هنا كل ساعة.',
   'enterprise.links.noneFits': 'لا يوجد سؤال مفتوح يناسب هذا الاختيار.',
-  'enterprise.links.showAll': 'اعرض الكل',
+  'enterprise.links.showAll': 'عرض الكل',
   'enterprise.links.order':
       'الأسئلة التي ترتبط بأكبر المبالغ تأتي أولاً. كل مبلغ بعملته من دون تحويل.',
   'enterprise.links.isItOne': 'هل {one} هو نفسه {other}؟',

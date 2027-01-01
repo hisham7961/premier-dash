@@ -462,9 +462,10 @@ class _QuestionsState extends State<_Questions> {
           value: isolated(hour),
           onTap: () async {
             final [at, past] = [for (final part in hour.split(':')) int.parse(part)];
-            final picked = await showTimePicker(
-              context: this.context,
-              initialTime: TimeOfDay(hour: at, minute: past),
+            final picked = await pickHour(
+              this.context,
+              title: talkPhone(strings, 'hour'),
+              opensOn: TimeOfDay(hour: at, minute: past),
             );
             if (picked == null || !mounted) return;
             String two(int n) => '$n'.padLeft(2, '0');

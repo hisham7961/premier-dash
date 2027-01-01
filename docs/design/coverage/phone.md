@@ -27,7 +27,7 @@ Counts of everything are in `web.md`.
 | rs··j | `phoneform:login_screen` | form | screens/login_screen.dart, on 2 pages |  |
 | rs··j | `phoneform:way_back_screens` | form | screens/way_back_screens.dart, on 2 pages |  |
 
-## Dashboard and analysis (36 lines, 32 surfaces within them)
+## Dashboard and analysis (37 lines, 31 surfaces within them)
 
 | | Surface | Kind | Where | States |
 |---|---|---|---|---|
@@ -48,7 +48,6 @@ Counts of everything are in `web.md`.
 | r···j | `phone:ExportsScreen` | screen | screens/exports_screen.dart | loading, error, forbidden, offline, old, empty |
 | ····· | `phone:_FilterSheet` | sheet | screens/filter_sheet.dart, not reached: its screen was not opened | refused |
 | | `phonesheet:HeadPill.showFilterSheet` | sheet | in it | |
-| | `phonesheet:FilterSheet._pickRange` | picker | in it | |
 | ·swkj | `phone:FinancePage` | screen | screens/finance_page.dart, not reached: no address and no press led to it | empty, refused |
 | | `phonesheet:finance.accounts`* | sheet | in it | |
 | | `phonepart:Ages`* | part | in it | |
@@ -71,6 +70,7 @@ Counts of everything are in `web.md`.
 | rs··j | `phone:_TargetSheet` | sheet | screens/targets_screen.dart, not reached: its screen was not opened | empty, refused |
 | rs··j | `phonesheet:sheet` | sheet | kit/sheet.dart, on 351 pages, not reached: no press led to it |  |
 | rs··j | `phonesheet:kit.day.title` | picker | kit/sheet.dart, on 351 pages, not reached: no press led to it |  |
+| ····· | `phonesheet:kit.days.title` | picker | kit/sheet.dart, on 351 pages, not reached: no press led to it |  |
 | rs··j | `phonesheet:SheetFoot.askToLeave` | sheet | kit/sheet.dart, on 351 pages, not reached: no press led to it |  |
 | rs··j | `phonesheet:list.view@list_screens` | sheet | screens/list_screens.dart, on 3 pages |  |
 | rs··j | `phonesheet:stock.sortBy@list_screens` | sheet | screens/list_screens.dart, on 3 pages |  |

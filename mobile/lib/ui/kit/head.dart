@@ -6,6 +6,7 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 
 import '../../theme/app_theme.dart';
+import '../widgets/primitives.dart' show ScreenTitle, directionOf;
 import 'bar.dart' show HeadOfPlaces;
 import 'panes.dart';
 import 'signs.dart';
@@ -47,12 +48,22 @@ class HeadBar extends StatelessWidget implements PreferredSizeWidget {
   @override
   Size get preferredSize => AppBar(bottom: bottom).preferredSize;
 
+  /// A name in the other script than the page keeps its own order: laid out with the page, its full stop or its number would
+  /// stand at the wrong end.
+  Widget? _inItsOwnOrder(BuildContext context) => switch (title) {
+    Text(:final data?, style: null, textDirection: null)
+        when directionOf(data) != Directionality.of(context) =>
+      ScreenTitle(data),
+    final own => own,
+  };
+
   @override
   Widget build(BuildContext context) {
     final shades = context.shades;
     final actions = this.actions ?? const [];
     // A page that opened beside a list is put away, and not gone back from.
     final closes = leading == null && automaticallyImplyLeading && Panes.isBeside(context);
+    final title = _inItsOwnOrder(context);
     final leads =
         leading != null ||
         closes ||
@@ -67,7 +78,7 @@ class HeadBar extends StatelessWidget implements PreferredSizeWidget {
         : whose(
             DefaultTextStyle.merge(
               style: context.type.titleLarge?.copyWith(height: 1.25),
-              child: title!,
+              child: title,
             ),
           );
 
