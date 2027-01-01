@@ -1156,8 +1156,8 @@ A part that only one page uses stands in the line of that page.
 | rs··· | `phonepart:WhatItAsks` | part | screens/enterprise/connect/what_it_asks.dart, on 2 pages |  |
 | ····· | `phonepart:enterprise/connect/WhatPasses` | part | screens/enterprise/connect/what_passes.dart, on 2 pages, not reached: no press led to it |  |
 | rs··· | `phonepart:RowsByDay` | part | screens/enterprise/hub/event_days.dart, on 2 pages, not reached: no press led to it |  |
-| ····· | `phonepart:SpanLead` | part | screens/enterprise/keep/keep_parts.dart, on 3 pages, not reached: no press led to it |  |
-| ····· | `phonepart:WhatItSays` | part | screens/enterprise/keep/procedure_parts.dart, on 2 pages, not reached: no press led to it |  |
+| rs··j | `phonepart:SpanLead` | part | screens/enterprise/keep/keep_parts.dart, on 3 pages, not reached: no press led to it |  |
+| ····j | `phonepart:WhatItSays` | part | screens/enterprise/keep/procedure_parts.dart, on 2 pages, not reached: no press led to it |  |
 | rs··j | `phonepart:RoadOfSteps` | part | screens/enterprise/keep/road_of_steps.dart, on 2 pages, not reached: no press led to it |  |
 | rs··· | `phonepart:enterprise/links/Reasons` | part | screens/enterprise/links/match_parts.dart, on 16 pages |  |
 | rs··· | `phonepart:QuestionInHand` | part | screens/enterprise/links/match_parts.dart, on 2 pages, not reached: no press led to it |  |

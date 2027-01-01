@@ -714,6 +714,22 @@
       "words": "Whole by chance, hatched where only observed, grey across nought: three results told apart at a glance on the list and on the page of one."
     }
   },
+  "phonepart:SpanLead": {
+    "rethought": {
+      "by": "mn1",
+      "on": "2027-01-01",
+      "why": "A length of time as the answer of a page broke into two huge lines at 360 with large letters; it stands on one line now and grows smaller before it would break, on the things, the plans and one plan alike"
+    },
+    "seen": {
+      "by": "mn1",
+      "on": "2027-01-01"
+    },
+    "judged": {
+      "by": "judge-mn1",
+      "on": "2027-01-01",
+      "words": "One hour and four hours stand whole on one line at 360 with letters half as large again, in the same size as before at 390."
+    }
+  },
   "phonepart:Stretches": {
     "rethought": {
       "by": "mn1",
@@ -757,6 +773,13 @@
     "seen": {
       "by": "mn1",
       "on": "2026-12-31"
+    }
+  },
+  "phonepart:WhatItSays": {
+    "judged": {
+      "by": "judge-mn1",
+      "on": "2027-01-01",
+      "words": "The text of a procedure stands line by line under its road, and only where it says more than the steps do; seen with the long one of twelve steps."
     }
   },
   "phonepart:enterprise/ops/ForAndAgainst": {
