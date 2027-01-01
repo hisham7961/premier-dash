@@ -156,6 +156,7 @@ export default {
     oneMoreStep: 'One more step',
     oneMoreWindow: 'One more window',
     oneMoreArticle: 'One more article',
+    nameNotKnown: 'On record, and its name is not known',
     stepsHint: 'Each says one of a percentage, a fixed amount, or an amount for each piece.',
     stepFrom: 'From',
     stepPercent: 'Percent',

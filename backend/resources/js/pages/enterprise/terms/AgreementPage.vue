@@ -28,7 +28,7 @@ import UiButton from '../../../components/UiButton.vue';
 import UiIcon from '../../../components/UiIcon.vue';
 import ViewFigure from '../../../components/enterprise/ViewFigure.vue';
 import WhatItSaysInNumbers from '../../../components/enterprise/terms/WhatItSaysInNumbers.vue';
-import { calledBy, inOneLine } from '../../../lib/bilingual.js';
+import { amidLine, calledBy, inOneLine } from '../../../lib/bilingual.js';
 import { amount, figure, inLine } from '../../../lib/enterprise/agreed.js';
 import { formatDate, formatList } from '../../../lib/format.js';
 import { onSignal } from '../../../lib/signal.js';
@@ -186,7 +186,7 @@ const mayCredit = computed(() => one.value.may_keep && ['rebate', 'bonus', 'cred
           <template #acts="{ row }"><UiButton v-if="mayCredit" size="sm" variant="ghost" :aria-label="calledBy(word('takeBack'), `${word('takeBack')}: ${row.name}`)" @click="takeBack(row.its)">{{ word('takeBack') }}</UiButton></template>
         </RowList>
       </Tile>
-      <FoldedPart class="under" :label="word('about')" :says="inOneLine([one.read_by ? `${word('readBy')} ${one.read_by}` : null, one.verified_by ? `${word('verifiedBy')} ${one.verified_by}` : null], locale)"><FactsOf :facts="facts" /></FoldedPart>
+      <FoldedPart class="under" :label="word('about')" :says="inOneLine([one.read_by ? `${word('readBy')} ${one.read_by}` : null, one.verified_by ? (one.read_by ? amidLine : String)(`${word('verifiedBy')} ${one.verified_by}`) : null], locale)"><FactsOf :facts="facts" /></FoldedPart>
       <p v-if="one.replaces || one.replaced_by" class="ways under"><OpenableLink v-if="one.replaces" :to="`/enterprise/agreements/${one.replaces}`">{{ word('older') }}</OpenableLink><OpenableLink v-if="one.replaced_by" :to="`/enterprise/agreements/${one.replaced_by}`">{{ word('newer') }}</OpenableLink></p>
     </ResourceState>
     <LegalDialog :dialog="dialog" />

@@ -82,6 +82,8 @@ test('a draft is changed field by field, and what was cleared is said to be open
     assert.ok(!read(page).includes('What it has come to'));
     await page.click('Change');
     await page.fill('Percent', '6');
+    // A step says one thing of three, so the boxes of the other two are gone.
+    assert.ok(!page.text().includes('Fixed amount') && !page.text().includes('For each piece'));
     await page.fill('Counted over', 'quarter');
     await page.fill('Days to ask afterwards', '');
     await page.click('Save the draft');

@@ -156,6 +156,7 @@ export default {
     oneMoreStep: 'درجة أخرى',
     oneMoreWindow: 'فترة أخرى',
     oneMoreArticle: 'صنف آخر',
+    nameNotKnown: 'مسجل، واسمه غير معروف',
     stepsHint: 'تذكر كل درجة واحداً فقط: نسبة، أو مبلغاً ثابتاً، أو مبلغاً لكل قطعة.',
     stepFrom: 'من',
     stepPercent: 'النسبة',
