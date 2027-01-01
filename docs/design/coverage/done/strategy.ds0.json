@@ -2407,7 +2407,13 @@
       "by": "judge-rs0",
       "on": "2027-01-01",
       "words": "Five results on the way from their start to their goal with a white post where each should be by now; the one furthest behind is amber beside them with 2 pharmacies of 30."
-    }
+    },
+    "exceptions": [
+      {
+        "what": "old clothes",
+        "why": "It is led by the results laid as tracks with the mark of where each should be today; on a phone the share stands under its own track, and the first is the farthest behind"
+      }
+    ]
   },
   "web:strategy.office": {
     "rethought": {

@@ -113,3 +113,12 @@ KEPT: SupplyRulesScreen, enterprise/tech/PlansScreen, enterprise/tech/PlanScreen
 **Judged (1 January 2027):** the thirteen pages of improvements, missing money, price rules, what the company hangs on, plans, procedures, experiments, themes and processes, with their parts; they pass. Mended by the judge: `span()` says what is longer than two hours and no whole number of them as "11 hours 40 minutes"; `SpanLead` (`keep_parts.dart`) keeps a length on one line with large letters; `ForAndAgainst` is one lane as wide as its block; the words of a step keep clear of the turn of the road (`way_agreed.dart`); the month of a missing sum is said by its name.
 - Words are still wanted for `WhatItSays`, `SpanAxis`, `DaysOfTrial`, `ops/WhatPasses`, `ThoughtTold`, `DaysAsked` and `MatchTile`; the last two have no judge either. `connect/WhatPasses` is on the page of an account, which is of another piece.
 - **Expect in a proof:** "what comes next" of something settled, let go or dropped is "What came of it".
+
+**Judged (1 January 2027, the other fourteen):** budgets, rules of supply and of costs, plans of projects, agreements, cases, the money, its way, the accounts, with their parts; they pass. Mended by the judge:
+- `EntryRow` says a line in Latin letters alone with its full stop at its own end (`proseFromTheRight` in `figure_text.dart`; `ProseText` uses it too).
+- `BudgetScreen` has the least, the most and the source of each period again, and how the outlook was worked out ("Period by period", folded): the release before had them and they were gone.
+- The budget that waits is on lime alone, with a way to its version, and no row of the list. The state of a term that waits is said once. `TolerancesScreen` has two columns on a tablet.
+- `sidesSaid` (`money_parts.dart`): of a case with one side only the one that is not there. The name over its figure where a stage of the money has no room for both (`_named`).
+- **Expect in a proof:** "It waits for a second person." of a term is "It counts nowhere until then."; "Expected" of the first case is its figure.
+- Words are still wanted for `WhatItSays`, `SpanAxis`, `DaysOfTrial`, `ops/WhatPasses`, `ThoughtTold`.
+- The words of 53056315059 and 53058248813 (`still.mjs … --phone --words`) have been gone through for saves (none is gone) and for what is truly lost (the periods of a budget); most lines are days without their year, the usual state, rows that carry less because the heading or the drawing says it. Their reasons are still to be written, over the next proof.

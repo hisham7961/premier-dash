@@ -11,10 +11,12 @@ import '../../../models/json.dart' show mapOrNull;
 import '../../../models/papers.dart';
 import '../../../models/records.dart' show Company;
 import '../../../state/legal_scope.dart' show booksAreKept, isNotOnOdoo, ownBooks;
-import '../../widgets/choice_menu.dart';
+import '../../kit/kit.dart';
+import '../../widgets/choice_menu.dart' show legalEntityName;
 import '../../widgets/primitives.dart';
 import '../reports_screen.dart';
-import 'act_sheet.dart' show openPage;
+import 'choosing.dart' show chooseOne;
+import 'compliance_pieces.dart' show LeadWord;
 import 'paper_pieces.dart';
 
 /// "VAT return, version 3": one version of an authority's form or taxonomy. One that was made up to
@@ -147,6 +149,35 @@ Book? bookInUse(Desk desk, {bool onOdoo = false}) {
 String withoutBooks(Strings strings, Desk desk, String none) =>
     strings(booksAreKept(desk.entity) ? 'legal.frame.closedBooks' : none);
 
+/// What leads where no books can be read: what would have stood here, that there is none of it, and why.
+class LeadWithoutBooks extends StatelessWidget {
+  const LeadWithoutBooks(this.desk, {super.key, required this.title, required this.none});
+
+  final Desk desk;
+  final String title;
+  final String none;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+
+    return Tile(
+      rank: Rank.lead,
+      child: Builder(
+        builder: (context) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: Space.three,
+          children: [
+            Headline(strings(title)),
+            LeadWord(strings('metric.unavailable')),
+            ProseText(withoutBooks(strings, desk, none)),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 /// Asks which books to read, where the entity answers for several.
 class BookChoice extends StatelessWidget {
   const BookChoice(this.desk, {super.key, this.onOdoo = false});
@@ -160,12 +191,24 @@ class BookChoice extends StatelessWidget {
     final books = booksOfEntity(desk, onOdoo: onOdoo);
     if (books.length < 2) return const SizedBox.shrink();
 
-    return ChoiceMenu<int>(
-      value: bookInUse(desk, onOdoo: onOdoo)!.key,
-      label: strings('legal.filing.books'),
-      choices: [for (final book in books) (book.key, book.called(strings))],
-      onChanged: (key) => key == null ? null : chooseBook(desk, key),
-    );
+    final used = bookInUse(desk, onOdoo: onOdoo)!;
+    final label = strings('legal.filing.books');
+
+    return ScopeLine([
+      ScopePick(
+        label: label,
+        value: used.called(strings),
+        onTap: () async {
+          final picked = await chooseOne(
+            context,
+            title: label,
+            choices: [for (final book in books) ('${book.key}', book.called(strings), null)],
+            chosen: '${used.key}',
+          );
+          if (picked != null) chooseBook(desk, int.parse(picked.$1));
+        },
+      ),
+    ]);
   }
 }
 

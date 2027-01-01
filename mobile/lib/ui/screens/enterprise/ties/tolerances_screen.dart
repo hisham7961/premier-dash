@@ -35,6 +35,7 @@ class TolerancesScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) => EnterprisePage(
     page: 'enterprise.tolerances',
+    hasSides: true,
     auth: auth,
     filters: filters,
     regions: (context, subject) {
@@ -104,32 +105,30 @@ class _MayPassState extends State<_MayPass> {
         ? (Cuts? grip) => _Alone(alone, acts: widget.acts, grip: grip)
         : null;
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: Space.two,
-      children: [
-        if (kinds.isEmpty)
-          ?beside?.call(null)
-        else if (beside == null)
-          _lead(context, kinds)
-        else if (Gripping.isFor(context))
-          Gripping(above: (grip) => _lead(context, kinds, grip), below: beside)
-        else ...[
-          _lead(context, kinds),
-          beside(null),
-        ],
-        for (final one in requests.skip(1)) answers(one),
-        if (kinds.isNotEmpty)
-          RowPanel(
-            title: moneySay(strings, 'kind'),
-            about: kinds.any((one) => one['proposed'] == null)
-                ? moneySay(strings, 'pressToPropose')
-                : null,
-            children: [for (final one in kinds) _Kind(one, acts: widget.acts)],
-          ),
-        if (asked != null && alone != null) _Alone(alone, acts: widget.acts),
-      ],
-    );
+    return Sides.led([
+      if (kinds.isEmpty)
+        ?beside?.call(null)
+      else if (beside == null)
+        _lead(context, kinds)
+      else if (Gripping.isFor(context))
+        Gripping(above: (grip) => _lead(context, kinds, grip), below: beside)
+      else
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: Space.two,
+          children: [_lead(context, kinds), beside(null)],
+        ),
+      for (final one in requests.skip(1)) answers(one),
+      if (kinds.isNotEmpty)
+        RowPanel(
+          title: moneySay(strings, 'kind'),
+          about: kinds.any((one) => one['proposed'] == null)
+              ? moneySay(strings, 'pressToPropose')
+              : null,
+          children: [for (final one in kinds) _Kind(one, acts: widget.acts)],
+        ),
+      if (asked != null && alone != null) _Alone(alone, acts: widget.acts),
+    ]);
   }
 
   Widget _lead(BuildContext context, List<Json> kinds, [Cuts? grip]) {
@@ -340,7 +339,7 @@ class _Alone extends StatelessWidget {
                 children: [
                   Expanded(
                     child: now == null
-                        ? ProseText(t('nobodyAlone'), style: context.type.titleLarge)
+                        ? ProseText(t('nobodyAlone'), style: FigureSize.head.words(context))
                         : MetricText(Metric.from(now['amount']), style: context.type.headlineSmall),
                   ),
                   OneOrTwo(isBeyond: now != null),

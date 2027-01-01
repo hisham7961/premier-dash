@@ -45,6 +45,7 @@ Map<String, Object> _answers() => {
   '$_at/channels/2/posts': centerAnswer('presence-channels-one-posts'),
   '$_at/channels/2/exports': centerAnswer('presence-channels-one-exports'),
   '$_at/channels/3': centerAnswer('presence-channels-3'),
+  '$_at/channels/3/posts': centerAnswer('presence-channels-one-posts'),
   '$_at/channels/3/exports': centerAnswer('presence-channels-one-exports'),
   '$_at/mentions': centerAnswer('presence-mentions'),
   '$_at/mentions/1': centerAnswer('presence-mentions-one'),
@@ -459,6 +460,38 @@ void main() {
       await screen.tap('Quay Films');
       expect(screen.asked.last.path, '$_at/channels/5/posts');
       expect(screen.asked.last.query, isNot(contains('of')));
+    });
+  });
+
+  group('our channels', () {
+    testWidgets('one that is not there says why, and leads to where its address is kept', (
+      tester,
+    ) async {
+      final gone = centerAnswer('presence-channels');
+      final one = (gone['data'] as List).first as Map<String, dynamic>;
+      one
+        ..['state'] = 'gone'
+        ..['rhythm'] = null
+        ..['why_not_read'] = {'text': 'There is no page here.', 'text_ar': 'لا صفحة هنا.'};
+      final screen = await _open(tester, 'strategy.channels', answers: {'$_at/channels': gone});
+      expect(screen.says('A channel nobody can open'), isTrue);
+      expect(screen.times('There is no page here.'), 1);
+      expect(screen.says('See this channel'), isTrue);
+
+      final usual = await _open(tester, 'strategy.channels');
+      expect(usual.says('A channel nobody can open'), isFalse);
+    });
+
+    testWidgets('a link to what people write opens beside the figures that were brought', (
+      tester,
+    ) async {
+      final screen = await _open(
+        tester,
+        'strategy.channels',
+        at: const {'channel': '3', 'tab': 'voices'},
+      );
+      expect(screen.says('What people write'), isTrue);
+      expect(screen.says('Our own statistics'), isTrue);
     });
   });
 

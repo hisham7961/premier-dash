@@ -84,3 +84,14 @@ RUN 53056694017 holds the nine pages of the markets and the partners; the lead r
 **For the reasons of GapScreen**: "Decided by" and "Reason" gave way to the name with its day and the quoted reason under the state of the gap; "Found through" stands in the foot of the lead; the days have no year in the lead and are whole under "Seen".
 
 **The walks of `both.sh` on 31 December, 23:20** (the reasons are in `known/strategy.ms2.json`; `what` there is the line without "gone word:"): GapScreen lost nothing; GapsScreen and EntryScreen have their reasons. MarketScreen was walked on two different markets, so its list says nothing yet (Bahrain holds its number and its paper, seen on `/strategy/markets/1`). MarketsScreen has its list still to be worked through: the numbers of what is known and of gaps under new words, "Country", the headings of the regions, and the fields of the filters, all of which stand behind the sign before the pills.
+
+**Stands as well:** ChannelsScreen and ChannelScreen (`presence/channel_screens.dart`, drawn in `presence/channels_drawn.dart`).
+
+**Settled for the channels**
+- `WeekRun` is lit for as many weeks as had a post and does not say which. `ChannelShut` is a channel nothing could be read of, on both pages; `LastPost` holds Look now. Both are lime only with `mayManage`.
+- The parts of a channel are Posts (with reactions), Competitors, Our statistics (with comments and the tables). `?tab=rhythm` opens on the lead, `?tab=voices` on Our statistics. Posts are asked for when the page opens, as the web does.
+- `OursAmongTheirs` (`presence/site_drawn.dart`) is the line of a measure with competitors. `/strategy/channels?channel=3` speaks, `=4` is not there and has statistics and comments.
+
+**For the reasons of ChannelsScreen and ChannelScreen** (no walk was read): the sentence under the name is in the sheet of all pages; "Opened" as the usual state is not said; "Counted over" stands once where all agree; a post without words is named by its day; "(from your table)" stands in the fold and once at the foot; origin and problems of a table open under its row.
+
+**Next: BrandScoreScreen** (`score_screen.dart`, read, not changed). The score, or the last one with its day, leads over a rose of its six parts (weight is the width, unknown hatched); what holds it back grips in on lime; the parts are rows, those unknown for one reason together; the course with 30, 90 and 365 days and its days in a fold. Its tests want "Weight" six times, "Our shop", "84.6", one TrendChart and "Open the evidence". **Then ReputationScreen**: months with a ball for each page, the page that waits on lime, rows by kind.

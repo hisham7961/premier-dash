@@ -229,6 +229,7 @@ class _Unasked extends StatelessWidget {
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
     final treaty = mapOf(line['treaty']);
+    final tax = Metric.from(line['tax']);
 
     return Tile(
       rank: Rank.signal,
@@ -246,6 +247,7 @@ class _Unasked extends StatelessWidget {
               '${inLanguage(strings, treaty['label'], treaty['label_ar'])}.',
               style: context.type.bodyLarge,
             ),
+            EntryRow(name: strings('legal.taxWork.withholding.tax'), figure: Figure(tax)),
             SmallWords([_whereAndWhich(strings, line)]),
             ActRow(
               [acts.askTreaty(line, isMain: true)],
