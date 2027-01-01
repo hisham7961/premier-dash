@@ -63,7 +63,7 @@ const spent = computed(() => (told.value?.cost ? ['actual', 'estimated'].flatMap
 
 /** What waits for somebody: a decision, an answer, a result to look at. It stands right under how they stand, and before all else. */
 const asks = computed(() => {
-    if (told.value === null && props.figure.state === 'waiting_approval') return [{ key: 'due', isDue: true }];
+    if (told.value === null && resource.isLoading.value && props.figure.state === 'waiting_approval') return [{ key: 'due', isDue: true }];
     const list = (told.value?.approvals ?? []).map((one) => ({ key: `a${one.id}`, to: one.to, word: 'decide', isFirst: true }));
     if (props.figure.state === 'waiting_answer' && doing.value?.to) list.push({ key: 'answer', to: doing.value.to, word: 'answer', isFirst: true });
 
