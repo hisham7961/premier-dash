@@ -51,6 +51,7 @@ import { useFilterStore } from '../stores/filters.js';
 import { useTerminologyStore } from '../stores/terminology.js';
 import { useWindowName } from '../composables/useWindowName.js';
 import { periodSaid } from '../lib/periodSaid.js';
+import { whyMissing } from '../lib/figureNotes.js';
 import { useI18n } from '../i18n/index.js';
 import { formatBucket, formatFacts, formatList, formatNumber, formatDate, quantityDecimals } from '../lib/format.js';
 import { changeChannel, isAvailable, isEstimate } from '../lib/metric.js';
@@ -489,6 +490,8 @@ watch(() => route.params.id, () => load());
                     <AskButton kind="product" :id="product.id" :label="product.name" />
                 </template>
             </RecordHead>
+            <!-- Under the days sold it is said there. Without them nothing else would say why a figure of the head is not known. -->
+            <NoteLine v-if="available && !columns.length" :notes="whyMissing(qualifiers, { t, locale }, [period.revenue])" marked />
 
             <!--
                 Two columns, each as long as what it holds: on the wide one what was sold day by day and who bought it, beside it what it

@@ -21,6 +21,7 @@ import ViewFigure from '../../../components/enterprise/ViewFigure.vue';
 import WhyMissing from '../../../components/enterprise/WhyMissing.vue';
 import { formatMonthOfYear } from '../../../lib/format.js';
 import { inOneLine } from '../../../lib/bilingual.js';
+import { whyMissing } from '../../../lib/figureNotes.js';
 import { isAvailable } from '../../../lib/metric.js';
 import { today } from '../../../lib/legalRisk.js';
 import { usePlanningWords } from '../../../lib/enterprise/planning.js';
@@ -66,6 +67,12 @@ const periods = computed(() => {
         value: numberOf(seen[n]), look: seen[n]?.state === 'ok' ? 'full' : 'open', text: saidOf(seen[n]), line: numberOf(planned[n]), lineText: planned[n] ? saidOf(planned[n]) : null,
     }));
 });
+/** Why a period has no figure, each reason once with its periods, unless the figures over them say it. */
+const periodsSay = computed(() => {
+    const seen = blocks.value.course?.lines.find(({ key }) => key === 'seen')?.values ?? [];
+
+    return whyMissing(periods.value.map(({ name }, n) => ({ label: name, metric: seen[n] })), { t, locale: locale.value }, tiles.value.map(({ value }) => value));
+});
 const names = computed(() => ({ full: word('happened'), open: say(blocks.value.course.lines.find(({ key }) => key === 'seen')?.title), unknown: periods.value.find(({ value }) => value === null)?.text, line: word('planned') }));
 /** With a single period the bars over it say it already. */
 const isDrawn = computed(() => Boolean(blocks.value.course) && periods.value.length > 1);
@@ -103,6 +110,7 @@ const keep = () => dialog.ask({
   <TileGrid v-if="isDrawn || others.length > 0" class="under">
     <Tile v-if="isDrawn" :title="word('byPeriod')" :wide="others.length > 0 ? 7 : 12">
       <PeriodColumns class="periods" :periods="periods" :names="names" :label="word('byPeriod')" :hue="hue" :now="now" />
+      <NoteLine :notes="periodsSay" />
       <FoldedPart v-if="blocks.periods" :label="word('inATable')"><ViewBlock :block="blocks.periods" is-named quiet /></FoldedPart>
     </Tile>
     <ViewBlock v-for="(block, n) in others" :key="block.key" :block="block" :wide="isDrawn && n === 0 ? 5 : 12" />
