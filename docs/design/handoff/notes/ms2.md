@@ -166,6 +166,6 @@ RUN 53056694017 holds the nine pages of the markets and the partners; the lead r
 
 **Said in every state of these pages**
 - `CenterList(stays:)` (`parts/listing.dart`): what a page offers beside its rows stands under an answer that did not come, and under a list narrowed to none. GapsScreen and ReputationScreen keep their entering act there, PartnersScreen its two ways to others (also where every partner is put aside).
-- Markets set aside and those nothing speaks for have a panel each where they stand alone; a market with a place and no region says so; a partner put aside without a score says that; the second source of a number with one year stands under the courses.
+- Markets set aside and those nothing speaks for have a panel each where they stand alone; that a region is not on record is said once in the lead where it holds for all markets, else on the row; a partner put aside without a score says that; the second source of a number with one year stands under the courses.
 - A channel, or one of a competitor, that was read once and is shut now says why beside its days (`ChannelRuns`, `LastPost`, `ChannelBeside`). Reactions hidden for different reasons say each its own.
 - What the presence rests on is said where the profile names no gap, too. Choosing markets to stand beside each other opens with all that were chosen, whatever the list is narrowed to.
