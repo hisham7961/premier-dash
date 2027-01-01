@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""sayable.py phone|web ['^(PAGE|PAGE)$'] [--before=ROOT] [--after=ROOT] [--all] [--count] [--beside] [--reworded]
+"""sayable.py phone|web ['^(PAGE|PAGE)$' or the KEY of a piece, as ml0] [--before=ROOT] [--after=ROOT] [--all] [--count] [--beside] [--reworded]
 What each page could say in the release before, in ANY state, and cannot say any more: read out of the two sources and not out of a walk.
 Of every page its file and all that it takes in are read (other pages are not), with every word of the dictionary they name, whole or by
 their own short ways to it (`t('empty')` for 'legal.cases.empty'). A sentence is named when the page now holds neither the same words in
@@ -9,6 +9,11 @@ one of the two languages nor, unless --all, one sentence with nearly all of its 
 `--beside` prints the lines round it in both sources. Each line: the sentence, its key, and the line of the release before on which it was said; read there when it is said, and look whether the page now says what it says in that state."""
 import re,os,sys,json,glob,bisect,collections,subprocess,functools
 kind=sys.argv[1]; args=[a for a in sys.argv[2:] if not a.startswith('--')]; opt={a.split('=')[0]:(a.split('=')+[''])[1] for a in sys.argv[2:] if a.startswith('--')}
+if args and re.fullmatch(r'[a-z]{2}\d+',args[0]):
+    # a piece of the work: the pages it made, as `mine.mjs --map` knows them
+    of=json.loads(subprocess.run(['node',os.path.join(os.path.dirname(os.path.abspath(__file__)),'mine.mjs'),'--map'],capture_output=True,text=True).stdout)
+    names=[k.split(':',1)[1] for k,v in of.items() if v==args[0] and k.split(':',1)[0]==('web' if kind=='web' else 'phone')]
+    args[0]='^('+'|'.join(re.escape(n) for n in names)+')$' if names else '(?!)'
 want=re.compile(args[0]) if args else None
 ROOT={'before':opt.get('--before') or '/tmp/premier-v4/wt/before','after':opt.get('--after') or os.getcwd()}
 STR=r"""'(?:[^'\\\n]|\\.)*'|"(?:[^"\\\n]|\\.)*\""""
@@ -283,7 +288,6 @@ def beside(n,k,at):
     for i,_ in sorted(mark.most_common(3)): h,m,l=linesOf(n)[i]; print(f'        now {h.split("/")[-1]}:{m}: {re.sub(chr(32)+"+"," ",l.strip())[:170]}')
 reworded=[]; total=collections.Counter(); out=[]; shared=collections.Counter(g for f in set(B.entry.values()) for g in B.closure(f))
 for n,f in sorted(B.entry.items()):
-    if want and not want.search(n): continue
     if n not in A.entry: out.append((n,[('!','the page itself','','')])); continue
     now=set(); bags=[]
     saysNow,ways=saysA[n]
@@ -322,14 +326,16 @@ if '--reworded' in opt: sys.exit()
 often=collections.defaultdict(list)
 for n,lines in out:
     for l in lines: often[l[2]].append((n,l))
-many={k:v for k,v in often.items() if len(v)>=8 and not want}
-if many:
+many={k:v for k,v in often.items() if len(v)>=8}
+if want: print(f'({len(many)} sentences that are gone from eight pages or more at once are listed by a run over all pages)')
+if many and not want:
     print(f'## On many pages: {len(many)}'); by=collections.defaultdict(list)
     for k,v in many.items(): by[v[0][1][3].split(':')[0]].append((v,k))
     for g,ls in sorted(by.items()):
         print(f'  {g}')
         for v,k in sorted(ls,key=lambda x:int(x[0][0][1][3].split(':')[1] or 0)): print(f'    {v[0][1][0]} {v[0][1][3].split(":")[-1]}: "{v[0][1][1]}"  {k}  on {len(v)}: {", ".join(n for n,_ in v[:3])}')
 for n,lines in out:
+    if want and not want.search(n): continue
     lines=[l for l in lines if l[2] not in many]
     if not lines: continue
     by=collections.defaultdict(list)
