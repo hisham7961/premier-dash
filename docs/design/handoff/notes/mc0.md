@@ -33,7 +33,7 @@ Answers by hand lie in `/tmp/premier-v4/tmp/design/give-mc0` (`make.mjs` writes 
 
 Settled on 1 January: while a comparison is under way its act is there and not on lime; where several findings stand as one, what to do and the way there stand over them only if all share them, else each says its own; a limit of an alert is written without the noughts the server keeps and goes back as it came.
 
-Runs 53072439791, 53068059280 and 53078242984 are read: no fault, and nothing without a reason. Run 53080866367 was not finished yet.
+Runs 53072439791, 53068059280 and 53078242984 are read: no fault, and nothing without a reason. Run 53080866367 is read too.
 
 Settled on 1 January with the last nine pages: an account whose host nobody has approved says so at the end of its stream, which is held still there, before it is chosen (`_isShutOut`; invented data comes from no host). Where files were found before and none waits, `filesAside.noneWaits` stands and not that nothing was found. The ropes over the faults are those the figure counts, the open ones; with nothing broken it is said once, unless the list is narrowed. The hours of a recovery stand hatched (`NoHours`) where nobody waits. Two hours standing alone as a figure take `lengthOf(isAlone: true)`; within a sentence they keep the other ending. `make2.mjs` and `make3.mjs` beside `make.mjs` write the recoveries, the files, the faults and the readings of an account for `SHOT_GIVE`; `settings_states_test.dart` holds what is said in them. SettingsScreen, UsersScreen and SetPasswordScreen were looked at again and stand as they were.
 
@@ -51,6 +51,6 @@ For the owner's report: a rule that gives a brand its products by category could
 
 `say-mc0.out` (what could be said before in any state) was gone through on 1 January. One thing came back: with the switched-off accounts in the list `UsersScreen` says under that choice that such an account keeps its history and can be restored. The rest is said in other words, belongs to a shared part that no longer comes in, or cannot arise: the severity of an ungraded group is let go when the group changes (`_look` in `data_quality_screen.dart`).
 
-Open: run 53085675805 (eight pages of the settings, first window), begun before the sentence on `UsersScreen` was back; nobody has read it yet.
+Read on 1 January, 04:25: runs 53085675805 and 53082120060, no fault and nothing without a reason. The walk never opens `SetPasswordScreen` and `PersonPermissionsScreen` in either release, so no proof speaks of them: the words both can say were laid beside each other by hand, and nothing is gone. Open: the proof of `BrandsScreen` after its rule sheet was judged (KEPT).
 
 Judged on 1 January, 04:20: the rule sheet of the brands, over the release before. Put right with it: the field of a category has its name over it like the one that is typed in, and asks `Choose` while it is empty (`PressField(isNamedOver: true)`, for a sheet whose other fields are `NamedField`s); where all categories lie in one account of Odoo it is said once over their list. The sentence under the switched-off accounts was looked at in both languages and with large letters.
