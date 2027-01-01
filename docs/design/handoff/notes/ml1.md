@@ -118,6 +118,8 @@
 
 **Read:** the proofs 53044830803 and 53054109701. Every open line of both is either back on its page or has its reason in `known/legal.ml1.json`; what still.mjs names of them until the next proof is what was put back after they ran: on FilingAdjustmentsScreen the two sentences (costs the rules do not allow, income they do not tax) also where nothing is recorded; on FilingScreen "What was signed" over the signatures; on TaxRegisterScreen, under a sum of provisions of nought, that it is what is on record and not what is owed; on TaxLedgerScreen over every company, how many taxes are owed and late (`EachCompany(saysNoughts: true)`: a count that is nought for all is said once over them), whose books cannot be read, and that what is left is not known where no tax has a figure.
 
+**Asked:** proof 53059359481 over DealingsScreen, DealingRecordsScreen, TaxAlternativesScreen, TaxSettingsScreen, AccountRolesScreen, FilingScreen, FilingAdjustmentsScreen, TaxLedgerScreen, TaxRegisterScreen; nobody has read it.
+
 **To look at quickly:** `bash /tmp/premier-v4/tmp/shots/ml1/look.sh OUT.jpg HEIGHT ADDRESS CORNERS TAP …` draws and lays on one sheet; `ask.mjs PATH` asks the server.
 
 **Next:** the first proof of DealingsScreen and DealingRecordsScreen, and the judges. `BookChoice` and `RulesBehind` still want their words: nobody has seen the first with several books. 53030648697 is void and is not read. `flutter` is not in the path: `export PATH=/opt/flutter/bin:$PATH`, or `loud.sh flutter analyze` says nothing and has not run. `phone.sh ml1 tests` on a file that does not compile hangs: `flutter analyze` over it first. `phone.sh ml1 draw` before `is up over` was said ends an app that is coming up.
