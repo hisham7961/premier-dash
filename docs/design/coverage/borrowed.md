@@ -7,7 +7,7 @@ Written by `node docs/design/coverage.mjs`. The look the owner settled (`SYSTEM.
 | Ruled paper (`paper`) | 159 | 993 | 821 |
 | A flow in bands (`flow`) | 66 | 2405 | 1883 |
 | A heading that states the finding (`finding`) | 92 | 155 | 122 |
-| Any of the three | 317 | 2475 of 3959 | 1912 |
+| Any of the three | 317 | 2475 of 3963 | 1912 |
 
 ## Where mending reaches furthest
 
@@ -1700,13 +1700,13 @@ Built of the new parts, and not finished:
 
 And 35 that wait for their redesign.
 
-## Enterprise center (V7) (200 of 289 lines)
+## Enterprise center (V7) (200 of 295 lines)
 
 Built of the new parts, and not finished:
 
 - `web:enterprise.connect`: paper ×2, finding ×1, flow ×1; first pages/enterprise/connect/ConnectPage.vue:222
 - `web:enterprise.improvement`: flow ×1; first components/ui/FirstShape.vue:43
-- `web:enterprise.connector.writing`: paper ×2, finding ×1, flow ×1; first components/enterprise/builder/ProposedLines.vue:69
+- `web:enterprise.connector.writing`: paper ×2, finding ×1, flow ×1; first components/enterprise/builder/ProposedLines.vue:70
 - `web:enterprise.connector.version`: finding ×1, flow ×1; first pages/enterprise/builder/VersionPage.vue:168
 - `web:enterprise.provider`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:enterprise.account`: paper ×2, finding ×2, flow ×3; first components/enterprise/builder/PreviewResult.vue:55
@@ -1758,12 +1758,12 @@ Built of the new parts, and not finished:
 - `web:enterprise.questions`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:enterprise.authority`: flow ×1; first components/ui/FirstShape.vue:43
 - `part:enterprise/CompaniesOfTheCenter`: flow ×1; first components/ui/FirstShape.vue:43
-- `part:enterprise/ViewPage`: paper ×3, flow ×6; first components/enterprise/opening/OpeningDrawing.vue:284
+- `part:enterprise/ViewPage`: paper ×3, flow ×6; first components/enterprise/opening/OpeningDrawing.vue:283
 - `part:enterprise/keep/WriteProcedure`: paper ×1; first components/enterprise/keep/StepsAgainst.vue:31
 - `part:enterprise/opening/NoAnswer`: flow ×1; first components/ui/FirstShape.vue:43
-- `part:enterprise/opening/OpeningDrawing`: paper ×2, flow ×4; first components/enterprise/opening/OpeningDrawing.vue:284
-- `part:enterprise/opening/RegisterOpening`: paper ×2, flow ×4; first components/enterprise/opening/OpeningDrawing.vue:284
-- `part:enterprise/opening/ViewOpening`: paper ×2, flow ×4; first components/enterprise/opening/OpeningDrawing.vue:284
+- `part:enterprise/opening/OpeningDrawing`: paper ×2, flow ×4; first components/enterprise/opening/OpeningDrawing.vue:283
+- `part:enterprise/opening/RegisterOpening`: paper ×2, flow ×4; first components/enterprise/opening/OpeningDrawing.vue:283
+- `part:enterprise/opening/ViewOpening`: paper ×2, flow ×4; first components/enterprise/opening/OpeningDrawing.vue:283
 - `phone:AreaScreen`: paper ×1, flow ×2; first kit/rows.dart:267
 - `phone:BeginImprovementScreen`: paper ×1, flow ×2; first kit/rows.dart:267
 - `phone:ImprovementScreen`: paper ×1, flow ×2; first kit/rows.dart:267
@@ -1924,7 +1924,7 @@ Built of the new parts, and not finished:
 
 And 1 that wait for their redesign.
 
-## Between the centers (649 of 1471 lines)
+## Between the centers (649 of 1469 lines)
 
 Built of the new parts, and not finished:
 
