@@ -24,6 +24,7 @@ import SheetPart from '../../components/layout/SheetPart.vue';
 import TablePager from '../../components/TablePager.vue';
 import TaxRegisterTabs from '../../components/legal/tax/TaxRegisterTabs.vue';
 import Tile from '../../components/layout/Tile.vue';
+import UiButton from '../../components/UiButton.vue';
 import { isolateFigures } from '../../components/figureText.js';
 import { taxRegister as api } from '../../api/endpoints.js';
 import { useLegalEntity } from '../../composables/useLegalScope.js';
@@ -118,6 +119,8 @@ const others = computed(() => differences.value.slice(1));
 /* ── How it stands ─────────────────────────────────────────────────────────────────────── */
 
 const inForce = computed(() => found.value.registrations.filter(({ stands }) => stands === 'in_force'));
+/** Nothing is recorded and nothing could be compared: that is one thing to say, with the act that begins the record, and no piece of noughts. */
+const isBare = computed(() => uncompared.value !== null && rows.value.length === 0 && inactive.value.length === 0 && before.value.length === 0);
 const count = (n) => formatNumber(n, { locale: locale.value });
 const standing = computed(() => (inForce.value.length > 0
     ? { word: tn('legal.taxRegister.some', inForce.value.length, { n: count(inForce.value.length) }), why: t('legal.taxRegister.someWhy') }
@@ -144,7 +147,8 @@ const facts = computed(() => [
         </Sheet>
       </template>
       <template v-else>
-        <LeadArea form="step" :rows="uncompared && rows.length === 0 ? [150, 90] : undefined" :label="t('legal.taxRegister.lead')" :period="day(meta.as_of)" :statement="standing.word" :finding="standing.why">
+        <LeadArea form="step" :nothing="isBare" :label="t('legal.taxRegister.lead')" :period="day(meta.as_of)" :statement="standing.word" :finding="isBare ? isolateFigures(`${standing.why} ${uncompared}`) : standing.why">
+          <template #begin><UiButton v-if="file" variant="primary" :to="file">{{ t('legal.taxRegister.record') }}</UiButton></template>
           <RegistrationPlates v-if="rows.length > 0" :rows="rows" />
           <p v-if="file" class="act"><OpenableLink class="go" :to="file">{{ t('legal.taxRegister.record') }}</OpenableLink></p>
           <template #beside="{ grips }">

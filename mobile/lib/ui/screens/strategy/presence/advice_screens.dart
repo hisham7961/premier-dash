@@ -96,14 +96,23 @@ class _AdviceScreenState extends State<AdviceScreen> {
               place == null && filters.length == 1 && filters['state'] == 'live'
               ? t('none')
               : presenceSays(context, 'findings.noneSo'),
+          // Advice comes of what was found on the sites and the channels, so that is where the reader goes on to.
+          firstStep: (context) => switch (reader.tap(context, '/strategy/presence')) {
+            final open? => WordLink.on(presenceSays(context, 'pages.presence'), onPressed: open),
+            null => null,
+          },
+          isNarrowed: place != null,
           notes: (_) => [t('subtitle')],
           act: place == null
               ? null
               : Wrap(
-                  spacing: Space.three,
                   crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
-                    Text(t('ofOneSite'), style: context.type.bodySmall),
+                    // The space belongs to the words: how wide a wrap would like to be leaves its own spaces out.
+                    Padding(
+                      padding: const EdgeInsetsDirectional.only(end: Space.three),
+                      child: Text(t('ofOneSite'), style: context.type.bodySmall),
+                    ),
                     WordLink(t('ofAll'), onPressed: () => setState(() => _isOfAll = true)),
                   ],
                 ),

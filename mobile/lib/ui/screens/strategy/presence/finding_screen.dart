@@ -48,9 +48,9 @@ class FindingScreen extends StatelessWidget {
             leading(
               context,
               (grip) => _lead(context, reader, one, grip),
-              (grip) =>
-                  RestsOn(reader, 'finding', id, grip: grip, foot: _ways(context, reader, one)),
+              (grip) => RestsOn(reader, 'finding', id, grip: grip),
             ),
+            ?_ways(context, reader, one),
             if (one['asks_the_law'] == true || one['law_link'] != null)
               LawQuestion(
                 link: one['law_link'] as String?,
@@ -154,22 +154,21 @@ class FindingScreen extends StatelessWidget {
     };
   }
 
-  /// On to the site it stands on, and to what could be done about that site.
-  List<Widget> _ways(BuildContext context, PresenceReader reader, Json one) {
+  /// On to the site it stands on, and to what could be done about that site: in a piece of its own, so that the ways stand
+  /// whatever becomes of the evidence.
+  Widget? _ways(BuildContext context, PresenceReader reader, Json one) {
     final place = mapOf(one['place']);
-    if (place['id'] == null) return const [];
+    if (place['id'] == null) return null;
+    final advice = reader.tap(context, '/strategy/presence-advice?place=${place['id']}');
+    final site = reader.tap(context, '/strategy/presence/${place['id']}');
+    if (advice == null && site == null) return null;
 
-    return [
-      Wrap(
-        spacing: Space.five,
-        children: [
-          if (reader.tap(context, '/strategy/presence-advice?place=${place['id']}')
-              case final open?)
-            WordLink.on(presenceSays(context, 'site.advice'), onPressed: open),
-          if (reader.tap(context, '/strategy/presence/${place['id']}') case final open?)
-            WordLink.on(isolated('${place['host']}'), onPressed: open),
-        ],
-      ),
-    ];
+    return RowPanel(
+      children: [
+        if (advice != null)
+          EntryRow(name: presenceSays(context, 'site.advice'), goesOn: true, onTap: advice),
+        if (site != null) EntryRow(name: isolated('${place['host']}'), goesOn: true, onTap: site),
+      ],
+    );
   }
 }

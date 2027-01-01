@@ -100,14 +100,10 @@ class _PortfolioRecordsScreenState extends State<PortfolioRecordsScreen> {
                 ],
               ),
             ]),
-            none: (_, {required isNarrowed}) => told(
-              context,
-              isNarrowed
-                  ? 'records.noneFound'
-                  : _withAside
-                  ? 'records.none'
-                  : 'phone.noneInUse',
-            ),
+            none: (_, {required isNarrowed}) =>
+                told(context, isNarrowed ? 'records.noneFound' : 'records.none'),
+            // Nothing was ever written of them: where one is, is said with what has to be known, and nothing is narrowed.
+            firstStep: (_) => null,
             notes: (_) => [
               told(context, 'records.whoSees'),
               if (desk.writesFigures) told(context, 'phone.recordsOnTheWeb'),

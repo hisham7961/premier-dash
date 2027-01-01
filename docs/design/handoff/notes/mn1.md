@@ -172,3 +172,12 @@ KEPT: SupplyRulesScreen, enterprise/tech/PlansScreen, enterprise/tech/PlanScreen
 - `SupplyRulesScreen`: the last weight, and the last share of a consignment, say under them what all come to ("Together 87.5% of 100%"), as on the web. The save "with other answers" was two sheets laid crosswise; the store goes out without its days only where their fold stays shut.
 - `HangsOnScreen`: Exclude sent at one touch in the release before as well (`pressAct`), so it stays. Change is sent from the row of Marsa Shop with the same fields.
 - `legal_history_screen.dart` hands its `grip` to the section of its days.
+
+**The code of both releases, state by state (1 January 2027, after the closing):** read beside each other: `AgreementScreen`, `CaseScreen`, `CasesScreen`, `MoneyScreen`, `WayScreen`, `TolerancesScreen`, `BudgetsOfCompanyScreen`, `ProcessesScreen`, `ExperimentScreen`, `ProcedureScreen`, with their parts. What no walk had come to was lost, is back, and has a test each:
+- `AgreementScreen`: a term that has ended or was replaced says so beside who verified it; a notice without any day is said.
+- `CaseScreen`, `WayScreen`: a record that is not there any more, or not for this reader, says so at the head (`heldBackOf`, `money_parts.dart`); a case under a request says its state; on a way longer than is shown the record says its amount.
+- `ProcessesScreen`: a target that waits says its days, what was before and who answers (`daysOf`, `wasOf`).
+- `ExperimentScreen`: where one group alone has a share, its row says it.
+- `ProcedureScreen`: a version that waits or is to come says its days, who wrote it and who decided; a draft beside a day on which nothing held, and a version agreed for later while nothing holds, stand under "When it held".
+- Nothing was missing on `CasesScreen`, `MoneyScreen`, `TolerancesScreen`, `BudgetsOfCompanyScreen`.
+- **Begin here:** not read so yet: `CostRulesScreen`, `LeakScreen`, `ExperimentsScreen`, `PriceRulesScreen`, `keep/PlanScreen`, `tech/PlanScreen`, `tech/PlansScreen`, `AccountScreen` (of `mn2`). Ask of each piece that draws a thing alone: is everything its row said before still said there?
