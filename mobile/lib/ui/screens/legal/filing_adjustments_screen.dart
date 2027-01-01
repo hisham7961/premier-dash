@@ -248,7 +248,8 @@ class _Adjustments extends StatelessWidget {
 
       return (
         title: _said(strings, '$direction.title'),
-        about: _said(strings, '$direction.${entries.isEmpty ? 'none' : 'body'}'),
+        about: _said(strings, '$direction.body'),
+        none: _said(strings, '$direction.none'),
         moved: [
           for (final one in entries)
             (
