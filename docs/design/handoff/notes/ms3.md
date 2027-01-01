@@ -105,3 +105,12 @@
 - Records stand in two columns on a tablet. Where a company has no use of capital yet, where one is written is said once.
 - `sayable.py phone ms3` names no sentence and no field of its own for the piece.
 - Run 53091601434 is read: of its nine pages nothing is left without a reason and nothing was lost (`still.mjs … --phone --words`, for its words lie in `tmp/design/words`). Without `--words` two lines of CapitalOptionScreen are still named from an older walk: withdrawing was sent in this one.
+
+**Closed (1 January, ninth hand):** every list and every half of a page was drawn with its answer failing (500), for `onlooker`, and on the first day of a house (`pd_second`).
+- FindingScreen: the ways on (advice for the site, the site) are rows of a piece of their own; they went with the evidence before, when that did not come. A test holds it.
+- MentionScreen: while it is open, the line that opens earlier answers stands beside the corner, and takes the whole width once it is open.
+- AdviceScreen: the press that widens a list of one site stands on one line; the way to the steps is lime only for who may take the advice up.
+- First day: AdviceScreen, IncidentsScreen, RemediesScreen, PortfolioRecordsScreen, CapitalScreen and ForecastsScreen say it in one black piece, without filters over nothing (`firstStep` of `CenterList`). `strategy.group.phone.noneInUse` is said by no page any more: where records are only set aside the list says how many.
+- Seen as well: the filter by state of IncidentsScreen as a sheet, large letters on the lists, the lead of CapitalScreen with nothing asked for.
+
+**Known, and for the lead:** the server sends no forecast at all, and no word why, to a reader without the right to its figures (`ReadWithItsNeeds`); the app and the web then say that none was made yet, as the release before did.

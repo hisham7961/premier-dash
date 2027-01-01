@@ -37,6 +37,8 @@ import { useLegalList } from '../../composables/useLegalList.js';
 import { EVERY } from '../../lib/everyCompany.js';
 import { choices, counted, foundFrom, inLanguage, LIKELIHOODS, nameIn, SEVERITIES, STANDINGS, titleOf, today } from '../../lib/legalRisk.js';
 import { useAuthStore } from '../../stores/auth.js';
+import NoteLine from '../../components/ui/NoteLine.vue';
+import { whyMissing } from '../../lib/figureNotes.js';
 import { useI18n } from '../../i18n/index.js';
 import { useNarrow } from '../../composables/useNarrow.js';
 
@@ -124,6 +126,10 @@ const placeColumns = computed(() => [
     { key: 'potential', label: t('legal.risk.potential'), numeric: true },
     { key: 'imposed', label: t('legal.risk.imposed'), numeric: true },
 ]);
+
+/** Why a place has no amount, each reason once under the table, unless the piece above it says it. */
+const amountsOf = ({ place, potential, imposed }) => [potential, imposed].map((metric) => ({ label: place, metric }));
+const placesSay = computed(() => whyMissing(places.value.flatMap(amountsOf), { t, locale: locale.value }, [money.value.potential, money.value.imposed]));
 
 /* ── The register ──────────────────────────────────────────────────────────────────────── */
 
@@ -243,6 +249,7 @@ const askAgain = () => { exposure.load(); grid.load(); register.resource.load();
                   <template #cell-potential="{ value }"><FigureValue :metric="value" /></template>
                   <template #cell-imposed="{ value }"><FigureValue :metric="value" /></template>
                 </DataTable>
+                <NoteLine :notes="placesSay" />
               </template>
             </Tile>
           </template>

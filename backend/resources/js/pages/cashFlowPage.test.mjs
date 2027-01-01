@@ -345,3 +345,22 @@ test('a statement that is kept says since when, in either language, and one work
         tried.close();
     }
 });
+
+test('a balance, or a sum of taxes, that is not known says why where the lowest balance does not', async () => {
+    const because = (what) => unavailable('data_not_available', `Nobody kept ${what}.`, `لم يُحفظ ${what}.`);
+    const all = withTaxes({ ...TAXES, worked_out: { ...TAXES.worked_out, in_window: because('the rules') } });
+    const page = await openPage('/cash-flow', { answers: { ...answers(), '/analytics/cash-flow': { ...all, data: { ...all.data, opening_cash: because('the opening'), closing_cash: because('the end') } } } });
+    try {
+        for (const what of ['the rules', 'the opening', 'the end']) assert.equal(page.text().split(`Nobody kept ${what}.`).length, 2, `${what}: ${page.text()}`);
+    } finally {
+        page.close();
+    }
+
+    // Where the lowest is not known either, a balance missing for the same reason is not said again, and one missing for its own is.
+    const none = await openPage('/cash-flow', { answers: { ...answers(), '/analytics/cash-flow': { ...all, data: { ...all.data, minimum_cash: because('the end'), opening_cash: because('the opening'), closing_cash: because('the end') } } } });
+    try {
+        for (const what of ['the opening', 'the end']) assert.equal(none.text().split(`Nobody kept ${what}.`).length, 2, `${what}: ${none.text()}`);
+    } finally {
+        none.close();
+    }
+});

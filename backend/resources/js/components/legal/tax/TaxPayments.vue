@@ -17,6 +17,7 @@ import Tile from '../../layout/Tile.vue';
 import { inLocale } from '../../../lib/bilingual.js';
 import { formatDate, formatDateRange } from '../../../lib/format.js';
 import { decimalSign } from '../../../lib/money.js';
+import { whyMissing } from '../../../lib/figureNotes.js';
 import { isAvailable } from '../../../lib/metric.js';
 import { useI18n } from '../../../i18n/index.js';
 
@@ -52,7 +53,12 @@ const items = computed(() => props.taxes.items.map((item) => {
         metric: item.amount, counted: item.counted,
     };
 }));
-const notes = computed(() => [props.taxes.items.some(({ counted, amount }) => counted && counted.currency !== amount.currency) && t('cashFlow.supposed.rate', { date: formatDate(props.taxes.converted_on, locale.value) })]);
+/** Why a sum is not known, unless a tax it is the sum of says the same. */
+const sumsSay = computed(() => whyMissing(
+    ['filed', 'worked_out'].map((key) => ({ label: word(key === 'filed' ? 'filed' : 'workedOut'), metric: props.taxes[key].in_window })),
+    { t, locale: locale.value }, props.taxes.items.map(({ amount }) => amount),
+));
+const notes = computed(() => [props.taxes.items.some(({ counted, amount }) => counted && counted.currency !== amount.currency) && t('cashFlow.supposed.rate', { date: formatDate(props.taxes.converted_on, locale.value) }), ...sumsSay.value]);
 /** Where neither can be read the rows say it, with the reason once beneath them. */
 const totals = computed(() => (![props.taxes.filed, props.taxes.worked_out].some(({ in_window: one }) => isAvailable(one)) ? [] : [
     { key: 'filed', label: word('filed'), metric: props.taxes.filed.in_window },
