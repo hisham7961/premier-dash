@@ -316,3 +316,8 @@ A row whose words may be none gives `about: words.ifAny` and not an empty text, 
 - **Tests changed since 29 December** were read against what they were. Two asked for less and ask for it again: the order of three lines in `legal_guardrails_test.dart`, and the clue with figures in `strategy_guard_test.dart`, which looked for a word that never stood there.
 - **Left as it is.** RuleVersionScreen says `6 years` over `Years` where the server names the parameter as its unit.
 - The judge mended these pages and judged them as well. Whoever wants a second pair of eyes begins with GuardrailsScreen and ScenarioCompareScreen on a tablet.
+
+**Judged once more, 1 January (from 02:05)**
+- AnswerSheet had kept the order of the release before. Its answers stand in two groups now (this request; `legal.guardrail.answerBeyond`, said by the app alone), each with its `GateMark`, and what the chosen one asks opens under it. Look: `/legal/guardrails/decisions/19?entity=1` with `TAP='legal.guardrail.answer'` in English; in Arabic `/legal/guardrails?entity=1` with `HEIGHT=900`, for "الرد" is found first in the heading of the decision.
+- Every reason written since 00:20 was held against its page. `still.mjs` is asked with `--words`: without it the walks of 31 December answer, which are void, and it names hundreds of lines.
+- Nothing of ml2 is without words, a look or a judge.

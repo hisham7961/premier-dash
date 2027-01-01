@@ -12,7 +12,6 @@ import '../../../models/json.dart';
 import '../../../models/metric.dart';
 import '../../../models/papers.dart';
 import '../../../state/app_state.dart';
-import '../../../state/legal_scope.dart' show booksAreKept;
 import '../../../theme/app_theme.dart';
 import '../../widgets/figures.dart' show figureNotes;
 import '../../widgets/metrics.dart';
@@ -69,9 +68,6 @@ List<Widget> ofTheBooks(
   if (hasBookChoice(desk.desk)) BookChoice(desk.desk),
   if (desk.book case final book?) ...regions(book) else NoBooks(desk, lead),
 ];
-
-/// The answer of the server says why there are no books, and it says so only where nobody keeps any.
-bool saidByAnswer(Json entity) => !booksAreKept(entity);
 
 /// Nobody keeps books for this entity, or somebody does and they are not open to this reader.
 class NoBooks extends StatelessWidget {

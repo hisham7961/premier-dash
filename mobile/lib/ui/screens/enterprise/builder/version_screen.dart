@@ -215,7 +215,7 @@ class _Version extends StatelessWidget {
                   if (its[who] case final person?)
                     (
                       _t(context, label),
-                      '${isolated('$person')}\n${formatsOf(context).dayInList('${its[at]}')}',
+                      '${isolated('$person')}\n${formatsOf(context).date(formatsOf(context).dayOn(its[at]))}',
                     ),
               ]),
               if (isWaiting) Text(_t(context, 'waits')),

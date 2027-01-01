@@ -37,6 +37,7 @@ Written anew on 1 January 2027, 01:15 UTC. `README.md` says what the redesign is
 
 ## Settled, and written nowhere else
 
+- An amount that was worked out at the rate of a day is shown with the places of its currency; one that somebody wrote down keeps its own (`amountSaid(isWorkedOut: true)` in the app, `amountOf(…, { isWorkedOut: true })` in `lib/strategy/know.js`).
 - A page of a centre that is given a purpose on the web gets the same key in `mobile/lib/ui/screens/center/purposes.dart`; `purposes_test` holds both together.
 - A new `usePanel('x')` or `useQuestion` with metrics wants its line in `lib/figureRights.js`.
 - What all rows of a list have in common is said once under or over it and kept in the rows for a screen reader. The line under a name has the weight of text in every register of the law (`legal/NameCell`).

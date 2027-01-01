@@ -401,8 +401,8 @@ class AsyncSection<T> extends StatefulWidget {
   /// a failure is one low piece that says which part is missing.
   final String? called;
 
-  /// The corner that is out of it, where a [called] part is the lower one of two that grip into each other: it keeps clear of the
-  /// upper one while it comes and where it fails as well.
+  /// The corner that is out of it, where a [called] part is one of two that grip into each other: it keeps clear of the other one
+  /// while it comes and where it fails as well.
   final Cuts? grip;
 
   /// What stands over it where it could not be read: what a register was narrowed by, for that may be why, and asking again would
@@ -480,7 +480,7 @@ class AsyncSectionState<T> extends State<AsyncSection<T>>
               margin: EdgeInsets.zero,
             )
           : null;
-      final isBelow = widget.grip != null;
+      final isBelow = widget.grip?.topStart != null;
 
       return Column(
         mainAxisSize: MainAxisSize.min,
@@ -500,7 +500,7 @@ class AsyncSectionState<T> extends State<AsyncSection<T>>
                 (widget.grip == null
                     ? PanelSkeleton(rows: widget.rows, panel: widget.panel, scrollable: false)
                     : ExcludeSemantics(
-                        child: _below(
+                        child: _gripping(
                           const Skeleton(width: 120),
                           Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
@@ -527,15 +527,17 @@ class AsyncSectionState<T> extends State<AsyncSection<T>>
     };
   }
 
-  /// The lower piece of a pair, its name beside the foot that grips into it.
-  Widget _below(Widget name, Widget child) => Tile(
+  /// One piece of a pair: the lower one has its name beside the foot that grips into it, the upper one keeps its own foot free.
+  Widget _gripping(Widget name, Widget child) => Tile(
     grip: widget.grip,
+    rank: widget.panel && _result.isLoading ? Rank.lead : Rank.usual,
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: Space.two,
       children: [
         BesideGrip(widget.grip, child: name),
         child,
+        AboveGrip(widget.grip),
       ],
     ),
   );
@@ -546,7 +548,9 @@ class AsyncSectionState<T> extends State<AsyncSection<T>>
     if ((forAll == null ? widget.called : null) case final name?) {
       final block = StateBlock.of(result, onRetry: refresh, isLine: true);
 
-      return widget.grip == null ? Tile(title: name, child: block) : _below(Headline(name), block);
+      return widget.grip == null
+          ? Tile(title: name, child: block)
+          : _gripping(Headline(name), block);
     }
 
     final said = Padding(

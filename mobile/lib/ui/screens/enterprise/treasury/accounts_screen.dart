@@ -24,6 +24,7 @@ import '../../../widgets/states.dart';
 import '../../legal/act_sheet.dart' show FormAsk, formatsOf;
 import '../../legal/compliance_pieces.dart';
 import '../../strategy/parts/listing.dart' show CenterList;
+import '../enterprise_links.dart';
 import '../enterprise_page.dart';
 import '../stretches.dart';
 import '../ties/money_parts.dart' show amountSaid, titleIn;
@@ -84,8 +85,17 @@ class _AccountsScreenState extends State<AccountsScreen> {
     final may = mapOf(told['may'])['decide'] == true;
     String t(String key, [Map<String, Object?>? args]) => accountSay(strings, key, args);
     if (accounts.isEmpty) {
-      return Tile(
-        child: Blank(title: t('none'), sign: Signs.inbox),
+      final files = enterpriseLink(
+        context,
+        '/enterprise/integrations/files',
+        auth: widget.auth,
+        filters: widget.filters,
+      );
+
+      return LeadWords(
+        t('none'),
+        name: t('free'),
+        act: files == null ? null : Act(t('bring'), kind: ActKind.main, onPressed: files),
       );
     }
     final first = _only == null ? _rows.firstOrNull : null;
@@ -193,8 +203,9 @@ class _AccountsScreenState extends State<AccountsScreen> {
     return [
       // What kind of movement the bank says it is. What nobody explained says so once, over all of them.
       if (movement['is_a'] == null && !'${mapOf(movement['kind'])['key']}'.endsWith('unknown'))
-        titleIn(strings, movement['kind']),
-      at('at', mapOf(movement['account'])['name'], movement['day']),
+        '${titleIn(strings, movement['kind'])}${strings.isArabic ? '، ' : ', '}${at('at', mapOf(movement['account'])['name'], movement['day'])}'
+      else
+        at('at', mapOf(movement['account'])['name'], movement['day']),
       if (movement['is_a'] != null && movement['words'] != null) isolated('${movement['words']}'),
       if (movement['said'] != null) isolated('${movement['said']}'),
       for (final side in rowsOf(movement['other_sides']))

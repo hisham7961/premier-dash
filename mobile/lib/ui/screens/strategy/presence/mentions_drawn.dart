@@ -29,10 +29,13 @@ String _called(Json one) => isolated('${one['title'] ?? one['host']}');
 /// names us, an empty place on the floor where none was found. Where a month holds more than can be counted at a glance its
 /// balls melt into one post. The finger reads a month. Time runs from the left.
 class FoundMonths extends StatefulWidget {
-  const FoundMonths(this.months, {super.key});
+  const FoundMonths(this.months, {super.key, this.grip});
 
   /// `[{month, pages, to_ask}]`, the oldest first.
   final List<Json> months;
+
+  /// Where the month that is read stands at the foot of the piece, beside what grips into it.
+  final Cuts? grip;
 
   @override
   State<FoundMonths> createState() => _FoundMonthsState();
@@ -41,6 +44,9 @@ class FoundMonths extends StatefulWidget {
 class _FoundMonthsState extends State<FoundMonths> {
   static const double _high = 132;
   static const double _gap = 3;
+
+  /// The floor a month stands on.
+  static const double _floor = 2;
 
   /// More than this are no longer counted one by one.
   static const int _most = 8;
@@ -108,7 +114,7 @@ class _FoundMonthsState extends State<FoundMonths> {
             },
           ),
         ),
-        ExcludeSemantics(child: _readout(context, months[chosen])),
+        AboveGrip(widget.grip, child: ExcludeSemantics(child: _readout(context, months[chosen]))),
       ],
     );
   }
@@ -139,14 +145,14 @@ class _FoundMonthsState extends State<FoundMonths> {
       spacing: Space.one,
       children: [
         Container(
-          height: high + Space.one,
+          height: high + Space.one + _floor,
           alignment: Alignment.bottomCenter,
           padding: const EdgeInsets.only(bottom: Space.one),
           decoration: BoxDecoration(
             border: Border(
               bottom: BorderSide(
                 color: isChosen ? context.shades.text : context.shades.line,
-                width: 2,
+                width: _floor,
               ),
             ),
           ),
@@ -162,13 +168,13 @@ class _FoundMonthsState extends State<FoundMonths> {
                   ],
                 ),
         ),
-        // The name of the month alone, for the year stands in the reading under the finger.
+        // The name of the month alone, as wide as its column: under the finger it stands whole and in the size of the reader.
         Text(
           formatsOf(context).bucketShort('${one['month']}-01', 'month').split(' ').first,
           maxLines: 1,
           softWrap: false,
           overflow: TextOverflow.visible,
-          textScaler: MediaQuery.textScalerOf(context).clamp(maxScaleFactor: 1.15),
+          textScaler: MediaQuery.textScalerOf(context).clamp(maxScaleFactor: 1),
           style: isChosen ? foot?.copyWith(color: context.shades.text) : foot,
         ),
       ],
@@ -231,7 +237,8 @@ class _FoundMonthsState extends State<FoundMonths> {
   }
 }
 
-/// What leads: whether something waits, said in words where nothing does, over the months.
+/// What leads: whether something waits, said in words where nothing does, over the months. Its foot holds the press of who
+/// may name a page, and for anybody else the month that is read.
 class SpokenOfUs extends StatelessWidget {
   const SpokenOfUs(
     this.meta, {
@@ -276,15 +283,13 @@ class SpokenOfUs extends StatelessWidget {
                 Text(presenceSays(context, 'mentions.toAsk'), style: context.type.titleSmall),
               ],
             ),
-          FoundMonths(months),
           if (nothingRecurs)
             Text(presenceSays(context, 'mentions.noneRecurs'), style: context.type.bodySmall),
-          if (act != null || grip != null)
+          FoundMonths(months, grip: act == null ? grip : null),
+          if (act != null)
             AboveGrip(
               grip,
-              child: act == null
-                  ? null
-                  : Align(alignment: AlignmentDirectional.centerStart, child: act),
+              child: Align(alignment: AlignmentDirectional.centerStart, child: act),
             ),
         ]),
       ),
@@ -292,19 +297,62 @@ class SpokenOfUs extends StatelessWidget {
   }
 }
 
-/// The first page nobody has looked into with something to ask, on the signal where this reader may answer it. It leads to
-/// the page of the thing and decides nothing.
+/// What a page is, line by line, each in its parts: what it says of us and how strong the signs are, where it stands and
+/// when it was seen, and what of ours it speaks of.
+List<List<String?>> _linesOf(BuildContext context, Json one, Object? called) {
+  final strings = Strings.of(context);
+  final names = namesOf(context, calledOf(strings, one['names'], called));
+
+  return [
+    [
+      codedOf(strings, one['nature']),
+      if (one['issue'] != null) ...[
+        codedOf(strings, one['issue']),
+        codedOf(strings, one['strength']),
+      ],
+    ],
+    [
+      codedOf(strings, one['kind']),
+      if (one['title'] != null) isolated('${one['host']}'),
+      ratingOf(context, one['rating']),
+      presenceSays(context, 'seenOnce', {
+        'day': formatsOf(context).dayInList(one['last_seen_on'] as String?),
+      }),
+    ],
+    [
+      if (names != null) presenceSays(context, 'called', {'names': names}),
+    ],
+  ];
+}
+
+/// The parts as one line, the first with its capital.
+String _joined(Strings strings, Iterable<String?> parts) => beside(strings, [
+  for (final (at, part) in parts.nonNulls.indexed) at == 0 ? part : amidLine(part),
+]);
+
+/// What is asked for the thing on that page, or null where no price was seen.
+String? _askedOn(Strings strings, Json one) => switch (mapOrNull(one['price'])) {
+  final price? => figureOf(strings, price['amount'], price['currency']),
+  null => null,
+};
+
+/// The first page nobody has looked into with something to ask, on the signal where this reader may answer it. All that
+/// is known of it stands here, for it is not in the list again. It leads to the page of the thing and decides nothing.
 class LookFirst extends StatelessWidget {
-  const LookFirst(this.one, {super.key, required this.reader, this.grip});
+  const LookFirst(this.one, {super.key, required this.reader, required this.called, this.grip});
 
   final Json one;
   final PresenceReader reader;
+
+  /// The names of what the pages speak of, by the keys the rows carry.
+  final Object? called;
   final Cuts? grip;
 
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
     final open = reader.tap(context, '/strategy/reputation?mention=${one['id']}');
+    final asked = _askedOn(strings, one);
 
     return Tile(
       rank: reader.mayJudge ? Rank.signal : Rank.usual,
@@ -317,14 +365,18 @@ class LookFirst extends StatelessWidget {
           ),
           LargeSentence(codedOf(strings, one['issue']) ?? '', style: context.type.titleLarge),
           NameText(_called(one), style: context.type.titleSmall),
-          Text(
-            beside(strings, [
-              codedOf(strings, one['strength']),
-              amidLine(codedOf(strings, one['nature'])),
-              if (one['title'] != null) isolated('${one['host']}'),
-            ]),
-            style: context.type.bodySmall,
-          ),
+          PartsBelow(spacing: Space.one, [
+            for (final line in [
+              // How sure it is comes before what it is called, right under the question.
+              _joined(strings, [
+                codedOf(strings, one['strength']),
+                codedOf(strings, one['nature']),
+              ]),
+              for (final parts in _linesOf(context, one, called).skip(1)) _joined(strings, parts),
+              if (asked != null) presenceSays(context, 'mentions.price', {'price': asked}),
+            ])
+              if (line.isNotEmpty) Text(line, style: context.type.bodySmall),
+          ]),
           if (open != null)
             Align(
               alignment: AlignmentDirectional.centerStart,
@@ -371,13 +423,22 @@ class RecurringConcerns extends StatelessWidget {
 /// The rows by how they stand: what there is to ask first, then what only names us, then what somebody has answered. What
 /// all rows of a piece agree on stands once at its head.
 class MentionsByStanding extends StatelessWidget {
-  const MentionsByStanding(this.rows, {super.key, required this.reader, required this.called});
+  const MentionsByStanding(
+    this.rows, {
+    super.key,
+    required this.reader,
+    required this.called,
+    this.led,
+  });
 
   final List<Json> rows;
   final PresenceReader reader;
 
   /// The names of what the pages speak of, by the keys the rows carry.
   final Object? called;
+
+  /// The page that stands over them already, and not among them.
+  final Json? led;
 
   static String _standing(Json one) => switch (mapOf(one['state'])['value']) {
     'open' => one['issue'] == null ? 'noIssue' : 'anyIssue',
@@ -392,7 +453,7 @@ class MentionsByStanding extends StatelessWidget {
     })
       if ([
             for (final one in rows)
-              if (_standing(one) == standing) one,
+              if (_standing(one) == standing && one != led) one,
           ]
           case final some when some.isNotEmpty)
         _piece(context, standing, some),
@@ -402,11 +463,12 @@ class MentionsByStanding extends StatelessWidget {
     final shared = some.length < 2
         ? const <String>{}
         : some
-              .map((one) => _lines(context, one).expand((line) => line).nonNulls.toSet())
+              .map((one) => _linesOf(context, one, called).expand((line) => line).nonNulls.toSet())
               .reduce((one, other) => one.intersection(other));
 
     return RowPanel(
       title: switch (standing) {
+        'anyIssue' when led != null => presenceSays(context, 'phone.moreToAsk'),
         'anyIssue' || 'noIssue' => presenceSays(context, 'mentions.$standing'),
         _ => codedOf(Strings.of(context), some.first['state']),
       },
@@ -420,48 +482,15 @@ class MentionsByStanding extends StatelessWidget {
     );
   }
 
-  /// What a row says, line by line, each in its parts.
-  List<List<String?>> _lines(BuildContext context, Json one) {
-    final strings = Strings.of(context);
-    final names = namesOf(context, calledOf(strings, one['names'], called));
-
-    return [
-      [
-        codedOf(strings, one['nature']),
-        if (one['issue'] != null) ...[
-          codedOf(strings, one['issue']),
-          codedOf(strings, one['strength']),
-        ],
-      ],
-      [
-        codedOf(strings, one['kind']),
-        if (one['title'] != null) isolated('${one['host']}'),
-        ratingOf(context, one['rating']),
-        presenceSays(context, 'seenOnce', {
-          'day': formatsOf(context).dayInList(one['last_seen_on'] as String?),
-        }),
-      ],
-      [
-        if (names != null) presenceSays(context, 'called', {'names': names}),
-      ],
-    ];
-  }
-
-  /// The parts as one line, the first with its capital.
-  static String _joined(Strings strings, Iterable<String?> parts) => beside(strings, [
-    for (final (at, part) in parts.nonNulls.indexed) at == 0 ? part : amidLine(part),
-  ]);
-
   Widget _row(BuildContext context, Json one, Set<String> shared) {
     final strings = Strings.of(context);
-    final price = mapOrNull(one['price']);
-    final asks = price == null ? null : figureOf(strings, price['amount'], price['currency']);
+    final asks = _askedOn(strings, one);
     final open = reader.tap(context, '/strategy/reputation?mention=${one['id']}');
 
     return EntryRow(
       name: _called(one),
       about: [
-        for (final line in _lines(context, one))
+        for (final line in _linesOf(context, one, called))
           if (_joined(strings, line.where((part) => !shared.contains(part))) case final said
               when said.isNotEmpty)
             said,
