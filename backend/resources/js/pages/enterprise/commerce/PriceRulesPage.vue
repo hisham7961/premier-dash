@@ -111,7 +111,8 @@ const end = (one) => dialog.ask({
           <template #beside="{ grips }"><RuleWaits :waiting="waiting" :ending="waiting.length > 0 ? null : ending" :grips="grips" /></template>
           <RuleWaits v-if="isBoth" :waiting="[]" :ending="ending" />
         </Gripping>
-        <Register class="under" opening="line" :label="word('rules')" :noun="word('rules')" :held="shown.length" :notes="notes" :lenses="lenses" :on="on" @lens="on = $event">
+        <!-- Where no rule is in force and none waits nothing leads over the list: its own head does, with what narrows it. -->
+        <Register :class="{ under: lanes.length > 0 }" :opening="lanes.length > 0 ? 'line' : 'band'" :label="word('rules')" :noun="word('rules')" :held="shown.length" :notes="notes" :lenses="lenses" :on="on" @lens="on = $event">
           <template v-if="meta.may_propose && isPhone" #acts>
             <UiButton variant="secondary" @click="propose('differs')">{{ word('differs') }}</UiButton>
             <UiButton variant="secondary" @click="propose('floor')">{{ word('floor') }}</UiButton>

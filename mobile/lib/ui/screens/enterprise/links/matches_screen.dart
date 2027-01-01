@@ -99,6 +99,8 @@ class _MatchesScreenState extends State<MatchesScreen> with ToldOfOne {
           notes: (_) => [t('order')],
           act: ActBar(others: [again], firm: false),
           firstStep: (_) => ActBar(others: [again]),
+          // That the questions did not come takes no act away.
+          stays: ({required isMissing}) => isMissing ? ActBar(others: [again], firm: false) : null,
           leads: (context, rows, about) => _Register(
             rows,
             meta: about.meta,
