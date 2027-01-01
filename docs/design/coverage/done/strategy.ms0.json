@@ -1001,6 +1001,17 @@
       "words": "Rings on three lanes of days, a number in a ring where several fell on one day, and a legend of two words; at large letters the lanes keep their names."
     }
   },
+  "phonepart:CashDip": {
+    "rethought": {
+      "by": "ms0",
+      "on": "2026-12-31",
+      "why": "Each paper on going into a market has one line under its name, from nought to the lowest cash with a mark at the net cash, all of one currency on the same reach, so that the deepest dip is seen without comparing figures."
+    },
+    "seen": {
+      "by": "ms0",
+      "on": "2026-12-31"
+    }
+  },
   "phonepart:CenterFigure": {
     "rethought": {
       "by": "ms0",
@@ -1207,6 +1218,17 @@
       "by": "judge-ms0",
       "on": "2026-12-30",
       "words": "One matter on lime with its day, its weight and Open; the full number stands in its corner and nowhere a second time."
+    }
+  },
+  "phonepart:FormerAnswers": {
+    "rethought": {
+      "by": "ms0",
+      "on": "2026-12-31",
+      "why": "What was answered before a question was asked again is folded under its state: who decided, on which day and why, with the sentence that the earlier answer does not cover it now. It draws nothing where nobody answered."
+    },
+    "seen": {
+      "by": "ms0",
+      "on": "2026-12-31"
     }
   },
   "phonepart:Freshness": {
@@ -2183,6 +2205,17 @@
       "by": "judge-ms0",
       "on": "2026-12-30",
       "words": "Weight as a light, the matter, and since when in one line that begins small after the comma; waits for somebody else is said where it does."
+    }
+  },
+  "phonepart:WayThreads": {
+    "rethought": {
+      "by": "ms0",
+      "on": "2026-12-31",
+      "why": "The roles stand as stops on the way from who makes a thing to who sells it, with a thread for each country: whoever could take a stop hangs on it as a bead by how settled they are, and an open ring shows at once where nobody does."
+    },
+    "seen": {
+      "by": "ms0",
+      "on": "2026-12-31"
     }
   },
   "phonepart:WhatWaits": {

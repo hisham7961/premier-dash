@@ -93,6 +93,32 @@
       "on": "2026-12-31"
     }
   },
+  "phone:PartnerScreen": {
+    "rethought": {
+      "by": "ms2",
+      "on": "2026-12-31",
+      "question": "Is this the one we took it for, and what is still to be settled before we work with it?",
+      "leads": "How many of the ten points are settled, a large mark for each, those on paper apart from those we know or see",
+      "why": "The step it waits for grips into the lead: a yes to a suggestion, or the next open point with its answer. The points became rows that are answered where they stand, papers are folded, roles that rest on the same words are said together, and what nobody wrote down is named once."
+    },
+    "seen": {
+      "by": "ms2",
+      "on": "2026-12-31"
+    }
+  },
+  "phone:PartnersScreen": {
+    "rethought": {
+      "by": "ms2",
+      "on": "2026-12-31",
+      "question": "Who could make, supply or sell with us in which country, and where is nobody?",
+      "leads": "The way from the maker to the buyer as a thread for each country, with a bead for whoever could take a stop and an open ring where nobody does",
+      "why": "Six rows of five quiet lines became a drawing of the way, the first suggestion on lime beside it, and rows gathered by how much is known, each with the three parts of its score as low fields. The search for others moved into the foot of the lead, and what all rows of a group share is said once under its heading."
+    },
+    "seen": {
+      "by": "ms2",
+      "on": "2026-12-31"
+    }
+  },
   "phone:strategy/markets/ExpansionScreen": {
     "rethought": {
       "by": "ms2",
@@ -105,6 +131,33 @@
       "by": "ms2",
       "on": "2026-12-31"
     }
+  },
+  "phone:strategy/presence/PresenceScreen": {
+    "rethought": {
+      "by": "ms2",
+      "on": "2026-12-31",
+      "question": "Does a stranger find our sites and channels, and what is to be mended there first?",
+      "leads": "Each site with a light for every visit of ours, teal where it answered, coral where it did not, hatched where nothing can be said",
+      "why": "The four rows of label and value over the sites became one black piece of lights; the gravest open finding grips into it and leads to its page; score, open findings and what waits elsewhere follow in one piece; when a site was read and its certificate stand once per site under it; the findings stand by how severe they are, beside all of it on a tablet"
+    },
+    "seen": {
+      "by": "ms2",
+      "on": "2026-12-31"
+    }
+  },
+  "phone:strategy/presence/SiteScreen": {
+    "rethought": {
+      "by": "ms2",
+      "on": "2027-01-01",
+      "question": "Does our site answer whoever comes, and what on it is to be mended first?",
+      "leads": "The share of our visits it answered, large, over every visit as a stone on its day; the gravest open finding grips into it on lime.",
+      "why": "The record card and the tab of how it answers became one black piece with the drawing of the visits; four tabs became three, the time of a page moved to the pages it was measured on, and failures, last reading, certificate and the days one by one stand in one piece at the end."
+    },
+    "seen": {
+      "by": "ms2",
+      "on": "2027-01-01"
+    },
+    "with": {}
   },
   "phonepart:EntryLead": {
     "rethought": {
@@ -161,11 +214,55 @@
       "on": "2026-12-31"
     }
   },
+  "phonepart:Facts": {
+    "rethought": {
+      "by": "ms2",
+      "on": "2027-01-01",
+      "why": "The small facts of a site or a channel, name and value under each other, now only behind a press on the page of a site; one without a value is left out."
+    },
+    "seen": {
+      "by": "ms2",
+      "on": "2027-01-01"
+    }
+  },
+  "phonepart:FindingList": {
+    "rethought": {
+      "by": "ms2",
+      "on": "2026-12-31",
+      "why": "How severe a finding is stands once at the head of its kind, and the days once where all of a kind share them; the rows keep the words, the nature, the site and the state"
+    },
+    "seen": {
+      "by": "ms2",
+      "on": "2026-12-31"
+    }
+  },
   "phonepart:FirstGap": {
     "rethought": {
       "by": "ms2",
       "on": "2026-12-31",
       "why": "New: the first gap nobody has judged with what is asked for and what speaks against it; lime for who may judge, and it leads to the page where that is done"
+    },
+    "seen": {
+      "by": "ms2",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:FirstPartner": {
+    "rethought": {
+      "by": "ms2",
+      "on": "2026-12-31",
+      "why": "The first suggestion with its role, its countries and why it was found, and one press to the page where it is decided"
+    },
+    "seen": {
+      "by": "ms2",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:FitFields": {
+    "rethought": {
+      "by": "ms2",
+      "on": "2026-12-31",
+      "why": "The parts of the score of a partner as low fields for a row, hatched where nothing is known of one"
     },
     "seen": {
       "by": "ms2",
@@ -293,6 +390,17 @@
       "on": "2026-12-31"
     }
   },
+  "phonepart:MendFirst": {
+    "rethought": {
+      "by": "ms2",
+      "on": "2026-12-31",
+      "why": "New: the gravest open finding on the signal for whoever may decide on it, usual ground for others; it comes with the page and asks again by itself where it did not"
+    },
+    "seen": {
+      "by": "ms2",
+      "on": "2026-12-31"
+    }
+  },
   "phonepart:MonthLane": {
     "rethought": {
       "by": "ms2",
@@ -337,11 +445,121 @@
       "on": "2026-12-31"
     }
   },
+  "phonepart:OnTheWeb": {
+    "rethought": {
+      "by": "ms2",
+      "on": "2026-12-31",
+      "why": "What can only be entered on the web is one quiet sentence at the foot of the last piece it speaks of, or under the first step where nothing is there yet"
+    },
+    "seen": {
+      "by": "ms2",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:PageOfSite": {
+    "rethought": {
+      "by": "ms2",
+      "on": "2027-01-01",
+      "why": "A page is its name, its time as a bar against the slowest, and only what is wrong or for sale on it; the address and all it lacks open under it."
+    },
+    "seen": {
+      "by": "ms2",
+      "on": "2027-01-01"
+    }
+  },
+  "phonepart:PapersOfTheCompany": {
+    "rethought": {
+      "by": "ms2",
+      "on": "2026-12-31",
+      "why": "The papers an answer can rest on are looked up seldom, so they lie folded under their name and are asked for when they are opened"
+    },
+    "seen": {
+      "by": "ms2",
+      "on": "2026-12-31"
+    }
+  },
   "phonepart:PartFields": {
     "rethought": {
       "by": "ms2",
       "on": "2026-12-31",
       "why": "A score unrolled in a row of the comparison: each part keeps its place and its hue in every row, so that markets are held against each other part by part"
+    },
+    "seen": {
+      "by": "ms2",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:PartnerLead": {
+    "rethought": {
+      "by": "ms2",
+      "on": "2026-12-31",
+      "why": "Name, roles and countries over the count of settled points, with ten marks in two halves by what an answer has to rest on"
+    },
+    "seen": {
+      "by": "ms2",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:PartnerNext": {
+    "rethought": {
+      "by": "ms2",
+      "on": "2026-12-31",
+      "why": "One piece for whatever a partner waits for: a word on a suggestion, the next open point, or why it was put aside, lime only for a step this reader can take"
+    },
+    "seen": {
+      "by": "ms2",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:PartnerPoints": {
+    "rethought": {
+      "by": "ms2",
+      "on": "2026-12-31",
+      "why": "A row a point under its ground, answered by pressing the row; what a paper is needed for is said once over the five it is true of"
+    },
+    "seen": {
+      "by": "ms2",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:PartnerRow": {
+    "rethought": {
+      "by": "ms2",
+      "on": "2026-12-31",
+      "why": "The mark of the way stands before the name, the score at the end, and under it role, country and the three fields of the score"
+    },
+    "seen": {
+      "by": "ms2",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:PartnerWhy": {
+    "rethought": {
+      "by": "ms2",
+      "on": "2026-12-31",
+      "why": "Roles that rest on the same words stand together over them once, and the risks stand in the same piece"
+    },
+    "seen": {
+      "by": "ms2",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:PartnersOfOneStanding": {
+    "rethought": {
+      "by": "ms2",
+      "on": "2026-12-31",
+      "why": "Those with a score first, those too little is known of next, those put aside under their own word, and the share known once for all of them"
+    },
+    "seen": {
+      "by": "ms2",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:PartnersOnTheWay": {
+    "rethought": {
+      "by": "ms2",
+      "on": "2026-12-31",
+      "why": "A stop on the way narrows the list to its role, four threads at most with the rest gathered, and nobody is said only where all are here"
     },
     "seen": {
       "by": "ms2",
@@ -392,11 +610,110 @@
       "on": "2026-12-31"
     }
   },
+  "phonepart:SeenMark": {
+    "rethought": {
+      "by": "ms2",
+      "on": "2026-12-31",
+      "why": "New: one bead before a channel says whether somebody without an account can see it at all"
+    },
+    "seen": {
+      "by": "ms2",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:SiteBeside": {
+    "rethought": {
+      "by": "ms2",
+      "on": "2027-01-01",
+      "why": "Each measure is one line with ours as the bar and every competitor as a stroke on it and by name under it; what nobody is known for is one sentence. It was a card for each of them, turned one at a time."
+    },
+    "seen": {
+      "by": "ms2",
+      "on": "2027-01-01"
+    }
+  },
+  "phonepart:SiteKnown": {
+    "rethought": {
+      "by": "ms2",
+      "on": "2027-01-01",
+      "why": "What is asked once in a while of a site: failures of one reason joined with their moments, last reading through, certificate, last visit, and the days whole behind a press."
+    },
+    "seen": {
+      "by": "ms2",
+      "on": "2027-01-01"
+    }
+  },
+  "phonepart:SiteLead": {
+    "rethought": {
+      "by": "ms2",
+      "on": "2027-01-01",
+      "why": "Name, address, the share of answered visits, their days and how the last look went in one black piece, with the look and the advice at its foot; they were a card of its own and a tab."
+    },
+    "seen": {
+      "by": "ms2",
+      "on": "2027-01-01"
+    }
+  },
+  "phonepart:SitePages": {
+    "rethought": {
+      "by": "ms2",
+      "on": "2027-01-01",
+      "why": "The pages stand by their kind with the language said once at the head, and what most of them lack once at the foot; each row repeated all three before."
+    },
+    "seen": {
+      "by": "ms2",
+      "on": "2027-01-01"
+    }
+  },
+  "phonepart:SiteSpeed": {
+    "rethought": {
+      "by": "ms2",
+      "on": "2027-01-01",
+      "why": "The middle page and the slowest as two bars on one scale, over the pages they come from; how it was measured is folded, and was five labels and two sentences."
+    },
+    "seen": {
+      "by": "ms2",
+      "on": "2027-01-01"
+    }
+  },
+  "phonepart:SitesFound": {
+    "rethought": {
+      "by": "ms2",
+      "on": "2026-12-31",
+      "why": "New: up to four sites in the black piece with their share, their visits and a mark for each open finding, the first in the hue of the worst"
+    },
+    "seen": {
+      "by": "ms2",
+      "on": "2026-12-31"
+    }
+  },
   "phonepart:ToHold": {
     "rethought": {
       "by": "ms2",
       "on": "2026-12-31",
       "why": "What has to hold in a market has an open ring each, for nobody has shown it; it was a run of sentences far down the page"
+    },
+    "seen": {
+      "by": "ms2",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:VisitDays": {
+    "rethought": {
+      "by": "ms2",
+      "on": "2027-01-01",
+      "why": "Each visit is a stone on its day, teal, coral or hatched, with the days nobody looked as room between them; a finger reads a day. The days were a folded list of labels and counts."
+    },
+    "seen": {
+      "by": "ms2",
+      "on": "2027-01-01"
+    }
+  },
+  "phonepart:VisitLights": {
+    "rethought": {
+      "by": "ms2",
+      "on": "2026-12-31",
+      "why": "New: the visits to one site side by side over the whole line, so that a site that is down is seen before a percentage is read"
     },
     "seen": {
       "by": "ms2",

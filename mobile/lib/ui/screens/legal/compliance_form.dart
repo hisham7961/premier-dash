@@ -436,13 +436,14 @@ class _AmountField extends StatelessWidget {
   final String? error;
 
   @override
-  Widget build(BuildContext context) => Row(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    spacing: 8,
-    children: [
-      Expanded(
-        flex: 5,
-        child: WordsField(
+  Widget build(BuildContext context) {
+    final money = Strings.of(context)('legal.compliance.form.currency');
+
+    return FieldsBeside([
+      (
+        label,
+        5,
+        WordsField(
           label: label,
           value: '${amount['amount'] ?? ''}',
           number: true,
@@ -451,16 +452,17 @@ class _AmountField extends StatelessWidget {
           onChanged: (written) => onChanged({...amount, 'amount': written}),
         ),
       ),
-      Expanded(
-        flex: 3,
-        child: WordsField(
-          label: Strings.of(context)('legal.compliance.form.currency'),
+      (
+        money,
+        3,
+        WordsField(
+          label: money,
           value: '${amount['currency'] ?? ''}',
           onChanged: (written) => onChanged({...amount, 'currency': written.trim().toUpperCase()}),
         ),
       ),
-    ],
-  );
+    ]);
+  }
 }
 
 /// A day and an hour, in the time of the business or of the office in view, wherever this phone is.

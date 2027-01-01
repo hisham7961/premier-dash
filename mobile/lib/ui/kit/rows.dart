@@ -286,6 +286,7 @@ class EntryRow extends StatelessWidget {
                 ? CrossAxisAlignment.start
                 : CrossAxisAlignment.end,
             mainAxisSize: MainAxisSize.min,
+            column: figureText != null && wide > 0 ? wide : null,
             children: [
               figureText != null && wide > 0 ? SizedBox(width: wide, child: figures) : figures,
               if (under != null)
@@ -383,7 +384,15 @@ class EntryRow extends StatelessWidget {
 /// A figure and what is said under it: they end together beside a name, and begin together where [NameAndFigure] puts
 /// them under it.
 class _FigureLines extends Column {
-  const _FigureLines({super.crossAxisAlignment, super.mainAxisSize, required super.children});
+  const _FigureLines({
+    super.crossAxisAlignment,
+    super.mainAxisSize,
+    this.column,
+    required super.children,
+  });
+
+  /// How wide the figure stands in the column of its list. Under a name it is in no column.
+  final double? column;
 
   @override
   RenderFlex createRenderObject(BuildContext context) => _RenderFigureLines(
@@ -391,11 +400,14 @@ class _FigureLines extends Column {
     mainAxisSize: mainAxisSize,
     crossAxisAlignment: crossAxisAlignment,
     textDirection: Directionality.of(context),
+    column: column,
   );
 
   @override
   void updateRenderObject(BuildContext context, _RenderFigureLines renderObject) {
-    renderObject.beside = crossAxisAlignment;
+    renderObject
+      ..beside = crossAxisAlignment
+      ..column = column;
     super.updateRenderObject(context, renderObject);
   }
 }
@@ -406,13 +418,22 @@ class _RenderFigureLines extends RenderFlex {
     super.mainAxisSize,
     required super.crossAxisAlignment,
     super.textDirection,
+    this.column,
   }) : beside = crossAxisAlignment;
+
+  double? column;
 
   /// How its lines stand beside a name.
   CrossAxisAlignment beside;
 
-  void stand({required bool isUnder}) =>
-      crossAxisAlignment = isUnder ? CrossAxisAlignment.start : beside;
+  void stand({required bool isUnder}) {
+    crossAxisAlignment = isUnder ? CrossAxisAlignment.start : beside;
+    if ((column, firstChild) case (final wide?, final RenderConstrainedBox figure)) {
+      figure.additionalConstraints = isUnder
+          ? const BoxConstraints()
+          : BoxConstraints.tightFor(width: wide);
+    }
+  }
 }
 
 /// A name at the beginning of a line and its figure at the end. Where the figure would leave the name so little that

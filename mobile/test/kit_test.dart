@@ -127,6 +127,8 @@ void main() {
         // Set closer, the sign that keeps a figure in its order would push the line past its edge.
         expect(size.words(tester.element(find.byType(SizedBox).first)).letterSpacing, 0);
       }
+      // One a size smaller stands close as before, and is measured as wide as it is drawn: it breaks only where it must.
+      expect(FigureSize.head.words(tester.element(find.byType(SizedBox).first)).letterSpacing, 0);
       await tester.show(host(const SizedBox(), locale: 'en'));
       expect(high(FigureSize.lead, words: true), high(FigureSize.lead, words: false));
     });

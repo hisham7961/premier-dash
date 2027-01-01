@@ -65,12 +65,31 @@ Mended on 1 January, the four that were left (tower, approvals, approvals.one, a
 - Every piece on `--hq-day` was looked over: those that write on it take `--hq-on-day`, which is dark in both grounds.
 - Not mended, of the frame: a long name of a record pushes the bar at 390 once it is known (`/workforce/approvals/399`, 0.057).
 
+Done in the night to 1 January (UTC), after the list of the closing:
+- `approvals.one`: a first version says that it is the first, and its cost, in What it rests on (`VersionChanges within`); the three short pieces share one row unless more than two names may decide (`is-even`).
+- `quality.item`: the checks stay with the result while a verdict is awaited or where two things unknown stand beside it; with one they go with what is told of the review (18).
+- `mine`: on a desk what has to be known is written at 21. `exercises`, `lesson`: figures take 30 or 46 by the width of their piece, no size between.
+- `legal/LegalTrail` (shared): whose it is wants 6rem and no longer 7 before it takes a second line; /academy/employees/14 at 390 is a row shorter.
+- By hand, with every save held back in the browser: change, transfer, pause and end of a task, the division and its window (`GET costs` altered, three companies), settings failed, an employee who passed and one who did not. All stand.
+- Every run up to 53048914356 is read: `still.mjs workforce '^workforce'` names nothing.
+- A nought of the cost is said in words (Nothing was paid for it); the walk saves a window once for all records, so a save that is missing on one record is looked for on the next before anything is mended.
+
+The four that were left, looked at once more (1 January, UTC):
+- `projects.item`: ask_for_yes, change and older stand in four corners each, with `may` and `plans` of `GET projects/5` altered in the browser and every save held back. Nothing to mend. A press of Change waits some two seconds for whom it may ask.
+- `tower`: also as `workforce_colleague`, for whom What is wrong takes the place of the lime. Nothing to mend.
+- `approvals`: `isBare`, one piece where nothing waits and nothing was asked (`workforce_colleague` sees it). A choice that finds nothing keeps its boxes.
+- App, `cost/BudgetsScreen` at 360 with large letters and on a tablet: what is folded in its two windows is called Its other terms (`workforce.phone.cost.otherTerms`, `cost_phone.dart`).
+- App, shared: `FigureSize.words` sets no Arabic closer, at the size of `head` as well (it was measured narrower than drawn, so it broke with room beside it); `FieldsBeside` (`legal/act_sheet.dart`) puts all names of a line over their fields where one has no room for its own.
+
 What is left:
-- RUN 53052833508: tower, approvals, approvals.one, academyEmployee, quality.item, results.item, office, and in the app cost/BudgetsScreen. RUN 53048914356: costs, costs.lines, costs.budgets, performance.item, work.item, mine, employee, results.
-- RUN 53038079820 is read for settings, performance, performance.item and feedback: reasons in `known/workforce.rw0.json`. The names in the other language at 390 are read again in the next run. exercises are read in 53044843120.
-- RUN 53044843120 is read for tower, approvals, approvals.one and academyEmployee.
-- RUN 53040511636 (31 December, night): costs, costs.lines, costs.budgets, skills as they stand after the days of the calls and the new window Change. Nobody has worked through its words; read it instead of 53038079820 for these pages.
-- RUN 53035178047 (31 December): read for office alone. Open there: «منسق المبيعات», the way to review 11, «مسح الكل», «يعملون 0», the 8 of a floor in English, and a pause and a cancelled order that were sent for others. Its `faults` name `/workforce/lessons/2` at 390 in English as 146 px too wide; it is not any more. For work, work.item, employee and mine read the later runs.
-- RUN 53032712794 is read: reasons in `known/workforce.rw0.json`, the fault on skills mended. Open are 82921 «القيمة» on results.item.
-- RUN 53029533045 (31 December, before all of the above but the first three points): rooms.versions, results.item, quality.item, work.item, work, employee, mine, performance, performance.item, approvals, settings, costs, costs.lines, feedback. Nobody has worked through its words; quality.item, results.item and approvals were changed since and are read in the run after it.
-- Not begun: what the frame takes at 390, and the pages named in the hand-in.
+- RUN 53055893862 (approvals.one, quality.item, academyEmployee, mine, exercises, lesson) and those named here are not read: none had ended at 23:33 UTC.
+- RUN 53052833508: tower, approvals, approvals.one, academyEmployee, quality.item, results.item, office, and in the app cost/BudgetsScreen. RUN 53053372339: exercises. Their words are not read.
+- `part:workforce/gov/VersionChanges` with a changed level, permission and budget: only with an altered answer; the invented world has no such request.
+- What the frame takes at 390 belongs to rh0.
+
+The last judge (1 January 2027, UTC), 23 lines:
+- Mended: who asked stands with the four requests after the first (`approvals`); the lime piece of the tower has its one press in black; `SavingsPart` says a month in which nothing was finished in one sentence.
+- Goes back: `performance.item` with measures (`/workforce/performance/3`, desk): the blue piece The work is more than half empty beside a tall lead. How each is counted, or a drawing of its results, belongs under it.
+- Looked at with altered answers (`GET approvals/391`, `GET costs`); `rule.by` of a division is a name and no record.
+- Not looked at again, their older judgement stands: work.item, results.item, results, the first day, StepsOf, AdviceReasons, turnOnTitle, asideTitle, ask_for_yes, older, and in the app cost/BudgetsScreen.
+- RUN 53052833508 and 53053372339 are read: on approvals.one the heading over Open the lesson has its reason. Left without one: a saved view of approvals that differs in what the tour wrote, three lines of `exercises` and the office switch, and 19 of the app's BudgetsScreen, which was changed after that run and is asked for again.
