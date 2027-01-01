@@ -207,7 +207,7 @@ void main() {
           'cases': [_forming],
         },
       );
-      english.inOrder(['Forming the company', 'Steps finished', 'of 4', 'started on 12 Nov 2026']);
+      english.inOrder(['Forming the company', 'Steps finished', 'of 4', 'Started on 12 Nov 2026']);
       english.inOrder(['Name reserved', 'Ended on 2 Dec 2026']);
       english.inOrder(['Memorandum and articles', 'Late', 'First Clerk, was due on 19 Dec 2026']);
       english.inOrder(['Capital deposited', 'Not started', 'Nobody has it']);
@@ -567,7 +567,11 @@ void main() {
         more: {'POST $_at/lifecycle/cases/7/give-up': taken},
         then: ['Give up this work', 'Give up this work'],
       );
-      expect(page.says('Start'), isFalse, reason: 'it is under way already');
+      expect(
+        page.lines.where((line) => line.contains('Start') && !line.startsWith('Started on ')),
+        isEmpty,
+        reason: 'it is under way already',
+      );
       expect(page.written, isEmpty);
 
       await page.enter('Why', 'The owners chose another country');
