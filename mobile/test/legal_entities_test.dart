@@ -218,7 +218,7 @@ void main() {
     ) async {
       final page = await openCompany(tester, lacking);
 
-      page.inOrder(['2 things are missing', 'Tax classification and Tax residency']);
+      page.inOrder(['2 things are missing', 'Tax classification and tax residency']);
       expect(page.says('One more is on record and nobody has checked it.'), isTrue);
       expect(page.lines.where((line) => line.contains('%')), isEmpty);
       page.inOrder(['Where it operates', 'Nothing is recorded here']);

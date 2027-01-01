@@ -4,7 +4,7 @@
         "resources/js/i18n/en.js",
         "mobile/lib/l10n/strings.dart"
     ],
-    "count": 37851,
+    "count": 37852,
     "web_count": 34298,
     "handset_count": 24368,
     "keys": [
@@ -26907,6 +26907,7 @@
         "strategy.guard.incidents.states.taken",
         "strategy.guard.incidents.strand",
         "strategy.guard.incidents.strandDotted",
+        "strategy.guard.incidents.strandSince",
         "strategy.guard.incidents.subtitle",
         "strategy.guard.incidents.takeFollows",
         "strategy.guard.incidents.title",

@@ -212,13 +212,15 @@ class _Turning extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: Space.two),
-              for (final MapEntry(key: on, value: names) in what.entries.take(8))
-                EntryRow(
-                  name: dayIn(strings, on) ?? on,
-                  about: formatsOf(context).list(names),
-                  goesOn: true,
-                  onTap: () => onChosen(on),
-                ),
+              ShortList(first: 8, [
+                for (final MapEntry(key: on, value: names) in what.entries)
+                  EntryRow(
+                    name: dayIn(strings, on) ?? on,
+                    about: formatsOf(context).list(names),
+                    goesOn: true,
+                    onTap: () => onChosen(on),
+                  ),
+              ]),
             ],
           );
         },
@@ -417,6 +419,12 @@ class _ThatDay extends StatelessWidget {
       builder: (context) {
         final strings = Strings.of(context);
         final notThere = _notThere(strings);
+        final facts = [
+          for (final line in particulars(strings, _entity))
+            if (line.value case final value? when value.isNotEmpty) (line.label, isolated(value)),
+        ];
+        // The one left over by the pairs stands beside the corner that is taken out.
+        final isBeside = grip != null && facts.length > 2;
         final formed = DateTime.tryParse('${_entity['formation_date']}');
         final (on, now) = (DateTime.parse(day), Formats.toBusiness(DateTime.now()));
 
@@ -459,12 +467,14 @@ class _ThatDay extends StatelessWidget {
               ),
             ],
             const SizedBox(height: Space.four),
-            Pairs([
-              for (final line in particulars(strings, _entity))
-                if (line.value case final value? when value.isNotEmpty)
-                  (line.label, isolated(value)),
-            ]),
-            if (grip != null) const SizedBox(height: 56),
+            if (isBeside) ...[
+              Pairs(facts.sublist(0, facts.length - 1)),
+              const SizedBox(height: Space.three),
+              AboveGrip(grip, child: Pairs([facts.last])),
+            ] else ...[
+              Pairs(facts),
+              if (grip != null) AboveGrip(grip),
+            ],
           ],
         );
       },
