@@ -245,6 +245,31 @@ void main() {
     expect(find.byType(Falls), findsNothing);
   });
 
+  testWidgets('the rate stands on a line whose base is not known', (tester) async {
+    final page = await open(tester, {
+      ..._working(isKnown: false),
+      'lines': [
+        _line('heading', 'tax', 'Tax'),
+        _line(
+          'line',
+          'charge',
+          'Tax on the profit',
+          amount: unavailable('worked_out_from_an_unknown', 'The profit is not settled.'),
+          rate: '15',
+        ),
+        _line(
+          'total',
+          'net_tax',
+          'Net payable',
+          amount: unavailable('worked_out_from_an_unknown', 'The profit is not settled.'),
+        ),
+      ],
+    });
+
+    expect(page.says('First Trading'), isTrue, reason: '${page.lines}');
+    expect(page.says('15%'), isTrue, reason: '${page.lines}');
+  });
+
   testWidgets('it is kept as it stands once that is confirmed', (tester) async {
     final page = await open(tester, _working());
 

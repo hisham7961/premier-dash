@@ -3,12 +3,14 @@
 /// The pages come from the shell's own list, the one its menu and its search are made of, so that a
 /// new page is held to this by being there. The answers about the second company are held back:
 /// nothing of the first may still be read, and whatever was asked for it is asked for the second.
+/// The same pages are held to other days as well.
 library;
 
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:flutter/foundation.dart' show setEquals;
 import 'package:flutter_localizations/flutter_localizations.dart'
     hide GlobalCupertinoLocalizations, GlobalMaterialLocalizations;
 import 'package:flutter_test/flutter_test.dart';
@@ -42,6 +44,16 @@ class _Store extends SecureStore {
 }
 
 const _mark = 'Belonging-to-the-first';
+const _question = 'Answer to ';
+
+/// [data] with [name] in every place that held [_mark].
+Object? _named(Object? data, String name) => switch (data) {
+  final List<dynamic> rows => [for (final row in rows) _named(row, name)],
+  final Map<String, dynamic> row => {
+    for (final MapEntry(:key, :value) in row.entries) key: _named(value, name),
+  },
+  _ => data == _mark ? name : data,
+};
 
 /// A record with a word in every place a page is likely to read a name from.
 final _row = <String, dynamic>{
@@ -65,6 +77,15 @@ const _ofNoCompany = {
   '/legal/jurisdictions',
 };
 
+/// What may be supposed, measured and ordered, and by what: the same for all days.
+const _ofNoDays = {
+  ..._ofNoCompany,
+  '/analytics/what-if/levers',
+  '/analytics/metrics',
+  '/analytics/abc/options',
+  '/reports',
+};
+
 typedef _Asked = ({String path, String companies});
 
 class _Server extends http.BaseClient {
@@ -73,6 +94,10 @@ class _Server extends http.BaseClient {
   /// What it answers about the first company.
   Object? data = [_row];
   int Function(String path) status = (_) => 200;
+
+  /// Each name in an answer is then the question it answers, and [questions] has them all.
+  bool saysWhatWasAsked = false;
+  final questions = <String>{};
 
   /// What it answers about the second waits, until it is let go.
   bool holdsTheSecond = true;
@@ -103,6 +128,8 @@ class _Server extends http.BaseClient {
 
   http.StreamedResponse _answer(http.BaseRequest request, String path) {
     final code = path == '/auth/me' ? 200 : status(path);
+    final question = _ofNoDays.contains(path) ? _mark : '$_question${request.url.query}';
+    if (request.method == 'GET' && question != _mark) questions.add('$path?${request.url.query}');
     final body = switch (path) {
       '/auth/me' => _reader(),
       _ when code != 200 => {'message': 'Refused.'},
@@ -110,7 +137,7 @@ class _Server extends http.BaseClient {
         File('../tools/screens/fixtures/finance.json').readAsStringSync(),
       ),
       _ => {
-        'data': data,
+        'data': saysWhatWasAsked ? _named(data, question) : data,
         'meta': {'total': 1, 'current_page': 1, 'last_page': 1},
       },
     };
@@ -274,6 +301,75 @@ void main() {
 
     expect(wrong, isEmpty, reason: wrong.join('\n'));
     expect(marked, greaterThan(20), reason: 'how many had something of the first to show');
+  });
+
+  testWidgets('every page says of other days what it says when opened with them', (tester) async {
+    tester.view.physicalSize = const Size(420, 5000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final handler = FlutterError.onError;
+
+    Set<String> answers() => {
+      for (final text in tester.widgetList<Text>(find.byType(Text)))
+        if ('${text.data ?? text.textSpan?.toPlainText()}' case final said
+            when said.contains(_question))
+          said,
+    };
+
+    await open(tester, shell);
+    final count = pages(tester).length;
+    final wrong = <String>[];
+    var told = 0;
+
+    for (var at = 0; at < count; at++) {
+      for (final data in <Object>[
+        [_row],
+        _row,
+      ]) {
+        final faults = <Object>[];
+        FlutterError.onError = (details) => faults.add(details.exception);
+
+        var name = '';
+
+        // The page as it is opened on [preset], and then, where there are any, on the days [after] it.
+        Future<(Set<String>, Set<String>)> read(String? preset, {String? after}) async {
+          await open(tester, shell, data: data);
+          server.saysWhatWasAsked = true;
+          if (preset != null) filters.setPreset(preset);
+          await settle(tester);
+          server.questions.clear();
+          final page = pages(tester)[at];
+          name = page.title;
+          page.open(tester.element(find.byType(PlaceBar)));
+          await settle(tester);
+          if (after != null) {
+            server.questions.clear();
+            filters.setPreset(after);
+            await settle(tester);
+          }
+
+          return (answers(), {...server.questions});
+        }
+
+        final (said, asked) = await read('last_year');
+        final (_, before) = await read(null);
+        final (after, again) = await read(null, after: 'last_year');
+        if (faults.any((fault) => !'$fault'.contains('overflowed'))) continue;
+
+        if (said.isNotEmpty) told++;
+        final left = asked.difference(before).difference(again);
+        if (left.isNotEmpty) wrong.add('$name did not ask: $left');
+        if (!setEquals(said, after)) {
+          wrong.add('$name says ${after.difference(said)} and not ${said.difference(after)}');
+        }
+        break;
+      }
+    }
+    await letGo(tester);
+    FlutterError.onError = handler;
+
+    expect(wrong, isEmpty, reason: wrong.join('\n'));
+    expect(told, greaterThan(20), reason: 'how many had an answer to show');
   });
 
   group('the figures of one company', () {
