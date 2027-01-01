@@ -436,6 +436,22 @@
       "page": "^ResultScreen$",
       "what": "^\"ضغط السيولة في نهاية العام النتيجة 1 نهائية يوسف .*\" is \"موظف ذكاء اصطناعي\" now$",
       "why": "The whole head was one link to who made the result. Now the line with the face, the name, the post and the day is that link; its face is called AI employee for whoever hears it"
+    },
+    {
+      "page": "^workforce\\.messages\\.one$",
+      "what": "^(ما كُتب|What was written)$",
+      "why": "The heading over the thread said nothing the words do not: the message itself is the large line of the black piece, with who wrote it, to whom and when over it"
+    },
+    {
+      "page": "^workforce\\.messages\\.one$",
+      "what": "^(لا يرى القارئ منها إلا ما يملك صلاحيته\\.|ذكر زملاء|يجدونها في رسائلهم الواردة\\.)$|^\"إضافة سجل\" \\(button\\)$|^\"(Dalal Al-Marsa|Example [a-z ]+|Ruba Al-Kawthar)\" \\(checkbox\\)$|^\"نتيجة أو عمل أو اجتماع\" \\(search\\)$",
+      "after": "^الرد",
+      "why": "In the window of the answer the records it points to and the colleagues it names wait under what may be added. Opened by hand: the boxes of the colleagues, Add a record and its search stand there with both hints"
+    },
+    {
+      "page": "^workforce\\.messages\\.one$",
+      "what": "^POST /workforce/offices/1/messages\\?companies\\[\\]=1 sends .*\"key\":\"web-",
+      "why": "Only the key differs, which every window makes anew so that nothing is sent twice. Sent by hand in both releases: the same kind, words, department, reader and message it answers"
     }
   ],
   "faults": [
