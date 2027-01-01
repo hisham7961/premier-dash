@@ -92,8 +92,8 @@
   "file:ComplianceReport.export": {
     "judged": {
       "by": "judge-dp0",
-      "on": "2026-12-30",
-      "words": "Requirements of one company on two wide sheets in both languages, the state and the day beside each other, 24 lines counted large; also as a workbook of its dates."
+      "on": "2027-01-01",
+      "words": "The controls of one company on one upright sheet in both languages: who answers, when each was tested, what came of it and how many failures are open, set at the edge."
     },
     "rethought": {
       "by": "dp0",
@@ -110,8 +110,8 @@
   "file:ComplianceReport.exportAcross": {
     "judged": {
       "by": "judge-dp0",
-      "on": "2026-12-30",
-      "words": "The registers of three companies, 44 entries: each company stands in white on black over its own entries and again on the next sheet."
+      "on": "2027-01-01",
+      "words": "44 entries of three companies: the state stands on one line in each row, where it took two and made the Arabic paper four sheets; it has three now. The controls print upright, two rows and their failures."
     },
     "rethought": {
       "by": "dp0",
@@ -128,8 +128,8 @@
   "file:CustomReport.export": {
     "judged": {
       "by": "judge-dp0",
-      "on": "2026-12-30",
-      "words": "A saved report of tax by company with no row in its days: the workbook keeps its name, days and headings and says under them that there is none."
+      "on": "2027-01-01",
+      "words": "The workbook opened cell by cell in both languages: from the right in Arabic, its days, company and currency over three headings that wrap, and one line that there are no rows."
     },
     "rethought": {
       "by": "dp0",
@@ -218,8 +218,8 @@
   "file:LegalTaxWorking.workpaper": {
     "judged": {
       "by": "judge-dp0",
-      "on": "2026-12-30",
-      "words": "200 lines of a VAT return in one package, each step with where it came from; its reading copy keeps rule and rate beside the amount."
+      "on": "2027-01-01",
+      "words": "The VAT return of a quarter in both languages: sixteen lines of working, the rates of each day, the rule and the file of its records, on three and four sheets. Wider than A4 by its codes, and it says so."
     },
     "rethought": {
       "by": "dp0",

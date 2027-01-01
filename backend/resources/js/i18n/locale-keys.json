@@ -4,9 +4,9 @@
         "resources/js/i18n/en.js",
         "mobile/lib/l10n/strings.dart"
     ],
-    "count": 37827,
+    "count": 37832,
     "web_count": 34295,
-    "handset_count": 24314,
+    "handset_count": 24322,
     "keys": [
         "abc.bandCount",
         "abc.basisMark",
@@ -26175,6 +26175,11 @@
         "strategy.group.phone.ownMeasure",
         "strategy.group.phone.place",
         "strategy.group.phone.recordsOnTheWeb",
+        "strategy.group.phone.stage.agreed",
+        "strategy.group.phone.stage.ended",
+        "strategy.group.phone.stage.idea",
+        "strategy.group.phone.stage.running",
+        "strategy.group.phone.stage.under_review",
         "strategy.group.phone.together",
         "strategy.group.planning.fill",
         "strategy.group.planning.note",
