@@ -59,3 +59,14 @@ test('the list of drafts names the legal officer where it wrote the newest words
 
     inOrder(text, 'Example services contract', 'Legal officer', 'Example lease', 'Example writer');
 });
+
+test('an open place written in both languages of a draft stands once, in the language that is read', async () => {
+    const place = (words, language) => ({ name: words, key: null, called: { en: words, ar: words }, languages: [language], clauses: ['c1'] });
+    const open = { places: [place('Days of the visits', 'en'), place('أيام الزيارات', 'ar')], unwritten: [] };
+    const draft = whole([ITS_OWN], { language: 'both', open_places: 2, open });
+
+    const english = await read(draft);
+    assert.match(english, /Days of the visits/);
+    assert.doesNotMatch(english, /أيام الزيارات/);
+    assert.match(await read(draft, { locale: 'ar' }), /أيام الزيارات/);
+});

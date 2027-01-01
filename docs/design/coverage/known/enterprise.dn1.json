@@ -335,12 +335,6 @@
       "why": "The kinds of data with days far from the usual are named on the lime with their number. The same number was in a row of the table and in the sentence under it as well."
     },
     {
-      "page": "enterprise(.(marketing|commerce))?",
-      "what": "^.+$",
-      "after": "^a row$",
-      "why": "A row leads to the page of that one thing, which has an address of its own, and what stands there is held against its before under that address: orders by number, articles 31 and 34, the campaign 4327, the alerts of an area. The walk opened a row inside the page before and leaves for the address now."
-    },
-    {
       "page": "enterprise.marketing",
       "what": "^active$|^(KW|SA|AE)$|^KW، وSA، وAE ",
       "why": "A code of the machine is a word now: a campaign is running, and the countries are written by their names."
@@ -507,11 +501,6 @@
       "why": "Every payment in the list was captured, and that is said once under it: \"State: Captured, on every row here\"."
     },
     {
-      "page": "enterprise.treasury",
-      "what": "^GET /enterprise/views\\?area=commerce",
-      "why": "The order a payment belongs to still leads to its own page in commerce: opened from a row of the list on 2026-12-30 and found there. The walk now presses another link first."
-    },
-    {
       "page": "enterprise.data",
       "what": "^POST /reports/schedules with ",
       "why": "The form for a regular file stands at the foot of the figures and sends the same: filled and saved on 2026-12-30, it asked for the view of the figures, monthly, on the first at seven, with the company and the days."
@@ -531,12 +520,6 @@
       "what": "^(127500\\.94|187081\\.4) USD \"|^من # USD إلى # USD$",
       "after": "^العملة$",
       "why": "The walk before chose the dollar on this address. Chosen on 2026-12-30, the value stands there from 127,500.94 USD to 187,081.40 USD."
-    },
-    {
-      "page": "enterprise.(treasury|supply|technology|excellence)",
-      "what": "^.+$",
-      "after": "^a row$",
-      "why": "A row leads to the page of that one thing, which has an address of its own: a payment opened from the list on 2026-12-30 told its amount, fee and net, where it stands, its refunds and its order. The walk leaves for that address now."
     },
     {
       "page": "enterprise(.(integrations|data|marketing|commerce|treasury|supply|technology|excellence))?",

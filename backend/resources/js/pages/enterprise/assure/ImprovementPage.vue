@@ -126,12 +126,12 @@ const hasFound = computed(() => Boolean(one.value.found || one.value.done_note |
           <p class="quiet">{{ word('overlapsSay') }}</p>
           <RowList :rows="overlaps" bare />
         </Tile>
-        <Tile :title="word('hangsOn')" :wide="overlaps.length > 0 && links.length > 0 ? 5 : 12">
+        <!-- Where nothing hangs on it the heading says so itself, and the piece is one line. -->
+        <Tile :title="word('hangsOn')" :period="links.length > 0 ? null : word('hangsNothing')" :wide="overlaps.length > 0 && links.length > 0 ? 5 : 12">
           <template v-if="some('link', ...(overlaps.length > 0 ? [] : ['say_overlap'])).length > 0" #acts>
             <UiButton v-for="name in some('link', ...(overlaps.length > 0 ? [] : ['say_overlap']))" :key="name" size="sm" variant="secondary" @click="act(name)">{{ word(`acts.${name}`) }}</UiButton>
           </template>
           <RowList v-if="links.length > 0" :rows="links" bare />
-          <p v-else class="quiet">{{ word('hangsNothing') }}</p>
         </Tile>
       </TileGrid>
       <FoldedPart class="under" :label="word('history')" :says="tn('enterprise.assure.stepsOf', steps.length, { day: day(one.steps.at(-1)?.at) })"><RowList :rows="steps" bare /></FoldedPart>

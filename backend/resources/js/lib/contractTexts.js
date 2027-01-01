@@ -75,8 +75,21 @@ export const headingsOf = (words, type, language) => (words?.headings?.[type] ??
 /** What an open place is called. One the business named itself has the one name it was given. */
 export const placeName = (place, locale) => saidIn(place.called, locale) ?? place.name;
 
+/**
+ * The open places as one reader looks for them. What nobody knows by a name of its own is written once in each language of a
+ * contract, and where the two lists are as long as each other they are the same places: each then stands once, as it is called
+ * in the language that is read. Where one of them has more, all of them are named.
+ */
+export function placesRead(places, locale) {
+    const alone = (language) => places.filter((place) => place.key === null && place.languages?.length === 1 && place.languages[0] === language);
+    const [here, there] = locale === 'ar' ? ['ar', 'en'] : ['en', 'ar'];
+    const others = alone(there);
+
+    return others.length === alone(here).length ? places.filter((place) => !others.includes(place)) : places;
+}
+
 /** The places still open, in a line, or null where there are none. */
-export const openPlaces = (text, locale) => (text.open?.places.length > 0 ? formatList(text.open.places.map((place) => named(placeName(place, locale))), locale) : null);
+export const openPlaces = (text, locale) => (text.open?.places.length > 0 ? formatList(placesRead(text.open.places, locale).map((place) => named(placeName(place, locale))), locale) : null);
 
 /**
  * The boxes of the form that fills them, one for each place, and what is on record for it by now.

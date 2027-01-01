@@ -53,6 +53,17 @@ table ~ table { margin-block-start: 8mm; }
 thead { display: table-header-group; }
 th { padding: 1.4mm 1.6mm; border-block-end: 0.6pt solid var(--ink); font-size: 7.5pt; font-weight: 400; line-height: 1.35; color: var(--ink-2); text-align: start; vertical-align: bottom; }
 .whose th { padding: 2mm 3mm; border: 0; border-radius: 2.4mm; background: var(--ink); font-size: 11pt; font-weight: 600; color: #ffffff; }
+/* What is true of every row under it, and quiet before it which check said so where the sheet before named it. */
+.sentence th { padding: 3mm 1.6mm 1mm; border: 0; font-size: 10pt; font-weight: 600; color: var(--ink); }
+.sentence small { margin-inline-end: 3mm; font-size: 8pt; font-weight: 400; color: var(--ink-3); }
+table.more { margin-block-start: 3mm; }
+.few { break-inside: avoid; } .few .sentence th { border-block-end: 0.4pt solid var(--ink-3); }
+/* How many each check found, the most first. */
+.found { columns: 3; column-gap: 9mm; margin: 1mm 0 6mm; padding: 0; list-style: none; }
+.found li { padding-block: 0.7mm; break-inside: avoid; }
+.found span { display: flex; align-items: baseline; justify-content: space-between; gap: 3mm; font-size: 8.5pt; }
+.found b { font-weight: 660; font-variant-numeric: tabular-nums; }
+.found s { display: block; min-width: 0.4mm; height: 1mm; margin-block-start: 0.3mm; border-radius: 1mm; background: var(--ink); }
 /* A name takes a second line; a figure and a day never do. */
 /* The points of a column of figures stand under each other in both languages, so it is set to the right in both. */
 th.num { text-align: right; }

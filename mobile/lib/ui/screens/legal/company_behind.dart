@@ -34,26 +34,34 @@ class BehindOwners extends StatelessWidget {
   /// The answer of `/legal/entities/{id}/ownership`.
   final Json register;
 
-  Widget _path(BuildContext context, Json one) {
+  /// The companies between this one and the owner, by name.
+  String? _through(BuildContext context, Json one) {
     final strings = Strings.of(context);
-    final holder = mapOf(one['holder']);
-    final through = [
+    final names = [
       for (final id in listOf(one['path']).skip(1)) named(desk.nameOfCompany(strings, id)),
     ];
+
+    return names.isEmpty
+        ? null
+        : atStart(strings('legal.owners.through.by', {'who': formatsOf(context).list(names)}));
+  }
+
+  Widget _path(BuildContext context, Json one, {required bool isOneWay}) {
+    final strings = Strings.of(context);
+    final holder = mapOf(one['holder']);
+    final share = shareText(one['percentage']);
 
     return EntryRow(
       name: holder['masked'] == true
           ? strings('legal.record.nameWithheld')
           : isolated('${mapOf(holder['value'])['name'] ?? ''}'),
       about: [
-        if (through.isNotEmpty)
-          strings('legal.owners.through.by', {'who': formatsOf(context).list(through)}),
+        if (!isOneWay) ?_through(context, one),
         if (one['ends'] != _here) strings('legal.owners.through.${one['ends']}'),
+        // What nobody knows is told with the rest and has not the weight of a share.
+        if (share == null) strings('legal.owners.through.noShare'),
       ].join('\n').ifAny,
-      figure: Text(
-        shareText(one['percentage']) ?? strings('legal.owners.through.noShare'),
-        style: EntryRow.figureStyle(context),
-      ),
+      figure: share == null ? null : Text(share, style: EntryRow.figureStyle(context)),
     );
   }
 
@@ -62,11 +70,14 @@ class BehindOwners extends StatelessWidget {
     final strings = Strings.of(context);
     final paths = pathsBehind(register);
     if (paths.isEmpty) return const SizedBox.shrink();
+    final ways = {for (final one in paths) _through(context, one)};
+    // Where all of them hold it through the same companies, those are named once over the rows.
+    final isOneWay = paths.length > 1 && ways.length == 1;
 
     return RowPanel(
       title: strings('legal.owners.through.title'),
-      about: strings('legal.owners.through.body'),
-      children: [for (final one in paths) _path(context, one)],
+      about: [strings('legal.owners.through.body'), if (isOneWay) ?ways.single].join('\n'),
+      children: [for (final one in paths) _path(context, one, isOneWay: isOneWay)],
     );
   }
 }
