@@ -351,36 +351,38 @@ class _Parts extends StatelessWidget {
           ),
         ],
       ),
-      (
-        title: strings('legal.products.one.history'),
-        said: switch ((all.length, happened.length)) {
-          (final every, final closed) when every == closed => recorded(strings, every),
-          (_, 0) => null,
-          (_, final closed) =>
-            '${strings('legal.products.one.closed')}: ${isolated(formats.count(closed))}',
-        },
-        children: [
-          if (all.isEmpty) ProseText(strings('legal.products.one.historyNone')),
-          for (final (:isRecall, :row, :on) in happened)
-            _Happened(isRecall: isRecall, row: row, on: on, auth: auth, filters: filters),
-          ActRow(
-            [
-              if (mayReport) ...[
-                RecordAct.asking(
-                  strings('legal.products.reports.add'),
-                  () => reportSheet(context, auth, product: itself),
-                ),
-                RecordAct.asking(
-                  strings('legal.products.recalls.add'),
-                  () => recallSheet(context, auth, product: itself),
-                ),
+      // Where every case is open they all stand above, and only whoever may record one finds something here.
+      if (all.isEmpty || happened.isNotEmpty || mayReport)
+        (
+          title: strings('legal.products.one.history'),
+          said: switch ((all.length, happened.length)) {
+            (final every, final closed) when every == closed => recorded(strings, every),
+            (_, 0) => null,
+            (_, final closed) =>
+              '${strings('legal.products.one.closed')}: ${isolated(formats.count(closed))}',
+          },
+          children: [
+            if (all.isEmpty) ProseText(strings('legal.products.one.historyNone')),
+            for (final (:isRecall, :row, :on) in happened)
+              _Happened(isRecall: isRecall, row: row, on: on, auth: auth, filters: filters),
+            ActRow(
+              [
+                if (mayReport) ...[
+                  RecordAct.asking(
+                    strings('legal.products.reports.add'),
+                    () => reportSheet(context, auth, product: itself),
+                  ),
+                  RecordAct.asking(
+                    strings('legal.products.recalls.add'),
+                    () => recallSheet(context, auth, product: itself),
+                  ),
+                ],
               ],
-            ],
-            done: (answer) =>
-                openAndReturn(context, caseScreen(answer as Json, auth: auth, filters: filters)),
-          ),
-        ],
-      ),
+              done: (answer) =>
+                  openAndReturn(context, caseScreen(answer as Json, auth: auth, filters: filters)),
+            ),
+          ],
+        ),
     ]);
   }
 

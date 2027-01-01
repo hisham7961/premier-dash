@@ -230,6 +230,7 @@ class HowTheyDid extends StatelessWidget {
                   row: chosen,
                   name: called(chosen['company_id']),
                   about: index == 0 ? _earnsWith(context, chosen, models) : null,
+                  isLast: index == Book.allOf(chosen).length - 1,
                   onOpen: desk.into(context, '/strategy/knowledge', chosen['company_id']),
                 ),
             if (grip != null || before != null)
@@ -334,6 +335,10 @@ class _Kept extends StatelessWidget {
               kept?.share,
               isLoss: kept?.isLoss ?? false,
               isChosen: isChosen,
+              // With nothing known of any of them they are names to choose from, and as low as that.
+              high: books.every((one) => one.kept == null && !one.margin.isAvailable)
+                  ? Space.eight
+                  : Vessel.whole,
               child: FittedBox(
                 fit: BoxFit.scaleDown,
                 child: book.margin.isAvailable
@@ -407,11 +412,21 @@ class _Was extends StatelessWidget {
 
 /// What the chosen one earned and what came in, each with what it was, and why something of it is missing.
 class _Read extends StatelessWidget {
-  const _Read(this.book, {required this.row, required this.name, this.about, this.onOpen});
+  const _Read(
+    this.book, {
+    required this.row,
+    required this.name,
+    required this.isLast,
+    this.about,
+    this.onOpen,
+  });
 
   final Book book;
   final Json row;
   final String name;
+
+  /// Why there is no margin over several books is said once, under the last of them.
+  final bool isLast;
   final String? about;
   final VoidCallback? onOpen;
 
@@ -469,7 +484,8 @@ class _Read extends StatelessWidget {
     final notes = figureNotes(
       [
         for (final key in _figures) (told(context, 'compare.figures.$key'), book.metric(key)),
-        if (book.name == null) (told(context, 'compare.figures.net_margin'), book.margin),
+        if (book.name == null || isLast)
+          (told(context, 'compare.figures.net_margin'), Metric.from(row['net_margin'])),
       ],
       Strings.of(context),
       basis: true,

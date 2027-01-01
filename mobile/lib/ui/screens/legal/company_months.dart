@@ -511,6 +511,7 @@ RecordAct _takeBack(Strings strings, CompanyDesk desk, Json word) {
     words,
     () => FormSheet(
       title: words,
+      about: Formats(strings.locale.languageCode).range('${word['from']}', '${word['to']}'),
       body: strings('legal.books.months.takeBackBody'),
       action: words,
       danger: true,

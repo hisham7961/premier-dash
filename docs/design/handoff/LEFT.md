@@ -127,7 +127,7 @@ Every section but the first is one piece of the last round; its designer reads t
 - `dn3` (at work): shared lines without words are in `node set/mine.mjs dn3`.
 - `enterprise/blocks/TableBlock.vue` with codes of the sources: of all views only `technology.models` still shows one (`invented_cloud`; `tmp/shots/rn0/codes.mjs` looks).
 - `conflict`: the invented world has no contradiction; it is looked at with `g-conflict.mjs` (`notes/rn0.md`) and in the tests.
-- **What no reason explains** (30 December, 22:11 UTC; `node tools/lines.mjs enterprise` in a tree's root, twenty minutes): 854 of 874 openings are whole. Left: `enterprise` 4 lines (how sure a matter is, and how the figures are worked out; the words stand behind their presses), `commerce`, `marketing` and `messages` one field each (the states are presses with their counts now), `keeping` one table, `tolerances` two of a table (eight kinds without an approved amount are named beside one another under one line, each a press that opens its own).
+- **What no reason explains** (30 December, 22:11 UTC; `node tools/lines.mjs enterprise` in a tree's root, twenty minutes): 854 of 874 openings are whole. Left: `enterprise` 4 lines (how sure a matter is stands under How sure beside the one that is read; how the figures are worked out behind the mark at the end of the pages; to be held against RUN of the fifth part), `commerce`, `marketing` and `messages` one field each (the states are presses with their counts now), `keeping` one table, `tolerances` two of a table (eight kinds without an approved amount are named beside one another under one line, each a press that opens its own).
 
 ## The app (`rp0`)
 

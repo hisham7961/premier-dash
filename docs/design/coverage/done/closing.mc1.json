@@ -17,6 +17,11 @@
         "words": "Each month keeps its figures in words, and the two amounts set against each other are bars on one scale through all months",
         "looked": "drawn with the answer for 2026 given by hand, after pressing the look of the other period"
       }
+    },
+    "judged": {
+      "by": "judge-mc1",
+      "on": "2027-01-01",
+      "words": "Fifteen findings of the bank statement lead as eleven coral domes, November the highest, and what puts it right grips in on coral; the evidence of documents leads with 411 alone, for only some of its months are in hand. Over the rows stands once that books and bank do not agree, so eleven months of one bank book are a name and a day, and the four lines that differ keep their own sentence and a bar. Seen in both languages and grounds, at 360 with 1.5, at 1024 with the other period beside the months, as a reader without the right, and for a check that does not exist."
     }
   },
   "phone:AuditComparisonScreen": {
@@ -262,6 +267,11 @@
         "words": "the sheet of one step asks what shows it, or names the step that is taken back, with what follows beside the button",
         "looked": "by pressing a step that is open, and one that is done, in Arabic on black and on chalk"
       }
+    },
+    "judged": {
+      "by": "judge-mc1",
+      "on": "2027-01-01",
+      "words": "November is held by eight things in four bars, October says in coral that its review no longer stands and puts asking again on lime, September that its approval fell. A reader sees the same state without lime and why they may not approve. Before, all of it was a list of labels over a menu of parts. Steps, figures, signing, papers and history opened in both languages; the hours of the history now keep one column over names of any length; taking back a step names it and says that no signature stands after it; a period that is not there says whose it may be."
     }
   },
   "phone:ClosingScreen": {
@@ -708,6 +718,11 @@
     "seen": {
       "by": "mc1",
       "on": "2027-01-01"
+    },
+    "judged": {
+      "by": "judge-mc1",
+      "on": "2027-01-01",
+      "words": "Draws nothing itself and is seen in what it decides: at 1024 the other period of a check stands under what to do and the facts of a closing under the shorter piece, at 390 and with letters of 1.5 both come after the rows, each once."
     }
   },
   "phonepart:LeftOut": {
@@ -719,6 +734,11 @@
     "seen": {
       "by": "mc1",
       "on": "2027-01-01"
+    },
+    "judged": {
+      "by": "judge-mc1",
+      "on": "2027-01-01",
+      "words": "At the foot of the bank check, under its last run: 20 in front, and beside it that these lines belong to a month that had not ended when Odoo was read. The number stands at the edge of the page in Arabic and in English, its sentence keeps clear of it over two lines, and nothing of it is drawn as a finding."
     }
   },
   "phonepart:MonthShelf": {

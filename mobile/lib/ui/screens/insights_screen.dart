@@ -777,7 +777,7 @@ class _TwoAmounts extends StatelessWidget {
                   style: context.type.bodySmall?.copyWith(color: context.shades.text2),
                 ),
                 Text(
-                  says,
+                  inOwnOrder(says),
                   textDirection: TextDirection.ltr,
                   style: isNow ? context.type.titleLarge : context.type.titleSmall,
                 ),
