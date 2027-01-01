@@ -367,6 +367,20 @@ void main() {
       await screen.settle();
     });
 
+    testWidgets('are turned on one by one, the model among them', (tester) async {
+      final screen = await _open(
+        tester,
+        'strategy.sources',
+        answers: {'PUT $_at/adapters/model': _sources()},
+      );
+      await screen.tap('Model that searches the web');
+      await screen.tap('Turn on');
+
+      final sent = _sent(screen).single;
+      expect(sent.path, '$_at/adapters/model');
+      expect(sent.body, {'is_on': true});
+    });
+
     testWidgets(
       'show nothing to change, and ask for no site, where the reader may not manage them',
       (tester) async {
