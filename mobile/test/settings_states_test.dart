@@ -133,6 +133,32 @@ void main() {
     },
   );
 
+  testWidgets('a fault that was taken on, or that came back, is not said to be none at all', (
+    tester,
+  ) async {
+    for (final faults in [
+      _faults([
+        _fault(8, 'The list stays empty', {'state': 'acknowledged'}),
+      ], open: 0),
+      _faults(const [], open: 0, back: 1),
+    ]) {
+      final page = await openLegalScreen(
+        tester,
+        LegalModule.overview,
+        permissions: const ['admin.view', 'admin.triage_errors'],
+        page: (auth, filters) => ErrorsScreen(auth: auth),
+        answers: {
+          '/admin/legal-work': {'data': <String, dynamic>{}},
+          '/admin/errors': faults,
+        },
+      );
+
+      expect(find.text('Nothing has broken'), findsNothing);
+      expect(page.says('Open'), isTrue);
+      await tester.pumpWidget(const SizedBox());
+    }
+  });
+
   testWidgets('a fault that came back can be opened again where it is told of', (tester) async {
     final page = await openLegalScreen(
       tester,
