@@ -18,3 +18,4 @@ Done (1 January): `enterprise.excellence` (the value on one scale with its cost,
 - To look at it: `g-conflict.mjs` (`STATE=settled`, `MAY=no`) for `look.mjs`; `having.mjs PORT SELECTOR CORNER OUT [VIEWS]` takes a picture of one part on every view that has it; `count.mjs` counts a part on every view of the second day (`XDB=pd_second`).
 - Seen of the third part: Arabic and English, dark and light, 1440 and 390 and the second day with the centres on and empty. Not seen: 768, a reader without rights on `data`. `technology.projects` and `technology.work` carry two `.on-signal` on the second day, not looked at.
 - The rest stands in `LEFT.md` under the connected companies.
+- RUN 53093509092: enterprise, integrations, data, conflict, agreements, messages, matches, tolerances, excellence. RUN 53091246659 and 53089963444 are not read yet.
