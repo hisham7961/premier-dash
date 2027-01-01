@@ -80,3 +80,19 @@ test('a reader who may not see the targets is told so, and not that none is set'
     assert.match(text, /You do not have permission to see this figure\./);
     assert.doesNotMatch(text, /No target has been set|No sales target/);
 });
+
+test('that nothing waits is said of the checks that were made, and of none where none was', async () => {
+    const told = async (meta) => {
+        const page = await openPage('/', { answers: { '/dashboard': home(), '/insights': { data: [], meta } }, otherwise: { data: [], meta: {} } });
+        const text = page.text();
+        page.close();
+
+        return text;
+    };
+
+    assert.match(await told({ ran: ['a', 'b'], unavailable: {}, withheld: [] }), /Nothing needs you/);
+    assert.match(await told({ ran: ['a', 'b'], unavailable: {}, withheld: ['c'] }), /Nothing found in what could be checked/);
+    const none = await told({ ran: ['a'], unavailable: { a: { said: { en: 'x', ar: 'x' } } }, withheld: [] });
+    assert.match(none, /Not checked/);
+    assert.doesNotMatch(none, /Nothing found|Nothing needs you/);
+});

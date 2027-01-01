@@ -157,7 +157,10 @@ const waiting = computed(() => foundRows.value.slice(0, 5).map((one, index) => (
 })));
 const foundIs = computed(() => (found.state.value === 'idle' ? 'loading' : found.state.value));
 /** Whether every check could be made: one that could not says nothing about what it is for. */
-const allChecked = computed(() => Object.keys(found.data.value?.meta?.unavailable ?? {}).length === 0);
+const notMade = computed(() => Object.keys(found.data.value?.meta?.unavailable ?? {}).length);
+const allChecked = computed(() => notMade.value === 0 && (found.data.value?.meta?.withheld ?? []).length === 0);
+/** And whether any of them came to its end: where none did, nothing is said to be quiet. */
+const noneMade = computed(() => !allChecked.value && (found.data.value?.meta?.ran ?? []).length - notMade.value <= 0);
 /** What else waits. How grave they are is said once where all of them are the same. */
 const others = computed(() => waiting.value.slice(1));
 const allAlike = computed(() => (new Set(others.value.map(({ kind }) => kind)).size === 1 ? others.value[0].kind : null));
@@ -390,7 +393,7 @@ watch(() => filters.query, () => {
                     <UiButton v-if="['error', 'offline'].includes(foundIs)" size="sm" @click="found.load()">{{ t('app.retry') }}</UiButton>
                   </StateBlock>
                 </div>
-                <p v-else class="needs__quiet"><UiIcon :name="allChecked ? 'done' : 'definitions'" :size="20" />{{ t(allChecked ? 'insights.quietTitle' : 'insights.quietPartialTitle') }}</p>
+                <p v-else class="needs__quiet"><UiIcon :name="allChecked ? 'done' : 'definitions'" :size="20" />{{ t(allChecked ? 'insights.quietTitle' : noneMade ? 'insights.notCheckedTitle' : 'insights.quietPartialTitle') }}</p>
               </Piece>
               </template>
 

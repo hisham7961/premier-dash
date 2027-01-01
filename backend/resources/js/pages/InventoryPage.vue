@@ -107,15 +107,15 @@ const notes = computed(() => {
     const [onHand, estimate] = [position.value.quantity_on_hand, position.value.estimated_stock_value];
 
     return [
-        t('inventory.onHandNote'),
-        onHand && !isAvailable(onHand) ? unavailableText(onHand, t, locale.value) : null,
-        estimate?.state === 'estimated' ? t('inventory.estimateNote') : null,
-        withoutCostNote.value,
-        // Whatever else one of them is an estimate for: whose stock was not read, or not all of it.
+        // What is not in them comes first, for a small window folds the rest: whose stock was not read, or not all of it.
         ...basesOf([
             { name: t('inventory.stock_value'), metric: position.value.stock_value }, { name: t('inventory.estimated_stock_value'), metric: estimate?.basis === 'current_standard_cost' ? null : estimate },
             { name: t('inventory.quantity_on_hand'), metric: onHand }, { name: t('inventory.products_in_stock'), metric: position.value.products_in_stock },
         ], { t, locale: locale.value }).map(({ why, names }) => `${formatList(names, locale.value)}: ${why}`),
+        t('inventory.onHandNote'),
+        onHand && !isAvailable(onHand) ? unavailableText(onHand, t, locale.value) : null,
+        estimate?.state === 'estimated' ? t('inventory.estimateNote') : null,
+        withoutCostNote.value,
     ];
 });
 

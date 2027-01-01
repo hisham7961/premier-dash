@@ -36,7 +36,8 @@ import { useCounted } from '../composables/useCounted.js';
 import { useFilterStore } from '../stores/filters.js';
 import { useAuthStore } from '../stores/auth.js';
 import { emptyText, isAvailable, unavailableText } from '../lib/metric.js';
-import { formatBucket, formatDate, formatNumber } from '../lib/format.js';
+import { basesOf } from '../lib/untold.js';
+import { formatBucket, formatDate, formatList, formatNumber } from '../lib/format.js';
 import { formatPercent, moneyDecimals } from '../lib/money.js';
 import { periodSaid } from '../lib/periodSaid.js';
 import { useI18n } from '../i18n/index.js';
@@ -123,6 +124,7 @@ const notes = computed(() => {
     return [
         currency ? t(`sales.trendNotes.${STEPS.includes(trend.value?.granularity) ? trend.value.granularity : 'day'}`, { currency, basis: t(`sales.${headlineKey.value}`) }) : null,
         units && !isAvailable(units) ? `${t('sales.units_sold')}: ${unavailableText(units, t, locale.value)}` : null,
+        ...basesOf([{ name: t('sales.value'), metric: headline.value }, ...facts.value.map(({ label: name, metric }) => ({ name, metric }))], { t, locale: locale.value }).map(({ why, names }) => `${formatList(names, locale.value)}: ${why}`),
     ].filter(Boolean);
 });
 
