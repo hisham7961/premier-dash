@@ -5,6 +5,7 @@
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import en from '../../i18n/en.js';
 import { openPage } from '../../testing/openPage.mjs';
 import { fromOutside, legalEntities } from '../../testing/legal.mjs';
 import { aroundPapers } from '../../testing/legalPapers.mjs';
@@ -86,6 +87,35 @@ test('a question whose engagement is over says why, and has nothing to answer it
 
     assert.match(text, /You can no longer answer this\nThe engagement this was asked under has ended\./);
     assert.doesNotMatch(text, /Waits for you/);
+});
+
+test('a question taken back says so with its reason, also where more stands in the way of an answer', async () => {
+    const text = await theirs(withdrawn({ taken_back_because: NOT_OPENED, cannot_answer: [NOT_YET] }));
+
+    for (const said of ['No longer asked', NOT_OPENED.text, 'You can no longer answer this', NOT_YET.text]) assert.ok(text.includes(said), `"${said}" is not said in:\n${text}`);
+});
+
+test('whoever signs an answer reads what a signature rests on and what a verdict is', async () => {
+    await theirs(question({ needs_a_signature: true }), async (page) => {
+        await page.fire(page.all('input').find(({ props }) => props.type === 'radio' && props.value === 'accepted'), 'change', { target: { value: 'accepted', checked: true } });
+        assert.ok(page.text().includes(en.legal.portal.review.signNote) && page.text().includes(VERDICTS.text), page.text());
+    });
+});
+
+test('the reports an adviser draws up do not wait for what was handed to them', async () => {
+    const who = fromOutside(['tax'], 'page:report:requirements');
+    const page = await openPage('/legal/portal/reports', {
+        answers: {
+            '/auth/me': who, [PORTAL]: () => new Response('{}', { status: 500 }),
+            [`${DESK}/compliance-reports`]: { data: [{ key: 'requirements', label: 'Requirements', label_ar: 'المتطلبات', about: 'What is asked.', about_ar: 'ما هو مطلوب.', columns: [], dates: false, counts_documents: false, statuses: [] }], meta: { saved: [], jurisdictions: [] } },
+        },
+    });
+    try {
+        assert.ok(page.asked.some(({ path }) => path === `${DESK}/compliance-reports`), page.text());
+        assert.match(page.text(), /Something went wrong/);
+    } finally {
+        page.close();
+    }
 });
 
 test('a question that was taken back with its engagement says so in the language it is read in', async () => {

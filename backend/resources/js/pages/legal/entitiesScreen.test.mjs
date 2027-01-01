@@ -7,6 +7,7 @@
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import en from '../../i18n/en.js';
 import { act, companies, fact, lack, masked, place, recordOf, refusal, registration, registrations, section, twin } from '../../testing/company.mjs';
 import { LEGAL_MODULES } from '../../lib/legalModules.js';
 import { inOrder, press, times, visit, written } from '../../testing/visit.mjs';
@@ -611,6 +612,21 @@ test('somebody who only reads is offered nothing to write', async () => {
     for (const act of ['Add', 'Change', 'End this', 'Set aside', 'Mark as checked', 'Close this place', 'Separate', 'Fill in what is missing']) {
         assert.ok(!lines(text).includes(act), `${act} is offered to a reader`);
     }
+});
+
+test('capital that is withheld or did not come is not called capital nobody recorded', async () => {
+    const capital = async (answer) => {
+        let said = null;
+        await visit('/legal/entities/1/ownership', recordOf({ '/capital': answer }), {}, (page) => { said = page.text(); });
+        const from = said.indexOf(en.legal.folder.capital);
+
+        return said.slice(from, said.indexOf(en.legal.owners.dividends, from));
+    };
+    const of = (over) => ({ data: { as_of: '2026-12-22', withheld: false, state: 'unknown', classes: [], history: [], ...over } });
+
+    assert.ok((await capital(of())).includes(en.legal.record.none));
+    for (const answer of [of({ withheld: true }), () => new Response('{}', { status: 500 })]) assert.ok(!(await capital(answer)).includes(en.legal.record.none));
+    assert.ok((await capital(of({ withheld: true }))).includes(en.legal.shared.withheld));
 });
 
 test('no figure drifts out of an Arabic sentence', async () => {
