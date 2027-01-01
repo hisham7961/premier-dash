@@ -146,7 +146,7 @@ A place in a shared part goes from every surface at once.
 - finding, `pages/strategy/guard/IncidentsPage.vue:57`: "By how grave they are" (18 lines)
 - finding, `pages/strategy/know/OnboardingPage.vue:118`: "Found, and waits for a word" (18 lines)
 - finding, `pages/strategy/presence/ChannelsPage.vue:55`: "A channel nobody can open" (17 lines)
-- finding, `pages/strategy/presence/ReputationPage.vue:67`: "Pages by the month they were found" (18 lines)
+- finding, `pages/strategy/presence/ReputationPage.vue:69`: "Pages by the month they were found" (18 lines)
 - finding, `pages/SubscriptionsPage.vue:388`: "No movement can be measured yet" (1 lines)
 - finding, `pages/SubscriptionsPage.vue:441`: "Amounts no rate could convert" (1 lines)
 - finding, `pages/SubscriptionsPage.vue:489`: "Amounts no rate could convert" (1 lines)
@@ -1114,7 +1114,7 @@ Built of the new parts, and not finished:
 - `web:strategy.watchlists`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:strategy.presence`: flow ×2, paper ×1; first lib/pieces.js:70
 - `web:strategy.channels`: finding ×1, flow ×1; first pages/strategy/presence/ChannelsPage.vue:55
-- `web:strategy.reputation`: finding ×1, paper ×1, flow ×2; first pages/strategy/presence/ReputationPage.vue:67
+- `web:strategy.reputation`: finding ×1, paper ×1, flow ×2; first pages/strategy/presence/ReputationPage.vue:69
 - `web:strategy.brandScore`: flow ×2, paper ×1; first components/current/Rose.vue:28
 - `web:strategy.rivals`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:strategy.rivalsCompare`: paper ×2, flow ×2; first components/strategy/rivals/MatchRows.vue:68
@@ -2023,7 +2023,7 @@ Built of the new parts, and not finished:
 - `dialog:strategy.look.watch.newList`: flow ×1; first components/ui/FirstShape.vue:43
 - `dialog:strategy.markets.market.setAsideTitle`: flow ×1; first components/ui/FirstShape.vue:43
 - `dialog:strategy.plans.list.compareTitle`: flow ×1; first components/ui/FirstShape.vue:43
-- `dialog:strategy.presence.mentions.addTitle`: finding ×1, paper ×1, flow ×2; first pages/strategy/presence/ReputationPage.vue:67
+- `dialog:strategy.presence.mentions.addTitle`: finding ×1, paper ×1, flow ×2; first pages/strategy/presence/ReputationPage.vue:69
 - `dialog:strategy.rivals.directory.name`: flow ×1; first components/ui/FirstShape.vue:43
 - `dialog:workforce.academy.remarks.act.title`: flow ×1; first components/ui/FirstShape.vue:43
 - `dialog:workforce.academy.exercises.add`: flow ×1; first components/ui/FirstShape.vue:43
