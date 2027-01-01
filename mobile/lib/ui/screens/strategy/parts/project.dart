@@ -382,7 +382,7 @@ class ProjectCash extends StatelessWidget {
     // Month nought is the start itself and has no month of its own: what is spent then is in the first sum.
     final months = [
       for (final month in rowsOf(mapOf(mapOf(figures['cases'])['base'])['months']))
-        if (month['month'] != null) month,
+        if ('${month['month'] ?? ''}'.isNotEmpty) month,
     ];
     final known = [
       for (final month in months)

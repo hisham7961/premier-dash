@@ -46,3 +46,14 @@ test('a bar that holds something else folded than open comes to rest as well', (
     room.fold(700, 'a menu of stages');
     assert.equal(room.hasRoom(760, 'every stage'), false);
 });
+
+test('what was opened again and stood is opened again after something wider stood there for a while', () => {
+    const room = foldAtWidth();
+    room.fold(908, 'five fields');
+    assert.equal(room.hasRoom(908, 'four fields'), true);
+    room.stood();
+
+    room.fold(908, 'five fields');
+    assert.equal(room.hasRoom(908, 'five fields'), false);
+    assert.equal(room.hasRoom(908, 'four fields'), true);
+});

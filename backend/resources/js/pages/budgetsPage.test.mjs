@@ -53,3 +53,23 @@ for (const [direction, welcome, tone, word] of [['spend', true, 'positive', 'Fav
         page.close();
     });
 }
+
+test('each period says how much of its plan is reached, and one that is still to come says nothing of days that passed', async () => {
+    const reached = (value) => ({ state: 'ok', value, kind: 'percentage' });
+    const [earned, spent] = [under('total_sales', 'earn', false), under('operating_expenses', 'spend', true)];
+    earned.periods[0] = { ...earned.periods[0], achievement_percent: reached('90.0'), consumption_percent: unknown };
+    spent.periods[0] = { ...spent.periods[0], period: { ...spent.periods[0].period, days_elapsed: 12, is_complete: false }, achievement_percent: unknown, consumption_percent: reached('81.5') };
+    spent.periods.push({
+        ...spent.periods[0], id: 2, period: { type: 'month', start: '2026-12-01', end: '2026-12-31', days_total: 31, days_elapsed: 0, is_complete: false, is_future: true },
+        actual: unknown, variance: unknown, consumption_percent: unknown,
+    });
+    const page = await openPage('/budgets', { answers: { '/budgets': { data: [earned, spent], meta: {} }, '/budgets/measures': { data: [], meta: {} } } });
+    const said = page.text();
+
+    assert.match(said, /90\.0% of the plan/);
+    assert.match(said, /81\.5% of the plan/);
+    assert.equal(said.match(/% of the plan/g).length, 2, said);
+    assert.match(said, /12 of 30 days/);
+    assert.doesNotMatch(said, /of 31 days/);
+    page.close();
+});

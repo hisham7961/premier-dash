@@ -278,7 +278,12 @@ class _Turn extends StatelessWidget {
               Text(what, style: FigureSize.head.words(context)),
             if (holds.isNotEmpty && who != null)
               ProseText(
-                '${strings('legal.closing.turn.label')}: $who\n$what',
+                whose.isEmpty
+                    ? '${strings('legal.closing.turn.label')}: $who\n$what'
+                    : together(strings, [
+                        '${strings('legal.closing.turn.label')}: $who',
+                        amidLine(what),
+                      ]),
                 style: context.type.bodyMedium,
               ),
             if (next != null || others.isNotEmpty)

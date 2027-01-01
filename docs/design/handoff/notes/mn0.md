@@ -159,4 +159,24 @@
 - `MatchesScreen`: a row says what both sides hold for a reason where their names do not say it (amount, day, number). `enterprise_links_test` holds it.
 - `KeptScenarioScreen`: read, nothing is lost.
 - `sayable.py phone mn0`: what it names on `QuestionsScreen` ("I have looked") and `WeightsScreen` ("at least") is false, the words stand in `trust/changes.dart` and by their whole key in `weights_screen.dart`. Its other lines were only looked at from the end of the list, not gone through.
-- Proof 53081049110 was still in progress at 03:50 UTC; it began before this change. Nobody has read it.
+- Proof 53081049110 has ended; it began before this change. See `told.sh 53081049110`, then `still.mjs enterprise … --phone --words`.
+- Of proof 53081049110 `still.mjs` still names two lines of `MatchesScreen` (`POST matches/several`, sent by hand in both releases, see above) and the lines of `AreaScreen`, whose last ones are choices of the page sheet (comparison, currency, tax); those are not read, nor `hides.mjs` over it. The kept proof is asked: 53085890405 (`AreaScreen`, `ViewPage`, `RequestScreen`, `MatchesScreen`).
+
+**1 January 2027, after 04:30 UTC (the two points on the server's words, and the words of proof 53081049110 read to the end):**
+
+- `KeptScenarioScreen`: the sentence of the assumed demand reads "6 %" in Arabic, its figure on the left and the sign on the right as in every other share of the page (`ProseText` sets it apart; looked at enlarged, scenario 20). What the server puts in is a gap, in both languages. Nothing to mend in the app.
+- `RequestScreen`, 447: the key is printed twice (back within, loses at most). It is the server's (`AboutWhatIsWritten.php:34` asks for `enterprise_keep.minutes`, the words lie under `enterprise_keep.lasts.minutes`), on the owner's list; not touched. The app shows what was sent and does not guess a time for a plan somebody is to approve. What `FOR_THE_REPORT.md` says of its cause is not right: the dictionary has the words, one line asks for the wrong key.
+- `NameText` of the kit: on an Arabic page Arabic words that go on into a long Latin name begin at the right edge ("قرار ينتظر جوابك: Do we begin …" began with "Do we"). `kit_test` holds it.
+- Proof 53081049110: every gone line of `AreaScreen` and `MatchesScreen` has a reason by its own words, each held against the page (the filters opened to their last choice, the list of areas in the view `tower.areas`). `hides.mjs` over `AreaScreen` was read: nothing of it is lost; the way to another budget stands on `marketing.budget`. 13 lines "less" remain: the same thing said fewer times, for the areas are walked once and not nine times.
+- **Left:** read proof 53085890405.
+
+**1 January 2027, after 04:30 UTC, `ViewPage`** (every view of the tower, of technology and `treasury.outlook` looked at one by one, which was still left; `bash /tmp/premier-v4/tmp/shots/mn0/z/d.sh NAME CORNERS VIEW…` lays views on a sheet; those of the tower lie at `/enterprise?view=…`, not at `/enterprise/tower`):
+
+- `technology.recurring`: a page no source tells anything yet opens on its unknown figures with the first step on lime, as `technology.staying` does; it was the state and nine rows of "Not available". With a choice made, or with no figures to name, the state says it as before.
+- `technology.clouds`: where the sum that is asked for is not known and the others are noughts, it leads as "Not known" with why and its days; before, "Credits and refunds 0.000" stood over the days of another figure.
+- More than two meanings of unknown figures lie in "What each figure means" (`ground_phone.dart`).
+- Colours (`hueOfTile`): "Not known" is graphite, "Budgets over a limit" coral; both were teal.
+- Of sentences joined in a row the earlier ones give up their full stop ("than usual., Next step").
+- Two tests hold the first two. **Expect in a proof:** "Nothing is connected for this yet" on `technology.recurring` is "Not known" with "Connect a service"; the sentence of each figure there is in the fold.
+- `RequestScreen` was looked at once more (447, 442, 427 in both languages): nothing to mend in the app.
+- Proof 53085890405 was still running; it was asked before this and before `NameText`.

@@ -186,10 +186,22 @@ class _MarketsState extends State<_Markets> {
     final unknown = known.isEmpty
         ? const <Json>[]
         : followed.where((one) => !isKnown(one)).toList();
+    // Where the region of none is on record, the piece that leads says it for all.
+    final noneHasRegion =
+        leads.isNotEmpty &&
+        rows.any(lacksRegion) &&
+        rows.every((one) => mapOrNull(one['place']) == null || lacksRegion(one));
+    Widget row(Json one) => _row(context, one, saysNoRegion: !noneHasRegion);
     // Pages that are still to come could add to any of them, so they are counted once all are here.
     final isWhole = _total == rows.length;
-    Widget lead(kit.Cuts? grip) =>
-        MarketLanes(leads, desk: desk, count: isWhole ? followed.length : null, grip: grip);
+    Widget lead(kit.Cuts? grip) => MarketLanes(
+      leads,
+      desk: desk,
+      count: isWhole ? followed.length : null,
+      grip: grip,
+      saysNoRegion: !noneHasRegion,
+      noneHasRegion: noneHasRegion,
+    );
     Widget first(kit.Cuts? grip) => WorthALook(
       suggested.first,
       desk: desk,
@@ -198,7 +210,7 @@ class _MarketsState extends State<_Markets> {
     );
     Widget folded(String name, String key, List<Json> some) => kit.FoldRow(
       name: isWhole ? desk.many(key, some.length) : name,
-      within: (context) => PartsBelow(spacing: 0, [for (final one in some) _row(context, one)]),
+      within: (context) => PartsBelow(spacing: 0, [for (final one in some) row(one)]),
     );
     final head = leads.isEmpty
         ? suggested.isEmpty
@@ -210,21 +222,18 @@ class _MarketsState extends State<_Markets> {
       if (suggested.length > 1)
         kit.RowPanel(
           title: desk.t('list.alsoSuggested'),
-          children: [for (final one in suggested.skip(1)) _row(context, one)],
+          children: [for (final one in suggested.skip(1)) row(one)],
         ),
       if (unknown.isNotEmpty)
         kit.RowPanel(
           title: desk.t('phone.nothingKnown'),
-          children: [for (final one in unknown) _row(context, one)],
+          children: [for (final one in unknown) row(one)],
         ),
       // Asked for alone they stand open, each kind under its own name.
       if (head == null)
         for (final (name, some) in [('phone.setAside', aside), ('phone.gone', gone)])
           if (some.isNotEmpty)
-            kit.RowPanel(
-              title: desk.t(name),
-              children: [for (final one in some) _row(context, one)],
-            ),
+            kit.RowPanel(title: desk.t(name), children: [for (final one in some) row(one)]),
       if (head != null && (aside.isNotEmpty || gone.isNotEmpty))
         kit.RowPanel(
           children: [
@@ -238,7 +247,7 @@ class _MarketsState extends State<_Markets> {
   }
 
   /// One that does not lead: what it is, and what speaks for it or why it was left.
-  Widget _row(BuildContext context, Json one) {
+  Widget _row(BuildContext context, Json one, {bool saysNoRegion = true}) {
     final desk = _desk;
     final state = wordOf(one['state']);
     final (isSuggested, isOver) = (state == 'suggested', state == 'set_aside' || state == 'gone');
@@ -246,7 +255,7 @@ class _MarketsState extends State<_Markets> {
     return kit.EntryRow(
       name: desk.name(one),
       about: [
-        ?aboutMarket(desk, one, saysRelation: true),
+        ?aboutMarket(desk, one, saysRelation: true, saysNoRegion: saysNoRegion),
         if (isSuggested || state == 'gone') ...sentencesOf(desk.strings, one['because']),
         if (isSuggested || isKnown(one) && !isOver) knownOf(desk, one),
       ].join('\n'),

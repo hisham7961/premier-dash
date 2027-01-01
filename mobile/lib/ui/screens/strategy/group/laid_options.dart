@@ -121,16 +121,22 @@ class _LaidOptionsState extends State<LaidOptions> {
                 : null,
           ),
         if (ties.isEmpty) Text(told(context, 'laid.noTies'), style: context.type.bodyMedium),
-        for (final one in ties)
+        for (final (one, named) in [
+          for (final one in ties)
+            (
+              one,
+              told(context, 'tied.${one['kind']}', {
+                'one': _titled(one['option_id']),
+                'other': _titled(one['other_option_id']),
+              }),
+            ),
+        ])
           EntryRow(
             lead: const SignMark(Signs.link),
-            name: told(context, 'tied.${one['kind']}', {
-              'one': _titled(one['option_id']),
-              'other': _titled(one['other_option_id']),
-            }),
+            name: named,
             about: typed(one['because']),
             beneath: writes
-                ? ActBar(firm: false, first: untieAct(context, widget.desk, one))
+                ? ActBar(firm: false, first: untieAct(context, widget.desk, one, named: named))
                 : null,
           ),
         for (final one in outside)
@@ -139,7 +145,7 @@ class _LaidOptionsState extends State<LaidOptions> {
             name: isolated('${one['title']}'),
             state: NewsMark(told(context, 'states.${one['state']}')),
             about: '${_called(one['company_id'])}\n${told(context, 'laid.outsideNote')}',
-            goesOn: true,
+            goesOn: _open(one) != null,
             onTap: _open(one),
           ),
       ],

@@ -135,6 +135,20 @@ void main() {
     expect(page.says('No deadline recorded'), isTrue);
   });
 
+  testWidgets('a case the assistant proposed says that, and the stage it is at as well', (
+    tester,
+  ) async {
+    final page = await _file(
+      tester,
+      answer: caseFile([
+        caseRow({'is_proposal': true}),
+      ]),
+    );
+
+    expect(page.says('Proposed by the assistant'), isTrue);
+    expect(page.lines, contains('Lodged'));
+  });
+
   testWidgets('what is chosen in the filters never changes what has to be answered first', (
     tester,
   ) async {

@@ -122,7 +122,7 @@ class WhereEachWorks extends StatelessWidget {
           known.length <= 3 &&
           (room.maxWidth - Tile.room.horizontal) / known.length >=
               104 * MediaQuery.textScalerOf(context).scale(1);
-      final foot = _foot(context);
+      final foot = _foot(context, known.length == 1 ? known.single : null);
 
       return RowPanel(
         title: told(context, 'lines.who'),
@@ -223,7 +223,7 @@ class WhereEachWorks extends StatelessWidget {
   }
 
   /// Who wrote nothing down, and why the books of one are not read or not added.
-  List<String> _foot(BuildContext context) {
+  List<String> _foot(BuildContext context, Json? alone) {
     final strings = Strings.of(context);
 
     return [
@@ -231,6 +231,16 @@ class WhereEachWorks extends StatelessWidget {
         if (listOf(mapOf(one['places'])['countries']).isEmpty &&
             listOf(mapOf(one['places'])['planned_countries']).isEmpty)
           '${called(one['id'])}: ${told(context, _isWhole(one) ? 'stand.noPlaceWritten' : 'stand.noPlaceKnown')}',
+        // An empty place in a column could be either: that nothing was written down, or that it is not known. Of one that
+        // is read alone it stands in its own lines.
+        if ([
+              if (one != alone)
+                for (final key in const ['activities', 'models'])
+                  if (listOf(mapOf(one['places'])[key]).isEmpty) told(context, 'lines.$key'),
+            ]
+            case final names when names.isNotEmpty)
+          '${called(one['id'])}${strings.isArabic ? '،' : ','} ${formatsOf(context).list(names)}: '
+              '${amidLine(told(context, _isWhole(one) ? 'lines.noneWritten' : 'lines.notKnown'))}',
         if (sentenceOf(strings, mapOf(one['books'])['why_not_read']) ??
                 sentenceOf(strings, mapOf(one['books'])['why_not_added'])
             case final why?)
