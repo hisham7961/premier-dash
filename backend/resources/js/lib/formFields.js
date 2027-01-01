@@ -7,6 +7,8 @@
  * and a box left empty is not sent at all: the server tells "not said" from "none". One that opened
  * with something and was emptied is sent as none, or what it held would stay.
  *
+ * `at: [column, line]` lays a field out as in a table where three stand beside each other; on a phone the order of the list holds.
+ *
  * A `reads(value)` says under a filled box what it comes to: minutes that are a day.
  *
  * | type | what it asks for |

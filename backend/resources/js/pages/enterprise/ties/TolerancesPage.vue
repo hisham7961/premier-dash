@@ -2,7 +2,7 @@
 /*
  * How much may pass without anybody deciding. Each kind of difference is a gate, closed but for the smallest coin or open as far as somebody
  * approved, and the one that is pressed says who approved it and takes another amount. What one person decides alone is a rule of another kind and
- * has a piece of its own; what waits for a second person is answered on lime beside the gates.
+ * has a piece of its own; what waits for a second person is answered on lime beside the gates, and on a phone before them where this reader answers it.
  */
 import { computed, ref } from 'vue';
 import { useRoute } from 'vue-router';
@@ -58,7 +58,7 @@ const { dialog, propose, approve, refuse } = useMoneyActs(answer.load);
   <EnterprisePage :title="t('enterprise.ties.pages.tolerances')" :subtitle="word('tolerancesSubtitle')">
     <ResourceState :resource="answer" :rows="6">
       <template #coming="{ state, closed, again }"><PageComing :state="state" :told="closed" form="lead" :rows="[480]" @retry="again" /></template>
-      <Gripping v-if="rule" form="step" stacked :wide="8" :rows="[300]">
+      <Gripping v-if="rule" form="step" stacked :beside-first="requests.some((one) => one.may_answer)" :wide="8" :rows="[300]">
         <template #lead="{ grips }">
           <Tile rank="lead" :title="word('mayPass')" :wide="12" :grips="grips">
             <div class="answer">
