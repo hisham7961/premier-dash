@@ -10,6 +10,7 @@ import '../../../../models/json.dart';
 import '../../../../models/papers.dart';
 import '../../../../state/app_state.dart';
 import '../../../kit/kit.dart' hide openPage;
+import '../../center/told_of_one.dart';
 import '../../legal/act_sheet.dart' show FormAsk;
 import '../../strategy/parts/listing.dart' show CenterList;
 import '../workforce_links.dart';
@@ -47,9 +48,12 @@ class TrailScreen extends StatefulWidget {
   State<TrailScreen> createState() => _TrailScreenState();
 }
 
-class _TrailScreenState extends State<TrailScreen> {
+class _TrailScreenState extends State<TrailScreen> with ToldOfOne {
   /// What can be chosen comes with the first answer.
   Json _choices = const {};
+
+  @override
+  void letGo() => _choices = const {};
 
   @override
   Widget build(BuildContext context) => WorkforcePage(
@@ -58,6 +62,7 @@ class _TrailScreenState extends State<TrailScreen> {
     auth: widget.auth,
     filters: widget.filters,
     regions: (context, office) {
+      nowOf(office.desk);
       final strings = Strings.of(context);
       final gov = GovRepository(office.desk);
       String t(String key) => govSay(strings, 'trail.$key');
@@ -84,7 +89,7 @@ class _TrailScreenState extends State<TrailScreen> {
           ],
           ask: (narrowed, page) async {
             final answer = await gov.trail(narrowed, page);
-            if (mounted) setState(() => _choices = mapOf(answer['meta']));
+            if (isStillOf(office.desk)) setState(() => _choices = mapOf(answer['meta']));
 
             return answer;
           },

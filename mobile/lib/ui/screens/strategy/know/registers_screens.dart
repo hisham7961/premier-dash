@@ -10,6 +10,7 @@ import '../../../../models/papers.dart';
 import '../../../../state/app_state.dart';
 import '../../../widgets/primitives.dart';
 import '../../../widgets/states.dart';
+import '../../center/told_of_one.dart';
 import '../../legal/act_sheet.dart';
 import '../../legal/compliance_pieces.dart';
 import '../../legal/paper_pieces.dart' show QuoteText;
@@ -153,7 +154,7 @@ class BrandsScreen extends StatefulWidget {
   State<BrandsScreen> createState() => _BrandsScreenState();
 }
 
-class _BrandsScreenState extends State<BrandsScreen> {
+class _BrandsScreenState extends State<BrandsScreen> with ToldOfOne {
   late String _tab = widget.at['tab'] == 'offers' ? 'offers' : 'brands';
 
   /// What a link asks for is about the part it opens on.
@@ -171,13 +172,20 @@ class _BrandsScreenState extends State<BrandsScreen> {
 
   bool _isEveryBare = false;
 
+  @override
+  void letGo() {
+    _isEveryBare = false;
+    _rows.value = null;
+  }
+
   /// What was refused or put away is nothing we carry.
   static bool _isCarriedOn(Json one) => one['state'] == 'confirmed' || one['state'] == 'proposed';
 
-  void _told(Json answer) {
+  void _told(KnowDesk desk, Json answer) {
+    if (!isStillOf(desk.subject.desk)) return;
     final rows = rowsOf(answer['data']);
     _isEveryBare = _tab == 'brands' && rows.length > 1 && rows.every(isUnproven);
-    if (mounted) _rows.value = rows;
+    _rows.value = rows;
   }
 
   @override
@@ -187,7 +195,7 @@ class _BrandsScreenState extends State<BrandsScreen> {
     filters: widget.filters,
     parts: (context, desk) => [
       Sides.led([
-        if (_tab == 'offers')
+        if (_tabOf(desk) == 'offers')
           // The products are listed, and what they are carried under leads: the brands are asked for as well.
           AsyncSection<Json>(
             shape: const LeadShape(),
@@ -221,6 +229,13 @@ class _BrandsScreenState extends State<BrandsScreen> {
       ]),
     ],
   );
+
+  /// The part in view, of the company of [desk].
+  String _tabOf(KnowDesk desk) {
+    nowOf(desk.subject.desk);
+
+    return _tab;
+  }
 
   /// What we carry, and with it what waits: a yes where this reader may give one, else the roles nobody proves.
   Widget _lead(BuildContext context, KnowDesk desk, List<Json> brands, List<Json> rows) {
@@ -269,7 +284,7 @@ class _BrandsScreenState extends State<BrandsScreen> {
       notes: [if (desk.words.mayWrite) desk.strings('strategy.know.phone.onTheWeb')],
       title: t('tabs.brands'),
       start: _startOf('brands'),
-      onFirst: _told,
+      onFirst: (answer) => _told(desk, answer),
       filters: const [],
       row: (one) {
         final roles = rowsOf(one['roles']);
@@ -333,7 +348,7 @@ class _BrandsScreenState extends State<BrandsScreen> {
       said: 'offers',
       title: strings('strategy.know.brands.tabs.offers'),
       start: _startOf('offers'),
-      onFirst: _told,
+      onFirst: (answer) => _told(desk, answer),
       filters: [FormAsk.choice('kind', t('kind'), words.optionsOf('offer_kinds'))],
       row: (one) => _inPanel(
         EntryRow(
@@ -711,9 +726,12 @@ class AssetsScreen extends StatefulWidget {
   State<AssetsScreen> createState() => _AssetsScreenState();
 }
 
-class _AssetsScreenState extends State<AssetsScreen> {
+class _AssetsScreenState extends State<AssetsScreen> with ToldOfOne {
   /// The list as it stands, of which the doors are drawn. Null until it is here.
   final _listed = ValueNotifier<Json?>(null);
+
+  @override
+  void letGo() => _listed.value = null;
 
   @override
   void dispose() {
@@ -729,6 +747,7 @@ class _AssetsScreenState extends State<AssetsScreen> {
     auth: widget.auth,
     filters: widget.filters,
     parts: (context, desk) {
+      nowOf(desk.subject.desk);
       final (strings, words) = (desk.strings, desk.words);
       String t(String key) => strings('strategy.know.assets.$key');
       List<(String, String, String?)> options(String list) => words.optionsOf(list);
@@ -750,7 +769,7 @@ class _AssetsScreenState extends State<AssetsScreen> {
             ],
             title: t('title'),
             start: widget.at,
-            onFirst: (answer) => mounted ? _listed.value = answer : null,
+            onFirst: (answer) => isStillOf(desk.subject.desk) ? _listed.value = answer : null,
             filters: [
               FormAsk.choice('kind', t('kind'), options('asset_kinds')),
               FormAsk.choice('role', t('role'), options('asset_roles')),

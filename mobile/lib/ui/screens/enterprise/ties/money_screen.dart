@@ -13,6 +13,7 @@ import '../../../../state/app_state.dart';
 import '../../../kit/kit.dart' hide Choice;
 import '../../../widgets/primitives.dart';
 import '../../../widgets/states.dart';
+import '../../center/told_of_one.dart';
 import '../../legal/act_sheet.dart' show formatsOf;
 import '../../strategy/parts/lights.dart' show LargeSentence;
 import '../enterprise_links.dart';
@@ -33,7 +34,7 @@ class MoneyScreen extends StatefulWidget {
   State<MoneyScreen> createState() => _MoneyScreenState();
 }
 
-class _MoneyScreenState extends State<MoneyScreen> {
+class _MoneyScreenState extends State<MoneyScreen> with ToldOfOne {
   late final _typed = TextEditingController(text: widget.number);
   late String _number = widget.number.trim();
 
@@ -51,6 +52,9 @@ class _MoneyScreenState extends State<MoneyScreen> {
   /// What the server said of the way, for the pieces under it.
   List<Json> _told = const [];
 
+  @override
+  void letGo() => _told = const [];
+
   /// The currency the way is drawn in, where another one was chosen than that of most records.
   String? _currency;
 
@@ -61,6 +65,7 @@ class _MoneyScreenState extends State<MoneyScreen> {
     filters: widget.filters,
     hasSides: true,
     regions: (context, subject) {
+      nowOf(subject.desk);
       final money = MoneyRepository(subject.desk);
       Widget way(Cuts? grip) => AsyncSection<Json>(
         key: ValueKey('${subject.desk}'),
@@ -70,7 +75,7 @@ class _MoneyScreenState extends State<MoneyScreen> {
         grip: grip,
         load: () async {
           final answer = await money.agreed();
-          if (mounted) setState(() => _told = rowsOf(answer['data']));
+          if (isStillOf(subject.desk)) setState(() => _told = rowsOf(answer['data']));
 
           return answer;
         },
