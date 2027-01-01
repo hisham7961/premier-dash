@@ -261,9 +261,8 @@ class _MemoryState extends State<_Memory> {
                 onAll: () => _show('waiting'),
               ),
             ),
-          _standing(strings),
-          // The lead has said that nothing is kept.
-          if (!isBare || _stand != 'holds') _list(strings),
+          // The lead has said that nothing is kept: what was kept before is still asked for.
+          if (!isBare || _stand != 'holds') _list(strings) else ScopeLine(_standing(strings)),
           _elsewhere(strings),
         ],
       ),
@@ -271,10 +270,10 @@ class _MemoryState extends State<_Memory> {
   }
 
   /// Which of them are listed: those in use, unless something else is asked for.
-  Widget _standing(Strings strings) {
+  List<Widget> _standing(Strings strings) {
     String word(String key) => memorySay(strings, 'list.$key');
 
-    return ScopeLine([
+    return [
       ScopePick(
         label: word('stand'),
         value: word('stands.$_stand'),
@@ -300,7 +299,7 @@ class _MemoryState extends State<_Memory> {
           onClear: () => setState(() => _layer = null),
           onTap: () => setState(() => _layer = null),
         ),
-    ]);
+    ];
   }
 
   Widget _list(Strings strings) {
@@ -314,6 +313,11 @@ class _MemoryState extends State<_Memory> {
       // Another stand or layer is another list, whose words begin anew.
       key: ValueKey('$_stand $_layer'),
       title: '',
+      scope: _standing(strings),
+      // How many are in use is the figure of the lead.
+      counted: (context, total) => _stand == 'holds' && total == _counted('holds')
+          ? null
+          : strings.plural('list.count', total),
       search: word('find'),
       start: widget.start,
       isNarrowed: _layer != null,
