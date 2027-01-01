@@ -18,7 +18,6 @@ import '../../../models/metric.dart';
 import '../../../models/papers.dart';
 import '../../../state/legal_scope.dart' show isNotOnOdoo, readsOwnEntries;
 import '../../kit/kit.dart' hide Choice;
-import '../../widgets/choice_menu.dart';
 import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
 import 'act_sheet.dart';
@@ -27,6 +26,7 @@ import 'books_in_hand.dart';
 import 'books_rights.dart';
 import 'choosing.dart';
 import 'common_asks.dart';
+import 'books_year.dart';
 import 'company_books.dart' show BookedLine, BooksPanel;
 import 'company_pieces.dart';
 import 'company_words.dart';
@@ -92,33 +92,38 @@ String? _came(Strings strings, Json month) {
   });
 }
 
-/// Every month of a year, with what each came to and which nobody has said anything about.
-class MonthsPanel extends StatefulWidget {
-  const MonthsPanel(this.desk, {super.key, required this.onWritten});
+/// The year of its own entries: what came in and went out drawn month by month, then the months by name.
+/// Those nobody has said anything about stand together in one line that opens.
+class MonthsPanel extends StatelessWidget {
+  const MonthsPanel(
+    this.desk, {
+    super.key,
+    required this.onWritten,
+    required this.year,
+    required this.onYear,
+  });
 
   final CompanyDesk desk;
 
   /// Asks the page this stands on again, once something was booked.
   final Future<void> Function() onWritten;
 
-  @override
-  State<MonthsPanel> createState() => _MonthsPanelState();
-}
-
-class _MonthsPanelState extends State<MonthsPanel> {
-  int? _year;
+  /// Null until the reader chose one: the server answers with the year that runs.
+  final int? year;
+  final ValueChanged<int> onYear;
 
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
 
     return AsyncSection<Json>(
-      key: ValueKey(_year),
-      load: () => widget.desk.record.bookMonths(year: _year),
+      key: ValueKey(year),
+      called: strings('legal.books.months.title'),
+      load: () => desk.record.bookMonths(year: year),
       panel: true,
       builder: (context, read) {
         final (months, meta) = (rowsOf(read['data']), mapOf(read['meta']));
-        final (books, years) = (mapOf(meta['books']), listOf(meta['years']));
+        final books = mapOf(meta['books']);
 
         // One read from Odoo has nothing to keep here, unless entries of its own were booked before.
         if (books['read_from'] == 'odoo' &&
@@ -126,94 +131,133 @@ class _MonthsPanelState extends State<MonthsPanel> {
             listOf(meta['accounts']).isEmpty) {
           return _before(context, meta);
         }
+        final isDrawn = months.any(
+          (one) => one['income'] != null && Metric.from(one['income']).isAvailable,
+        );
 
-        return Panel(
+        return RowPanel(
           title: strings('legal.books.months.title'),
-          note: inLanguage(strings, books['said'], books['said_ar']),
-          rows: [
-            if (years.length > 1)
-              PanelRow(
-                children: [
-                  ChoiceMenu<int>(
-                    label: strings('legal.books.months.year'),
-                    value: countOf(meta['year']),
-                    choices: [for (final year in years) (countOf(year), '$year')],
-                    onChanged: (year) => setState(() => _year = year),
-                  ),
-                ],
-              ),
-            for (final words in _closed(strings, meta)) SaidInstead(words),
-            if (months.isEmpty && meta['why_no_months'] == null)
-              SaidInstead(strings('legal.books.months.none')),
-            for (final month in months) _row(context, month),
-          ],
+          beside: YearPick.among(meta, onYear),
+          about: inLanguage(strings, books['said'], books['said_ar']),
           foot: _mayType(meta)
               ? ActRow([
                   RecordAct.asking(
                     strings('legal.books.entry.add'),
-                    () => EntrySheet(desk: widget.desk, meta: meta),
+                    () => EntrySheet(desk: desk, meta: meta),
                     primary: true,
                   ),
-                ], done: (_) => widget.onWritten())
+                ], done: (_) => onWritten())
               : null,
+          children: [
+            for (final words in _closed(strings, meta)) SaidInstead(words),
+            if (months.isEmpty && meta['why_no_months'] == null)
+              SaidInstead(strings('legal.books.months.none')),
+            if (isDrawn)
+              CameAndWent(
+                months,
+                says: strings('legal.books.months.title'),
+                tells: (one) => _came(strings, one) ?? _standing(strings, one).label,
+              ),
+            for (final run in runsOf(months, (one) => one['income'] == null ? one['state'] : null))
+              if (run case [final one])
+                _row(context, one)
+              else
+                FoldRow(
+                  name: runName(context, run),
+                  state: _news(_standing(strings, run.first)),
+                  within: (context) => Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [for (final one in run) _row(context, one, isSaid: true)],
+                  ),
+                ),
+          ],
         );
       },
     );
   }
 
+  static NewsMark _news(Standing standing) =>
+      NewsMark(standing.label, news: standing.mark == Mark.warning ? News.watch : News.calm);
+
   /// Of books on Odoo, what somebody can still say is what came before them.
   Widget _before(BuildContext context, Json meta) {
     final strings = Strings.of(context);
-    final desk = widget.desk;
     final (months, said) = (listOf(meta['before_books']), rowsOf(meta['quiet']));
     if (months.isEmpty && said.isEmpty) return const SizedBox.shrink();
 
-    return Panel(
+    return RowPanel(
       title: strings('legal.books.before.title'),
-      note: strings('legal.books.before.intro'),
-      rows: [
-        if (said.isEmpty) SaidInstead(strings('legal.books.before.none')),
-        for (final word in said)
-          PanelRow(
-            children: [
-              _Quiet(
-                word,
-                span: formatsOf(context).range('${word['from']}', '${word['to']}'),
-                act: _mayApprove(meta) ? _takeBack(strings, desk, word) : null,
-                done: (_) => widget.onWritten(),
-              ),
-            ],
-          ),
-      ],
+      about: said.isEmpty ? strings('legal.books.before.none') : null,
       foot: _mayType(meta) && months.isNotEmpty
           ? ActRow([
               _sayQuiet(context, desk, [
                 for (final one in months) ('$one', _monthName(context, one), null),
               ]),
-            ], done: (_) => widget.onWritten())
+            ], done: (_) => onWritten())
           : null,
-    );
-  }
-
-  Widget _row(BuildContext context, Json month) {
-    final strings = Strings.of(context);
-    final theme = Theme.of(context);
-
-    return PanelRow(
-      onTap: () => openPage<void>(
-        context,
-        MonthScreen(desk: widget.desk, month: '${month['month']}', onWritten: widget.onWritten),
-      ),
       children: [
-        FigureRow(
-          start: Text(_monthName(context, month['month']), style: theme.textTheme.titleSmall),
-          end: StandingChip(_standing(strings, month)),
+        for (final word in said)
+          _Quiet(
+            word,
+            span: formatsOf(context).range('${word['from']}', '${word['to']}'),
+            act: _mayApprove(meta) ? _takeBack(strings, desk, word) : null,
+            done: (_) => onWritten(),
+          ),
+        Text(
+          strings('legal.books.before.intro'),
+          style: context.type.bodySmall?.copyWith(color: context.shades.text2),
         ),
-        if (_came(strings, month) case final words?)
-          ProseText(words, style: theme.textTheme.bodySmall),
       ],
     );
   }
+
+  /// [isSaid] where the line over it says already how it stands.
+  Widget _row(BuildContext context, Json month, {bool isSaid = false}) {
+    final strings = Strings.of(context);
+    final came = _came(strings, month);
+
+    return EntryRow(
+      name: _monthName(context, month['month']),
+      about: came,
+      state: isSaid || (came != null && month['state'] == 'booked')
+          ? null
+          : _news(_standing(strings, month)),
+      goesOn: true,
+      onTap: () => openPage<void>(
+        context,
+        MonthScreen(desk: desk, month: '${month['month']}', onWritten: onWritten),
+      ),
+    );
+  }
+}
+
+/// The two readings of one year, how complete its books are and what they came to, under one choice of
+/// the year: what is chosen in one of them holds for the other.
+class BooksYear extends StatefulWidget {
+  const BooksYear(this.desk, {super.key, required this.onWritten});
+
+  final CompanyDesk desk;
+  final Future<void> Function() onWritten;
+
+  @override
+  State<BooksYear> createState() => _BooksYearState();
+}
+
+class _BooksYearState extends State<BooksYear> {
+  int? _year;
+
+  void _to(int year) => setState(() => _year = year);
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    spacing: Space.two,
+    children: [
+      if (isNotOnOdoo(widget.desk.company))
+        CompletePanel(widget.desk, onWritten: widget.onWritten, year: _year, onYear: _to),
+      MonthsPanel(widget.desk, onWritten: widget.onWritten, year: _year, onYear: _to),
+    ],
+  );
 }
 
 /// One month: what came in and went out, who speaks for it, each entry somebody typed and the lines that
@@ -934,13 +978,16 @@ class _Quiet extends StatelessWidget {
 /// Its months, what is on its way into its books, how far they are complete, what its entries come to and
 /// its files, for whoever works in them or may see what they say. No
 /// engagement opens the first two to somebody from outside.
-List<Widget> booksOf(CompanyDesk desk, {required Future<void> Function() onWritten}) => [
+List<Widget> booksOf(
+  CompanyDesk desk, {
+  required Future<void> Function() onWritten,
+  bool isLimeFree = true,
+}) => [
   if (desk.opensBooks) ...[
     if (!desk.auth.fromOutside) ...[
       // What waits for a person, then how far the books can be relied on, then what they hold.
-      HandPanel(desk, onWritten: onWritten),
-      if (isNotOnOdoo(desk.company)) CompletePanel(desk, onWritten: onWritten),
-      MonthsPanel(desk, onWritten: onWritten),
+      HandPanel(desk, onWritten: onWritten, isLimeFree: isLimeFree),
+      BooksYear(desk, onWritten: onWritten),
       if (readsOwnEntries(desk.company)) StatementsPanel(desk),
     ],
     BooksPanel(desk, onWritten: onWritten),

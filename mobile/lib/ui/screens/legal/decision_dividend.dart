@@ -431,34 +431,63 @@ class DividendsPanel extends StatelessWidget {
         if (act['kind'] == dividendDeclaration) act,
     ];
 
+    final write = forms.desk.mayWrite
+        ? ActRow([
+            RecordAct(
+              strings('legal.decision.write'),
+              () => writeAndOpen(context, forms, kinds: const [dividendDeclaration]),
+            ),
+          ], done: (_) => onWritten())
+        : null;
+    // None yet: one line that says so, with the way to the first.
+    if (dividends.isEmpty) {
+      return RowPanel(
+        children: [
+          EntryRow(
+            name: strings('legal.owners.dividends'),
+            about: strings('legal.owners.noDividends'),
+            figure: write == null ? null : IntrinsicWidth(child: write),
+          ),
+        ],
+      );
+    }
+
     return RowPanel(
       title: strings('legal.owners.dividends'),
-      about: strings('legal.owners.dividendsBody'),
-      foot: forms.desk.mayWrite
-          ? Padding(
-              padding: const EdgeInsets.only(bottom: Space.two),
-              child: ActRow([
-                RecordAct(
-                  strings('legal.decision.write'),
-                  () => writeAndOpen(context, forms, kinds: const [dividendDeclaration]),
-                ),
-              ], done: (_) => onWritten()),
-            )
-          : null,
+      foot: write,
       children: [
-        if (dividends.isEmpty) SaidInstead(strings('legal.owners.noDividends')),
         for (final act in dividends)
           EntryRow(
             name: isolated(decisionTitle(strings, act)),
             about: together(strings, [decidedWhen(strings, act), dividendLine(strings, act)]),
             state: RecordFold.stateOf(decisionStanding(strings, act)),
+            beneath: _paidOf(act),
             goesOn: true,
             onTap: () => openPage<void>(
               context,
               DecisionScreen(desk: forms.desk, id: idOf(act['id']), onWritten: onWritten),
             ),
           ),
+        Text(
+          strings('legal.owners.dividendsBody'),
+          style: context.type.bodySmall?.copyWith(color: context.shades.text2),
+        ),
       ],
+    );
+  }
+
+  /// How much of what was decided has reached the owners.
+  static Widget? _paidOf(Json act) {
+    final said = mapOf(mapOf(act['dividend_paid'])['paid']);
+    final declared = double.tryParse('${mapOf(act['particulars'])['total_amount']}') ?? 0;
+    final paid = double.tryParse('${said['value']}');
+    if (paid == null || declared <= 0) return null;
+
+    return ExcludeSemantics(
+      child: InHue(
+        (hues) => hues.azure,
+        child: Bullet(value: paid, of: declared, high: 8),
+      ),
     );
   }
 }
