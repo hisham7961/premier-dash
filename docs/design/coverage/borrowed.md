@@ -201,7 +201,7 @@ A place in a shared part goes from every surface at once.
 - finding, `screens/odoo_accounts_screen.dart:240`: "No Odoo account is connected" (1 lines)
 - finding, `screens/purchase_orders_screen.dart:901`: "Your role does not include supplier pricing." (2 lines)
 - finding, `screens/reports_screen.dart:751`: "This report cannot be answered yet" (1 lines)
-- finding, `screens/strategy/board/war_room_screens.dart:205`: "Questions the board has heard" (2 lines)
+- finding, `screens/strategy/board/war_room_screens.dart:206`: "Questions the board has heard" (2 lines)
 - flow, `screens/strategy/parts/charts.dart:2120`: a shape with edges that curve (2 lines)
 - flow, `screens/strategy/parts/charts.dart:768`: a shape with edges that curve (16 lines)
 - flow, `screens/strategy/parts/charts.dart:770`: a shape with edges that curve (16 lines)
