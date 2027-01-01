@@ -145,6 +145,7 @@ class _Register extends StatelessWidget {
         'what': namesOf(Strings.of(context), match).first,
       }),
       child: Checkbox(
+        key: ValueKey('choose-${match['id']}'),
         value: chosen.containsKey(idOf(match['id'])),
         onChanged: may ? (on) => onTick(match, on ?? false) : null,
       ),
