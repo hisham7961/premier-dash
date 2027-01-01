@@ -95,8 +95,13 @@ class NewsMark extends StatelessWidget {
 
     return Row(
       mainAxisSize: MainAxisSize.min,
+      // Beside the first line of words that need several, and in the middle of one.
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Icon(shape, size: size + 3, color: color),
+        SizedBox(
+          height: MediaQuery.textScalerOf(context).scale(size) * 1.45,
+          child: Icon(shape, size: size + 3, color: color),
+        ),
         const SizedBox(width: Space.one + 1),
         Flexible(child: words),
       ],

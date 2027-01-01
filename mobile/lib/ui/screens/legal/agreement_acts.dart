@@ -71,6 +71,9 @@ class AgreementActs {
     );
   }
 
+  /// What an agreement holds without: its last day, its words, and days that may still come.
+  static const _mayWait = {'effective_to', 'payable_on', 'covers', 'drawn_on'};
+
   List<FormAsk> _terms(Object? kind, Json answers, _Known known, {bool isNamed = true}) {
     final priced = kind == 'management_fee' || kind == 'royalty';
 
@@ -145,6 +148,7 @@ class AgreementActs {
       builder: (context, known) => AskSheet(
         title: _said('record'),
         body: _said('recordIntro'),
+        mayWait: _mayWait,
         action: strings('app.save'),
         held: {'kind': 'loan', 'effective_from': today, 'currency_code': currency},
         asks: (answers) => [
@@ -173,6 +177,7 @@ class AgreementActs {
       builder: (context, known) => AskSheet(
         title: _said('change'),
         body: named(agreementName(strings, one)),
+        mayWait: _mayWait,
         action: strings('app.save'),
         held: {
           for (final name in const [

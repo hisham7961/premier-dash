@@ -4339,7 +4339,7 @@ const Map<String, String> _en = {
   'legal.room.notFoundBody': 'The link may be old, or it is a room of an entity you cannot open.',
   'legal.room.holds': '{n} documents',
   'legal.room.holdsOne': '1 document',
-  'legal.room.holdsNothing': 'no documents yet',
+  'legal.room.holdsNothing': 'No documents yet',
   'legal.room.linkCount': '{n} links open it',
   'legal.room.linkCountOne': '1 link opens it',
   'legal.room.noLinkOpens': 'no link opens it',
