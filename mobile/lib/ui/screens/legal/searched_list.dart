@@ -324,52 +324,6 @@ class NarrowedBy extends StatelessWidget {
   );
 }
 
-/// The rows a search found, under what they have in common and with the way back to all of them.
-class FoundList extends StatelessWidget {
-  const FoundList({
-    super.key,
-    required this.title,
-    required this.all,
-    required this.onAll,
-    required this.child,
-  });
-
-  final String title;
-  final String all;
-
-  /// Null while all of them are shown.
-  final VoidCallback? onAll;
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) => Card(
-    clipBehavior: Clip.antiAlias,
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 52),
-          child: Padding(
-            padding: const EdgeInsetsDirectional.fromSTEB(16, 6, 6, 6),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Semantics(
-                    header: true,
-                    child: ProseText(title, style: Theme.of(context).textTheme.titleMedium),
-                  ),
-                ),
-                if (onAll != null) TextButton(onPressed: onAll, child: Text(all)),
-              ],
-            ),
-          ),
-        ),
-        child,
-      ],
-    ),
-  );
-}
-
 /// A list with nothing to search it by: its title, its rows page after page, and what it means that
 /// there are none.
 class PagedList extends StatelessWidget {
@@ -395,16 +349,18 @@ class PagedList extends StatelessWidget {
   final List<String> notes;
 
   @override
-  Widget build(BuildContext context) => FoundList(
-    title: title,
-    all: '',
-    onAll: null,
-    child: PagedRows(
-      first: first,
-      page: page,
-      row: row,
-      notes: (_) => notes,
-      empty: ProseText(none, style: Theme.of(context).textTheme.bodyMedium),
+  Widget build(BuildContext context) => PagedRows(
+    first: first,
+    page: page,
+    row: row,
+    notes: (_) => notes,
+    empty: ProseText(none, style: context.type.bodyMedium),
+    frame: (_, list) => RowPanel(
+      title: title,
+      children: [
+        list,
+        if (notes.isNotEmpty) const SizedBox(height: Space.two),
+      ],
     ),
   );
 }

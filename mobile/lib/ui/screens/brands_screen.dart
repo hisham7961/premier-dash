@@ -1011,6 +1011,7 @@ class _RuleSheetState extends State<_RuleSheet> with _Sends {
             PressField(
               key: const ValueKey('rule-category'),
               label: strings('brands.match.category'),
+              isNamedOver: true,
               value: switch (_category) {
                 final category? => isolated('${category.name} (${category.account})'),
                 null => null,
@@ -1042,11 +1043,15 @@ class _RuleSheetState extends State<_RuleSheet> with _Sends {
   /// By the name and the account together: the same number is another category in the next account.
   Future<void> _choose() async {
     final all = widget.book.categories;
+    final strings = Strings.of(context);
     String sent(BrandCategory one) => '${one.accountId}:${one.number}';
+    // One account behind all of them is said once over the list.
+    final isOneAccount = {for (final one in all) one.accountId}.length == 1;
     final picked = await chooseOne(
       context,
-      title: Strings.of(context)('brands.match.category'),
-      choices: [for (final one in all) (sent(one), one.name, one.account)],
+      title: strings('brands.match.category'),
+      about: isOneAccount ? '${strings('odoo.which')}: ${isolated(all.first.account)}' : null,
+      choices: [for (final one in all) (sent(one), one.name, isOneAccount ? null : one.account)],
       chosen: switch (_category) {
         final category? => sent(category),
         null => null,

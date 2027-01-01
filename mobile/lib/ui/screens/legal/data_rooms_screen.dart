@@ -300,13 +300,11 @@ class _OpenNow extends StatelessWidget {
               // One that is held here stands with its days, the others under it.
               for (final room in open) row(room),
             ],
-            AboveGrip(
-              grip,
-              child: ProseText(
-                strings('legal.room.subtitle'),
-                style: context.type.bodySmall?.copyWith(color: context.shades.text3),
-              ),
+            ProseText(
+              strings('legal.room.subtitle'),
+              style: context.type.bodySmall?.copyWith(color: context.shades.text3),
             ),
+            if (grip != null) AboveGrip(grip),
           ],
         );
       },

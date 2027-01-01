@@ -139,7 +139,9 @@ class PaperReadings extends PaperPart {
               spacing: Space.two,
               children: [
                 Headline(strings('legal.folder.toSettle')),
-                Align(alignment: AlignmentDirectional.centerStart, child: AskedMarks(_marks)),
+                // How many wait, where the one below is not all of it.
+                if (_marks.length > 1)
+                  Align(alignment: AlignmentDirectional.centerStart, child: AskedMarks(_marks)),
               ],
             ),
           ),

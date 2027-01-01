@@ -388,7 +388,8 @@ class _RegisterState extends State<_Register> {
   }
 }
 
-/// The papers in use, a dot each: those somebody still has to check, and those that stand as they are.
+/// The papers in use, a dot each: those somebody still has to check, in the colour of what waits for a reader (amber is
+/// for one that ends soon), and those that stand as they are.
 class _InUse extends StatelessWidget {
   const _InUse(this.counts, {required this.view});
 
@@ -402,7 +403,7 @@ class _InUse extends StatelessWidget {
 
     return CountDots(
       [
-        (view('to_check'), open, (hues) => hues.amber),
+        (view('to_check'), open, (hues) => hues.lime),
         (view('current'), all - open, (hues) => hues.teal),
       ],
       says: together(strings, [
