@@ -193,3 +193,12 @@ Fifty-four parts, dialogs and drawings were looked at by somebody who had not bu
 - `isolateFigures` of the web keeps BNK1 whole before an Arabic semicolon. "Certificates, since 1 Mar 2026" of `EntityFileScreen` has its small letter already.
 - Proofs: 53088691638 is whole for its three pages; 53090252576 leaves two names that changed (`ContractTextScreen`, `legal.contractText`) without a reason; 53093530312 was still queued at 05:20 UTC.
 - `dev.sh dp0 PORT stop` ends the servers of this key on every port: look at a second house last, or start the first again.
+
+**The mender of the last four** (1 January, 07:00).
+
+- `legal.taxRegistrations`: a company with no registration and none on Odoo says both in one piece (`LeadArea nothing`, the act that records it in `begin`), not in a lead and a piece of noughts beside it. With a registration the plates and the counts stand as before.
+- `StateBlock`: the quiet line over a whole empty page lay on its title in a small window; it has its own room now, on every page that gives `over`.
+- `workforce.tower` and `workforce.approvals`: nothing changed. #5f626e is the token `text-3` of the light ground (6.1 to 1 on white, 5.3 on the page); `marks.mjs` names nothing on either.
+- App, a paper of the group (`consolidation/PaperScreen`): the day it holds from leads (`GroupLead(since:)`), as on the web; the accounts stand under their kinds, each with a bar and the count of company accounts on it. Seen: structures, charts and a draft of a policy, 390 in both languages, 360 with large letters, a tablet. A draft of structures or accounts is not in the invented world and was not seen.
+- `RowPanel` of the app: more room over its hairline where a sentence stands under the title. `CenterSettingsScreen` wanted nothing else.
+- The two changed names of 53090252576 have their reasons.
