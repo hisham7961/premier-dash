@@ -1011,7 +1011,7 @@ Counts of everything are in `web.md`.
 | | `phonetabs:AlertRulesScreen.build` | tabs | in it | |
 | r···j | `phone:screens/BrandsScreen` | screen | screens/brands_screen.dart | empty, refused |
 | rs··j | `phone:_BrandSheet` | sheet | screens/brands_screen.dart, not reached: its screen was not opened | empty, refused |
-| rs··j | `phone:_RuleSheet` | sheet | screens/brands_screen.dart, not reached: its screen was not opened | empty, refused |
+| rs··· | `phone:_RuleSheet` | sheet | screens/brands_screen.dart, not reached: its screen was not opened | empty, refused |
 | r···j | `phone:ComparisonScreen` | screen | screens/comparison_screen.dart | empty, sending, refused |
 | | `phonesheet:run` | sheet | in it | |
 | | `phonetabs:ComparisonScreen.Scaffold` | tabs | in it | |
@@ -1042,7 +1042,7 @@ Counts of everything are in `web.md`.
 | r···j | `phone:UsersScreen` | screen | screens/users_screen.dart | loading, error, forbidden, offline, old, empty, refused, waiting |
 | | `phonesheet:UsersScreen._act` | sheet | in it | |
 | rs··j | `phonesheet:BrandsScreen._write` | sheet | screens/brands_screen.dart, on 3 pages |  |
-| rs··j | `phonesheet:BrandsScreen._addRule` | sheet | screens/brands_screen.dart, on 3 pages |  |
+| rs··· | `phonesheet:BrandsScreen._addRule` | sheet | screens/brands_screen.dart, on 3 pages |  |
 | rs··j | `phonesheet:app.cancel` | sheet | screens/settings_pieces.dart, on 5 pages, not reached: no press led to it |  |
 | rs··j | `phonesheet:users.roleLabel` | sheet | screens/user_form_screen.dart, on 2 pages |  |
 | rs··j | `phonetabs:BrandsScreen.Scaffold` | tabs | screens/brands_screen.dart, on 3 pages |  |
