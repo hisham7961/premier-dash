@@ -328,9 +328,12 @@ enum Lamp { lit, half, refused, out }
 
 /// One lamp for each of what is counted, over the whole line: the lit ones first.
 class Lamps extends StatelessWidget {
-  const Lamps(this.lamps, {super.key});
+  const Lamps(this.lamps, {super.key, this.hue});
 
   final List<Lamp> lamps;
+
+  /// The matter of what is counted. People, unless it is said otherwise.
+  final HueStep Function(Spectrum hues)? hue;
 
   @override
   Widget build(BuildContext context) => ExcludeSemantics(
@@ -338,7 +341,7 @@ class Lamps extends StatelessWidget {
       size: const Size.fromHeight(14),
       painter: _LampLine(
         [...lamps]..sort((a, b) => a.index - b.index),
-        on: context.hues.orchid.hue,
+        on: (hue?.call(context.hues) ?? context.hues.orchid).hue,
         refused: context.hues.coral.hue,
         track: context.hues.track,
         isRight: Directionality.of(context) == TextDirection.rtl,
