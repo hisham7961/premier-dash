@@ -1173,4 +1173,19 @@ void main() {
     await screen.tap('Last whole month');
     expect(screen.lines, isNot(contains('Try again')));
   });
+
+  testWidgets('a part of the figures that did not come is called by its name', (tester) async {
+    final screen = await _open(
+      tester,
+      'strategy.portfolioCompare',
+      answers: {
+        '$_group/regions': (Asked _) => (500, const <String, dynamic>{}),
+        '$_group/reports': (Asked _) => (500, const <String, dynamic>{}),
+      },
+    );
+    expect(screen.times('Try again'), 2);
+    expect(screen.says('Where they sell'), isTrue);
+    expect(screen.says('Added up, from finished reports'), isTrue);
+    expect(screen.lines, contains('How they did'));
+  });
 }
