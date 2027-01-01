@@ -182,6 +182,8 @@ void main() {
 
     expect(page.says(en('legal.applies.noCompany')), isTrue);
     expect(page.says(en('legal.applies.counts.yes')), isFalse);
+    // What begins it is one press away.
+    expect(find.text(en(LegalModule.entities.label)), findsOneWidget);
   });
 
   testWidgets('it is read in Arabic, with large text and on a narrow telephone', (tester) async {

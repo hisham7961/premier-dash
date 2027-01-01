@@ -17,7 +17,7 @@ import UiButton from '../../../components/UiButton.vue';
 import WorkforcePage from '../../../components/workforce/WorkforcePage.vue';
 import WorkforceRegion from '../../../components/workforce/WorkforceRegion.vue';
 import { asWritten, inLocale } from '../../../lib/bilingual.js';
-import { formatDate, formatDateTime, formatNumber } from '../../../lib/format.js';
+import { formatDate, formatDateTime } from '../../../lib/format.js';
 import { isolateFigures } from '../../../components/figureText.js';
 import { namesIn } from '../../../lib/workforce/arrange.js';
 import { useAct } from '../../../composables/useAct.js';
@@ -42,6 +42,8 @@ const sets = useWorkforceResource((ask) => ask('/room-sets'), { ready: () => may
 const names = computed(() => (house.value?.layout ? namesIn(house.value.layout, locale.value) : new Map()));
 /** Nobody works here yet: the free desks are what there is to say, and whom to bring to them. */
 const isUnmanned = computed(() => house.value?.seats.length === 0);
+/** A dot for each desk, a ring where nobody sits. The names of both stand in the list. */
+const seated = computed(() => house.value?.seats.filter(({ seat }) => seat).length ?? 0);
 const notes = computed(() => [
     ...house.value.told.map((one) => ({ text: inLocale(one, 'text', locale.value), at: one.at && formatDateTime(one.at, locale.value) })),
     ...house.value.empty_rooms.map((one) => ({ text: word('empty', { room: asWritten(names.value.get(one.room) ?? inLocale(one, 'label', locale.value)), since: formatDate(one.since, locale.value), until: formatDate(one.until, locale.value) }) })),
@@ -76,11 +78,11 @@ const arrange = () => run(async () => {
             <q v-if="house.version.note"><bdi>{{ house.version.note }}</bdi></q>
             <ul v-if="notes.length > 0"><li v-for="(one, n) in notes" :key="n">{{ isolateFigures(one.text) }} <small v-if="one.at">{{ isolateFigures(one.at) }}</small></li></ul>
             <div v-if="isUnmanned" class="stands__nobody">
-              <DotCount :count="0" :of="house.version.desks" large />
+              <DotCount class="stands__dots" :count="0" :of="house.version.desks" large />
               <p>{{ t('workforce.arrange.seats.nobody') }}</p>
               <OpenableLink class="stands__bring" to="/workforce/studio/new">{{ t('workforce.studio.begin') }}</OpenableLink>
             </div>
-            <span v-else class="stands__number num" aria-hidden="true">{{ formatNumber(house.version.number) }}</span>
+            <DotCount v-else class="stands__dots stands__desks" :count="seated" :of="house.version.desks" :large="6" />
           </div>
           <div class="stands__draft" :class="{ 'stands__draft--open': house.draft }">
             <p v-if="house.draft" role="note">{{ isolateFigures(word('draft', { when: formatDateTime(house.draft.updated_at, locale) })) }}</p>
@@ -115,7 +117,8 @@ const arrange = () => run(async () => {
 .stands__version q { padding-block-start: var(--space-3); border-block-start: 1px solid currentColor; font-weight: 500; quotes: none; overflow-wrap: anywhere; }
 .stands__version ul { display: grid; gap: var(--space-2); margin: 0; padding-inline-start: var(--space-4); font-size: var(--type-1); font-weight: 500; }
 /* The number of the version, as large as the block has room. */
-.stands__number { margin-block: auto calc(-1 * var(--space-4)); padding-block-start: var(--space-3); font-size: calc(var(--type-7) * 1.9); line-height: var(--leading-tight); font-weight: var(--weight-lead); }
+.stands__dots { --hue: var(--hq-on-day); --text-3: var(--hq-on-day); }
+.stands__desks { margin-block-start: auto; padding-block-start: var(--space-3); }
 .stands__nobody { display: grid; justify-items: start; gap: var(--space-4); margin-block-start: auto; font-size: var(--type-4); line-height: var(--leading-head); }
 .stands__bring { display: inline-flex; align-items: center; min-height: 44px; padding: 0 var(--space-5); border-radius: var(--corner-pill); font-size: var(--type-1); text-decoration: none; color: var(--hq-day-a); background: var(--hq-on-day); }
 .nosets { margin: 0; padding: var(--space-2) var(--space-5) var(--space-4); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
@@ -126,5 +129,5 @@ const arrange = () => run(async () => {
 .stands__go:hover { scale: 1.02; }
 .stands__go:focus-visible { outline: 3px solid var(--hq-ink); outline-offset: 2px; }
 .stands__go:disabled { cursor: progress; opacity: 0.7; }
-@media (max-width: 1099px) { .stands__number { display: none; } .stands { --tall: 4000px; grid-template-columns: minmax(0, 1fr); } .stands__house { padding: var(--space-4) var(--space-4) var(--space-5); } .stands__side { order: -1; flex-direction: row; flex-wrap: wrap; } .stands__side > * { flex: 1 1 280px; } }
+@media (max-width: 1099px) { .stands__desks { display: none; } .stands { --tall: 4000px; grid-template-columns: minmax(0, 1fr); } .stands__house { padding: var(--space-4) var(--space-4) var(--space-5); } .stands__side { order: -1; flex-direction: row; flex-wrap: wrap; } .stands__side > * { flex: 1 1 280px; } }
 </style>

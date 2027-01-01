@@ -540,6 +540,11 @@
     "seen": {
       "by": "rw0",
       "on": "2027-01-01"
+    },
+    "judged": {
+      "by": "judge-rw0",
+      "on": "2027-01-01",
+      "words": "The message itself is the largest thing, with its writer, the work it became and Answer under it; on a desk it stands chosen in the list though no box holds it. The window of the answer was opened in both releases: kind, reader and words first, records and mentions under what may be added"
     }
   },
   "web:workforce.mine": {
@@ -658,7 +663,12 @@
         "why": "An employee of whom nothing is counted yet is led by the sentence that says so and what would fill it, and has no figure to lift"
       }
     ],
-    "with": {}
+    "with": {},
+    "judged": {
+      "by": "judge-rw0",
+      "on": "2027-01-01",
+      "words": "Accepted the first time, 3 of 3, is drawn as three bars that fill the ink piece, the seven other measures under it each with its own count; how each is counted stands open under the work, so the blue piece is as low as what it says. The long table, its month with nothing and the versions of before are gone without a loss"
+    }
   },
   "web:workforce.person": {
     "rethought": {
@@ -755,6 +765,11 @@
         "words": "The checks that may be set aside, ticked, then the reason; it names the piece of work under its title and says that nothing leaves the platform by it",
         "looked": "Set checks aside, Arabic, dark, 1440, on review 12 with the answer altered in the browser: no review of the invented world has a check that fails"
       }
+    },
+    "judged": {
+      "by": "judge-rw0",
+      "on": "2027-01-01",
+      "words": "Result, drawing and checks stand on ink and the verdict on lime beside them, so what is judged and where it is judged share the first window; what is not known follows in two columns under the verdict. Reviews 12 and 28 read at 1440 and 390: 2,244 px where there were 5,299, and no longer wider than a phone"
     }
   },
   "web:workforce.results": {

@@ -949,7 +949,7 @@ Counts of everything are in `web.md`.
 | | `phonepart:FaceToFace`* | part | in it | |
 | r···j | `phone:MatchesScreen` | screen | screens/enterprise/links/matches_screen.dart | empty |
 | | `phonepart:MatchRow`* | part | in it | |
-| r···j | `phone:ThingScreen` | screen | screens/enterprise/links/thing_screen.dart | empty |
+| r···· | `phone:ThingScreen` | screen | screens/enterprise/links/thing_screen.dart | empty |
 | | `phonepart:Strand`* | part | in it | |
 | r···j | `phone:ExperimentScreen` | screen | screens/enterprise/marketing/experiment_screen.dart, not reached: no address and no press led to it |  |
 | r···j | `phone:ExperimentsScreen` | screen | screens/enterprise/marketing/experiments_screen.dart | empty, waiting |
@@ -982,7 +982,7 @@ Counts of everything are in `web.md`.
 | r···j | `phone:WayScreen` | screen | screens/enterprise/ties/way_screen.dart | empty |
 | | `phonesheet:pages.way`* | sheet | in it | |
 | | `phonepart:WayStations`*, `phonepart:WayDisagrees`*, `phonepart:SaleWords`* | part | in it | |
-| r···j | `phone:AlertScreen` | screen | screens/enterprise/tower/alert_screen.dart | empty |
+| r···· | `phone:AlertScreen` | screen | screens/enterprise/tower/alert_screen.dart | empty |
 | r···j | `phone:enterprise/tower/RequestScreen` | screen | screens/enterprise/tower/request_screen.dart, not reached: no address and no press led to it | empty, waiting |
 | r···j | `phone:WeightsScreen` | screen | screens/enterprise/tower/weights_screen.dart | empty, waiting |
 | r···j | `phone:AccountsScreen` | screen | screens/enterprise/treasury/accounts_screen.dart | empty |

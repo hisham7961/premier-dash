@@ -85,7 +85,7 @@ useWhileUnderWay(() => now.value !== null, () => list.resource.again(), 60000);
 <style scoped>
 .towers { display: flex; flex-direction: column; gap: var(--space-2); }
 .towers > * { min-width: 0; }
-.towers__stands { display: flex; align-items: flex-start; gap: var(--space-2); margin: 0; padding: var(--space-3) var(--space-5); border-radius: var(--corner-tile); background: color-mix(in srgb, var(--critical) 14%, transparent); font-size: var(--type-2); line-height: var(--leading-body); font-weight: var(--weight-word); color: var(--critical); }
+.towers__stands { display: flex; align-items: flex-start; gap: var(--space-2); margin: 0; padding: var(--space-3) var(--space-5); border-radius: var(--corner-tile); background: color-mix(in srgb, var(--critical) 14%, transparent); font-size: var(--type-2); line-height: var(--leading-body); font-weight: var(--weight-word); color: color-mix(in srgb, var(--critical) 76%, var(--text)); }
 .towers__counted { margin: 0; padding-inline: var(--space-3); font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
 .held, .unknown, .quiet, .well { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
 .held { margin-block-end: var(--space-3); color: var(--watch); }

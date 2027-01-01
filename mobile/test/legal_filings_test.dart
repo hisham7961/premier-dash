@@ -134,6 +134,22 @@ void main() {
       expect(page.says('late'), isFalse);
     });
 
+    testWidgets('with no company to file for, none can be opened and the first step is a company', (
+      tester,
+    ) async {
+      final page = await openLegalScreen(
+        tester,
+        LegalModule.filings,
+        answers: const {},
+        entities: legalEntities(const []),
+        permissions: _worksOnThem,
+      );
+
+      expect(page.lines, contains('No legal entity for these companies'));
+      expect(find.text('Entities'), findsOneWidget);
+      expect(find.text('Open a filing'), findsNothing);
+    });
+
     testWidgets('narrows to one stage, and what is next stays where it is', (tester) async {
       final page = await _register(
         tester,
