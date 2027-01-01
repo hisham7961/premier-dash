@@ -428,8 +428,8 @@ class _ComparisonScreenState extends State<ComparisonScreen> with Acts {
               style: text.bodySmall,
             ),
           ),
-        for (final row in line.rows) ...[
-          const Divider(),
+        for (final (at, row) in line.rows.indexed) ...[
+          if (at == 0) const Divider(),
           RowTile(
             title: isolated(formatsOf(context).date(row['period_start'] as String?)),
             figure: StateChip(
