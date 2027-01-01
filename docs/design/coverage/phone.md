@@ -725,7 +725,7 @@ Counts of everything are in `web.md`.
 | ····· | `phonesheet:form.paper` | gone | screens/strategy/markets/market_desk.dart |  |
 | ····· | `phonesheet:ViewBar.ChoiceCell` | gone | screens/strategy/view_bar.dart |  |
 
-## AI workforce and virtual office (94 lines, 182 surfaces within them)
+## AI workforce and virtual office (94 lines, 181 surfaces within them)
 
 | | Surface | Kind | Where | States |
 |---|---|---|---|---|
@@ -754,7 +754,7 @@ Counts of everything are in `web.md`.
 | r···j | `phone:LoadScreen` | screen | screens/workforce/cost/load_screen.dart | empty, waiting |
 | r···j | `phone:OfficeApprovalScreen` | screen | screens/workforce/gov/approval_screen.dart | empty, refused, waiting |
 | | `phonesheet:OfficeApprovalScreen.t` | sheet | in it | |
-| | `phonepart:LessonTold`, `phonepart:AskedLead`*, `phonepart:WhoseWord`*, `phonepart:AskedInFull`*, `phonepart:WhoDecides`*, `phonepart:WhatHappened`*, `phonepart:MovedSince`* | part | in it | |
+| | `phonepart:LessonTold`, `phonepart:AskedLead`*, `phonepart:WhoseWord`*, `phonepart:WhoDecides`*, `phonepart:WhatHappened`*, `phonepart:MovedSince`* | part | in it | |
 | r···j | `phone:OfficeApprovalsScreen` | screen | screens/workforce/gov/approvals_screen.dart | empty, waiting |
 | | `phonepart:WaitingForMe`*, `phonepart:WaitingByCenter`*, `phonepart:FirstToDecide`*, `phonepart:AfterIt`* | part | in it | |
 | r···j | `phone:EmergencyScreen` | screen | screens/workforce/gov/emergency_screen.dart | empty |

@@ -978,7 +978,7 @@ A part that only one page uses stands in the line of that page.
 | rs··j | `phonepart:PriceMoved` | part | screens/strategy/rivals/rivals_drawn.dart, on 7 pages, not reached: no press led to it |  |
 | rs··j | `phonepart:ViewBar` | part | screens/strategy/view_bar.dart, on 2 pages |  |
 
-## AI workforce and virtual office (146 lines, 0 surfaces within them)
+## AI workforce and virtual office (147 lines, 0 surfaces within them)
 
 | | Surface | Kind | Where | States |
 |---|---|---|---|---|
@@ -1016,6 +1016,7 @@ A part that only one page uses stands in the line of that page.
 | rs··j | `phonepart:AskedBeads` | part | screens/workforce/gov/approval_parts.dart, on 19 pages, not reached: no press led to it |  |
 | rs··j | `phonepart:BeadsOf` | part | screens/workforce/gov/approval_parts.dart, on 19 pages, not reached: no press led to it |  |
 | rs··j | `phonepart:NamedBeads` | part | screens/workforce/gov/approval_parts.dart, on 19 pages, not reached: no press led to it |  |
+| ····· | `phonepart:AskedInFull` | part | screens/workforce/gov/approval_parts.dart, on 19 pages, not reached: no press led to it |  |
 | rs··j | `phonepart:RequestRow` | part | screens/workforce/gov/approvals_screen.dart, on 2 pages |  |
 | rs··j | `phonepart:workforce/gov/EvidenceCard` | part | screens/workforce/gov/evidence.dart, on 18 pages |  |
 | rs··j | `phonepart:VersionCost` | part | screens/workforce/gov/evidence.dart, on 18 pages, not reached: no press led to it |  |

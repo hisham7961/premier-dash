@@ -5,16 +5,16 @@ Written by `node docs/design/coverage.mjs`. The look the owner settled (`SYSTEM.
 | What | Places in the source | Lines of the register that have it | Of these, built of the new parts already |
 |---|--:|--:|--:|
 | Ruled paper (`paper`) | 163 | 995 | 820 |
-| A flow in bands (`flow`) | 66 | 2394 | 1844 |
+| A flow in bands (`flow`) | 66 | 2395 | 1845 |
 | A heading that states the finding (`finding`) | 91 | 153 | 120 |
-| Any of the three | 320 | 2469 of 3960 | 1878 |
+| Any of the three | 320 | 2470 of 3961 | 1879 |
 
 ## Where mending reaches furthest
 
 A place in a shared part goes from every surface at once.
 
-- flow, `kit/draw/drawing.dart:528`: a shape with edges that curve (1321 lines)
-- flow, `kit/draw/drawing.dart:529`: a shape with edges that curve (1321 lines)
+- flow, `kit/draw/drawing.dart:528`: a shape with edges that curve (1322 lines)
+- flow, `kit/draw/drawing.dart:529`: a shape with edges that curve (1322 lines)
 - flow, `components/ui/FirstShape.vue:43`: a shape with edges that curve (1050 lines)
 - paper, `kit/rows.dart:177`: a line between one row and the next (461 lines)
 - paper, `components/charts/ChartFrame.vue:152`: .drawn__table :is(th, td) has a line of its own (161 lines)
@@ -93,8 +93,8 @@ A place in a shared part goes from every surface at once.
 - flow, `kit/draw/border.dart:166`: a shape with edges that curve (2 lines)
 - flow, `kit/draw/carry.dart:101`: a shape with edges that curve (1 lines)
 - flow, `kit/draw/carry.dart:92`: a shape with edges that curve (1 lines)
-- flow, `kit/draw/drawing.dart:528`: a shape with edges that curve (1321 lines)
-- flow, `kit/draw/drawing.dart:529`: a shape with edges that curve (1321 lines)
+- flow, `kit/draw/drawing.dart:528`: a shape with edges that curve (1322 lines)
+- flow, `kit/draw/drawing.dart:529`: a shape with edges that curve (1322 lines)
 - flow, `kit/draw/flow.dart:210`: a shape with edges that curve (1 lines)
 - flow, `kit/draw/flow.dart:212`: a shape with edges that curve (1 lines)
 - flow, `kit/draw/pattern.dart:105`: a shape with edges that curve (2 lines)
@@ -1424,7 +1424,7 @@ Built of the new parts, and not finished:
 
 And 47 that wait for their redesign.
 
-## AI workforce and virtual office (263 of 310 lines)
+## AI workforce and virtual office (264 of 311 lines)
 
 Built of the new parts, and not finished:
 
@@ -1589,6 +1589,7 @@ Built of the new parts, and not finished:
 - `phonepart:LimitLines`: flow ×2; first kit/draw/drawing.dart:528
 - `phonepart:WaitingOrder`: flow ×2; first kit/draw/drawing.dart:528
 - `phonepart:CostOf`: flow ×2; first kit/draw/drawing.dart:528
+- `phonepart:AskedInFull`: flow ×2; first kit/draw/drawing.dart:528
 - `phonepart:RequestRow`: flow ×2; first kit/draw/drawing.dart:528
 - `phonepart:workforce/gov/EvidenceCard`: flow ×2; first kit/draw/drawing.dart:528
 - `phonepart:workforce/gov/VersionChanges`: flow ×2; first kit/draw/drawing.dart:528
