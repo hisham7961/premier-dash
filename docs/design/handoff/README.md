@@ -39,7 +39,7 @@ a page") and `BRIEF.md`:
 | web `dp0` (what all pages share, papers and letters), `dn3` (what people write about the connected companies) | built, and passed by their judges; three small things and the reading of their proofs are left. After them `rh0` (the home centres) and `rn0` (the connected companies) |
 | app `ml1 ml4 mn0 mn1 mn2 ms0 ms1 ms2 mw0 mw2 mc0` | built, with their judges or closing |
 | app `ml3` | built but for fourteen of its parts; then its judges |
-| app `ms2 ms3 mc0 mc1` | being built |
+| app `ms3 mc1` | being built |
 | `rp0` | what the judges named for every page, last of all |
 
 `FOR_THE_REPORT.md` holds what is to go into the last report to the owner, `server-mends/` two mends of the server that wait for the owner's word, `set/owner/` the pages of before and after, `set/look/` small scripts for a look at one page. `notes/KEY.md` is what each of them wrote down as they worked: what stands, what is left, what was settled, and how they look
