@@ -91,6 +91,15 @@ class CoverageLine extends StatelessWidget {
         told.coverage.where((one) => carries[one.state] != 'good').length +
         told.leftOut.length +
         told.gaps.length;
+    final about = told.view.about?.of(strings);
+    final restsOn = [
+      if (there > 0) strings.plural('enterprise.ground.restsOn', there),
+      if (told.asOf case final at?)
+        groundSay(strings, 'asOf', {'at': isolated(formats.dateTime(at))}),
+      if (weak > 0) strings.plural('enterprise.ground.toKnow', weak),
+    ];
+    // What the page answers stands with its name in the line that opens, or where nothing else would stand there.
+    final isAbout = !isAsked || restsOn.isEmpty;
     Widget head(String key) => Padding(
       padding: const EdgeInsets.fromLTRB(16, 14, 16, 4),
       child: Semantics(
@@ -116,32 +125,28 @@ class CoverageLine extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             spacing: 4,
             children: [
-              if (!isAsked)
-                if (told.view.about?.of(strings) case final about?) ProseText(about, style: small),
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                spacing: 6,
-                children: [
-                  if (weak > 0) const ToneMark('watch'),
-                  Expanded(
-                    child: ProseText(
-                      [
-                            if (there > 0) strings.plural('enterprise.ground.restsOn', there),
-                            if (told.asOf case final at?)
-                              groundSay(strings, 'asOf', {'at': isolated(formats.dateTime(at))}),
-                            if (weak > 0) strings.plural('enterprise.ground.toKnow', weak),
-                          ].indexed
-                          .map((one) => one.$1 == 0 ? one.$2 : amidLine(one.$2))
-                          .join(strings.isArabic ? '، ' : ', '),
-                      style: small,
+              if (isAbout && about != null) ProseText(about, style: small),
+              if (restsOn.isNotEmpty)
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  spacing: 6,
+                  children: [
+                    if (weak > 0) const ToneMark('watch'),
+                    Expanded(
+                      child: ProseText(
+                        restsOn.indexed
+                            .map((one) => one.$1 == 0 ? one.$2 : amidLine(one.$2))
+                            .join(strings.isArabic ? '، ' : ', '),
+                        style: small,
+                      ),
                     ),
-                  ),
-                ],
-              ),
+                  ],
+                ),
             ],
           ),
         ),
         children: [
+          if (!isAbout && about != null) line(about),
           // A figure without its days and its tax is not a figure.
           line(
             [

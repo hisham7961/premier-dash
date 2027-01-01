@@ -248,7 +248,7 @@ class _Registrations extends StatelessWidget {
             // With nothing in force and nothing that differs it is the one act, and stands on the signal.
             if (mayRecord && (inForce.isNotEmpty || differs)) LeadsOn(said('record'), record),
           ],
-          foot: formats.date('${meta['as_of']}'),
+          foot: '${strings('legal.shared.asOf')} ${formats.date('${meta['as_of']}')}',
         ),
         below: differs
             ? (grip) => Tile(

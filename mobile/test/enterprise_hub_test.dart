@@ -188,6 +188,42 @@ void main() {
     expect((asked['from'], asked['to']), ('2026-12-20', '2026-12-20'));
   });
 
+  testWidgets('what a link keeps the events to is asked for before the choices are known', (
+    tester,
+  ) async {
+    final screen = await openEnterprise(
+      tester,
+      page: (auth, filters) =>
+          EventsScreen(auth: auth, filters: filters, start: const {'severity': 'info'}),
+      permissions: const ['enterprise.view'],
+      answers: {
+        '$_at/events': {
+          'data': [
+            _event(1, {'turns': <Object>[]}),
+          ],
+          'meta': {
+            'current_page': 1,
+            'last_page': 1,
+            'total': 1,
+            'severities': [_w('info', 'For information')],
+            'hearers': <Object>[],
+            'health': {
+              'state': 'flowing',
+              'minutes': 0,
+              'turned_away': 0,
+              'aside': 0,
+              'held_back': 0,
+            },
+            'may': <Object>[],
+          },
+        },
+      },
+    );
+    final asked = screen.asked.firstWhere((one) => one.path.endsWith('/events'));
+    expect(asked.query['severity'], 'info');
+    expect(screen.says('For information'), isTrue);
+  });
+
   testWidgets('before anything happened the list says so, and how it stands', (tester) async {
     final screen = await openEnterprise(
       tester,

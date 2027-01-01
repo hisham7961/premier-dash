@@ -3,10 +3,13 @@
 # FILE is a whole.md; PART a folder under /tmp/premier-v4/tmp/design/away/found; nothing: every part there. --all does not shorten long groups. --words reads what the first window alone said.
 # What lies under one heading, or came after one press, stands together: such a group usually wants one reason or one mend.
 import collections, os, re, sys
-A = '/tmp/premier-v4/tmp/design/%s/found' % ('words' if '--words' in sys.argv else 'away')
+HOME = '/tmp/premier-v4/tmp/design/%s/found'; A = HOME % ('words' if '--words' in sys.argv else 'away')
 flags = [a for a in sys.argv[1:] if a.startswith('--')]; names = [a for a in sys.argv[1:] if not a.startswith('--')]
 page = next((re.compile(a[7:]) for a in flags if a.startswith('--page=')), None); whole = '--all' in flags
-files = [n if os.path.isfile(n) else f'{A}/{n}/whole.md' for n in names] or sorted(f'{A}/{d}/whole.md' for d in os.listdir(A))
+# A part that only the first window was asked for lies with the words; one that lies nowhere was never fetched, which is not the same as nothing left.
+def lies(n): return n if os.path.isfile(n) else next((f'{h}/{n}/whole.md' for h in (A, HOME % 'away', HOME % 'words') if os.path.exists(f'{h}/{n}/whole.md')), f'{A}/{n}/whole.md')
+files = [lies(n) for n in names] or sorted(f'{A}/{d}/whole.md' for d in os.listdir(A))
+if absent := [n for n, f in zip(names, files) if not os.path.exists(f)]: sys.exit(f'NOT FETCHED: {", ".join(absent)}. Ask told.sh RUN first: nothing can be said of them.')
 seen = collections.OrderedDict()
 for f in files:
     if not os.path.exists(f): print('not there:', f); continue

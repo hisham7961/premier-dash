@@ -103,7 +103,7 @@ class BudgetScreen extends StatelessWidget {
               )
             else
               WhatItPlans(one),
-            if (grip != null) AboveGrip(grip),
+            if (grip != null) ...[const SizedBox(height: Space.two), AboveGrip(grip)],
           ],
         ),
       ),
@@ -125,20 +125,37 @@ class BudgetScreen extends StatelessWidget {
           key: const ValueKey('made of'),
           title: t('goes'),
           load: () => goes ?? its.goesTo(version),
-          builder: (context, goes) => Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: Space.two,
-            children: [
-              for (final block in rowsOf(mapOf(goes['data'])['blocks']))
-                if (!WhereItGoes.drawn.contains(block['key']))
-                  ViewScope(
-                    auth: auth,
-                    filters: filters,
-                    companies: const [],
-                    child: ViewBlockCard(ViewBlock.from(block)),
-                  ),
-            ],
-          ),
+          builder: (context, goes) {
+            Widget drawn(Json block) => ViewScope(
+              auth: auth,
+              filters: filters,
+              companies: const [],
+              child: ViewBlockCard(ViewBlock.from(block)),
+            );
+
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: Space.two,
+              children: [
+                for (final block in rowsOf(mapOf(goes['data'])['blocks']))
+                  if (block['key'] == 'periods')
+                    // Its course is drawn above: what is left is the least and the most of each period, and how that was worked out.
+                    Tile(
+                      child: FoldRow(
+                        name: inWords(strings, block['title']),
+                        about: [
+                          for (final column in rowsOf(block['columns']))
+                            if (const {'lowest', 'highest', 'told'}.contains(column['key']))
+                              inWords(strings, column['title']),
+                        ].join(strings.isArabic ? '، ' : ', '),
+                        within: (context) => drawn({...block, 'title': null}),
+                      ),
+                    )
+                  else if (!WhereItGoes.drawn.contains(block['key']))
+                    drawn(block),
+              ],
+            );
+          },
         ),
       if (waits) _says(context, one, null, null),
       _versions(context, one, versions, entity),

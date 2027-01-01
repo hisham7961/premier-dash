@@ -113,6 +113,11 @@ class AccountActs {
     return askAct(
       _t('say.act'),
       title: _t('say.title'),
+      record: together(strings, [
+        if (movement['words'] != null) isolated('${movement['words']}'),
+        isolated(day('${movement['day']}')),
+        amountSaid(strings, movement['amount']),
+      ]),
       body: _t('say.means'),
       about: movement['id'],
       held: {

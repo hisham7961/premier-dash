@@ -361,3 +361,9 @@
 - `both.sh` over few pages calls a form lost that an older local walk pressed on another page (`"told": "elsewhere"` in `says`): the follow-up of a brief and the work of a question are whole in the proof of GitHub.
 - `still.mjs … --words` names the calendar of PlansScreen ("Until" of a draft) since 53056862429: that proof only passed through the page and told the calendar on SessionScreen and BriefScreen. 53048904995 pressed it on the page itself, and it was opened by hand again (`/strategy/plans`, `TAP='إعداد مسودة من سؤال|حتى'`): days, months, the year and the typed day are there. It gets no reason.
 - PlansScreen was gone through once more by hand for the 19 lines of 53048904995 (1 January): all 17 figures it named stand in the list of "The figure" and 16 were chosen by a press, the search takes its words and has its cross, "What it should do" has its three answers, the calendar of "Until" opens. Nothing on the page changed. `TAP` finds a name inside a longer one ("مجمل ربح الأصناف" presses "هامش مجمل ربح الأصناف"): such a row is looked at in the list itself (`HEIGHT=23000`).
+
+**The judge after the reasons of 53048904995** (1 January, from 00:20)
+
+- Sixteen pages and `WayThreads`, `CashDip`, `FormerAnswers` were laid beside the release before (390 in both languages and grounds, 360 with large letters, 1024) and every reason written since 31 December, 21:05 was held against its page. One covered a loss: a critical message under "What was sent to me" no longer said in its row whether nobody had answered yet. It says so again under its name (`_sentRow`), a test holds it, and the two reasons tell what stands now.
+- BriefingScreen: the list under the lime is called "What waits after it", as on the tower.
+- `FormerAnswers` has no record in `pd_ms0`: `former_answers` of a market entry was filled by hand to look at it and emptied again.

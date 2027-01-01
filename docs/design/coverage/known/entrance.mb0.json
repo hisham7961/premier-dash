@@ -81,6 +81,11 @@
       "page": "^SecondFactorScreen$",
       "what": "^/SecondFactorScreen$",
       "why": "On a tablet the page of the second factor opens beside the settings. It was opened there by hand in Arabic: both gates, the press that turns it on, and the devices with their way out."
+    },
+    {
+      "page": "^SecondFactorScreen$",
+      "what": "GET /auth/sessions",
+      "why": "The settings lie under this page and open on the locks around the account since 1 January, one of them the devices that are signed in; the walk counts their question with that of this page. This page asks for its own list once, as before."
     }
   ],
   "renamed": [

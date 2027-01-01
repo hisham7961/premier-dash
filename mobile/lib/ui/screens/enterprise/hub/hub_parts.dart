@@ -293,3 +293,29 @@ PageAct againAct(Strings strings, HubRepository hub, List<Json> events, List<Jso
     done: t('againDone'),
   );
 }
+
+/// How many there are, and beside it what they are kept to. In large letters the picks have the whole width under it,
+/// for the longest of them does not fit beside a figure.
+Widget countWith(BuildContext context, Widget count, List<Widget> picks) {
+  final isBeside = Gripping.isFor(context);
+  final all = Wrap(
+    spacing: Space.one,
+    runSpacing: Space.one,
+    alignment: isBeside ? WrapAlignment.end : WrapAlignment.start,
+    children: picks,
+  );
+
+  return isBeside
+      ? Row(
+          spacing: Space.three,
+          children: [
+            count,
+            Expanded(child: all),
+          ],
+        )
+      : Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          spacing: Space.three,
+          children: [count, all],
+        );
+}
