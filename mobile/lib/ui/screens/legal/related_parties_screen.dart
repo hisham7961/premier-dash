@@ -157,6 +157,8 @@ class _Dealt extends StatelessWidget {
     final isNothingDone =
         parties.length > 1 && parties.every((party) => rowsOf(party['dealings']).isEmpty);
 
+    final isBare = parties.every((party) => rowsOf(party['dealings']).isEmpty);
+
     return Tile(
       rank: Rank.lead,
       grip: grip,
@@ -167,13 +169,21 @@ class _Dealt extends StatelessWidget {
           children: [
             Headline(
               said('lead'),
-              beside: parties.isEmpty
+              beside: parties.isEmpty || isBare
                   ? null
                   : Text(
                       formatsOf(context).count(parties.length),
                       style: FigureSize.head.style(context),
                     ),
             ),
+            // With no dealings to draw, how many there are leads, with a mark for each by whether it was checked.
+            if (isBare && parties.isNotEmpty) ...[
+              Text(formatsOf(context).count(parties.length), style: FigureSize.hero.style(context)),
+              AskedMarks(isLead: true, [
+                for (final party in parties)
+                  party['is_confirmed'] == true ? Asked.held : Asked.unchecked,
+              ]),
+            ],
             if (parties.isEmpty)
               Text(
                 said('none'),

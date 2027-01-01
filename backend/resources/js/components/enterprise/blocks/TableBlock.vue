@@ -241,7 +241,7 @@ const nameOf = (cells) => {
         <span v-if="column.type === 'figure' && isMissing(block.rows[0].cells[column.key])" class="rows__none">{{ t('metric.unavailable') }}</span>
         <ViewFigure v-else-if="column.type === 'figure'" :metric="block.rows[0].cells[column.key]" />
         <StatusChip v-else-if="column.type === 'state'" :tone="chipOf(block.rows[0].cells[column.key].tone)" :label="textOf(column, block.rows[0].cells[column.key])" />
-        <template v-else>{{ isolateFigures(textOf(column, block.rows[0].cells[column.key])) }}</template>
+        <bdi v-else :dir="runs(textOf(column, block.rows[0].cells[column.key]), locale)">{{ isolateFigures(textOf(column, block.rows[0].cells[column.key])) }}</bdi>
       </template>
     </RowFacts>
     <template v-else-if="isNames">

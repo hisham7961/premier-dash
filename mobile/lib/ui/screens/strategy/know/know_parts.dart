@@ -306,11 +306,19 @@ class IsItSo extends StatelessWidget {
     required this.register,
     required this.id,
     this.isEven = false,
+    this.asksWhy = false,
+    this.name,
   });
 
   final KnowDesk desk;
   final String register;
   final int id;
+
+  /// A no on the record itself says why, and that is kept with it. In a list one press is enough.
+  final bool asksWhy;
+
+  /// What it is about, over the sheet that asks why.
+  final String? name;
 
   /// It is what the page asks, and both answers are as large as each other.
   final bool isEven;
@@ -330,7 +338,21 @@ class IsItSo extends StatelessWidget {
     firm: false,
     isEven: isEven,
     first: _act('isSo', isSo: true),
-    others: [_act('isNotSo', isSo: false)],
+    others: [
+      if (asksWhy)
+        PageAct.asking(
+          desk.strings('strategy.know.decide.isNotSo'),
+          (context) => askWhy(
+            context,
+            title: desk.strings('strategy.know.decide.refuse'),
+            about: name,
+            send: (because) =>
+                desk.repository.decide(register, [id], isSo: false, because: because),
+          ),
+        )
+      else
+        _act('isNotSo', isSo: false),
+    ],
   );
 }
 

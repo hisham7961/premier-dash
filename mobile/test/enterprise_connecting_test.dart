@@ -10,6 +10,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:premier_dashboard/ui/screens/enterprise/connect/catalogue_screen.dart';
 import 'package:premier_dashboard/ui/screens/enterprise/connect/connect_parts.dart' show SeenPage;
 import 'package:premier_dashboard/ui/screens/enterprise/connect/connect_screen.dart';
+import 'package:premier_dashboard/ui/screens/enterprise/connect/hosts_screen.dart';
 import 'package:premier_dashboard/ui/screens/enterprise/connect/provider_screen.dart';
 import 'package:premier_dashboard/ui/screens/enterprise/connect/sockets.dart';
 import 'package:premier_dashboard/ui/screens/enterprise/connect/way_there.dart';
@@ -273,5 +274,26 @@ void main() {
     await _way(tester, 1);
     expect(_words(tester), contains('It is switched on.'));
     expect(find.text('Look at the account'), findsOneWidget);
+  });
+
+  testWidgets('a server that nobody approved yet says who decides and leads to the servers', (
+    tester,
+  ) async {
+    final told = _copy(_told['accounts/3/life']);
+    final steps = (told['data'] as Map)['steps'] as List;
+    for (final one in steps) {
+      if ((one as Map)['state'] == 'now') one['state'] = 'later';
+    }
+    steps.insert(1, {
+      'key': 'server',
+      'state': 'now',
+      'title': {'en': 'Let your server through', 'ar': 'السماح بالخادم'},
+      'says': {'en': 'Nothing goes to this server yet.', 'ar': 'لا يُرسل شيء بعد.'},
+    });
+    await _way(tester, 3, {'$_at/accounts/3/life': told});
+    expect(_words(tester), contains('Somebody else who may approve servers decides on it.'));
+    await tester.tap(find.text('Look at the servers'));
+    await tester.pumpAndSettle();
+    expect(find.byType(HostsScreen), findsOneWidget);
   });
 }

@@ -209,6 +209,40 @@ void main() {
     expect(screen.lines, contains('No plan is in force.'));
   });
 
+  testWidgets(
+    'of what waits and what goes wrong each company says its day, and why it asks for nothing',
+    (tester) async {
+      final screen = await _open(
+        tester,
+        'strategy.portfolio',
+        answers: {
+          '$_group/overview': _answer('group-overview', (answer) {
+            for (final line in mapOf(answer['data'])['lines'] as List) {
+              final of = (line as Map)['of'] as List;
+              if (line['key'] == 'group.capital_asked') {
+                (of[1] as Map)
+                  ..['fact'] = null
+                  ..['why_none'] = {
+                    'text': 'No option for capital is asked for.',
+                    'text_ar': 'لا يوجد.',
+                  };
+              }
+              if (line['key'] == 'guard.incidents') {
+                (of.firstWhere((one) => (one as Map)['fact'] != null) as Map)['fact']
+                  ..['as_of'] = '2026-09-03'
+                  ..['coverage'] = '40.0';
+              }
+            }
+          }),
+        },
+      );
+
+      expect(screen.says('No option for capital is asked for.'), isTrue);
+      expect(screen.says('as of 3 Sep 2026'), isTrue);
+      expect(screen.says('40% of what counts is known'), isTrue);
+    },
+  );
+
   testWidgets('a company without a profile is not one that sells nowhere', (tester) async {
     final screen = await _open(tester, 'strategy.portfolio');
 
@@ -851,5 +885,30 @@ void main() {
       '7,11',
     );
     expect(strategyPageAt('/strategy/portfolio/records/4')?.at, {'record': '4'});
+  });
+
+  testWidgets('what could not be read leaves its days, its figure and its months to choose', (
+    tester,
+  ) async {
+    final screen = await _open(
+      tester,
+      'strategy.portfolioCompare',
+      answers: {
+        '$_group/performance': (Asked asked) => asked.query['from'] == null
+            ? (500, const <String, dynamic>{})
+            : centerAnswer('group-performance'),
+        '$_group/ahead': (Asked asked) => asked.query['months'] == '6'
+            ? centerAnswer('group-ahead')
+            : (500, const <String, dynamic>{}),
+      },
+    );
+    expect(screen.times('Try again'), 2);
+    expect(screen.lines, containsAll(<String>['How they did', 'What they expect']));
+    await screen.tap('3 months');
+    await screen.tap('6 months');
+    expect(screen.times('Try again'), 1);
+    await screen.tap('12 months');
+    await screen.tap('Last whole month');
+    expect(screen.lines, isNot(contains('Try again')));
   });
 }

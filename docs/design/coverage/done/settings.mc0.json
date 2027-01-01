@@ -379,7 +379,7 @@
     "rethought": {
       "by": "mc0",
       "on": "2027-01-01",
-      "why": "Three kinds of rule with their line each, and the field under them takes the name of the kind, so that both read as the rule they make. What follows with the next synchronisation is said over the buttons.",
+      "why": "Three kinds of rule with their line each, and the field under them takes the name of the kind. A category is no longer typed: it is picked from those the server lists, each with its account, and where none was read the field says so.",
       "question": "By what are its products recognised?",
       "leads": "What is looked at: the SKU, the category or the name"
     },
@@ -390,7 +390,7 @@
     "judged": {
       "by": "judge-mc0",
       "on": "2027-01-01",
-      "words": "Three ways to recognise a product, each with a line of what it takes in, and the field is named for the chosen one. That it works from the next synchronisation on, and for which brand, stands over save. English on dark."
+      "words": "Three kinds of rule, each with what it takes in, and one field that carries the name of the kind chosen: typed for the SKU and the name, picked for the category, as Nutrition / Supplements (Primary). Empty, it says at the field that something is needed; a server that does not answer is told under it and the choice stays. At 360 with large letters and on the tablet nothing is cut."
     }
   },
   "phone:screens/BrandsScreen": {
@@ -531,7 +531,7 @@
     "rethought": {
       "by": "mc0",
       "on": "2027-01-01",
-      "why": "Opened from the brand it is for, whose name stands under the title; a rule the server refuses is told inside it and can be put right there.",
+      "why": "Opened from the brand it is for, whose name stands under the title. By category it opens the list of categories and sends number and account together; what the server refuses of either is told at that one field.",
       "question": "Which products shall belong to this brand?",
       "leads": "The three kinds of rule, the first one taken"
     },
@@ -542,7 +542,7 @@
     "judged": {
       "by": "judge-mc0",
       "on": "2027-01-01",
-      "words": "Opened out of Cedarline Pharmaceuticals, whose name stands under the title while the page behind is dark."
+      "words": "Opened under Gulf Medical Supplies, whose name stands below the title; when its products join is said over Save. The list of categories names their one Odoo account once at its head, or each its own where there are two. What goes out is the number with the account, which the server asks for; the words the app sent before were always refused."
     }
   },
   "phonesheet:BrandsScreen._create": {

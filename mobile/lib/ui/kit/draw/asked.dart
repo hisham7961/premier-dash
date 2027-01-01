@@ -55,7 +55,8 @@ class AskedMarks extends StatelessWidget {
       return ExcludeSemantics(
         child: CustomPaint(
           painter: _Marks(context, states, across: states.length),
-          size: Size(states.length * (10 + _gap) - _gap, 18),
+          // As high as wide: an upright ring beside words is read as a nought.
+          size: Size(states.length * (12 + _gap) - _gap, 12),
         ),
       );
     }

@@ -43,7 +43,7 @@ const reaches = (end) => props.rows.find(({ key }) => key === (near.value ?? cho
 </template>
 
 <style scoped>
-.threads { flex: 1 1 auto; display: grid; grid-template-columns: minmax(150px, 5fr) minmax(var(--space-7), 5fr) minmax(150px, 6fr); min-inline-size: 0; }
+.threads { flex: 1 1 auto; display: grid; grid-template-columns: fit-content(36%) minmax(var(--space-7), 1fr) fit-content(36%); min-inline-size: 0; }
 .threads ul { display: grid; grid-auto-rows: 1fr; margin: 0; padding: 0; list-style: none; min-inline-size: 0; }
 .threads li { display: flex; align-items: center; min-inline-size: 0; }
 .threads__rows button { display: flex; align-items: center; inline-size: 100%; min-block-size: 38px; padding: 0 var(--space-3); border: 0; border-radius: var(--corner-pill); background: none; color: inherit; font: inherit; font-size: var(--type-2); line-height: var(--leading-head); text-align: start; cursor: pointer; }

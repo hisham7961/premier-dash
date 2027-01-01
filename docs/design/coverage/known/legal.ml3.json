@@ -138,6 +138,195 @@
       "page": "MonthScreen",
       "what": "^(What the papers show|ما تبيّنه المستندات|Noted as missing|ما سُجّل أنه ناقص)$",
       "why": "The three headings are two now: What this month lacks and What is there; each row says what it is"
+    },
+    {
+      "page": "^CompanyLifeScreen$",
+      "what": "^\"لم تنتهِ في الواقع\"",
+      "why": "A step that is finished is corrected from its row; that it did not end after all is the last of the answers in the same sheet, under the one that holds now."
+    },
+    {
+      "page": "^EntityAccessScreen$",
+      "what": "^كل من يصل إلى سجلات هذا الكيان القانوني، وكيف يصل إليها\\.$",
+      "why": "What the page is for stands under the row of the company that opens it, and the page itself opens on how many reach its records and by which way."
+    },
+    {
+      "page": "^RelatedPartyScreen$",
+      "what": "^قيود (لا تتطابق|هذا الطرف)$|^0 \"Cedarline (Medical Supplies Trading|Holding) Company ",
+      "why": "Where neither side recorded anything with the other, the page leads with that sentence and not with a nought under a name of entries; with one entry there the count and its name lead as before."
+    },
+    {
+      "page": "^legal/OnboardingScreen$",
+      "what": "^\"بدأ إدخالها ولم يكتمل ",
+      "why": "A company left half entered is a lime piece with its parts as marks, and it is gone on with by the button Continue in it and no longer by pressing the whole row."
+    },
+    {
+      "page": "^CompanyPartScreen$",
+      "what": "^هوية الشركة$",
+      "why": "The press on the company opens the part that lacks the first thing, named in the head of its page; the part that says who the company is has the same words in its own head."
+    },
+    {
+      "page": "^(DocumentsScreen|CorrespondenceScreen)$",
+      "what": "^0 \"(لم يُرد عليها|متأخرة|تستحق خلال يوماً|موعدها غير محسوم|ردود قيد الإعداد|منتهية|تنتهي خلال يوماً|تحت الحجز القانوني|بانتظار المراجعة|قيد الاستعمال)\"$|^60 \"تنتهي خلال يوماً\"$",
+      "why": "A count of nought is not written in the row of a company; companies with nothing at all stand together in one line by their names, with how many they are, and it opens on each of them."
+    },
+    {
+      "page": "^(DocumentsScreen|CorrespondenceScreen)$",
+      "what": "^\"[^\"]*(لم يُرد عليها|بانتظار المراجعة) \\d+ [^\"]*\" is \"",
+      "why": "The row of a company says its counts that are not nought, with a dot for each letter or paper under them, and a company with none stands in the one line of those without."
+    },
+    {
+      "page": "^(DocumentsScreen|CorrespondenceScreen)$",
+      "what": "^\\d{4}-\\d\\d-\\d\\d \"كل شركة على حدة\" stands under another name",
+      "why": "The day stands in the row of its own letter or paper, in the list and where it is the next on the black piece; the heading the walk read over it before was that of the piece above the list."
+    },
+    {
+      "page": "^(DocumentsScreen|CorrespondenceScreen)$",
+      "what": "^(المراسلات المطابقة|المستندات المطابقة|لا توجد رسالة مطابقة|لا يوجد مستند مطابق|غيّر البحث أو عوامل التصفية.*|# (رسائل|مستندات) ليس ل(ها|مستنداتها) نص مقروء.*|\"عرض الكل\" \\(button\\)|\\d \"(رسائل|مستندات) ليس ل.*)",
+      "after": "filled in",
+      "why": "What a search found, that it found nothing, how many had no words to be searched and the way back to all of them stand over the rows of the list once a search is made; the field opens in a sheet from Search at the head of the list."
+    },
+    {
+      "page": "^(DocumentsScreen|CorrespondenceScreen|DataRoomsScreen|legal/AgreementsScreen)$",
+      "what": "^\"[^\"]+\" to /",
+      "why": "The pages of the center are opened from the one button with the name of the part and of the page; the sheet behind it lists every one of them."
+    },
+    {
+      "page": "^(ContractTextsScreen|legal/AgreementsScreen)$",
+      "what": "^\"(المستندات|عبر الحدود)\" is ",
+      "why": "The group and the page of the center are one button now, which names both and opens the sheet of all pages."
+    },
+    {
+      "page": "^(DataRoomsScreen|legal/AgreementsScreen)$",
+      "what": "^0 \"(المفتوحة الآن|لم تُفتح بعد|بانتظار الموافقة|لا اتفاقات مسجَّلة|اتفاقات ينقصها شيء|الاتفاقات المسجَّلة)\"$|^\"[^\"]+ (المفتوحة الآن|اتفاقات ينقصها شيء) \\d [^\"]*\" is \"|^لا اتفاقات مسجَّلة\\.$",
+      "why": "Companies with nothing on record are one line, Nothing is recorded in them, with their names and their number, which opens; one that has something carries its figure at the end of its row. A company alone with none says so in a sentence on the black piece."
+    },
+    {
+      "page": "^(DataRoomsScreen|legal/AgreementsScreen)$",
+      "what": "^\"الكيان القانوني .*\" is \"",
+      "why": "The company is chosen in the line under the name of the page by its own name; that it is a legal entity is said where it is chosen."
+    },
+    {
+      "page": "^legal/AgreementsScreen$",
+      "what": "^\"(Shared office costs|Use of the Cedarline name|Working capital loan) ينقصه شيء ",
+      "why": "The row names what is not on file, the signed agreement or how the price was found, in the place of the words that something is missing."
+    },
+    {
+      "page": "^DocumentsScreen$",
+      "what": "^\"شهادة التسجيل الضريبي شركة|^the link to /DocumentScreen was called .*دون ملف",
+      "why": "A row says the kind of its paper, whose it is and what differs; its number stands on the page of the paper, and that no file is kept is said there and where the list names it under its rows."
+    },
+    {
+      "page": "^DocumentScreen$",
+      "what": "\\((held down|text)\\)$",
+      "why": "These were words that could be marked, held in one box with all the lines above them. Each part of the record is a row of its own now that opens where it stands, with the same words in it."
+    },
+    {
+      "page": "^DocumentScreen$",
+      "what": "^دون جهة$|^\"النسخ المحجوبة\" is ",
+      "why": "What is not recorded of a paper, its authority too, stands by name in one line of its details, Not recorded. The row of the redacted copies says under its name how many there are, or that none was made."
+    },
+    {
+      "page": "^LetterScreen$",
+      "what": "^الاتجاه$|^اختياري$|^(منخفضة|متوسطة)$",
+      "why": "Where a letter came from is said in words at the foot of the black piece, From the authority or From us. Optional stands under an item of the list that is not needed, and how serious a letter is stands under its day; the other degrees are in the field that changes it."
+    },
+    {
+      "page": "^LetterScreen$",
+      "what": "^الاعتماد$|^لم يُطلب اعتماد بعد\\.$",
+      "after": "فتح الرد",
+      "why": "The steps of an answer are drawn on the black piece with the one it stands at, and its sentence says that sending can be noted once it is approved; a part for the approval stands there from the moment it is asked for."
+    },
+    {
+      "page": "^LetterScreen$",
+      "what": "صفحة 2، سطر [12]\" \\(button\\)$|^\"موضع طلبه في الرسالة ",
+      "after": "إضافة مرفق",
+      "why": "The place in the letter is a field of the form for what has to be enclosed, as before; it names the field until a passage is chosen in it, and the passage once it is."
+    },
+    {
+      "page": "^LetterScreen$",
+      "what": "^\"(الإثبات ملف الملف|التقاط صورة|اختيار من الملفات)\" \\(button\\)$|^10 PDF \"ملف PDF",
+      "after": "إثبات ذلك بمستند",
+      "why": "The form that proves a thing was done is the one of the release before, line for line: a paper on record or a new file, by the camera or from the files. The walk pressed the first choice and not the second."
+    },
+    {
+      "page": "^LetterScreen$",
+      "what": "^\"(يثبتها مستند محفوظ|رسائل هذه المراسلة [^\"]*|تجديد عقد الإيجار|قراءة)\" is |^\"إسناد مهمة\"$",
+      "why": "Each line of what happened, each letter of the same exchange and each version is a row by its own name with its day, and the act to give a task stands once, at the foot of the tasks."
+    },
+    {
+      "page": "^LetterScreen$",
+      "what": "^POST /legal/entities/1/correspondence/1/requirements",
+      "why": "The act stands beside each thing the letter was read to ask for, Change the wording, and sends the same address and body; in this walk the item had been answered by the press before it."
+    },
+    {
+      "page": "^RedactedCopyScreen$",
+      "what": "^مستند جديد يُعدّ من كلمات هذا المستند",
+      "why": "What a redacted copy is, and that the original stays, is said in the form that makes it, beside the press that does it."
+    },
+    {
+      "page": "^RedactedCopyScreen$",
+      "what": "^اضغط مطولاً على كلمة في النص|^(\")?الكلمات المقروءة من المستند",
+      "why": "How a word is marked stands on lime at the foot, under the thumb, with Or type the words as its button; the words of the paper stand on its own sheets, page by page, and want no heading."
+    },
+    {
+      "page": "^RedactedCopyScreen$",
+      "what": "^\"رفض\" \\(button\\)$",
+      "why": "That was the system's name for the ground behind an open menu. What kind of thing is taken out is chosen in a sheet now, which closes by its own button."
+    },
+    {
+      "page": "^DataRoomScreen$",
+      "what": "^\"الروابط\" \\(text\\)$",
+      "why": "The links are a part with that name, each a row that opens; the words in it are no box of marked text any more."
+    },
+    {
+      "page": "^legal/DecisionScreen$",
+      "what": "^(\\d{4}|\\d{4}-\\d\\d-\\d\\d)? ?\"(Working paper for the third quarter|حسابات عام|القوائم المالية المدققة|تقرير المدقق|لوحة المكتب الرئيسي|حراسة المكتب الرئيسي|التوصيل في الجنوب|تنظيف المستودعين|صيانة أجهزة المختبر|الرخصة التجارية|إيصال هيئة الضرائب|بيانات التسجيل|عنوان المكتب الرئيسي|كتاب تم استلامه|زيارة المستودع الرئيسي|التأخر في تجديد رخصة|فاتورة من مرسل|عقد التأسيس|ورقة سُلِّمت|صورة شهادة|تأكيد حساب|اتفاقية توزيع|شهادة التسجيل)",
+      "after": "إدخال جواب الجهة",
+      "why": "The paper of an authority's answer is the last field of its form, Document, and opens the archive with a search over it; the same field of a payment shows the same papers, and both were pressed and seen."
+    },
+    {
+      "page": "^DataRoomScreen$",
+      "what": "عرض الكل|أعمالي|المتابعة|الموافقات|افتح|^لصالح$|^الفترة$|لا يفتح أي رابط لهذه الغرفة|اقرأ واتخذ القرار|إخراجه|إعادة فتح فترة إقفال|طلبته أ|تدوين قرار من قرارات|السماح باستمرار|تفويض مستشار|قبول (دليل|اقتراح)|تسجيل خلاصة|^\"[^\"]+\" is \"",
+      "after": "^فتح الموافقات",
+      "why": "These stand on the page of the approvals, which the press opens as before; that page is rebuilt and proven for itself, and the room names only what waits in it."
+    },
+    {
+      "page": "^legal/DecisionScreen$",
+      "what": "^حين يلزم تسجيل القرار، فهذا وحده ما يجعل له أثراً قانونياً\\.$",
+      "why": "The sentence stands with the answer of an authority, on the piece that waits for it and over the answers on record; where no authority is expected the black piece says so and this is not said as well."
+    },
+    {
+      "page": "^CorrespondenceScreen$",
+      "what": "^\"زيارة المستودع الرئيسي شركة|^2026-12-28 \"أذن به Owner|^14 \"تستحق خلال يوماً\"$|^\"(صناديق بريد الشركات|إلغاء الإذن|الإذن بصندوق بريد|مسح)\"$",
+      "why": "The mailboxes are one fold under the letters, with the same acts in it, and what narrows the list is cleared at the head of the list; neither comes again for each company the walk opened."
+    },
+    {
+      "page": "^DocumentsScreen$",
+      "what": "^\"مسح\"$|^GET /legal/(entities/3/)?documents\\?.*q=Written by the tour",
+      "why": "The search is the field behind Search at the head of the list and asks the same address with the same words; it is cleared there, once for the page."
+    },
+    {
+      "page": "^DataRoomScreen$",
+      "what": "^\"(إخراجه|اقرأ واتخذ القرار)\"$",
+      "why": "Taking a paper out stands inside its own row once it is opened, and reading and deciding is the act of the page of approvals."
+    },
+    {
+      "page": "^legal/DecisionScreen$",
+      "what": "^POST /legal/entities/1/governance-acts",
+      "after": "كتابة قرار يحل محله",
+      "why": "Opened by hand the form holds what the decision before it says, signs alone and its currency too, and sends the same body; a choice that may stay empty has its clearing in the field now, and the walk pressed it."
+    },
+    {
+      "page": "^legal/DecisionScreen$",
+      "what": "^\"(ما يتصل به (اتُّخذ|نفّذه) [^\"]*|الموقعون Written by[^\"]*|اتفاقية التوزيع، للمؤجر)\" is ",
+      "why": "A link between decisions is a row by the name of the other one with what joins them beneath; who signs is named over the rows, and a chosen paper is read with the name of its field."
+    }
+  ],
+  "renamed": [
+    {
+      "before": "ينتهي اليوم بتوقيت الكويت.",
+      "after": "ينتهي يوم الموعد بتوقيت الكويت.",
+      "why": "The words could be read as Ends today, beside a letter that is days late or has weeks to go; they say now that the day of the answer ends by that clock."
     }
   ]
 }

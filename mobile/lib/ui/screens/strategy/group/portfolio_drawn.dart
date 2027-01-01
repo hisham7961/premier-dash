@@ -68,10 +68,9 @@ class OfOne {
   }
 
   /// What has to be known to read it: the day it stands for, what is not in it, and how much of it is known.
-  List<String> readBy(BuildContext context, {bool saysDay = true}) => [
-    if (saysDay)
-      if (fact['as_of'] case final String day)
-        told(context, 'lines.asOf', {'day': formatsOf(context).date(day)}),
+  List<String> readBy(BuildContext context) => [
+    if (fact['as_of'] case final String day)
+      told(context, 'lines.asOf', {'day': formatsOf(context).date(day)}),
     if (isTold) ?sentenceOf(Strings.of(context), fact['why_none']),
     if (known case final share? when isTold && share < 100)
       Strings.of(context)('strategy.parts.coverage.says', {'share': shareText(share)}),
@@ -431,10 +430,9 @@ class WaitsInEach extends StatelessWidget {
     ]..sort((one, other) => (other.amount ?? -1).compareTo(one.amount ?? -1));
     final sums = [
       for (final one in standing.companies)
-        if (asked != null)
-          if (OfOne.at(asked, one['id']) case final sum when sum.isTold) sum,
+        if (asked != null) OfOne.at(asked, one['id']),
     ];
-    final waits = of.any((one) => (one.amount ?? 0) > 0) || sums.isNotEmpty;
+    final waits = of.any((one) => (one.amount ?? 0) > 0) || sums.any((one) => one.isTold);
     final mayAct = desk.writes || desk.can('strategy.approve');
 
     return Tile(
@@ -452,9 +450,7 @@ class WaitsInEach extends StatelessWidget {
             for (final one in of)
               EntryRow(
                 name: called(one.company),
-                about: one.isTold
-                    ? one.readBy(context, saysDay: false).join('\n').ifAny
-                    : one.whyNot(context),
+                about: one.isTold ? one.readBy(context).join('\n').ifAny : one.whyNot(context),
                 figure: one.isTold ? AmountOfOne(one, size: FigureSize.head) : null,
                 beneath: switch (one.amount?.toInt()) {
                   final many? when many > 0 && many <= _countable => Beads(
@@ -478,8 +474,8 @@ class WaitsInEach extends StatelessWidget {
               for (final one in sums)
                 EntryRow(
                   name: called(one.company),
-                  about: one.readBy(context, saysDay: false).join('\n').ifAny,
-                  figure: AmountOfOne(one),
+                  about: one.isTold ? one.readBy(context).join('\n').ifAny : one.whyNot(context),
+                  figure: one.isTold ? AmountOfOne(one) : null,
                   onTap: one.open(context, desk),
                   goesOn: one.open(context, desk) != null,
                 ),
@@ -516,7 +512,7 @@ class WrongInEach extends StatelessWidget {
             for (final one in of)
               EntryRow(
                 name: called(one.company),
-                about: one.isTold ? null : one.whyNot(context),
+                about: one.isTold ? one.readBy(context).join('\n').ifAny : one.whyNot(context),
                 figure: one.isTold ? AmountOfOne(one, size: FigureSize.high) : null,
                 beneath: most > 0 && (one.amount ?? 0) > 0
                     ? Lengths(

@@ -88,7 +88,7 @@ class _FoldRowState extends State<FoldRow> {
           if (_isOpen)
             Padding(
               padding: const EdgeInsets.only(bottom: Space.four),
-              child: Builder(builder: widget.within),
+              child: FiguresTogether(child: Builder(builder: widget.within)),
             ),
         ],
       ),

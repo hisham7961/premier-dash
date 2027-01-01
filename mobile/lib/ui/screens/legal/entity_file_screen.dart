@@ -292,14 +292,17 @@ class _EntityFileState extends State<EntityFileScreen> with Acts {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: Space.one,
       children: [
-        WayMarks([
-          for (var n = 0; n < 3; n++)
-            n < at
-                ? 'done'
-                : n == at
-                ? 'now'
-                : 'open',
-        ]),
+        InHue(
+          (hues) => hues.sky,
+          child: WayMarks([
+            for (var n = 0; n < 3; n++)
+              n < at
+                  ? 'done'
+                  : n == at
+                  ? 'now'
+                  : 'open',
+          ]),
+        ),
         Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [

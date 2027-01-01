@@ -294,6 +294,20 @@ void main() {
     expect(page.says('Write a policy'), isFalse, reason: 'this reader writes none');
   });
 
+  testWidgets('a policy says since when it is in force, where no change of it waits', (
+    tester,
+  ) async {
+    final page = await _page(
+      tester,
+      permissions: _approver,
+      answers: {
+        '$_at/policies': policies([policy()], {'may_write': false}),
+      },
+    );
+
+    expect(page.says('Since 8 Dec 2026'), isTrue);
+  });
+
   testWidgets('what was decided is narrowed by asking the server, and widened again', (
     tester,
   ) async {
