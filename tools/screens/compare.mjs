@@ -77,6 +77,26 @@ export function explainedHere(found, page, reasons) {
     return { open, told };
 }
 
+/** The sentences of a text, or none where it is one alone or a part of it is too short to be known by itself. */
+export function sentencesOf(text) {
+    const all = (text ?? '').split(/(?<=[.؟?!])[\u2066-\u2069]*\s+/u).filter((one) => flat(one) !== '');
+
+    return all.length > 1 && all.every((one) => flat(one).split(' ').length > 2) ? all : [];
+}
+
+/**
+ * Two sentences that stood in one line may stand now as a heading and the line beneath it. Each is looked for by itself, in the same way as
+ * the line was, and the line is told where every one of them is said: one that went keeps it open.
+ */
+function saidInParts({ open, told }, look) {
+    const lines = open.gone.filter(({ kind, of }) => ['word', 'note'].includes(kind) && sentencesOf(of?.n).length > 0);
+    if (lines.length === 0) return { open, told };
+    const missing = new Set(look(lines.flatMap(({ of }) => sentencesOf(of.n).map((n) => ({ ...of, n })))).gone.map(({ of }) => of.n));
+    const isSaid = new Set(lines.filter(({ of }) => sentencesOf(of.n).every((one) => !missing.has(one))));
+
+    return { open: { ...open, gone: open.gone.filter((one) => !isSaid.has(one)) }, told: [...told, ...[...isSaid].map((one) => ({ ...one, found: 'gone', why: 'Each of its sentences is said, apart from the other.' }))] };
+}
+
 const keyOf = (one) => [one.reader, one.language, one.width, one.address].join(' ');
 
 /** Every page of a run beside itself in another. */
@@ -99,8 +119,8 @@ export function comparedAll(wasTold, isTold, { renamed = [], reasons = [], fits 
     const pages = [];
     for (const one of before.filter((each) => each.things && fits(each))) {
         const other = now.get(keyOf(one));
-        const found = compared(one, other?.things ? other : null, { renamed, around: around.get(windowOf(one)) ?? [], forms: forms.get(windowOf(one)), asks: asksAround.get(windowOf(one)), elsewhere: (thing) => elsewhere(thing, one.address) });
-        const { open, told } = explainedHere(found, one.name, reasons);
+        const beside = (was) => compared(was, other?.things ? other : null, { renamed, around: around.get(windowOf(one)) ?? [], forms: forms.get(windowOf(one)), asks: asksAround.get(windowOf(one)), elsewhere: (thing) => elsewhere(thing, one.address) });
+        const { open, told } = saidInParts(explainedHere(beside(one), one.name, reasons), (things) => beside({ ...one, things, presses: [], asks: [] }));
         pages.push({ page: one.name, address: one.address, reader: one.reader, language: one.language, width: one.width, whole: lost(open) === 0, ...open, told, said: one.things.length + one.presses.reduce((sum, { things }) => sum + things.length, 0), ...(one.left || other?.left ? { left: Math.max(one.left ?? 0, other?.left ?? 0) } : {}) });
     }
     // A page that was gone through in both languages is asked once for what it lost: the first is Arabic, which the app is read in.

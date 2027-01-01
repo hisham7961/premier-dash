@@ -1,0 +1,9 @@
+{
+  "reasons": [
+    {
+      "page": "enterprise\\.plan",
+      "what": "^(?:النسخة # بانتظار الموافقة\\.|Version # waits for approval\\.)$",
+      "why": "The version is named as not in force, and waiting for approval stands beside it as its state"
+    }
+  ]
+}
