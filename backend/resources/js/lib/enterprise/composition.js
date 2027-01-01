@@ -201,7 +201,7 @@ const NAMED = {
         const tile = want.tile ? tiles.find(({ key }) => key === want.tile) : null;
         const [count, of] = want.tile ? [placeOf(tile?.value), placeOf(lead?.value)] : [placeOf(lead?.value), blocks.find(({ key }) => key === want.of)?.all ?? null];
 
-        return count !== null && of !== null && count > 0 && count <= of ? { kind: 'among', tile: tile ?? lead, whole: want.tile ? lead.title : blocks.find(({ key }) => key === want.of).title, count, of, told: tile ? [tile.key] : [] } : null;
+        return count !== null && of !== null && count > 0 && count <= of ? { kind: 'among', tile: tile ?? lead, whole: want.tile ? lead.title : blocks.find(({ key }) => key === want.of).title, count, of, told: tile ? [tile.key] : [], also: tile ? [{ ...tile, says: null }] : [] } : null;
     },
     of: (want, { lead, tiles }) => { const drawn = tiles.filter(({ key, value }) => want.tiles.includes(key) && placeOf(value) !== null); return placeOf(lead?.value) > 0 && drawn.length > 1 ? { kind: 'figures', tiles: drawn, of: lead.value, told: drawn.map(({ key }) => key) } : null; },
     parts: (want, { tiles }) => { const drawn = tiles.filter(({ key }) => want.tiles.includes(key)); return drawn.length === want.tiles.length && drawn.every(({ value }) => placeOf(value) !== null) && drawn.filter(({ value }) => placeOf(value) > 0).length > 1 ? { kind: 'parts', tiles: want.tiles.map((name) => drawn.find(({ key }) => key === name)), told: want.tiles } : null; },

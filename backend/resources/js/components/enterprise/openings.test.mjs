@@ -78,3 +78,30 @@ test('a row that is read by itself says that nobody knows how it stands, and two
     assert.match(text, /Not known:[^.]*state/);
     assert.ok(days.some((one) => one.includes('North')) && days.some((one) => one.includes('South')), days.join());
 });
+
+test('figures that are drawn as the sum they make still say what they were, and what is still in them', async () => {
+    const Opening = await part('./opening/ViewOpening.vue');
+    const own = 'Transfers between own accounts are still in it.';
+    const given = figures([tile('bank_net', money('60', 'KWD')), tile('received', money('100', 'KWD'), { before: money('80', 'KWD'), says: say(own) }), tile('paid_from_bank', money('40', 'KWD'), { says: say(own) })]);
+    const { opening } = composed([given], 'treasury.movements');
+
+    assert.equal(opening.drawing.kind, 'steps');
+    const text = await told(Opening, { opening });
+    assert.match(text, /received: Before: [^A-Za-z]*(?:KWD)?[^A-Za-z]*80\.000/);
+    assert.match(text, /received: .*Transfers between own accounts are still in it\..*paid_from_bank: Transfers between own accounts/);
+});
+
+test('the figure of what waits says what it was before, and so does one that is drawn as a number of things', async () => {
+    const [Needs, Opening] = [await part('./opening/OpeningNeeds.vue'), await part('./opening/ViewOpening.vue')];
+    const waits = { key: 'look_at', kind: 'said', title: say('Look at'), says: null, sentences: [{ said: say('One is old.'), tone: 'watch', link: null }] };
+    const signal = tile('disputes_waiting', count('4'), { before: count('9') });
+    const given = figures([tile('refunded', money('60', 'KWD')), tile('payment_refunds', count('12'), { before: count('31') }), signal]);
+    const { opening } = composed([given, waits], 'treasury.refunds');
+
+    assert.equal(opening.figure?.key, 'disputes_waiting');
+    assert.equal(opening.drawing?.kind, 'count');
+    const text = await told(Opening, { opening });
+    assert.match(text, /Before: 9/);
+    assert.match(text, /payment_refunds: Before: 31/);
+    assert.match(await told(Needs, { block: waits, figure: { ...signal, label: 'Disputes', note: null, before: 'Before: 9', moved: null } }), /Before: 9/);
+});

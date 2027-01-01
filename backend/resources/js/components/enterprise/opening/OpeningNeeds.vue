@@ -6,6 +6,7 @@
  */
 import { computed, inject, ref } from 'vue';
 import BigFigure from './BigFigure.vue';
+import ChangeBadge from '../../ChangeBadge.vue';
 import NoteLine from '../../ui/NoteLine.vue';
 import OpenableName from '../../OpenableName.vue';
 import Tile from '../../layout/Tile.vue';
@@ -77,6 +78,7 @@ const areFew = computed(() => all.value.length > 1 && all.value.length <= 4 && f
 <template>
   <Tile :class="{ 'needs-of--one': figure && others.length === 0 && facts.length === 0, 'needs-of--whole': block.kind === 'rows' && block.isWhole, 'needs-of--few': areFew }" :title="figure?.label ?? words(block.title)" rank="signal" :wide="12" :to="first?.link" :grips="grips">
     <p v-if="figure" class="needs-of__figure big"><BigFigure :metric="figure.value" /></p>
+    <p v-if="figure?.before || figure?.moved" class="needs-of__more"><ChangeBadge v-if="figure.moved" :percent="figure.change" :said="figure.moved" :favourable="figure.welcome" :unjudged="figure.welcome === null" />{{ ' ' }}<span v-if="figure.before" class="figures">{{ figure.before }}</span></p>
     <p v-if="figure?.note" class="needs-of__more">{{ isolateFigures(figure.note) }}</p>
     <template v-if="first">
       <p class="needs-of__first" :class="{ 'needs-of__first--long': first.said.length > 90 }"><ToneMark v-if="first.tone" :tone="first.tone" class="needs-of__tone" /><OpenableName :to="first.link"><bdi :dir="runs(first.said, locale)">{{ first.said }}</bdi></OpenableName></p>
