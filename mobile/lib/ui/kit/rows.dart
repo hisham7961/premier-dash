@@ -420,6 +420,12 @@ class _RenderFigureLines extends RenderFlex {
 
   void stand({required bool isUnder}) {
     crossAxisAlignment = isUnder ? CrossAxisAlignment.start : beside;
+    // What is said under the figure can take a second line, which begins or ends with the first.
+    if (lastChild case final RenderParagraph said when childCount > 1) {
+      said.textAlign = crossAxisAlignment == CrossAxisAlignment.end
+          ? TextAlign.end
+          : TextAlign.start;
+    }
     if ((column, firstChild) case (final wide?, final RenderConstrainedBox figure)) {
       figure.additionalConstraints = isUnder
           ? const BoxConstraints()
