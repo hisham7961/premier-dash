@@ -37,7 +37,7 @@ const grid = useTellApart(columns, rows, { keep: ['on', 'came', 'steps'], of: (r
 </script>
 
 <template>
-  <FoldedPart :label="word('title')" :says="meta ? tn('strategy.cso.officer.days.many', meta.total, { n: n(meta.total) }) : ''" :open="(meta?.page ?? 1) > 1">
+  <FoldedPart :label="word('title')" :says="meta ? tn('strategy.cso.officer.days.many', meta.total, { n: n(meta.total) }) : ''" :open="(meta?.page ?? 1) > 1 || Boolean(resource.error.value)">
    <ResourceState :resource="resource" :rows="4">
     <DataTable :columns="grid.columns" :rows="rows" :most="5" :row-to="(row) => at(row.id)">
       <template #cell-state="{ row }"><StatusChip :class="{ 'sr-only': grid.isQuiet(row, 'state') }" :tone="RUN_TONES[row.state]" :label="row.said" /></template>

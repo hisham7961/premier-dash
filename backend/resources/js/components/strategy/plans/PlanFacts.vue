@@ -17,6 +17,8 @@ const props = defineProps({
     /** What `usePlanAnswers` gave. */
     answers: { type: Object, required: true },
     grips: { type: Object, default: () => ({}) },
+    /** Where no lead stands above it: what the plan is now, who decided and who ended it are said here. */
+    tells: { type: Boolean, default: false },
     wide: { type: Number, default: 4 },
 });
 const { t, locale } = useI18n();
@@ -48,6 +50,12 @@ const others = computed(() => [
 <template>
   <Tile :title="word('versionIs', { state: sentenceOf(version.state.label, locale) })" :wide="wide" :grips="grips">
     <FactList :facts="facts" />
+    <p v-if="version.withheld && !isAsked">{{ word('withheld') }}</p>
+    <template v-if="tells">
+      <p v-if="plan.state.value !== version.state.value">{{ word('planIs', { state: sentenceOf(plan.state.label, locale) }) }}</p>
+      <p v-if="version.decided_by">{{ isolateFigures(word('decided', { name: asWritten(version.decided_by), at: formatDateTime(version.decided_at, locale) })) }}<template v-if="version.decision_note">: <bdi>{{ version.decision_note }}</bdi></template></p>
+      <p v-if="plan.ended">{{ isolateFigures(word('endedBy', { name: asWritten(plan.ended.by), at: formatDateTime(plan.ended.at, locale) })) }}: <bdi>{{ plan.ended.because }}</bdi></p>
+    </template>
     <p>{{ isolateFigures(about) }}</p>
     <div v-if="others.length > 0" class="ways"><OpenableLink v-for="one in others" :key="one.key" :to="planAt(plan.id, { version: one.version })">{{ one.label }}</OpenableLink></div>
     <DecisionBar v-if="!isAsked" class="acts" :acts="acts" :act="act" :about="version.name" @done="done" />

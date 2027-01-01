@@ -19,7 +19,7 @@ import SeverityChip from '../SeverityChip.vue';
 import Tile from '../../layout/Tile.vue';
 import UiButton from '../../UiButton.vue';
 import { asWritten } from '../../../lib/bilingual.js';
-import { briefAt, evidenceOf, FILES, figuresOf, gravestOf } from '../../../lib/strategy/office.js';
+import { briefAt, dayOfPoint, evidenceOf, FILES, figuresOf, gravestOf, notesOfPoint } from '../../../lib/strategy/office.js';
 import { formatDate, formatDateTime, formatList, formatNumber } from '../../../lib/format.js';
 import { isolateFigures } from '../../figureText.js';
 import { sentenceOf } from '../../../lib/strategy/words.js';
@@ -56,7 +56,8 @@ const taken = computed(() => {
 });
 const isNarrow = useNarrow('row');
 const gravest = computed(() => gravestOf(props.brief.sections));
-const figures = computed(() => (gravest.value ? [] : figuresOf(props.brief.sections, (one) => sentenceOf(one, locale.value)).slice(0, 3)));
+const figures = computed(() => (gravest.value ? [] : figuresOf(props.brief.sections, (one) => sentenceOf(one, locale.value)).slice(0, 3)
+    .map((one) => ({ ...one, day: dayOfPoint(one.fact, { t, locale: locale.value }), notes: notesOfPoint(one.fact, sentenceOf(one.fact.said, locale.value), { t, locale: locale.value }) }))));
 const acts = computed(() => (props.brief.marks.acknowledged_at ? [] : [{ key: 'acknowledge', label: word('acts.acknowledge'), main: props.brief.kind === 'event', said: word('acts.acknowledged') }]));
 const act = (key) => center.post(`/office/briefs/${props.brief.id}/${key}`, {});
 const title = computed(() => (props.named ? sentenceOf(props.brief.title, locale.value) : word(gravest.value ? 'brief.gravest' : 'brief.cameTo')));
@@ -79,6 +80,8 @@ const putIntoWords = () => run(async () => { words.value = (await center.post(`/
         <p v-if="one.name" class="head__name">{{ one.name }}</p>
         <p v-if="one.name" class="head__figure"><OpenableName v-if="one.fact.link" :to="one.fact.link"><FigureText :metric="one.metric" /></OpenableName><FigureText v-else :metric="one.metric" /></p>
         <p class="head__says">{{ isolateFigures(one.says) }}</p>
+        <p v-for="note in one.notes" :key="note" class="head__says">{{ isolateFigures(note) }}</p>
+        <p v-if="one.day || one.fact.severity === 'medium'" class="head__about"><SeverityChip v-if="one.fact.severity === 'medium'" severity="medium" /><span v-if="one.day" :class="{ 'is-old': one.fact.stale }">{{ isolateFigures(one.day) }}</span></p>
         <FoldedPart v-if="evidenceOf(brief.evidence, one.fact) || work.mayFollowUp.value" :label="word('brief.evidence')">
           <EvidenceList v-if="evidenceOf(brief.evidence, one.fact)" :evidence="evidenceOf(brief.evidence, one.fact)" />
           <UiButton v-if="work.mayFollowUp.value" size="sm" :aria-label="word('acts.followUpOf', { what: sentenceOf(one.fact.said, locale) })" :loading="work.dialog.opening.value === one.key" @click="work.followUp(one.fact)">{{ word('acts.followUp') }}</UiButton>
@@ -118,6 +121,7 @@ const putIntoWords = () => run(async () => { words.value = (await center.post(`/
 .head__lines { margin-block: auto; }
 .head__came-to, .head__about { font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
 .head__came-to.is-alone { font-size: var(--type-4); line-height: var(--leading-head); color: var(--text); }
+.head__about .is-old { color: var(--critical); font-weight: var(--weight-word); }
 .head__about { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-3); color: var(--text-3); }
 .head__acts { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
 .head__later { font-size: var(--type-2); line-height: var(--leading-body); color: var(--watch); }

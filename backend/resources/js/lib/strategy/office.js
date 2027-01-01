@@ -3,8 +3,21 @@
  */
 import { decimalsOf } from '../money.js';
 import { formatBucket, formatDate, formatList, formatNumber } from '../format.js';
+import { figureNotes } from '../figureNotes.js';
 import { unavailableText } from '../metric.js';
 import { daysIn } from '../intl.js';
+
+/** The day a point of a brief is of, and that it is old or was put right since. Null where nobody said one. */
+export function dayOfPoint({ on, stale }, { t, locale }) {
+    const when = on ? formatDate(on, locale) : null;
+
+    return stale ? t(stale === 'corrected' ? 'strategy.parts.evidence.corrected' : 'strategy.parts.fresh.old', { when: when ?? t('strategy.parts.fresh.unknown') }) : when;
+}
+
+/** On what the figure of a point rests or why it is not known, where the sentence of the point does not say it. */
+export const notesOfPoint = ({ figure }, said, { t, locale }) => (figure
+    ? figureNotes([{ label: '', metric: figure.metric }], { t, locale, basis: true }).map(({ text }) => text).filter((text) => !said.includes(text))
+    : []);
 
 /** The rhythms, in the order the server keeps them. A critical event has none. */
 export const RHYTHMS = ['daily', 'weekly', 'monthly', 'quarterly', 'annual'];

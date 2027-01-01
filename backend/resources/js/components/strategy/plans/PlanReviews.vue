@@ -9,7 +9,7 @@ import DecisionBar from '../DecisionBar.vue';
 import FoldedPart from '../../legal/FoldedPart.vue';
 import OpenableLink from '../../legal/OpenableLink.vue';
 import StatusChip from '../../StatusChip.vue';
-import { asWritten } from '../../../lib/bilingual.js';
+import { asWritten, inOneLine } from '../../../lib/bilingual.js';
 import { formatDate, formatDateTime } from '../../../lib/format.js';
 import { isolateFigures } from '../../figureText.js';
 import { amountOf, planAt, REVIEW_TONES } from '../../../lib/strategy/plans.js';
@@ -49,7 +49,8 @@ const all = computed(() => (read.data.value?.data ?? []).map((one, at) => {
     const together = new Set(alike.flatMap(([, some]) => some));
 
     return {
-        ...one, isFirst: at === 0, name: word('of', { day: formatDate(one.on, locale.value), n: one.of_version }), says: sentenceOf(one.state.label, locale.value),
+        ...one, isFirst: at === 0, name: word('of', { day: formatDate(one.on, locale.value), n: one.of_version }), 
+        says: inOneLine([sentenceOf(one.state.label, locale.value), one.needs_approval && one.state.value === 'open' ? t('strategy.plans.difference.needsApproval') : null], locale.value),
         differs: rows.filter((row) => !together.has(row)).sort((a, b) => Number(b.was !== null || b.now !== null) - Number(a.was !== null || a.now !== null)),
         rest: alike.map(([effect, some]) => ({ effect, names: some.map(({ name }) => `${name.replace(/\.$/, '')}.`).join(' ') })),
     };

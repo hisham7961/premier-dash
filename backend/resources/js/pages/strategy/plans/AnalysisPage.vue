@@ -83,7 +83,7 @@ const lacks = computed(() => {
     return kind.value === 'positioning' ? sentencesOf(one.value.drawn?.missing ?? [], locale.value) : [];
 });
 const byPlace = computed(() => (isPlaced.value && one.value.items.length === 0 ? one.value.drawn.places.map((place) => ({ key: place.key, name: sentenceOf(place.name, locale.value), says: sentenceOf(place.missing, locale.value) })).filter(({ says }) => says) : []));
-const wants = computed(() => one.value.state.value !== 'ended' && (one.value.suggestions.length > 0 || mayLook.value || lacks.value.length > 0));
+const wants = computed(() => one.value.suggestions.length > 0 || (one.value.state.value !== 'ended' && (mayLook.value || lacks.value.length > 0)));
 /** What a product takes before it can be drawn stands beside the act that adds one. */
 const needs = computed(() => (kind.value === 'bcg' && wants.value && one.value.suggestions.length === 0 ? one.value.drawn?.missing ?? [] : []));
 const isEmpty = computed(() => !isPlaced.value && one.value.items.length === 0);
@@ -123,7 +123,7 @@ const about = computed(() => formatFacts([word('begun', { name: asWritten(one.va
             <PointField v-if="isPlaced" :analysis="one" :chosen="chosen?.id ?? null" :reads-under="narrow" :add="add" @choose="pressed = $event">
               <PointBody v-if="chosen" :key="chosen.id" :analysis="one" :point="chosen" :change="change" is-under @done="again" />
             </PointField>
-            <p v-else-if="isEmpty && kind !== 'bcg'" class="empty"><KindShape :kind="kind" is-open /><span>{{ t(`strategy.plans.kinds.${kind}.for`) }}</span></p>
+            <p v-else-if="isEmpty && kind !== 'bcg'" class="empty"><KindShape :kind="kind" is-open /><span>{{ [t(`strategy.plans.kinds.${kind}.for`), wants ? null : word(`none.${kind}`)].filter(Boolean).join(' ') }}</span></p>
             <component :is="DRAWN[kind]" v-else-if="one.drawn" :drawn="one.drawn" v-bind="kind === 'scenarios' ? { changes } : kind === 'capital' ? { opens: true } : kind === 'bcg' ? { isToldBeside: needs.length > 0 } : {}">
               <template #opened="{ id: its }"><PointBody v-if="pointOf(its)" :analysis="one" :point="pointOf(its)" :change="change" is-under read-already @done="again" /></template>
             </component>
@@ -134,7 +134,7 @@ const about = computed(() => formatFacts([word('begun', { name: asWritten(one.va
           <Tile v-else-if="chosen" :title="sentenceOf(chosen.place.label, locale)" :wide="12" :grips="grips"><PointBody :key="chosen.id" :analysis="one" :point="chosen" :change="change" @done="again" /></Tile>
         </template>
         <Tile v-if="isPlaced && wants && chosen && !narrow" :title="sentenceOf(chosen.place.label, locale)" :wide="12"><PointBody :key="chosen.id" :analysis="one" :point="chosen" :change="change" @done="again" /></Tile>
-        <Tile v-if="wants && !mayLook && byPlace.length > 0" :title="word('byPlace')" :wide="12"><dl class="wanted"><div v-for="place in byPlace" :key="place.key"><dt>{{ place.name }}</dt><dd>{{ isolateFigures(place.says) }}</dd></div></dl></Tile>
+        <Tile v-if="byPlace.length > 0" :title="word('byPlace')" :wide="12"><dl class="wanted"><div v-for="place in byPlace" :key="place.key"><dt>{{ place.name }}</dt><dd>{{ isolateFigures(place.says) }}</dd></div></dl></Tile>
         <Tile v-if="listed.length > 0" :title="word(`points.${kind}`)" :wide="12">
           <template v-if="mayWrite" #acts><UiButton size="sm" :loading="forms.dialog.opening.value === 'point'" @click="add()">{{ t('strategy.plans.points.add') }}</UiButton></template>
           <PointRows :analysis="one" :points="listed" :change="change" @done="again" />
