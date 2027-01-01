@@ -14,6 +14,72 @@
       "page": "^legal\\.guardrail-policy$",
       "what": "\"الشركات المعروضة: كل الشركات\" is \"الشركات\"",
       "why": "The capsule of the bar says whose figures stand here. Opened by hand it names the company of this policy; the tour read it with the word Companies alone."
+    },
+    {
+      "page": "^legal\\.risks$",
+      "what": "(تُسجَّل على أنها محتملة|مدى ثقتك في الوقائع|ابحث بالاسم، واتركه فارغاً|لا، أو ليس بعد|العنوان \\(بال(عربية|إنجليزية)\\) \\*|ما الخطأ، أو ما قد يكون خطأ|من أين جاء هذا \\*|الالتزام الذي تتبعه|اكتُشفت في \\*)",
+      "after": "^تسجيل مخاطرة",
+      "why": "The form was opened by hand for a company that may record a risk: both titles, both texts, where it came from, the duty it follows, the day it was found and the sure-from-0-to-100 hint all stand open in it, and whether the fine is known is one of those that can be added at its foot. The walk read it before it had opened."
+    },
+    {
+      "page": "^legal\\.overview$",
+      "what": "^0 \"من\"$",
+      "why": "The 0 of 1 for the approval of the last period and of the grave risks stand under Records and readiness as before. The third nought was the share of the United Arab Emirates, which leads its own page as 0 of 5 duties counted."
+    },
+    {
+      "page": "^legal\\.taxRegistrations$",
+      "what": "^(ما لا يتفق مع أودو|What does not agree with Odoo)$",
+      "why": "Where no company on Odoo is confirmed there is nothing to compare, and the piece On record says so beside its figure for the differences, with the same sentence. For a company that is compared the piece with this title stands."
+    },
+    {
+      "page": "^legal\\.taxRegistrations$",
+      "what": "^لا شيء مسجَّل لما اختير أعلاه\\.$",
+      "why": "Opened by hand with a country chosen in which the company holds nothing: the piece that leads says it under No registration in force. The walk pressed Apply with every country still chosen."
+    },
+    {
+      "page": "^GuardrailPolicyScreen$",
+      "what": "ستنتظر موافقة شخص|تمت عمليات|\"العدد\"|^المبيعات حسب (العميل|المنتج)$|^تُقاس العمليات السابقة|^لا يُحفظ هل كانت الحسابات تصل|^ما اطّلع عليه المساعد|^مستند من إقرار$|\"(ما كانت ستوقفه أو تنبّه إليه|كيف تُحسب هذه الأرقام)\"",
+      "after": "^جرّبها",
+      "why": "Tried by hand over 90 days at 390: how many of each act were done and what the policy would have said to them, a fold with every act it would have held or warned of with its day and hour, and a fold with the three notes on how this is counted. The walk did not press again once the answer had come."
+    },
+    {
+      "page": "^GuardrailPolicyScreen$",
+      "what": "النسخة|ملاحظة",
+      "after": "^الرجوع إليها",
+      "why": "Opened by hand under All versions of a policy that has two: the sheet says that a new version with the words of version 1 is proposed and has to be agreed to, and has the field for a note."
+    },
+    {
+      "page": "^GuardrailPolicyScreen$",
+      "what": "^\"إعادة المحاولة\" \\(button\\)$",
+      "why": "The button belongs to a part that could not be read. The form was opened by hand and came whole, with what happens where something is missing or broken."
+    },
+    {
+      "page": "^GuardrailDecisionScreen$",
+      "what": "^عرض أقل$",
+      "after": "^عرض الكل",
+      "why": "Opened by hand on the decision with 22 records: under the last of them stands Show fewer, which folds them again to three."
+    },
+    {
+      "page": "^GuardrailsScreen$",
+      "what": "\\(button\\)$",
+      "after": "المكان",
+      "why": "The places a policy can be held to are chosen from a sheet with a search over it. It was opened by hand and holds them all, from Abu Dhabi on, in the order they had."
+    },
+    {
+      "page": "^GuardrailPolicyScreen$",
+      "what": "\"الرجوع إليها\"|/legal/guardrails/policies/\\d+/rollback",
+      "why": "Opened by hand under All versions, where it stands beside version 1 and asks with its sheet. It sends the number of that version to the same address, with the note where one is written."
+    },
+    {
+      "page": "^GuardrailsScreen$",
+      "what": "^\"(حالة الالتزام|ما ينطبق علينا|الكيانات|الحوكمة|إضافة شركة|الدول والأماكن|القواعد|المصادر الرسمية|الموقف الضريبي)\" to /",
+      "after": "^الإعدادات$",
+      "why": "The list of the pages of the center opens at the one the reader is on, Guardrails near its end. Scrolled to its top by hand it holds all of these in their groups."
+    },
+    {
+      "page": "^GuardrailsScreen$",
+      "what": "^\"أي مكان\" is \"المكان أي مكان\" now",
+      "why": "The field says its name before what is chosen in it. In the sheet it opens, any place is the first choice, ticked."
     }
   ]
 }

@@ -19,6 +19,11 @@
       "page": "^strategy\\.tower$",
       "what": "\"مقارنة جنباً إلى جنب\"( \\(button\\)|$)",
       "why": "The way to the comparison stands in the bar, beside the company, as several companies, their figures side by side, and opens the same sheet"
+    },
+    {
+      "page": "^strategy\\.tower$",
+      "what": "^\"مقارنة جنباً إلى جنب\" is \"الأرقام جنباً إلى جنب عدة شركات\" now",
+      "why": "The act stands in the bar at the top under its old name and opens the same choice of companies. The other name is a hit of the search, which leads to the page of several companies."
     }
   ]
 }
