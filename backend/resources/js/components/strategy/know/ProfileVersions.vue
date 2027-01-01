@@ -51,6 +51,8 @@ const versions = computed(() => [...list.rows.value].reverse().map((one) => ({
     key: one.version, name: word('number', { n: formatNumber(one.version, { locale: locale.value }) }), to: opened.at(one.version), note: one.note, isNow: one.version === newest.value,
     when: formatFacts([formatDateTime(one.made_at, locale.value), one.made_by?.name ? asWritten(one.made_by.name) : null], locale.value),
 })));
+/** Which is in use is said of the first page of them alone, and that there is none only where they were asked for and came. */
+const held = computed(() => { if (newest.value !== null) return isolateFigures(versions.value.at(-1).when); return list.resource.state.value === 'ready' && list.meta.value?.total === 0 ? word('none') : null; });
 const newest = computed(() => (list.meta.value?.page > 1 ? null : list.rows.value[0]?.version ?? null));
 /** How many changes the reader sees that no version holds yet, and how many of them he may put into one. */
 const count = computed(() => draft.data.value?.data.changes?.length ?? 0);
@@ -75,9 +77,9 @@ const waits = computed(() => (draft.data.value?.data.may_make ? count.value : 0)
           <p v-if="draft.data.value.data.hidden > 0 && know.may.value.profile" class="ready">{{ word('somebodyElse') }}</p>
           <template v-if="draft.data.value.data.may_make" #foot><UiButton size="sm" variant="primary" @click="make">{{ word('make') }}</UiButton></template>
         </Tile>
-        <Tile v-else :title="word('holds')" :wide="12" :grips="grips"><p v-if="newest !== null" class="holds num">{{ formatNumber(newest, { locale }) }}</p><p class="note">{{ versions.length > 0 ? isolateFigures(versions.at(-1).when) : word('none') }}</p><template v-if="count > 0" #foot><p class="note">{{ word('nextNote') }}</p></template></Tile>
+        <Tile v-else-if="held || count > 0" :title="word('holds')" :wide="12" :grips="grips"><p v-if="newest !== null" class="holds num">{{ formatNumber(newest, { locale }) }}</p><p v-if="held" class="note">{{ held }}</p><template v-if="count > 0" #foot><p class="note">{{ word('nextNote') }}</p></template></Tile>
       </template>
-      <Tile v-if="mayMake" :title="word('holds')" :wide="12"><p v-if="newest !== null" class="holds num">{{ formatNumber(newest, { locale }) }}</p><p class="note">{{ versions.length > 0 ? isolateFigures(versions.at(-1).when) : word('none') }}</p></Tile>
+      <Tile v-if="mayMake && held" :title="word('holds')" :wide="12"><p v-if="newest !== null" class="holds num">{{ formatNumber(newest, { locale }) }}</p><p v-if="held" class="note">{{ held }}</p></Tile>
     </Gripping>
   </ResourceState>
   <CenterRegion :title="word('all')" :resource="list.resource" :is-empty="(answer) => answer.data.length === 0" :empty="word('none')">

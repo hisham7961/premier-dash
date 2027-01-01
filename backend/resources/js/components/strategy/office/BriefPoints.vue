@@ -11,10 +11,8 @@ import OpenableName from '../../OpenableName.vue';
 import OpensUnder from '../../motion/OpensUnder.vue';
 import UiButton from '../../UiButton.vue';
 import UiIcon from '../../UiIcon.vue';
-import { byGravity, evidenceOf } from '../../../lib/strategy/office.js';
+import { byGravity, dayOfPoint, evidenceOf, notesOfPoint } from '../../../lib/strategy/office.js';
 import { directionOf } from '../../../lib/bilingual.js';
-import { figureNotes } from '../../../lib/figureNotes.js';
-import { formatDate } from '../../../lib/format.js';
 import { isolateFigures } from '../../figureText.js';
 import { sentenceOf } from '../../../lib/strategy/words.js';
 import { useI18n } from '../../../i18n/index.js';
@@ -35,18 +33,12 @@ const word = (key, values) => t(`strategy.office.${key}`, values);
 const open = ref(null);
 
 /** Its day, and that it is old in the same breath. */
-function dayOf({ on, stale }) {
-    const when = on ? formatDate(on, locale.value) : null;
-
-    return stale ? t(stale === 'corrected' ? 'strategy.parts.evidence.corrected' : 'strategy.parts.fresh.old', { when: when ?? t('strategy.parts.fresh.unknown') }) : when;
-}
 const rows = computed(() => byGravity(props.facts).map((fact) => {
     const said = sentenceOf(fact.said, locale.value);
-    // The sentence says the figure. What it leaves out is only on what the figure rests.
-    const notes = fact.figure ? figureNotes([{ label: '', metric: fact.figure.metric }], { t, locale: locale.value, basis: true }).map(({ text }) => text).filter((text) => !said.includes(text)) : [];
+    const notes = notesOfPoint(fact, said, { t, locale: locale.value });
     const evidence = evidenceOf(props.evidence, fact);
 
-    return { key: fact.key, fact, said, day: dayOf(fact), isOld: Boolean(fact.stale), notes, evidence, opens: evidence !== null || notes.length > 0 || Boolean(props.work?.mayFollowUp.value) };
+    return { key: fact.key, fact, said, grave: ['critical', 'high', 'medium'].includes(fact.severity) ? t(`strategy.parts.severity.${fact.severity}`) : null, day: dayOfPoint(fact, { t, locale: locale.value }), isOld: Boolean(fact.stale), notes, evidence, opens: evidence !== null || notes.length > 0 || Boolean(props.work?.mayFollowUp.value) };
 }));
 </script>
 
@@ -54,10 +46,10 @@ const rows = computed(() => byGravity(props.facts).map((fact) => {
   <FirstFew v-slot="{ rows: shown }" :rows="rows" :most="most">
     <ul class="points">
       <li v-for="row in shown" :key="row.key" class="point">
-        <GravityMark :severity="row.fact.severity" />
+        <GravityMark :severity="row.fact.severity" aria-hidden="true" />
         <div class="point__says">
           <p class="point__name"><OpenableName v-if="row.fact.link" :to="row.fact.link"><bdi :dir="directionOf(row.said, locale)">{{ isolateFigures(row.said) }}</bdi></OpenableName><bdi v-else :dir="directionOf(row.said, locale)">{{ isolateFigures(row.said) }}</bdi></p>
-          <p v-if="row.day" class="point__day" :class="{ 'is-old': row.isOld }">{{ isolateFigures(row.day) }}</p>
+          <p v-if="row.grave || row.day" class="point__day"><span v-if="row.grave">{{ row.grave }}</span><span v-if="row.day" :class="{ 'is-old': row.isOld }">{{ isolateFigures(row.day) }}</span></p>
           <OpensUnder :id="`${id}-${row.key}`" :open="open === row.key">
             <div class="point__more">
               <p v-for="note in row.notes" :key="note">{{ isolateFigures(note) }}</p>
@@ -80,8 +72,8 @@ const rows = computed(() => byGravity(props.facts).map((fact) => {
 .point__name { font-size: var(--type-2); font-weight: var(--weight-word); color: var(--text); overflow-wrap: anywhere; }
 .point__name a { color: inherit; text-decoration: none; }
 .point__name a:hover { text-decoration: underline; }
-.point__day { font-size: var(--type-1); color: var(--text-3); }
-.point__day.is-old { color: var(--critical); font-weight: var(--weight-word); }
+.point__day { display: flex; flex-wrap: wrap; gap: 0 var(--space-3); font-size: var(--type-1); color: var(--text-3); }
+.point__day .is-old { color: var(--critical); font-weight: var(--weight-word); }
 .point__more { display: grid; justify-items: start; gap: var(--space-3); padding-block: var(--space-2) var(--space-3); font-size: var(--type-1); color: var(--text-2); }
 .point__more section { inline-size: 100%; }
 .point__more h4 { margin: 0 0 var(--space-1); font-size: var(--type-1); font-weight: var(--weight-name); color: var(--text-2); }

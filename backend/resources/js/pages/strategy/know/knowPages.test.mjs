@@ -266,3 +266,53 @@ test('in Arabic no code of ours and no loose figure stands in a sentence', async
         view.close();
     }
 });
+
+test('names and words alone are confirmed and refused as well, and that no password is needed is said without a place', async () => {
+    const words = { ...fixture('assets'), data: fixture('assets').data.filter(({ kind }) => kind === 'keyword').map((one) => ({ ...one, state: 'proposed' })) };
+    const view = await open('/strategy/assets?entity=7&kind=keyword', { [`${at}/assets`]: words });
+    const text = view.text();
+    view.close();
+
+    for (const one of ['Confirm', 'Refuse', 'No password and no right to post is ever needed.']) assert.ok(text.includes(one), `${one}: ${text}`);
+});
+
+test('that every place could be opened is said of all of them, and not of what a filter leaves', async () => {
+    const said = async (path) => { const view = await open(path, { [`${at}/assets`]: fixture('assets') }); const text = view.text(); view.close(); return text; };
+
+    assert.match(await said('/strategy/assets?entity=7'), /Every place that was read could be opened\./);
+    assert.doesNotMatch(await said('/strategy/assets?entity=7&kind=website'), /Every place that was read could be opened/);
+});
+
+test('a part of the profile that is closed to the reader is named as closed, and is no part that stands empty', async () => {
+    const held = change('profile', ({ sections, withheld }) => ({ withheld: [...withheld, 'offers'].filter((one, at, all) => all.indexOf(one) === at), sections: Object.fromEntries(Object.entries(sections).filter(([key]) => key !== 'offers')) }));
+    const view = await open('/strategy/knowledge?entity=7', { [`${at}/profile`]: held });
+    assert.match(view.text(), /: What is here is not open to you\./);
+    view.close();
+});
+
+test('that no version was made is said only where they were asked for and came', async () => {
+    const down = () => new Response('{"message":"down"}', { status: 500 });
+    const view = await open('/strategy/knowledge?entity=7&tab=version', { [`${at}/profile/draft`]: fixture('profile-draft'), [`GET ${at}/profile/versions`]: down });
+    assert.doesNotMatch(view.text(), /No version has been made yet/);
+    view.close();
+    const empty = await open('/strategy/knowledge?entity=7&tab=version', { [`${at}/profile/draft`]: fixture('profile-draft'), [`${at}/profile/versions`]: none });
+    assert.match(empty.text(), /No version has been made yet/);
+    empty.close();
+});
+
+test('that a document proves every role is said of all brands and not of some, and a role that was withdrawn is no role nobody spoke of', async () => {
+    const all = fixture('brands');
+    const proven = { ...all, data: all.data.map((one) => ({ ...one, state: 'confirmed', roles: [{ role: 'owner', country: null, is_proven: true }] })) };
+    const said = async (path, answer) => { const view = await open(path, { [`${at}/brands`]: answer }, { may: {} }); const text = view.text(); view.close(); return text; };
+    assert.match(await said('/strategy/brands?entity=7', proven), /A document proves every role\./);
+    for (const [path, answer] of [['/strategy/brands?entity=7&q=a', proven], ['/strategy/brands?entity=7', { ...proven, meta: { ...all.meta, total: 90, last_page: 2, pages: 2 } }]]) {
+        const text = await said(path, answer);
+        assert.doesNotMatch(text, /A document proves every role/);
+        assert.match(text, /None among those listed here\./);
+    }
+    const first = fixture('brands-one').data.rights[0];
+    const open1 = async (rights) => { const view = await open('/strategy/brands/1?entity=7', { [`${at}/brands/1`]: change('brands-one', () => ({ rights })) }); const text = view.text(); view.close(); return text; };
+    assert.doesNotMatch(await open1([{ ...first, withdrawn_at: '2027-01-02T08:00:00Z' }]), /Nobody has said yet what the company is/);
+    const lapsed = [1, 2].map((id) => ({ ...first, id, proof: null, is_proven: false, has_lapsed: true, withdrawn_at: null }));
+    assert.equal((await open1(lapsed)).match(/The document or registration that was named no longer holds/g).length, 2, 'each role whose paper ran out says what it wants');
+});

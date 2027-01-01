@@ -23,7 +23,7 @@ defineEmits(['answer']);
 const FIRST = 6;
 const { t, locale } = useI18n();
 const word = (key, values) => t(`strategy.cso.officer.day.${key}`, values);
-const rows = computed(() => props.steps.map((step) => ({ step, name: sentenceOf(step.work, locale.value), due: word('due', { day: formatDate(step.due_on, locale.value) }), why: sentenceOf(step.why, locale.value) })));
+const rows = computed(() => props.steps.map((step) => ({ step, name: sentenceOf(step.work, locale.value), due: word('due', { day: formatDate(step.due_on, locale.value) }), why: sentenceOf(step.why, locale.value), withheld: step.withheld ? word('withheld') : null })));
 /** Where all of them are due on one day it is said once, under them. */
 const parts = computed(() => [{ key: 'first', rows: rows.value.slice(0, FIRST) }, { key: 'rest', rows: rows.value.slice(FIRST) }].filter((part) => part.rows.length > 0));
 </script>
@@ -35,7 +35,7 @@ const parts = computed(() => [{ key: 'first', rows: rows.value.slice(0, FIRST) }
     <component :is="part.key === 'rest' ? FoldedPart : 'div'" v-for="part in parts" :key="part.key" v-bind="part.key === 'rest' ? { label: `${word('moreAsks')} (${formatNumber(part.rows.length, { locale })})` } : {}">
       <ul class="asks">
         <li v-for="one in part.rows" :key="one.step.id">
-          <p><strong>{{ one.name }}</strong><small>{{ one.due }}<template v-if="one.why"><br>{{ one.why }}</template></small></p>
+          <p><strong>{{ one.name }}</strong><small>{{ one.due }}<template v-if="one.why"><br>{{ one.why }}</template><template v-if="one.withheld"><br>{{ one.withheld }}</template></small></p>
           <div v-if="mayAnswer" class="asks__acts">
             <UiButton size="sm" variant="primary" :aria-label="`${word('yes')}: ${one.name}`" :loading="busy === one.step.id" :disabled="busy !== null" @click="$emit('answer', one.step, true)">{{ word('yes') }}</UiButton>
             <UiButton size="sm" variant="ghost" :aria-label="`${word('no')}: ${one.name}`" :disabled="busy !== null" @click="$emit('answer', one.step, false)">{{ word('no') }}</UiButton>
