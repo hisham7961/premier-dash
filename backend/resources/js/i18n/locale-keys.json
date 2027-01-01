@@ -4,8 +4,8 @@
         "resources/js/i18n/en.js",
         "mobile/lib/l10n/strings.dart"
     ],
-    "count": 37881,
-    "web_count": 34308,
+    "count": 37883,
+    "web_count": 34310,
     "handset_count": 24391,
     "keys": [
         "abc.bandCount",
@@ -4047,7 +4047,9 @@
         "consolidation.overview.waits",
         "consolidation.overview.waits.one",
         "consolidation.overview.waits.other",
+        "consolidation.overview.waitsForWhole",
         "consolidation.overview.waitsOne",
+        "consolidation.overview.waitsWithAmounts",
         "consolidation.overview.writtenBy",
         "consolidation.paper.approve",
         "consolidation.paper.approveBody",

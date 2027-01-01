@@ -19291,6 +19291,8 @@ export default {
             versionWord: 'Version',
             twiceIs: 'One business or two',
             nothingWaits: 'Nothing waits for anybody',
+            waitsForWhole: 'What waits is shown to whoever holds every company.',
+            waitsWithAmounts: 'No version of a paper waits. Dealings and group entries that wait are shown with the amounts alone.',
             openReport: 'Open the report',
         },
         ask: {
