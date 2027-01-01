@@ -105,7 +105,7 @@ const days = computed(() => [7, 30, 90, 365].map((n) => ({ value: n === 30 ? '' 
 
     <ResourceState :resource="lists" :rows="6">
       <Gripping v-if="all.length > 0" form="step" :rows="[176, 150]" :wide="8">
-        <template #lead="{ grips }"><Tile rank="lead" :title="word('moved')" :wide="12" :grips="grips" :period="word('days', { n: count(365) })" :loading="lately.data.value === null && lately.error.value === null"><MovedField v-if="moves.length > 0" :moves="moves" :label="word('moved')" /><p v-else class="calm">{{ word('noChanges') }}</p></Tile></template>
+        <template #lead="{ grips }"><Tile rank="lead" :title="word('moved')" :wide="12" :grips="grips" :period="word('days', { n: count(365) })" :loading="lately.data.value === null && lately.error.value === null"><MovedField v-if="moves.length > 0" :moves="moves" :label="word('moved')" /><ResourceState v-else-if="lately.data.value === null" :resource="lately" :rows="2" /><p v-else class="calm">{{ word('noChanges') }}</p></Tile></template>
         <template #beside="{ grips }"><NeedsYou :title="word('suggestions')" :items="waiting.slice(0, 1)" :nothing="word('allSeen')" :grips="grips" :more="waiting.length > 0 ? { label: t('strategy.look.pages.coverage'), to: '/strategy/coverage' } : null"><template v-if="waiting.length > 1" #first><ul class="also"><li v-for="one in waiting.slice(1)" :key="one.key"><b class="num"><FigureText :metric="one.figure.metric" kind="count" /></b> <OpenableLink :to="one.to">{{ one.kind }}</OpenableLink></li></ul></template></NeedsYou></template>
         <Tile :title="word('use')" hue="sky" :wide="12"><UseScales :scales="use" /></Tile>
       </Gripping>
@@ -113,15 +113,17 @@ const days = computed(() => [7, 30, 90, 365].map((n) => ({ value: n === 30 ? '' 
     </ResourceState>
 
     <!-- Where nothing is followed there is nothing to choose among: the line over this says what comes first. -->
-    <CenterRegion v-if="all.length > 0" :title="word('changes')" :subtitle="word('changesSubtitle')" :resource="changes.resource">
+    <CenterRegion v-if="all.length > 0 || (lists.data.value === null && lists.error.value !== null)" :title="word('changes')" :subtitle="word('changesSubtitle')">
       <FilterBar class="filters">
         <UiField :label="word('period')" for-id="changes-days"><UiSelect id="changes-days" :options="days" :model-value="changes.filters.value.days" @update:model-value="changes.set({ days: $event })" /></UiField>
         <UiField :label="word('weight')" for-id="changes-weight"><UiSelect id="changes-weight" :options="weights" :model-value="changes.filters.value.weight" @update:model-value="changes.set({ weight: $event })" /></UiField>
         <UiField :label="t('strategy.look.kind')" for-id="changes-kind"><UiSelect id="changes-kind" :options="kinds" :model-value="changes.filters.value.watched" @update:model-value="changes.set({ watched: $event })" /></UiField>
       </FilterBar>
+      <ResourceState :resource="changes.resource">
       <ChangeRows v-if="changes.rows.value.length > 0" :changes="changes.rows.value" />
       <NothingHere v-else :list="changes" :none="word('noChanges')" :opens-with="word('days', { n: count(30) })" />
       <TablePager v-if="changes.meta.value?.last_page > 1" :meta="changes.meta.value" :per-page-options="[changes.meta.value.per_page]" @page="changes.set({ page: $event })" />
+      </ResourceState>
     </CenterRegion>
     <LegalDialog :dialog="dialog" />
   </StrategyPage>

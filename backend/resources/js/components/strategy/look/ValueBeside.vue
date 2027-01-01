@@ -51,6 +51,8 @@ const lines = computed(() => {
 });
 const isSame = (line) => props.before !== null && line.is !== undefined && line.was !== undefined && !line.moved && line.more.length === 0;
 const told = computed(() => lines.value.filter((line) => `${line.code}|${line.about}` !== props.drawn));
+/** Until when what was drawn holds, and what is doubtful in it: the drawing does not say that. */
+const ofDrawn = computed(() => lines.value.find((line) => `${line.code}|${line.about}` === props.drawn)?.more ?? []);
 const shown = computed(() => told.value.filter((line) => !isSame(line)));
 /** What stayed as it was: each by its name with what it is, and whose it is only where the page is about several. */
 const same = computed(() => {
@@ -81,6 +83,7 @@ const law = computed(() => [
 
 <template>
   <template v-if="way === 'page'">
+    <p v-for="more in ofDrawn" :key="more" class="note">{{ isolateFigures(more) }}</p>
     <ul v-if="before === null && shown.length > 0" class="values"><li v-for="line in shown.slice(0, 8)" :key="line.id"><small>{{ [line.what, line.place].filter(Boolean).join('. ') }}</small><b><bdi>{{ line.now }}</bdi></b><span v-if="line.about">{{ line.about }}</span><small v-for="more in line.more" :key="more">{{ isolateFigures(more) }}</small></li></ul>
     <DataTable v-if="lines.length === 0 || (before !== null && shown.length > 0) || shown.length > 8" :columns="columns" :rows="shown" :most="10" :empty-text="word('nothingRead')">
       <template #cell-about="{ row }">

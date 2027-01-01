@@ -71,9 +71,9 @@ async function begin() {
           <section v-if="addresses.length > 0"><h3>{{ word('addresses') }}</h3><RowList bare :rows="addresses" /></section>
         </Tile>
       </template>
-      <template #beside="{ grips }">
+      <template v-if="plan.may_begin || plan.would_help.length > 0" #beside="{ grips }">
         <Tile v-if="plan.may_begin" rank="signal" :title="word('begin')" :wide="12" :grips="grips"><p class="planned__cost">{{ limits }}</p><RefusalNote :reasons="refusals" /><div><UiButton variant="primary" :loading="busy" @click="begin">{{ word('begin') }}</UiButton></div></Tile>
-        <Tile v-else :title="word('wouldHelp')" :wide="12" :grips="grips"><SaidLines v-if="plan.would_help.length > 0" :said="plan.would_help" /></Tile>
+        <Tile v-else :title="word('wouldHelp')" :wide="12" :grips="grips"><SaidLines :said="plan.would_help" /></Tile>
       </template>
       <Tile v-if="stopped.length > 0" :title="word('stopped')" hue="amber" :wide="12"><RowList bare :rows="stopped" /></Tile>
     </Gripping>

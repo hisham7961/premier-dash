@@ -59,8 +59,11 @@ const isFirst = computed(() => runs.resource.data.value !== null && runs.rows.va
 const lately = useStrategyResource((ask) => ask('/research/runs', { per_page: 20 }));
 const drawn = computed(() => [...(lately.data.value?.data ?? [])].reverse().map((run) => ({
     id: run.id, to: `/strategy/research/runs/${run.id}`, kind: said(run.kind, locale.value), day: formatDay(run.asked_on, locale.value), finds: run.finds, count: count(run.finds), isOver: !['waiting', 'running', 'paused'].includes(run.state.code),
-    says: `${tn('strategy.look.finds.count', run.finds, { n: count(run.finds) })}. ${said(run.state, locale.value)}`,
+    state: run.state.code === 'finished' ? null : said(run.state, locale.value),
+    says: [tn('strategy.look.finds.count', run.finds, { n: count(run.finds) }), run.state.code === 'finished' ? said(run.state, locale.value) : null].filter(Boolean).join('. '),
 })));
+/** What research can work with did not come: then nothing is counted of it, and the region under this says so as well. */
+const hasFailed = computed(() => known.data.value === null && known.error.value !== null);
 const isAsking = ref(false);
 const isOpen = computed(() => isAsking.value);
 const searching = computed(() => (known.data.value?.data.ways ?? []).filter(({ does }) => does === 'search'));
@@ -96,15 +99,16 @@ const { isSaid, usual } = useUsualState(() => rows.value);
     <!-- The first search is asked for from here; what it may use and by which ways stands under it. -->
     <NothingYet v-if="isFirst && !isAsking" leads shape="columns" :text="word('noRuns')" :means="mayAsk ? t('strategy.look.ask.subtitle') : word('mayNotAsk')"><UiButton v-if="mayAsk" :disabled="known.data.value === null" @click="isAsking = true">{{ t('strategy.look.ask.title') }}</UiButton></NothingYet>
     <Gripping v-else-if="!isFirst" form="step" :rows="[176, 150]" :wide="8">
-      <template #lead="{ grips }"><Tile rank="lead" :title="word('lately')" :wide="12" :grips="grips" :loading="lately.data.value === null && lately.error.value === null"><RunColumns v-if="drawn.length > 0" :runs="drawn" :label="word('lately')" /><p v-else class="calm">{{ word('noRuns') }}</p></Tile></template>
+      <template #lead="{ grips }"><Tile rank="lead" :title="word('lately')" :wide="12" :grips="grips" :loading="lately.data.value === null && lately.error.value === null"><RunColumns v-if="drawn.length > 0" :runs="drawn" :label="word('lately')" /><ResourceState v-else-if="lately.data.value === null" :resource="lately" :rows="2" /><p v-else class="calm">{{ word('noRuns') }}</p></Tile></template>
       <template #beside="{ grips }">
-        <Tile v-if="mayAsk" rank="signal" :title="word('newOne')" :wide="12" :grips="grips" :loading="known.data.value === null && known.error.value === null">
+        <Tile v-if="mayAsk" :rank="hasFailed ? null : 'signal'" :title="word('newOne')" :wide="12" :grips="grips" :loading="known.data.value === null && known.error.value === null">
           <template v-if="known.data.value"><p class="ask__says">{{ t('strategy.look.ask.subtitle') }}</p><p class="ask__cost">{{ isolateFigures(word('usually', { searches: count(known.data.value.data.limits.usual.searches), pages: count(known.data.value.data.limits.usual.pages) })) }}</p>
           <div><UiButton variant="primary" :aria-expanded="isOpen" @click="isAsking = !isOpen">{{ isAsking ? word('close') : t('strategy.look.ask.title') }}</UiButton></div></template>
+          <ResourceState v-else :resource="known" :rows="1" />
         </Tile>
         <Tile v-else :title="word('newOne')" :wide="12" :grips="grips"><p class="ask__cost">{{ word('mayNotAsk') }}</p></Tile>
       </template>
-      <Tile :title="word('waysTitle')" hue="sky" :wide="12" to="/strategy/sources" :loading="known.data.value === null && known.error.value === null"><p class="ways"><b class="num">{{ count(working) }}</b><span>{{ isolateFigures(word('waysOf', { all: count(searching.length) })) }}</span></p><DotCount :count="working" :of="searching.length" :lines="2" /></Tile>
+      <Tile v-if="!hasFailed" :title="word('waysTitle')" hue="sky" :wide="12" to="/strategy/sources" :loading="known.data.value === null && known.error.value === null"><p class="ways"><b class="num">{{ count(working) }}</b><span>{{ isolateFigures(word('waysOf', { all: count(searching.length) })) }}</span></p><DotCount :count="working" :of="searching.length" :lines="2" /></Tile>
     </Gripping>
 
     <ResearchAsk v-if="mayAsk && known.data.value" :open="isOpen" :known="known.data.value.data" @begun="(id) => router.push(`/strategy/research/runs/${id}`)" />
@@ -120,19 +124,20 @@ const { isSaid, usual } = useUsualState(() => rows.value);
     </CenterRegion>
 
     <!-- The last searches are drawn over this, each with its day and its finds: who began each, its state and those before them are one press away. -->
-    <FoldedPart v-if="!isFirst" :label="word('runs')" :says="word('runsSubtitle')" :open="runs.isNarrowed.value || isUneven">
+    <FoldedPart v-if="!isFirst" :label="word('runs')" :says="word('runsSubtitle')" :open="runs.isNarrowed.value || isUneven || runs.resource.error.value !== null">
+      <FilterBar v-if="rows.length > 0 || runs.isNarrowed.value" class="filters">
+        <UiField :label="t('strategy.look.kind')" for-id="runs-kind"><UiSelect id="runs-kind" :options="kinds" :model-value="runs.filters.value.kind" @update:model-value="runs.set({ kind: $event })" /></UiField>
+        <UiField :label="t('strategy.look.state')" for-id="runs-state"><UiSelect id="runs-state" :options="states" :model-value="runs.filters.value.state" @update:model-value="runs.set({ state: $event })" /></UiField>
+      </FilterBar>
       <ResourceState :resource="runs.resource">
-        <FilterBar v-if="rows.length > 0 || runs.isNarrowed.value" class="filters">
-          <UiField :label="t('strategy.look.kind')" for-id="runs-kind"><UiSelect id="runs-kind" :options="kinds" :model-value="runs.filters.value.kind" @update:model-value="runs.set({ kind: $event })" /></UiField>
-          <UiField :label="t('strategy.look.state')" for-id="runs-state"><UiSelect id="runs-state" :options="states" :model-value="runs.filters.value.state" @update:model-value="runs.set({ state: $event })" /></UiField>
-        </FilterBar>
         <template v-if="rows.length > 0"><RunsByKind :runs="rows.map((row) => (isSaid(row) ? row : { ...row, state: null }))" /><ListNotes v-if="usual.length > 0" :notes="usual" /></template>
         <p v-else class="note">{{ runs.isNarrowed.value ? t('strategy.parts.region.narrowed') : word('noRuns') }}</p>
         <TablePager v-if="runs.meta.value?.last_page > 1" :meta="runs.meta.value" :per-page-options="[runs.meta.value.per_page]" @page="runs.set({ page: $event })" />
       </ResourceState>
     </FoldedPart>
 
-    <SearchesThatLeft v-if="!isFirst" />
+    <!-- Words leave for a watchlist as well, before anybody asked for a search of their own. -->
+    <SearchesThatLeft :only-some="isFirst" />
   </StrategyPage>
 </template>
 

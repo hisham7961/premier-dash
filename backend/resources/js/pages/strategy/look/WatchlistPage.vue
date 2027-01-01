@@ -102,7 +102,7 @@ const use = computed(() => [{
 const of = (...states) => one.value.followed.filter(({ state }) => states.includes(state.code));
 const followed = computed(() => of('watched', 'snoozed', 'paused').sort((some, other) => standOrder(some.stands.code) - standOrder(other.stands.code)));
 const suggested = computed(() => of('suggested'));
-const lanes = computed(() => followed.value.map((item) => words.lane(item)));
+const lanes = computed(() => followed.value.map((item) => words.lane(item, { tries: true })));
 /** Few enough to stand in the drawing that leads, with nothing that moved to stand there before them. */
 const isDrawn = computed(() => one.value.latest_changes.length === 0 && lanes.value.length > 0 && lanes.value.length <= 6);
 const moves = computed(() => one.value.latest_changes.slice(0, 4).map((change) => moveOf(change, locale.value)));
@@ -148,7 +148,7 @@ const hasFollowed = computed(() => (!isDrawn.value && lanes.value.length > 0) ||
         </template>
         <Tile :title="word('use')" hue="sky" :wide="12"><UseScales :scales="use" /></Tile>
       </Gripping>
-      <p v-if="asks.length === 0 && lanes.length > 0" class="seen"><UiIcon name="done" :size="16" />{{ word('allSeen') }}</p>
+      <p v-if="asks.length === 0 && suggested.length === 0 && lanes.length > 0" class="seen"><UiIcon name="done" :size="16" />{{ word('allSeen') }}</p>
       <RefusalNote :reasons="refusals" />
 
       <CenterRegion v-if="further.length > 0" :title="word('suggestions')" :subtitle="word('suggestionsSubtitle')">
@@ -165,6 +165,7 @@ const hasFollowed = computed(() => (!isDrawn.value && lanes.value.length > 0) ||
       <div class="beside">
         <CenterRegion v-if="hasFollowed" :title="word('followed')">
           <FirstFew v-if="!isDrawn" v-slot="{ rows }" :rows="lanes" :most="20"><SeenLanes :items="rows" :label="word('followed')" :now="t('strategy.look.coverage.now')" /></FirstFew>
+          <p v-if="lanes.length === 0" class="none">{{ word('noItems') }}</p>
           <!-- What moved leads the page as a drawing: the sentence of each, and what it rests on, is one press away. -->
           <FoldedPart v-if="moves.length > 0" :label="word('changes')" :open="one.latest_changes.length > moves.length"><ChangeRows :changes="one.latest_changes" /></FoldedPart>
           <FoldedPart v-if="stopped.length > 0" :label="word('stoppedItems', { n: count(stopped.length) })"><WatchedRows :items="stopped" /></FoldedPart>
@@ -185,4 +186,5 @@ const hasFollowed = computed(() => (!isDrawn.value && lanes.value.length > 0) ||
 .seen { display: flex; align-items: center; gap: var(--space-2); margin: 0; padding-inline: var(--space-2); font-size: var(--type-1); color: var(--text-2); }
 .calm { display: grid; justify-items: start; gap: var(--space-3); margin-block: auto; font-size: var(--type-4); font-weight: var(--weight-figure); line-height: var(--leading-head); }
 .calm p { margin: 0; }
+.none { margin: 0; font-size: var(--type-1); color: var(--text-2); }
 </style>
