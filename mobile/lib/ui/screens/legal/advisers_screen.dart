@@ -7,7 +7,6 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../data/advisers_repository.dart';
 import '../../../l10n/strings.dart';
-import '../../../models/compliance.dart' show Signal;
 import '../../../models/json.dart';
 import '../../../models/legal_products.dart' show timeLeft;
 import '../../../models/legal_view.dart';
