@@ -1279,6 +1279,63 @@
       "page": "^EverybodysWorkScreen$",
       "what": "^POST /analytics/query, by a press$",
       "why": "The ranking of the sales place asks anew when other days are applied, whichever page the sheet was opened from; no page of the law asks it."
+    },
+    {
+      "page": "^ControlTowerScreen$",
+      "what": "^(يحتاج هذا الرقم إلى بيانات غير متوفرة في قاعدة بيانات أودو لديك\\. لا يوجد هنا مبلغ لأي من هذه الشركات|لا يوجد تاريخ كافٍ خلف هذه الفترة لقول شيء موثوق\\. الأشهر المتتالية|لم يسجّل أحد هذا هنا بعد، فيُترك فارغاً ولا يُقرأ صفراً\\. لم يسجّل أحد قضية قانونية هنا)|^1 \"لا يوجد تاريخ كافٍ خلف هذه الفترة",
+      "after": "^⁨الإمارات العربية المتحدة⁩ ",
+      "why": "With one country chosen, what nobody can measure there is one fold, Not measured yet, that names the fines, the exposure, the forecast and the open cases; opened, each has the same sentence of its reason under its name."
+    },
+    {
+      "page": "^ControlTowerScreen$",
+      "what": "^1 \"لا يوجد تاريخ كافٍ خلف هذه الفترة لقول شيء موثوق",
+      "why": "How many months there are is in the sentence under Forecast of legal costs, in the fold Not measured yet."
+    },
+    {
+      "page": "^ControlTowerScreen$",
+      "what": "^(0|20)% \"العمل الجاري\" stands under another name: \"(حسب الشركة|النطاق)\"$",
+      "why": "The shares of the places stand at the end of their rows under Scope, which has a head of its own now and followed the work in hand without one before."
+    },
+    {
+      "page": "^ControlTowerScreen$",
+      "what": "^12 \"أمراً تعيقها أمور لا يمكن معرفتها بعد\"$",
+      "why": "How many things hold the audit back stands once, in the row Ready for the audit, and not among the shares over all companies as well."
+    },
+    {
+      "page": "^ControlTowerScreen$",
+      "what": "^0 \"(قريبة الاستحقاق|الحالة غير معلومة|مستوفاة)\"$",
+      "why": "A company with nothing on record is a name in the row of those, without noughts for each state; a company with duties has a dot for each, and with a country chosen the black piece says its noughts."
+    },
+    {
+      "page": "^ControlTowerScreen$",
+      "what": "^[05] \"من\"$",
+      "why": "What makes up the legal health is read in its opened row, each part with its two numbers; the walk of the release before counted the row twice."
+    },
+    {
+      "page": "^ControlTowerScreen$",
+      "what": "^0 KWD \"شركة خط الأرز لتجارة المستلزمات الطبية ذ م م\"$",
+      "why": "The tax of the one company there is an amount for stands beside its name under Amounts, before the row is opened and again in it."
+    },
+    {
+      "page": "^ControlTowerScreen$",
+      "what": "^\"(ممّ يتكوّن المبلغ|شركة خط الأرز للخدمات اللوجستية ذ\\.م\\.م لا يحدّد هذا الكيان عملة تشغيلية [^\"]*)\"$",
+      "why": "Each of the six amounts has its way to what it is made of and its row for every company with the reason, once it is opened; the walk opened one of them less than in the release before."
+    },
+    {
+      "page": "^ControlTowerScreen$",
+      "what": "^\"(عقد التأسيس والنظام الأساسي|Hold the remaining stock of the batch|أبدِ رأيك في: إقرار ضريبة المبيعات \\(مثال\\)|تجديد القيد في سجل البيانات \\(مثال\\)، 2026|Call the two customers who have not paid|Cancel the three draft invoices of September in Odoo|The signed stock count of the end of the month|اقرأ هذه النسخة من القاعدة: النسبة على البضائع المبيعة \\(مثال\\)|Example Revenue Office: sales tax law|Agree on the six articles|Ask the auditor for the signed statements|Put every filing date in the calendar with a two-week warning)[^\"]* (لم يبدأ|Not started|In progress) [^\"]*\"( \\(button\\)$| is \")|^\"Ask the supplier whether S-2026-118 was sent twice\\. ",
+      "after": "^folded$",
+      "why": "The same row under Open tasks, behind Show all: its name, its state, what it is for, who has it and by when, and it leads to the same record."
+    },
+    {
+      "page": "^(LegalHistoryScreen|OutsideScreen)$",
+      "what": "^\"حالة الالتزام\" is \"حالة الالتزام على ماذا يقوم كل التزام",
+      "why": "Compliance status is a row of the list that the pill opens; once it is the page that is open, the list says under its name what it is for."
+    },
+    {
+      "page": "^WhatAppliesScreen$",
+      "what": "^\"حالة الالتزام\" is \"الالتزام\" now$",
+      "why": "Compliance status is a row of the sheet that the pill of the group opens over the page, under that same name."
     }
   ]
 }
