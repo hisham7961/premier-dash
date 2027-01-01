@@ -2491,6 +2491,7 @@
 {"id":"part:legal/law/PackEffect","kind":"part","name":"PackEffect","file":"components/legal/law/PackEffect.vue","center":"legal","within":"web:legal.pack","on":["legal.pack"]},
 {"id":"part:legal/law/PackInForce","kind":"part","name":"PackInForce","file":"components/legal/law/PackInForce.vue","center":"legal","within":"web:legal.pack","why":"no press led to it","met":false,"on":["legal.pack"]},
 {"id":"part:legal/law/PackRules","kind":"part","name":"PackRules","file":"components/legal/law/PackRules.vue","center":"legal","within":"web:legal.pack","on":["legal.pack"]},
+{"id":"part:legal/law/PacksInHand","kind":"part","name":"PacksInHand","file":"components/legal/law/PacksInHand.vue","center":"legal","within":"web:legal.rules","why":"no press led to it","met":false,"on":["legal.rules"]},
 {"id":"part:legal/law/PlaceWord","kind":"part","name":"PlaceWord","file":"components/legal/law/PlaceWord.vue","center":"legal","why":"no press led to it","met":false,"on":["legal.jurisdictions","legal.sources"]},
 {"id":"part:legal/law/PublishedRates","kind":"part","name":"PublishedRates","file":"components/legal/law/PublishedRates.vue","center":"legal","within":"web:legal.jurisdiction","on":["legal.jurisdiction"]},
 {"id":"part:legal/law/RuleLines","kind":"part","name":"RuleLines","file":"components/legal/law/RuleLines.vue","center":"legal","within":"web:legal.jurisdiction","why":"no press led to it","met":false,"on":["legal.jurisdiction"]},

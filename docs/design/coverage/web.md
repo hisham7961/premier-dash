@@ -20,10 +20,10 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | Phone screens | 0 | 455 | 455 | 3 |
 | Phone sheets | 0 | 257 | 131 | 0 |
 | Phone pickers | 0 | 11 | 6 | 0 |
-| Parts | 1743 | 1567 | 2163 | 5 |
+| Parts | 1744 | 1567 | 2163 | 5 |
 | Tables | 33 | 0 | 21 | 0 |
 | Drawings | 13 | 10 | 21 | 0 |
-| All | 3526 | 2354 | 3963 | 53 |
+| All | 3527 | 2354 | 3963 | 53 |
 
 19 that the release before had and this one has not.
 
@@ -40,7 +40,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | Supply (`supply`) | 10 | 10 | 2 | 18 |
 | AI assistant and notices (`assistant`) | 12 | 11 | 16 | 24 |
 | Legal: audit and closing (`closing`) | 42 | 24 | 83 | 72 |
-| Legal and compliance (`legal`) | 579 | 268 | 898 | 850 |
+| Legal and compliance (`legal`) | 579 | 268 | 899 | 850 |
 | Strategy (`strategy`) | 77 | 137 | 379 | 489 |
 | AI workforce and virtual office (`workforce`) | 72 | 108 | 313 | 314 |
 | Enterprise center (V7) (`enterprise`) | 231 | 74 | 298 | 295 |
@@ -338,7 +338,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | rswkj | `file:ClosingDocument.download` | file | `/api/v1/legal/closing/documents/{document}/download` |  |
 | rswkj | `file:ClosingPackage.download` | file | `/api/v1/legal/closing/packages/{package}/download` |  |
 
-## Legal and compliance (267 lines, 640 surfaces within them)
+## Legal and compliance (267 lines, 641 surfaces within them)
 
 | | Surface | Kind | Where | States |
 |---|---|---|---|---|
@@ -600,9 +600,9 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | | `part:legal/settings/NeededFromOutside`*, `part:legal/settings/PartsOfTheCenter`, `part:legal/settings/TwoPeople`, `part:legal/settings/WhatStaysOwed`* | part | in it | |
 | r···j | `web:legal.jurisdictions` | T3 Register | `/legal/jurisdictions` | loading, error, forbidden, offline, old, empty, off, sending, done, refused, waiting |
 | | `dialog:legal.place.add` | dialog | in it | |
-| r···j | `web:legal.rules` | T3 Register | `/legal/rules` | loading, error, forbidden, offline, old, empty, off, sending, done, refused, waiting |
+| ····j | `web:legal.rules` | T3 Register | `/legal/rules` | loading, error, forbidden, offline, old, empty, off, sending, done, refused, waiting |
 | | `dialog:legal.law.bringIn` | dialog | in it | |
-| | `part:legal/law/BringPack` | part | in it | |
+| | `part:legal/law/BringPack`, `part:legal/law/PacksInHand`* | part | in it | |
 | | `part:legal/law/LawGrid`* | table | in it | |
 | r···j | `web:legal.sources` | T3 Register | `/legal/sources` | loading, error, forbidden, offline, old, empty, off, sending, done, refused, waiting |
 | | `tabs:FoundPages.state`, `tabs:ChangeFeed.shown`, `tabs:SourcesPage.part` | tabs | in it | |

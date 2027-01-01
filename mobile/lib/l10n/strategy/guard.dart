@@ -562,6 +562,8 @@ const Map<String, String> guardEn = {
   'strategy.guard.remedies.answer': 'Read and answer',
   'strategy.guard.remedies.read': 'Open the incident',
   'strategy.guard.remedies.others': 'The others',
+  'strategy.guard.remedies.moreOne': 'One more remedy',
+  'strategy.guard.remedies.more': '{n} more remedies',
 };
 
 const Map<String, String> guardAr = {
@@ -1180,4 +1182,9 @@ const Map<String, String> guardAr = {
   'strategy.guard.remedies.answer': 'قراءته والإجابة',
   'strategy.guard.remedies.read': 'فتح الحالة',
   'strategy.guard.remedies.others': 'سواها',
+  'strategy.guard.remedies.moreZero': 'لا معالجات أخرى',
+  'strategy.guard.remedies.moreOne': 'معالجة أخرى',
+  'strategy.guard.remedies.moreTwo': 'معالجتان أخريان',
+  'strategy.guard.remedies.moreFew': '{n} معالجات أخرى',
+  'strategy.guard.remedies.more': '{n} معالجة أخرى',
 };

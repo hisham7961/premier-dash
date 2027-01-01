@@ -35,6 +35,8 @@ const mayWrite = computed(() => may.write && entityId.value !== null);
 
 /** Everything on record, whatever the register is narrowed to. Null until it is read. */
 const all = ref(null);
+/** The register was asked and did not answer. */
+const isUnread = ref(false);
 watch(entityId, () => { all.value = null; });
 const waits = computed(() => (all.value ?? []).filter((one) => one.waits));
 const to = (id) => ({ name: 'legal.decision', params: { act: id }, query: { entity: entityId.value } });
@@ -42,6 +44,7 @@ const to = (id) => ({ name: 'legal.decision', params: { act: id }, query: { enti
 
 <template>
   <LegalPage :title="t('legal.governance.title')" :subtitle="t('legal.governance.subtitle')" entity>
+    <template v-if="mayWrite && all === null && isUnread" #actions><UiButton variant="primary" :loading="opening" @click="draft()">{{ t('legal.decision.write') }}</UiButton></template>
     <Gripping v-if="all !== null" form="step" :rows="all.length > 0 ? [200, 208] : [150, 90]">
       <template #lead="{ grips }">
         <Tile rank="lead" :title="t('legal.governance.register')" :wide="12" :grips="grips">
@@ -58,11 +61,13 @@ const to = (id) => ({ name: 'legal.decision', params: { act: id }, query: { enti
       </template>
       <template v-if="waits.length > 0" #default><StandingSection /></template>
     </Gripping>
+    <!-- The register does not answer: a decision is written all the same, and what the company rests on stands. -->
+    <StandingSection v-else-if="isUnread" />
 
     <Sheet>
       <SheetPart :title="t('legal.decision.whoSigns')" :note="t('legal.decision.whoSignsBody')" beside><AuthorityRows /></SheetPart>
       <SheetPart v-show="all === null || all.length > 0" :title="t('legal.governance.register')">
-        <ActRegister filters :empty="t('legal.governance.noActs')" @whole="all = $event" />
+        <ActRegister filters :empty="t('legal.governance.noActs')" @whole="all = $event" @unread="isUnread = $event" />
       </SheetPart>
     </Sheet>
     <LegalDialog :dialog="dialog" />
