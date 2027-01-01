@@ -60,6 +60,29 @@
     },
     "with": {}
   },
+  "phone:PortfolioRecordScreen": {
+    "rethought": {
+      "by": "ms3",
+      "on": "2027-01-01",
+      "question": "What was written down about these companies, does it still hold, and what is the next step?",
+      "leads": "The matter of its kind: the companies on one thread, the order running through the sum there was, the cash of each over what is asked of it, or what each gives and gets",
+      "why": "Four kinds stood on one card of label and value rows; each leads with its own drawing now, how far it came grips into it with the next step on lime, what changed since a proposal stands on amber, and the versions are folded with their count"
+    },
+    "seen": {
+      "by": "ms3",
+      "on": "2027-01-01"
+    },
+    "with": {
+      "phonepart:CarriesIt": {
+        "words": "Cash and the deepest need were two rows in two cards; they are two lengths on the scale of their currency, the need hatched",
+        "looked": "ms3, record of the kind what if, answer given by hand"
+      },
+      "phonepart:GivesAndGets": {
+        "words": "The cards one had to change between stand side by side under the two names, arrows out and in, under each other with large letters",
+        "looked": "ms3, record of the kind working together"
+      }
+    }
+  },
   "phone:PortfolioRecordsScreen": {
     "rethought": {
       "by": "ms3",
@@ -207,6 +230,28 @@
       "on": "2027-01-01"
     }
   },
+  "phonepart:LaidOptions": {
+    "rethought": {
+      "by": "ms3",
+      "on": "2027-01-01",
+      "why": "The rows with two chips and five facts each are one order now: every use begins where the one before ended, up to the mark where the sum ends; ties, where the money goes and why are three pieces under it"
+    },
+    "seen": {
+      "by": "ms3",
+      "on": "2027-01-01"
+    }
+  },
+  "phonepart:LaidOrder": {
+    "rethought": {
+      "by": "ms3",
+      "on": "2027-01-01",
+      "why": "New: the order with its sum alone, so that it can stand on the black piece that leads or on a plain one beside a proposal"
+    },
+    "seen": {
+      "by": "ms3",
+      "on": "2027-01-01"
+    }
+  },
   "phonepart:MattersOfAll": {
     "rethought": {
       "by": "ms3",
@@ -249,6 +294,17 @@
     "seen": {
       "by": "ms3",
       "on": "2026-12-31"
+    }
+  },
+  "phonepart:RunsOut": {
+    "rethought": {
+      "by": "ms3",
+      "on": "2027-01-01",
+      "why": "New: uses of capital drawn one after another through the sum, open where nothing is taken of it, coral where it does not fit"
+    },
+    "seen": {
+      "by": "ms3",
+      "on": "2027-01-01"
     }
   },
   "phonepart:SeenMonths": {

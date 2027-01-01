@@ -7,6 +7,7 @@ import '../../../../state/app_state.dart';
 import '../group/capital_screens.dart';
 import '../group/compare_screen.dart';
 import '../group/portfolio_screen.dart';
+import '../group/record_screen.dart';
 import '../group/records_screens.dart';
 import '../strategy_modules.dart';
 

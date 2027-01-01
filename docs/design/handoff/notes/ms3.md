@@ -42,4 +42,16 @@
 
 **Not seen:** no forecast at all and no record at all (the first is held by a test), three and more companies on the thread, a reader without rights (held by a test).
 
-**PortfolioRecordScreen, not begun:** it still has the old `SectionCard` and asks `GroupBody` without `saysWho: false`. `TiedCompanies` is meant for its lead. Its three kinds are three pages: an order (what was proposed over what comes out now), a what-if (company by company, no sum), working together (what each gives and gets). Opens as `/strategy/portfolio/records/4?entities=1%2C2`; without the companies it says only that they are to be chosen.
+**Stands as well (1 January, fourth hand):** PortfolioRecordScreen (`group/record_screen.dart`, drawn in `group/record_drawn.dart`), and with it `LaidOptions` (`group/laid_options.dart`).
+
+**Settled**
+- Each kind leads with its own matter; `_stands` grips into it and is on lime only where the record goes on from here and the reader may take it there. What changed since a proposal comes between them on amber.
+- `LaidOrder` is the order with its sum alone and stands on any piece (it is meant for the lead of CapitalScreen); `LaidOptions(isOrderAbove: true)` is what belongs to it: ties, where the money goes, why. `RunsOut` draws it; `value` of `Bullet` is where a step ends and not how long it is.
+- `StageBar(isNamedAbove: true)` where the word of the step stands over it.
+- A reason that holds for the cash of several companies is said once with their names.
+
+**To look at:** `/strategy/portfolio/records/1`, `/2`, `/3` with `?entities=1%2C2` (a choice, a what if, working together). An order that was proposed is not in `pd_ms3`: start the app with `SHOT_GIVE=/records/12=…/tools/screens/fixtures/strategy/group-records-2.json` (`-3` and `-4` are the fuller what if and working together; `/records/2/versions=…-one-versions.json` with them).
+
+**Expect in the proof:** "In this view" with the names (head of the page), the facts Kind and Written (title and foot of the black piece), the sentence on what a what if adds and on ties to other companies (behind "How to read it"), "How it was before" folded, the cards of `CompareCards` with their names to press (side by side now), "Left after it" and "Points of 100" as one line of the row.
+
+**Not seen:** an order kept and not proposed yet (leads with `LaidOrder`; the case has no fixture), one where nothing is left to lay, a reader without rights. The sheets of a step do not name the record under their title (`group_forms.dart`).
