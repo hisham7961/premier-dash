@@ -4,17 +4,17 @@ Written by `node docs/design/coverage.mjs`. The look the owner settled (`SYSTEM.
 
 | What | Places in the source | Lines of the register that have it | Of these, built of the new parts already |
 |---|--:|--:|--:|
-| Ruled paper (`paper`) | 160 | 998 | 826 |
-| A flow in bands (`flow`) | 66 | 2405 | 1883 |
+| Ruled paper (`paper`) | 161 | 999 | 827 |
+| A flow in bands (`flow`) | 66 | 2406 | 1885 |
 | A heading that states the finding (`finding`) | 93 | 165 | 123 |
-| Any of the three | 319 | 2478 of 3963 | 1915 |
+| Any of the three | 320 | 2479 of 3964 | 1917 |
 
 ## Where mending reaches furthest
 
 A place in a shared part goes from every surface at once.
 
-- flow, `kit/draw/drawing.dart:530`: a shape with edges that curve (1332 lines)
-- flow, `kit/draw/drawing.dart:531`: a shape with edges that curve (1332 lines)
+- flow, `kit/draw/drawing.dart:530`: a shape with edges that curve (1333 lines)
+- flow, `kit/draw/drawing.dart:531`: a shape with edges that curve (1333 lines)
 - flow, `components/ui/FirstShape.vue:43`: a shape with edges that curve (1050 lines)
 - paper, `kit/rows.dart:267`: a line between one row and the next (489 lines)
 - paper, `components/charts/ChartFrame.vue:152`: .drawn__table :is(th, td) has a line of its own (161 lines)
@@ -94,8 +94,8 @@ A place in a shared part goes from every surface at once.
 - flow, `kit/draw/border.dart:166`: a shape with edges that curve (2 lines)
 - flow, `kit/draw/carry.dart:101`: a shape with edges that curve (1 lines)
 - flow, `kit/draw/carry.dart:92`: a shape with edges that curve (1 lines)
-- flow, `kit/draw/drawing.dart:530`: a shape with edges that curve (1332 lines)
-- flow, `kit/draw/drawing.dart:531`: a shape with edges that curve (1332 lines)
+- flow, `kit/draw/drawing.dart:530`: a shape with edges that curve (1333 lines)
+- flow, `kit/draw/drawing.dart:531`: a shape with edges that curve (1333 lines)
 - flow, `kit/draw/flow.dart:210`: a shape with edges that curve (1 lines)
 - flow, `kit/draw/flow.dart:212`: a shape with edges that curve (1 lines)
 - flow, `kit/draw/pattern.dart:105`: a shape with edges that curve (2 lines)
@@ -599,7 +599,7 @@ Built of the new parts, and not finished:
 
 And 5 that wait for their redesign.
 
-## Legal and compliance (539 of 847 lines)
+## Legal and compliance (540 of 848 lines)
 
 Built of the new parts, and not finished:
 
@@ -986,6 +986,7 @@ Built of the new parts, and not finished:
 - `phonepart:StepsTaken`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:CaseRow`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:LegalBasis`: flow ×2; first kit/draw/drawing.dart:530
+- `phonepart:NoEntityYet`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:ContestedRules`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:SourceRow`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:LetterPart`: flow ×2; first kit/draw/drawing.dart:530
@@ -1039,6 +1040,7 @@ Built of the new parts, and not finished:
 - `phonepart:HiddenByOpening`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:RegisterTile`: finding ×1, flow ×2; first screens/legal/searched_list.dart:474
 - `phonepart:PagedRows`: flow ×2; first kit/draw/drawing.dart:530
+- `phonepart:SignatureRow`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:OptionalPart`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:legal/ChangeRow`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:DocumentHeldBack`: flow ×2; first kit/draw/drawing.dart:530
@@ -1053,7 +1055,7 @@ Built of the new parts, and not finished:
 - `phonepart:WorkRow`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:WorkTurn`: flow ×2; first kit/draw/drawing.dart:530
 
-And 90 that wait for their redesign.
+And 89 that wait for their redesign.
 
 ## Strategy (440 of 487 lines)
 
@@ -1750,7 +1752,7 @@ Built of the new parts, and not finished:
 - `web:enterprise.agreement`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:enterprise.settings`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:enterprise.events`: flow ×1; first components/ui/FirstShape.vue:43
-- `web:enterprise.messages`: flow ×1; first components/ui/FirstShape.vue:43
+- `web:enterprise.messages`: paper ×1, flow ×1; first components/enterprise/hub/NextAtDoors.vue:79
 - `web:enterprise.matches`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:enterprise.budgets`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:enterprise.agreements`: paper ×1, flow ×1; first pages/enterprise/terms/AgreementsPage.vue:230

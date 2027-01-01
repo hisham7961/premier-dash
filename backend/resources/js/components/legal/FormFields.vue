@@ -5,6 +5,8 @@
  * What decides comes first and is in sight. Where a form asks for more than a few things, the run of boxes at its end
  * that nobody has to fill waits behind one line that names them, open wherever one of them holds something but what it
  * always begins with (`start`, which that line says) or was not taken. The line says apart which of them hold an answer already. A field says `rest: true` to wait there in any case and `rest: false` to stay in sight; `rest: 'held'` is one whose answer (its `start`) is known and named there, and it opens nothing.
+ *
+ * `at: [column, line]` lays a field where there is room for three beside each other; below that width they follow each other as they are written.
  */
 import { computed, nextTick, ref, useId, watch } from 'vue';
 import FileField from './FileField.vue';
@@ -138,7 +140,8 @@ function tick(field, value, on) {
         </fieldset>
         <UiField
           v-else
-          :class="{ fields__wide: field.wide || WIDE.includes(field.type) }"
+          :class="{ fields__wide: field.wide || WIDE.includes(field.type), fields__laid: field.at }"
+          :style="field.at ? { '--column': field.at[0], '--line': field.at[1] } : null"
           :label="field.label"
           :hint="hintOf(field)"
           :error="errors[field.key]"
@@ -206,6 +209,8 @@ function tick(field, value, on) {
 .fields__rest > summary:hover { color: var(--text); }
 .fields__rest > .fields { padding-block-start: var(--space-3); }
 .fields__wide { grid-column: 1 / -1; }
+/* Fields that ask the same of several things stand as a table where there is room, and one thing after the other where there is none. */
+@media (min-width: 800px) { .fields__laid { grid-area: var(--line) / var(--column); } }
 .fields__error { display: flex; align-items: flex-start; gap: var(--space-2); margin: calc(-1 * var(--space-3)) 0 0; padding-inline: var(--space-1); color: var(--danger-text); }
 .fields__sign { flex: none; block-size: 1lh; }
 .share { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--space-2); }
