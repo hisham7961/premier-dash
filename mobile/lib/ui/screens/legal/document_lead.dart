@@ -158,30 +158,37 @@ class PaperLead extends PaperPart {
         : over(w('field.issued'), LeadWord(dayOf(issued)));
   }
 
-  /// The time it holds for, from the day it was issued, or came in, to the day it ends. What runs on past that day is hatched.
+  /// The time it holds for, from the day it was issued, or came in, to the day it ends, or to today where that has passed.
   Widget? _time(BuildContext context) {
     final ends = DateTime.tryParse(_ends ?? '');
     final issued = DateTime.tryParse('${paper['issued_on']}');
     final from = issued ?? DateTime.tryParse('$_added');
     if (!active || !_mayEnd || ends == null || from == null) return null;
     final today = DateTime.now();
-    final isOver = ends.isBefore(today);
+    final isOver = ends.isBefore(today) && _days != 0;
     if (!ends.isAfter(from)) return null;
 
     return InHue(
-      (hues) => isOver
-          ? hues.coral
-          : _days == null || _expiry['position'] == 'lapsing'
-          ? hues.amber
-          : hues.teal,
-      child: LifeLine(
-        from: from,
-        to: isOver ? today : ends,
-        starts: issued == null
-            ? w('versions.added', {'date': dayOf(_added)})
-            : dayOf(paper['issued_on']),
-        ends: dayOf(_ends),
-        on: isOver ? ends : today,
+      (hues) =>
+          !isOver && (_days == null || _expiry['position'] == 'lapsing') ? hues.amber : hues.teal,
+      // Past its day the line runs on to today, coral from that day on, and the day itself is said under it.
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: Space.two,
+        children: [
+          LifeLine(
+            from: from,
+            to: isOver ? today : ends,
+            starts: issued == null
+                ? w('versions.added', {'date': dayOf(_added)})
+                : dayOf(paper['issued_on']),
+            ends: isOver ? strings('legal.when.today') : dayOf(_ends),
+            on: isOver ? null : today,
+            late: isOver ? ends : null,
+          ),
+          if (isOver)
+            ProseText('${w('field.ends')} ${dayOf(_ends)}', style: context.type.bodyMedium),
+        ],
       ),
     );
   }
