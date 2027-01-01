@@ -6,6 +6,7 @@
 import { computed } from 'vue';
 import OpenableName from '../../OpenableName.vue';
 import { byGravity } from '../../../lib/strategy/incidents.js';
+import { asWritten, inOneLine } from '../../../lib/bilingual.js';
 import { formatDate, formatNumber } from '../../../lib/format.js';
 import { incidentAt } from '../../../lib/strategy/guard.js';
 import { isolateFigures } from '../../figureText.js';
@@ -20,7 +21,7 @@ const word = (key, values) => t(`strategy.guard.incidents.${key}`, values);
 const said = (one) => sentenceOf(one, locale.value);
 const day = (value) => formatDate(value, locale.value);
 const urgency = computed(() => theUsual(props.incidents.map((one) => said(one.urgency_said))));
-const standing = (one) => (one.state === 'taken' && one.holder ? one.holder.name : one.state === 'open' ? word('nobody') : said(one.state_said));
+const standing = (one) => (one.state === 'taken' && one.holder ? one.holder.name : one.state === 'open' ? word('nobody') : one.holder && one.state !== 'taken' ? inOneLine([said(one.state_said), asWritten(one.holder.name)], locale.value) : said(one.state_said));
 const usual = computed(() => theUsual(props.incidents.map(standing)));
 const groups = computed(() => byGravity(props.incidents).map(({ severity, rows }) => ({
     severity, count: formatNumber(rows.length, { locale: locale.value }),

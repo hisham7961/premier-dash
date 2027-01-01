@@ -11,7 +11,7 @@ import StatusChip from '../../StatusChip.vue';
 import Stretch from '../../marks/Stretch.vue';
 import { countryName } from '../../../lib/countries.js';
 import { formatFacts } from '../../../lib/format.js';
-import { isAvailable } from '../../../lib/metric.js';
+import { emptyText, isAvailable } from '../../../lib/metric.js';
 import { isolateFigures } from '../../figureText.js';
 import { monthOf, optionAt, toneOf } from '../../../lib/strategy/group.js';
 import { sayFiguresAreSupposed } from '../../../composables/useEstimates.js';
@@ -39,7 +39,8 @@ const groups = computed(() => {
         const most = Math.max(0, ...list.flatMap((one) => [numberOf(one.need), numberOf(one.need_at_worst)]));
 
         return { currency, lines: [...list].sort((a, b) => (b.state === 'asked') - (a.state === 'asked')).map((one) => ({
-            one, begins: monthOf(one.begins_in, locale.value), worst: isAvailable(one.need_at_worst) ? one.need_at_worst : null,
+            /** That nobody said a sum is what the figure says by itself; any other reason stands with the row. */
+            one, none: isAvailable(one.need) || one.need?.reason === 'nobody_recorded_it' ? null : emptyText(one.need, null, t, locale.value), begins: monthOf(one.begins_in, locale.value), worst: isAvailable(one.need_at_worst) ? one.need_at_worst : null,
             about: formatFacts([t(`strategy.group.acts.${one.act}`), t(`strategy.group.subjects.${one.subject}`), countryName(one.country, locale.value)].filter(Boolean), locale.value),
             wide: most > 0 ? (numberOf(one.need) / most) * 100 : 0, tail: most > 0 ? (Math.max(0, numberOf(one.need_at_worst) - numberOf(one.need)) / most) * 100 : 0,
         })) };
@@ -53,13 +54,13 @@ const isUnsaid = computed(() => groups.value.some(({ lines }) => lines.some(({ b
     <section v-for="group in groups" :key="group.currency">
       <h3 v-if="groups.length > 1">{{ group.currency || word('noNeed') }}</h3>
       <ul>
-        <li v-for="{ one, about, begins, worst, wide, tail } in group.lines" :key="one.id">
+        <li v-for="{ one, none, about, begins, worst, wide, tail } in group.lines" :key="one.id">
           <div class="asked__what"><OpenableName class="asked__name" :to="optionAt(one)"><bdi>{{ one.title }}</bdi></OpenableName><small v-if="called"><bdi>{{ called(one.company_id) }}</bdi></small><small>{{ about }}</small></div>
           <div class="asked__line">
             <span v-if="wide > 0" class="asked__bar" aria-hidden="true"><Stretch look="open" :hue="one.state === 'asked' ? 'azure' : 'graphite'" :round="8" :style="{ inlineSize: `${wide}%` }" /><Stretch v-if="tail > 0" look="empty" :round="8" :style="{ inlineSize: `${tail}%` }" /></span>
             <p><StatusChip :tone="toneOf(one.state)" :label="t(`strategy.group.states.${one.state}`)" /><span v-if="begins">{{ word('begins') }} <b>{{ isolateFigures(begins) }}</b></span></p>
           </div>
-          <div class="asked__sum"><span class="sr-only">{{ word('need') }}</span><FigureValue :metric="one.need" /><small v-if="worst">{{ word('atWorst') }} <FigureValue :metric="worst" /></small></div>
+          <div class="asked__sum"><span class="sr-only">{{ word('need') }}</span><FigureValue :metric="one.need" /><small v-if="worst">{{ word('atWorst') }} <FigureValue :metric="worst" /></small><small v-if="none">{{ isolateFigures(none) }}</small></div>
         </li>
       </ul>
     </section>

@@ -104,9 +104,11 @@ const take = () => file.ask({
         <GroupNotes :scope="scope" />
         <CenterRegion v-if="laid.matters.length > 0 || laid.nought.length > 0 || laid.unknown.length > 0" :title="word('beside')"><CompaniesBeside :laid="laid" :companies="companies.map((one) => ({ ...one, name: called(one.id) }))" /></CenterRegion>
       </template>
-      <NothingYet v-else :text="t('strategy.group.lines.none')" />
+      <template v-else><NothingYet :text="t('strategy.group.lines.none')" /><GroupNotes :scope="scope" /></template>
       <CenterRegion v-if="companies.length > 0" :title="t('strategy.group.lines.who')"><WhoTheyAre :companies="companies" :called="called" /></CenterRegion>
     </ResourceState>
+    <!-- Who was left out is known of the other answer too, where the first does not come. -->
+    <GroupNotes v-if="!overview.data.value" :scope="scope" />
     <CenterRegion :title="word('ground')" :subtitle="word('groundNote')" :resource="ground">
       <template #default="{ answer }"><CommonGround :ground="answer.data" :called="called" :writes="joins" @together="(held) => forms.begin('collaboration', held)" /></template>
     </CenterRegion>

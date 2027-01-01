@@ -42,8 +42,8 @@ const leads = computed(() => {
     <template v-else>
       <p v-if="one.heard_since">{{ t('strategy.guard.guardians.heard') }}</p>
       <p v-if="one.is_late"><strong>{{ t('strategy.guard.guardians.lateOne') }}</strong> {{ t('strategy.guard.guardians.lateBody') }}</p>
-      <p v-if="one.latest">{{ lastWas }}</p>
     </template>
+    <p v-if="one.latest">{{ lastWas }}</p>
     <div class="next__acts">
       <DecisionBar :acts="looks" :act="() => center.post(`/guard/guardians/${one.key}/look`)" :about="said(one.name)" @done="emit('done')" />
       <UiButton v-if="!one.is_on && mayAdminister" size="sm" variant="primary" @click="emit('settings')">{{ word('turnItOn') }}</UiButton>
