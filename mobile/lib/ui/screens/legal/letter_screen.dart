@@ -46,10 +46,21 @@ class LetterScreen extends StatelessWidget {
     final letter = open.letter;
     final hasLeft = LetterLead.hasLeft(letter);
     // What grips into the lead is in no other place on the page.
-    final lead = LetterLead(open);
+    final below = LetterLead(open).below;
     final happened = LetterTimeline(open);
     final hasPapers = rowsOf(letter['evidence']).isNotEmpty;
     final isWorked = rowsOf(letter['tasks']).isNotEmpty;
+
+    final next = <Widget>[
+      if (open.ours) ...[
+        if (below != LetterBelow.words) LetterReply(open),
+        LetterApproval(open),
+      ] else ...[
+        if (below != LetterBelow.demand) LetterDemand(open),
+        if (LetterAmounts.waitsOn(letter)) LetterAmounts(open),
+        LetterChecklist(open),
+      ],
+    ];
 
     return [
       Following(
@@ -59,16 +70,9 @@ class LetterScreen extends StatelessWidget {
         },
         pause: Following.whileAFileWaits,
         again: (context) => RecordPage.of(context).again(),
-        child: lead,
+        child: LetterLead(open, beneath: [...next.take(1)]),
       ),
-      if (open.ours) ...[
-        if (lead.below != LetterBelow.words) LetterReply(open),
-        LetterApproval(open),
-      ] else ...[
-        if (lead.below != LetterBelow.demand) LetterDemand(open),
-        if (LetterAmounts.waitsOn(letter)) LetterAmounts(open),
-        LetterChecklist(open),
-      ],
+      ...next.skip(1),
       if (isWorked) LetterTasks(open),
       if (listOf(letter['letters']).length > 1) LetterExchange(open),
       if (hasPapers)
