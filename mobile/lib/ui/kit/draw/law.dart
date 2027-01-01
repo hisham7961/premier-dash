@@ -262,7 +262,8 @@ class _Stem extends Painted {
   }
 }
 
-/// The way of a version to force, a stretch a step: whole where it is done, on the signal where it stands.
+/// The way of a version to force, a stretch a step: whole where it is done, on the signal and with a dot where it stands, cut
+/// through where it did not hold, so that none of them is told by its hue alone.
 class WayMarks extends StatelessWidget {
   const WayMarks(this.states, {super.key, this.high = 12});
 
@@ -304,6 +305,21 @@ class _Way extends Painted {
             _ => shades.text.withValues(alpha: 0.14),
           },
       );
+      final middle = Offset(
+        (isRight ? size.width - from - wide : from) + wide / 2,
+        size.height / 2,
+      );
+      if (state == 'now') canvas.drawCircle(middle, size.height / 4, Paint()..color = hues.lime.on);
+      if (state == 'failed') {
+        final slant = Offset(size.height / 4, -size.height / 2);
+        canvas.drawLine(
+          middle - slant,
+          middle + slant,
+          Paint()
+            ..color = hues.coral.on
+            ..strokeWidth = 2,
+        );
+      }
     }
   }
 }

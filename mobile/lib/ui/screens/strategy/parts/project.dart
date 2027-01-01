@@ -344,7 +344,7 @@ class ProjectLevers extends StatelessWidget {
               for (final step in rowsOf(lever['steps']))
                 (changeText(step['change_percent']), Metric.from(step['net_cash'])),
             ], strings))
-              note.text,
+              note.said(strings),
           }),
         ],
       ),
