@@ -664,6 +664,56 @@
       "page": "^strategy/know/VersionScreen$",
       "what": "^20\\d\\d-\\d\\d-\\d\\d \"حتى\"$",
       "why": "Until when a statement holds stands in its row under What was written in it, without the year that runs."
+    },
+    {
+      "page": "^WatchlistsScreen$",
+      "what": "^(قوائمك|Your lists)$",
+      "why": "The lists stand first on the page, in the piece that says how they stand, and need no heading that names them."
+    },
+    {
+      "page": "^WatchlistsScreen$",
+      "what": "^\"(عوامل التصفية|Filters)\" \\(button\\)$|^(عوامل التصفية|Filters)$",
+      "why": "Period, weight and kind stand over the changes by their own names, each a pick with its sheet, so no button gathers them."
+    },
+    {
+      "page": "^WatchlistsScreen$",
+      "what": "^\\d+ \"(الشركة كلها|لم يُشاهد منذ|The whole company)[^\"]*\" stands under another name",
+      "why": "How many things a list holds is the figure at the end of its row, and how they stand the line under its name with who looks after it: 3 items; cannot be followed (1) and not seen for too long (2)."
+    },
+    {
+      "page": "^WatchlistsScreen$",
+      "what": "^20\\d\\d-\\d\\d-\\d\\d \"(صفحات قُرئت|شوهد المشاهدة|Pages read|Seen Seen)[^\"]*\" stands under another name|^18:00 \"شوهد المشاهدة السابقة\"$",
+      "why": "The last change of a list closes its row, Last change: 28 November, 18:00, and a change says when it was seen and when before that in its own row, both without the year that runs."
+    },
+    {
+      "page": "^WatchlistsScreen$",
+      "what": "^\"(Shops beside us|ما يُقال عن|The maker of the bottles|الاقتراحات|Suggestions) .*\" is ",
+      "why": "A list says how its things stand, who looks after it, its last change and how many it holds; that it is of the whole company is said once for all, and how many pages it read this month and may read stands under What it reads, a line for each list."
+    },
+    {
+      "page": "^WatchlistsScreen$",
+      "what": "^\"(ما تغيّر|What changed) .*\" is ",
+      "why": "A change is a row of its own under the heading What changed, with the same sentence, weight and thing."
+    },
+    {
+      "page": "^WatchlistsScreen$",
+      "what": "^the link to /WatchlistScreen was called ",
+      "why": "The same list by the same name; what stands under it is shorter, as said of its row."
+    },
+    {
+      "page": "^WatchlistsScreen$",
+      "what": "^\"(ما يؤيده|What supports it) .*",
+      "why": "What a change rests on opens from its row as before: the words that were read, the price, where they were seen and until when they held."
+    },
+    {
+      "page": "^WatchlistsScreen$",
+      "what": "^\"اللغات العربية\" is ",
+      "why": "The languages of a new list are chosen in the same sheet; the walk held the rules of the list, folded under them, against it."
+    },
+    {
+      "page": "^WatchlistsScreen$",
+      "what": "^\"(عرض الكل|Show all)\" is \"(عرض كل السجلات|Show all entries)\" now$|^\"(الفترة: خلال 365 يوماً|مسح)\"$",
+      "why": "The period is said once, on its pick, whose cross clears it; one press shows every entry."
     }
   ]
 }
