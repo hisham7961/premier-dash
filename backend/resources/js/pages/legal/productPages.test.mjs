@@ -473,6 +473,19 @@ test('a maker is one record with its sites and what each is certified for', asyn
     inOrder(text, 'Example Manufacturing GmbH', 'Germany', 'EX-HRB-1', 'Example plant 2', 'Example street 2', 'EXAMPLE-GMP', 'In force');
 });
 
+test('a maker can be added where the list of them did not come', async () => {
+    const failed = { '/legal/product-parties': () => new Response('{}', { status: 500 }) };
+    const acts = async (permissions) => {
+        let found = null;
+        await visit('/legal/products/parties', failed, permissions ? { permissions } : {}, (page) => { found = page.all('button').map((one) => one.text().trim()).filter((words) => words === 'Record a party').length; });
+
+        return found;
+    };
+
+    assert.equal(await acts(), 1);
+    assert.equal(await acts(READER), 0);
+});
+
 test('a maker whose name is withheld is shown by its country, and cannot be searched for by name', async () => {
     const hidden = maker({ name: '•••', registration_number: '•••', withheld: true });
     hidden.sites[0] = { ...hidden.sites[0], name: '•••', address: '•••', withheld: true };
