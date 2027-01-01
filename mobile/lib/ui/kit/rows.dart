@@ -163,7 +163,8 @@ class _RowPanelState extends State<RowPanel> {
     gap: Space.one,
     padding: EdgeInsets.fromLTRB(
       18,
-      widget.title == null ? Space.one : 18,
+      // Rows alone bring their own room with them; words over them do not.
+      widget.title == null && widget.about == null ? Space.one : 18,
       18,
       _isHeadAlone ? 18 : Space.two,
     ),
