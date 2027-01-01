@@ -1046,6 +1046,14 @@ void main() {
       expect(screen.says('$usual, where nothing else is said.'), isTrue);
       expect(screen.says(other), isTrue);
 
+      // Two in three is the least that is the usual.
+      final bank = await shown([
+        for (var id = 1; id <= 4; id++) _line(id),
+        for (final id in [5, 6]) _line(id, {'note': other}),
+      ]);
+      expect(bank.times(usual), 1, reason: '${bank.lines}');
+      expect(bank.times(other), 2);
+
       // Two in four is not the usual, and one that says nothing would be read as saying the same.
       for (final lines in [
         [

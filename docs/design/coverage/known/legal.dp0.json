@@ -277,6 +277,12 @@
       "page": "^ContractTextScreen$",
       "what": "^\"حراسة المكتب الرئيسي\" is \"حراسة المكتب الرئيسي العقد في السجل\" now$",
       "why": "The way from the written text to the contract it belongs to is the same press under the name of the contract. What it is, the contract on record, stands in the same piece and is heard with the name."
+    },
+    {
+      "page": "^legal\\.(controls|technology)\\.requirement$",
+      "what": "^\"?يُراجَع مجدداً في\"? \\(date\\)$",
+      "after": "^(تسجيل تقييم|تعديل)",
+      "why": "Opened by hand: the day of the next look is the last field of the window that records an assessment and of the one that changes the requirement, on both pages. The walk tells a field that two windows share under one of them alone."
     }
   ]
 }
