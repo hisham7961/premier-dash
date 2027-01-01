@@ -197,10 +197,10 @@ class _Moved extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           spacing: Space.three,
           children: [
-            BesideGrip(grip, child: const SizedBox.shrink()),
+            BesideGrip(grip, child: Headline(strings('legal.books.complete.differs'))),
             Text(
               strings.plural('legal.taxWork.working.disagrees', moved.length),
-              style: context.type.titleMedium,
+              style: context.type.bodyLarge,
             ),
             SmallWords([
               for (final line in rowsOf(working['lines']))
@@ -231,11 +231,8 @@ class _Same extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: Space.three,
         children: [
-          BesideGrip(grip, child: const SizedBox.shrink()),
-          Text(
-            Strings.of(context)('legal.taxWork.working.agrees'),
-            style: context.type.titleMedium,
-          ),
+          BesideGrip(grip, child: Headline(Strings.of(context)('legal.books.complete.agrees'))),
+          Text(Strings.of(context)('legal.taxWork.working.agrees'), style: context.type.bodyLarge),
           FileNeeds(needs),
         ],
       ),

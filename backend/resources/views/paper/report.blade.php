@@ -68,6 +68,11 @@ td.nil { color: var(--ink-3); font-weight: 400; }
 .whole { white-space: nowrap; }
 .part td { padding-block-start: 4mm; font-size: 10pt; font-weight: 600; }
 .part { break-after: avoid; }
+/* Where one figure ends and the next begins. */
+.new td { padding-block-start: 3mm; }
+.turned th { font-size: 9pt; font-weight: 600; color: var(--ink); }
+/* What is said of the rows over it goes with them. */
+.last { break-before: avoid; } .last td { padding-block-start: 3mm; font-size: 7.5pt; color: var(--ink-2); }
 .sum td { padding-block: 1.6mm 3mm; border-block-start: 0.4pt solid var(--ink-2); font-weight: 660; }
 /* A sentence said of one row stands under it and goes with it. */
 .led { break-after: avoid; } .led td { padding-block-end: 0.6mm; }

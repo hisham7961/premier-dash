@@ -349,7 +349,7 @@
     "rethought": {
       "by": "ms2",
       "on": "2027-01-01",
-      "why": "Cards turned one by one became a line for each measure with every competitor on it"
+      "why": "Cards turned one by one became measures in which every channel has a lane by its own name, ours in teal; topics are bands of one hue each, and who was never read is named once under them."
     },
     "seen": {
       "by": "ms2",
@@ -488,7 +488,7 @@
     "rethought": {
       "by": "ms2",
       "on": "2027-01-01",
-      "why": "The small facts of a site or a channel, name and value under each other, now only behind a press on the page of a site; one without a value is left out."
+      "why": "The small facts of a site alone, name and value under each other, behind a press: what was counted in its visits, how it was measured, and what a page lacks; one without a value is left out. Channels, score and reputation say theirs in their own pieces."
     },
     "seen": {
       "by": "ms2",
@@ -789,10 +789,14 @@
     }
   },
   "phonepart:NarrowedAnswer": {
-    "judged": {
-      "by": "judge-ms2",
+    "rethought": {
+      "by": "ms2",
       "on": "2027-01-01",
-      "words": "The comparison keeps its filters in one pill over the black piece and its papers their state beside the count."
+      "why": "A comparison is one answer and no list by page: one press holds all its filters, each that is set stands beside it by name with its own way out, and the ranking under it is drawn again only from the answer that was asked for."
+    },
+    "seen": {
+      "by": "ms2",
+      "on": "2027-01-01"
     }
   },
   "phonepart:NumbersBeside": {
@@ -892,10 +896,14 @@
     }
   },
   "phonepart:PaperField": {
-    "judged": {
-      "by": "judge-ms2",
+    "rethought": {
+      "by": "ms2",
       "on": "2027-01-01",
-      "words": "Appears in the answer once yes is chosen, for a yes needs a paper, and opens the list of papers."
+      "why": "One field that says which paper a yes rests on, in its own sentence, with a cross to take it out; what may be looked for is said under it, and the press opens the papers in a sheet of their own."
+    },
+    "seen": {
+      "by": "ms2",
+      "on": "2027-01-01"
     }
   },
   "phonepart:PapersOfTheCompany": {
@@ -1405,17 +1413,29 @@
     }
   },
   "phonesheet:filters.title@narrowed": {
-    "judged": {
-      "by": "judge-ms2",
+    "rethought": {
+      "by": "ms2",
       "on": "2027-01-01",
-      "words": "Offer, standing, kind, buyers and way of selling in one sheet, each with Show all chosen, apply and cancel in reach of the thumb."
+      "why": "All that narrows the comparison is asked at once and sent once, since each answer ranks the markets anew; choices of few stand as pills in sight, and only our offers, which are many, open as a list.",
+      "question": "Among which markets, and for which offer and buyers, do I compare?",
+      "leads": "Our offer, for it changes every figure of the ranking; then how the company stands to the market"
+    },
+    "seen": {
+      "by": "ms2",
+      "on": "2027-01-01"
     }
   },
   "phonesheet:form.paper": {
-    "judged": {
-      "by": "judge-ms2",
+    "rethought": {
+      "by": "ms2",
       "on": "2027-01-01",
-      "words": "Opened from an answer that says yes: 25 of 79 papers with their day, searched at the head, one press takes one."
+      "why": "Eighty sentences were a list of bold rows with the search behind one more press. The box for a word stands open at the head, the papers stand by what they are in plain weight, and a day the sentence names, in either way of writing it, is not said under it again.",
+      "question": "Which paper does this answer rest on?",
+      "leads": "The open box for a word of the paper, over the papers by what kind they are"
+    },
+    "seen": {
+      "by": "ms2",
+      "on": "2027-01-01"
     }
   }
 }

@@ -921,7 +921,7 @@ void main() {
       expect(screen.lines, contains('−40.500 KWD'));
       expect(screen.times('New'), 1);
       expect(
-        screen.lines,
+        [for (final line in screen.lines) ...line.split('\n')],
         containsAllInOrder([
           'INV/2026/1',
           'It is marked paid and 40.500 is still owed.',
@@ -1002,7 +1002,7 @@ void main() {
       await screen.tap('Show every year');
       expect(_sent(screen).last.query.containsKey('from'), isFalse);
 
-      await _choose(screen, 'State', 'No longer found');
+      await screen.tap('No longer found');
       expect(_sent(screen).last.query['state'], 'gone');
       expect(screen.lines, contains('Nothing this check found has gone since.'));
       expect(screen.lines, contains(_about['title']), reason: 'the page about it stays');
@@ -1387,7 +1387,7 @@ void main() {
           '1 Jan 2026 – 22 Dec 2026',
         ]),
       );
-      expect(page.lines, contains('Could not be made 3'));
+      expect(page.says('Could not be made 3'), isTrue);
       expect(page.lines, isNot(contains('2023')), reason: 'no row of noughts for it');
 
       await page.tap('1 Jan 2026 – 22 Dec 2026');
@@ -1421,10 +1421,7 @@ void main() {
 
       expect(page.lines, contains('Nobody has looked back yet'));
       await page.tap('Look back');
-      expect(
-        page.says('Leave it empty to start on 1 Jan 2023, the day the entity was formed.'),
-        isTrue,
-      );
+      expect(page.says('From 1 Jan 2023, the day the entity was formed'), isTrue);
       await page.tap('Look back');
       expect(_sent(page, 'POST').single.body, {'company_id': 1, 'span': 'history'});
       expect(page.lines, contains('Choose at most 40 years.'));
@@ -1448,15 +1445,18 @@ void main() {
       final screen = await open(tester, {'$_periods/9': _compared()}, page: page);
 
       expect(screen.lines, containsAllInOrder(['Past periods compared', '5']));
-      expect(screen.says('3 periods could not be compared. Each period is compared'), isTrue);
+      expect(screen.lines, contains('3 periods could not be compared.'));
+      expect(screen.says('Each period is compared with'), isTrue);
       expect(
         screen.lines,
         containsAllInOrder([
           'Q3 2025',
-          'The tax on record differs from the rule in force then.',
-          '500.000 KWD',
-          '412.500 KWD',
           '87.500 KWD',
+          'The tax on record differs from the rule in force then.',
+          'Tax on record',
+          '500.000 KWD',
+          'By the rule',
+          '412.500 KWD',
         ]),
       );
       expect(screen.lines, contains('Q1 2024, Q2 2024 and Q3 2024'));
@@ -1606,7 +1606,7 @@ void main() {
       expect(screen.says('It took 2 minutes.'), isTrue);
       expect(
         screen.lines,
-        containsAllInOrder(['Year by year', '2024', 'Nothing on record 1', 'Could not be asked 1']),
+        containsAllInOrder(['Nothing on record 1', 'Year by year', '2024', 'Could not be asked 1']),
       );
       expect(screen.lines, contains('No approved rule was in force.'));
 
@@ -1615,9 +1615,8 @@ void main() {
       expect(
         screen.lines,
         containsAllInOrder([
-          'What the law of 2024 asked for',
           'Quarterly return',
-          'Exampleland',
+          'Exampleland, nothing on record 1, not settled 1, on record 2',
           'Q1 2024',
           'Nothing on record',
           'Due 30 Apr 2024',
@@ -1631,6 +1630,7 @@ void main() {
           'No rule says when.',
         ]),
       );
+      expect(screen.lines, contains('What the law of 2024 asked for'));
       expect(screen.lines, contains('No approved rule of this place is on file.'));
       expect(screen.lines, contains('Number of employees'));
 
@@ -1748,7 +1748,8 @@ void main() {
       });
       await screen.tap('Law of past periods');
       await screen.tap('Compare past periods');
-      await _choose(screen, 'What to compare', 'What the law of each year asked for');
+      expect(screen.lines, contains('What to compare'));
+      await screen.tap('What the law of each year asked for');
       expect(screen.lines, isNot(contains('How long is a period')));
       expect(screen.says('It is worked out in the background'), isTrue);
       await screen.tap('Compare past periods');

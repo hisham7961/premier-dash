@@ -140,7 +140,7 @@ class LookWords {
       );
     }
     if (what == 'country') return countryName(strings, value);
-    if (RegExp(r'^\d{4}-\d{2}-\d{2}').hasMatch(value)) return day(value.substring(0, 10));
+    if (RegExp(r'^\d{4}-\d{2}-\d{2}').hasMatch(value)) return day(formats.dayOn(value));
     if (RegExp(r'^-?\d+(\.\d+)?$').hasMatch(value)) {
       return isolated([_plain(value, placesOf(value)), ?one['unit']].join(' '));
     }

@@ -12,7 +12,7 @@
 - الأرقام المختصرة تُقطع ولا تُقرَّب (−6,593,918 ← −6.5M): كذلك في الإصدار السابق، قاعدة في lib/money.js والهاتف.
 
 ## ملفات خادم تختلف عن V7 (جلسات سابقة)
-BoundedProgram.php (حد الذاكرة بـprlimit) · WorkbookClaims.php (تعليق) · SecurityHeaders.php (خطوط الواجهة من الخادم نفسه) · composer (مكتبة الجداول 4.33.2) · كلمتان في lang: enterprise_commerce by_chance، enterprise_tower law. المسارات والإعدادات وقاعدة البيانات كما هي.
+BoundedProgram.php (حد الذاكرة بـprlimit) · WorkbookClaims.php (تعليق) · SecurityHeaders.php (خطوط الواجهة من الخادم نفسه) · composer (مكتبة الجداول 4.33.2) · كلمتان في lang: enterprise_commerce by_chance، enterprise_tower law. SiteState.php (وسط المنافسين، بإذن المالك ١ يناير). المسارات والإعدادات وقاعدة البيانات كما هي.
 
 ## صدق القياس
 - أجهزة: محاكي أندرويد ومحاكي آيفون 17 (iOS 26.5)، لا جهاز حقيقي.
@@ -121,9 +121,9 @@ BoundedProgram.php (حد الذاكرة بـprlimit) · WorkbookClaims.php (تع
 
 ## In the server, named by the judges of 1 January and left alone
 
-- **A wrong figure (waits for the owner's word).** "Beside the rivals" on the page of one of our sites (web and app): the middle of the rivals is worked out wrongly, and from it "better" or "worse than the middle of theirs". Two rivals that both stand at 100 % gave a middle of 307 in a test, and 49 in the invented world. `app/Domain/Strategy/Presence/Sites/SiteState.php`, `besidePeers`: `$values->map(intval(...))` hands the key over as the base of the number. The mend is one line, and with its test it lies ready in `server-mends/beside-the-rivals.patch` (the test fails without it and passes with it). The same words stand at 275 places of the server; all were gone through on 1 January: everywhere else the values are whole numbers already, where the base changes nothing. Found by the judge of `ms2`.
+- **رقم خاطئ في الخادم، أُصلح بإذن المالك (١ يناير ٢٠٢٧).** «بجانب المنافسين» في صفحة موقعنا (الويب والتطبيق): وسط المنافسين كان يُحسب خطأً، ويُبنى عليه «أفضل من وسط ما لديهم» أو «أقل». ثلاثة منافسين عند ١٠٠٪ كانوا يعطون ٤٩، واثنان أعطيا ٣٠٧ في اختبار. الآن ١٠٠ و«مثل وسط ما لديهم». الملف `app/Domain/Strategy/Presence/Sites/SiteState.php` (سطر واحد: `map(intval(...))` كانت تمرّر رقم السجل أساساً للعدد)، واختباره في `ReadingOurSitesTest`. تقرأ المقارنة نفسها «قوة العلامة» في جزء الموضع، فتُحسب صحيحة من الآن، وما حُفظ من درجات سابقة يبقى كما حُفظ. المواضع الأخرى التي تستعمل العبارة نفسها (٢٧٤) قُرئت كلها: قيمها أعداد صحيحة أصلاً فلا يصيبها الخطأ. وجده حكم `ms2`.
 - Request 447 of the centre of the companies prints a key instead of its words in Arabic (`enterprise_keep.minutes`), where English says "1440 minutes". The dictionaries of both languages have the word (`lasts.minutes`), so the sentence was written down with a key that no dictionary holds.
-- Counted sentences that lack the form of their number: "1 days ago", "394 يوم"; and in Arabic a per cent sign that stands before its figure.
+- Counted sentences that lack the form of their number: "1 days ago", "394 يوم", "1 things keep customers out." (`backend/lang/en/strategy_presence.php:241`); and in Arabic a per cent sign that stands before its figure.
 
 ## Acts that no longer stand where the server would refuse them
 
@@ -136,3 +136,4 @@ The same act, for the same right, with the same questions first; nothing was tak
 On AccountRolesScreen a role is given from its field on the board as well as from the account; on TaxSettingsScreen the first tax without a line is decided on the lime piece as well; on HostsScreen a waiting server is approved, declined or taken away there as well; on AccountScreen a storage that waits is answered on the piece beside the lead (`mn2`, `ml1`, `ms1`). The same sheets, addresses and rights each time.
 
 On FilesScreen a file is brought at each source that takes one, as well as at the top of the page. On FileScreen leaving a file out is asked once more by its name before it is done, as on the web (`ms1`).
+- `premier:ai-corpus --check` in the pipeline compares a file whose days are counted from today (`resources/ai/evaluation-corpus.json`), so it fails on the first day of every month until the file is written anew. Written anew on 1 January 2027; the command should be given a day of its own (the owner's word is needed: it is PHP).

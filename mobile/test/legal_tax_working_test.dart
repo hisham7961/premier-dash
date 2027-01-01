@@ -357,6 +357,7 @@ void main() {
       page.says('do not come out the same') || page.says('does not come out the same'),
       isTrue,
     );
+    expect(find.text('Differs'), findsOneWidget);
     expect(page.says('It takes another right.'), isTrue);
     expect(page.says('Make a workpaper'), isFalse);
   });

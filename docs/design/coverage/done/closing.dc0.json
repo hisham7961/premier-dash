@@ -66,6 +66,11 @@
       "by": "dc0",
       "on": "2026-12-30",
       "words": "dc0, 2026-12-30: the package of November 2026 was made, downloaded and unpacked in Arabic and English"
+    },
+    "judged": {
+      "by": "judge-dp0",
+      "on": "2027-01-01",
+      "words": "The package of one closed month was unpacked and every piece opened: a manifest that names what is in it, eighteen tables as csv, and a reading copy of thirteen A4 pages in Arabic and twelve in English. In the copy the month and its standing come first, each statement begins with its own result large and its rows under it, and a table wider than the sheet turns it. It reads from first page to last without a cut column."
     }
   },
   "part:legal/audit/AskDialog": {

@@ -328,12 +328,15 @@ enum Lamp { lit, half, refused, out }
 
 /// One lamp for each of what is counted, over the whole line: the lit ones first.
 class Lamps extends StatelessWidget {
-  const Lamps(this.lamps, {super.key, this.hue});
+  const Lamps(this.lamps, {super.key, this.hue, this.half});
 
   final List<Lamp> lamps;
 
   /// The matter of what is counted. People, unless it is said otherwise.
   final HueStep Function(Spectrum hues)? hue;
+
+  /// What is half is the same matter in part, unless it says something else: what is late is to be watched.
+  final HueStep Function(Spectrum hues)? half;
 
   @override
   Widget build(BuildContext context) => ExcludeSemantics(
@@ -342,6 +345,7 @@ class Lamps extends StatelessWidget {
       painter: _LampLine(
         [...lamps]..sort((a, b) => a.index - b.index),
         on: (hue?.call(context.hues) ?? context.hues.orchid).hue,
+        half: (half ?? hue)?.call(context.hues).hue ?? context.hues.orchid.hue,
         refused: context.hues.coral.hue,
         track: context.hues.track,
         isRight: Directionality.of(context) == TextDirection.rtl,
@@ -354,6 +358,7 @@ class _LampLine extends CustomPainter {
   const _LampLine(
     this.lamps, {
     required this.on,
+    required this.half,
     required this.refused,
     required this.track,
     required this.isRight,
@@ -361,6 +366,7 @@ class _LampLine extends CustomPainter {
 
   final List<Lamp> lamps;
   final Color on;
+  final Color half;
   final Color refused;
   final Color track;
   final bool isRight;
@@ -391,7 +397,7 @@ class _LampLine extends CustomPainter {
         case Lamp.lit:
           lamp(middle, size.height, on);
         case Lamp.half:
-          lamp(middle, size.height / 2, on);
+          lamp(middle, size.height / 2, half);
         case Lamp.refused:
           lamp(middle, size.height, refused);
         case Lamp.out:
@@ -401,7 +407,11 @@ class _LampLine extends CustomPainter {
 
   @override
   bool shouldRepaint(_LampLine old) =>
-      '$lamps' != '${old.lamps}' || on != old.on || track != old.track || isRight != old.isRight;
+      '$lamps' != '${old.lamps}' ||
+      on != old.on ||
+      half != old.half ||
+      track != old.track ||
+      isRight != old.isRight;
 }
 
 /// The files as they run in and through what looks at them: what it answers for goes on, what it found has fallen out

@@ -18,9 +18,9 @@ class NarrowedAnswer extends StatefulWidget {
     super.key,
     required this.ask,
     required this.builder,
-    this.search,
     this.filters = const [],
     this.start = const {},
+    this.holdsNothing,
   });
 
   final Future<Json> Function(Narrowing filters) ask;
@@ -34,12 +34,14 @@ class NarrowedAnswer extends StatefulWidget {
   )
   builder;
 
-  /// What the box for words is called. Null where it cannot be searched.
-  final String? search;
   final List<FormAsk> filters;
 
   /// What a link narrowed it to. What is no filter of the list above is kept as it is.
   final Narrowing start;
+
+  /// Whether an answer holds nothing at all. Where it does and nobody narrowed it there is nothing to narrow, and the filters
+  /// are not there.
+  final bool Function(Json answer)? holdsNothing;
 
   @override
   State<NarrowedAnswer> createState() => _NarrowedAnswerState();
@@ -54,6 +56,16 @@ class _NarrowedAnswerState extends State<NarrowedAnswer> {
           ))
         name: value,
   };
+
+  bool _isNothing = false;
+
+  Future<Json> _load() async {
+    final answer = await widget.ask(_filters);
+    final isNothing = _filters.isEmpty && (widget.holdsNothing?.call(answer) ?? false);
+    if (mounted && isNothing != _isNothing) setState(() => _isNothing = isNothing);
+
+    return answer;
+  }
 
   void _set(Narrowing filters) => setState(
     () => _filters = {
@@ -84,14 +96,7 @@ class _NarrowedAnswerState extends State<NarrowedAnswer> {
     crossAxisAlignment: CrossAxisAlignment.stretch,
     spacing: 10,
     children: [
-      if (widget.search case final label?)
-        SearchField(
-          label: label,
-          hint: '',
-          value: _filters['q'] ?? '',
-          onChanged: (words) => _set({..._filters, 'q': words}),
-        ),
-      if (widget.filters.isNotEmpty)
+      if (widget.filters.isNotEmpty && !_isNothing)
         NarrowedBy(
           said: {
             for (final ask in widget.filters)
@@ -104,7 +109,7 @@ class _NarrowedAnswerState extends State<NarrowedAnswer> {
         ),
       AsyncSection<Json>(
         key: ValueKey('$_filters'),
-        load: () => widget.ask(_filters),
+        load: _load,
         rows: 5,
         panel: true,
         builder: (context, answer) => widget.builder(

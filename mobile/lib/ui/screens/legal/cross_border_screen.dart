@@ -109,6 +109,7 @@ class _Supplies extends StatelessWidget {
       title: said('list'),
       hint: said('search'),
       hasSides: true,
+      isCountLed: (_) => true,
       // What is described as a kind comes with the documents, and is told of the whole and not of a page of it.
       ask: (query) async {
         final answer = await CrossBorderRepository(

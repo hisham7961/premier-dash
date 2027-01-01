@@ -28,7 +28,7 @@ import UiButton from '../../../components/UiButton.vue';
 import UiIcon from '../../../components/UiIcon.vue';
 import ViewFigure from '../../../components/enterprise/ViewFigure.vue';
 import WhatItSaysInNumbers from '../../../components/enterprise/terms/WhatItSaysInNumbers.vue';
-import { calledBy, inOneLine } from '../../../lib/bilingual.js';
+import { amidLine, calledBy, inOneLine } from '../../../lib/bilingual.js';
 import { amount, figure, inLine } from '../../../lib/enterprise/agreed.js';
 import { formatDate, formatList } from '../../../lib/format.js';
 import { onSignal } from '../../../lib/signal.js';
@@ -105,6 +105,7 @@ const note = () => dialog.ask({
 });
 const takeBack = (its) => dialog.ask({ about: its.number, title: word('takeBackTitle'), action: word('takeBack'), body: word('takeBackMeans'), said: word('done'), fields: [], send: () => post(`credits/${its.id}/take-back`) });
 const mayCredit = computed(() => one.value.may_keep && ['rebate', 'bonus', 'credit'].includes(one.value.kind.value) && !['draft', 'asked', 'dropped'].includes(one.value.state.value));
+const hasCredits = computed(() => mayCredit.value || credits.value.length > 0);
 </script>
 
 <template>
@@ -167,26 +168,33 @@ const mayCredit = computed(() => one.value.may_keep && ['rebate', 'bonus', 'cred
           </section>
         </div>
       </Tile>
-      <Tile v-if="one.reckoning" class="under" :title="word('reckoning')" :wide="12">
-        <p class="quiet quiet--first">{{ word('reckoningMeans') }}</p>
-        <NothingYet v-if="one.reckoning.why" :text="say(one.reckoning.why.title)" />
-        <OnePeriod v-if="running" :period="running" :say="say" />
-        <FoldedPart v-for="period in older" :key="period.from" :label="word('days', { from: day(period.from), to: day(period.to) })"><OnePeriod :period="period" :say="say" bare /></FoldedPart>
-      </Tile>
+      <!-- What was worked out, and beside it the papers that say it came. -->
+      <div v-if="one.reckoning || hasCredits" class="came" :class="{ came__two: one.reckoning && hasCredits }">
+        <div v-if="one.reckoning">
+          <Tile :title="word('reckoning')" :wide="12">
+            <p class="quiet quiet--first">{{ word('reckoningMeans') }}</p>
+            <NothingYet v-if="one.reckoning.why" :text="say(one.reckoning.why.title)" />
+            <OnePeriod v-if="running" :period="running" :say="say" />
+            <FoldedPart v-for="period in older" :key="period.from" :label="word('days', { from: day(period.from), to: day(period.to) })"><OnePeriod :period="period" :say="say" bare /></FoldedPart>
+          </Tile>
+        </div>
+        <div v-if="hasCredits">
+          <Tile :title="word('credits')" :wide="12">
+            <template v-if="mayCredit" #acts><span class="two"><UiButton v-if="one.credit_notes.length > 0" size="sm" variant="secondary" @click="note">{{ word('fromBooks') }}</UiButton><UiButton size="sm" variant="secondary" @click="credit">{{ word('creditDo') }}</UiButton></span></template>
+            <p class="quiet quiet--first">{{ word(credits.length > 0 ? 'creditsMean' : 'noCredits') }}</p>
+            <RowList v-if="credits.length > 0" :rows="credits" bare>
+              <template #aside="{ row }"><ViewFigure :metric="row.its.amount" /></template>
+              <template #acts="{ row }"><UiButton v-if="mayCredit" size="sm" variant="ghost" :aria-label="calledBy(word('takeBack'), `${word('takeBack')}: ${row.name}`)" @click="takeBack(row.its)">{{ word('takeBack') }}</UiButton></template>
+            </RowList>
+          </Tile>
+        </div>
+      </div>
       <Tile v-if="beside.length > 0 || one.gaps.length > 0" class="under" :title="word('beside')" :wide="12">
         <p class="quiet quiet--first">{{ word('besideMeans') }}</p>
         <RowList v-if="beside.length > 0" :rows="beside" bare><template #aside="{ row }"><ViewFigure v-if="row.its.worth" :metric="row.its.worth" /></template></RowList>
         <ul v-if="one.gaps.length > 0" class="gaps"><li v-for="gap in one.gaps" :key="gap.key">{{ say(gap) }}</li></ul>
       </Tile>
-      <Tile v-if="mayCredit || credits.length > 0" class="under" :title="word('credits')" :wide="12">
-        <template v-if="mayCredit" #acts><span class="two"><UiButton v-if="one.credit_notes.length > 0" size="sm" variant="secondary" @click="note">{{ word('fromBooks') }}</UiButton><UiButton size="sm" variant="secondary" @click="credit">{{ word('creditDo') }}</UiButton></span></template>
-        <p class="quiet quiet--first">{{ word(credits.length > 0 ? 'creditsMean' : 'noCredits') }}</p>
-        <RowList v-if="credits.length > 0" :rows="credits" bare>
-          <template #aside="{ row }"><ViewFigure :metric="row.its.amount" /></template>
-          <template #acts="{ row }"><UiButton v-if="mayCredit" size="sm" variant="ghost" :aria-label="calledBy(word('takeBack'), `${word('takeBack')}: ${row.name}`)" @click="takeBack(row.its)">{{ word('takeBack') }}</UiButton></template>
-        </RowList>
-      </Tile>
-      <FoldedPart class="under" :label="word('about')" :says="inOneLine([one.read_by ? `${word('readBy')} ${one.read_by}` : null, one.verified_by ? `${word('verifiedBy')} ${one.verified_by}` : null], locale)"><FactsOf :facts="facts" /></FoldedPart>
+      <FoldedPart class="under" :label="word('about')" :says="inOneLine([one.read_by ? `${word('readBy')} ${one.read_by}` : null, one.verified_by ? (one.read_by ? amidLine : String)(`${word('verifiedBy')} ${one.verified_by}`) : null], locale)"><FactsOf :facts="facts" /></FoldedPart>
       <p v-if="one.replaces || one.replaced_by" class="ways under"><OpenableLink v-if="one.replaces" :to="`/enterprise/agreements/${one.replaces}`">{{ word('older') }}</OpenableLink><OpenableLink v-if="one.replaced_by" :to="`/enterprise/agreements/${one.replaced_by}`">{{ word('newer') }}</OpenableLink></p>
     </ResourceState>
     <LegalDialog :dialog="dialog" />
@@ -203,12 +211,15 @@ const mayCredit = computed(() => one.value.may_keep && ['rebate', 'bonus', 'cred
 .waits .waits__worth { margin-block: var(--space-2); font-size: var(--type-5); font-weight: var(--weight-figure); line-height: var(--leading-head); }
 .acts { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin-block-start: auto; padding-block-start: var(--space-4); }
 .two { display: flex; flex-wrap: wrap; gap: var(--space-2); }
-.under { margin-block-start: var(--space-4); }
+.under, .came { margin-block-start: var(--space-4); }
+.came__two { display: grid; grid-template-columns: minmax(0, 8fr) minmax(0, 4fr); gap: var(--space-2); align-items: start; }
+.came__two > div { min-inline-size: 0; }
 .side { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: var(--space-5) var(--space-6); align-items: start; margin-block-start: var(--space-3); }
 .side h3 { margin: 0 0 var(--space-3); font-size: var(--type-1); font-weight: var(--weight-name); color: var(--text-2); }
 .quiet { margin: var(--space-3) 0 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
 .quiet--first { margin: 0 0 var(--space-4); }
 .gaps { margin: var(--space-3) 0 0; padding: 0; list-style: none; font-size: var(--type-1); line-height: var(--leading-read); color: var(--text-2); }
 .ways { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-4); }
+@media (max-width: 1080px) { .came__two { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 640px) { .gist__figure { font-size: var(--type-5); } }
 </style>

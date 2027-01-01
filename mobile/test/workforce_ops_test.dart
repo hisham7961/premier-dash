@@ -188,6 +188,43 @@ void main() {
       expect(screen.asked.any((one) => one.path.startsWith('$office/approvals/')), isTrue);
     });
 
+    testWidgets(
+      'names the first of each number that waits for the reader, and each opens its page',
+      (tester) async {
+        const gone = (404, {'message': 'Not here'});
+        final requests = rowsOf(_of(kept('ops')['$office/tower/approvals.for_you'])['data']);
+        final screen = await open(tester, _tower, answers: {'$office/approvals/8': gone});
+
+        expect(requests, hasLength(2));
+        for (final one in requests) {
+          expect(screen.says('${one['title']}'), isTrue, reason: '${one['title']}');
+        }
+        expect(screen.says('You were asked to review it.'), isTrue);
+        expect(
+          screen.asked
+              .where((one) => one.path.endsWith('.for_you'))
+              .map((one) => one.query['per_page']),
+          everyElement('3'),
+        );
+
+        await screen.tap('${requests.last['title']}');
+        expect(screen.asked.any((one) => one.path == '$office/approvals/8'), isTrue);
+      },
+    );
+
+    testWidgets('names every request behind the number, and each opens its page', (tester) async {
+      const gone = (404, {'message': 'Not here'});
+      final requests = rowsOf(_of(kept('ops')['$office/tower/approvals.for_you'])['data']);
+      for (final one in requests) {
+        final own = '$office/approvals/${one['id']}';
+        final screen = await open(tester, _count('approvals.for_you'), answers: {own: gone});
+
+        expect(screen.says('Requests of this office you may answer.'), isTrue);
+        await screen.tap('${one['title']}');
+        expect(screen.asked.any((asked) => asked.path == own), isTrue);
+      }
+    });
+
     testWidgets('reads out the others where one list does not come', (tester) async {
       final screen = await open(
         tester,

@@ -95,15 +95,15 @@ class _Budgets extends StatelessWidget {
     };
 
     if (_all.isEmpty && _byHand.isEmpty) {
+      // Where there are some on figures this reader may not see, nobody is told that none was written.
       return LeadWords(
-        t('none'),
+        hidden ?? t('none'),
         name: t('pages.budgets'),
         below: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           spacing: Space.three,
           children: [
-            ProseText(t('noneMeans')),
-            if (hidden != null) ProseText(hidden),
+            if (hidden == null) ProseText(t('noneMeans')),
             if (write != null) ActBar(first: write, isStep: true),
           ],
         ),
