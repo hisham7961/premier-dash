@@ -240,22 +240,66 @@ Widget? closedList(BuildContext context, String title, List<String> items) => it
       );
 
 /// A choice or a change as its two sides, and behind them the duties that apply either way.
+///
+/// Several that have one and the same answer on both sides, as where neither is settled yet, tell the two
+/// apart by nothing: they stand together behind that answer and how many they are, under those that differ.
 class WhatDiffers extends StatelessWidget {
   const WhatDiffers(this.reading, this.difference, {super.key});
 
   final Reading reading;
   final Difference difference;
 
+  static String? _onBothSides(ScenarioRow row) => switch (row.lines) {
+    [(_, AnswerCell(words: final one)), (_, AnswerCell(words: final other))] when one == other =>
+      one,
+    _ => null,
+  };
+
   @override
   Widget build(BuildContext context) {
     final strings = reading.strings;
+    final ScenarioTable(:title, :rows, :heading, :total, :notes, :said) = difference.table;
     final same = difference.same;
+    final found = [
+      for (final row in rows)
+        if (_onBothSides(row) != null) row,
+    ];
+    final alike = found.length > 1 ? found : const <ScenarioRow>[];
+    final either = closedList(
+      context,
+      strings.plural('legal.scenario.differs.same', same.length),
+      same,
+    );
 
     return ScenarioPanel(
       reading,
-      difference.table,
-      empty: strings('legal.scenario.differs.nothing'),
-      more: closedList(context, strings.plural('legal.scenario.differs.same', same.length), same),
+      ScenarioTable(
+        title,
+        [
+          for (final row in rows)
+            if (!alike.contains(row)) row,
+        ],
+        heading: heading,
+        total: total,
+        notes: notes,
+        said: said,
+      ),
+      empty: alike.isEmpty ? strings('legal.scenario.differs.nothing') : null,
+      more: alike.isEmpty
+          ? either
+          : Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                FoldedPart(
+                  title: countsOf(strings, [for (final row in alike) ?_onBothSides(row)]),
+                  inset: 0,
+                  children: [
+                    for (final row in alike) _Row(ScenarioRow(row.what, under: row.under)),
+                  ],
+                ),
+                ?either,
+              ],
+            ),
     );
   }
 }
