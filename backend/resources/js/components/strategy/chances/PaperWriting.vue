@@ -5,14 +5,16 @@
  * measured, each with acts of its own, stand in a piece under both (`part="rest"`).
  */
 import { computed, useId } from 'vue';
+import FactList from '../../legal/FactList.vue';
 import RefusalNote from '../../legal/RefusalNote.vue';
 import RowList from '../../legal/RowList.vue';
 import Tile from '../../layout/Tile.vue';
 import UiButton from '../../UiButton.vue';
 import UiIcon from '../../UiIcon.vue';
 import { DO_NOTHING } from '../../../composables/usePaperForms.js';
-import { formatNumber } from '../../../lib/format.js';
+import { formatDate, formatNumber } from '../../../lib/format.js';
 import { isolateFigures } from '../../figureText.js';
+import { nameOf, written } from '../../../lib/strategy/chances.js';
 import { useI18n } from '../../../i18n/index.js';
 
 const props = defineProps({
@@ -20,6 +22,8 @@ const props = defineProps({
     draft: { type: Object, required: true },
     busy: { type: Boolean, default: false },
     refusals: { type: Array, default: () => [] },
+    /** Why the paper a new version is written of no longer holds, in the reader's language. */
+    outOfDate: { type: String, default: null },
     grips: { type: Object, default: () => ({}) },
     /** `parts` beside the outcome, or the ways and the measures under it (`rest`). */
     part: { type: String, default: 'parts' },
@@ -34,6 +38,11 @@ const ways = computed(() => props.draft.content.alternatives.map((way) => ({
     key: `way-${way.key}`, way, name: way.title, state: way.is_chosen ? word('chosen') : null, tone: 'positive', about: [way.what, word(way.plan ? 'hasPlan' : 'noPlan')],
 })));
 const measures = computed(() => (props.draft.content.measures ?? []).map((measure) => ({ key: `measure-${measure.key}`, measure, name: measure.name, about: [word('days', { n: count(measure.checkpoints.length) })] })));
+/** Who answers for the version that is written and until when it will hold: what was filled in under its first part. */
+const facts = computed(() => [
+    { key: 'responsible', label: t('strategy.chances.paper.responsible'), value: written(nameOf(props.draft.shown.people, Number(props.draft.shown.content.responsible_id))), sentence: true },
+    { key: 'until', label: t('strategy.chances.paper.until'), value: props.draft.shown.content.until ? formatDate(props.draft.shown.content.until, locale.value) : null, sentence: true },
+]);
 const parts = computed(() => ['about', 'criteria', 'capacity', 'tax', 'roadmap', 'risks', 'stops'].map((key) => {
     const said = props.draft.content[key];
 
@@ -65,6 +74,7 @@ const parts = computed(() => ['about', 'criteria', 'capacity', 'tax', 'roadmap',
   <Tile v-else hue="graphite" :title="word('title')" :wide="12" :grips="grips">
     <div class="writing">
       <p class="writing__none">{{ word('note') }}</p>
+      <p v-if="outOfDate" role="status">{{ outOfDate }}</p>
       <RefusalNote :reasons="refusals" />
       <ul class="parts">
         <li v-for="one in parts" :key="one.key">
@@ -73,6 +83,7 @@ const parts = computed(() => ['about', 'criteria', 'capacity', 'tax', 'roadmap',
           </button>
         </li>
       </ul>
+      <FactList :facts="facts" />
       <div class="writing__ends">
         <UiButton variant="primary" :loading="busy" :disabled="!draft.changed" @click="emit('keep')">{{ word('keep') }}</UiButton>
         <UiButton variant="ghost" @click="emit('drop')">{{ word('drop') }}</UiButton>
@@ -87,6 +98,7 @@ const parts = computed(() => ['about', 'criteria', 'capacity', 'tax', 'roadmap',
 .writing__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-4); margin-block-start: var(--space-6); }
 .writing__head h3 { margin: 0; font-size: var(--type-2); font-weight: var(--weight-name); }
 .writing__none { margin: 0; font-size: var(--type-1); color: var(--text-3); }
+.writing > [role=status] { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); }
 .parts { margin: 0; padding: 0; list-style: none; }
 .parts button { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; column-gap: var(--space-3); inline-size: 100%; min-block-size: 48px; padding: var(--space-2) 0; border: 0; background: none; font: inherit; text-align: start; color: var(--text); cursor: pointer; }
 .parts strong { font-size: var(--type-2); font-weight: var(--weight-name); line-height: var(--leading-head); }
