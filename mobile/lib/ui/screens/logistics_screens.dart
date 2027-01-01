@@ -1450,6 +1450,11 @@ class _StockScreenState extends State<StockScreen> {
         final quiet = context.type.bodySmall?.copyWith(color: context.shades.text2);
         // Where this reader may see what the stock is worth, a row whose worth is not known says so; where they may
         // not, it is said once over the rows.
+        // What is free is what is there as long as nothing of it is spoken for, and has no words of its own then.
+        final isHeld =
+            row.available != null &&
+            (reserved?.isZero == false ||
+                double.tryParse(row.available!) != double.tryParse(row.quantity));
         final isUnvalued = row.value == null && _counted?['valuation_visible'] != false;
 
         return EntryRow(
@@ -1461,17 +1466,17 @@ class _StockScreenState extends State<StockScreen> {
             if (widget.filters case final controller?) ?companyRowWord(controller, row.companyId),
           ]),
           figureText: ItemPlaces.quantity(formats, row.quantity),
-          beneath: row.value == null && !isUnvalued && (reserved?.isZero ?? true)
+          beneath: row.value == null && !isUnvalued && !isHeld
               ? null
               : Wrap(
                   alignment: WrapAlignment.spaceBetween,
                   spacing: Space.four,
                   runSpacing: Space.one,
                   children: [
-                    if (row.available != null && reserved?.isZero == false)
+                    if (isHeld)
                       Text(
                         strings('stock.reservedAndAvailable', {
-                          'reserved': ItemPlaces.quantity(formats, row.reserved),
+                          'reserved': ItemPlaces.quantity(formats, row.reserved ?? '0'),
                           'available': ItemPlaces.quantity(formats, row.available),
                         }),
                         style: quiet,
