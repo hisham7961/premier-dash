@@ -59,6 +59,7 @@ class ProductRecallsScreen extends StatelessWidget {
           title: said('listed'),
           segments: _segments(strings),
           start: const {'open': '1'},
+          isCountLed: (_) => true,
           ask: ProductFilesRepository(auth.api).recalls,
           none: (narrowed) => said(narrowed.isEmpty ? 'none' : 'noneOpen'),
           lead: (context, open, meta) => open.isEmpty
@@ -128,6 +129,7 @@ class ProductReportsScreen extends StatelessWidget {
           title: said('listed'),
           segments: _segments(strings),
           start: const {'open': '1'},
+          isCountLed: (_) => true,
           ask: ProductFilesRepository(auth.api).reports,
           none: (narrowed) => said(narrowed.isEmpty ? 'none' : 'noneOpen'),
           lead: (context, open, meta) => open.isEmpty

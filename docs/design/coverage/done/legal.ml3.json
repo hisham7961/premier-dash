@@ -84,14 +84,14 @@
   "phone:CompanyPartScreen": {
     "rethought": {
       "by": "ml3",
-      "on": "2026-12-30",
-      "question": "What stands on record in this part, and what does it lack?",
-      "leads": "The answer in the shape of the part: the name, the band of owners, the first day something ends, the year now, or a dot for each record by its kind",
-      "why": "One page serves nine questions, so each part leads with its own answer and not with a count of its fields. What is missing grips into it with the act that writes the first of it down, and lists with nothing in them are one line each."
+      "on": "2027-01-01",
+      "question": "How does this part of the company stand, and what does its record lack?",
+      "leads": "The answer of the part on the black piece: its entries, its owners, its days; what the record lacks grips into it",
+      "why": "What was a stack of boxes of one weight is led by the answer of the part. In the part of the books what waits for a hand follows first, then one year read twice under one choice; a list with nothing in it is one line with its act"
     },
     "seen": {
       "by": "ml3",
-      "on": "2026-12-30"
+      "on": "2027-01-01"
     },
     "with": {
       "phonepart:PartLead": {
@@ -99,12 +99,23 @@
         "looked": "Seen on identity, owners, registrations, places, people, activities, tax and money"
       },
       "phonepart:PartLacks": {
-        "words": "It names what is missing with its reason; it is lime only where this reader can write it down, and quiet where the facts only wait to be checked.",
-        "looked": "Seen on owners, activities and tax on lime, on identity and money quiet"
+        "words": "on lime with the one thing to add, grips into the lead",
+        "looked": "opened the money part of the holding company and the activities of the trading company"
       },
       "phonepart:FormOfCompany": {
-        "words": "What the law asks of the form is a panel of its own under the particulars, so a rule is not read as a fact of the company.",
-        "looked": "Seen on the identity of company 1 in both languages"
+        "words": "what the law asks as pairs with the way to its rule; where no rule speaks it is one line",
+        "looked": "opened the identity of the trading company, where no rule describes a form; the pairs were read in the source only"
+      },
+      "phonesheet:legal.bank.papers": "names the bank under its title; each paper with the day it was handed over, one more at the foot",
+      "phonesheet:legal.bank.answer": "names the bank; what happened comes first, and only an account that was opened asks for its number and paper",
+      "phonepart:BankRequests": "the request the bank has is led by its papers as marks, those still to be sent in coral",
+      "phonepart:BooksFootprint": {
+        "words": "a bar for each country on one scale; not stated is said once where it is true of all",
+        "looked": "opened the activities of the trading company"
+      },
+      "phonepart:DividendsPanel": {
+        "words": "each dividend with how much of it is on record as paid as a bar; none is one line",
+        "looked": "opened the ownership of the trading company"
       }
     }
   },
@@ -601,6 +612,50 @@
       "on": "2026-12-30"
     }
   },
+  "phonepart:BookedLine": {
+    "rethought": {
+      "by": "ml3",
+      "on": "2027-01-01",
+      "why": "One line of the books is two rows at most, the account with its amount and under it the side and the day; it stood on the present kit already and was looked at in the page of a month"
+    },
+    "seen": {
+      "by": "ml3",
+      "on": "2027-01-01"
+    }
+  },
+  "phonepart:BooksPanel": {
+    "rethought": {
+      "by": "ml3",
+      "on": "2027-01-01",
+      "why": "Under each file lies the stretch of days it holds on the days of all files, whole where it counts and hatched until it is approved, so a hole between two files is seen"
+    },
+    "seen": {
+      "by": "ml3",
+      "on": "2027-01-01"
+    }
+  },
+  "phonepart:BooksYear": {
+    "rethought": {
+      "by": "ml3",
+      "on": "2027-01-01",
+      "why": "How complete the books are and what they came to are two readings of one year and share its choice; each asked for its own before"
+    },
+    "seen": {
+      "by": "ml3",
+      "on": "2027-01-01"
+    }
+  },
+  "phonepart:CameAndWent": {
+    "rethought": {
+      "by": "ml3",
+      "on": "2027-01-01",
+      "why": "What came in stands over the line and what went out under it for each month of the year, hatched where nobody has said anything; the rows could not be compared before"
+    },
+    "seen": {
+      "by": "ml3",
+      "on": "2027-01-01"
+    }
+  },
   "phonepart:CompaniesFound": {
     "rethought": {
       "by": "ml3",
@@ -623,6 +678,17 @@
       "on": "2026-12-30"
     }
   },
+  "phonepart:CompletePanel": {
+    "rethought": {
+      "by": "ml3",
+      "on": "2027-01-01",
+      "why": "The twelve rows are a shelf of months on black under one word for the year, each as high as it is closed; months that stand the same for the same reason are one line that opens, and what is expected has a piece of its own"
+    },
+    "seen": {
+      "by": "ml3",
+      "on": "2027-01-01"
+    }
+  },
   "phonepart:EndsDrawn": {
     "rethought": {
       "by": "ml3",
@@ -632,6 +698,17 @@
     "seen": {
       "by": "ml3",
       "on": "2026-12-30"
+    }
+  },
+  "phonepart:HandPanel": {
+    "rethought": {
+      "by": "ml3",
+      "on": "2027-01-01",
+      "why": "The first record this reader can move stands whole with its amount, its two accounts, its three hands as a way and its answer on it; the others are rows that open, and why one came back is read without opening"
+    },
+    "seen": {
+      "by": "ml3",
+      "on": "2027-01-01"
     }
   },
   "phonepart:HeldTogether": {
@@ -676,6 +753,17 @@
     "seen": {
       "by": "ml3",
       "on": "2026-12-31"
+    }
+  },
+  "phonepart:MonthsPanel": {
+    "rethought": {
+      "by": "ml3",
+      "on": "2027-01-01",
+      "why": "Led by the drawing of the year; eight months nobody spoke for are one line that opens instead of eight rows with the same warning"
+    },
+    "seen": {
+      "by": "ml3",
+      "on": "2027-01-01"
     }
   },
   "phonepart:RecordFold": {
@@ -744,6 +832,28 @@
       "on": "2026-12-30"
     }
   },
+  "phonepart:StatementsPanel": {
+    "rethought": {
+      "by": "ml3",
+      "on": "2027-01-01",
+      "why": "Three fields over one another became two pills, which statement and over which days; what holds the figures back is one line over the statement"
+    },
+    "seen": {
+      "by": "ml3",
+      "on": "2027-01-01"
+    }
+  },
+  "phonepart:WayLine": {
+    "rethought": {
+      "by": "ml3",
+      "on": "2027-01-01",
+      "why": "A box in a box became a line: who had the record in hand in quiet ink, and why it was sent back with its mark before it"
+    },
+    "seen": {
+      "by": "ml3",
+      "on": "2027-01-01"
+    }
+  },
   "phonepart:WrongLine": {
     "rethought": {
       "by": "ml3",
@@ -753,6 +863,17 @@
     "seen": {
       "by": "ml3",
       "on": "2026-12-31"
+    }
+  },
+  "phonepart:YearPick": {
+    "rethought": {
+      "by": "ml3",
+      "on": "2027-01-01",
+      "why": "The field over the whole width became a pill at the end of the head, so the drawing begins one row earlier"
+    },
+    "seen": {
+      "by": "ml3",
+      "on": "2027-01-01"
     }
   },
   "phonesheet:WritingScreen._cite": {

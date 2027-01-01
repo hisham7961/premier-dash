@@ -59,6 +59,13 @@ const next = computed(() => {
 
     return open ? { kind: 'thought', one: open } : null;
 });
+/** What is agreed or would be says it in a line or two: it stands under what waits, and the way keeps its height beside both. A longer one takes the page. */
+const SHORT = 2;
+const aside = computed(() => {
+    const one = its.value?.waits ?? its.value?.stands;
+
+    return next.value && one?.said.length <= SHORT ? one : null;
+});
 const hasNow = computed(() => targets.value.some(({ state }) => ['approved', 'proposed'].includes(state)));
 const hasOpen = computed(() => thoughts.value.some(({ state }) => state === 'open'));
 
@@ -78,7 +85,7 @@ function show(key) {
         <BarField :label="word('process')" for-id="processes-which"><UiSelect id="processes-which" :model-value="its?.key ?? ''" :options="choices" @update:model-value="set({ process: $event })" /></BarField>
         <NothingYet v-if="!its" :text="word('notThere')"><UiButton size="sm" @click="set({ process: '' })">{{ word('showFirst') }}</UiButton></NothingYet>
         <template v-else>
-          <Gripping form="step" :wide="next ? 8 : 12" :rows="[360, 0]">
+          <Gripping form="step" :stacked="aside !== null" :wide="next ? 8 : 12" :rows="aside ? [190, 160] : [360, 0]">
             <template #lead="{ grips }">
               <Tile rank="lead" :title="word(its.stands ? 'meantToGo' : its.waits ? 'proposed' : 'asItRuns')" :wide="12" :grips="grips">
                 <p class="name"><bdi>{{ say(its.name) }}</bdi></p>
@@ -87,20 +94,18 @@ function show(key) {
               </Tile>
             </template>
             <template v-if="next" #beside="{ grips }"><ProcessNext :process="its" :next="next" :may="may" :is-unwritten="isUnwritten" :grips="grips" @agree="agree(its)" @aim="aim(its)" @think="think(its)" @tested="tested" /></template>
+            <template v-if="aside" #default>
+              <AgreedVersion v-if="its.waits" :version="its.waits" :title="word('proposed')" :means="its.stands ? null : word('nothingAgreed')" brief />
+              <AgreedVersion v-else :version="its.stands" :title="word('agreedOn')" :means="word(its.is_told ? 'toldSay' : 'recordsSay')">
+                <template v-if="may" #acts><UiButton size="sm" variant="secondary" @click="agree(its)">{{ word('agree.change') }}</UiButton><UiButton size="sm" variant="ghost" @click="stop(its)">{{ word('stop.act') }}</UiButton></template>
+              </AgreedVersion>
+            </template>
           </Gripping>
           <TileGrid class="under">
-            <Tile v-if="its.stands" :title="word('agreedOn')" :wide="its.waits ? 6 : 12">
-              <template v-if="may" #acts>
-                <UiButton v-if="!its.waits" size="sm" variant="secondary" @click="agree(its)">{{ word('agree.change') }}</UiButton>
-                <UiButton v-if="!its.waits" size="sm" variant="ghost" @click="stop(its)">{{ word('stop.act') }}</UiButton>
-              </template>
-              <p class="means">{{ word(its.is_told ? 'toldSay' : 'recordsSay') }}</p>
-              <AgreedVersion :version="its.stands" class="words" />
-            </Tile>
-            <Tile v-if="its.waits" :title="word('proposed')" :wide="its.stands ? 6 : 12">
-              <p v-if="!its.stands" class="means">{{ word('nothingAgreed') }}</p>
-              <AgreedVersion :version="its.waits" brief class="words" />
-            </Tile>
+            <AgreedVersion v-if="its.stands && aside !== its.stands" :version="its.stands" :title="word('agreedOn')" :means="word(its.is_told ? 'toldSay' : 'recordsSay')" :wide="its.waits && !aside ? 6 : 12">
+              <template v-if="may && !its.waits" #acts><UiButton size="sm" variant="secondary" @click="agree(its)">{{ word('agree.change') }}</UiButton><UiButton size="sm" variant="ghost" @click="stop(its)">{{ word('stop.act') }}</UiButton></template>
+            </AgreedVersion>
+            <AgreedVersion v-if="its.waits && !aside" :version="its.waits" :title="word('proposed')" :means="its.stands ? null : word('nothingAgreed')" :wide="its.stands ? 6 : 12" brief />
             <Tile v-if="targets.length > 0" :title="word('targets')" :wide="12">
               <template v-if="may && hasNow" #acts><UiButton size="sm" variant="secondary" @click="aim(its)">{{ word('aim.act') }}</UiButton></template>
               <p class="means">{{ word('targetsSay') }}</p>
@@ -117,7 +122,7 @@ function show(key) {
             <li v-if="!hasNow">{{ word('aim.none') }}<UiButton v-if="may" size="sm" variant="secondary" @click="aim(its)">{{ word('aim.act') }}</UiButton></li>
             <li v-if="thought.data.value && !hasOpen">{{ word('think.none') }}<UiButton v-if="may" size="sm" variant="secondary" @click="think(its)">{{ word('think.act') }}</UiButton></li>
           </ul>
-          <FoldedPart v-if="its.before.length > 0" class="under" :label="tn('enterprise.ops.before', its.before.length)"><Tile v-for="one in its.before" :key="one.id" class="earlier" :title="tn('enterprise.ops.versionOf', one.version)" :level="3" :wide="12"><AgreedVersion :version="one" class="words" /></Tile></FoldedPart>
+          <FoldedPart v-if="its.before.length > 0" class="under" :label="tn('enterprise.ops.before', its.before.length)"><AgreedVersion v-for="one in its.before" :key="one.id" class="earlier" :version="one" :title="tn('enterprise.ops.versionOf', one.version)" :level="3" /></FoldedPart>
         </template>
         <EveryProcess v-if="processes.length > 1" class="under" :processes="processes" :targets="data.targets ?? []" :thoughts="everyThought" :chosen="its?.key" @open="show" />
         <p v-if="data.closed > 0" class="means under">{{ tn('enterprise.ops.closed', data.closed) }}</p>
@@ -132,7 +137,6 @@ function show(key) {
 .way { margin-block: auto; padding-block: var(--space-6) var(--space-5); }
 .runs { margin: 0; font-size: var(--type-1); }
 .means { margin: var(--space-2) 0 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
-.words { margin-block-start: var(--space-4); }
 .under { margin-block-start: var(--space-4); }
 .first { display: grid; gap: var(--space-2); margin: var(--space-4) 0 0; padding: 0 var(--space-5); list-style: none; font-size: var(--type-1); color: var(--text-2); }
 .first li { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-4); min-block-size: 44px; }

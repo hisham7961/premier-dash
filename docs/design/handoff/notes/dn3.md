@@ -79,3 +79,11 @@ Judged last: the dialogs `enterprise.terms.changeTitle`, `useBudgetForms.amounts
 - Settled: an empty page whose reader may not write says what is so for that reader, and offers nothing to do (`noneForYou` of `agreements`).
 - Seen as well: the real databases of the first day (off, and on and empty) for agreements, budgets, things, plans, project plans, procedure.new, costs, prices, experiments and supply; readers without the right; an answer that fails, is refused or is slow on `agreement`. To look at a draft of a term: `look.mjs` with `trm.mjs?draft|read|broken|refused|slow` on `/enterprise/agreements/6?entity=1`.
 - RUN 53075056707: agreements, agreement, budgets, budget, cost_rules, supply_rules, improvement.new, procedure.new, procedure.writing after the last mends. Not read yet; the boxes of a step that leave once one is filled may want a reason.
+
+Judged a second time: `leak`, `experiment`, `experiments`, `processes`, `project_plan`, `project_plans`, `creative_themes`, `price_rules`. All eight pass.
+
+- Settled: an agreement of one or two lines stands beside the way, under what waits; a longer one faces its proposal below (`aside` of `ProcessesPage`). `AgreedVersion` is a piece of its own. The way runs down only where a step has less than 74.
+- Settled: a marked row of a list without a frame (`RowList` `bare`) lies on a ground that reaches past the words, so that they keep their line.
+- To look at it: `rec.mjs?ps-long` is an agreement of four lines with its proposal.
+- Seen as well: 768 and 1280 of `processes` and `project_plans`, the first day of a house (`pd_second`) for all but `leak`, a reader without the right on `project_plans`, `project_plan`, `creative_themes` and `processes`.
+- Seen and left: a reader without the right is told which one is wanting on `processes`, but on `project_plans`, `project_plan` and `creative_themes` only that one is: the server's list of pages (`EnterprisePages.php`) does not hold them, and did not in the release before.

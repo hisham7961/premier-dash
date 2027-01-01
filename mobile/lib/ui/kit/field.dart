@@ -1,10 +1,13 @@
 /// Where a person writes.
 library;
 
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/strings.dart';
 import '../../theme/app_theme.dart';
+import '../widgets/primitives.dart' show directionOf;
 import 'signs.dart';
 import 'tile.dart';
 
@@ -18,16 +21,20 @@ class FindField extends StatefulWidget {
     this.focus,
     this.onSubmitted,
     this.help,
-    this.direction,
     this.autofocus = false,
+    this.afterPause = false,
     this.ground,
   });
 
   /// What can be looked for, which is its hint and its name.
   final String says;
 
-  /// With every letter. Null where what is written goes to the server, and only when it is sent.
+  /// With every letter, or [afterPause]. Null where what is written goes to the server, and only when it is sent.
   final ValueChanged<String>? onChanged;
+
+  /// [onChanged] is told once the reader has stopped writing for a moment, or sends it: for what asks the server while
+  /// it is being written.
+  final bool afterPause;
   final TextEditingController? controller;
   final FocusNode? focus;
   final ValueChanged<String>? onSubmitted;
@@ -36,7 +43,6 @@ class FindField extends StatefulWidget {
 
   /// What may be written there, under the field.
   final String? help;
-  final TextDirection? direction;
 
   @override
   State<FindField> createState() => _FindFieldState();
@@ -44,9 +50,22 @@ class FindField extends StatefulWidget {
 
 class _FindFieldState extends State<FindField> {
   late final _words = widget.controller ?? TextEditingController();
+  Timer? _pause;
+
+  /// Tells [words] at once, and what was still to be told no more.
+  void _tell(String words) {
+    _pause?.cancel();
+    widget.onChanged?.call(words.trim());
+  }
+
+  void _await(String words) {
+    _pause?.cancel();
+    _pause = Timer(const Duration(milliseconds: 400), () => _tell(words));
+  }
 
   @override
   void dispose() {
+    _pause?.cancel();
     if (widget.controller == null) _words.dispose();
     super.dispose();
   }
@@ -66,10 +85,11 @@ class _FindFieldState extends State<FindField> {
         focusNode: widget.focus,
         autocorrect: false,
         autofocus: widget.autofocus,
-        onChanged: widget.onChanged,
-        onSubmitted: widget.onSubmitted,
+        onChanged: widget.afterPause ? _await : widget.onChanged,
+        onSubmitted: widget.onSubmitted ?? (widget.afterPause ? _tell : null),
         textInputAction: TextInputAction.search,
-        textDirection: widget.direction,
+        // What is written goes its own way, whichever language the page is in.
+        textDirection: _words.text.trim().isEmpty ? null : directionOf(_words.text),
         style: context.type.bodyLarge,
         decoration: InputDecoration(
           // What can be looked for is said whole, on two lines where it must, and clear of the line that says where
@@ -94,6 +114,7 @@ class _FindFieldState extends State<FindField> {
                   tooltip: Strings.of(context)('kit.clear'),
                   icon: const Icon(Signs.close, size: 18),
                   onPressed: () {
+                    _pause?.cancel();
                     _words.clear();
                     (widget.onChanged ?? widget.onSubmitted)?.call('');
                   },

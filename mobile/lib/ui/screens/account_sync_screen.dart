@@ -196,15 +196,19 @@ class _AccountSyncScreenState extends State<AccountSyncScreen> with Acts {
                 ),
               ),
               const SizedBox(height: Space.three),
-              Lamps([
-                for (final step in steps)
-                  switch (step['state']) {
-                    'fresh' => Lamp.lit,
-                    'stale' => Lamp.half,
-                    'failing' => Lamp.refused,
-                    _ => Lamp.out,
-                  },
-              ], hue: (hues) => hues.teal),
+              Lamps(
+                [
+                  for (final step in steps)
+                    switch (step['state']) {
+                      'fresh' => Lamp.lit,
+                      'stale' => Lamp.half,
+                      'failing' => Lamp.refused,
+                      _ => Lamp.out,
+                    },
+                ],
+                hue: (hues) => hues.teal,
+                half: (hues) => hues.amber,
+              ),
               const SizedBox(height: Space.three),
             ],
             Text(switch (data['last_successful_sync_at']) {
