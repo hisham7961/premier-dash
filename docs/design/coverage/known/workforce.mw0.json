@@ -221,7 +221,7 @@
     {
       "page": "^MineScreen$",
       "what": "^(0 \")?\"?(ينتظر جوابك|مسند إليك|اعتُذر عنه وعليك إسناده إلى غيره|متوقف وأنت المسؤول عنه|للمراجعة منك|Waits for your answer|Given to you|Declined, for you to give to somebody else|Stopped, and in your charge)( 0)?\"?( \\(button\\))?$",
-      "why": "Five chips asked to choose a kind, four of them with nothing behind it. What is asked of the reader stands on one page under the name of its kind, the most pressing first; a kind that has nothing is not named, and with none at all the page says that nothing waits."
+      "why": "Five chips asked to choose a kind, four of them with nothing behind it. What is asked of the reader stands on one page under the name of its kind, the most pressing first; the kinds that have nothing are said to be empty in one line at the foot, and with none at all the page says that nothing waits."
     },
     {
       "page": "^MineScreen$",
