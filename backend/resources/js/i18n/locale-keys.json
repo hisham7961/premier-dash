@@ -4,9 +4,9 @@
         "resources/js/i18n/en.js",
         "mobile/lib/l10n/strings.dart"
     ],
-    "count": 37818,
+    "count": 37819,
     "web_count": 34295,
-    "handset_count": 24301,
+    "handset_count": 24302,
     "keys": [
         "abc.bandCount",
         "abc.basisMark",
@@ -32061,6 +32061,7 @@
         "users.addTitle",
         "users.allCompanies",
         "users.canComeIn",
+        "users.chooseRole",
         "users.companies",
         "users.companiesHint",
         "users.companyCount",

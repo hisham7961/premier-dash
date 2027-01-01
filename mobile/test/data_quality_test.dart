@@ -770,6 +770,66 @@ void main() {
       await settle(tester);
       expect(find.text('Invoices is read every 10 minutes.'), findsOneWidget);
     });
+
+    testWidgets('as many as one row joins are reached under it, each by its own press', (
+      tester,
+    ) async {
+      final report = _withEvidence(const {});
+      final data = report['data'] as Map<String, dynamic>;
+      final first = (data['confirmed'] as List).first as Map<String, dynamic>;
+      data['confirmed'] = [
+        first,
+        for (var n = 1; n <= 32; n++)
+          {
+            ...first,
+            'check': 'stale_records',
+            'title': {'en': 'Set $n: behind', 'ar': 'Set $n: behind'},
+            'detail': {'en': 'Set $n is read every 10 minutes.', 'ar': '$n'},
+          },
+      ];
+      await open(tester, report: report);
+
+      final row = find.textContaining('sets of data: behind');
+      await tester.ensureVisible(row);
+      await tester.pump();
+      await tester.tap(row);
+      await settle(tester);
+      for (var n = 1; n <= 32; n++) {
+        final one = find.text('Set $n');
+        await tester.ensureVisible(one);
+        await tester.pump();
+        await tester.tap(one);
+        await settle(tester);
+        expect(find.text('Set $n is read every 10 minutes.'), findsOneWidget);
+      }
+    });
+
+    testWidgets('the gravest of several leads to no page where each has a page of its own', (
+      tester,
+    ) async {
+      final report = _withEvidence(const {});
+      final data = report['data'] as Map<String, dynamic>;
+      final first = (data['confirmed'] as List).first as Map<String, dynamic>;
+      data['confirmed'] = [
+        for (final n in [1, 2, 3])
+          {
+            ...first,
+            'check': 'legal_readiness',
+            'title': {'en': 'Company $n: facts are missing', 'ar': '$n: ينقص'},
+            'link': '/legal/entities/$n',
+          },
+      ];
+      await open(tester, report: report);
+      expect(find.text('Open the page it is put right on'), findsNothing);
+
+      await tester.tap(find.text('Read it in full'));
+      await settle(tester);
+      await tester.ensureVisible(find.text('Company 2'));
+      await tester.pump();
+      await tester.tap(find.text('Company 2'));
+      await settle(tester);
+      expect(find.text('Open the page it is put right on'), findsOneWidget);
+    });
   });
 
   group('with nothing to report', () {
