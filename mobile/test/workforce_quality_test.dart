@@ -107,9 +107,7 @@ void main() {
       // Each stands in the list; on lime stand those that wait longest, in their order.
       final told = [
         for (final line in screen.lines)
-          if (const ['First', 'Second', 'Third', 'Fourth'].where(line.contains).firstOrNull
-              case final name?)
-            name,
+          ?const ['First', 'Second', 'Third', 'Fourth'].where(line.contains).firstOrNull,
       ];
       expect(
         told.take(most + 1),

@@ -340,8 +340,8 @@ class _ProjectScreenState extends State<ProjectScreen> {
                   ),
                 ),
             ]),
-            // Where a plan has parts, the one who follows it stands at the end of them.
-            if (rowsOf(latestPlan(project)['steps']).isEmpty && project['chief'] != null)
+            // Who follows the whole of it, and the way to them. The plan only names them at its end.
+            if (project['chief'] != null)
               WhoLine(
                 project['chief'],
                 size: 36,
