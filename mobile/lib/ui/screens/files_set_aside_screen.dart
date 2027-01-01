@@ -44,7 +44,9 @@ class _FilesSetAsideScreenState extends State<FilesSetAsideScreen> {
     return inLanguage(Strings.of(context), both['text'], both['text_ar']) ?? '';
   }
 
-  String _at(Object? moment) => isolated(formatsOf(context).momentInList('$moment'));
+  /// A day and its hour, which go into the next line together.
+  String _at(Object? moment) =>
+      isolated(formatsOf(context).momentInList('$moment').replaceAll(' ', '\u00a0'));
 
   /// A scanner by its name and its version, without the number of its definitions.
   static String _engine(Object? name, Object? version) =>
@@ -90,8 +92,9 @@ class _FilesSetAsideScreenState extends State<FilesSetAsideScreen> {
     final rest = rowsOf(first['data']);
 
     Widget lead(Cuts? grip) => _scanner(scanner, grip, found: (first['found'] as int?) ?? 0);
-    Widget waits(Cuts? grip) =>
-        asked == null ? _nothing(grip, off: off) : _asks(asked, least, grip);
+    Widget waits(Cuts? grip) => asked == null
+        ? _nothing(grip, off: off, hasFound: rest.isNotEmpty)
+        : _asks(asked, least, grip);
     final warning = scanner['warning'] == null
         ? null
         : StateLine([Caution(title: _said(scanner['warning']), isGrave: true)]);
@@ -174,13 +177,26 @@ class _FilesSetAsideScreenState extends State<FilesSetAsideScreen> {
       ? _w('nameless', {'type': '${row['extension'] ?? ''}'.toUpperCase()})
       : isolated('${row['name']}');
 
-  Widget _nothing(Cuts? grip, {required bool off}) => Tile(
+  /// No file to decide about. Where some were found before, they stand under it, so that it is not said that there
+  /// never was one.
+  Widget _nothing(Cuts? grip, {required bool off, required bool hasFound}) => Tile(
     grip: grip,
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: Space.two,
       children: [
-        BesideGrip(grip, child: Headline(_w(off ? 'noneOff' : 'none'))),
+        BesideGrip(
+          grip,
+          child: Headline(
+            _w(
+              hasFound
+                  ? 'noneWaits'
+                  : off
+                  ? 'noneOff'
+                  : 'none',
+            ),
+          ),
+        ),
         ProseText(_w('subtitle'), style: context.type.bodySmall),
       ],
     ),

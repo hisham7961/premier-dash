@@ -32,10 +32,10 @@ import { useEnterpriseApi, useEnterpriseResource } from '../../../composables/us
 import { useI18n } from '../../../i18n/index.js';
 
 const { t, locale } = useI18n();
-const { word, say, day, entity, named, toneOf, signed } = useTechnologyWords();
+const { word, say, day, entity, named, ofProjects, toneOf, signed } = useTechnologyWords();
 const api = useEnterpriseApi();
 const answer = useEnterpriseResource((ask) => ask('/project-plans'));
-const all = computed(() => answer.data.value?.data ?? []);
+const all = computed(() => ofProjects(answer.data.value?.data, answer.data.value?.meta?.projects));
 const meta = computed(() => answer.data.value?.meta ?? {});
 const mayPropose = computed(() => Boolean(meta.value.may_propose && meta.value.projects?.length));
 const standing = ({ state }) => (['proposed', 'holds'].includes(state.value) ? state.value : 'over');

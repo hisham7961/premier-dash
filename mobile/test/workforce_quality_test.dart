@@ -495,6 +495,7 @@ void main() {
         },
       );
       expect(screen.says('Two pieces of work moved'), isTrue);
+      expect(screen.says('What was done about an advice, with what spoke for it then.'), isTrue);
 
       await screen.tap('Open the pause');
       await screen.settle();

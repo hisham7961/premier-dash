@@ -225,6 +225,7 @@ class _PaperScreenState extends State<PaperScreen> {
       builder: (context, paper, _) => switch (paper == null ? const <RecordAct>[] : _next(paper)) {
         [] => const SizedBox.shrink(),
         final acts => ReachBar(
+          hasSides: true,
           child: GroupActs(acts, fill: acts.length == 1, done: _done),
         ),
       },

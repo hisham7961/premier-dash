@@ -130,6 +130,19 @@ class Quiet extends StatelessWidget {
       ProseText(words, style: context.type.bodyMedium?.copyWith(color: context.shades.text2));
 }
 
+/// What is wrong with an answer, under the question it is about.
+class Refused extends StatelessWidget {
+  const Refused(this.words, {super.key});
+
+  final String words;
+
+  @override
+  Widget build(BuildContext context) => Text(
+    words,
+    style: context.type.bodySmall?.copyWith(color: Theme.of(context).colorScheme.error),
+  );
+}
+
 /// A way on under words: its first letter stands where theirs does, and the hand has the whole of its room.
 class WayOn extends StatelessWidget {
   const WayOn(this.words, this.open, {super.key});

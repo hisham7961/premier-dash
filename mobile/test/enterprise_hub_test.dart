@@ -374,6 +374,11 @@ void main() {
     ]) {
       expect(screen.says(words), isTrue, reason: words);
     }
+    // A record says its days whole, as the release before did.
+    for (final at in const ['2026-12-20T08:00:00+00:00', '2026-12-20T08:00:30+00:00']) {
+      expect(screen.says(const Formats('en').dateTime(at)), isTrue, reason: at);
+    }
+    expect(const Formats('en').dateTime('2026-12-20T08:00:00+00:00'), contains('2026'));
     expect(screen.says('Play again'), isFalse);
   });
 
@@ -927,6 +932,31 @@ void main() {
     final sent = screen.asked.lastWhere((one) => one.path.endsWith('/hooks/4/state')).body;
     expect(sent, {'state': 'open', 'lock_version': 2});
   });
+
+  testWidgets(
+    'the messages of another company are asked for, and those of the one before are gone',
+    (tester) async {
+      const other = '/enterprise/companies/2';
+      final screen = await openEnterprise(
+        tester,
+        page: (auth, filters) => MessagesScreen(auth: auth, filters: filters),
+        permissions: _view,
+        answers: {
+          '$_at/hooks': {'refused_days': 7, 'data': <Object>[]},
+          '$_at/messages': messages([message(9, 'done', 'Done')]),
+          '$other/hooks': {'refused_days': 7, 'data': <Object>[]},
+          '$other/messages': messages([]),
+        },
+      );
+      expect(screen.says('INV-9'), isTrue);
+
+      await screen.tap('First Trading');
+      await screen.tap('Second Retail');
+      expect(screen.asked.where((one) => one.path.endsWith('$other/messages')), hasLength(1));
+      expect(screen.says('INV-9'), isFalse);
+      expect(screen.says('None of the sources of this company can tell by itself.'), isTrue);
+    },
+  );
 
   testWidgets('before any source can tell the page says so once', (tester) async {
     final screen = await openEnterprise(

@@ -33,7 +33,7 @@ const props = defineProps({
     stacked: Boolean,
     /** The pair is all there is on the page now: it takes the window, up to 620, and what it draws stands in the middle of it. */
     fills: Boolean,
-    /** The least height of each row. */
+    /** The least height of each row; one alone says that there is no second. */
     rows: { type: Array, default: () => [200, 208] },
 });
 
@@ -53,7 +53,7 @@ const BESIDE = { plain: () => ({}), step: () => ({ bs: [props.reach, -TONGUE] })
 </script>
 
 <template>
-  <div ref="host" class="gripping" :class="[`gripping--${form}`, { 'is-gripping': isWide, 'gripping--even': even, 'gripping--stacked': stacked, 'gripping--fills': fills }]" :style="{ '--lead-wide': wide, '--reach': isWide && form === 'step' ? `${reach}px` : '0px', '--rise': `${reach}px`, '--row-1': `${rows[0]}px`, '--row-2': `${rows[1]}px` }">
+  <div ref="host" class="gripping" :class="[`gripping--${form}`, { 'is-gripping': isWide, 'gripping--even': even, 'gripping--stacked': stacked, 'gripping--fills': fills }]" :style="{ '--lead-wide': wide, '--reach': isWide && form === 'step' ? `${reach}px` : '0px', '--rise': `${reach}px`, '--row-1': `${rows[0]}px`, '--row-2': `${rows[1] ?? 0}px` }">
     <div v-if="$slots.beside && besideFirst" class="gripping__beside"><slot name="beside" :grips="BESIDE[form]()" /></div>
     <div class="gripping__lead"><slot name="lead" :grips="$slots.beside ? LEAD[form]() : {}" /></div>
     <div v-if="$slots.beside && !besideFirst" class="gripping__beside"><slot name="beside" :grips="BESIDE[form]()" /></div>

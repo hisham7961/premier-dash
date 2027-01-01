@@ -349,7 +349,7 @@
     "rethought": {
       "by": "ms2",
       "on": "2027-01-01",
-      "why": "Cards turned one by one became a line for each measure with every competitor on it"
+      "why": "Cards turned one by one became measures in which every channel has a lane by its own name, ours in teal; topics are bands of one hue each, and who was never read is named once under them."
     },
     "seen": {
       "by": "ms2",
@@ -1429,7 +1429,9 @@
     "rethought": {
       "by": "ms2",
       "on": "2027-01-01",
-      "why": "Eighty sentences were a list of bold rows with the search behind one more press. The box for a word stands open at the head now, the papers stand by what they are, each sentence reads in plain weight, and a day the sentence names is not said again."
+      "why": "Eighty sentences were a list of bold rows with the search behind one more press. The box for a word stands open at the head, the papers stand by what they are in plain weight, and a day the sentence names, in either way of writing it, is not said under it again.",
+      "question": "Which paper does this answer rest on?",
+      "leads": "The open box for a word of the paper, over the papers by what kind they are"
     },
     "seen": {
       "by": "ms2",

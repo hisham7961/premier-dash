@@ -962,11 +962,6 @@
     },
     {
       "page": "^SupplyKindsScreen$",
-      "what": "^منتجات سُجِّل نوعها$|^كون الشيء سلعة أو خدمة أو خدمة إلكترونية يُقرأ في نظام ويُسجَّل هنا\\.",
-      "why": "The name of the black piece and the sentence at its foot; a company without a product had lost both and has them again since this proof."
-    },
-    {
-      "page": "^SupplyKindsScreen$",
       "what": "^\"عبر الحدود( والتوسّع)?\" is \"عبر الحدود والتوسّع عبر الحدود\" now$",
       "why": "The pill at the head says the group and, after it, the page that is open."
     },

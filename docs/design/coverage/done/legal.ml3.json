@@ -360,7 +360,26 @@
         "words": "What needs another look and what would be written are two panels of rows, drawn twenty-five at a time out of one answer.",
         "looked": "ml3, drawn from a test with rows that are new, there already and refused"
       }
+    },
+    "judged": {
+      "by": "judge-dp0",
+      "on": "2027-01-01",
+      "words": "Went through it with a real file in hand, sent to the server to be looked at: chosen, read, refused in two rows, with a column nobody knows, and ready with three records. The one act at the foot changes from look to take in, is as wide as the page on a phone and at 768 and 1024, and is gone where the file has to be put right first. At large letters nothing of it is cut."
     }
+  },
+  "phone:EntrySheet": {
+    "rethought": {
+      "by": "ml3",
+      "on": "2027-01-01",
+      "question": "From which account to which did this amount go, on which day, and what shows it?",
+      "leads": "The two accounts of the entry as it is written, side by side with the way from credit to debit; a side nobody chose yet is hatched",
+      "why": "The amount and its two accounts came first, over the day; what helps to choose goes once it is chosen; the number on the paper and when it is handed in are one line that says Now; that nobody can change it later stands beside the button; a draft is named under the title and its amount is written without empty places"
+    },
+    "seen": {
+      "by": "ml3",
+      "on": "2027-01-01"
+    },
+    "with": {}
   },
   "phone:LetterScreen": {
     "rethought": {
@@ -409,6 +428,11 @@
     },
     "with": {
       "phonetabs:OnboardingStepsScreen.Scaffold": "The foot of the page holds what can be said of the open part: finished with it, later with its reason, on to the next, or the whole company entered."
+    },
+    "judged": {
+      "by": "judge-dp0",
+      "on": "2027-01-01",
+      "words": "Third part of nine of the logistics company, beside the release before: its name leads over nine marks, done in green, put off in an amber ring, and what it lacks grips in on amber. Done with this part and Put off stand at the foot where the reading begins, on a phone and on a tablet, level with the edge of the page."
     }
   },
   "phone:RecordPage": {
@@ -743,6 +767,17 @@
     "seen": {
       "by": "ml3",
       "on": "2026-12-31"
+    }
+  },
+  "phonepart:MonthEvidence": {
+    "rethought": {
+      "by": "ml3",
+      "on": "2027-01-01",
+      "why": "How the month stands grips into what came in and went out, with a mark for each thing asked of it and its one step on lime; reasons, headings and rows that said the same three times are one row each, what a person noted with its answers first, the balance with how far the books are from it as a bar, and what is there folded under them"
+    },
+    "seen": {
+      "by": "ml3",
+      "on": "2027-01-01"
     }
   },
   "phonepart:MonthsPanel": {
