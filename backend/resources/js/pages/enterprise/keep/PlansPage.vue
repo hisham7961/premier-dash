@@ -7,6 +7,7 @@
 import { computed, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import ApprovalsLink from '../../../components/enterprise/ApprovalsLink.vue';
+import PlanSteps from '../../../components/enterprise/keep/PlanSteps.vue';
 import BackInTime from '../../../components/enterprise/keep/BackInTime.vue';
 import DueDay from '../../../components/legal/DueDay.vue';
 import EnterprisePage from '../../../components/enterprise/EnterprisePage.vue';
@@ -137,8 +138,9 @@ const stop = watch([choices, mayKeep], () => {
             <Tile v-else v-bind="onSignal(isAsked ? way !== null : mayKeep)" class="waits" :title="say(next.state_title)" :wide="12" :grips="grips">
               <p class="waits__name"><OpenableLink :to="pageOf(next.id)"><bdi>{{ next.name }}</bdi></OpenableLink></p>
               <p class="waits__why">{{ wants(next) }}</p>
+              <PlanSteps :plan="next" named />
               <p>{{ word('forWhat', { what: named(say(next.for)) }) }}</p>
-              <ul v-if="after.length > 0" class="waits__after"><li v-for="one in after" :key="one.id"><OpenableLink :to="pageOf(one.id)"><bdi>{{ one.name }}</bdi></OpenableLink><p>{{ wants(one) }}</p></li></ul>
+              <ul v-if="after.length > 0" class="waits__after"><li v-for="one in after" :key="one.id"><OpenableLink :to="pageOf(one.id)"><bdi>{{ one.name }}</bdi></OpenableLink><p class="sr-only">{{ wants(one) }}</p><PlanSteps :plan="one" /></li></ul>
               <div class="acts"><ApprovalsLink v-if="isAsked" act /><UiButton v-else variant="primary" :to="pageOf(next.id)">{{ word('openPlan') }}</UiButton></div>
             </Tile>
           </template>
