@@ -621,7 +621,13 @@ class _TimelineState extends State<_Timeline> {
     final leads = widget.leads && dated.isNotEmpty;
     if (!leads) return _list(context, strings, events);
 
-    return Gripping.isFor(context) && events.length > 1
+    // One event alone is the lead. What opens on what it was, and what is left out of the list, still want the list.
+    final hasMore =
+        events.length > 1 ||
+        events.first['change'] != null ||
+        mapOf(widget.timeline['meta'])['taxes_withheld_because'] != null;
+
+    return Gripping.isFor(context) && hasMore
         ? Gripping(
             above: (grip) => _last(dated, grip),
             below: (grip) => _list(context, strings, events, grip: grip, isLed: true),
@@ -629,10 +635,7 @@ class _TimelineState extends State<_Timeline> {
         : Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             spacing: Space.two,
-            children: [
-              _last(dated),
-              if (events.length > 1) _list(context, strings, events, isLed: true),
-            ],
+            children: [_last(dated), if (hasMore) _list(context, strings, events, isLed: true)],
           );
   }
 
@@ -706,9 +709,9 @@ class _TimelineState extends State<_Timeline> {
         spacing: Space.two,
         children: [
           BesideGrip(grip, child: Headline(strings('legal.timeline.title'))),
-          if (some.isEmpty)
+          if (events.isEmpty)
             SaidInstead(strings('legal.timeline.none'))
-          else
+          else if (some.isNotEmpty)
             TimeLine([for (final event in _all ? some : some.take(few)) _event(strings, event)]),
           if (saidOf(strings, meta['taxes_withheld_because']) case final why?)
             SaidInstead(strings('legal.timeline.taxesLeftOut', {'why': why})),
@@ -832,7 +835,7 @@ RecordPanel _passed(
       if (mayWrite)
         RecordAct(
           strings('legal.record.never.action'),
-          () => forms.takeBackSuccession(context, row.record),
+          () => forms.takeBackSuccession(context, row.record, about: isolated(row.name)),
           quiet: true,
         ),
     ],
