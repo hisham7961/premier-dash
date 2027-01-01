@@ -1185,9 +1185,9 @@ A part that only one page uses stands in the line of that page.
 | rs··j | `part:marks/Twins` | part | components/marks/Twins.vue, on 3 pages, not reached: no press led to it |  |
 | rs··· | `part:marks/WayAround` | part | components/marks/WayAround.vue, on 3 pages, not reached: no press led to it |  |
 | rs··j | `phonepart:WhyWritten` | part | screens/enterprise/builder/builder_parts.dart, on 2 pages, not reached: no press led to it |  |
-| ····· | `phonepart:CodeText` | part | screens/enterprise/builder/builder_parts.dart, on 2 pages, not reached: no press led to it |  |
+| rs··j | `phonepart:CodeText` | part | screens/enterprise/builder/builder_parts.dart, on 2 pages, not reached: no press led to it |  |
 | rs··j | `phonepart:Cable` | part | screens/enterprise/builder/builder_parts.dart, on 2 pages, not reached: no press led to it |  |
-| ····· | `phonepart:enterprise/builder/WhatDiffers` | part | screens/enterprise/builder/what_differs.dart, on 2 pages, not reached: no press led to it |  |
+| rs··j | `phonepart:enterprise/builder/WhatDiffers` | part | screens/enterprise/builder/what_differs.dart, on 2 pages, not reached: no press led to it |  |
 | rs··j | `phonepart:SourcesFound` | part | screens/enterprise/connect/account_acts.dart, on 2 pages |  |
 | rs··j | `phonepart:SourceEntry` | part | screens/enterprise/connect/account_acts.dart, on 2 pages, not reached: no press led to it |  |
 | rs··j | `phonepart:enterprise/connect/SecretField` | part | screens/enterprise/connect/connect_parts.dart, on 15 pages, not reached: no press led to it |  |
