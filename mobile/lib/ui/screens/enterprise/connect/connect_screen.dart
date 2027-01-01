@@ -83,7 +83,8 @@ class _ConnectScreenState extends State<ConnectScreen> {
     final hand = now ?? waits.firstOrNull;
     Widget lead(Cuts? grip) => _lead(context, acts, steps, hand, grip);
 
-    return Sides.led([
+    // The steps belong to the cable over them and stand under it where there is room for two.
+    return Sides([
       if (now != null && Gripping.isFor(context))
         Gripping(above: lead, below: (grip) => _now(context, now, acts, companies, grip))
       else
@@ -94,23 +95,26 @@ class _ConnectScreenState extends State<ConnectScreen> {
         ),
       // The page it was tried with stays to be looked at and confirmed after the step was done.
       if (_seen case final seen?)
-        SeenPage(
-          mapOf(seen['page']),
+        Aside(
           key: ValueKey('seen${seen['change']}'),
-          answer: _isRight(strings, acts, seen),
+          SeenPage(mapOf(seen['page']), answer: _isRight(strings, acts, seen)),
         ),
       if (now?['key'] == 'right')
-        Tile(title: centerSay(strings, 'provider.asksTitle'), child: WhatItAsks(connector!)),
+        Aside(Tile(title: centerSay(strings, 'provider.asksTitle'), child: WhatItAsks(connector!))),
       if (now?['key'] == 'whose')
         if ([
               for (final one in rowsOf(acts.account['sources']))
                 if (one['id'] != _nobodys(acts)?['id']) one,
             ]
             case final others when others.isNotEmpty || _nobodys(acts) == null)
-          SourcesFound(others, of: acts.of, companies: companies),
+          Aside(SourcesFound(others, of: acts.of, companies: companies)),
       if (now?['key'] == 'chosen')
-        for (final source in acts.given) StreamsOf(source, of: acts.of, isOnTheWay: true),
-      for (final one in waits) _waits(context, one),
+        for (final source in acts.given)
+          Aside(
+            key: ValueKey('streams${source['id']}'),
+            StreamsOf(source, of: acts.of, isOnTheWay: true),
+          ),
+      for (final one in waits) Aside(_waits(context, one)),
       if (connector != null)
         _way(context, acts, connector, done: those('done'), later: those('later')),
     ]);
