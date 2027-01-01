@@ -19,6 +19,10 @@ import 'asked_pieces.dart';
 import 'holds_along.dart' show Hold;
 import 'portal_pieces.dart';
 
+/// Whose day comes first stands first; what has no day comes last.
+List<Json> _byDay(List<Json> rows, String day) =>
+    rows..sort((a, b) => '${a[day] ?? '9'}'.compareTo('${b[day] ?? '9'}'));
+
 /// All they were asked: the first that waits on the signal, the second on black, and under them what is settled.
 List<Widget> questionsAsked(
   BuildContext context,
@@ -28,10 +32,10 @@ List<Widget> questionsAsked(
   final strings = Strings.of(context);
   final note = saidIn(strings, mapOf(read['meta'])['verdicts']);
   final rows = rowsOf(read['data']);
-  final waiting = [
+  final waiting = _byDay([
     for (final row in rows)
       if (row['state'] == 'open' && row['may_answer'] == true) row,
-  ];
+  ], 'wanted_by');
   final rest = [
     for (final row in rows)
       if (!waiting.contains(row)) row,
@@ -104,7 +108,7 @@ List<Widget> wishesAsked(
       if (states.contains(row['state'])) row,
   ];
   final answered = of(const {'answered'});
-  final open = of(const {'open'});
+  final open = _byDay(of(const {'open'}), 'needed_on');
   final over = [
     for (final row in rows)
       if (!answered.contains(row) && !open.contains(row)) row,
