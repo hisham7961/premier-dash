@@ -131,7 +131,11 @@ class RelatedPartyScreen extends StatelessWidget {
 
     Widget list(List<Json> rows) => ShortList(first: 4, [for (final row in rows) pairOf(row)]);
 
+    // Nought of nothing is no answer: where neither side recorded anything, that is what leads, and the ledgers have no piece.
+    final isQuiet = lead.isAvailable && sum('total') == 0;
+
     Widget compare([Cuts? grip]) => _Compared(
+      quiet: isQuiet ? said(open ? 'nobody' : 'nobodyHere') : null,
       party: party,
       period: period.label(strings),
       figure: lead,
@@ -157,13 +161,8 @@ class RelatedPartyScreen extends StatelessWidget {
       ],
       grip: grip,
     );
-    Widget ledgers([Cuts? grip]) => _Ledgers(
-      flows,
-      open: open,
-      amounts: meta['amounts_withheld'] != true,
-      nobody: lead.isAvailable ? said(open ? 'nobody' : 'nobodyHere') : null,
-      grip: grip,
-    );
+    Widget ledgers([Cuts? grip]) =>
+        _Ledgers(flows, open: open, amounts: meta['amounts_withheld'] != true, grip: grip);
     final restsOn = [
       for (final line in [
         for (final gap in gaps)
@@ -180,12 +179,20 @@ class RelatedPartyScreen extends StatelessWidget {
       ])
         if (line != null && line.isNotEmpty) line,
     ];
-    final hasLedgers = flows.isNotEmpty || lead.isAvailable;
+    final hasLedgers = flows.isNotEmpty;
+    final declared = party == null || hasLedgers
+        ? null
+        : ([Cuts? grip]) => _declaration(context, party, acts, grip);
 
     return [
-      if (!hasLedgers)
-        compare()
-      else if (Gripping.isFor(context))
+      if (!hasLedgers) ...[
+        if (declared != null && Gripping.isFor(context))
+          Gripping(above: compare, below: declared)
+        else ...[
+          compare(),
+          ?declared?.call(),
+        ],
+      ] else if (Gripping.isFor(context))
         Gripping(above: compare, below: ledgers)
       else ...[
         compare(),
@@ -205,7 +212,10 @@ class RelatedPartyScreen extends StatelessWidget {
                 ),
           ],
         ),
-      if (party != null) ...[_declaration(context, party, acts), _facts(context, party, acts)],
+      if (party != null) ...[
+        if (declared == null) _declaration(context, party, acts),
+        _facts(context, party, acts),
+      ],
     ];
   }
 
@@ -270,7 +280,7 @@ class RelatedPartyScreen extends StatelessWidget {
   }
 
   /// Why it is a related party. On the signal while nobody checked it and this reader may.
-  Widget _declaration(BuildContext context, Json party, PartyActs acts) {
+  Widget _declaration(BuildContext context, Json party, PartyActs acts, [Cuts? grip]) {
     final strings = Strings.of(context);
     final mayWrite = auth.may('legal.manage_entities');
     final waits = mayWrite && party['is_confirmed'] != true;
@@ -278,19 +288,27 @@ class RelatedPartyScreen extends StatelessWidget {
 
     return Tile(
       rank: waits ? Rank.signal : Rank.usual,
-      title: strings('legal.crossBorder.party.declaration'),
+      title: grip == null ? strings('legal.crossBorder.party.declaration') : null,
+      grip: grip,
       child: Builder(
-        builder: (context) => _stated(
-          context,
-          party,
-          says: strings('legal.crossBorder.party.basis.${party['basis']}'),
-          note: note == null ? null : named(note),
-          acts: [
-            if (mayWrite) ...[
-              if (waits) acts.confirm(party).leading,
-              acts.declare(party),
-              if (party['effective_to'] == null) acts.end(party),
-            ],
+        builder: (context) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (grip != null)
+              BesideGrip(grip, child: Headline(strings('legal.crossBorder.party.declaration'))),
+            _stated(
+              context,
+              party,
+              says: strings('legal.crossBorder.party.basis.${party['basis']}'),
+              note: note == null ? null : named(note),
+              acts: [
+                if (mayWrite) ...[
+                  if (waits) acts.confirm(party).leading,
+                  acts.declare(party),
+                  if (party['effective_to'] == null) acts.end(party),
+                ],
+              ],
+            ),
           ],
         ),
       ),
@@ -307,9 +325,12 @@ class _Compared extends StatelessWidget {
     required this.label,
     required this.kinds,
     required this.lines,
+    this.quiet,
     this.grip,
   });
 
+  /// What is said where neither side recorded anything, in place of a nought.
+  final String? quiet;
   final Json? party;
   final String period;
   final Metric figure;
@@ -340,8 +361,20 @@ class _Compared extends StatelessWidget {
             Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Text(label, style: context.type.bodyMedium?.copyWith(color: context.shades.text2)),
-                if (figure.isAvailable)
+                if (this.quiet == null)
+                  Text(
+                    label,
+                    style: context.type.bodyMedium?.copyWith(color: context.shades.text2),
+                  ),
+                if (this.quiet case final words?)
+                  Text(
+                    words,
+                    style: context.type.headlineMedium?.copyWith(
+                      fontSize: TypeStep.five,
+                      height: 1.3,
+                    ),
+                  )
+                else if (figure.isAvailable)
                   Align(
                     alignment: AlignmentDirectional.centerStart,
                     child: Digits(figure.decimal, style: FigureSize.hero.style(context)),
@@ -386,13 +419,7 @@ int _booksOf(List<Json> flows, String side) => {
 
 /// What each side holds of every kind of movement, the two over each other on one scale, and the difference between them.
 class _Ledgers extends StatelessWidget {
-  const _Ledgers(
-    this.flows, {
-    required this.open,
-    required this.amounts,
-    required this.nobody,
-    this.grip,
-  });
+  const _Ledgers(this.flows, {required this.open, required this.amounts, this.grip});
 
   final List<Json> flows;
   final bool open;
@@ -402,7 +429,6 @@ class _Ledgers extends StatelessWidget {
   final bool amounts;
 
   /// Said where neither side names the other.
-  final String? nobody;
   final Cuts? grip;
 
   static double _long(Json one) =>
@@ -433,7 +459,6 @@ class _Ledgers extends StatelessWidget {
                 strings('legal.shared.amountsWithheld'),
                 style: context.type.bodySmall?.copyWith(color: context.shades.text2),
               ),
-            if (flows.isEmpty && nobody != null) ProseText(nobody!, style: context.type.bodyMedium),
             for (final flow in flows)
               Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
