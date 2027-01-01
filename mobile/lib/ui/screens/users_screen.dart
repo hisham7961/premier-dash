@@ -49,6 +49,7 @@ import '../widgets/states.dart';
 import 'access_pieces.dart';
 import 'person_permissions_screen.dart';
 import 'recoveries_screen.dart';
+import 'settings_pieces.dart' show isSure;
 import 'user_form_screen.dart';
 
 /// Whether this reader may open user administration at all.
@@ -118,8 +119,23 @@ class _UsersScreenState extends State<UsersScreen> {
     if (!mounted) return;
     setState(() => _busyUserId = null);
 
-    toast(context, message);
+    toast(context, message, isRefused: !ok);
     if (ok) _reload();
+  }
+
+  /// It ends whatever they are in the middle of, so it is asked about by name first, as on the web.
+  Future<void> _switchOff(AdminUser user) async {
+    final strings = Strings.of(context);
+    final sure = await isSure(
+      context,
+      title: strings('users.deactivate'),
+      about: user.name,
+      follows: strings('users.deactivateBody'),
+      act: strings('users.deactivate'),
+    );
+    if (sure && mounted) {
+      await _act(user.id, () => _repository.deactivate(user.id), 'users.deactivated.done');
+    }
   }
 
   /// It comes back with a password that nobody has yet, so whoever brought it back is shown it.
@@ -367,8 +383,7 @@ class _UsersScreenState extends State<UsersScreen> {
       isBusy: _busyUserId == user.id,
       isHeld: _busyUserId != null,
       onEdit: () => _openForm(user, options),
-      onDeactivate: () =>
-          _act(user.id, () => _repository.deactivate(user.id), 'users.deactivated.done'),
+      onDeactivate: () => _switchOff(user),
       onRestore: () => _restore(user),
       onSetPassword: () => _openPassword(user, options),
       onPermissions: () => _openPermissions(user),
@@ -382,7 +397,7 @@ class _UsersScreenState extends State<UsersScreen> {
     // No options means the list has not arrived, so there are no roles to choose from and no
     // companies to grant. Opening a form that cannot be completed is worse than saying so.
     if (resolved == null) {
-      toast(context, Strings.of(context)('users.optionsPending'));
+      toast(context, Strings.of(context)('users.optionsPending'), isRefused: true);
       return;
     }
 
