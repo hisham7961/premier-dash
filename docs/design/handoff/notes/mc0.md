@@ -52,3 +52,5 @@ For the owner's report: a rule that gives a brand its products by category could
 `say-mc0.out` (what could be said before in any state) was gone through on 1 January. One thing came back: with the switched-off accounts in the list `UsersScreen` says under that choice that such an account keeps its history and can be restored. The rest is said in other words, belongs to a shared part that no longer comes in, or cannot arise: the severity of an ungraded group is let go when the group changes (`_look` in `data_quality_screen.dart`).
 
 Open: run 53085675805 (eight pages of the settings, first window), begun before the sentence on `UsersScreen` was back; nobody has read it yet.
+
+Judged on 1 January, 04:20: the rule sheet of the brands, over the release before. Put right with it: the field of a category has its name over it like the one that is typed in, and asks `Choose` while it is empty (`PressField(isNamedOver: true)`, for a sheet whose other fields are `NamedField`s); where all categories lie in one account of Odoo it is said once over their list. The sentence under the switched-off accounts was looked at in both languages and with large letters.
