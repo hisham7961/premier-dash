@@ -6,7 +6,9 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/money.dart';
 import '../../../../l10n/strings.dart';
+import '../../../../models/json.dart';
 import '../../../../models/metric.dart';
+import '../../../widgets/figure_text.dart' show proseFromTheRight;
 import '../../../widgets/figures.dart' show figureNotes;
 import '../../../widgets/metrics.dart';
 import '../../../widgets/primitives.dart';
@@ -17,6 +19,21 @@ import 'said.dart';
 String notKnown(BuildContext context) => Strings.of(context)('strategy.parts.notKnown');
 
 String? sentence(BuildContext context, Object? said) => sentenceOf(Strings.of(context), said);
+
+/// The same set apart in a line, in the direction of the language it is said in and not in that of its first letter: one
+/// that begins with a name of the other language fell apart round it. What somebody typed stands alike in both languages
+/// and keeps its own direction.
+String? sentenceApart(BuildContext context, Object? said) {
+  final words = sentence(context, said);
+  if (words == null) return null;
+
+  final isArabic = Strings.of(context).isArabic;
+  final both = mapOf(said is Map && said['said'] != null ? said['said'] : said);
+  final isOurs = both['text'] != both['text_ar'] && words == both[isArabic ? 'text_ar' : 'text'];
+  if (!isOurs) return isolated(words);
+
+  return isArabic ? '\u2067${proseFromTheRight(words)}\u2069' : '\u2066$words\u2069';
+}
 
 /// The words for a severity.
 String gravity(BuildContext context, String severity) =>

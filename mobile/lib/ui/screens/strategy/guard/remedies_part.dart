@@ -173,7 +173,7 @@ class RemedyWork extends StatelessWidget {
 
   Widget _beside(BuildContext context, Json one) {
     final words =
-        '${isolated(sentence(context, one['title']) ?? '')}, '
+        '${sentenceApart(context, one['title']) ?? ''}, '
         '${isolated(dayOf(context, one['on']) ?? notKnown(context))}';
     final open = one['kind'] == 'incident' && one['incident_id'] != null
         ? desk.tap(context, '/strategy/incidents/${one['incident_id']}')

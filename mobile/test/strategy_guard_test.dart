@@ -990,6 +990,68 @@ void main() {
       );
       expect(approving.lines, contains('Read and answer'));
       expect(approving.lines, contains('Open the incident'));
+      expect(approving.lines, contains('2 more remedies'), reason: 'the first stands over them');
+    });
+
+    testWidgets('say of the state nobody chose which ones it shows, and not that it is all', (
+      tester,
+    ) async {
+      final screen = await _open(tester, 'strategy.remedies');
+      await screen.tap('State');
+
+      expect(screen.lines, contains('Going on'));
+      expect(screen.lines, contains('All'));
+      expect(screen.lines, isNot(contains('Show all')));
+    });
+
+    testWidgets('of every state are counted once, for those not read yet are not known apart', (
+      tester,
+    ) async {
+      final some = [
+        for (final one in centerAnswer('guard-remedies')['data'] as List)
+          _of(one)['state'] == 'done' ? {..._of(one), 'state': 'dropped', 'done_on': null} : one,
+      ];
+      final screen = await _open(
+        tester,
+        'strategy.remedies',
+        at: const {'state': 'all'},
+        answers: {
+          '$_at/remedies': {
+            'data': some,
+            'meta': {'total': 40, 'current_page': 1, 'last_page': 2, 'per_page': 25},
+          },
+        },
+      );
+      expect(screen.lines, contains('The others'));
+      expect(screen.says('40 '), isTrue);
+      expect(screen.says('38 remedies'), isFalse);
+    });
+
+    testWidgets('read from the side of their language where a name of the other one begins them', (
+      tester,
+    ) async {
+      await _open(
+        tester,
+        'strategy.remedies',
+        answers: {
+          '$_at/remedies': {
+            'data': [
+              for (final one in centerAnswer('guard-remedies')['data'] as List)
+                {
+                  ..._of(one),
+                  'incident': {
+                    'title': {
+                      'text': 'قنديلة has a new channel',
+                      'text_ar': 'قنديلة لديها قناة جديدة',
+                    },
+                  },
+                },
+            ],
+            'meta': {'total': 3, 'current_page': 1, 'last_page': 1, 'per_page': 25},
+          },
+        },
+      );
+      expect(find.textContaining('\u2066قنديلة has a new channel\u2069'), findsWidgets);
     });
 
     testWidgets(
