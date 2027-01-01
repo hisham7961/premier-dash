@@ -41,6 +41,8 @@ const stations = computed(() => props.stages.filter(({ stage, total }) => total 
         about: formatFacts([labelOf(one.type, locale.value), one.country ? countryName(one.country, locale.value) : null, one.reopened ? word('reopened') : null].filter(Boolean), locale.value),
     })),
 })));
+/** A dot is worth as much in every field of the way. */
+const most = computed(() => Math.max(0, ...stations.value.filter(({ isField }) => isField).map(({ total }) => total)));
 </script>
 
 <template>
@@ -50,7 +52,7 @@ const stations = computed(() => props.stages.filter(({ stage, total }) => total 
         <p class="station__name"><i aria-hidden="true" /><router-link :to="{ query: { ...$route.query, view: 'list', stage: station.key } }">{{ station.name }}<span v-if="!station.isField && station.total > 1" class="station__count">{{ ' ' }}{{ count(station.total) }}</span></router-link></p>
         <template v-if="station.isField">
           <p class="station__total">{{ count(station.total) }}</p>
-          <DotCount :count="station.total" :lines="7" hue="teal" />
+          <DotCount :count="station.total" :lines="7" :beside="most" hue="teal" />
         </template>
         <div v-for="one in station.rows" :key="one.id" class="chance">
           <p class="chance__name"><OpenableName :to="one.to"><bdi>{{ one.name }}</bdi></OpenableName></p>

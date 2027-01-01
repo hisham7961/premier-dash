@@ -370,6 +370,8 @@ PageAct _ask(BuildContext context, CostRepository costs, {required bool atOnce, 
     action: t('${words}Act'),
     held: budgetHeld(before),
     mayWait: const {'day_money', 'run_money', 'provider', 'limits', 'until'},
+    // Some of them are set and some may be: neither what can be added nor what is there.
+    waitsUnder: strings('workforce.phone.cost.otherTerms'),
     // Whose a budget is stays as it is when it is changed: the line of the rest says it.
     usual: {
       if (before != null) ...['scope', 'target'],

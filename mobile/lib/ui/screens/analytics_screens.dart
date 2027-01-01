@@ -393,15 +393,16 @@ class _Quotations extends StatelessWidget {
             ),
             Figure(worth, size: FigureSize.high),
             Text(
-              strings('orders.lensNote.quotations'),
+              strings('orders.openQuotes'),
               style: context.type.bodySmall?.copyWith(color: context.shades.text2),
             ),
             if (onAll != null || count != null)
               Row(
                 spacing: Space.three,
                 children: [
+                  // The figure holds those that were sent as well; the list it opens asks for the drafts alone.
                   if (onAll != null)
-                    Act(strings('orders.showThem'), kind: ActKind.main, onPressed: onAll),
+                    Act(strings('orders.showDrafts'), kind: ActKind.main, onPressed: onAll),
                   if (count != null)
                     Expanded(
                       child: CountDots([

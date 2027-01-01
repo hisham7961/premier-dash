@@ -47,7 +47,7 @@
       "on": "2026-12-31",
       "question": "What are we to this brand, and what proves it?",
       "leads": "the role over a field for each country it holds for, full where a document proves it, with since when, by whose word and the way to change it in the field",
-      "why": "Role, country and missing proof stood three times in one window, in the head, in a list under it and in what waits. The list went into the fields of the head, what is known of the brand moved under its goods, and both sides end at the same height. With one role alone the lime says what is missing and not the role again."
+      "why": "Role, country and missing proof stood three times in one window, in the head, in a list under it and in what waits. The list went into the fields of the head, what is known of the brand moved under its goods, and both sides end at the same height. The lime names no role that the head has said: with one role it says what is missing, with several only the place that has no document."
     },
     "seen": {
       "by": "rs0",
@@ -134,15 +134,15 @@
   },
   "web:strategy.channels": {
     "rethought": {
-      "by": "ds1",
-      "on": "2026-12-30",
+      "by": "rs0",
+      "on": "2026-12-31",
       "question": "Do our channels publish, and which of them cannot be seen?",
       "leads": "a lane of weeks for each channel, lit where something was published and hatched red where it could not be read",
       "why": "Looked at anew: with two channels the lanes are the whole page, the one that has gone stands on the signal with the day it was last tried, and where all can be read the lanes take the full width instead of an empty tile beside them."
     },
     "seen": {
-      "by": "ds1",
-      "on": "2026-12-30"
+      "by": "rs0",
+      "on": "2026-12-31"
     },
     "with": {
       "dialog:strategy.presence.channels.bringTitle": "What is in the table, where it is from and the file, in this order; what is left out is said before the file is chosen."
@@ -151,7 +151,13 @@
       "by": "judge-ds1",
       "on": "2026-12-30",
       "words": "Two lanes say everything: Instagram hatched in red because no page stands at its address, YouTube with one lit week of eight. The signal carries the channel that is gone as its title, with the reason and the way to its address. Opened, a channel leads with its rhythm by weekday, our own figures name the table they came from, and what is known of no post is said once under the posts."
-    }
+    },
+    "exceptions": [
+      {
+        "what": "old clothes",
+        "why": "What leads is a lane of weeks for each channel, lit where something was published; how many posts a week that comes to stands under its lane, so on a phone the first large figure follows the drawing."
+      }
+    ]
   },
   "web:strategy.coverage": {
     "rethought": {
@@ -376,15 +382,15 @@
   },
   "web:strategy.reputation": {
     "rethought": {
-      "by": "ds1",
-      "on": "2026-12-29",
+      "by": "rs0",
+      "on": "2026-12-31",
       "question": "Who speaks of us, and is there something to look into?",
       "leads": "a ball for each page that names us on the month it was found, amber where there is something to ask, and how many those are",
       "why": "One page in half a year filled a post to the ceiling, and nothing told that there was a question in it. A page is a ball now that can be counted, and from nine in a month on the months are posts with a scale; what is a question and what is a fact stand side by side."
     },
     "seen": {
-      "by": "ds1",
-      "on": "2026-12-29"
+      "by": "rs0",
+      "on": "2026-12-31"
     },
     "with": {
       "dialog:strategy.presence.mentions.addTitle": "One field, the address, and over it what is kept of the page and what is not."
@@ -393,7 +399,13 @@
       "by": "judge-ds1",
       "on": "2026-12-30",
       "words": "A single amber ball in October is all that asks for an answer, and the field shows it at a glance without calling it a crisis. Question and fact have lanes of their own. The page behind it leads with the words found, keeps the signs weak where they are weak, lists seven readings with their prices, and hands what the law must say to the compliance centre."
-    }
+    },
+    "exceptions": [
+      {
+        "what": "old clothes",
+        "why": "What leads is a ball for each page that names us over the month it was found; how many of them have something to ask is counted under the months, after the drawing on a phone."
+      }
+    ]
   },
   "web:strategy.research": {
     "rethought": {
@@ -426,15 +438,15 @@
   },
   "web:strategy.rival": {
     "rethought": {
-      "by": "ds1",
-      "on": "2026-12-29",
+      "by": "rs0",
+      "on": "2026-12-31",
       "question": "Where do they stand to us, and what did they do last?",
       "leads": "what their nearness is made of, a petal for each part, as large as the piece allows",
       "why": "Kind, standing, countries, field and address are one line under the name, and to stop following stands with the other acts there, where three rows stood before the first figure. An item of theirs opens with the course of its price; what most readings say of tax and place is said once over them."
     },
     "seen": {
-      "by": "ds1",
-      "on": "2026-12-29"
+      "by": "rs0",
+      "on": "2026-12-31"
     },
     "with": {
       "tabs:CompetitorPage.tab": "Five instead of six: what they offer and what it costs is one list. An address of the prices leads there.",
@@ -450,7 +462,13 @@
       "by": "judge-ds1",
       "on": "2026-12-30",
       "words": "One rose answers how close they are: five petals as wide as their weight, two of them hatched because nothing is known, and 94.6 in the middle. Beside it the dots of what was seen of each side. Range, offers, changes and sightings are four quiet tabs; an item draws its price over its days and lists each reading with tax and delivery. The six forms ask only what one can have seen oneself, the rest folded."
-    }
+    },
+    "exceptions": [
+      {
+        "what": "old clothes",
+        "why": "What leads is the rose of how close this competitor is, and its score stands in the middle of the rose, half a phone down although the drawing begins right under the parts."
+      }
+    ]
   },
   "web:strategy.rivals": {
     "rethought": {
@@ -482,15 +500,15 @@
   },
   "web:strategy.rivalsChanges": {
     "rethought": {
-      "by": "ds1",
-      "on": "2026-12-30",
+      "by": "rs0",
+      "on": "2026-12-31",
       "question": "What moved at them, when, and what does it mean for us?",
       "leads": "the line of what moved over time, prices that fell under it and those that rose on it",
       "why": "The changes hang on a thread of their days, full where something weighed much; between the price before and after lies a bar as long as it moved, all on one measure. A change that is opened is one large sentence with its course under it, and the answers to choose from are compared under two heads."
     },
     "seen": {
-      "by": "ds1",
-      "on": "2026-12-30"
+      "by": "rs0",
+      "on": "2026-12-31"
     },
     "with": {
       "tabs:ChangesPage.view": "What changed, what may follow and our answers, over the page.",
@@ -504,19 +522,25 @@
       "by": "judge-ds1",
       "on": "2026-12-30",
       "words": "The line of time shows in one look which prices fell and which rose. −18.6% has lost its idle nought. The opened change, an outlook and an answer read as sentences in Arabic and in English, from the side of each."
-    }
+    },
+    "exceptions": [
+      {
+        "what": "old clothes",
+        "why": "What leads is the line of what moved at them and on which day; the change that weighed most is written in large on the signal under it, once a phone has shown the line."
+      }
+    ]
   },
   "web:strategy.rivalsCompare": {
     "rethought": {
-      "by": "ds1",
-      "on": "2026-12-29",
+      "by": "rs0",
+      "on": "2026-12-31",
       "question": "Where are they cheaper than us, and by how much?",
       "leads": "our price as the line down the middle, and each of theirs as far from it as it lies",
       "why": "Which offers and which competitors is behind one press beside the two switches, so the drawing begins the page on a phone too. The pairs are lines and no grey boxes, the average nobody knows is said once under all offers, and of what belongs together only that which waits for a look stands on ground of its own."
     },
     "seen": {
-      "by": "ds1",
-      "on": "2026-12-29"
+      "by": "rs0",
+      "on": "2026-12-31"
     },
     "with": {
       "tabs:ComparisonsPage.view": "Prices or what belongs together, over the page.",
@@ -527,7 +551,13 @@
       "by": "judge-ds1",
       "on": "2026-12-30",
       "words": "Our price is the white upright and theirs lean away from it, coral where cheaper and teal where dearer, so the serum at 27.2 percent below is read before any number. The basis, 100 ml on both sides, stands beside the drawing and in every row. Pairs nobody checked are paler and say so, those with nothing alike are one line of names, and the ways at the end of the rows stand on one edge."
-    }
+    },
+    "exceptions": [
+      {
+        "what": "old clothes",
+        "why": "What leads is our price as a line and each of theirs at its distance with its percent beside it; the furthest of them is written in large on the signal under that drawing."
+      }
+    ]
   },
   "web:strategy.run": {
     "rethought": {

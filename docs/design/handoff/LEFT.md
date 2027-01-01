@@ -103,21 +103,22 @@ Every section but the first is one piece of the last round; its designer reads t
 - `ds0`: judged whole. A `NeedsYou` with one short sentence keeps much empty ground (`/strategy/officer`): it shrinks to its words or carries a second fact. `still.mjs` names a few openings of the brief and the decisions as gone that open by hand. Seen only with answers put in: `BoardInbox.doIt`, `acts.*`, both windows of an outcome, `ModelWords` in a brief, `VersionDifferences`, a filled `riskChange`.
 - A look at `BriefingsPage` and `BoardInbox` for the band (`RegisterNarrow`).
 - State word in `RowList`, plurals and "of 5" are wanted by the phone as well.
-- `ds2`, to be looked at: the kinds place in the market, scenarios and capital of an `analysis` with nothing written; `opportunity` with a tall request on the lime (`/strategy/pipeline/95`, 1440) leaves a gap between the stations and the score; several windows of `portfolioCapital`; of `incident`, `guard`, `guardian` and `site` the first-day states, and a page that is paused or left out. Two answers of the server wait for the owner (`/strategy/analyses/4`, and the look at the figures of an analysis of forces): the pages say what the server says.
+- `strategy.entry`: once, at a desk in English, the keyboard stood at the top of the page after the window of "Try other numbers" (53052596892); by hand Escape, Close and Cancel all bring it back to the button. Sending it was not tried.
+- At 390 the act of `/strategy/pipeline` (Write one down) and the two of `/strategy/portfolio` (Download, Keep this choice) still stand in a row of their own before the first figure, because the bar holds two choices there: the one goes beside the parts of the page, the others behind one mark, as `paper` does.
+- `ds2`, to be looked at: the kinds place in the market, scenarios and capital of an `analysis` with nothing written; several windows of `portfolioCapital`; of `incident`, `guard` and `guardian` the first-day states, and a page that is paused or left out. Two answers of the server wait for the owner (`/strategy/analyses/4`, and the look at the figures of an analysis of forces): the pages say what the server says.
 - Where a reader's rights hold something back, a row that is empty for them does not say "nothing open" (`guard` says "Nothing that you may see"): every page that counts by row beside a `withheld` total is looked at for it.
 
 - `strategy.entry` and `paper` at 390 (5,130 and 5,830 px): three amounts with thousands and a minus stand as two and one, because the currency is written in each; a figure that leaves its currency to the head of its line would let all three stand in one row (`CompareTable`, `figures`).
+- `strategy.analyses`: a kind of analysis is called "New analysis: Five forces" and shows besides what it is for, which axe names (`AnalysisKinds`). The name is what the proof knows the press by, so it changes together with a line under `renamed`.
+- A record of the strategy with a name of three lines moves what stands under the head by some 40 px at 390 when its name comes (`shift.mjs`, 0.057): the head knows no name before the answer. It is the frame's (`rh0`).
 - The lime of `strategy.incident` names the ways that stand compared right under it; at a desk one of the two could go.
 
 ## The workforce (`rw0`)
 
-- `dw2` is closed (31 December, 14:29): every line of it passes.
-- Named by the last judge of `dw2` (31 December, 13:44): at 390 the frame takes four to six rows before a page of the centre begins (title, area and page, office and month, the act, the parts), so its lead starts 230 to 330 px down. Hold it against the same pages in the app and against `docs/design/handoff/pictures`: what can share a row does, and nothing of it goes.
-- The same judge judged `dw2` by its pictures and opened the release before only for `costs`: one pass with a short context over the reasons of `workforce.{dw0,dw2,dp0}` in `known/`, before the closing (the tests they changed are read). `LeadTile`, `ResultCard`, `ReviewNote`, `ClosedOffice`, `OfficeSheet`, `ComingLine`, `OpenThreads` and three windows of a project (`ask_for_yes`, `change`, `older`) want a judgement.
-- `dw1`: `/admin/errors` and the academy's exercises keep the version in one sentence; nothing else is open.
-- `dw0` (at work): some 120 lines of `results.item`, 32 of `work.item`, 60 of `work`, 70 of `employee` and ten of `mine` in the comparison want a look and a reason; the windows of promote, move, transfer and retire in the other corners.
-- `/workforce/costs/budgets` and `/workforce/costs/load` at 390 in the dark: axe named the contrast once, while the page came; held against the last run.
-- `dw0`, by its last judge: lines of `results.item` and `quality.item` without a reason (328 in run 52777013936), `performance` 29 and `performance.item` 11 (run 52798162312), three lines of `projects.item` nobody judged (the window that changes the plan on `/3`, asking for approval on `/5`, an older version); all of these pages were asked for again in 53029533045; the maker's words for the window that changes a budget; `DivisionPart` was mended on 1 January and wants a judge, with the dialogs `change`, `ask_for_yes`, `older` of a project (seen, nothing to mend).
+- At 390 the frame takes four to six rows before a page of the centre begins (title, area and page, office and month, the act, the parts), so its lead starts 230 to 330 px down. Hold it against the same pages in the app and against `docs/design/handoff/pictures`: what can share a row does, and nothing of it goes (`rh0`).
+- One pass with a short context over the reasons of `workforce.{dw0,dw2,dp0}` in `known/` before the closing: sieved for patterns that take too much, not held against the pages.
+- `LeadTile`, `ResultCard`, `ReviewNote`, `ClosedOffice`, `OfficeSheet`, `ComingLine`, `OpenThreads`, `DivisionPart`, `VersionChanges` and three windows of a project (`ask_for_yes`, `change`, `older`) want a judgement; the invented world has no office that is a group and no version that changes one before it.
+- Runs 53055893862, 53052833508 and 53053372339 are to be read (`notes/rw0.md`).
 
 ## The connected companies (`rn0`)
 

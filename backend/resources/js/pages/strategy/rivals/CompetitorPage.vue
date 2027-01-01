@@ -5,6 +5,7 @@ import { useRoute, useRouter } from 'vue-router';
 import ChangeList from '../../../components/strategy/rivals/ChangeList.vue';
 import OpenableLink from '../../../components/legal/OpenableLink.vue';
 import OutlookList from '../../../components/strategy/rivals/OutlookList.vue';
+import PageComing from '../../../components/layout/PageComing.vue';
 import RecordState from '../../../components/legal/RecordState.vue';
 import RefusalNote from '../../../components/legal/RefusalNote.vue';
 import RivalItem from '../../../components/strategy/rivals/RivalItem.vue';
@@ -65,6 +66,7 @@ async function readNow() {
 
 <template>
   <RecordState page :resource="rival" :title="word('missing')" :body="word('missingBody')">
+    <template #coming="{ state: comes, closed, again }"><PageComing :state="comes" :told="closed" form="step" :wide="7" :rows="[170, 352]" @retry="again" /></template>
     <StrategyPage v-if="one" :title="inLocale(one, 'name', locale)" :subtitle="isMenu ? null : who">
       <template #actions>
         <OpenableLink v-if="!isMenu" class="way" :to="`/strategy/comparisons?rivals=${one.id}`">{{ word('compare') }}</OpenableLink>

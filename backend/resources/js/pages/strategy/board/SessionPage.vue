@@ -14,6 +14,7 @@ import CenterRegion from '../../../components/strategy/CenterRegion.vue';
 import DecisionBar from '../../../components/strategy/DecisionBar.vue';
 import DecisionContent from '../../../components/strategy/board/DecisionContent.vue';
 import FactList from '../../../components/legal/FactList.vue';
+import PageComing from '../../../components/layout/PageComing.vue';
 import RecordState from '../../../components/legal/RecordState.vue';
 import SegmentedTabs from '../../../components/SegmentedTabs.vue';
 import StatusChip from '../../../components/StatusChip.vue';
@@ -65,6 +66,7 @@ const at = (name) => ({ query: { ...(route.query.entity ? { entity: route.query.
 
 <template>
   <RecordState page :resource="read" :title="word('missing')" :body="word('missingBody')">
+    <template #coming="{ state: comes, closed, again }"><PageComing :state="comes" :told="closed" form="step" :wide="7" :rows="[332, 243]" words @retry="again" /></template>
     <StrategyPage v-if="one" :title="titleOf(one.decision, locale)" :subtitle="sentenceOf(one.decision.kind_name, locale)">
       <template #actions><StatusChip :tone="SESSION_TONES[one.state]" :label="sentenceOf(one.state_name, locale)" /></template>
       <AlertBanner v-if="isUnderWay(one)" tone="info" :title="word('underWay')" :body="word('underWayBody')" />

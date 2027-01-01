@@ -4,19 +4,19 @@ Written by `node docs/design/coverage.mjs`. The look the owner settled (`SYSTEM.
 
 | What | Places in the source | Lines of the register that have it | Of these, built of the new parts already |
 |---|--:|--:|--:|
-| Ruled paper (`paper`) | 174 | 963 | 746 |
-| A flow in bands (`flow`) | 57 | 2337 | 1688 |
-| A heading that states the finding (`finding`) | 90 | 160 | 121 |
-| Any of the three | 321 | 2417 of 3893 | 1723 |
+| Ruled paper (`paper`) | 174 | 976 | 772 |
+| A flow in bands (`flow`) | 63 | 2348 | 1730 |
+| A heading that states the finding (`finding`) | 89 | 159 | 122 |
+| Any of the three | 326 | 2428 of 3907 | 1765 |
 
 ## Where mending reaches furthest
 
 A place in a shared part goes from every surface at once.
 
-- flow, `kit/draw/drawing.dart:528`: a shape with edges that curve (1266 lines)
-- flow, `kit/draw/drawing.dart:529`: a shape with edges that curve (1266 lines)
+- flow, `kit/draw/drawing.dart:528`: a shape with edges that curve (1276 lines)
+- flow, `kit/draw/drawing.dart:529`: a shape with edges that curve (1276 lines)
 - flow, `components/ui/FirstShape.vue:43`: a shape with edges that curve (1050 lines)
-- paper, `kit/rows.dart:178`: a line between one row and the next (400 lines)
+- paper, `kit/rows.dart:178`: a line between one row and the next (413 lines)
 - paper, `components/charts/ChartFrame.vue:152`: .drawn__table :is(th, td) has a line of its own (161 lines)
 - paper, `components/layout/LeadArea.vue:150`: .is-gripping.gripping--bay:not(.area--across) .area__facts > div + div has a line of its own (110 lines)
 - paper, `components/layout/NeedsYou.vue:116`: .needs__others li + li has a line of its own (98 lines)
@@ -89,10 +89,13 @@ A place in a shared part goes from every surface at once.
 - flow, `components/Threads.vue:54`: a shape with edges that curve (30 lines)
 - flow, `components/ui/FirstShape.vue:43`: a shape with edges that curve (1050 lines)
 - finding, `components/workforce/arrange/ProblemList.vue:25`: "{n} things cannot be built like this" (28 lines)
+- flow, `kit/draw/border.dart:142`: a shape with edges that curve (2 lines)
+- flow, `kit/draw/border.dart:144`: a shape with edges that curve (2 lines)
+- flow, `kit/draw/border.dart:166`: a shape with edges that curve (2 lines)
 - flow, `kit/draw/carry.dart:101`: a shape with edges that curve (1 lines)
 - flow, `kit/draw/carry.dart:92`: a shape with edges that curve (1 lines)
-- flow, `kit/draw/drawing.dart:528`: a shape with edges that curve (1266 lines)
-- flow, `kit/draw/drawing.dart:529`: a shape with edges that curve (1266 lines)
+- flow, `kit/draw/drawing.dart:528`: a shape with edges that curve (1276 lines)
+- flow, `kit/draw/drawing.dart:529`: a shape with edges that curve (1276 lines)
 - flow, `kit/draw/flow.dart:210`: a shape with edges that curve (1 lines)
 - flow, `kit/draw/flow.dart:212`: a shape with edges that curve (1 lines)
 - flow, `kit/draw/pattern.dart:105`: a shape with edges that curve (2 lines)
@@ -139,7 +142,7 @@ A place in a shared part goes from every surface at once.
 - finding, `pages/legal/TaxWithholdingPage.vue:135`: "Tax to hold back" (1 lines)
 - finding, `pages/legal/WhatAppliesPage.vue:109`: "Nobody can say yet" (1 lines)
 - finding, `pages/legal/WriteRulePage.vue:238`: "Cases it has to pass" (1 lines)
-- finding, `pages/strategy/fetch/ReadPage.vue:100`: "The last {n} versions" (17 lines)
+- finding, `pages/strategy/fetch/ReadPage.vue:102`: "The last {n} versions" (17 lines)
 - finding, `pages/strategy/guard/IncidentsPage.vue:57`: "By how grave they are" (18 lines)
 - finding, `pages/strategy/know/OnboardingPage.vue:118`: "Found, and waits for a word" (18 lines)
 - finding, `pages/strategy/presence/ChannelsPage.vue:55`: "A channel nobody can open" (17 lines)
@@ -159,12 +162,14 @@ A place in a shared part goes from every surface at once.
 - finding, `screens/definitions_screen.dart:83`: "{n} figures" (1 lines)
 - flow, `screens/enterprise/connect/what_passes.dart:186`: a shape with edges that curve (3 lines)
 - flow, `screens/enterprise/connect/what_passes.dart:189`: a shape with edges that curve (3 lines)
+- flow, `screens/enterprise/hub/event_way.dart:135`: a shape with edges that curve (1 lines)
 - flow, `screens/enterprise/keep/road_of_steps.dart:232`: a shape with edges that curve (4 lines)
 - flow, `screens/enterprise/keep/road_of_steps.dart:234`: a shape with edges that curve (4 lines)
+- flow, `screens/enterprise/links/thing_screen.dart:335`: a shape with edges that curve (1 lines)
 - flow, `screens/enterprise/threads.dart:217`: a shape with edges that curve (6 lines)
 - finding, `screens/enterprise/ties/cases_screen.dart:189`: "{n} open cases" (1 lines)
+- flow, `screens/enterprise/ties/money_way.dart:189`: a shape with edges that curve (1 lines)
 - finding, `screens/enterprise/tower/weights_screen.dart:76`: "There is no score with weights here." (1 lines)
-- finding, `screens/enterprise/treasury/accounts_screen.dart:215`: "{n} that ended" (1 lines)
 - finding, `screens/exports_screen.dart:302`: "You have not exported anything yet." (1 lines)
 - finding, `screens/insights_screen.dart:197`: "Nothing found in what could be checked" (1 lines)
 - finding, `screens/legal/approvals_screen.dart:158`: "There are none of these" (1 lines)
@@ -175,7 +180,7 @@ A place in a shared part goes from every surface at once.
 - finding, `screens/legal/compliance_record_screen.dart:539`: "The entry has changed since this decision, so the decision no longer covers it." (1 lines)
 - finding, `screens/legal/compliance_run_screen.dart:88`: "{done} of {of} steps done" (1 lines)
 - finding, `screens/legal/everybodys_work_screen.dart:243`: "There is no work to do" (1 lines)
-- finding, `screens/legal/governance_screen.dart:334`: "Nothing waits in these" (1 lines)
+- finding, `screens/legal/governance_screen.dart:333`: "Nothing waits in these" (1 lines)
 - finding, `screens/legal/inbox_screen.dart:240`: "Nothing waits for you in the selected companies" (1 lines)
 - finding, `screens/legal/jurisdiction_screen.dart:224`: "Percentages of something the platform cannot read" (1 lines)
 - finding, `screens/legal/jurisdictions_screen.dart:230`: "No place has that name." (1 lines)
@@ -188,7 +193,7 @@ A place in a shared part goes from every surface at once.
 - finding, `screens/legal/searched_list.dart:602`: "{shown} of {total}" (6 lines)
 - finding, `screens/legal/sources_screen.dart:172`: "No source is on record yet" (1 lines)
 - finding, `screens/legal/thresholds_screen.dart:222`: "Limits this business is not held against" (1 lines)
-- finding, `screens/purchase_orders_screen.dart:881`: "Your role does not include supplier pricing." (2 lines)
+- finding, `screens/purchase_orders_screen.dart:883`: "Your role does not include supplier pricing." (2 lines)
 - finding, `screens/record_detail_screens.dart:458`: "{shown} of the {total} lines of this entry are shown" (1 lines)
 - finding, `screens/reports_screen.dart:751`: "This report cannot be answered yet" (1 lines)
 - finding, `screens/strategy/board/war_room_screens.dart:205`: "Questions the board has heard" (2 lines)
@@ -275,6 +280,7 @@ Built of the new parts, and not finished:
 - `phonepart:Parts`: flow ×2; first kit/draw/drawing.dart:528
 - `phonepart:Reach`: flow ×2; first kit/draw/drawing.dart:528
 - `phonepart:Bodies`: flow ×2; first kit/draw/drawing.dart:528
+- `phonepart:BorderDrawing`: flow ×3; first kit/draw/border.dart:142
 - `phonepart:Columns`: flow ×2; first kit/draw/drawing.dart:528
 - `phonepart:Spark`: flow ×2; first kit/draw/drawing.dart:528
 - `phonepart:HouseCurrent`: flow ×2; first kit/draw/drawing.dart:528
@@ -326,7 +332,6 @@ Built of the new parts, and not finished:
 - `phonepart:LeadWords`: flow ×2; first kit/draw/drawing.dart:528
 - `phonepart:LeadShape`: flow ×2; first kit/draw/drawing.dart:528
 - `phonepart:PageShape`: flow ×2; first kit/draw/drawing.dart:528
-- `phonepart:SubjectHead`: flow ×2; first kit/draw/drawing.dart:528
 - `phonepart:RegisterLine`: flow ×2; first kit/draw/drawing.dart:528
 - `phonepart:FindPick`: flow ×2; first kit/draw/drawing.dart:528
 - `phonepart:MoreRows`: flow ×2; first kit/draw/drawing.dart:528
@@ -497,7 +502,7 @@ Built of the new parts, and not finished:
 - `part:records/PurchaseOrderRecord`: paper ×1, flow ×1; first components/records/Sums.vue:56
 - `phone:DeliveriesScreen`: flow ×2; first kit/draw/drawing.dart:528
 - `phone:PurchaseOrdersScreen`: flow ×2; first kit/draw/drawing.dart:528
-- `phone:PurchaseOrderDetailScreen`: finding ×1, paper ×1, flow ×2; first screens/purchase_orders_screen.dart:881
+- `phone:PurchaseOrderDetailScreen`: finding ×1, paper ×1, flow ×2; first screens/purchase_orders_screen.dart:883
 - `phone:SuppliersScreen`: flow ×2; first kit/draw/drawing.dart:528
 - `phone:SupplierDetailScreen`: flow ×2; first kit/draw/drawing.dart:528
 - `phonesheet:deliveries.allKinds`: flow ×2; first kit/draw/drawing.dart:528
@@ -543,7 +548,7 @@ Built of the new parts, and not finished:
 
 And 47 that wait for their redesign.
 
-## Legal and compliance (536 of 850 lines)
+## Legal and compliance (533 of 849 lines)
 
 Built of the new parts, and not finished:
 
@@ -735,6 +740,8 @@ Built of the new parts, and not finished:
 - `phone:CustomReportScreen`: paper ×1, flow ×2; first kit/rows.dart:178
 - `phone:DataRoomScreen`: paper ×1, flow ×2; first kit/rows.dart:178
 - `phone:DataRoomsScreen`: paper ×1, flow ×2; first kit/rows.dart:178
+- `phone:DealingRecordsScreen`: paper ×1, flow ×2; first kit/rows.dart:178
+- `phone:DealingsScreen`: paper ×1, flow ×5; first kit/rows.dart:178
 - `phone:legal/DecisionScreen`: paper ×1, flow ×2; first kit/rows.dart:178
 - `phone:DiscoveryScreen`: flow ×2; first kit/draw/drawing.dart:528
 - `phone:DocumentScreen`: paper ×1, flow ×2; first kit/rows.dart:178
@@ -757,7 +764,7 @@ Built of the new parts, and not finished:
 - `phone:FilingScreen`: paper ×2, flow ×2; first screens/legal/filing_screen.dart:165
 - `phone:FilingsScreen`: finding ×1, paper ×1, flow ×2; first screens/legal/searched_list.dart:602
 - `phone:FoundPagesScreen`: flow ×2; first kit/draw/drawing.dart:528
-- `phone:legal/GovernanceScreen`: finding ×1, paper ×1, flow ×2; first screens/legal/governance_screen.dart:334
+- `phone:legal/GovernanceScreen`: finding ×1, paper ×1, flow ×2; first screens/legal/governance_screen.dart:333
 - `phone:GuardrailDecisionScreen`: paper ×1, flow ×2; first kit/rows.dart:178
 - `phone:AnswerSheet`: flow ×2; first kit/draw/drawing.dart:528
 - `phone:GuardrailPolicyScreen`: paper ×1, flow ×2; first kit/rows.dart:178
@@ -978,33 +985,38 @@ Built of the new parts, and not finished:
 - `phonepart:WorkRow`: flow ×2; first kit/draw/drawing.dart:528
 - `phonepart:WorkTurn`: flow ×2; first kit/draw/drawing.dart:528
 
-And 106 that wait for their redesign.
+And 101 that wait for their redesign.
 
-## Strategy (390 of 434 lines)
+## Strategy (400 of 444 lines)
 
 Built of the new parts, and not finished:
 
-- `web:strategy.site`: paper ×1, flow ×1; first components/strategy/fetch/SiteVisits.vue:77
-- `web:strategy.readPage`: finding ×1, paper ×1, flow ×1; first pages/strategy/fetch/ReadPage.vue:100
+- `web:strategy.site`: paper ×1, flow ×1; first components/strategy/fetch/SiteVisits.vue:79
+- `web:strategy.readPage`: finding ×1, paper ×1, flow ×1; first pages/strategy/fetch/ReadPage.vue:102
 - `web:strategy.run`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:strategy.portfolioRecord`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:strategy.request`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:strategy.portfolioCompare`: paper ×2, flow ×1; first components/strategy/group/CompaniesEarn.vue:70
 - `web:strategy.portfolioCapital`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:strategy.portfolioRecords`: flow ×1; first components/ui/FirstShape.vue:43
-- `web:strategy.brand`: paper ×1, flow ×1; first pages/strategy/know/BrandPage.vue:143
+- `web:strategy.brand`: paper ×1, flow ×1; first pages/strategy/know/BrandPage.vue:147
 - `web:strategy.find`: flow ×2; first components/current/Rose.vue:28
 - `web:strategy.watchlist`: paper ×2, flow ×1; first components/layout/NeedsYou.vue:116
 - `web:strategy.watched`: paper ×1, flow ×1; first components/strategy/look/SeenLanes.vue:68
 - `web:strategy.presenceSite`: paper ×2, flow ×1; first components/strategy/RowsByKind.vue:47
+- `web:strategy.rival`: paper ×4, flow ×3; first components/layout/NeedsYou.vue:116
 - `web:strategy.entry`: paper ×1, flow ×1; first components/charts/ChartFrame.vue:152
 - `web:strategy.market`: flow ×1, paper ×1; first components/ui/FirstShape.vue:43
 - `web:strategy.partner`: finding ×1, flow ×1; first components/strategy/markets/PartnerNext.vue:43
-- `web:strategy.paper`: paper ×1, flow ×1; first components/charts/ChartFrame.vue:152
+- `web:strategy.opportunity`: paper ×3, flow ×2; first components/strategy/chances/ChanceWork.vue:118
+- `web:strategy.paper`: flow ×1, paper ×1; first components/ui/FirstShape.vue:43
 - `web:strategy.guardian`: paper ×1, flow ×1; first components/strategy/guard/GuardianQuestions.vue:91
 - `web:strategy.incident`: paper ×5, finding ×1, flow ×1; first components/strategy/guard/IncidentFindings.vue:50
+- `web:strategy.plan`: finding ×2, paper ×1, flow ×1; first components/strategy/plans/PlanTop.vue:40
 - `web:strategy.analysis`: paper ×4, finding ×1, flow ×1; first components/strategy/plans/PointRows.vue:45
 - `web:strategy.capitalOption`: paper ×1, flow ×1; first components/charts/ChartFrame.vue:152
+- `web:strategy.boardSession`: paper ×4, flow ×1; first components/strategy/board/BoardVoices.vue:99
+- `web:strategy.decision`: paper ×2, flow ×1; first components/strategy/board/DecisionContent.vue:128
 - `web:strategy.brief`: flow ×1, paper ×1; first components/ui/FirstShape.vue:43
 - `web:strategy.sources`: paper ×2, flow ×1; first components/layout/NeedsYou.vue:116
 - `web:strategy.budget`: paper ×1, flow ×1; first components/layout/NeedsYou.vue:116
@@ -1084,6 +1096,8 @@ Built of the new parts, and not finished:
 - `phone:MarketRecordPage`: flow ×2; first kit/draw/drawing.dart:528
 - `phone:MarketsScreen`: paper ×1, flow ×2; first kit/rows.dart:178
 - `phone:MarketScreen`: paper ×1, flow ×2; first kit/rows.dart:178
+- `phone:PartnersScreen`: paper ×1, flow ×2; first kit/rows.dart:178
+- `phone:PartnerScreen`: paper ×1, flow ×4; first kit/rows.dart:178
 - `phone:BriefingScreen`: paper ×1, flow ×2; first kit/rows.dart:178
 - `phone:BriefingsScreen`: paper ×1, flow ×2; first kit/rows.dart:178
 - `phone:BriefScreen`: paper ×1, flow ×2; first kit/rows.dart:178
@@ -1238,6 +1252,16 @@ Built of the new parts, and not finished:
 - `phonepart:MarketNext`: flow ×2; first kit/draw/drawing.dart:528
 - `phonepart:MarketLanes`: flow ×2; first kit/draw/drawing.dart:528
 - `phonepart:WorthALook`: flow ×2; first kit/draw/drawing.dart:528
+- `phonepart:PartnersOnTheWay`: flow ×2; first kit/draw/drawing.dart:528
+- `phonepart:FirstPartner`: flow ×2; first kit/draw/drawing.dart:528
+- `phonepart:PartnersOfOneStanding`: paper ×1, flow ×2; first kit/rows.dart:178
+- `phonepart:PartnerRow`: flow ×2; first kit/draw/drawing.dart:528
+- `phonepart:FitFields`: flow ×2; first kit/draw/drawing.dart:528
+- `phonepart:PartnerLead`: flow ×2; first kit/draw/drawing.dart:528
+- `phonepart:PartnerNext`: flow ×2; first kit/draw/drawing.dart:528
+- `phonepart:PartnerPoints`: paper ×1, flow ×2; first kit/rows.dart:178
+- `phonepart:PartnerWhy`: flow ×2; first kit/draw/drawing.dart:528
+- `phonepart:PapersOfTheCompany`: paper ×1, flow ×2; first kit/rows.dart:178
 - `phonepart:BriefWhole`: paper ×1, flow ×2; first kit/rows.dart:178
 - `phonepart:BriefBody`: paper ×1, flow ×2; first kit/rows.dart:178
 - `phonepart:BriefHead`: flow ×2; first kit/draw/drawing.dart:528
@@ -1275,6 +1299,7 @@ Built of the new parts, and not finished:
 - `phonepart:SeenSteps`: flow ×2; first kit/draw/drawing.dart:528
 - `phonepart:PricesSeen`: flow ×2; first kit/draw/drawing.dart:528
 - `phonepart:PartFields`: flow ×2; first kit/draw/drawing.dart:528
+- `phonepart:WayThreads`: flow ×2; first kit/draw/drawing.dart:528
 - `phonepart:PlaceOverDays`: flow ×2; first kit/draw/drawing.dart:528
 - `phonepart:CashDip`: flow ×2; first kit/draw/drawing.dart:528
 - `phonepart:MonthLane`: flow ×2; first kit/draw/drawing.dart:528
@@ -1303,14 +1328,14 @@ Built of the new parts, and not finished:
 - `phonepart:OutlookList`: paper ×1, flow ×2; first kit/rows.dart:178
 - `phonepart:EffectFigures`: flow ×2; first kit/draw/drawing.dart:528
 - `phonepart:PriceLine`: flow ×2; first kit/draw/drawing.dart:528
-- `phonepart:strategy/rivals/MatchTile`: flow ×2; first kit/draw/drawing.dart:528
+- `phonepart:MatchTile`: flow ×2; first kit/draw/drawing.dart:528
 - `phonepart:AheadLead`: flow ×2; first kit/draw/drawing.dart:528
 - `phonepart:WatchFirst`: flow ×2; first kit/draw/drawing.dart:528
 - `phonepart:AnswerDue`: flow ×2; first kit/draw/drawing.dart:528
 - `phonepart:PricesBesideOurs`: flow ×2; first kit/draw/drawing.dart:528
 - `phonepart:ChangesInTime`: flow ×2; first kit/draw/drawing.dart:528
 
-And 65 that wait for their redesign.
+And 57 that wait for their redesign.
 
 ## AI workforce and virtual office (263 of 310 lines)
 
@@ -1547,7 +1572,7 @@ Built of the new parts, and not finished:
 
 And 35 that wait for their redesign.
 
-## Enterprise center (V7) (194 of 277 lines)
+## Enterprise center (V7) (198 of 282 lines)
 
 Built of the new parts, and not finished:
 
@@ -1626,12 +1651,18 @@ Built of the new parts, and not finished:
 - `phone:SeenPage`: flow ×2; first kit/draw/drawing.dart:528
 - `phone:enterprise/connect/SourceScreen`: paper ×1, flow ×2; first kit/rows.dart:178
 - `phone:StopsScreen`: paper ×1, flow ×2; first kit/rows.dart:178
+- `phone:EventScreen`: flow ×3, paper ×1; first screens/enterprise/hub/event_way.dart:135
 - `phone:EventsScreen`: flow ×2; first kit/draw/drawing.dart:528
+- `phone:FollowsScreen`: paper ×1, flow ×2; first kit/rows.dart:178
+- `phone:enterprise/hub/MessagesScreen`: flow ×2; first kit/draw/drawing.dart:528
 - `phone:HangsOnScreen`: paper ×1, flow ×2; first kit/rows.dart:178
 - `phone:enterprise/keep/PlanScreen`: paper ×1, flow ×2; first kit/rows.dart:178
 - `phone:enterprise/keep/PlansScreen`: paper ×1, flow ×2; first kit/rows.dart:178
 - `phone:ProcedureScreen`: paper ×1, flow ×4; first kit/rows.dart:178
 - `phone:WriteProcedureScreen`: paper ×1, flow ×4; first kit/rows.dart:178
+- `phone:MatchScreen`: paper ×1, flow ×2; first kit/rows.dart:178
+- `phone:MatchesScreen`: paper ×1, flow ×2; first kit/rows.dart:178
+- `phone:ThingScreen`: flow ×3, paper ×1; first screens/enterprise/links/thing_screen.dart:335
 - `phone:ExperimentScreen`: flow ×2; first kit/draw/drawing.dart:528
 - `phone:ExperimentsScreen`: paper ×1, flow ×2; first kit/rows.dart:178
 - `phone:ThemesScreen`: paper ×1, flow ×2; first kit/rows.dart:178
@@ -1645,12 +1676,17 @@ Built of the new parts, and not finished:
 - `phone:enterprise/tech/PlansScreen`: paper ×1, flow ×2; first kit/rows.dart:178
 - `phone:enterprise/terms/AgreementScreen`: paper ×1, flow ×2; first kit/rows.dart:178
 - `phone:enterprise/terms/AgreementsScreen`: paper ×1, flow ×2; first kit/rows.dart:178
+- `phone:enterprise/ties/CaseScreen`: paper ×1, flow ×2; first kit/rows.dart:178
 - `phone:enterprise/ties/CasesScreen`: finding ×1, paper ×1, flow ×2; first screens/enterprise/ties/cases_screen.dart:189
+- `phone:MoneyScreen`: flow ×3; first screens/enterprise/ties/money_way.dart:189
 - `phone:TolerancesScreen`: paper ×1, flow ×2; first kit/rows.dart:178
+- `phone:WayScreen`: paper ×1, flow ×2; first kit/rows.dart:178
 - `phone:AlertScreen`: paper ×1, flow ×4; first kit/rows.dart:178
 - `phone:enterprise/tower/RequestScreen`: paper ×1, flow ×2; first kit/rows.dart:178
 - `phone:WeightsScreen`: finding ×1, paper ×1, flow ×2; first screens/enterprise/tower/weights_screen.dart:76
-- `phone:AccountsScreen`: finding ×1, flow ×2; first screens/enterprise/treasury/accounts_screen.dart:215
+- `phone:AccountsScreen`: paper ×1, flow ×2; first kit/rows.dart:178
+- `phone:ConflictScreen`: flow ×2; first kit/draw/drawing.dart:528
+- `phone:enterprise/trust/QuestionsScreen`: paper ×1, flow ×2; first kit/rows.dart:178
 - `phone:ViewPage`: paper ×2, flow ×2; first screens/enterprise/views/sources.dart:160
 - `phone:KeptScenarioScreen`: flow ×2; first kit/draw/drawing.dart:528
 - `phone:QuestionScreen`: paper ×1, flow ×2; first kit/rows.dart:178
@@ -1663,8 +1699,13 @@ Built of the new parts, and not finished:
 - `phonepart:WayThere`: flow ×2; first kit/draw/drawing.dart:528
 - `phonepart:WhatItAsks`: flow ×2; first kit/draw/drawing.dart:528
 - `phonepart:enterprise/connect/WhatPasses`: flow ×4; first screens/enterprise/connect/what_passes.dart:186
+- `phonepart:RowsByDay`: flow ×2; first kit/draw/drawing.dart:528
 - `phonepart:WhatItSays`: flow ×4; first screens/enterprise/keep/road_of_steps.dart:232
 - `phonepart:RoadOfSteps`: flow ×4; first screens/enterprise/keep/road_of_steps.dart:232
+- `phonepart:QuestionInHand`: flow ×2; first kit/draw/drawing.dart:528
+- `phonepart:enterprise/links/PartTile`: flow ×2; first kit/draw/drawing.dart:528
+- `phonepart:SidesMark`: flow ×2; first kit/draw/drawing.dart:528
+- `phonepart:enterprise/links/Compared`: flow ×2; first kit/draw/drawing.dart:528
 - `phonepart:SpanLane`: flow ×2; first kit/draw/drawing.dart:528
 - `phonepart:DaysOfTrial`: flow ×2; first kit/draw/drawing.dart:528
 - `phonepart:NextOfTrial`: flow ×2; first kit/draw/drawing.dart:528
@@ -1676,6 +1717,7 @@ Built of the new parts, and not finished:
 - `phonepart:HouseFront`: flow ×2; first kit/draw/drawing.dart:528
 - `phonepart:FloorKey`: flow ×2; first kit/draw/drawing.dart:528
 - `phonepart:Threads`: flow ×3; first screens/enterprise/threads.dart:217
+- `phonepart:AskedTie`: flow ×2; first kit/draw/drawing.dart:528
 - `phonepart:SideTile`: flow ×2; first kit/draw/drawing.dart:528
 - `phonepart:CaseTile`: flow ×2; first kit/draw/drawing.dart:528
 - `phonepart:TieTile`: flow ×2; first kit/draw/drawing.dart:528
@@ -1691,7 +1733,7 @@ Built of the new parts, and not finished:
 - `phonepart:ToldBlocks`: paper ×1, flow ×2; first kit/rows.dart:178
 - `phonepart:AgainstIt`: flow ×2; first kit/draw/drawing.dart:528
 
-And 55 that wait for their redesign.
+And 42 that wait for their redesign.
 
 ## Settings and administration (42 of 53 lines)
 
@@ -1730,11 +1772,16 @@ Built of the new parts, and not finished:
 - `tabs:KeptPart.stand`: paper ×1, flow ×1; first components/workforce/memory/KeptElsewhere.vue:25
 - `tabs:ComingPart.days`: flow ×1; first components/ui/FirstShape.vue:43
 - `tabs:ResultPart.table.id`: flow ×1; first components/ui/FirstShape.vue:43
+- `tabs:DecisionPage.tab`: paper ×2, flow ×1; first components/strategy/board/DecisionContent.vue:128
+- `tabs:SessionPage.tab`: paper ×4, flow ×1; first components/strategy/board/BoardVoices.vue:99
+- `tabs:OpportunityPage.tab`: paper ×3, flow ×2; first components/strategy/chances/ChanceWork.vue:118
 - `tabs:ForecastsPage.which`: flow ×1, paper ×1; first components/ui/FirstShape.vue:43
 - `tabs:FindsPage.filters.strength`: paper ×1, flow ×1; first components/layout/NeedsYou.vue:116
+- `tabs:PlanPage.tab`: finding ×2, paper ×1, flow ×1; first components/strategy/plans/PlanTop.vue:40
 - `tabs:BrandScorePage.days`: paper ×2, flow ×2; first components/layout/NeedsYou.vue:116
 - `tabs:ComparisonsPage.view`: paper ×3, flow ×2; first components/layout/NeedsYou.vue:116
 - `tabs:ComparisonsPage.asked.price`: paper ×3, flow ×2; first components/layout/NeedsYou.vue:116
+- `tabs:CompetitorPage.tab`: paper ×4, flow ×3; first components/layout/NeedsYou.vue:116
 - `tabs:VersionsPage.floor`: paper ×2, flow ×1; first pages/workforce/arrange/VersionsPage.vue:245
 - `tabs:ProjectsPage.isOver`: paper ×2, flow ×1; first components/workforce/plan/ProjectsOnTheirWay.vue:84
 - `tabs:ApprovalsPage.view`: paper ×1, flow ×1; first components/layout/NeedsYou.vue:116
@@ -1773,9 +1820,9 @@ Built of the new parts, and not finished:
 - `dialog:workforce.studio.proposals.asideTitle`: flow ×1; first components/ui/FirstShape.vue:43
 - `dialog:workforce.studio.proposals.renewTitle`: flow ×1; first components/ui/FirstShape.vue:43
 - `dialog:workforce.studio.proposals.backTitle`: flow ×1; first components/ui/FirstShape.vue:43
-- `dialog:strategy.chances.paper.leaveOut`: paper ×1, flow ×1; first components/charts/ChartFrame.vue:152
-- `dialog:strategy.fetch.site.change`: paper ×1, flow ×1; first components/strategy/fetch/SiteVisits.vue:77
-- `dialog:exclude`: paper ×1, flow ×1; first components/strategy/fetch/SiteVisits.vue:77
+- `dialog:strategy.chances.paper.leaveOut`: flow ×1, paper ×1; first components/ui/FirstShape.vue:43
+- `dialog:strategy.fetch.site.change`: paper ×1, flow ×1; first components/strategy/fetch/SiteVisits.vue:79
+- `dialog:exclude`: paper ×1, flow ×1; first components/strategy/fetch/SiteVisits.vue:79
 - `dialog:strategy.group.portfolio.fileTitle`: paper ×1, flow ×2; first components/strategy/group/WhoTheyAre.vue:114
 - `dialog:strategy.guard.guardian.settings`: paper ×1, flow ×1; first components/strategy/guard/GuardianQuestions.vue:91
 - `dialog:strategy.guard.guardian.limits`: paper ×1, flow ×1; first components/strategy/guard/GuardianQuestions.vue:91
@@ -1897,7 +1944,7 @@ Built of the new parts, and not finished:
 - `part:strategy/chances/ChanceWaits`: flow ×1; first components/ui/FirstShape.vue:43
 - `part:strategy/chances/ChanceWork`: paper ×1, flow ×1; first components/strategy/chances/ChanceWork.vue:118
 - `part:strategy/fetch/PublicLists`: flow ×1; first components/ui/FirstShape.vue:43
-- `part:strategy/fetch/SiteVisits`: paper ×1; first components/strategy/fetch/SiteVisits.vue:77
+- `part:strategy/fetch/SiteVisits`: paper ×1; first components/strategy/fetch/SiteVisits.vue:79
 - `part:strategy/group/ComparisonRecord`: flow ×1; first components/ui/FirstShape.vue:43
 - `part:strategy/group/LaidOptions`: flow ×1; first components/ui/FirstShape.vue:43
 - `part:strategy/group/OptionStanding`: flow ×1; first components/ui/FirstShape.vue:43
@@ -1908,7 +1955,7 @@ Built of the new parts, and not finished:
 - `part:strategy/guard/GuardianQuestions`: paper ×1; first components/strategy/guard/GuardianQuestions.vue:91
 - `part:strategy/guard/IncidentFirst`: flow ×1; first components/ui/FirstShape.vue:43
 - `part:strategy/guard/IncidentLead`: paper ×1, flow ×1; first components/charts/ChartFrame.vue:152
-- `part:strategy/guard/WatchLanes`: paper ×1; first components/strategy/guard/WatchLanes.vue:106
+- `part:strategy/guard/WatchLanes`: paper ×1; first components/strategy/guard/WatchLanes.vue:107
 - `part:strategy/know/AssetRecord`: flow ×1; first components/ui/FirstShape.vue:43
 - `part:strategy/know/BroughtTables`: flow ×1; first components/ui/FirstShape.vue:43
 - `part:strategy/know/DecideChosen`: finding ×1; first components/strategy/know/DecideChosen.vue:28
@@ -2036,4 +2083,4 @@ Built of the new parts, and not finished:
 - `phonepart:PanelSkeleton`: flow ×2; first kit/draw/drawing.dart:528
 - `phonepart:Skeleton`: flow ×2; first kit/draw/drawing.dart:528
 
-And 347 that wait for their redesign.
+And 342 that wait for their redesign.

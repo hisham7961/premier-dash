@@ -23,7 +23,7 @@ import '../../strategy/parts/asked_acts.dart';
 import '../../strategy/parts/lights.dart';
 import '../links/match_parts.dart' show Reasons, saidBy;
 
-/// A row of these pages on a panel that lets its rows run from edge to edge.
+/// A case in a register, which lets its rows run from edge to edge.
 Widget _inRoom(Widget row) => Padding(
   padding: const EdgeInsets.symmetric(horizontal: Space.four),
   child: row,
@@ -110,6 +110,48 @@ HueStep? hueOfRecord(Json side, Spectrum hues) => side['hidden'] == true || side
         _ => null,
       };
 
+/// Where a record stands and its day.
+String placeAndDay(BuildContext context, Json side) => together(Strings.of(context), [
+  if (side['place'] != null) isolated('${side['place']}'),
+  // A day is not parted at the end of a line.
+  if (side['day'] != null)
+    isolated(formatsOf(context).dayInList('${side['day']}').replaceAll(' ', '\u00A0')),
+]);
+
+/// The side of a tie that is not [about].
+Json otherOf(Json tie, Json? about) {
+  final (from, to) = (mapOf(tie['from']), mapOf(tie['to']));
+
+  return isSameRecord(to, about) ? from : to;
+}
+
+bool isSameRecord(Json side, Json? about) =>
+    about != null &&
+    side['key'] == about['key'] &&
+    side['origin'] == about['origin'] &&
+    mapOf(side['kind'])['key'] == mapOf(about['kind'])['key'];
+
+/// Evidence as the list of reasons reads it: a word both sides share stands once.
+List<Json> evidenceOf(Object? evidence) => [
+  for (final one in rowsOf(evidence))
+    {'title': one['title'], 'ours': one['said'], 'theirs': one['said']},
+];
+
+/// The rate two currencies were tied at, or null.
+String? rateSaid(BuildContext context, Json tie) {
+  final strings = Strings.of(context);
+
+  return switch (mapOrNull(tie['rate'])) {
+    final rate? => moneySay(strings, 'atRate', {
+      'rate': isolated('${rate['value']}'),
+      'day': rate['on'] == null
+          ? moneySay(strings, 'noDay')
+          : isolated(formatsOf(context).date('${rate['on']}')),
+    }),
+    null => null,
+  };
+}
+
 /// One record on the way of the money: a light for its matter, what it is and goes by, its place and day, and its amount.
 /// It leads to its own way. Where something is known of it here, or may be done with it, it opens in its place and the
 /// way to it is the first thing under it.
@@ -119,6 +161,8 @@ class SideTile extends StatelessWidget {
     super.key,
     this.onTap,
     this.amount,
+    this.name,
+    this.about,
     this.state,
     this.lines = const [],
     this.children = const [],
@@ -131,6 +175,10 @@ class SideTile extends StatelessWidget {
 
   /// The amount that counts here, where it is another than that of the whole record.
   final Object? amount;
+
+  /// What the row is called and says where that is not the record with its place and day.
+  final String? name;
+  final String? about;
 
   /// Only what is news. That two records are tied is why the row is there.
   final NewsMark? state;
@@ -152,48 +200,43 @@ class SideTile extends StatelessWidget {
     final about = together(strings, [
       if (side['hidden'] == true) moneySay(strings, 'hidden'),
       if (side['gone'] == true) moneySay(strings, 'gone'),
-      if (side['place'] != null) isolated('${side['place']}'),
-      if (side['day'] != null) isolated(formatsOf(context).date('${side['day']}')),
+      this.about ?? placeAndDay(context, side),
     ]);
     final figure = shown == null ? null : MetricText(Metric.from(shown));
     final light = PointLight(hueOfRecord(side, context.hues));
 
     if (said.isEmpty && children.isEmpty && acts.isEmpty) {
-      return _inRoom(
-        EntryRow(
-          name: sideName(strings, side),
-          about: about.isEmpty ? null : about,
-          lead: light,
-          state: state,
-          figure: figure,
-          onTap: onTap,
-          goesOn: onTap != null,
-        ),
-      );
-    }
-
-    return _inRoom(
-      FoldRow(
-        name: sideName(strings, side),
+      return EntryRow(
+        name: name ?? sideName(strings, side),
         about: about.isEmpty ? null : about,
         lead: light,
         state: state,
         figure: figure,
-        isOpen: isOpen,
-        within: (context) => Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: Space.two,
-          children: [
-            if (said.isNotEmpty) quietly(context, said),
-            ...children,
-            if (onTap != null)
-              Align(
-                alignment: AlignmentDirectional.centerStart,
-                child: WordLink.on(moneySay(strings, 'pages.way'), onPressed: onTap),
-              ),
-            if (acts.isNotEmpty) ActBar(first: acts.first, others: acts.sublist(1), firm: isOpen),
-          ],
-        ),
+        onTap: onTap,
+        goesOn: onTap != null,
+      );
+    }
+
+    return FoldRow(
+      name: name ?? sideName(strings, side),
+      about: about.isEmpty ? null : about,
+      lead: light,
+      state: state,
+      figure: figure,
+      isOpen: isOpen,
+      within: (context) => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: Space.two,
+        children: [
+          if (said.isNotEmpty) quietly(context, said),
+          ...children,
+          if (onTap != null)
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: WordLink.on(moneySay(strings, 'pages.way'), onPressed: onTap),
+            ),
+          if (acts.isNotEmpty) ActBar(first: acts.first, others: acts.sublist(1), firm: isOpen),
+        ],
       ),
     );
   }
@@ -201,13 +244,16 @@ class SideTile extends StatelessWidget {
 
 /// One case of the list.
 class CaseTile extends StatelessWidget {
-  const CaseTile(this.one, {super.key, this.onTap, this.usual});
+  const CaseTile(this.one, {super.key, this.onTap, this.usual, this.isInPanel = false});
 
   final Json one;
 
   /// The reason that is said once over all of them, and by a row only where its own is another.
   final Object? usual;
   final VoidCallback? onTap;
+
+  /// It stands in a piece that has its own room at the sides; a register lets its rows run from edge to edge.
+  final bool isInPanel;
 
   @override
   Widget build(BuildContext context) {
@@ -216,36 +262,43 @@ class CaseTile extends StatelessWidget {
 
     // What the reader came for is the difference, so it is the figure of the row; the two sides it is the
     // difference between read on the quiet line, where they were two label-and-value rows under it.
-    return _inRoom(
-      EntryRow(
-        name: caseName(context, about),
-        figure: MetricText(Metric.from(one['difference'])),
-        state: caseMark(strings, one['state']),
-        about: [
-          if (usual == null || mapOf(one['reason'])['key'] != usual)
-            titleIn(strings, one['reason']),
-          together(strings, [
-            titleIn(strings, one['kind']),
-            if (about['place'] != null) isolated('${about['place']}'),
-            strings.plural('enterprise.ties.days', idOf(one['days'])),
-          ]),
-          // The side that is not there says which way the difference goes; the other one is the figure of the row.
-          if (one['expected'] == null || one['observed'] != null)
-            '${moneySay(strings, 'expected')}: ${amountSaid(strings, one['expected'])}',
-          if (one['observed'] == null || one['expected'] != null)
-            '${moneySay(strings, 'observed')}: ${amountSaid(strings, one['observed'])}',
-          if (one['waits_for_a_second'] == true) moneySay(strings, 'waitsForOther'),
-        ].where((line) => line.isNotEmpty).join('\n'),
-        onTap: onTap,
-        goesOn: onTap != null,
-      ),
+    final row = EntryRow(
+      name: caseName(context, about),
+      figure: MetricText(Metric.from(one['difference'])),
+      state: caseMark(strings, one['state']),
+      about: [
+        if (usual == null || mapOf(one['reason'])['key'] != usual) titleIn(strings, one['reason']),
+        together(strings, [
+          titleIn(strings, one['kind']),
+          if (about['place'] != null) isolated('${about['place']}'),
+          strings.plural('enterprise.ties.days', idOf(one['days'])),
+        ]),
+        // The side that is not there says which way the difference goes; the other one is the figure of the row.
+        if (one['expected'] == null || one['observed'] != null)
+          '${moneySay(strings, 'expected')}: ${amountSaid(strings, one['expected'])}',
+        if (one['observed'] == null || one['expected'] != null)
+          '${moneySay(strings, 'observed')}: ${amountSaid(strings, one['observed'])}',
+        if (one['waits_for_a_second'] == true) moneySay(strings, 'waitsForOther'),
+      ].where((line) => line.isNotEmpty).join('\n'),
+      onTap: onTap,
+      goesOn: onTap != null,
     );
+
+    return isInPanel ? row : _inRoom(row);
   }
 }
 
 /// A tie: the other side of it, why it stands, and what may be said about it.
 class TieTile extends StatelessWidget {
-  const TieTile(this.tie, {super.key, this.about, this.opens, this.acts});
+  const TieTile(
+    this.tie, {
+    super.key,
+    this.about,
+    this.opens,
+    this.acts,
+    this.isOnTheWay = false,
+    this.usual,
+  });
 
   final Json tie;
 
@@ -254,54 +307,47 @@ class TieTile extends StatelessWidget {
   final VoidCallback? Function(Json side)? opens;
   final MoneyActs? acts;
 
-  bool _isAbout(Json side) =>
-      about != null &&
-      side['key'] == about!['key'] &&
-      side['origin'] == about!['origin'] &&
-      mapOf(side['kind'])['key'] == mapOf(about!['kind'])['key'];
+  /// Its records stand over it with their place and day: the row says by what they are tied.
+  final bool isOnTheWay;
+
+  /// How the records are tied where that is said once over all of the rows.
+  final Object? usual;
 
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
     final (from, to) = (mapOf(tie['from']), mapOf(tie['to']));
-    final shown = _isAbout(to) ? from : to;
-    final isBoth = !_isAbout(from) && !_isAbout(to);
+    final shown = otherOf(tie, about);
+    final isBoth = !isSameRecord(from, about) && !isSameRecord(to, about);
     final state = mapOf(tie['state']);
     final isProposed = state['key'] == 'proposed';
-    final rate = mapOrNull(tie['rate']);
     final mayAct = acts != null && from['hidden'] != true && to['hidden'] != true;
 
     return SideTile(
       shown,
       amount: tie['amount'],
+      name: isOnTheWay && isBoth ? '${sideName(strings, from)}\n${sideName(strings, to)}' : null,
+      about: isOnTheWay && tie['how'] != null && mapOf(tie['how'])['key'] != usual
+          ? titleIn(strings, tie['how'])
+          : null,
       onTap: opens?.call(shown),
       state: isProposed ? NewsMark(titleIn(strings, state), news: News.watch) : null,
       isOpen: isProposed && mayAct,
       lines: [
-        if (!isProposed) titleIn(strings, state),
-        if (isBoth) sideName(strings, from),
+        // That it is tied is why the row is there.
+        if (!isProposed && state['key'] != 'tied') titleIn(strings, state),
+        if (isBoth && !isOnTheWay) sideName(strings, from),
         if (tie['decided_by'] != null)
           '${moneySay(strings, 'saidBy', {'name': isolated('${tie['decided_by']}')})} ${isolated('${tie['why'] ?? ''}')}',
-        if (rate != null)
-          moneySay(strings, 'atRate', {
-            'rate': isolated('${rate['value']}'),
-            'day': rate['on'] == null
-                ? moneySay(strings, 'noDay')
-                : isolated(formatsOf(context).date('${rate['on']}')),
-          }),
+        rateSaid(context, tie),
       ],
       acts: [if (mayAct && isProposed) acts!.confirm(tie), if (mayAct) acts!.undo(tie)],
       children: [
-        Reasons(_reasons(tie['for'])),
-        if (rowsOf(tie['against']).isNotEmpty) Reasons(_reasons(tie['against']), against: true),
+        Reasons(evidenceOf(tie['for'])),
+        if (rowsOf(tie['against']).isNotEmpty) Reasons(evidenceOf(tie['against']), against: true),
       ],
     );
   }
-
-  static List<Json> _reasons(Object? evidence) => [
-    for (final one in rowsOf(evidence))
-      {'title': one['title'], 'ours': one['said'], 'theirs': one['said']},
-  ];
 }
 
 /// What waits for a second person: what is asked, how much it is about and why, with the yes and the no of one size under

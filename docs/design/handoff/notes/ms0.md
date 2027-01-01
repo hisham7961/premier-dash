@@ -348,3 +348,12 @@
 - Its rows say a day without the year where it is the one that runs (`BoardWords.dayInRow`). The clock of the house is three hours ahead: from 21:00 UTC of 31 December that year is 2027, and days of 2026 show theirs.
 - `figure_text.dart`: a question in Latin letters inside an Arabic sentence keeps its mark and what follows its colon, by the rule the web had already.
 - 53037378733 (all pages) had not begun at 21:22: still to be read, `told.sh`, `still.mjs` and `writes.mjs` with `--words`. A line that says a day lost its year is that rule.
+
+**The lines of 53048904995** (31 December, from 23:15)
+
+- Every line of that proof has its reason in `known/strategy.ms0.json` or went back on the page. Put back: a brief of one point can be followed up as a whole, with the question in the reader's own words (BriefScreen, behind the round button); the sentences of the papers, the tasks and the work of a question also where there are none yet (OpportunityScreen, DecisionScreen); an analysis that has ended says so on its plan (PlanScreen); a message of a brief says in its row which day it is about (BriefingsScreen).
+- `still.mjs … --words` names five lines on BriefScreen, OpportunityScreen and DecisionScreen until the proof of the changed pages is fetched: those were put back after 53048904995 began.
+- A view is kept under the page it stands on (`module.page` in `saved_views.dart`): the walk presses the sheet once in the whole app and lays that press beside every page. In a long list of choices it writes the last rows down as words; each can be pressed (`TAP='tip:نطاق العرض|الدولة|هولندا الكاريبية'`).
+- `TAP='tip:إجراءات'` presses what has a sign alone. A brief of one point: `/strategy/briefings/69?entity=1`.
+- The five lines were seen on their pages (23:55): `/strategy/briefings/69` with `TAP='tip:إجراءات|تابع|ما الخطوة؟|سؤال يحتاج إلى قرار'` (the field), `/strategy/pipeline/1` (both sentences stand without a press), `/strategy/decisions/1` with `TAP='لم يُكلَّف أحد بعمل.'` (what the work is).
+- `CashDip`, `FormerAnswers` and `WayThreads` (parts of the pages of ms2) have their words and wait for a judge.

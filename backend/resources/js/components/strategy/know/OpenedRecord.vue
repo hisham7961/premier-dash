@@ -21,6 +21,7 @@ const isMissing = computed(() => props.resource.error.value?.status === 404);
     <UiButton v-if="back" size="sm" variant="ghost" class="opened__back" @click="$emit('back')">{{ back }}</UiButton>
     <StateBlock v-if="isMissing" state="empty" :title="t('strategy.know.missing.title')" :body="t('strategy.know.missing.body')" :retryable="false" />
     <ResourceState v-else :resource="resource" :rows="6">
+      <template v-if="$slots.coming" #coming="it"><slot name="coming" v-bind="it" /></template>
       <div class="opened__parts"><slot :one="resource.data.value.data" /></div>
     </ResourceState>
   </div>

@@ -8,6 +8,7 @@ import { computed, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import LegalDialog from '../../../components/legal/LegalDialog.vue';
 import OpenableLink from '../../../components/legal/OpenableLink.vue';
+import PageComing from '../../../components/layout/PageComing.vue';
 import PaperMoney from '../../../components/strategy/chances/PaperMoney.vue';
 import PaperOutcome from '../../../components/strategy/chances/PaperOutcome.vue';
 import PaperStanding from '../../../components/strategy/chances/PaperStanding.vue';
@@ -91,6 +92,7 @@ async function keep() {
 
 <template>
   <RecordState page :resource="paper" :title="word('missing')" :body="word('missingBody')">
+    <template #coming="{ state: comes, closed, again }"><PageComing :state="comes" :told="closed" form="step" :wide="8" :rows="[210, 190]" words @retry="again" /></template>
     <StrategyPage v-if="one" :title="draft?.name ?? one.name" :subtitle="one.opportunity ? inLocale(one.opportunity, 'title', locale) : null">
       <template v-if="one.opportunity" #ways>
         <OpenableLink class="way" :to="`/strategy/pipeline/${one.opportunity.id}?tab=money`">{{ word('toOpportunity') }}</OpenableLink>

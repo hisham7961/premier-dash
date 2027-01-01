@@ -65,7 +65,7 @@ const judge = ({ its, name }) => emit('ask', 'say', its, name);
   <Gripping form="step" stacked beside-first :wide="8" :rows="[230, 200]">
     <template #lead="{ grips }">
       <ChanceSign v-if="sign" :sign="sign" :journey="journey" :grips="grips" />
-      <ScoreRose v-else :title="t('strategy.chances.priority.title')" :score="one.score" :name-of="nameOf" :confidence="one.confidence" :notes="notes" :grips="grips"><template #before><StageBar class="way" :steps="journey.steps" :at="journey.at" :stopped="journey.stopped" /></template></ScoreRose>
+      <ScoreRose v-else class="priority" :size="340" :title="t('strategy.chances.priority.title')" :score="one.score" :name-of="nameOf" :confidence="one.confidence" :notes="notes" :grips="grips"><template #before><StageBar class="way" :steps="journey.steps" :at="journey.at" :stopped="journey.stopped" /></template></ScoreRose>
     </template>
     <template #beside="{ grips }">
       <ChanceWaits v-if="one.waits_for" :one="one" :steps="steps" :grips="grips" @done="emit('done')" />
@@ -93,6 +93,8 @@ const judge = ({ its, name }) => emit('ask', 'say', its, name);
 
 <style scoped>
 .way { margin-block-end: var(--space-5); }
+/* A request beside it can be tall: the drawing is large and its parts take the height there is, so that no ground lies bare between the steps and the score. */
+@media (min-width: 1100px) { .priority :deep(.score) { flex: 1; align-items: stretch; } .priority :deep(.score > :first-child) { align-self: center; } .priority :deep(.score__parts) { align-content: space-evenly; } }
 .note { margin: var(--space-2) 0 0; max-width: 46rem; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-3); }
 /* :deep: the body of the tile holds what stands in it. */
 .order > :deep(.tile__body) { gap: var(--space-2); }

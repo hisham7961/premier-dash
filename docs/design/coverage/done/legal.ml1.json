@@ -38,6 +38,57 @@
       }
     }
   },
+  "phone:DealingRecordsScreen": {
+    "rethought": {
+      "by": "ml1",
+      "on": "2026-12-31",
+      "question": "Which invoices or payments make up the figure I have just pressed?",
+      "leads": "The pressed figure itself over its length, with its neighbours under it; a press on one brings its records.",
+      "why": "The row of tabs became the neighbours with their amounts; each day stands once at the edge as a leaf, the other party before the number of the paper, and what most agree on is said at the foot."
+    },
+    "seen": {
+      "by": "ml1",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonetabs:DealingRecordsScreen.build": {
+        "words": "The neighbours of the figure are lanes with their amounts, so one sees what a press brings before it.",
+        "looked": "ml1: opened Not known from Businesses in the running app, and the test presses it"
+      }
+    }
+  },
+  "phone:DealingsScreen": {
+    "rethought": {
+      "by": "ml1",
+      "on": "2026-12-31",
+      "question": "How much went over the border in this period, and to which countries?",
+      "leads": "What was sold abroad, as the part of all sales that widens into its countries; a touched part is read below and opens its records.",
+      "why": "Whom was sold to and the states moved into the country they are of, payments grip in on azure, what came to nought is one line, and the records moved to a page of their own file that is handed the pressed figure."
+    },
+    "seen": {
+      "by": "ml1",
+      "on": "2026-12-31"
+    },
+    "with": {
+      "phonepart:AcrossBorder": {
+        "words": "The lead of the page: home, the border and the countries as one current.",
+        "looked": "ml1: seen in both languages, a country touched in the test"
+      },
+      "phonepart:WayLane": {
+        "words": "Sales and receipts of each country on one scale.",
+        "looked": "ml1: seen under every country"
+      },
+      "phonepart:ComesToNought": {
+        "words": "Paid abroad and the largest payment made share one nought.",
+        "looked": "ml1: seen on the azure piece"
+      },
+      "phonepart:HowFound": {
+        "words": "Where the figures come from, folded at the foot of their piece.",
+        "looked": "ml1: seen at the foot of the countries"
+      },
+      "phonepart:WhatIsTraded": "What it sold and bought stands last, each part by its length."
+    }
+  },
   "phone:FilingAdjustmentsScreen": {
     "rethought": {
       "by": "ml1",
@@ -468,6 +519,53 @@
       }
     }
   },
+  "phonepart:AcrossBorder": {
+    "rethought": {
+      "by": "ml1",
+      "on": "2026-12-31",
+      "why": "Draws home, border and countries as one current, so a thin part can still be seen and chosen by its name."
+    },
+    "seen": {
+      "by": "ml1",
+      "on": "2026-12-31"
+    },
+    "with": {}
+  },
+  "phonepart:AmongRows": {
+    "rethought": {
+      "by": "ml1",
+      "on": "2026-12-31",
+      "why": "Gives a sentence at the foot of a piece the room of a row, so it stands clear of the edge."
+    },
+    "seen": {
+      "by": "ml1",
+      "on": "2026-12-31"
+    },
+    "with": {}
+  },
+  "phonepart:BorderDrawing": {
+    "rethought": {
+      "by": "ml1",
+      "on": "2026-12-31",
+      "why": "An amount is one stretch that widens, past the border, into the countries it went to; the thinnest of them keeps a width a finger can touch."
+    },
+    "seen": {
+      "by": "ml1",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:ComesToNought": {
+    "rethought": {
+      "by": "ml1",
+      "on": "2026-12-31",
+      "why": "Five rows of nought became one line that names them all beside the one figure."
+    },
+    "seen": {
+      "by": "ml1",
+      "on": "2026-12-31"
+    },
+    "with": {}
+  },
   "phonepart:ContestedRules": {
     "rethought": {
       "by": "ml1",
@@ -523,11 +621,57 @@
       "on": "2026-12-31"
     }
   },
+  "phonepart:HowFound": {
+    "rethought": {
+      "by": "ml1",
+      "on": "2026-12-31",
+      "why": "Where figures come from is folded at the foot of the piece they are in, no longer over its first row."
+    },
+    "seen": {
+      "by": "ml1",
+      "on": "2026-12-31"
+    },
+    "with": {}
+  },
+  "phonepart:PriceInRange": {
+    "rethought": {
+      "by": "ml1",
+      "on": "2026-12-31",
+      "why": "New: the range a study found is a whole band with a post where the tested price stands, in place of three figures in three rows"
+    },
+    "seen": {
+      "by": "ml1",
+      "on": "2026-12-31"
+    }
+  },
   "phonepart:RatesInForce": {
     "rethought": {
       "by": "ml1",
       "on": "2026-12-31",
       "why": "The rate leads the line at the size of a figure with the rule beside it, over it where letters are large; a rule nobody could answer for carries a mark, one that applies says it quietly."
+    },
+    "seen": {
+      "by": "ml1",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:WayLane": {
+    "rethought": {
+      "by": "ml1",
+      "on": "2026-12-31",
+      "why": "Sales, receipts and payments of a country lie under each other on one scale instead of beside their counts."
+    },
+    "seen": {
+      "by": "ml1",
+      "on": "2026-12-31"
+    },
+    "with": {}
+  },
+  "phonepart:WhatIsTraded": {
+    "rethought": {
+      "by": "ml1",
+      "on": "2026-12-31",
+      "why": "A part stands on the length of its whole, the reason of a span is said once for its neighbours, and the smaller categories are folded."
     },
     "seen": {
       "by": "ml1",

@@ -90,7 +90,7 @@
 - Not seen in the running app, only in tests: papers withheld, lines of the books, more parts than are listed, no part at all.
 
 **Stands:** TaxAlternativesScreen (`/legal/tax-position/alternatives?entity=1`, `entity=2` with none named, `4` without books). One that takes something off, one that would and one under a treaty are an answer by hand: `SHOT_GIVE="/entities/3/tax-alternatives=/tmp/premier-v4/tmp/shots/ml1/alt.json"` where the app starts.
-- Meant: the review nobody has done is said once in the piece that grips in (sky where the record holds everything, lime where a paper is missing and this reader has `tax.prepare_calculations`); that nothing here is guaranteed stands in "How these figures are worked out"; the period is said by the frame.
+- Meant: the review nobody has done is said once in the piece that grips in (sky where the record holds everything, lime where a paper is missing and this reader has `tax.prepare_calculations`); that nothing here is guaranteed stands in sight under the count; the period is said by the frame.
 - A test of a page over books gives the entity `own_books`, or it finds them closed.
 
 **Stands:** TaxSettingsScreen (`/legal/tax` as the invented world has it: nobody stated anything; the second company has three taxes without a line). A company that is registered, with taxes on their lines and one without, is an answer by hand: `SHOT_GIVE="/tax/settings=/tmp/premier-v4/tmp/shots/ml1/set.json"` where the app starts; the forms by `TAP='Edit'` and `TAP='Decide: Reverse charge'`, another company by `TAP='Cedarline Medical Supplies|Cedarline Laboratories'`.
@@ -106,8 +106,20 @@
 - Meant: the first draft stands on lime and not again in the list; the file is approved on its own page; its lime needs a rule that asks for the file, a step of this reader and nobody else waited for; the days of the file stand under its name; the result and the conclusion are said by the lead and named in the argument only where nobody stated them.
 - Not seen in the running app, only in tests: a file with a rule and an approval (so its lime piece was never looked at), one that has drifted, names withheld. Not seen at all: several files, several versions, totals in several currencies, a reader. The two sheets (`PricingActs`) stand as they were and were only looked at: the ten fields of "Change the argument" want folding.
 
+**Stands:** DealingsScreen (`/legal/cross-border/by-country?entity=1`, figures by `TAP='Q1 2027|Q4 2026'` in English; the running quarter is empty; `entity=3` keeps its own books): `across_border.dart` holds `AcrossBorder` and the small parts of the rows, `legal_dealings_test.dart` opens the page.
+- Meant: a country opens on its records, on whom was sold to and on its states; "Every country" is the piece of businesses and individuals itself; the period is said by the frame.
+- Not seen in the running app: a span on the lead, states (the test has them), several companies (`ScopeLine`), a reader.
+
+**Stands:** DealingRecordsScreen (`dealing_records_screen.dart`; opened by `/legal/cross-border/by-country?entity=1` with `TAP='Q1 2027|Q4 2026|Businesses'`, in Arabic `TAP='الربع 1 2027|الربع 4 2026|المنشآت|غير معروف'`; payments by `|Its own country|43 payments`, another entity by `|Sold to it`; a name that the lead says as well is pressed there first, so take one that stands once):
+- The page before hands over the figures it showed (`figures`), so the lead asks for nothing and stands at once; without them (the address of the web) the list says its own count. The list says it as well where it holds another number than the figure counts.
+- Meant: the tabs are the neighbours of the figure with their amounts; the day stands once at the edge; where the other party is and what it is stands on a row only where it differs from most, and at the foot for all; a payment opens nothing, for nothing crossed a border with it.
+- Which company a record is of is said where there are several, as on the web; the release before did not say it in the app.
+- Not seen in the running app, only in tests: one taken back, no records, a count that differs. Not seen at all: names withheld, a state, several companies.
+
 **Asked:** proof 53044830803 over FilingsScreen, FilingScreen, FilingAdjustmentsScreen, FilingReportsScreen, TaxLedgerScreen, TaxRegisterScreen, TaxWorkingsScreen, TaxWorkingScreen; nobody has read it.
+
+**Asked:** proof 53054109701 over TaxReconciliationScreen, TaxMattersScreen, TaxPositionScreen, AmountPartsScreen, TaxAlternativesScreen, TaxSettingsScreen, AccountRolesScreen, PricingFilesScreen, PricingFileScreen; nobody has read it.
 
 **To look at quickly:** `bash /tmp/premier-v4/tmp/shots/ml1/look.sh OUT.jpg HEIGHT ADDRESS CORNERS TAP …` draws and lays on one sheet; `ask.mjs PATH` asks the server.
 
-**Next:** the pages of the last part (DealingsScreen, DealingRecordsScreen, both in `dealings_screen.dart`), then the 95 open lines of proof 53044830803. `BookChoice`, `NoBooks` and `RulesBehind` still want their words. 53030648697 is void and is not read. `flutter` is not in the path: `export PATH=/opt/flutter/bin:$PATH`, or `loud.sh flutter analyze` says nothing and has not run. `phone.sh ml1 tests` on a file that does not compile hangs: `flutter analyze` over it first. `phone.sh ml1 draw` before `is up over` was said ends an app that is coming up.
+**Next:** the 95 open lines of proof 53044830803. `BookChoice` and `RulesBehind` still want their words: nobody has seen the first with several books. 53030648697 is void and is not read. `flutter` is not in the path: `export PATH=/opt/flutter/bin:$PATH`, or `loud.sh flutter analyze` says nothing and has not run. `phone.sh ml1 tests` on a file that does not compile hangs: `flutter analyze` over it first. `phone.sh ml1 draw` before `is up over` was said ends an app that is coming up.
