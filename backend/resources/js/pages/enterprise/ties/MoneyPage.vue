@@ -53,14 +53,14 @@ const days = computed(() => {
   <EnterprisePage :title="t('enterprise.ties.pages.money')" :subtitle="word('moneySubtitle')">
     <ResourceState :resource="agreed" :rows="5" page>
       <template #coming="{ state, closed, again }">
-        <Gripping v-if="state === 'forbidden'" form="step" :wide="8" :rows="[200, 0]">
+        <Gripping v-if="state !== 'loading'" form="step" :wide="8" :rows="[200, 0]">
           <template #lead="{ grips }"><FollowNumber rank="lead" :grips="grips" /></template>
-          <template #beside="{ grips }"><Tile :title="word('tied')" :wide="12" :grips="grips"><StateBlock state="forbidden" stays v-bind="closed" /></Tile></template>
+          <template #beside="{ grips }"><Tile :title="word('tied')" :wide="12" :grips="grips"><StateBlock :state="state" stays v-bind="closed" @retry="again" /></Tile></template>
         </Gripping>
         <PageComing v-else :state="state" form="step" :wide="9" :rows="[560]" @retry="again" />
       </template>
-      <StateBlock v-if="told.length === 0 && number === ''" state="empty" shape="links" :title="word('nothingAsked')" :body="word('nothingAskedMeans')" />
-      <Gripping v-else form="step" beside-first :stacked="isShort" :wide="9">
+      <!-- What is told of these days says nothing of a number of before: it is looked for all the same. -->
+      <Gripping form="step" beside-first :stacked="isShort" :wide="9">
         <template #lead="{ grips }">
           <Tile rank="lead" :title="word('tied')" :period="days" :wide="12" :grips="grips">
             <template v-if="told.length > 0">
@@ -68,7 +68,7 @@ const days = computed(() => {
               <MoneyChain v-if="chain.stages.length > 0" :stages="chain.stages" />
               <p class="key">{{ word('chainKey') }}</p>
             </template>
-            <p v-else class="key">{{ word('nothingAsked') }}</p>
+            <StateBlock v-else state="empty" shape="links" stays :title="word('nothingAsked')" :body="word('nothingAskedMeans')" />
           </Tile>
         </template>
         <template #beside="{ grips }">
