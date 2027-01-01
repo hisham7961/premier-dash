@@ -9,8 +9,10 @@ import '../../../../models/papers.dart';
 import '../../../kit/kit.dart' hide openPage;
 import '../../../widgets/primitives.dart';
 import '../../strategy/parts/said.dart' show sentenceOf;
+import '../parts/amounts.dart' show StepsDone;
 import '../parts/moments.dart';
 import '../parts/who.dart';
+import '../parts/work.dart' show standsSaid;
 import 'work_words.dart';
 
 /// How many there are of one part of the board, or of what waits, as the server counted them.
@@ -291,7 +293,14 @@ class WaitsForYou extends StatelessWidget {
                   ]),
                   style: context.type.bodySmall,
                 ),
+                if (standsSaid(context, order) case final stands when stands.isNotEmpty)
+                  Text(stands, style: context.type.bodyMedium),
                 if (why != null) ProseText(why, style: context.type.bodyMedium),
+                if (order['steps_known'] != null)
+                  StepsDone(
+                    done: (order['steps_done'] as num?)?.toInt(),
+                    known: (order['steps_known'] as num?)?.toInt(),
+                  ),
               ],
             ),
           ),

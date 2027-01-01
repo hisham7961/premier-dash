@@ -27,6 +27,7 @@ import 'package:premier_dashboard/theme/app_theme.dart';
 import 'package:premier_dashboard/ui/kit/kit.dart' show Act, Digits, Readout;
 import 'package:premier_dashboard/ui/widgets/primitives.dart' show isolated;
 import 'package:premier_dashboard/ui/screens/brands_screen.dart';
+import 'package:premier_dashboard/ui/screens/legal/act_sheet.dart' show PressField;
 import 'package:shared_preferences/shared_preferences.dart';
 
 Map<String, dynamic> _fixture(String name) =>
@@ -92,6 +93,15 @@ class _BrandsClient extends http.BaseClient {
   /// Whether the category of the second brand is a rule that names no account, which the server has switched off.
   bool isCategoryOff = false;
 
+  /// The categories a rule may name: the same number is another one in the second account.
+  List<Map<String, Object>> categories = const [
+    {'odoo_connection_id': 1, 'account': 'Primary', 'number': '11', 'name': 'Consumables'},
+    {'odoo_connection_id': 2, 'account': 'Second', 'number': '11', 'name': 'Devices'},
+  ];
+
+  /// Whether the rule of the second brand names one of them.
+  bool isCategoryNamed = false;
+
   /// The status the brands are answered with in place of the book.
   int? failing;
 
@@ -136,6 +146,16 @@ class _BrandsClient extends http.BaseClient {
             }
           : _fixture('admin-brands');
       if (unassigned case final count?) (book['meta'] as Map)['unassigned_products'] = count;
+      if (!isBare) (book['meta'] as Map)['categories'] = categories;
+      if (isCategoryNamed) {
+        final rules = ((book['data'] as List)[1] as Map)['mappings'] as List;
+        (rules.first as Map<String, dynamic>).addAll({
+          'match_value': '11',
+          'odoo_connection_id': 2,
+          'category': categories.last,
+          'needs_account': false,
+        });
+      }
       if (isCategoryOff) {
         final rules = ((book['data'] as List)[1] as Map)['mappings'] as List;
         (rules.first as Map<String, dynamic>).addAll({
@@ -285,6 +305,8 @@ void main() {
       // isolated, so `PCP-` does not become `-PCP` for an Arabic reader.
       expect(find.textContaining('SKU starts with'), findsOneWidget);
       expect(find.textContaining(isolated('PCP-')), findsOneWidget);
+      // The second rule goes on in the same line, so it does not begin anew.
+      expect(find.textContaining(', name contains '), findsOneWidget);
 
       // The deactivated brand reads as deactivated in a word, never by colour alone.
       expect(find.text('Inactive'), findsOneWidget);
@@ -409,17 +431,111 @@ void main() {
       client
         ..refusal = 'The rule was refused.'
         ..refusedFields = const {
-          'match_value': ['The category is a number.'],
-          'odoo_connection_id': ['The account is missing.'],
+          'match_value': ['The word is too long.'],
+          'priority': ['The order is taken.'],
         };
-      await tester.tap(find.text('Category is').last);
+      await tester.tap(find.text('Name contains').last);
       await tester.enterText(find.byType(TextField), 'Consumables');
       await tester.tap(_sheetButton('Save'));
       await tester.pumpAndSettle();
 
-      expect(find.text('The category is a number.'), findsOneWidget);
-      expect(find.text('The account is missing.'), findsOneWidget);
+      expect(find.text('The word is too long.'), findsOneWidget);
+      expect(find.text('The order is taken.'), findsOneWidget);
       expect(find.text('Consumables'), findsOneWidget);
+    });
+
+    testWidgets('a rule by category is picked and sent as its number with its account', (
+      tester,
+    ) async {
+      await start();
+      await open(tester);
+      await _press(tester, 'Cedarline Pharmaceuticals', 'Add a rule');
+
+      await tester.tap(find.text('Category is').last);
+      await tester.pumpAndSettle();
+      expect(find.byType(TextField), findsNothing);
+
+      // Nothing picked is said at the field, and nothing travels.
+      await tester.tap(_sheetButton('Save'));
+      await tester.pumpAndSettle();
+      expect(find.text('A rule needs something to match.'), findsOneWidget);
+      expect(client.sent, isEmpty);
+
+      await tester.tap(find.byType(PressField));
+      await tester.pumpAndSettle();
+      // Each with the account it is in.
+      expect(find.text(isolated('Consumables')), findsOneWidget);
+      expect(find.textContaining('Primary'), findsOneWidget);
+      await tester.tap(find.text(isolated('Devices')));
+      await tester.pumpAndSettle();
+      expect(find.text(isolated('Devices (Second)')), findsOneWidget);
+
+      // What the server finds wrong with either half is said at the one field, and the choice stays.
+      client
+        ..refusal = 'The rule was refused.'
+        ..refusedFields = const {
+          'match_value': ['The category is gone.'],
+          'odoo_connection_id': ['The account is closed to you.'],
+        };
+      await tester.tap(_sheetButton('Save'));
+      await tester.pumpAndSettle();
+      expect(find.text('The category is gone. The account is closed to you.'), findsOneWidget);
+      expect(find.text(isolated('Devices (Second)')), findsOneWidget);
+
+      client.refusal = null;
+      await tester.tap(_sheetButton('Save'));
+      await tester.pumpAndSettle();
+      expect(client.sent.last.path, '/admin/brands/1/mappings');
+      expect(client.sent.last.body, {
+        'match_type': 'category',
+        'match_value': '11',
+        'odoo_connection_id': 2,
+      });
+      expect(find.text('Rule added.'), findsOneWidget);
+    });
+
+    testWidgets('a rule that is no category names no account', (tester) async {
+      await start();
+      await open(tester);
+      await _press(tester, 'Cedarline Pharmaceuticals', 'Add a rule');
+
+      await tester.tap(find.text('Category is').last);
+      await tester.pumpAndSettle();
+      await tester.tap(find.byType(PressField));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(isolated('Devices')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('SKU starts with').last);
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextField), 'GMS-');
+      await tester.tap(_sheetButton('Save'));
+      await tester.pumpAndSettle();
+
+      expect(client.sent.single.body, {'match_type': 'sku_prefix', 'match_value': 'GMS-'});
+    });
+
+    testWidgets('where no category was read the sheet says so', (tester) async {
+      await start();
+      client.categories = const [];
+      await open(tester);
+      await _press(tester, 'Gulf Medical Supplies', 'Add a rule');
+      await tester.tap(find.text('Category is').last);
+      await tester.pumpAndSettle();
+
+      expect(find.text('No categories have been read from Odoo yet.'), findsOneWidget);
+    });
+
+    testWidgets('a rule by category is read by its name and its account', (tester) async {
+      await start();
+      client.isCategoryNamed = true;
+      await open(tester);
+
+      await tester.tap(find.text('Gulf Medical Supplies'));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('Devices (Second)', findRichText: true), findsWidgets);
+      await tester.tap(find.byTooltip(RegExp('^Remove rule')).first);
+      await tester.pumpAndSettle();
+      expect(find.textContaining('“Devices (Second)”'), findsOneWidget);
     });
 
     testWidgets(
@@ -549,13 +665,15 @@ void main() {
       await start();
       client.isCategoryOff = true;
       await open(tester);
-      expect(find.text('Category is ${isolated('11')} (inactive)'), findsOneWidget);
+      expect(find.text('${isolated('Category number 11')} (inactive)'), findsOneWidget);
       // The brand that is off.
       expect(find.text('Inactive'), findsOneWidget);
 
       await tester.tap(find.text('Gulf Medical Supplies'));
       await tester.pumpAndSettle();
       expect(find.text('Inactive'), findsNWidgets(2));
+      // Why it is off, and what to do about it.
+      expect(find.textContaining('More than one Odoo account has a category'), findsOneWidget);
     });
 
     testWidgets('a reader who may not manage brands is offered nothing to press', (tester) async {
