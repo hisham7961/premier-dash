@@ -292,10 +292,10 @@ class MeetingLead extends StatelessWidget {
     final seats = [
       for (final part in const ['people', 'employees']) ...rowsOf(its.minutes[part]),
     ];
-    // What all of them did is said once, and nobody can have joined or stayed away before it was opened.
-    final wasOpened = meeting['opened_at'] != null;
+    // What all of them did is said once, and nobody can have joined or stayed away while it is still to come.
+    final isTold = meeting['opened_at'] != null || state == 'called_off';
     final isAlike = seats.length > 1 && seats.every((one) => one['did'] == seats.first['did']);
-    final usual = wasOpened && isAlike
+    final usual = isTold && isAlike
         ? stateWord(strings, StateOf.attendance, seats.first['did'])
         : null;
 
@@ -343,7 +343,7 @@ class MeetingLead extends StatelessWidget {
                     (
                       who: who,
                       came: _came.contains(one['did']),
-                      did: wasOpened && !isAlike
+                      did: isTold && !isAlike
                           ? stateWord(strings, StateOf.attendance, one['did'])
                           : null,
                       onTap: its.tap(who.to),
