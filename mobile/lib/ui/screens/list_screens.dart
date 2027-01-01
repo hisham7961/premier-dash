@@ -186,6 +186,15 @@ class PagedListState<T> extends State<PagedList<T>> with FollowsReading<PagedLis
     }
   }
 
+  /// In a window so tall that every row stands in it there is nothing to scroll, and the next page would never be asked for:
+  /// there it comes by itself, until the window is full or the register at its end.
+  void _fill() => WidgetsBinding.instance.addPostFrameCallback((_) {
+    if (!mounted || !_controller.hasClients || !_controller.position.hasContentDimensions) return;
+    if (_controller.position.maxScrollExtent > 0) return;
+    if (_state == LoadState.loading || _error != null || _page >= _lastPage) return;
+    _load(_page + 1);
+  });
+
   /// The last row: the next page on its way in the shape of the rows it will be, the next page having failed,
   /// or the end.
   Widget _tail(BuildContext context) {
@@ -273,6 +282,7 @@ class PagedListState<T> extends State<PagedList<T>> with FollowsReading<PagedLis
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
     final isWaiting = _state == LoadState.loading || _state == LoadState.idle;
+    if (!isWaiting && _items.isNotEmpty && _page < _lastPage) _fill();
     final stands = widget.leadWaits && _state != LoadState.forbidden;
     final lead = _items.isEmpty && !stands ? null : widget.lead;
     final wide = MediaQuery.sizeOf(context).width;
@@ -1185,11 +1195,13 @@ class _InvoicesScreenState extends State<InvoicesScreen> {
         emptyText: strings('invoices.empty'),
         counts: (context, total) => strings.plural('invoices.counted', total),
         order: strings('invoices.dueFirst'),
+        // What is owed is owed as well where none of it is late.
+        leadStands: _overdueOnly,
         lead: widget.auth.opensPage('finance')
             ? (context, rows, total, grip) => _OwedLead(
                 auth: widget.auth,
                 filters: widget.filters,
-                beside: rows.first,
+                beside: rows.firstOrNull ?? 'none of it is late',
                 grip: grip,
               )
             : null,

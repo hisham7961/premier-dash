@@ -253,6 +253,7 @@ Widget takeLinkBackSheet(Strings strings, Desk desk, Json room, Json link) => Fo
 
 Widget endRoomSheet(Strings strings, Desk desk, Json room) => FormSheet(
   title: strings('legal.room.end.title'),
+  about: isolated('${room['name'] ?? ''}'),
   body: strings('legal.room.end.body'),
   action: strings('legal.room.end.title'),
   danger: true,

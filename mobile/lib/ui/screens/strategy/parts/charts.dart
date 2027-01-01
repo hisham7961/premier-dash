@@ -3189,6 +3189,7 @@ class WayThreads extends StatelessWidget {
             Semantics(
               button: stop.onTap != null,
               label: '${stop.name}: ${stop.says}',
+              onTap: stop.onTap,
               child: ExcludeSemantics(
                 child: InkWell(
                   onTap: stop.onTap,

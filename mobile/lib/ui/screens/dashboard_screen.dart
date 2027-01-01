@@ -595,6 +595,7 @@ class _Kept extends StatelessWidget {
                 'grain': grain,
                 'limit': 60,
               }),
+              failed: (context, missed) => missed,
               builder: (context, found) {
                 final plots = courseOf(strings, found, 'collections', grain: grain);
 
@@ -640,6 +641,7 @@ class _Companies extends StatelessWidget {
         'compare': 'previous_period',
         'limit': 50,
       }),
+      failed: (context, missed) => Tile(title: strings('filters.companies'), child: missed),
       builder: (context, found) {
         if (found == null) return const SizedBox.shrink();
         final rows = [
@@ -747,6 +749,17 @@ class _Flow extends StatelessWidget {
                 'dimensions': ['country'],
                 'limit': 6,
               }),
+              // The current runs without the countries, and says that they did not come.
+              failed: (context, missed) => Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  _river(context, null, total: total, gap: gap, left: left),
+                  Padding(
+                    padding: Tile.room.copyWith(top: Space.two, bottom: 0),
+                    child: missed,
+                  ),
+                ],
+              ),
               builder: (context, found) =>
                   _river(context, found, total: total, gap: gap, left: left),
             ),

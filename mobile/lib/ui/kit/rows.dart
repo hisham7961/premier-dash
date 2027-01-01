@@ -14,6 +14,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../theme/app_theme.dart';
 import '../widgets/figure_text.dart';
+import '../widgets/primitives.dart' show AmountsWhole;
 import 'light.dart';
 import 'mark.dart';
 import 'signs.dart';
@@ -80,7 +81,7 @@ class NameText extends StatelessWidget {
   }
 
   @override
-  Widget build(BuildContext context) => Text(
+  Widget build(BuildContext context) => AmountsWhole.of(
     _isSentence(context) ? proseFromTheRight(name) : name,
     style: _style,
     maxLines: maxLines,
@@ -372,7 +373,7 @@ class EntryRow extends StatelessWidget {
             children: [
               figureText != null && wide > 0 ? SizedBox(width: wide, child: figures) : figures,
               if (under != null)
-                Text(
+                AmountsWhole.of(
                   under!,
                   style: context.type.bodySmall?.copyWith(color: shades.text3),
                   textAlign: TextAlign.end,
@@ -406,7 +407,7 @@ class EntryRow extends StatelessWidget {
                   // Words of several lines begin under the state: beside it they would be a column of their own.
                   SizedBox(
                     width: state != null && words.contains('\n') ? double.infinity : null,
-                    child: Text(
+                    child: AmountsWhole.of(
                       isRight ? proseFromTheRight(words) : words,
                       style: context.type.bodySmall,
                     ),
