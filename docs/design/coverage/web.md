@@ -18,19 +18,19 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | Kinds of file | 9 | 0 | 9 | 0 |
 | Letters and notices | 4 | 0 | 4 | 0 |
 | Phone screens | 0 | 455 | 455 | 3 |
-| Phone sheets | 0 | 251 | 131 | 0 |
+| Phone sheets | 0 | 252 | 131 | 0 |
 | Phone pickers | 0 | 11 | 6 | 0 |
-| Parts | 1734 | 1477 | 2095 | 5 |
+| Parts | 1734 | 1489 | 2101 | 5 |
 | Tables | 33 | 0 | 21 | 0 |
 | Drawings | 13 | 10 | 21 | 0 |
-| All | 3516 | 2277 | 3905 | 43 |
+| All | 3516 | 2290 | 3911 | 43 |
 
 14 that the release before had and this one has not.
 
 | Center | Web | Phone | Parts | Open lines |
 |---|--:|--:|--:|--:|
 | Entrance (`entrance`) | 37 | 16 | 19 | 27 |
-| Dashboard and analysis (`dashboard`) | 36 | 51 | 193 | 205 |
+| Dashboard and analysis (`dashboard`) | 36 | 51 | 193 | 204 |
 | Forecasts and planning (`forecasts`) | 14 | 4 | 13 | 11 |
 | Finance (`finance`) | 56 | 21 | 51 | 74 |
 | Treasury (`treasury`) | 10 | 3 | 12 | 5 |
@@ -40,10 +40,10 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | Supply (`supply`) | 10 | 10 | 2 | 18 |
 | AI assistant and notices (`assistant`) | 12 | 11 | 16 | 24 |
 | Legal: audit and closing (`closing`) | 42 | 32 | 81 | 82 |
-| Legal and compliance (`legal`) | 579 | 271 | 896 | 850 |
-| Strategy (`strategy`) | 77 | 137 | 326 | 446 |
+| Legal and compliance (`legal`) | 579 | 271 | 897 | 851 |
+| Strategy (`strategy`) | 77 | 137 | 330 | 450 |
 | AI workforce and virtual office (`workforce`) | 72 | 108 | 312 | 312 |
-| Enterprise center (V7) (`enterprise`) | 229 | 72 | 275 | 280 |
+| Enterprise center (V7) (`enterprise`) | 229 | 73 | 282 | 282 |
 | Settings and administration (`settings`) | 79 | 42 | 53 | 53 |
 | Between the centers (`shared`) | 461 | 4 | 1005 | 1471 |
 

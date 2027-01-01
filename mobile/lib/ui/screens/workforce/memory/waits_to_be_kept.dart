@@ -138,7 +138,7 @@ class ItemWords extends StatelessWidget {
         ProseText(
           [
             memoryWord(strings, 'kind', item['kind']),
-            placeOfItem(strings, item),
+            placeInLine(strings, item),
             if (source != null)
               source['title'] is String
                   ? isolated('${source['title']}')

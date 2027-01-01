@@ -177,7 +177,7 @@ class _Body extends StatelessWidget {
                 title: first.subject.measureText(arabic),
                 children: [
                   for (final period in others)
-                    _PeriodRow(period: period, type: first.subject.periodType, opens: opens),
+                    _PeriodRow(period: period, subject: first.subject, opens: opens),
                 ],
               ),
             ),
@@ -392,7 +392,7 @@ class _Lead extends StatelessWidget {
                   ] else if (_elapsed(strings, one.window) case final String said)
                     Text(said, style: quiet),
                   const SizedBox(height: Space.two),
-                  _PeriodFacts(period: one, opens: opens),
+                  _PeriodFacts(period: one, of: subject.measureText(arabic), opens: opens),
                 ],
                 if (onOpen != null)
                   Align(
@@ -417,9 +417,17 @@ class _Lead extends StatelessWidget {
 
 /// A plan beside what was measured, and what each of them rests on.
 class _PeriodFacts extends StatelessWidget {
-  const _PeriodFacts({required this.period, required this.opens, this.isWhole = false});
+  const _PeriodFacts({
+    required this.period,
+    required this.of,
+    required this.opens,
+    this.isWhole = false,
+  });
 
   final BudgetPeriod period;
+
+  /// What the plan is for: by this name its measured figure says that it is an estimate, for "actual" would deny it.
+  final String of;
   final VoidCallback? Function(String link) opens;
 
   /// How much of the period is over and which version holds are said here too: nothing over it does.
@@ -449,7 +457,7 @@ class _PeriodFacts extends StatelessWidget {
         if (isWhole)
           if (_elapsed(strings, period.window) case final String said) Text(said, style: quiet),
         Basis([
-          (strings('budgets.actual'), period.actual),
+          (of, period.actual),
           if (period.expectedToDate case final Metric expected)
             (strings('budgets.expectedToDate'), expected),
         ]),
@@ -632,9 +640,10 @@ class _PlanRow extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: Space.three,
         children: [
-          if (now != null) _PeriodFacts(period: now, opens: opens, isWhole: true),
+          if (now != null)
+            _PeriodFacts(period: now, of: subject.measureText(arabic), opens: opens, isWhole: true),
           for (final period in row.periods)
-            if (period != now) _PeriodRow(period: period, type: subject.periodType, opens: opens),
+            if (period != now) _PeriodRow(period: period, subject: subject, opens: opens),
           if (row.year case final BudgetYear year) ...[
             Headline(strings('budgets.yearTitle', {'year': year.fiscalYear})),
             _YearFacts(year: year),
@@ -652,10 +661,10 @@ class _PlanRow extends StatelessWidget {
 
 /// Another period of the same plan.
 class _PeriodRow extends StatelessWidget {
-  const _PeriodRow({required this.period, required this.type, required this.opens});
+  const _PeriodRow({required this.period, required this.subject, required this.opens});
 
   final BudgetPeriod period;
-  final String type;
+  final BudgetSubject subject;
   final VoidCallback? Function(String link) opens;
 
   @override
@@ -664,13 +673,18 @@ class _PeriodRow extends StatelessWidget {
     final formats = Formats(Localizations.localeOf(context).languageCode);
 
     return FoldRow(
-      name: _when(formats, period.window, type),
+      name: _when(formats, period.window, subject.periodType),
       about: _usual(strings, period.status),
       state: _newsMark(strings, period.status),
       figure: Figure(period.actual, marked: false),
       under: _ofPlan(strings, period) ?? _whyUnknown(strings, period),
       beneath: _bar(period),
-      within: (context) => _PeriodFacts(period: period, opens: opens, isWhole: true),
+      within: (context) => _PeriodFacts(
+        period: period,
+        of: subject.measureText(strings.isArabic),
+        opens: opens,
+        isWhole: true,
+      ),
     );
   }
 }

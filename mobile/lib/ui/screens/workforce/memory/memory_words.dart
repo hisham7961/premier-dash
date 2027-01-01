@@ -41,6 +41,10 @@ String memorySay(Strings strings, String key, [Map<String, Object?>? args]) =>
 String memoryWord(Strings strings, String group, Object? key) =>
     strings.or('workforce.memory.$group.$key', strings.or('workforce.memory.$group.other', '…'));
 
+/// Whose an item is, further on in a line: our own words begin small there, a name stays as it is.
+String placeInLine(Strings strings, Json item) =>
+    item['layer'] == 'company' ? amidLine(placeOfItem(strings, item)) : placeOfItem(strings, item);
+
 /// Whose an item is: the whole company, a department or one employee, by name.
 String placeOfItem(Strings strings, Json item) {
   final layer = item['layer'];
@@ -188,7 +192,7 @@ class KnowledgeRow extends StatelessWidget {
           ProseText(
             [
               memoryWord(strings, 'kind', item['kind']),
-              if (!isPlaced) placeOfItem(strings, item),
+              if (!isPlaced) placeInLine(strings, item),
               if (source != null)
                 switch (source['title']) {
                   final String title => isolated(title),

@@ -90,7 +90,7 @@
 - Not seen in the running app, only in tests: papers withheld, lines of the books, more parts than are listed, no part at all.
 
 **Stands:** TaxAlternativesScreen (`/legal/tax-position/alternatives?entity=1`, `entity=2` with none named, `4` without books). One that takes something off, one that would and one under a treaty are an answer by hand: `SHOT_GIVE="/entities/3/tax-alternatives=/tmp/premier-v4/tmp/shots/ml1/alt.json"` where the app starts.
-- Meant: the review nobody has done is said once in the piece that grips in (sky where the record holds everything, lime where a paper is missing and this reader has `tax.prepare_calculations`); that nothing here is guaranteed stands in "How these figures are worked out"; the period is said by the frame.
+- Meant: the review nobody has done is said once in the piece that grips in (sky where the record holds everything, lime where a paper is missing and this reader has `tax.prepare_calculations`); that nothing here is guaranteed stands in sight under the count; the period is said by the frame.
 - A test of a page over books gives the entity `own_books`, or it finds them closed.
 
 **Stands:** TaxSettingsScreen (`/legal/tax` as the invented world has it: nobody stated anything; the second company has three taxes without a line). A company that is registered, with taxes on their lines and one without, is an answer by hand: `SHOT_GIVE="/tax/settings=/tmp/premier-v4/tmp/shots/ml1/set.json"` where the app starts; the forms by `TAP='Edit'` and `TAP='Decide: Reverse charge'`, another company by `TAP='Cedarline Medical Supplies|Cedarline Laboratories'`.
@@ -116,10 +116,8 @@
 - Which company a record is of is said where there are several, as on the web; the release before did not say it in the app.
 - Not seen in the running app, only in tests: one taken back, no records, a count that differs. Not seen at all: names withheld, a state, several companies.
 
-**Asked:** proof 53044830803 over FilingsScreen, FilingScreen, FilingAdjustmentsScreen, FilingReportsScreen, TaxLedgerScreen, TaxRegisterScreen, TaxWorkingsScreen, TaxWorkingScreen; nobody has read it.
-
-**Asked:** proof 53054109701 over TaxReconciliationScreen, TaxMattersScreen, TaxPositionScreen, AmountPartsScreen, TaxAlternativesScreen, TaxSettingsScreen, AccountRolesScreen, PricingFilesScreen, PricingFileScreen; nobody has read it.
+**Read:** the proofs 53044830803 and 53054109701. Every open line of both is either back on its page or has its reason in `known/legal.ml1.json`; what still.mjs names of them until the next proof is what was put back after they ran: on FilingAdjustmentsScreen the two sentences (costs the rules do not allow, income they do not tax) also where nothing is recorded; on FilingScreen "What was signed" over the signatures; on TaxRegisterScreen, under a sum of provisions of nought, that it is what is on record and not what is owed; on TaxLedgerScreen over every company, how many taxes are owed and late (`EachCompany(saysNoughts: true)`: a count that is nought for all is said once over them), whose books cannot be read, and that what is left is not known where no tax has a figure.
 
 **To look at quickly:** `bash /tmp/premier-v4/tmp/shots/ml1/look.sh OUT.jpg HEIGHT ADDRESS CORNERS TAP …` draws and lays on one sheet; `ask.mjs PATH` asks the server.
 
-**Next:** the 95 open lines of proof 53044830803. `BookChoice` still wants its words: nobody has seen it with several books. 53030648697 is void and is not read. `flutter` is not in the path: `export PATH=/opt/flutter/bin:$PATH`, or `loud.sh flutter analyze` says nothing and has not run. `phone.sh ml1 tests` on a file that does not compile hangs: `flutter analyze` over it first. `phone.sh ml1 draw` before `is up over` was said ends an app that is coming up.
+**Next:** the first proof of DealingsScreen and DealingRecordsScreen, and the judges. `BookChoice` and `RulesBehind` still want their words: nobody has seen the first with several books. 53030648697 is void and is not read. `flutter` is not in the path: `export PATH=/opt/flutter/bin:$PATH`, or `loud.sh flutter analyze` says nothing and has not run. `phone.sh ml1 tests` on a file that does not compile hangs: `flutter analyze` over it first. `phone.sh ml1 draw` before `is up over` was said ends an app that is coming up.
