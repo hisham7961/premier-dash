@@ -207,6 +207,30 @@ void main() {
     );
     expect(closed.says('This area is not open to you'), isTrue);
     expect(closed.says('You need to view the treasury.'), isTrue);
+    final its = areasAsSent.firstWhere((one) => one['key'] == 'treasury');
+    expect(closed.says('${mapOf(its['about'])['text']}'), isTrue);
+  });
+
+  testWidgets('where its pages did not come, the tower still names its areas and companies', (
+    tester,
+  ) async {
+    final screen = await openEnterprise(
+      tester,
+      page: (auth, filters) => enterpriseModule('enterprise')!.screen(auth, filters),
+      answers: const {'/enterprise/views': 500},
+      center: enterpriseCenterAnswer(
+        companies: const [
+          {},
+          {'name': 'Second Retail', 'state': 'stopped'},
+        ],
+        areas: {
+          '${areasAsSent.first['key']}': const {'state': 'ready'},
+        },
+      ),
+    );
+
+    expect(screen.says('Second Retail'), isTrue, reason: screen.lines.join('\n'));
+    expect(screen.says('${mapOf(areasAsSent.last['about'])['text']}'), isTrue);
   });
 
   testWidgets('pages of their own that belong to an area stand on it, for whoever may open them', (
