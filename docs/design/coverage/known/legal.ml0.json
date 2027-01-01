@@ -1240,7 +1240,7 @@
     },
     {
       "page": "^legal/CaseScreen$",
-      "what": ".",
+      "what": "^نوع القضية$|^\"(مخالفة|منازعة|مطالبة|اعتراض|استئناف|دعوى قضائية|على ماذا تعترض)\" \\(button\\)$|^\"نوع القضية (استئناف|اعتراض|دعوى قضائية|مخالفة|مطالبة)\" \\(button\\)$",
       "after": "^نوع القضية",
       "why": "The draft is corrected as before from Correct the draft, and the kind of a case is the first choice of the same form with the same six kinds; on this case the walk pressed Record what happened next, which stands first, and did not come to the form. legal_cases_test holds the case, and case_acts.dart the form."
     },

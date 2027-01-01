@@ -93,3 +93,9 @@ The last judge (1 January 2027, UTC), 23 lines:
 - Looked at with altered answers (`GET approvals/391`, `GET costs`); `rule.by` of a division is a name and no record.
 - Not looked at again, their older judgement stands: work.item, results.item, results, the first day, StepsOf, AdviceReasons, turnOnTitle, asideTitle, ask_for_yes, older, and in the app cost/BudgetsScreen.
 - RUN 53052833508 and 53053372339 are read: on approvals.one the heading over Open the lesson has its reason. Left without one: a saved view of approvals that differs in what the tour wrote, three lines of `exercises` and the office switch, and 19 of the app's BudgetsScreen, which was changed after that run and is asked for again.
+
+The judge after it (1 January 2027, UTC), 12 lines:
+- Mended, web and app: a result that was refused or sent back says the words of whoever looked at it (`note`) right under its state, before the checks (`work/ResultLead`, `result_parts.dart`).
+- Every reason of `known/workforce.{dw0,dw1,dw2,dp0,rw0}` was read; those of the filters in a hand, of Working 0 on the office and of Assumed payments were held against the page and say what stands there now. `dw0`, the reason for the empty kinds of `workforce.mine`, still says "0 beside its name"; the page names them in one line at its foot: not seen, the owner has all kinds.
+- RUN 53055893862 and 53052833508 are read. Without a reason: on quality.item the words Report, Financial summary and Amount and one amount less (2293.445); on results.item some figures of the table of all figures, 390 most of all; on office what the walk pressed in other panels (67 lines, one window); on the app's BudgetsScreen 19, changed since.
+- To see a page with an altered answer in a script of one's own: `bypassCSP: true`, and routes for `/api/` alone, for the address of a page has the same end.

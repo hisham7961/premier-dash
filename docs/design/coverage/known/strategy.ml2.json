@@ -153,6 +153,21 @@
       "page": "^IncidentScreen$",
       "what": "^2027-01-27 \"يُنجز قبل\"",
       "why": "The day a way is due stands beside who does it, in the line under its name: Who does it, due 27 January 2027."
+    },
+    {
+      "page": "^(GuardianScreen|GuardiansScreen)$",
+      "what": "^محدّثة$",
+      "why": "Under the data that were looked at, what all eight sources share is said once over their names: up to date, last read and known since. Each row said it again before."
+    },
+    {
+      "page": "^(GuardianScreen|GuardiansScreen)$",
+      "what": "^(\\d{2}:\\d{2}|\\d{4}-\\d{2}-\\d{2}) \"آخر قراءة\"$",
+      "why": "When the sources were last read is one line over the eight names where they were read together; a source that was read at another time has its own day in its row."
+    },
+    {
+      "page": "^GuardiansScreen$",
+      "what": "^\"حارس (التدفق النقدي|السوق|الإيرادات|الربح|العملاء|التشغيل) .*\" \\(button\\)$",
+      "why": "Each of these guardians is a row of the same list and leads to its page: its name, when it looks next, a light and a count for each weight, and how many are open at its end, so the words of the row come in another order."
     }
   ]
 }

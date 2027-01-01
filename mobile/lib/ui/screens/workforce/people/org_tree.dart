@@ -161,7 +161,7 @@ class _WhoWorksForWhomState extends State<WhoWorksForWhom> {
               if (_isBeside) _faces(context, beside),
             ],
             if (widget.isFilled) NewsMark(_t(strings, 'gapsNone'), news: News.good, isQuiet: true),
-            if (widget.grip != null) const SizedBox(height: Space.six),
+            if (widget.grip != null) AboveGrip(widget.grip),
           ],
         );
       },
