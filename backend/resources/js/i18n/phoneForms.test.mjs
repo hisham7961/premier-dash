@@ -10,12 +10,15 @@ import web from './ar.js';
 const HERE = new URL('../../../../mobile/lib/l10n/', import.meta.url);
 const FORMS = { zero: 'Zero', one: 'One', two: 'Two', few: 'Few', many: 'Many' };
 
+/** A mark that Dart writes by its number, such as the two that hold a figure and its sign together, is the mark itself on the phone. */
+const unescaped = (words) => words.replace(/\\u\{?([0-9a-fA-F]{2,6})\}?/g, (_, code) => String.fromCodePoint(Number.parseInt(code, 16)));
+
 /** The Arabic sentences of the phone by their key. */
 const phone = new Map(['strings.dart', ...readdirSync(new URL('strategy/', HERE)).map((name) => `strategy/${name}`)].flatMap((name) => {
     const source = readFileSync(new URL(name, HERE), 'utf8');
     const arabic = source.slice(source.search(/^(?:const|final)[^\n]*(?:_ar|Ar)\b[^\n]*\{/m));
 
-    return [...arabic.matchAll(/^ {2}'([\w.-]+)':\s*((?:'(?:[^'\\]|\\.)*'\s*)+),\n/gm)].map(([, key, value]) => [key, [...value.matchAll(/'((?:[^'\\]|\\.)*)'/g)].map((part) => part[1]).join('')]);
+    return [...arabic.matchAll(/^ {2}'([\w.-]+)':\s*((?:'(?:[^'\\]|\\.)*'\s*)+),\n/gm)].map(([, key, value]) => [key, [...value.matchAll(/'((?:[^'\\]|\\.)*)'/g)].map((part) => unescaped(part[1])).join('')]);
 }));
 
 const onTheWeb = (key) => key.split('.').reduce((words, part) => words?.[part], web);

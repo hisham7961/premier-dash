@@ -907,8 +907,8 @@
     },
     {
       "page": "strategy\\.watchlists",
-      "what": "(صفحات قُرئت هذا الشهر|Pages read this month|الشركة كلها|The whole company|لم يُشاهد منذ مدة طويلة|Not seen for|آخر تغيير|Last change)|^(متوقفة مؤقتاً|Paused)$",
-      "why": "A list is its name with a mark for every thing on it by how that stands, who looks after it and its last change; how much was read is one figure for all lists over them, and stands for each list with its rules on its own page."
+      "what": "(لم يُشاهد منذ مدة طويلة|Not seen for|آخر تغيير|Last change)|^(متوقفة مؤقتاً|Paused)$",
+      "why": "A list is its name with a mark for every thing on it by how that stands, each with its count, who looks after it and its last change."
     },
     {
       "page": "strategy\\.watchlists",

@@ -6,14 +6,12 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../l10n/strings.dart';
 import '../../../models/closing.dart';
-import '../../../models/compliance.dart' show Signal;
 import '../../../models/json.dart';
 import '../../../models/papers.dart';
+import '../../kit/kit.dart';
 import '../../widgets/primitives.dart';
 import 'act_sheet.dart';
 import 'closing_acts.dart';
-import 'compliance_pieces.dart' show StateChip;
-import 'market_pieces.dart' show NothingYet, RecordRow;
 import 'paper_pieces.dart';
 
 /// Left out where nothing was asked and this reader has nothing to ask about.
@@ -33,14 +31,14 @@ class ClosingExceptions extends StatelessWidget {
     final rows = rowsOf(mapOf(one['readiness'])['exceptions']);
     final askable = mayGoWithout(one);
 
-    return Panel(
+    return RowPanel(
       title: strings('legal.closing.exceptions.title'),
-      note: strings('legal.closing.exceptions.note'),
-      rows: [
-        if (rows.isEmpty) NothingYet(strings('legal.closing.exceptions.none')),
-        for (final row in rows) _exception(context, strings, acts, row),
-      ],
+      about: [
+        strings('legal.closing.exceptions.note'),
+        if (rows.isEmpty) strings('legal.closing.exceptions.none'),
+      ].join('\n'),
       foot: askable.isEmpty ? null : ActRow([acts.askException(askable)]),
+      children: [for (final row in rows) _exception(context, strings, acts, row)],
     );
   }
 
@@ -53,15 +51,19 @@ class ClosingExceptions extends StatelessWidget {
     final waiting = mapOrNull(row['waiting']);
     final state = '${row['state']}';
 
-    return RecordRow(
-      title: inLanguage(strings, row['missing'], row['missing_ar']) ?? '',
-      end: StateChip(said('state.$state'), switch (state) {
-        'asked' => Signal.warning,
-        'accepted' => Signal.info,
-        'ran_out' => Signal.danger,
-        _ => Signal.none,
-      }),
-      lines: [
+    final can = acts.answers(row);
+
+    return EntryRow(
+      name: inLanguage(strings, row['missing'], row['missing_ar']) ?? '',
+      state: NewsMark(
+        said('state.$state'),
+        news: switch (state) {
+          'asked' => News.watch,
+          'ran_out' => News.critical,
+          _ => News.calm,
+        },
+      ),
+      about: [
         said('asked', {
           'name': named(row['asked_by']),
           'date': day(row['asked_at']),
@@ -82,11 +84,15 @@ class ClosingExceptions extends StatelessWidget {
           }),
         if ((state == 'asked' || state == 'accepted') && row['still_missing'] == false)
           said('doneSince'),
-      ],
-      children: [
-        if (row['because'] case final why? when '$why'.trim().isNotEmpty) QuoteText('$why'),
-        ActRow(acts.answers(row)),
-      ],
+      ].nonNulls.join('\n'),
+      beneath: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: Space.two,
+        children: [
+          if (row['because'] case final why? when '$why'.trim().isNotEmpty) QuoteText('$why'),
+          if (can.isNotEmpty) ActRow(can),
+        ],
+      ),
     );
   }
 

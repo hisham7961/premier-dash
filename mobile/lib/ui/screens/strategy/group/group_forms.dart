@@ -10,6 +10,7 @@ import '../../../../data/strategy/group_repository.dart';
 import '../../../../l10n/strings.dart';
 import '../../../../models/json.dart';
 import '../../../../models/papers.dart';
+import '../../../widgets/primitives.dart' show isolated;
 import '../../../widgets/states.dart';
 import '../../legal/act_sheet.dart';
 import '../../legal/compliance_pieces.dart';
@@ -118,6 +119,7 @@ PageAct changeChoice(BuildContext context, GroupDesk desk, Json one) =>
         page,
         FormSheet(
           title: told(page, 'write.changeTitle'),
+          about: isolated('${one['name']}'),
           action: told(page, 'write.save'),
           held: {'name': one['name'], 'note': mapOf(one['content'])['note']},
           asks: (_) => [
@@ -173,6 +175,7 @@ PageAct _step(BuildContext context, GroupDesk desk, Json one, String to) {
       page,
       FormSheet(
         title: name,
+        about: isolated('${one['name']}'),
         body: told(page, isTogether ? 'record.togetherBody' : 'record.stepBody'),
         action: name,
         danger: to == 'set_aside',
@@ -211,6 +214,7 @@ PageAct optionStep(BuildContext context, CapitalOptionsRepository options, Json 
       page,
       FormSheet(
         title: name,
+        about: isolated('${one['title']}'),
         body: to == 'went_ahead' ? told(page, 'option.aheadBody') : null,
         action: name,
         danger: to == 'turned_down',
@@ -320,13 +324,15 @@ PageAct tieAct(BuildContext context, GroupDesk desk, String name, {Json held = c
       );
     });
 
-PageAct untieAct(BuildContext context, GroupDesk desk, Json tie) =>
+/// Takes back how two belong together. [named] says which two.
+PageAct untieAct(BuildContext context, GroupDesk desk, Json tie, {required String named}) =>
     PageAct.asking(told(context, 'laid.untie'), (page) async {
       await _ask(
         page,
         said: 'write.untied',
         FormSheet(
           title: told(page, 'write.untieTitle'),
+          about: named,
           action: told(page, 'write.untie'),
           danger: true,
           asks: (_) => [FormAsk.words('because', told(page, 'write.tieWhy'), required: true)],
