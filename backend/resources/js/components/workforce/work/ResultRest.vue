@@ -10,6 +10,7 @@ import ResultBasis from './ResultBasis.vue';
 import ResultPart from './ResultPart.vue';
 import SegmentedTabs from '../../SegmentedTabs.vue';
 import WorkforceRegion from '../WorkforceRegion.vue';
+import { wantsAWord } from '../../../lib/workforce/resultSays.js';
 import { isolateFigures } from '../../figureText.js';
 import { saidIn } from '../../../lib/bilingual.js';
 import { useI18n } from '../../../i18n/index.js';
@@ -23,11 +24,12 @@ const props = defineProps({
 });
 const { t, locale } = useI18n();
 const word = (key, values) => t(`workforce.work.result.${key}`, values);
-const wantsAWord = ({ key, severity }) => severity === 'urgent' || String(key).startsWith('disagree');
 /** What wants a word of its reader stands open; what is only to be known is behind its count. */
 const open = computed(() => ({ ...props.result, answer: [], findings: props.result.findings.filter(wantsAWord) }));
 const says = computed(() => open.value.findings.length > 0 || props.result.advice.length > 0 || props.result.words !== null);
 const notices = computed(() => ({ answer: [], advice: [], words: null, findings: props.result.findings.filter((one) => !wantsAWord(one)) }));
+/** The line that closes them says the one that is worth a look where there is one, and that it is. */
+const gravest = computed(() => { const one = notices.value.findings.find(({ severity }) => severity === 'notable'); return one ? `${word('severity.notable')}: ${saidIn(one.words, locale.value)}` : saidIn(notices.value.findings[0]?.words, locale.value); });
 /** What was asked of each skill, with what it gave; the figure that leads has been said. */
 const parts = computed(() => {
     const { figures: all, tables, sources } = props.result;
@@ -55,7 +57,7 @@ const hasRest = computed(() => ['sources', 'opened', 'coverage', 'assumptions'].
       <ResultPart v-for="{ key, ...one } in small" :key="key" v-bind="one" :reasons="result.unknown" />
       <ResultAnswer v-if="says" :result="open" :level="2" />
     </div>
-    <FoldedPart v-if="notices.findings.length > 0" :label="`${word('findings')} (${notices.findings.length})`" :says="isolateFigures(saidIn(notices.findings[0].words, locale))"><ResultAnswer bare :result="notices" /></FoldedPart>
+    <FoldedPart v-if="notices.findings.length > 0" :label="`${word('findings')} (${notices.findings.length})`" :says="isolateFigures(gravest)"><ResultAnswer bare :result="notices" /></FoldedPart>
     <ResultPart v-if="shown" :title="choices.length > 1 ? word('parts') : shown.title" :figures="shown.figures" :tables="shown.tables" :sources="shown.sources" :reasons="result.unknown">
       <template v-if="choices.length > 1" #choice><SegmentedTabs :model-value="shown.key" :options="choices" :aria-label="word('parts')" @update:model-value="chosen = $event" /></template>
     </ResultPart>

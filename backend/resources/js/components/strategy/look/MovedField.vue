@@ -1,9 +1,9 @@
 <script setup>
 /*
  * What moved outside, each as the step it took: what it was, hollow, and what it is, full, on one scale of its own, with how far it went large
- * beside it. What cannot be measured says what was there and what is there now.
+ * beside it. What cannot be measured says what was there and what is there now. What is doubtful in it stands under it.
  *
- *     <MovedField :moves="[{ id, name, says, to, before, now, was, is, change, day, weight }]" :label />   `was` and `is` are shares of the larger, or null.
+ *     <MovedField :moves="[{ id, name, says, to, before, now, was, is, change, day, weight, doubts }]" :label />   `was` and `is` are shares of the larger, or null.
  */
 import { isolateFigures } from '../../figureText.js';
 import { RouterLink } from 'vue-router';
@@ -23,6 +23,7 @@ defineProps({ moves: { type: Array, required: true }, label: { type: String, req
         </div>
       </template>
       <p v-else class="moves__says">{{ isolateFigures(one.says) }}</p>
+      <p v-for="doubt in one.doubts ?? []" :key="doubt" class="moves__doubt">{{ isolateFigures(doubt) }}</p>
     </li>
   </ul>
 </template>
@@ -46,5 +47,6 @@ defineProps({ moves: { type: Array, required: true }, label: { type: String, req
 .moves .was { box-shadow: inset 0 0 0 2px var(--rest-lit); }
 .moves .is { background: linear-gradient(90deg, var(--sky-deep), var(--sky-lit)); }
 .moves .is-major .is { background: linear-gradient(90deg, var(--coral-deep), var(--coral-lit)); }
+.moves .moves__doubt { grid-column: 1 / -1; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text); }
 .moves__says { grid-column: 1 / -1; font-size: var(--type-2); line-height: var(--leading-body); color: var(--text-2); }
 </style>

@@ -46,6 +46,7 @@ const month = computed(() => (props.limit.window === 'month' ? monthGone(props.l
         <span class="room__bar" :class="{ 'room__bar--timed': month !== null }"><span class="room__track" aria-hidden="true"><i v-if="sure > 0" :style="{ inlineSize: `${sure}%` }" /><Stretch v-if="share > sure" look="inked" :round="10" :style="{ inlineSize: `${share - sure}%` }" /></span><span v-if="month !== null" class="room__now" :class="{ 'is-early': month < 30 }" :style="month < 30 ? { insetInlineStart: `${month}%` } : { insetInlineEnd: `${100 - month}%` }">{{ say('today') }}</span></span>
         <small v-if="isUntouched">{{ say('untouched') }}</small>
         <small v-else>{{ isolateFigures(`${writtenLimit(limit, limit.taken, locale, tn)} ${say('ofAll', { limit: writtenLimit(limit, limit.limit, locale, tn) })}`) }}<template v-if="share > sure">. {{ say('hatched') }}</template></small>
+        <small v-if="limit.state === 'near'">{{ say('near') }}</small>
       </div>
       <p class="room__left">
         <b v-if="limit.state === 'used_up'">{{ say('overWord') }}</b>

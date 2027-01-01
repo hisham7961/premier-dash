@@ -10,6 +10,8 @@ import { said } from '../../../lib/legalDuty.js';
 import { useI18n } from '../../../i18n/index.js';
 import { useStrategyList } from '../../../composables/useStrategyList.js';
 
+/** `onlySome`: where there are none, nothing is drawn. */
+const props = defineProps({ onlySome: { type: Boolean, default: false } });
 const { t, tn, locale } = useI18n();
 const { resource, rows, meta, set } = useStrategyList((ask, params) => ask('/research/searches', { per_page: 10, ...params }), [], { under: 'words' });
 const word = (key) => t(`strategy.look.searches.${key}`);
@@ -38,7 +40,7 @@ const groups = computed(() => {
 </script>
 
 <template>
-  <CenterRegion :title="word('title')" :subtitle="word('subtitle')" :resource="resource" :is-empty="(answer) => answer.data.length === 0" :empty="word('none')">
+  <CenterRegion v-if="!props.onlySome || rows.length > 0 || resource.error.value !== null" :title="word('title')" :subtitle="word('subtitle')" :resource="resource" :is-empty="(answer) => answer.data.length === 0" :empty="word('none')">
     <SentWords :groups="groups" :most="6" />
     <TablePager v-if="meta && meta.last_page > 1" :meta="meta" :per-page-options="[meta.per_page]" @page="set({ page: $event })" />
   </CenterRegion>
