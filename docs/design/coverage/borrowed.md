@@ -5,9 +5,9 @@ Written by `node docs/design/coverage.mjs`. The look the owner settled (`SYSTEM.
 | What | Places in the source | Lines of the register that have it | Of these, built of the new parts already |
 |---|--:|--:|--:|
 | Ruled paper (`paper`) | 160 | 998 | 826 |
-| A flow in bands (`flow`) | 66 | 2406 | 1884 |
+| A flow in bands (`flow`) | 66 | 2406 | 1885 |
 | A heading that states the finding (`finding`) | 93 | 165 | 123 |
-| Any of the three | 319 | 2479 of 3964 | 1916 |
+| Any of the three | 319 | 2479 of 3964 | 1917 |
 
 ## Where mending reaches furthest
 
@@ -1040,6 +1040,7 @@ Built of the new parts, and not finished:
 - `phonepart:HiddenByOpening`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:RegisterTile`: finding ×1, flow ×2; first screens/legal/searched_list.dart:474
 - `phonepart:PagedRows`: flow ×2; first kit/draw/drawing.dart:530
+- `phonepart:SignatureRow`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:OptionalPart`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:legal/ChangeRow`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:DocumentHeldBack`: flow ×2; first kit/draw/drawing.dart:530
@@ -1054,7 +1055,7 @@ Built of the new parts, and not finished:
 - `phonepart:WorkRow`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:WorkTurn`: flow ×2; first kit/draw/drawing.dart:530
 
-And 90 that wait for their redesign.
+And 89 that wait for their redesign.
 
 ## Strategy (440 of 487 lines)
 
