@@ -85,7 +85,7 @@ class WhatDiffers extends StatelessWidget {
                         child: DecoratedBox(
                           decoration: BoxDecoration(
                             color: _hueOf(one.what)(context.hues).hue,
-                            borderRadius: BorderRadius.circular(4),
+                            borderRadius: BorderRadius.circular(Corner.mark),
                           ),
                           child: const SizedBox.expand(),
                         ),

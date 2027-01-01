@@ -209,7 +209,7 @@ class _Strands extends CustomPainter {
           width: _plug.width,
           height: _plug.height,
         ).deflate(as == Plugged.whole ? 0 : 1),
-        const Radius.circular(7),
+        const Radius.circular(Corner.mark),
       );
       canvas.drawRRect(
         body,
