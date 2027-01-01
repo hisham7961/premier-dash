@@ -218,6 +218,7 @@ class _LeadingGroup extends StatelessWidget {
         Later<Json>(
           beside: group,
           load: desk.repository.group,
+          failed: (context, missed) => missed,
           builder: (context, here) {
             final report = rowsOf(here?['reports']).firstOrNull;
             if (report == null) return const SizedBox.shrink();

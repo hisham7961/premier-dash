@@ -385,6 +385,57 @@ Future<DateTime?> pickDay(
   );
 }
 
+/// Asks for the days from one to another, in the words of the app.
+Future<DateTimeRange?> pickDays(
+  BuildContext context, {
+  required DateTime first,
+  required DateTime last,
+  DateTimeRange? held,
+}) {
+  final strings = Strings.of(context);
+
+  return showDateRangePicker(
+    context: context,
+    firstDate: first,
+    lastDate: last,
+    initialDateRange: held,
+    helpText: strings('kit.days.title'),
+    saveText: strings('kit.days.take'),
+    confirmText: strings('kit.days.take'),
+    cancelText: strings('app.cancel'),
+    fieldStartLabelText: strings('kit.days.from'),
+    fieldEndLabelText: strings('kit.days.to'),
+    errorFormatText: strings('kit.days.unread'),
+    errorInvalidText: strings('kit.days.outside'),
+    errorInvalidRangeText: strings('kit.days.turned'),
+    builder: (context, calendar) => DividerTheme(
+      data: const DividerThemeData(color: Color(0x00000000)),
+      child: calendar!,
+    ),
+  );
+}
+
+/// Asks for an hour, in the words of the app. [title] is what it is the hour of. It is written with 24 hours everywhere, and so
+/// it is asked for.
+Future<TimeOfDay?> pickHour(BuildContext context, {required TimeOfDay opensOn, String? title}) {
+  final strings = Strings.of(context);
+
+  return showTimePicker(
+    context: context,
+    initialTime: opensOn,
+    helpText: title ?? strings('kit.hour.title'),
+    confirmText: strings('kit.hour.take'),
+    cancelText: strings('app.cancel'),
+    hourLabelText: strings('kit.hour.hour'),
+    minuteLabelText: strings('kit.hour.minute'),
+    errorInvalidText: strings('kit.hour.unread'),
+    builder: (context, clock) => MediaQuery(
+      data: MediaQuery.of(context).copyWith(alwaysUse24HourFormat: true),
+      child: clock!,
+    ),
+  );
+}
+
 /// Asks before something that nothing brings back: what it is, what goes with it, and the act by its own name. True
 /// only where the act was pressed. It rises from where the thumb is, and closing it is no answer. Where the way back is
 /// what most people want, it has a name of its own in [stay] and stands first.

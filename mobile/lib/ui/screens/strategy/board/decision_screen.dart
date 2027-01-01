@@ -109,6 +109,8 @@ class _DecisionScreenState extends State<DecisionScreen> {
           beside: one,
           load: () => desk.repository.session(idOf(heard['id'])),
           refused: (_) => content(null),
+          failed: (_, missed) =>
+              BoardParts([Tile(child: missed), content(null)], spacing: Space.two),
           builder: (context, found) {
             final session = found == null ? null : saidToTheReader(found, words('leaveIt'));
 

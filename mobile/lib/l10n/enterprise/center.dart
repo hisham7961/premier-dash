@@ -653,7 +653,7 @@ const Map<String, String> centerAr = {
   'enterprise.center.catalogue.area': 'المجال',
   'enterprise.center.catalogue.everyArea': 'كل المجالات',
   'enterprise.center.catalogue.noneFits': 'لا مزود يطابق هذا الاختيار.',
-  'enterprise.center.catalogue.showAll': 'اعرض الكل',
+  'enterprise.center.catalogue.showAll': 'عرض الكل',
   'enterprise.center.catalogue.areas.commerce': 'المتاجر والأسواق',
   'enterprise.center.catalogue.areas.marketing': 'الإعلانات والزيارات',
   'enterprise.center.catalogue.areas.payments': 'المدفوعات',
