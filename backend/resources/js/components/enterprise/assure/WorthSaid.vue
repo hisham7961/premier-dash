@@ -100,6 +100,7 @@ const moved = computed(() => said.value.filter((one) => one.moved).map((one) => 
 .worth__blank :deep(svg) { block-size: 100%; }
 .worth__none { font-size: var(--type-4); font-weight: var(--weight-name); line-height: var(--leading-head); }
 @media (max-width: 640px) {
+  .worth { margin-block-start: 0; }
   .worth .worth__sum { font-size: var(--type-5); }
   .worth .worth__sum--span { font-size: var(--type-4); }
   .worth__lanes--one .worth__bar, .worth__blank { block-size: 56px; }

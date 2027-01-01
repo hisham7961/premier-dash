@@ -87,8 +87,10 @@ const waits = computed(() => {
     return beside.value.length > 0 ? 'beside' : null;
 });
 const isReady = computed(() => one.value.lacks.length === 0 && unsaid.value !== null);
-const unsaidSaid = computed(() => (unsaid.value?.length > 0 ? word(isDraft.value ? 'notInPassage' : 'notInPassageNow', { numbers: inOneLine(unsaid.value, locale.value) }) : null));
-const ask = () => dialog.ask({ about: title.value, title: word('askTitle'), action: word('askDo'), body: word(unsaid.value?.length > 0 ? 'askMeansUnsaid' : 'askMeans', { numbers: inOneLine(unsaid.value ?? [], locale.value) }), said: word('asked'), fields: [], send: () => post('ask', { version: one.value.version }) });
+/** They come as they are kept, 50000, and are written as the rest of the page writes them. */
+const numbers = computed(() => inOneLine((unsaid.value ?? []).map((number) => figure(number, locale.value)), locale.value));
+const unsaidSaid = computed(() => (unsaid.value?.length > 0 ? word(isDraft.value ? 'notInPassage' : 'notInPassageNow', { numbers: numbers.value }) : null));
+const ask = () => dialog.ask({ about: title.value, title: word('askTitle'), action: word('askDo'), body: word(unsaid.value?.length > 0 ? 'askMeansUnsaid' : 'askMeans', { numbers: numbers.value }), said: word('asked'), fields: [], send: () => post('ask', { version: one.value.version }) });
 const drop = () => dialog.ask({ about: title.value, title: word('dropTitle'), action: word('drop'), body: word('dropMeans'), said: word('done'), fields: [], send: () => post('drop', { version: one.value.version }) });
 const takeUp = () => dialog.ask({ about: title.value, title: word('takeUp'), action: word('takeUp'), body: word('takeUpMeans'), said: word('done'), fields: [], send: () => post('take-up') });
 const end = () => dialog.ask({ about: title.value, title: word('endTitle'), action: word('end'), body: word('endMeans'), said: word('done'), danger: true, held: { last_day: one.value.last_day }, fields: [{ key: 'last_day', type: 'date', label: word('to'), required: true }], send: (body) => post('end', body) });
