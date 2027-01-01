@@ -1,4 +1,24 @@
 {
+  "phone:AuditCheckScreen": {
+    "rethought": {
+      "by": "mc1",
+      "on": "2027-01-01",
+      "question": "How much did this check find, since when, and what puts it right?",
+      "leads": "The number of findings open, and under it the months their records lie in as columns in the hue of how much they press",
+      "why": "The heading, its two chips and the advice became one black piece with the count and a piece that grips into it with what to do, coral where it should not wait; the state of the findings is a switch in sight and no longer a menu; amounts of one currency are drawn on one scale under each finding; two days of another period stand beside each other and the months they answer with have both amounts as bars; how it is checked is folded at the foot"
+    },
+    "seen": {
+      "by": "mc1",
+      "on": "2027-01-01"
+    },
+    "with": {
+      "phonetabs:Found.build": "Open, explained and no longer found are three places of one switch over the rows, each asked for when pressed",
+      "phonepart:FigureTable": {
+        "words": "Each month keeps its figures in words, and the two amounts set against each other are bars on one scale through all months",
+        "looked": "drawn with the answer for 2026 given by hand, after pressing the look of the other period"
+      }
+    }
+  },
   "phone:AuditPage": {
     "rethought": {
       "by": "mc1",
@@ -12,6 +32,20 @@
       "on": "2027-01-01"
     }
   },
+  "phone:AuditRecordPage": {
+    "rethought": {
+      "by": "mc1",
+      "on": "2027-01-01",
+      "question": "Is the thing this link names still here?",
+      "leads": "What the record itself answers; where it is gone, one black piece that says so",
+      "why": "The frame waits with a dark leading piece in the shape of what comes, stands in two columns on a tablet, and says of a record that is gone that it is not here, on the leading piece and not as a line on the bare ground"
+    },
+    "seen": {
+      "by": "mc1",
+      "on": "2027-01-01"
+    },
+    "with": {}
+  },
   "phone:AuditScreen": {
     "rethought": {
       "by": "mc1",
@@ -19,6 +53,20 @@
       "question": "What is wrong in the books now, and what of it should not wait?",
       "leads": "The number of open findings on black, over every check of the run as one column as high as what it found",
       "why": "The menu of the three views became a switch in sight; the findings that should not wait left the long list for a coral block that grips into the lead; the others stand under how grave they are, on one scale, so no row repeats its state; the run, its days and its two acts are one piece; what was folded stays folded and counted. Books kept here choose their days in one pick, and checks that wait for the same reason share one row."
+    },
+    "seen": {
+      "by": "mc1",
+      "on": "2027-01-01"
+    },
+    "with": {}
+  },
+  "phone:AuditYearScreen": {
+    "rethought": {
+      "by": "mc1",
+      "on": "2027-01-01",
+      "question": "What did the checks find in this year, and was it there the year before too?",
+      "leads": "The number of checks that found something, over every check of the year as one column",
+      "why": "The years looked at became a switch under the head, so two years are compared without going back; the heading over the page became its name; what presses most grips into the lead on coral or as rows, and each row says how many the year before had; the sentence that this is no audit opinion moved to the foot beside the day it was looked at; a year nothing is held for says so once and folds its checks"
     },
     "seen": {
       "by": "mc1",
@@ -147,6 +195,17 @@
       "on": "2027-01-01"
     }
   },
+  "phone:_LookBackSheet": {
+    "rethought": {
+      "by": "mc1",
+      "on": "2027-01-01",
+      "why": "An empty field that meant the beginning became two choices, from the day of formation or the first record, and from a day of one's own; the calendar stands only under the second, and what the run does is said beside its button"
+    },
+    "seen": {
+      "by": "mc1",
+      "on": "2027-01-01"
+    }
+  },
   "phone:legal/_FileSheet": {
     "rethought": {
       "by": "mc1",
@@ -171,6 +230,17 @@
       "on": "2027-01-01"
     }
   },
+  "phonepart:AuditNotHere": {
+    "rethought": {
+      "by": "mc1",
+      "on": "2027-01-01",
+      "why": "A record that is gone has the black piece of the page to itself, with the sign of a paper, where a grey block stood with empty room around it"
+    },
+    "seen": {
+      "by": "mc1",
+      "on": "2027-01-01"
+    }
+  },
   "phonepart:AuditOutcomes": {
     "rethought": {
       "by": "mc1",
@@ -187,6 +257,17 @@
       "by": "mc1",
       "on": "2027-01-01",
       "why": "On the page of a past period it is the foot of the piece that says how the finding was made, and no longer a line between two pieces. Where the other pages of the audit still lay it between pieces it goes with them."
+    },
+    "seen": {
+      "by": "mc1",
+      "on": "2027-01-01"
+    }
+  },
+  "phonepart:AuditYears": {
+    "rethought": {
+      "by": "mc1",
+      "on": "2027-01-01",
+      "why": "The count of years has a drawing now: every year since the beginning as one column of what the checks said, the years without records as hatched stumps; the rows of years grip into it with the number that found something at their end, and what is alike in every year is said once under them; how far back and when it was looked at moved to the foot with the button that looks again"
     },
     "seen": {
       "by": "mc1",
