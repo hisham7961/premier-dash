@@ -113,4 +113,5 @@ export default {
     days: 'الأيام',
     people: 'من',
     nothingShowsAt: 'لم يُذكر ما يُثبت: {items}',
+    atEveryItem: 'في كل بند. {steps}.',
 };

@@ -134,6 +134,22 @@ void main() {
       expect(page.says('late'), isFalse);
     });
 
+    testWidgets('with no company to file for, none can be opened and the first step is a company', (
+      tester,
+    ) async {
+      final page = await openLegalScreen(
+        tester,
+        LegalModule.filings,
+        answers: const {},
+        entities: legalEntities(const []),
+        permissions: _worksOnThem,
+      );
+
+      expect(page.lines, contains('No legal entity for these companies'));
+      expect(find.text('Entities'), findsOneWidget);
+      expect(find.text('Open a filing'), findsNothing);
+    });
+
     testWidgets('narrows to one stage, and what is next stays where it is', (tester) async {
       final page = await _register(
         tester,
@@ -1204,17 +1220,17 @@ void main() {
         );
 
         final closed = await open('verified');
-        // Once, in what leads; the name of the company has it in a word.
-        expect(closed.times('books are not open to you'), 1, reason: '${closed.lines}');
+        expect(closed.times('books are not open to you'), 2, reason: '${closed.lines}');
+        // The name of the company has it in a word.
         expect(closed.says('books not open to you'), isTrue);
         expect(closed.says(none), isFalse);
         expect(closed.says('No Odoo company is linked'), isFalse);
-        expect((await open('verified', locale: 'ar')).times('دفاتر هذا الكيان غير متاحة لك'), 1);
+        expect((await open('verified', locale: 'ar')).times('دفاتر هذا الكيان غير متاحة لك'), 2);
 
         final without = await open('proposed');
-        expect(without.times(none), 1);
+        expect(without.says('No Odoo company is linked'), isTrue);
+        expect(without.says(none), isTrue);
         expect(without.says('no books'), isTrue);
-        expect(without.says('No Odoo company is linked'), isFalse, reason: 'the lead says it');
       });
     }
   });

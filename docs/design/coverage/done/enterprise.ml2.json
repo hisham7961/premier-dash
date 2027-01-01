@@ -1,0 +1,34 @@
+{
+  "phonepart:CodeText": {
+    "rethought": {
+      "by": "ml2",
+      "on": "2027-01-01",
+      "why": "A code, an address or a formula keeps its own order from left to right and stands at the edge its page begins on; in large letters it breaks only after a point, and a screen reader hears the words its page gives it instead of the signs."
+    },
+    "seen": {
+      "by": "ml2",
+      "on": "2027-01-01"
+    },
+    "judged": {
+      "by": "judge-ml2",
+      "on": "2027-01-01",
+      "words": "On the two versions of a written connector, in Arabic on light and in English on a dark tablet: names of tables and paths read from left to right at the right edge of an Arabic row, none runs out of its piece and none is torn inside a word."
+    }
+  },
+  "phonepart:enterprise/builder/WhatDiffers": {
+    "rethought": {
+      "by": "ml2",
+      "on": "2027-01-01",
+      "why": "A version answers first how much it changes: one strip of everything that differs, as long for each weight as there are things in it, amber for what reaches outside the platform and grey for the rest. A weight with few things lies open and a long one is folded with its number; that everything is new is said once and no longer as a tag in every row."
+    },
+    "seen": {
+      "by": "ml2",
+      "on": "2027-01-01"
+    },
+    "judged": {
+      "by": "judge-ml2",
+      "on": "2027-01-01",
+      "words": "Version 4 of one company and version 5 of another: the amber end of the strip is seen before a word is read, what is new is said once over 200 things, and the long weight stays folded with its count. The release before gave every row the same tag."
+    }
+  }
+}

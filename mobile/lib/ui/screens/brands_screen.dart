@@ -12,26 +12,30 @@
 /// without saying so. The server refuses with `brand_in_use`; this screen reads that refusal
 /// and offers the deactivation the owner actually wanted, rather than reporting a failure.
 ///
+/// The page opens on what is left to do: how many products have no brand, and under that every product as a dot in the colour
+/// of its brand, open where it has none. Each brand is one row that says what brings its products in, and opens on its
+/// rules and on what can be done with it.
+///
 /// Assigning individual products to a brand by hand is not here. That is a long two-pane
 /// search on the web, and a rule — `sku_prefix`, `category`, `name_contains` — is how an owner
 /// expresses the same intent in one line. The explicit list stays a desk task.
 library;
 
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/api_client.dart';
 import '../../core/formats.dart';
+import '../../core/money.dart' show Decimal;
 import '../../l10n/strings.dart';
 import '../../models/brands.dart';
 import '../../models/sources.dart' show plainNumber;
 import '../../state/app_state.dart';
-import '../../theme/app_theme.dart';
-import '../kit/head.dart';
-import '../kit/panes.dart';
-import '../kit/signs.dart';
+import '../kit/kit.dart';
 import '../widgets/primitives.dart';
 import '../widgets/states.dart';
-import '../kit/sheet.dart' show openBareSheet;
+import 'settings_pieces.dart' show isSure;
 
 class BrandsScreen extends StatefulWidget {
   const BrandsScreen({super.key, required this.auth});
@@ -43,170 +47,249 @@ class BrandsScreen extends StatefulWidget {
 }
 
 class _BrandsScreenState extends State<BrandsScreen> {
-  final _view = GlobalKey<AsyncViewState<BrandBook>>();
+  final _page = GlobalKey<SectionedPageState>();
+
+  /// Null until it is known: the act at the foot waits for it, since without one brand it stands on the page itself.
+  bool? _isBare;
 
   bool get _canManage => widget.auth.user?.can('products.manage_brands') ?? false;
+
+  Future<BrandBook> _load() async {
+    final book = await widget.auth.brands.list();
+    if (mounted && _isBare != book.brands.isEmpty) setState(() => _isBare = book.brands.isEmpty);
+
+    return book;
+  }
 
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
 
     return Scaffold(
-      appBar: HeadBar(title: Text(strings('brands.title'))),
-      floatingActionButton: _canManage
-          ? FloatingActionButton.extended(
-              onPressed: _create,
-              icon: const UprightIcon(Signs.add),
-              label: Text(strings('brands.new')),
-            )
+      extendBody: true,
+      appBar: HeadBar(title: ScreenTitle(strings('brands.title'))),
+      bottomNavigationBar: _canManage && _isBare == false
+          ? ThumbBar([Doing(strings('brands.new'), Signs.add, _create)], isMain: true)
           : null,
-      body: AsyncView<BrandBook>(
-        key: _view,
-        load: widget.auth.brands.list,
-        builder: (context, book, state) => RefreshIndicator(
-          onRefresh: () async => _view.currentState?.refresh(),
-          child: ListView(
-            padding: pageRoom(context, below: 96),
-            children: [
-              Padding(
-                padding: const EdgeInsetsDirectional.only(bottom: 12),
-                child: Text(
-                  strings('brands.lead'),
-                  style: Theme.of(context).textTheme.bodySmall
-                      ?.copyWith(color: PremierColors.of(context).muted),
-                ),
-              ),
-              if (book.unassignedProducts > 0)
-                Padding(
-                  padding: const EdgeInsetsDirectional.only(bottom: 12),
-                  child: _Unassigned(count: book.unassignedProducts),
-                ),
-              if (book.brands.isEmpty)
-                StateBlock(
-                  state: LoadState.empty,
-                  title: strings('brands.noneTitle'),
-                  body: strings('brands.noneBody'),
-                )
-              else
-                for (final brand in book.brands)
-                  Padding(
-                    padding: const EdgeInsetsDirectional.only(bottom: 12),
-                    child: _BrandCard(
-                      brand: brand,
-                      matchTypes: book.matchTypes,
-                      canManage: _canManage,
-                      onEdit: () => _edit(brand),
-                      onToggle: (active) => _setActive(brand, active),
-                      onDelete: () => _delete(brand),
-                      onAddRule: () => _addRule(brand, book.matchTypes),
-                      onRemoveRule: (rule) => _removeRule(brand, rule),
-                    ),
-                  ),
-            ],
+      body: Builder(
+        builder: (context) => SectionedPage(
+          key: _page,
+          padding: pageRoom(context, below: Space.two, hasSides: true),
+          child: AsyncSection<BrandBook>(
+            load: _load,
+            rows: 6,
+            panel: true,
+            builder: (context, book) => _pieces(context, book),
           ),
         ),
       ),
     );
   }
 
-  /// Runs [work], reports whatever the server said, and reloads on success.
-  ///
-  /// The server's own message is shown rather than a sentence of this screen's: a brand name
-  /// that is already taken, or a colour that is not six hex digits, is something the API
-  /// knows precisely and the handset would only paraphrase.
-  Future<bool> _submit(Future<void> Function() work, {String? done}) async {
-    final messenger = ScaffoldMessenger.of(context);
-    final failed = PremierColors.of(context).negative;
+  Widget _pieces(BuildContext context, BrandBook book) {
+    Widget lead(Cuts? grip) => _Lead(book, grip: grip);
+    Widget below(Cuts? grip) =>
+        book.brands.isEmpty ? _bare(context, grip) : _shelves(context, book, grip);
 
+    if (MediaQuery.sizeOf(context).width >= Sides.window) {
+      return Sides([lead(null), Aside(below(null))]);
+    }
+    if (Gripping.isFor(context)) return Gripping(above: lead, below: below);
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: Space.two,
+      children: [lead(null), below(null)],
+    );
+  }
+
+  /// Nothing has a brand yet: what one is for, and the act that begins.
+  Widget _bare(BuildContext context, Cuts? grip) {
+    final strings = Strings.of(context);
+
+    return Tile(
+      rank: _canManage ? Rank.signal : Rank.usual,
+      grip: grip,
+      child: Builder(
+        builder: (context) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            BesideGrip(grip, child: Headline(strings('brands.noneTitle'))),
+            ProseText(strings('brands.noneBody'), style: context.type.bodyMedium),
+            if (_canManage) ...[
+              const SizedBox(height: Space.four),
+              Act(
+                strings('brands.new'),
+                kind: ActKind.main,
+                sign: Signs.add,
+                isWide: true,
+                onPressed: _create,
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _shelves(BuildContext context, BrandBook book, Cuts? grip) {
+    final strings = Strings.of(context);
+
+    return Tile(
+      grip: grip,
+      child: Builder(
+        builder: (context) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            BesideGrip(grip, child: Headline(strings('brands.byBrand'))),
+            for (final brand in book.brands)
+              FoldRow(
+                key: ValueKey(brand.id),
+                name: brand.label(strings.locale.languageCode),
+                about: brand.rules.isEmpty
+                    ? strings('brands.noRule')
+                    : [for (final rule in brand.rules) _said(strings, rule)]
+                          .join(strings.isArabic ? '، ' : ', '),
+                isAboutKept: brand.rules.isEmpty,
+                // The word, and never the colour alone.
+                state: brand.isActive ? null : NewsMark(strings('brands.inactive')),
+                lead: _BrandMark(brand.label(strings.locale.languageCode), brand.colour),
+                figure: Digits(Decimal.tryParse(brand.productCount)),
+                within: (context) => _opened(context, brand, book.matchTypes),
+              ),
+            const SizedBox(height: Space.three),
+            ProseText(strings('brands.lead'), style: context.type.bodySmall),
+          ],
+        ),
+      ),
+    );
+  }
+
+  /// What brings the products of [brand] in, and what can be done with it.
+  Widget _opened(BuildContext context, Brand brand, List<String> matchTypes) {
+    final strings = Strings.of(context);
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        for (final rule in brand.rules)
+          _RuleRow(rule: rule, onRemove: _canManage ? () => _removeRule(brand, rule) : null),
+        if (_canManage) ...[
+          const SizedBox(height: Space.two),
+          Wrap(
+            spacing: Space.two,
+            runSpacing: Space.two,
+            children: [
+              Act(
+                strings('brands.addRule'),
+                sign: Signs.rules,
+                onPressed: () => _addRule(brand, matchTypes),
+              ),
+              Act(strings('app.edit'), sign: Signs.pencil, onPressed: () => _edit(brand)),
+              Act(
+                strings(brand.isActive ? 'brands.deactivate' : 'brands.activate'),
+                sign: brand.isActive ? Signs.eyeOff : Signs.eye,
+                onPressed: () => _setActive(brand, !brand.isActive),
+              ),
+              Act(
+                strings('brands.delete'),
+                sign: Signs.trash,
+                harms: true,
+                onPressed: () => _delete(brand),
+              ),
+            ],
+          ),
+        ],
+      ],
+    );
+  }
+
+  /// Runs [work], says what the server said, and asks again once it is done.
+  ///
+  /// The server's own message is shown rather than a sentence of this screen's: the API knows
+  /// precisely what stood in the way and the handset would only paraphrase.
+  Future<void> _submit(Future<void> Function() work, {required String done}) async {
     try {
       await work();
-      if (!mounted) return false;
-      if (done != null) messenger.showSnackBar(SnackBar(content: Text(done)));
-      _view.currentState?.refresh();
-
-      return true;
+      if (mounted) _isDone(done);
     } on ApiException catch (error) {
-      messenger.showSnackBar(SnackBar(content: Text(error.message), backgroundColor: failed));
-
-      return false;
+      if (mounted) toast(context, error.message, isRefused: true);
     }
   }
 
-  Future<void> _create() async {
-    final saved = await openBareSheet<_BrandDraft>(
+  void _isDone(String words) {
+    toast(context, words);
+    _page.currentState?.refresh();
+  }
+
+  Future<void> _create() => _write(null);
+
+  Future<void> _edit(Brand brand) => _write(brand);
+
+  Future<void> _write(Brand? editing) async {
+    final brands = widget.auth.brands;
+    final isKept = await openBareSheet<bool>(
       context: context,
       isScrollControlled: true,
-      showDragHandle: true,
-      builder: (sheetContext) => const _BrandSheet(),
-    );
-    if (saved == null || !mounted) return;
-
-    final strings = Strings.of(context);
-    await _submit(
-      () => widget.auth.brands.create(
-        name: saved.name,
-        nameAr: saved.nameAr,
-        colour: saved.colour,
-        sortOrder: saved.sortOrder,
+      useSafeArea: true,
+      builder: (_) => _BrandSheet(
+        editing: editing,
+        send: (draft) => editing == null
+            ? brands.create(
+                name: draft.name,
+                nameAr: draft.nameAr,
+                colour: draft.colour,
+                sortOrder: draft.sortOrder,
+              )
+            : brands.update(
+                editing.id,
+                name: draft.name,
+                nameAr: draft.nameAr,
+                clearNameAr: draft.nameAr == null,
+                colour: draft.colour,
+                clearColour: draft.colour == null,
+                sortOrder: draft.sortOrder,
+              ),
       ),
-      done: strings('brands.created'),
     );
+    if (isKept != true || !mounted) return;
+    _isDone(Strings.of(context)(editing == null ? 'brands.created' : 'brands.saved'));
   }
 
-  Future<void> _edit(Brand brand) async {
-    final saved = await openBareSheet<_BrandDraft>(
-      context: context,
-      isScrollControlled: true,
-      showDragHandle: true,
-      builder: (sheetContext) => _BrandSheet(editing: brand),
-    );
-    if (saved == null || !mounted) return;
-
-    final strings = Strings.of(context);
-    await _submit(
-      () => widget.auth.brands.update(
-        brand.id,
-        name: saved.name,
-        nameAr: saved.nameAr,
-        clearNameAr: saved.nameAr == null,
-        colour: saved.colour,
-        clearColour: saved.colour == null,
-        sortOrder: saved.sortOrder,
-      ),
-      done: strings('brands.saved'),
-    );
-  }
-
-  Future<void> _setActive(Brand brand, bool active) async {
-    final strings = Strings.of(context);
-    await _submit(
-      () => widget.auth.brands.update(brand.id, isActive: active),
-      done: strings(active ? 'brands.activated' : 'brands.deactivated'),
-    );
-  }
+  Future<void> _setActive(Brand brand, bool active) => _submit(
+    () => widget.auth.brands.update(brand.id, isActive: active),
+    done: Strings.of(context)(active ? 'brands.activated' : 'brands.deactivated'),
+  );
 
   /// Delete, or — when the server refuses because products carry it — offer to deactivate.
   Future<void> _delete(Brand brand) async {
     final strings = Strings.of(context);
+    final name = brand.label(strings.locale.languageCode);
 
     if (brand.productCount > 0) {
       // The server would refuse this, and it is better to say so before asking than to ask,
       // send, and come back with an error. The offer is the action that will work.
-      final deactivate = await _ask(
+      final deactivate = await isSure(
+        context,
         title: strings('brands.cannotDeleteTitle'),
-        body: strings('brands.cannotDeleteBody', {'count': '${brand.productCount}'}),
-        confirm: strings('brands.deactivate'),
+        about: isolated(name),
+        follows: strings('brands.cannotDeleteBody', {
+          'count': Formats(strings.locale.languageCode).count(brand.productCount),
+        }),
+        act: strings('brands.deactivate'),
+        harms: false,
       );
       if (deactivate && mounted) await _setActive(brand, false);
 
       return;
     }
 
-    final sure = await _ask(
+    final sure = await isSure(
+      context,
       title: strings('brands.deleteTitle'),
-      body: strings('brands.deleteBody', {'name': brand.name}),
-      confirm: strings('brands.delete'),
-      destructive: true,
+      about: isolated(name),
+      follows: strings('brands.deleteBody', {'name': name}),
+      act: strings('brands.delete'),
     );
     if (!sure || !mounted) return;
 
@@ -214,32 +297,29 @@ class _BrandsScreenState extends State<BrandsScreen> {
   }
 
   Future<void> _addRule(Brand brand, List<String> matchTypes) async {
-    final rule = await openBareSheet<_RuleDraft>(
+    final isKept = await openBareSheet<bool>(
       context: context,
       isScrollControlled: true,
-      showDragHandle: true,
-      builder: (sheetContext) => _RuleSheet(brand: brand, matchTypes: matchTypes),
-    );
-    if (rule == null || !mounted) return;
-
-    final strings = Strings.of(context);
-    await _submit(
-      () => widget.auth.brands.addRule(
-        brand.id,
-        matchType: rule.matchType,
-        matchValue: rule.matchValue,
+      useSafeArea: true,
+      builder: (_) => _RuleSheet(
+        brand: brand,
+        matchTypes: matchTypes,
+        send: (type, value) =>
+            widget.auth.brands.addRule(brand.id, matchType: type, matchValue: value),
       ),
-      done: strings('brands.ruleAdded'),
     );
+    if (isKept != true || !mounted) return;
+    _isDone(Strings.of(context)('brands.ruleAdded'));
   }
 
   Future<void> _removeRule(Brand brand, BrandRule rule) async {
     final strings = Strings.of(context);
-    final sure = await _ask(
+    final sure = await isSure(
+      context,
       title: strings('brands.removeRuleTitle'),
-      body: strings('brands.removeRuleBody', {'value': rule.matchValue}),
-      confirm: strings('brands.removeRule'),
-      destructive: true,
+      about: isolated(brand.label(strings.locale.languageCode)),
+      follows: strings('brands.removeRuleBody', {'value': rule.matchValue}),
+      act: strings('brands.removeRule'),
     );
     if (!sure || !mounted) return;
 
@@ -248,281 +328,246 @@ class _BrandsScreenState extends State<BrandsScreen> {
       done: strings('brands.ruleRemoved'),
     );
   }
+}
 
-  Future<bool> _ask({
-    required String title,
-    required String body,
-    required String confirm,
-    bool destructive = false,
-  }) async {
+/// A rule as the sentence it is. What it looks for is set apart: `PCP-` in an Arabic line reads as `-PCP` without it, which
+/// is another prefix.
+String _said(Strings strings, BrandRule rule) =>
+    '${strings.or('brands.match.${rule.matchType}', rule.matchType)} ${isolated(rule.matchValue)}';
+
+/// How many products have no brand, over every product as a dot in the colour of its own.
+class _Lead extends StatelessWidget {
+  const _Lead(this.book, {required this.grip});
+
+  final BrandBook book;
+  final Cuts? grip;
+
+  @override
+  Widget build(BuildContext context) {
     final strings = Strings.of(context);
-    final danger = PremierColors.of(context).negative;
+    final left = book.unassignedProducts;
+    final hasProducts = left > 0 || book.brands.any((brand) => brand.productCount > 0);
 
-    final answer = await showDialog<bool>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: Text(title),
-        content: Text(body),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: Text(strings('app.cancel')),
-          ),
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(true),
-            style: destructive ? TextButton.styleFrom(foregroundColor: danger) : null,
-            child: Text(confirm),
-          ),
-        ],
+    return Tile(
+      rank: Rank.lead,
+      grip: grip,
+      title: strings(left > 0 ? 'brands.unclaimed' : 'nav.products'),
+      child: Builder(
+        builder: (context) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (left > 0)
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: Digits(Decimal.tryParse(left), style: FigureSize.lead.style(context)),
+              )
+            else
+              ProseText(
+                strings(hasProducts ? 'brands.allClaimed' : 'brands.noProducts'),
+                style: context.type.headlineMedium,
+              ),
+            if (hasProducts) ...[const SizedBox(height: Space.four), _ProductField(book)],
+            AboveGrip(grip),
+          ],
+        ),
       ),
     );
-
-    return answer ?? false;
   }
 }
 
-/// How many products no rule has claimed.
-class _Unassigned extends StatelessWidget {
-  const _Unassigned({required this.count});
+/// Every product as a dot: first the open ones of no brand, which the figure over them counts, then brand by brand. A finger on it reads out whose the dot
+/// under it is; the rows beneath say the same of each brand, so the field itself is heard as one sentence.
+class _ProductField extends StatefulWidget {
+  const _ProductField(this.book);
 
-  final int count;
+  final BrandBook book;
+
+  @override
+  State<_ProductField> createState() => _ProductFieldState();
+}
+
+class _ProductFieldState extends State<_ProductField> {
+  int? _at;
 
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
     final formats = Formats(strings.locale.languageCode);
-    final colors = PremierColors.of(context);
-
-    return Container(
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: context.shades.up,
-        borderRadius: BorderRadius.circular(Corner.inner),
-      ),
-      child: Row(
-        children: [
-          UprightIcon(Signs.box, size: 18, color: colors.info),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Text(
-              strings('brands.unassigned', {'count': formats.count(count)}),
-              style: Theme.of(context).textTheme.bodySmall?.copyWith(color: colors.text),
-            ),
+    final shelves = <({String name, int count, Color? colour})>[
+      if (widget.book.unassignedProducts > 0)
+        (name: strings('brands.unclaimed'), count: widget.book.unassignedProducts, colour: null),
+      for (final brand in widget.book.brands)
+        if (brand.productCount > 0)
+          (
+            name: brand.label(strings.locale.languageCode),
+            count: brand.productCount,
+            colour: parseBrandColour(brand.colour) ?? context.hues.amber.hue,
           ),
-        ],
-      ),
-    );
-  }
-}
+    ];
+    final all = shelves.fold(0, (sum, one) => sum + one.count);
+    final each = math.max(1, (all / 200).ceil());
+    final dots = [
+      for (final (at, shelf) in shelves.indexed)
+        for (var dot = 0; dot < (shelf.count / each).ceil(); dot++) at,
+    ];
+    final at = _at != null && _at! < shelves.length ? _at : null;
+    final isRight = Directionality.of(context) == TextDirection.rtl;
 
-class _BrandCard extends StatelessWidget {
-  const _BrandCard({
-    required this.brand,
-    required this.matchTypes,
-    required this.canManage,
-    required this.onEdit,
-    required this.onToggle,
-    required this.onDelete,
-    required this.onAddRule,
-    required this.onRemoveRule,
-  });
+    return LayoutBuilder(
+      builder: (context, room) {
+        var slot = 26.0;
+        while (slot > 12 && (dots.length / (room.maxWidth ~/ slot)).ceil() > 7) {
+          slot -= 1;
+        }
+        final line = room.maxWidth ~/ slot;
+        final across = room.maxWidth / line;
 
-  final Brand brand;
-  final List<String> matchTypes;
-  final bool canManage;
-  final VoidCallback onEdit;
-  final void Function(bool active) onToggle;
-  final VoidCallback onDelete;
-  final VoidCallback onAddRule;
-  final void Function(BrandRule rule) onRemoveRule;
+        void touched(Offset place) {
+          final x = isRight ? room.maxWidth - place.dx : place.dx;
+          final dot = (place.dy ~/ slot) * line + (x ~/ across).clamp(0, line - 1);
+          final next = dot < 0 || dot >= dots.length ? null : dots[dot];
+          if (next != _at) setState(() => _at = next);
+        }
 
-  @override
-  Widget build(BuildContext context) {
-    final strings = Strings.of(context);
-    final formats = Formats(strings.locale.languageCode);
-    final colors = PremierColors.of(context);
-
-    return SectionCard(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              _Swatch(colour: brand.colour),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      isolated(brand.label(strings.locale.languageCode)),
-                      style: Theme.of(context).textTheme.titleMedium,
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      strings('brands.products', {'count': formats.count(brand.productCount)}),
-                      style: Theme.of(context).textTheme.bodySmall?.copyWith(color: colors.subtle),
-                    ),
-                  ],
-                ),
-              ),
-              // The word, not only the colour: a chip that said "active" by being green alone
-              // would say nothing to a reader who cannot tell it from the red one.
-              if (!brand.isActive) StatusChip(strings('brands.inactive'), tone: colors.muted),
-              // Deactivating and deleting live behind the overflow rather than beside Edit.
-              // Four buttons per card wrapped onto two lines and took as much height as the
-              // brand itself, and a permanent red "Delete" shouted from every card —
-              // including the ones where it is refused, which is most of them.
-              if (canManage)
-                PopupMenuButton<String>(
-                  tooltip: strings('brands.more'),
-                  icon: UprightIcon(Signs.moreDown, size: 20, color: colors.subtle),
-                  onSelected: (choice) => switch (choice) {
-                    'toggle' => onToggle(!brand.isActive),
-                    _ => onDelete(),
-                  },
-                  itemBuilder: (menuContext) => [
-                    PopupMenuItem(
-                      value: 'toggle',
-                      child: Row(
-                        children: [
-                          UprightIcon(brand.isActive ? Signs.eyeOff : Signs.eye, size: 18),
-                          const SizedBox(width: 10),
-                          Text(strings(brand.isActive ? 'brands.deactivate' : 'brands.activate')),
-                        ],
-                      ),
-                    ),
-                    PopupMenuItem(
-                      value: 'delete',
-                      child: Row(
-                        children: [
-                          UprightIcon(Signs.trash, size: 18, color: colors.negative),
-                          const SizedBox(width: 10),
-                          Text(strings('brands.delete'), style: TextStyle(color: colors.negative)),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-            ],
-          ),
-          if (brand.rules.isNotEmpty) ...[
-            const SizedBox(height: 14),
-            Text(
-              strings('brands.rules'),
-              style: Theme.of(context).textTheme.labelMedium?.copyWith(color: colors.muted),
-            ),
-            const SizedBox(height: 6),
-            for (final rule in brand.rules)
-              Padding(
-                padding: const EdgeInsetsDirectional.only(bottom: 6),
-                child: _RuleRow(
-                  rule: rule,
-                  canManage: canManage,
-                  onRemove: () => onRemoveRule(rule),
-                ),
-              ),
-          ],
-          // The two things an owner does often. The rest is in the overflow. A `Wrap` rather
-          // than a `Row` because at a reader's 1.5x text size the two labels are wider than
-          // a phone, and this app is read by people who have turned the text up.
-          if (canManage) ...[
-            const SizedBox(height: 6),
-            Wrap(
-              spacing: 8,
-              runSpacing: 4,
-              children: [
-                TextButton.icon(
-                  onPressed: onEdit,
-                  icon: const UprightIcon(Signs.pencil, size: 18),
-                  label: Text(strings('app.edit')),
-                ),
-                TextButton.icon(
-                  onPressed: onAddRule,
-                  icon: const UprightIcon(Signs.rules, size: 18),
-                  label: Text(strings('brands.addRule')),
-                ),
-              ],
-            ),
-          ],
-        ],
-      ),
-    );
-  }
-}
-
-class _RuleRow extends StatelessWidget {
-  const _RuleRow({required this.rule, required this.canManage, required this.onRemove});
-
-  final BrandRule rule;
-  final bool canManage;
-  final VoidCallback onRemove;
-
-  @override
-  Widget build(BuildContext context) {
-    final strings = Strings.of(context);
-    final colors = PremierColors.of(context);
-
-    return Row(
-      children: [
-        Expanded(
-          child: Text.rich(
-            TextSpan(
-              children: [
-                TextSpan(
-                  text: strings.or('brands.match.${rule.matchType}', rule.matchType),
-                  style: Theme.of(context).textTheme.bodySmall?.copyWith(color: colors.muted),
-                ),
-                const TextSpan(text: '  '),
-                TextSpan(
-                  // A SKU prefix is an identifier, and `PCP-` inside an Arabic line renders
-                  // as `-PCP` without this: the trailing hyphen is a neutral and takes the
-                  // paragraph's direction. A `TextSpan` cannot hold a `Directionality`, so
-                  // the isolate goes in the string.
-                  text: isolated(rule.matchValue),
-                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: colors.text,
-                    fontWeight: FontWeight.w500,
-                    fontFeatures: const [FontFeature.tabularFigures()],
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: Space.three,
+          children: [
+            Semantics(
+              image: true,
+              label: [for (final shelf in shelves) '${shelf.name}: ${formats.count(shelf.count)}']
+                  .join(strings.isArabic ? '، ' : ', '),
+              child: GestureDetector(
+                excludeFromSemantics: true,
+                onTapDown: (touch) => touched(touch.localPosition),
+                onHorizontalDragUpdate: (touch) => touched(touch.localPosition),
+                child: CustomPaint(
+                  size: Size(room.maxWidth, (dots.length / line).ceil() * slot),
+                  painter: _Dots(
+                    dots,
+                    [for (final shelf in shelves) shelf.colour],
+                    open: context.hues.amber.hue,
+                    chosen: at,
+                    slot: slot,
+                    isRight: isRight,
                   ),
                 ),
-              ],
+              ),
             ),
-          ),
-        ),
-        if (canManage)
-          IconButton(
-            onPressed: onRemove,
-            iconSize: 18,
-            visualDensity: VisualDensity.compact,
-            tooltip: strings('brands.removeRule'),
-            icon: UprightIcon(Signs.close, size: 18, color: colors.subtle),
-          ),
-      ],
+            if (at != null)
+              Readout(shelves[at].name, Digits(Decimal.tryParse(shelves[at].count)))
+            else if (each > 1)
+              Text(
+                strings('brands.eachDot', {'n': formats.count(each)}),
+                style: context.type.bodySmall,
+              ),
+          ],
+        );
+      },
     );
   }
 }
 
-/// The brand's own colour, or an outline when it has none.
-class _Swatch extends StatelessWidget {
-  const _Swatch({required this.colour});
+class _Dots extends CustomPainter {
+  const _Dots(
+    this.dots,
+    this.colours, {
+    required this.open,
+    required this.chosen,
+    required this.slot,
+    required this.isRight,
+  });
 
+  final List<int> dots;
+  final List<Color?> colours;
+  final Color open;
+  final int? chosen;
+  final double slot;
+  final bool isRight;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final line = size.width ~/ slot;
+    final across = size.width / line;
+
+    for (final (at, shelf) in dots.indexed) {
+      final own = colours[shelf];
+      final x = (at % line + 0.5) * across;
+      final paint = Paint()
+        ..color = (own ?? open).withValues(alpha: chosen == null || chosen == shelf ? 1 : 0.28);
+      if (own == null) {
+        paint
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = math.max(1.5, slot * 0.1);
+      }
+      canvas.drawCircle(
+        Offset(isRight ? size.width - x : x, (at ~/ line + 0.5) * slot),
+        slot * (own == null ? 0.33 : 0.4),
+        paint,
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(_Dots old) =>
+      chosen != old.chosen ||
+      slot != old.slot ||
+      isRight != old.isRight ||
+      open != old.open ||
+      '$dots$colours' != '${old.dots}${old.colours}';
+}
+
+/// What a brand is known by: its first letter on its own colour, or on that of goods where it has none.
+class _BrandMark extends StatelessWidget {
+  const _BrandMark(this.name, this.colour);
+
+  final String name;
   final String? colour;
 
   @override
-  Widget build(BuildContext context) {
-    final colors = PremierColors.of(context);
-    final parsed = parseBrandColour(colour);
+  Widget build(BuildContext context) => switch (parseBrandColour(colour)) {
+    final own? => WhoseMark(name, colour: own),
+    null => Initial(name, hue: (hues) => hues.amber),
+  };
+}
 
-    return Container(
-      width: 28,
-      height: 28,
-      decoration: BoxDecoration(
-        color: parsed,
-        borderRadius: BorderRadius.circular(Corner.mark),
-        border: parsed == null ? Border.all(color: colors.subtle) : null,
+class _RuleRow extends StatelessWidget {
+  const _RuleRow({required this.rule, required this.onRemove});
+
+  final BrandRule rule;
+
+  /// Null for whoever may read it and take nothing away.
+  final VoidCallback? onRemove;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+
+    return ConstrainedBox(
+      constraints: const BoxConstraints(minHeight: 44),
+      child: Row(
+        children: [
+          Expanded(
+            child: Text.rich(
+              TextSpan(
+                children: [
+                  TextSpan(
+                    text: '${strings.or('brands.match.${rule.matchType}', rule.matchType)} ',
+                    style: context.type.bodySmall,
+                  ),
+                  TextSpan(text: isolated(rule.matchValue), style: context.type.titleSmall),
+                ],
+              ),
+            ),
+          ),
+          if (onRemove case final remove?)
+            RoundAct(
+              Signs.close,
+              says: '${strings('brands.removeRule')}: ${isolated(rule.matchValue)}',
+              onPressed: remove,
+            ),
+        ],
       ),
-      child: parsed == null ? UprightIcon(Signs.tag, size: 16, color: colors.subtle) : null,
     );
   }
 }
@@ -538,33 +583,86 @@ Color? parseBrandColour(String? raw) {
   return Color(0xFF000000 | int.parse(value.substring(1), radix: 16));
 }
 
-/// What the brand sheet hands back.
-class _BrandDraft {
-  const _BrandDraft({required this.name, this.nameAr, this.colour, this.sortOrder});
-
-  final String name;
+/// What the brand sheet sends.
+typedef _BrandDraft = ({
+  String name,
 
   /// Null means "cleared", which the API spells as an explicit null.
-  final String? nameAr;
-  final String? colour;
-  final int? sortOrder;
+  String? nameAr,
+  String? colour,
+  int? sortOrder,
+});
+
+/// What both sheets share: they stay with what was written in them until the server has taken it.
+mixin _Sends<T extends StatefulWidget> on State<T> {
+  bool isBusy = false;
+
+  /// What is wrong, by the name the server has for the field.
+  Map<String, String> wrong = const {};
+
+  /// What was refused and belongs to no field.
+  String? refused;
+
+  Set<String> get fields;
+
+  Future<void> sendIt(Future<void> Function() work) async {
+    setState(() {
+      isBusy = true;
+      wrong = const {};
+      refused = null;
+    });
+    try {
+      await work();
+      if (mounted) Navigator.of(context).pop(true);
+    } on ApiException catch (error) {
+      if (!mounted) return;
+      Feel.refuse();
+      setState(() {
+        isBusy = false;
+        wrong = {
+          for (final MapEntry(:key, :value) in error.errors.entries)
+            if (fields.contains(key) && value.isNotEmpty) key: value.first,
+        };
+        refused = wrong.isEmpty ? error.message : null;
+      });
+    }
+  }
+
+  List<Widget> foot(BuildContext context, {required String act, required VoidCallback onSend}) {
+    final strings = Strings.of(context);
+
+    return [
+      Act(strings('app.cancel'), onPressed: isBusy ? null : () => Navigator.of(context).pop(false)),
+      Act(act, kind: ActKind.main, isUnderWay: isBusy, onPressed: onSend),
+    ];
+  }
+
+  Widget? refusal(BuildContext context) => refused == null
+      ? null
+      : Semantics(
+          liveRegion: true,
+          child: Text(
+            refused!,
+            style: context.type.bodyMedium?.copyWith(color: context.hues.coral.ink),
+          ),
+        );
 }
 
 class _BrandSheet extends StatefulWidget {
-  const _BrandSheet({this.editing});
+  const _BrandSheet({required this.editing, required this.send});
 
   final Brand? editing;
+  final Future<void> Function(_BrandDraft draft) send;
 
   @override
   State<_BrandSheet> createState() => _BrandSheetState();
 }
 
-class _BrandSheetState extends State<_BrandSheet> {
-  final _form = GlobalKey<FormState>();
-  late final TextEditingController _name;
-  late final TextEditingController _nameAr;
-  late final TextEditingController _sortOrder;
-  late String? _colour;
+class _BrandSheetState extends State<_BrandSheet> with _Sends {
+  late final _name = TextEditingController(text: widget.editing?.name);
+  late final _nameAr = TextEditingController(text: widget.editing?.nameAr);
+  late final _sortOrder = TextEditingController(text: widget.editing?.sortOrder.toString());
+  late String? _colour = widget.editing?.colour;
 
   /// The palette offered. Taken from the web form's own list so a brand created on a phone
   /// and one created in a browser cannot end up in two different sets of colours.
@@ -580,14 +678,7 @@ class _BrandSheetState extends State<_BrandSheet> {
   ];
 
   @override
-  void initState() {
-    super.initState();
-    final editing = widget.editing;
-    _name = TextEditingController(text: editing?.name ?? '');
-    _nameAr = TextEditingController(text: editing?.nameAr ?? '');
-    _sortOrder = TextEditingController(text: editing == null ? '' : '${editing.sortOrder}');
-    _colour = editing?.colour;
-  }
+  Set<String> get fields => const {'name', 'name_ar', 'sort_order'};
 
   @override
   void dispose() {
@@ -600,87 +691,136 @@ class _BrandSheetState extends State<_BrandSheet> {
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
-    final colors = PremierColors.of(context);
+    final order = plainNumber(_sortOrder.text);
+    final own = widget.editing?.colour;
+    // A colour that was chosen at the desk is none of these, and stands before them.
+    final choices = [
+      if (parseBrandColour(own) != null && !_palette.contains(own!.toUpperCase())) own,
+      ..._palette,
+      null,
+    ];
 
-    return Padding(
-      padding: EdgeInsets.fromLTRB(16, 0, 16, MediaQuery.viewInsetsOf(context).bottom + 24),
-      child: SingleChildScrollView(
-        child: Form(
-          key: _form,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
+    return SheetFrame(
+      title: strings(widget.editing == null ? 'brands.new' : 'brands.edit'),
+      about: widget.editing == null
+          ? null
+          : isolated(widget.editing!.label(strings.locale.languageCode)),
+      acts: foot(context, act: strings('app.save'), onSend: _submit),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: Space.four,
+        children: [
+          _preview(context),
+          NamedField(
+            strings('brands.name'),
+            wrong: wrong['name'],
+            child: TextField(
+              controller: _name,
+              autofocus: widget.editing == null,
+              textInputAction: TextInputAction.next,
+              onChanged: (_) => setState(() {}),
+            ),
+          ),
+          NamedField(
+            strings('brands.nameAr'),
+            isAsked: false,
+            help: strings('brands.nameArHelp'),
+            wrong: wrong['name_ar'],
+            child: TextField(
+              controller: _nameAr,
+              textInputAction: TextInputAction.next,
+              textDirection: TextDirection.rtl,
+              onChanged: (_) => setState(() {}),
+            ),
+          ),
+          Column(
             crossAxisAlignment: CrossAxisAlignment.start,
+            spacing: Space.two,
             children: [
-              Text(
-                strings(widget.editing == null ? 'brands.new' : 'brands.edit'),
-                style: Theme.of(context).textTheme.titleLarge,
-              ),
-              const SizedBox(height: 16),
-              TextFormField(
-                controller: _name,
-                autofocus: widget.editing == null,
-                textInputAction: TextInputAction.next,
-                decoration: InputDecoration(labelText: strings('brands.name')),
-                validator: (value) =>
-                    (value ?? '').trim().isEmpty ? strings('brands.nameRequired') : null,
-              ),
-              const SizedBox(height: 12),
-              TextFormField(
-                controller: _nameAr,
-                textInputAction: TextInputAction.next,
-                textDirection: TextDirection.rtl,
-                decoration: InputDecoration(
-                  labelText: strings('brands.nameAr'),
-                  helperText: strings('brands.nameArHelp'),
-                  helperMaxLines: 3,
-                ),
-              ),
-              const SizedBox(height: 12),
-              TextFormField(
-                controller: _sortOrder,
-                keyboardType: TextInputType.number,
-                decoration: InputDecoration(
-                  labelText: strings('brands.sortOrder'),
-                  helperText: strings('brands.sortOrderHelp'),
-                  helperMaxLines: 3,
-                ),
-                validator: (value) {
-                  final text = plainNumber(value);
-                  if (text.isEmpty) return null;
-                  final number = int.tryParse(text);
-
-                  return number == null || number < 0 || number > 999
-                      ? strings('brands.sortOrderRange')
-                      : null;
-                },
-              ),
-              const SizedBox(height: 16),
-              Text(
-                strings('brands.colour'),
-                style: Theme.of(context).textTheme.labelMedium?.copyWith(color: colors.muted),
-              ),
-              const SizedBox(height: 8),
+              Text(strings('brands.colour'), style: context.type.labelMedium),
               Wrap(
-                spacing: 8,
-                runSpacing: 8,
+                spacing: Space.two,
+                runSpacing: Space.two,
                 children: [
-                  for (final choice in _palette)
+                  for (final choice in choices)
                     _ColourChoice(
                       colour: choice,
-                      selected: _colour?.toUpperCase() == choice,
+                      isChosen: _colour?.toUpperCase() == choice?.toUpperCase(),
                       onTap: () => setState(() => _colour = choice),
                     ),
-                  _ColourChoice(
-                    colour: null,
-                    selected: _colour == null,
-                    onTap: () => setState(() => _colour = null),
+                ],
+              ),
+            ],
+          ),
+          FoldRow(
+            // What is wrong in it opens it.
+            key: ValueKey(wrong['sort_order']),
+            isOpen: wrong['sort_order'] != null,
+            name: strings('brands.sortOrder'),
+            figureText: order.isEmpty ? strings('brands.sortOrderLast') : order,
+            within: (context) => NamedField(
+              strings('brands.sortOrder'),
+              isAsked: false,
+              help: strings('brands.sortOrderHelp'),
+              wrong: wrong['sort_order'],
+              child: TextField(
+                controller: _sortOrder,
+                keyboardType: TextInputType.number,
+                onChanged: (_) => setState(() {}),
+              ),
+            ),
+          ),
+          ?refusal(context),
+          if (widget.editing == null)
+            ProseText(strings('brands.createFollows'), style: context.type.bodySmall),
+        ],
+      ),
+    );
+  }
+
+  /// The brand as its row will read, from the first letter on.
+  Widget _preview(BuildContext context) {
+    final strings = Strings.of(context);
+    final arabic = _nameAr.text.trim();
+    final latin = _name.text.trim();
+    final name = strings.isArabic && arabic.isNotEmpty ? arabic : latin;
+    final own = parseBrandColour(_colour);
+
+    return Tile(
+      rank: Rank.lead,
+      child: Builder(
+        builder: (context) => ExcludeSemantics(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: Space.three,
+            children: [
+              Row(
+                spacing: Space.three,
+                children: [
+                  _BrandMark(name.isEmpty ? '·' : name, _colour),
+                  Expanded(
+                    child: name.isEmpty
+                        ? Text(
+                            strings('brands.name'),
+                            style: context.type.titleLarge?.copyWith(color: context.shades.text3),
+                          )
+                        : NameText(name, style: context.type.titleLarge),
                   ),
                 ],
               ),
-              const SizedBox(height: 24),
-              SizedBox(
-                width: double.infinity,
-                child: FilledButton(onPressed: _submit, child: Text(strings('app.save'))),
+              Row(
+                spacing: Space.one,
+                children: [
+                  for (var dot = 0; dot < 12; dot++)
+                    Expanded(
+                      child: AspectRatio(
+                        aspectRatio: 1,
+                        child: DecoratedBox(
+                          decoration: bead(context, own ?? context.hues.amber.hue),
+                        ),
+                      ),
+                    ),
+                ],
               ),
             ],
           ),
@@ -690,89 +830,93 @@ class _BrandSheetState extends State<_BrandSheet> {
   }
 
   void _submit() {
-    if (!(_form.currentState?.validate() ?? false)) return;
-
+    final strings = Strings.of(context);
+    final name = _name.text.trim();
     final arabic = _nameAr.text.trim();
-    final order = int.tryParse(plainNumber(_sortOrder.text));
+    final written = plainNumber(_sortOrder.text);
+    final order = int.tryParse(written);
+    final isOrder = written.isEmpty || (order != null && order >= 0 && order <= 999);
 
-    Navigator.of(context).pop(
-      _BrandDraft(
-        name: _name.text.trim(),
+    if (name.isEmpty || !isOrder) {
+      Feel.refuse();
+      setState(
+        () => wrong = {
+          if (name.isEmpty) 'name': strings('brands.nameRequired'),
+          if (!isOrder) 'sort_order': strings('brands.sortOrderRange'),
+        },
+      );
+
+      return;
+    }
+
+    sendIt(
+      () => widget.send((
+        name: name,
         nameAr: arabic.isEmpty ? null : arabic,
         colour: _colour,
         sortOrder: order,
-      ),
+      )),
     );
   }
 }
 
 class _ColourChoice extends StatelessWidget {
-  const _ColourChoice({required this.colour, required this.selected, required this.onTap});
+  const _ColourChoice({required this.colour, required this.isChosen, required this.onTap});
 
   final String? colour;
-  final bool selected;
+  final bool isChosen;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    final strings = Strings.of(context);
-    final colors = PremierColors.of(context);
-    final parsed = parseBrandColour(colour);
+    final own = parseBrandColour(colour);
 
     return Semantics(
-      selected: selected,
-      label: colour ?? strings('brands.noColour'),
+      button: true,
+      selected: isChosen,
+      inMutuallyExclusiveGroup: true,
+      label: colour ?? Strings.of(context)('brands.noColour'),
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(Corner.inner),
-        // 44 is the smallest a thumb should have to find, and a colour swatch is a target
-        // like any other.
+        customBorder: const CircleBorder(),
         child: Container(
-          width: 44,
-          height: 44,
-          alignment: Alignment.center,
-          decoration: BoxDecoration(
-            color: parsed,
-            borderRadius: BorderRadius.circular(Corner.inner),
-            border: Border.all(
-              color: selected ? colors.text : colors.subtle,
-              width: selected ? 2.4 : 1,
+          width: 48,
+          height: 48,
+          padding: const EdgeInsets.all(Space.one),
+          decoration: isChosen ? bead(context, null, edge: context.shades.text, width: 2.5) : null,
+          child: DecoratedBox(
+            decoration: bead(context, own),
+            child: Icon(
+              own == null ? Signs.ban : Signs.check,
+              size: 20,
+              // White on every colour of the palette: each clears 4.5:1 against it.
+              color: own == null
+                  ? context.shades.text2
+                  : isChosen
+                  ? const Color(0xFFFFFFFF)
+                  : Colors.transparent,
             ),
           ),
-          child: parsed == null
-              ? UprightIcon(Signs.ban, size: 18, color: colors.subtle)
-              : selected
-              // White on every colour in the palette: each clears 4.5:1 against it, which is
-              // why the palette is the product's series ramp rather than a lighter set.
-              ? const UprightIcon(Signs.check, size: 20, color: Color(0xFFFFFFFF))
-              : null,
         ),
       ),
     );
   }
 }
 
-class _RuleDraft {
-  const _RuleDraft({required this.matchType, required this.matchValue});
-
-  final String matchType;
-  final String matchValue;
-}
-
 class _RuleSheet extends StatefulWidget {
-  const _RuleSheet({required this.brand, required this.matchTypes});
+  const _RuleSheet({required this.brand, required this.matchTypes, required this.send});
 
   final Brand brand;
   final List<String> matchTypes;
+  final Future<void> Function(String type, String value) send;
 
   @override
   State<_RuleSheet> createState() => _RuleSheetState();
 }
 
-class _RuleSheetState extends State<_RuleSheet> {
-  final _form = GlobalKey<FormState>();
+class _RuleSheetState extends State<_RuleSheet> with _Sends {
   final _value = TextEditingController();
-  late String _matchType;
+  late String _matchType = _offered.firstOrNull ?? 'sku_prefix';
 
   /// `explicit` is not offered. It names one product at a time, which is the long two-pane
   /// search the web form is for; a phone offers the three rules that claim a set in one line.
@@ -780,10 +924,7 @@ class _RuleSheetState extends State<_RuleSheet> {
       widget.matchTypes.where((type) => type != 'explicit').toList(growable: false);
 
   @override
-  void initState() {
-    super.initState();
-    _matchType = _offered.isEmpty ? 'sku_prefix' : _offered.first;
-  }
+  Set<String> get fields => const {'match_value'};
 
   @override
   void dispose() {
@@ -794,67 +935,57 @@ class _RuleSheetState extends State<_RuleSheet> {
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
-    final colors = PremierColors.of(context);
+    final name = widget.brand.label(strings.locale.languageCode);
 
-    return Padding(
-      padding: EdgeInsets.fromLTRB(16, 0, 16, MediaQuery.viewInsetsOf(context).bottom + 24),
-      child: SingleChildScrollView(
-        child: Form(
-          key: _form,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
+    return SheetFrame(
+      title: strings('brands.addRule'),
+      about: isolated(name),
+      acts: foot(context, act: strings('app.save'), onSend: _submit),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: Space.four,
+        children: [
+          Column(
             children: [
-              Text(strings('brands.addRule'), style: Theme.of(context).textTheme.titleLarge),
-              const SizedBox(height: 4),
-              Text(
-                strings('brands.addRuleLead', {'name': widget.brand.name}),
-                style: Theme.of(context).textTheme.bodySmall?.copyWith(color: colors.muted),
-              ),
-              const SizedBox(height: 16),
-              RadioGroup<String>(
-                groupValue: _matchType,
-                onChanged: (chosen) => setState(() => _matchType = chosen ?? _matchType),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    for (final type in _offered)
-                      RadioListTile<String>(
-                        value: type,
-                        contentPadding: EdgeInsets.zero,
-                        title: Text(strings.or('brands.match.$type', type)),
-                        subtitle: Text(
-                          strings.or('brands.matchHelp.$type', ''),
-                          style: Theme.of(context).textTheme.bodySmall
-                              ?.copyWith(color: colors.subtle),
-                        ),
-                      ),
-                  ],
+              for (final type in _offered)
+                ChoiceRow(
+                  strings.or('brands.match.$type', type),
+                  about: strings.or('brands.matchHelp.$type', ''),
+                  isRinged: true,
+                  isChosen: type == _matchType,
+                  onTap: () => setState(() => _matchType = type),
                 ),
-              ),
-              const SizedBox(height: 8),
-              TextFormField(
-                controller: _value,
-                autofocus: true,
-                decoration: InputDecoration(labelText: strings('brands.matchValue')),
-                validator: (value) =>
-                    (value ?? '').trim().isEmpty ? strings('brands.matchValueRequired') : null,
-              ),
-              const SizedBox(height: 24),
-              SizedBox(
-                width: double.infinity,
-                child: FilledButton(onPressed: _submit, child: Text(strings('app.save'))),
-              ),
             ],
           ),
-        ),
+          // The field is called by the choice, so that the two read as the rule they make.
+          NamedField(
+            strings.or('brands.match.$_matchType', _matchType),
+            wrong: wrong['match_value'],
+            child: TextField(
+              controller: _value,
+              textInputAction: TextInputAction.done,
+              onSubmitted: (_) => _submit(),
+            ),
+          ),
+          ?refusal(context),
+          ProseText(
+            strings('brands.addRuleLead', {'name': isolated(name)}),
+            style: context.type.bodySmall,
+          ),
+        ],
       ),
     );
   }
 
   void _submit() {
-    if (!(_form.currentState?.validate() ?? false)) return;
+    final value = _value.text.trim();
+    if (value.isEmpty) {
+      Feel.refuse();
+      setState(() => wrong = {'match_value': Strings.of(context)('brands.matchValueRequired')});
 
-    Navigator.of(context).pop(_RuleDraft(matchType: _matchType, matchValue: _value.text.trim()));
+      return;
+    }
+
+    sendIt(() => widget.send(_matchType, value));
   }
 }

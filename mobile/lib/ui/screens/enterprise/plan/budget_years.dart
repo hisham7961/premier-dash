@@ -89,7 +89,10 @@ class BudgetYears extends StatelessWidget {
                             text: one.name,
                             children: [
                               if (one.says case final says?)
-                                TextSpan(text: '\u2002$says', style: context.type.bodySmall),
+                                TextSpan(
+                                  text: '\u2002${says.replaceAll(' ', '\u00A0')}',
+                                  style: context.type.bodySmall,
+                                ),
                             ],
                           ),
                           style: context.type.titleSmall,

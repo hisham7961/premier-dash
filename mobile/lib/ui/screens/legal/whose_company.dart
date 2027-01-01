@@ -60,12 +60,9 @@ class WhoseCompany {
         });
 
   /// What stands at the foot of the page: whose books the one is read from or why there are none, or that nothing is added
-  /// up over all of them. [isSaid] holds for a page that leads with why there are none.
-  String? after(Strings strings, {bool isSaid = false}) => several.every
-      ? strings('legal.frame.everyCompanyNote')
-      : isSaid && !_hasBooks
-      ? null
-      : _books(strings, entity!);
+  /// up over all of them. It stands there on every page, whatever the page itself leads with.
+  String after(Strings strings) =>
+      several.every ? strings('legal.frame.everyCompanyNote') : _books(strings, entity!);
 
   /// Figures can stand on the page at all.
   bool get _hasBooks =>

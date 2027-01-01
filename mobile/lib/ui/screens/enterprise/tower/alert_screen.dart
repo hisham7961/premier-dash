@@ -207,7 +207,7 @@ class _Matter extends StatelessWidget {
                   saidBy(strings, one['severity_said']) ?? '',
                   news: _newsOf(one['severity']),
                 ),
-                NewsMark(saidBy(strings, one['state_said']) ?? ''),
+                NewsMark(_putOffUntil(strings) ?? saidBy(strings, one['state_said']) ?? ''),
               ],
             ),
             // Half a line is said large, a whole sentence is read.
@@ -330,6 +330,17 @@ class _Matter extends StatelessWidget {
     );
   }
 
+  /// Until when it lies, where it is put off and everybody who told it says the same day.
+  String? _putOffUntil(Strings strings) {
+    if (one['state'] != 'put_off') return null;
+    final days = {for (final its in rowsOf(one['told'])) its['until'] as String?};
+
+    return days.length == 1 && days.single != null ? _until(strings, days.single) : null;
+  }
+
+  String _until(Strings strings, Object? day) =>
+      '${_t(strings, 'putOffUntil')} ${dayIn(strings, '$day')}';
+
   /// All of them tell the same matter, so each says only what it says otherwise: a graver or a lighter word, or more.
   Widget _seen(BuildContext context) {
     final strings = Strings.of(context);
@@ -342,7 +353,7 @@ class _Matter extends StatelessWidget {
       final until = its['until'];
       final own = [
         for (final said in [its['title'], its['says']]) ?_besides(saidBy(strings, said), known),
-        if (until != null) '${_t(strings, 'putOffUntil')} ${dayIn(strings, until)}',
+        if (until != null && _putOffUntil(strings) == null) _until(strings, until),
       ];
       final open = opens(its['link'] as String?);
       final read = its['as_of'];
