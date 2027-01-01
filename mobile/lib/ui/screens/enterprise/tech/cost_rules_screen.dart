@@ -12,7 +12,7 @@ import '../../../../state/app_state.dart';
 import '../../../kit/kit.dart' hide Choice;
 import '../../../widgets/primitives.dart';
 import '../../../widgets/states.dart';
-import '../../legal/act_sheet.dart' show FormAsk;
+import '../../legal/act_sheet.dart' show AskFold, FormAsk;
 import '../../legal/compliance_pieces.dart';
 import '../../legal/form_asks.dart' show rowsAsk;
 import '../../strategy/parts/asked_acts.dart';
@@ -58,7 +58,7 @@ class CostRulesScreen extends StatelessWidget {
   static String _called(Strings strings, Json rule) => [
     saidTitle(strings, {'title': rule['about']}),
     if (rule['project'] != null) '${mapOf(rule['project'])['name']}',
-  ].join(' · ');
+  ].join(strings.isArabic ? '، ' : ', ');
 }
 
 /// Where each cost goes: every rule that holds on its thread to its project, or to what shared costs are divided by, with
@@ -119,9 +119,33 @@ class _WhoseState extends State<_Whose> {
 
     Widget lead(Cuts? grip) => _lead(context, holds, acts, bar, grip);
 
+    final ended = over.isEmpty
+        ? null
+        : Tile(
+            child: FoldRow(
+              name: t('endedOnes'),
+              figureText: '${over.length}',
+              within: (context) => Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  for (final one in over)
+                    FoldRow(
+                      name: CostRulesScreen._called(strings, one),
+                      within: (context) => _all(context, one),
+                    ),
+                ],
+              ),
+            ),
+          );
+
     return Sides.led([
       if (waits.isEmpty)
-        lead(null)
+        // What held before is one line: beside the lead it would stand in a column of its own.
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: Space.two,
+          children: [lead(null), ?ended],
+        )
       else if (Gripping.isFor(context))
         Gripping(above: lead, below: (grip) => _waiting(context, waits, grip))
       else
@@ -141,23 +165,7 @@ class _WhoseState extends State<_Whose> {
               ),
           ],
         ),
-      if (over.isNotEmpty)
-        Tile(
-          child: FoldRow(
-            name: t('endedOnes'),
-            figureText: '${over.length}',
-            within: (context) => Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                for (final one in over)
-                  FoldRow(
-                    name: CostRulesScreen._called(strings, one),
-                    within: (context) => _all(context, one),
-                  ),
-              ],
-            ),
-          ),
-        ),
+      if (waits.isNotEmpty) ?ended,
     ]);
   }
 
@@ -211,12 +219,12 @@ class _WhoseState extends State<_Whose> {
                   if (its.first case final one)
                     ThreadEnd(
                       one['project'] == null
-                          ? saidTitle(strings, one['divided_by'])
+                          ? t('byWhat', {'what': amidLine(saidTitle(strings, one['divided_by']))})
                           : '${mapOf(one['project'])['name']}',
                       _hues[at % _hues.length],
                       [for (final one in its) thread(one)],
-                      about: one['project'] == null
-                          ? [t('dividedBy'), ?one['measure']].join(' · ')
+                      about: one['project'] == null && one['measure'] != null
+                          ? isolated('${one['measure']}')
                           : null,
                       goesOn: one['project'] == null,
                     ),
@@ -303,7 +311,7 @@ class _WhoseState extends State<_Whose> {
               [
                 '${t('dividedBy')}: ${saidTitle(strings, rule['divided_by'])}',
                 if (rule['measure'] != null) isolated('${rule['measure']}'),
-              ].join(' · '),
+              ].join(strings.isArabic ? '، ' : ', '),
               style: context.type.titleSmall,
             ),
           for (final (at, one) in shares.indexed)
@@ -335,7 +343,7 @@ class _WhoseState extends State<_Whose> {
                 t('sinceDay', {'day': dayIn(context, rule['from_day'])}),
                 if (rule['until_day'] != null)
                   t('untilDay', {'day': dayIn(context, rule['until_day'])}),
-              ].join(' · '),
+              ].join(strings.isArabic ? '، ' : ', '),
               ...signedBy(context, rule),
             ].join('\n'),
             style: context.type.bodySmall,
@@ -355,14 +363,22 @@ class _Acts {
 
   String _t(String key) => techWord(strings, key);
 
-  FormAsk _choice(String name, String label, String list, {String? hint, bool required = false}) =>
-      FormAsk.choice(
-        name,
-        _t(label),
-        choicesIn(strings, meta[list]),
-        hint: hint,
-        required: required,
-      );
+  /// What [isEmpty] says follows where it is left open: it stands on the folded line as well.
+  FormAsk _choice(
+    String name,
+    String label,
+    String list, {
+    String? hint,
+    String? isEmpty,
+    bool required = false,
+  }) => FormAsk.choice(
+    name,
+    _t(label),
+    choicesIn(strings, meta[list]),
+    hint: hint ?? isEmpty,
+    emptyMeans: isEmpty,
+    required: required,
+  );
 
   bool _isSaid(Json answers, String key) => '${answers[key] ?? ''}'.isNotEmpty;
 
@@ -373,18 +389,17 @@ class _Acts {
       if (!_isSaid(answers, 'service'))
         _choice('label', 'markedAs', 'labels', hint: _t('markedHint')),
       if (!_isSaid(answers, 'label'))
-        _choice('service', 'service', 'services', hint: _t('serviceHint')),
-      _choice('grows', 'grows', 'grows', hint: _t('growsHint')),
+        _choice('service', 'service', 'services', hint: _t('insteadOfLabel')),
+      _choice('grows', 'grows', 'grows', isEmpty: _t('growsHint')),
+    ],
+    folds: [
+      (name: _t('fixedOrNot'), asks: const {'grows'}),
     ],
   );
 
   PageAct driver() => _propose(
     'driver',
     (answers) => [
-      if (!_isSaid(answers, 'service'))
-        _choice('category', 'category', 'categories', hint: _t('categoryHint')),
-      if (!_isSaid(answers, 'category'))
-        _choice('service', 'service', 'services', hint: _t('serviceHint')),
       _choice('divided_by', 'dividedBy', 'divided_by', required: true),
       if (answers['divided_by'] == 'use') _choice('measure', 'measure', 'measures', required: true),
       if (answers['divided_by'] == 'named')
@@ -410,13 +425,25 @@ class _Acts {
           ),
           detail: (row) => isolated('${row['weight']}'),
         ),
+      if (!_isSaid(answers, 'service'))
+        _choice('category', 'category', 'categories', isEmpty: _t('categoryHint')),
+      if (!_isSaid(answers, 'category'))
+        _choice('service', 'service', 'services', isEmpty: _t('everyService')),
+    ],
+    folds: [
+      (name: _t('onlySome'), asks: const {'category', 'service'}),
     ],
   );
 
-  PageAct _propose(String kind, List<FormAsk> Function(Json answers) of) => askAct(
+  PageAct _propose(
+    String kind,
+    List<FormAsk> Function(Json answers) of, {
+    List<AskFold> folds = const [],
+  }) => askAct(
     _t(kind),
     title: _t('${kind}Title'),
     body: _t('${kind}Means'),
+    folds: folds,
     action: _t('propose'),
     asks: () async =>
         (answers) => [

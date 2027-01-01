@@ -964,18 +964,23 @@ class FormAsk {
       says = null,
       emptyMeans = null;
 
-  const FormAsk.choice(this.name, this.label, this.choices, {this.hint, this.required = false})
-    : _kind = _Asks.choice,
-      kinds = const [],
-      offers = const [],
-      lines = 1,
-      number = false,
-      from = null,
-      to = null,
-      draw = null,
-      isBlank = null,
-      says = null,
-      emptyMeans = null;
+  const FormAsk.choice(
+    this.name,
+    this.label,
+    this.choices, {
+    this.hint,
+    this.required = false,
+    this.emptyMeans,
+  }) : _kind = _Asks.choice,
+       kinds = const [],
+       offers = const [],
+       lines = 1,
+       number = false,
+       from = null,
+       to = null,
+       draw = null,
+       isBlank = null,
+       says = null;
 
   /// On or off. Where it is [required], the form is sent only once it is on.
   const FormAsk.yes(this.name, this.label, {this.hint, this.required = false})
