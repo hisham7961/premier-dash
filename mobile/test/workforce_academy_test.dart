@@ -429,6 +429,27 @@ void main() {
       ]);
     });
 
+    testWidgets('says from when it is used beside until when, in use as well', (tester) async {
+      const held = {'effective_from': '2026-03-05', 'until': '2027-04-06'};
+      final list = _of(kept('academy')['$office/academy/materials']);
+      final rows = [
+        for (final one in rowsOf(list['data']))
+          if (_of(one['standing'])['key'] == 'approved') {...one, ...held},
+      ];
+      expect(rows, isNotEmpty);
+      final screen = await open(
+        tester,
+        _papers,
+        answers: {
+          '$office/academy/materials': {...list, 'data': rows},
+        },
+      );
+
+      final told = screen.lines.where((line) => line.contains('In use from'));
+      expect(told, isNotEmpty);
+      expect(told.first, allOf(contains('5 Mar'), contains('6 Apr')));
+    });
+
     testWidgets('is added as its words, step by step; a refusal opens the step it is about', (
       tester,
     ) async {
@@ -1021,6 +1042,23 @@ void main() {
         ['800', '1200', '950.5', 'KWD'],
       );
       expect([sent['deliverable_id'], sent['order_id'], sent['lock_version']], [9, 4, 3]);
+    });
+
+    testWidgets('can be written where nothing fits what the list is narrowed to', (tester) async {
+      final screen = await open(
+        tester,
+        _lessons(const {'state': 'draft'}),
+        answers: {
+          '$office/academy/lessons': {
+            ..._of(kept('academy')['$office/academy/lessons']),
+            'data': <Object>[],
+          },
+        },
+      );
+
+      expect(screen.says('Nothing fits what is chosen.'), isTrue);
+      await screen.tap('Write a lesson');
+      expect(screen.says('What was advised'), isTrue);
     });
 
     testWidgets('names whose work it is about, and what the next step rests on', (tester) async {

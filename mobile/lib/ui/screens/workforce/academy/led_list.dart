@@ -198,7 +198,15 @@ class _LedListState extends State<LedList> {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   _line(choices, answer, 0),
-                  Blank(title: academySay(Strings.of(context), 'nothingFits'), sign: Signs.search),
+                  Blank(
+                    title: academySay(Strings.of(context), 'nothingFits'),
+                    sign: Signs.search,
+                    // Another one can be begun whatever the list is narrowed to.
+                    act: switch (widget.first?.call(meta)) {
+                      final act? => IntrinsicWidth(child: act),
+                      _ => null,
+                    },
+                  ),
                 ],
               ),
         together: (rows) => widget.draw(context, rows, (
