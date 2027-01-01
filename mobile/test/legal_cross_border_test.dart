@@ -1335,6 +1335,34 @@ void main() {
     expect(page.lines.where((line) => line.contains('In the books: Combination')).length, 1);
   });
 
+  testWidgets('what the books call most products is said once, and the others say theirs', (
+    tester,
+  ) async {
+    Json sold(int id, String? type) => {
+      ..._sold(null),
+      'product_id': id,
+      'name': 'Product $id',
+      'books_type': type,
+    };
+    Future<List<String>> lines(List<Json> rows) async =>
+        (await _open(tester, _soldPage, {'$_crossings/classifications': _kinds(rows)})).lines;
+
+    final most = await lines([sold(1, 'combo'), sold(2, 'combo'), sold(3, 'service')]);
+    expect(
+      most
+          .where((line) => line.contains('In the books: Combination, where nothing else is said.'))
+          .length,
+      1,
+    );
+    // The one on the signal, the one that differs, and what holds for the others.
+    expect(most.where((line) => line.contains('In the books:')).length, 3);
+
+    // Where the books say nothing of one of them, no row is left to be taken for the usual one.
+    final unsaid = await lines([sold(1, 'combo'), sold(2, 'combo'), sold(3, null)]);
+    expect(unsaid.any((line) => line.contains('where nothing else is said')), isFalse);
+    expect(unsaid.where((line) => line.contains('In the books: Combination')).length, 3);
+  });
+
   // ─── Who is there ───
 
   testWidgets('a rule indicates exposure and never says that there is an establishment', (

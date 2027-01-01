@@ -206,7 +206,7 @@ class KeepingScreen extends StatelessWidget {
   }
 
   static String _few(Strings strings, List<String> names) => [
-    ...names.take(2),
+    ...amidLines(names.take(2)),
     if (names.length > 2) '+${names.length - 2}',
   ].join(strings.isArabic ? '، ' : ', ');
 

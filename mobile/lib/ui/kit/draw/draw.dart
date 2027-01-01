@@ -22,6 +22,7 @@ export 'lanes.dart';
 export 'life.dart';
 export 'matter.dart';
 export 'pattern.dart';
+export 'people.dart';
 export 'river.dart';
 export 'roads.dart';
 export 'streams.dart';

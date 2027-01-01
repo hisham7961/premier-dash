@@ -11,13 +11,15 @@ import '../../../../theme/tokens.dart' show HueStep;
 
 /// Where the order of the server's figures does not say it by itself: the figure that leads, the one that waits for
 /// somebody, and the table whose first row, or first row of a tone, is that matter by name.
-typedef Hint = ({String? lead, String? signal, String? waits, String? tone});
+/// [by] is the column of the register that answers, row by row, where nothing may be added up.
+typedef Hint = ({String? lead, String? signal, String? waits, String? tone, String? by});
 
-Hint _hint({String? lead, String? signal, String? waits, String? tone}) =>
-    (lead: lead, signal: signal, waits: waits, tone: tone);
+Hint _hint({String? lead, String? signal, String? waits, String? tone, String? by}) =>
+    (lead: lead, signal: signal, waits: waits, tone: tone, by: by);
 
 final _hints = <String, Hint>{
   'tower.alerts': _hint(lead: 'open', signal: 'critical', waits: 'alerts', tone: 'act'),
+  'tower.risks': _hint(waits: 'grave', tone: 'act', by: 'critical'),
   'tower.targets': _hint(lead: 'good', signal: 'bad', waits: 'results', tone: 'act'),
   'integrations.connected': _hint(lead: 'well', signal: 'to_do', waits: 'to_do'),
   'integrations.sources_today': _hint(
@@ -43,7 +45,7 @@ final _hints = <String, Hint>{
   'treasury.payouts': _hint(lead: 'payouts_coming'),
   'treasury.movements': _hint(lead: 'bank_net'),
   'treasury.refunds': _hint(signal: 'disputes_waiting'),
-  'treasury.committed': _hint(waits: 'by_kind'),
+  'treasury.committed': _hint(waits: 'commitments', by: 'late'),
   'treasury.plan': _hint(waits: 'plans', tone: 'watch'),
   'treasury.leaks': _hint(lead: 'settled', waits: 'one_by_one'),
   'supply.overview': _hint(lead: 'late'),
@@ -153,6 +155,7 @@ class Opening {
     this.course,
     this.beside,
     this.register,
+    this.by,
     this.said,
     this.signal,
     this.matter,
@@ -177,6 +180,10 @@ class Opening {
   /// One question and the answer of each that is laid beside the others, where that is what the page is asked for.
   final (BesideBlock, QuestionOf)? beside;
   final TableBlock? register;
+
+  /// The column of the register that is the answer, with the rows that have something in it. Without it the register
+  /// leads with how many it holds.
+  final (ColumnOf, List<RowOf>)? by;
   final SaidBlock? said;
 
   /// How many wait, the first of them by name, or the sentence that says what is to be looked at.
@@ -284,6 +291,7 @@ Opening? openingOf(ViewAnswer told) {
     unknown: [...?figures?.tiles.where((one) => !isTold(one.value))],
     beside: beside,
     register: opensOnRows ? register : null,
+    by: opensOnRows && hint.by != null ? _byOf(register, hint.by!) : null,
     said: leadsBySaid ? said : null,
     signal: signal,
     matter: matter,
@@ -340,6 +348,18 @@ List<ViewBlock> _spoken(ViewAnswer told) {
   ];
 
   return known.length < 2 || known.map(_unitOf).toSet().length > 1 ? null : (block, question);
+}
+
+/// Null where the whole register is not here, or where nothing stands in the column.
+(ColumnOf, List<RowOf>)? _byOf(TableBlock table, String key) {
+  final column = table.columns.where((one) => one.key == key).firstOrNull;
+  if (column == null || table.pages > 1) return null;
+  final rows = [
+    for (final row in table.rows)
+      if (figureOf(row.cells[key]) case final value? when (placeOf(value) ?? 0) > 0) row,
+  ];
+
+  return rows.isEmpty ? null : (column, rows);
 }
 
 /// What is laid beside each other without the question that was answered above it.

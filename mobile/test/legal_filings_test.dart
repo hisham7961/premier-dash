@@ -1184,14 +1184,17 @@ void main() {
         );
 
         final closed = await open('verified');
-        expect(closed.times('books are not open to you'), 2, reason: '${closed.lines}');
+        // Once, in what leads; the name of the company has it in a word.
+        expect(closed.times('books are not open to you'), 1, reason: '${closed.lines}');
+        expect(closed.says('books not open to you'), isTrue);
         expect(closed.says(none), isFalse);
         expect(closed.says('No Odoo company is linked'), isFalse);
-        expect((await open('verified', locale: 'ar')).times('دفاتر هذا الكيان غير متاحة لك'), 2);
+        expect((await open('verified', locale: 'ar')).times('دفاتر هذا الكيان غير متاحة لك'), 1);
 
         final without = await open('proposed');
-        expect(without.says('No Odoo company is linked'), isTrue);
-        expect(without.says(none), isTrue);
+        expect(without.times(none), 1);
+        expect(without.says('no books'), isTrue);
+        expect(without.says('No Odoo company is linked'), isFalse, reason: 'the lead says it');
       });
     }
   });

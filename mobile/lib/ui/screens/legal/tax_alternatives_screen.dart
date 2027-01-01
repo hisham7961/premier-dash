@@ -36,6 +36,7 @@ class TaxAlternativesScreen extends StatelessWidget {
   Widget build(BuildContext context) => LegalPage(
     module: LegalModule.taxPosition,
     page: 'legal.taxAlternatives',
+    saysNoBooks: (_) => true,
     title: Strings.of(context)('legal.taxWork.tabs.alternatives'),
     auth: auth,
     filters: filters,
@@ -58,6 +59,7 @@ class TaxAlternativesScreen extends StatelessWidget {
             builder: (context, answer) => _Alternatives(desk, answer),
           ),
         ],
+        lead: 'legal.taxWork.alternatives.lead',
       );
     },
   );
