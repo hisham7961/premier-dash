@@ -3,8 +3,10 @@
 /// voice beside a link.
 library;
 
+import 'package:flutter/widgets.dart' show Container;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:premier_dashboard/models/papers.dart' show Json;
+import 'package:premier_dashboard/ui/kit/tile.dart';
 import 'package:premier_dashboard/ui/screens/legal/legal_modules.dart';
 import 'package:premier_dashboard/ui/screens/recoveries_screen.dart';
 import 'package:premier_dashboard/ui/screens/recovery_screen.dart';
@@ -64,9 +66,11 @@ Future<LegalScreen> openPeople(
   WidgetTester tester,
   List<Json> people, {
   Map<String, Object> answers = const {},
+  String locale = 'en',
 }) => openLegalScreen(
   tester,
   LegalModule.overview,
+  locale: locale,
   permissions: const ['admin.view', 'admin.manage_users'],
   page: (auth, filters) => UsersScreen(auth: auth),
   answers: {
@@ -206,6 +210,27 @@ void main() {
       expect(page.says('they cannot be the second one beside you until they have chosen'), isTrue);
     },
   );
+
+  testWidgets('the fields of a password begin where its page begins', (tester) async {
+    for (final (locale, open) in [('en', 'Set a password'), ('ar', 'تعيين كلمة مرور')]) {
+      final page = await openPeople(tester, [account(9, 'Example colleague')], locale: locale);
+      await page.tap('Example colleague');
+      await page.tap(open);
+
+      final fields = find.byWidgetPredicate(
+        (one) => one is Container && one.constraints?.minHeight == 50,
+      );
+      final tile = tester.getRect(
+        find.ancestor(of: fields.first, matching: find.byType(Tile)).first,
+      );
+      expect(fields, findsNWidgets(4), reason: locale);
+      if (locale == 'ar') {
+        expect(tile.right - tester.getRect(fields.last).right, lessThan(30));
+      } else {
+        expect(tester.getRect(fields.first).left - tile.left, lessThan(30));
+      }
+    }
+  });
 
   testWidgets('a link that takes a new password is shown with digits that go by voice', (
     tester,

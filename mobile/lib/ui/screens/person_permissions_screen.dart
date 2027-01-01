@@ -173,9 +173,11 @@ class _PermissionsState extends State<_Permissions> {
                   Padding(
                     padding: const EdgeInsets.only(bottom: Space.two),
                     child: Text(
-                      said('tally.of', {
-                        'n': isolated(formatsOf(context).count(counts['total'] as num?)),
-                      }),
+                      amidLine(
+                        said('tally.of', {
+                          'n': isolated(formatsOf(context).count(counts['total'] as num?)),
+                        }),
+                      ),
                       style: context.type.bodyMedium,
                     ),
                   ),
