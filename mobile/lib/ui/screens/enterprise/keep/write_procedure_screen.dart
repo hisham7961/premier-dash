@@ -168,13 +168,13 @@ class _WritingState extends State<_Writing> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           spacing: Space.three,
           children: [
-            BesideGrip(grip, child: Headline(open == null ? _t('keepDraft') : _t(open.name))),
+            BesideGrip(grip, child: Headline(_isReady ? _t('draftSays') : _t(open!.name))),
             ProseText(_t('writeSays')),
             if (open == ProcedurePart.howItsDone) ProseText(_t('textHint')),
             ActBar(
               first: _isReady
                   ? PageAct.taking(_t('keepDraft'), (_) => _begin())
-                  : write(open!, _t(_said.length == 1 ? 'begin' : open.name)),
+                  : write(open!, _said.length == 1 ? _t('begin') : Strings.of(context)('kit.next')),
               others: [if (_isReady && open != null) write(open, _t(open.name))],
             ),
           ],
@@ -193,9 +193,12 @@ class _WritingState extends State<_Writing> {
 
     return listed(strings, switch (part) {
       ProcedurePart.whatItIs => [
-        _t('procedureKinds.${_said['kind']}'),
-        _has('title') ? said('title') : amidLine(_t('title')),
-        _has('because') ? said('because') : amidLine(_t('whyWritten')),
+        // The kind and the title are read above as soon as there is a title.
+        if (!_has('title')) ...[_t('procedureKinds.${_said['kind']}'), amidLine(_t('title'))],
+        if (_has('because'))
+          said('because')
+        else
+          _has('title') ? _t('whyWritten') : amidLine(_t('whyWritten')),
       ],
       ProcedurePart.howItsDone when first.isEmpty => [
         _t('stepsOptional'),

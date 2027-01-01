@@ -61,6 +61,11 @@ class _QuestionsScreenState extends State<QuestionsScreen> with Acts {
     _page = 1;
   });
 
+  /// Each list keeps what it holds where it comes to stand beside the other one.
+  final _keys = <String, GlobalKey>{};
+
+  GlobalKey _keyOf(String asked) => _keys.putIfAbsent(asked, GlobalKey.new);
+
   Future<Json> _contradictions(
     TrustRepository trust,
     Map<String, String> narrowed,
@@ -126,17 +131,29 @@ class _QuestionsScreenState extends State<QuestionsScreen> with Acts {
           ? null
           : rowsOf(_conflicts?['data']).where((one) => one['state'] == 'open').firstOrNull;
 
-      return [
+      // In a wide window what is to be answered first and the other contradictions are one column beside the changes, and the
+      // register of all changes has the whole width under both.
+      final told = _told;
+      final hand =
+          told != null &&
+              _foundIn(told).isNotEmpty &&
+              MediaQuery.sizeOf(context).width >= Sides.window
+          ? _inHand(trust, told, conflict, opens)
+          : null;
+      final pieces = <Widget>[
         AsyncSection<Json>(
-          key: ValueKey('${subject.desk}drifts$_isSettled'),
+          key: _keyOf('${subject.desk}drifts$_isSettled'),
           rows: 6,
           panel: true,
           called: t('drifts'),
           load: () => _drifts(trust),
-          builder: (context, told) => _changes(context, trust, told, conflict, opens),
+          builder: (context, told) => hand == null
+              ? _changes(trust, told, _inHand(trust, told, conflict, opens))
+              : _lead(told, null),
         ),
+        if (hand != null) Aside(hand(null)),
         CenterList(
-          key: ValueKey('${subject.desk}conflicts$_isSettled'),
+          key: _keyOf('${subject.desk}conflicts$_isSettled'),
           title: '',
           called: t('conflicts'),
           start: widget.start,
@@ -186,7 +203,14 @@ class _QuestionsScreenState extends State<QuestionsScreen> with Acts {
           },
           row: (_) => const SizedBox.shrink(),
         ),
-        if (_told case final told?) _bySource(context, trust, told),
+      ];
+
+      return [
+        if (hand == null)
+          ...pieces
+        else
+          Sides([for (final one in pieces) one is CenterList ? Aside(one) : one]),
+        if (told != null) _bySource(context, trust, told),
       ];
     },
   );
@@ -213,61 +237,69 @@ class _QuestionsScreenState extends State<QuestionsScreen> with Acts {
     );
   }
 
-  Widget _changes(
-    BuildContext context,
+  List<Json> _foundIn(Json told) => [...rowsOf(told['data']), ..._more];
+
+  Widget _lead(Json told, Cuts? grip) {
+    final found = _foundIn(told);
+    final many = mapOf(_conflicts?['meta'])['total'];
+
+    return ChangesLead(
+      ToldBy.all(found),
+      total: _totalOf(told, found),
+      conflicts: many is int ? many : null,
+      isSettled: _isSettled,
+      grip: grip,
+    );
+  }
+
+  static int _totalOf(Json told, List<Json> found) => switch (mapOf(told['meta'])['total']) {
+    final int total => total,
+    _ => found.length,
+  };
+
+  /// What is to be answered first: a contradiction, else the first change this reader may look at.
+  Widget Function(Cuts? grip)? _inHand(
     TrustRepository trust,
     Json told,
     Json? conflict,
     VoidCallback? Function(Json one) opens,
   ) {
-    final strings = Strings.of(context);
-    String t(String key, [Map<String, Object?>? args]) => trustSay(strings, key, args);
-    final meta = mapOf(told['meta']);
-    final found = [...rowsOf(told['data']), ..._more];
-    final groups = ToldBy.all(found);
-    final mayDecide = meta['may_decide'] == true;
-    final total = meta['total'] is int ? idOf(meta['total']) : found.length;
-    final many = mapOf(_conflicts?['meta'])['total'];
-    final first = _isSettled ? null : found.where((one) => one['may_look'] == true).firstOrNull;
+    final mayDecide = mapOf(told['meta'])['may_decide'] == true;
+    if (conflict != null) {
+      return (grip) =>
+          _ConflictInHand(conflict, mayDecide: mayDecide, open: opens(conflict), grip: grip);
+    }
+    final first = _isSettled
+        ? null
+        : _foundIn(told).where((one) => one['may_look'] == true).firstOrNull;
 
-    Widget lead(Cuts? grip) => ChangesLead(
-      groups,
-      total: total,
-      conflicts: many is int ? many : null,
-      isSettled: _isSettled,
-      grip: grip,
-    );
-    Widget? hand(Cuts? grip) => conflict != null
-        ? _ConflictInHand(conflict, mayDecide: mayDecide, open: opens(conflict), grip: grip)
-        : first != null
-        ? ChangeInHand(first, trust: trust, mayDecide: mayDecide, grip: grip)
-        : null;
+    return first == null
+        ? null
+        : (grip) => ChangeInHand(first, trust: trust, mayDecide: mayDecide, grip: grip);
+  }
 
-    if (found.isEmpty) {
-      return hand(null) ??
+  Widget _changes(TrustRepository trust, Json told, Widget Function(Cuts? grip)? hand) {
+    String t(String key) => trustSay(Strings.of(context), key);
+
+    if (_foundIn(told).isEmpty) {
+      return hand?.call(null) ??
           Blank(
             title: t(_isSettled ? 'noneFits' : 'nothingWaits'),
-            body: _isSettled || many != 0 ? null : '${t('noConflicts')} ${t('noDrifts')}',
+            body: _isSettled || mapOf(_conflicts?['meta'])['total'] != 0
+                ? null
+                : '${t('noConflicts')} ${t('noDrifts')}',
             act: _isSettled ? null : Act(t('seeSettled'), onPressed: () => _choose(true)),
           );
     }
+    if (hand == null) return _lead(told, null);
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: Space.two,
-      children: [
-        if (found.isEmpty)
-          ?hand(null)
-        else if (hand(null) == null)
-          lead(null)
-        else if (Gripping.isFor(context))
-          Gripping(above: lead, below: (grip) => hand(grip)!)
-        else ...[
-          lead(null),
-          hand(null)!,
-        ],
-      ],
-    );
+    return Gripping.isFor(context)
+        ? Gripping(above: (grip) => _lead(told, grip), below: hand)
+        : Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: Space.two,
+            children: [_lead(told, null), hand(null)],
+          );
   }
 
   /// All of them by their source, under what is to be answered first.
@@ -275,8 +307,8 @@ class _QuestionsScreenState extends State<QuestionsScreen> with Acts {
     final strings = Strings.of(context);
     String t(String key, [Map<String, Object?>? args]) => trustSay(strings, key, args);
     final meta = mapOf(told['meta']);
-    final found = [...rowsOf(told['data']), ..._more];
-    final total = meta['total'] is int ? idOf(meta['total']) : found.length;
+    final found = _foundIn(told);
+    final total = _totalOf(told, found);
     if (_isClear(found)) return const SizedBox.shrink();
 
     return SourceChanges(

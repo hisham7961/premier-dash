@@ -25,16 +25,93 @@ const comparedFigures = [
   ('purchases_without_a_country', 'law.purchasesWithoutACountry'),
 ];
 
-Widget moneyOf(AuditRow finding, String figure, TextStyle? style) => MoneyText(
-  mapOf(finding['figures'])[figure],
-  currency: finding['currency'] as String?,
-  decimals: moneyDecimals([finding['currency_decimals']]),
-  style: style,
-);
-
 /// What was found, in the few words its kind has.
 String kindOfPeriodFinding(Strings strings, AuditRow finding) =>
     strings('legal.audit.law.type.${finding['finding_type']}');
+
+/// What is on record and what the rule gives, for the columns of a drawing. Null where one of them is not known, or lies below
+/// nought, where one scale holds no column for it.
+(double recorded, double byRule)? apartOf(AuditRow finding) {
+  final apart = _Apart(finding);
+  if (!apart.sides.contains(_Apart._byRule)) return null;
+
+  final (recorded, byRule) = (
+    double.parse('${_valueOf(finding, 'tax_recorded') ?? 0}'),
+    double.parse('${_valueOf(finding, 'tax_estimated')}'),
+  );
+
+  return recorded < 0 || byRule < 0 ? null : (recorded, byRule);
+}
+
+/// The amounts of a finding in words, or null where it has none.
+String? amountsOf(Strings strings, Formats formats, AuditRow finding) {
+  final said = [
+    for (final (figure, label) in comparedFigures)
+      if (_valueOf(finding, figure) case final amount?)
+        '${strings('legal.audit.$label')} '
+            '${isolated('${formats.money(amount, decimals: moneyDecimals([finding['currency_decimals']]))} ${finding['currency'] ?? ''}'.trim())}',
+  ];
+
+  return said.isEmpty ? null : said.join(strings.isArabic ? '، ' : ', ');
+}
+
+/// One period in a list: how far its two amounts lie apart, and both of them under its name.
+class PeriodFindingRow extends StatelessWidget {
+  const PeriodFindingRow(
+    this.finding, {
+    super.key,
+    required this.name,
+    required this.about,
+    required this.onTap,
+  });
+
+  final AuditRow finding;
+  final String name;
+  final List<String> about;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+    final lead = _Apart(finding).lead;
+    final others = [
+      for (final one in comparedFigures)
+        if (_valueOf(finding, one.$1) != null && one != lead) one,
+    ];
+
+    return EntryRow(
+      name: name,
+      figure: lead == null ? null : _amount(context, finding, lead.$1, FigureSize.row),
+      beneath: about.isEmpty && others.isEmpty && lead == null
+          ? null
+          : Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                for (final said in about) ProseText(said, style: context.type.bodySmall),
+                // The figure at the end of the row is named here where it is not what lies between two amounts.
+                Wrap(
+                  spacing: Space.three,
+                  children: [
+                    if (lead != null && lead.$1 != 'difference')
+                      Text(strings('legal.audit.${lead.$2}'), style: context.type.bodySmall),
+                    for (final (figure, label) in others)
+                      Wrap(
+                        spacing: Space.one,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        children: [
+                          Text(strings('legal.audit.$label'), style: context.type.bodySmall),
+                          _amount(context, finding, figure, FigureSize.small),
+                        ],
+                      ),
+                  ],
+                ),
+              ],
+            ),
+      goesOn: true,
+      onTap: onTap,
+    );
+  }
+}
 
 /// The periods a finding is about, by their names.
 String periodsOf(Formats formats, AuditRow finding, String Function(String key) name) =>

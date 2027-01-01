@@ -111,6 +111,7 @@ class _CenterSettingsScreenState extends State<CenterSettingsScreen> with Acts {
     if (count == 0) return null;
 
     return ReachBar(
+      hasSides: true,
       child: Semantics(
         container: true,
         label: strings('legal.centre.saving'),
