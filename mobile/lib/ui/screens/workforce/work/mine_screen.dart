@@ -155,6 +155,16 @@ class _MineScreenState extends State<MineScreen> {
             ],
           ),
         ),
+      // A kind with nothing in it has no number above, and is said to be empty here.
+      if (full.length < groups.length)
+        Aside(
+          QuietLine(
+            [
+              for (final one in groups)
+                if (!full.contains(one)) t('group.${one['what']}'),
+            ].join(' '),
+          ),
+        ),
     ]);
   }
 
