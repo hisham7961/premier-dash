@@ -160,7 +160,7 @@ const about = computed(() => word('madeAt', { at: formatDateTime(tower.value.mad
         <Tile v-if="lines.length" :class="{ single: petals.length > 0 === allCases > 0 }" :title="t('current.reached')" :wide="4" tint="lime" to="/strategy/objectives">
           <ul class="aims">
             <li v-for="one in lines" :key="one.key">
-              <span dir="auto">{{ one.name }}</span><b class="num">{{ one.reached === null ? one.state : `${formatNumber(one.reached, { locale, decimals: 1 })}%` }}</b>
+              <span><bdi>{{ one.name }}</bdi><small v-if="one.reached !== null">{{ one.state }}</small></span><b class="num">{{ one.reached === null ? one.state : `${formatNumber(one.reached, { locale, decimals: 1 })}%` }}</b>
               <i class="aims__way" :class="{ 'is-none': one.reached === null }" aria-hidden="true"><i :style="{ inlineSize: `${Math.min(100, Math.max(0, Number(one.reached ?? 0)))}%`, '--a': `var(--${one.hue}-a)`, '--b': `var(--${one.hue}-b)` }" /></i>
             </li>
           </ul>
@@ -238,6 +238,7 @@ const about = computed(() => word('madeAt', { at: formatDateTime(tower.value.mad
 .aims { gap: var(--space-3); }
 .aims li { display: grid; grid-template-columns: 1fr auto; gap: var(--space-1) var(--space-2); }
 .aims span { line-height: var(--leading-head); overflow-wrap: anywhere; }
+.aims small { display: block; color: var(--text-3); }
 .aims b { color: var(--text); }
 .aims__way { grid-column: 1 / -1; block-size: 13px; border-radius: var(--corner-inner); background: color-mix(in srgb, var(--text) 8%, transparent); }
 .aims__way.is-none { background: repeating-linear-gradient(135deg, var(--hatch) 0 1.5px, transparent 1.5px 6px); }

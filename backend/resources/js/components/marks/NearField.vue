@@ -11,6 +11,7 @@
 import { computed, ref } from 'vue';
 import { RouterLink } from 'vue-router';
 import { pointsOf } from '../../lib/strategy/words.js';
+import { comma } from '../../lib/bilingual.js';
 import { useI18n } from '../../i18n/index.js';
 import { useWidth } from '../charts/width.js';
 
@@ -61,7 +62,7 @@ const marks = computed(() => known.value.map((one, n) => {
 }));
 const dots = computed(() => others.value.map((one, n) => ({ ...one, ...at(spread(n, others.value.length, 0.09), out.value - BAND / 2) })));
 const told = computed(() => [...marks.value, ...dots.value].find(({ key }) => key === near.value) ?? null);
-const sayOf = (one) => [one.name, one.kind, one.fit === null || one.fit === undefined ? props.unknown : t('strategy.parts.score.of', { value: pointsOf(one.fit, locale.value) })].filter(Boolean).join(locale.value === 'ar' ? '، ' : ', ');
+const sayOf = (one) => [one.name, one.kind, one.fit === null || one.fit === undefined ? props.unknown : t('strategy.parts.score.of', { value: pointsOf(one.fit, locale.value) })].filter(Boolean).join(comma(locale.value));
 </script>
 
 <template>

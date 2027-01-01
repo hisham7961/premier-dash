@@ -6,6 +6,7 @@
 import { computed, ref } from 'vue';
 import { ringPart } from '../../lib/pieces.js';
 import { formatPercent } from '../../lib/money.js';
+import { comma } from '../../lib/bilingual.js';
 import { useI18n } from '../../i18n/index.js';
 import { fillOf } from '../charts/looks.js';
 
@@ -32,7 +33,7 @@ const told = computed(() => drawn.value.find(({ key }) => key === near.value) ??
 /** The parts one after the other by the arrow keys. */
 function step(by) { const all = drawn.value; if (all.length === 0) return; const found = all.findIndex(({ key }) => key === near.value); const next = found < 0 ? 0 : found + (locale.value === 'ar' ? by : -by); near.value = all[(next + all.length) % all.length].key; }
 const percent = (share) => formatPercent(String(share * 100), { locale: locale.value, decimals: 1 });
-const said = computed(() => `${props.label}: ${drawn.value.map((one) => `${one.name} ${percent(one.share)}`).join('، ')}`);
+const said = computed(() => `${props.label}: ${drawn.value.map((one) => `${one.name} ${percent(one.share)}`).join(comma(locale.value))}`);
 </script>
 
 <template>

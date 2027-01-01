@@ -9,6 +9,7 @@
 import { computed, ref } from 'vue';
 import { useWidth } from '../charts/width.js';
 import { useOpenable } from '../../composables/useOpenable.js';
+import { comma } from '../../lib/bilingual.js';
 import { useI18n } from '../../i18n/index.js';
 
 const props = defineProps({ label: { type: String, required: true }, things: { type: Array, required: true }, rows: { type: Array, required: true }, row: { type: Number, default: 34 }, nameOf: { type: Function, default: null } });
@@ -56,7 +57,7 @@ const thread = (one) => { const at = props.rows.map(({ key }, n) => (one.on.has(
       </g>
     </svg>
     <template v-for="thing in laid" :key="thing.key">
-      <router-link v-if="isWithinReach && opens(thing.to)" class="abacus__opens" :to="opens(thing.to)" :aria-label="`${nameOf?.(thing) ?? thing.key}: ${rows.filter(({ key }) => thing.on.has(key)).map(({ name }) => name).join('، ')}`" :style="{ insetInlineStart: `${thing.x - pitch / 2}px`, inlineSize: `${pitch}px` }" @pointerenter="near = thing.key" @focus="near = thing.key" @blur="near = null" />
+      <router-link v-if="isWithinReach && opens(thing.to)" class="abacus__opens" :to="opens(thing.to)" :aria-label="`${nameOf?.(thing) ?? thing.key}: ${rows.filter(({ key }) => thing.on.has(key)).map(({ name }) => name).join(comma(locale))}`" :style="{ insetInlineStart: `${thing.x - pitch / 2}px`, inlineSize: `${pitch}px` }" @pointerenter="near = thing.key" @focus="near = thing.key" @blur="near = null" />
     </template>
     <p v-for="(one, n) in rows" :key="one.key" class="abacus__name" :style="{ insetBlockStart: slim ? `${n * tall}px` : `${yOf(n)}px`, inlineSize: slim ? '100%' : `${start - 12}px` }"><span>{{ one.name }}</span></p>
     <b v-for="(one, n) in rows" :key="`s${one.key}`" class="abacus__say" :style="{ insetBlockStart: `${yOf(n)}px` }"><span class="num">{{ one.say }}</span></b>

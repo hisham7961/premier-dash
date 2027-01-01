@@ -9,6 +9,7 @@ import { useWidth } from '../charts/width.js';
 import { usePointer } from '../charts/pointer.js';
 import { turned } from './words.js';
 import { formatDecimal, formatPercent } from '../../lib/money.js';
+import { comma } from '../../lib/bilingual.js';
 import { useI18n } from '../../i18n/index.js';
 
 const props = defineProps({ items: { type: Array, required: true }, label: { type: String, required: true }, height: { type: Number, default: 260 }, currency: { type: String, default: '' }, decimals: { type: Number, default: 0 } });
@@ -55,7 +56,7 @@ function nameIn({ name, r }) {
 const lettered = computed(() => drawn.value.map((one, i) => { const lines = nameIn(one); return { ...one, i, lines, says: lines.length > 0 && one.r > Math.max(lines.length > 1 ? 37 : 28, wideAs(short(one.value), 7.6) / 1.7) }; }));
 const { at: near, on } = usePointer({ count: () => drawn.value.length, chosen, to: (i) => drawn.value[i]?.to ?? null, find: (event, place) => { const [px, py] = [event.clientX - place.left, event.clientY - place.top]; const found = drawn.value.findIndex((one) => Math.hypot(one.x - px, one.y - py) <= one.r + 2); return found < 0 ? null : found; } });
 const told = computed(() => (near.value === null ? null : drawn.value[near.value]));
-const said = computed(() => `${props.label}: ${drawn.value.slice(0, 8).map((one) => `${one.name} ${short(one.value)}`).join('، ')}${unknown.value.length ? `. ${missing()}: ${unknown.value.join('، ')}` : ''}`);
+const said = computed(() => `${props.label}: ${drawn.value.slice(0, 8).map((one) => `${one.name} ${short(one.value)}`).join(comma(locale.value))}${unknown.value.length ? `. ${missing()}: ${unknown.value.join(comma(locale.value))}` : ''}`);
 /** Who has no figure has no body, and is named to whoever hears the page. */
 const unknown = computed(() => props.items.filter(({ value }) => value === null || value === undefined).map(({ name }) => name));
 </script>
