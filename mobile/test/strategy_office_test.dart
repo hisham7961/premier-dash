@@ -839,6 +839,30 @@ void main() {
     },
   );
 
+  testWidgets('a critical message says in its row whether nobody has answered yet', (tester) async {
+    final sent = jsonDecode(jsonEncode(centerAnswer('office-sent'))) as Json;
+    final one = rowsOf(sent['data']).first;
+    Json told(int id, String title, String titleAr) => {
+      ...one,
+      'id': id,
+      'type': 'strategy_brief_critical',
+      'title': title,
+      'title_ar': titleAr,
+      'body': 'The site stopped answering.',
+      'body_ar': 'توقف الموقع عن الاستجابة.',
+    };
+    sent['data'] = [
+      told(2, 'Nobody answered yet: Example', 'لم يستجب أحد بعد: مثال'),
+      told(1, 'Something at Example needs you now', 'أمر في مثال يحتاج إليك الآن'),
+    ];
+    final screen = await _open(tester, 'strategy.briefings', answers: {'$_at/sent': sent});
+
+    await screen.tap('What was sent to me');
+    expect(screen.lines.where((one) => one == 'The site stopped answering.'), hasLength(2));
+    expect(screen.says('Nobody answered yet: Example'), isTrue);
+    expect(screen.says('Something at Example needs you now'), isTrue);
+  });
+
   testWidgets('what is off, not open and not there are told apart', (tester) async {
     for (final (answer, words) in [
       (404, 'This is not here'),
