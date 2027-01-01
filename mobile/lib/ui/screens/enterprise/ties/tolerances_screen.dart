@@ -55,7 +55,6 @@ class TolerancesScreen extends StatelessWidget {
           key: ValueKey('${subject.desk}'),
           rows: 6,
           panel: true,
-          called: moneySay(strings, 'mayPass'),
           load: money.tolerances,
           builder: (context, told) => _MayPass(told, acts: acts, opens: opens),
         ),
@@ -257,12 +256,15 @@ class _Kind extends StatelessWidget {
 String _approved(BuildContext context, Json now) {
   final strings = Strings.of(context);
 
-  return together(strings, [
-    if (now['percent'] != null)
-      moneySay(strings, 'orPercent', {'percent': isolated('${now['percent']}')}),
-    '${moneySay(strings, 'approvedBy')}: ${isolated('${now['approved_by']}')}',
-    isolated(formatsOf(context).date('${now['since']}')),
-  ]);
+  return together(
+    strings,
+    amidLines([
+      if (now['percent'] != null)
+        moneySay(strings, 'orPercent', {'percent': isolated('${now['percent']}')}),
+      '${moneySay(strings, 'approvedBy')}: ${isolated('${now['approved_by']}')}',
+      isolated(formatsOf(context).date('${now['since']}')),
+    ]),
+  );
 }
 
 class _Waiting extends StatelessWidget {
@@ -299,10 +301,7 @@ class _Waiting extends StatelessWidget {
         if (opens(request['case']) case final open?)
           Align(
             alignment: AlignmentDirectional.centerStart,
-            child: TextButton(
-              onPressed: open,
-              child: Text(moneySay(Strings.of(context), 'openCase')),
-            ),
+            child: WordLink.on(moneySay(Strings.of(context), 'openCase'), onPressed: open),
           ),
     ],
   );
