@@ -34,7 +34,7 @@ import { asWritten, inLocale } from '../../../lib/bilingual.js';
 import { formatDate, formatFacts, formatList, formatNumber } from '../../../lib/format.js';
 import { labelOf, listIn, moneyOf } from '../../../lib/strategy/rivals.js';
 import { isolateFigures } from '../../../components/figureText.js';
-import { sentenceOf } from '../../../lib/strategy/words.js';
+import { daysOf, sentenceOf } from '../../../lib/strategy/words.js';
 import { useComing } from '../../../composables/useComing.js';
 import { useI18n } from '../../../i18n/index.js';
 import { useNarrow } from '../../../composables/useNarrow.js';
@@ -61,13 +61,14 @@ const optionsOf = (all, key) => (all ?? []).map((one) => ({ value: one[key], lab
 
 const rows = computed(() => answer.value?.data.rows ?? []);
 const nameOf = (id) => inLocale((answer.value?.data.rivals ?? []).find((one) => one.id === id), 'name', locale.value) ?? '';
+const isSuggested = (id) => (answer.value?.data.rivals ?? []).find((one) => one.id === id)?.state === 'suggested';
 /** Those that compare first, the lowest of them before the others, and then those that do not. */
 const orderOf = ({ pair }) => (pair ? Number(pair.percent) : Infinity);
 const offered = computed(() => rows.value.map((row) => {
     const some = row.cells.filter(({ state }) => state !== 'nothing_like_it').sort((one, other) => (orderOf(one) === orderOf(other) ? 0 : orderOf(one) - orderOf(other)));
 
     return {
-        key: row.offer.key, row, name: inLocale(row.offer, 'name', locale.value), kind: t(`strategy.rivals.words.item_kinds.${row.offer.kind}`), cells: some.map((cell) => ({ cell, name: nameOf(cell.party_id) })),
+        key: row.offer.key, row, name: inLocale(row.offer, 'name', locale.value), kind: t(`strategy.rivals.words.item_kinds.${row.offer.kind}`), cells: some.map((cell) => ({ cell, name: nameOf(cell.party_id), isSuggested: isSuggested(cell.party_id) })),
         nothing: row.cells.filter(({ state }) => state === 'nothing_like_it').map(({ party_id: id }) => asWritten(nameOf(id))),
     };
 }).sort((one, other) => Number(other.cells.length > 0) - Number(one.cells.length > 0)));
@@ -84,7 +85,7 @@ const deepest = computed(() => {
     return all.slice(0, 1).map(({ cell, name, offer }) => ({ key: `${offer.key}-${cell.party_id}`, kind: word('deepest'), figure: { metric: { state: 'ok', value: cell.pair.percent }, kind: 'percent', decimals: 1 }, title: `${name}${locale.value === 'ar' ? '، ' : ', '}${offer.name}`, to: `/strategy/competitors/${cell.party_id}?tab=items&item=${cell.item.id}`, pair: cell.pair }));
 });
 /** What customers paid on average is not known of any of them: that is one line, and no word at each. */
-const paidNowhere = computed(() => { const all = offered.value.filter(({ cells }) => cells.length > 0).flatMap(({ row }) => row.realized.map(({ figure }) => figure)); return all.length > 0 && all.every((one) => one?.state === 'unavailable') ? all[0] : null; });
+const paidNowhere = computed(() => { const all = offered.value.flatMap(({ row }) => row.realized.map(({ figure }) => figure)); return all.length > 0 && all.every((one) => one?.state === 'unavailable') ? all[0] : null; });
 const count = (value) => formatNumber(value, { locale: locale.value });
 const views = computed(() => ['prices', 'matches'].map((value) => ({ value, label: word(`views.${value}`) })));
 /** In a small window which of their prices is asked for stands with the other choices, behind one button. */
@@ -134,13 +135,14 @@ const reaches = computed(() => [word('reaches', { n: count(pairs.value.length), 
         <div v-if="offered.length > 0 && answer.data.rivals.length > 0" class="offers">
           <p v-if="pairs.length === 0" class="note note--read">{{ word('noneCompares') }}</p>
           <section v-for="one in offered.filter(({ cells }) => cells.length > 0 || inFull)" :key="one.key" class="offers__one">
-            <header><h3><bdi>{{ one.name }}</bdi><small>{{ one.kind }}</small></h3><OursCell :row="one.row" :to="inFull ? null : showOne(one.key)" :brief="!inFull" /></header>
-            <CompareCell v-for="each in one.cells" :key="each.cell.party_id" :cell="each.cell" :name="each.name" :kind="asked.price" />
+            <header><h3><bdi>{{ one.name }}</bdi><small>{{ one.kind }}</small></h3><OursCell :row="one.row" :to="inFull ? null : showOne(one.key)" :brief="!inFull && paidNowhere !== null" /></header>
+            <CompareCell v-for="each in one.cells" :key="each.cell.party_id" :cell="each.cell" :name="each.name" :is-suggested="each.isSuggested" :kind="asked.price" />
             <p v-if="nothingAt(one)" class="note">{{ nothingAt(one) }}</p>
           </section>
           <section v-if="without.length > 0 && !inFull" class="offers__none">
             <h3>{{ word('ownOnly') }}</h3>
-            <ul><li v-for="one in without" :key="one.key"><OpenableLink :to="showOne(one.key)"><bdi>{{ one.name }}</bdi></OpenableLink><span v-if="one.row.offer.price" class="num">{{ moneyOf(one.row.offer.price.amount, locale) }}</span><small v-else>{{ sentenceOf(one.row.why_no_price, locale) }}</small></li></ul>
+            <ul><li v-for="one in without" :key="one.key"><OpenableLink :to="showOne(one.key)"><bdi>{{ one.name }}</bdi></OpenableLink><template v-if="one.row.offer.price"><span class="num">{{ moneyOf(one.row.offer.price.amount, locale) }}</span><small>{{ word('stated', { day: formatDate(one.row.offer.price.on, locale) }) }}</small></template><small v-else>{{ sentenceOf(one.row.why_no_price, locale) }}</small>
+              <template v-if="!paidNowhere"><small v-for="(paid, at) in one.row.realized" :key="paid.company_id ?? at">{{ paid.name ? word('paidAt', { name: asWritten(paid.name) }) : word('paid') }} <FigureValue :metric="paid.figure" /><template v-if="one.row.realized_days && paid.figure?.state !== 'unavailable'"> {{ daysOf(one.row.realized_days, locale) }}</template></small></template></li></ul>
           </section>
           <div v-if="(!inFull && paidNowhere) || nothingAnywhere.length > 0" class="offers__rest"><p v-if="!inFull && paidNowhere" class="note offers__paid">{{ word('paid') }} <FigureValue :metric="paidNowhere" /></p>
           <p v-if="nothingAnywhere.length > 0" class="note">{{ word('nothingLike', { names: formatList(nothingAnywhere, locale) }) }}</p></div>

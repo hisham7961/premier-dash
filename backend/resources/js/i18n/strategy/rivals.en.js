@@ -25,7 +25,7 @@ export default {
         outlook_states: { current: 'Stands now', replaced: 'Replaced by a later one', settled: 'Its days have come' },
     },
     directory: {
-        near: 'How near to us', us: 'Us', nearNote: 'Points out of 100. Nearer means more in common: offers, markets and what is said of both. It says nothing of who is better.', notNear: 'Not worked out: {n}', newest: 'And before that', allChanges: 'All changes at them',
+        near: 'How near to us', us: 'Us', nearNote: 'Points out of 100. Nearer means more in common: offers, markets and what is said of both. It says nothing of who is better.', ofThese: 'Here are {n} of {of}.', notNear: 'Not worked out: {n}', newest: 'And before that', allChanges: 'All changes at them',
         namedOnly: { title: 'Named, and nothing seen of them yet', note: 'None of what they offer was seen, no page of theirs is followed, and how near they are is not worked out.' }, seenOf: 'What was seen', itemsSeen: 'Items seen: {n}', moved: 'Weighty changes in 30 days: {n}',
         subtitle: 'Who competes with the company, and what changed at them lately.',
         title: 'Whom the company follows', news: 'What weighed most at them lately', noNews: 'Nothing that weighs much was seen at them.',
@@ -105,6 +105,7 @@ export default {
         add: 'Enter what you saw', addNote: 'Only what is public. A figure they give of themselves is kept as their claim, with its page.',
     },
     changes: {
+        ofLatest: 'Changes on record: {of}. The latest {n} of them are looked at here.',
         light: 'Minor changes: {n}',
         line: 'What moved, and when', up: 'Price rose', down: 'Price fell', offer: 'Price of an offer', other: 'Something else changed', movers: 'Who changes most often', before: 'Before that seen on {day}.',
         subtitle: 'What was seen to change, what may follow, and what was done about it.', view: 'View', views: { changes: 'Changes', ahead: 'What may follow', answers: 'Our answers' },
