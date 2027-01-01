@@ -118,11 +118,6 @@
     },
     {
       "page": "^AdvisersScreen$",
-      "what": "^2026-(10-19|12-13) \"القانون\"",
-      "why": "The engagement that is over stands in its own fold: who ended it and on which day under the name, its first day at the end of its lane."
-    },
-    {
-      "page": "^AdvisersScreen$",
       "what": "to /AdviserScreen was called \".?Example Auditor",
       "why": "The advisers stand by the step of the account, so the first row that opens one is another adviser; the auditor's row opens the same page below."
     },
@@ -232,11 +227,6 @@
       "page": "^AdvisersScreen$",
       "what": "^\"بانتظار الموافقة لا يفتح أي منها",
       "why": "What waits for approval has a piece of its own under that name with the same sentence; its row names the adviser, the field, the days and who asked."
-    },
-    {
-      "page": "^AdvisersScreen$",
-      "what": "^2027-(04-07|02-26) \"القانون\"|^2026-12-28 \"طلبه Owner في\"",
-      "why": "Over all companies a lane says its last day once, under the name of the adviser, and its first day at the end of the drawing."
     },
     {
       "page": "^AdvisersScreen$",
@@ -915,6 +905,23 @@
       "what": "^(بانتظار القرار|لصالح)$",
       "after": "جميع الشركات المصرَّح لي ب",
       "why": "In the sheet that decides an engagement the company stands on the black piece under the name of the adviser and opens from there, and that it waits is said by Approve, Refuse and Withdraw at its foot. Opened by hand in both releases from the piece Waiting for approval."
+    },
+    {
+      "page": "^AdvisersScreen$",
+      "what": "^الفترة$",
+      "after": "جميع الشركات المصرَّح لي ب",
+      "why": "The label only. In the sheet that decides an engagement its days stand on the black piece, from the first to the last, under the adviser and the company. Opened by hand in both releases from the piece Waiting for approval."
+    },
+    {
+      "page": "^ProductRecallsScreen$",
+      "what": "^the link to /ProductRecallScreen was called \"حالات استرداد المنتجات أو تصحيحها",
+      "why": "The sentence of the register lay in one piece with its first row and was heard with it. The row is heard alone now, by what is wrong, its state, number, kind, day, product and market, and opens the same recall; the batches, the market and how far it is, which the sentence announced, lead the page."
+    },
+    {
+      "page": "^AdvisersScreen$",
+      "what": "^\"?شركة خط الأرز لتجارة المستلزمات الطبية ذ.م.م\"? to /EntitiesScreen$",
+      "after": "جميع الشركات المصرَّح لي ب",
+      "why": "The same link in the same place: in the sheet that decides an engagement the company under the name of the adviser opens its own page. Both walks pressed it there; only the row that opens the sheet is called by the adviser now and not by the note over the list."
     }
   ]
 }

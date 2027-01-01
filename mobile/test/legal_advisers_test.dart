@@ -8,6 +8,7 @@ library;
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:premier_dashboard/l10n/strings.dart' show Strings;
 import 'package:premier_dashboard/models/papers.dart' show amidLine;
 import 'package:premier_dashboard/models/records.dart' show Company;
 import 'package:premier_dashboard/state/app_state.dart' show FiltersController;
@@ -129,6 +130,72 @@ void main() {
     expect(copied(), link);
     await page.tap(en('app.close'));
     expect(find.text(link), findsNothing);
+  });
+
+  testWidgets('each engagement says its first and its last day, and one ended early who ended it', (
+    tester,
+  ) async {
+    Json held(int id, String from, String until, String state, [Json over = const {}]) =>
+        engagement({
+          'id': id,
+          'from': from,
+          'until': until,
+          'state': state,
+          'state_label': named(state, state),
+          ...over,
+        });
+    final page = await _advisers(
+      tester,
+      people: [adviser()],
+      engaged: [
+        held(4, '2026-12-13', '2037-01-09', 'standing'),
+        held(5, '2037-02-01', '2037-04-07', 'not_begun'),
+        held(6, '2026-10-19', '2037-02-26', 'revoked', {
+          'ended_at': '2026-12-10T10:00:00Z',
+          'ended_by': 'Huda Example',
+          'ended_because': 'The work went to another office.',
+          'purpose': 'The yearly return',
+          'waiting': {'reviews': 0, 'requests': 2},
+        }),
+      ],
+    );
+
+    expect(page.says('13 Dec 2026 – 9 Jan 2037'), isTrue);
+    expect(page.says('1 Feb 2037 – 7 Apr 2037'), isTrue);
+    await page.tap(Strings(const Locale('en')).plural('legal.adviser.overCount', 1));
+    expect(page.says('19 Oct 2026 – 26 Feb 2037'), isTrue);
+    expect(page.says('Huda Example'), isTrue);
+    // What it was for, why it ended and what it left open, which nobody at work asks for any more.
+    expect(page.says('The yearly return'), isTrue);
+    expect(page.says('The work went to another office.'), isTrue);
+    expect(page.says(Strings(const Locale('en')).plural('legal.adviser.waitsForUs', 2)), isTrue);
+  });
+
+  testWidgets('an account that was not opened says in the list that its link was taken back', (
+    tester,
+  ) async {
+    Json invited(int id, String name, String state, String words) => adviser({
+      'id': id,
+      'name': name,
+      'vouched': false,
+      'invitation': {
+        'state': state,
+        'state_label': named(words, words),
+        'expires_at': '2026-12-29T08:00:00Z',
+      },
+    });
+    final page = await _advisers(
+      tester,
+      people: [
+        invited(42, 'Hana Example', 'withdrawn', 'Taken back'),
+        invited(43, 'Noor Example', 'expired', 'Ran out'),
+        invited(44, 'Dana Example', 'open', 'Not opened yet'),
+      ],
+    );
+
+    expect(page.says('Taken back'), isTrue);
+    expect(page.says('Ran out'), isTrue);
+    expect(page.says('Not opened yet'), isFalse);
   });
 
   testWidgets('engaging somebody says that it opens nothing before a second person agrees', (
@@ -530,6 +597,58 @@ void main() {
     permissions: looksAfterAdvisers,
     page: (auth, filters) => AdviserScreen(auth: auth, filters: filters, id: 41),
     answers: {'$_people/41': answer, ...more},
+  );
+
+  testWidgets('a blocked account says what became of its link, and offers no new one', (
+    tester,
+  ) async {
+    final answer = oneAdviser();
+    final page = await adviserPage(tester, {
+      ...answer,
+      'data': {
+        ...answer['data'] as Json,
+        'active': false,
+        'invitation': {
+          'state': 'withdrawn',
+          'state_label': named('Taken back', 'سُحب'),
+          'invited_at': '2026-12-20T08:00:00Z',
+          'expires_at': '2026-12-29T08:00:00Z',
+        },
+      },
+    });
+
+    expect(page.says(en('legal.adviser.blockedBody')), isTrue);
+    expect(page.says(en('legal.adviser.invite.withdrawn')), isTrue);
+    expect(page.says(en('legal.adviser.invite.again')), isFalse);
+  });
+
+  testWidgets(
+    'a standing that ran out is on record, and the page says so and not that there is none',
+    (tester) async {
+      final answer = oneAdviser(given: [worded('Confirmed.', 'أُكِّد.')]);
+      final page = await adviserPage(tester, {
+        ...answer,
+        'data': {
+          ...answer['data'] as Json,
+          'standings': [
+            {
+              'id': 7,
+              'state': 'ended',
+              'state_label': named('Ended', 'انتهت'),
+              'body': 'Example Bar',
+              'number': 'B-7',
+              'valid_from': '2025-01-01',
+              'valid_until': '2026-01-01',
+              'attested_on': 'The card',
+            },
+          ],
+        },
+      });
+
+      expect(page.says(en('legal.adviser.licence.none')), isFalse);
+      expect(page.says('Example Bar, Ended'), isTrue);
+      expect(page.says(en('legal.adviser.licence.record')), isTrue);
+    },
   );
 
   testWidgets('a colleague says that the account is theirs and how they know, and takes it back', (

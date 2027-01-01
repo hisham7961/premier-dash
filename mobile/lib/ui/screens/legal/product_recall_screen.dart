@@ -384,7 +384,10 @@ class _Texts extends StatelessWidget {
     );
 
     final add = mayWrite ? ActRow([RecordAct.asking(said('addText'), () => _add(context))]) : null;
-    if (texts.isEmpty) return NoneYet(said('texts'), said('textsNone'), act: add);
+    // That none is ever sent from here holds before the first of them as well.
+    if (texts.isEmpty) {
+      return NoneYet(said('texts'), [said('textsNone'), ?note].join('\n'), act: add);
+    }
 
     return RowPanel(
       title: said('texts'),

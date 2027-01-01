@@ -15,6 +15,7 @@ import '../../../kit/kit.dart';
 import '../../../widgets/choice_menu.dart' show showChoiceSheet;
 import '../../../widgets/primitives.dart' show ProseText, isolated;
 import '../../../widgets/states.dart';
+import '../../center/told_of_one.dart';
 import '../../legal/act_sheet.dart' show Acts, FormAsk, formatsOf;
 import '../../strategy/parts/listing.dart' show CenterList;
 import '../enterprise_links.dart';
@@ -40,7 +41,7 @@ class QuestionsScreen extends StatefulWidget {
   State<QuestionsScreen> createState() => _QuestionsScreenState();
 }
 
-class _QuestionsScreenState extends State<QuestionsScreen> with Acts {
+class _QuestionsScreenState extends State<QuestionsScreen> with Acts, ToldOfOne {
   late bool _isSettled = widget.start['state'] == 'settled';
   List<Json> _datasets = const [];
 
@@ -55,11 +56,21 @@ class _QuestionsScreenState extends State<QuestionsScreen> with Acts {
 
   void _choose(bool isSettled) => setState(() {
     _isSettled = isSettled;
+    _forget();
+  });
+
+  void _forget() {
     _conflicts = _told = null;
     _known = Completer<void>();
     _more.clear();
     _page = 1;
-  });
+  }
+
+  @override
+  void letGo() {
+    _datasets = const [];
+    _forget();
+  }
 
   /// Each list keeps what it holds where it comes to stand beside the other one.
   final _keys = <String, GlobalKey>{};
@@ -74,7 +85,8 @@ class _QuestionsScreenState extends State<QuestionsScreen> with Acts {
     final known = _known;
     try {
       final answer = await trust.conflicts({...narrowed, if (_isSettled) 'state': 'settled'}, page);
-      if (mounted) {
+      // Not where another company, or those that were settled, was chosen meanwhile.
+      if (mounted && identical(known, _known)) {
         setState(() {
           _datasets = rowsOf(mapOf(answer['meta'])['datasets']);
           if (narrowed.isEmpty && page == 1) _conflicts = answer;
@@ -91,7 +103,7 @@ class _QuestionsScreenState extends State<QuestionsScreen> with Acts {
     final known = _known;
     final told = await trust.drifts(isSettled: _isSettled);
     await known.future;
-    if (mounted) {
+    if (mounted && identical(known, _known)) {
       setState(() {
         _told = told;
         _more.clear();
@@ -103,8 +115,9 @@ class _QuestionsScreenState extends State<QuestionsScreen> with Acts {
   }
 
   Future<void> _readOn(TrustRepository trust) => act(() async {
+    final first = _told;
     final told = await trust.drifts(isSettled: _isSettled, page: _page + 1);
-    if (!mounted) return;
+    if (!mounted || !identical(first, _told)) return;
     setState(() {
       _page += 1;
       _more.addAll(rowsOf(told['data']));
@@ -118,6 +131,7 @@ class _QuestionsScreenState extends State<QuestionsScreen> with Acts {
     filters: widget.filters,
     hasSides: true,
     regions: (context, subject) {
+      nowOf(subject.desk);
       final strings = Strings.of(context);
       final trust = TrustRepository(subject.desk);
       String t(String key, [Map<String, Object?>? args]) => trustSay(strings, key, args);

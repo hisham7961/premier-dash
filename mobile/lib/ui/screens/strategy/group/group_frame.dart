@@ -10,10 +10,8 @@ import '../../../../l10n/strings.dart';
 import '../../../../models/papers.dart';
 import '../../../../state/app_state.dart';
 import '../../../../theme/app_theme.dart';
-import '../../../kit/kit.dart' show Blank, Caution, News, Room, Segments, StateLine;
-import '../../../widgets/primitives.dart';
+import '../../../kit/kit.dart' show Caution, News, Segments, StateLine, Tile;
 import '../../legal/act_sheet.dart' show refusalsOf;
-import '../../legal/compliance_pieces.dart';
 import '../parts/said.dart';
 import '../strategy_links.dart';
 import '../strategy_page.dart';
@@ -82,11 +80,11 @@ class NotWorkedOut extends StatelessWidget {
   final Widget? act;
 
   @override
-  Widget build(BuildContext context) => SectionCard(
+  Widget build(BuildContext context) => Tile(
     title: title,
     child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      spacing: 8,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: Space.three,
       children: [SaidLines(refusalsOf(Strings.of(context), cause)), ?act],
     ),
   );
@@ -101,12 +99,8 @@ class GroupBody extends StatefulWidget {
     required this.subject,
     required this.parts,
     this.current,
-    this.saysWho = true,
   });
 
-  /// Whether the companies in view and those left out stand over the page. A page whose first piece names them
-  /// sets [InViewLine] under it instead.
-  final bool saysWho;
   final AuthController auth;
   final FiltersController filters;
   final StrategySubject subject;
@@ -137,12 +131,6 @@ class _GroupBodyState extends State<GroupBody> {
       spacing: Space.two,
       children: [
         if (widget.current case final current?) _Sisters(desk, current: current),
-        if (widget.saysWho)
-          ValueListenableBuilder<Json?>(
-            valueListenable: _scope,
-            builder: (context, scope, _) =>
-                scope == null ? const SizedBox.shrink() : _InView(desk, scope),
-          ),
         ...widget.parts(context, desk),
       ],
     );
@@ -234,85 +222,4 @@ class InViewLine extends StatelessWidget {
       ], inFull: desk.companies.length < 2);
     },
   );
-}
-
-class _InView extends StatelessWidget {
-  const _InView(this.desk, this.scope);
-
-  final GroupDesk desk;
-  final Json scope;
-
-  @override
-  Widget build(BuildContext context) {
-    final called = calledIn(context, scope['companies']);
-
-    return SectionCard(
-      title: told(context, 'scope.inView'),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: 8,
-        children: [
-          ProseText(
-            namesOf(context, rowsOf(scope['companies']).map((one) => one['id']), called),
-            style: Theme.of(context).textTheme.bodyLarge,
-          ),
-          SaidLines([for (final one in rowsOf(scope['left_out'])) one['said']]),
-          SaidLines(scope['said'], isQuiet: true),
-        ],
-      ),
-    );
-  }
-}
-
-/// A part of the page with a heading of its own over several things.
-class GroupPart extends StatelessWidget {
-  const GroupPart({super.key, required this.title, this.note, this.acts, required this.children});
-
-  final String title;
-  final String? note;
-  final Widget? acts;
-  final List<Widget> children;
-
-  @override
-  Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    spacing: 10,
-    children: [
-      Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: 2,
-        children: [
-          Semantics(
-            header: true,
-            child: Text(title, style: Theme.of(context).textTheme.titleLarge),
-          ),
-          if (note case final words?)
-            ProseText(words, style: Theme.of(context).textTheme.bodySmall),
-        ],
-      ),
-      ?acts,
-      ...children,
-    ],
-  );
-}
-
-/// How a record or a use of capital stands.
-class StandsChip extends StatelessWidget {
-  const StandsChip(this.words, this.state, {super.key});
-
-  final String words;
-  final Object? state;
-
-  @override
-  Widget build(BuildContext context) => StateChip(words, signalOf(state));
-}
-
-/// Words where there is nothing to draw, in one line.
-class NothingYet extends StatelessWidget {
-  const NothingYet(this.words, {super.key});
-
-  final String words;
-
-  @override
-  Widget build(BuildContext context) => Blank(title: words, room: Room.row);
 }

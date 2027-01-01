@@ -66,8 +66,8 @@ const named = computed(() => lines.value.filter(({ at }, index, all) => at > 14 
 
 <style scoped>
 .hours__flags { position: relative; }
-.hours__flags span { position: absolute; inset-block-end: 0; inline-size: 2px; transform: translateX(-50%); background: var(--hue); transition: opacity var(--time-quick); }
-.hours__flags span.is-far { opacity: .35; }
+.hours__flags span { position: absolute; inset-block-end: 0; inline-size: 2px; transform: translateX(-50%); background: var(--hue); transition: background var(--time-quick); }
+.hours__flags span.is-far { --hue: var(--up); --on: var(--text-2); }
 .hours__flags b { position: absolute; inset-block-start: 0; inset-inline-start: 50%; display: grid; place-items: center; inline-size: 34px; block-size: 34px; font-size: var(--type-2); font-weight: var(--weight-lead); line-height: var(--leading-tight); font-variant-numeric: tabular-nums; color: var(--on); background: var(--hue); border-radius: 50%; transform: translateX(-50%); }
 .hours__way { position: relative; block-size: 28px; background: var(--up); border-radius: var(--corner-mark); }
 .hours__way :deep(svg) { display: block; block-size: 100%; }

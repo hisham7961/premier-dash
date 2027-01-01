@@ -678,6 +678,7 @@ void main() {
 
     expect(screen.asked.last.query['state'], 'open');
     expect(screen.says('They are no figures of the books'), isTrue);
+    await screen.tap('Open');
     await screen.tap('Went ahead');
     expect(screen.asked.last.query['state'], 'went_ahead');
     expect(screen.lines, contains('Nothing here is in this state.'));

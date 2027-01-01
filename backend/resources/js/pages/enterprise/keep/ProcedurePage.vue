@@ -68,14 +68,14 @@ const leads = computed(() => {
     if (held.value) return word(isOtherDay.value ? 'heldOn' : 'holds', { n: held.value.version, day: day(one.value.on_day) });
     if (one.value.is_withheld) return word('withheldTitle', { day: day(one.value.on_day) });
     if (isOtherDay.value) return word('noneHeldOn', { day: day(one.value.on_day) });
-    if (waiting.value) return word('versionWaits', { n: waiting.value.version });
+    if (waiting.value) return word('notYet', { n: waiting.value.version });
 
     return draft.value ? word('draftOf', { n: draft.value.version }) : coming.value ? word('comesOn', { n: coming.value.version, day: day(coming.value.from) }) : word('noneHolds');
 });
 const rights = (its) => inOneLine(its.map(({ title }) => title[locale.value]), locale.value);
 const facts = computed(() => [
     ['owner', word('owner'), one.value.owner], ['needs', word('needsRights'), rights(one.value.needs) || word('needsNothingMore')], ...(one.value.needs_then ? [['then', word('needsThen'), rights(one.value.needs_then) || word('needsNothingMore')]] : []),
-    ['process', word('process'), one.value.process], ...(held.value ? [['by', word('approvedBy'), held.value.decided_by]] : []), ...(shown.value ? [['written', word('whyWritten'), shown.value.because], ['with', word('writtenWith'), writer(shown.value)]] : []),
+    ['process', word('process'), one.value.process], ...(held.value ? [['by', word('approvedBy'), held.value.decided_by]] : []), ...(shown.value && !held.value ? [['author', word('author'), shown.value.written_by]] : []), ...(shown.value ? [['written', word('whyWritten'), shown.value.because], ['with', word('writtenWith'), writer(shown.value)]] : []),
 ]);
 const others = computed(() => one.value.versions.filter((its) => ![held.value, coming.value].includes(its)).map((its) => ({
     key: its.id, its, name: word('versionNamed', { n: its.version, title: its.title }), quote: its.because, state: say(its.standing_title), tone: { waiting: 'warning', to_come: 'info', refused: 'danger', in_force: 'positive' }[its.standing] ?? 'neutral',
