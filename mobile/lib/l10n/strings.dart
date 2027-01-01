@@ -2233,8 +2233,9 @@ const Map<String, String> _en = {
   'legal.frame.companiesExcluded': '{n} left out: linked and not yet verified',
   'legal.frame.companiesExcludedOne': '1 left out: linked and not yet verified',
   'legal.frame.noEntity': 'No legal entity for these companies',
-  'legal.frame.noEntityBody':
-      'Record one under Entities, or choose other companies at the top of the page.',
+  'legal.frame.noEntityBegin':
+      'Record one with what is known of it, or choose other companies at the top of the page.',
+  'legal.frame.noEntityAsk': 'Entities are recorded by whoever may manage them in this center. Ask them, or choose other companies at the top of the page.',
   'legal.frame.everyCompany': 'All companies I may open',
   'legal.frame.everyCompanyNotHere': 'All companies: this page reads one at a time',
   'legal.frame.everyCompanyNote': 'Each line names its company and opens under it. Nothing is added up across companies or currencies.',
@@ -18112,7 +18113,8 @@ const Map<String, String> _ar = {
   'legal.frame.companiesExcludedTwo': 'استُبعدت شركتان مرتبطتان ولم تُوثَّقا بعد',
   'legal.frame.companiesExcludedFew': 'استُبعدت {n} شركات مرتبطة ولم تُوثَّق بعد',
   'legal.frame.noEntity': 'لا كيان قانوني لهذه الشركات',
-  'legal.frame.noEntityBody': 'سجّل كياناً من صفحة الكيانات، أو اختر شركات أخرى من أعلى الصفحة.',
+  'legal.frame.noEntityBegin': 'سجّل كياناً بما تعرفه عنه، أو اختر شركات أخرى من أعلى الصفحة.',
+  'legal.frame.noEntityAsk': 'يسجّل الكيانات من يملك صلاحية إدارتها في هذا المركز. اطلب منه ذلك، أو اختر شركات أخرى من أعلى الصفحة.',
   'legal.frame.everyCompany': 'جميع الشركات المصرَّح لي بها',
   'legal.frame.everyCompanyNotHere': 'جميع الشركات: هذه الصفحة تعرض شركة واحدة في كل مرة',
   'legal.frame.everyCompanyNote':
