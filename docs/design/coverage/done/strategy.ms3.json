@@ -13,6 +13,25 @@
     },
     "with": {}
   },
+  "phone:ForecastsScreen": {
+    "rethought": {
+      "by": "ms3",
+      "on": "2027-01-01",
+      "question": "What is expected of each figure next, and how far can I trust it?",
+      "leads": "The expected figure of the next month with its bounds, over the months before: where each was expected and where it came in",
+      "why": "Eighteen rows of six lines each became one figure at a time: its next month leads, the months of the same length stand in one drawing the finger reads, the figure is chosen from the piece that says how often it came in as said, and the longer and the older forecasts are rows that open"
+    },
+    "seen": {
+      "by": "ms3",
+      "on": "2027-01-01"
+    },
+    "with": {
+      "phonepart:SaidMonths": {
+        "words": "drawn anew for this page: a hatched reach, the expected as a line, what came in as a ball, outside it in coral",
+        "looked": "opened by ms3 with two figures, light and dark; the finger on a month is held by a test"
+      }
+    }
+  },
   "phone:MentionScreen": {
     "rethought": {
       "by": "ms3",
