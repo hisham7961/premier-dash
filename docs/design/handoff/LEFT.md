@@ -104,7 +104,8 @@ Every section but the first is one piece of the last round; its designer reads t
 - A look at `BriefingsPage` and `BoardInbox` for the band (`RegisterNarrow`).
 - State word in `RowList`, plurals and "of 5" are wanted by the phone as well.
 - `strategy.entry`: once, at a desk in English, the keyboard stood at the top of the page after the window of "Try other numbers" (53052596892); by hand Escape, Close and Cancel all bring it back to the button. Sending it was not tried.
-- At 390 the act of `/strategy/pipeline` (Write one down) and the two of `/strategy/portfolio` (Download, Keep this choice) still stand in a row of their own before the first figure, because the bar holds two choices there: the one goes beside the parts of the page, the others behind one mark, as `paper` does.
+- At 390 the two acts of `/strategy/portfolio` (Download, Keep this choice) still stand in a row of their own before the first figure, because the bar holds two choices there: behind one mark, as `paper` does.
+- `/strategy/brands?tab=offers` at a desk: the lime is a strip 1,320 px wide that holds "50 wait for your word" and one box to tick; it shares a row with what waits by kind, or is as wide as its words.
 - `ds2`, to be looked at: the kinds place in the market, scenarios and capital of an `analysis` with nothing written; several windows of `portfolioCapital`; of `incident`, `guard` and `guardian` the first-day states, and a page that is paused or left out. Two answers of the server wait for the owner (`/strategy/analyses/4`, and the look at the figures of an analysis of forces): the pages say what the server says.
 - Where a reader's rights hold something back, a row that is empty for them does not say "nothing open" (`guard` says "Nothing that you may see"): every page that counts by row beside a `withheld` total is looked at for it.
 
@@ -211,6 +212,8 @@ Every section but the first is one piece of the last round; its designer reads t
 - `LegalPage` on a tablet without `hasSides` centres its body while the title and the company stay at the edges of the window (the last judge of `ml4`): the head follows the body, or every page of the law takes `hasSides`. One look at each place of the law on the tablet at the closing.
 - Two saves are sent by no walk and by tests alone: `POST packs/#/versions` (PackScreen) and `PUT research/foreign_ownership` (ExpansionSubjectScreen); by the notes of `ml4` both were pressed by hand.
 - The web, `components/legal/law/Differences.vue`: a cell that begins with "nothing" in English begins with a small letter (`legal.law.saidNothing`); the app writes it as the beginning of a line.
+- The web, `SalesPage.vue:149`: the open quotations are counted with those already sent, and the press leads to the drafts alone (`/orders?state=draft`, the lens "Quotations" of the register). It says so with the words `mb0` gives the same press in the app, once these are joined.
+- A bare `Text` in the head of a page of the app puts the full stop of a Latin name in front in Arabic; `ScreenTitle` keeps its direction (`mw0`).
 
 ## Register
 
@@ -235,3 +238,6 @@ Every section but the first is one piece of the last round; its designer reads t
 - The pages before one is in (Login, TwoFactor, WayBack and the rest) are compared by no part at GitHub, which walks as the owner: they are held by a walk as a guest on a machine alone, and want one more at the end.
 - `TAP` of `phone.sh` presses the last thing that holds the words, a sentence too: in Arabic it is to prefer a button, or the finding is of the sentence.
 - When a second part of the same name is joined, the register's key of the first gets its folder in front, and its words and its judge count as missing without a word about it (`ForAndAgainst`): the joining is to name such lines.
+- Every page that counts by month is looked at once on the first day of a month, when nothing of it has happened yet: a large nought with further noughts under it is no lead (the last judge of `rw0`, seen on 1 January).
+- Where the focus goes after a window closes was named on `strategy.entry` and on `strategy.analysis`, both through `UiModal.vue`: one look in the shared part, with `look/access` (the last judge of `rs0`).
+- At 390 an act beside two or more choices of the bar falls into a row of its own; a plus at the end of the parts, or the act in the head of the lead, takes it away (brands, opportunities, analyses; the last judge of `rs0`).

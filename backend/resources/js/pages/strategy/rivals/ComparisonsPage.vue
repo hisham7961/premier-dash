@@ -161,6 +161,8 @@ const reaches = computed(() => [word('reaches', { n: count(pairs.value.length), 
 .back { justify-self: start; width: fit-content; }
 .chosen { position: relative; z-index: 2; display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); }
 /* One row on a phone: the two pages of it, and one mark for whatever they are narrowed by. */
+/* Opened in a hand, what narrows the comparison takes the whole line under the parts of the page. */
+@media (max-width: 640px) { .narrow:has(details[open]) { flex: 1 0 100%; } }
 @media (max-width: 640px) { .narrow :deep(.filters__word) { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); } }
 .narrow { position: static; }
 .offers__rest { display: grid; gap: var(--space-1); }
