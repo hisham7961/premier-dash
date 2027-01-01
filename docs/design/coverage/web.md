@@ -982,10 +982,10 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 |---|---|---|---|---|
 | r···j | `web:enterprise.improvement.new` | T7 Form and steps | `/enterprise/excellence/improvements/new` | loading, error, forbidden, offline, old, sending, done, refused, waiting |
 | | `part:enterprise/assure/BeginForm`* | part | in it | |
-| r···· | `web:enterprise.procedure.new` | T7 Form and steps | `/enterprise/excellence/procedures/new` | loading, error, forbidden, offline, old, sending, done, refused, waiting |
+| r···j | `web:enterprise.procedure.new` | T7 Form and steps | `/enterprise/excellence/procedures/new` | loading, error, forbidden, offline, old, sending, done, refused, waiting |
 | r···j | `web:enterprise.connect` | T3 Register | `/enterprise/integrations/accounts/:account/connect`, not reached: no address is known that leads to it | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | | `steps:ConnectPage`* | steps | in it | |
-| r···· | `web:enterprise.procedure.writing` | T7 Form and steps | `/enterprise/excellence/procedures/:procedure/writing`, not reached: no address is known that leads to it | loading, error, forbidden, offline, old, sending, done, refused, waiting |
+| r···j | `web:enterprise.procedure.writing` | T7 Form and steps | `/enterprise/excellence/procedures/:procedure/writing`, not reached: no address is known that leads to it | loading, error, forbidden, offline, old, sending, done, refused, waiting |
 | r···j | `web:enterprise.improvement` | T5 Record | `/enterprise/excellence/improvements/:improvement`, not reached: no address is known that leads to it | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | | `dialog:enterprise.assure.acts.*`*, `dialog:useImprovementActs.form`* | question | in it | |
 | | `part:enterprise/assure/FoundOut`*, `part:enterprise/assure/NextStep`* | part | in it | |
@@ -1010,16 +1010,16 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | | `part:enterprise/connect/ChangesOfAnAccount`*, `part:enterprise/connect/KeyOfAnAccount`*, `part:enterprise/connect/RightAndLimits`, `part:enterprise/connect/StorageOfAnAccount`*, `part:enterprise/connect/WhatPasses`*, `part:enterprise/connect/WordsNobodyKnows`* | part | in it | |
 | r···j | `web:enterprise.source` | T5 Record | `/enterprise/integrations/sources/:source` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | | `tabs:SourcePage.part` | tabs | in it | |
-| r···· | `web:enterprise.plan` | T5 Record | `/enterprise/excellence/plans/:plan`, not reached: no address is known that leads to it | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| r···j | `web:enterprise.plan` | T5 Record | `/enterprise/excellence/plans/:plan`, not reached: no address is known that leads to it | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | | `dialog:enterprise.keep.trialTitle`*, `dialog:enterprise.keep.decideTitle`*, `dialog:enterprise.keep.handTitle`*, `dialog:enterprise.keep.endTitle`* | dialog | in it | |
 | | `steps:WhatIsDone`* | steps | in it | |
 | | `part:enterprise/keep/FirstHours`*, `part:enterprise/keep/PapersOf`*, `part:enterprise/keep/TrialsOf`*, `part:enterprise/keep/VersionAgainst`* | part | in it | |
-| r···· | `web:enterprise.procedure` | T5 Record | `/enterprise/excellence/procedures/:procedure`, not reached: no address is known that leads to it | loading, error, forbidden, offline, old, sending, done, refused, waiting |
+| r···j | `web:enterprise.procedure` | T5 Record | `/enterprise/excellence/procedures/:procedure`, not reached: no address is known that leads to it | loading, error, forbidden, offline, old, sending, done, refused, waiting |
 | | `dialog:ProcedurePage.change`*, `dialog:enterprise.keep.aboutTitle`*, `dialog:ProcedurePage.end`*, `dialog:enterprise.keep.endProcedureTitle`* | dialog | in it | |
 | | `part:enterprise/keep/HowFollowed`*, `part:enterprise/keep/WhenItHeld`* | part | in it | |
 | r···j | `web:enterprise.experiment` | T5 Record | `/enterprise/marketing/experiments/:experiment`, not reached: no address is known that leads to it | loading, error, forbidden, offline, old, sending, done, refused, waiting |
 | | `part:enterprise/marketing/GroupsOfTrial`* | part | in it | |
-| r···· | `web:enterprise.project_plan` | T5 Record | `/enterprise/technology/plans/:plan`, not reached: no address is known that leads to it | loading, error, forbidden, offline, old, sending, done, refused, waiting |
+| r···j | `web:enterprise.project_plan` | T5 Record | `/enterprise/technology/plans/:plan`, not reached: no address is known that leads to it | loading, error, forbidden, offline, old, sending, done, refused, waiting |
 | | `dialog:PlanPage.endTitle`* | question | in it | |
 | | `dialog:PlanPage.seenTitle`* | dialog | in it | |
 | | `part:marks/Skyline`* | part | in it | |
@@ -1061,10 +1061,10 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | r···j | `web:enterprise.follows` | T3 Register | `/enterprise/events/follows` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | | `dialog:enterprise.hub.rules.title@FollowsPage` | dialog | in it | |
 | | `dialog:enterprise.hub.rules.title@FollowsPage~2` | question | in it | |
-| r···· | `web:enterprise.things_we_need` | T4 Work queue | `/enterprise/excellence/hangs-on` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| r···j | `web:enterprise.things_we_need` | T4 Work queue | `/enterprise/excellence/hangs-on` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | | `dialog:enterprise.keep.addTitle`*, `dialog:enterprise.keep.changeThing`*, `dialog:enterprise.keep.tieThing`*, `dialog:enterprise.keep.riskDo`* | dialog | in it | |
 | | `part:enterprise/keep/ThingRow`*, `part:enterprise/keep/WithoutIt`* | part | in it | |
-| r···· | `web:enterprise.plans` | T3 Register | `/enterprise/excellence/plans` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| r···j | `web:enterprise.plans` | T3 Register | `/enterprise/excellence/plans` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | | `part:enterprise/keep/BackInTime`* | part | in it | |
 | r···j | `web:enterprise.experiments` | T3 Register | `/enterprise/marketing/experiments` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | r···j | `web:enterprise.creative_themes` | T3 Register | `/enterprise/marketing/themes` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
@@ -1077,7 +1077,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | | `dialog:enterprise.supply.store.title`, `dialog:enterprise.supply.bill.title`, `dialog:enterprise.supply.score.title`, `dialog:enterprise.supply.shares.title`, `dialog:enterprise.supply.shares.shareTitle`*, `dialog:enterprise.supply.look.title`* | dialog | in it | |
 | | `dialog:enterprise.supply.end.title` | question | in it | |
 | | `part:enterprise/supply/BillsShared`*, `part:enterprise/supply/CountsApart`*, `part:enterprise/supply/ScoreWeights`* | part | in it | |
-| r···· | `web:enterprise.project_plans` | T3 Register | `/enterprise/technology/plans` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| r···j | `web:enterprise.project_plans` | T3 Register | `/enterprise/technology/plans` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | | `dialog:PlansPage.writeTitle`* | dialog | in it | |
 | | `part:enterprise/tech/HowFar`*, `part:enterprise/tech/WithoutPlan`* | part | in it | |
 | r···j | `web:enterprise.cost_rules` | T3 Register | `/enterprise/technology/cost-rules` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
@@ -1102,7 +1102,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | | `part:enterprise/links/BothSides`, `part:enterprise/links/MatchDecision`*, `part:enterprise/links/WhatMoves` | part | in it | |
 | r···j | `web:enterprise.thing` | T5 Record | `/enterprise/things/:thing` | loading, error, forbidden, offline, old, sending, done, refused, waiting |
 | | `part:enterprise/links/DecisionsMade`* | part | in it | |
-| r···· | `web:enterprise.budget` | T5 Record | `/enterprise/budgets/:version`, not reached: no address is known that leads to it | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| r···j | `web:enterprise.budget` | T5 Record | `/enterprise/budgets/:version`, not reached: no address is known that leads to it | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | | `dialog:BudgetPage.askTitle`*, `dialog:BudgetPage.throwTitle`* | question | in it | |
 | | `dialog:WhereItGoes.keepTitle`* | dialog | in it | |
 | | `part:enterprise/plan/AmountBars`*, `part:enterprise/plan/PeriodColumns`*, `part:enterprise/plan/WhereItGoes`* | part | in it | |
@@ -1132,9 +1132,9 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | r···j | `web:enterprise.matches` | T4 Work queue | `/enterprise/matches` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | | `dialog:MatchesPage.yesTo`* | dialog | in it | |
 | | `part:enterprise/links/MatchRow`, `part:enterprise/links/QuestionLanes`* | part | in it | |
-| r···· | `web:enterprise.budgets` | T2 Analysis | `/enterprise/budgets` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| r···j | `web:enterprise.budgets` | T2 Analysis | `/enterprise/budgets` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | | `part:enterprise/plan/BudgetYears`* | part | in it | |
-| r···· | `web:enterprise.agreements` | T3 Register | `/enterprise/agreements` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
+| r···j | `web:enterprise.agreements` | T3 Register | `/enterprise/agreements` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | | `dialog:AgreementsPage.readTitle@AgreementsPage`*, `dialog:AgreementsPage.writeTitle`* | dialog | in it | |
 | | `dialog:AgreementsPage.readTitle@AgreementsPage~2`* | question | in it | |
 | | `part:enterprise/terms/HoldingStairs`*, `part:enterprise/terms/TermRows`* | part | in it | |
@@ -1165,9 +1165,9 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | rs··j | `dialog:enterprise.center.reading.daysTitle@StreamList~2` | dialog | components/enterprise/connect/StreamList.vue, on 3 pages, not reached: no press led to it |  |
 | rs··j | `dialog:enterprise.center.reading.compareTitle` | dialog | components/enterprise/connect/StreamList.vue, on 3 pages, not reached: no press led to it |  |
 | rs··j | `dialog:enterprise.center.reading.againTitle` | dialog | components/enterprise/connect/StreamList.vue, on 3 pages, not reached: no press led to it |  |
-| rs··· | `dialog:enterprise.keep.askTitle` | dialog | components/enterprise/keep/useApprovalForm.js, on 2 pages |  |
-| rs··· | `dialog:enterprise.keep.planTitle` | dialog | components/enterprise/keep/usePlanForm.js, on 2 pages |  |
-| rs··· | `dialog:enterprise.keep.changeDraft` | dialog | components/enterprise/keep/usePlanForm.js, on 2 pages |  |
+| rs··j | `dialog:enterprise.keep.askTitle` | dialog | components/enterprise/keep/useApprovalForm.js, on 2 pages |  |
+| rs··j | `dialog:enterprise.keep.planTitle` | dialog | components/enterprise/keep/usePlanForm.js, on 2 pages |  |
+| rs··j | `dialog:enterprise.keep.changeDraft` | dialog | components/enterprise/keep/usePlanForm.js, on 2 pages |  |
 | rs··· | `dialog:enterprise.terms.changeTitle` | dialog | components/enterprise/terms/useTermForm.js, on 2 pages, not reached: no press led to it |  |
 | rs··j | `dialog:useExperimentActs.step@useExperimentActs` | dialog | composables/useExperimentActs.js, on 2 pages, not reached: it is called by a name the source does not say |  |
 | rs··j | `dialog:useExperimentActs.step@useExperimentActs~2` | dialog | composables/useExperimentActs.js, on 2 pages, not reached: it is called by a name the source does not say |  |
@@ -1184,18 +1184,18 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | rs··j | `dialog:enterprise.center.steps.whoseTitle` | dialog | composables/useWhoseSource.js, on 2 pages, not reached: no press led to it |  |
 | rs··j | `dialog:enterprise.center.steps.takeBackTitle` | question | composables/useWhoseSource.js, on 2 pages |  |
 | rs··· | `dialog:useBudgetForms.amounts` | dialog | pages/enterprise/plan/useBudgetForms.js, on 2 pages, not reached: it is called by a name the source does not say |  |
-| rs··· | `dialog:useBudgetForms.reviseTitle` | question | pages/enterprise/plan/useBudgetForms.js, on 2 pages, not reached: no press led to it |  |
-| rs··· | `dialog:useBudgetForms.revising` | question | pages/enterprise/plan/useBudgetForms.js, on 2 pages, not reached: it is called by a name the source does not say |  |
-| rs··· | `dialog:useBudgetForms.writeTitle` | dialog | pages/enterprise/plan/useBudgetForms.js, on 2 pages, not reached: no press led to it |  |
-| rs··· | `dialog:useBudgetForms.write` | question | pages/enterprise/plan/useBudgetForms.js, on 2 pages, not reached: no press led to it |  |
+| rs··j | `dialog:useBudgetForms.reviseTitle` | question | pages/enterprise/plan/useBudgetForms.js, on 2 pages, not reached: no press led to it |  |
+| rs··j | `dialog:useBudgetForms.revising` | question | pages/enterprise/plan/useBudgetForms.js, on 2 pages, not reached: it is called by a name the source does not say |  |
+| rs··j | `dialog:useBudgetForms.writeTitle` | dialog | pages/enterprise/plan/useBudgetForms.js, on 2 pages, not reached: no press led to it |  |
+| rs··j | `dialog:useBudgetForms.write` | question | pages/enterprise/plan/useBudgetForms.js, on 2 pages, not reached: no press led to it |  |
 | rs··· | `dialog:useBudgetForms.after` | question | pages/enterprise/plan/useBudgetForms.js, on 2 pages, not reached: it is called by a name the source does not say |  |
-| rs··· | `dialog:useBudgetForms.changeTitle` | question | pages/enterprise/plan/useBudgetForms.js, on 2 pages, not reached: no press led to it |  |
+| rs··j | `dialog:useBudgetForms.changeTitle` | question | pages/enterprise/plan/useBudgetForms.js, on 2 pages, not reached: no press led to it |  |
 | rs··j | `filter:ViewFile` | filter | components/enterprise/ViewFile.vue, on 9 pages |  |
 | rs··j | `filter:ViewFilters` | filter | components/enterprise/ViewFilters.vue, on 9 pages |  |
 | rs··j | `steps:WhatItAsks` | steps | components/enterprise/connect/WhatItAsks.vue, on 2 pages |  |
-| rs··· | `steps:RoadOfSteps` | steps | components/enterprise/keep/RoadOfSteps.vue, on 3 pages, not reached: no press led to it |  |
-| rs··· | `steps:StepsAgainst` | steps | components/enterprise/keep/StepsAgainst.vue, on 4 pages, not reached: no press led to it |  |
-| rs··· | `steps:PromiseDrawing` | steps | components/enterprise/terms/PromiseDrawing.vue, on 2 pages, not reached: no press led to it |  |
+| rs··j | `steps:RoadOfSteps` | steps | components/enterprise/keep/RoadOfSteps.vue, on 3 pages, not reached: no press led to it |  |
+| rs··j | `steps:StepsAgainst` | steps | components/enterprise/keep/StepsAgainst.vue, on 4 pages, not reached: no press led to it |  |
+| rs··j | `steps:PromiseDrawing` | steps | components/enterprise/terms/PromiseDrawing.vue, on 2 pages, not reached: no press led to it |  |
 | rs··j | `form:FormAndEffect` | form | components/layout/FormAndEffect.vue, on 4 pages, not reached: no press led to it |  |
 | rs··j | `panel:FormAndEffect` | panel | components/layout/FormAndEffect.vue, on 4 pages, not reached: no press led to it |  |
 | rs··j | `file:Diagnosis.file` | file | `/api/v1/enterprise/companies/{entity}/accounts/{account}/diagnosis/file` |  |

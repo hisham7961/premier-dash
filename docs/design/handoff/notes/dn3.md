@@ -64,3 +64,10 @@ Judged: `improvement`, `improvement.new`, `leak`, `price_rules`, `experiments`, 
 - What the runs 52855949301, 52860782310, 52865607375 and 52873173431 name of these pages has its reasons; the way to the audit of selling is back in the empty page of prices.
 - Not looked at: the first day of a house on the real databases for these ten pages.
 - RUN 52958711516: these ten pages after the mends. Not read yet.
+
+Judged as well: `project_plans`, `project_plan`, `budgets`, `budget`, `agreements`, `things_we_need`, `plans`, `plan`, `procedure`, `procedure.new`, `procedure.writing`, with their parts and dialogs (26 lines; `agreement` had its judge before).
+
+- Settled: no dot joins two parts of a line here: what goes on in the sentence is joined by `inOneLine` with `amidLine`, two sentences by a full stop. What nobody can tell of a budget is named under its first figure, not only behind "more". Where all items of a plan stand at the same steps they are said once under them. What is not looked at in `HoldingStairs` steps back in its bar alone.
+- Every word the runs 52951217411, 52942479560 and 52873173431 name as gone from these pages has its reason, or is back (`byPeriodMeans` over the folded table, `goesMeans` under every outlook). RUN 53072767175 holds the seven pages that were mended; not read yet.
+- Without a judge: the dialogs `enterprise.terms.changeTitle`, `useBudgetForms.amounts` and `useBudgetForms.after`. Nobody but their maker opened them: the first behind a contract that was read, the other two behind "Next" of a new budget.
+- Not looked at: a reader without rights and an answer that fails on the four pages of plans and budgets, the first day of a house on the real databases.

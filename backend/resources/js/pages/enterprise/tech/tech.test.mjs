@@ -33,7 +33,7 @@ test('what shows an item is told by its kind and its number', () => {
 
 test('plans that wait, hold and held stand apart, and one that holds says how far it is', async () => {
     const page = await open('plans', { [plans]: { data: [plan(1, { ...waiting, progress: null }), plan(2), plan(3, { state: word('replaced', 'Replaced by a later one'), progress: null, version: 2 })], meta: planMeta } });
-    says(page, 'How far each project is', 'Waits for a second person', 'Lantern', 'Second generation', '50%', 'Second Person', 'No longer in force', 'Replaced by a later one', 'Version 2', 'Open the software work');
+    says(page, 'How far each project is', 'Waits for a second person', 'Lantern', 'Second generation', '50%', 'Second Person', 'No longer in force', 'Replaced by a later one', 'Lantern, version 2', 'Open the software work');
     page.close();
 });
 
