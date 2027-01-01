@@ -99,3 +99,12 @@ test('the archived products can be had together with any of the narrowings, as b
     assert.equal(sent().unbranded, undefined);
     page.close();
 });
+
+test('a list with a second figure at its head is drawn once and not over and over', async () => {
+    const row = { id: 1, company_id: 1, name: 'OUT-1', number: 'OUT-1', reference: 'OUT-1', partner: 'Gulf Medical', state: 'draft' };
+    for (const path of ['/deliveries', '/purchase-orders']) {
+        const page = await openPage(path, { otherwise: { data: [row], meta: { total: 1, current_page: 1, last_page: 1, per_page: 25 } } });
+        assert.match(page.text(), /OUT-1/, path);
+        page.close();
+    }
+});
