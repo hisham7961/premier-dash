@@ -1,4 +1,43 @@
 {
+  "phone:CapitalOptionScreen": {
+    "rethought": {
+      "by": "ms3",
+      "on": "2027-01-01",
+      "question": "What does it take, and what is left of it in the end?",
+      "leads": "The sum it takes, over its cash from month to month down to what is left at the end",
+      "why": "Sum, state, reason and plan stood on five cards under each other. The sum and what is left now stand in one black piece, the state with its reason and the steps grips into it, the step that goes on before the one that withdraws."
+    },
+    "seen": {
+      "by": "ms3",
+      "on": "2027-01-01"
+    }
+  },
+  "phone:CapitalOptionsScreen": {
+    "rethought": {
+      "by": "ms3",
+      "on": "2027-01-01",
+      "question": "What would this company put money into, and which of it waits for me?",
+      "leads": "The open uses side by side by what they take, a draft hatched",
+      "why": "Seven tabs became one pick, the three cards one drawing that is the list itself, and the use asked for that begins first stands on lime with what it leaves and when it is earned back."
+    },
+    "seen": {
+      "by": "ms3",
+      "on": "2027-01-01"
+    }
+  },
+  "phone:CapitalScreen": {
+    "rethought": {
+      "by": "ms3",
+      "on": "2027-01-01",
+      "question": "Who asks for money, how much, and which of them should come first?",
+      "leads": "Every use of capital by what it takes, asked for before drafts, on one scale for each currency",
+      "why": "Each use was a card of six lines with “not said” in most; now it is a row with its length, and amber for how much more it takes at worst. The question which comes first grips into it on lime. Once an order is laid it leads, the sum seen running out, with what it is weighed by beside it."
+    },
+    "seen": {
+      "by": "ms3",
+      "on": "2027-01-01"
+    }
+  },
   "phone:FindingScreen": {
     "rethought": {
       "by": "ms3",
@@ -12,6 +51,25 @@
       "on": "2026-12-31"
     },
     "with": {}
+  },
+  "phone:ForecastsScreen": {
+    "rethought": {
+      "by": "ms3",
+      "on": "2027-01-01",
+      "question": "What is expected of each figure next, and how far can I trust it?",
+      "leads": "The expected figure of the next month with its bounds, over the months before: where each was expected and where it came in",
+      "why": "Eighteen rows of six lines each became one figure at a time: its next month leads, the months of the same length stand in one drawing the finger reads, the figure is chosen from the piece that says how often it came in as said, and the longer and the older forecasts are rows that open"
+    },
+    "seen": {
+      "by": "ms3",
+      "on": "2027-01-01"
+    },
+    "with": {
+      "phonepart:SaidMonths": {
+        "words": "drawn anew for this page: a hatched reach, the expected as a line, what came in as a ball, outside it in coral",
+        "looked": "opened by ms3 with two figures, light and dark; the finger on a month is held by a test"
+      }
+    }
   },
   "phone:MentionScreen": {
     "rethought": {
@@ -40,6 +98,52 @@
       "on": "2026-12-31"
     },
     "with": {}
+  },
+  "phone:PortfolioRecordScreen": {
+    "rethought": {
+      "by": "ms3",
+      "on": "2027-01-01",
+      "question": "What was written down about these companies, does it still hold, and what is the next step?",
+      "leads": "The matter of its kind: the companies on one thread, the order running through the sum there was, the cash of each over what is asked of it, or what each gives and gets",
+      "why": "Four kinds stood on one card of label and value rows; each leads with its own drawing now, how far it came grips into it with the next step on lime, what changed since a proposal stands on amber, and the versions are folded with their count"
+    },
+    "seen": {
+      "by": "ms3",
+      "on": "2027-01-01"
+    },
+    "with": {
+      "phonepart:CarriesIt": {
+        "words": "Cash and the deepest need were two rows in two cards; they are two lengths on the scale of their currency, the need hatched",
+        "looked": "ms3, record of the kind what if, answer given by hand"
+      },
+      "phonepart:GivesAndGets": {
+        "words": "The cards one had to change between stand side by side under the two names, arrows out and in, under each other with large letters",
+        "looked": "ms3, record of the kind working together"
+      }
+    }
+  },
+  "phone:PortfolioRecordsScreen": {
+    "rethought": {
+      "by": "ms3",
+      "on": "2027-01-01",
+      "question": "What did we write down about these companies together, and where does the last of it stand?",
+      "leads": "The record that was changed last: its name large, its state, and the companies it ties together on one thread",
+      "why": "A card naming the companies, a loose button and a row of tabs stood before the first record, and each record repeated the companies in view over five lines. Now the record changed last leads, the rest are rows of a name, a state and a day, companies are named in a row only where they are not all of those in view, and keeping the choice is a row at the foot"
+    },
+    "seen": {
+      "by": "ms3",
+      "on": "2027-01-01"
+    },
+    "with": {
+      "phonepart:ChangedLast": {
+        "words": "the lead, opened with the round button",
+        "looked": "seen by ms3 with a record of two companies, whole and narrowed to one kind"
+      },
+      "phonepart:TiedCompanies": {
+        "words": "the companies on one thread, by letter and name",
+        "looked": "seen by ms3 with two companies at 390, 360 with large text and 1024"
+      }
+    }
   },
   "phone:PortfolioScreen": {
     "rethought": {
@@ -132,6 +236,28 @@
       "on": "2027-01-01"
     }
   },
+  "phonepart:AskedFor": {
+    "rethought": {
+      "by": "ms3",
+      "on": "2027-01-01",
+      "why": "Draws uses of capital by what they take, for several companies and for one; it took the place of the card of six lines."
+    },
+    "seen": {
+      "by": "ms3",
+      "on": "2027-01-01"
+    }
+  },
+  "phonepart:ChangedLast": {
+    "rethought": {
+      "by": "ms3",
+      "on": "2027-01-01",
+      "why": "New: the register of several companies opened with a count and no answer; the record somebody touched last stands first and is not said again among the rows"
+    },
+    "seen": {
+      "by": "ms3",
+      "on": "2027-01-01"
+    }
+  },
   "phonepart:EachOnItsOwn": {
     "rethought": {
       "by": "ms3",
@@ -143,11 +269,55 @@
       "on": "2027-01-01"
     }
   },
+  "phonepart:GroupBody": {
+    "rethought": {
+      "by": "ms3",
+      "on": "2027-01-01",
+      "why": "Holds the row of the sister pages alone; the card that named the companies in view under it is gone, for the head of the page names them."
+    },
+    "seen": {
+      "by": "ms3",
+      "on": "2027-01-01"
+    }
+  },
   "phonepart:HealthOfEach": {
     "rethought": {
       "by": "ms3",
       "on": "2027-01-01",
       "why": "Half a ring for each of two and a bar of a hundred for each of more, its kind of business under it, so that none is ranked by another's measure"
+    },
+    "seen": {
+      "by": "ms3",
+      "on": "2027-01-01"
+    }
+  },
+  "phonepart:InViewLine": {
+    "rethought": {
+      "by": "ms3",
+      "on": "2027-01-01",
+      "why": "One line at the foot that opens: who was asked for and left out, and how the figures are to be read."
+    },
+    "seen": {
+      "by": "ms3",
+      "on": "2027-01-01"
+    }
+  },
+  "phonepart:LaidOptions": {
+    "rethought": {
+      "by": "ms3",
+      "on": "2027-01-01",
+      "why": "The rows with two chips and five facts each are one order now: every use begins where the one before ended, up to the mark where the sum ends; ties, where the money goes and why are three pieces under it"
+    },
+    "seen": {
+      "by": "ms3",
+      "on": "2027-01-01"
+    }
+  },
+  "phonepart:LaidOrder": {
+    "rethought": {
+      "by": "ms3",
+      "on": "2027-01-01",
+      "why": "New: the order with its sum alone, so that it can stand on the black piece that leads or on a plain one beside a proposal"
     },
     "seen": {
       "by": "ms3",
@@ -187,6 +357,17 @@
       "on": "2027-01-01"
     }
   },
+  "phonepart:NotWorkedOut": {
+    "rethought": {
+      "by": "ms3",
+      "on": "2027-01-01",
+      "why": "Says why an order or a comparison could not be worked out, and now holds the ways on: weigh it differently, or put it away."
+    },
+    "seen": {
+      "by": "ms3",
+      "on": "2027-01-01"
+    }
+  },
   "phonepart:RestsOn": {
     "rethought": {
       "by": "ms3",
@@ -196,6 +377,17 @@
     "seen": {
       "by": "ms3",
       "on": "2026-12-31"
+    }
+  },
+  "phonepart:RunsOut": {
+    "rethought": {
+      "by": "ms3",
+      "on": "2027-01-01",
+      "why": "New: uses of capital drawn one after another through the sum, open where nothing is taken of it, coral where it does not fit"
+    },
+    "seen": {
+      "by": "ms3",
+      "on": "2027-01-01"
     }
   },
   "phonepart:SeenMonths": {
@@ -209,11 +401,33 @@
       "on": "2026-12-31"
     }
   },
+  "phonepart:TiedCompanies": {
+    "rethought": {
+      "by": "ms3",
+      "on": "2027-01-01",
+      "why": "New: the names of the companies stood as a sentence in every record; here they are marks on a thread, as many as the record holds"
+    },
+    "seen": {
+      "by": "ms3",
+      "on": "2027-01-01"
+    }
+  },
   "phonepart:WaitsInEach": {
     "rethought": {
       "by": "ms3",
       "on": "2027-01-01",
       "why": "Open decisions as dots and the capital asked for in its own currency, on lime only for who prepares or approves; each row leads to its company"
+    },
+    "seen": {
+      "by": "ms3",
+      "on": "2027-01-01"
+    }
+  },
+  "phonepart:WaitsToDecide": {
+    "rethought": {
+      "by": "ms3",
+      "on": "2027-01-01",
+      "why": "Names the use asked for that begins first, or the draft nearest to it, with what its plan leaves; lime only for whoever may prepare."
     },
     "seen": {
       "by": "ms3",

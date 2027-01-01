@@ -92,16 +92,23 @@ class AddPaperScreen extends StatelessWidget {
                 'how',
                 word('how'),
                 required: true,
-                (value, onChanged, error) => Semantics(
-                  label: word('how'),
-                  child: Segments<String>(
-                    isWide: true,
-                    choices: [
-                      for (final one in const ['file', 'text']) (one, word(one)),
-                    ],
-                    chosen: '$value',
-                    onChoose: onChanged,
-                  ),
+                (value, onChanged, error) => Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  spacing: Space.two,
+                  children: [
+                    Semantics(
+                      label: word('how'),
+                      child: Segments<String>(
+                        isWide: true,
+                        choices: [
+                          for (final one in const ['file', 'text']) (one, word(one)),
+                        ],
+                        chosen: '$value',
+                        onChoose: onChanged,
+                      ),
+                    ),
+                    if (error != null) Refused(error),
+                  ],
                 ),
               ),
               if (answers['how'] == 'text')

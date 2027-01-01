@@ -13,6 +13,7 @@ import '../../../kit/kit.dart';
 import '../../../widgets/primitives.dart';
 import '../../legal/compliance_pieces.dart' show ActBar, PageAct;
 import '../parts/questions.dart' show askInSteps;
+import '../parts/who.dart';
 import '../workforce_page.dart';
 import 'academy_words.dart';
 import 'led_list.dart';
@@ -159,6 +160,7 @@ class _LessonsScreenState extends State<LessonsScreen> {
                     EntryRow(
                       name: isolated('${one['title']}'),
                       about: together(strings, [
+                        if (one['measure'] == null) word('noFigures'),
                         if (one['employee'] != null)
                           isolated(ownWords(strings, mapOf(one['employee'])) ?? ''),
                         if (wordOf(strings, one['cause']) case final cause?)
@@ -214,6 +216,7 @@ class _First extends StatelessWidget {
               textAlign: readersEdge(context),
               style: context.type.titleLarge,
             ),
+            if (one['employee'] != null) WhoLine(one['employee'], size: 32),
             if (one['measure'] != null)
               WhatCame(one, isBrief: true)
             else ...[
@@ -255,6 +258,25 @@ class _Next extends StatelessWidget {
   final VoidCallback? open;
   final Cuts? grip;
 
+  /// Whose it is, what was expected and what came, and why.
+  String _soFar(Strings strings) {
+    String word(String key) => academySay(strings, 'lessons.$key');
+    String? told(String key) => amountTold(one[key]);
+
+    return [
+      if (one['employee'] != null) isolated(ownWords(strings, mapOf(one['employee'])) ?? ''),
+      if (one['measure'] == null)
+        word('noFigures')
+      else ...[
+        isolated('${one['measure']}'),
+        for (final key in const ['forecast', 'observed'])
+          '${word(key)}: ${told(key) ?? word('notYet')}',
+        if (one['difference'] != null) '${word('difference')}: ${differenceTold(strings, one)}',
+      ],
+      if (wordOf(strings, one['cause']) case final cause?) '${word('cause')} $cause',
+    ].join('\n');
+  }
+
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
@@ -281,6 +303,8 @@ class _Next extends StatelessWidget {
                   textAlign: readersEdge(context),
                   style: context.type.titleLarge,
                 ),
+              // Its own page says all of it; here what the next step rests on.
+              if (isNamed) Quiet(_soFar(strings)),
               Quiet(academySay(strings, 'lessons.next.${mapOf(one['state'])['key']}')),
               ActBar(first: acts.first, others: acts.sublist(1)),
               if (isNamed)

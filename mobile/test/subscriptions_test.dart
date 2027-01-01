@@ -55,6 +55,9 @@ class _SubscriptionClient extends http.BaseClient {
   final bool observed;
   final List<Uri> asked = [];
 
+  /// What is answered in place of the fixture of a path.
+  final Map<String, Object> instead = {};
+
   @override
   Future<http.StreamedResponse> send(http.BaseRequest request) async {
     asked.add(request.url);
@@ -72,7 +75,9 @@ class _SubscriptionClient extends http.BaseClient {
       _ => null,
     };
 
-    final body = name == null || !File('../tools/screens/fixtures/$name.json').existsSync()
+    final body = instead.containsKey(path)
+        ? instead[path]!
+        : name == null || !File('../tools/screens/fixtures/$name.json').existsSync()
         ? {'data': <dynamic>[], 'meta': <String, dynamic>{}}
         : _fixture(name);
 
@@ -417,6 +422,50 @@ void main() {
       // The date whose contracts could not all be converted reports no figure, and says which
       // currency stopped it.
       expect(find.textContaining('AED'), findsWidgets);
+    });
+
+    testWidgets('a single day says what the book was worth, and another step can be chosen', (
+      tester,
+    ) async {
+      await start();
+      final series = _fixture('subscriptions-series-observed');
+      final told = series['data'] as Map<String, dynamic>;
+      client.instead['/analytics/subscriptions/series'] = {
+        ...series,
+        'data': {
+          ...told,
+          'points': [(told['points'] as List).first],
+        },
+      };
+      await open(tester);
+
+      expect(find.text('What the book has been worth'), findsOneWidget);
+      expect(find.textContaining('43,100.000'), findsOneWidget);
+      expect(find.textContaining('166'), findsOneWidget);
+      await tester.tap(find.text('Quarterly'));
+      await tester.pump(const Duration(milliseconds: 120));
+      expect(client.asked.map((one) => one.queryParameters['grain']), contains('quarter'));
+    });
+
+    testWidgets('too little to measure names the days that were observed', (tester) async {
+      await start(observed: false);
+      final movement = _fixture('subscriptions-movement');
+      final told = movement['data'] as Map<String, dynamic>;
+      client.instead['/analytics/subscriptions/movement'] = {
+        ...movement,
+        'data': {
+          ...told,
+          'coverage': {
+            ...told['coverage'] as Map<String, dynamic>,
+            'state': 'partial',
+            'days_observed': 1,
+            'observed_from': '2026-12-18',
+          },
+        },
+      };
+      await open(tester);
+
+      expect(find.textContaining('Observing since'), findsOneWidget);
     });
 
     testWidgets('the renewals view names who, when and how much', (tester) async {

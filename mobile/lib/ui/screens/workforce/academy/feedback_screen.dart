@@ -298,11 +298,7 @@ class _Asked extends StatelessWidget {
       Text(question, style: context.type.titleSmall),
       child,
       if (means case final means?) Quiet(means),
-      if (error case final error?)
-        Text(
-          error,
-          style: context.type.bodySmall?.copyWith(color: Theme.of(context).colorScheme.error),
-        ),
+      if (error case final error?) Refused(error),
     ],
   );
 }
@@ -376,9 +372,7 @@ class _Said extends StatelessWidget {
                   ProseText(written(right), style: context.type.bodyLarge),
                 ],
               ),
-            if (isKept)
-              Quiet(word('closed'))
-            else
+            if (!isKept || who != null)
               Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 spacing: Space.three,
@@ -391,9 +385,9 @@ class _Said extends StatelessWidget {
                         if (who != null)
                           Text(isolated(who.name(strings)), style: context.type.titleMedium),
                         if (who?.title(strings) case final title?) Quiet(isolated(title)),
-                        Quiet(_workOf(strings, one)),
+                        if (!isKept) Quiet(_workOf(strings, one)),
                         if (one['step'] != null) Quiet(word('step')),
-                        if (one['result_id'] != null)
+                        if (!isKept && one['result_id'] != null)
                           if (tap('/workforce/results/${one['result_id']}') case final open?)
                             WayOn(word('result'), open),
                       ],
@@ -401,6 +395,7 @@ class _Said extends StatelessWidget {
                   ),
                 ],
               ),
+            if (isKept) Quiet(word('closed')),
             InFoot(
               grip,
               child: Row(
@@ -569,7 +564,8 @@ class _RemarkRow extends StatelessWidget {
       name: said == null ? verdict ?? '' : isolated(said),
       about: together(strings, [
         if (said != null) verdict,
-        if (isKept) word('closed') else if (who != null) isolated(who.name(strings)),
+        if (isKept) word('closed'),
+        if (who != null) isolated(who.name(strings)),
         if (!isOpen) wordOf(strings, one['became']) ?? wordOf(strings, one['state']),
       ]),
       lead: who == null ? null : WhoFace(who, size: 40, isMarked: false),
@@ -582,8 +578,7 @@ class _RemarkRow extends StatelessWidget {
             Quiet(word('right')),
             ProseText(written(right), style: context.type.bodyLarge),
           ],
-          if (!isKept)
-            if (who?.title(strings) case final title?) Quiet(isolated(title)),
+          if (who?.title(strings) case final title?) Quiet(isolated(title)),
           if (!isKept) Quiet(_workOf(strings, one)),
           if (one['step'] != null) Quiet(word('step')),
           Quiet(_toldBy(context, one, 'saidBy', 'said_by', 'said_at')),

@@ -2045,6 +2045,41 @@ void main() {
     expect(find.bySemanticsLabel(RegExp('18%.*26%', dotAll: true)), findsOneWidget);
   });
 
+  testWidgets('who may only read is told what a pricing file is for, and reads its conclusion', (
+    tester,
+  ) async {
+    final none = await _open(
+      tester,
+      _filesPage,
+      {
+        _files: {
+          'data': <Json>[],
+          'meta': {
+            'note': 'It explains a price the books already hold.',
+            'note_ar': 'يشرح سعراً موجوداً في الدفاتر.',
+          },
+        },
+      },
+      permissions: const ['legal.view'],
+    );
+    _inOrder(none, [
+      'Files nobody has approved',
+      'No file covers this period.',
+      'Transfer pricing files',
+      'It explains a price the books already hold.',
+    ]);
+
+    final page = await _open(
+      tester,
+      _filePage,
+      {
+        '$_files/21': _wholeFile({'conclusion': 'The price is that of others.'}),
+      },
+      permissions: const ['legal.view'],
+    );
+    _inOrder(page, ['Range found', 'Conclusion', 'The price is that of others.', 'A draft']);
+  });
+
   // Whoever typed the name of an agreement often named the other side in it.
   testWidgets('an agreement goes by its kind for who may not be told whom it is with', (
     tester,
@@ -2137,6 +2172,20 @@ void main() {
     _inOrder(page, ['Result tested', 'Not stated', 'The argument', '18% to 26%']);
   });
 
+  testWidgets('a sum of a file is said beside one that is not known', (tester) async {
+    final page = await _open(tester, _filePage, {
+      '$_files/21': _wholeFile({
+        'totals': [
+          {'flow': 'sold', 'currency': 'KWD', 'count': 1, 'amount': _sum('4100.000')},
+          {'flow': 'bought', 'currency': 'KWD', 'count': 2, 'amount': null},
+        ],
+      }),
+    });
+
+    expect(page.says('4,100.000'), isTrue, reason: '${page.lines}');
+    expect(page.says('2 entries'), isTrue);
+  });
+
   testWidgets('files of the same days say them once', (tester) async {
     final page = await _open(tester, _filesPage, {
       _files: _of([
@@ -2199,6 +2248,26 @@ void main() {
     ]);
     await page.tap('Record a treaty');
     _inOrder(page, ['Title', 'Short code', 'Countries it binds']);
+  });
+
+  testWidgets('what is to be done next of the treaties stands where their ways cannot be read', (
+    tester,
+  ) async {
+    var page = await _open(tester, _treatiesPage, {
+      ..._looked('none_on_record', []),
+      '/legal/treaties/coverage': 500,
+    });
+    _inOrder(page, ['No treaty is on record.', 'Record a treaty']);
+    await page.tap('Record a treaty');
+    expect(page.says('Short code'), isTrue);
+
+    page = await _open(tester, _treatiesPage, {
+      ..._looked('in_force', [
+        _version({'id': 3, 'version_label': '2199', 'state': 'draft'}),
+      ]),
+      '/legal/treaties/coverage': 500,
+    });
+    _inOrder(page, ['A draft', '2199', 'Open the treaty', 'Treaties on record']);
   });
 
   testWidgets('a treaty in force stands with its rates, and the version that waits leads to its '

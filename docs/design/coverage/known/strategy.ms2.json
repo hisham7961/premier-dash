@@ -182,7 +182,7 @@
       "page": "^PartnersScreen$",
       "what": "^\"(موزمبيق|مولدوفا|موناكو|مونتسرات|ميانمار \\(بورما\\)|ميكرونيزيا|ناميبيا|ناورو|نيبال|نيجيريا|نيكاراغوا|نيوزيلندا|نيوي|هايتي|هندوراس|هنغاريا|هولندا|هولندا الكاريبية)\" \\(button\\)$",
       "after": "تعمل في",
-      "why": "The pill Works in opens the same list of all countries, these among them, in a sheet; a press on one narrows the partners at once."
+      "why": "The pill Works in opens the same list of all countries, these among them, in a sheet; a press on one narrows the partners at once, and a word typed over the list finds it."
     },
     {
       "page": "strategy/markets/ExpansionScreen$",
@@ -325,6 +325,16 @@
       "page": "^ChannelScreen$",
       "what": "^\"\" \\(text\\)$",
       "why": "Not a box to write in but the address of the channel or of a post, held to be taken down; it stands with the thing it belongs to."
+    },
+    {
+      "page": "^MarketScreen$",
+      "what": "^أحدث رقم من كل نوع مع مصدره\\. وعند اختلاف مصدرين يظهر الرقمان\\.$",
+      "why": "Seen on a suggested market without any number (the United Arab Emirates), where Known in numbers says that none is written down yet; the sentence stands under the numbers wherever there are some, and a test holds it there."
+    },
+    {
+      "page": "^ChannelScreen$",
+      "what": "^لا يُعرف أي منشور لها\\.$",
+      "why": "Channel 4 cannot be opened and has twenty posts out of a table that was brought, in the same window since the parts were joined; the lead says that the posts a week are not known, and the old sentence stands where there is no post at all."
     }
   ]
 }

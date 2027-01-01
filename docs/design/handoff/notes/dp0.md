@@ -136,3 +136,18 @@ Fifty-four parts, dialogs and drawings were looked at by somebody who had not bu
 - `Figures::inSentence` keeps a mark of letters and digits whole (BNK1 was drawn 1BNK before an Arabic semicolon).
 - Not to be had in the invented world: a statement of own books (`legal/entities/1`, nothing to write for the days asked), so its paper was not seen again. The open findings are over a hundred sheets, as they were.
 - In the app: a form of the law with words typed in it, at 390 and at 360 with large letters, and the settings of the centre on a tablet. Not seen: the foot of those settings after something was changed in them, and `EntityFileScreen` once taken in.
+
+**The judge of the last papers** (1 January, 06:00).
+
+- Drawn in both languages and read: the controls and registers of compliance, a VAT working, the adviser's pack, the package of a closing, a feasibility paper, the workbook of a saved report, the diagnosis, the longest and shortest notices by mail; three drafts of contracts; four papers of the connected companies (the report for whoever leads, missing money, lots, the companies together).
+- **A feasibility paper** on paper is one table for each part (`FeasibilityTables`): the outcome leads, the three cases of a figure stand beside each other, five upright sheets instead of nine lying ones. csv and Excel are as they were.
+- `PaperTable`: a first column that says the same in every row goes over the table as well; the heading of a statement without accounts stands over its lines; a view that begins with nought leads with the first figure that is none. `PageWidth::shares`: a text of a word or two keeps its line, the long ones give way.
+- Left: the registers across companies are 1018 to 1076 points wide, the VAT working 942 to 971 (its codes): both say so at their head. In the head of a contract being written an open place without an Arabic name stands in both languages.
+
+**The judge of the long papers** (1 January, 06:30).
+
+- Drawn and looked at: the budget of marketing and the money that is there (both languages), the orders in Arabic (sheets 1, 2, 45, 60, 61 and the last two), the Arabic adviser's pack and closing package whole, contract drafts 3, 4, 5, 6 and 8, the form of a risk and of a case in the app with words typed (390, 360 with large letters, a tablet) and the question before they are lost.
+- `PaperTable`: a reason at least four of the first forty rows give for a missing figure stands once over the table, and the cell says only "Not known" (`usual`); another reason keeps its row. The orders are 136 sheets instead of 173. One figure among reasons makes the column one of figures. Times, hours, days and estimated shares are read to two places; a rate keeps all of its own. A statement in the currency its head names has no column for it.
+- `paper/letters`: all digits are tabular, for the commas of 5,547,107.168 were drawn into its digits. `BundledTable::$words` reads a code in its words on paper alone.
+- To press after typing in the app: a copy of `test/live_pages.dart` with a `type:` among the presses, run by `phone.sh dp0 tests`; nothing of it is committed.
+- Proof 53077104740: finance whole. Read but without reasons: `RedactedCopyScreen` 7, `OnboardingStepsScreen` 4, `GuardrailsScreen` 2 and `DocumentsScreen` of the app, and 3 in the frame of the workforce. First to be asked of `DocumentsScreen`: whether its search over all companies still sends `q`, for the walk no longer pressed it.

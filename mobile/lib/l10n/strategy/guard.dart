@@ -427,6 +427,11 @@ const Map<String, String> guardEn = {
   'strategy.guard.remedies.toIncidents': 'To the incidents',
   'strategy.guard.forecasts.subtitle':
       'What is expected for the months ahead, as it was first said, beside what came in.',
+  'strategy.guard.forecasts.withinOf': '{n} of {all} within the range',
+  'strategy.guard.forecasts.notYet': 'No forecast of it is over yet',
+  'strategy.guard.forecasts.offByOf': 'off by {percent}',
+  'strategy.guard.forecasts.drawn': '{name}: what was said and what came in',
+  'strategy.guard.forecasts.drawnHow': 'The hatched reach is where it was expected, the line in it what was expected, and the dot what came in.',
   'strategy.guard.forecasts.reliability': 'How good they were',
   'strategy.guard.forecasts.reliabilityNote':
       'Forecasts whose days are over, compared with what came in. Below three nothing is said.',
@@ -988,6 +993,12 @@ const Map<String, String> guardAr = {
   'strategy.guard.remedies.none': 'لا معالجة جارية. يُختار الحل من صفحة الحالة.',
   'strategy.guard.remedies.toIncidents': 'إلى الحالات',
   'strategy.guard.forecasts.subtitle': 'المتوقع للأشهر القادمة كما قيل أول مرة، وبجانبه ما تحقق.',
+  'strategy.guard.forecasts.withinOf': '{n} من {all} ضمن النطاق',
+  'strategy.guard.forecasts.notYet': 'لم ينتهِ له توقع بعد',
+  'strategy.guard.forecasts.offByOf': 'الفارق {percent}',
+  'strategy.guard.forecasts.drawn': '{name}: ما قيل وما تحقق',
+  'strategy.guard.forecasts.drawnHow':
+      'المخطط نطاق ما كان متوقعاً، والخط فيه هو المتوقع، والنقطة ما تحقق.',
   'strategy.guard.forecasts.reliability': 'مدى دقتها',
   'strategy.guard.forecasts.reliabilityNote':
       'التوقعات التي انتهت أيامها مقارنةً بما تحقق. ولا يصدر حكم قبل ثلاثة.',

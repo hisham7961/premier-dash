@@ -24,6 +24,7 @@ import '../../kit/kit.dart';
 import '../../widgets/figures.dart' show ExplainNotes;
 import '../../widgets/primitives.dart' show isolated;
 import '../../widgets/states.dart';
+import 'across_border.dart' show AmongRows;
 import 'area_pieces.dart';
 import 'compliance_pieces.dart' show LeadWord;
 import 'filing_pieces.dart' show bookInUse;
@@ -241,6 +242,12 @@ class _Position extends StatelessWidget {
               ])
                 if (mapOf(yours['figures'])[key] case final shown?)
                   EntryRow(name: strings('legal.tax.$label'), figure: Figure(Metric.from(shown))),
+              AmongRows([
+                ...whyMissing(strings, [
+                  for (final shown in mapOf(yours['figures']).values)
+                    if (shown != null) Metric.from(shown),
+                ]),
+              ]),
             ],
           ),
         ),

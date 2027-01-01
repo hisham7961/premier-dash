@@ -297,7 +297,7 @@ class _Company extends StatelessWidget {
               LeadWord(said('states.$state')),
               // Where there is a choice of companies it names this one over the piece.
               if (!isChosenAbove) Builder(builder: (_) => SmallWords([named(company['company'])])),
-              if (_said['configured'] != true && undecided.isNotEmpty)
+              if (_said['configured'] != true && !(isUnstated && undecided.isEmpty))
                 Builder(builder: (_) => SmallWords([said('notConfigured')])),
               InHue(
                 (hues) => hues.sky,

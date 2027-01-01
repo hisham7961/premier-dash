@@ -300,6 +300,12 @@ String paperName(Strings strings, Json paper) =>
     sentenceOf(strings, paper['source']) ??
     strings('strategy.markets.partner.aPaper');
 
+final _addressInWords = RegExp(r'https?://[^\s\u2069]*[^\s\u2069.,،]');
+
+/// The same with each address in it apart from the sentence around it, or Arabic turns its last stroke round.
+String _saidOf(Strings strings, Json paper) =>
+    paperName(strings, paper).replaceAllMapped(_addressInWords, (address) => isolated(address[0]!));
+
 /// Chooses one paper out of all that may prove something, by a word of it.
 class PaperField extends StatelessWidget {
   const PaperField(
@@ -318,8 +324,9 @@ class PaperField extends StatelessWidget {
   @override
   Widget build(BuildContext context) => PressField(
     label: desk.t('form.paper'),
-    value: paper == null ? null : isolated(paperName(desk.strings, paper!)),
-    hint: desk.t('form.paperHint'),
+    value: paper == null ? null : isolated(_saidOf(desk.strings, paper!)),
+    // What may be looked for is of no use any more once a paper stands there.
+    hint: paper == null ? desk.t('form.paperHint') : null,
     error: error,
     icon: Signs.search,
     onClear: paper == null ? null : () => onChanged(null),
@@ -346,17 +353,9 @@ class _PaperChoice extends StatefulWidget {
 }
 
 class _PaperChoiceState extends State<_PaperChoice> {
-  static final _address = RegExp(r'https?://[^\s\u2069]*[^\s\u2069.,،]');
-
   String _words = '';
 
   MarketDesk get _desk => widget.desk;
-
-  /// What the paper says, each address in it apart from the sentence around it.
-  String _said(Json paper) => paperName(
-    _desk.strings,
-    paper,
-  ).replaceAllMapped(_address, (address) => isolated(address[0]!));
 
   @override
   Widget build(BuildContext context) => SingleChildScrollView(
@@ -401,7 +400,7 @@ class _PaperChoiceState extends State<_PaperChoice> {
 
   /// The sentence of the paper, and its day where the sentence does not name it.
   Widget _row(BuildContext context, Json one) {
-    final said = _said(one);
+    final said = _saidOf(_desk.strings, one);
     final on = one['happened_to'] ?? one['published_on'] ?? one['observed_at'];
     final at = on is String ? DateTime.tryParse(_desk.formats.dayOn(on)) : null;
     final day = at == null ? null : _desk.formats.date(_desk.formats.dayOn('$on'));

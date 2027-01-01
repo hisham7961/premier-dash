@@ -214,6 +214,8 @@ class _ErrorsScreenState extends State<ErrorsScreen> {
 
   Widget _list(BuildContext context, PlatformErrorList list, Cuts? grip) {
     final strings = Strings.of(context);
+    // The piece that leads says already that nothing is broken, where nothing narrows the list.
+    final isSaid = _state == _usual && _surface.isEmpty && list.openTotal == 0;
     final note = inLanguage(strings, list.note, list.noteAr);
 
     return Tile(
@@ -251,7 +253,9 @@ class _ErrorsScreenState extends State<ErrorsScreen> {
               ),
             ],
           ),
-          if (list.groups.isEmpty)
+          if (list.groups.isEmpty && isSaid)
+            ProseText(strings('errors.emptyBody'), style: context.type.bodyMedium)
+          else if (list.groups.isEmpty)
             Blank(
               title: strings('errors.empty'),
               body: strings('errors.emptyBody'),
@@ -296,7 +300,8 @@ class _Lead extends StatelessWidget {
     final formats = formatsOf(context);
     final now = DateTime.now();
     final lives = [
-      for (final one in house.groups)
+      // Those the figure counts, and not what somebody has taken on.
+      for (final one in house.groups.where((one) => one.state == 'open'))
         if ((DateTime.tryParse('${one.firstSeenAt}'), DateTime.tryParse('${one.lastSeenAt}')) case (
           final first?,
           final last?,

@@ -12,7 +12,7 @@ import '../../../../state/app_state.dart';
 import '../../../kit/kit.dart';
 import '../../../widgets/primitives.dart';
 import '../../../widgets/states.dart';
-import '../../legal/act_sheet.dart' show FormAsk;
+import '../../legal/act_sheet.dart' show FormAsk, formatsOf;
 import '../../legal/compliance_pieces.dart';
 import '../../strategy/parts/words.dart' show beside;
 import '../academy/academy_words.dart' show Quiet;
@@ -269,11 +269,25 @@ class ApproversPart extends StatelessWidget {
     ];
     if (people.isEmpty && acts.isEmpty) return EntryRow(name: called, about: word('nobody'));
 
+    final lost = [
+      for (final one in people)
+        if (one['can'] == false) one,
+    ];
+
     return FoldRow(
       name: called,
       about: people.isEmpty
           ? word('nobody')
           : beside(strings, [for (final one in people) nameOf(one, 'person')]),
+      // Whoever can approve no more is not put away: the field waits for somebody else.
+      beneath: lost.isEmpty
+          ? null
+          : Text(
+              '${people.length > 1 ? '${formatsOf(context).list([for (final one in lost) ?nameOf(one, 'person')])}: ' : ''}'
+              '${word('cannot')}',
+              style: context.type.bodyMedium?.copyWith(color: context.hues.amber.ink),
+            ),
+      isBeneathKept: false,
       within: (context) => Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: Space.three,

@@ -489,7 +489,7 @@ class _EntityFileState extends State<EntityFileScreen> with Acts {
     return (
       name: fact.name,
       aside: fact.aside,
-      about: together(strings, [nameOf(strings, kind), fact.about]),
+      about: together(strings, [nameOf(strings, kind), amidLine(fact.about)]),
       lines: fact.lines,
     );
   }

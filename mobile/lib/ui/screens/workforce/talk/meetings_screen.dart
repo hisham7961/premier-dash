@@ -12,6 +12,7 @@ import '../../../../models/json.dart';
 import '../../../../state/app_state.dart';
 import '../../../kit/kit.dart' hide openPage;
 import '../../../widgets/states.dart';
+import '../../center/told_of_one.dart';
 import '../../legal/compliance_pieces.dart' show PageAct;
 import '../../strategy/look/look_words.dart' show WhileUnderWay;
 import '../../strategy/parts/listing.dart' show CenterList, CenterTabs;
@@ -48,10 +49,13 @@ class MeetingsScreen extends StatefulWidget {
   State<MeetingsScreen> createState() => _MeetingsScreenState();
 }
 
-class _MeetingsScreenState extends State<MeetingsScreen> {
+class _MeetingsScreenState extends State<MeetingsScreen> with ToldOfOne {
   final _foot = FootActs();
   late bool _isPast = widget.start['part'] == 'past';
   bool _mayCall = false;
+
+  @override
+  void letGo() => _mayCall = false;
 
   @override
   void dispose() {
@@ -70,6 +74,7 @@ class _MeetingsScreenState extends State<MeetingsScreen> {
     filters: widget.filters,
     foot: FootBar(_foot),
     regions: (context, office) {
+      nowOf(office.desk);
       final strings = Strings.of(context);
       final talk = TalkRepository(office.desk);
       String t(String key) => talkSay(strings, 'meetings.$key');
@@ -101,7 +106,7 @@ class _MeetingsScreenState extends State<MeetingsScreen> {
               'state': _isPast ? 'past' : 'coming',
             }, page);
             final mayCall = listOf(mapOf(answer['meta'])['may']).contains('call');
-            if (mounted && mayCall != _mayCall) setState(() => _mayCall = mayCall);
+            if (isStillOf(office.desk) && mayCall != _mayCall) setState(() => _mayCall = mayCall);
 
             return answer;
           },

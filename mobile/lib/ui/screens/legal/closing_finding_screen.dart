@@ -9,7 +9,6 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/formats.dart';
 import '../../../core/money.dart';
 import '../../../l10n/strings.dart';
-import '../../../models/compliance.dart' show Signal;
 import '../../../models/json.dart';
 import '../../../models/papers.dart';
 import '../../kit/kit.dart';
@@ -18,74 +17,9 @@ import '../../widgets/states.dart';
 import 'act_sheet.dart';
 import 'closing_acts.dart';
 import 'closing_found.dart';
-import 'compliance_pieces.dart' show StateChip;
 import 'legal_links.dart';
-import 'market_pieces.dart' show PlainPage, RecordRow;
+import 'market_pieces.dart' show PlainPage;
 import 'paper_pieces.dart';
-
-/// What could not be looked at, then what was found and who has answered for it. The checks that found
-/// nothing are one row, opened by whoever wants their names.
-List<Widget> checkRows(
-  BuildContext context, {
-
-  /// Every check that was made, `clean` or not.
-  required List<Json> findings,
-
-  /// Every check that could not be, each with why.
-  required List<Json> notMade,
-
-  /// What is known of a finding, on a page of its own.
-  required Widget Function(Json finding) pageOf,
-  required void Function(Widget page) open,
-}) {
-  final strings = Strings.of(context);
-  final formats = formatsOf(context);
-  String said(String key) => strings('legal.closing.checks.$key');
-  String? words(Json row, String key) => inLanguage(strings, row[key], row['${key}_ar']);
-  final found = findings.where((row) => row['status'] != 'clean').toList();
-  final clean = findings.where((row) => row['status'] == 'clean').toList();
-
-  return [
-    // One that could not be made has not found nothing: it never joins the clean ones.
-    for (final row in notMade)
-      RecordRow(
-        title: words(row, 'label') ?? '',
-        end: StateChip(
-          said(row['nothing_to_check'] == true ? 'nothing' : 'notChecked'),
-          row['nothing_to_check'] == true || row['required'] == false
-              ? Signal.none
-              : Signal.warning,
-        ),
-        lines: [
-          words(row, 'reason'),
-          // One that needs what the business may not keep is said, and nobody has to wait for it.
-          if (row['required'] == false && row['nothing_to_check'] != true) said('holdsNothing'),
-        ],
-      ),
-    for (final finding in found)
-      RecordRow(
-        title: words(finding, 'label') ?? '',
-        end: findingChip(strings, finding),
-        lines: [findingWorth(strings, finding), findingAnswer(strings, formats, finding)],
-        onTap: () => open(pageOf(finding)),
-      ),
-    if (clean.isNotEmpty)
-      RecordRow(
-        title: said(found.isEmpty && notMade.isEmpty ? 'every' : 'others'),
-        end: StateChip(said('clean'), Signal.positive),
-        lines: [strings.plural('legal.closing.checks.counted', clean.length)],
-        onTap: () => open(ClosingCleanChecksScreen(checks: clean)),
-      ),
-  ];
-}
-
-/// Whether somebody has answered for what was found, or how much of it there is.
-Widget findingChip(Strings strings, Json finding) => finding['explanation'] == null
-    ? StateChip(
-        strings.plural('legal.closing.checks.found', (finding['affected'] as num?)?.toInt() ?? 0),
-        Signal.warning,
-      )
-    : StateChip(strings('legal.closing.checks.explained'), Signal.none);
 
 /// What the records found come to, where they are all in one currency.
 String? findingWorth(Strings strings, Json finding) {

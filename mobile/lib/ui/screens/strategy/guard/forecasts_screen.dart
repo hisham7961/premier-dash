@@ -1,21 +1,20 @@
-/// What is expected for the months ahead as it was first said, what came in where they are over, and how
-/// good the forecasts were.
+/// What is expected of each figure next, between its bounds, beside what was said of the months before and how they
+/// came in. One figure leads at a time; how well each was foretold stands in the piece it is chosen from.
 library;
+
+import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../l10n/strings.dart';
-import '../../../../models/compliance.dart' show Signal;
-import '../../../../models/json.dart';
-import '../../../../models/metric.dart';
-import '../../../../models/papers.dart' show Json, inLanguage, rowsOf;
+import '../../../../models/papers.dart' show Json, amidLine, rowsOf;
 import '../../../../state/app_state.dart';
-import '../../../../theme/app_theme.dart';
-import '../../../widgets/metrics.dart';
-import '../../../widgets/primitives.dart';
+import '../../../kit/kit.dart';
 import '../../../widgets/states.dart';
-import '../../legal/compliance_pieces.dart';
+import '../../legal/act_sheet.dart' show formatsOf;
+import '../parts/said.dart';
 import '../strategy_page.dart';
+import 'forecasts_drawn.dart';
 import 'guard_words.dart';
 
 class ForecastsScreen extends StatelessWidget {
@@ -29,166 +28,369 @@ class ForecastsScreen extends StatelessWidget {
     page: 'strategy.forecasts',
     auth: auth,
     filters: filters,
+    hasSides: true,
     regions: (context, subject) => [
-      ProseText(say(context, 'forecasts.subtitle'), style: Theme.of(context).textTheme.bodySmall),
       AsyncSection<Json>(
         load: GuardDesk(auth, filters, subject).repository.forecasts,
-        rows: 6,
-        builder: _parts,
-      ),
-    ],
-  );
-
-  static String _t(BuildContext context, String key, [Map<String, Object?>? args]) =>
-      say(context, 'forecasts.$key', args);
-
-  Widget _parts(BuildContext context, Json all) {
-    final told = rowsOf(all['forecasts']);
-    if (told.isEmpty) {
-      return RowsCard(title: _t(context, 'ahead'), empty: _t(context, 'none'));
-    }
-    // What was said last is read first, what is nearest before the rest of it, and what was said before
-    // that is behind "show all".
-    String saidOn(Json one) => '${one['made_on']}';
-    final waiting = [
-      for (final one in told.reversed)
-        if (one['state'] == 'waiting') one,
-    ];
-    final days = {for (final one in waiting) saidOn(one)}.toList()..sort((a, b) => b.compareTo(a));
-    final ahead = [
-      for (final day in days)
-        for (final one in waiting)
-          if (saidOn(one) == day) one,
-    ];
-    final saidLast = ahead.where((one) => saidOn(one) == days.first).length;
-    final over = [
-      for (final one in told)
-        if (one['state'] != 'waiting') one,
-    ];
-    final names = {for (final one in told) one['metric']: figureName(context, one)};
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: Space.two,
-      children: [
-        RowsCard(
-          title: _t(context, 'ahead'),
-          empty: _t(context, 'aheadNone'),
-          most: saidLast < 3 ? 3 : saidLast,
-          rows: [for (final one in ahead) _ahead(context, one)],
-        ),
-        RowsCard(
-          title: _t(context, 'over'),
-          empty: _t(context, 'overNone'),
-          most: 12,
-          rows: [for (final one in over) _over(context, one)],
-        ),
-        RowsCard(
-          title: _t(context, 'reliability'),
-          note: _t(context, 'reliabilityNote'),
-          rows: [
-            for (final one in rowsOf(all['figures']))
-              RowTile(
-                title: names[one['metric']] ?? notKnown(context),
-                lines: [
-                  '${_t(context, 'checked')}: ${isolated(countOf(context, one['checked']))}',
-                  if (one['checked'] != 0)
-                    '${_t(context, 'within')}: ${isolated(countOf(context, one['within']))}',
-                  '${_t(context, 'off')}: ${one['off_on_average'] == null ? _t(context, 'tooFew') : shareIn(context, one['off_on_average'])}',
-                ],
-              ),
-          ],
-          foot: [
-            for (final key in const ['kept', 'range', 'basis'])
-              ProseText(_t(context, 'method.$key'), style: Theme.of(context).textTheme.bodySmall),
-          ],
-        ),
-      ],
-    );
-  }
-
-  /// How it was worked out, with the number of that way.
-  static String? _method(BuildContext context, Json one) {
-    final said = mapOrNull(one['method_label']);
-    return said == null ? null : inLanguage(Strings.of(context), said['en'], said['ar']);
-  }
-
-  Widget _ahead(BuildContext context, Json one) {
-    final (low, high) = (mapOrNull(one['low']), mapOrNull(one['high']));
-
-    return RowTile(
-      title: figureName(context, one),
-      lines: [spanOf(context, one['days']), _method(context, one)],
-      children: [
-        FiguresOf(
-          [(_t(context, 'expected'), one['expected'])],
-          kind: one['kind'],
-          beneath: [
-            FigureRow(
-              start: Text(_t(context, 'range'), style: Theme.of(context).textTheme.bodySmall),
-              end: low == null || high == null
-                  ? Text(_t(context, 'noRange'), style: Theme.of(context).textTheme.bodySmall)
-                  : _Range(Metric.from(low), Metric.from(high), kind: one['kind']),
-            ),
-          ],
-        ),
-        ProseText(
-          '${_t(context, 'madeOn')}: ${isolated(dayOf(context, one['made_on']) ?? notKnown(context))}',
-          style: Theme.of(context).textTheme.bodySmall,
-        ),
-        ProseText(
-          '${_t(context, 'basis')}: '
-          '${sayMany(context, 'forecasts.basisOf', one['months_known'])}',
-          style: Theme.of(context).textTheme.bodySmall,
-        ),
-      ],
-    );
-  }
-
-  Widget _over(BuildContext context, Json one) => RowTile(
-    title: figureName(context, one),
-    chips: [
-      switch (one['was_within']) {
-        true => StateChip(_t(context, 'inside'), Signal.positive),
-        false => StateChip(_t(context, 'outside'), Signal.warning),
-        _ => StateChip(sentence(context, one['state_said']) ?? notKnown(context), Signal.none),
-      },
-    ],
-    lines: [
-      spanOf(context, one['days']),
-      _method(context, one),
-      sentence(context, one['waits_for']),
-    ],
-    children: [
-      FiguresOf(
-        [(_t(context, 'expected'), one['expected']), (_t(context, 'actual'), one['actual'])],
-        kind: one['kind'],
-        beneath: [
-          FigureRow(
-            start: Text(_t(context, 'offBy'), style: Theme.of(context).textTheme.bodySmall),
-            end: Text(shareIn(context, one['off_percent'])),
-          ),
-        ],
+        shape: const LeadShape(),
+        builder: (context, all) => rowsOf(all['forecasts']).isEmpty
+            ? Blank(title: _t(context, 'none'), sign: Signs.insight)
+            : _Forecasts(all),
       ),
     ],
   );
 }
 
-/// Between which figures the outcome is expected.
-class _Range extends StatelessWidget {
-  const _Range(this.low, this.high, {required this.kind});
+String _t(BuildContext context, String key, [Map<String, Object?>? args]) =>
+    say(context, 'forecasts.$key', args);
 
-  final Metric low;
-  final Metric high;
-  final Object? kind;
+/// One figure and every forecast of it, what was said last first.
+class _OfFigure {
+  _OfFigure(this.key, List<Json> all, this.good)
+    : said = [for (final one in all) Foretold(one)]
+        ..sort(
+          (a, b) => switch (b.saidOn.compareTo(a.saidOn)) {
+            0 => a.months.compareTo(b.months),
+            final order => order,
+          },
+        );
+
+  final String key;
+  final List<Foretold> said;
+
+  /// How often it was compared and came in within its range. Null where no forecast of it is over.
+  final Json? good;
+
+  /// The nearest that is still ahead, as it was said last; where all are over, the last of them.
+  Foretold get next => said.firstWhere((one) => !one.isOver, orElse: () => said.first);
+
+  /// Those as long as [next], in the order of their days: the last six.
+  List<Foretold> get alike {
+    final all = [
+      for (final one in said)
+        if (one.months == next.months) one,
+    ]..sort((a, b) => a.days.join().compareTo(b.days.join()));
+
+    return all.sublist(math.max(0, all.length - 6));
+  }
+
+  Foretold? get lastOver => alike.where((one) => one.hasCome).lastOrNull;
+  int get checked => (good?['checked'] as num?)?.toInt() ?? 0;
+  int get within => (good?['within'] as num?)?.toInt() ?? 0;
+}
+
+class _Forecasts extends StatefulWidget {
+  const _Forecasts(this.all);
+
+  final Json all;
 
   @override
-  Widget build(BuildContext context) => Wrap(
-    spacing: 6,
-    children: [
-      MetricText(low, kind: kindIn(kind, low)),
-      const ExcludeSemantics(child: Text('–')),
-      MetricText(high, kind: kindIn(kind, high)),
-    ],
-  );
+  State<_Forecasts> createState() => _ForecastsState();
+}
+
+class _ForecastsState extends State<_Forecasts> {
+  String? _figure;
+
+  /// Which of the drawn ones is read. None until the finger chooses: then it is the next one.
+  int? _at;
+
+  List<_OfFigure> get _figures {
+    final told = rowsOf(widget.all['forecasts']);
+    final good = {for (final one in rowsOf(widget.all['figures'])) '${one['metric']}': one};
+    final keys = {...good.keys, for (final one in told) '${one['metric']}'};
+
+    return [
+      for (final key in keys)
+        if ([
+              for (final one in told)
+                if ('${one['metric']}' == key) one,
+            ]
+            case final said when said.isNotEmpty)
+          _OfFigure(key, said, good[key]),
+    ];
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final figures = _figures;
+    // The one that last came in elsewhere than it was said leads, for there the next one needs a second look.
+    final leads = figures.firstWhere(
+      (one) => one.key == _figure,
+      orElse: () => figures.firstWhere(
+        (one) => one.lastOver?.wasWithin == false,
+        orElse: () => figures.first,
+      ),
+    );
+    Widget lead([Cuts? grip]) => _lead(context, leads, grip);
+    Widget choice([Cuts? grip]) => _choice(context, figures, leads, grip);
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: Space.two,
+      children: [
+        if (Gripping.isFor(context))
+          Gripping(above: lead, below: choice)
+        else ...[
+          lead(),
+          choice(),
+        ],
+        Sides([?_ahead(context, leads), Aside(_over(context, leads))]),
+        RowPanel(
+          children: [
+            FoldRow(
+              name: Strings.of(context)('strategy.group.phone.method'),
+              lead: const SignMark(Signs.info),
+              within: (context) => Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: Space.two,
+                children: [
+                  for (final key in const [
+                    'drawnHow',
+                    'method.kept',
+                    'method.range',
+                    'method.basis',
+                    'reliabilityNote',
+                  ])
+                    Text(_t(context, key), style: context.type.bodyMedium),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+
+  // ─── What leads ───
+
+  Widget _lead(BuildContext context, _OfFigure figure, Cuts? grip) {
+    final alike = figure.alike;
+    final at = switch (_at) {
+      final at? when at < alike.length => at,
+      _ => math.max(0, alike.indexOf(figure.next)),
+    };
+    final one = alike[at];
+    final formats = formatsOf(context);
+    final name = figureName(context, one.one);
+
+    return Tile(
+      rank: Rank.lead,
+      title: name,
+      about: one.daysSaid(context),
+      grip: grip,
+      child: InHue(
+        (hues) => hues.violet,
+        child: Builder(
+          builder: (context) {
+            final quiet = context.type.bodySmall;
+
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: Space.three,
+              children: [
+                Semantics(
+                  liveRegion: true,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    spacing: Space.one,
+                    children: [
+                      Text(_t(context, one.hasCome ? 'actual' : 'expected'), style: quiet),
+                      Align(
+                        alignment: AlignmentDirectional.centerStart,
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Figure(one.told, kind: one.kind, size: FigureSize.lead),
+                        ),
+                      ),
+                      Text(
+                        one.hasCome ? one.expectedSaid(context) : one.rangeSaid(context),
+                        style: context.type.bodyMedium,
+                      ),
+                      Text(
+                        one.isOver
+                            ? formats.facts([one.stateSaid(context), one.offSaid(context)])
+                            : formats.facts([
+                                one.madeOnSaid(context),
+                                one.methodSaid(context),
+                                amidLine(_restsOn(context, one.one['months_known'])),
+                              ]),
+                        style: quiet,
+                      ),
+                      SaidLines(_notes(context, one), isQuiet: true),
+                    ],
+                  ),
+                ),
+                if (SaidMonths.isFor(alike))
+                  SaidMonths(
+                    alike,
+                    chosen: at,
+                    onChoose: (at) => setState(() => _at = at),
+                    says: _t(context, 'drawn', {'name': name}),
+                  ),
+                if (grip != null)
+                  AboveGrip(grip, child: _key(context))
+                else if (SaidMonths.isFor(alike))
+                  _key(context),
+              ],
+            );
+          },
+        ),
+      ),
+    );
+  }
+
+  Widget _key(BuildContext context) =>
+      DrawingKey([(_t(context, 'range'), null), (_t(context, 'actual'), context.hues.teal.hue)]);
+
+  // ─── How good they were, and whose turn it is ───
+
+  Widget _choice(BuildContext context, List<_OfFigure> figures, _OfFigure leads, Cuts? grip) {
+    // Where all of them are too few to say, that is said once.
+    final isAllTooFew =
+        figures.length > 1 && figures.every((one) => one.good?['off_on_average'] == null);
+    final tooFew = '${_t(context, 'off')}: ${_t(context, 'tooFew')}';
+
+    return Tile(
+      grip: grip,
+      child: Builder(
+        builder: (context) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: Space.three,
+          children: [
+            if (grip == null)
+              Headline(_t(context, 'reliability'))
+            else
+              BesideGrip(grip, child: Headline(_t(context, 'reliability'))),
+            Choices<String>(
+              choices: [
+                for (final one in figures)
+                  (
+                    one.key,
+                    figureName(context, one.said.first.one),
+                    _trust(context, one, isBare: isAllTooFew),
+                  ),
+              ],
+              chosen: leads.key,
+              onChoose: (key) => setState(() {
+                _figure = key;
+                _at = null;
+              }),
+            ),
+            if (isAllTooFew && figures.any((one) => one.checked > 0))
+              Text(tooFew, style: context.type.bodySmall),
+          ],
+        ),
+      ),
+    );
+  }
+
+  static String _trust(BuildContext context, _OfFigure one, {required bool isBare}) {
+    if (one.checked == 0) return _t(context, 'notYet');
+    final off = one.good?['off_on_average'];
+
+    return [
+      _t(context, 'withinOf', {
+        'n': countOf(context, one.within),
+        'all': countOf(context, one.checked),
+      }),
+      if (!isBare)
+        '${_t(context, 'off')}: ${off == null ? _t(context, 'tooFew') : shareIn(context, off)}',
+    ].join('\n');
+  }
+
+  // ─── Every forecast of it ───
+
+  /// What else was said of the months ahead: the one that leads is not said again.
+  Widget? _ahead(BuildContext context, _OfFigure figure) {
+    final ahead = [
+      for (final one in figure.said)
+        if (!one.isOver && !identical(one, figure.next)) one,
+    ];
+    final rests = figure.next.one['months_known'];
+    if (ahead.isEmpty && !figure.next.isOver) return null;
+
+    return RowPanel(
+      title: _t(context, 'ahead'),
+      about: figureName(context, figure.said.first.one),
+      children: [
+        if (ahead.isEmpty) Blank(title: _t(context, 'aheadNone'), room: Room.row),
+        for (final one in ahead)
+          _row(
+            context,
+            one,
+            [one.rangeSaid(context)],
+            [
+              one.madeOnSaid(context),
+              ?one.methodSaid(context),
+              if (one.one['months_known'] != rests) _restsOn(context, one.one['months_known']),
+            ],
+          ),
+      ],
+    );
+  }
+
+  Widget _over(BuildContext context, _OfFigure figure) {
+    final over = [
+      for (final one in figure.said)
+        if (one.isOver) one,
+    ];
+    return RowPanel(
+      title: _t(context, 'over'),
+      about: figureName(context, figure.said.first.one),
+      children: [
+        if (over.isEmpty) Blank(title: _t(context, 'overNone'), room: Room.row),
+        if (over.isNotEmpty)
+          ShortList([
+            for (final one in over)
+              _row(
+                context,
+                one,
+                [
+                  formatsOf(context).facts([one.expectedSaid(context), one.offSaid(context)]),
+                  ?sentence(context, one.one['waits_for']),
+                ],
+                [
+                  '${_t(context, 'range')}: ${one.rangeSaid(context)}',
+                  one.madeOnSaid(context),
+                  ?one.methodSaid(context),
+                ],
+              ),
+          ], first: 3),
+      ],
+    );
+  }
+
+  static String _restsOn(BuildContext context, Object? months) =>
+      '${_t(context, 'basis')}: ${sayMany(context, 'forecasts.basisOf', months)}';
+
+  /// Why a figure is missing, and what an estimate rests on.
+  static List<String> _notes(BuildContext context, Foretold one) => notesOf(Strings.of(context), [
+    (_t(context, 'expected'), one.expected ?? one.told),
+    if (one.isOver && one.actual != null) (_t(context, 'actual'), one.actual!),
+  ]);
+
+  /// The months and the figure, and under them [lines]; how it was worked out opens.
+  Widget _row(BuildContext context, Foretold one, List<String> lines, List<String> within) =>
+      FoldRow(
+        name: one.daysSaid(context),
+        state: switch (one.wasWithin) {
+          // To lie within its range is the usual, and the count over the page says it.
+          false => NewsMark(_t(context, 'outside'), news: News.watch),
+          true => null,
+          _ => one.isOver ? NewsMark(one.stateSaid(context)!) : null,
+        },
+        figure: Figure(one.told, kind: one.kind),
+        beneath: Text(
+          lines.where((line) => line.isNotEmpty).join('\n'),
+          style: context.type.bodySmall,
+        ),
+        within: (context) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: Space.one,
+          children: [
+            for (final line in within) Text(line, style: context.type.bodyMedium),
+            SaidLines(_notes(context, one), isQuiet: true),
+          ],
+        ),
+      );
 }

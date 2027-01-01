@@ -45,6 +45,13 @@ final class ATableOnPaperTest extends TestCase
     }
 
     #[Test]
+    public function nought_leads_only_where_every_figure_is_nought(): void
+    {
+        self::assertStringContainsString('Not paid', self::written([['Not billed', '0.000 KWD', null], ['Not paid', '19917.081 KWD', null], ['Taken twice', '5.000 KWD', null]])[0]->atAGlance()['says'] ?? '');
+        self::assertStringContainsString('Not billed', self::written([['Not billed', '0.000 KWD', null], ['Not paid', '0.000 KWD', null]])[0]->atAGlance()['says'] ?? '');
+    }
+
+    #[Test]
     public function why_there_is_no_figure_leads_nothing_and_nor_does_another_table(): void
     {
         self::assertNull(self::written([['What is left', 'Not known: No cost is on record for 12 of 40 orders.', null], ['Orders', '40', null]])[0]->atAGlance());
@@ -218,5 +225,81 @@ final class ATableOnPaperTest extends TestCase
         ]);
 
         self::assertMatchesRegularExpression('~<tr class="told"><td[^>]*><p><b><bdi>If unavailable, why</bdi></b> This is no share~', $html);
+    }
+
+    #[Test]
+    public function a_name_every_row_has_stands_over_the_table_and_what_tells_the_rows_apart_comes_first(): void
+    {
+        $meta = ['columns' => ['form', 'from', 'state'], 'column_types' => ['text', 'date', 'text']];
+        $heads = ['Form', 'Period from', 'State'];
+        $html = self::alone($meta, $heads, [['VAT', '2026-01-01', 'Draft'], ['VAT', '2026-04-01', 'Sent'], ['VAT', '2026-07-01', 'Draft']]);
+
+        self::assertStringContainsString('<p class="note">On every row: <bdi>Form</bdi>: <b><bdi>VAT</bdi></b>.</p>', $html);
+        self::assertStringContainsString('.t1 tr>:nth-child(1):not([colspan]){display:none}', $html);
+        self::assertStringContainsString('.t1 td:nth-child(2):not([colspan]){font-weight:600}', $html);
+        // Where nothing else tells the rows apart the name stays.
+        self::assertStringNotContainsString(':nth-child(1):not', self::alone($meta, $heads, [['VAT', '2026-01-01', 'Draft'], ['VAT', '2026-01-01', 'Draft'], ['VAT', '2026-01-01', 'Draft']]));
+    }
+
+    #[Test]
+    public function the_heading_of_a_statement_without_accounts_stands_over_its_lines(): void
+    {
+        $html = self::alone(['columns' => ['company', 'account', 'line', 'amount'], 'column_types' => ['text', 'text', 'text', 'money']], ['Company', 'Account', 'Line', 'Amount'], [
+            ['Example', null, 'Operating', null], ['Example', null, 'Received', '5.000'], ['Example', null, 'Paid', '-2.000'],
+        ]);
+
+        // The cell of the account goes from the heading as it does from every other row, or the heading moves one column on.
+        self::assertStringContainsString('<tr class="part"><td></td>', str_replace(['<td><bdi></bdi></td>', '<td class="first"><bdi></bdi></td>'], '<td></td>', $html));
+        self::assertStringContainsString('.t1 tr>:nth-child(1):not([colspan]){display:none}', $html);
+    }
+
+    #[Test]
+    public function a_reason_many_figures_are_missing_for_stands_once_over_the_table(): void
+    {
+        $meta = ['columns' => ['order', 'left', 'state'], 'column_types' => ['text', 'money', 'text']];
+        $why = 'Not known: The products of this order have no recorded cost.';
+        $rows = [['1', $why, 'Paid'], ['2', '4.000', 'Sent'], ['3', $why, 'Paid'], ['4', $why, 'Sent'], ['5', 'Not known: The fee of this order has not been told to us yet.', 'Paid'], ['6', $why, 'Sent']];
+        $html = self::alone($meta, ['Order', 'Left', 'State'], $rows);
+
+        self::assertSame(1, substr_count($html, 'The products of this order have no recorded cost.'));
+        self::assertLessThan(strpos($html, '<table'), strpos($html, 'Where it says no more than “Not known”: The products of this order'));
+        self::assertSame(4, substr_count($html, '<bdi>Not known</bdi>'));
+        // Another reason keeps its place under its own row, and three rows say it each for itself.
+        self::assertSame(1, substr_count($html, 'class="told"'));
+        self::assertStringNotContainsString('no more than', self::alone($meta, ['Order', 'Left', 'State'], array_slice($rows, 0, 4)));
+    }
+
+    #[Test]
+    public function one_figure_among_reasons_is_set_as_a_figure(): void
+    {
+        $html = self::alone(['columns' => ['account', 'held', 'state'], 'column_types' => ['text', 'number', 'text']], ['Account', 'Restricted', 'State'], [
+            ['First', 'Not known: Neither the bank nor anybody here says so.', 'Open'], ['Second', '25194.000', 'Closed'],
+        ]);
+
+        self::assertStringContainsString('25,194<i>.000</i>', $html);
+        self::assertStringContainsString('<tr class="told">', $html);
+    }
+
+    #[Test]
+    public function a_statement_in_the_currency_its_head_names_has_no_column_for_it(): void
+    {
+        $meta = ['columns' => ['company', 'account', 'line', 'amount', 'currency'], 'column_types' => ['text', 'text', 'text', 'money', 'text'], 'currency' => 'KWD'];
+        $heads = ['Company', 'Account', 'Line', 'Amount', 'Currency'];
+        $rows = [['Example', null, 'Assets', null, null], ['Example', '1010', 'Bank', '5.000', 'KWD'], ['Example', null, 'All assets', '5.000', 'KWD']];
+
+        self::assertStringContainsString('.t1 tr>:nth-child(4):not([colspan]){display:none}', self::alone($meta, $heads, $rows));
+        self::assertStringNotContainsString(':nth-child(4):not', self::alone($meta, $heads, [...$rows, ['Example', null, 'Of it', '2.000', 'AED']]));
+    }
+
+    #[Test]
+    public function a_figure_worked_out_to_many_places_is_read_to_two_with_its_unit_or_without(): void
+    {
+        $html = self::alone(['columns' => ['what', 'of_before', 'rate'], 'column_types' => ['text', 'number', 'number']], ['What', 'Before', 'Rate'], [
+            ['Return', '9.334445 times', '3.270450'], ['Clicks', 'about 0.981521%', '3.270450'], ['Orders, a day', '7.428571', '3.270450'], ['Spent', '75.555 KWD', '3.270450'],
+        ]);
+
+        foreach (['9.33 times', 'about 0.98%', '7.43', '75.555 KWD', '3.270450'] as $one) {
+            self::assertStringContainsString($one, strip_tags(str_replace(['<i>', '</i>'], '', $html)));
+        }
     }
 }
