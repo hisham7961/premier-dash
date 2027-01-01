@@ -1,0 +1,34 @@
+{
+  "reasons": [
+    {
+      "page": "enterprise.commerce",
+      "what": "\"(الموجود|المتاح للبيع|قيمة الطلبات|السعر|الكمية|السجل|الباركود)\"|^(ما يقوله كل مصدر|ما لا يتطابق|كيف عُرف أنه شيء واحد|كل مصدر بعملته\\. |كل سطر هو ما يقوله مصدر واحد|ظهر هنا أول مرة|رمز الصنف نفسه|تصحيحه|المبيعات بحسب المصدر|أماكن تخزينه|ما تقوله كل قناة وأودو عن منتج واحد|طلب واحد كما يذكره المتجر)",
+      "after": "^a row",
+      "why": "A row leads to the page of that one article or order, at its own address, and the walk leaves for it now. Articles 31 and 34 and the order 4279 were opened there beside the release before on 1 January: what each source says of them, where they lie, what was sold by each source and what does not agree stand there under the same names."
+    },
+    {
+      "page": "enterprise.commerce",
+      "what": "^\\d+ \"الطلب\"|^\"المنتج\" \\(choice\\)",
+      "after": "^a row",
+      "why": "The numbers of the newest orders are the list one order is chosen from, and the choice of an article narrows the view of one article: both views have an address of their own and stand under More, opened there beside the release before on 1 January with the same list and the same choice. The walk reached them through a row."
+    },
+    {
+      "page": "enterprise.commerce",
+      "what": "^(ما حدث|اختر طلباً|ابحث بالاسم أو الرقم أو الرمز|مدفوع$|تم التحصيل$|التوصيل لم يسجّل|الدفعات التي تحمل رقماً|السجل #|رمز الصنف |المنتج ورمزه |أودو \\(Primary\\)|Rafid |Mina Imports|Nakhla hall|كم تبقى من كل طلب|من الطلبات التي تُعرف تكلفة|المبيعات (بعد المرتجع|المعروفة تكلفتها)|ما أُعيد من هذه الطلبات|يُحسب المتبقي لهذا الجزء|من البيع إلى المتبقي|إحدى التكاليف غير معروفة)|\"إجمالاً\"|^\"الطلب\" \\(button\\)",
+      "after": "^a row",
+      "why": "What the walk found behind a row are other views of this area: one order with its payments, its delivery and what happened, the list one is chosen from, one article with what each source calls it, and what is left of the orders. Each was opened at its own address beside the release before on 1 January, and the same words stand there."
+    },
+    {
+      "page": "enterprise.commerce",
+      "what": "^رسم بياني: من البيع إلى المتبقي|^التوصيل لا تُعرف تكلفة إرسال",
+      "after": "^a row",
+      "why": "The way from the sale to what is left is drawn on the piece that leads the orders, which is called by its title, and how many of the deliveries have no known cost is said under it with the other figures that are not known for all orders."
+    },
+    {
+      "page": "enterprise.commerce",
+      "what": "^(يُحسب المرتجع هنا على يوم طلبه|الإعلان$|تكلفة البضاعة، الإعلان$|تم التسليم$|# إجمالاً$|صفحة # من #$|على ماذا تستند التكاليف|التكلفة (غير المعروفة لا تُحسب|التي يذكرها المتجر)|يستحق المتابعة$|السعر الذي ذكرته شركة التوصيل|الطلبات التي تذكر حملة واحدة|يوزّع بالتساوي على طلبات الشهر)",
+      "after": "^a row",
+      "why": "These words stand in the view of the orders and what is left of each, at its own address: what the costs rest on, how the advertising is shared out and what is worth following. Opened there beside the release before on 1 January; the walk came to them through a row."
+    }
+  ]
+}

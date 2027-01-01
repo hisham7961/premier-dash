@@ -4,7 +4,11 @@
 /// did, on the page of the draft and in the list, and not who let it work.
 library;
 
+import 'dart:ui' show Locale;
+
 import 'package:flutter_test/flutter_test.dart';
+import 'package:premier_dashboard/l10n/strings.dart';
+import 'package:premier_dashboard/models/contract_texts.dart';
 import 'package:premier_dashboard/ui/screens/legal/legal_modules.dart';
 import 'package:premier_dashboard/ui/screens/legal/legal_records.dart';
 
@@ -122,6 +126,26 @@ Future<LegalScreen> _draft(WidgetTester tester, Json answer, {String locale = 'e
     _open(tester, '/legal/documents/contracts/6?entity=1', {'$_list/6': answer}, locale: locale);
 
 void main() {
+  test('an open place nobody has a second name for stands once, in the language that is read', () {
+    Json place(String name, String? key, List<String> languages) => {
+      'name': name,
+      'key': key,
+      'called': {'en': name, 'ar': name},
+      'languages': languages,
+    };
+    List<String> named(String language, List<Json> places) => [
+      for (final one in placesRead(Strings(Locale(language)), places)) '${one['name']}',
+    ];
+    final days = place('Days of the visits', null, ['en']);
+    final inArabic = place('أيام الزيارات', null, ['ar']);
+    final value = place('Contract value', 'value', ['en', 'ar']);
+
+    expect(named('en', [days, inArabic, value]), ['Days of the visits', 'Contract value']);
+    expect(named('ar', [days, inArabic, value]), ['أيام الزيارات', 'Contract value']);
+    // One that only the other language leaves open is not passed over.
+    expect(named('ar', [days, value]), ['Days of the visits', 'Contract value']);
+  });
+
   testWidgets('a draft the legal officer drew up says so, and only later versions name a person', (
     tester,
   ) async {

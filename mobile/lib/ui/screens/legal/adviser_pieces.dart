@@ -287,47 +287,6 @@ String? answeredBy(BuildContext context, Object? who, Object? at, {bool own = fa
 
 // ─── What was done ───
 
-/// A line of what was done: the act, who did it, and what is worth knowing beside.
-class LogTile extends StatelessWidget {
-  const LogTile(this.row, {super.key, this.more = const [], this.who});
-
-  final Json row;
-
-  /// What the act was about, or why something was refused.
-  final List<String?> more;
-
-  /// Who did it, where that is more than a name.
-  final String? who;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final strings = Strings.of(context);
-
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 9),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: 2,
-        children: [
-          ProseText(
-            strings.or('admin.audit.actions.${row['action']}', strings('legal.adviser.log.other')),
-            style: theme.textTheme.bodyLarge,
-          ),
-          for (final line in more.nonNulls)
-            if (line.isNotEmpty) ProseText(line, style: theme.textTheme.bodyMedium),
-          ProseText(
-            who == null
-                ? byAndAt(context, row['by'] ?? strings('legal.frame.byItself'), row['at'])
-                : together(strings, [who, byAndAt(context, null, row['at'])]),
-            style: theme.textTheme.bodySmall,
-          ),
-        ],
-      ),
-    );
-  }
-}
-
 /// What was done, page after page. It is asked for once somebody opens it.
 class LogPart extends StatelessWidget {
   const LogPart({super.key, required this.load, required this.row, this.together});

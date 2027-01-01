@@ -15,6 +15,7 @@ import 'package:premier_dashboard/models/dashboards.dart';
 import 'package:premier_dashboard/state/app_state.dart';
 import 'package:premier_dashboard/ui/screens/enterprise/views/dashboard_part.dart';
 import 'package:premier_dashboard/ui/kit/kit.dart' show Signs;
+import 'package:premier_dashboard/ui/screens/enterprise/views/opening.dart' show ViewOpening;
 import 'package:premier_dashboard/ui/screens/enterprise/views/table.dart' show TableRowTile;
 import 'package:premier_dashboard/ui/screens/legal/act_sheet.dart' show PressField;
 import 'package:premier_dashboard/ui/screens/legal/legal_links.dart' show legalLink;
@@ -254,6 +255,38 @@ void main() {
       await screen.tap('Estimate, range');
       expect(screen.says('One shop told only half of its days.'), isTrue);
       expect(screen.says('At least this much.'), isTrue);
+    });
+
+    testWidgets('what advertising brought is what is left of the way the money falls', (
+      tester,
+    ) async {
+      final answer = viewTold('figures');
+      ((answer['data'] as Map)['view'] as Map)['key'] = 'marketing.overview';
+      // As the server tells it: sentences first, what was spent, the way, and a register by account.
+      partsOf(answer)
+        ..insert(0, {
+          'kind': 'said',
+          'key': 'look',
+          'title': {'text': 'What to look at first', 'text_ar': 'ما يستحق النظر أولاً'},
+          'sentences': [
+            for (final one in ['The budget was moved.', 'Nobody matched its campaigns.'])
+              {
+                'said': {'text': one, 'text_ar': one},
+                'tone': 'watch',
+                'link': null,
+              },
+          ],
+        })
+        ..add({...partOf(viewTold('steps')), 'key': 'left'})
+        ..add(partOf(viewTold('table')));
+      final screen = await openView(tester, answer);
+
+      final lead = find.byType(ViewOpening);
+      final said = screen.lines.join('\n');
+      Finder inLead(String words) =>
+          find.descendant(of: lead, matching: find.textContaining(words, findRichText: true));
+      expect(inLead('Contribution'), findsWidgets, reason: said);
+      expect(inLead('Net sales'), findsWidgets, reason: said);
     });
 
     testWidgets('figures nobody knows are named under a register that leads, with why', (

@@ -73,6 +73,8 @@ const forget = (kind = null) => dialog.ask({
         { key: 'kind', type: 'choice', label: word('kind'), required: true, options: KINDS.map((value) => ({ value, label: word(`kinds.${value}`) })) },
         { key: 'value', type: 'text', label: word('value'), required: true, wide: true },
     ], held: kind === null ? {} : { kind },
+    // Who is meant stands once more over the button: a letter too few forgets somebody else, and it cannot be undone.
+    tally: ({ kind: by, value }) => (by && value ? t('enterprise.center.keeping.forgets', { by: word(`kinds.${by}`), value: asWritten(value) }) : ''),
     send: async (body) => { const { data } = await api.post('/forget', body); useUiStore().toast(word('forgotten', { n: n(data.rows) }), 'success'); return data; },
 });
 </script>
