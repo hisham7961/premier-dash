@@ -94,10 +94,7 @@ class _BrandsClient extends http.BaseClient {
       sent.add((method: request.method, path: path, body: jsonDecode(raw) as Map<String, dynamic>));
 
       if (refusal case final words?) {
-        return _reply(request, {
-          'code': 'validation_failed',
-          'message': words,
-        }, status: 422);
+        return _reply(request, {'code': 'validation_failed', 'message': words}, status: 422);
       }
 
       return _reply(request, {

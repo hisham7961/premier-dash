@@ -10226,7 +10226,8 @@ const Map<String, String> _en = {
       'and saves its place, so an interrupted run resumes rather than restarting. Nothing is '
       'written to Odoo.',
   'reconciliation.first': 'First',
-  'reconciliation.runSays': 'A comparison only reads: the source is added up in passes, and nothing is written to Odoo.',
+  'reconciliation.runSays':
+      'A comparison only reads: the source is added up in passes, and nothing is written to Odoo.',
   'reconciliation.thisRun': 'The last comparison',
   'reconciliation.window': 'Days compared',
   'reconciliation.differIn': '{n} periods differ',
