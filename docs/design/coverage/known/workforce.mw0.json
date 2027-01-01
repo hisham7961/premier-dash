@@ -81,7 +81,7 @@
     {
       "page": "^workforce/ops/TowerScreen$",
       "what": "^(بانتظار القرار|فشل|مخطط له|بانتظار الاعتماد|مفعّل|مقترح|متعثر|ينتظر المراجعة|Waits for a look|Failed|Blocked|Proposed|Planned|Active|Waits for a decision)$",
-      "why": "The state of each row was written beside the sentence that says why it needs somebody; the sentence stayed, for it says the state and its cause (a review refused it, a permission is missing, an employee proposed it)."
+      "why": "The state of each row was written beside the sentence that says why it needs somebody; the sentence stayed, for it says the state and its cause (a review refused it, a permission is missing, an employee proposed it). Where the server gives no cause, the row says the state itself."
     },
     {
       "page": "^workforce/ops/TowerScreen$",
