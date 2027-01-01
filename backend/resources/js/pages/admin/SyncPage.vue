@@ -334,9 +334,10 @@ const checkColumns = computed(() => [
     { key: 'unexpected_count', label: t('admin.sync.completeness.unexpected'), align: 'end', numeric: true },
     { key: 'demo_count', label: t('admin.sync.completeness.demo'), align: 'end', numeric: true },
 ]);
-const checksSay = computed(() => (checksMeta.value?.checked_at
-    ? t('admin.sync.completeness.checkedAt', { date: formatDateTime(checksMeta.value.checked_at, locale.value) })
-    : t('admin.sync.completeness.none')));
+const checksSay = computed(() => {
+    if (!completeness.data.value) return '';
+    return checksMeta.value?.checked_at ? t('admin.sync.completeness.checkedAt', { date: formatDateTime(checksMeta.value.checked_at, locale.value) }) : t('admin.sync.completeness.none');
+});
 
 const errorColumns = computed(() => [
     { key: 'message', label: t('admin.audit.context'), primary: true, prose: true },
@@ -421,7 +422,7 @@ onMounted(async () => {
 
 <template>
     <PageBody>
-        <PageHeader :title="t('admin.sync.title')" :purpose="[t('admin.sync.accountScope'), t('admin.sync.mirroredHint')]" />
+        <PageHeader :title="t('admin.sync.title')" :purpose="[t('admin.sync.accountScope'), t('admin.sync.mirroredHint'), staleAfter].filter(Boolean)" />
         <!-- Which account this page is about: a choice only where more than one is connected. With one, every figure is about it already. -->
         <BarField v-if="accountOptions.length > 1" :label="t('admin.sync.account')" for-id="sync-account">
             <UiSelect id="sync-account" :model-value="connectionId === null ? '' : String(connectionId)" :options="accountOptions" :disabled="running || !!activeRun" @update:model-value="chooseAccount" />
@@ -492,7 +493,7 @@ onMounted(async () => {
                 through a queue and not through the work. The bar is drawn from the ones that succeeded, and what failed is a
                 figure of its own.
             -->
-            <Sheet v-if="activeRun" :title="t('admin.sync.run.title')" :period="runLabel(activeRun)">
+            <Sheet v-if="activeRun" :title="t('admin.sync.run.title')" :period="`${runLabel(activeRun)}. ${t(`admin.sync.run.statuses.${activeRun.status}`, {}, activeRun.status)}`">
                 <SheetPart>
                     <p role="status">{{ t('admin.sync.run.steps', { done: activeRun.steps_done, total: activeRun.steps_total }) }}<template v-if="activeRun.current_step">. {{ t('admin.sync.run.current') }}: {{ stepName(activeRun.current_step) }}</template></p>
                     <progress v-if="activeRun.steps_total > 0" class="bar" :max="activeRun.steps_total" :value="activeRun.steps_succeeded ?? activeRun.steps_done" :aria-label="t('admin.sync.run.title')" />
@@ -535,6 +536,12 @@ onMounted(async () => {
 
             <!-- What is looked up and not watched: each part says what it stands at, and stands open where something is wrong in it. -->
             <Tile :title="t('admin.sync.lookedUp')" :wide="12"><FoldedLines>
+                <!-- Where a step of the setup leads, what the data sets were failing on before it is still told, with what to do about it. -->
+                <FoldedPart v-if="blocking && dominantFailure" :label="t('admin.sync.diagnosis.failingTitle')" :says="said(dominantFailure.title)" open>
+                    <p>{{ tn('admin.sync.diagnosis.datasets', dominantFailure.datasets, { n: dominantFailure.datasets }) }}. {{ t(`admin.sync.diagnosis.${dominantFailure.permanent ? 'permanent' : 'transient'}`) }}.</p>
+                    <p>{{ t('admin.sync.diagnosis.whatToDo') }}: {{ said(dominantFailure.fix) }}</p>
+                    <FactList v-if="evidence.length" :facts="evidence.map((one) => ({ ...one, sentence: true }))" />
+                </FoldedPart>
                 <FoldedPart v-if="lastRun && !activeRun" :label="t('admin.sync.run.lastTitle')" :says="lastRunSays" :open="Boolean(lastRun.blocked_by_step && !blocking) || (lastRun.anything_synchronised === false && !lastRun.blocked_by_step)">
                     <!-- Blocked before it began: no data set was attempted, so the counts below describe nothing. -->
                     <div v-if="lastRun.blocked_by_step && !blocking" class="told">
@@ -573,6 +580,7 @@ onMounted(async () => {
                         :rows="checks"
                         :most="many(checks, ({ status: how }) => CHECK_TONES[how] === 'danger')"
                         :loading="completeness.isLoading.value && !checks.length"
+                        :state="completeness.state.value"
                         :empty-text="t('admin.sync.completeness.none')"
                     >
                         <template #cell-step_key="{ row }">

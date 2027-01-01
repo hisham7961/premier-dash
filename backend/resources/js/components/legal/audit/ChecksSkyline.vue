@@ -19,14 +19,17 @@ const props = defineProps({
     /** How many it found: what is open now, or what one run named. */
     of: { type: Function, required: true },
     to: { type: Function, required: true },
+    /** How its number is written, where it is not the whole of it: `300 or more`. */
+    say: { type: Function, default: null },
 });
 const { t, locale } = useI18n();
 const number = (value) => formatNumber(value, { locale: locale.value });
+const figure = (check) => (props.say ? props.say(check) : number(props.of(check)));
 
 const WORST = ['urgent', 'notable', 'informational'];
 const SAID = {
     ...Object.fromEntries(WORST.map((key) => [key, `legal.audit.severity.${key}`])),
-    clean: 'legal.audit.col.clean', nothingOfTheKind: 'legal.audit.col.nothingOfTheKind', notMade: 'legal.audit.col.notMade', notReached: 'legal.audit.col.notReached',
+    explained: 'legal.closing.checks.explained', clean: 'legal.audit.col.clean', nothingOfTheKind: 'legal.audit.col.nothingOfTheKind', notMade: 'legal.audit.col.notMade', notReached: 'legal.audit.col.notReached',
 };
 
 const columns = computed(() => {
@@ -38,15 +41,17 @@ const columns = computed(() => {
 
     return [
         ...found.sort((a, b) => WORST.indexOf(a.severity) - WORST.indexOf(b.severity) || props.of(b) - props.of(a))
-            .map((check) => ({ check, is: check.severity, high: props.of(check) / largest, said: named.includes(check) ? number(props.of(check)) : null })),
-        ...['clean', 'nothingOfTheKind', 'notMade', 'notReached'].flatMap((key) => [...without[key], ...(key === 'clean' ? without.found : [])].map((check) => ({ check, is: key, high: 0, said: null }))),
+            .map((check) => ({ check, is: check.severity, high: props.of(check) / largest, said: named.includes(check) ? figure(check) : null })),
+        // It found something, and somebody said of all of it why it is right: that is not a check that found nothing.
+        ...without.found.map((check) => ({ check, is: 'explained', high: 0, said: null })),
+        ...['clean', 'nothingOfTheKind', 'notMade', 'notReached'].flatMap((key) => without[key].map((check) => ({ check, is: key, high: 0, said: null }))),
     ];
 });
 /* Under a finger a column is too thin to be meant: there the drawing is a picture, and the rows under it are what is pressed. */
 const narrow = useNarrow('row');
 const finger = globalThis.window?.matchMedia?.('(pointer: coarse)').matches ?? false;
 const leads = ({ high }) => high > 0 && !narrow.value && !finger;
-const titled = ({ check, is }) => [inLanguage(locale.value, check.title, check.title_ar), props.of(check) > 0 ? number(props.of(check)) : t(SAID[is])].join(': ');
+const titled = ({ check, is }) => [inLanguage(locale.value, check.title, check.title_ar), props.of(check) > 0 ? figure(check) : t(SAID[is])].join(': ');
 const key = computed(() => Object.keys(SAID).map((is) => ({ is, n: columns.value.filter((column) => column.is === is).length })).filter(({ n }) => n > 0));
 </script>
 
@@ -71,6 +76,7 @@ const key = computed(() => Object.keys(SAID).map((is) => ({ is, n: columns.value
 .is-urgent { background: var(--coral-fill); }
 .is-notable { background: var(--amber-fill); }
 .is-informational { background: var(--graphite-hue); }
+.is-explained { background: var(--azure-hue); }
 .is-clean { background: var(--sky-hue); }
 .is-nothingOfTheKind { box-shadow: inset 0 0 0 1.5px var(--rest-lit); }
 .is-notReached { background: var(--rest); }
@@ -81,5 +87,4 @@ const key = computed(() => Object.keys(SAID).map((is) => ({ is, n: columns.value
 @media (min-width: 641px) { .skyline__columns--low { flex-basis: 110px; min-block-size: 110px; } }
 /* The columns are narrower there than their figures: the highest says its own. */
 @media (max-width: 640px) { .skyline__columns { flex-basis: 150px; min-block-size: 150px; } .skyline__one:not(.is-highest) b { display: none; } }
-
 </style>

@@ -415,7 +415,7 @@ onBeforeUnmount(() => {
                 </template>
                 <template #beside="{ grips }">
                     <!-- The measure that is pressed: the period in which the two sides are furthest apart, with what each of them said. -->
-                    <Tile v-if="reading?.worst" hue="coral" :title="measureName(reading.measure)" :wide="12" :grips="grips">
+                    <Tile v-if="reading?.worst" hue="coral" :title="measureName(reading.measure)" :period="several ? reading.company_name : null" :wide="12" :grips="grips">
                         <p v-if="reading.withheld" class="tells">{{ t('reconciliation.withheld', { why: saidIn(reading.withheld, locale) }) }}</p>
                         <template v-else>
                             <p class="apart"><MoneyText v-if="measureUnit(reading.measure) === 'money'" :value="reading.worst.difference" :currency="reading.worst.currency" :decimals="reading.worst.currency_decimals" signed /><span v-else dir="ltr">{{ quantity(reading.worst.difference) }}</span></p>
@@ -425,15 +425,17 @@ onBeforeUnmount(() => {
                             </dl>
                         </template>
                     </Tile>
-                    <Tile v-else-if="reading" :hue="reading.agrees ? 'teal' : 'graphite'" :title="measureName(reading.measure)" :wide="12" :grips="grips">
+                    <Tile v-else-if="reading" :hue="reading.agrees ? 'teal' : 'graphite'" :title="measureName(reading.measure)" :period="several ? reading.company_name : null" :wide="12" :grips="grips">
                         <p class="never">{{ tn('reconciliation.agreeIn', reading.agrees) }}</p>
                         <p v-if="reading.unverified" class="tells">{{ tn('reconciliation.notCompared', reading.unverified) }}</p>
+                        <p v-if="reading.withheld" class="tells">{{ t('reconciliation.withheld', { why: saidIn(reading.withheld, locale) }) }}</p>
                     </Tile>
                     <Tile v-else hue="graphite" :title="t('reconciliation.emptyTitle')" :wide="12" :grips="grips"><p class="tells">{{ emptyBecause }}</p></Tile>
                 </template>
                 <!-- Whose books: a second account looks exactly like the first without this. -->
                 <Tile :title="t('reconciliation.thisRun')" :wide="12">
                     <FactList :facts="about" />
+                    <template v-if="!reading"><p v-for="note in notes.filter(Boolean)" :key="note" class="tells">{{ note }}</p></template>
                     <p v-if="!canRun" class="tells quiet">{{ t('reconciliation.needsPermission') }}</p>
                     <div class="acts at-foot">
                         <UiButton v-if="canRun" :loading="starting" @click="start">{{ t('reconciliation.run') }}</UiButton>

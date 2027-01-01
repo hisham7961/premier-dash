@@ -696,7 +696,9 @@ watch(() => filters.companies, () => {
         <!-- Said whole before the first question. Once a conversation has begun it is known, and one press says it again. -->
         <p v-if="!isReading" class="about">{{ t('assistant.caution') }}{{ voiceBlocker ? ` ${voiceBlocker}` : '' }}</p>
         <details v-else class="about about--folded"><summary>{{ t('assistant.beforeActing') }}</summary>{{ t('assistant.caution') }}{{ voiceBlocker ? ` ${voiceBlocker}` : '' }}</details>
-        <p v-if="!isReading" class="about"><OpenableLink to="/strategy/workspace" class="way">{{ t('strategy.cso.fromAssistant') }}</OpenableLink></p>
+        <!-- A conversation that began with a file holds nothing that was asked, and can be taken away all the same. -->
+                <div v-if="current && !isReading"><UiButton size="sm" variant="danger-quiet" @click="remove(current.id)">{{ t('assistant.delete') }}</UiButton></div>
+                <p v-if="!isReading" class="about"><OpenableLink to="/strategy/workspace" class="way">{{ t('strategy.cso.fromAssistant') }}</OpenableLink></p>
       </section>
 
       <EarlierTalks v-if="!isReading" class="earlier" :talks="list" :failed="listFailed" :coming="listComing" :kept-days="keptDays" @retry="loadList" />

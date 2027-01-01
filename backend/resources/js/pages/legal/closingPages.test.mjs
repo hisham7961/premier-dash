@@ -360,6 +360,19 @@ test('what a later change undid is named: a review, or the approval that came af
     inOrder(await visit('/legal/closing/11', { [at]: fallen(approval, review) }), 'The approval no longer stands', 'Something changed after Example owner approved it');
 });
 
+test('what holds a period does not take the place of who asked, or of what a later change undid', async () => {
+    const theirs = { ...waiting({ may_decide: false, may_send_back: false }), why_not: null };
+    const asked = await visit('/legal/closing/11', { [at]: whole(november, { readiness: held, waiting: theirs }) });
+
+    inOrder(asked, 'Example accountant asked for the final approval on Dec 15, 2026.', '3 things are holding it.');
+    assert.equal(times(asked, '3 things are holding it.'), 1);
+
+    const given = signature({ operation: 'legal.closing_period.approve', decided_by: 'Example owner', binds_current_state: false });
+    const undone = { ...held, state: 'approval_invalidated', approval: { standing: null, invalidated: true, chain: [given], reviewer: null } };
+    inOrder(await visit('/legal/closing/11', { [at]: whole(november, { readiness: undone }) }),
+        'The approval no longer stands', 'Something changed after Example owner approved it', '3 things are holding it.');
+});
+
 test('a review is asked for once nothing holds the period, and not before', async () => {
     const ready = { readiness: { state: 'ready_for_review' }, may: { request_review: true } };
 
@@ -592,6 +605,24 @@ test('a document is attached to a step, and one this reader may not open keeps i
         assert.equal(act, `POST ${at}/documents`);
         assert.equal(body.item_key, 'supplier_documents_entered');
         assert.equal(body.file.name, 'count.txt');
+    });
+});
+
+test('documents that cannot be read again after one was taken away are not shown as they were', async () => {
+    const document = { id: 1, state: 'available', withheld: false, item_key: null, name: 'statement.pdf', bytes: 1536000, attached_by: 'Example accountant', attached_at: '2026-12-16T06:00:00Z' };
+    let isGone = false;
+    const answers = {
+        [at]: whole(november),
+        [`${at}/documents`]: () => (isGone ? new Response('{}', { status: 500 }) : new Response(JSON.stringify({ data: [document] }), { status: 200 })),
+        'DELETE /legal/closing/documents/1': () => { isGone = true; return new Response('{}', { status: 200 }); },
+    };
+
+    await visit('/legal/closing/11?view=documents', answers, {}, async (page) => {
+        assert.match(page.text(), /statement\.pdf/);
+        await page.click('Remove');
+        await press(page, 'Remove');
+        assert.doesNotMatch(page.text(), /statement\.pdf/);
+        assert.match(page.text(), /Try again/);
     });
 });
 
