@@ -586,9 +586,9 @@ Counts of everything are in `web.md`.
 | r···j | `phone:ReadPageScreen` | screen | screens/strategy/fetch/site_screens.dart | empty |
 | r···j | `phone:strategy/fetch/SourcesScreen` | screen | screens/strategy/fetch/sources_screens.dart | empty |
 | | `phonesheet:sources_screens.askOfSite` | sheet | in it | |
-| ····· | `phone:CapitalScreen` | screen | screens/strategy/group/capital_screens.dart | empty, refused |
-| ····· | `phone:CapitalOptionsScreen` | screen | screens/strategy/group/capital_screens.dart | empty |
-| ····· | `phone:CapitalOptionScreen` | screen | screens/strategy/group/capital_screens.dart | empty |
+| r···· | `phone:CapitalScreen` | screen | screens/strategy/group/capital_screens.dart | empty, refused |
+| r···· | `phone:CapitalOptionsScreen` | screen | screens/strategy/group/capital_screens.dart |  |
+| r···· | `phone:CapitalOptionScreen` | screen | screens/strategy/group/capital_screens.dart | empty |
 | r···j | `phone:strategy/group/CompareScreen` | screen | screens/strategy/group/compare_screen.dart | refused |
 | | `phonesheet:CompareScreen.pickOf` | sheet | in it | |
 | | `phonepart:WhatTheyExpect`*, `phonepart:DaysRefused`*, `phonepart:HowTheyDid`*, `phonepart:WhereTheySell`*, `phonepart:AddedUp`*, `phonepart:Vessel`*, `phonepart:MonthsRun`* | part | in it | |
