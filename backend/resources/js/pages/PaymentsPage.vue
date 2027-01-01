@@ -177,7 +177,7 @@ const stateOptions = computed(() => [
  * Both stand at the end of the row's second line rather than after the reference, where a long reference and a date
  * had already filled the line and pushed the word onto a third.
  */
-const goesOneWay = computed(() => (Boolean(query.payment_type) || WAYS.length === 1) && rows.value.length > 1 && rows.value.every((row) => row.payment_type === rows.value[0].payment_type));
+const goesOneWay = computed(() => (Boolean(query.payment_type) || WAYS.length === 1 || WAYS.some(([way]) => ways.counts.value[way] === 0)) && rows.value.length > 1 && rows.value.every((row) => row.payment_type === rows.value[0].payment_type));
 const standingOf = (row) => [
     goesOneWay.value ? null : { word: t(row.payment_type === 'inbound' ? 'payments.inbound' : 'payments.outbound'), hue: row.payment_type === 'inbound' ? 'azure' : 'coral' },
     row.is_internal_transfer ? { word: t('payments.transfer'), rests: true } : null,
