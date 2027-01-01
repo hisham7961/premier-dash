@@ -248,10 +248,7 @@ class _ThingsState extends State<_Things> {
                 style: FigureSize.head.words(context),
               )
             else ...[
-              Text(
-                span(strings, timed.first['bears_minutes']),
-                style: FigureSize.lead.words(context),
-              ),
+              SpanLead(timed.first['bears_minutes']),
               HoursWithout([
                 for (final one in _isWhole ? timed : timed.take(_few))
                   (
