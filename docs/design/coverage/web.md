@@ -9,29 +9,29 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | Dialogs and forms over a page | 717 | 0 | 343 | 1 |
 | Questions before an act | 155 | 3 | 80 | 0 |
 | Forms in a page | 56 | 20 | 36 | 4 |
-| Filters and searches | 141 | 8 | 94 | 0 |
+| Filters and searches | 141 | 2 | 90 | 0 |
 | Side panels | 38 | 0 | 32 | 0 |
 | Steps and wizards | 37 | 0 | 19 | 0 |
 | Outside pages | 23 | 0 | 23 | 20 |
 | Pages of an error | 1 | 0 | 1 | 1 |
-| Files made by an act | 35 | 0 | 35 | 3 |
+| Files made by an act | 35 | 0 | 35 | 11 |
 | Kinds of file | 9 | 0 | 9 | 0 |
 | Letters and notices | 4 | 0 | 4 | 0 |
 | Phone screens | 0 | 455 | 455 | 3 |
 | Phone sheets | 0 | 257 | 132 | 0 |
 | Phone pickers | 0 | 11 | 6 | 0 |
-| Parts | 1736 | 1556 | 2151 | 5 |
+| Parts | 1736 | 1561 | 2156 | 5 |
 | Tables | 33 | 0 | 21 | 0 |
 | Drawings | 13 | 10 | 21 | 0 |
-| All | 3518 | 2349 | 3955 | 45 |
+| All | 3518 | 2348 | 3956 | 53 |
 
 18 that the release before had and this one has not.
 
 | Center | Web | Phone | Parts | Open lines |
 |---|--:|--:|--:|--:|
 | Entrance (`entrance`) | 37 | 16 | 17 | 27 |
-| Dashboard and analysis (`dashboard`) | 36 | 51 | 194 | 206 |
-| Forecasts and planning (`forecasts`) | 14 | 4 | 13 | 11 |
+| Dashboard and analysis (`dashboard`) | 36 | 51 | 199 | 207 |
+| Forecasts and planning (`forecasts`) | 14 | 4 | 13 | 8 |
 | Finance (`finance`) | 56 | 21 | 51 | 74 |
 | Treasury (`treasury`) | 10 | 3 | 12 | 5 |
 | Sales (`sales`) | 7 | 2 | 6 | 6 |
@@ -39,11 +39,11 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | Stock and products (`stock`) | 7 | 3 | 4 | 7 |
 | Supply (`supply`) | 10 | 10 | 2 | 18 |
 | AI assistant and notices (`assistant`) | 12 | 11 | 16 | 24 |
-| Legal: audit and closing (`closing`) | 42 | 26 | 90 | 82 |
-| Legal and compliance (`legal`) | 579 | 272 | 899 | 854 |
+| Legal: audit and closing (`closing`) | 42 | 23 | 88 | 76 |
+| Legal and compliance (`legal`) | 579 | 269 | 900 | 853 |
 | Strategy (`strategy`) | 77 | 137 | 368 | 482 |
-| AI workforce and virtual office (`workforce`) | 72 | 108 | 312 | 312 |
-| Enterprise center (V7) (`enterprise`) | 229 | 74 | 291 | 287 |
+| AI workforce and virtual office (`workforce`) | 72 | 108 | 312 | 313 |
+| Enterprise center (V7) (`enterprise`) | 229 | 74 | 292 | 288 |
 | Settings and administration (`settings`) | 79 | 38 | 64 | 56 |
 | Between the centers (`shared`) | 461 | 4 | 1006 | 1472 |
 
@@ -129,10 +129,10 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | | `filter:SizePicker`*, `filter:WidgetSettings`*, `filter:WhichPart`* | filter | in it | |
 | | `panel:Workbench`* | panel | in it | |
 | | `part:DashboardWidget`*, `part:builder/KindSketch`*, `part:builder/PlanCells`, `part:enterprise/dashboard/PartOfAView`*, `part:insights/WaitingInShort`*, `part:legal/LegalBrief`*, `part:strategy/office/TowerInShort`* | part | in it | |
-| rswk· | `file:Analytics.export` | file | `/api/v1/analytics/query/export` |  |
-| rswk· | `file:Export.index` | file | `/api/v1/exports` |  |
-| rswk· | `file:Export.store` | file | `/api/v1/exports` |  |
-| rswk· | `file:Export.download` | file | `/api/v1/exports/download/{token}` |  |
+| rswkj | `file:Analytics.export` | file | `/api/v1/analytics/query/export` |  |
+| rswkj | `file:Export.index` | file | `/api/v1/exports` |  |
+| rswkj | `file:Export.store` | file | `/api/v1/exports` |  |
+| rswkj | `file:Export.download` | file | `/api/v1/exports/download/{token}` |  |
 
 ## Forecasts and planning (7 lines, 17 surfaces within them)
 
@@ -151,9 +151,9 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | r···j | `web:reorder` | T2 Analysis | `/reorder` | loading, error, forbidden, offline, old, empty, sending, done, refused, waiting |
 | | `dialog:reorder.record.*`* | dialog | in it | |
 | | `part:planning/BuyingDecision`*, `part:planning/ReorderLimits`* | part | in it | |
-| rswk· | `file:Reorder.export` | file | `/api/v1/analytics/reorder/export` |  |
-| rswk· | `file:WhatIf.export` | file | `/api/v1/analytics/what-if/scenarios/export` |  |
-| rswk· | `file:Budget.export` | file | `/api/v1/budgets/export` |  |
+| rswkj | `file:Reorder.export` | file | `/api/v1/analytics/reorder/export` |  |
+| rswkj | `file:WhatIf.export` | file | `/api/v1/analytics/what-if/scenarios/export` |  |
+| rswkj | `file:Budget.export` | file | `/api/v1/budgets/export` |  |
 
 ## Finance (38 lines, 33 surfaces within them)
 
@@ -336,7 +336,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | | `part:legal/closing/YearOfBooks`* | part | in it | |
 | rs··j | `dialog:legal.audit.finding.ask` | dialog | components/legal/audit/AskDialog.vue, on 2 pages |  |
 | rswkj | `file:ClosingDocument.download` | file | `/api/v1/legal/closing/documents/{document}/download` |  |
-| rswk· | `file:ClosingPackage.download` | file | `/api/v1/legal/closing/packages/{package}/download` |  |
+| rswkj | `file:ClosingPackage.download` | file | `/api/v1/legal/closing/packages/{package}/download` |  |
 
 ## Legal and compliance (267 lines, 639 surfaces within them)
 
@@ -1168,7 +1168,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | rs··j | `dialog:enterprise.keep.askTitle` | dialog | components/enterprise/keep/useApprovalForm.js, on 2 pages |  |
 | rs··j | `dialog:enterprise.keep.planTitle` | dialog | components/enterprise/keep/usePlanForm.js, on 2 pages |  |
 | rs··j | `dialog:enterprise.keep.changeDraft` | dialog | components/enterprise/keep/usePlanForm.js, on 2 pages |  |
-| rs··· | `dialog:enterprise.terms.changeTitle` | dialog | components/enterprise/terms/useTermForm.js, on 2 pages, not reached: no press led to it |  |
+| rs··j | `dialog:enterprise.terms.changeTitle` | dialog | components/enterprise/terms/useTermForm.js, on 2 pages, not reached: no press led to it |  |
 | rs··j | `dialog:useExperimentActs.step@useExperimentActs` | dialog | composables/useExperimentActs.js, on 2 pages, not reached: it is called by a name the source does not say |  |
 | rs··j | `dialog:useExperimentActs.step@useExperimentActs~2` | dialog | composables/useExperimentActs.js, on 2 pages, not reached: it is called by a name the source does not say |  |
 | rs··j | `dialog:enterprise.marketing.write.title` | dialog | composables/useExperimentActs.js, on 2 pages |  |
@@ -1183,12 +1183,12 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | rs··j | `dialog:useThingActs.ask` | dialog | composables/useThingActs.js, on 3 pages, not reached: it is called by a name the source does not say |  |
 | rs··j | `dialog:enterprise.center.steps.whoseTitle` | dialog | composables/useWhoseSource.js, on 2 pages, not reached: no press led to it |  |
 | rs··j | `dialog:enterprise.center.steps.takeBackTitle` | question | composables/useWhoseSource.js, on 2 pages |  |
-| rs··· | `dialog:useBudgetForms.amounts` | dialog | pages/enterprise/plan/useBudgetForms.js, on 2 pages, not reached: it is called by a name the source does not say |  |
+| rs··j | `dialog:useBudgetForms.amounts` | dialog | pages/enterprise/plan/useBudgetForms.js, on 2 pages, not reached: it is called by a name the source does not say |  |
 | rs··j | `dialog:useBudgetForms.reviseTitle` | question | pages/enterprise/plan/useBudgetForms.js, on 2 pages, not reached: no press led to it |  |
 | rs··j | `dialog:useBudgetForms.revising` | question | pages/enterprise/plan/useBudgetForms.js, on 2 pages, not reached: it is called by a name the source does not say |  |
 | rs··j | `dialog:useBudgetForms.writeTitle` | dialog | pages/enterprise/plan/useBudgetForms.js, on 2 pages, not reached: no press led to it |  |
 | rs··j | `dialog:useBudgetForms.write` | question | pages/enterprise/plan/useBudgetForms.js, on 2 pages, not reached: no press led to it |  |
-| rs··· | `dialog:useBudgetForms.after` | question | pages/enterprise/plan/useBudgetForms.js, on 2 pages, not reached: it is called by a name the source does not say |  |
+| rs··j | `dialog:useBudgetForms.after` | question | pages/enterprise/plan/useBudgetForms.js, on 2 pages, not reached: it is called by a name the source does not say |  |
 | rs··j | `dialog:useBudgetForms.changeTitle` | question | pages/enterprise/plan/useBudgetForms.js, on 2 pages, not reached: no press led to it |  |
 | rs··j | `filter:ViewFile` | filter | components/enterprise/ViewFile.vue, on 9 pages |  |
 | rs··j | `filter:ViewFilters` | filter | components/enterprise/ViewFilters.vue, on 9 pages |  |

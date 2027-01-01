@@ -1,4 +1,58 @@
 {
+  "phone:AuditCheckScreen": {
+    "rethought": {
+      "by": "mc1",
+      "on": "2027-01-01",
+      "question": "How much did this check find, since when, and what puts it right?",
+      "leads": "The number of findings open, and under it the months their records lie in as columns in the hue of how much they press",
+      "why": "The heading, its two chips and the advice became one black piece with the count and a piece that grips into it with what to do, coral where it should not wait; the state of the findings is a switch in sight and no longer a menu; amounts of one currency are drawn on one scale under each finding; two days of another period stand beside each other and the months they answer with have both amounts as bars; how it is checked is folded at the foot"
+    },
+    "seen": {
+      "by": "mc1",
+      "on": "2027-01-01"
+    },
+    "with": {
+      "phonetabs:Found.build": "Open, explained and no longer found are three places of one switch over the rows, each asked for when pressed",
+      "phonepart:FigureTable": {
+        "words": "Each month keeps its figures in words, and the two amounts set against each other are bars on one scale through all months",
+        "looked": "drawn with the answer for 2026 given by hand, after pressing the look of the other period"
+      }
+    }
+  },
+  "phone:AuditComparisonScreen": {
+    "rethought": {
+      "by": "mc1",
+      "on": "2027-01-01",
+      "question": "In which past periods does the tax on record differ from what the law of those days gave, and by how much?",
+      "leads": "Every period in its order: the tax on record whole, what the rule gives hatched beside it, over the count of those compared. Of duties, a cell for each in the column of its year.",
+      "why": "The count stood alone over five grey lines, and each period was a block of three labelled amounts. The periods are now one drawing read by the finger, what was found grips into it with the difference at the end of the row, periods without an answer follow with their reason, and the days, the formation and the first record went to the foot with the word that it is no audit opinion."
+    },
+    "seen": {
+      "by": "mc1",
+      "on": "2027-01-01"
+    },
+    "with": {
+      "phonepart:CellName": "The fill of a cell before its word, so that a row and the drawing say the same.",
+      "phonepart:CellStacks": "Each duty is a cell, stacked in its year, with the counts in the key under it."
+    }
+  },
+  "phone:AuditDutiesScreen": {
+    "rethought": {
+      "by": "mc1",
+      "on": "2027-01-01",
+      "question": "What did the law of that year ask of this company, and what does nothing on record show to be done?",
+      "leads": "The number of duties with nothing on record, and every duty of the year as a cell in the month of its last day; those without a day stand apart.",
+      "why": "Fourteen panels one under another had no order. The rules something was found about come first and grip into the lead, the rest follow; a rule of one duty says it in its own line, one of several opens under its name, and why a duty has no day is said once under the rows. That nothing on record is no miss stays on the black piece."
+    },
+    "seen": {
+      "by": "mc1",
+      "on": "2027-01-01"
+    },
+    "with": {
+      "phonepart:CellStacks": "Twelve months of last days and one column for what has no day, in cells that are counted.",
+      "phonepart:CellName": "How one duty stands, in the fill its cell has in the drawing above."
+    }
+  },
   "phone:AuditPage": {
     "rethought": {
       "by": "mc1",
@@ -12,6 +66,20 @@
       "on": "2027-01-01"
     }
   },
+  "phone:AuditRecordPage": {
+    "rethought": {
+      "by": "mc1",
+      "on": "2027-01-01",
+      "question": "Is the thing this link names still here?",
+      "leads": "What the record itself answers; where it is gone, one black piece that says so",
+      "why": "The frame waits with a dark leading piece in the shape of what comes, stands in two columns on a tablet, and says of a record that is gone that it is not here, on the leading piece and not as a line on the bare ground"
+    },
+    "seen": {
+      "by": "mc1",
+      "on": "2027-01-01"
+    },
+    "with": {}
+  },
   "phone:AuditScreen": {
     "rethought": {
       "by": "mc1",
@@ -19,6 +87,20 @@
       "question": "What is wrong in the books now, and what of it should not wait?",
       "leads": "The number of open findings on black, over every check of the run as one column as high as what it found",
       "why": "The menu of the three views became a switch in sight; the findings that should not wait left the long list for a coral block that grips into the lead; the others stand under how grave they are, on one scale, so no row repeats its state; the run, its days and its two acts are one piece; what was folded stays folded and counted. Books kept here choose their days in one pick, and checks that wait for the same reason share one row."
+    },
+    "seen": {
+      "by": "mc1",
+      "on": "2027-01-01"
+    },
+    "with": {}
+  },
+  "phone:AuditYearScreen": {
+    "rethought": {
+      "by": "mc1",
+      "on": "2027-01-01",
+      "question": "What did the checks find in this year, and was it there the year before too?",
+      "leads": "The number of checks that found something, over every check of the year as one column",
+      "why": "The years looked at became a switch under the head, so two years are compared without going back; the heading over the page became its name; what presses most grips into the lead on coral or as rows, and each row says how many the year before had; the sentence that this is no audit opinion moved to the foot beside the day it was looked at; a year nothing is held for says so once and folds its checks"
     },
     "seen": {
       "by": "mc1",
@@ -147,6 +229,33 @@
       "on": "2027-01-01"
     }
   },
+  "phone:_LookBackSheet": {
+    "rethought": {
+      "by": "mc1",
+      "on": "2027-01-01",
+      "why": "An empty field that meant the beginning became two choices, from the day of formation or the first record, and from a day of one's own; the calendar stands only under the second, and what the run does is said beside its button",
+      "question": "From which day should the years be looked through?",
+      "leads": "Two choices, the usual one first and chosen: from the day of formation, or from a day of one's own"
+    },
+    "seen": {
+      "by": "mc1",
+      "on": "2027-01-01"
+    },
+    "with": {}
+  },
+  "phone:_StartSheet": {
+    "rethought": {
+      "by": "mc1",
+      "on": "2027-01-01",
+      "question": "What shall be compared, in periods of what length, and from which day to which?",
+      "leads": "The five things that can be compared, each a row for the hand, the tax on sales chosen.",
+      "why": "Two menus and an empty field with a hint became rows that stand in sight. From the day the entity was formed is a choice of its own and the calendar comes only under a day one chooses; what will be reported as not compared is said beside the button."
+    },
+    "seen": {
+      "by": "mc1",
+      "on": "2027-01-01"
+    }
+  },
   "phone:legal/_FileSheet": {
     "rethought": {
       "by": "mc1",
@@ -165,6 +274,28 @@
       "by": "mc1",
       "on": "2027-01-01",
       "why": "As wide as its words, and now 48 high for the thumb. On a signal it takes the ink of that ground; where asking once more is not what is waited for it is the quiet one."
+    },
+    "seen": {
+      "by": "mc1",
+      "on": "2027-01-01"
+    }
+  },
+  "phonepart:AuditComparisons": {
+    "rethought": {
+      "by": "mc1",
+      "on": "2027-01-01",
+      "why": "The view of past periods: the latest comparison leads with a block for each period and opens from its corner, all that were made grip into it, and how far back one can compare stands at the foot with the act."
+    },
+    "seen": {
+      "by": "mc1",
+      "on": "2027-01-01"
+    }
+  },
+  "phonepart:AuditNotHere": {
+    "rethought": {
+      "by": "mc1",
+      "on": "2027-01-01",
+      "why": "A record that is gone has the black piece of the page to itself, with the sign of a paper, where a grey block stood with empty room around it"
     },
     "seen": {
       "by": "mc1",
@@ -193,6 +324,17 @@
       "on": "2027-01-01"
     }
   },
+  "phonepart:AuditYears": {
+    "rethought": {
+      "by": "mc1",
+      "on": "2027-01-01",
+      "why": "The count of years has a drawing now: every year since the beginning as one column of what the checks said, the years without records as hatched stumps; the rows of years grip into it with the number that found something at their end, and what is alike in every year is said once under them; how far back and when it was looked at moved to the foot with the button that looks again"
+    },
+    "seen": {
+      "by": "mc1",
+      "on": "2027-01-01"
+    }
+  },
   "phonepart:CheckSkyline": {
     "rethought": {
       "by": "mc1",
@@ -209,6 +351,28 @@
       "by": "mc1",
       "on": "2027-01-01",
       "why": "A count with its word at the size of the lead grows by a fifth at most, because the Arabic word for findings broke in its middle at one and a half times the text on 360 points."
+    },
+    "seen": {
+      "by": "mc1",
+      "on": "2027-01-01"
+    }
+  },
+  "phonepart:DutyCells": {
+    "rethought": {
+      "by": "mc1",
+      "on": "2027-01-01",
+      "why": "Turns a year or the months of a year into columns of cells with one fill for each way a duty can stand, the same on both pages."
+    },
+    "seen": {
+      "by": "mc1",
+      "on": "2027-01-01"
+    }
+  },
+  "phonepart:DutyYears": {
+    "rethought": {
+      "by": "mc1",
+      "on": "2027-01-01",
+      "why": "The years that were read, the latest first, each opening its duties. The counts of an only year are in the drawing over it and are not said again here."
     },
     "seen": {
       "by": "mc1",
@@ -259,11 +423,44 @@
       "on": "2027-01-01"
     }
   },
+  "phonepart:HowLookedAt": {
+    "rethought": {
+      "by": "mc1",
+      "on": "2027-01-01",
+      "why": "New: the foot of a page of the audit, with its days as the name, when it was looked at, that this is no audit opinion, and the one act that looks again; these lines stood in the lead and bare between two pieces"
+    },
+    "seen": {
+      "by": "mc1",
+      "on": "2027-01-01"
+    }
+  },
   "phonepart:OwnChecks": {
     "rethought": {
       "by": "mc1",
       "on": "2027-01-01",
       "why": "The answer stands on black with the entries it was read from, the checks grip into it, and those that wait for the same reason share one row"
+    },
+    "seen": {
+      "by": "mc1",
+      "on": "2027-01-01"
+    }
+  },
+  "phonepart:PastPeriods": {
+    "rethought": {
+      "by": "mc1",
+      "on": "2027-01-01",
+      "why": "Drawn for a comparison of a tax: two columns for a period that differs, a low block for one that agrees, hatched where there was nothing to compare with. By counts alone it is a row of blocks."
+    },
+    "seen": {
+      "by": "mc1",
+      "on": "2027-01-01"
+    }
+  },
+  "phonepart:PeriodFindingRow": {
+    "rethought": {
+      "by": "mc1",
+      "on": "2027-01-01",
+      "why": "A period with the difference at its end and the two amounts under its name, in place of three lines of label and amount."
     },
     "seen": {
       "by": "mc1",
@@ -297,6 +494,19 @@
       "by": "mc1",
       "on": "2027-01-01",
       "why": "One quiet line with a name and a day, looked at and kept: it stands under the words somebody wrote, and beside the state once the task is done."
+    },
+    "seen": {
+      "by": "mc1",
+      "on": "2027-01-01"
+    }
+  },
+  "phonesheet:AuditComparisons._compare": {
+    "rethought": {
+      "by": "mc1",
+      "on": "2027-01-01",
+      "why": "Opened from the foot of the comparisons made: the act belongs to the days it extends and stands no more between the count and its basis.",
+      "question": "Where is another comparison begun, and what does it go on from?",
+      "leads": "The button under the days, the formation and the first record of the latest one; the first act of the page where nobody has compared yet."
     },
     "seen": {
       "by": "mc1",

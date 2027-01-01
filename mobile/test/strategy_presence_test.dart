@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:premier_dashboard/ui/kit/kit.dart' show Act, ActKind, Bullet, Columns;
+import 'package:premier_dashboard/ui/screens/strategy/presence/mentions_drawn.dart'
+    show FoundMonths, LookFirst;
 import 'package:premier_dashboard/ui/screens/strategy/presence/site_drawn.dart' show VisitDays;
 import 'package:premier_dashboard/ui/screens/strategy/strategy_modules.dart';
 import 'package:premier_dashboard/ui/widgets/metrics.dart' show TrendChart;
@@ -592,6 +594,60 @@ void main() {
       expect(calm.says('No concern stands on more than one site.'), isTrue);
       expect(calm.lines, isNot(contains('See this page')));
       expect(calm.says('With something to ask: 2'), isTrue);
+    });
+
+    testWidgets('the page that waits stands once, with all that is known of it', (tester) async {
+      final screen = await _open(tester, 'strategy.reputation');
+      expect(tester.widget<LookFirst>(find.byType(LookFirst)).one['id'], 4);
+      final first = find.byType(LookFirst);
+      for (final said in ['by 10 people', 'seen on', 'About: ']) {
+        expect(find.descendant(of: first, matching: find.textContaining(said)), findsOneWidget);
+      }
+      final host = (centerAnswer('presence-mentions')['data'] as List).first['host'] as String;
+      expect(screen.lines.where((line) => line.contains(host)), hasLength(1));
+      // The next one with something to ask, under a name that says there was one before it.
+      expect(screen.lines, contains('More with something to ask'));
+      expect(screen.says('Rose shampoo 250 ml'), isTrue);
+      expect(screen.says('0.900'), isTrue);
+    });
+
+    testWidgets('the finger reads a month, and more than eight pages of one stand as a post', (
+      tester,
+    ) async {
+      final answer = centerAnswer('presence-mentions');
+      final screen = await _open(
+        tester,
+        'strategy.reputation',
+        permissions: const ['strategy.view'],
+        answers: {
+          '$_at/mentions': {
+            ...answer,
+            'meta': {
+              ...answer['meta'] as Map<String, dynamic>,
+              'months': const [
+                {'month': '2027-04', 'pages': 3, 'to_ask': 1},
+                {'month': '2027-05', 'pages': 0, 'to_ask': 0},
+                {'month': '2027-06', 'pages': 11, 'to_ask': 4},
+              ],
+            },
+          },
+        },
+      );
+      expect(screen.lines, isNot(contains('Name a page')));
+      expect(screen.says('Pages: 11'), isTrue);
+      final drawn = find.byType(FoundMonths);
+      final field = tester.getRect(drawn);
+      await tester.tapAt(Offset(field.left + field.width / 6, field.top + 20));
+      await tester.pump();
+      expect(screen.says('April 2027'), isTrue);
+      expect(screen.says('Pages: 3'), isTrue);
+      final finger = await tester.startGesture(Offset(field.left + 8, field.top + 20));
+      await finger.moveBy(Offset(field.width / 4, 0));
+      await finger.moveBy(Offset(field.width / 4 - 8, 0));
+      await tester.pump();
+      expect(screen.says('May 2027'), isTrue);
+      expect(screen.says('Pages: 0'), isTrue);
+      await finger.up();
     });
 
     testWidgets('the list is searched by words', (tester) async {

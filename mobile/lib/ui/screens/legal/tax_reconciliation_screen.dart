@@ -402,7 +402,7 @@ class _SideBySide extends StatelessWidget {
 
     return RowPanel(
       title: _said(strings, 'title'),
-      foot: SmallWords([about]),
+      foot: SmallWords.foot([about]),
       children: [
         for (final one in rows)
           FoldRow(

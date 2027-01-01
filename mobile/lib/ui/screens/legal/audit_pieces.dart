@@ -16,11 +16,9 @@ import '../../../l10n/strings.dart';
 import '../../../models/audit.dart';
 import '../../../models/compliance.dart' show Signal;
 import '../../../models/json.dart';
-import '../../../models/metric.dart';
 import '../../../models/papers.dart' show titleOf;
 import '../../../state/app_state.dart';
 import '../../kit/kit.dart';
-import '../../widgets/figures.dart';
 import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
 import '../purchase_orders_screen.dart';
@@ -107,6 +105,7 @@ class AuditRecordPage extends StatelessWidget {
     required this.builder,
     this.rows = 6,
     this.panel = false,
+    this.hasSides = false,
   });
 
   final String title;
@@ -117,6 +116,7 @@ class AuditRecordPage extends StatelessWidget {
   final Widget Function(BuildContext context, Map<String, dynamic> answer) builder;
   final int rows;
   final bool panel;
+  final bool hasSides;
 
   /// What the server answers, which is never empty, or an empty answer where there is no such thing.
   Future<Map<String, dynamic>> _read() async {
@@ -132,6 +132,7 @@ class AuditRecordPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) => AuditPage(
     title: title,
+    hasSides: hasSides,
     child: AsyncSection<Map<String, dynamic>>(
       rows: rows,
       panel: panel,
@@ -147,12 +148,53 @@ class AuditNotHere extends StatelessWidget {
   final String kind;
 
   @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.symmetric(vertical: 28),
-    child: StateBlock(
-      state: LoadState.empty,
+  Widget build(BuildContext context) => Tile(
+    rank: Rank.lead,
+    child: Blank(
       title: Strings.of(context)('legal.audit.$kind.notHere'),
       body: Strings.of(context)('legal.audit.$kind.notHereBody'),
+      sign: Signs.paper,
+    ),
+  );
+}
+
+/// Over which days something was checked, how and when, what the checks are worth, and what is done with them. The foot of a
+/// page of the audit, never a line between two pieces.
+class HowLookedAt extends StatelessWidget {
+  const HowLookedAt({
+    super.key,
+    required this.days,
+    this.lines = const [],
+    this.acts = const [],
+    this.about = const [],
+  });
+
+  final String? days;
+
+  /// What is asked once a year, folded: which law counts, what these checks are worth, and that nothing is written.
+  final List<String?> about;
+  final List<String> lines;
+  final List<Widget> acts;
+
+  @override
+  Widget build(BuildContext context) => Tile(
+    title: isolated(days ?? ''),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: Space.two,
+      children: [
+        for (final said in lines) ProseText(said, style: context.type.bodyMedium),
+        const AuditStanding(),
+        if (acts.isNotEmpty) Wrap(spacing: Space.two, runSpacing: Space.two, children: acts),
+        if (about.any((said) => said != null))
+          FoldRow(
+            name: Strings.of(context)('legal.audit.about'),
+            within: (context) => Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: paragraphs(context, about),
+            ),
+          ),
+      ],
     ),
   );
 }
@@ -183,52 +225,6 @@ DateTime todayHere() {
 
 // ─── Reading ───
 
-/// How many a page is about, what follows from it, and what it was read from.
-class AuditLead extends StatelessWidget {
-  const AuditLead({
-    super.key,
-    required this.label,
-    required this.count,
-    this.statement,
-    this.said,
-    this.days,
-    this.lines = const [],
-    this.actions = const [],
-  });
-
-  final String label;
-  final int count;
-
-  /// Said in place of the figure where nobody has counted.
-  final String? statement;
-  final String? said;
-
-  /// The days it covers.
-  final String? days;
-  final List<String> lines;
-  final List<Widget> actions;
-
-  @override
-  Widget build(BuildContext context) {
-    final text = Theme.of(context).textTheme;
-
-    return LeadFigure(
-      label: label,
-      metric: Metric(state: MetricState.ok, raw: count),
-      kind: MetricKind.count,
-      statement: statement,
-      answer: [
-        if (said case final words? when words.isNotEmpty) ProseText(words, style: text.bodyMedium),
-        if (actions.isNotEmpty) Wrap(spacing: 10, runSpacing: 8, children: actions),
-      ],
-      scope: [
-        if (days case final range?) Text(range, style: text.labelLarge),
-        for (final line in lines) ProseText(line, style: text.bodySmall),
-      ],
-    );
-  }
-}
-
 /// A button in a row of them: as wide as its words and no wider.
 class AuditButton extends StatelessWidget {
   const AuditButton(this.label, {super.key, required this.onPressed, this.primary = false});
@@ -253,165 +249,6 @@ class AuditButton extends StatelessWidget {
             onPressed: onPressed,
             child: Text(label),
           );
-  }
-}
-
-/// Rows of one kind in one card, with a line between them.
-class AuditList extends StatelessWidget {
-  const AuditList({
-    super.key,
-    required this.title,
-    this.rows = const [],
-    this.body,
-    this.note,
-    this.head,
-    this.empty,
-  });
-
-  final String title;
-  final String? note;
-
-  /// What narrows the rows, between the heading and the first of them.
-  final Widget? head;
-  final List<Widget> rows;
-
-  /// In place of [rows], where they are a region with a question of its own.
-  final Widget? body;
-
-  /// Said where there are none.
-  final String? empty;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-
-    return Card(
-      clipBehavior: Clip.antiAlias,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 14, 16, 12),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Text(title, style: theme.textTheme.titleMedium),
-                if (note case final words?) ...[
-                  const SizedBox(height: 2),
-                  ProseText(words, style: theme.textTheme.bodySmall),
-                ],
-                if (head case final narrowing?) ...[const SizedBox(height: 12), narrowing],
-              ],
-            ),
-          ),
-          body ?? AuditRows(rows, empty: empty),
-        ],
-      ),
-    );
-  }
-}
-
-/// The rows of an [AuditList], each under a line, or the sentence that stands where there are none.
-class AuditRows extends StatelessWidget {
-  const AuditRows(this.rows, {super.key, this.empty});
-
-  final List<Widget> rows;
-  final String? empty;
-
-  @override
-  Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: [
-      if (empty case final words? when rows.isEmpty) ...[
-        const Divider(),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
-          child: Text(words, style: Theme.of(context).textTheme.bodyMedium),
-        ),
-      ],
-      // The line closes off the head; the rows are held apart by their own room.
-      for (final (at, row) in rows.indexed) ...[if (at == 0) const Divider(), row],
-    ],
-  );
-}
-
-/// One row that opens a page of its own.
-class AuditRowTile extends StatelessWidget {
-  const AuditRowTile({
-    super.key,
-    required this.title,
-    required this.onTap,
-    this.children = const [],
-  });
-
-  final String title;
-  final VoidCallback onTap;
-
-  /// What stands under the name: a state, and the figures that belong to it.
-  final List<Widget> children;
-
-  @override
-  Widget build(BuildContext context) => Semantics(
-    button: true,
-    child: InkWell(
-      onTap: onTap,
-      child: Padding(
-        padding: const EdgeInsetsDirectional.fromSTEB(16, 12, 8, 12),
-        child: Row(
-          children: [
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  ProseText(title, style: Theme.of(context).textTheme.titleMedium),
-                  if (children.isNotEmpty) ...[
-                    const SizedBox(height: 6),
-                    Wrap(
-                      spacing: 12,
-                      runSpacing: 4,
-                      crossAxisAlignment: WrapCrossAlignment.center,
-                      children: children,
-                    ),
-                  ],
-                ],
-              ),
-            ),
-            const SizedBox(width: 4),
-            Icon(Signs.onward, size: 20, color: PremierColors.of(context).subtle),
-          ],
-        ),
-      ),
-    ),
-  );
-}
-
-/// A figure after the word that says what it counts, small enough for several on a line.
-class Counted extends StatelessWidget {
-  const Counted(this.label, this.figure, {super.key});
-
-  final String label;
-  final String figure;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-
-    return Text.rich(
-      TextSpan(
-        text: '$label ',
-        children: [
-          TextSpan(
-            text: isolated(figure),
-            style: TextStyle(
-              color: PremierColors.of(context).text,
-              fontWeight: FontWeight.w500,
-              fontFeatures: const [FontFeature.tabularFigures()],
-            ),
-          ),
-        ],
-      ),
-      style: theme.textTheme.bodySmall,
-    );
   }
 }
 
@@ -557,31 +394,6 @@ class SeverityChip extends StatelessWidget {
   );
 }
 
-/// What could not be judged, under the reason it shares with the others.
-class ReasonRow extends StatelessWidget {
-  const ReasonRow({super.key, required this.names, required this.reason});
-
-  final List<String> names;
-  final String reason;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          ProseText(formatsOf(context).list(names), style: theme.textTheme.labelLarge),
-          const SizedBox(height: 2),
-          ProseText(reason, style: theme.textTheme.bodyMedium),
-        ],
-      ),
-    );
-  }
-}
-
 /// What a check met and did not judge. Each line begins with what it counts, documents or days or
 /// accounts, so its number stands before it. A line about the check itself has none.
 class LeftOut extends StatelessWidget {
@@ -700,6 +512,7 @@ class FoundChecks extends StatelessWidget {
     required this.standing,
     required this.onOpen,
     this.most = 0,
+    this.besides,
     this.grip,
     this.isBlock = false,
   });
@@ -710,6 +523,9 @@ class FoundChecks extends StatelessWidget {
   final bool standing;
   final void Function(AuditRow check) onOpen;
   final int most;
+
+  /// What else is known of a check, under its name.
+  final String? Function(AuditRow check)? besides;
   final Cuts? grip;
 
   /// The whole piece is in the hue: what should not wait.
@@ -742,6 +558,7 @@ class FoundChecks extends StatelessWidget {
         ? strings('legal.audit.atLeast', {'n': formats.count(count)})
         : formats.count(count);
     final beside = [
+      ?besides?.call(check),
       if (standing)
         for (final key in ['new', 'explained'])
           if (countOf(check[key]) case final n when n > 0)
@@ -783,6 +600,7 @@ class AuditOutcomes extends StatelessWidget {
     required this.onOpen,
     this.standing = false,
     this.leads,
+    this.besides,
     this.onClassify,
     this.about,
   });
@@ -796,6 +614,7 @@ class AuditOutcomes extends StatelessWidget {
 
   /// The gravity whose checks stand in the first window already.
   final String? leads;
+  final String? Function(AuditRow check)? besides;
 
   /// Says what each account is for, which some checks wait for. Null for whoever may not.
   final VoidCallback? onClassify;
@@ -853,6 +672,7 @@ class AuditOutcomes extends StatelessWidget {
               hue: hueOf(severity),
               standing: standing,
               most: most,
+              besides: besides,
               onOpen: onOpen,
             ),
     ];

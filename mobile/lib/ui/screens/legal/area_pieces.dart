@@ -212,18 +212,25 @@ class LeadPress extends StatelessWidget {
 
 /// Quiet lines under each other. What is empty is left out.
 class SmallWords extends StatelessWidget {
-  const SmallWords(this.lines, {super.key});
+  const SmallWords(this.lines, {super.key}) : _isFoot = false;
+
+  /// At the foot of a panel of rows, which leaves the room beneath its last row to the row itself.
+  const SmallWords.foot(this.lines, {super.key}) : _isFoot = true;
 
   final List<String?> lines;
+  final bool _isFoot;
 
   @override
-  Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    spacing: Space.one,
-    children: [
-      for (final line in lines.nonNulls)
-        if (line.isNotEmpty) ProseText(line, style: context.type.bodySmall),
-    ],
+  Widget build(BuildContext context) => Padding(
+    padding: EdgeInsets.only(bottom: _isFoot ? Space.two : 0),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: Space.one,
+      children: [
+        for (final line in lines.nonNulls)
+          if (line.isNotEmpty) ProseText(line, style: context.type.bodySmall),
+      ],
+    ),
   );
 }
 

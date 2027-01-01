@@ -163,7 +163,8 @@ class _RowPanelState extends State<RowPanel> {
     gap: Space.one,
     padding: EdgeInsets.fromLTRB(
       18,
-      widget.title == null ? Space.one : 18,
+      // Rows alone bring their own room with them; words over them do not.
+      widget.title == null && widget.about == null ? Space.one : 18,
       18,
       _isHeadAlone ? 18 : Space.two,
     ),
@@ -297,7 +298,10 @@ class EntryRow extends StatelessWidget {
               mark!,
             ],
           );
-    final lines = [?about, if (end == null && (under?.isNotEmpty ?? false)) under!];
+    final lines = [
+      if (about?.isNotEmpty ?? false) about!,
+      if (end == null && (under?.isNotEmpty ?? false)) under!,
+    ];
     final told = lines.isEmpty ? null : lines.join('\n');
     final quiet = told == null && state == null
         ? null

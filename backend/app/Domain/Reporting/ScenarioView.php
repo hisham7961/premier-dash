@@ -251,8 +251,8 @@ final class ScenarioView
     private static function notes(array $comparison, bool $arabic): array
     {
         $notes = [$arabic
-            ? 'كل عمود محاكاة في هذا الملف مفترَض لا مسجَّل. الأعمدة المقاسة وحدها أرقام محاسبية، ولم يُكتب شيء من هذا إلى أودو ولم يتغيّر أي سجل تاريخي.'
-            : 'Every simulated column in this file is supposed, not recorded. Only the measured columns are accounting figures. Nothing here was written to Odoo and no historical record has changed.'];
+            ? 'كل رقم محاكى في هذا الملف مفترَض لا مسجَّل. الأرقام المقاسة وحدها أرقام محاسبية، ولم يُكتب شيء من هذا إلى أودو ولم يتغيّر أي سجل تاريخي.'
+            : 'Every simulated figure in this file is supposed, not recorded. Only the measured ones are accounting figures. Nothing here was written to Odoo and no historical record has changed.'];
 
         /** @var array<int, array<string, mixed>> $warnings */
         $warnings = $comparison['warnings'] ?? [];

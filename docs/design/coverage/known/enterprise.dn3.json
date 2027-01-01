@@ -184,7 +184,7 @@
     },
     {
       "page": "^enterprise.processes$",
-      "what": ".",
+      "what": "^(الحالة التي تخلو منها تبقى مطابقة|ما يجري بين خطوتين|ما لم يُحدَّد لا يُعرض|لا يُعرض منفرداً فريق يقل عن|ما يُدفع لهذه العملية)|^\"(إضافة خطوتين|إضافة فريق)\"|^\"(هو|الفريق|عدد الأشخاص|تكلفتها الشهرية(: العملة)?)\" \\((choice|text)\\)|^5 \"لا يُعرض منفرداً فريق",
       "after": "^اقتراح المتفق عليه$",
       "why": "What is seldom said is folded in the same form under what can be added: the steps that may be left out, what passes between two steps, the teams and the cost of a month, with their hints and presses."
     },
@@ -362,6 +362,29 @@
       "what": "^ما زال مطلوباً: العدد|^\"(هل تخطط العدد أيضاً: |العدد، نوفمبر 2026)|^(80|2026-11|2027-10) \"",
       "after": "^(كتابة مراجعة|من ميزانية)",
       "why": "Whether pieces are planned as well lies folded in the window of a revision under Can be added. Said yes to, the field of the pieces follows and is asked for as before."
+    },
+    {
+      "page": "^enterprise.improvement$",
+      "what": "^(ينتهي هذا، وينتقل كل ما يرتبط به إلى الآخر|\"هو نفسه تحسين آخر\")",
+      "why": "To join it with another one stands once, in the menu of the title; its form opens from there and says beside its button that this one ends and all that hangs on it goes over."
+    },
+    {
+      "page": "^enterprise.(cost_rules|price_rules)$",
+      "what": "^\"Cedarline Medical Supplies\" is ",
+      "why": "Several companies at once change nothing on a page of rules, so that choice left it. The name the tour pressed was the first result of the search, a movement that carries the same words."
+    },
+    {
+      "page": "^enterprise.improvement.new$",
+      "what": "^PUT /companies/selection",
+      "why": "The form is written for one company, which the bar names and lets change; several companies at once were a choice of the old frame and changed no box here."
+    }
+  ],
+  "faults": [
+    {
+      "page": "^enterprise.cost_rules$",
+      "kind": "code",
+      "what": "cloud_hours",
+      "why": "The name of a measure as the connected source counts it. The form offers it by this name, somebody chose it, and a translation would name another measure."
     }
   ]
 }
