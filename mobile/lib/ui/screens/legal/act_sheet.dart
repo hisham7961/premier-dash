@@ -4,6 +4,7 @@ library;
 
 import 'dart:math' as math;
 
+import 'package:flutter/services.dart' show FilteringTextInputFormatter;
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/api_client.dart';
@@ -766,7 +767,13 @@ class _WordsFieldState extends State<WordsField> {
       focusNode: _focus,
       onChanged: widget.onChanged,
       minLines: widget.lines,
-      maxLines: widget.lines == 1 ? 1 : widget.lines + 6,
+      // One line of words grows with a long name, so that the whole of it is read; it takes no second line of its own.
+      maxLines: widget.lines > 1
+          ? widget.lines + 6
+          : widget.number || widget.isSecret
+          ? 1
+          : 3,
+      inputFormatters: widget.lines > 1 ? null : [FilteringTextInputFormatter.singleLineFormatter],
       obscureText: widget.isSecret && widget.lines == 1,
       autocorrect: !widget.isSecret,
       enableSuggestions: !widget.isSecret,
@@ -777,7 +784,7 @@ class _WordsFieldState extends State<WordsField> {
           ? TextInputType.multiline
           : widget.isSecret
           ? TextInputType.visiblePassword
-          : null,
+          : TextInputType.text,
       textDirection: widget.isSecret
           ? TextDirection.ltr
           : written.text.trim().isEmpty
@@ -1303,21 +1310,29 @@ class _FormSheetState extends State<FormSheet> with Acts {
     _ => null,
   };
 
-  /// What stands in the fold: what is set already a line each with what it is set to, and the names of the others.
-  String _waiting(List<FormAsk> waits) => [
-    for (final ask in waits)
-      if (_setTo(ask) case final said?) '${ask.label}: ${isolated(said)}',
-    if ([
-          for (final ask in waits)
-            if (_setTo(ask) == null && ask.emptyMeans == null) ask.label,
-        ]
-        case final rest when rest.isNotEmpty)
-      formatsOf(context).list(amidLines(rest)),
-    ...{
+  /// What stands in the fold: what is set already a line each with what it is set to, and the names of the others. Where
+  /// more is set than is read at a glance, the names alone: what each says is read once it is open.
+  String _waiting(List<FormAsk> waits) {
+    final isMuch = waits.where((ask) => _setTo(ask) != null).length > _readAtAGlance;
+    final rest = [
       for (final ask in waits)
-        if (_setTo(ask) == null) ?ask.emptyMeans,
-    },
-  ].join('\n');
+        if (isMuch || _setTo(ask) == null && ask.emptyMeans == null) ask.label,
+    ];
+
+    return [
+      if (!isMuch)
+        for (final ask in waits)
+          if (_setTo(ask) case final said?)
+            '${ask.label}${RegExp(r'[?؟]$').hasMatch(ask.label) ? '' : ':'} ${isolated(said)}',
+      if (rest.isNotEmpty) formatsOf(context).list(amidLines(rest)),
+      if (!isMuch) ...{
+        for (final ask in waits)
+          if (_setTo(ask) == null) ?ask.emptyMeans,
+      },
+    ].join('\n');
+  }
+
+  static const _readAtAGlance = 5;
 
   String? _wrongAt(FormAsk ask) => _tried ? _error(ask) ?? _refusedAt[ask.name] : null;
 

@@ -3,6 +3,7 @@ library;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/formats.dart';
 import '../../../../data/enterprise/advertising_repository.dart';
 import '../../../../l10n/strings.dart';
 import '../../../../models/papers.dart';
@@ -133,6 +134,14 @@ class ExperimentActs {
     return _said(answers, _plan.where(open.contains));
   }
 
+  static List<String> _lacks(Json one) => switch (awaitsOf(one, _today)?.key) {
+    'firstDay' => const ['starts_on', 'ends_on'],
+    'how' => const ['control', 'control_how', 'left_out_percent'],
+    _ => const [],
+  };
+
+  static String get _today => Formats.apiDate(Formats.toBusiness(DateTime.now()));
+
   PageAct write() => askAct(
     _t('write.open'),
     title: _t('write.title'),
@@ -144,13 +153,25 @@ class ExperimentActs {
     done: _t('kept'),
   );
 
+  /// What it cannot begin without is asked first, and the rest of the plan lies folded under what it is set to.
   PageAct _change(Json one) => askAct(
     _t('change.open'),
     action: strings('app.save'),
     record: _named(one),
-    mayWait: _mayWait,
+    mayWait: _lacks(one).isEmpty ? _mayWait : const {},
+    folds: [
+      if (_lacks(one) case final first when first.isNotEmpty)
+        (name: _t('plan'), asks: {..._plan}.difference({...first})),
+    ],
     held: {for (final key in _plan) key: one[key] == null ? null : '${one[key]}'},
-    asks: () async => _asks,
+    asks: () async => (answers) {
+      final (first, asks) = (_lacks(one), _asks(answers));
+
+      return [
+        for (final isFirst in const [true, false])
+          ...asks.where((ask) => first.contains(ask.name) == isFirst),
+      ];
+    },
     send: (answers) => desk.change(one, _planned(answers)),
     done: _t('kept'),
   );
@@ -211,8 +232,22 @@ class ExperimentActs {
     'end' => _step(
       one,
       'end',
-      [FormAsk.day('last_day', _t('lastDay'), required: true)],
-      {'last_day': one['ends_on']},
+      [
+        FormAsk.day(
+          'last_day',
+          _t('lastDay'),
+          required: true,
+          from: DateTime.tryParse('${one['starts_on']}'),
+          to: Formats.toBusiness(DateTime.now()),
+        ),
+      ],
+      // It ran no longer than until today, whatever was planned.
+      {
+        'last_day': switch (one['ends_on']) {
+          final String planned when planned.compareTo(_today) <= 0 => planned,
+          _ => _today,
+        },
+      },
     ),
     'read' => _read(one),
     'board' => _step(one, 'board'),

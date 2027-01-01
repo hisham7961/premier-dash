@@ -12,7 +12,9 @@
 
 **Stands as well** (fifth part): AuditYearScreen with the view of the years before (`AuditYears`, its drawing `CheckYears` in `kit/draw/checks.dart`, its sheet `_LookBackSheet`) and AuditCheckScreen (`_CheckLead`, `_ToDo`). Seen: both languages and grounds, 360 with 1.5, a tablet, the sheet, a year nothing is held for, another period with months (answer by hand). Not seen, only held by tests: nobody has looked back yet, a look back under way, a record that is gone (`AuditNotHere`), the findings of one year on the page of a check, more than one page of findings.
 
-**Untouched:** AuditComparisonScreen (with `AuditComparisons`, `_StartSheet`), AuditDutiesScreen (with `DutyYears`), AuditFindingScreen (with `_ExplainSheet`). AuditRecordPage is the frame of these and of a check: `panel: true, hasSides: true` are to be given by both pages that do not yet. `AuditLead`, `AuditList`, `AuditRows`, `AuditRowTile`, `Counted`, `AuditFact`, `AuditNote(s)`, `ReasonRow` are the old parts and go with them. ClosingPeriodScreen still has no words in the register for its parts.
+**Stands as well** (sixth part): AuditComparisonScreen with the view of past periods (`AuditComparisons`, `_StartSheet`) and AuditDutiesScreen with `DutyYears`; the drawings `PastPeriods` and `CellStacks` in `kit/draw/periods.dart`, `DutyCells` over them. `AuditLead`, `AuditList`, `AuditRows`, `AuditRowTile`, `ReasonRow` and the `Counted` of the audit are gone. Seen: both languages and grounds, 360 with 1.5, a tablet, the sheet, a rule opened, the finding behind it. Not seen, only held by tests: nobody has compared yet, a comparison under way, amounts withheld, a tax of several companies, a year its rules asked nothing in.
+
+**Untouched:** AuditFindingScreen (with `_ExplainSheet`). It gives AuditRecordPage no `panel: true, hasSides: true` yet; `AuditFact`, `AuditNote(s)` are the old parts and go with it (`RecordLink` is shared). ClosingPeriodScreen still has no words in the register for its parts.
 
 **To be seen, or to get a reason, when the proof answers**
 - The line of a permission for a time (`CompanyGrantRow`) also stands on `person_permissions_screen.dart`, which was not looked at after it changed. "Counts now" is no longer said there: the lane shows it. That wants a reason on both pages.
@@ -35,6 +37,11 @@
 - Years and months run from left to right, in a switch too. What every year says alike stands once under the rows (`years.inEach`).
 - A page of one check: the count over the months of its records (only where all of them are in hand), what to do grips into it, coral where it should not wait; the state is a switch.
 
+- `HowLookedAt(about:)` folds what is asked once a year (which law counts, that nothing is written). Reasons kept back from a reader are its lines.
+- A duty's fill is one of `_kindOf` everywhere: coral nothing on record, pale coral recorded as not done, amber after its day, hatched not settled, teal on record, grey the rest. `CellName` is that fill before its word in a row.
+- A rule of one duty says it in its own line; only one of several is a fold. What was found about it is a `WordLink` under it.
+- The counts of the latest comparison are in the lead and not in its row; those of an only year are in the key of the drawing and not in its row.
+
 **How to look:** `/legal/closing`, `/legal/closing/7` (an act waits), `/2` (held by eight things), `/1` (approved, and changed since), `?view=figures|documents|signing|history`. A name of a class is used once in the whole app: `BookShelf` is the skills' own.
 
 **Not looked at yet:** the finger and the table of the shelf, several companies at once, the first day of a house (`pd_first`; the list with nothing in it was seen with an answer by hand), the sheets of the period after the move of its acts.
@@ -44,3 +51,5 @@ The findings: `/legal/closing/2?view=figures` with `TAP=` the name of a check ("
 A past period: `/legal/audit?entity=1` with `TAP='legal.audit.view.periods|legal.audit.law.opened|legal.audit.col.byRule'`; other kinds of finding with the answer of `/audit-runs/1` by hand (`SHOT_GIVE` where `phone.sh` starts; the file may be rewritten while it is up).
 
 The years before: `/legal/audit?entity=1` with `TAP='legal.audit.view.years|2025'`; a check by its name from the first view; its other period with `SHOT_GIVE=/checks/ledger_revenue_agreement=FILE`.
+
+Past periods: `TAP='legal.audit.view.periods|legal.audit.law.subject.sales_tax'` for a tax; for the duties `…|legal.audit.law.subject.duties|2026`. The comparison of the duties (number 3) was begun by hand in `pd_mc1` and is in no other house: `POST /legal/entities/1/audit-runs` with `{"subject":"duties","from":"2022-01-01","to":"2026-12-31"}` makes it. The walk of a proof reaches the page of a year only where it begins one itself.

@@ -1175,7 +1175,8 @@ class RivalItemScreen extends StatelessWidget {
         RowsCard(
           title: t('matches'),
           note: t('matchesNote'),
-          empty: t('noMatches'),
+          // One that is asked about over it stands beside ours already.
+          empty: matches.isEmpty ? t('noMatches') : null,
           rows: [for (final match in settled) MatchTile(match, reader: reader, isOpened: false)],
           foot: [
             if (judges)
