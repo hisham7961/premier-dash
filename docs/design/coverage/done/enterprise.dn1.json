@@ -422,6 +422,11 @@
         "words": "One dialog at the foot of every view: what is asked now is what every file is asked, and it says of which view",
         "looked": "rn0, opened at 1440 in the dark in Arabic and at 390 in the light in English"
       }
+    },
+    "judged": {
+      "by": "judge-rn0",
+      "on": "2027-01-01",
+      "words": "The gravest matter stands large on ink with its five facts and its days as beads, the seven names beside it with how long each is open, four decisions of sixteen on the one lime, and the systems that want a hand fill their amber piece; at 390 the matter leads. Before, it was a table of eight columns under four rows of controls."
     }
   },
   "web:enterprise.alert": {
@@ -481,19 +486,29 @@
     "seen": {
       "by": "rn0",
       "on": "2027-01-01"
+    },
+    "judged": {
+      "by": "judge-rn0",
+      "on": "2027-01-01",
+      "words": "One meaning is read at a time: the name large on ink, what it is and is not, how it is worked out, by which day; the other names are a list beside it. Five columns of paragraphs over 4,200 pixels were the page before. A reader without the right is told which right is missing and whom to ask."
     }
   },
   "web:enterprise.excellence": {
     "rethought": {
-      "by": "rn0",
+      "by": "dp0",
       "on": "2027-01-01",
-      "question": "Where does work wait, what hangs on one thing, and what is paid for and not used",
-      "leads": "Value the range of what the improvements are worth, its cost taken away under it on one scale, and the four later names of the same money; improvements how far each has come, beside what was seen and nobody follows; hangs on the share that goes through one, out of a hundred; continuity the plans nobody tried among all plans; procedures in force, waiting and in draft as one whole; today the open cases of each process out of its own; holdups where the time goes, and on the lime the cases that wait longest with what the usual wait is; recurring what renews along the days; capacity the seats used among those there are",
-      "why": "What was found and what was not found stood in the same size, a share without its hundred, and a plan never tried as a number alone. What was found comes first now, a part is seen in its whole, and the weak places are named on lime with how much goes through them. Today and hold ups no longer carry the same three sentences. The worth stood twice in two pieces and its cost in a table; companies beside each other said that two are wanted and had no way to choose them"
+      "question": "Where does work wait, what hangs on one thing, and what is paid for and not used?",
+      "leads": "Each view its own: on the first day of improvements what the center noticed and nobody follows, each with the act that begins it, over the stages it would go through; later how far each has come. Value the range of the worth with its cost taken away on one scale; hangs on the share that goes through one; continuity the plans nobody tried; holdups where time goes, with the longest waits on lime",
+      "why": "What was noticed stood under ten stages of nought, as if nothing could be done yet. It leads now, each matter with its own act, and the stages are one sentence of nought at its foot. In every other view what was found comes before what was not, a share is seen in its whole, and the name of the view stays whole at 360 because its filter goes under it."
     },
     "seen": {
-      "by": "rn0",
+      "by": "dp0",
       "on": "2027-01-01"
+    },
+    "judged": {
+      "by": "judge-rn0",
+      "on": "2027-01-01",
+      "words": "Nine improvements and where they stand as one band of 7, 1 and 1, the seven stages without any named in one sentence under it; six things noticed that nobody follows are on lime with their cause. Ten cells, seven of them nought, held that window before."
     }
   },
   "web:enterprise.integrations": {
@@ -507,6 +522,11 @@
     "seen": {
       "by": "rn0",
       "on": "2027-01-01"
+    },
+    "judged": {
+      "by": "judge-rn0",
+      "on": "2027-01-01",
+      "words": "Fifteen of nineteen sources run as threads from what they are to how they are read, two with gaps in amber, one by file in blue, and the four that need a hand part the lime beside them, each with what broke and the next step. Six cells of counts and a table stood there before."
     }
   },
   "web:enterprise.marketing": {
@@ -520,6 +540,11 @@
     "seen": {
       "by": "rn0",
       "on": "2027-01-01"
+    },
+    "judged": {
+      "by": "judge-rn0",
+      "on": "2027-01-01",
+      "words": "What is left after advertising leads, and the current shows where the sales of the stores went, cost by cost, to the blue that stays; what to look at first is on lime, what was spent and clicked are blocks with their days. A colleague of marketing without that sum gets the spending first and no lime."
     }
   },
   "web:enterprise.request": {
@@ -588,6 +613,11 @@
     "seen": {
       "by": "rn0",
       "on": "2027-01-01"
+    },
+    "judged": {
+      "by": "judge-rn0",
+      "on": "2027-01-01",
+      "words": "Six projects are called by name under how they stand: the one that was down in coral, the five nobody watches hatched, 99.96% over them; the time watched is a hundred dots on teal, and the lime names the three outages in words. Three cells said Not available in its place before."
     }
   },
   "web:enterprise.treasury": {
@@ -601,6 +631,11 @@
     "seen": {
       "by": "rn0",
       "on": "2027-01-01"
+    },
+    "judged": {
+      "by": "judge-rn0",
+      "on": "2027-01-01",
+      "words": "19,917 not handed over leads with its two places as broad blocks, now in both languages and at 390 alike; the cases one by one are on lime with their own currencies and never added, and the nought of the other kinds stands small and named beside them."
     }
   },
   "web:enterprise.weights": {

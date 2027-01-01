@@ -1594,15 +1594,15 @@
   },
   "web:legal.contractText": {
     "rethought": {
-      "by": "dl3",
-      "on": "2026-12-29",
-      "question": "How far did this text get, and what does it wait for?",
-      "leads": "One head: the text, the steps it went through as stations, and who brought it there; the next step on its corner.",
-      "why": "What the text belongs to took the place of a missing step on the signal; it has a paper of its own at the side, and the corner holds a step or is not there."
+      "by": "dp0",
+      "on": "2027-01-01",
+      "question": "Can this draft be sent on, and what is still open in it?",
+      "leads": "How the draft stands over the steps it went through, then each place still open, once and in the language of the reader; the next step on its corner",
+      "why": "An open place was named in both languages side by side, so the same place was counted twice by eye. It stands once now; only where one language leaves more open than the other all of them are named. The text itself follows the head it is decided by."
     },
     "seen": {
-      "by": "dl3",
-      "on": "2026-12-29"
+      "by": "dp0",
+      "on": "2027-01-01"
     },
     "with": {
       "dialog:legal.contractText.fill.do": {
@@ -1626,11 +1626,6 @@
       "part:legal/contracts/ClauseWords": "The words of the text with what is still to fill in marked.",
       "part:legal/contracts/ContractAside": "Approval and versions in the margin.",
       "part:legal/contracts/ContractStanding": "Where the text stands; the step that waits beside it, or what the text belongs to."
-    },
-    "judged": {
-      "by": "judge-dl3",
-      "on": "2026-12-30",
-      "words": "Stations show how far the text has come, the next step is on lime, and both languages run side by side with the open places in amber. The versions and the approval stay in the side column."
     }
   },
   "web:legal.contractTexts": {
@@ -2093,15 +2088,15 @@
   },
   "web:legal.letter": {
     "rethought": {
-      "by": "dl3",
-      "on": "2026-12-29",
+      "by": "dp0",
+      "on": "2027-01-01",
       "question": "How long do we have to answer, and what is the next step?",
       "leads": "One head: the letter, the days left to answer on the span from arrival to the answer day, and the sentence that sets the day; the next step on its corner.",
       "why": "The name stood over the page and the days in a piece under it; one piece now says which letter it is and what it wants, and its papers and the exchange follow in the wide column."
     },
     "seen": {
-      "by": "dl3",
-      "on": "2026-12-29"
+      "by": "dp0",
+      "on": "2027-01-01"
     },
     "with": {
       "tabs:LetterReply.language": {
@@ -2152,7 +2147,13 @@
       "by": "judge-dl3",
       "on": "2026-12-30",
       "words": "Days left or days late open the page over the line from arrival to answer, and the passage that set the day is read once. One lime step says what to do next; the reply opens in its place with every paragraph and source."
-    }
+    },
+    "exceptions": [
+      {
+        "what": "old clothes",
+        "why": "A letter is known by its name and who wrote it, which lead on a phone; the days left to answer come right under them, at 391 of 844, and a draft of a reply leads with its state in words."
+      }
+    ]
   },
   "web:legal.onboarding": {
     "rethought": {

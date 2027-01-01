@@ -144,8 +144,8 @@ const ofBars = computed(() => (props.drawing.kind === 'table' ? barsOfTable(bloc
     // On a phone more than four blocks, or blocks with long names, have no room for them underneath.
     : isNarrow.value && props.drawing.kind === 'figures' && (props.drawing.tiles.length > 4 || props.drawing.tiles.some(({ title: name }) => (words(name)?.length ?? 0) > 24)) ? { bars: props.drawing.tiles }
         : isNarrow.value && props.drawing.kind === 'paths' ? { bars: ways.value.map((one) => ({ ...one, value: { state: 'ok', value: one.number } })) } : null));
-/** Broad blocks are for a few things with short names; others lie down, each with its whole name before it. */
-const lies = computed(() => ofBars.value !== null && (ofBars.value.bars.length > 5 || ofBars.value.bars.some(({ title: name, value }) => placeOf(value) < 0 || (words(name)?.length ?? 0) > 16)));
+/** Broad blocks are for a few things with names that have room under them, more of it where there are two or three; others lie down, each with its whole name before it. */
+const lies = computed(() => ofBars.value !== null && (ofBars.value.bars.length > 5 || ofBars.value.bars.some(({ title: name, value }) => placeOf(value) < 0 || (words(name)?.length ?? 0) > (ofBars.value.bars.length < 4 ? 30 : 16))));
 /** The same measure of several things, broad blocks on one scale. */
 const beside = computed(() => {
     const { kind, tiles } = props.drawing;
