@@ -93,5 +93,49 @@
       "by": "mc1",
       "on": "2027-01-01"
     }
+  },
+  "phonepart:CountInWords": {
+    "rethought": {
+      "by": "mc1",
+      "on": "2027-01-01",
+      "why": "A count with its word at the size of the lead grows by a fifth at most, because the Arabic word for findings broke in its middle at one and a half times the text on 360 points."
+    },
+    "seen": {
+      "by": "mc1",
+      "on": "2027-01-01"
+    }
+  },
+  "phonepart:FoundLead": {
+    "rethought": {
+      "by": "mc1",
+      "on": "2027-01-01",
+      "why": "Three pages that say what a check found or read open alike: the amount, or the number where the currencies differ, over one dot for each record read, so that two in three and one in fifty look different at once."
+    },
+    "seen": {
+      "by": "mc1",
+      "on": "2027-01-01"
+    }
+  },
+  "phonepart:FoundRecords": {
+    "rethought": {
+      "by": "mc1",
+      "on": "2027-01-01",
+      "why": "The records stand with their amounts on one scale where they share a currency, and what every record repeated, its journal or its reason, is said once over them."
+    },
+    "seen": {
+      "by": "mc1",
+      "on": "2027-01-01"
+    }
+  },
+  "phonepart:HowChecked": {
+    "rethought": {
+      "by": "mc1",
+      "on": "2027-01-01",
+      "why": "The paragraph on how a check is made is the same every time it is read, so it lies folded under the records by its name and stood open on the bare ground before."
+    },
+    "seen": {
+      "by": "mc1",
+      "on": "2027-01-01"
+    }
   }
 }
