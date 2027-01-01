@@ -60,6 +60,7 @@ class TaxLedgerScreen extends StatelessWidget {
       period: true,
       now: now,
       hasSides: true,
+      saysNoBooks: saidByAnswer,
       follows: const {ViewPart.day, ViewPart.form},
       stillTakes: StillTakes.liability,
       regions: (context, subject) {
@@ -107,6 +108,7 @@ class TaxLedgerScreen extends StatelessWidget {
                 ),
               ),
             ],
+            lead: 'legal.taxLedger.lead',
           ),
           if (desk.auth.opensPage('legal.taxLedger.register'))
             RowPanel(
