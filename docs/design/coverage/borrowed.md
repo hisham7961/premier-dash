@@ -4,19 +4,19 @@ Written by `node docs/design/coverage.mjs`. The look the owner settled (`SYSTEM.
 
 | What | Places in the source | Lines of the register that have it | Of these, built of the new parts already |
 |---|--:|--:|--:|
-| Ruled paper (`paper`) | 173 | 995 | 792 |
-| A flow in bands (`flow`) | 64 | 2372 | 1768 |
+| Ruled paper (`paper`) | 172 | 995 | 793 |
+| A flow in bands (`flow`) | 64 | 2374 | 1771 |
 | A heading that states the finding (`finding`) | 89 | 159 | 122 |
-| Any of the three | 326 | 2452 of 3939 | 1803 |
+| Any of the three | 325 | 2454 of 3941 | 1806 |
 
 ## Where mending reaches furthest
 
 A place in a shared part goes from every surface at once.
 
-- flow, `kit/draw/drawing.dart:528`: a shape with edges that curve (1299 lines)
-- flow, `kit/draw/drawing.dart:529`: a shape with edges that curve (1299 lines)
+- flow, `kit/draw/drawing.dart:528`: a shape with edges that curve (1301 lines)
+- flow, `kit/draw/drawing.dart:529`: a shape with edges that curve (1301 lines)
 - flow, `components/ui/FirstShape.vue:43`: a shape with edges that curve (1050 lines)
-- paper, `kit/rows.dart:178`: a line between one row and the next (433 lines)
+- paper, `kit/rows.dart:178`: a line between one row and the next (434 lines)
 - paper, `components/charts/ChartFrame.vue:152`: .drawn__table :is(th, td) has a line of its own (161 lines)
 - paper, `components/layout/LeadArea.vue:150`: .is-gripping.gripping--bay:not(.area--across) .area__facts > div + div has a line of its own (110 lines)
 - paper, `components/layout/NeedsYou.vue:116`: .needs__others li + li has a line of its own (98 lines)
@@ -94,8 +94,8 @@ A place in a shared part goes from every surface at once.
 - flow, `kit/draw/border.dart:166`: a shape with edges that curve (2 lines)
 - flow, `kit/draw/carry.dart:101`: a shape with edges that curve (1 lines)
 - flow, `kit/draw/carry.dart:92`: a shape with edges that curve (1 lines)
-- flow, `kit/draw/drawing.dart:528`: a shape with edges that curve (1299 lines)
-- flow, `kit/draw/drawing.dart:529`: a shape with edges that curve (1299 lines)
+- flow, `kit/draw/drawing.dart:528`: a shape with edges that curve (1301 lines)
+- flow, `kit/draw/drawing.dart:529`: a shape with edges that curve (1301 lines)
 - flow, `kit/draw/flow.dart:210`: a shape with edges that curve (1 lines)
 - flow, `kit/draw/flow.dart:212`: a shape with edges that curve (1 lines)
 - flow, `kit/draw/pattern.dart:105`: a shape with edges that curve (2 lines)
@@ -1720,7 +1720,7 @@ Built of the new parts, and not finished:
 - `phone:AuthorityScreen`: paper ×1, flow ×2; first kit/rows.dart:178
 - `phone:ConflictScreen`: flow ×2; first kit/draw/drawing.dart:528
 - `phone:enterprise/trust/QuestionsScreen`: paper ×1, flow ×2; first kit/rows.dart:178
-- `phone:ViewPage`: paper ×2, flow ×2; first screens/enterprise/views/sources.dart:160
+- `phone:ViewPage`: paper ×2, flow ×2; first screens/enterprise/views/sources.dart:165
 - `phone:KeptScenarioScreen`: flow ×2; first kit/draw/drawing.dart:528
 - `phone:QuestionScreen`: paper ×1, flow ×2; first kit/rows.dart:178
 - `phonepart:Cable`: flow ×1; first screens/enterprise/builder/builder_parts.dart:230
@@ -1770,7 +1770,7 @@ Built of the new parts, and not finished:
 
 And 37 that wait for their redesign.
 
-## Settings and administration (42 of 53 lines)
+## Settings and administration (44 of 55 lines)
 
 Built of the new parts, and not finished:
 
@@ -1794,13 +1794,16 @@ Built of the new parts, and not finished:
 - `web:admin.errors`: paper ×1, finding ×1, flow ×1; first pages/admin/ErrorsPage.vue:425
 - `web:admin.integrations`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:settings`: flow ×1; first components/ui/FirstShape.vue:43
+- `phone:PersonPermissionsScreen`: paper ×1, flow ×2; first kit/rows.dart:178
 - `phone:SettingsScreen`: paper ×1, flow ×2; first kit/rows.dart:178
 - `phone:UserFormScreen`: flow ×2; first kit/draw/drawing.dart:528
 - `phone:SetPasswordScreen`: flow ×2; first kit/draw/drawing.dart:528
 - `phone:UsersScreen`: flow ×2; first kit/draw/drawing.dart:528
+- `phonesheet:app.cancel@settings_pieces`: flow ×2; first kit/draw/drawing.dart:528
+- `phonesheet:users.roleLabel`: flow ×2; first kit/draw/drawing.dart:528
 - `phoneform:user_form_screen`: flow ×2; first kit/draw/drawing.dart:528
 
-And 17 that wait for their redesign.
+And 16 that wait for their redesign.
 
 ## Between the centers (657 of 1470 lines)
 

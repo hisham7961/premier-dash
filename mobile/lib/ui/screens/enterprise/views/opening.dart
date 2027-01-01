@@ -22,10 +22,7 @@ import 'view_block.dart' show aroundTile, figureRows;
 import 'view_scope.dart';
 
 class ViewOpening extends StatelessWidget {
-  const ViewOpening(this.opening, {super.key, this.asks});
-
-  /// What the page answers, in the words of the server.
-  final String? asks;
+  const ViewOpening(this.opening, {super.key});
 
   final Opening opening;
 
@@ -48,8 +45,12 @@ class ViewOpening extends StatelessWidget {
     final strings = Strings.of(context);
     final (String title, List<Widget> Function(BuildContext context) parts) = switch (opening) {
       Opening(:final lead?) => (
-        opening.figures!.title.of(strings),
+        _isPlain ? lead.title.of(strings) : opening.figures!.title.of(strings),
         (context) => _figure(context, lead),
+      ),
+      Opening(beside: (_, final question)?) => (
+        question.title.of(strings),
+        (context) => [_BesideEachOther(opening.beside!)],
       ),
       Opening(:final register?) => (
         register.title.of(strings),
@@ -109,8 +110,13 @@ class ViewOpening extends StatelessWidget {
       opening.said?.says,
     ])
       if (one?.of(strings) case final says? when says.isNotEmpty) says,
-    ?asks,
   ];
+
+  /// Whether the figures are only called what every page calls them: then the piece has the name of its figure.
+  bool get _isPlain => switch (opening.figures?.title) {
+    Told(en: 'At a glance') => true,
+    _ => false,
+  };
 
   List<Widget> _figure(BuildContext context, TileOf lead) {
     final strings = Strings.of(context);
@@ -123,7 +129,7 @@ class ViewOpening extends StatelessWidget {
       Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(lead.title.of(strings), style: context.type.bodyMedium),
+          if (!_isPlain) Text(lead.title.of(strings), style: context.type.bodyMedium),
           _Large(lead.value),
         ],
       ),
@@ -295,6 +301,13 @@ class ViewOpening extends StatelessWidget {
     final tells = matter != null && signal == null && matter.$1.key == opening.register?.key
         ? _tells(matter.$1, matter.$2)
         : null;
+    // Beside what it grips into there is room for a count, and none for a sum of money or an estimate.
+    final isShort =
+        signal != null &&
+        signal.value.isAvailable &&
+        !signal.value.isEstimate &&
+        signal.value.currency == null &&
+        figureSaid(strings, signal.value).length < 9;
     // The lime is for a step this reader can take.
     final rank = opens == null ? Rank.usual : Rank.signal;
 
@@ -334,9 +347,13 @@ class ViewOpening extends StatelessWidget {
                     }
                   : Headline(
                       signal.title.of(strings),
-                      beside: ViewFigure(signal.value, style: FigureSize.high.style(context)),
+                      beside: isShort
+                          ? ViewFigure(signal.value, style: FigureSize.high.style(context))
+                          : null,
                     ),
             ),
+            if (signal != null && !isShort)
+              ViewFigure(signal.value, style: FigureSize.high.style(context)),
             if (signal != null) ...aroundTile(context, signal),
             if (matter case (final table, final row)) _Matter(table, row, told: tells),
             if (opening.sentence case (_, final one)?)
@@ -440,6 +457,43 @@ class _OnOneScale extends StatelessWidget {
                   ),
                 LengthBar.of(one.value, longest, color: hueOfFigure(one.key)(context.hues).hue),
                 if (at > 0) ...aroundTile(context, one),
+              ],
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+/// One question and the answer of each, large, on one scale.
+class _BesideEachOther extends StatelessWidget {
+  const _BesideEachOther(this.told);
+
+  final (BesideBlock, QuestionOf) told;
+
+  @override
+  Widget build(BuildContext context) {
+    final (block, question) = told;
+    final hues = huesOf([
+      for (final one in block.things) TileOf({'key': one.key}),
+    ]);
+    final longest = longestOf([for (final one in block.things) ?question.values[one.key]]);
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: Space.four,
+      children: [
+        for (final (at, one) in block.things.indexed)
+          _Told(
+            open: context.opens(one.link),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: Space.one,
+              children: [
+                Text(one.title.of(Strings.of(context)), style: context.type.bodyMedium),
+                ViewFigure(question.values[one.key], style: FigureSize.high.style(context)),
+                if (question.values[one.key] case final value?)
+                  LengthBar.of(value, longest, color: hues[at](context.hues).hue),
               ],
             ),
           ),

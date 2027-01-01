@@ -175,15 +175,7 @@ class _ChangesLeadState extends State<ChangesLead> {
                 '${_t(strings, 'conflicts')}: ${isolated('$many')}',
                 style: context.type.bodyMedium,
               ),
-            // The first of them say what kind of thing it is; each stands by its source further down as well.
-            ShortList(first: 3, [
-              for (final group in widget.groups)
-                for (final (at, lane) in group.lanes.values.indexed)
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: Space.two),
-                    child: _lane(context, strings, lane, (first, last), isFirst: at == 0),
-                  ),
-            ]),
+            // The days stand over the lanes, so that what opens more of them does not come between the two.
             ExcludeSemantics(
               child: Row(
                 textDirection: TextDirection.ltr,
@@ -194,6 +186,15 @@ class _ChangesLeadState extends State<ChangesLead> {
                 ],
               ),
             ),
+            // The first of them say what kind of thing it is; each stands by its source further down as well.
+            ShortList(first: 3, [
+              for (final group in widget.groups)
+                for (final (at, lane) in group.lanes.values.indexed)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: Space.two),
+                    child: _lane(context, strings, lane, (first, last), isFirst: at == 0),
+                  ),
+            ]),
             if (_near case final near?)
               ProseText(
                 '${isolated(formats.dayInList('${near['day']}'))}: ${wordsOf(strings, near['says'])}',
