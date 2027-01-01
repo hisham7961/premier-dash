@@ -356,6 +356,17 @@
       }
     }
   },
+  "phonepart:Cable": {
+    "rethought": {
+      "by": "mn2",
+      "on": "2027-01-01",
+      "why": "A plug and a strand to each end: what a connector reads, and what its server is asked. In dashes where nobody has said yes, out of its plug where it is used no more; each line draws its own piece, so it holds at any size of letters."
+    },
+    "seen": {
+      "by": "mn2",
+      "on": "2027-01-01"
+    }
+  },
   "phonepart:RowsByDay": {
     "rethought": {
       "by": "mn2",
@@ -431,6 +442,17 @@
     "seen": {
       "by": "mn2",
       "on": "2026-12-31"
+    }
+  },
+  "phonepart:WhyWritten": {
+    "rethought": {
+      "by": "mn2",
+      "on": "2027-01-01",
+      "why": "The reason somebody gave stands in their own words and the direction of their language, quieter than the name over it, on both pages alike."
+    },
+    "seen": {
+      "by": "mn2",
+      "on": "2027-01-01"
     }
   }
 }
