@@ -571,6 +571,32 @@ void main() {
       expect(lowest, everyElement(contains(', estimate')));
     });
 
+    testWidgets('has nothing to narrow before the first market and the first paper', (
+      tester,
+    ) async {
+      final answer = centerAnswer('market-comparison');
+      final screen = await _open(
+        tester,
+        'strategy.expansion',
+        answers: {
+          '$_at/market-comparison': {
+            ...answer,
+            'data': {
+              ...answer['data'] as Map<String, dynamic>,
+              'markets': <Object>[],
+              'order': <Object>[],
+            },
+          },
+          '$_at/market-entries': const {
+            'data': <Object>[],
+            'meta': {'total': 0, 'page': 1, 'pages': 1},
+          },
+        },
+      );
+      expect(screen.lines, isNot(contains('Filters')));
+      expect(screen.lines, isNot(contains('State')));
+    });
+
     testWidgets('of chosen markets asks for these alone', (tester) async {
       final screen = await _open(tester, 'strategy.expansion', at: const {'among': '1,3'});
       final asked = screen.asked.lastWhere((one) => one.path == '$_at/market-comparison');

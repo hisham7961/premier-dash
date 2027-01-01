@@ -68,6 +68,7 @@ class CenterList extends StatefulWidget {
     this.counted,
     this.act,
     this.firstStep,
+    this.firstRank = Rank.lead,
     this.isLed = false,
     this.scope = const [],
   });
@@ -147,6 +148,9 @@ class CenterList extends StatefulWidget {
   /// narrows a list over no rows at all has nothing to answer.
   final Widget? Function(BuildContext context)? firstStep;
 
+  /// How its one piece stands before the first record: black where the register is the page, usual where another piece leads.
+  final Rank firstRank;
+
   /// Another piece leads the page and says itself that nothing was written yet. The register is not there until something is.
   final bool isLed;
 
@@ -220,7 +224,7 @@ class _CenterListState extends State<CenterList> {
     final notes = widget.notes?.call(answer) ?? const <String>[];
 
     return Tile(
-      rank: Rank.lead,
+      rank: widget.firstRank,
       child: Builder(
         builder: (context) => Column(
           crossAxisAlignment: CrossAxisAlignment.start,
