@@ -168,6 +168,7 @@ void main() {
     final screen = await open(tester, _approval(11));
 
     expect(screen.lines, contains('Where it is decided'));
+    expect(screen.says('Version 1'), isTrue);
     expect(screen.lines, isNot(contains('Approve')));
     expect(screen.lines, isNot(contains('Turn down')));
   });
