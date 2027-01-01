@@ -46,8 +46,11 @@ test('the older centers stand in the same list and lead to their own pages', asy
 test('a list with nothing in it, a choice that meets nothing and a refusal are three different sentences', async () => {
     const empty = await open('/workforce/approvals', { '/approvals': approvals([]) });
     says(empty, /Nothing here waits for you/, /Nothing else was asked in this office/);
+    // One piece says it: there is nothing to count and nothing to narrow. A choice that finds nothing keeps its boxes.
+    saysNot(empty, /All other requests/, /Every center/);
     empty.close();
     const narrowed = await open('/workforce/approvals?status=expired');
+    says(narrowed, /All other requests/, /Every center/);
     says(narrowed, /No request matches this choice/);
     narrowed.close();
     const closed = await open('/workforce/approvals', { '/approvals': () => new Response(JSON.stringify({ message: 'This action is unauthorized.' }), { status: 403 }) });
