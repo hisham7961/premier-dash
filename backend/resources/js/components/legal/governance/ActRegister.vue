@@ -25,8 +25,8 @@ const props = defineProps({
     empty: { type: String, required: true },
 });
 
-/** What the list holds each time it is read, and `whole` only when nothing narrows it. */
-const emit = defineEmits(['read', 'whole']);
+/** What the list holds each time it is read, `whole` only when nothing narrows it, and `unread` whether it failed to answer. */
+const emit = defineEmits(['read', 'whole', 'unread']);
 
 const { t, locale } = useI18n();
 const { entityId, words, catalogue } = useEntityRecord();
@@ -53,6 +53,7 @@ const rows = computed(() => (acts.data.value?.data ?? [])
 watch(rows, (all) => emit('read', all), { immediate: true });
 const narrowed = computed(() => kind.value !== '' || state.value !== '');
 watch(() => acts.data.value, (read) => { if (read && !narrowed.value) emit('whole', rows.value); }, { immediate: true });
+watch(() => acts.error.value !== null, (failed) => emit('unread', failed), { immediate: true });
 </script>
 
 <template>
