@@ -17,7 +17,7 @@ import 'package:premier_dashboard/ui/kit/kit.dart';
 import 'package:premier_dashboard/ui/screens/legal/compliance_pieces.dart' show FewRows;
 import 'package:premier_dashboard/ui/screens/legal/paper_pieces.dart' show ActRow, RecordAct;
 import 'package:premier_dashboard/ui/widgets/figure_text.dart' show isolateFigure;
-import 'package:premier_dashboard/ui/widgets/primitives.dart' show ScreenTitle, isolated;
+import 'package:premier_dashboard/ui/widgets/primitives.dart' show ProseText, ScreenTitle, isolated;
 
 import 'fonts.dart';
 
@@ -1078,4 +1078,54 @@ void main() {
     expect(tester.widget<Text>(find.text('Show ended ones too')).textAlign, TextAlign.start);
     expect(tester.widget<Text>(find.text('Elsewhere')).textAlign, TextAlign.center);
   });
+
+  testWidgets(
+    'a sentence stands beside the cut corner while it is short, and over it in the whole width where it is not',
+    (tester) async {
+      tester.view.physicalSize = const Size(390, 844);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final long = List.filled(14, 'sentence').join(' ');
+
+      for (final locale in ['en', 'ar']) {
+        for (final (words, isRead, isWhole) in [
+          ('Short', false, false),
+          (long, false, true),
+          (long, true, true),
+        ]) {
+          await tester.pumpWidget(
+            host(
+              Gripping(
+                above: (grip) => Tile(
+                  rank: Rank.lead,
+                  grip: grip,
+                  child: AboveGrip(
+                    grip,
+                    isRead: isRead,
+                    child: isRead ? Column(children: [Text(words)]) : ProseText(words),
+                  ),
+                ),
+                below: (grip) => Tile(
+                  grip: grip,
+                  child: BesideGrip(grip, child: const Text('Head')),
+                ),
+              ),
+              locale: locale,
+            ),
+          );
+          await tester.pumpAndSettle();
+
+          final (said, head) = (
+            tester.getRect(find.textContaining(words)),
+            tester.getRect(find.text('Head')),
+          );
+          // It begins at the edge of the text, whichever width it has.
+          expect(locale == 'en' ? said.left : 390 - said.right, lessThan(60));
+          expect(said.width > 200, isWhole, reason: '$locale: $words');
+          // Over the corner it ends before the lower piece begins.
+          if (isWhole) expect(said.bottom, lessThan(head.top));
+        }
+      }
+    },
+  );
 }
