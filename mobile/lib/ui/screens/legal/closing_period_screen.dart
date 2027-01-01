@@ -50,7 +50,9 @@ class ClosingPeriodScreen extends StatelessWidget {
         final disclaimer = mapOf(mapOf(one['readiness'])['disclaimer']);
         final caution = inLanguage(strings, disclaimer['en'], disclaimer['ar']);
         Widget lead(Cuts? grip) => _Standing(one, grip: grip);
-        Widget turn(Cuts? grip) => _Turn(ClosingActs(context, desk, one), grip: grip);
+        final acts = ClosingActs(context, desk, one);
+        // A period that is signed waits for nobody: without an act there is no turn to speak of.
+        final turn = _Turn.isThere(acts) ? (Cuts? grip) => _Turn(acts, grip: grip) : null;
 
         return [
           // In a window what is known of the period stands under whichever of the two is the shorter.
@@ -149,7 +151,16 @@ class _Way extends StatelessWidget {
 
   String _who(BuildContext context, Strings strings, Json part) {
     final did = [for (final row in rowsOf(part['done_by'])) row['name']];
-    if (did.isNotEmpty) return someOf(strings, did);
+    final isDone = part['state'] == 'done';
+
+    if (did.isNotEmpty) {
+      // One name of two is no approval yet, and is said as the first of them.
+      return part['step'] == 'approve' && !isDone
+          ? strings('legal.closing.parts.first', {'names': someOf(strings, did)})
+          : someOf(strings, did);
+    }
+    // What is behind the period waits for nobody: who could have done it is no answer to who did.
+    if (isDone) return strings('legal.closing.parts.state.done');
     if (part['named'] case final name?) return named(name);
     final could = listOf(part['could']).length;
 
@@ -223,6 +234,12 @@ class _Way extends StatelessWidget {
 /// What comes next: the act that is this reader's with what follows from it, else what holds the period, and whose turn it is.
 class _Turn extends StatelessWidget {
   const _Turn(this.acts, {this.grip});
+
+  static bool isThere(ClosingActs acts) =>
+      acts.one['next'] != null ||
+      acts.next != null ||
+      acts.others.isNotEmpty ||
+      rowsOf(mapOf(acts.one['readiness'])['holding_the_close']).isNotEmpty;
 
   final ClosingActs acts;
   final Cuts? grip;
