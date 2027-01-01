@@ -124,6 +124,11 @@
     "seen": {
       "by": "rw0",
       "on": "2027-01-01"
+    },
+    "judged": {
+      "by": "judge-rw0",
+      "on": "2027-01-01",
+      "words": "Eight short explanations in two columns under the work, each under the name its measure has on the ink piece, with who looked at it where that is known; on a phone they come after the figures and not between them"
     }
   },
   "part:workforce/quality/ResultInWhole": {
