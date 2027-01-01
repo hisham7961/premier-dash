@@ -548,6 +548,35 @@ void main() {
     expect(own.says('Somebody else has to answer your own request.'), isTrue);
   });
 
+  testWidgets(
+    'what closes the one request stands before what reaches past it, and the chosen answer asks under itself',
+    (tester) async {
+      final page = await _decision(tester, opened());
+      await page.tap('Answer');
+      await page.tap('Let it go ahead once');
+
+      final high = [
+        for (final words in const [
+          'Let it go ahead once',
+          'Note',
+          'Do not let it go ahead',
+          'Beyond this one time',
+          'Let this person through for a time',
+          'The decision is wrong',
+        ])
+          tester.getTopLeft(find.text(words).last).dy,
+      ];
+      expect(high, [...high]..sort());
+
+      // Somebody who may not answer the request reads no second heading over nothing.
+      final other = await _decision(tester, opened(const {}, const {'release': false}));
+      await other.tap('Answer');
+      expect(other.says('Let it go ahead once'), isFalse);
+      expect(other.says('What should happen'), isTrue);
+      expect(other.says('Beyond this one time'), isFalse);
+    },
+  );
+
   testWidgets('letting one go ahead sends the fingerprint of what was read', (tester) async {
     var answered = false;
     final page = await _decision(

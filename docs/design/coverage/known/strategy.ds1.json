@@ -1331,6 +1331,11 @@
       "page": "strategy\\.knowledge$",
       "what": "^\"قسم الملف \\*\"$",
       "why": "The part of the profile a statement belongs to is asked in the form for a statement and is filled in already where the form is opened from inside a part."
+    },
+    {
+      "page": "^strategy\\.presenceSite$",
+      "what": "Better than the middle of theirs|أفضل من وسط ما لديهم",
+      "why": "The server of the release before worked the middle of the rivals out wrongly (49 for three that all stand at 100). By the owner's word of 1 January 2027 it is right now: both stand alike, and the page says so."
     }
   ],
   "faults": [

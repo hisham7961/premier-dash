@@ -170,7 +170,7 @@ class _Plans extends StatelessWidget {
             spacing: Space.two,
             children: [lead(null), ?below(context, null)],
           ),
-      _all(context, mayWrite ? _write(strings, thing: thing) : null),
+      _all(context, mayWrite ? _write(strings, thing: thing) : null, wanted: next),
       if (rest.isNotEmpty)
         RowPanel(
           title: t('withoutPlan'),
@@ -236,7 +236,7 @@ class _Plans extends StatelessWidget {
   }
 
   /// Every plan by its name, with what is lost at most. What they share is said once under them.
-  Widget _all(BuildContext context, PageAct? write) {
+  Widget _all(BuildContext context, PageAct? write, {Json? wanted}) {
     final strings = Strings.of(context);
     String t(String key, [Map<String, Object?>? args]) => keepSay(strings, key, args);
     final state = _shared([for (final one in _plans) one['state']]);
@@ -288,9 +288,14 @@ class _Plans extends StatelessWidget {
                   ].indexed
                   .map((its) => its.$1 == 0 ? its.$2 : amidLine(its.$2))
                   .join(strings.isArabic ? '، ' : ', '),
-              if (one['waits'] == true) t('waits') else if (one['has_draft'] == true) t('hasDraft'),
+              // What the plan on lime wants is said there.
+              if (one['id'] != wanted?['id'])
+                if (one['waits'] == true)
+                  t('waits')
+                else if (one['has_draft'] == true)
+                  t('hasDraft'),
             ].where((its) => its.isNotEmpty).join('\n'),
-            state: one['state'] == state || one['state'] == 'tried'
+            state: one['state'] == state || one['state'] == 'tried' || one['id'] == wanted?['id']
                 ? null
                 : NewsMark(
                     saidBy(strings, one['state_title']) ?? '',

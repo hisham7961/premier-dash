@@ -12,13 +12,13 @@ import '../../../../models/papers.dart';
 import '../../../../state/app_state.dart';
 import '../../../kit/kit.dart';
 import '../../../widgets/figure_text.dart';
-import '../../../widgets/states.dart';
 import '../../legal/approval_sheet.dart';
 import '../../legal/area_pieces.dart' show SmallWords;
 import '../../legal/legal_links.dart' show legalLink;
 import '../../legal/paper_pieces.dart' show ActRow, Desk, RecordAct;
 import '../../legal/request_words.dart';
 import '../enterprise_page.dart';
+import '../record_of.dart';
 
 class RequestScreen extends StatefulWidget {
   const RequestScreen(this.request, {super.key, required this.auth, required this.filters});
@@ -45,10 +45,10 @@ class _RequestScreenState extends State<RequestScreen> {
       final repository = TowerRepository(subject.desk);
 
       return [
-        AsyncSection<Json>(
-          key: ValueKey('${subject.desk}${widget.request} $_read'),
+        RecordSection<Json>(
+          subject,
+          record: '${widget.request} $_read',
           rows: 4,
-          panel: true,
           load: () => repository.request(widget.request),
           builder: (context, told) => _Request(
             mapOf(told['data']),

@@ -62,7 +62,6 @@ class FilingReportsScreen extends StatelessWidget {
     return LegalPage(
       module: LegalModule.filings,
       page: 'legal.filing.reports',
-      saysNoBooks: saidByLead,
       title: strings('legal.filing.tabs.reports'),
       auth: auth,
       filters: filters,

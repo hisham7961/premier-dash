@@ -270,6 +270,7 @@ final class ReportRunner
             // line, without guessing from the text in the cell.
             $meta['column_types'] = $built['types'] ?? [];
             $meta['columns'] = $built['columns'] ?? [];
+            $meta['words'] = $built['words'] ?? [];
             $meta['shape'] = $built['shape'] ?? null;
             $meta['is_of_tables'] = $built['is_of_tables'] ?? false;
             $meta['artifact_class'] = $built['class'] ?? ArtifactClass::MANAGEMENT_REPORT;
