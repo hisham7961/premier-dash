@@ -1581,6 +1581,20 @@ void main() {
     }
   });
 
+  testWidgets('a report is moved on with what its assessment came to', (tester) async {
+    final page = await _open(tester, _theReport, {
+      '/legal/product-adverse-events/1': _report(),
+      'PATCH /legal/product-adverse-events/1': _report(),
+    });
+    await page.tap('Move it on');
+    await page.tap('Next step');
+    await page.tap('Assessed');
+    expect(page.says('Needed to finish or close the assessment.'), isTrue);
+    await page.enter('Conclusion', 'Not caused by the gel.');
+    await page.tap('Move it on');
+    expect(_sent(page), {'state': 'assessed', 'assessment': 'Not caused by the gel.'});
+  });
+
   testWidgets('work on a report of harm is sent to the report, to one who can open it', (
     tester,
   ) async {
