@@ -9,7 +9,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | Dialogs and forms over a page | 719 | 0 | 345 | 1 |
 | Questions before an act | 155 | 3 | 80 | 0 |
 | Forms in a page | 56 | 20 | 36 | 4 |
-| Filters and searches | 141 | 2 | 90 | 0 |
+| Filters and searches | 142 | 2 | 91 | 0 |
 | Side panels | 38 | 0 | 32 | 0 |
 | Steps and wizards | 38 | 0 | 20 | 0 |
 | Outside pages | 23 | 0 | 23 | 20 |
@@ -23,7 +23,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | Parts | 1744 | 1569 | 2165 | 5 |
 | Tables | 33 | 0 | 21 | 0 |
 | Drawings | 13 | 10 | 21 | 0 |
-| All | 3530 | 2356 | 3968 | 53 |
+| All | 3531 | 2356 | 3969 | 53 |
 
 19 that the release before had and this one has not.
 
@@ -45,7 +45,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | AI workforce and virtual office (`workforce`) | 72 | 108 | 313 | 314 |
 | Enterprise center (V7) (`enterprise`) | 231 | 74 | 298 | 295 |
 | Settings and administration (`settings`) | 79 | 38 | 65 | 56 |
-| Between the centers (`shared`) | 462 | 4 | 1005 | 1472 |
+| Between the centers (`shared`) | 463 | 4 | 1005 | 1473 |
 
 ## Entrance (34 lines, 4 surfaces within them)
 
@@ -1280,7 +1280,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | rs··j | `dialog:AskOnce` | dialog | components/legal/AskOnce.vue, on 8 pages, not reached: it is called by a name the source does not say |  |
 | rs··j | `file:Reconciliation.export` | file | `/api/v1/admin/reconciliation/export` |  |
 
-## Between the centers (462 lines, 0 surfaces within them)
+## Between the centers (463 lines, 0 surfaces within them)
 
 | | Surface | Kind | Where | States |
 |---|---|---|---|---|
@@ -1300,6 +1300,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | rs·kj | `tabs:StageTools.drawing` | tabs | components/workforce/office/StageTools.vue, on 3 pages |  |
 | rs·kj | `tabs:ComingPart.days` | tabs | components/workforce/ops/ComingPart.vue, on 3 pages |  |
 | rs·kj | `tabs:ChooseWho.being` | tabs | components/workforce/shared/ChooseWho.vue, on 10 pages |  |
+| ···k· | `tabs:MessagesNarrow.box` | tabs | components/workforce/talk/MessagesNarrow.vue, on 4 pages, not reached: its page has more to press than one visit presses |  |
 | rs·kj | `tabs:WritePoint.kind` | tabs | components/workforce/talk/WritePoint.vue, on 3 pages, not reached: its page has more to press than one visit presses |  |
 | rs·kj | `tabs:ResultPart.table.id` | tabs | components/workforce/work/ResultPart.vue, on 4 pages, not reached: its page has more to press than one visit presses |  |
 | rs·kj | `tabs:ResultRest.shown.key` | tabs | components/workforce/work/ResultRest.vue, on 4 pages, not reached: its page has more to press than one visit presses |  |
@@ -1335,8 +1336,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | rs··j | `tabs:TemplatesPage.which` | tabs | pages/workforce/studio/TemplatesPage.vue, on 3 pages |  |
 | rs·kj | `tabs:MeetingsPage.part@MeetingsPage` | tabs | pages/workforce/talk/MeetingsPage.vue, on 3 pages |  |
 | rs·kj | `tabs:MeetingsPage.part@MeetingsPage~2` | tabs | pages/workforce/talk/MeetingsPage.vue, on 3 pages |  |
-| rs·kj | `tabs:MessagesPage.box@MessagesPage` | tabs | pages/workforce/talk/MessagesPage.vue, on 4 pages |  |
-| rs·kj | `tabs:MessagesPage.box@MessagesPage~2` | tabs | pages/workforce/talk/MessagesPage.vue, on 4 pages |  |
+| rs·kj | `tabs:MessagesPage.box` | tabs | pages/workforce/talk/MessagesPage.vue, on 4 pages |  |
 | rs·kj | `tabs:WorkPage.shown` | tabs | pages/workforce/work/WorkPage.vue, on 3 pages |  |
 | rs··j | `dialog:app.leaving.title` | dialog | components/LeaveSheet.vue, not reached: it is no part of a page |  |
 | rs··j | `dialog:reauth.title` | dialog | components/ReauthDialog.vue |  |
@@ -1704,6 +1704,7 @@ Written by `node docs/design/coverage.mjs`; nothing here is typed by hand. The m
 | rs··j | `filter:RoleChoice` | filter | components/workforce/studio/RoleChoice.vue, on 3 pages |  |
 | rs··j | `filter:SkillsEditor` | filter | components/workforce/studio/SkillsEditor.vue, on 5 pages |  |
 | rs··j | `form:StepForm@StepForm~2` | form | components/workforce/studio/StepForm.vue, on 5 pages |  |
+| ···k· | `filter:MessagesNarrow` | filter | components/workforce/talk/MessagesNarrow.vue, on 4 pages, not reached: its page has more to press than one visit presses |  |
 | rs·kj | `form:WhatItMaySee` | form | components/workforce/talk/WhatItMaySee.vue, on 3 pages, not reached: its page has more to press than one visit presses |  |
 | rs·kj | `form:WritePoint` | form | components/workforce/talk/WritePoint.vue, on 3 pages, not reached: its page has more to press than one visit presses |  |
 | rs·kj | `form:AnswerForm` | form | components/workforce/work/AnswerForm.vue, on 3 pages |  |

@@ -24,14 +24,22 @@ const { t, tn, locale } = useI18n();
 const word = (key, values) => t(`workforce.gov.hold.${key}`, values);
 const when = (value) => formatDateTime(value, locale.value);
 const called = computed(() => nameOf(props.hold.about, locale.value) ?? (props.hold.about ? word('number', { n: String(props.hold.about.id) }) : null));
+/** What still runs or is still held while it comes to rest is told openly, on a block of colour as well: it is not at rest yet. */
+const goesOn = computed(() => {
+    const one = props.hold;
+
+    return [
+        one.still_running > 0 ? tn('workforce.gov.hold.still', one.still_running, { n: formatNumber(one.still_running, { locale: locale.value }) }) : null,
+        Number(one.in_flight?.amount ?? 0) > 0 ? word('inFlight', { amount: written(one.in_flight.amount, one.in_flight.currency, locale.value) }) : null,
+    ].filter(Boolean);
+});
 const lines = computed(() => {
     const one = props.hold;
     const said = (key, who, at) => (at ? word(who ? key : `${key}Nobody`, { name: asWritten(who?.name), when: when(at) }) : null);
-    const held = Number(one.in_flight?.amount ?? 0) > 0 ? word('inFlight', { amount: written(one.in_flight.amount, one.in_flight.currency, locale.value) }) : null;
 
     return [
         said('askedBy', one.asked_by, one.asked_at),
-        one.still_running > 0 ? tn('workforce.gov.hold.still', one.still_running, { n: formatNumber(one.still_running, { locale: locale.value }) }) : null, held,
+        ...(props.short ? [] : goesOn.value),
         one.confirmed_at ? word('confirmed', { when: when(one.confirmed_at) }) : null,
         said('liftedBy', one.lifted_by, one.lifted_at),
     ].filter(Boolean);
@@ -47,6 +55,7 @@ const lines = computed(() => {
       </p>
       <p class="hold__state"><span>{{ nameOf(hold.kind, locale) }}</span> <StateMark of="hold" :state="hold.state" :class="{ 'sr-only': short && hold.state === 'rests' }" /></p>
       <p v-if="hold.why"><bdi>{{ hold.why }}</bdi></p>
+      <template v-if="short"><p v-for="one in goesOn" :key="one">{{ isolateFigures(one) }}</p></template>
       <details v-if="short && lines.length > 0"><summary>{{ word('details') }}</summary><p v-for="one in lines" :key="one">{{ isolateFigures(one) }}</p></details>
       <template v-else><p v-for="one in lines" :key="one" class="hold__quiet">{{ isolateFigures(one) }}</p></template>
       <p v-if="hold.lifted_why" class="hold__quiet"><bdi>{{ hold.lifted_why }}</bdi></p>

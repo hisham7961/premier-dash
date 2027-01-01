@@ -40,7 +40,7 @@ const next = computed(() => now.value.next.map((row) => ({
     who: row.deployment ? { id: `d${row.deployment}`, being: 'ai', name: row.employee, name_ar: row.employee_ar, to: pageOfEmployee(row.deployment) } : row.person ? { id: `u${row.order}`, being: 'human', name: row.person } : null,
 })));
 /** What stands in the queue and what waits for something else are read apart, each in its order, and the word is said once over them. */
-const groups = computed(() => [...new Set(next.value.map(({ stage }) => stage))].map((stage) => ({ stage, word: t(`workforce.parts.states.order.${toldAs('order', stage).key}`), rows: next.value.filter((row) => row.stage === stage) })));
+const groups = computed(() => [...new Set(next.value.map(({ stage }) => stage))].map((stage) => ({ stage, word: t(`workforce.parts.states.order.${toldAs('order', stage).key}`), rows: next.value.filter((row) => row.stage === stage) })).map((group) => ({ ...group, held: Math.max(group.rows.length, now.value.by_stage[group.stage] ?? 0) })));
 /** Of what is late only what still waits to begin is named by the answer. */
 const late = computed(() => next.value.filter((row) => row.is_overdue));
 /** The others have begun, which is known where all that wait to begin are there. */
@@ -52,7 +52,7 @@ const begun = computed(() => (next.value.length === now.value.waiting ? now.valu
     <CostTabs />
     <ResourceState :resource="load" :rows="6">
       <template #coming="{ state, closed, again }"><PageComing :state="state" :told="closed" form="step" :rows="[300, 260]" @retry="again" /></template>
-      <NothingYet v-if="now && now.open === 0 && now.employees.length === 0" shape="columns" :text="`${say('nothingOpen')}.`" :means="say('noEmployees')"><OpenableLink to="/workforce/studio">{{ t('workforce.office.toStudio') }}</OpenableLink></NothingYet>
+      <NothingYet v-if="now && now.open === 0 && now.employees.length === 0" shape="columns" :text="`${say('nothingOpen')}.`" :means="[say('noEmployees'), now.may_be_more ? say('more') : null].filter(Boolean).join(' ')"><OpenableLink to="/workforce/studio">{{ t('workforce.office.toStudio') }}</OpenableLink></NothingYet>
       <div v-else-if="now" class="parts">
         <LeadArea :label="say('open')" :metric="now.open > 0 ? counted(now.open) : null" :statement="now.open > 0 ? null : say('nothingOpen')" kind="count" form="step" stacked>
           <template v-if="now.waiting_since || now.may_be_more" #change>
@@ -79,7 +79,7 @@ const begun = computed(() => (next.value.length === now.value.waiting ? now.valu
         <Tile :title="say('next')" :period="now.waiting > 0 ? tn('workforce.cost.load.nWaiting', now.waiting, { n: formatNumber(now.waiting, { locale }) }) : null">
           <p v-if="next.length === 0" class="note">{{ say('noNext') }}</p>
           <template v-else><div class="next"><section v-for="group in groups" :key="group.stage" :aria-label="group.word">
-            <h3 class="next__head"><StateMark of="order" :state="group.stage" /> <b>{{ formatNumber(group.rows.length, { locale }) }}</b></h3>
+            <h3 class="next__head"><StateMark of="order" :state="group.stage" /> <b>{{ formatNumber(group.held, { locale }) }}</b></h3>
             <LineRows :label="group.word"><OrderRow v-for="row in group.rows" :key="row.id" :order="row" :usual="{ stage: group.stage }" /></LineRows>
           </section></div><p class="note note--foot">{{ say('order') }}</p></template>
         </Tile>

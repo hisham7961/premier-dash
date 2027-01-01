@@ -2,18 +2,17 @@
 /* What was written to the reader, by them and about the work of the office. The list stands beside the one that is open, and each has an address of its own. */
 import { computed, shallowRef } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
-import FilterBar from '../../../components/legal/FilterBar.vue';
 import LegalDialog from '../../../components/legal/LegalDialog.vue';
+import MessagesNarrow from '../../../components/workforce/talk/MessagesNarrow.vue';
 import MessageRow from '../../../components/workforce/talk/MessageRow.vue';
 import ListAndReading from '../../../components/layout/ListAndReading.vue';
 import MessageReading from '../../../components/workforce/talk/MessageReading.vue';
 import NothingYet from '../../../components/legal/NothingYet.vue';
+import StateBlock from '../../../components/StateBlock.vue';
 import ResourceState from '../../../components/ResourceState.vue';
 import SegmentedTabs from '../../../components/SegmentedTabs.vue';
 import TablePager from '../../../components/TablePager.vue';
 import UiButton from '../../../components/UiButton.vue';
-import UiField from '../../../components/UiField.vue';
-import UiSelect from '../../../components/UiSelect.vue';
 import WorkforcePage from '../../../components/workforce/WorkforcePage.vue';
 import { formatNumber } from '../../../lib/format.js';
 import { isolateFigures } from '../../../components/figureText.js';
@@ -42,6 +41,7 @@ const boxes = computed(() => BOXES.map((value) => ({
 const kinds = computed(() => [{ value: '', label: word('anyKind') }, ...KINDS.map((value) => ({ value, label: t(`workforce.talk.kinds.${value}`) }))]);
 const narrowed = computed(() => ABOUT.find((name) => filters.value[name] !== '') ?? null);
 const isNarrowed = computed(() => narrowed.value !== null || filters.value.kind !== '');
+const narrows = computed(() => ({ box: box.value, boxes: boxes.value, kind: filters.value.kind, kinds: kinds.value, only: narrowed.value }));
 /* The open one has an address of its own, `/workforce/messages/8`, and the list stands beside it there as well. */
 const route = useRoute();
 const router = useRouter();
@@ -65,20 +65,18 @@ const write = useWriting();
   <WorkforcePage :title="t('workforce.talk.pages.messages')" :subtitle="open === null ? word('subtitle') : null">
     <template v-if="meta?.may?.includes('write')" #actions><UiButton variant="primary" :loading="dialog.opening.value !== null" @click="dialog.ask(write({ may: meta.may }))">{{ t('workforce.talk.write.open') }}</UiButton></template>
     <ResourceState :resource="list.resource" :rows="6">
+      <!-- The list does not answer: what it is narrowed by stays, and so does the message whose address was opened, which is an answer of its own. -->
+      <template #coming="{ state, closed, again }">
+        <MessagesNarrow v-bind="narrows" @set="set" />
+        <StateBlock :state="state" :rows="6" v-bind="closed" @retry="again" />
+        <MessageReading v-if="open !== null && state !== 'loading'" :key="open" :id="open" is-opened />
+      </template>
       <template v-if="list.isFirst.value && open === null">
         <SegmentedTabs class="boxes" :model-value="box" :options="boxes" :aria-label="word('boxes')" @update:model-value="set({ box: $event === 'inbox' ? '' : $event })" />
         <NothingYet shape="reading" :text="word('none.inbox')" :means="word('inHouse')" />
       </template>
       <ListAndReading v-else :items="shown" :chosen="open" :label="word(`box.${box}`)" :name-of="(one) => one.words ?? word2('wordsGone')" @update:chosen="choose">
-        <template #bar>
-        <div class="bar">
-          <SegmentedTabs :model-value="box" :options="boxes" :aria-label="word('boxes')" @update:model-value="set({ box: $event === 'inbox' ? '' : $event })" />
-              <FilterBar>
-          <UiField :label="word('kind')" for-id="messages-kind"><UiSelect id="messages-kind" :model-value="filters.kind" :options="kinds" @update:model-value="set({ kind: $event })" /></UiField>
-        </FilterBar>
-          <p v-if="narrowed" class="narrowed"><span>{{ word(`only.${narrowed}`) }}</span><UiButton size="sm" variant="ghost" @click="set({ [narrowed]: '' })">{{ word('showAll') }}</UiButton></p>
-        </div>
-        </template>
+        <template #bar><MessagesNarrow v-bind="narrows" @set="set" /></template>
         <template #item="{ item }"><MessageRow :message="item" listed /></template>
         <template #reading="{ item }"><MessageReading :key="item.id" :id="item.id" :is-opened="open === item.id" @read="list.resource.again()" @known="read = $event" /></template>
         <template #nothing><NothingYet class="none" :text="word(isNarrowed ? 'noneFits' : `none.${box}`)" /></template>
@@ -92,7 +90,6 @@ const write = useWriting();
 
 <style scoped>
 .boxes { margin-block-end: var(--space-2); }
-.bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3) var(--space-4); }
 .none { background: none; }
 .narrowed { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-3); margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }
 </style>
