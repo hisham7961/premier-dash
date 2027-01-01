@@ -69,6 +69,11 @@
       "what": "^\"\" \\(long text\\)$",
       "after": "^(اسأل|Ask)$",
       "why": "A question that could not be sent keeps its words in the field. The walk calls that field by the subject over it now, and had no name for it before."
+    },
+    {
+      "page": ".*Screen",
+      "what": "^\"(عرض المزيد|Load more)\" \\(button\\)$",
+      "why": "The next rows of a list come by themselves as the reader nears the last one, and all of them at once in a window as tall as the walk's. The press stands at the foot as long as more are to come, for whoever does not scroll."
     }
   ]
 }

@@ -234,3 +234,6 @@ Every section but the first is one piece of the last round; its designer reads t
 - The pages before one is in (Login, TwoFactor, WayBack and the rest) are compared by no part at GitHub, which walks as the owner: they are held by a walk as a guest on a machine alone, and want one more at the end.
 - `TAP` of `phone.sh` presses the last thing that holds the words, a sentence too: in Arabic it is to prefer a button, or the finding is of the sentence.
 - When a second part of the same name is joined, the register's key of the first gets its folder in front, and its words and its judge count as missing without a word about it (`ForAndAgainst`): the joining is to name such lines.
+- Every page that counts by month is looked at once on the first day of a month, when nothing of it has happened yet: a large nought with further noughts under it is no lead (the last judge of `rw0`, seen on 1 January).
+- Where the focus goes after a window closes was named on `strategy.entry` and on `strategy.analysis`, both through `UiModal.vue`: one look in the shared part, with `look/access` (the last judge of `rs0`).
+- At 390 an act beside two or more choices of the bar falls into a row of its own; a plus at the end of the parts, or the act in the head of the lead, takes it away (brands, opportunities, analyses; the last judge of `rs0`).
