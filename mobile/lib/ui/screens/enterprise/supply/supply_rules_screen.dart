@@ -9,6 +9,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../core/money.dart';
 import '../../../../data/enterprise/supply_rules_repository.dart';
 import '../../../../l10n/strings.dart';
+import '../../../../models/compliance_forms.dart' show figureTyped;
 import '../../../../models/json.dart';
 import '../../../../models/papers.dart';
 import '../../../../state/app_state.dart';
@@ -849,7 +850,11 @@ class _Acts {
                 '${one['title']}',
                 number: true,
                 required: true,
-                hint: '%',
+                hint: one['value'] == articles(answers).last['value']
+                    ? _together([
+                        for (final each in articles(answers)) answers['share ${each['value']}'],
+                      ])
+                    : '%',
               ),
             _why(),
           ],
@@ -868,6 +873,15 @@ class _Acts {
     );
   }
 
+  /// What the parts come to while they are typed, under the last of them: they have to make a hundred.
+  String _together(List<Object?> parts) {
+    final sum = parts.fold(0.0, (all, one) => all + (double.tryParse(figureTyped(one ?? '')) ?? 0));
+
+    return _say(strings, 'comesTo', {
+      'n': sum.toStringAsFixed(2).replaceFirst(RegExp(r'\.?0+$'), ''),
+    });
+  }
+
   /// Opens with the usual weights, as on the web; what weighs now is drawn on the page behind it.
   PageAct score() => askAct(
     _t('score.act'),
@@ -878,9 +892,19 @@ class _Acts {
       for (final MapEntry(:key, :value) in mapOf(meta['usual_weights']).entries) key: '$value',
     },
     asks: () async =>
-        (_) => [
+        (answers) => [
           for (final one in rowsOf(meta['parts']))
-            FormAsk.words('${one['value']}', _title(strings, one), number: true, required: true),
+            FormAsk.words(
+              '${one['value']}',
+              _title(strings, one),
+              number: true,
+              required: true,
+              hint: one['value'] == rowsOf(meta['parts']).last['value']
+                  ? _together([
+                      for (final each in rowsOf(meta['parts'])) answers['${each['value']}'],
+                    ])
+                  : null,
+            ),
           _why(),
         ],
     send: (answers) => supply.say({
