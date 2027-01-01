@@ -51,8 +51,8 @@ const parts = computed(() => [{ key: 'first', steps: steps.value.slice(0, FIRST)
 .done__aims div:first-child dd { font-size: var(--type-6); font-weight: var(--weight-lead); line-height: var(--leading-tight); }
 .done__aims div dd.is-open { font-size: var(--type-4); font-weight: var(--weight-name); color: var(--text-2); }
 .done ol { margin: 0; padding: 0; list-style: none; }
-.done li { display: flex; gap: var(--space-3); transition: opacity var(--time-quick); }
-.done li.is-far { opacity: .45; }
+.done li { display: flex; gap: var(--space-3); }
+.done li.is-far { --text: var(--text-2); --teal-ink: var(--text-2); }
 .done li b { flex: none; font-weight: var(--weight-lead); line-height: var(--leading-head); font-variant-numeric: tabular-nums; color: var(--teal-ink); }
 .done .done__text { color: var(--text); }
 .done__first { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: var(--space-5); }

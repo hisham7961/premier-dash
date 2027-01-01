@@ -46,8 +46,7 @@ const word = (key, values) => t(`enterprise.keep.${key}`, values);
 </template>
 
 <style scoped>
-.thing { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 3fr) minmax(0, 2fr) minmax(0, 3fr); align-items: start; gap: var(--space-3) var(--space-5); padding: var(--space-4) var(--space-3); border-block-start: 1px solid var(--border); border-radius: var(--corner-mark); transition: background var(--time-quick); }
-.thing:first-child { border-block-start-color: transparent; }
+.thing { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 3fr) minmax(0, 2fr) minmax(0, 3fr); align-items: start; gap: var(--space-3) var(--space-5); padding: var(--space-4) var(--space-3); border-radius: var(--corner-mark); transition: background var(--time-quick); }
 .thing.is-near { background: var(--up); }
 .thing p { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); overflow-wrap: anywhere; }
 .thing .thing__name { font-size: var(--type-2); font-weight: var(--weight-name); color: var(--text); }

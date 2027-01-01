@@ -54,11 +54,11 @@ const drawn = computed(() => props.houses.map((one) => {
 .sky ol, .sky ul { margin: 0; padding: 0; list-style: none; }
 .sky__floors { display: grid; grid-auto-rows: var(--floor); font-size: var(--type-0); line-height: var(--leading-head); color: var(--text-2); }
 .sky__floors li { display: flex; align-items: center; max-inline-size: 9em; }
-.sky__houses { display: flex; gap: 4px; min-inline-size: 0; }
+.sky__houses { display: flex; gap: var(--space-1); min-inline-size: 0; }
 .sky__houses li { flex-basis: 0; min-inline-size: 0; }
 .sky button { display: grid; gap: var(--space-2); justify-items: center; inline-size: 100%; padding: 0; font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
-.sky__house { display: flex; flex-direction: column-reverse; gap: 3px; inline-size: 100%; block-size: calc(var(--floor) * var(--floors)); }
-.sky__floor { flex: none; block-size: calc(var(--floor) - 3px); }
+.sky__house { display: flex; flex-direction: column-reverse; gap: var(--space-1); inline-size: 100%; block-size: calc(var(--floor) * var(--floors)); }
+.sky__floor { flex: none; block-size: calc(var(--floor) - var(--space-1)); }
 .sky__name { overflow: hidden; max-inline-size: 100%; font-size: var(--type-0); font-weight: var(--weight-name); line-height: var(--leading-head); color: var(--text-2); }
 .sky__name--level { white-space: nowrap; }
 .sky__name--upright { max-block-size: 112px; writing-mode: vertical-rl; white-space: nowrap; text-overflow: ellipsis; }

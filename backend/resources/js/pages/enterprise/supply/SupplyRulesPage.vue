@@ -27,6 +27,7 @@ import ScoreWeights from '../../../components/enterprise/supply/ScoreWeights.vue
 import StateBlock from '../../../components/StateBlock.vue';
 import Tile from '../../../components/layout/Tile.vue';
 import UiButton from '../../../components/UiButton.vue';
+import { toldApart } from '../../../lib/enterprise/ofOneName.js';
 import { DIVIDING, SHARE, asSaid, billsOf, isStoreNow, storesOf, weightsOf } from '../../../lib/enterprise/supplyRules.js';
 import { amidLine, asWritten, calledBy, comma, inOneLine } from '../../../lib/bilingual.js';
 import { formatDate, formatNumber } from '../../../lib/format.js';
@@ -50,8 +51,11 @@ const seesStock = computed(() => useAuthStore().can('inventory.view'));
 
 const answer = useEnterpriseResource((ask) => ask('/supply-rules'));
 const stock = useEnterpriseResource((ask) => (seesStock.value ? ask('/stock-differences') : Promise.resolve({ data: [], meta: {} })));
-const all = computed(() => answer.data.value?.data ?? []);
-const meta = computed(() => answer.data.value?.meta ?? {});
+/* Two stores of one name say which of them each is, in the table, in the form and in what was said of them. */
+const oneOf = computed(() => toldApart(answer.data.value?.meta?.stores, t, locale.value));
+const itsOwn = (store) => ({ ...store, title: oneOf.value(store.value, store.title) });
+const all = computed(() => (answer.data.value?.data ?? []).map((one) => (one.store ? { ...one, store: itsOwn(one.store) } : one)));
+const meta = computed(() => { const told = answer.data.value?.meta ?? {}; return told.stores ? { ...told, stores: told.stores.map(itsOwn) } : told; });
 const isComing = computed(() => stock.data.value === null && !stock.error.value);
 
 const nameOf = (one) => {

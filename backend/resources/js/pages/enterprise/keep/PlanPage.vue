@@ -35,6 +35,7 @@ import { useApprovalsWay } from '../../../composables/useApprovalsWay.js';
 import { useDialog } from '../../../composables/useDialog.js';
 import { useEnterpriseApi, useEnterpriseResource } from '../../../composables/useEnterpriseView.js';
 import { useI18n } from '../../../i18n/index.js';
+import { useNarrow } from '../../../composables/useNarrow.js';
 import { usePlanForm } from '../../../components/enterprise/keep/usePlanForm.js';
 import { useSpans } from '../../../components/enterprise/keep/useSpans.js';
 
@@ -118,15 +119,18 @@ const decide = (its) => dialog.ask({
 });
 const handTo = () => dialog.ask(async () => ({ about: one.value.name, note: word('ownerHint'), title: word('handTitle'), action: word('handDo'), held: { owner_id: one.value.owner_id }, fields: [{ key: 'owner_id', type: 'choice', label: word('owner'), required: true, options: people((await choices()).people) }], send: (body) => api.put(`${at}/owner`, body) }));
 const end = () => dialog.ask({ about: one.value.name, title: word('endTitle'), action: word('endDo'), body: word('endMeans'), danger: true, fields: [{ key: 'why', type: 'text', label: word('why'), required: true, wide: true }], send: (body) => api.post(`${at}/end`, body) });
+/** What can be done besides what it wants. On a phone it stands with the other acts on the row of the way back, so that the plan is what is read first. */
+const isPhone = useNarrow('row');
+const besides = computed(() => [mayTry.value && wants.value?.key !== 'try' && { key: 'trialDo', act: tried }, !coming.value && wants.value?.key !== 'due' && { key: 'newVersion', act: renew }].filter(Boolean));
 </script>
 
 <template>
   <EnterprisePage :title="one ? one.name : word('pages.plan')" :whose="one ? one.name : null" :subtitle="one ? word('forWhat', { what: named(say(one.for)) }) : null">
     <template v-if="one && mayKeep" #actions>
-      <UiButton v-if="mayTry && wants?.key !== 'try'" @click="tried">{{ word('trialDo') }}</UiButton>
-      <UiButton v-if="!coming && wants?.key !== 'due'" @click="renew">{{ word('newVersion') }}</UiButton>
+      <template v-if="!isPhone"><UiButton v-for="act in besides" :key="act.key" @click="act.act">{{ word(act.key) }}</UiButton></template>
       <DropMenu :label="calledBy(word('moreActs'), one.name)">
         <template #opener>{{ word('moreActs') }}<UiIcon name="down" :size="14" /></template>
+        <template v-if="isPhone"><button v-for="act in besides" :key="act.key" type="button" @click="act.act">{{ word(act.key) }}</button></template>
         <button type="button" @click="handTo">{{ word('handDo') }}</button>
         <button type="button" @click="end">{{ word('endDo') }}</button>
       </DropMenu>

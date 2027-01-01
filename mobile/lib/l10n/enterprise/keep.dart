@@ -36,7 +36,7 @@ const Map<String, String> keepEn = {
   'enterprise.keep.noTimeFor': 'Nobody said how long for: {names}',
   'enterprise.keep.nobodySaid': 'Nobody said for how long',
   'enterprise.keep.withoutIt': 'we can go without it',
-  'enterprise.keep.bareTitle': 'Nothing holds for it',
+  'enterprise.keep.bareTitle': 'What has no backup',
   'enterprise.keep.andMoreBare': 'and {n} more',
   'enterprise.keep.nothingMeans':
       'Look again, and what the center sees in your sources stands here to be confirmed.',
@@ -384,7 +384,7 @@ const Map<String, String> keepAr = {
   'enterprise.keep.noTimeFor': 'لم يذكر أحد المدة لـ: {names}',
   'enterprise.keep.nobodySaid': 'لم يذكر أحد المدة',
   'enterprise.keep.withoutIt': 'يمكننا الاستغناء عنه',
-  'enterprise.keep.bareTitle': 'لا شيء يسنده',
+  'enterprise.keep.bareTitle': 'ما لا يسنده شيء',
   'enterprise.keep.andMoreBare': 'و{n} غيرها',
   'enterprise.keep.nothingMeans': 'ابحث من جديد، فيظهر هنا ما يراه المركز في مصادرك لتأكيده.',
   'enterprise.keep.weightUnsaid': 'لم يذكر أحد مدى أهميته',
