@@ -51,6 +51,7 @@ class ClosingExceptions extends StatelessWidget {
     final waiting = mapOrNull(row['waiting']);
     final state = '${row['state']}';
 
+    final because = '${row['because'] ?? ''}'.trim();
     final can = acts.answers(row);
 
     return EntryRow(
@@ -85,14 +86,16 @@ class ClosingExceptions extends StatelessWidget {
         if ((state == 'asked' || state == 'accepted') && row['still_missing'] == false)
           said('doneSince'),
       ].nonNulls.join('\n'),
-      beneath: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: Space.two,
-        children: [
-          if (row['because'] case final why? when '$why'.trim().isNotEmpty) QuoteText('$why'),
-          if (can.isNotEmpty) ActRow(can),
-        ],
-      ),
+      beneath: because.isEmpty && can.isEmpty
+          ? null
+          : Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: Space.two,
+              children: [
+                if (because.isNotEmpty) QuoteText(because),
+                if (can.isNotEmpty) ActRow(can),
+              ],
+            ),
     );
   }
 

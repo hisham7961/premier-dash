@@ -50,6 +50,7 @@ test('the queue names both sides and why, and sends one answer for all that were
     await page.fill('Choose: Is Rose cream', true, 1);
     assert.match(read(page), /2 questions chosen/);
     await page.click('Yes, they are one');
+    assert.match(read(page), /Yes to 2 questions\s*Rose cream, Rose cream/, 'the window names what it answers');
     await page.fill('Why', 'The packs were laid side by side');
     await page.click('Yes, they are one');
     page.close();

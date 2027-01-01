@@ -60,7 +60,10 @@ class SourcesTold extends StatelessWidget {
     ];
     final usualState = usualOf([for (final one in well) one.state]);
     final usualDays = usualOf([for (final one in well) ?_covers(strings, formats, one)]);
-    final usualFrom = usualOf([for (final one in rows) ?one.from]);
+    // Only where the days said once for most of them say where those begin.
+    final usualFrom = usualDays == null
+        ? null
+        : well.firstWhere((one) => _covers(strings, formats, one) == usualDays).from;
     final ends = {for (final one in rows) _heard(formats, one)};
     // None of them tells of days, and all were heard at the same moment.
     final isOnlyHeard =
@@ -115,8 +118,7 @@ class SourcesTold extends StatelessWidget {
           : null,
       about: switch ([
         ?whoseIs(context, one),
-        if (!isWeak && usualState != null && one.state != usualState)
-          _stateSaid(strings, one.state),
+        if (!isWeak && one.state != usualState) _stateSaid(strings, one.state),
         if (_covers(strings, formats, one) case final days?
             // Where it begins with most of the others, its end stands at the end of its row already.
             when days != usualDays && (one.from == null || one.from != usualFrom))

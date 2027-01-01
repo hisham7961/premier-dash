@@ -14,7 +14,7 @@ import '../../../models/json.dart';
 import '../../kit/kit.dart' hide Figure;
 import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
-import 'area_pieces.dart' show gripped;
+import 'area_pieces.dart' show InWindow, gripped;
 import 'audit_finding_screen.dart';
 import 'audit_pieces.dart';
 
@@ -58,52 +58,59 @@ class AuditCheckScreen extends StatelessWidget {
     final company = mapOf(meta['company']);
     final these = books.of(countOf(company['id']));
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: Space.two,
-      children: [
-        ...gripped(
-          context,
-          above: (grip) => _CheckLead(
-            rows: rowsOf(answer['data']),
-            meta: meta,
-            about: about,
-            company: company,
-            year: year,
-            grip: grip,
-          ),
-          below: (grip) => _ToDo(about, grip: grip),
-        ),
-        Sides([
-          _Found(
-            books: these,
-            check: check,
-            severity: '${about['severity']}',
-            year: year,
-            first: answer,
-            onChanged: onChanged,
-          ),
-          Aside(_AskAgain(books: these, check: check)),
-          Aside(
-            RowPanel(
-              foot: const AuditStanding(),
-              children: [
-                FoldRow(
-                  name: strings('legal.audit.check.how'),
-                  within: (context) => Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: paragraphs(context, [
-                      wordsOf(strings, about, 'method'),
-                      wordsOf(strings, meta, 'not_an_audit_opinion'),
-                      wordsOf(strings, meta, 'source_is_read_only'),
-                    ]),
-                  ),
-                ),
-              ],
+    final again = _AskAgain(books: these, check: check);
+    final isDrawn = _CheckLead.months(formatsOf(context), rowsOf(answer['data']), meta).isNotEmpty;
+
+    // In a window the other period stands under what is to be done where the months make the lead as high as the two.
+    return InWindow(
+      (isWide) => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: Space.two,
+        children: [
+          ...gripped(
+            context,
+            above: (grip) => _CheckLead(
+              rows: rowsOf(answer['data']),
+              meta: meta,
+              about: about,
+              company: company,
+              year: year,
+              grip: grip,
             ),
+            below: (grip) => _ToDo(about, grip: grip),
+            beneath: [if (isWide && isDrawn) again],
           ),
-        ]),
-      ],
+          Sides([
+            _Found(
+              books: these,
+              check: check,
+              severity: '${about['severity']}',
+              year: year,
+              first: answer,
+              onChanged: onChanged,
+            ),
+            if (!isWide || !isDrawn) Aside(again),
+            Aside(
+              RowPanel(
+                foot: const AuditStanding(),
+                children: [
+                  FoldRow(
+                    name: strings('legal.audit.check.how'),
+                    within: (context) => Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: paragraphs(context, [
+                        wordsOf(strings, about, 'method'),
+                        wordsOf(strings, meta, 'not_an_audit_opinion'),
+                        wordsOf(strings, meta, 'source_is_read_only'),
+                      ]),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ]),
+        ],
+      ),
     );
   }
 }
@@ -127,7 +134,7 @@ class _CheckLead extends StatelessWidget {
   final Cuts? grip;
 
   /// How many of them lie in each month from the first to the last. Only where every one of them is in hand and has its day.
-  List<Plot> _months(Formats formats) {
+  static List<Plot> months(Formats formats, List<AuditRow> rows, AuditRow meta) {
     final days = [for (final row in rows) '${row['date'] ?? ''}'];
     if (days.length != countOf(meta['total']) || days.any((day) => day.length < 7)) return const [];
     final counts = <String, int>{};
@@ -154,7 +161,7 @@ class _CheckLead extends StatelessWidget {
     final strings = Strings.of(context);
     final formats = formatsOf(context);
     final open = countOf(meta['total']);
-    final months = _months(formats);
+    final months = _CheckLead.months(formats, rows, meta);
 
     return Tile(
       title: wordsOf(strings, about, 'title') ?? '',
@@ -329,6 +336,7 @@ class _FoundState extends State<_Found> {
     final rows = rowsOf(answer['data']);
     final meta = mapOf(answer['meta']);
     final said = noteOfAll(strings, formatsOf(context), rows);
+    final usual = said ?? noteOfMost(strings, formatsOf(context), rows);
     final lookedAt = mapOrNull(meta['looked_at']);
 
     final quiet = context.type.bodyMedium;
@@ -343,7 +351,13 @@ class _FoundState extends State<_Found> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: Space.two,
       children: [
-        if (said != null) ProseText(strings('legal.audit.each', {'said': said}), style: quiet),
+        if (usual != null)
+          ProseText(
+            said != null
+                ? strings('legal.audit.each', {'said': said})
+                : strings('legal.law.mostly', {'what': usual.replaceFirst(RegExp(r'\.$'), '')}),
+            style: quiet,
+          ),
         // An account stands under every year it was found in, and its amount is that of the latest.
         if (_year case final only? when rows.any((row) => _foundAfter(row, only)))
           ProseText(strings('legal.audit.check.foundLater'), style: quiet),
@@ -357,7 +371,7 @@ class _FoundState extends State<_Found> {
                 row: row,
                 most: most,
                 hue: AuditOutcomes.hueOf(_state == _states.first ? widget.severity : ''),
-                saidAbove: said != null,
+                saidAbove: usual,
                 onChanged: () {
                   SectionedPage.refresh(this.context);
                   widget.onChanged?.call();
@@ -437,8 +451,8 @@ class _Finding extends StatelessWidget {
   final double most;
   final HueStep Function(Spectrum hues) hue;
 
-  /// What was found stands over the list, because every row of it says the same.
-  final bool saidAbove;
+  /// What stands over the list, because every row of it or nearly every one says it.
+  final String? saidAbove;
   final VoidCallback onChanged;
 
   @override
@@ -451,7 +465,7 @@ class _Finding extends StatelessWidget {
     final amount = _amountOf(row);
 
     final beside = [
-      if (name != null && note != null && !saidAbove) note,
+      if (name != null && note != null && note != saidAbove) note,
       if (row['date'] != null && row['kind'] != 'month') isolated(formats.date('${row['date']}')),
     ];
 

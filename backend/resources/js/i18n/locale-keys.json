@@ -4,8 +4,8 @@
         "resources/js/i18n/en.js",
         "mobile/lib/l10n/strings.dart"
     ],
-    "count": 37865,
-    "web_count": 34305,
+    "count": 37867,
+    "web_count": 34307,
     "handset_count": 24377,
     "keys": [
         "abc.bandCount",
@@ -6700,6 +6700,8 @@
         "enterprise.hub.messages.againDone",
         "enterprise.hub.messages.againTitle",
         "enterprise.hub.messages.anyState",
+        "enterprise.hub.messages.arrived.one",
+        "enterprise.hub.messages.arrived.other",
         "enterprise.hub.messages.came",
         "enterprise.hub.messages.close",
         "enterprise.hub.messages.closeMeans",

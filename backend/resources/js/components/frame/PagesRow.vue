@@ -178,6 +178,8 @@ watch(() => props.pages, async () => { await nextTick(); fit(); }, { deep: true 
 /* Within a page the chosen one has a line under it, so that there are not two bone marks in two rows. */
 .pages--tabs { border-block-end: 1px solid var(--line); }
 .pages--tabs .pages__row { gap: var(--space-4); }
+/* No name is cut: the row is never narrower than its words, and what stands after it goes under it before that. */
+@media (max-width: 759px) { .pages--tabs { flex-wrap: wrap; } .pages--tabs .pages__row { flex: 1 1 min-content; min-width: min-content; max-width: max-content; } }
 .pages--tabs .pages__page { padding: 0; }
 .pages--tabs .pages__page--now, .pages--tabs .pages__page--now:hover { color: var(--text); }
 /* The name of the page being read stands in two lines where one has no room, and is measured in one. */

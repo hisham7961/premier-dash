@@ -476,11 +476,16 @@ class _ContractState extends State<_Contract> {
                       ),
                     if (all.isNotEmpty && found.isEmpty)
                       Blank(title: t('noSentence'), room: Room.row),
+                    // What a press on any of them does is said once, over all of them.
+                    if (found.isNotEmpty)
+                      Padding(
+                        padding: const EdgeInsets.only(top: Space.two),
+                        child: Text(t('makeOne'), style: context.type.titleSmall),
+                      ),
                     for (final one in found)
                       EntryRow(
                         name: isolated('${one['words']}'),
                         about: _placeOf(strings, one),
-                        under: t('makeOne'),
                         goesOn: true,
                         onTap: () => _write(strings, paper, one).form!(context),
                       ),

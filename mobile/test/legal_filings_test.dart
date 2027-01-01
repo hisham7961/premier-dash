@@ -550,6 +550,11 @@ void main() {
         view: 'signing',
       );
       _inOrder(signed, ['What has been signed', 'Final approval', 'Asked by']);
+      expect(
+        tester.getTopLeft(find.text('Final approval').last).dx,
+        tester.getTopLeft(find.text('What has been signed')).dx,
+        reason: 'a signature stands at the edge of the words over it',
+      );
 
       final none = await _filing(tester, wholeFiling(1, 'draft'), view: 'signing');
       expect(none.says('What has been signed'), isFalse, reason: '${none.lines}');

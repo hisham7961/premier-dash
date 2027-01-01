@@ -199,16 +199,6 @@
     },
     {
       "page": "^ClosingPeriodScreen$",
-      "what": "^(53645\\.182|15) KWD \"مجموعها KWD\"",
-      "why": "What the records of a check come to is the figure at the end of its row, with how many there are under its name"
-    },
-    {
-      "page": "^ClosingPeriodScreen$",
-      "what": "^(6595\\.201|22427\\.195|100647\\.077) KWD \"كشف البنك إلى جانب الدفاتر\"",
-      "why": "The same amount of the tax stands in the piece on the tax recorded in the books; the walk had read it under the heading before it"
-    },
-    {
-      "page": "^ClosingPeriodScreen$",
       "what": "(مستندات ما زالت مسوّدة|اتفاق الدفاتر مع كشف البنك|توازن القيود المحاسبية) مفسَّر",
       "why": "That a finding is explained is said with who explained it and on which day, and by its hue in the drawing over the rows; the press opens the same finding"
     },
@@ -216,6 +206,79 @@
       "page": "^ClosingPeriodScreen$",
       "what": "^0 KWD \"(الوارد|كشف البنك إلى جانب الدفاتر)\"$",
       "why": "What came in and went out of an account opens under its balance; a nought that stood beside each account is read there"
+    },
+    {
+      "page": "^(AuditScreen|ClosingScreen|ClosingPeopleScreen)$",
+      "what": "^\"التدقيق المالي\" (is \"التدقيق والإقفال التدقيق المالي\"|is \"التدقيق المالي ما يلفت النظر|to /AuditScreen)",
+      "why": "The pages of the centre are opened from the switch at the head: closed it says the group and the page that is open, opened it says each page with what it is for, and the audit is one of them"
+    },
+    {
+      "page": "^AuditScreen$",
+      "what": "^(فترات سابقة قورنت|يُحكَم على كل فترة بنسخة القاعدة|هذه مجموعة فحوص على بيانات مسجَّلة|يقرأ التدقيق المصدر المحاسبي|\"عن هذه النتائج\" \\(button\\))",
+      "after": "قانون الفترات السابقة",
+      "why": "All of it stands in the view of past periods: the count of periods compared leads the black piece, and the fold on what these findings are holds the three sentences; the walk read them there at the address of the second company"
+    },
+    {
+      "page": "^AuditScreen$",
+      "what": "(^كم فحصاً من # قال ماذا عن كل سنة|^41 \"كم فحصاً من قال ماذا عن كل سنة\")",
+      "after": "السنوات السابقة",
+      "why": "The list of years says over its rows that its figure is the checks that found something out of 41, and each year says how many found nothing and how many had nothing before them"
+    },
+    {
+      "page": "^AuditScreen$",
+      "what": "^2019-09-15 \"اتركه فارغاً للبدء من يوم تأسيس الكيان\"",
+      "why": "Where looking back begins is a choice now: from the day the entity was formed, with that day in it, from the first record kept, or from a day one picks; no field has to be left empty"
+    },
+    {
+      "page": "^AuditScreen$",
+      "what": "^the link to /AuditYearScreen was called \"⁨1 يناير 2026 – 27 ديسمبر 2026⁩ فحوص وجدت شيئاً",
+      "why": "How many checks found something is the figure at the end of the row of a year, and what that figure counts is said once over all years"
+    },
+    {
+      "page": "^AuditScreen$",
+      "what": "(^the link to /AuditComparisonScreen was called \"|^\")المقارنات التي أُجريت ضريبة المبيعات",
+      "why": "A comparison is a row of its own under the name of the list, heard by what was compared; its days, its counts and when it began are read in the row, those of an only one in the black piece"
+    },
+    {
+      "page": "^AuditScreen$",
+      "what": "^3 \"قورنت\"$",
+      "why": "How many periods were compared is the largest figure of the view of past periods, and the row of the comparison does not repeat it"
+    },
+    {
+      "page": "^AuditScreen$",
+      "what": "^\"(ما الذي يُقارَن ضريبة المبيعات|طول الفترة ربعاً بربع)\" is \"",
+      "after": "مقارنة فترات سابقة",
+      "why": "What is compared and how long a period is are choices in sight in the sheet, each under its question and heard by its own name; none has to be opened first"
+    },
+    {
+      "page": "^ClosingPeriodScreen$",
+      "what": "^DELETE /legal/closing/periods/2/checklist/supplier_documents_entered",
+      "why": "A step is taken back from its row in the fold of those done, through the same sheet that names it; the walk took back another step of another period with it, and a test holds the address of the one that was pressed"
+    },
+    {
+      "page": "^ClosingPeriodScreen$",
+      "what": "(^[0-9.]+ (KWD|SAR) \"مجموعها (KWD|SAR)\"|ملاحظة واحدة مجموعها)",
+      "why": "What the records of a check come to is the figure at the end of its row, with how many there are under its name"
+    },
+    {
+      "page": "^ClosingPeriodScreen$",
+      "what": "^[0-9.]+ KWD \"كشف البنك إلى جانب الدفاتر\" stands under another name: \"ما تعطيه النسب المعتمدة\"",
+      "why": "The same amount of the tax stands in the piece on the tax recorded in the books; the walk had read it under the heading before it"
+    },
+    {
+      "page": "^ClosingPeriodScreen$",
+      "what": "^2027-01-[0-9]+ \"يُحتاج إليه حتى\" stands under another name: \"ما طلبه المستشارون\"",
+      "why": "The day an adviser needs something by is the figure at the end of the row of that request, with needed by under it"
+    },
+    {
+      "page": "^ClosingPeriodScreen$",
+      "what": "^[0-9]+ \"لم تُحدَّد من السجلات النسبة المعتمدة التي تخضع لها هذه المبيعات.*stands under another name: \"الفرق",
+      "why": "The same sentence with the same number stands in the piece on tax; it names the figure it holds back, the difference, before it begins"
+    },
+    {
+      "page": "^ClosingPeriodScreen$",
+      "what": "^([0-9]+:[0-9]+|2026-[0-9-]+) \"Example (outside )?accountant\"",
+      "why": "What was done is read day by day: the day stands once over the acts of that day, the hour at the end of each act, and the steps one person did at one time are one row that names each step"
     },
     {
       "page": "^ClosingPeriodScreen$",
