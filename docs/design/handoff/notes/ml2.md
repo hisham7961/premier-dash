@@ -288,3 +288,13 @@ A row whose words may be none gives `about: words.ifAny` and not an empty text, 
 - RelatedPartiesScreen: where nothing was done with any of them that is said once under them; on lime each answer keeps to its own name.
 - `both.sh` of 23:12 over DiscoveryScreen, SimulatorScreen, GovernanceScreen and WriteRuleScreen: every line has its reason but those of WriteRuleScreen. There the release before was walked from a pack ("Write a rule") and this one from a version ("Correct it"), so 54 lines and `POST packs/#/rules` are named and are not lost: `/legal/rules/packs/147` with `TAP='اكتب قاعدة'` shows the six steps. A walk by the pack alone ran at the end (see the hand-in).
 - The walk of 23:22 over nine pages: all whole but ComplianceEntryScreen, 8 lines: seven are the choices of "دور المنشأة" in "تسجيل نسخة جديدة" and the last day to give notice; one is the save of a document of evidence (`POST compliance-records/#/evidence`, "إضافة > حفظ" under "الأدلة"), to be pressed by hand and seen sent. WriteRuleScreen gave no answer in it: compare it at GitHub.
+
+**Judged, 1 January 2027 (23:39 to 00:30)**
+- Every line of the piece has a judge. Proofs 53053070680, 53050030724 and 53056847730 are read (`left.py PART --words`: without `--words` it says 0 and means that the folder is not there); each line has its reason.
+- Kit: a number set apart before its Arabic word (`+1.3 نقطة`) is laid in the order of Arabic by `EntryRow(figureText:)`; `StateLine` without a sign leaves no gap for one.
+- IncidentScreen: more than two sentences of how the months were worked out are one line that opens ("How it is drawn", Estimate). Look: `/strategy/incidents/9?entity=1`.
+- MonitoringScreen on a tablet: what follows is `beneath:` of `Gripping`, so it stands under the count. Any page with a short black piece beside a long list wants the same.
+- IndustriesScreen: that no rule brings a requirement is said once where more than two rows agree on it. HoldingsPanel: one owner of the whole is a row without a band, where the page lists the owners.
+- The seen-by rows of an incident are drawn with `SHOT_GIVE` and an answer whose sentences are `{text, text_ar}`.
+- The save of a document to an entry is held by a test (`POST compliance-records/5/evidence`).
+- Not looked at again: whether each test changed since 29 December asks as much as before.
