@@ -213,7 +213,7 @@ class _People extends StatelessWidget {
                 ),
               ),
             if ([
-                  if (given.isNotEmpty) said('givenNote'),
+                  said('givenNote'),
                   if (own.isNotEmpty && (helps || !short.any(own.contains))) said('notToOwn'),
                 ]
                 case final notes when notes.isNotEmpty)
