@@ -1496,6 +1496,16 @@
       "what": "^تعذّر تنفيذ هذا\\. حاول مرة أخرى بعد قليل\\.$",
       "after": "اتركه > filled in > اتركه",
       "why": "The sentence of a refused save. The walk of the release before met a refusal and this one did not; the walk found no save that is no longer sent. It was read from the walk and not pressed by hand."
+    },
+    {
+      "page": "^ComplianceEntryScreen$",
+      "what": "^2026-12-23 \"آخر يوم للإشعار\"",
+      "why": "The last day to give notice stood twice on a contract, among its dates and among its facts. It stands once now, on the lime piece that grips into the head, with how many days ago it was. Seen on contract 12."
+    },
+    {
+      "page": "^MonitoringScreen$",
+      "what": "^POST /analytics/query, by a press$",
+      "why": "The walk of the release before pressed Apply in the sheet of the companies and the overview behind the page asked its four pages and the customers of the day again. The monitoring page itself never asks it, and asks the same subjects for the same company now."
     }
   ],
   "renamed": [

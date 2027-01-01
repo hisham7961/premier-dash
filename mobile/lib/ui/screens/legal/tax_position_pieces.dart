@@ -400,7 +400,11 @@ class TaxReports extends StatelessWidget {
                   children: [for (final report in closed) row(report)],
                 ),
               ),
-            if (short.isNotEmpty) SmallWords(short),
+            if (short.isNotEmpty)
+              Padding(
+                padding: const EdgeInsets.only(bottom: Space.three),
+                child: SmallWords(short),
+              ),
           ],
         ),
       ],

@@ -181,9 +181,6 @@ class LeadWithoutBooks extends StatelessWidget {
   }
 }
 
-/// [LeadWithoutBooks] says it, and it leads where the entity has no books of its own either.
-bool saidByLead(Json entity) => mapOrNull(entity['own_books']) == null;
-
 /// Whether there is more than one set of books to choose from.
 bool hasBookChoice(Desk desk, {bool onOdoo = false}) =>
     booksOfEntity(desk, onOdoo: onOdoo).length > 1;

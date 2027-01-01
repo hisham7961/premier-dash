@@ -2,19 +2,19 @@
   "phone:AnswerSheet": {
     "rethought": {
       "by": "ml2",
-      "on": "2026-12-30",
-      "question": "Do I let this one go ahead, let the person through for a time, or say that the decision is wrong?",
-      "leads": "Whose operation it is under the name of the sheet, then the answers as rows, each with what it brings about; the reason and the length come only after the choice that needs them.",
-      "why": "The name of the file, the person and the reason were three lines above radio buttons. What it is about stands under the title now, the choice is a row for the thumb that turns black, and the button at the foot takes the words of what was chosen."
+      "on": "2027-01-01",
+      "question": "Do I let this one go ahead or not, and if that is not enough, how far past this one time do I go?",
+      "leads": "The two answers that close this request, allow once and do not allow, each with its mark at the gate; what reaches past this one time stands under a heading of its own",
+      "why": "Four equal choices in one list, with refusing last and the questions under all of them, became two groups by how far an answer reaches. Each choice shows at the gate whether the operation passes or ends, and the reason and the length open directly under the answer that needs them and come into sight"
     },
     "seen": {
       "by": "ml2",
-      "on": "2026-12-30"
+      "on": "2027-01-01"
     },
     "judged": {
       "by": "judge-ml2",
-      "on": "2026-12-30",
-      "words": "Names the file and the person under its title, then four answers with what each does in a sentence; only the chosen one asks for its reason and until when, and the button takes the words of that answer. Seen with Let this person through for a time chosen."
+      "on": "2027-01-01",
+      "words": "Letting the invoice register go once and refusing it stand first with an open and a shut gate, then what lasts longer under Beyond this one time. Correcting the decision without a reason marks both questions red right under that row and scrolls them over the button. Seen in Arabic on light and on a dark tablet, in English on dark and at 360 with letters at 1.5, beside the sheet of before."
     }
   },
   "phone:ChangeScreen": {
@@ -489,14 +489,14 @@
   "phone:ScenarioScreen": {
     "rethought": {
       "by": "ml2",
-      "on": "2026-12-31",
+      "on": "2027-01-01",
       "question": "What would this decision bring, and what does it still wait for?",
       "leads": "The amount in a year over hatched bars that begin where the one before ends; without amounts, the duties as dots",
       "why": "Six rows of facts under the figure became the drawing of what it is made of; what the rules still ask or the approval grips into it on lime, what was supposed is one sky block, what is unknown one amber block, and the long tables are folded lines that say what lies in them"
     },
     "seen": {
       "by": "ml2",
-      "on": "2026-12-31"
+      "on": "2027-01-01"
     },
     "with": {
       "phonepart:NotKnownYet": "What nobody stated on amber, with the way back to the question beside it",
@@ -521,7 +521,11 @@
       "phonepart:WhatCouldGoWrong": "Folded with how many missed duties are of which gravity",
       "phonepart:IfDifferent": "Folded by what was moved up and down, and what never moves as one sentence",
       "phonepart:Reliefs": "Folded by the names of what might reduce it, never taken off a figure",
-      "phonepart:Findings": "What somebody looked up and no rule states, folded by its titles"
+      "phonepart:Findings": "What somebody looked up and no rule states, folded by its titles",
+      "phonepart:RecordHead": {
+        "words": "The name somebody gave the scenario, and under it what kind of decision it is and the note written with it",
+        "looked": "the judge drew scenarios 1, 2, 3, 5 and 8 at 390; it stands over the black piece of each"
+      }
     },
     "judged": {
       "by": "judge-ml2",

@@ -12,7 +12,9 @@ import 'package:premier_dashboard/ui/screens/legal/compliance_pieces.dart';
 import 'package:premier_dashboard/ui/screens/legal/searched_list.dart' show HiddenByOpening;
 import 'package:premier_dashboard/ui/screens/strategy/board/board_words.dart';
 import 'package:premier_dashboard/ui/screens/strategy/board/decision_content.dart';
+import 'package:premier_dashboard/ui/screens/strategy/board/outcomes.dart' show OutcomeLane;
 import 'package:premier_dashboard/ui/screens/strategy/board/session_parts.dart';
+import 'package:premier_dashboard/ui/screens/strategy/office/brief_points.dart' show PointLight;
 import 'package:premier_dashboard/ui/screens/strategy/parts/listing.dart';
 import 'package:premier_dashboard/ui/screens/strategy/parts/nothing_yet.dart';
 import 'package:premier_dashboard/ui/screens/strategy/parts/said.dart';
@@ -1233,6 +1235,27 @@ void main() {
         isTrue,
       );
     });
+
+    for (final locale in const ['en', 'ar']) {
+      testWidgets('what came of a decision rises with the reading, $locale', (tester) async {
+        await _open(tester, 'accountability', locale: locale);
+        final scales = find.byType(OutcomeLane);
+        expect(scales, findsWidgets);
+        // The ring of what was expected comes first, the ball of what it came to after it, as the sum is read.
+        var compared = 0;
+        for (final element in scales.evaluate()) {
+          final lane = element.widget as OutcomeLane;
+          final expected = num.tryParse('${lane.one['expected']}');
+          final came = num.tryParse('${mapOf(mapOf(lane.one)['after'])['value']}');
+          if (expected == null || came == null || expected == came) continue;
+          final ball = find.descendant(of: find.byWidget(lane), matching: find.byType(PointLight));
+          final isAtTheRight = tester.getCenter(ball).dx > tester.getCenter(find.byWidget(lane)).dx;
+          expect(isAtTheRight, (came > expected) == (locale == 'en'));
+          compared++;
+        }
+        expect(compared, isPositive);
+      });
+    }
 
     testWidgets('an outcome of a question that is not theirs leads nowhere', (tester) async {
       final decisions = _data('accountability')['decisions'] as Map<String, dynamic>;

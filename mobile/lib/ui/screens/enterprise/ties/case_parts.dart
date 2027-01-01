@@ -157,32 +157,38 @@ class AskedTie extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: Space.three,
       children: [
-        CustomPaint(
-          painter: _Thread(context, isTurned: Directionality.of(context) == TextDirection.rtl),
-          child: Padding(
-            padding: const EdgeInsetsDirectional.only(start: Space.six),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(sideName(strings, about), style: context.type.titleMedium),
-                const SizedBox(height: Space.four),
-                Text(sideName(strings, other), style: context.type.titleMedium),
-              ],
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            CustomPaint(
+              painter: _Thread(context, isTurned: Directionality.of(context) == TextDirection.rtl),
+              child: Padding(
+                padding: const EdgeInsetsDirectional.only(start: Space.six),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(sideName(strings, about), style: context.type.titleMedium),
+                    const SizedBox(height: Space.four),
+                    Text(sideName(strings, other), style: context.type.titleMedium),
+                  ],
+                ),
+              ),
             ),
-          ),
+            Padding(
+              padding: const EdgeInsetsDirectional.only(start: Space.six),
+              child: Text(
+                together(strings, [
+                  if (amount != amountSaid(strings, difference)) amount,
+                  placeAndDay(context, other),
+                ]),
+                style: context.type.bodySmall,
+              ),
+            ),
+          ],
         ),
-        Padding(
-          padding: const EdgeInsetsDirectional.only(start: Space.six),
-          child: Text(
-            together(strings, [
-              if (amount != amountSaid(strings, difference)) amount,
-              placeAndDay(context, other),
-            ]),
-            style: context.type.bodySmall,
-          ),
-        ),
-        Reasons(evidenceOf(tie['for'])),
-        if (rowsOf(tie['against']).isNotEmpty) Reasons(evidenceOf(tie['against']), against: true),
+        Reasons(evidenceOf(tie['for']), flows: true),
+        if (rowsOf(tie['against']).isNotEmpty)
+          Reasons(evidenceOf(tie['against']), against: true, flows: true),
         if (rate != null) Text(rate, style: context.type.bodySmall),
       ],
     );
@@ -479,11 +485,19 @@ class CaseDecision extends StatelessWidget {
               QuoteText('${accepted['why']}'),
               ProseText(t('acceptedBy', {'name': isolated('${accepted['by'] ?? t('somebody')}')})),
             ] else if (closes == null && last != null) ...[
-              LargeSentence(titleIn(strings, last['what']), style: context.type.titleLarge),
+              // The head of the piece says that it is settled: what is left to say is when.
+              if (mapOf(last['what'])['key'] == mapOf(one['state'])['key'])
+                LargeSentence(
+                  isolated(formatsOf(context).dateTime('${last['at']}')),
+                  style: context.type.titleLarge,
+                )
+              else ...[
+                LargeSentence(titleIn(strings, last['what']), style: context.type.titleLarge),
+                ProseText(isolated(formatsOf(context).dateTime('${last['at']}'))),
+              ],
               if (last['reason'] != null &&
                   mapOf(last['reason'])['key'] != mapOf(one['reason'])['key'])
                 ProseText(titleIn(strings, last['reason'])),
-              ProseText(isolated(formatsOf(context).dateTime('${last['at']}'))),
             ],
           ],
         ),

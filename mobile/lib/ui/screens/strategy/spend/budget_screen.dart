@@ -149,6 +149,20 @@ class _Room extends StatelessWidget {
     final own = money['left_here'] ?? money['spent_here'];
     final here = mapOf(own);
     final gone = shareOf(money['fraction'])?.toDouble();
+    final worth = !isPaid || own == null
+        ? null
+        : here['state'] == 'ok'
+        ? told(context, 'lead.here', {'amount': amountOf(context, here)})
+        : told(context, 'lead.noRateHere', {
+            'currency': isolated('${listOf(mapOf(now['choices'])['currencies']).lastOrNull}'),
+          });
+
+    final limit = !isPaid || left == null || money['limit'] == null
+        ? null
+        : told(context, 'lead.leftNote', {
+            'limit': amountOf(context, mapOf(money['limit'])),
+            'days': countOf(context, now['days_left']),
+          });
 
     return Tile(
       rank: Rank.lead,
@@ -165,54 +179,40 @@ class _Room extends StatelessWidget {
             ] else ...[
               Figure(Metric.from(left ?? money['spent']), size: FigureSize.lead),
               if (left != null && gone != null) RoomLeft(1 - gone),
-              Text(
-                [
-                  if (left != null && money['limit'] != null)
-                    told(context, 'lead.leftNote', {
-                      'limit': amountOf(context, mapOf(money['limit'])),
-                      'days': countOf(context, now['days_left']),
-                    }),
-                  if (own != null)
-                    here['state'] == 'ok'
-                        ? told(context, 'lead.here', {'amount': amountOf(context, here)})
-                        : told(context, 'lead.noRateHere', {
-                            'currency': isolated(
-                              '${listOf(mapOf(now['choices'])['currencies']).lastOrNull}',
-                            ),
-                          }),
-                ].join(' '),
-                style: context.type.bodySmall?.copyWith(color: context.shades.text2),
-              ),
+              if (worth != null) _quiet(context, worth),
             ],
             _days(context, isOfMoney: wasSpent),
             if (isPaid || wasSpent)
-              Padding(
-                padding: EdgeInsetsDirectional.only(end: grip?.bottomEnd?.width ?? 0),
-                child: FoldRow(
-                  name: told(context, 'figures.spent'),
-                  figure: left == null ? null : Figure(Metric.from(money['spent']), marked: false),
-                  within: (context) => Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      for (final key in const ['reported', 'estimated', 'held', 'expected'])
-                        EntryRow(
-                          name: told(context, 'figures.$key'),
-                          figure: Figure(Metric.from(money[key])),
-                        ),
-                      if (wasSpent) ?_most(context),
-                      Basis([
-                        for (final key in const ['spent', 'expected'])
-                          (told(context, 'figures.$key'), Metric.from(money[key])),
-                      ]),
-                    ],
-                  ),
+              FoldRow(
+                name: told(context, 'figures.spent'),
+                figure: left == null ? null : Figure(Metric.from(money['spent']), marked: false),
+                within: (context) => Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    for (final key in const ['reported', 'estimated', 'held', 'expected'])
+                      EntryRow(
+                        name: told(context, 'figures.$key'),
+                        figure: Figure(Metric.from(money[key])),
+                      ),
+                    if (wasSpent) ?_most(context),
+                    Basis([
+                      for (final key in const ['spent', 'expected'])
+                        (told(context, 'figures.$key'), Metric.from(money[key])),
+                    ]),
+                  ],
                 ),
               ),
+            // What it is a part of stands beside what grips in, so that the fold over it opens over the whole piece.
+            if (grip?.bottomEnd != null || limit != null)
+              AboveGrip(grip, child: limit == null ? null : _quiet(context, limit)),
           ],
         ),
       ),
     );
   }
+
+  Widget _quiet(BuildContext context, String said) =>
+      Text(said, style: context.type.bodySmall?.copyWith(color: context.shades.text2));
 
   /// Since when it was spent, and on which day the most.
   Widget? _most(BuildContext context) {
