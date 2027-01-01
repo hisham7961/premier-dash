@@ -128,7 +128,7 @@ class DepartmentLead extends StatelessWidget {
                 isolated(namedIn(strings, above) ?? ''),
                 onTap: open('/workforce/organisation?department=${above['id']}'),
               ),
-            if (grip != null) const SizedBox(height: Space.six),
+            if (grip != null) AboveGrip(grip),
           ],
         );
       },

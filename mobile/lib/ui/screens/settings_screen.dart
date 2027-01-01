@@ -1,8 +1,8 @@
-/// Settings: how it looks, which language, whether to ask for a fingerprint, and who is
-/// signed in. Nothing about the business lives here.
+/// Settings: who is signed in and which locks stand around that account, then the pages of the administration, how the
+/// app looks, and what it speaks to. Nothing about the business lives here.
 library;
 
-import 'package:flutter/services.dart' show Clipboard, ClipboardData;
+import 'package:flutter/services.dart' show Clipboard, ClipboardData, HapticFeedback;
 import 'package:material_ui/material_ui.dart';
 import 'package:local_auth/local_auth.dart';
 
@@ -10,16 +10,20 @@ import '../../core/env.dart';
 import '../../core/formats.dart';
 import '../../l10n/strings.dart';
 import '../../data/repositories.dart' show AuthRepository;
+import '../../models/papers.dart' show Json, rowsOf;
 import '../../models/platform_errors.dart';
+import '../../models/records.dart' show Company;
 import '../../state/app_state.dart';
 import '../kit/kit.dart';
+import '../widgets/company_chip.dart' show companyAccent;
 import '../widgets/own_page.dart';
-import '../widgets/primitives.dart';
+import '../widgets/primitives.dart' show ScreenTitle, isolated;
 import 'errors_screen.dart';
 import 'files_set_aside_screen.dart';
 import 'odoo_accounts_screen.dart';
 import 'recoveries_screen.dart';
 import 'second_factor_screen.dart';
+import 'settings_pieces.dart';
 import 'users_screen.dart';
 
 /// The pages of the administration that Settings leads to and this reader may open: the icon, the name,
@@ -90,34 +94,21 @@ class _SettingsScreenState extends State<SettingsScreen> {
   Future<void> _unlink(String provider) async {
     final strings = Strings.of(context);
 
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: Text(strings('settings.federated.remove')),
-        content: ProseText(strings('settings.federated.confirmRemove')),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: Text(strings('app.cancel')),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.of(dialogContext).pop(true),
-            child: Text(strings('settings.federated.remove')),
-          ),
-        ],
-      ),
+    final sure = await isSure(
+      context,
+      title: strings('settings.federated.remove'),
+      about: strings('settings.federated.$provider'),
+      follows: strings('settings.federated.confirmRemove'),
+      act: strings('settings.federated.remove'),
     );
-
-    if (confirmed != true) return;
+    if (!sure) return;
 
     try {
       await AuthRepository(widget.auth.api).unlinkFederated(provider);
       await _loadIdentities();
     } catch (_) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(Strings.of(context)('settings.federated.removeFailed'))),
-      );
+      toast(context, Strings.of(context)('settings.federated.removeFailed'));
     }
   }
 
@@ -149,23 +140,15 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
   Future<void> _confirmSignOut({required bool everywhere}) async {
     final strings = Strings.of(context);
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: Text(everywhere ? strings('settings.signOutAll') : strings('app.signOut')),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(false),
-            child: Text(strings('app.cancel')),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.of(context).pop(true),
-            child: Text(strings('app.signOut')),
-          ),
-        ],
-      ),
+    final sure = await isSure(
+      context,
+      title: everywhere ? strings('settings.signOutAll') : strings('app.signOut'),
+      about: _signInLabel(widget.auth.user?.signInName, strings.call),
+      follows: strings(everywhere ? 'settings.signOutAllBody' : 'settings.signOutHere'),
+      act: strings('app.signOut'),
+      harms: everywhere,
     );
-    if (confirmed == true) await widget.auth.signOut(everywhere: everywhere);
+    if (sure) await widget.auth.signOut(everywhere: everywhere);
   }
 
   Future<void> _openSecondFactor() async {
@@ -174,316 +157,352 @@ class _SettingsScreenState extends State<SettingsScreen> {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => Scaffold(
+    appBar: HeadBar(title: ScreenTitle(Strings.of(context)('settings.title'))),
+    body: ListenableBuilder(
+      listenable: widget.settings,
+      builder: (context, _) {
+        final hasUser = widget.auth.user != null;
+        final waits = hasUser ? _waits(Strings.of(context)) : null;
+        final comingIn = _comingIn(context);
+        final looks = _looks(context);
+        final about = _about(context);
+
+        return PageBody(
+          hasSides: true,
+          pieces: MediaQuery.sizeOf(context).width >= Sides.window
+              ? [
+                  Sides([
+                    if (hasUser) _locks(context, null),
+                    if (waits != null) Aside(_waiting(waits)),
+                    Aside(comingIn),
+                    ?_administration(context),
+                    ?_companies(),
+                    Aside(looks),
+                    Aside(about),
+                  ]),
+                ]
+              : [
+                  if (waits != null && Gripping.isFor(context))
+                    Gripping(
+                      above: (grip) => _locks(context, grip),
+                      below: (grip) => _waiting(waits, grip),
+                    )
+                  else ...[
+                    if (hasUser) _locks(context, null),
+                    if (waits != null) _waiting(waits),
+                  ],
+                  comingIn,
+                  ?_administration(context),
+                  looks,
+                  ?_companies(),
+                  about,
+                ],
+        );
+      },
+    ),
+  );
+
+  Widget? _companies() => switch (widget.auth.user?.companies) {
+    final companies? when companies.isNotEmpty => _Companies(companies),
+    _ => null,
+  };
+
+  Widget? _administration(BuildContext context) {
+    final strings = Strings.of(context);
+    final pages = administrationPages(widget.auth);
+
+    return pages.isEmpty
+        ? null
+        : RowPanel(
+            title: strings('settings.administration'),
+            children: [
+              for (final (icon, name, body, page) in pages)
+                EntryRow(
+                  lead: SignMark(icon),
+                  name: strings(name),
+                  about: strings(body),
+                  goesOn: true,
+                  onTap: () => openPage<void>(context, page()),
+                ),
+            ],
+          );
+  }
+
+  /// Which lock is missing, and the words that put it on.
+  (String, String)? _waits(Strings strings) => switch (widget.auth.user!) {
+    final user when !user.twoFactorEnabled => (
+      strings('settings.secondWaits'),
+      strings('secondFactor.enable'),
+    ),
+    final user when user.recoveryCodesLeft == 0 => (
+      strings('settings.noCodesLeft'),
+      strings('secondFactor.regenerate'),
+    ),
+    _ => null,
+  };
+
+  Widget _waiting((String, String) waits, [Cuts? grip]) => Tile(
+    rank: Rank.signal,
+    grip: grip,
+    child: Builder(
+      builder: (context) => Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: Space.three,
+        children: [
+          BesideGrip(grip, child: Text(waits.$1, style: context.type.titleMedium)),
+          Act(waits.$2, kind: ActKind.main, onPressed: _openSecondFactor),
+        ],
+      ),
+    ),
+  );
+
+  /// Whose account it is and which locks stand around it.
+  Widget _locks(BuildContext context, Cuts? grip) {
     final strings = Strings.of(context);
     final settings = widget.settings;
-    final user = widget.auth.user;
+    final user = widget.auth.user!;
+    final off = strings('settings.lock.off');
+    final locks = <Lock>[
+      (name: strings('settings.lock.password'), isOn: true, off: null),
+      (name: strings('secondFactor.title'), isOn: user.twoFactorEnabled, off: off),
+      (
+        name: strings('settings.lock.phone'),
+        isOn: settings.biometricLock && settings.biometricAvailable,
+        off: settings.biometricAvailable ? off : strings('metric.notConfigured'),
+      ),
+    ];
+    final role = (strings.isArabic ? user.roleNameAr : null) ?? user.roleName;
 
-    return Scaffold(
-      appBar: HeadBar(title: Text(strings('settings.title'))),
-      body: ListenableBuilder(
-        listenable: settings,
-        builder: (context, _) => ListView(
-          padding: pageRoom(context),
+    return Tile(
+      rank: Rank.lead,
+      grip: grip,
+      child: Builder(
+        builder: (context) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: Space.four,
           children: [
-            if (user != null)
-              Tile(
-                block: (hues) => hues.orchid,
-                title: strings('settings.account'),
-                child: Builder(
-                  builder: (context) => Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    spacing: Space.three,
-                    children: [
-                      Row(
-                        spacing: Space.three,
-                        children: [
-                          Initial(user.name, size: 58),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(user.name, style: context.type.titleLarge),
-                                Text(
-                                  _signInLabel(user.signInName, strings.call),
-                                  style: context.type.bodySmall,
-                                ),
-                                if (user.roleName != null)
-                                  Text(
-                                    (strings.isArabic ? user.roleNameAr : null) ?? user.roleName!,
-                                    style: context.type.labelLarge,
-                                  ),
-                              ],
-                            ),
-                          ),
-                        ],
-                      ),
-                      if (user.companies.isNotEmpty)
-                        Wrap(
-                          spacing: Space.two,
-                          runSpacing: Space.two,
-                          children: [
-                            for (final one in user.companies)
-                              DecoratedBox(
-                                decoration: BoxDecoration(
-                                  color: context.hues.track,
-                                  borderRadius: BorderRadius.circular(Corner.inner),
-                                ),
-                                child: Padding(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: Space.three,
-                                    vertical: Space.one + 1,
-                                  ),
-                                  child: Text(one.displayName, style: context.type.labelMedium),
-                                ),
-                              ),
-                          ],
-                        ),
-                    ],
-                  ),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                NameText(user.name, style: context.type.headlineSmall),
+                NameText(
+                  _signInLabel(user.signInName, strings.call),
+                  style: context.type.bodySmall,
                 ),
-              ),
-            const SizedBox(height: 14),
-
-            // Administration destinations, where the role reaches them.
-            //
-            // Two gates, not one, exactly as `shell_screen.dart` derives them: `routes/api.php`
-            // wraps the whole `/admin` prefix in `permission:admin.view` and then puts each
-            // page's own key on the route inside it, so a role holding `admin.manage_odoo`
-            // without `admin.view` would be offered a screen that answers 403 the moment it is
-            // opened, with nothing on it to say whether it is broken or simply not theirs.
-            //
-            // Settings is where this lives because it is where the handset already answers
-            // "who am I signed in as, and against which server" — the Integration Center is the
-            // same question one level out, about which Odoo accounts this server reads. The
-            // navigation sheet in `shell_screen.dart` should carry it too; that file belongs to
-            // another cluster and the exact entry is in F4's handoffs.
-            if (administrationPages(widget.auth) case final pages when pages.isNotEmpty) ...[
-              SectionCard(
-                title: strings('settings.administration'),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    for (final (icon, name, body, page) in pages)
-                      ListTile(
-                        contentPadding: EdgeInsets.zero,
-                        leading: SignMark(icon),
-                        title: Text(strings(name)),
-                        subtitle: Text(strings(body)),
-                        trailing: const Icon(Signs.onward, size: 18),
-                        onTap: () => openPage<void>(context, page()),
-                      ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 14),
-            ],
-
-            /*
-             * V4-OPS. Shown only when something is linked, which until the provider flow ships
-             * is never — and that is the honest state rather than a gap. Getting an ID token
-             * needs Google's or Apple's native flow, which needs a platform plugin this app does
-             * not depend on and a device to verify on; a "Sign in with Google" button that
-             * cannot produce a token is worse than no button. Revoking a link does not wait on
-             * any of that, so the half that can work is here and works.
-             */
-            if (_identities.isNotEmpty) ...[
-              SectionCard(
-                title: strings('settings.federated.title'),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    ProseText(strings('settings.federated.hint')),
-                    for (final identity in _identities) ...[
-                      const SizedBox(height: 10),
-                      FigureRow(
-                        start: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Text(
-                              strings('settings.federated.${identity.provider}'),
-                              style: const TextStyle(
-                                fontWeight: FontWeight.w500,
-                                fontSize: TypeStep.two,
-                              ),
-                            ),
-                            // The address the provider gave when the link was made. Absent is
-                            // ordinary: Apple lets a user hide behind a per-app relay address.
-                            Text(
-                              identity.emailAtLink ?? strings('settings.federated.noAddress'),
-                              style: TextStyle(
-                                fontSize: TypeStep.zero,
-                                color: PremierColors.of(context).muted,
-                              ),
-                            ),
-                          ],
-                        ),
-                        end: TextButton(
-                          onPressed: () => _unlink(identity.provider),
-                          child: Text(strings('settings.federated.remove')),
-                        ),
-                      ),
-                    ],
-                  ],
-                ),
-              ),
-              const SizedBox(height: 14),
-            ],
-
-            SectionCard(
-              title: strings('settings.appearance'),
-              // The label sits above its control rather than beside it. A three-way
-              // theme choice, and two language names, need the width of the card:
-              // in the trailing slot of a row they were cut off at larger text sizes.
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  _Choice(
-                    label: strings('settings.theme'),
-                    child: SizedBox(
-                      width: double.infinity,
-                      child: Segments<ThemeMode>(
-                        isWide: true,
-                        choices: [
-                          (ThemeMode.system, strings('settings.theme.system')),
-                          (ThemeMode.light, strings('settings.theme.light')),
-                          (ThemeMode.dark, strings('settings.theme.dark')),
-                        ],
-                        chosen: settings.themeMode,
-                        onChoose: settings.setThemeMode,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 14),
-                  _Choice(
-                    label: strings('settings.language'),
-                    child: SizedBox(
-                      width: double.infinity,
-                      child: Segments<String>(
-                        isWide: true,
-                        choices: const [('ar', 'العربية'), ('en', 'English')],
-                        chosen: settings.locale.languageCode,
-                        onChoose: (value) {
-                          // The server writes alerts in both languages and answers in the
-                          // one the request asks for, so the choice has to reach the client
-                          // as well as the widget tree.
-                          widget.auth.setApiLocale(value);
-                          settings.setLocale(Locale(value));
-                        },
-                      ),
-                    ),
-                  ),
-                ],
-              ),
+                if (role != null) NameText(role, style: context.type.bodySmall),
+              ],
             ),
-            const SizedBox(height: 14),
-
-            SectionCard(
-              title: strings('settings.security'),
-              child: Column(
-                children: [
-                  SwitchListTile.adaptive(
-                    contentPadding: EdgeInsets.zero,
-                    value: settings.biometricLock,
-                    // Offering a lock the handset cannot perform would be a promise the app
-                    // cannot keep, so the switch is live only where the device supports a
-                    // biometric lock at all. Supports, not has enrolled: `LockScreen`
-                    // authenticates with `biometricOnly: false`, so where nothing is
-                    // enrolled the device passcode is what keeps the promise. This said
-                    // "only where a biometric is enrolled", which the gate above has never
-                    // asked and which no code in `lib/` asks anywhere.
-                    onChanged: settings.biometricAvailable ? settings.setBiometricLock : null,
-                    // Only the switch is quiet where it cannot be turned: what it is and why it cannot are read.
-                    title: Text(strings('settings.biometric'), style: context.type.bodyLarge),
-                    subtitle: Text(
-                      settings.biometricAvailable
-                          ? strings('settings.biometricBody')
-                          : strings('metric.notConfigured'),
-                      style: context.type.bodySmall,
-                    ),
-                  ),
-                  const Divider(height: 20),
-                  if (user != null)
-                    ListTile(
-                      contentPadding: EdgeInsets.zero,
-                      title: Text(strings('secondFactor.settingsTitle')),
-                      subtitle: Text(
-                        strings(
-                          user.twoFactorEnabled ? 'settings.twoFactorOn' : 'settings.twoFactorOff',
-                        ),
-                        style: TextStyle(
-                          color: user.twoFactorEnabled ? null : PremierColors.of(context).warning,
-                        ),
-                      ),
-                      leading: const SignMark(Signs.shield),
-                      trailing: const Icon(Signs.onward, size: 18),
-                      onTap: () => _openSecondFactor(),
-                    ),
-                  ListTile(
-                    contentPadding: EdgeInsets.zero,
-                    title: Text(strings('app.signOut')),
-                    leading: const SignMark(Signs.leave),
-                    onTap: () => _confirmSignOut(everywhere: false),
-                  ),
-                  ListTile(
-                    contentPadding: EdgeInsets.zero,
-                    title: Text(
-                      strings('settings.signOutAll'),
-                      style: TextStyle(
-                        color: PremierColors.of(context).negative,
-                        fontWeight: FontWeight.w500,
-                      ),
-                    ),
-                    leading: SignMark(Signs.phone, hue: (hues) => hues.coral),
-                    onTap: () => _confirmSignOut(everywhere: true),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 14),
-
-            SectionCard(
-              title: strings('settings.about'),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    strings('settings.aboutBody'),
-                    style: Theme.of(context).textTheme.bodyMedium,
-                  ),
-                  const SizedBox(height: 12),
-                  _Line(label: strings('settings.server'), value: widget.auth.serverBase ?? '—'),
-                  _Line(label: strings('settings.build'), value: Env.buildFlavour),
-                  // Both contract numbers, so a mismatch can be read off the screen rather
-                  // than diagnosed. They agree in every healthy install.
-                  _Line(
-                    label: strings('settings.contract'),
-                    value: strings('update.versions', {
-                      'app': Env.contract,
-                      'server': widget.auth.api.serverContract ?? '—',
-                    }),
-                  ),
-                  _Line(label: strings('settings.timezone'), value: Formats.businessZone),
-                  const SizedBox(height: 12),
-                  // Every installation serves its own policy, so the address depends on
-                  // which server this device is pointed at. Tapping copies it, because
-                  // reading a URL off a phone screen and typing it elsewhere is worse.
-                  _CopyLine(
-                    label: strings('settings.privacy'),
-                    value: _privacyUrl(widget.auth.serverBase),
-                  ),
-                  WordLink.on(
-                    strings('settings.licences'),
-                    onPressed: () =>
-                        showLicensePage(context: context, applicationName: strings('app.name')),
-                  ),
-                ],
+            LockRings(locks, name: user.name),
+            AboveGrip(
+              grip,
+              child: Text(
+                strings('settings.locks', {
+                  'on': locks.where((lock) => lock.isOn).length,
+                  'all': locks.length,
+                }),
+                style: context.type.titleMedium,
               ),
             ),
           ],
         ),
       ),
+    );
+  }
+
+  Widget _comingIn(BuildContext context) {
+    final strings = Strings.of(context);
+    final settings = widget.settings;
+    final user = widget.auth.user;
+
+    return RowPanel(
+      title: strings('settings.comeIn'),
+      foot: _identities.isEmpty
+          ? null
+          : Text(strings('settings.federated.hint'), style: context.type.bodySmall),
+      children: [
+        MergeSemantics(
+          child: EntryRow(
+            lead: const SignMark(Signs.fingerprint),
+            name: strings('settings.biometric'),
+            // Offering a lock the handset cannot perform would be a promise the app cannot keep, so the switch is
+            // live only where the device supports one. Supports, not has enrolled: `LockScreen` authenticates with
+            // `biometricOnly: false`, so where nothing is enrolled the passcode of the device keeps the promise.
+            about: strings(
+              settings.biometricAvailable ? 'settings.biometricBody' : 'metric.notConfigured',
+            ),
+            figure: Switch.adaptive(
+              value: settings.biometricLock,
+              onChanged: settings.biometricAvailable
+                  ? (value) {
+                      HapticFeedback.selectionClick();
+                      settings.setBiometricLock(value);
+                    }
+                  : null,
+            ),
+          ),
+        ),
+        if (user != null)
+          Later<Json>(
+            beside: user.id,
+            load: AuthRepository(widget.auth.api).sessions,
+            builder: (context, found) => _secondFactor(context, found),
+            refused: (context) => _secondFactor(context, null),
+            failed: (context, missed) => Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [_secondFactor(context, null), missed],
+            ),
+          ),
+        for (final one in _identities)
+          EntryRow(
+            lead: const SignMark(Signs.link),
+            name: strings('settings.federated.${one.provider}'),
+            // The address the provider gave when the link was made. Absent is ordinary: Apple lets somebody hide
+            // behind an address of the app's own.
+            about: one.emailAtLink ?? strings('settings.federated.noAddress'),
+            beneath: Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: Act(
+                strings('settings.federated.remove'),
+                kind: ActKind.plain,
+                onPressed: () => _unlink(one.provider),
+              ),
+            ),
+          ),
+        EntryRow(
+          lead: const SignMark(Signs.leave),
+          name: strings('app.signOut'),
+          onTap: () => _confirmSignOut(everywhere: false),
+        ),
+        EntryRow(
+          lead: SignMark(Signs.phone, hue: (hues) => hues.coral),
+          name: strings('settings.signOutAll'),
+          onTap: () => _confirmSignOut(everywhere: true),
+        ),
+      ],
+    );
+  }
+
+  /// The way to the second step and to the devices, with how many of them are signed in once that is known.
+  Widget _secondFactor(BuildContext context, Json? found) {
+    final strings = Strings.of(context);
+    final devices = found == null ? null : rowsOf(found['data']).length;
+
+    return EntryRow(
+      lead: const SignMark(Signs.shield),
+      name: strings('secondFactor.settingsTitle'),
+      about: [
+        strings(
+          widget.auth.user!.twoFactorEnabled ? 'settings.twoFactorOn' : 'settings.twoFactorOff',
+        ),
+        if (devices != null && devices > 0) strings.plural('settings.devices', devices),
+      ].join('\n'),
+      goesOn: true,
+      onTap: _openSecondFactor,
+    );
+  }
+
+  Widget _looks(BuildContext context) {
+    final strings = Strings.of(context);
+    final settings = widget.settings;
+
+    return Tile(
+      title: strings('settings.appearance'),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: Space.four,
+        children: [
+          ThemePages(chosen: settings.themeMode, onChoose: settings.setThemeMode),
+          Semantics(
+            container: true,
+            label: strings('settings.language'),
+            child: Segments<String>(
+              isWide: true,
+              choices: const [('ar', 'العربية'), ('en', 'English')],
+              chosen: settings.locale.languageCode,
+              onChoose: (value) {
+                // The server writes alerts in both languages and answers in the one the request asks for, so the
+                // choice has to reach the client as well as the widget tree.
+                widget.auth.setApiLocale(value);
+                settings.setLocale(Locale(value));
+              },
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// What the app speaks to and in which version: asked once a year, so it is folded and says the server alone.
+  Widget _about(BuildContext context) {
+    final strings = Strings.of(context);
+    final server = widget.auth.serverBase ?? '—';
+
+    return Tile(
+      padding: const EdgeInsets.symmetric(horizontal: Space.four, vertical: Space.two),
+      child: FoldRow(
+        lead: const SignMark(Signs.info),
+        name: strings('settings.about'),
+        about: Uri.tryParse(server)?.host ?? server,
+        within: (context) => Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          spacing: Space.three,
+          children: [
+            Text(strings('settings.aboutBody'), style: context.type.bodyMedium),
+            Pairs([
+              (strings('settings.server'), isolated(server)),
+              (strings('settings.build'), Env.buildFlavour),
+              // Both contract numbers, so a mismatch can be read off the screen rather than diagnosed.
+              (
+                strings('settings.contract'),
+                strings('update.versions', {
+                  'app': Env.contract,
+                  'server': widget.auth.api.serverContract ?? '—',
+                }),
+              ),
+              (strings('settings.timezone'), isolated(Formats.businessZone)),
+            ]),
+            _CopyLine(
+              label: strings('settings.privacy'),
+              value: _privacyUrl(widget.auth.serverBase),
+            ),
+            WordLink.on(
+              strings('settings.licences'),
+              onPressed: () =>
+                  showLicensePage(context: context, applicationName: strings('app.name')),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// The companies this reader reads, and from which Odoo account each comes. Where all of them come from one, that is
+/// said once under them.
+class _Companies extends StatelessWidget {
+  const _Companies(this.companies);
+
+  final List<Company> companies;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+    final from = {for (final one in companies) one.connectionName};
+    final isOne = from.length == 1 && from.first != null;
+    String readFrom(String name) => strings('settings.readFrom', {'name': isolated(name)});
+
+    return RowPanel(
+      title: strings('settings.companiesRead'),
+      foot: isOne ? Text(readFrom(from.first!), style: context.type.bodySmall) : null,
+      children: [
+        for (final one in companies)
+          EntryRow(
+            lead: WhoseMark(one.displayName, colour: companyAccent(one)),
+            name: one.displayName,
+            about: isOne || one.connectionName == null ? null : readFrom(one.connectionName!),
+          ),
+      ],
     );
   }
 }
@@ -515,6 +534,8 @@ String? _privacyUrl(String? serverBase) {
   return '${serverBase.replaceFirst(RegExp(r'/api/v1/?$'), '')}/legal/privacy';
 }
 
+/// The address of the policy, copied with a touch: every installation serves its own, and reading an address off a
+/// phone to type it elsewhere is worse.
 class _CopyLine extends StatelessWidget {
   const _CopyLine({required this.label, required this.value});
 
@@ -524,100 +545,19 @@ class _CopyLine extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
-    final address = value;
 
-    if (address == null) return _Line(label: label, value: '\u2014');
-
-    return InkWell(
-      onTap: () async {
-        await Clipboard.setData(ClipboardData(text: address));
-        if (!context.mounted) return;
-        ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text(strings('settings.privacyCopied'))));
+    return EntryRow(
+      name: label,
+      about: value == null ? '—' : isolated(value!),
+      way: value == null ? null : Signs.copy,
+      goesOn: value != null,
+      onTap: switch (value) {
+        null => null,
+        final address => () async {
+          await Clipboard.setData(ClipboardData(text: address));
+          if (context.mounted) toast(context, strings('settings.privacyCopied'));
+        },
       },
-      borderRadius: BorderRadius.circular(Corner.mark),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 6),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(label, style: Theme.of(context).textTheme.bodySmall),
-            const SizedBox(height: 2),
-            Row(
-              children: [
-                Icon(Signs.copy, size: 15, color: Theme.of(context).colorScheme.primary),
-                const SizedBox(width: 6),
-                // An address reads left to right whichever way the page runs, and
-                // without this the scheme and the path swap ends in Arabic.
-                Expanded(
-                  child: Text(
-                    address,
-                    textDirection: TextDirection.ltr,
-                    style: Theme.of(context).textTheme.bodySmall
-                        ?.copyWith(color: Theme.of(context).colorScheme.primary),
-                  ),
-                ),
-              ],
-            ),
-          ],
-        ),
-      ),
     );
   }
-}
-
-class _Line extends StatelessWidget {
-  const _Line({required this.label, required this.value});
-
-  final String label;
-  final String value;
-
-  @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.symmetric(vertical: 4),
-    child: Row(
-      children: [
-        Expanded(
-          child: Text(
-            label,
-            style: Theme.of(context).textTheme.bodySmall
-                ?.copyWith(color: PremierColors.of(context).muted),
-          ),
-        ),
-        Flexible(
-          child: Directionality(
-            textDirection: TextDirection.ltr,
-            child: Text(
-              value,
-              style: Theme.of(context).textTheme.bodySmall?.copyWith(fontSize: TypeStep.zero),
-              textAlign: TextAlign.end,
-              maxLines: 4,
-              overflow: TextOverflow.ellipsis,
-            ),
-          ),
-        ),
-      ],
-    ),
-  );
-}
-
-/// A setting whose control is wider than a trailing slot: the label on one line,
-/// the control on the next, both reading from the start edge in either language.
-class _Choice extends StatelessWidget {
-  const _Choice({required this.label, required this.child});
-
-  final String label;
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: [
-      Padding(
-        padding: const EdgeInsets.only(bottom: 6),
-        child: Text(label, style: Theme.of(context).textTheme.bodyMedium),
-      ),
-      child,
-    ],
-  );
 }

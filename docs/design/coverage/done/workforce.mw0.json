@@ -185,6 +185,11 @@
         "looked": "mw0 opened employee 10, who reviews thirteen"
       },
       "phonepart:ResultsOfSomebody": "Its latest results without its own face and name in each row; how most of them stand is said once under them"
+    },
+    "judged": {
+      "by": "judge-mw0",
+      "on": "2027-01-01",
+      "words": "Seen with work in hand and without (11, 12, 4), all parts of it, retiring and promoting beside the release before. It opens on a face, what they are for, and how well it goes in dots; whom they work with is a violet piece of faces. The level is a ladder, skills are words on teal. Mended while judging: what it cost leads with the sum and no longer with a full bar of one colour."
     }
   },
   "phone:EmployeesScreen": {
@@ -594,6 +599,11 @@
         "words": "A bead a step, full where it is behind, amber or coral where it went wrong, and none where nobody counts.",
         "looked": "mw0 drew finished, blocked and reviewed work at 390"
       }
+    },
+    "judged": {
+      "by": "judge-mw0",
+      "on": "2027-01-01",
+      "words": "Seen done, in review and waiting (7, 44, 43), Arabic and English, dark, light and large letters. The state is the largest word, the beads say how far it is, and the result grips into it in its own words, on lime only where a review is asked. A part that stood in two lists stands once. 42 lines of the walk read, none is a loss."
     }
   },
   "phone:OrganisationScreen": {
@@ -692,6 +702,11 @@
       "phonepart:ResultSpeaks": "Only what differs or is urgent, what is advised and what a model wrote stand open; differing answers are amber, urgent ones coral",
       "phonepart:ResultFolds": "Remarks by their weight and sources by their kind, both behind how many there are; how much was read is said on the closed row",
       "phonepart:ResultPart": "What one skill found, named by that skill: figures with what they were before, tables as rows with the first figure at the end"
+    },
+    "judged": {
+      "by": "judge-mw0",
+      "on": "2027-01-01",
+      "words": "Seen final, as a draft without a figure and as a sheet of five parts (9, 11, 34), also on a tablet and at 360 with text at 1.5. The first value leads with the five largest under it, whether it counts is a colour and a word with the ways to review and work, and what is not known is said once over the parts. Mended while judging: a value under its name begins with the name."
     }
   },
   "phone:ResultsScreen": {
@@ -766,6 +781,11 @@
       "phonepart:WorkColumns": "New: the board drawn as four columns of discs; the one that is chosen stands on a lighter ground and its rows are what is read beneath.",
       "phonepart:WaitsForYou": "New: the first piece somebody asks this reader about with its act, and under it how many wait of each kind, instead of a card for every kind.",
       "phonepart:WorkLines": "New: pieces of work in one ground, with the state and the reason most of them share said once below, used by the board and by the list."
+    },
+    "judged": {
+      "by": "judge-mw0",
+      "on": "2027-01-01",
+      "words": "Seen in both languages, dark and light, at 360 with text at 1.5, board and list, beside the release before. Four columns of dots say how much is held up before a word is read; the one matter that waits stands whole on lime with its button, and the rows of the chosen column follow. In the release before three lists of grey rows came first. All 64 lines of the walk were held against it."
     }
   },
   "phone:WorkforcePage": {
@@ -946,6 +966,11 @@
     "seen": {
       "by": "mw0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-mw0",
+      "on": "2027-01-01",
+      "words": "Seen in step eight of the version of Joud: one blue sheet with its lines, the arrow, and on request beside it, under the question what it gives and to whom. It answers the step in one glance and is no larger than that."
     }
   },
   "phone:workforce/talk/MessagesScreen": {
@@ -1087,17 +1112,17 @@
   "phonepart:CostOf": {
     "rethought": {
       "by": "mw0",
-      "on": "2026-12-31",
-      "why": "With nothing paid it is one sentence. Limits stand under the name of whose they are, one that nothing was used of as a line without a bar."
+      "on": "2027-01-01",
+      "why": "What one thing cost leads with its total as a figure. Under it is what that is made of: one part alone by its name, several on a band with a key; then what is left of its limits, and the way to its own calls."
     },
     "seen": {
       "by": "mw0",
-      "on": "2026-12-31"
+      "on": "2027-01-01"
     },
     "judged": {
       "by": "judge-mw0",
-      "on": "2026-12-31",
-      "words": "What was booked for this employee as one line with its currency, at the end of the talk where it is asked for last."
+      "on": "2027-01-01",
+      "words": "Seen on the page of Reem in both languages: 0.03 USD stands whole and large, charged under it, then that there is no limit of its own and the way to the calls of the month, which begins where the text begins."
     }
   },
   "phonepart:CountedDisc": {
@@ -1360,6 +1385,11 @@
     "seen": {
       "by": "mw0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-mw0",
+      "on": "2027-01-01",
+      "words": "Opened at the foot of the structure, dark and light: one line says that one worked here before, and under it Rami with face, post and his days, the way to his page. Beside it the closed department is folded the same way."
     }
   },
   "phonepart:GiveRemark": {
@@ -1515,6 +1545,11 @@
     "seen": {
       "by": "mw0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-mw0",
+      "on": "2027-01-01",
+      "words": "Seen with an added and two taken permissions given by hand, Arabic dark and English in large letters: a green plus and red minus in front, both said aloud as added and taken away. The mark stood above its line at 1.5 and is on its middle now."
     }
   },
   "phonepart:MeetingTable": {
@@ -1590,6 +1625,11 @@
     "seen": {
       "by": "mw0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-mw0",
+      "on": "2027-01-01",
+      "words": "Nothing in the app opens it any more; what waits for approval was seen on its own page, drawn by other rows. Only the test of its words still makes it, and it goes when that example goes."
     }
   },
   "phonepart:OpenDepartment": {
@@ -1761,6 +1801,11 @@
     "seen": {
       "by": "mw0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-mw0",
+      "on": "2027-01-01",
+      "words": "No page, sheet or part of the app makes one: results are rows under their day and a page of their own. It stays unchanged beside the test that draws it, as the lead settled on 31 December."
     }
   },
   "phonepart:ResultOpens": {
@@ -1804,6 +1849,11 @@
     "seen": {
       "by": "mw0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-mw0",
+      "on": "2027-01-01",
+      "words": "Looked for by name in the whole app: only ResultCard, which no page opens, draws it. No reader meets it, so there was no page to see; the lead keeps it with the example of its test."
     }
   },
   "phonepart:SaidMark": {
@@ -2007,6 +2057,11 @@
     "seen": {
       "by": "mw0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-mw0",
+      "on": "2027-01-01",
+      "words": "Seen in the sheet of an advised hand-over in both grounds: one line says how the ticked ones were chosen, each piece is a row with its ring. They touched each other and the line above; they stand apart now."
     }
   },
   "phonepart:WhoFace": {
@@ -2215,12 +2270,17 @@
   "phonepart:workforce/studio/VersionChanges": {
     "rethought": {
       "by": "mw0",
-      "on": "2026-12-31",
-      "why": "What a new version changes stands from now beside until now, matter by matter, directly under the request; what stays the same is left out."
+      "on": "2027-01-01",
+      "why": "Step by step, each matter that differs has what stood there on a grey strip and close under it what stands there now in the hue of the newer version, so the pair is read as one; what needs new tests says so beside its name."
     },
     "seen": {
       "by": "mw0",
-      "on": "2026-12-31"
+      "on": "2027-01-01"
+    },
+    "judged": {
+      "by": "judge-mw0",
+      "on": "2027-01-01",
+      "words": "Seen on what changes for Rana, versions 1 and 2, dark, light and at 360 with text at 1.5: not said over the new instruction, plain over brief, old in grey and new in blue, each pair close together. The release before wrote from and to as grey sentences."
     }
   },
   "phonesheet:DuePick._other": {
@@ -2288,6 +2348,11 @@
     "seen": {
       "by": "mw0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-mw0",
+      "on": "2027-01-01",
+      "words": "Opened with an advice given by hand, Arabic dark and English at 360 with text at 1.5: what speaks for it stands first and says that the reader decides, Khalid is filled in, the two advised pieces are ticked and the closed one is not. The page before filled the same fields."
     }
   },
   "phonesheet:leftOver": {
@@ -2301,6 +2366,11 @@
     "seen": {
       "by": "mw0",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-mw0",
+      "on": "2027-01-01",
+      "words": "Drawn from the test that hands over the work of a colleague: a short sheet named This stayed, the piece of work by name or as closed to the reader, the reason right under it, one cross to close. Nothing is asked and nothing is lime."
     }
   },
   "phonesheet:meeting.parts.write": {

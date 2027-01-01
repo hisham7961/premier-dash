@@ -14,7 +14,7 @@ import '../../../../state/app_state.dart';
 import '../../../kit/kit.dart';
 import '../../../widgets/primitives.dart';
 import '../../../widgets/states.dart';
-import '../../legal/act_sheet.dart' show FormAsk;
+import '../../legal/act_sheet.dart' show FormAsk, formatsOf;
 import '../../legal/company_words.dart' show dayIn;
 import '../../legal/compliance_pieces.dart';
 import '../../legal/legal_links.dart' show legalLink;
@@ -198,7 +198,10 @@ class _Leak extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           spacing: Space.three,
           children: [
-            BesideGrip(grip, child: Headline(t('now'))),
+            BesideGrip(
+              grip,
+              child: Headline(t(state == 'settled' || state == 'accepted' ? 'outcome' : 'now')),
+            ),
             ProseText(says, style: FigureSize.head.words(context)),
             if (followed != null && followed['link'] == null) ProseText(t('followedHidden')),
             if (followed != null && followed['link'] != null)
@@ -241,7 +244,7 @@ class _Leak extends StatelessWidget {
                     : ViewFigure(Metric.from(its['value'])),
               ),
             if (about['source'] != null) (t('source'), '${about['source']}'),
-            if (about['period'] != null) (t('period'), '${about['period']}'),
+            if (about['period'] != null) (t('period'), _period(context, '${about['period']}')),
             if (dayIn(strings, one['on_day']) case final day?) (t('theDay'), day),
             if (dayIn(strings, one['due_on']) case final day?) (t('dueOn'), day),
           ]),
@@ -250,6 +253,12 @@ class _Leak extends StatelessWidget {
       ),
     );
   }
+
+  /// A month by its name, as every other page says it.
+  static String _period(BuildContext context, String period) =>
+      RegExp(r'^\d{4}-\d{2}$').hasMatch(period)
+      ? formatsOf(context).bucket('$period-01', 'month')
+      : period;
 
   PageAct _follow(String Function(String, [Map<String, Object?>?]) t) => askAct(
     t('followDo'),

@@ -10,6 +10,11 @@
     "seen": {
       "by": "ml2",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-ml2",
+      "on": "2027-01-01",
+      "words": "What the last look found is the word, its looks since October are columns with the last one lit, and when it looks again grips in with Look now. Questions stand by outcome with their limits once. Without the right to the finds the word is Not open to you and no column is drawn. The form that changes how it watches says what it costs before its fields."
     }
   },
   "phone:GuardiansScreen": {
@@ -23,6 +28,11 @@
     "seen": {
       "by": "ml2",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-ml2",
+      "on": "2027-01-01",
+      "words": "Seventy-four open incidents lie as dots by weight and their key leads to each weight; the gravest stands whole on lime with its one button and 37 others folded under it. Reader of the strategy sees 30 and is told that 44 are withheld, no lime. Off for a company it says so with the way to the settings. Large text and tablet whole."
     }
   },
   "phone:IncidentScreen": {
@@ -41,6 +51,11 @@
       "phonepart:RemedyWork": "The way that is gone with its steps and what came of it; what the piece above already says of it is left out",
       "phonepart:WaysCompared": "The ways became one list to compare: each opens on its place, with what net profit would change by at its end",
       "phonepart:HangsOnPlans": "The plans this incident touches stand beside it, only where there are any, and lead to each"
+    },
+    "judged": {
+      "by": "judge-ml2",
+      "on": "2027-01-01",
+      "words": "Five incidents opened: cash running short over its months, a site that did not answer over its own days, a margin that is no longer found on teal, a way under way with It is done. Thirteen sentences of how each month was worked out were one wall on the black piece and are one line that says Estimate now; the risk of a way begins with a capital. A refused act is said under its button."
     }
   },
   "phonepart:GuardianPast": {
@@ -52,6 +67,11 @@
     "seen": {
       "by": "ml2",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-ml2",
+      "on": "2027-01-01",
+      "words": "Ten and fifteen earlier looks are one line with their number at the foot of a guardian, and the earlier settings another; both open in place."
     }
   },
   "phonepart:GuardianQuestions": {
@@ -63,6 +83,11 @@
     "seen": {
       "by": "ml2",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-ml2",
+      "on": "2027-01-01",
+      "words": "Found something stands open with its three questions, two with one limit share a row, and what was not found is a line of names with its count."
     }
   },
   "phonepart:OpenCounts": {
@@ -74,6 +99,11 @@
     "seen": {
       "by": "ml2",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-ml2",
+      "on": "2027-01-01",
+      "words": "Critical 2, High 24, Medium 44, Low 4 on one line in English and on two in Arabic and at large text, each a target of its own under the dots it explains."
     }
   },
   "phonepart:SeverityCount": {
@@ -85,6 +115,11 @@
     "seen": {
       "by": "ml2",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-ml2",
+      "on": "2027-01-01",
+      "words": "A light, the word and the number; the same hue as its dot above, read on black, on white and in the rows of the single guardians."
     }
   },
   "phonepart:SourcesCard": {
@@ -96,6 +131,11 @@
     "seen": {
       "by": "ml2",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-ml2",
+      "on": "2027-01-01",
+      "words": "Opened it says once that all eight are up to date and when they were read, then eight names and nothing beside them."
     }
   },
   "phonepart:SourcesFold": {
@@ -107,6 +147,11 @@
     "seen": {
       "by": "ml2",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-ml2",
+      "on": "2027-01-01",
+      "words": "Eight sources lie behind one line that carries their number, closed on the guardian and on the page of all guardians, where it also says why old data hold a finding back."
     }
   },
   "phonepart:strategy/guard/PartTile": {
@@ -118,6 +163,11 @@
     "seen": {
       "by": "ml2",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-ml2",
+      "on": "2027-01-01",
+      "words": "Drawn with an answer of two other guardians: what each sees is the name, its weight and guardian under it, a light at the start; a third on withheld figures is said in a sentence below, in both languages."
     }
   },
   "phonepart:strategy/look/ChangeRow": {

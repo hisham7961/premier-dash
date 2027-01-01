@@ -1,0 +1,123 @@
+{
+  "phone:PersonPermissionsScreen": {
+    "rethought": {
+      "by": "mc0",
+      "on": "2027-01-01",
+      "question": "What may this person do here, and what did somebody decide for them beside their role?",
+      "leads": "How many of all permissions they hold, over a line of lamps for each area: lit what is theirs, half what counts for some companies, coral what was refused by name",
+      "why": "Four counts with the same dots became one figure and its lamps; what was decided for this person grips in by name, allowed and refused apart, and is changed from there. The companies and what is given for one of them alone are one piece. The list by area says allowed and not allowed once over the rows and the role only where somebody decided otherwise. Who decides is about everybody and lies folded."
+    },
+    "seen": {
+      "by": "mc0",
+      "on": "2027-01-01"
+    },
+    "with": {
+      "phonesheet:state.inherit": {
+        "words": "The decision about one permission: whose it is and what it opens over the one question, the sign-out it causes beside the button",
+        "looked": "mc0 opened it from a decided permission, Arabic light; the test sends one"
+      },
+      "phonepart:Lamps": {
+        "words": "A lamp for each permission of an area, the lit ones first",
+        "looked": "mc0 saw it on the black piece in both languages, for an accountant and the owner"
+      }
+    }
+  },
+  "phone:SetPasswordScreen": {
+    "rethought": {
+      "by": "mc0",
+      "on": "2027-01-01",
+      "question": "What am I about to tell this person, and what happens to them when I set it?",
+      "leads": "The password as it will be said aloud, one sign to a field with an empty field for each that is missing until it is long enough, under the name of the person and over what it ends",
+      "why": "A grey form with its warning in small print became one black piece that names the person, shows the password sign by sign for the call it is read out in, and says that every open session ends. What is wrong stands at the field and goes once it is changed; the act stands under the thumb."
+    },
+    "seen": {
+      "by": "mc0",
+      "on": "2027-01-01"
+    }
+  },
+  "phone:SettingsScreen": {
+    "rethought": {
+      "by": "mc0",
+      "on": "2027-01-01",
+      "question": "Is this account well locked on my phone, and where do I change what is about me?",
+      "leads": "Three locks as rings around whoever is signed in: a whole ring for one that is on, a broken one for one that is not; the missing second step grips into it on lime",
+      "why": "The orchid card that repeated name, role and companies became the locks around that name. The switch of this phone, the second step with the number of devices, and both ways out are one piece. The three themes are chosen by looking at small pages of them. The companies stand with the Odoo account they are read from, and what is asked once a year is folded under the name of the server."
+    },
+    "seen": {
+      "by": "mc0",
+      "on": "2027-01-01"
+    },
+    "with": {
+      "phonesheet:app.cancel@settings_pieces": {
+        "words": "Asks before a way out or a link is ended: names the account under the title and says which devices it ends",
+        "looked": "mc0, pressed Sign out of every device and looked at it in both languages"
+      },
+      "phonepart:LockRings": {
+        "words": "The password, the second step and the lock of this phone, drawn from the outside in, each said beside the drawing",
+        "looked": "mc0, with one of three on, as the owner and as an analyst"
+      },
+      "phonepart:ThemePages": {
+        "words": "Three stamps of the home of the app in light, dark and split between both, the chosen one in a thick edge",
+        "looked": "mc0, in both grounds"
+      }
+    }
+  },
+  "phone:UserFormScreen": {
+    "rethought": {
+      "by": "mc0",
+      "on": "2027-01-01",
+      "question": "Who will this person be here, which companies will they read and by what do they come in?",
+      "leads": "The pass of the account as it will be handed over: name, role, a lamp for each company, what they sign in with and the password sign by sign; what is missing keeps its empty place on it",
+      "why": "Four boxes of fields with the missing things listed over the button became one black pass that fills as one writes; a press on a line of it leads to its field. Role and companies come before the way in, as on the web. An edit says beside each changed line what it was before. Leaving with something written asks first."
+    },
+    "seen": {
+      "by": "mc0",
+      "on": "2027-01-01"
+    }
+  },
+  "phone:UsersScreen": {
+    "rethought": {
+      "by": "mc0",
+      "on": "2027-01-01",
+      "question": "Who can come in here, and whose figures does each of them read?",
+      "leads": "How many can sign in, and under it a line of beads for each company with one lit for everybody who reads it, and a last line for those who read none",
+      "why": "The field, the switch and its sentence that stood before the first name became two picks in the head of the list. A company that is pressed narrows the list to its readers. The role most of them hold is said once under the list, so a row says only what differs, and the menu behind three dots became buttons under the name."
+    },
+    "seen": {
+      "by": "mc0",
+      "on": "2027-01-01"
+    },
+    "with": {
+      "phonesheet:UsersScreen._act": {
+        "words": "The password of an account that was opened again, said once, left by its button alone",
+        "looked": "mc0, read in the code and held by account_people_test; not drawn"
+      }
+    }
+  },
+  "phoneform:user_form_screen": {
+    "rethought": {
+      "by": "mc0",
+      "on": "2027-01-01",
+      "why": "The fields stand in the order of thinking: who and as what, which companies, then the way in with its password; the role opens a sheet instead of a dropdown, companies are rows with a ring, and the button turns lime once the pass is complete",
+      "question": "What has to be written before the account can be made or saved?",
+      "leads": "The name and the role, gripping into the pass they appear on"
+    },
+    "seen": {
+      "by": "mc0",
+      "on": "2027-01-01"
+    }
+  },
+  "phonesheet:users.roleLabel": {
+    "rethought": {
+      "by": "mc0",
+      "on": "2027-01-01",
+      "question": "As what will this person work?",
+      "leads": "The roles one under another, the one that holds now marked",
+      "why": "The dropdown of the form became a sheet under the thumb: every role is a whole row, it names whom it is for, and a press takes the role and closes it"
+    },
+    "seen": {
+      "by": "mc0",
+      "on": "2027-01-01"
+    }
+  }
+}

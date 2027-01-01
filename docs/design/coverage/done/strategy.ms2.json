@@ -1,4 +1,32 @@
 {
+  "phone:ChannelScreen": {
+    "rethought": {
+      "by": "ms2",
+      "on": "2027-01-01",
+      "question": "How often does this channel speak, and when did it last?",
+      "leads": "Posts a week over the seven days they fall on",
+      "why": "Five tabs became three under a leading pair; the last post stands on lime with the look, comments lie beside the brought figures"
+    },
+    "seen": {
+      "by": "ms2",
+      "on": "2027-01-01"
+    },
+    "with": {}
+  },
+  "phone:ChannelsScreen": {
+    "rethought": {
+      "by": "ms2",
+      "on": "2027-01-01",
+      "question": "Do our channels speak, and can anybody open them?",
+      "leads": "Each channel as the run of its last weeks, lit for those with a post",
+      "why": "The rows with chips became runs of weeks; a channel that is not there grips in on lime with its reason and the way to its address"
+    },
+    "seen": {
+      "by": "ms2",
+      "on": "2027-01-01"
+    },
+    "with": {}
+  },
   "phone:EntryScreen": {
     "rethought": {
       "by": "ms2",
@@ -132,6 +160,88 @@
       "on": "2026-12-31"
     }
   },
+  "phone:strategy/presence/PresenceScreen": {
+    "rethought": {
+      "by": "ms2",
+      "on": "2026-12-31",
+      "question": "Does a stranger find our sites and channels, and what is to be mended there first?",
+      "leads": "Each site with a light for every visit of ours, teal where it answered, coral where it did not, hatched where nothing can be said",
+      "why": "The four rows of label and value over the sites became one black piece of lights; the gravest open finding grips into it and leads to its page; score, open findings and what waits elsewhere follow in one piece; when a site was read and its certificate stand once per site under it; the findings stand by how severe they are, beside all of it on a tablet"
+    },
+    "seen": {
+      "by": "ms2",
+      "on": "2026-12-31"
+    }
+  },
+  "phone:strategy/presence/SiteScreen": {
+    "rethought": {
+      "by": "ms2",
+      "on": "2027-01-01",
+      "question": "Does our site answer whoever comes, and what on it is to be mended first?",
+      "leads": "The share of our visits it answered, large, over every visit as a stone on its day; the gravest open finding grips into it on lime.",
+      "why": "The record card and the tab of how it answers became one black piece with the drawing of the visits; four tabs became three, the time of a page moved to the pages it was measured on, and failures, last reading, certificate and the days one by one stand in one piece at the end."
+    },
+    "seen": {
+      "by": "ms2",
+      "on": "2027-01-01"
+    },
+    "with": {}
+  },
+  "phonepart:BroughtFigures": {
+    "rethought": {
+      "by": "ms2",
+      "on": "2027-01-01",
+      "why": "The figures of the account are rows, with where the table came from once under them"
+    },
+    "seen": {
+      "by": "ms2",
+      "on": "2027-01-01"
+    }
+  },
+  "phonepart:ChannelBeside": {
+    "rethought": {
+      "by": "ms2",
+      "on": "2027-01-01",
+      "why": "Cards turned one by one became a line for each measure with every competitor on it"
+    },
+    "seen": {
+      "by": "ms2",
+      "on": "2027-01-01"
+    }
+  },
+  "phonepart:ChannelLead": {
+    "rethought": {
+      "by": "ms2",
+      "on": "2027-01-01",
+      "why": "The weekdays were a line of text and are columns now under the posts a week"
+    },
+    "seen": {
+      "by": "ms2",
+      "on": "2027-01-01"
+    }
+  },
+  "phonepart:ChannelRuns": {
+    "rethought": {
+      "by": "ms2",
+      "on": "2027-01-01",
+      "why": "The list of channels is one black piece, those that speak first and the silent one over its answer"
+    },
+    "seen": {
+      "by": "ms2",
+      "on": "2027-01-01"
+    }
+  },
+  "phonepart:ChannelShut": {
+    "rethought": {
+      "by": "ms2",
+      "on": "2027-01-01",
+      "why": "A red chip became the reason in words, its address, its last look and the one act that helps"
+    },
+    "seen": {
+      "by": "ms2",
+      "on": "2027-01-01"
+    }
+  },
   "phonepart:EntryLead": {
     "rethought": {
       "by": "ms2",
@@ -181,6 +291,28 @@
       "by": "ms2",
       "on": "2026-12-31",
       "why": "New: what speaks for care before a decision stands apart from what is in the way, each with its light; a paper that is no draft has both here"
+    },
+    "seen": {
+      "by": "ms2",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:Facts": {
+    "rethought": {
+      "by": "ms2",
+      "on": "2027-01-01",
+      "why": "The small facts of a site or a channel, name and value under each other, now only behind a press on the page of a site; one without a value is left out."
+    },
+    "seen": {
+      "by": "ms2",
+      "on": "2027-01-01"
+    }
+  },
+  "phonepart:FindingList": {
+    "rethought": {
+      "by": "ms2",
+      "on": "2026-12-31",
+      "why": "How severe a finding is stands once at the head of its kind, and the days once where all of a kind share them; the rows keep the words, the nature, the site and the state"
     },
     "seen": {
       "by": "ms2",
@@ -308,6 +440,17 @@
       "on": "2026-12-31"
     }
   },
+  "phonepart:LastPost": {
+    "rethought": {
+      "by": "ms2",
+      "on": "2027-01-01",
+      "why": "The day of the last post and the longest silence left the table of facts to stand with Look now"
+    },
+    "seen": {
+      "by": "ms2",
+      "on": "2027-01-01"
+    }
+  },
   "phonepart:MarketLanes": {
     "rethought": {
       "by": "ms2",
@@ -335,6 +478,17 @@
       "by": "ms2",
       "on": "2026-12-31",
       "why": "The act of a market stands with what it rests on: the reason of a suggestion, what is still to be shown, or why it was set aside"
+    },
+    "seen": {
+      "by": "ms2",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:MendFirst": {
+    "rethought": {
+      "by": "ms2",
+      "on": "2026-12-31",
+      "why": "New: the gravest open finding on the signal for whoever may decide on it, usual ground for others; it comes with the page and asks again by itself where it did not"
     },
     "seen": {
       "by": "ms2",
@@ -383,6 +537,39 @@
     "seen": {
       "by": "ms2",
       "on": "2026-12-31"
+    }
+  },
+  "phonepart:OnTheWeb": {
+    "rethought": {
+      "by": "ms2",
+      "on": "2026-12-31",
+      "why": "What can only be entered on the web is one quiet sentence at the foot of the last piece it speaks of, or under the first step where nothing is there yet"
+    },
+    "seen": {
+      "by": "ms2",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:OursAmongTheirs": {
+    "rethought": {
+      "by": "ms2",
+      "on": "2027-01-01",
+      "why": "Our bar with a stroke for each competitor, taken out of the page of a site for the channels too"
+    },
+    "seen": {
+      "by": "ms2",
+      "on": "2027-01-01"
+    }
+  },
+  "phonepart:PageOfSite": {
+    "rethought": {
+      "by": "ms2",
+      "on": "2027-01-01",
+      "why": "A page is its name, its time as a bar against the slowest, and only what is wrong or for sale on it; the address and all it lacks open under it."
+    },
+    "seen": {
+      "by": "ms2",
+      "on": "2027-01-01"
     }
   },
   "phonepart:PapersOfTheCompany": {
@@ -528,6 +715,94 @@
       "on": "2026-12-31"
     }
   },
+  "phonepart:ReactionsShown": {
+    "rethought": {
+      "by": "ms2",
+      "on": "2027-01-01",
+      "why": "A dot for each post that shows the reaction; why some are hidden is said once at the foot"
+    },
+    "seen": {
+      "by": "ms2",
+      "on": "2027-01-01"
+    }
+  },
+  "phonepart:SeenMark": {
+    "rethought": {
+      "by": "ms2",
+      "on": "2026-12-31",
+      "why": "New: one bead before a channel says whether somebody without an account can see it at all"
+    },
+    "seen": {
+      "by": "ms2",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:SiteBeside": {
+    "rethought": {
+      "by": "ms2",
+      "on": "2027-01-01",
+      "why": "Each measure is one line with ours as the bar and every competitor as a stroke on it and by name under it; what nobody is known for is one sentence. It was a card for each of them, turned one at a time."
+    },
+    "seen": {
+      "by": "ms2",
+      "on": "2027-01-01"
+    }
+  },
+  "phonepart:SiteKnown": {
+    "rethought": {
+      "by": "ms2",
+      "on": "2027-01-01",
+      "why": "What is asked once in a while of a site: failures of one reason joined with their moments, last reading through, certificate, last visit, and the days whole behind a press."
+    },
+    "seen": {
+      "by": "ms2",
+      "on": "2027-01-01"
+    }
+  },
+  "phonepart:SiteLead": {
+    "rethought": {
+      "by": "ms2",
+      "on": "2027-01-01",
+      "why": "Name, address, the share of answered visits, their days and how the last look went in one black piece, with the look and the advice at its foot; they were a card of its own and a tab."
+    },
+    "seen": {
+      "by": "ms2",
+      "on": "2027-01-01"
+    }
+  },
+  "phonepart:SitePages": {
+    "rethought": {
+      "by": "ms2",
+      "on": "2027-01-01",
+      "why": "The pages stand by their kind with the language said once at the head, and what most of them lack once at the foot; each row repeated all three before."
+    },
+    "seen": {
+      "by": "ms2",
+      "on": "2027-01-01"
+    }
+  },
+  "phonepart:SiteSpeed": {
+    "rethought": {
+      "by": "ms2",
+      "on": "2027-01-01",
+      "why": "The middle page and the slowest as two bars on one scale, over the pages they come from; how it was measured is folded, and was five labels and two sentences."
+    },
+    "seen": {
+      "by": "ms2",
+      "on": "2027-01-01"
+    }
+  },
+  "phonepart:SitesFound": {
+    "rethought": {
+      "by": "ms2",
+      "on": "2026-12-31",
+      "why": "New: up to four sites in the black piece with their share, their visits and a mark for each open finding, the first in the hue of the worst"
+    },
+    "seen": {
+      "by": "ms2",
+      "on": "2026-12-31"
+    }
+  },
   "phonepart:ToHold": {
     "rethought": {
       "by": "ms2",
@@ -537,6 +812,61 @@
     "seen": {
       "by": "ms2",
       "on": "2026-12-31"
+    }
+  },
+  "phonepart:VisitDays": {
+    "rethought": {
+      "by": "ms2",
+      "on": "2027-01-01",
+      "why": "Each visit is a stone on its day, teal, coral or hatched, with the days nobody looked as room between them; a finger reads a day. The days were a folded list of labels and counts."
+    },
+    "seen": {
+      "by": "ms2",
+      "on": "2027-01-01"
+    }
+  },
+  "phonepart:VisitLights": {
+    "rethought": {
+      "by": "ms2",
+      "on": "2026-12-31",
+      "why": "New: the visits to one site side by side over the whole line, so that a site that is down is seen before a percentage is read"
+    },
+    "seen": {
+      "by": "ms2",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:WeekRun": {
+    "rethought": {
+      "by": "ms2",
+      "on": "2027-01-01",
+      "why": "Two figures in a sentence became a run of weeks, hatched where nothing could be read"
+    },
+    "seen": {
+      "by": "ms2",
+      "on": "2027-01-01"
+    }
+  },
+  "phonepart:WhatItPublishes": {
+    "rethought": {
+      "by": "ms2",
+      "on": "2027-01-01",
+      "why": "Topics and forms are a dot for each post with a key, and one kind alone is a word"
+    },
+    "seen": {
+      "by": "ms2",
+      "on": "2027-01-01"
+    }
+  },
+  "phonepart:WhatPeopleWrite": {
+    "rethought": {
+      "by": "ms2",
+      "on": "2027-01-01",
+      "why": "How people sound is one band in teal and coral, what they speak of a bar for each theme"
+    },
+    "seen": {
+      "by": "ms2",
+      "on": "2027-01-01"
     }
   },
   "phonepart:WhyThere": {

@@ -2,6 +2,7 @@
 import { onMounted, onBeforeUnmount, ref, watch, nextTick } from 'vue';
 import { goesAway, isOnTop, keepTabInside, standsOver } from '../lib/openDialogs.js';
 import { askToLeave } from '../lib/leaving.js';
+import { leadBack, placeOf } from '../lib/wayBack.js';
 import { useI18n } from '../i18n/index.js';
 import UiIcon from './UiIcon.vue';
 
@@ -63,7 +64,7 @@ function holdThePage(isHeld) {
 // inside asked for it already. When it closes the keyboard is back where it was.
 async function enter() {
     typed.value = false;
-    cameFrom = document.activeElement;
+    cameFrom = placeOf(document.activeElement);
     standsOver(dialog);
     holdThePage(true);
 
@@ -73,7 +74,7 @@ async function enter() {
 
 function leave() {
     holdThePage(goesAway(dialog));
-    if (cameFrom?.isConnected) cameFrom.focus();
+    leadBack(cameFrom);
     cameFrom = null;
 }
 
