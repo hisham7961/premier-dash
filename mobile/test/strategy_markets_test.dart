@@ -641,6 +641,48 @@ void main() {
       expect(lines, contains('The money does not come back within the months of this plan.'));
     });
 
+    testWidgets('says that its money is lowest at the start, where no month is named', (
+      tester,
+    ) async {
+      final answer = centerAnswer('market-entries-one');
+      final base = answer['data']['newest']['figures']['cases']['base'] as Map;
+      final start = (base['months'] as List).first as Map;
+      expect(start['month'], isNull);
+      (base['figures'] as Map)['lowest_cash'] = {
+        'value': start['cash_so_far'],
+        'state': 'estimated',
+        'currency': 'KWD',
+        'meta': {'month': null, 'number': 0},
+      };
+      final screen = await _open(
+        tester,
+        'strategy.entry',
+        at: at,
+        answers: {'$_at/market-entries/1': answer},
+      );
+      expect(screen.lines, contains('Lowest cash, at the start'));
+    });
+
+    testWidgets('that was set aside still says all that stood in its way', (tester) async {
+      final answer = centerAnswer('market-entries-one');
+      final data = answer['data'] as Map<String, dynamic>;
+      data['state'] = {
+        'value': 'set_aside',
+        'label': {'key': 'x', 'text': 'Set aside', 'text_ar': 'مستبعدة'},
+      };
+      final screen = await _open(
+        tester,
+        'strategy.entry',
+        at: at,
+        answers: {'$_at/market-entries/1': answer},
+      );
+      expect(screen.lines, contains('What holds it back'));
+      if (find.textContaining('Show all').evaluate().isNotEmpty) await screen.tap('Show all');
+      for (final one in (data['holds_back'] as List).cast<Map<String, dynamic>>()) {
+        expect(screen.says('${(one['said'] as Map)['text']}'), isTrue);
+      }
+    });
+
     for (final cash in ['-1500000', '-15000', '0', '3', '1500000']) {
       testWidgets('draws a handful of lines when its cash goes from -1500000 to $cash', (
         tester,
