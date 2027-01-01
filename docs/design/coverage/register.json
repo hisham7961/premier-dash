@@ -5024,7 +5024,6 @@
 {"id":"phonepart:ViewPresses","kind":"part","name":"ViewPresses","file":"screens/legal/searched_list.dart","center":"legal","why":"no press led to it","met":false,"onPages":174},
 {"id":"phonepart:SearchedList","kind":"part","name":"SearchedList","file":"screens/legal/searched_list.dart","center":"legal","on":["CorrespondenceScreen","DocumentsScreen"]},
 {"id":"phonepart:NarrowedBy","kind":"part","name":"NarrowedBy","file":"screens/legal/searched_list.dart","center":"legal","on":["GroupMatchesScreen","GuardrailsScreen","legal/SourcesScreen","ComplianceAreaScreen","strategy/markets/ExpansionScreen","EntryScreen"]},
-{"id":"phonepart:FoundList","kind":"part","name":"FoundList","file":"screens/legal/searched_list.dart","center":"legal","onPages":174},
 {"id":"phonepart:legal/PagedList","kind":"part","name":"legal/PagedList","file":"screens/legal/searched_list.dart","center":"legal","why":"no press led to it","met":false,"on":["AdvisersScreen","legal/AgreementsScreen","TaxRegistrationsScreen","OrdersScreen","InvoicesScreen","screens/ProductsScreen"]},
 {"id":"phonepart:HiddenByOpening","kind":"part","name":"HiddenByOpening","file":"screens/legal/searched_list.dart","center":"legal","why":"no press led to it","met":false,"onPages":95},
 {"id":"phonepart:RegisterTile","kind":"part","name":"RegisterTile","file":"screens/legal/searched_list.dart","center":"legal","why":"no press led to it","met":false,"on":["FilingsScreen","StatusScreen","TaxWithholdingScreen","WhatAppliesScreen"]},
