@@ -307,7 +307,7 @@ export function composed(whole, view) {
     if (each !== null) {
         const currencies = each.rows.map((row) => ({ currency: row.key, title: row.cells[each.columns[0].key], tiles: figuresOfRow(each, row, hint.of).tiles.filter(({ value }) => (placeOf(value) ?? 0) !== 0) })).filter(({ tiles }) => tiles.length > 0);
 
-        return { opening: { currencies, figures: { title: each.title, tiles: currencies.flatMap(({ tiles }) => tiles) } }, rest: blocks };
+        return { opening: { currencies, figures: { title: each.title, tiles: currencies.flatMap(({ tiles }) => tiles) }, needs: null }, rest: blocks };
     }
     const head = full.filter(({ kind }) => kind !== 'said')[0] ?? null;
 
@@ -359,7 +359,7 @@ export function composed(whole, view) {
         if (filled.length === 0) return { opening: { isNought: true, figures, says: says.map(({ sentences }) => sentences[0].said) }, rest: after.filter((block) => !says.includes(block)) };
 
         // A few things noticed and nothing begun yet: each is said large with the act that begins it, over the way they would go.
-        if (first?.kind === 'table' && first.key === hint.asks && first.rows.length <= FEW_IDEAS) return { opening: { ideas: first, figures }, rest: after.filter((block) => block !== first) };
+        if (first?.kind === 'table' && first.key === hint.asks && isHere(first) && first.rows.length <= FEW_IDEAS) return { opening: { ideas: first, figures }, rest: after.filter((block) => block !== first) };
 
         return { opening: null, rest: [first, line, ...after.filter((block) => block !== first)] };
     }

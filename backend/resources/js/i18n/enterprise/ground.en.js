@@ -102,7 +102,7 @@ export default {
     nothingThere: 'Nothing happened in these days',
     nothingThereBody: 'Every source was read and there is nothing for them. Choose other days to see more.',
     waitsToo: 'Waiting after it',
-    noughtInDays: 'None of this in these days', noughtNow: 'None of this now', areNought: 'Nought in each of these: {names}.',
+    noughtInDays: 'None of this in these days', noughtNow: 'None of this now', noughtKnown: 'None of this, as far as it is known', areNought: 'Nought in each of these: {names}.',
     nothingYet: 'Nothing is here yet',
     nothingYetBody: 'Every source was read, and none of them has told anything of this yet.',
     reportsBegin: 'A report is made on the page of reports. One with figures of connected sources is kept here, so that what it said on its day can be held against today.',
