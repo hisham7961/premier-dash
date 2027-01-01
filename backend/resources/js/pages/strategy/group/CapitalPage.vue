@@ -73,13 +73,16 @@ watch(() => [laid.data.value, laidOutAt.value], async ([answer, piece]) => {
     globalThis.scrollTo?.({ top: 0 });
     head.focus({ preventScroll: true });
 }, { flush: 'post' });
+/* An order that was refused leaves its reason over the list, and the keyboard on it. */
+const refusedAt = ref(null);
+watch(refusedAt, (el) => { if (el && isAsked.value) { isAsked.value = false; globalThis.scrollTo?.({ top: 0 }); el.focus?.({ preventScroll: true }); } }, { flush: 'post' });
 const keep = () => forms.begin('comparison', { ...laidBy.value, option_ids: laid.data.value.data.rows.map(({ option }) => option.id) }, (answer) => router.push(`/strategy/portfolio/records/${answer.data.id}`));
 </script>
 
 <template>
   <StrategyPage is-part :title="t('strategy.group.pages.portfolioCapital')" :subtitle="word('subtitle')">
     <GroupHead />
-    <NothingYet v-if="laidBy && refused" :text="refused" />
+    <div v-if="laidBy && refused" ref="refusedAt" tabindex="-1"><NothingYet :text="refused" /></div>
     <ResourceState v-else-if="laidBy" :resource="laid" :rows="8">
       <template #coming="{ state, closed, again }"><PageComing :state="state" :told="closed ?? {}" form="step" :wide="8" :rows="[420, 0]" @retry="again" /></template>
       <LaidOptions v-if="laid.data.value?.data.rows.length > 0" ref="laidOutAt" :title="word('laid')" :worked="laid.data.value.data" :scope="laid.data.value.scope" :forms="writes ? forms : null">
