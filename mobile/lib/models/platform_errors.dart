@@ -110,7 +110,7 @@ class PlatformErrorGroup {
     firstSeenRelease: _str(map['first_seen_release']),
     lastSeenRelease: _str(map['last_seen_release']),
     state: _str(map['state']) ?? 'open',
-    isRegressed: map['is_regressed'] == true,
+    isRegressed: map['has_regressed'] == true,
     stateNote: _str(map['state_note']),
     stateChangedAt: _str(map['state_changed_at']),
     stateChangedBy: _str(map['state_changed_by']),

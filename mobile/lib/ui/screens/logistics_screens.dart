@@ -1594,7 +1594,6 @@ class _StockScreenState extends State<StockScreen> {
                 starts: on,
                 ends: on,
               ),
-            const SizedBox(height: Space.two),
             AboveGrip(grip),
           ],
         ),

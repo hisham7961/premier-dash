@@ -45,6 +45,7 @@ class TaxWithholdingScreen extends StatelessWidget {
   Widget build(BuildContext context) => LegalPage(
     module: LegalModule.otherTaxes,
     page: 'legal.withholding',
+    saysNoBooks: (_) => true,
     title: Strings.of(context)('legal.taxWork.withholding.title'),
     auth: auth,
     filters: filters,
@@ -67,6 +68,7 @@ class TaxWithholdingScreen extends StatelessWidget {
             builder: (context, answer) => _Withholding(desk, answer),
           ),
         ],
+        lead: 'legal.taxWork.withholding.lead',
       );
     },
   );

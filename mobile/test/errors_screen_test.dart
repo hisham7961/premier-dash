@@ -24,7 +24,7 @@ void main() {
         'affected_users': 4,
         'is_widespread': true,
         'state': 'resolved',
-        'is_regressed': true,
+        'has_regressed': true,
         'state_changed_at': '2026-12-14T09:00:00Z',
         'last_seen_at': '2026-12-17T09:00:00Z',
       });

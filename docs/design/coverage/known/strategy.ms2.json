@@ -65,6 +65,38 @@
       "page": "^EntryScreen$",
       "what": "^(ما يتطلبه الدخول|كل نقطة محسومة|قائم$)",
       "why": "The open points of the paper stand in the step with the act that gives them out; a heading for what it takes is there where points are settled or not wanted, and nothing is said twice."
+    },
+    {
+      "page": "^ReputationScreen$",
+      "what": "^\\d{4}-\\d\\d-\\d\\d \"(شوهد في|Seen on)\"$",
+      "why": "Seen on 17 Dec stands in the row, or at the head of a group seen on one day, without the year while the day is recent; the page of the mention has the whole day."
+    },
+    {
+      "page": "^ReputationScreen$",
+      "what": "^(صفحات تذكرنا|Pages that name us)$",
+      "why": "The heading over the list gave way to the lead, which counts these pages by month, and to the count over the rows (2 pages); the sentence on the pages of others that name us opens under What is counted."
+    },
+    {
+      "page": "^ReputationScreen$",
+      "what": "^0 \"(الصفحات|Pages|منها ما يُسأل عنه|With something to ask)\"$",
+      "why": "A month in which nothing was found is an empty place on the floor of the drawing; the finger on it reads Pages: 0 and With something to ask: 0."
+    },
+    {
+      "page": "^ReputationScreen$",
+      "what": "^\"(تطبيق|Apply)\" \\(button\\)$",
+      "after": "^(عوامل التصفية|Filters)$",
+      "why": "State, what there is to ask and kind are each asked in a sheet of their own, where the choice itself applies."
+    },
+    {
+      "page": "^ReputationScreen$",
+      "what": "^\"(مسح|Clear)\" \\(button\\)$",
+      "after": "^(عوامل التصفية|Filters)",
+      "why": "The pill of what the list is narrowed to carries the cross that takes it back, over a list that matches nothing too."
+    },
+    {
+      "page": "^ReputationScreen$",
+      "what": "^GET /strategy/companies/\\d+/presence/mentions\\?.*words=",
+      "why": "Words are looked for in the sheet of the Search pill over the list and go out under the same name; a test of the page presses it and holds the address."
     }
   ]
 }
