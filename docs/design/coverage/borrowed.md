@@ -1912,7 +1912,7 @@ Built of the new parts, and not finished:
 - `web:admin.companies`: flow ×2; first components/access/Outlets.vue:68
 - `web:admin.odoo`: flow ×2; first components/access/Outlets.vue:68
 - `web:admin.sync`: finding ×2, flow ×2; first pages/admin/SyncPage.vue:457
-- `web:admin.brands`: paper ×1, flow ×1; first pages/admin/BrandsPage.vue:292
+- `web:admin.brands`: paper ×1, flow ×1; first pages/admin/BrandsPage.vue:293
 - `web:admin.thresholds`: finding ×1, flow ×1; first pages/admin/ThresholdsPage.vue:220
 - `web:admin.ai`: paper ×1, flow ×3; first components/access/WhoAnswers.vue:96
 - `web:admin.benchmarks`: finding ×2, flow ×1; first pages/admin/BenchmarksPage.vue:295
