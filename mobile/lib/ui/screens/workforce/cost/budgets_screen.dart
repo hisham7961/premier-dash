@@ -131,7 +131,16 @@ class _Budgets extends StatelessWidget {
                           if (one['ended_at'] case final at?) dayOf(context, at),
                         ]),
                         figureText: _amounts(context, one).firstOrNull,
-                        within: (_) => _Terms(one),
+                        within: (context) => Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          spacing: Space.two,
+                          children: [
+                            // The first stands in the row itself.
+                            for (final amount in _amounts(context, one).skip(1))
+                              Text(amount, style: context.type.bodyMedium),
+                            _Terms(one),
+                          ],
+                        ),
                       ),
                   ],
                 ),
