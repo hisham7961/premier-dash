@@ -861,14 +861,14 @@
   "web:enterprise.plan": {
     "rethought": {
       "by": "dn3",
-      "on": "2026-12-31",
+      "on": "2027-01-01",
       "question": "It is gone: what do we do now, who does it, and does this plan work?",
       "leads": "How soon work goes on, with the first three steps large and planted on the hours there are",
       "why": "A row of seven facts and a list in small type became something that can be read in a fright: the time, three large steps with who does each, then the others. Never tried, due, a draft or a decision each take the lime with their one act; who is called is a piece of its own; a draft shows only what it would change; handing over and ending wait behind More."
     },
     "seen": {
       "by": "dn3",
-      "on": "2026-12-31"
+      "on": "2027-01-01"
     },
     "with": {
       "dialog:enterprise.keep.trialTitle": {
@@ -912,7 +912,13 @@
       "by": "judge-dn3",
       "on": "2027-01-01",
       "words": "Read in a fright it answers: back in four hours, three large steps with who and until when, and who to call. Never tried it asks for a trial on lime; after one that failed a coral piece says so and the trial stands against the promise."
-    }
+    },
+    "exceptions": [
+      {
+        "what": "old clothes",
+        "why": "Where no time was agreed the plan is led by its road of steps and the words Not agreed, so the first figure is a step; where a time holds it leads the first piece."
+      }
+    ]
   },
   "web:enterprise.plans": {
     "rethought": {
@@ -1248,14 +1254,14 @@
   "web:enterprise.things_we_need": {
     "rethought": {
       "by": "dn3",
-      "on": "2026-12-31",
+      "on": "2027-01-01",
       "question": "What would stop us first if it were gone tomorrow, and what holds then?",
       "leads": "Everything the company hangs on, on rings of an hour, a day, a week and a month, coral where nothing holds",
       "why": "A long list of grey boxes became one drawing of how long the company can be without each, with the first unprotected thing on lime and the way to write its plan; what the center found is answered on that same piece; all rows stand in one list by how soon they hurt, their two columns named once, and four small acts of every row went behind More."
     },
     "seen": {
       "by": "dn3",
-      "on": "2026-12-31"
+      "on": "2027-01-01"
     },
     "with": {
       "dialog:enterprise.keep.addTitle": {
@@ -1287,6 +1293,12 @@
       "by": "judge-dn3",
       "on": "2027-01-01",
       "words": "How long the company can be without each thing is drawn as dots between an hour and a month, as large as what passes through, coral where nothing would take over. The shortest without a stand-in is on lime with its plan to write; adding a thing is quiet."
-    }
+    },
+    "exceptions": [
+      {
+        "what": "old clothes",
+        "why": "The first window is led by the drawing of how long the company can be without each thing; its times stand small beside the names they belong to, and no single figure answers for all of them."
+      }
+    ]
   }
 }

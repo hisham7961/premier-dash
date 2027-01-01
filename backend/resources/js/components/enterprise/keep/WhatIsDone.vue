@@ -66,5 +66,7 @@ const parts = computed(() => [{ key: 'first', steps: steps.value.slice(0, FIRST)
 @media (max-width: 900px) {
     .done__first { grid-template-columns: minmax(0, 1fr); gap: var(--space-4); }
     .done__aims div:first-child dd { font-size: var(--type-5); }
+    .done__aims { align-items: start; }
+    .done__aims div { display: flex; flex-direction: column-reverse; gap: var(--space-1); }
 }
 </style>
