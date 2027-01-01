@@ -360,15 +360,7 @@ class FoundHeaps extends StatelessWidget {
                 ),
                 const SizedBox(height: Space.two),
                 Text(count, textDirection: TextDirection.ltr, style: context.type.titleMedium),
-                Text(
-                  one.name,
-                  style: isChosen
-                      ? context.type.bodySmall?.copyWith(
-                          color: context.shades.text,
-                          fontWeight: FontWeight.w600,
-                        )
-                      : context.type.bodySmall,
-                ),
+                Text(one.name, style: isChosen ? context.type.labelMedium : context.type.bodySmall),
               ],
             ),
           ),

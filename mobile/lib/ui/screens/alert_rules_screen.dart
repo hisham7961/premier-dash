@@ -60,6 +60,14 @@ enum _Matter {
     _ => business,
   };
 
+  String get words => switch (this) {
+    business => 'notifications.about.business',
+    law => 'notifications.about.law',
+    strategy => 'notifications.about.strategy',
+    workforce => 'notifications.about.workforce',
+    platform => 'notifications.about.platform',
+  };
+
   HueStep hue(Spectrum hues) => switch (this) {
     business => hues.violet,
     law => hues.sky,
@@ -358,7 +366,7 @@ class _Group extends StatelessWidget {
 
     return FoldRow(
       key: ValueKey(matter),
-      name: strings('notifications.about.${matter.name}'),
+      name: strings(matter.words),
       about: off.isEmpty
           ? null
           : strings('notifications.offNamed', {'names': together(strings, off)}),
