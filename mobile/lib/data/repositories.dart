@@ -1454,6 +1454,7 @@ class BrandsRepository {
     int brandId, {
     required String matchType,
     required String matchValue,
+    int? accountId,
     String? matchField,
     int? priority,
   }) async {
@@ -1462,6 +1463,7 @@ class BrandsRepository {
       body: {
         'match_type': matchType,
         'match_value': matchValue,
+        'odoo_connection_id': ?accountId,
         if (matchField != null && matchField.isNotEmpty) 'match_field': matchField,
         'priority': ?priority,
       },

@@ -379,18 +379,13 @@
     "rethought": {
       "by": "mc0",
       "on": "2027-01-01",
-      "why": "Three kinds of rule with their line each, and the field under them takes the name of the kind, so that both read as the rule they make. What follows with the next synchronisation is said over the buttons.",
+      "why": "Three kinds of rule with their line each, and the field under them takes the name of the kind. A category is no longer typed: it is picked from those the server lists, each with its account, and where none was read the field says so.",
       "question": "By what are its products recognised?",
       "leads": "What is looked at: the SKU, the category or the name"
     },
     "seen": {
       "by": "mc0",
       "on": "2027-01-01"
-    },
-    "judged": {
-      "by": "judge-mc0",
-      "on": "2027-01-01",
-      "words": "Three ways to recognise a product, each with a line of what it takes in, and the field is named for the chosen one. That it works from the next synchronisation on, and for which brand, stands over save. English on dark."
     }
   },
   "phone:screens/BrandsScreen": {
@@ -531,18 +526,13 @@
     "rethought": {
       "by": "mc0",
       "on": "2027-01-01",
-      "why": "Opened from the brand it is for, whose name stands under the title; a rule the server refuses is told inside it and can be put right there.",
+      "why": "Opened from the brand it is for, whose name stands under the title. By category it opens the list of categories and sends number and account together; what the server refuses of either is told at that one field.",
       "question": "Which products shall belong to this brand?",
       "leads": "The three kinds of rule, the first one taken"
     },
     "seen": {
       "by": "mc0",
       "on": "2027-01-01"
-    },
-    "judged": {
-      "by": "judge-mc0",
-      "on": "2027-01-01",
-      "words": "Opened out of Cedarline Pharmaceuticals, whose name stands under the title while the page behind is dark."
     }
   },
   "phonesheet:BrandsScreen._create": {
