@@ -170,5 +170,5 @@ const monthsLeftOut = computed(() => leftOut(now.value.months_left_out?.length, 
 .did__none { margin: 0; font-size: var(--type-2); line-height: var(--leading-body); }
 .note { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
 .way { display: inline-flex; align-items: center; min-height: 40px; font-size: var(--type-1); font-weight: var(--weight-name); color: inherit; }
-@media (max-width: 640px) { .leads { gap: var(--space-3); } }
+@media (max-width: 640px) { .leads { gap: var(--space-2); } }
 </style>
