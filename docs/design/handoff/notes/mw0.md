@@ -281,3 +281,8 @@ A word is taken out of `l10n` only after a look for its key in the whole app: `g
 - The pattern of what gets lost: the first record of a list, drawn large, said less than its row (stage, priority, day, reason); a state was said only where the server gives a reason; a page with nothing on it dropped its acts and what holds without any record; one part that failed took known facts with it; the usual reason was left out of rows on pages whose heading does not say it.
 - So: `usualReason` belongs over every list of `ReviewRow`, and `reasonOfReview` into a piece that leads with one review.
 - `a press on somebody goes to their floor and to them` waits now until the floor is drawn, as long as the other waits of that file; what it expects is the same.
+
+**Read field by field against the release before, later on 1 January 2027**
+
+- Back: on the tower, how a piece of work or a schedule stands beside a reason of its own, and that only the first of many are read out; on a result, that a value of before is an estimate; on a colleague, how much open work is theirs in all. One test each (`workforce_told_in_every_state_test.dart`, `workforce_people_test.dart`).
+- `talk_with.dart` was never the whole of MyAssistantScreen: with `alone` it told the talk and nothing of work, so what somebody does and what holds it up belongs to the page of the employee, where it stands.

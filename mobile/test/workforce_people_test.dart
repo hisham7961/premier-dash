@@ -956,6 +956,24 @@ void main() {
       });
     });
 
+    testWidgets('who does, reviews and answers for work is told how much of it there is in all', (
+      tester,
+    ) async {
+      final answer = {
+        'data': {
+          ...mapOf(wholePerson()['data']),
+          'in_hand': 3,
+          'to_review': 2,
+          'answered_for': 3,
+          'open_orders': 5,
+        },
+      };
+      final screen = await open(tester, 'person', answers: {'$_office/colleagues/7': answer});
+
+      expect(screen.says('Open work'), isTrue);
+      expect(screen.says('5 pieces of work'), isTrue);
+    });
+
     testWidgets('of whom nobody knows whether they are there is said to be not known', (
       tester,
     ) async {
