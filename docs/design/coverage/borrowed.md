@@ -6,8 +6,8 @@ Written by `node docs/design/coverage.mjs`. The look the owner settled (`SYSTEM.
 |---|--:|--:|--:|
 | Ruled paper (`paper`) | 161 | 999 | 827 |
 | A flow in bands (`flow`) | 66 | 2408 | 1887 |
-| A heading that states the finding (`finding`) | 92 | 164 | 122 |
-| Any of the three | 319 | 2481 of 3966 | 1919 |
+| A heading that states the finding (`finding`) | 91 | 158 | 116 |
+| Any of the three | 318 | 2481 of 3966 | 1919 |
 
 ## Where mending reaches furthest
 
@@ -191,7 +191,6 @@ A place in a shared part goes from every surface at once.
 - finding, `screens/legal/jurisdictions_screen.dart:230`: "No place has that name." (1 lines)
 - finding, `screens/legal/jurisdictions_screen.dart:99`: "No country is on record yet" (1 lines)
 - finding, `screens/legal/own_books.dart:317`: "No entry is booked in these days." (2 lines)
-- finding, `screens/legal/portal_pieces.dart:248`: "These pages are closed to you now" (6 lines)
 - finding, `screens/legal/pricing_files_screen.dart:203`: "Files nobody has approved" (1 lines)
 - finding, `screens/legal/rule_version_screen.dart:624`: "Cases it has to pass" (1 lines)
 - finding, `screens/legal/scenario_payments.dart:195`: "This scenario cannot be laid beside your bills" (1 lines)
@@ -845,7 +844,7 @@ Built of the new parts, and not finished:
 - `phone:PackScreen`: paper ×1, flow ×2; first kit/rows.dart:269
 - `phone:RecordPage`: flow ×2; first kit/draw/drawing.dart:530
 - `phone:PortalRoomScreen`: flow ×2; first kit/draw/drawing.dart:530
-- `phone:PortalScreen`: finding ×1, paper ×1, flow ×2; first screens/legal/portal_pieces.dart:248
+- `phone:PortalScreen`: paper ×1, flow ×2; first kit/rows.dart:269
 - `phone:PortalReportsScreen`: paper ×1, flow ×2; first kit/rows.dart:269
 - `phone:PortalPartScreen`: paper ×1, flow ×2; first kit/rows.dart:269
 - `phone:legal/PresenceScreen`: paper ×1, flow ×2; first kit/rows.dart:269
@@ -901,14 +900,14 @@ Built of the new parts, and not finished:
 - `phonesheet:legal.dividend.payment.add`: flow ×2, paper ×1; first kit/draw/drawing.dart:530
 - `phonesheet:LetterPart.Column`: flow ×2, paper ×1; first kit/draw/drawing.dart:530
 - `phonesheet:WritingScreen._cite`: flow ×2; first kit/draw/drawing.dart:530
-- `phonesheet:PortalPartScreen._press`: finding ×1, paper ×1, flow ×2; first screens/legal/portal_pieces.dart:248
+- `phonesheet:PortalPartScreen._press`: paper ×1, flow ×2; first kit/rows.dart:269
 - `phonesheet:filters.title@searched_list`: flow ×2, paper ×1, finding ×1; first kit/draw/drawing.dart:530
 - `phoneform:act_sheet`: flow ×2; first kit/draw/drawing.dart:530
 - `phonetabs:GuardrailPolicyForm.build`: flow ×2; first kit/draw/drawing.dart:530
 - `phonetabs:LookScreen.build`: paper ×1, flow ×2; first kit/rows.dart:269
-- `phonetabs:PortalScreen.ListenableBuilder`: finding ×1, paper ×1, flow ×2; first screens/legal/portal_pieces.dart:248
-- `phonetabs:PortalReportsScreen.build`: finding ×1, paper ×1, flow ×2; first screens/legal/portal_pieces.dart:248
-- `phonetabs:PortalPartScreen.Doing`: finding ×1, paper ×1, flow ×2; first screens/legal/portal_pieces.dart:248
+- `phonetabs:PortalScreen.ListenableBuilder`: paper ×1, flow ×2; first kit/rows.dart:269
+- `phonetabs:PortalReportsScreen.build`: paper ×1, flow ×2; first kit/rows.dart:269
+- `phonetabs:PortalPartScreen.Doing`: paper ×1, flow ×2; first kit/rows.dart:269
 - `phonepart:FileField`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:legal/TermsPanel`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:LogPart`: flow ×2; first kit/draw/drawing.dart:530
@@ -1015,7 +1014,7 @@ Built of the new parts, and not finished:
 - `phonepart:LogByDay`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:WantsAnswer`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:HouseLead`: flow ×2; first kit/draw/drawing.dart:530
-- `phonepart:ClosedHouse`: finding ×1, flow ×2; first screens/legal/portal_pieces.dart:248
+- `phonepart:ClosedHouse`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:AskedRow`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:WishRow`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:PriceInRange`: flow ×2; first kit/draw/drawing.dart:530
