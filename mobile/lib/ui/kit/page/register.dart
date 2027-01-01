@@ -90,7 +90,7 @@ class _RegisterLineState extends State<RegisterLine> {
         if (isOver && cautions.isNotEmpty)
           Padding(
             padding: const EdgeInsets.only(bottom: Space.two),
-            child: StateLine(cautions, act: act),
+            child: StateLine(cautions, act: act, isInPiece: Ground.isUnder(context)),
           ),
         if (picks.isNotEmpty) ScopeLine(picks),
         if (said == null && (isOver || cautions.isEmpty))

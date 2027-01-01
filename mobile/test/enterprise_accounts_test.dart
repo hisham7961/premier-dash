@@ -118,6 +118,15 @@ void main() {
     expect(screen.says('Invented letter 7'), isTrue);
   });
 
+  testWidgets('a company without an account is led to the statement that brings the first one', (
+    tester,
+  ) async {
+    final screen = await _open(tester, answers: {'$_at/accounts': _told(const [])});
+    expect(screen.says('No bank account is connected to this company'), isTrue);
+    expect(screen.says('Bring in a statement'), isTrue);
+    expect(screen.says('What was it?'), isFalse);
+  });
+
   testWidgets('an account of which nothing was told shows no nought', (tester) async {
     final screen = await _open(
       tester,
