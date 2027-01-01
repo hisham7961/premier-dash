@@ -278,6 +278,10 @@ class OutlookList extends StatelessWidget {
           Widget watch(Cuts? grip) => WatchFirst(
             first!,
             act: _Watch(first, reader: reader, isLed: true),
+            // The lead says it of the kind it counts, and the panel of the others of that kind says it of them.
+            isTold:
+                AheadLead.toldOf(rows) == 'to_watch' ||
+                rest.any((one) => kindAhead(one) == 'to_watch'),
             grip: grip,
           );
 

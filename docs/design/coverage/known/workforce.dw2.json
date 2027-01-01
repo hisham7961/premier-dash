@@ -383,7 +383,7 @@
     },
     {
       "page": "^workforce\\.performance\\.advice$",
-      "what": "^(في هذا المكتب|In this office|بين مكاتبك|Between your offices|أدوار تحتفظ بها عدة مكاتب كل على حدة وتستخدمها قليلاً\\.|Roles that several offices have for themselves and use little\\.|لا يوجد دور مكرر قليل العمل\\.|No role is held twice with little work\\.)$",
+      "what": "^(في هذا المكتب|In this office|بين مكاتبك|Between your offices|أدوار تحتفظ بها عدة مكاتب كل على حدة وتستخدمها قليلاً\\.|Roles that several offices have for themselves and use little\\.)$",
       "why": "Three lists in dashed boxes are one order of what weighs most. While nothing is advised the page says so once, for this office and between the offices; Between your offices comes back as the name of a part the moment several offices could share a role."
     },
     {

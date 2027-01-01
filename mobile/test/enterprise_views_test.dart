@@ -286,6 +286,59 @@ void main() {
       expect(screen.says('No store told it.'), isTrue, reason: screen.lines.join('\n'));
     });
 
+    testWidgets('never connected, with what it would say by name and the first step', (
+      tester,
+    ) async {
+      final answer = viewTold('figures');
+      (answer['data'] as Map)['state'] = 'unavailable';
+      for (final one in (partOf(answer)['tiles'] as List).cast<Map<String, dynamic>>()) {
+        one['value'] = {
+          'state': 'unavailable',
+          'value': null,
+          'reason': 'no_source_tells_it',
+          'detail': 'No source tells it.',
+        };
+      }
+      final screen = await openView(tester, answer);
+
+      expect(screen.says('Not known'), isTrue, reason: screen.lines.join('\n'));
+      expect(screen.says('Ordered'), isTrue);
+      expect(screen.says('No source tells it.'), isTrue);
+      // A row for each of them would say the same once more.
+      expect(screen.lines.where((one) => one.contains('Not available')), isEmpty);
+    });
+
+    testWidgets('a sum nobody knows leads with its days, and no nought beside it does', (
+      tester,
+    ) async {
+      final answer = viewTold('figures');
+      ((answer['data'] as Map)['view'] as Map)['key'] = 'technology.clouds';
+      partOf(answer)['tiles'] = [
+        {
+          'key': 'credits',
+          'title': {'text': 'Credits', 'text_ar': 'أرصدة'},
+          'value': {'state': 'ok', 'value': '0.000', 'currency': 'KWD', 'decimals': 3},
+        },
+        {
+          'key': 'cost',
+          'title': {'text': 'Cost of services', 'text_ar': 'تكلفة الخدمات'},
+          'value': {
+            'state': 'unavailable',
+            'value': null,
+            'reason': 'missing_exchange_rate',
+            'detail': 'No rate was written down.',
+          },
+        },
+      ];
+      partsOf(answer).add(partOf(viewTold('course')));
+      final screen = await openView(tester, answer);
+
+      int at(String words) => screen.lines.indexWhere((one) => one.contains(words));
+      expect(at('Cost of services'), isNonNegative, reason: screen.lines.join('\n'));
+      expect(at('No rate was written down.'), lessThan(at('Credits')));
+      expect(at('Cost of services'), lessThan(at('Credits')));
+    });
+
     testWidgets('the only row of a register keeps what is said of the register', (tester) async {
       final answer = viewTold('figures');
       final table = partOf(viewTold('table'));

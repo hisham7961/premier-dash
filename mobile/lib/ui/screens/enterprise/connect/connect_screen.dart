@@ -204,8 +204,10 @@ class _ConnectScreenState extends State<ConnectScreen> {
       ),
       'tried' => (null, acts.test, null),
       'on' => (null, acts.activate, null),
+      'server' => (t('serverWaits'), null, null),
       _ => (null, null, null),
     };
+    final servers = _servers(one);
 
     return Tile(
       rank: Rank.signal,
@@ -221,7 +223,9 @@ class _ConnectScreenState extends State<ConnectScreen> {
             if (act != null)
               ActBar(first: act)
             else if (whose != null)
-              SourceEntry(whose, of: acts.of, companies: companies, isTheStep: true),
+              SourceEntry(whose, of: acts.of, companies: companies, isTheStep: true)
+            else if (servers != null)
+              Act(t('servers'), kind: ActKind.main, isWide: true, onPressed: servers),
             if (follows != null) ProseText(follows, style: context.type.bodySmall),
           ],
         ),
@@ -229,18 +233,21 @@ class _ConnectScreenState extends State<ConnectScreen> {
     );
   }
 
+  /// Where a server is approved, for the step that asks for it.
+  VoidCallback? _servers(Json one) => one['key'] == 'server'
+      ? enterpriseLink(
+          context,
+          '/enterprise/integrations/hosts',
+          auth: widget.auth,
+          filters: widget.filters,
+        )
+      : null;
+
   /// A step that is in the hands of somebody else.
   Widget _waits(BuildContext context, Json one) {
     final strings = Strings.of(context);
     String t(String key) => centerSay(strings, 'steps.$key');
-    final servers = one['key'] == 'server'
-        ? enterpriseLink(
-            context,
-            '/enterprise/integrations/hosts',
-            auth: widget.auth,
-            filters: widget.filters,
-          )
-        : null;
+    final servers = _servers(one);
 
     return Tile(
       title: told(strings, one['title']),

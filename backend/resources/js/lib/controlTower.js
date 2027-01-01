@@ -3,7 +3,7 @@
  * of them have nothing to show.
  */
 import { hasFigure } from './entitiesCompared.js';
-import { unavailableText } from './metric.js';
+import { isAvailable, unavailableText } from './metric.js';
 
 /** Shares, each worked out from what it names. None of them is made of another. */
 export const SHARES = [
@@ -38,6 +38,9 @@ const REGISTERS = [
 
 /** The shares somebody could work out. */
 export const sharesShown = (figures) => SHARES.filter(({ key }) => hasFigure(figures[key]));
+
+/** A company with nothing in breach, late, near, at risk or unknown, and no share of duties met either. */
+export const owesNothing = ({ duties, met }) => ['in_breach', 'overdue', 'due_soon', 'at_risk', 'unknown'].every((key) => duties[key] === 0) && !isAvailable(met);
 
 /** An amount is shown where the group has one, and where only its companies do. */
 export const amountsShown = (figures, companies) => AMOUNTS.filter(({ key, of }) => figures[key]

@@ -56,7 +56,7 @@ Drawn tableDrawn(BuildContext context, TableBlock block, {String? note}) {
       areEstimates([for (final row in block.rows) figureOf(row.cells[look.figure!.key])]);
   final usual = [
     for (final MapEntry(:key, :value) in look.usual.entries) '${key.title.of(strings)}: $value',
-  ].join(strings.isArabic ? '، ' : ', ');
+  ].joinedIn(strings);
 
   return drawn(
     head: [
@@ -269,7 +269,7 @@ class TableRowTile extends StatelessWidget {
           column.type == 'state' && row.cells[column.key] != null
               ? said(column)
               : '${column.title.of(strings)}: ${said(column)}',
-    ].join(strings.isArabic ? '، ' : ', ');
+    ].joinedIn(strings);
     final figure = look.figure;
     final value = figure == null || isUsual(figure) ? null : row.cells[figure.key];
     final hasEnd = figure != null && !isUsual(figure);
@@ -450,4 +450,12 @@ class _Pages extends StatelessWidget {
       ],
     );
   }
+}
+
+extension on List<String> {
+  /// One line of them. A sentence another follows gives up its full stop, or it would stand before the comma.
+  String joinedIn(Strings strings) => [
+    for (final (at, one) in indexed)
+      at == length - 1 ? one : one.replaceFirst(RegExp(r'(?<!\.)\.$'), ''),
+  ].join(strings.isArabic ? '، ' : ', ');
 }

@@ -4,9 +4,9 @@
         "resources/js/i18n/en.js",
         "mobile/lib/l10n/strings.dart"
     ],
-    "count": 37857,
-    "web_count": 34300,
-    "handset_count": 24372,
+    "count": 37859,
+    "web_count": 34302,
+    "handset_count": 24373,
     "keys": [
         "abc.bandCount",
         "abc.basisMark",
@@ -6532,6 +6532,7 @@
         "enterprise.ground.phone.fileMade",
         "enterprise.ground.phone.inTotal",
         "enterprise.ground.phone.less",
+        "enterprise.ground.phone.meanings",
         "enterprise.ground.phone.more",
         "enterprise.ground.phone.notCome",
         "enterprise.ground.phone.ofAnother",
@@ -21170,6 +21171,7 @@
         "legal.tower.noUncovered",
         "legal.tower.nobodyDoesIt",
         "legal.tower.noneNow",
+        "legal.tower.noneTitle",
         "legal.tower.notActive",
         "legal.tower.notAdded",
         "legal.tower.notCovered",

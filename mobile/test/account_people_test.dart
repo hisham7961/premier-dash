@@ -3,8 +3,9 @@
 /// voice beside a link.
 library;
 
-import 'package:flutter/widgets.dart' show Container;
+import 'package:flutter/widgets.dart' show Container, Locale;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:premier_dashboard/l10n/strings.dart';
 import 'package:premier_dashboard/models/papers.dart' show Json;
 import 'package:premier_dashboard/ui/kit/tile.dart';
 import 'package:premier_dashboard/ui/screens/legal/legal_modules.dart';
@@ -401,6 +402,20 @@ void main() {
       'spoken_number': '482 715',
     });
   });
+
+  for (final locale in ['en', 'ar']) {
+    testWidgets(
+      'with the switched-off accounts in the list it says what becomes of them ($locale)',
+      (tester) async {
+        final page = await openPeople(tester, [account(9, 'Example colleague')], locale: locale);
+        final strings = Strings(Locale(locale));
+        expect(page.says(strings('users.showDeactivatedHint')), isFalse);
+
+        await page.tap(strings('users.showDeactivated'));
+        expect(page.says(strings('users.showDeactivatedHint')), isTrue);
+      },
+    );
+  }
 
   testWidgets('an account that is brought back comes with a password, which is shown once', (
     tester,

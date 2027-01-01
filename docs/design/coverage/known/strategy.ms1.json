@@ -17,7 +17,7 @@
     },
     {
       "page": "^strategy/group/CompareScreen$",
-      "what": "(التسويات|Adjustments|ما بينها بعد استبعاده|Between them,? taken out|\"الشركات\"|\"Companies\"|يشمل|ما تبلغه معاً|What they come to together|^\"?Holds)|(مجموعة خط الأرز|Cedarline group)|\"(الأصول|الالتزامات|حقوق الملكية|صافي الأصول|الإيرادات|مجمل الربح|المصروفات|النتيجة|اكتمل|من النتيجة لمالكين من خارج المجموعة|من صافي القيمة لمالكين من خارج المجموعة)\"",
+      "what": "^\"مجموعة خط الأرز \\(مثال\\) 1 (يوليو|أبريل) 2026 – 30 (سبتمبر|يونيو) 2026 (توحيد رسمي|عرض مجمّع) .*\" \\(link\\)$|^\"ما تبلغه معاً\" \\(button\\)$|^0 KWD \"(التسويات|ما بينها بعد استبعاده)\" stands under another name: |^[\\d.,]+ KWD \"الشركات\"( stands under another name: .*)?$",
       "why": "The newest finished report stands open with its figures and the others open at one press on their line, so the same figures are not repeated under each. What the companies had before anything between them was taken out is said beside a total only where something was taken out or adjusted; where nothing was, it is the total itself."
     },
     {
@@ -737,6 +737,21 @@
       "page": "^RivalsScreen$",
       "what": "^\"(موزمبيق|مولدوفا|موناكو|مونتسرات|ميانمار\\ \\(بورما\\)|ميكرونيزيا|ناميبيا|ناورو|نيبال|نيجيريا|نيكاراغوا|نيوزيلندا|نيوي|هايتي|هندوراس|هنغاريا|هولندا|هولندا\\ الكاريبية)\"$",
       "why": "The list of countries in the choices over the rivals is whole and goes on to its last name; it was pulled to the end in the open app on 1 January. The walk takes a long list down only as far as it has room for, and these eighteen stand behind that place."
+    },
+    {
+      "page": "^(WatchlistScreen|WatchlistsScreen|GapScreen|GapsScreen|EntryScreen|MarketsScreen|RivalScreen)$",
+      "what": "^(القنوات|Channels)$|^\"(القنوات|Channels)\" is \"",
+      "why": "Channels is the name of a page. It stands under Market intelligence in the sheet of all pages behind the name of the group at the top, beside Digital presence and Reputation; opened on Gaps and on Watchlists on 1 January. The walk presses that sheet once in a round and keeps its names with one page."
+    },
+    {
+      "page": "^AssetsScreen$",
+      "what": "^POST /strategy/companies/\\d+/views\\?companies\\[\\]=\\d+ sends \\{\"name\":\"\",\"page\":\"strategy\\.(channels|rivalsCompare)\",\"view\":\\{\\}\\} and sent \\{\"name\":\"\",\"page\":\"strategy\\.assets\",\"view\":\\{\\}\\}$",
+      "why": "Save this view is one piece of the bar on every page of the center and sends the name of the page it stands on; on Digital assets that is strategy.assets as before. This round of the walk took its save down on Channels or on Comparisons."
+    },
+    {
+      "page": "^(ReputationScreen|strategy/presence/PresenceScreen)$",
+      "what": "^POST /strategy/companies/\\d+/views\\?companies\\[\\]=\\d+ sends \\{\"name\":\"\",\"page\":\"strategy\\.(channels|rivalsCompare)\",\"view\":\\{\\}\\} and sent \\{\"name\":\"\",\"page\":\"strategy\\.(reputation|presence)\",\"view\":\\{\\}\\}$",
+      "why": "Save this view is one piece of the bar on every page of the center; Reputation and Digital presence each hand it their own name as before, and the walk took the one save of its round down on Channels or on Comparisons."
     }
   ]
 }

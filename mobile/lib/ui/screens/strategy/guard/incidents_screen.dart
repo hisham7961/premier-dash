@@ -361,7 +361,7 @@ class _Chosen extends StatelessWidget {
             case final isOfSeveral) ...[
           if (isOfSeveral && (at == 0 || some[at - 1]['incident_id'] != one['incident_id']))
             Padding(
-              padding: EdgeInsets.only(top: at == 0 ? 0 : Space.four, bottom: Space.one),
+              padding: EdgeInsets.only(top: at == 0 ? Space.two : Space.four, bottom: Space.one),
               child: Semantics(
                 header: true,
                 child: ProseText(
