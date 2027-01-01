@@ -235,7 +235,7 @@ void main() {
         },
       );
       expect(page.says('Holds the close'), isTrue);
-      expect(page.says('Late: it was needed by 1 Dec 2026'), isTrue, reason: '${page.lines}');
+      expect(page.reads(['1 Dec 2026', 'Late']), isTrue, reason: '${page.lines}');
 
       await page.tap('Record the answer');
       await page.enter('The answer', 'It was paid in October.');
@@ -434,16 +434,24 @@ void main() {
         part: 'Figures',
       );
 
-      expect(page.reads(['Exchange rates', 'Not checked', 'No rate is recorded.']), isTrue);
+      expect(
+        page.reads(['Exchange rates', 'Not checked', 'No rate is recorded.']),
+        isTrue,
+        reason: '${page.lines}',
+      );
       expect(page.reads(['The other checks', 'Nothing found', '1 check']), isTrue);
-      expect(page.reads(['Invoices without tax', '2 found', 'Together 1,250.500 KWD']), isTrue);
+      expect(page.reads(['Invoices without tax', '2 found', '1,250.500 KWD']), isTrue);
     });
 
     testWidgets('a balance is the ledger and a missing one says why', (tester) async {
       final page = await _period(tester, wholePeriod(november), part: 'Figures');
 
       expect(page.says('not bank statement balances'), isTrue);
-      expect(page.reads(['Balance in the books', '1,300.000']), isTrue, reason: '${page.lines}');
+      expect(
+        page.reads(['Bank and cash', 'Balance in the books', 'Example Bank', '1,300.000']),
+        isTrue,
+        reason: '${page.lines}',
+      );
       expect(page.says('Matching is not read.'), isTrue);
       expect(page.says('No approved rule governs it.'), isTrue);
       expect(page.says('Difference'), isFalse, reason: 'there is nothing to compare with');
@@ -468,7 +476,7 @@ void main() {
       expect(page.reads(['The bank statement beside the books']), isTrue, reason: '${page.lines}');
       expect(page.reads(['According to the bank', '1,290.000']), isTrue, reason: '${page.lines}');
       expect(page.reads(['Of which arose in that month', '−4.000']), isTrue);
-      expect(page.reads(['Second example bank', 'At the end of', '30 Nov 2026']), isTrue);
+      expect(page.reads(['Second example bank', 'At the end of 30 Nov 2026']), isTrue);
       expect(page.reads(['In the books', '75.000']), isTrue);
       expect(page.times('No statement of this account is entered in Odoo'), 1);
     });
@@ -818,7 +826,9 @@ void main() {
 
       // Who takes which part stands over what was signed, with why it is not this reader's.
       expect(
-        page.reads(['Preparing', 'Now', 'Worked on by Example accountant']) &&
+        // Who worked on it stands in the lead, who can go on with it under its own name.
+        page.reads(['Preparing', 'Example accountant']) &&
+            page.reads(['Preparing', 'Who can: Example accountant']) &&
             page.lines.indexWhere((line) => line == 'Who does what') <
                 page.lines.indexWhere((line) => line == 'What has been signed'),
         isTrue,

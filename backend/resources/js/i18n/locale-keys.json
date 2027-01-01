@@ -4,9 +4,9 @@
         "resources/js/i18n/en.js",
         "mobile/lib/l10n/strings.dart"
     ],
-    "count": 37835,
+    "count": 37836,
     "web_count": 34296,
-    "handset_count": 24324,
+    "handset_count": 24325,
     "keys": [
         "abc.bandCount",
         "abc.basisMark",
@@ -11264,6 +11264,7 @@
         "legal.closing.checks.record",
         "legal.closing.checks.records",
         "legal.closing.checks.title",
+        "legal.closing.checks.unexplained",
         "legal.closing.checks.withdraw",
         "legal.closing.checks.withdrawBody",
         "legal.closing.checks.withdrawTitle",
