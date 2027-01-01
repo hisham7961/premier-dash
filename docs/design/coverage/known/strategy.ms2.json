@@ -235,6 +235,96 @@
       "page": "strategy/presence/SiteScreen$",
       "what": "^\"\" \\(text\\)$",
       "why": "Not a box to write in but the address of the site, held to be taken down; it stands under the name of the site in the lead and is read out with that name."
+    },
+    {
+      "page": "^ChannelScreen$",
+      "what": "^2026-1[12]-\\d\\d \"غير معروف\"$",
+      "after": "المنشورات",
+      "why": "Each post stands as a row by its day without the year while it is this one, 3 Nov and 5 Nov among them, with what it reached at the end of the row; who was not known stands once."
+    },
+    {
+      "page": "^ChannelScreen$",
+      "what": "^(غير راضٍ # وراضٍ #|راضٍ # وغير راضٍ #)$",
+      "after": "ما يكتبه الناس",
+      "why": "Satisfied and not satisfied are two shares of one band with their words and figures beside it, the larger first, where a sentence joined them."
+    },
+    {
+      "page": "^ChannelScreen$",
+      "what": "^\"(وتيرة النشر|إلى جانب المنافسين|ما يكتبه الناس)\" \\(button\\)$",
+      "why": "How often is posted leads the page now; Competitors is pressed beside Posts, and what people write stands in Our statistics with the comments it was read from."
+    },
+    {
+      "page": "^ChannelScreen$",
+      "what": "^\"خط الأرز إنستغرام غير موجود تعذرت قراءتها",
+      "why": "Name, network, state and why the channel could not be read were one card to be held; they are the piece that leads, with Look now in it, and each text can be taken down there."
+    },
+    {
+      "page": "^MarketScreen$",
+      "what": "^(2026 \"Example Bureau of Numbers\"|Shops that sell the same kind of serum online|From our store to a pharmacy in Muscat|Looked up by hand، شوهد في #|Owner، شوهد في #|Offer of a carrier \\(example\\)، شوهد في #)$",
+      "why": "What a number counts, its period and the day it was seen come to the head of the piece when the number is pressed; the sign beside its name says that it can be, and its source stands under it without a press."
+    },
+    {
+      "page": "^MarketScreen$",
+      "what": "^(القنوات|الطلب)، Owner، شوهد في #$",
+      "why": "A note in words says its topic, who said it, that a person stated it, and the day it was seen, in one line under the note."
+    },
+    {
+      "page": "^MarketScreen$",
+      "what": "^2026-12-04 \"عُمان النسخة\"$",
+      "why": "The day of a paper on going in stands on its row after its state and version, 4 Dec, without the running year."
+    },
+    {
+      "page": "^MarketScreen$",
+      "what": "^عدد السكان في عُمان كما ورد في عرض\\.$",
+      "after": "ما يستند إليه",
+      "why": "The size of the market is read first now and What it rests on opens for it; with a press on the population the same sheet opens for the population."
+    },
+    {
+      "page": "^MarketScreen$",
+      "what": "^الرقم المعروض$",
+      "why": "The choice of the number to show over the years gave way to the numbers themselves: the pressed one leads and its years are drawn under it."
+    },
+    {
+      "page": "^MarketScreen$",
+      "what": "^\"على مر السنوات لكل مصدر رسم خاص به\\. الرقم المعروض (أيام التوصيل|كلفة الدخول)",
+      "why": "The list that chose whose years to show is gone with its card: a press on days of delivery or cost of going in asks for the years of that number."
+    },
+    {
+      "page": "^MarketScreen$",
+      "what": "^(عوامل التصفية|\"تطبيق\" \\(button\\))$",
+      "after": "عوامل التصفية",
+      "why": "What was heard there is narrowed by a pill of its topic that applies with the choice, so no sheet of filters with Apply opens."
+    },
+    {
+      "page": "^MarketScreen$",
+      "what": "^\"عُمان جديد على الشركة متابَع سبب وجوده في القائمة",
+      "why": "The card of the market itself was pressed as a link; its name and standing open the lead, and why it is on the list stands in About this market."
+    },
+    {
+      "page": "^MarketScreen$",
+      "what": "^\"يتبع عُمان بلد\" \\(button\\)$",
+      "why": "On the page of a market within another the row names Oman first and then that it belongs to it, and leads there as before."
+    },
+    {
+      "page": "^MarketScreen$",
+      "what": "^\"\" \\(text\\)$",
+      "why": "Not a box to write in but the address of the source, held to be taken down; it stands under the number it belongs to."
+    },
+    {
+      "page": "^PartnerScreen$",
+      "what": "^(المستندات|\"المستندات\" \\(text\\))$",
+      "why": "Documents was the name of the register of papers, which the walk took for a box; the name opens the fold that holds the papers, and nothing could be written in it before either."
+    },
+    {
+      "page": "^ChannelScreen$",
+      "what": "^\"(عوامل التصفية|تطبيق|إلغاء|مسح)\" \\(button\\)$",
+      "after": "المنشورات",
+      "why": "Form and topic of a post are a pill each over the posts that applies with the choice and carries the cross that clears it, so their common sheet is no more."
+    },
+    {
+      "page": "^ChannelScreen$",
+      "what": "^\"\" \\(text\\)$",
+      "why": "Not a box to write in but the address of the channel or of a post, held to be taken down; it stands with the thing it belongs to."
     }
   ]
 }

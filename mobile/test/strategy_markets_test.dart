@@ -387,6 +387,7 @@ void main() {
         at: const {'market': '3'},
         size: const Size(390, 700),
       );
+      expect(screen.says('of each kind'), isTrue, reason: 'which of its numbers stand here');
       final cost = find.text('Cost of going in');
       await tester.scrollUntilVisible(cost, 200, scrollable: find.byType(Scrollable).first);
       await screen.settle();

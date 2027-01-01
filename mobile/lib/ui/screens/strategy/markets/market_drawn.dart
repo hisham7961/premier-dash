@@ -232,6 +232,11 @@ class _NumbersReadState extends State<NumbersRead> {
             );
           },
         ),
+      if (others.isNotEmpty)
+        ProseText(
+          desk.t('numbers.subtitle'),
+          style: context.type.bodySmall?.copyWith(color: context.shades.text3),
+        ),
       if (widget.one['withheld'] == true)
         ProseText(desk.strings('strategy.parts.region.withheld'), style: context.type.bodySmall),
       widget.foot(desk.mayJudge ? OnTheWeb(desk.t('phone.numbersOnTheWeb')) : null),
