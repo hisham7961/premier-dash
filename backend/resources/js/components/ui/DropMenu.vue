@@ -45,8 +45,10 @@ async function toggle() {
 }
 
 function close({ back = false } = {}) {
+    // A line of it that was pressed goes with it, so the keyboard returns to the button, and a window opened by that line leads back there.
+    const leads = back || Boolean(panel.value?.contains(document.activeElement));
     open.value = false;
-    if (back) root.value?.querySelector('button')?.focus();
+    if (leads) root.value?.querySelector('button')?.focus();
 }
 
 function onKeydown(event) {
