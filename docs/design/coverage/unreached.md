@@ -2,7 +2,7 @@
 
 Written by `node docs/design/coverage.mjs` from `found/`. A person opens these, and says in `looked` how.
 
-615 surfaces. On 77 pages there was more to press than one visit presses.
+616 surfaces. On 77 pages there was more to press than one visit presses.
 
 ## No press led to it (245)
 
@@ -26,7 +26,7 @@ Written by `node docs/design/coverage.mjs` from `found/`. A person opens these, 
 - Legal and compliance: `dialog:legal.bank.papers`, `dialog:legal.bank.answer`, `dialog:legal.books.rights.rule`, `dialog:legal.books.hand.*`, `dialog:legal.books.close.*`, `dialog:legal.record.companies.undo`, `dialog:legal.books.complete.*`, `dialog:legal.books.months.takeBack`, `dialog:legal.owners.transfer.title@OwnershipPart`, `dialog:legal.owners.transfer.title@OwnershipPart~2`, `dialog:legal.governance.kind.*`, `dialog:legal.decision.discard`, `dialog:legal.decision.askTitle`, `dialog:legal.decision.recordTitle`, `dialog:legal.decision.request.*`, `dialog:legal.decision.replaced.title`, `dialog:legal.decision.led.title`, `dialog:useDecisionActs.noticed`, `dialog:useLifecycleActs.open`, `dialog:useLifecycleActs.isBlocked`, `dialog:useLifecycleActs.saysWhy`, `dialog:legal.lifecycle.promote.title`, `dialog:useRecordActs.addFact`, `dialog:useRecordActs.changeFact`, `dialog:useRecordActs.changePlace`, `dialog:legal.record.place.close`, `dialog:useRecordActs.changeRegistration`, `dialog:legal.inbox.stopTitle`, `filter:EverybodysWorkPage`
 - Sales: `filter:OrdersPage`
 
-## Its screen was not opened (70)
+## Its screen was not opened (71)
 
 - Dashboard and analysis: `phone:_FindSheet`, `phone:ReauthSheet`, `phone:_TargetSheet`, `phonesheet:finance.accounts`, `phonesheet:reauth_sheet`, `phoneform:reauth_sheet`
 - AI assistant and notices: `phone:screens/_AskSheet`, `phone:AttachmentSheet`
@@ -36,7 +36,7 @@ Written by `node docs/design/coverage.mjs` from `found/`. A person opens these, 
 - Legal: audit and closing: `phone:_StartSheet`, `phone:CorrectionSheet`, `phone:_ExplainSheet`, `phone:legal/_FileSheet`, `phone:_LookBackSheet`
 - Strategy: `phone:_RecordSheet`, `phone:strategy/group/_FileSheet`, `phonesheet:group_forms._ask`, `phonesheet:RecordSheet._chosen`, `phonesheet:write.orderTitle`
 - AI workforce and virtual office: `phone:PaperSheet`, `phone:MoveSheet`, `phone:workforce/studio/_Sheet`
-- Enterprise center (V7): `phonesheet:undoTitle`, `phonesheet:given`, `phonesheet:KeptScenarioScreen._board`, `phonesheet:KeptScenarioScreen._forget`, `phoneform:file_screen`
+- Enterprise center (V7): `phonesheet:undoTitle`, `phonesheet:given`, `phonesheet:letGoTitle`, `phonesheet:KeptScenarioScreen._board`, `phonesheet:KeptScenarioScreen._forget`, `phoneform:file_screen`
 
 ## Its page was not opened (43)
 
