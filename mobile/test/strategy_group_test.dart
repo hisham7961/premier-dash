@@ -751,6 +751,23 @@ void main() {
     expect(screen.lines, contains('Nothing here is in this state.'));
   });
 
+  testWidgets('a company with no use of capital says once where one is written', (tester) async {
+    final screen = await _open(
+      tester,
+      'strategy.capitalOptions',
+      group: const [7],
+      answers: {
+        '/strategy/companies/7/capital-options': {
+          'data': <Object>[],
+          'meta': {'total': 0, 'current_page': 1, 'per_page': 25, 'last_page': 1},
+        },
+      },
+    );
+
+    expect(screen.says('Nothing is written down yet.'), isTrue);
+    expect(screen.lines.where((line) => line.contains('on the web')), hasLength(1));
+  });
+
   testWidgets('a use of capital says what it takes, at worst, and what the plan makes of it', (
     tester,
   ) async {
