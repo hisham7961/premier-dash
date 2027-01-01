@@ -10818,8 +10818,7 @@ const Map<String, String> _en = {
   'brands.matchValueRequired': 'A rule needs something to match.',
   'brands.categoryNumber': 'Category number {number}',
   'brands.noCategories': 'No categories have been read from Odoo yet.',
-  'brands.needsAccount':
-      'This rule is off. More than one Odoo account has a category with this number, so delete it and add it again for the right category.',
+  'brands.needsAccount': 'This rule is off. More than one Odoo account has a category with this number, so delete it and add it again for the right category.',
   'brands.match.sku_prefix': 'SKU starts with',
   'brands.match.category': 'Category is',
   'brands.match.name_contains': 'Name contains',
@@ -27264,8 +27263,7 @@ const Map<String, String> _ar = {
   'brands.matchValueRequired': 'القاعدة تحتاج قيمة للمطابقة.',
   'brands.categoryNumber': 'الفئة رقم {number}',
   'brands.noCategories': 'لم تُقرأ من أودو أي فئات بعد.',
-  'brands.needsAccount':
-      'هذه القاعدة متوقفة. في أكثر من حساب أودو فئة بهذا الرقم، فاحذفها وأضفها من جديد للفئة الصحيحة.',
+  'brands.needsAccount': 'هذه القاعدة متوقفة. في أكثر من حساب أودو فئة بهذا الرقم، فاحذفها وأضفها من جديد للفئة الصحيحة.',
   'brands.match.sku_prefix': 'الرمز يبدأ بـ',
   'brands.match.category': 'الفئة هي',
   'brands.match.name_contains': 'الاسم يحتوي',
