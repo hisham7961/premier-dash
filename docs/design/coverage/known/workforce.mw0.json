@@ -1688,6 +1688,27 @@
       "page": "^workforce/ops/TowerScreen$",
       "what": "^\"أسئلة تنتظر جواباً 5\"$",
       "why": "The questions that wait for an answer are a line of the way of the open work that leads the page, with discs and faces, and open the same list; they stood in a second place as well."
+    },
+    {
+      "page": "^CountScreen$",
+      "what": "^GET /workforce/offices/1/tower/approvals\\.for_you\\?companies\\[\\]=1$",
+      "why": "The walk opened the first number of the tower, which is the open work, and not that of the requests. The page of the requests asks the same when it is opened; a test opens it and presses each of them."
+    },
+    {
+      "page": "^ResultScreen$",
+      "what": "^POST /workforce/offices/1/orders/17/feedback\\?companies\\[\\]=1 with .*\"verdict\":\"not_useful\"",
+      "why": "On this result the walk said wrong, and on the next one not useful: the four answers stand on every result, and each is sent with what was written as before."
+    },
+    {
+      "page": "^workforce/ops/TowerScreen$",
+      "what": "^2026-12-2[17] \"طارق السحابي منذ (أيام|يوم)\" is \\*-12-2[17] now$",
+      "why": "Since when a request waits stands in its row with day and month; near the turn of the year the year is not said."
+    },
+    {
+      "page": "^OrderScreen$",
+      "what": ".",
+      "after": "^⁨نتائج الشهر⁩ قيد المراجعة",
+      "why": "Everything behind one press: a part of a piece of work opens the page of that part, which is this same page with another record. The press is there and leads there as before; this walk stayed on the page of the whole and went deeper in it. The page of the part was held line by line in run 53062154917, and this page is held for the two records the walk stands on."
     }
   ],
   "renamed": [
