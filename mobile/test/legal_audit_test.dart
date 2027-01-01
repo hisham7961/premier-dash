@@ -965,6 +965,32 @@ void main() {
       expect(screen.says('In each of these'), isFalse);
     });
 
+    testWidgets(
+      'in a window asks for another period beside the months, and below where none are drawn',
+      (tester) async {
+        Future<({double again, double found})> tops(List<String> days) async {
+          await open(
+            tester,
+            {
+              '$_books/findings': _list([
+                for (final (at, day) in days.indexed) _line(at + 1, {'date': day}),
+              ]),
+            },
+            page: page,
+            size: const Size(1024, 3000),
+          );
+          double top(String words) => tester.getRect(find.text(words)).top;
+
+          return (again: top('The same check over another period'), found: top('What was found'));
+        }
+
+        final drawn = await tops(['2026-10-05', '2026-12-17']);
+        expect(drawn.again, lessThan(drawn.found));
+        final plain = await tops(['2026-12-05', '2026-12-17']);
+        expect(plain.again, closeTo(plain.found, 2));
+      },
+    );
+
     testWidgets('says once what every record of it says, and a finding about no record itself', (
       tester,
     ) async {

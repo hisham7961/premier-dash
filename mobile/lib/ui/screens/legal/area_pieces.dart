@@ -297,3 +297,15 @@ class FigureBeside extends StatelessWidget {
           );
   }
 }
+
+/// Builds a piece for whether there is room for two columns, with letters that leave it.
+class InWindow extends StatelessWidget {
+  const InWindow(this.piece, {super.key});
+
+  final Widget Function(bool isWide) piece;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, room) => piece(room.maxWidth >= Gripping.beside && Gripping.isFor(context)),
+  );
+}
