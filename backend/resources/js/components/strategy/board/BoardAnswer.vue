@@ -43,7 +43,10 @@ const next = computed(() => {
 </script>
 
 <template>
-  <Tile v-if="!result" rank="lead" :title="word('title')"><p class="answer__says">{{ word(session.result_withheld ? 'withheld' : 'none') }}</p></Tile>
+  <template v-if="!result">
+    <Tile rank="lead" :title="word('title')"><p class="answer__says">{{ word(session.result_withheld ? 'withheld' : 'none') }}</p><slot name="acts" /></Tile>
+    <BoardMarks v-if="session.state === 'heard' && !session.result_withheld" :session="session" @done="emit('done')" />
+  </template>
   <template v-else>
     <Gripping form="step" :rows="[300, 170]">
       <template #lead="{ grips }">

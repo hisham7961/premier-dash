@@ -107,7 +107,7 @@ const isRated = computed(() => marks.value.length > 0 || others(all.value.calibr
           </Tile>
         </template>
         <template #beside="{ grips }">
-          <CarriedOut v-if="asks.length === 0" :steps="carried" :grips="grips" />
+          <CarriedOut v-if="asks.length === 0" :steps="carried" :withheld="all.decisions.some_are_withheld" :grips="grips" />
           <NeedsYou v-else :title="word('waitsForWord')" :items="asks" :nothing="word('nothingWaits')" :grips="grips">
             <template #acts="{ item }">
               <template v-if="item.isAdvice && auth.can('strategy.administer')">
@@ -121,10 +121,10 @@ const isRated = computed(() => marks.value.length > 0 || others(all.value.calibr
             </template>
           </NeedsYou>
         </template>
-        <template v-if="asks.length > 0" #default><CarriedOut :steps="carried" /></template>
+        <template v-if="asks.length > 0" #default><CarriedOut :steps="carried" :withheld="all.decisions.some_are_withheld" /></template>
       </Gripping>
-      <!-- That nothing waits is one line, and takes the room of no panel. -->
-      <p v-if="asks.length === 0" class="calm"><UiIcon name="done" :size="16" />{{ word('nothingWaits') }}</p>
+      <!-- That nothing waits is one line, and takes the room of no panel. Of what is not open to the reader nobody says it. -->
+      <p v-if="asks.length === 0 && !all.decisions.some_are_withheld" class="calm"><UiIcon name="done" :size="16" />{{ word('nothingWaits') }}</p>
       <SaidLines v-if="all.could_not_say" class="failed" tone="danger" :said="all.could_not_say" />
 
       <CenterRegion v-if="waiting.length > 0" :title="word('waiting')"><RowList :rows="waiting" /></CenterRegion>

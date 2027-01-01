@@ -12,7 +12,7 @@ import { formatFacts, formatNumber } from '../../../lib/format.js';
 import { isolateFigures } from '../../figureText.js';
 import { useI18n } from '../../../i18n/index.js';
 
-const props = defineProps({ steps: { type: Array, required: true }, grips: { type: Object, default: undefined } });
+const props = defineProps({ steps: { type: Array, required: true }, /** Decisions that are not open to this reader are not counted here. */ withheld: { type: Boolean, default: false }, grips: { type: Object, default: undefined } });
 const { t, locale } = useI18n();
 const word = (key, values) => t(`strategy.board.account.${key}`, values);
 const number = (value) => formatNumber(value, { locale: locale.value });
@@ -36,7 +36,7 @@ const discs = computed(() => (all.value > MOST ? [] : there.value.flatMap(({ key
       <p v-if="there.some(({ key }) => key !== 'done')" class="carried__names"><span v-for="one in there.filter(({ key }) => key !== 'done')" :key="one.key"><b class="num">{{ number(one.count) }}</b> {{ one.name }}</span></p>
       <p v-if="empty.length > 0" class="carried__none">{{ word('noneIs') }} <span>{{ formatFacts(empty.map(({ name }) => name), locale) }}</span></p>
     </template>
-    <p v-else class="note">{{ word('noneApproved') }}</p>
+    <p v-else class="note">{{ withheld ? t('strategy.parts.region.withheld') : word('noneApproved') }}</p>
     <p class="carried__rule">{{ word('doneNote') }}</p>
   </Tile>
 </template>
