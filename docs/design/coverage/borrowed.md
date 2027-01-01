@@ -81,7 +81,7 @@ A place in a shared part goes from every surface at once.
 - flow, `components/marks/Passing.vue:34`: a shape with edges that curve (21 lines)
 - flow, `components/marks/Passing.vue:35`: a shape with edges that curve (21 lines)
 - finding, `components/strategy/guard/IncidentNext.vue:66`: "Nothing waits for you now" (18 lines)
-- finding, `components/strategy/know/AssetList.vue:114`: "Nobody can open it" (18 lines)
+- finding, `components/strategy/know/AssetList.vue:116`: "Nobody can open it" (18 lines)
 - finding, `components/strategy/look/ResearchPlanned.vue:67`: "These words would be sent" (20 lines)
 - finding, `components/strategy/markets/PartnerNext.vue:43`: "Is this what it was taken for?" (18 lines)
 - finding, `components/strategy/plans/PlanFacts.vue:49`: "This version: {state}" (20 lines)
@@ -2056,7 +2056,7 @@ Built of the new parts, and not finished:
 - `filter:DecisionList`: flow ×1; first components/ui/FirstShape.vue:43
 - `filter:RequestList`: flow ×1; first components/ui/FirstShape.vue:43
 - `steps:IncidentNext`: paper ×1, finding ×1, flow ×1; first components/strategy/guard/IncidentNext.vue:130
-- `filter:AssetList`: paper ×1, finding ×1, flow ×1; first components/strategy/know/AssetList.vue:157
+- `filter:AssetList`: paper ×1, finding ×1, flow ×1; first components/strategy/know/AssetList.vue:162
 - `filter:BrandList`: flow ×1; first components/ui/FirstShape.vue:43
 - `filter:FactTable`: flow ×1; first components/ui/FirstShape.vue:43
 - `form:ImportRecord`: flow ×1; first components/ui/FirstShape.vue:43
