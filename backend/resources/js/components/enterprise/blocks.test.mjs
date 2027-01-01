@@ -419,3 +419,19 @@ test('a sentence of the page with the names of others in it runs the way the pag
     assert.ok(!page.all('bdi').some((one) => plain(one.text()).includes('Odoo،')), 'a fence of its own would take its way from its first letter');
     page.close();
 });
+
+test('where the books alone are connected and the view tells something of them, that leads, and what is not connected stands under it', async () => {
+    const answer = answerOf('figures');
+    const missing = answerOf('state_unavailable').data;
+    answer.data.state = 'unavailable';
+    answer.data.gaps = missing.gaps;
+    answer.data.coverage = missing.coverage;
+    const page = await open(answer);
+    const text = page.read();
+    assert.equal(page.all('.no-answer').length, 0);
+    const label = answer.data.blocks.find(({ tiles }) => tiles?.length > 0).tiles[0].title.text;
+    assert.ok(text.includes(label) && text.indexOf(label) < text.indexOf('Nothing is connected for this yet'), 'what is known is said first');
+    assert.match(text, /Nothing is connected for this yet[\s\S]*No shop is connected/);
+    assert.ok(page.all('.on-signal').length <= 1);
+    page.close();
+});

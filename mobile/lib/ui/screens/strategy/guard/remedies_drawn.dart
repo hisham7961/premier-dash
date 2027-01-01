@@ -105,10 +105,10 @@ class RemedyWaits extends StatelessWidget {
               ),
             ),
             LargeSentence(
-              isolated(sentence(context, one['name']) ?? notKnown(context)),
+              sentenceApart(context, one['name']) ?? notKnown(context),
               style: context.type.titleLarge,
             ),
-            ProseText(isolated(sentence(context, mapOf(one['incident'])['title']) ?? '')),
+            ProseText(sentenceApart(context, mapOf(one['incident'])['title']) ?? ''),
             if (nextOfRemedy(context, one) case final day?)
               LargeSentence(day, style: FigureSize.high.words(context)),
             quietly(context, [
@@ -175,10 +175,10 @@ class RemedyRow extends StatelessWidget {
     final quiet = context.type.bodySmall?.copyWith(color: context.shades.text2);
 
     return EntryRow(
-      name: isolated(sentence(context, one['name']) ?? notKnown(context)),
+      name: sentenceApart(context, one['name']) ?? notKnown(context),
       about: isAgainstSaid
           ? null
-          : isolated(sentence(context, mapOf(one['incident'])['title']) ?? notKnown(context)),
+          : sentenceApart(context, mapOf(one['incident'])['title']) ?? notKnown(context),
       state: isLate
           ? NewsMark(say(context, 'work.late'), news: News.critical)
           : outcome != null

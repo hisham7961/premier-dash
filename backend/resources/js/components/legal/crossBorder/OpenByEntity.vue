@@ -8,7 +8,7 @@ import { computed } from 'vue';
 import DotCount from '../../layout/DotCount.vue';
 import FigureValue from '../../FigureValue.vue';
 import OpenableName from '../../OpenableName.vue';
-import { hasFigure } from '../../../lib/entitiesCompared.js';
+import { hasFigure, silentTogether } from '../../../lib/entitiesCompared.js';
 
 const props = defineProps({
     /** `{ key, label, of }` */
@@ -17,9 +17,8 @@ const props = defineProps({
     toFigure: { type: Function, required: true },
 });
 const HUES = { in_breach: 'coral', overdue: 'amber', unknown: 'graphite', questions: 'sky' };
-const isSilent = (entity) => props.lines.every((line) => !hasFigure(line.of(entity)));
-const counted = computed(() => props.entities.filter((entity) => !isSilent(entity)));
-const silent = computed(() => props.entities.filter(isSilent));
+const counted = computed(() => props.entities.filter((entity) => !silent.value.flat().includes(entity)));
+const silent = computed(() => silentTogether(props.lines, props.entities));
 const count = (metric) => Number(metric.value);
 </script>
 
@@ -37,9 +36,9 @@ const count = (metric) => Number(metric.value);
         </div>
       </dl>
     </li>
-    <li v-if="silent.length > 0" class="open__silent">
-      <FigureValue :metric="lines[0].of(silent[0])" kind="count" />
-      <p v-for="entity in silent" :key="entity.id"><OpenableName :to="entity.to"><bdi>{{ entity.name }}</bdi></OpenableName> <span>{{ entity.about }}</span></p>
+    <li v-for="group in silent" :key="group[0].id" class="open__silent">
+      <FigureValue :metric="lines[0].of(group[0])" kind="count" />
+      <p v-for="entity in group" :key="entity.id"><OpenableName :to="entity.to"><bdi>{{ entity.name }}</bdi></OpenableName> <span>{{ entity.about }}</span></p>
     </li>
   </ul>
 </template>
