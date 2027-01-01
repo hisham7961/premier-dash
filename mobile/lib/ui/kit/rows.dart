@@ -45,12 +45,25 @@ class NameText extends StatelessWidget {
   static const _arabicHeight = 1.35;
   static final _letter = RegExp(r'\p{L}', unicode: true);
 
+  /// Words in Arabic that go on into a long name in Latin letters, on a page in Arabic: counted by its words the name would turn them
+  /// round, and the line would begin in the middle of it.
+  bool _isSentence(BuildContext context) {
+    final own = name.replaceAll(_apart, '');
+    final first = _letter.firstMatch(own)?[0];
+
+    return _isRight(context) &&
+        first != null &&
+        _arabic.hasMatch(first) &&
+        !Bidi.detectRtlDirectionality(own);
+  }
+
   /// Two things set apart with nothing but a comma between them, such as who and when, stand in the order of the page: counted
   /// by their words a name of three would turn the two round.
   TextDirection _wayOf(BuildContext context) {
     final own = name.replaceAll(_apart, '');
     final isOurs = _letter.hasMatch(own);
     if (!isOurs && _apart.allMatches(name).length > 1) return Directionality.of(context);
+    if (_isSentence(context)) return TextDirection.rtl;
 
     return Bidi.detectRtlDirectionality(isOurs ? own : name)
         ? TextDirection.rtl
@@ -68,7 +81,7 @@ class NameText extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Text(
-    name,
+    _isSentence(context) ? proseFromTheRight(name) : name,
     style: _style,
     maxLines: maxLines,
     overflow: overflow,
