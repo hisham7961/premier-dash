@@ -14,6 +14,7 @@ import '../../theme/app_theme.dart';
 import '../widgets/figure_text.dart';
 import 'act.dart';
 import 'light.dart';
+import 'rows.dart' show FiguresTogether;
 import 'signs.dart';
 
 /// What a tile is on its page.
@@ -177,7 +178,7 @@ class Tile extends StatelessWidget {
           ),
           SizedBox(height: gap),
         ],
-        child,
+        FiguresTogether(child: child),
       ],
     );
     if (isBare) {
