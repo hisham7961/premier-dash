@@ -32,6 +32,7 @@ import { formatDate, formatDateRange, formatDateTime, formatNumber } from '../..
 import { calledBy } from '../../../lib/bilingual.js';
 import { isolateFigures } from '../../../components/figureText.js';
 import { inLanguage } from '../../../lib/legalWords.js';
+import { standing } from '../../../lib/standing.js';
 import { useDialog } from '../../../composables/useDialog.js';
 import { useDownload } from '../../../composables/useDownload.js';
 import { useEnterpriseApi, useEnterpriseResource, useEnterpriseView } from '../../../composables/useEnterpriseView.js';
@@ -50,12 +51,20 @@ const next = ref(null);
 /** The source the list is narrowed to. The drawing stays whole. */
 const only = ref('');
 const files = useEnterpriseResource(async (ask) => { const answer = await ask('/files', only.value === '' ? {} : { source: only.value }); older.value = []; next.value = answer.data.next; return answer; }, { also: () => only.value });
-const now = computed(() => files.data.value?.data ?? null);
+/** What is known of the sources stands while a narrowing does not answer: the files alone are missing then. */
+const held = shallowRef(null);
+watch(() => scope.value?.id, () => { held.value = null; });
+watch(files.data, (answer) => { if (answer) held.value = answer.data; });
+const rowsAreOut = computed(() => files.data.value === null && held.value !== null && !['forbidden', 'off'].includes(files.state.value));
+const now = computed(() => files.data.value?.data ?? (rowsAreOut.value ? { ...held.value, files: [] } : null));
 const rows = computed(() => [...(now.value?.files ?? []), ...older.value]);
 const isLoadingMore = ref(false);
 /** Every file that was read of this company, as it stands now: a narrowed list takes none of them off the drawing. */
 const known = shallowRef([]);
 watch(() => scope.value?.id, () => { known.value = []; only.value = ''; });
+/** Older files are still unread: what is drawn and counted is not every file. */
+const isPart = ref(false);
+watch([next, rows], () => { if (only.value === '' && !rowsAreOut.value) isPart.value = next.value !== null; });
 watch(rows, (list) => { known.value = [...new Map([...known.value, ...list].map((one) => [one.id, one])).values()].sort((one, other) => other.id - one.id); }, { immediate: true });
 
 async function more() {
@@ -149,7 +158,7 @@ const isFirst = computed(() => now.value?.sources.length === 0 && known.value.le
       </template>
     </template>
 
-    <ResourceState :resource="files" :rows="6" page>
+    <ResourceState :resource="rowsAreOut ? standing : files" :rows="6" page>
       <StateBlock v-if="isFirst" state="empty" leads shape="days" :title="word('history.none')" :body="word('bring.first')"><UiButton variant="primary" :loading="dialog.opening.value === 'source'" @click="nameOne">{{ word('source.open') }}</UiButton></StateBlock>
       <template v-else>
         <Gripping v-if="now.sources.length > 0" form="step" stacked beside-first :wide="8" :rows="[200, 120]">
@@ -162,6 +171,7 @@ const isFirst = computed(() => now.value?.sources.length === 0 && known.value.le
                   <li v-if="known.some(({ from }) => from === null)"><i class="is-stroke" aria-hidden="true" />{{ word('reach.noDays') }}</li>
                 </ul>
               </div>
+              <p v-if="isPart" class="told__part">{{ isolateFigures(word('reach.part', { n: n(known.length) })) }}</p>
               <FilesReach :sources="now.sources" :files="known" :chosen="only" :near="near" :at="open" @bring="bring" @choose="only = $event" />
             </Tile>
           </template>
@@ -170,9 +180,10 @@ const isFirst = computed(() => now.value?.sources.length === 0 && known.value.le
         </Gripping>
 
         <div v-if="known.length > 0" v-on="pointedAt">
-          <Register :label="word('history.title')" :noun="word('history.title')" :held="next === null ? rows.length : null" opening="line" :notes="notes">
+          <Register :label="word('history.title')" :noun="word('history.title')" :held="next === null && !rowsAreOut ? rows.length : null" opening="line" :notes="notes">
             <template v-if="now.sources.length > 1" #bar><FilterBar><UiField :label="word('history.about')" for-id="files-source"><UiSelect id="files-source" v-model="only" :options="sources" /></UiField></FilterBar></template>
-            <StateBlock v-if="rows.length === 0" state="empty" :title="word('source.none')" stays><UiButton size="sm" @click="only = ''">{{ t('enterprise.hub.showAll') }}</UiButton></StateBlock>
+            <ResourceState v-if="rowsAreOut" :resource="files" :rows="6" />
+            <StateBlock v-else-if="rows.length === 0" state="empty" :title="word('source.none')" stays><UiButton size="sm" @click="only = ''">{{ t('enterprise.hub.showAll') }}</UiButton></StateBlock>
             <DataTable v-else :columns="columns" :rows="rows" :row-to="(row) => open(row.id)" framed>
               <template #cell-name="{ row }">
                 <router-link class="name" :to="open(row.id)" @click.stop><bdi>{{ row.name }}</bdi></router-link>
@@ -183,7 +194,7 @@ const isFirst = computed(() => now.value?.sources.length === 0 && known.value.le
               <template #cell-state="{ row }"><span v-if="isIn(row)" class="sr-only">{{ named(row.state) }}</span><StatusChip v-else :tone="TONES[row.state.key] ?? 'neutral'" :label="named(row.state)" /></template>
               <template #cell-at="{ row }">{{ formatDateTime(row.looked?.at, locale) }}</template>
             </DataTable>
-            <template v-if="next !== null" #foot><UiButton size="sm" :loading="isLoadingMore" @click="more">{{ word('history.more') }}</UiButton></template>
+            <template v-if="next !== null && !rowsAreOut" #foot><UiButton size="sm" :loading="isLoadingMore" @click="more">{{ word('history.more') }}</UiButton></template>
           </Register>
         </div>
         <StateBlock v-else state="empty" :title="word('history.none')" stays />
@@ -209,6 +220,7 @@ const isFirst = computed(() => now.value?.sources.length === 0 && known.value.le
 .told__key { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); margin: 0; padding: 0; list-style: none; font-size: var(--type-1); color: var(--text-2); }
 .told__key li { display: inline-flex; align-items: center; gap: var(--space-2); }
 .told__key i { inline-size: 20px; block-size: 10px; border-radius: var(--corner-pill); background: var(--teal-hue); }
+.told__part { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
 .told__key i.is-waits { background: none; border: 3px solid var(--lime-hue); }
 .told__key i.is-back { background: none; border: 2px dashed var(--text-3); }
 .told__key i.is-stroke { inline-size: 5px; block-size: 18px; background: var(--text-2); }

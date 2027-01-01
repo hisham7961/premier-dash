@@ -24,6 +24,7 @@ import UiField from '../../../components/UiField.vue';
 import UiSelect from '../../../components/UiSelect.vue';
 import { formatList, formatNumber } from '../../../lib/format.js';
 import { goTogether, sidesOf } from '../../../lib/enterprise/things.js';
+import { standing } from '../../../lib/standing.js';
 import { isUsual, sameForAll } from '../../../lib/sameForAll.js';
 import { isolateFigures } from '../../../components/figureText.js';
 import { sentenceOf } from '../../../lib/strategy/words.js';
@@ -38,7 +39,9 @@ const { t, tn, locale } = useI18n();
 const word = (key, values) => t(`enterprise.links.${key}`, values);
 const api = useEnterpriseApi();
 const list = listOver(useEnterpriseView, useEnterpriseResource)((ask, { per_page: size, ...own }) => ask('/matches', { ...own, ...(size ? { size } : {}) }), ['kind', 'sureness', 'currency']);
-const { rows, meta, filters, set } = list;
+const { rows, meta, filters, set, rowsAreOut } = list;
+/** While a narrowing does not answer, the page stands and the rows alone are missing. */
+const page = computed(() => (rowsAreOut.value ? standing : list.resource));
 
 const kinds = computed(() => [
     { value: '', label: word('everyKind') },
@@ -60,7 +63,7 @@ const grid = computed(() => sameForAll(
 const everySame = computed(() => !grid.value.columns.some(({ key }) => key === 'sure'));
 const isQuiet = (one) => everySame.value || isUsual(sentenceOf(one.sureness.title, locale.value), grid.value.usual.sure);
 const notes = computed(() => [...grid.value.forAll, word('order')]);
-const isFirst = computed(() => rows.value.length === 0 && !list.isNarrowed.value);
+const isFirst = computed(() => rows.value.length === 0 && !list.isNarrowed.value && !rowsAreOut.value);
 /** The drawing stays whole while the list is narrowed: what the list no longer holds steps back. */
 const before = shallowRef([]);
 watch(rows, (now) => { if (!list.isNarrowed.value) before.value = now; }, { immediate: true });
@@ -102,10 +105,10 @@ async function look() {
 <template>
   <EnterprisePage :title="t('enterprise.links.pages.matches')" :subtitle="word('subtitle')">
     <template #actions><UiButton size="sm" :loading="looking" @click="look">{{ word('look') }}</UiButton></template>
-    <ResourceState :resource="list.resource" :rows="6" page>
+    <ResourceState :resource="page" :rows="6" page>
       <StateBlock v-if="isFirst" state="empty" shape="links" :title="word('none')" :body="word('noneMeans')" />
       <template v-else>
-        <Gripping v-if="inHand" form="step" beside-first :wide="8" :rows="[320]">
+        <Gripping v-if="inHand && !rowsAreOut" form="step" beside-first :wide="8" :rows="[320]">
           <template #lead="{ grips }">
             <Tile rank="lead" :title="word('waitingFact')" :wide="12" :grips="grips">
               <p class="count"><FigureText :value="waiting" kind="count" /><span>{{ word('waitingSay') }}</span></p>
@@ -116,7 +119,7 @@ async function look() {
           <template #beside="{ grips }"><InHand :match="inHand" :to="at(inHand)" :is-first="taken === null" :is-waiting="chosen.length > 0" :grips="grips" @yes="one.yes(inHand)" @no="one.no(inHand)" /></template>
         </Gripping>
 
-        <Register :label="t('enterprise.links.pages.matches')" :noun="word('all')" :held="list.isNarrowed.value ? meta.total : null" opening="line" :notes="notes">
+        <Register :label="t('enterprise.links.pages.matches')" :noun="word('all')" :held="list.isNarrowed.value && !rowsAreOut ? meta.total : null" opening="line" :notes="notes">
           <template #bar>
             <FilterBar>
               <UiField :label="word('kind')" for-id="matches-kind"><UiSelect id="matches-kind" :model-value="filters.kind" :options="kinds" @update:model-value="set({ kind: $event })" /></UiField>
@@ -124,7 +127,8 @@ async function look() {
               <UiField :label="word('currency')" for-id="matches-currency"><UiSelect id="matches-currency" :model-value="filters.currency" :options="currencies" @update:model-value="set({ currency: $event })" /></UiField>
             </FilterBar>
           </template>
-          <StateBlock v-if="rows.length === 0" state="empty" :title="word('noneFits')" stays><UiButton size="sm" @click="list.clear()">{{ word('showAll') }}</UiButton></StateBlock>
+          <ResourceState v-if="rowsAreOut" :resource="list.resource" :rows="6" />
+          <StateBlock v-else-if="rows.length === 0" state="empty" :title="word('noneFits')" stays><UiButton size="sm" @click="list.clear()">{{ word('showAll') }}</UiButton></StateBlock>
           <template v-else>
             <div v-if="chosen.length > 0" class="several on-signal" role="status">
               <span>{{ isolateFigures(tn('enterprise.links.chosen', chosen.length)) }}</span>
