@@ -358,7 +358,10 @@ class _WasDone extends StatelessWidget {
                     ? null
                     : Align(
                         alignment: AlignmentDirectional.topStart,
-                        child: WordLink.on(qualitySay(strings, 'advice.toWhatCame'), onPressed: way),
+                        child: WordLink.on(
+                          qualitySay(strings, 'advice.toWhatCame'),
+                          onPressed: way,
+                        ),
                       ),
               ),
           ],

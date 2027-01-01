@@ -98,7 +98,7 @@ class PersonLead extends StatelessWidget {
                 ],
               ),
             _Hands(one),
-            if (grip != null) AboveGrip(grip),
+            if (grip != null) const SizedBox(height: Space.six),
           ],
         );
       },

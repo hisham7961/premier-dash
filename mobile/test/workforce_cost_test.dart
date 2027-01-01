@@ -171,10 +171,13 @@ void main() {
       },
     );
 
-    expect([
-      for (final line in screen.lines)
-        if (line.startsWith('Nothing was spent')) line,
-    ], ['Nothing was spent']);
+    expect(
+      [
+        for (final line in screen.lines)
+          if (line.startsWith('Nothing was spent')) line,
+      ],
+      ['Nothing was spent'],
+    );
     expect(screen.lines, containsAll(['Where it went', 'Department', 'Take it as a file']));
   });
 

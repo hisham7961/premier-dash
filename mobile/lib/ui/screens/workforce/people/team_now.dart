@@ -138,7 +138,7 @@ class TeamNow extends StatelessWidget {
                 );
               },
             ),
-            if (grip != null) AboveGrip(grip),
+            if (grip != null) const SizedBox(height: Space.six),
           ],
         );
       },
