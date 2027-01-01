@@ -123,5 +123,5 @@ test('a long name is cut between two words, and a short one never', () => {
 });
 
 test('every drawing a view asks for is one that is known', () => {
-    for (const [view, { drawn }] of Object.entries(OPENINGS)) if (drawn?.kind) assert.match(drawn.kind, /^(weave|rose|stands|bands|cut|sum|along|count|among|of|parts|targets|steps|way)$/, view);
+    for (const [view, { drawn }] of Object.entries(OPENINGS)) if (drawn?.kind) assert.match(drawn.kind, /^(weave|rose|stands|bands|cut|sum|along|count|among|of|parts|targets|steps|way|worth)$/, view);
 });
