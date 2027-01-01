@@ -4,6 +4,7 @@ library;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/formats.dart';
 import '../../../data/cross_border_repository.dart';
 import '../../../data/repositories.dart';
 import '../../../l10n/strings.dart';
@@ -13,6 +14,7 @@ import '../../../models/json.dart';
 import '../../../models/legal_products.dart' show plainDecimal;
 import '../../../models/papers.dart';
 import '../../../state/app_state.dart';
+import '../../widgets/primitives.dart' show isolated;
 import 'act_sheet.dart';
 import 'choosing.dart';
 import 'common_asks.dart';
@@ -68,6 +70,9 @@ class AgreementActs {
       ],
     );
   }
+
+  /// What an agreement holds without: its last day, its words, and days that may still come.
+  static const _mayWait = {'effective_to', 'payable_on', 'covers', 'drawn_on'};
 
   List<FormAsk> _terms(Object? kind, Json answers, _Known known, {bool isNamed = true}) {
     final priced = kind == 'management_fee' || kind == 'royalty';
@@ -143,6 +148,7 @@ class AgreementActs {
       builder: (context, known) => AskSheet(
         title: _said('record'),
         body: _said('recordIntro'),
+        mayWait: _mayWait,
         action: strings('app.save'),
         held: {'kind': 'loan', 'effective_from': today, 'currency_code': currency},
         asks: (answers) => [
@@ -171,6 +177,7 @@ class AgreementActs {
       builder: (context, known) => AskSheet(
         title: _said('change'),
         body: named(agreementName(strings, one)),
+        mayWait: _mayWait,
         action: strings('app.save'),
         held: {
           for (final name in const [
@@ -276,6 +283,10 @@ class AgreementActs {
     _said('remove'),
     () => AskSheet(
       title: _said('removeTitle'),
+      about: together(strings, [
+        strings('legal.crossBorder.flow.${entry['kind']}'),
+        isolated(Formats(strings.locale.languageCode).date('${entry['on']}')),
+      ]),
       body: _said('removeIntro'),
       action: _said('remove'),
       danger: true,

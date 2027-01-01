@@ -19,7 +19,7 @@ import '../../../models/papers.dart' show amidLine, amidLines, calledApart;
 import '../../../theme/app_theme.dart';
 import '../../kit/field.dart' show FindField;
 import '../../kit/fold.dart' show FoldRow;
-import '../../kit/sheet.dart' show pickDay;
+import '../../kit/sheet.dart' show pickDay, pickHour;
 import '../../kit/signs.dart';
 import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
@@ -498,7 +498,7 @@ class MomentField extends StatelessWidget {
     );
     if (day == null || !context.mounted) return;
 
-    final hour = await showTimePicker(context: context, initialTime: TimeOfDay.fromDateTime(from));
+    final hour = await pickHour(context, title: label, opensOn: TimeOfDay.fromDateTime(from));
     if (hour == null) return;
 
     String two(int n) => n.toString().padLeft(2, '0');

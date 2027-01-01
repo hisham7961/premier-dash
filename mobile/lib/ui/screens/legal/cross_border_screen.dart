@@ -26,6 +26,7 @@ import 'crossing_screen.dart';
 import 'dated_records.dart';
 import 'dealings_screen.dart';
 import 'entities_compared_screen.dart';
+import 'law_pieces.dart' show IfAny;
 import 'legal_modules.dart';
 import 'legal_page.dart';
 import 'market_pieces.dart';
@@ -143,20 +144,19 @@ class _Supplies extends StatelessWidget {
       },
       none: (_) => said('none'),
       whyNone: (meta) => withoutBooks(meta) == null ? null : ofItsBooks(strings, meta),
-      notes: (meta) => [
-        said('listNote'),
-        if ((meta['same_country'] as num? ?? 0) > 0)
-          strings.plural(
-            'legal.crossBorder.supply.sameCountry',
-            (meta['same_country'] as num).toInt(),
-          ),
-        if (meta['names_withheld'] == true) strings('legal.shared.namesWithheld'),
-        if (meta['amounts_withheld'] == true) strings('legal.shared.amountsWithheld'),
-        ?inLanguage(strings, meta['note'], meta['note_ar']),
-      ],
+      notes: (meta) => [said('listNote'), ..._leftOut(strings, meta)],
       row: (row, meta) => _row(context, row, meta),
     );
   }
+
+  /// What the list leaves out, and what of it this reader is not shown. A period with no row says it as well.
+  static List<String> _leftOut(Strings strings, Json meta) => [
+    if ((meta['same_country'] as num? ?? 0) > 0)
+      strings.plural('legal.crossBorder.supply.sameCountry', (meta['same_country'] as num).toInt()),
+    if (meta['names_withheld'] == true) strings('legal.shared.namesWithheld'),
+    if (meta['amounts_withheld'] == true) strings('legal.shared.amountsWithheld'),
+    ?inLanguage(strings, meta['note'], meta['note_ar']),
+  ];
 
   List<Widget> _lead(BuildContext context, List<Json> rows, Json meta) {
     final next = rows.where((row) => row['is_described'] != true).firstOrNull;
@@ -222,7 +222,7 @@ class _Supplies extends StatelessWidget {
               SmallWords([covered, strings('legal.crossBorder.supply.byHand')]),
             ] else if (every == 0) ...[
               ProseText(strings('legal.crossBorder.supply.none'), style: context.type.titleMedium),
-              SmallWords([covered, ofItsBooks(strings, meta)]),
+              SmallWords([covered, ofItsBooks(strings, meta), ..._leftOut(strings, meta)]),
               if (earlier case final one?)
                 Align(
                   alignment: AlignmentDirectional.centerStart,
@@ -299,7 +299,7 @@ class _Supplies extends StatelessWidget {
         for (final one in kinds)
           EntryRow(
             name: isolated('${one['title']}'),
-            about: together(strings, [periodOf(context, one)]),
+            about: [periodOf(context, one), ?missingText(strings, one['missing'])].join('\n').ifAny,
             state: one['direction'] == 'undetermined'
                 ? null
                 : NewsMark(strings('legal.crossBorder.direction.${one['direction']}')),

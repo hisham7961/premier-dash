@@ -230,6 +230,7 @@ class FoundSource extends StatelessWidget {
                     w('setAside'),
                     () => FormSheet(
                       title: w('setAside'),
+                      about: isolated(nameOf(strings, _seen) ?? '${_seen['title'] ?? ''}'),
                       body: w('setAsideBody'),
                       action: w('setAside'),
                       asks: (_) => [FormAsk.words('why', w('why'), required: true, lines: 3)],

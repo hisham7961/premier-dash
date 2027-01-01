@@ -9,6 +9,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/money.dart';
 import '../../../l10n/strings.dart';
 import '../../../theme/app_theme.dart';
+import '../../widgets/figure_text.dart';
 import '../figure.dart';
 import '../rows.dart';
 import 'drawing.dart';
@@ -284,7 +285,7 @@ class _FallRow extends StatelessWidget {
                           fit: BoxFit.scaleDown,
                           alignment: AlignmentDirectional.centerEnd,
                           child: Text(
-                            short,
+                            inOwnOrder(short),
                             textDirection: TextDirection.ltr,
                             style: context.type.labelLarge?.copyWith(
                               fontFeatures: tabular,

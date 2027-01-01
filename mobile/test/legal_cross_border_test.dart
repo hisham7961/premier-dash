@@ -13,6 +13,7 @@ import 'package:premier_dashboard/models/papers.dart' show Json;
 import 'package:premier_dashboard/state/app_state.dart';
 import 'package:premier_dashboard/ui/screens/legal/agreement_screen.dart';
 import 'package:premier_dashboard/ui/screens/legal/agreements_screen.dart';
+import 'package:premier_dashboard/ui/screens/legal/cross_border_screen.dart';
 import 'package:premier_dashboard/ui/screens/legal/crossing_screen.dart';
 import 'package:premier_dashboard/ui/screens/legal/entities_compared_screen.dart';
 import 'package:premier_dashboard/ui/screens/legal/legal_modules.dart';
@@ -1217,6 +1218,59 @@ void main() {
     expect((await open(['finance.view', 'sales.view'])).says(words), isFalse);
     // A draft has crossed nothing yet.
     expect((await open(['finance.view', 'legal.view'], state: 'draft')).says(words), isFalse);
+  });
+
+  testWidgets('a period with no row says what it leaves out, and a kind what is missing in it', (
+    tester,
+  ) async {
+    final page = await _open(
+      tester,
+      (auth, filters) => CrossBorderScreen(auth: auth, filters: filters),
+      {
+        _crossings: {
+          ..._supplies(const [], {'names_withheld': true}),
+          'classes': [
+            {
+              'id': 3,
+              'title': 'Advice by telephone',
+              'direction': 'undetermined',
+              'effective_from': '2026-01-01',
+              'effective_to': null,
+              'countries': _nowhere,
+              'missing': ['customer_country'],
+            },
+          ],
+        },
+      },
+    );
+    final said = page.lines.join('\n');
+    expect(said, contains('7 more are between two parties in one country and are not listed.'));
+    expect(
+      said,
+      contains('Names are withheld. They need the permission to see sensitive parties.'),
+    );
+    expect(said, contains('Not recorded: '));
+  });
+
+  testWidgets('whether the customer is a business is said to be open where nobody said it', (
+    tester,
+  ) async {
+    final page = await _open(
+      tester,
+      (auth, _) => CrossingScreen(auth: auth, entity: 1, about: 'documents', id: 41),
+      {
+        '$_crossings/documents/41': _supply({
+          'values': [
+            {
+              'field': 'supply_kind',
+              'value': 'goods',
+              'source': {'table': 'cross_border_facts', 'id': 3, 'provenance': 'asserted'},
+            },
+          ],
+        }),
+      },
+    );
+    expect(page.lines.join('\n'), contains('The customer is a business: not known'));
   });
 
   testWidgets('a supply leads back to the document it was read from, for who may open the books', (
@@ -2568,12 +2622,53 @@ void main() {
       expect(page.says(said), isTrue, reason: '$said is not in:\n${page.lines.join('\n')}');
     }
     // A label that calls a figure an estimate is not followed by a mark that says it again.
-    expect(page.times('Estimated sales tax'), 1);
-    await page.tap('Why some figures are missing');
+    // It stands with its figure under the first, and under the second among what is not available.
     expect(page.times('Estimated sales tax'), 2);
+    await page.tap('Why some figures are missing');
+    expect(page.times('Estimated sales tax'), 3);
     expect(page.lines.contains('Estimate'), isFalse);
     // Neither what the two come to, nor a word for it.
     expect(page.lines.where((line) => RegExp(r'1,000\.75|22\.00|^Total').hasMatch(line)), isEmpty);
+  });
+
+  testWidgets('what could not be counted is told from nought, and nobody is said to be in time', (
+    tester,
+  ) async {
+    final uncounted = _missing('not_permitted', 'It needs the permission “View duties”.', '');
+    Json none(int id, String name) => _owes(id, {
+      'name': name,
+      'duties': {'in_breach': _counted(0), 'overdue': _counted(0), 'unknown': _counted(0)},
+      'questions_open': _counted(0),
+    });
+    final unknown = _owes(3, {
+      'name': 'Third Trading Company W.L.L.',
+      'duties': {'in_breach': uncounted, 'overdue': uncounted, 'unknown': uncounted},
+      'questions_open': uncounted,
+    });
+
+    final mixed = await _open(tester, _comparedPage, {
+      _sideBySide: _beside([none(1, 'First Trading Company W.L.L.'), unknown]),
+    });
+    expect(mixed.lines.join('|'), contains('First Trading Company W.L.L.|Kuwait, KWD|0|Third'));
+    expect(
+      mixed.lines.join('|'),
+      contains('Third Trading Company W.L.L.|Kuwait, KWD|Not available|'),
+    );
+    expect(mixed.says('Nothing is late'), isFalse);
+    // Beside its name, and where the work would begin.
+    expect(mixed.times('Not available'), 2);
+    await _unfold(mixed, 'Third Trading Company W.L.L.');
+    expect(mixed.times('Not available'), 3);
+
+    final known = await _open(tester, _comparedPage, {
+      _sideBySide: _beside([none(1, 'First Trading Company W.L.L.')]),
+    });
+    expect(known.says('Nothing is late'), isTrue);
+
+    final more = await _open(tester, _comparedPage, {
+      _sideBySide: _beside([none(1, 'First Trading Company W.L.L.')], {'last_page': 2}),
+    });
+    expect(more.says('Nothing is late'), isFalse);
   });
 
   testWidgets('each reason a figure is missing is said once, when it is asked for', (tester) async {

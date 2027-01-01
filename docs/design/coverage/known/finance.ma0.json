@@ -270,6 +270,11 @@
       "page": "^GroupPartScreen$",
       "what": "^(في التقرير|In the report)$|^[\\d.]+ KWD \"(في التقرير|In the report)\" stands under another name",
       "why": "What goes into the report is the same amount in the same money as the sum that leads the page, and is said once; where the two differ, both stand."
+    },
+    {
+      "page": "FinanceScreen",
+      "what": "^0 KWD \"(صافي المبيعات المفوترة|إشعارات دائنة|التحصيلات حسب الدفاتر)\" stands under another name: \"غير متاح\"",
+      "why": "A month without business: net invoiced sales, credit notes and collections each stand at nought under their own names in Revenue and under the cash balance. The nought named by \"not available\" is a day of the net profit read as a table, beside the day nobody can tell."
     }
   ]
 }

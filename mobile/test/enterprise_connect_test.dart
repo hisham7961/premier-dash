@@ -219,6 +219,26 @@ void main() {
     expect(next, findsOneWidget);
   });
 
+  testWidgets('a right about to end can be given again where another step comes first', (
+    tester,
+  ) async {
+    final health = _copy(_told['accounts/9/health']);
+    (health['data'] as Map<String, dynamic>).addAll({
+      'next': {'code': 'look_into_the_account', 'en': 'Look what it holds.', 'ar': 'انظر ما فيه.'},
+      'why': null,
+    });
+    await openEnterprise(
+      tester,
+      page: (auth, filters) => _account(9, auth, filters),
+      permissions: _all,
+      size: const Size(390, 5000),
+      answers: _answers(over: {'$_at/accounts/9/health': health}),
+    );
+    expect(_words(tester), contains('Look what it holds.'));
+    expect(_words(tester), contains('It ends within a week.'));
+    expect(_words(tester), contains('Change the right'));
+  });
+
   testWidgets('while one right of an account is over, another that is about to end is named too', (
     tester,
   ) async {

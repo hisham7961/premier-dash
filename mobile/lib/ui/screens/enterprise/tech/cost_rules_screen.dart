@@ -131,6 +131,8 @@ class _WhoseState extends State<_Whose> {
                   for (final one in over)
                     FoldRow(
                       name: CostRulesScreen._called(strings, one),
+                      // One was refused, another replaced: that they hold no longer does not say which.
+                      state: NewsMark(saidTitle(strings, one['state'])),
                       within: (context) => _all(context, one),
                     ),
                 ],

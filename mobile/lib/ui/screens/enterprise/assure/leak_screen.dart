@@ -203,6 +203,9 @@ class _Leak extends StatelessWidget {
               child: Headline(t(state == 'settled' || state == 'accepted' ? 'outcome' : 'now')),
             ),
             ProseText(says, style: FigureSize.head.words(context)),
+            // Where something else leads the piece, the row still says whose it is.
+            if (followed != null && says != t('followedBy'))
+              Text(t('followedBy'), style: context.type.bodySmall),
             if (followed != null && followed['link'] == null) ProseText(t('followedHidden')),
             if (followed != null && followed['link'] != null)
               EntryRow(

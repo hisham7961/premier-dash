@@ -11,6 +11,7 @@ import '../../../models/cross_border.dart';
 import '../../../models/json.dart';
 import '../../../models/papers.dart';
 import '../../../state/app_state.dart';
+import '../../widgets/primitives.dart' show isolated;
 import 'act_sheet.dart';
 import 'choosing.dart';
 import 'common_asks.dart';
@@ -130,11 +131,14 @@ class PartyActs {
     ),
   );
 
-  RecordAct confirm(Json party, {bool proposed = false}) =>
-      RecordActs(strings)
-          .confirm((body) => _read(api.confirmParty(idOf(party['id']), body)), proposed: proposed);
-  RecordAct end(Json party) =>
-      RecordActs(strings).end((body) => _read(api.endParty(idOf(party['id']), body)));
+  RecordAct confirm(Json party, {bool proposed = false}) => RecordActs(strings).confirm(
+    (body) => _read(api.confirmParty(idOf(party['id']), body)),
+    proposed: proposed,
+    about: partyName(strings, party),
+  );
+  RecordAct end(Json party) => RecordActs(
+    strings,
+  ).end((body) => _read(api.endParty(idOf(party['id']), body)), about: partyName(strings, party));
   RecordAct refuse(Json party) =>
       RecordActs(strings).refuse(party, (body) => _read(api.endParty(idOf(party['id']), body)));
 
@@ -267,6 +271,10 @@ class PartyActs {
     _link('revoke'),
     () => AskSheet(
       title: _link('revoke'),
+      about: strings('legal.crossBorder.link.between', {
+        'one': isolated(nameOf(strings, rowsOf(link['entities']).first) ?? ''),
+        'other': isolated(nameOf(strings, rowsOf(link['entities']).last) ?? ''),
+      }),
       body: _link('revokeIntro'),
       action: _link('revoke'),
       danger: true,
