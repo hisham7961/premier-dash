@@ -122,9 +122,9 @@ A place in a shared part goes from every surface at once.
 - finding, `pages/admin/ErrorsPage.vue:354`: "The last {count} times" (1 lines)
 - finding, `pages/admin/PermissionCenterPage.vue:337`: "Companies this person may read" (1 lines)
 - finding, `pages/admin/ReconciliationPage.vue:371`: "The comparison did not begin" (1 lines)
-- finding, `pages/admin/SyncPage.vue:457`: "This account is not synchronised for now" (1 lines)
-- finding, `pages/admin/SyncPage.vue:463`: "Data sets are failing for one reason" (1 lines)
-- finding, `pages/admin/ThresholdsPage.vue:220`: "The order they are asked in" (1 lines)
+- finding, `pages/admin/SyncPage.vue:458`: "This account is not synchronised for now" (1 lines)
+- finding, `pages/admin/SyncPage.vue:464`: "Data sets are failing for one reason" (1 lines)
+- finding, `pages/admin/ThresholdsPage.vue:224`: "The order they are asked in" (1 lines)
 - finding, `pages/enterprise/builder/VersionPage.vue:168`: "{n} things" (1 lines)
 - finding, `pages/enterprise/keep/ProcedurePage.vue:142`: "No version was in force on {day}" (1 lines)
 - finding, `pages/enterprise/ties/CasePage.vue:85`: "It could be one of these" (1 lines)
@@ -1912,15 +1912,15 @@ Built of the new parts, and not finished:
 - `web:admin.roles`: finding ×1, flow ×1; first components/access/RoleRecord.vue:70
 - `web:admin.companies`: flow ×2; first components/access/Outlets.vue:68
 - `web:admin.odoo`: flow ×2; first components/access/Outlets.vue:68
-- `web:admin.sync`: finding ×2, flow ×2; first pages/admin/SyncPage.vue:457
+- `web:admin.sync`: finding ×2, flow ×2; first pages/admin/SyncPage.vue:458
 - `web:admin.brands`: paper ×1, flow ×1; first pages/admin/BrandsPage.vue:293
-- `web:admin.thresholds`: finding ×1, flow ×1; first pages/admin/ThresholdsPage.vue:220
+- `web:admin.thresholds`: finding ×1, flow ×1; first pages/admin/ThresholdsPage.vue:224
 - `web:admin.ai`: paper ×1, flow ×3; first components/access/WhoAnswers.vue:96
 - `web:admin.benchmarks`: finding ×2, flow ×1; first pages/admin/BenchmarksPage.vue:295
 - `web:admin.dataQuality`: paper ×1, flow ×1; first components/access/FiguresTouched.vue:43
 - `web:admin.reconciliation`: finding ×1, flow ×1; first pages/admin/ReconciliationPage.vue:371
 - `web:admin.accounts`: flow ×1; first components/ui/FirstShape.vue:43
-- `web:admin.audit`: paper ×1, flow ×1; first pages/admin/AuditLogPage.vue:217
+- `web:admin.audit`: paper ×1, flow ×1; first pages/admin/AuditLogPage.vue:219
 - `web:admin.errors`: paper ×1, finding ×1, flow ×1; first pages/admin/ErrorsPage.vue:425
 - `web:admin.integrations`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:settings`: flow ×1; first components/ui/FirstShape.vue:43
