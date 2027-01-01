@@ -210,6 +210,11 @@ void main() {
     final said = _words(tester);
     expect(said, contains('${last['dataset']['en']}'));
     expect(said, contains('${last['state']['en']}'));
+    // How it was read stands before what came of it, on one line.
+    expect(
+      said.replaceAll(RegExp('[\u2066-\u2069]'), ''),
+      contains('${last['mode']['en']}: ${last['rows']['seen']} seen, ${last['rows']['fresh']} new'),
+    );
     expect(said, contains('Avenues store'));
     expect(tester.takeException(), isNull);
   });

@@ -254,6 +254,37 @@
       "page": "strategy\\.entry$",
       "what": "^(gone act: )?\"(تجربة أرقام أخرى|استبعاد)\" \\(button\\)",
       "why": "On a phone both acts stand behind the mark at the end of the way back, what else can be done; opened by hand at 390, each brings its window and leads the keyboard back to that mark."
+    },
+    {
+      "page": "strategy\\.(officer|budget|coverage|opportunities|analyses|rivalsCompare)$",
+      "what": "^POST /strategy/companies/\\d+/views\\?.*sends \\{\"name\":\"[^\"]*\",\"page\":\"strategy\\.brands\"",
+      "why": "The walk had gone on to the brands before it kept a view, so the view bears their name. The star was pressed on each of these six in Arabic at a desk with every save held back, and each sent its own name."
+    },
+    {
+      "page": "strategy\\.analyses$",
+      "what": "\"الشركة\" \\(choice\\)",
+      "why": "The company of the analyses is chosen in the bar beside the name of the page, in Arabic at a desk as in a hand; the walk had gone on to the window of a product when it looked for it here."
+    },
+    {
+      "page": "strategy\\.portfolioCompare$",
+      "what": "\"مقارنة جنباً إلى جنب\" is \"الأرقام جنباً إلى جنب عدة شركات\"",
+      "why": "Compare side by side still stands in the bar beside the chosen companies, under its own name. The walk laid the place found by its search, the figures side by side, against it."
+    },
+    {
+      "page": "strategy\\.opportunity$",
+      "what": "^(gone act: )?\"(هي نفسها فرصة أخرى|رفضها|تأجيلها|الرجوع إلى مرحلة سابقة|طلب ميزانية أو خطوة خارجية|Same as another|Turn it down|Put it off|Go back a stage|Ask for a budget or a step outside)\" \\(button\\)",
+      "why": "On a phone these five stand behind the mark at the end of the way back, what else can be done; each was opened by hand at 390 on opportunity 93, names the opportunity and leads the keyboard back to the mark."
+    },
+    {
+      "page": "strategy\\.presenceAdvice$",
+      "what": "^(gone word: )?(الأولوية|Priority) #$",
+      "why": "The level of a piece of advice is a word and carries no figure: first, second and third priority, over the opened advice as in the field; read on the concern about delivery in both languages."
+    },
+    {
+      "page": "strategy\\.rival$",
+      "what": "\"الدولة\" does not offer \"اختر\"",
+      "after": "إدخال سعر",
+      "why": "The window for a price of theirs was opened on two of their offers in both releases, in Arabic at a desk: the country begins at Choose and offers the same 250 lines. The walk read it while the lands were still coming."
     }
   ]
 }

@@ -219,11 +219,6 @@
       "why": "On an engagement that is over the same two lists are told in the past: what could be assigned, and what was closed. On one that runs both headings stand as before."
     },
     {
-      "page": "^EngagementScreen$",
-      "what": "^(الملاحظات|يقرؤها المستشار ومن يتولى شؤون المستشارين في المنشأة\\.|لم يُكتب شيء بعد\\.|Notes|Read by the adviser and by whoever looks after advisers here\\.|Nothing has been written yet\\.)$",
-      "why": "An engagement that is over and has no note shows no empty piece for them: none can be written there any more. Where it runs, or a note was written, the piece stands with the same words."
-    },
-    {
       "page": "^ExpansionSubjectScreen$",
       "what": "^(من يقول ذلك|Who says so)$",
       "why": "The label only. Under each finding one line says it: read in the source itself or told by whom, and on which day."

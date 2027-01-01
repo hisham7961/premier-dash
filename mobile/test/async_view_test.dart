@@ -320,6 +320,28 @@ void main() {
       expect(find.text('Try again'), findsNothing, reason: 'it would be refused again');
     });
 
+    testWidgets(
+      'what is not there is said in the words of the server, and nothing is asked again',
+      (tester) async {
+        final view = localised();
+        await tester.pumpWidget(view.widget);
+        await settle(tester);
+        view.answers[0].completeError(
+          ApiException(
+            status: 404,
+            code: 'not_found',
+            message: 'There is no such term, or it is not one you may read.',
+            payload: const {'message_ar': 'لا يوجد هذا الشرط، أو ليس لك أن تطلع عليه.'},
+          ),
+        );
+        await settle(tester);
+
+        expect(find.text('There is no such term, or it is not one you may read.'), findsOneWidget);
+        expect(find.text('Something went wrong'), findsNothing);
+        expect(find.text('Try again'), findsNothing, reason: 'the answer would be the same');
+      },
+    );
+
     test('questions asked together end with the answer that decides what may stay', () async {
       ApiException answer(int status, [String code = 'x']) =>
           ApiException(status: status, code: code, message: code);

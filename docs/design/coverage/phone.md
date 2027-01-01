@@ -235,7 +235,7 @@ Counts of everything are in `web.md`.
 
 | | Surface | Kind | Where | States |
 |---|---|---|---|---|
-| r···· | `phone:AccountRolesScreen` | screen | screens/legal/account_roles_screen.dart | empty, sending, refused |
+| r···j | `phone:AccountRolesScreen` | screen | screens/legal/account_roles_screen.dart | empty, sending, refused |
 | | `phonetabs:AccountRolesScreen.build` | tabs | in it | |
 | | `phonepart:PressedMark`* | part | in it | |
 | rs··j | `phone:ActSheet` | sheet | screens/legal/act_sheet.dart | empty, sending, refused |
@@ -248,7 +248,7 @@ Counts of everything are in `web.md`.
 | r···· | `phone:legal/AgreementScreen` | screen | screens/legal/agreement_screen.dart | empty |
 | | `phonepart:ReliefHere`* | part | in it | |
 | r···· | `phone:legal/AgreementsScreen` | screen | screens/legal/agreements_screen.dart | empty |
-| r···· | `phone:AmountPartsScreen` | screen | screens/legal/amount_parts_screen.dart | empty |
+| r···j | `phone:AmountPartsScreen` | screen | screens/legal/amount_parts_screen.dart | empty |
 | | `phonetabs:AmountPartsScreen.build` | tabs | in it | |
 | rs··j | `phone:ApprovalSheet` | sheet | screens/legal/approval_sheet.dart, not reached: its screen was not opened | empty, sending, refused, waiting |
 | | `phonesheet:legal.approval.takeBack` | sheet | in it | |
@@ -325,9 +325,9 @@ Counts of everything are in `web.md`.
 | | `phonepart:LogTile` | part | in it | |
 | r···· | `phone:DataRoomsScreen` | screen | screens/legal/data_rooms_screen.dart | empty, waiting |
 | | `phonesheet:DataRoomsScreen._make` | sheet | in it | |
-| r···· | `phone:DealingRecordsScreen` | screen | screens/legal/dealing_records_screen.dart, not reached: no address and no press led to it | empty |
+| r···j | `phone:DealingRecordsScreen` | screen | screens/legal/dealing_records_screen.dart, not reached: no address and no press led to it | empty |
 | | `phonetabs:DealingRecordsScreen.build`* | tabs | in it | |
-| r···· | `phone:DealingsScreen` | screen | screens/legal/dealings_screen.dart | empty |
+| r···j | `phone:DealingsScreen` | screen | screens/legal/dealings_screen.dart | empty |
 | | `phonepart:AcrossBorder`*, `phonepart:WayLane`*, `phonepart:ComesToNought`*, `phonepart:HowFound`*, `phonepart:WhatIsTraded` | part | in it | |
 | r···j | `phone:legal/DecisionScreen` | screen | screens/legal/decision_screen.dart | empty, waiting |
 | | `phonepart:DividendOwners`*, `phonepart:PaymentDue`*, `phonepart:DecidedLead`* | part | in it | |
@@ -436,8 +436,8 @@ Counts of everything are in `web.md`.
 | r···j | `phone:PortalReportsScreen` | screen | screens/legal/portal_screen.dart, not reached: no address and no press led to it |  |
 | r···j | `phone:PortalPartScreen` | screen | screens/legal/portal_screen.dart | empty |
 | r···j | `phone:legal/PresenceScreen` | screen | screens/legal/presence_screen.dart | empty, refused, waiting |
-| r···· | `phone:PricingFileScreen` | screen | screens/legal/pricing_file_screen.dart | empty, waiting |
-| r···· | `phone:PricingFilesScreen` | screen | screens/legal/pricing_files_screen.dart | empty |
+| r···j | `phone:PricingFileScreen` | screen | screens/legal/pricing_file_screen.dart | empty, waiting |
+| r···j | `phone:PricingFilesScreen` | screen | screens/legal/pricing_files_screen.dart | empty |
 | r···j | `phone:ProductRecallsScreen` | screen | screens/legal/product_cases_screen.dart | empty |
 | r···j | `phone:ProductReportsScreen` | screen | screens/legal/product_cases_screen.dart | empty |
 | r···j | `phone:ProductFileScreen` | screen | screens/legal/product_file_screen.dart | empty |
@@ -484,26 +484,26 @@ Counts of everything are in `web.md`.
 | | `phonepart:MissingLines`* | part | in it | |
 | r···j | `phone:SupplyKindsScreen` | screen | screens/legal/supply_kinds_screen.dart | empty, waiting |
 | | `phonesheet:Next._classify` | sheet | in it | |
-| r···· | `phone:TaxAlternativesScreen` | screen | screens/legal/tax_alternatives_screen.dart | empty, refused |
-| r···· | `phone:TaxLedgerScreen` | screen | screens/legal/tax_ledger_screen.dart | empty, refused |
+| r···j | `phone:TaxAlternativesScreen` | screen | screens/legal/tax_alternatives_screen.dart | empty, refused |
+| r···j | `phone:TaxLedgerScreen` | screen | screens/legal/tax_ledger_screen.dart | empty, refused |
 | | `phonepart:BalancesOfEvery`*, `phonepart:TaxInLedger`*, `phonepart:RecordsOfTax`*, `phonepart:LatenessPanels` | part | in it | |
-| r···· | `phone:TaxMattersScreen` | screen | screens/legal/tax_matters_screen.dart | empty |
+| r···j | `phone:TaxMattersScreen` | screen | screens/legal/tax_matters_screen.dart | empty |
 | | `phonepart:CompanyFileLink` | part | in it | |
-| r···· | `phone:TaxPositionScreen` | screen | screens/legal/tax_position_screen.dart | empty |
+| r···j | `phone:TaxPositionScreen` | screen | screens/legal/tax_position_screen.dart | empty |
 | | `phonepart:KindsOfSale`*, `phonepart:MissingData`, `phonepart:SalesTaxedAbroad`*, `phonepart:TaxesAbroad`*, `phonepart:TaxReports`* | part | in it | |
-| r···· | `phone:TaxReconciliationScreen` | screen | screens/legal/tax_reconciliation_screen.dart | empty |
-| r···· | `phone:TaxRegisterScreen` | screen | screens/legal/tax_register_screen.dart | empty, waiting |
+| r···j | `phone:TaxReconciliationScreen` | screen | screens/legal/tax_reconciliation_screen.dart | empty |
+| r···j | `phone:TaxRegisterScreen` | screen | screens/legal/tax_register_screen.dart | empty, waiting |
 | | `phonepart:HeldBackAbroad` | part | in it | |
 | r···j | `phone:TaxRegistrationsScreen` | screen | screens/legal/tax_registrations_screen.dart | empty |
 | | `phonepart:RegistrationPlate`* | part | in it | |
-| r···· | `phone:TaxSettingsScreen` | screen | screens/legal/tax_settings_screen.dart | empty, waiting |
+| r···j | `phone:TaxSettingsScreen` | screen | screens/legal/tax_settings_screen.dart | empty, waiting |
 | | `phonesheet:Company._ask` | sheet | in it | |
 | r···j | `phone:TaxStandingScreen` | screen | screens/legal/tax_standing_screen.dart | empty, waiting |
 | | `phonesheet:QuestionsToAsk.Column`* | sheet | in it | |
 | | `phonepart:StandingBoard`*, `phonepart:BoardField`*, `phonepart:QuestionsToAsk`*, `phonepart:AnswerHead`*, `phonepart:AnswerSaid`*, `phonepart:AnswerWords`*, `phonepart:RulesAsked`* | part | in it | |
 | r···j | `phone:TaxWithholdingScreen` | screen | screens/legal/tax_withholding_screen.dart | empty, refused |
-| r···· | `phone:TaxWorkingScreen` | screen | screens/legal/tax_working_screen.dart, not reached: no address and no press led to it | empty, refused |
-| r···· | `phone:TaxWorkingsScreen` | screen | screens/legal/tax_workings_screen.dart | empty, refused |
+| r···j | `phone:TaxWorkingScreen` | screen | screens/legal/tax_working_screen.dart, not reached: no address and no press led to it | empty, refused |
+| r···j | `phone:TaxWorkingsScreen` | screen | screens/legal/tax_workings_screen.dart | empty, refused |
 | r···j | `phone:ThresholdsScreen` | screen | screens/legal/thresholds_screen.dart | empty |
 | | `phonepart:WayToLimit`* | part | in it | |
 | r···j | `phone:TreatiesScreen` | screen | screens/legal/treaties_screen.dart | empty, waiting |

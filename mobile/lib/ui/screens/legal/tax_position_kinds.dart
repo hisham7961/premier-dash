@@ -8,7 +8,7 @@ import '../../../l10n/countries.dart';
 import '../../../l10n/strings.dart';
 import '../../../models/json.dart';
 import '../../../models/metric.dart';
-import '../../../models/papers.dart' show Json, counted, inLanguage, titleOf;
+import '../../../models/papers.dart' show Json, amidLine, counted, inLanguage, titleOf;
 import '../../kit/kit.dart';
 import '../../widgets/figure_text.dart' show isolateFigure;
 import '../../widgets/primitives.dart' show isolated;
@@ -157,9 +157,12 @@ class _Kind extends StatelessWidget {
             [
               if (!_isRated(kind) && kind['rate'] != null) percentOf(kind['rate']),
               ...names.skip(1),
-              strings('legal.tax.lines', {
+              switch (strings('legal.tax.lines', {
                 'n': isolateFigure(formats.count(kind['lines'] as num?)),
-              }),
+              })) {
+                final lines when names.length > 1 => amidLine(lines),
+                final lines => lines,
+              },
             ].join(comma),
             if (others.isNotEmpty) others.join(comma),
             if (dated) formats.range(kind['from'] as String?, kind['to'] as String?),

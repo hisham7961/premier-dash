@@ -320,7 +320,8 @@ class AuditRows extends StatelessWidget {
           child: Text(words, style: Theme.of(context).textTheme.bodyMedium),
         ),
       ],
-      for (final row in rows) ...[const Divider(), row],
+      // The line closes off the head; the rows are held apart by their own room.
+      for (final (at, row) in rows.indexed) ...[if (at == 0) const Divider(), row],
     ],
   );
 }
@@ -511,7 +512,10 @@ class AuditNotes extends StatelessWidget {
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        for (final (index, note) in notes.indexed) ...[if (index > 0) const Divider(), note],
+        for (final (index, note) in notes.indexed) ...[
+          if (index > 0) const SizedBox(height: Space.two),
+          note,
+        ],
       ],
     ),
   );
