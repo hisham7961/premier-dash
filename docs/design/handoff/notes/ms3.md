@@ -104,3 +104,4 @@
 - Remedies: under the one that leads the head says how many more there are; where those that go on and those that are over stand on one page, the line over them counts all of them together, for their order is one and what is not read yet is not known apart.
 - Records stand in two columns on a tablet. Where a company has no use of capital yet, where one is written is said once.
 - `sayable.py phone ms3` names no sentence and no field of its own for the piece.
+- Run 53091601434 is read: of its nine pages nothing is left without a reason and nothing was lost (`still.mjs … --phone --words`, for its words lie in `tmp/design/words`). Without `--words` two lines of CapitalOptionScreen are still named from an older walk: withdrawing was sent in this one.
