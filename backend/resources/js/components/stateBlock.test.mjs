@@ -50,3 +50,11 @@ test('a page that is waited for is named so, and a record that is not here says 
         assert.ok(gone.includes(words.legal.decision.notHereBody), locale);
     }
 });
+
+test('in a line what failed can be asked for again where the page listens, and no button stands there that does nothing', async () => {
+    for (const state of ['error', 'offline', 'old']) {
+        assert.ok((await drawn({ state, depth: 'line', onRetry: () => {} }, 'en')).includes('<button'), state);
+        assert.ok(!(await drawn({ state, depth: 'line' }, 'en')).includes('<button'), state);
+    }
+    assert.ok(!(await drawn({ state: 'forbidden', depth: 'line', onRetry: () => {} }, 'en')).includes('<button'));
+});

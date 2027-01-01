@@ -68,6 +68,15 @@ test('every browser can be signed out while the list of them does not answer', a
     assert.match(text, /Sign out everywhere|Sign out of every/i);
 });
 
+test('the browsers that are signed in are asked for again where their list did not come', async () => {
+    const page = await openPage('/settings', { answers: { '/auth/sessions': wrong }, otherwise: { data: [], meta: {} } });
+    const asked = () => page.asked.filter(({ path }) => path === '/auth/sessions').length;
+    const before = asked();
+    await page.click('Try again');
+    assert.equal(asked(), before + 1);
+    page.close();
+});
+
 test('a brand can be written while the list of brands does not answer', async () => {
     const page = await openPage('/admin/brands', { answers: { '/admin/brands': wrong }, otherwise: { data: [], meta: {} } });
     try {
