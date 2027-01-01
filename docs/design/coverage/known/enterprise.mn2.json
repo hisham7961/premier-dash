@@ -273,7 +273,7 @@
       "why": "The amount of a case was said twice in its row, at the head and behind its label. It stands once at the end of the row, and the row says which of the two sides is missing."
     },
     {
-      "page": "^(AccountScreen|ConnectScreen|EventScreen|FileScreen|enterprise/connect/SourceScreen)$",
+      "page": "^(AccountScreen|ConnectScreen|EventScreen|FileScreen|enterprise/connect/SourceScreen|enterprise/builder/VersionScreen)$",
       "what": "^(حدث خطأ|لم يكتمل الطلب\\. قد ينجح عند إعادة المحاولة\\.)$|^\"إعادة المحاولة\" \\(button\\)$",
       "after": "^الشركة ",
       "why": "Another company was chosen while a record of the first stood open, and the server says that this company has no such record. The page says that it is not there, with the company to choose and the way back; asking again could never have brought it."
