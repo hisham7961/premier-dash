@@ -18,6 +18,7 @@ import 'approvals_screen.dart';
 import 'compliance_pieces.dart';
 import 'data_room_acts.dart';
 import 'document_screen.dart';
+import 'holds_along.dart' show Hold;
 import 'paper_pieces.dart';
 
 class DataRoomScreen extends StatelessWidget {
@@ -108,7 +109,8 @@ class _Room {
           children: [
             LogPart(
               load: (page) => roomsOf(desk).log(_id, page: page),
-              row: (row) => _logged(context, row),
+              row: (row) => _Log([row]),
+              together: _Log.new,
             ),
           ],
         ),
@@ -495,19 +497,75 @@ class _Room {
 
   /// What was done about the room or in it. A guest has no name here but the one their link was
   /// made out to.
-  Widget _logged(BuildContext context, Json row) {
-    final strings = Strings.of(context);
-    final paper = mapOrNull(row['document']);
-    final through = row['through'];
+}
 
-    return LogTile(
-      row,
-      who: row['by'] != null
-          ? null
-          : through == null
-          ? strings('legal.room.log.nobody')
-          : strings('legal.room.log.through', {'who': named(through)}),
-      more: [if (paper != null) _paperName(strings, paper), nameOf(strings, row['why'])],
+/// What was done with the room, under the day it was done on. Whoever came with a link has a hue of their own, and the
+/// papers somebody put in or opened in one go stand together.
+class _Log extends StatelessWidget {
+  const _Log(this.rows);
+
+  final List<Json> rows;
+
+  List<List<Json>> _runs() {
+    Object said(Json row) => (
+      '${row['at']}'.split(':').take(2).join(':'),
+      row['action'],
+      row['by'],
+      row['through'],
+      '${row['why']}',
+    );
+    final runs = <List<Json>>[];
+    for (final row in rows) {
+      runs.isNotEmpty && said(runs.last.first) == said(row) ? runs.last.add(row) : runs.add([row]);
+    }
+
+    return runs;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+    final formats = formatsOf(context);
+    final runs = _runs();
+    String who(Json row) => switch ((row['by'], row['through'])) {
+      (final by?, _) => named(by),
+      (_, final through?) => strings('legal.room.log.through', {'who': named(through)}),
+      _ => strings('legal.room.log.nobody'),
+    };
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        for (final (at, run) in runs.indexed) ...[
+          if (at == 0 || Hold.day(runs[at - 1].first['at']) != Hold.day(run.first['at']))
+            Padding(
+              padding: EdgeInsets.only(top: at == 0 ? 0 : Space.three),
+              child: Semantics(
+                header: true,
+                child: Text(
+                  formats.dayInList('${run.first['at'] ?? ''}'),
+                  style: context.type.titleSmall,
+                ),
+              ),
+            ),
+          EntryRow(
+            lead: HueMark((hues) => run.first['by'] == null ? hues.orchid : hues.sky, size: 9),
+            name: strings.or(
+              'admin.audit.actions.${run.first['action']}',
+              strings('legal.adviser.log.other'),
+            ),
+            about: [
+              for (final row in run)
+                if (mapOrNull(row['document']) case final paper?) _paperName(strings, paper),
+              ?nameOf(strings, run.first['why']),
+              together(strings, [
+                who(run.first),
+                isolated(formats.time('${run.first['at'] ?? ''}')),
+              ]),
+            ].join('\n'),
+          ),
+        ],
+      ],
     );
   }
 }

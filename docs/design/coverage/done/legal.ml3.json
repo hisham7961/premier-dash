@@ -255,8 +255,7 @@
       "on": "2027-01-01"
     },
     "with": {
-      "phoneform:data_room_screen": "Ending the room, asking for a later last day, putting a paper in and making a link open from the piece they belong to; each says what it does before its button",
-      "phonepart:LogTile": "A line of the fold at the foot, newest first: what was done in the room, on which paper and version, and by whom and when in the order of the page; it stays folded, for it is read only when something is in doubt"
+      "phoneform:data_room_screen": "Ending the room, asking for a later last day, putting a paper in and making a link open from the piece they belong to; each says what it does before its button"
     },
     "judged": {
       "by": "judge-ml3",
@@ -570,6 +569,11 @@
         "words": "A whole sheet of the paper, white by day and by night, with its page at the foot, so that what is read is told from what the app says",
         "looked": "seen on the paper and on the copy, 390, 360 with large letters and 1024"
       }
+    },
+    "judged": {
+      "by": "judge-ml3",
+      "on": "2027-01-01",
+      "words": "The paper itself on white leaves with page numbers, its two sheets from afar beside what was taken out so far, and one lime step under the thumb; the release before had a form over grey text. A scan without words says so and offers nothing. The sheet for typed words was two thirds empty and is now as high as its question. On the tablet the choosing stands beside the paper."
     }
   },
   "phone:RelatedPartiesScreen": {
@@ -749,12 +753,17 @@
   "phonepart:BehindOwners": {
     "rethought": {
       "by": "ml3",
-      "on": "2026-12-30",
-      "why": "Whoever stands behind the owners is a line with the share at its end and the way it runs under the name."
+      "on": "2027-01-01",
+      "why": "Whoever stands behind the owners is a line with the share at its end. The companies they hold it through are named once over the lines where the way is the same for all, else under each name; a share nobody knows is told with the rest and has no longer the weight of a figure."
     },
     "seen": {
       "by": "ml3",
-      "on": "2026-12-30"
+      "on": "2027-01-01"
+    },
+    "judged": {
+      "by": "judge-ml3",
+      "on": "2027-01-01",
+      "words": "Seen with an answer given by hand in Arabic on white and English on black: four owners behind Cedarline Holding, one through two companies in a circle, one withheld. Name, way and share are told apart at a glance; the unknown share shouted in bold and was made quiet. The world has no such chain, so no walk meets it."
     }
   },
   "phonepart:BookedLine": {
@@ -802,7 +811,7 @@
     "judged": {
       "by": "judge-ml3",
       "on": "2027-01-01",
-      "words": "Six people against preparing, reviewing and approving, a dot for each thing one may do, so that who can do two of them is seen at once; those who may do nothing are one sentence, and the rule that two different people decide stands large beneath."
+      "words": "Opened on company 3 with grants given by hand: six people against three steps, a dot where they hold one, so that it is plain who only prepares and who does all three. Below it rights with their last day, the rule in large words with its reason, and the sensitive accounts. Folded it says the rule in one line; a reader is not offered it."
     }
   },
   "phonepart:BooksYear": {
@@ -814,6 +823,11 @@
     "seen": {
       "by": "ml3",
       "on": "2027-01-01"
+    },
+    "judged": {
+      "by": "judge-ml3",
+      "on": "2027-01-01",
+      "words": "2026 and 2027 of company 3: twelve months as a shelf, full, half and hatched, then the same months as money in and out, both following whichever of the two pills is pressed. May to December, all empty, is one line. In 2027, with a single month, neither draws and the word leads; on the tablet the shelf and its months share a row."
     }
   },
   "phonepart:CameAndWent": {
@@ -857,6 +871,11 @@
     "seen": {
       "by": "ml3",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ml3",
+      "on": "2027-01-01",
+      "words": "The line over the lead of a company and of its governance: kind, country, number and whether it is on Odoo, for company 1 and for the planned one in the Emirates, which has no number and no standing. One line where the release before had a line and two chips; only what is unusual would take a mark."
     }
   },
   "phonepart:CompletePanel": {
@@ -974,17 +993,17 @@
   "phonepart:LogPart": {
     "rethought": {
       "by": "ml3",
-      "on": "2026-12-31",
-      "why": "The log of a room or an engagement stays a part that is asked for only once somebody opens it, page after page, and says in one line when nothing was done yet"
+      "on": "2027-01-01",
+      "why": "Each line of the log carried its name and its whole day; now the day stands once over what was done on it, a visitor with a link has a hue of their own, and the papers opened or put in at one moment stand together in one line. It is asked for only once somebody opens it."
     },
     "seen": {
       "by": "ml3",
-      "on": "2026-12-31"
+      "on": "2027-01-01"
     },
     "judged": {
       "by": "judge-ml3",
       "on": "2027-01-01",
-      "words": "Who made a link, who was refused and why, who took a copy: one fold at the foot of a room, each line by what happened, with the paper or the link it happened through and the minute beneath."
+      "words": "The log of the warehouse's data room was nineteen lines with the same name and day, as in the release before. I set it under its days and parted ours from the visitors by hue: on 25 December one sees that the leasing manager came in, opened three papers and took one copy. Large letters keep it whole."
     }
   },
   "phonepart:MonthEvidence": {
@@ -1060,6 +1079,11 @@
     "seen": {
       "by": "ml3",
       "on": "2026-12-31"
+    },
+    "judged": {
+      "by": "judge-ml3",
+      "on": "2027-01-01",
+      "words": "Held back by hand on a data room, in white and in black: the black lead with its great line, the piece that grips into it and four rows stand where the record then stands, in both directions of reading. It says nothing to whoever hears the page."
     }
   },
   "phonepart:SaidInstead": {
@@ -1071,6 +1095,11 @@
     "seen": {
       "by": "ml3",
       "on": "2026-12-30"
+    },
+    "judged": {
+      "by": "judge-ml3",
+      "on": "2027-01-01",
+      "words": "Read where it stands for a list with nothing in it: no beneficial owners, nobody who signs for the planned company, no decision. One quiet sentence at the edge of the rows, in the third ink, with the act that would fill the list right under it; it keeps the margin in old and new panels alike."
     }
   },
   "phonepart:SearchedList": {
@@ -1092,12 +1121,17 @@
   "phonepart:SignersPanel": {
     "rethought": {
       "by": "ml3",
-      "on": "2026-12-30",
-      "why": "Whoever may sign is read like any record, and an authority that has ended is folded away with its days."
+      "on": "2027-01-01",
+      "why": "Whoever may sign is a row that says at once as what, up to which amount and until which day; before, the amount and the last day lay behind a press. What the authority covers, who gave it and the acts open under the name, and an authority that has ended is folded away."
     },
     "seen": {
       "by": "ml3",
-      "on": "2026-12-30"
+      "on": "2027-01-01"
+    },
+    "judged": {
+      "by": "judge-ml3",
+      "on": "2027-01-01",
+      "words": "Company 1, its director and its logistics manager, Arabic and English, large letters, and a reader from whom names and amounts are withheld. The limit and the last day were hidden behind the arrow and stand in the row now; open, the decision is one press away and taking the right back is the quiet one. Company 4 says that nobody signs."
     }
   },
   "phonepart:SourceRow": {
@@ -1120,11 +1154,16 @@
     "rethought": {
       "by": "ml3",
       "on": "2027-01-01",
-      "why": "Three fields over one another became two pills, which statement and over which days; what holds the figures back is one line over the statement"
+      "why": "Three fields over one another became two pills, which statement and over which days; what holds the figures back is one line over the statement. Amounts stand in the places of their currency, a period before that no line has is said once at the head, and the two files are taken at the foot of the paper itself."
     },
     "seen": {
       "by": "ml3",
       "on": "2027-01-01"
+    },
+    "judged": {
+      "by": "judge-ml3",
+      "on": "2027-01-01",
+      "words": "Profit and loss and balance sheet of January 2026 with real figures, and the trial balance of a month that says nothing. Before my mending 12,500.0000 stood beside a bare 0, and four lines said that the period before is not available; now the paper reads from income to net profit and its files lie at its foot. No files for a reader."
     }
   },
   "phonepart:WayLine": {
