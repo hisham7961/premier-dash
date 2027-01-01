@@ -1472,7 +1472,7 @@
       "page": "^JurisdictionScreen$",
       "what": "^\"أسعار الصرف 7 WRITTEN BY THE TOUR TO BE COMPARED = ",
       "after": "تسجيل أسعار صرف",
-      "why": "The name of the table, exchange rates, stands once over the rows of the form, and a row is heard as its rate and its day."
+      "why": "The walk heard the row of a rate as its rate and its day, without the name of the list before it. The form and the sheet that adds a rate were opened on place 1 and have their fields; no rate was typed in by hand."
     },
     {
       "page": "^ChangeScreen$",
@@ -1495,7 +1495,7 @@
       "page": "^ChangeScreen$",
       "what": "^تعذّر تنفيذ هذا\\. حاول مرة أخرى بعد قليل\\.$",
       "after": "اتركه > filled in > اتركه",
-      "why": "The server refused that save in the walk of the release before and took it in this one. The save itself is sent by the same press, and a refusal is said in the sheet."
+      "why": "The sentence of a refused save. The walk of the release before met a refusal and this one did not; the walk found no save that is no longer sent. It was read from the walk and not pressed by hand."
     }
   ],
   "renamed": [
