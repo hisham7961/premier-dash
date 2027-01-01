@@ -232,6 +232,7 @@ class _People extends StatelessWidget {
     final state = row['state'];
     final isOver = const {'ended', 'revoked'}.contains(state);
     final reviews = _waits(row, 'reviews');
+    final requests = _waits(row, 'requests');
     final until = Hold.day(row['until']);
     final now = DateTime.parse(today());
 
@@ -257,6 +258,8 @@ class _People extends StatelessWidget {
         ),
         desk.whose(strings, row),
         if (reviews > 0) strings.plural('legal.adviser.waitsForThem', reviews),
+        // What one at work asks for stands on a piece of its own; what one that is over left open is said here.
+        if (isOver && requests > 0) strings.plural('legal.adviser.waitsForUs', requests),
         if (state == 'revoked' && row['ended_at'] != null)
           strings('legal.adviser.endedBy', {
             'who': row['ended_by'] == null
@@ -265,7 +268,7 @@ class _People extends StatelessWidget {
             'at': isolated(formats.date('${row['ended_at']}')),
           }),
       ]),
-      note: '${(isOver ? row['ended_because'] : null) ?? row['purpose'] ?? ''}',
+      note: [?row['purpose'], if (isOver) ?row['ended_because']].join('\n'),
       onOpen: () => _openIt(context, row),
     );
   }
@@ -486,9 +489,9 @@ class _Everybody extends StatelessWidget {
   Widget _person(BuildContext context, Json one) {
     final strings = Strings.of(context);
     final engaged = rowsOf(one['engagements']).where((row) => row['state'] == 'standing').length;
-    // The link that ran out is news; that one was sent is what the head of the row's step says.
+    // A link that ran out or was taken back is news; that one was sent is what the head of the row's step says.
     final invitation = one['active'] == true ? mapOrNull(one['invitation']) : null;
-    final isStale = invitationSignals['${invitation?['state']}'] == Signal.warning;
+    final isStale = invitation != null && !const {'open', 'accepted'}.contains(invitation['state']);
 
     return EntryRow(
       lead: Initial('${one['name'] ?? ''}', hue: (hues) => hues.orchid),
@@ -500,7 +503,7 @@ class _Everybody extends StatelessWidget {
             : strings.plural('legal.adviser.engagements', engaged),
       ]),
       state: isStale
-          ? NewsMark(nameOf(strings, invitation!['state_label']) ?? '', news: News.watch)
+          ? NewsMark(nameOf(strings, invitation['state_label']) ?? '', news: News.watch)
           : null,
       goesOn: true,
       onTap: () async {
