@@ -36,24 +36,20 @@ library;
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/api_client.dart';
+import '../../core/money.dart' show Decimal;
 import '../../data/repositories.dart';
 import '../../l10n/strings.dart';
 import '../../models/papers.dart' show named;
 import '../../models/records.dart' show SessionUser;
 import '../../models/user_admin.dart';
 import '../../state/app_state.dart';
-import '../../theme/app_theme.dart';
-import '../kit/field.dart' show FindField;
-import '../kit/head.dart';
-import '../kit/passage.dart';
-import '../kit/signs.dart';
+import '../kit/kit.dart';
 import '../widgets/primitives.dart';
 import '../widgets/states.dart';
 import 'access_pieces.dart';
 import 'person_permissions_screen.dart';
 import 'recoveries_screen.dart';
 import 'user_form_screen.dart';
-import '../kit/sheet.dart' show openBareSheet;
 
 /// Whether this reader may open user administration at all.
 ///
@@ -122,11 +118,7 @@ class _UsersScreenState extends State<UsersScreen> {
     if (!mounted) return;
     setState(() => _busyUserId = null);
 
-    final colors = PremierColors.of(context);
-    ScaffoldMessenger.of(
-      context,
-    ).showSnackBar(SnackBar(content: Text(message), backgroundColor: ok ? null : colors.negative));
-
+    toast(context, message);
     if (ok) _reload();
   }
 
@@ -151,97 +143,231 @@ class _UsersScreenState extends State<UsersScreen> {
     );
   }
 
+  /// Of which company the list shows the readers: a company, [_none] for whoever reads none, or null for everybody.
+  int? _reads;
+  static const _none = -1;
+  bool _hasAll = false;
+
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
 
     return Scaffold(
-      appBar: HeadBar(
-        title: ScreenTitle(strings('users.title')),
-        actions: [
-          IconButton(
-            tooltip: strings('users.add'),
-            icon: const Icon(Signs.personAdd),
-            onPressed: () => _openForm(null),
-          ),
-        ],
-      ),
-      body: SafeArea(
-        child: Column(
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
-              child: FindField(
-                says: strings('users.search'),
-                controller: _search,
-                onSubmitted: (_) => _reload(),
-                // The server searches name, e-mail **and** username, and that is said: an account created by
-                // hand may have no address at all.
-                help: strings('users.searchHint'),
-              ),
-            ),
-            SwitchListTile(
-              value: _includeDeactivated,
-              title: Text(strings('users.showDeactivated')),
-              subtitle: Text(strings('users.showDeactivatedHint')),
-              onChanged: (next) {
-                setState(() => _includeDeactivated = next);
-                _reload();
-              },
-            ),
-            const Divider(height: 1),
-            Expanded(
-              child: AsyncView<UserDirectory>(
-                key: _view,
-                load: _load,
-                builder: (context, directory, state) {
-                  if (directory.users.isEmpty) {
-                    return StateBlock(
-                      state: LoadState.empty,
-                      title: strings('users.none'),
-                      body: strings('users.noneBody'),
-                      onRetry: () async => _reload(),
-                    );
-                  }
+      appBar: HeadBar(title: ScreenTitle(strings('users.title'))),
+      body: AsyncView<UserDirectory>(
+        key: _view,
+        load: _load,
+        builder: (context, directory, state) {
+          final shown = [
+            for (final user in directory.users)
+              if (_isShown(user)) user,
+          ];
+          final lead = directory.users.isEmpty
+              ? null
+              : (Cuts? grip) => _lead(context, directory, grip);
 
-                  return RefreshIndicator(
-                    onRefresh: () async => _reload(),
-                    child: ListView.separated(
-                      padding: const EdgeInsets.symmetric(vertical: 8),
-                      itemCount: directory.users.length,
-                      separatorBuilder: (_, _) => const Divider(height: 1),
-                      itemBuilder: (context, index) => _UserRow(
-                        user: directory.users[index],
-                        options: directory.options,
-                        busy: _busyUserId == directory.users[index].id,
-                        anyBusy: _busyUserId != null,
-                        onEdit: () => _openForm(directory.users[index], directory.options),
-                        onDeactivate: () => _act(
-                          directory.users[index].id,
-                          () => _repository.deactivate(directory.users[index].id),
-                          'users.deactivated.done',
-                        ),
-                        onRestore: () => _restore(directory.users[index]),
-                        onSetPassword: () =>
-                            _openPassword(directory.users[index], directory.options),
-                        onPermissions: () => _openPermissions(directory.users[index]),
-                        // Without two-factor authentication there is nothing to recover, and nobody
-                        // recovers their own account.
-                        onRecover:
-                            mayRecoverAccounts(widget.auth.user) &&
-                                directory.users[index].twoFactorEnabled &&
-                                directory.users[index].id != widget.auth.user?.id
-                            ? () => _openRecovery(directory.users[index])
-                            : null,
-                      ),
-                    ),
-                  );
-                },
+          return PageBody(
+            hasSides: true,
+            doings: [Doing(strings('users.add'), Signs.personAdd, () => _openForm(null))],
+            pieces: [
+              if (lead == null)
+                _list(context, directory, shown, null)
+              else if (MediaQuery.sizeOf(context).width >= Sides.window)
+                Sides([lead(null), Aside(_list(context, directory, shown, null))])
+              else if (Gripping.isFor(context))
+                Gripping(above: lead, below: (grip) => _list(context, directory, shown, grip))
+              else ...[
+                lead(null),
+                _list(context, directory, shown, null),
+              ],
+            ],
+          );
+        },
+      ),
+    );
+  }
+
+  static bool _comesIn(AdminUser user) => user.isActive && !user.isDeactivated;
+
+  static bool _readsNone(AdminUser user) =>
+      !user.impliesEveryCompany && user.companies.isEmpty && user.otherCompanies == 0;
+
+  static bool _readsCompany(AdminUser user, int company) =>
+      user.impliesEveryCompany || user.companies.any((one) => one.id == company);
+
+  bool _isShown(AdminUser user) => switch (_reads) {
+    null => true,
+    _ when !_comesIn(user) => false,
+    _none => _readsNone(user),
+    final company => _readsCompany(user, company),
+  };
+
+  /// How many can come in, and over that how many of them read each company. A company that is pressed narrows the list.
+  Widget _lead(BuildContext context, UserDirectory directory, Cuts? grip) {
+    final strings = Strings.of(context);
+    final people = directory.users.where(_comesIn).toList();
+    final companies = {
+      for (final one in directory.options.companies) one.id: one.name,
+      for (final user in people)
+        for (final one in user.companies) one.id: one.name,
+    };
+    final lines = [
+      for (final MapEntry(key: id, value: name) in companies.entries)
+        (id, name, people.where((user) => _readsCompany(user, id)).length),
+    ]..sort((a, b) => b.$3.compareTo(a.$3));
+    final none = people.where(_readsNone).length;
+    const few = 5;
+
+    return Tile(
+      rank: Rank.lead,
+      grip: grip,
+      title: strings('users.canComeIn'),
+      child: InHue(
+        (hues) => hues.orchid,
+        child: Builder(
+          builder: (context) => Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: Digits(
+                  Decimal.tryParse(people.length),
+                  style: FigureSize.lead.style(context),
+                ),
               ),
-            ),
-          ],
+              const SizedBox(height: Space.three),
+              for (final (id, name, count) in [
+                ...lines.take(_hasAll ? lines.length : few),
+                if (none > 0) (_none, strings('users.noCompanies'), none),
+              ])
+                _Readers(
+                  name: name,
+                  count: count,
+                  of: people.length,
+                  isChosen: _reads == id,
+                  isBeside: _reads != null && _reads != id,
+                  onTap: () => setState(() => _reads = _reads == id ? null : id),
+                ),
+              if (lines.length > few)
+                Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: WordLink.folds(
+                    strings(_hasAll ? 'users.fewerCompanies' : 'users.allCompanies'),
+                    isOpen: _hasAll,
+                    onPressed: () => setState(() => _hasAll = !_hasAll),
+                  ),
+                ),
+              AboveGrip(
+                grip,
+                child: Text(strings('users.readsWhat'), style: context.type.bodySmall),
+              ),
+            ],
+          ),
         ),
       ),
+    );
+  }
+
+  Widget _list(BuildContext context, UserDirectory directory, List<AdminUser> shown, Cuts? grip) {
+    final strings = Strings.of(context);
+    final usual = _usualRole(shown);
+    final chosen =
+        [
+          for (final one in directory.options.companies) one,
+          for (final user in directory.users) ...user.companies,
+        ].where((one) => one.id == _reads).firstOrNull?.name ??
+        strings('users.noCompanies');
+
+    return Tile(
+      grip: grip,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          BesideGrip(
+            grip,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Headline(strings.plural('users.people', shown.length)),
+                if (_reads != null) NameText(chosen, style: context.type.bodySmall),
+              ],
+            ),
+          ),
+          const SizedBox(height: Space.two),
+          Wrap(
+            spacing: Space.two,
+            runSpacing: Space.two,
+            children: [
+              FindPick(
+                term: _search.text.trim(),
+                says: strings('users.searchHint'),
+                onFind: (term) {
+                  setState(() => _search.text = term);
+                  _reload();
+                },
+              ),
+              Choice(
+                strings('users.showDeactivated'),
+                isOn: _includeDeactivated,
+                onChange: (next) {
+                  setState(() => _includeDeactivated = next);
+                  _reload();
+                },
+              ),
+            ],
+          ),
+          const SizedBox(height: Space.two),
+          if (shown.isEmpty)
+            Blank(title: strings('users.none'), body: strings('users.noneBody'))
+          else
+            for (final user in shown) _row(context, user, directory.options, usual),
+          if (usual != null)
+            Padding(
+              padding: const EdgeInsets.only(top: Space.three),
+              child: Text(
+                strings('users.usualRole', {'name': named(usual.label(arabic: strings.isArabic))}),
+                style: context.type.bodySmall,
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
+  /// The role more than half of them hold. It is said once, under the list.
+  static AdminRole? _usualRole(List<AdminUser> users) {
+    final held = <int, int>{};
+    for (final user in users) {
+      if (user.role case final role?) held.update(role.id, (n) => n + 1, ifAbsent: () => 1);
+    }
+    for (final user in users) {
+      if (user.role case final role? when users.length > 3 && held[role.id]! * 2 > users.length) {
+        return role;
+      }
+    }
+
+    return null;
+  }
+
+  Widget _row(BuildContext context, AdminUser user, UserAdminOptions options, AdminRole? usual) {
+    final may =
+        mayRecoverAccounts(widget.auth.user) &&
+        user.twoFactorEnabled &&
+        user.id != widget.auth.user?.id;
+
+    return _UserRow(
+      key: ValueKey(user.id),
+      user: user,
+      isUsualRole: usual != null && user.role?.id == usual.id,
+      isBusy: _busyUserId == user.id,
+      isHeld: _busyUserId != null,
+      onEdit: () => _openForm(user, options),
+      onDeactivate: () =>
+          _act(user.id, () => _repository.deactivate(user.id), 'users.deactivated.done'),
+      onRestore: () => _restore(user),
+      onSetPassword: () => _openPassword(user, options),
+      onPermissions: () => _openPermissions(user),
+      onRecover: may ? () => _openRecovery(user) : null,
     );
   }
 
@@ -251,8 +377,7 @@ class _UsersScreenState extends State<UsersScreen> {
     // No options means the list has not arrived, so there are no roles to choose from and no
     // companies to grant. Opening a form that cannot be completed is worse than saying so.
     if (resolved == null) {
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(Strings.of(context)('users.optionsPending'))));
+      toast(context, Strings.of(context)('users.optionsPending'));
       return;
     }
 
@@ -280,12 +405,126 @@ class _UsersScreenState extends State<UsersScreen> {
       openPage<void>(context, RecoveriesScreen(auth: widget.auth, person: user.id));
 }
 
+/// One company on the black piece: a bead for everybody who can come in, lit for each who reads it.
+class _Readers extends StatelessWidget {
+  const _Readers({
+    required this.name,
+    required this.count,
+    required this.of,
+    required this.isChosen,
+    required this.isBeside,
+    required this.onTap,
+  });
+
+  final String name;
+  final int count;
+  final int of;
+  final bool isChosen;
+  final bool isBeside;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final hue = isChosen ? context.hues.lime : context.hues.orchid;
+
+    return Semantics(
+      button: true,
+      selected: isChosen,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(Corner.small),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: Space.two),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: Space.two,
+            children: [
+              Row(
+                spacing: Space.three,
+                children: [
+                  Expanded(child: NameText(name, style: context.type.titleSmall)),
+                  Digits(Decimal.tryParse(count), style: context.type.titleSmall),
+                ],
+              ),
+              Opacity(
+                opacity: isBeside ? 0.45 : 1,
+                child: CustomPaint(
+                  size: const Size.fromHeight(12),
+                  painter: _Beads(
+                    lit: count,
+                    of: of,
+                    hue: hue.hue,
+                    track: context.hues.track,
+                    isRight: Directionality.of(context) == TextDirection.rtl,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _Beads extends CustomPainter {
+  const _Beads({
+    required this.lit,
+    required this.of,
+    required this.hue,
+    required this.track,
+    required this.isRight,
+  });
+
+  final int lit;
+  final int of;
+  final Color hue;
+  final Color track;
+  final bool isRight;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    // So many that a bead is no longer one: then it is a length, and the figure beside the name counts.
+    const most = 80;
+    if (of == 0) return;
+    final beads = of > most ? most : of;
+    final full = of > most ? (lit * most / of).round() : lit;
+    final step = size.width / beads;
+    final wide = step * 0.72 > size.height ? size.height : step * 0.72;
+
+    for (var at = 0; at < beads; at++) {
+      final middle = (at + 0.5) * step;
+      canvas.drawRRect(
+        RRect.fromRectAndRadius(
+          Rect.fromCenter(
+            center: Offset(isRight ? size.width - middle : middle, size.height / 2),
+            width: wide,
+            height: size.height,
+          ),
+          Radius.circular(wide / 2),
+        ),
+        Paint()..color = at < full ? hue : track,
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(_Beads old) =>
+      lit != old.lit ||
+      of != old.of ||
+      hue != old.hue ||
+      track != old.track ||
+      isRight != old.isRight;
+}
+
+/// One person: the name and what differs about them. Pressed, it opens on how they sign in and what can be done.
 class _UserRow extends StatelessWidget {
   const _UserRow({
+    super.key,
     required this.user,
-    required this.options,
-    required this.busy,
-    required this.anyBusy,
+    required this.isUsualRole,
+    required this.isBusy,
+    required this.isHeld,
     required this.onEdit,
     required this.onDeactivate,
     required this.onRestore,
@@ -295,149 +534,119 @@ class _UserRow extends StatelessWidget {
   });
 
   final AdminUser user;
-  final UserAdminOptions options;
-  final bool busy;
-  final bool anyBusy;
+  final bool isUsualRole;
+  final bool isBusy;
+
+  /// Something is being done to somebody, so nothing else is begun.
+  final bool isHeld;
   final VoidCallback onEdit;
   final VoidCallback onDeactivate;
   final VoidCallback onRestore;
   final VoidCallback onSetPassword;
   final VoidCallback onPermissions;
 
-  /// Null where this reader cannot let this person back in.
+  /// To the pages of the recoveries, for this person. Null where nobody is to be let back in from here.
   final VoidCallback? onRecover;
 
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
-    final colors = PremierColors.of(context);
-
-    // The identifier the server says this person types, never a string assembled here from
-    // two columns either of which may be absent. An account with no address showed the word
-    // "null" under its owner's name before this was read from `sign_in_identifier`.
-    final identifier = user.signInIdentifier.isEmpty
-        ? strings('users.noIdentifier')
-        : user.signInIdentifier;
-
+    final names = [
+      for (final company in user.companies) isolated(company.name),
+      if (user.otherCompanies > 0)
+        strings.plural('permissions.otherCompanies', user.otherCompanies),
+    ];
+    final count = user.companies.length + user.otherCompanies;
     final companies = user.impliesEveryCompany
         ? strings('users.everyCompany')
-        : user.companies.isEmpty && user.otherCompanies == 0
+        : count == 0
         ? strings('users.noCompanies')
-        : [
-            for (final company in user.companies) company.name,
-            if (user.otherCompanies > 0)
-              strings.plural('permissions.otherCompanies', user.otherCompanies),
-          ].join('، ');
+        : names.length == 1
+        ? names.single
+        : strings.plural('users.companyCount', count);
+    final news = [
+      if (user.isDeactivated)
+        NewsMark(strings('users.deactivated'), news: News.critical)
+      else if (!user.isActive)
+        NewsMark(strings('users.inactive'), news: News.watch)
+      else if (user.mustChangePassword)
+        NewsMark(strings('users.mustChange'), news: News.watch),
+    ].firstOrNull;
 
-    return Opacity(
-      // A deactivated account is drawn, and drawn as inactive. The alternative the web
-      // screen shipped with — leaving it out of the list — made its own "restore" button
-      // unreachable.
-      opacity: user.isDeactivated ? 0.62 : 1,
-      child: ListTile(
-        isThreeLine: true,
-        title: Row(
-          children: [
-            Flexible(
-              // A colleague's name is typed in whichever language the owner typed it, so it
-              // takes its direction from itself and its alignment from the screen. See
-              // `isolated` — an Arabic name in a Latin list otherwise jumps to the far side.
-              child: Text(isolated(user.name), style: Theme.of(context).textTheme.titleSmall),
-            ),
-            if (user.isOwner) ...[
-              const SizedBox(width: 6),
-              StatusChip(strings('users.owner'), tone: colors.info),
-            ],
-            if (user.isDeactivated) ...[
-              const SizedBox(width: 6),
-              StatusChip(strings('users.deactivated'), tone: colors.negative),
-            ] else if (!user.isActive) ...[
-              const SizedBox(width: 6),
-              StatusChip(strings('users.inactive'), tone: colors.warning),
-            ],
-          ],
-        ),
-        subtitle: Column(
+    return FoldRow(
+      lead: Initial(user.name, hue: (hues) => hues.orchid),
+      name: user.name,
+      about: [
+        [
+          if (user.isOwner)
+            strings('users.owner')
+          else if (!isUsualRole)
+            user.role?.label(arabic: strings.isArabic) ?? strings('users.noRole'),
+          companies,
+        ].join(' · '),
+        // Whoever gave it knows it, so it is said in the list until the person has chosen one.
+        if (user.passwordGivenBy != null)
+          strings('users.passwordGivenBy', {'name': named(user.passwordGivenBy)}),
+      ].join('\n'),
+      state: news,
+      within: (context) => Padding(
+        padding: const EdgeInsets.only(bottom: Space.three),
+        child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
+          spacing: Space.three,
           children: [
-            const SizedBox(height: 2),
-            // `breakable`, because an e-mail address is one token and two thirds of a phone
-            // cannot hold one: without a legal break point the line is cut between two
-            // arbitrary letters, which reads as a typo in the owner's own records.
-            Text(
-              breakable(identifier),
-              style: Theme.of(context).textTheme.bodySmall,
-              textDirection: TextDirection.ltr,
-            ),
-            const SizedBox(height: 2),
-            FactsLine([
-              user.role?.label(arabic: strings.isArabic) ?? strings('users.noRole'),
-              companies,
-            ], style: Theme.of(context).textTheme.bodySmall?.copyWith(color: colors.muted)),
-            // Whoever gave somebody their password is no second person beside them until they have
-            // chosen another.
-            if (user.passwordGivenBy != null) ...[
-              const SizedBox(height: 2),
-              Text(
-                strings('users.passwordGivenBy', {'name': named(user.passwordGivenBy)}),
-                style: Theme.of(context).textTheme.bodySmall?.copyWith(color: colors.muted),
+            Pairs([
+              (
+                strings('users.signsInWith'),
+                user.signInIdentifier.isEmpty
+                    ? strings('users.noIdentifier')
+                    : isolated(breakable(user.signInIdentifier)),
               ),
-            ],
-            if (user.mustChangePassword || user.twoFactorEnabled) ...[
-              const SizedBox(height: 4),
-              Wrap(
-                spacing: 6,
-                runSpacing: 4,
-                children: [
-                  if (user.mustChangePassword)
-                    StatusChip(strings('users.mustChange'), tone: colors.warning),
-                  if (user.twoFactorEnabled)
-                    StatusChip(strings('users.twoFactor'), tone: colors.positive),
+              if (names.length > 1)
+                (strings('users.companies'), names.join(strings.isArabic ? '، ' : ', ')),
+              if (isUsualRole || user.isOwner)
+                (
+                  strings('users.roleLabel'),
+                  user.role?.label(arabic: strings.isArabic) ?? strings('users.noRole'),
+                ),
+            ]),
+            if (user.twoFactorEnabled) NewsMark(strings('users.twoFactor'), news: News.good),
+            if (user.mustChangePassword && (user.isDeactivated || !user.isActive))
+              NewsMark(strings('users.mustChange'), news: News.watch),
+            Wrap(
+              spacing: Space.two,
+              runSpacing: Space.two,
+              children: [
+                if (user.isDeactivated)
+                  _act(strings('users.restore'), onRestore, isUnderWay: isBusy)
+                else ...[
+                  _act(strings('users.edit'), onEdit),
+                  _act(strings('users.role'), onPermissions),
+                  _act(strings('users.setPassword'), onSetPassword),
+                  if (onRecover case final recover?) _act(strings('users.recover'), recover),
+                  // The owner's own account is not switched off from any screen: the server refuses it.
+                  if (!user.isOwner)
+                    _act(
+                      strings('users.deactivate'),
+                      onDeactivate,
+                      isUnderWay: isBusy,
+                      harms: true,
+                    ),
                 ],
-              ),
-            ],
+              ],
+            ),
           ],
         ),
-        trailing: busy
-            ? const SizedBox(
-                height: 18,
-                width: 18,
-                child: CircularProgressIndicator(strokeWidth: 2),
-              )
-            : PopupMenuButton<String>(
-                enabled: !anyBusy,
-                onSelected: (choice) => switch (choice) {
-                  'edit' => onEdit(),
-                  'permissions' => onPermissions(),
-                  'password' => onSetPassword(),
-                  'recover' => onRecover?.call(),
-                  'deactivate' => onDeactivate(),
-                  'restore' => onRestore(),
-                  _ => null,
-                },
-                itemBuilder: (context) => [
-                  if (!user.isDeactivated)
-                    PopupMenuItem(value: 'edit', child: Text(strings('users.edit'))),
-                  if (!user.isDeactivated)
-                    PopupMenuItem(value: 'permissions', child: Text(strings('users.role'))),
-                  if (!user.isDeactivated)
-                    PopupMenuItem(value: 'password', child: Text(strings('users.setPassword'))),
-                  if (!user.isDeactivated && onRecover != null)
-                    PopupMenuItem(value: 'recover', child: Text(strings('users.recover'))),
-                  // The owner's own account cannot be switched off — the server refuses it,
-                  // and offering the action only to have it refused teaches nothing.
-                  if (!user.isDeactivated && !user.isOwner)
-                    PopupMenuItem(value: 'deactivate', child: Text(strings('users.deactivate'))),
-                  if (user.isDeactivated)
-                    PopupMenuItem(value: 'restore', child: Text(strings('users.restore'))),
-                ],
-              ),
       ),
     );
   }
+
+  Widget _act(String words, VoidCallback act, {bool isUnderWay = false, bool harms = false}) =>
+      Act(words, harms: harms, isUnderWay: isUnderWay, onPressed: isHeld ? null : act);
 }
 
-/// What a restored account is signed in to with, once.
+/// The one-time password of an account that was opened again. It is said once and is nowhere to be read later, so the
+/// sheet is left by its button alone.
 class _OneTimePassword extends StatelessWidget {
   const _OneTimePassword({required this.name, required this.password});
 
@@ -465,9 +674,11 @@ class _OneTimePassword extends StatelessWidget {
             copy: strings('users.copyPassword'),
             child: Letters(password),
           ),
-          FilledButton(
+          Act(
+            strings('app.close'),
+            kind: ActKind.main,
+            isWide: true,
             onPressed: () => Navigator.of(context).pop(),
-            child: Text(strings('app.close')),
           ),
         ],
       ),

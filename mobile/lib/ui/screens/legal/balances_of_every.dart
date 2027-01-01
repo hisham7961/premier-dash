@@ -9,6 +9,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../l10n/strings.dart';
 import '../../../models/json.dart';
+import '../../../models/metric.dart';
 import '../../../models/papers.dart';
 import '../../../models/tax_ledger.dart';
 import '../../kit/kit.dart';
@@ -72,7 +73,6 @@ class BalancesOfEvery extends StatelessWidget {
             ]
             case final names when names.isNotEmpty)
           strings('legal.taxLedger.each.$words', {'companies': formatsOf(context).list(names)}),
-      strings('legal.taxLedger.each.oneByOne'),
     ];
   }
 
@@ -100,6 +100,9 @@ class BalancesOfEvery extends StatelessWidget {
     final kinds = {for (final one in rows) kindInWords(strings, one)};
     final usual = kinds.length == 1 ? kinds.first : null;
 
+    // What is left of none of them is said once over them, and on its own row where others have a figure.
+    final isNoneKnown = rows.isNotEmpty && !rows.any((one) => _isKnown(one.outstanding));
+
     return Sides([
       if (_on(context, companies) case final day?)
         StateLine([Caution(title: day, news: News.calm)]),
@@ -109,6 +112,7 @@ class BalancesOfEvery extends StatelessWidget {
           meta,
           desk: desk.desk,
           below: grip,
+          saysNoughts: true,
           figures: [
             // Where nobody is known to owe anything, how many are not known is the count that says
             // something, and a nought before it would read as nothing owed.
@@ -129,23 +133,30 @@ class BalancesOfEvery extends StatelessWidget {
           empty: RowPanel(
             title: strings('legal.taxLedger.balances.title'),
             children: [
-              SmallWords([said('none')]),
+              SmallWords([said('none'), ..._notes(context, companies)]),
             ],
           ),
           frame: (_, list) => RowPanel(
             title: strings('legal.taxLedger.balances.title'),
-            about: [said('note'), ?usual].join(' '),
-            children: [list],
+            about: [
+              said('note'),
+              ?usual,
+              if (isNoneKnown)
+                '${strings('legal.taxLedger.balances.outstanding')}: ${strings('legal.frame.notCounted')}.',
+            ].join(' '),
+            // Whose taxes are not in this list is said where the list ends.
+            children: [list, SmallWords(_notes(context, companies))],
           ),
           row: (row) => _line(
             context,
             TaxBalance(row),
             isToday: _isToday(companies, TaxBalance(row)),
             usual: usual,
+            saysUnknown: !isNoneKnown,
           ),
         ),
       ),
-      ExplainNotes(_notes(context, companies)),
+      ExplainNotes([said('oneByOne')]),
     ]);
   }
 
@@ -155,6 +166,8 @@ class BalancesOfEvery extends StatelessWidget {
         company['legal_entity_id'] == one.row['legal_entity_id'] &&
         mapOf(company['counts'])['as_of'] != null,
   );
+
+  static bool _isKnown(Metric figure) => figure.isAvailable || figure.isRange;
 
   /// The ledger of the company a tax is of.
   void _open(BuildContext context, TaxBalance one) {
@@ -214,6 +227,7 @@ class BalancesOfEvery extends StatelessWidget {
     TaxBalance one, {
     required bool isToday,
     required String? usual,
+    required bool saysUnknown,
   }) {
     final strings = Strings.of(context);
     String said(String key) => strings('legal.taxLedger.balances.$key');
@@ -233,7 +247,8 @@ class BalancesOfEvery extends StatelessWidget {
         ],
       ]),
       state: isLate ? NewsMark(strings('legal.taxLedger.each.late'), news: News.critical) : null,
-      figure: left.isAvailable || left.isRange ? Figure(left) : null,
+      figure: _isKnown(left) ? Figure(left) : null,
+      figureText: saysUnknown && !_isKnown(left) ? strings('legal.frame.notCounted') : null,
       beneath: SmallWords([
         if (kindInWords(strings, one) case final kind when kind != usual) kind,
         if (one.due.isAvailable)

@@ -2892,6 +2892,17 @@
       "page": "^strategy/spend/BudgetScreen$",
       "what": "^التكلفة بحسب اليوم، هذا الشهر ",
       "why": "The drawing of the costs by day is called What research costs each day in US dollars; how much since when, and the dearest day, stand in words in the fold beside it, and its table is one press away."
+    },
+    {
+      "page": "^BriefingsScreen$",
+      "what": "^2026-12-28 \"الموجز عن\"$",
+      "after": "^ما أُرسل إليّ$",
+      "why": "The day the message was sent, 23:17 on 28 December, stands in the same row under the day the brief is about; it leaves out its year where that is the one that runs, as every list of the app does, and the day the brief is about keeps its year."
+    },
+    {
+      "page": "^strategy/plans/PlansScreen$",
+      "what": "^POST /strategy/companies/1/views\\?companies\\[\\]=1 sends \\{\"name\":\"\",\"page\":\"strategy\\.analyses\",\"view\":\\{\\}\\} and sent \\{\"name\":\"\",\"page\":\"strategy\\.plans\",\"view\":\\{\\}\\}$",
+      "why": "A view of the plans is kept under strategy.plans as before (plans_screen.dart names it); the walk pressed the sheet of the kept views once, on the analyses, and lays that press beside every page that has the sheet."
     }
   ]
 }

@@ -1,0 +1,48 @@
+{
+  "phone:SettingsScreen": {
+    "rethought": {
+      "by": "mc0",
+      "on": "2027-01-01",
+      "question": "Is this account well locked on my phone, and where do I change what is about me?",
+      "leads": "Three locks as rings around whoever is signed in: a whole ring for one that is on, a broken one for one that is not; the missing second step grips into it on lime",
+      "why": "The orchid card that repeated name, role and companies became the locks around that name. The switch of this phone, the second step with the number of devices, and both ways out are one piece. The three themes are chosen by looking at small pages of them. The companies stand with the Odoo account they are read from, and what is asked once a year is folded under the name of the server."
+    },
+    "seen": {
+      "by": "mc0",
+      "on": "2027-01-01"
+    },
+    "with": {
+      "phonesheet:app.cancel@settings_pieces": {
+        "words": "Asks before a way out or a link is ended: names the account under the title and says which devices it ends",
+        "looked": "mc0, pressed Sign out of every device and looked at it in both languages"
+      },
+      "phonepart:LockRings": {
+        "words": "The password, the second step and the lock of this phone, drawn from the outside in, each said beside the drawing",
+        "looked": "mc0, with one of three on, as the owner and as an analyst"
+      },
+      "phonepart:ThemePages": {
+        "words": "Three stamps of the home of the app in light, dark and split between both, the chosen one in a thick edge",
+        "looked": "mc0, in both grounds"
+      }
+    }
+  },
+  "phone:UsersScreen": {
+    "rethought": {
+      "by": "mc0",
+      "on": "2027-01-01",
+      "question": "Who can come in here, and whose figures does each of them read?",
+      "leads": "How many can sign in, and under it a line of beads for each company with one lit for everybody who reads it, and a last line for those who read none",
+      "why": "The field, the switch and its sentence that stood before the first name became two picks in the head of the list. A company that is pressed narrows the list to its readers. The role most of them hold is said once under the list, so a row says only what differs, and the menu behind three dots became buttons under the name."
+    },
+    "seen": {
+      "by": "mc0",
+      "on": "2027-01-01"
+    },
+    "with": {
+      "phonesheet:UsersScreen._act": {
+        "words": "The password of an account that was opened again, said once, left by its button alone",
+        "looked": "mc0, read in the code and held by account_people_test; not drawn"
+      }
+    }
+  }
+}

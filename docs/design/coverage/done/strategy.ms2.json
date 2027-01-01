@@ -132,6 +132,19 @@
       "on": "2026-12-31"
     }
   },
+  "phone:strategy/presence/PresenceScreen": {
+    "rethought": {
+      "by": "ms2",
+      "on": "2026-12-31",
+      "question": "Does a stranger find our sites and channels, and what is to be mended there first?",
+      "leads": "Each site with a light for every visit of ours, teal where it answered, coral where it did not, hatched where nothing can be said",
+      "why": "The four rows of label and value over the sites became one black piece of lights; the gravest open finding grips into it and leads to its page; score, open findings and what waits elsewhere follow in one piece; when a site was read and its certificate stand once per site under it; the findings stand by how severe they are, beside all of it on a tablet"
+    },
+    "seen": {
+      "by": "ms2",
+      "on": "2026-12-31"
+    }
+  },
   "phonepart:EntryLead": {
     "rethought": {
       "by": "ms2",
@@ -181,6 +194,17 @@
       "by": "ms2",
       "on": "2026-12-31",
       "why": "New: what speaks for care before a decision stands apart from what is in the way, each with its light; a paper that is no draft has both here"
+    },
+    "seen": {
+      "by": "ms2",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:FindingList": {
+    "rethought": {
+      "by": "ms2",
+      "on": "2026-12-31",
+      "why": "How severe a finding is stands once at the head of its kind, and the days once where all of a kind share them; the rows keep the words, the nature, the site and the state"
     },
     "seen": {
       "by": "ms2",
@@ -341,6 +365,17 @@
       "on": "2026-12-31"
     }
   },
+  "phonepart:MendFirst": {
+    "rethought": {
+      "by": "ms2",
+      "on": "2026-12-31",
+      "why": "New: the gravest open finding on the signal for whoever may decide on it, usual ground for others; it comes with the page and asks again by itself where it did not"
+    },
+    "seen": {
+      "by": "ms2",
+      "on": "2026-12-31"
+    }
+  },
   "phonepart:MonthLane": {
     "rethought": {
       "by": "ms2",
@@ -379,6 +414,17 @@
       "by": "ms2",
       "on": "2026-12-31",
       "why": "What the warehouse holds of an offer opens inside the row of that offer, so that it is looked up only where somebody has opened the offer"
+    },
+    "seen": {
+      "by": "ms2",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:OnTheWeb": {
+    "rethought": {
+      "by": "ms2",
+      "on": "2026-12-31",
+      "why": "What can only be entered on the web is one quiet sentence at the foot of the last piece it speaks of, or under the first step where nothing is there yet"
     },
     "seen": {
       "by": "ms2",
@@ -528,11 +574,44 @@
       "on": "2026-12-31"
     }
   },
+  "phonepart:SeenMark": {
+    "rethought": {
+      "by": "ms2",
+      "on": "2026-12-31",
+      "why": "New: one bead before a channel says whether somebody without an account can see it at all"
+    },
+    "seen": {
+      "by": "ms2",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:SitesFound": {
+    "rethought": {
+      "by": "ms2",
+      "on": "2026-12-31",
+      "why": "New: up to four sites in the black piece with their share, their visits and a mark for each open finding, the first in the hue of the worst"
+    },
+    "seen": {
+      "by": "ms2",
+      "on": "2026-12-31"
+    }
+  },
   "phonepart:ToHold": {
     "rethought": {
       "by": "ms2",
       "on": "2026-12-31",
       "why": "What has to hold in a market has an open ring each, for nobody has shown it; it was a run of sentences far down the page"
+    },
+    "seen": {
+      "by": "ms2",
+      "on": "2026-12-31"
+    }
+  },
+  "phonepart:VisitLights": {
+    "rethought": {
+      "by": "ms2",
+      "on": "2026-12-31",
+      "why": "New: the visits to one site side by side over the whole line, so that a site that is down is seen before a percentage is read"
     },
     "seen": {
       "by": "ms2",

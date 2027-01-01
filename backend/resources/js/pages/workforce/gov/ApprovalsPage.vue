@@ -45,6 +45,9 @@ const list = useWorkforceList((ask, params) => ask('/approvals', params), ['stat
 const everything = computed(() => list.rows.value.filter((one) => one.id !== waits.value[0]?.id));
 const isLast = computed(() => everything.value.length === 0 && !list.isNarrowed.value && (list.meta.value?.last_page ?? 1) === 1);
 
+/** Nothing waits for this reader and nothing was ever asked here: one piece says both, and there is nothing to count or to narrow. */
+const isBare = computed(() => mine.data.value !== null && waits.value.length === 0 && list.isFirst.value);
+
 /** The one that ends first is asked first, on the signal; the others stand under it as rows of their own. */
 const inTurn = computed(() => waits.value.slice(0, 5).map((one) => {
     const row = asRow(one, t, locale.value);
@@ -79,7 +82,8 @@ const centers = computed(() => choices(['workforce', 'law', 'strategy', 'enterpr
 
 <template>
   <WorkforcePage :title="t('workforce.gov.pages.approvals')" :subtitle="word('subtitle')">
-    <WorkforceRegion :title="word('mine')" plain quiet :resource="mine" :rows="3">
+    <NothingYet v-if="isBare" leads shape="rows" :text="word('mineNone')" :means="word('othersNone')" />
+    <WorkforceRegion v-else :title="word('mine')" plain quiet :resource="mine" :rows="3">
       <template v-if="waits.length > 1">
         <Gripping form="step" stacked>
           <template #lead="{ grips }"><WaitingByCenter :waits="waits" :total="mine.data.value.meta.total" :grips="grips" /></template>
@@ -92,7 +96,7 @@ const centers = computed(() => choices(['workforce', 'law', 'strategy', 'enterpr
               <template #acts="{ item }"><UiButton v-if="item.to" variant="primary" :aria-label="`${t('workforce.parts.approval.decide')}: ${item.title}`" @click="router.push(item.to)">{{ t('workforce.parts.approval.decide') }}</UiButton></template>
             </NeedsYou>
           </template>
-          <Tile :title="word('next')"><LineRows :label="word('next')"><OneLine v-for="{ row, to, title } in after" :key="row.id" :name="title" :to="to"><template #under><span v-for="one in [row.kind, ...known(row)].filter(Boolean)" :key="one">{{ isolateFigures(one) }}</span></template></OneLine></LineRows></Tile>
+          <Tile :title="word('next')"><LineRows :label="word('next')"><OneLine v-for="{ row, to, title } in after" :key="row.id" :name="title" :to="to"><template #under><span v-for="one in [row.kind, row.by && asWritten(inLocale(row.by, 'name', locale)), ...known(row)].filter(Boolean)" :key="one">{{ isolateFigures(one) }}</span></template></OneLine></LineRows></Tile>
         </Gripping>
       </template>
       <!-- With nothing to stand beside it, that nothing waits is a line and no piece. -->
@@ -108,7 +112,7 @@ const centers = computed(() => choices(['workforce', 'law', 'strategy', 'enterpr
       </template>
     </WorkforceRegion>
 
-    <Register opening="line" :label="word(noun)" :noun="word(noun)" :held="view === 'mine' ? own.length : list.meta.value?.total ?? null">
+    <Register v-if="!isBare" opening="line" :label="word(noun)" :noun="word(noun)" :held="view === 'mine' ? own.length : list.meta.value?.total ?? null">
       <template v-if="later.length > 0" #views><SegmentedTabs :model-value="view" :options="views" :aria-label="word('others')" @update:model-value="chosen = $event" /></template>
       <template #bar>
         <FilterBar>

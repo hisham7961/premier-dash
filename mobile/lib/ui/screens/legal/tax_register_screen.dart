@@ -347,7 +347,12 @@ class _Sum extends StatelessWidget {
                       if (isEmpty) own('noneWhy') else if (inForce.isNotEmpty) own('someWhy'),
                     ])
                   else ...[
-                    if (isEmpty) SmallWords([own('none')]),
+                    if (isEmpty)
+                      SmallWords([
+                        own('none'),
+                        // That a nought is what is on record and not what is owed is never a fold away.
+                        ?total.basisText(strings.isArabic, strings.or, strings('metric.estimate')),
+                      ]),
                   ],
                 ],
               ),

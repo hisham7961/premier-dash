@@ -91,6 +91,7 @@ class EachCompany extends StatefulWidget {
     this.under,
     this.drawn,
     this.isTold = false,
+    this.saysNoughts = false,
     this.without,
     this.rank = Rank.lead,
     this.grip,
@@ -118,6 +119,9 @@ class EachCompany extends StatefulWidget {
 
   /// The drawing says its counts itself, so that no line repeats them.
   final bool isTold;
+
+  /// A count that is nought for every company is said in sight, once over them.
+  final bool saysNoughts;
 
   /// The name of the line of those with nothing.
   final String? without;
@@ -205,6 +209,11 @@ class _EachCompanyState extends State<EachCompany> with Acts {
                   const SizedBox(height: Space.two),
                   ?column,
                 ],
+                if (_nobodyHas(companies) case final noughts?)
+                  ProseText(
+                    strings('legal.frame.inEach', {'counts': noughts}),
+                    style: context.type.bodySmall,
+                  ),
                 if (isWindow)
                   _beside(context, having, scale, room.maxWidth)
                 else
@@ -242,6 +251,19 @@ class _EachCompanyState extends State<EachCompany> with Acts {
         .fold(0, (sum, figure) => sum + (_count(figure, company) ?? 0));
 
     return late * 100000 + (_first(company) ?? 0);
+  }
+
+  /// The counts that are nought for every one of them, where the page has them said: one line over the rows and none in each.
+  String? _nobodyHas(List<Json> companies) {
+    if (!widget.saysNoughts) return null;
+    final strings = Strings.of(context);
+    final noughts = [
+      for (final figure in widget.figures)
+        if (companies.every((company) => _count(figure, company) == 0))
+          '${figure.label}: ${isolated(_said(0))}',
+    ];
+
+    return noughts.isEmpty ? null : noughts.join(strings.isArabic ? '، ' : ', ');
   }
 
   String _said(int? count) => count == null
