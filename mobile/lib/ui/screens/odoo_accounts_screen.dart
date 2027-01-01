@@ -52,26 +52,23 @@ library;
 
 import 'package:material_ui/material_ui.dart';
 
-import '../../core/formats.dart';
 import '../../core/api_client.dart';
+import '../../core/formats.dart';
+import '../../core/money.dart' show Decimal;
 import '../../data/private_odoo_repository.dart';
 import '../../data/repositories.dart';
 import '../../l10n/strings.dart';
 import '../../models/json.dart';
 import '../../models/odoo_admin.dart';
+import '../../models/papers.dart' show named;
 import '../../state/app_state.dart';
-import '../../theme/app_theme.dart';
-import '../kit/head.dart';
-import '../kit/panes.dart';
-import '../kit/signs.dart';
-import '../widgets/company_chip.dart';
-import '../widgets/primitives.dart';
+import '../kit/kit.dart';
+import '../widgets/company_chip.dart' show companyAccent;
+import '../widgets/primitives.dart' show ScreenTitle, breakable, isolated;
 import '../widgets/states.dart';
 import 'account_pieces.dart';
 import 'account_sync_screen.dart';
 import 'comparison_screen.dart';
-import 'legal/act_sheet.dart' show openPage;
-import 'legal/compliance_pieces.dart' show LinkLine;
 import 'private_odoo_card.dart';
 
 class OdooAccountsScreen extends StatefulWidget {
@@ -236,177 +233,70 @@ class _OdooAccountsScreenState extends State<OdooAccountsScreen> {
 
   Widget _body(BuildContext context, List<OdooAccount> accounts) {
     final strings = Strings.of(context);
-    final colors = PremierColors.of(context);
 
     if (accounts.isEmpty) {
-      return ListView(
-        padding: const EdgeInsets.all(24),
-        children: [
-          const SizedBox(height: 48),
-          StateBlock(
-            state: LoadState.empty,
-            title: strings('odoo.empty'),
-            body: strings('odoo.emptyBody'),
+      return PageBody(
+        pieces: [
+          Tile(
+            child: Blank(
+              sign: Signs.link,
+              title: strings('odoo.empty'),
+              body: strings('odoo.emptyBody'),
+            ),
           ),
         ],
       );
     }
 
     final selected = accountById(accounts, _selectedId);
-    final attention = keysNeedingAttention(accounts);
+    Widget lead(Cuts? grip) =>
+        _Connected(accounts: accounts, chosen: _selectedId, onChoose: _select, grip: grip);
+    if (selected == null) return PageBody(pieces: [lead(null)]);
 
-    return ListView(
-      padding: pageRoom(context),
-      children: [
-        Text(
-          strings.plural('odoo.nAccounts', accounts.length),
-          style: Theme.of(context).textTheme.titleMedium,
-        ),
-        const SizedBox(height: 4),
-        Text(
-          strings('odoo.lead'),
-          style: Theme.of(context).textTheme.bodySmall?.copyWith(color: colors.muted),
-        ),
-        const SizedBox(height: 14),
-
-        if (attention.isNotEmpty) ...[
-          _KeyAttentionNotice(accounts: attention, onPick: _select),
-          const SizedBox(height: 14),
-        ],
-
-        // The list, with one account chosen. Always drawn, even for a single connected
-        // account: a reader who has one today and two next month should not meet a differently
-        // shaped screen on the day the second arrives, and the row is what names the account
-        // every panel below it is about.
-        SectionCard(
-          title: strings('odoo.account'),
-          child: Column(
-            children: [
-              for (final account in accounts)
-                _AccountRow(
-                  account: account,
-                  selected: account.id == _selectedId,
-                  onTap: () => _select(account.id),
-                ),
-            ],
-          ),
-        ),
-
-        if (selected != null) ...[
-          const SizedBox(height: 14),
-          _AccountFacts(account: selected),
-          const SizedBox(height: 14),
-          _HostCard(account: selected),
-          const SizedBox(height: 14),
-          PrivateOdooCard(
-            key: ValueKey(('inside', selected.id)),
-            account: selected,
-            repository: PrivateOdooRepository(widget.auth.api),
-          ),
-          const SizedBox(height: 14),
-          _KeyCard(account: selected),
-          const SizedBox(height: 14),
-          _HealthCard(account: selected),
-          const SizedBox(height: 14),
-          _CompaniesCard(account: selected),
-          const SizedBox(height: 14),
-          // The two diagnostic panels together, and this one first: what the account was shown
-          // to be able to do is the question the sync card's failures are answers about.
-          ProtocolCard(selected),
-          const SizedBox(height: 14),
-          if (_detailsFor == selected.id)
-            if (mapOf(mapOf(_models)['meta'])['release'] case final Map release) ...[
-              ReleaseDifferences(mapOf(release)),
-              const SizedBox(height: 14),
-            ],
-          _CapabilityCard(diagnosis: _diagnosis),
-          const SizedBox(height: 14),
-          _SyncCard(account: selected, diagnosis: _diagnosis, auth: widget.auth),
-          const SizedBox(height: 14),
-          _ModelsCard(
-            // Only ever this account's own answer: `_detailsFor` is the account the two
-            // panels below were fetched for, and anything else draws as not-yet-arrived.
-            models: _detailsFor == selected.id ? _models : null,
-            error: _detailsFor == selected.id ? _modelsError : null,
-          ),
-          const SizedBox(height: 14),
-          _HoldsCard(
-            account: selected,
-            inventory: _detailsFor == selected.id ? _inventory : null,
-            error: _detailsFor == selected.id ? _inventoryError : null,
-          ),
-        ],
-      ],
+    // Only ever this account's own answers: anything else is not there yet.
+    final isOurs = _detailsFor == selected.id;
+    Widget stand(Cuts? grip) => _Standing(
+      account: selected,
+      diagnosis: isOurs ? _diagnosis : null,
+      auth: widget.auth,
+      grip: grip,
     );
-  }
-}
-
-/// The accounts whose key is expiring or has expired, named rather than counted.
-class _KeyAttentionNotice extends StatelessWidget {
-  const _KeyAttentionNotice({required this.accounts, required this.onPick});
-
-  final List<OdooAccount> accounts;
-  final void Function(int id) onPick;
-
-  @override
-  Widget build(BuildContext context) {
-    final strings = Strings.of(context);
-    final colors = PremierColors.of(context);
-    final tone = accounts.any((account) => account.key.expired) ? colors.negative : colors.warning;
-
-    return Container(
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: context.shades.up,
-        borderRadius: BorderRadius.circular(Corner.inner),
+    final holds = _Holds(
+      account: selected,
+      inventory: isOurs ? _inventory : null,
+      error: isOurs ? _inventoryError : null,
+      onAgain: () => _loadDetails(selected.id),
+    );
+    final rests = _RestsOn(
+      key: ValueKey(('rests', selected.id)),
+      account: selected,
+      diagnosis: isOurs ? _diagnosis : null,
+      models: isOurs ? _models : null,
+      error: isOurs ? _modelsError : null,
+      onAgain: () => _loadDetails(selected.id),
+      inside: PrivateOdooCard(
+        key: ValueKey(('inside', selected.id)),
+        account: selected,
+        repository: PrivateOdooRepository(widget.auth.api),
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              UprightIcon(Signs.key, size: 18, color: tone),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Text(
-                  strings('odoo.keyAttention'),
-                  style: TextStyle(
-                    color: tone,
-                    fontSize: TypeStep.one,
-                    fontWeight: FontWeight.w500,
-                  ),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 4),
-          Text(strings('odoo.keyAttentionBody'), style: Theme.of(context).textTheme.bodySmall),
-          const SizedBox(height: 8),
-          // Each account by name, and tapping it selects it, because the notice's whole job is
-          // to answer "whose key" — a counted banner sends the reader hunting down the list,
-          // which with several accounts connected is the complaint this screen answers.
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: [
-              for (final account in accounts)
-                ActionChip(
-                  onPressed: () => onPick(account.id),
-                  label: Text('${isolated(account.name)}: ${_keyWhen(strings, account.key)}'),
-                ),
-            ],
-          ),
-        ],
-      ),
+    );
+
+    return PageBody(
+      hasSides: true,
+      pieces: MediaQuery.sizeOf(context).width >= Sides.window
+          ? [
+              Sides([lead(null), Aside(stand(null)), holds, Aside(rests)]),
+            ]
+          : Gripping.isFor(context)
+          ? [Gripping(above: lead, below: stand), holds, rests]
+          : [lead(null), stand(null), holds, rests],
     );
   }
 }
 
 /// How long one key has, in words: expired, a count of days, no end at all, or "not recorded".
 ///
-/// Shared by the notice and the key card so the two cannot disagree. Never a bare number of
-/// days: `days_remaining` is null for a key whose expiry was never recorded, and nought days is
+/// Never a bare number of days: `days_remaining` is null for a key whose expiry was never recorded, and nought days is
 /// a different fact from no date at all.
 String _keyWhen(Strings strings, OdooKeyState key) {
   if (!key.installed) return strings('odoo.keyMissing');
@@ -419,665 +309,578 @@ String _keyWhen(Strings strings, OdooKeyState key) {
   return strings.plural('odoo.keyDays', days);
 }
 
-/// The tone a key's urgency is drawn in, per theme.
-Color _keyColor(BuildContext context, KeyUrgency urgency) {
-  final colors = PremierColors.of(context);
+/// What the end of a key is to the reader. One whose end nobody recorded is neither good nor bad.
+News _keyNews(OdooKeyState key) => switch (keyUrgency(key)) {
+  KeyUrgency.expired => News.critical,
+  KeyUrgency.soon => News.watch,
+  _ => key.installed ? News.calm : News.watch,
+};
 
-  return switch (urgency) {
-    KeyUrgency.fine => colors.positive,
-    KeyUrgency.soon => colors.warning,
-    KeyUrgency.expired => colors.negative,
-    // Not positive and not negative: a key with no recorded expiry is a fact nobody has, and
-    // the muted tone says exactly that rather than guessing which way it leans.
-    KeyUrgency.unknown => colors.muted,
-  };
-}
+/// How far the stream to an account comes.
+AccountStream _streamOf(OdooAccount account) => !account.isActive
+    ? AccountStream.held
+    : switch (account.health.state) {
+        'healthy' => AccountStream.whole,
+        'degraded' || 'failing' => AccountStream.torn,
+        _ => AccountStream.unknown,
+      };
 
-/// One account in the list: its name, whether it is reading, and what its own key is doing.
-class _AccountRow extends StatelessWidget {
-  const _AccountRow({required this.account, required this.selected, required this.onTap});
+/// Every connected account at the end of its own stream out of this house. One that is pressed is read below.
+class _Connected extends StatelessWidget {
+  const _Connected({
+    required this.accounts,
+    required this.chosen,
+    required this.onChoose,
+    required this.grip,
+  });
 
-  final OdooAccount account;
-  final bool selected;
-  final VoidCallback onTap;
+  final List<OdooAccount> accounts;
+  final int? chosen;
+  final ValueChanged<int> onChoose;
+  final Cuts? grip;
 
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
-    final colors = PremierColors.of(context);
-    final urgency = keyUrgency(account.key);
 
-    return Semantics(
-      selected: selected,
-      button: true,
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(Corner.inner),
-        child: Container(
-          margin: const EdgeInsets.only(bottom: 8),
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-          decoration: BoxDecoration(
-            color: selected ? colors.brand.withValues(alpha: 0.10) : Colors.transparent,
-            borderRadius: BorderRadius.circular(Corner.inner),
-            border: Border.all(
-              color: selected
-                  ? colors.brand.withValues(alpha: 0.45)
-                  : colors.subtle.withValues(alpha: 0.25),
+    return Tile(
+      rank: Rank.lead,
+      grip: grip,
+      child: Builder(
+        builder: (context) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              spacing: Space.three,
+              children: [
+                const SignMark(Signs.server),
+                Expanded(child: Headline(strings.plural('odoo.nAccounts', accounts.length))),
+              ],
             ),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      // The owner's own label for the account, in whichever script he typed
-                      // it, without dragging the row's alignment with it.
-                      isolated(account.name),
-                      style: Theme.of(context).textTheme.titleSmall
-                          ?.copyWith(fontWeight: selected ? FontWeight.w500 : FontWeight.w500),
-                    ),
-                  ),
-                  if (selected) UprightIcon(Signs.checkCircle, size: 17, color: colors.brand),
-                ],
+            for (final (at, account) in accounts.indexed)
+              AccountOutlet(
+                streams: [for (final one in accounts.skip(at)) _streamOf(one)],
+                of: accounts.length,
+                isChosen: account.id == chosen,
+                onTap: () => onChoose(account.id),
+                child: _words(context, account),
               ),
-              const SizedBox(height: 6),
-              Wrap(
-                spacing: 8,
-                runSpacing: 6,
-                children: [
-                  StatusChip(
-                    strings(account.isActive ? 'odoo.reading' : 'odoo.disabled'),
-                    tone: account.isActive ? colors.positive : colors.muted,
-                  ),
-                  if (account.isDemo) StatusChip(strings('odoo.demo'), tone: colors.warning),
-                  StatusChip(_keyWhen(strings, account.key), tone: _keyColor(context, urgency)),
-                  // The count of companies is said here as well as listed below, because the
-                  // row is what a reader compares two accounts on and "which of these holds
-                  // the companies I am looking for" is the comparison.
-                  StatusChip(
-                    strings.plural('odoo.nCompanies', account.companies.length),
-                    tone: colors.subtle,
-                  ),
-                ],
-              ),
-            ],
-          ),
+            const SizedBox(height: Space.three),
+            AboveGrip(grip, child: Text(strings('odoo.lead'), style: context.type.bodySmall)),
+          ],
         ),
       ),
     );
   }
-}
 
-/// What this account points at, and whether Odoo has confirmed it cannot be written to.
-class _AccountFacts extends StatelessWidget {
-  const _AccountFacts({required this.account});
-
-  final OdooAccount account;
-
-  @override
-  Widget build(BuildContext context) {
+  Widget _words(BuildContext context, OdooAccount account) {
     final strings = Strings.of(context);
-    final colors = PremierColors.of(context);
-    final formats = Formats(Localizations.localeOf(context).languageCode);
-    final verified = account.readOnlyVerifiedAt;
+    final key = _keyNews(account.key);
 
-    return SectionCard(
-      title: isolated(account.name),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          _Fact(label: strings('odoo.address'), value: breakable(account.baseUrl), ltr: true),
-          if (account.databaseName case final database? when database.isNotEmpty)
-            _Fact(label: strings('odoo.database'), value: database, ltr: true),
-          const SizedBox(height: 8),
-          // Said in words, in both directions. "Verified" with no date beside it reads as a
-          // standing property; it is a thing that happened once, and an account nobody has
-          // asked is not an account Odoo has denied.
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              UprightIcon(
-                verified == null ? Signs.help : Signs.verified,
-                size: 16,
-                color: verified == null ? colors.muted : colors.positive,
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Text(
-                  verified == null
-                      ? strings('odoo.readOnlyUnverified')
-                      : strings('odoo.readOnlyVerified', {'date': formats.date(verified)}),
-                  style: Theme.of(context).textTheme.bodySmall,
-                ),
-              ),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-/// This account's own key: when it expires, and nothing else.
-/// Whether this account's own host has been approved for it.
-///
-/// Read-only, like everything on this screen, and for the reason `OdooAdminRepository`'s docblock
-/// gives at length: source and credential administration is a written parity exception, and the
-/// screen that decides a destination belongs at a desk. What belongs on a phone is the answer to
-/// *what is connected and why is it not reading*, and this is half of that answer.
-///
-/// Both host questions must say yes before an account reads anything — may this installation
-/// reach the host at all, and may this account use it — so an owner looking at an account that is
-/// connected, keyed and reading nothing deserves to be told which of the two said no, rather than
-/// being left to conclude the synchronisation is broken.
-///
-/// Three states and not two. Approved **by nobody** is the grandfathered row, written when
-/// approval records were introduced from the host the connection was already using; drawing it as
-/// approved would turn a record of what was already happening into a decision somebody made.
-class _HostCard extends StatelessWidget {
-  const _HostCard({required this.account});
-
-  final OdooAccount account;
-
-  @override
-  Widget build(BuildContext context) {
-    final strings = Strings.of(context);
-    final colors = PremierColors.of(context);
-    final host = account.host;
-
-    final tone = !host.approved
-        ? colors.warning
-        : host.approvedByAPerson
-        ? colors.positive
-        : colors.warning;
-
-    final label = !host.approved
-        ? strings('odoo.host.notApproved')
-        : host.approvedByAPerson
-        ? strings('odoo.host.approved')
-        : strings('odoo.host.grandfathered');
-
-    return SectionCard(
-      title: strings('odoo.host.title'),
-      trailing: StatusChip(label, tone: tone),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          _Fact(label: strings('odoo.host.host'), value: host.address ?? '—', ltr: true),
-          const SizedBox(height: 8),
-          // The server's own sentence, in the reader's own language. A wording of this app's own
-          // would be a second sentence free to drift from the rule it describes.
-          Text(
-            strings.isArabic ? host.messageAr : host.message,
-            style: Theme.of(context).textTheme.bodySmall?.copyWith(color: colors.muted),
-          ),
-          // The other yes: whether this installation may reach the address at all, and who said so.
-          if ((strings.isArabic ? host.reachAr : host.reach) case final reach
-              when reach.isNotEmpty) ...[
-            const SizedBox(height: 8),
-            ProseText(
-              reach,
-              style: Theme.of(context).textTheme.bodySmall
-                  ?.copyWith(color: host.reachable == false ? colors.warning : colors.muted),
-            ),
-          ],
-          const SizedBox(height: 8),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              UprightIcon(Signs.lock, size: 16, color: colors.muted),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Text(
-                  strings('odoo.host.webOnly'),
-                  style: Theme.of(context).textTheme.bodySmall?.copyWith(color: colors.muted),
-                ),
-              ),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _KeyCard extends StatelessWidget {
-  const _KeyCard({required this.account});
-
-  final OdooAccount account;
-
-  @override
-  Widget build(BuildContext context) {
-    final strings = Strings.of(context);
-    final colors = PremierColors.of(context);
-    final formats = Formats(Localizations.localeOf(context).languageCode);
-    final key = account.key;
-
-    return SectionCard(
-      title: strings('odoo.key'),
-      trailing: StatusChip(_keyWhen(strings, key), tone: _keyColor(context, keyUrgency(key))),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          // Each account's own expiry, from its own block. With several accounts that is several
-          // dates, each belonging to a named account, which is why nothing here is computed across
-          // accounts.
-          if (key.installed)
-            _Fact(
-              label: strings('odoo.keyExpiry'),
-              value: switch (key.expiresAt) {
-                final on? => formats.date(on),
-                null => strings(key.endless ? 'odoo.keyNeverEnds' : 'odoo.keyNoExpiry'),
-              },
-            ),
-          // Whether this version gives its keys an end at all is what makes the line above readable.
-          if (saidBoth(strings, key.says) case final words when words.isNotEmpty) ...[
-            const SizedBox(height: 8),
-            ProseText(
-              words,
-              style: Theme.of(context).textTheme.bodySmall?.copyWith(color: colors.muted),
-            ),
-          ],
-          const SizedBox(height: 8),
-          // Not decoration. The key is encrypted on the server, hidden from serialisation and
-          // decrypted only inside `OdooClient`; nothing in this app has ever been able to read
-          // one, and `OdooKeyState` does not even parse the last four characters the server
-          // does publish. Saying so is what stops the next reader wondering where it is and
-          // somebody adding a field to show it.
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              UprightIcon(Signs.lock, size: 16, color: colors.muted),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Text(
-                  strings('odoo.keyPrivate'),
-                  style: Theme.of(context).textTheme.bodySmall?.copyWith(color: colors.muted),
-                ),
-              ),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-/// How this account is doing, what it last met with, and until when it is left alone after failures.
-class _HealthCard extends StatelessWidget {
-  const _HealthCard({required this.account});
-
-  final OdooAccount account;
-
-  @override
-  Widget build(BuildContext context) => SectionCard(
-    title: Strings.of(context)('odoo.health'),
-    trailing: AccountHealthChip(account.health.state),
-    child: AccountHealthNote(account.health, evidence: true),
-  );
-}
-
-/// What this account was last SHOWN to be able to do, rung by rung.
-///
-/// The health chip above says one word, and one word is how an account whose every field
-/// discovery failed came to read as sound: `healthy` was written from a probe whose only test
-/// was that nothing threw. The ladder is the evidence behind that word, and it is drawn rather
-/// than summarised — including the rungs that were never reached, which are a third answer and
-/// not a failure.
-///
-/// Read from the diagnostics payload, so it is what the last test recorded and not a fresh call:
-/// a screen that reaches Odoo to draw itself cannot be opened while Odoo is the broken thing.
-class _CapabilityCard extends StatelessWidget {
-  const _CapabilityCard({required this.diagnosis});
-
-  final Map<String, dynamic>? diagnosis;
-
-  @override
-  Widget build(BuildContext context) {
-    final strings = Strings.of(context);
-    final formats = Formats(Localizations.localeOf(context).languageCode);
-    final colors = PremierColors.of(context);
-    final theme = Theme.of(context);
-
-    final rungs = (diagnosis?['capabilities'] as List?)?.whereType<Map>().toList() ?? const [];
-    final checkedAt = diagnosis?['capabilities_checked_at'] as String?;
-
-    // Nothing has been asked. Said outright, because an empty ladder drawn as a list of blanks
-    // reads as a list of passes.
-    if (rungs.isEmpty) {
-      return SectionCard(
-        title: strings('odoo.capabilityLadder'),
-        child: Text(
-          strings('odoo.capabilityNeverChecked'),
-          style: theme.textTheme.bodySmall?.copyWith(color: colors.muted),
-        ),
-      );
-    }
-
-    final required = rungs.where((r) => r['required'] == true);
-    final verified = required.every((r) => r['state'] == 'passed');
-
-    return SectionCard(
-      title: strings('odoo.capabilityLadder'),
-      trailing: StatusChip(
-        verified ? strings('odoo.capabilityVerified') : strings('odoo.capabilityNotVerified'),
-        tone: verified ? colors.positive : colors.negative,
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          if (checkedAt != null)
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: Space.one,
+      children: [
+        NameText(named(account.name), style: context.type.titleMedium),
+        Wrap(
+          spacing: Space.three,
+          runSpacing: Space.one,
+          children: [
+            if (!account.isActive) NewsMark(strings('odoo.disabled')),
+            if (account.isDemo) NewsMark(strings('odoo.demo'), news: News.watch),
+            if (key != News.calm) NewsMark(_keyWhen(strings, account.key), news: key),
             Text(
-              strings('odoo.capabilityCheckedAt', {'date': formats.dateTime(checkedAt)}),
-              style: theme.textTheme.bodySmall?.copyWith(color: colors.muted),
-            ),
-          for (final raw in rungs) ...[
-            const SizedBox(height: 10),
-            Builder(
-              builder: (context) {
-                final rung = raw.cast<String, dynamic>();
-                final state = rung['state'] as String?;
-                final title = (rung['title'] as Map?)?.cast<String, dynamic>() ?? const {};
-                final detail = strings.isArabic ? rung['detail_ar'] : rung['detail'];
-
-                return Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        StatusChip(
-                          strings.or('odoo.capabilityState.${state ?? 'not_attempted'}', '$state'),
-                          tone: switch (state) {
-                            'passed' => colors.positive,
-                            'failed' => colors.negative,
-                            _ => colors.muted,
-                          },
-                        ),
-                        const SizedBox(width: 8),
-                        Expanded(
-                          child: Text(
-                            '${strings.isArabic ? title['ar'] : title['en']}',
-                            style: theme.textTheme.bodyMedium?.copyWith(
-                              fontWeight: FontWeight.w500,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                    if (detail is String && detail.isNotEmpty) ...[
-                      const SizedBox(height: 3),
-                      Text(detail, style: theme.textTheme.bodySmall?.copyWith(color: colors.muted)),
-                    ],
-                  ],
-                );
-              },
+              strings.plural('odoo.nCompanies', account.companies.length),
+              style: context.type.bodySmall,
             ),
           ],
-        ],
-      ),
+        ),
+      ],
     );
   }
 }
 
-/// The companies under this account — the organising the owner asked for.
-class _CompaniesCard extends StatelessWidget {
-  const _CompaniesCard({required this.account});
+/// How the chosen account stands: what stops it where something does, what to do about it, and the two ways on.
+///
+/// The health of the account and the failures of its data sets were two pieces that could say the same sentence. They
+/// are one answer: the setup step in the way first, then what the account last met with, then what most of its data
+/// sets fail on, and its state in one word where none of these is known.
+class _Standing extends StatelessWidget {
+  const _Standing({
+    required this.account,
+    required this.diagnosis,
+    required this.auth,
+    required this.grip,
+  });
 
   final OdooAccount account;
-
-  @override
-  Widget build(BuildContext context) {
-    final strings = Strings.of(context);
-    final colors = PremierColors.of(context);
-
-    return SectionCard(
-      title: strings('odoo.companies'),
-      child: account.companies.isEmpty
-          ? Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(strings('odoo.companiesNone'), style: Theme.of(context).textTheme.bodyMedium),
-                const SizedBox(height: 4),
-                Text(
-                  strings('odoo.companiesNoneBody'),
-                  style: Theme.of(context).textTheme.bodySmall?.copyWith(color: colors.muted),
-                ),
-              ],
-            )
-          : Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                for (final held in account.companies)
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 8),
-                    child: Wrap(
-                      spacing: 8,
-                      runSpacing: 6,
-                      crossAxisAlignment: WrapCrossAlignment.center,
-                      children: [
-                        // The company object, never its id.
-                        //
-                        // `CompanyChip` resolves a bare id against the reader's own grant,
-                        // which is right for a list row and exactly wrong here: this endpoint
-                        // reads the companies unscoped because an owner who has just added a
-                        // second account has not been granted its companies yet, and an
-                        // id-resolving chip would draw nothing for them — leaving the newest
-                        // account looking empty on the one screen whose job is to show what it
-                        // holds. Cluster E hit the same thing on the web and made the same
-                        // call.
-                        //
-                        // Not `companyRowChip`, for the same class of reason: that helper hides
-                        // the chip when the reader's scope covers one company, which is right
-                        // for a record row and would blank this card for exactly the reader
-                        // most likely to be organising a second account.
-                        CompanyChip(company: held.company, labelled: false),
-                        // Only the unusual side of each state is drawn. A chip on every company
-                        // saying "yes, shown" and "yes, active" would be the same two words
-                        // down the whole card; what a reader is looking for is the company that
-                        // is not where they expect it to be. See [AccountCompany] for why the
-                        // two are not one flag.
-                        if (!held.isSelected)
-                          StatusChip(strings('odoo.companyHidden'), tone: colors.muted),
-                        if (!held.isActive)
-                          StatusChip(strings('odoo.companyInactive'), tone: colors.warning),
-                      ],
-                    ),
-                  ),
-              ],
-            ),
-    );
-  }
-}
-
-/// When the first full read finished, and what is still outstanding on this account.
-/// What this account's synchronisation is doing, and — when it is doing nothing — why.
-///
-/// This card used to say two things: when the first synchronisation finished, and how many errors
-/// are unresolved. That is the owner's own complaint in miniature. They added a second account,
-/// every data set failed, and the screens told them *how many* failures there were and nothing
-/// about what to do, so the count was the whole message.
-///
-/// So the count stays — it is a real measure of how persistent a problem is — and above it goes
-/// the answer: the setup step standing in the way if one is, otherwise the cause the data sets are
-/// failing on, with what to do about it. Both sentences are written by the server in both
-/// languages, because the alternative is a second place to keep the Arabic in step with the rule
-/// it describes.
-class _SyncCard extends StatelessWidget {
-  const _SyncCard({required this.account, required this.auth, this.diagnosis});
-
-  final OdooAccount account;
-  final AuthController auth;
 
   /// The server's answer to *what is wrong with this account*, or null where none arrived.
   final Map<String, dynamic>? diagnosis;
-
-  /// A sentence the server wrote in both languages, in the reader's.
-  static String _said(BuildContext context, Object? pair) {
-    final both = mapOf(pair);
-    final language = Localizations.localeOf(context).languageCode;
-
-    return (both[language] ?? both['en'] ?? '') as String;
-  }
+  final AuthController auth;
+  final Cuts? grip;
 
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
-    final colors = PremierColors.of(context);
     final formats = Formats(Localizations.localeOf(context).languageCode);
-    final first = account.initialSyncCompletedAt;
-    final text = Theme.of(context).textTheme;
-
+    final health = account.health;
     final answer = mapOf(diagnosis);
     final blocking = answer['blocking'] == null ? null : mapOf(answer['blocking']);
-    // The cause the most data sets are failing on. The server has already grouped them, so this
-    // is the first row and not a calculation.
-    final failures = (answer['failures'] as List<dynamic>? ?? const []);
-    final worst = failures.isEmpty ? null : mapOf(failures.first);
+    // The server has grouped them: the first is the cause of the most.
+    final worst = switch (listOf(answer['failures'])) {
+      [final first, ...] => mapOf(first),
+      _ => null,
+    };
+    final met = saidBoth(strings, health.title);
+    final cause = saidBoth(strings, worst?['title']);
+    final state = health.state ?? 'unknown';
+    final keyNews = _keyNews(account.key);
+    final endsSoon = account.key.installed && keyNews != News.calm;
 
-    // What threw, where in the step, and what it said — already redacted by the server.
-    //
-    // Every category's advice ends by naming the sanitised message and the stage, and until an
-    // owner photographed a real account in this state neither was on either screen: *the cause of
-    // this failure has not been classified* was a true sentence nobody could act on. One beneath
-    // the other rather than laid out in a grid, because on a phone each is a line to read.
+    final leads = blocking != null
+        ? strings('odoo.diagnosis.blocked')
+        : met.isNotEmpty
+        ? met
+        : cause.isNotEmpty
+        ? cause
+        : !account.isActive
+        ? strings('odoo.disabled')
+        : strings.or('odoo.states.$state', state);
+    final isWrong =
+        blocking != null || cause.isNotEmpty || state == 'failing' || account.key.expired;
+
+    // Said once: what stands in the way of the whole account is often what its data sets fail on.
+    final isSame = mapOf(worst?['title'])['en'] == health.title['en'];
+    final fix = saidBoth(strings, health.fix);
+    final remedy = saidBoth(strings, worst?['fix']);
     final last = mapOf(answer['last_error']);
-    final evidence = [
-      if (last['exception'] != null) '${strings('odoo.diagnosis.threw')}: ${last['exception']}',
-      if (last['stage'] != null) '${strings('odoo.diagnosis.stage')}: ${last['stage']}',
-      if (last['message'] != null) '${last['message']}',
-    ].join('\n');
+    final at = health.checkedAt;
+    final first = account.initialSyncCompletedAt;
+    final asked = [
+      // Said already where the state itself leads and is that nobody has looked.
+      if (at != null)
+        strings('odoo.lastAsked', {'when': isolated(formats.dateTime(at))})
+      else if (leads != strings('odoo.states.unknown'))
+        strings('odoo.healthUnchecked'),
+      if (health.consecutiveFailures > 0) strings.plural('odoo.inARow', health.consecutiveFailures),
+    ];
 
-    return SectionCard(
-      title: strings('odoo.sync'),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          if (blocking != null) ...[
-            Text(
-              strings('odoo.diagnosis.blocked'),
-              style: text.titleSmall?.copyWith(color: colors.warning),
-            ),
-            const SizedBox(height: 4),
-            Text(
-              '${strings('odoo.diagnosis.nextStep')}: ${blocking['step_title'] ?? ''}',
-              style: text.bodySmall,
-            ),
-            const SizedBox(height: 2),
-            Text(
-              '${blocking['reason_text'] ?? ''}',
-              style: text.bodySmall?.copyWith(color: colors.muted),
-            ),
-            const SizedBox(height: 12),
-          ] else if (worst != null) ...[
-            Text(
-              _said(context, worst['title']),
-              style: text.titleSmall?.copyWith(color: colors.warning),
-            ),
-            const SizedBox(height: 4),
-            Text(
-              strings.plural('odoo.diagnosis.nDatasets', (worst['datasets'] as num?)?.toInt() ?? 0),
-              style: text.bodySmall?.copyWith(color: colors.muted),
-            ),
-            // Said once: what stands in the way of the whole account is on its health already.
-            if (mapOf(worst['title'])['en'] != account.health.title['en']) ...[
-              const SizedBox(height: 4),
-              Text(
-                '${strings('odoo.diagnosis.whatToDo')}: ${_said(context, worst['fix'])}',
-                style: text.bodySmall,
+    return Tile(
+      grip: grip,
+      // The hue of its stream, and that of what is to be watched where something is.
+      block: (hues) => isWrong
+          ? hues.coral
+          : !account.isActive
+          ? hues.mute
+          : state == 'degraded' || keyNews != News.calm || account.isDemo
+          ? hues.amber
+          : state == 'healthy'
+          ? hues.teal
+          : hues.aqua,
+      child: Builder(
+        builder: (context) {
+          final small = context.type.bodySmall;
+          Widget said(String words, {TextStyle? style}) => Text(words, style: style ?? small);
+
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              BesideGrip(
+                grip,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    NameText(named(account.name), style: context.type.titleSmall),
+                    Text(leads, style: FigureSize.head.words(context)),
+                  ],
+                ),
               ),
+              const SizedBox(height: Space.three),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: Space.two,
+                children: [
+                  if (blocking != null) ...[
+                    said(
+                      '${strings('odoo.diagnosis.nextStep')}: ${blocking['step_title'] ?? ''}',
+                      style: context.type.titleSmall,
+                    ),
+                    if (blocking['reason_text'] case final why?) said('$why'),
+                    if (met.isNotEmpty) said(met, style: context.type.titleSmall),
+                  ],
+                  if (fix.isNotEmpty) said(fix, style: context.type.bodyMedium),
+                  if (blocking == null && worst != null) ...[
+                    if (met.isNotEmpty && !isSame) said(cause, style: context.type.titleSmall),
+                    said(
+                      strings.plural(
+                        'odoo.diagnosis.nDatasets',
+                        (worst['datasets'] as num?)?.toInt() ?? 0,
+                      ),
+                    ),
+                    if (!isSame && remedy.isNotEmpty)
+                      said(
+                        '${strings('odoo.diagnosis.whatToDo')}: $remedy',
+                        style: context.type.bodyMedium,
+                      ),
+                    // What threw, where in the step, and what it said, as the server redacted it: the advice for a
+                    // cause nobody has classified sends the reader to these.
+                    for (final (word, key) in [
+                      (strings('odoo.diagnosis.threw'), 'exception'),
+                      (strings('odoo.diagnosis.stage'), 'stage'),
+                      (strings('odoo.diagnosis.said'), 'message'),
+                    ])
+                      if (last[key] case final what?) said('$word: ${isolated('$what')}'),
+                  ],
+                  if (health.isPaused)
+                    said(switch (health.retryAt) {
+                      null => strings('odoo.pausedTrying'),
+                      final then => strings('odoo.pausedUntil', {
+                        'when': isolated(formats.dateTime(then)),
+                      }),
+                    }),
+                  if (endsSoon) ...[
+                    said(_keyWhen(strings, account.key), style: context.type.titleSmall),
+                    said(strings('odoo.keyAttentionBody')),
+                  ],
+                  if (asked.isNotEmpty) said(formats.facts(asked)),
+                  if (health.lastError case final words? when words.isNotEmpty)
+                    if (words != last['message'])
+                      said('${strings('odoo.diagnosis.said')}: ${isolated(words)}'),
+                  said(
+                    first == null
+                        ? strings('odoo.firstSyncNever')
+                        : strings('odoo.firstSync', {'date': formats.date(first)}),
+                  ),
+                  said(
+                    account.unresolvedErrors == 0
+                        ? strings('odoo.noErrors')
+                        : strings.plural('odoo.nErrors', account.unresolvedErrors),
+                    style: account.unresolvedErrors == 0 ? small : context.type.titleSmall,
+                  ),
+                ],
+              ),
+              if (mayWatchAccounts(auth.user)) ...[
+                const SizedBox(height: Space.four),
+                Act(
+                  strings('accountSync.open'),
+                  sign: Signs.sync,
+                  isWide: true,
+                  onPressed: () =>
+                      openPage<void>(context, AccountSyncScreen(auth: auth, accountId: account.id)),
+                ),
+                const SizedBox(height: Space.two),
+                Act(
+                  strings('accountSync.compare'),
+                  sign: Signs.scale,
+                  isWide: true,
+                  onPressed: () =>
+                      openPage<void>(context, ComparisonScreen(auth: auth, accountId: account.id)),
+                ),
+              ],
             ],
-            if (evidence.isNotEmpty) ...[
-              const SizedBox(height: 6),
-              Text(evidence, style: text.bodySmall?.copyWith(color: colors.muted)),
-            ],
-            const SizedBox(height: 12),
-          ],
-          Text(
-            first == null
-                ? strings('odoo.firstSyncNever')
-                : strings('odoo.firstSync', {'date': formats.date(first)}),
-            style: text.bodySmall,
-          ),
-          const SizedBox(height: 8),
-          Text(
-            account.unresolvedErrors == 0
-                ? strings('odoo.noErrors')
-                : strings.plural('odoo.nErrors', account.unresolvedErrors),
-            style: text.bodySmall?.copyWith(
-              color: account.unresolvedErrors == 0 ? colors.muted : colors.warning,
-            ),
-          ),
-          if (mayWatchAccounts(auth.user)) ...[
-            const SizedBox(height: 6),
-            LinkLine(
-              strings('accountSync.open'),
-              () => openPage<void>(context, AccountSyncScreen(auth: auth, accountId: account.id)),
-            ),
-            LinkLine(
-              strings('accountSync.compare'),
-              () => openPage<void>(context, ComparisonScreen(auth: auth, accountId: account.id)),
-            ),
-          ],
-        ],
+          );
+        },
       ),
     );
   }
 }
 
-/// Which Odoo models this account's credentials can actually read.
-class _ModelsCard extends StatelessWidget {
-  const _ModelsCard({required this.models, required this.error});
+/// What lies under this account: its companies by name, then how much is kept of it and why it cannot simply be
+/// removed.
+///
+/// The guard is said here rather than routed around. The server refuses to remove an account that still holds
+/// anything, since the whole copy and the owner's own targets, limits and rules would go with it. There is no purge
+/// here, on purpose.
+class _Holds extends StatelessWidget {
+  const _Holds({
+    required this.account,
+    required this.inventory,
+    required this.error,
+    required this.onAgain,
+  });
 
-  final Map<String, dynamic>? models;
+  final OdooAccount account;
+  final AccountDataInventory? inventory;
   final ApiException? error;
+  final Future<void> Function() onAgain;
 
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
-    final colors = PremierColors.of(context);
     final formats = Formats(Localizations.localeOf(context).languageCode);
+    final held = inventory;
 
-    final answer = models;
+    return RowPanel(
+      title: strings('odoo.companies'),
+      children: [
+        if (account.companies.isEmpty)
+          Blank(
+            sign: Signs.building,
+            room: Room.row,
+            title: strings('odoo.companiesNone'),
+            body: strings('odoo.companiesNoneBody'),
+          ),
+        // The company as this answer has it and never by its id: whoever has just added an account has not been
+        // granted its companies yet, and would see none of them.
+        for (final one in account.companies)
+          EntryRow(
+            lead: WhoseMark(one.company.displayName, colour: companyAccent(one.company)),
+            name: one.company.displayName,
+            // Only what is not as one expects: shown and active is the usual.
+            about: one.isSelected ? null : strings('odoo.companyHidden'),
+            state: one.isActive
+                ? null
+                : NewsMark(strings('odoo.companyInactive'), news: News.watch),
+          ),
+        if (error case final failure?)
+          _Refused(failure, called: strings('odoo.holds'), onAgain: onAgain)
+        else if (held == null)
+          const Padding(
+            padding: EdgeInsets.symmetric(vertical: Space.four),
+            child: Shape(height: 20),
+          )
+        else
+          FoldRow(
+            lead: const SignMark(Signs.archive),
+            name: strings('odoo.holds'),
+            about: held.holdsAnything ? strings('odoo.holdsMirror') : strings('odoo.holdsNothing'),
+            figure: held.holdsAnything ? Digits(Decimal.tryParse(held.mirrorTotal)) : null,
+            within: (context) => Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: Space.two,
+              children: [
+                if (held.localConfigurationTotal > 0)
+                  Text(
+                    '${strings('odoo.holdsOwn')}: ${formats.count(held.localConfigurationTotal)}',
+                    style: context.type.titleSmall,
+                  ),
+                if (held.holdsAnything)
+                  Text(strings('odoo.removalGuard'), style: context.type.bodyMedium),
+                if (held.holdsAnything && held.localConfigurationKinds.isNotEmpty)
+                  Text(
+                    strings('odoo.removalGuardOwnWork', {
+                      // The server names these by table. One this build has no word for stands by that name: work the
+                      // owner would lose does not go unnamed.
+                      'kinds': formats.list([
+                        for (final kind in held.localConfigurationKinds)
+                          strings.or('odoo.own.$kind', kind),
+                      ]),
+                    }),
+                    style: context.type.bodyMedium,
+                  ),
+                Text(strings('odoo.removalNotHere'), style: context.type.bodySmall),
+              ],
+            ),
+          ),
+      ],
+    );
+  }
+}
 
-    return SectionCard(
-      title: strings('odoo.models'),
-      child: switch ((answer, error)) {
-        (_, final failure?) => StateBlock(
-          state: failure.isForbidden
-              ? LoadState.forbidden
-              : failure.isOffline
-              ? LoadState.offline
-              : LoadState.error,
-        ),
-        (null, _) => const PanelSkeleton(rows: 2, panel: false, scrollable: false),
-        (final body?, _) => _models(context, body, strings, colors, formats),
-      },
+/// An answer that did not come, by its name: what could not be read is never shown as nothing.
+class _Refused extends StatelessWidget {
+  const _Refused(this.failure, {required this.called, required this.onAgain});
+
+  final ApiException failure;
+  final String called;
+  final Future<void> Function() onAgain;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      const SizedBox(height: Space.three),
+      Text(called, style: context.type.titleSmall),
+      StateBlock(
+        state: failure.isForbidden
+            ? LoadState.forbidden
+            : failure.isOffline
+            ? LoadState.offline
+            : LoadState.error,
+        isLine: true,
+        onRetry: onAgain,
+      ),
+    ],
+  );
+}
+
+/// What a reading of this account passes, in the order it is passed: the address it may go to, the key it goes with,
+/// the protocol it speaks, and what was found when somebody looked. Each row says where it stands; its words open
+/// under it.
+class _RestsOn extends StatelessWidget {
+  const _RestsOn({
+    super.key,
+    required this.account,
+    required this.diagnosis,
+    required this.models,
+    required this.error,
+    required this.onAgain,
+    required this.inside,
+  });
+
+  final OdooAccount account;
+  final Map<String, dynamic>? diagnosis;
+  final Map<String, dynamic>? models;
+  final ApiException? error;
+  final Future<void> Function() onAgain;
+  final Widget inside;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+    final release = mapOf(mapOf(mapOf(models)['meta'])['release']);
+
+    return RowPanel(
+      title: strings('odoo.restsOn'),
+      children: [
+        _host(context, strings),
+        inside,
+        _key(context, strings),
+        ProtocolRow(account),
+        _ladder(context, strings),
+        if (error case final failure?)
+          _Refused(failure, called: strings('odoo.models'), onAgain: onAgain)
+        else if (models case final answer?)
+          _models(context, strings, answer)
+        else
+          const Padding(
+            padding: EdgeInsets.symmetric(vertical: Space.four),
+            child: Shape(height: 20),
+          ),
+        if (release.isNotEmpty) ReleaseRow(release),
+      ],
     );
   }
 
-  Widget _models(
-    BuildContext context,
-    Map<String, dynamic> body,
-    Strings strings,
-    PremierColors colors,
-    Formats formats,
-  ) {
-    final meta = mapOf(body['meta']);
+  /// Where the account points at, and whether it may go there. Approved by nobody is a third answer: the address was
+  /// in use before approvals were kept, and nobody decided on it.
+  Widget _host(BuildContext context, Strings strings) {
+    final host = account.host;
+    final reach = strings.isArabic ? host.reachAr : host.reach;
+
+    return FoldRow(
+      lead: const SignMark(Signs.link),
+      name: strings('odoo.host.title'),
+      about: host.address,
+      state: !host.approved
+          ? NewsMark(strings('odoo.host.notApproved'), news: News.watch)
+          : host.approvedByAPerson
+          ? NewsMark(strings('odoo.host.approved'), news: News.good, isQuiet: true)
+          : NewsMark(strings('odoo.host.grandfathered'), news: News.watch),
+      within: (context) => _told(context, [
+        Pairs([
+          (strings('odoo.address'), breakable(account.baseUrl)),
+          if (account.databaseName case final name? when name.isNotEmpty)
+            (strings('odoo.database'), isolated(name)),
+        ]),
+        // The server's own sentences: who said yes to this address for this account, and for this house.
+        Text(strings.isArabic ? host.messageAr : host.message),
+        if (reach.isNotEmpty) Text(reach),
+        Text(strings('odoo.host.webOnly'), style: context.type.bodySmall),
+      ]),
+    );
+  }
+
+  Widget _key(BuildContext context, Strings strings) {
+    final formats = Formats(Localizations.localeOf(context).languageCode);
+    final key = account.key;
+    final news = _keyNews(key);
+    final says = saidBoth(strings, key.says);
+
+    return FoldRow(
+      lead: const SignMark(Signs.key),
+      name: strings('odoo.key'),
+      about: switch (key.expiresAt) {
+        final on? when key.installed => '${strings('odoo.keyExpiry')}: ${formats.date(on)}',
+        _ => null,
+      },
+      state: NewsMark(
+        _keyWhen(strings, key),
+        news: news == News.calm && keyUrgency(key) == KeyUrgency.fine ? News.good : news,
+        isQuiet: news == News.calm,
+      ),
+      within: (context) => _told(context, [
+        if (says.isNotEmpty) Text(says),
+        // No part of a key is ever read by this app: `OdooKeyState` does not even take the four characters the server
+        // publishes.
+        Text(strings('odoo.keyPrivate'), style: context.type.bodySmall),
+      ]),
+    );
+  }
+
+  /// What the account was last shown to be able to do, rung by rung. A rung that was never reached is a third answer
+  /// and no failure.
+  Widget _ladder(BuildContext context, Strings strings) {
+    final formats = Formats(Localizations.localeOf(context).languageCode);
+    final rungs = listOf(diagnosis?['capabilities']).whereType<Map>().map(mapOf).toList();
+    final at = diagnosis?['capabilities_checked_at'] as String?;
+    final isVerified = rungs
+        .where((rung) => rung['required'] == true)
+        .every((rung) => rung['state'] == 'passed');
+    final confirmed = account.readOnlyVerifiedAt;
+    final stops = rungs.where((rung) => rung['state'] == 'failed').firstOrNull;
+
+    return FoldRow(
+      lead: const SignMark(Signs.verified),
+      name: strings('odoo.capabilityLadder'),
+      about: rungs.isEmpty
+          ? strings('odoo.capabilityNeverChecked')
+          : stops == null
+          ? null
+          : saidBoth(strings, stops['title']),
+      isAboutKept: rungs.isEmpty,
+      state: rungs.isEmpty
+          ? null
+          : NewsMark(
+              strings(isVerified ? 'odoo.capabilityVerified' : 'odoo.capabilityNotVerified'),
+              news: isVerified ? News.good : News.critical,
+              isQuiet: isVerified,
+            ),
+      within: (context) => _told(context, [
+        // Said with its day: it is a thing that happened once, and an account nobody asked is not one that refused.
+        Text(
+          confirmed == null
+              ? strings('odoo.readOnlyUnverified')
+              : strings('odoo.readOnlyVerified', {'date': formats.date(confirmed)}),
+        ),
+        if (at != null)
+          Text(
+            strings('odoo.capabilityCheckedAt', {'date': formats.dateTime(at)}),
+            style: context.type.bodySmall,
+          ),
+        for (final rung in rungs)
+          EntryRow(
+            name: saidBoth(strings, rung['title']),
+            about: switch (strings.isArabic ? rung['detail_ar'] : rung['detail']) {
+              final String words when words.isNotEmpty => words,
+              _ => null,
+            },
+            state: NewsMark(
+              strings.or(
+                'odoo.capabilityState.${rung['state'] ?? 'not_attempted'}',
+                '${rung['state']}',
+              ),
+              news: switch (rung['state']) {
+                'passed' => News.good,
+                'failed' => News.critical,
+                _ => News.calm,
+              },
+              isQuiet: rung['state'] == 'passed',
+            ),
+          ),
+      ]),
+    );
+  }
+
+  /// Which models of Odoo this account's key can read: those it cannot, by name, since a count alone would have to be
+  /// looked up where this phone does not reach.
+  Widget _models(BuildContext context, Strings strings, Map<String, dynamic> answer) {
+    final formats = Formats(Localizations.localeOf(context).languageCode);
+    final meta = mapOf(answer['meta']);
     final probed = (meta['probed'] as num?)?.toInt() ?? 0;
     final incomplete = (meta['incomplete'] as num?)?.toInt() ?? 0;
-
-    if (probed == 0) {
-      return Text(
-        strings('odoo.modelsNone'),
-        style: Theme.of(context).textTheme.bodySmall?.copyWith(color: colors.muted),
-      );
-    }
-
-    // The models that are not fully readable, named. A count of "3 incomplete" is a number to
-    // go and look up somewhere this screen cannot reach; the names are the answer.
-    final rows = listOf(body['data']).whereType<Map>();
+    final rows = listOf(answer['data']).whereType<Map>();
     final trouble = [
       for (final row in rows)
         // A field this release has no name for hinders nothing, and the server knows which do.
@@ -1088,172 +891,49 @@ class _ModelsCard extends StatelessWidget {
                     (row['missing_fields'] as List?)?.isNotEmpty == true))
           '${row['model']}',
     ];
-
-    // What the account does as well without. Not trouble, and still worth knowing: the audit
-    // checks that would read it say they could not be made.
+    // What the account does as well without: no trouble, and worth knowing.
     final without = [
       for (final row in rows)
         if (row['left_out'] == true) strings.or('odoo.dataset.${row['model']}', '${row['model']}'),
     ];
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        _Fact(label: strings('odoo.modelsProbed'), value: formats.count(probed)),
-        _Fact(label: strings('odoo.modelsIncomplete'), value: formats.count(incomplete)),
-        const SizedBox(height: 8),
-        if (trouble.isEmpty)
-          Text(
-            strings('odoo.modelsAllReadable'),
-            style: Theme.of(context).textTheme.bodySmall?.copyWith(color: colors.positive),
-          )
-        else
-          Text(
-            // A model name is a Latin identifier — `sale.order` — and keeps its own direction
-            // inside an Arabic card.
-            isolated(trouble.join('، ')),
-            style: Theme.of(context).textTheme.bodySmall?.copyWith(color: colors.warning),
-          ),
-        if (without.isNotEmpty) ...[
-          const SizedBox(height: 8),
+    return FoldRow(
+      lead: const SignMark(Signs.layers),
+      name: strings('odoo.models'),
+      about: probed == 0
+          ? strings('odoo.modelsNone')
+          : trouble.isEmpty
+          ? strings('odoo.modelsAllReadable')
+          : null,
+      state: trouble.isEmpty
+          ? null
+          : NewsMark(
+              '${strings('odoo.modelsIncomplete')}: ${formats.count(incomplete)}',
+              news: News.watch,
+            ),
+      within: (context) => _told(context, [
+        if (probed > 0)
+          Pairs([
+            (strings('odoo.modelsProbed'), formats.count(probed)),
+            (strings('odoo.modelsIncomplete'), formats.count(incomplete)),
+          ]),
+        // A name of Odoo's own (`sale.order`) keeps its direction, and its comma with it.
+        if (trouble.isNotEmpty) Text(isolated(trouble.join(', '))),
+        if (without.isNotEmpty)
           Text(
             strings('odoo.modelsWithout', {'names': without.join(strings.isArabic ? '، ' : ', ')}),
-            style: Theme.of(context).textTheme.bodySmall?.copyWith(color: colors.muted),
+            style: context.type.bodySmall,
           ),
-        ],
-      ],
+      ]),
     );
   }
-}
 
-/// What this account holds, and therefore why it cannot simply be removed.
-///
-/// The guard is surfaced here rather than routed around. `OdooConnection` refuses to be deleted
-/// while it still holds anything — a `deleting` listener, registered in the Odoo service
-/// provider so that no path, HTTP or console or queue, can fire the cascade as a side effect of
-/// something else — because every foreign key to `odoo_connections` is `ON DELETE CASCADE` and
-/// one `delete()` would take the whole mirror and the owner's own targets, inventory
-/// thresholds, notification rules, tax settings and per-company staff access with it.
-///
-/// There is deliberately no purge control here, matching cluster E's decision on the web: an
-/// account can be disabled but not erased. The owner asked for several accounts organised, not
-/// for a way to erase one, and purging deletes work that is his rather than Odoo's and cannot be
-/// read back from anywhere. `DELETE /admin/odoo/{id}/data` exists, unchanged, if he ever asks.
-class _HoldsCard extends StatelessWidget {
-  const _HoldsCard({required this.account, required this.inventory, required this.error});
-
-  final OdooAccount account;
-  final AccountDataInventory? inventory;
-  final ApiException? error;
-
-  @override
-  Widget build(BuildContext context) {
-    final strings = Strings.of(context);
-    final colors = PremierColors.of(context);
-    final formats = Formats(Localizations.localeOf(context).languageCode);
-    final held = inventory;
-
-    return SectionCard(
-      title: strings('odoo.holds'),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          switch ((held, error)) {
-            (_, final failure?) => StateBlock(
-              state: failure.isForbidden
-                  ? LoadState.forbidden
-                  : failure.isOffline
-                  ? LoadState.offline
-                  : LoadState.error,
-            ),
-            (null, _) => const PanelSkeleton(rows: 2, panel: false, scrollable: false),
-            (final counts?, _) => Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                if (!counts.holdsAnything)
-                  Text(
-                    strings('odoo.holdsNothing'),
-                    style: Theme.of(context).textTheme.bodySmall?.copyWith(color: colors.muted),
-                  )
-                else ...[
-                  _Fact(
-                    label: strings('odoo.holdsMirror'),
-                    value: formats.count(counts.mirrorTotal),
-                  ),
-                  if (counts.localConfigurationTotal > 0)
-                    _Fact(
-                      label: strings('odoo.holdsOwn'),
-                      value: formats.count(counts.localConfigurationTotal),
-                    ),
-                  const SizedBox(height: 10),
-                  Text(strings('odoo.removalGuard'), style: Theme.of(context).textTheme.bodySmall),
-                  if (counts.localConfigurationKinds.isNotEmpty) ...[
-                    const SizedBox(height: 6),
-                    Text(
-                      strings('odoo.removalGuardOwnWork', {
-                        'kinds': formats.list([
-                          // The server names these by table — `sales_targets`,
-                          // `inventory_thresholds` — which is the right thing for it to
-                          // publish and the wrong thing to read in an Arabic sentence. Each
-                          // known table has a name in both languages; one this build does not
-                          // know falls through as the table name rather than being dropped,
-                          // because a kind of work the owner would lose must not go unnamed
-                          // just because a later migration added it.
-                          for (final kind in counts.localConfigurationKinds)
-                            strings.or('odoo.own.$kind', kind),
-                        ]),
-                      }),
-                      style: Theme.of(context).textTheme.bodySmall?.copyWith(color: colors.warning),
-                    ),
-                  ],
-                ],
-              ],
-            ),
-          },
-          const SizedBox(height: 10),
-          Text(
-            strings('odoo.removalNotHere'),
-            style: Theme.of(context).textTheme.bodySmall?.copyWith(color: colors.muted),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-/// A label and its value on one line, becoming two when they stop fitting.
-class _Fact extends StatelessWidget {
-  const _Fact({required this.label, required this.value, this.ltr = false});
-
-  final String label;
-  final String value;
-
-  /// For an address or a database name: it reads left to right whichever way the card runs,
-  /// and without this the scheme and the path swap ends in Arabic.
-  final bool ltr;
-
-  @override
-  Widget build(BuildContext context) {
-    final text = Text(
-      value,
-      textDirection: ltr ? TextDirection.ltr : null,
-      textAlign: TextAlign.end,
-      style: Theme.of(context).textTheme.bodySmall?.copyWith(fontWeight: FontWeight.w500),
-    );
-
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 3),
-      child: FigureRow(
-        start: Text(
-          label,
-          style: Theme.of(context).textTheme.bodySmall
-              ?.copyWith(color: PremierColors.of(context).muted),
-        ),
-        end: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 220),
-          child: ltr ? Directionality(textDirection: TextDirection.ltr, child: text) : text,
-        ),
-      ),
-    );
-  }
+  static Widget _told(BuildContext context, List<Widget> lines) => DefaultTextStyle.merge(
+    style: context.type.bodyMedium,
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: Space.two,
+      children: lines,
+    ),
+  );
 }
