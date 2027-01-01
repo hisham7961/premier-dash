@@ -31,7 +31,7 @@ test('a wish in own words becomes a plan at once: who does what, what waits, wha
     await write(page, 'Assess launching hair care in Saudi Arabia');
     assert.deepEqual(sent(page), [['/ask', { request: 'Assess launching hair care in Saudi Arabia' }]]);
     matches(page, [
-        /What was understood.*Saudi Arabia You said it/, /What is known of the market Sami/, /Nobody has the role Opportunity Scout/, /The plan goes on without this part, and the result says so/, /How it fits Reem.*Waits for: What is known of the market/,
+        /What was understood.*Saudi Arabia You said it/, /What is known of the market Sami/, /Nobody has the role Opportunity Scout ?The rest goes on without it/, /The plan goes on without this part, and the result says so/, /How it fits Reem.*Waits for: What is known of the market/,
         /No cost: only the built-in engines work/, /At most 12 parts, 4 at the same time, 3 attempts/, /Asked for, and it will not happen It orders nothing/, /It pays nothing/, /What is missing/, /The decision board decides/, /Nothing begins before the plan is approved/,
     ]);
     page.close();

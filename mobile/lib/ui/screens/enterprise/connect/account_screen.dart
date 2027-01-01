@@ -218,7 +218,12 @@ class _AccountScreenState extends State<AccountScreen> {
 
   /// Nothing waits, and when it was last read whole leads the piece beside.
   bool _isQuiet(AccountActs its, Json health) =>
-      !its.isOver && health['next'] == null && mapOf(health['evidence'])['whole_at'] != null;
+      !its.isOver &&
+      health['next'] == null &&
+      mapOf(health['evidence'])['whole_at'] != null &&
+      // One that is given a rest, or that failed since, is not calm, whatever it read before.
+      mapOf(health['evidence'])['resting_until'] == null &&
+      mapOf(health['evidence'])['failing_since'] == null;
 
   Widget _lead(BuildContext context, AccountActs its, Json health, Cuts? grip) {
     final strings = Strings.of(context);
@@ -411,8 +416,13 @@ class _AccountScreenState extends State<AccountScreen> {
     final strings = Strings.of(context);
     final formats = formatsOf(context);
     String t(String key) => centerSay(strings, 'account.$key');
-    final right = rightsOf(its.account).firstOrNull;
+    final rights = rightsOf(its.account);
+    final right = rights.firstOrNull;
     final presses = right?['is_over'] == true || right?['ends_soon'] == true;
+    // While one is over, the next that is about to end is named as well.
+    final soon = right?['is_over'] == true
+        ? rights.where((one) => one['is_over'] != true && one['ends_soon'] == true).firstOrNull
+        : null;
     final acts = its.all;
     final renew = acts['rotate'] ?? acts['renew'];
     final aside = _aside(health);
@@ -440,7 +450,11 @@ class _AccountScreenState extends State<AccountScreen> {
           about: !presses
               ? untilOf(strings, formats, right)
               : right?['is_over'] == true
-              ? sinceOf(strings, formats, right!)
+              ? [
+                  sinceOf(strings, formats, right!),
+                  if (soon != null)
+                    '${untilOf(strings, formats, soon)}. ${centerSay(strings, 'right.soon')}',
+                ].join('\n')
               : centerSay(strings, 'right.soon'),
           state: presses
               ? NewsMark(

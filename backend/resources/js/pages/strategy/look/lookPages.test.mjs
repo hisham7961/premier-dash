@@ -92,6 +92,10 @@ test('two sources that disagree both stand there with their day, and a copy is c
     assert.ok(!text.includes('in_stock'));
 });
 
+test('how well a find fits says the day it was worked out', async () => {
+    assert.match((await open('finds/1')).text(), /As of Dec 24, 2026\./);
+});
+
 test('a find is refused with a reason, and joined and corrected by whoever may', async () => {
     const answer = { data: fixture('finds').data[0] };
     const page = await open('finds/1', { answers: { 'POST /finds/1/reject': answer, 'POST /finds/1/same-as': answer } });
@@ -174,6 +178,14 @@ test('suggestions stand apart from what is followed, and are taken up where they
     assert.match(page.text(), /Suggested\n[\s\S]*Not needed[\s\S]*Followed\n[\s\S]*Rules of the list/);
     await page.click('Follow');
     assert.deepEqual(sent(page).map(([, , body]) => body), [{ state: 'watched' }]);
+});
+
+test('every list says how much of it was read this month, of its own limit where it has one, and what it is about', async () => {
+    const page = await open('watchlists');
+    assert.match(page.text(), /Pages read this month: 1 of 300\. Expected in a month: about 85/);
+    assert.match(page.text(), /Pages read this month: 0\. Expected in a month: about 0/);
+    assert.match(page.text(), /A brand: Rosalie/);
+    assert.match(page.text(), /The whole company/);
 });
 
 test('a list is made with everything the server asks for', async () => {

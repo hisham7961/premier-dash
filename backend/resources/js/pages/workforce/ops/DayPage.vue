@@ -73,7 +73,7 @@ const hasTomorrow = computed(() => day.value.tomorrow !== null && day.value.tomo
           <DueDays :open="day.open" :today="today" />
           <template #foot><SinceWhen :as-of="day.as_of" /></template>
           <template v-if="hasTomorrow || day.finished.length > 0" #beside="{ grips }">
-            <DayAhead v-if="hasTomorrow" :title="word(isToday ? 'tomorrow' : 'next')" :ahead="day.tomorrow" :grips="grips" />
+            <DayAhead v-if="hasTomorrow" :title="word(isToday ? 'tomorrow' : 'next')" :ahead="day.tomorrow" :due="day.counts.due_tomorrow ?? 0" :grips="grips" />
             <FinishedPart v-else :rows="day.finished" :count="day.counts.finished" :all="all('work.done_today')" :grips="grips" />
           </template>
           <template v-if="hasTomorrow && day.finished.length > 0" #others><FinishedPart :rows="day.finished" :count="day.counts.finished" :all="all('work.done_today')" /></template>

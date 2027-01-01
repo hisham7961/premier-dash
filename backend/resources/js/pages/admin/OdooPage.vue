@@ -782,7 +782,7 @@ onMounted(async () => {
                 </Gripping>
 
                 <Tile v-if="connection" ref="record" :title="connection.name" :period="connection.is_demo ? t('admin.odoo.providerMock') : t('admin.odoo.providerJson2')" :wide="12">
-                    <template #acts><StatusChip :tone="HEALTH_TONES[health?.state] ?? 'neutral'" :label="t(`admin.odoo.health.${health?.state ?? 'unknown'}`, {}, health?.state ?? '')" /></template>
+                    <template #acts><StatusChip v-if="connection.read_only_verified_at" tone="positive" :label="t('admin.odoo.readOnlyVerified')" /><StatusChip :tone="HEALTH_TONES[health?.state] ?? 'neutral'" :label="t(`admin.odoo.health.${health?.state ?? 'unknown'}`, {}, health?.state ?? '')" /></template>
                     <div class="account">
                             <div v-if="connection.is_demo || health?.last_error || setupIsOpen" class="account__says">
                                 <p v-if="connection.is_demo" class="quiet">{{ t('freshness.demo') }}. {{ t('admin.odoo.notAuthorised') }}</p>
