@@ -407,8 +407,19 @@ class _RenderFigureLines extends RenderFlex {
   /// How its lines stand beside a name.
   CrossAxisAlignment beside;
 
-  void stand({required bool isUnder}) =>
-      crossAxisAlignment = isUnder ? CrossAxisAlignment.start : beside;
+  /// How wide the column of figures is that the first line keeps to beside a name.
+  BoxConstraints? _column;
+
+  /// Under its name a figure is in no column: it begins where the name begins, whatever width the others need.
+  void stand({required bool isUnder}) {
+    crossAxisAlignment = isUnder ? CrossAxisAlignment.start : beside;
+    if (firstChild case final RenderConstrainedBox figure) {
+      if (figure.additionalConstraints.hasTightWidth) _column = figure.additionalConstraints;
+      if (_column case final own?) {
+        figure.additionalConstraints = isUnder ? const BoxConstraints() : own;
+      }
+    }
+  }
 }
 
 /// A name at the beginning of a line and its figure at the end. Where the figure would leave the name so little that
