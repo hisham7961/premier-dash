@@ -47,7 +47,8 @@ import Untold from '../components/ui/Untold.vue';
 import ChangeBadge from '../components/ChangeBadge.vue';
 import NoteLine from '../components/ui/NoteLine.vue';
 import { isolateFigures } from '../components/figureText.js';
-import { basisText, isAvailable, isEstimate, isRange } from '../lib/metric.js';
+import { basisText, isAvailable, isEstimate, isRange, unavailableText } from '../lib/metric.js';
+import { whyMissing } from '../lib/figureNotes.js';
 import { untoldOf } from '../lib/untold.js';
 import { sayBasisAbove } from '../composables/useEstimates.js';
 import MetricNotes from '../components/MetricNotes.vue';
@@ -194,6 +195,22 @@ const lines = computed(() => {
     return seesLittle.value ? all.filter(({ value }) => value !== null) : all;
 });
 
+/** Why a line of the statement or a band of the ages is not known, without what stands in the place of a figure already. */
+const whyNone = (figures, said) => whyMissing(figures, { t, locale: locale.value }, said).map(isolateFigures);
+const linesSay = computed(() => {
+    if (seesLittle.value || payload.value === null) return [];
+    const [sold, earned] = [revenue.value ?? {}, profit.value ?? {}];
+
+    return whyNone(
+        [...['credit_notes', 'ledger_revenue'].map((key) => [key, sold[key]]), ...['cost_of_sales', 'gross_profit', 'operating_expenses'].map((key) => [key, earned[key]])].map(([key, metric]) => ({ label: t(`finance.${key}`), metric })),
+        [sold.net_invoiced_sales, earned.operating_profit, earned.net_profit, earned.gross_margin_percent],
+    );
+});
+const bandsSay = computed(() => (ageing.value === null ? [] : whyNone(
+    [...AGEING_ROWS.map((row) => ({ label: t(`finance.${row.label}`), metric: ageing.value[row.key] })), { label: t('finance.ageingTotal'), metric: ageing.value.total }],
+    [capital.value?.receivables],
+)));
+
 /** The oldest band is the one that needs somebody, and the drawing says which. */
 const oldestShare = computed(() => {
     const whole = Number(ageing.value?.total?.value);
@@ -254,7 +271,7 @@ const wayAhead = computed(() => {
 const noWay = computed(() => {
     const missing = ahead.data.value?.data?.buckets?.find(({ closing }) => closing?.value == null)?.closing;
 
-    return missing ? t(`metric.reason.${missing.reason}`, {}, t('metric.unavailable')) : null;
+    return missing ? unavailableText(missing, t, locale.value) : null;
 });
 
 /** The two days of it that count: the lowest balance and the last. */
@@ -486,6 +503,7 @@ watch(() => filters.query, () => { load(); if (opens('/cash-flow')) ahead.load()
                     <dd class="bands__sum"><FigureText :metric="ageing.total" :show-currency="false" /></dd>
                   </div>
                 </dl>
+                <NoteLine class="owed__why" :notes="bandsSay" />
                 <template v-if="opens('/invoices')" #cut><RoundWay :to="opens('/invoices')" :label="t('nav.invoices')" /></template>
               </Piece>
 
@@ -537,7 +555,7 @@ watch(() => filters.query, () => { load(); if (opens('/cash-flow')) ahead.load()
                 </SheetPart>
 
                 <SheetPart>
-                    <NoteLine v-if="sharedBasis" :notes="[isolateFigures(sharedBasis)]" marked />
+                    <NoteLine :notes="[...linesSay, sharedBasis && isolateFigures(sharedBasis)]" marked />
                     <MetricNotes
                         source="kpis"
                         :metrics="[
@@ -662,6 +680,7 @@ watch(() => filters.query, () => { load(); if (opens('/cash-flow')) ahead.load()
 .owed { display: flex; flex-direction: column; grid-column: 1 / -1; padding: var(--space-5) var(--space-5) var(--space-4); }
 .owed__says { padding-inline-end: var(--space-8); }
 .owed__figure { margin: var(--space-1) 0 var(--space-1); font-size: var(--type-6); line-height: var(--leading-tight); font-weight: var(--weight-lead); }
+.owed__why { margin-block-start: var(--space-3); }
 .owed__old { margin: 0; font-size: var(--type-2); line-height: var(--leading-head); }
 .owed__ages { margin-block-start: auto; padding-block-start: var(--space-3); }
 .bands { display: grid; grid-auto-flow: column; grid-template-columns: repeat(5, minmax(0, 1fr)); margin: var(--space-2) 0 0; }

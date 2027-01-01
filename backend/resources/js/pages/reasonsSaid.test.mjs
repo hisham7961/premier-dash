@@ -1,0 +1,121 @@
+/*
+ * A figure nobody knows says why, on the pages of the business as on those of the law: the word stands in the place of the
+ * figure, and the server's reason in reach of it, once. Where the figure that leads gives the same reason, it is not repeated.
+ */
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { openPage } from '../testing/openPage.mjs';
+import { money, unavailable } from '../testing/legal.mjs';
+
+const NOT_MINE = { otherwise: { data: [], meta: {} } };
+const because = (what) => unavailable('data_not_available', `Nobody kept ${what}.`, `لم يُحفظ ${what}.`);
+const textOf = async (path, answers, locale = 'en') => {
+    const page = await openPage(path, { answers, locale, ...NOT_MINE });
+    const text = page.text().replace(/[\u2066-\u2069]/g, '');
+    page.close();
+
+    return text;
+};
+const times = (text, what) => text.split(what).length - 1;
+
+const finance = (over = {}) => ({
+    data: {
+        revenue: { net_invoiced_sales: money('1000.000'), credit_notes: because('the credits'), ledger_revenue: because('the ledger') },
+        profitability: {
+            cost_of_sales: because('the costs'), gross_profit: because('the costs'), gross_margin_percent: because('the costs'), operating_expenses: because('the expenses'),
+            operating_profit: because('the costs'), unclassified_expenses: money('0.000'), net_profit: because('the costs'),
+        },
+        cash: { collections: money('10.000'), cash_position: money('20.000') },
+        working_capital: {
+            receivables: money('300.000'), payables: money('100.000'),
+            receivables_ageing: { current: money('100.000'), overdue_1_30: because('the days'), overdue_31_60: because('the days'), overdue_61_90: money('0.000'), overdue_90_plus: money('0.000'), total: because('the days') },
+        },
+        comparison: {},
+        ...over,
+    },
+    meta: { range: { start: '2026-12-01', end: '2026-12-22', days: 22, granularity: 'day' }, companies: [1], reporting_currency: 'KWD', reporting_currency_decimals: 3 },
+});
+
+test('a line of the statement and a band of the ages say why they are not known, each reason once', async () => {
+    const text = await textOf('/finance', { '/finance': finance() });
+
+    for (const what of ['the credits', 'the ledger', 'the expenses', 'the days']) assert.equal(times(text, `Nobody kept ${what}.`), 1, `${what}: ${text}`);
+    // What the profit that leads says already is not said of the lines it comes from.
+    assert.doesNotMatch(text, /Cost of sales[^.]*: Nobody kept the costs\./);
+    assert.match(await textOf('/finance', { '/finance': finance() }, 'ar'), /لم يُحفظ the credits\./);
+});
+
+test('a statement in which every figure is known gives no reason', async () => {
+    const known = Object.fromEntries(Object.entries(finance().data).map(([part, held]) => [part, JSON.parse(JSON.stringify(held), (key, one) => (one?.state === 'unavailable' ? money('5.000') : one))]));
+
+    assert.doesNotMatch(await textOf('/finance', { '/finance': finance(known) }), /Nobody kept/);
+});
+
+test('a plan says why a period of it has no figure', async () => {
+    const plan = {
+        subject: { company_id: 1, company: 'First Trading', measure: 'total_sales', measure_label: 'Sales', measure_label_ar: 'المبيعات', direction: 'earn', scope: 'company', member_key: '1', period_type: 'month', fiscal_year: 2026, currency: 'KWD' },
+        periods: [{
+            id: 1, period: { type: 'month', start: '2026-11-01', end: '2026-11-30', days_total: 30, days_elapsed: 30, is_complete: true, is_future: false },
+            budget: money('1000.000'), actual: because('the month'), variance: because('the month'), favourable: null, expected_to_date: because('the pace'), status: 'unknown', note: null,
+        }],
+        year: {
+            fiscal_year: 2026, periods_budgeted: 12, days_elapsed: 334, days_total: 365, budget: because('the plan'), actual_to_date: because('the year'),
+            remaining: because('the year'), forecast: money('10800.000'), forecast_variance: because('the plan'), forecast_favourable: null,
+        },
+    };
+    const spent = { ...plan, subject: { ...plan.subject, measure: 'operating_expenses', measure_label: 'Expenses', measure_label_ar: 'المصروفات', direction: 'spend' }, year: { ...plan.year, budget: because('the second plan') } };
+    const text = await textOf('/budgets', { '/budgets': { data: [plan, spent], meta: {} }, '/budgets/measures': { data: [], meta: {} } });
+
+    for (const what of ['the month', 'the pace', 'the plan', 'the year', 'the second plan']) assert.ok(times(text, `Nobody kept ${what}.`) >= 1, `${what}: ${text}`);
+});
+
+test('the value of the stock at the costs of today says why it is not known', async () => {
+    const text = await textOf('/inventory', {
+        '/inventory': {
+            data: {
+                position: { quantity_on_hand: because('the units'), stock_value: money('500.000'), estimated_stock_value: because('the costs of today'), products_in_stock: { state: 'ok', value: '3' } },
+                attention: { low_stock: [], expiring_lots: [], thresholds_not_set: { count: 0, covered: 0, products: [] } },
+            },
+            meta: finance().meta,
+        },
+    });
+
+    assert.equal(times(text, 'Nobody kept the costs of today.'), 1, text);
+});
+
+test('what a class or the largest customer brought says why it is not known', async () => {
+    const known = { count: 1, share: '80.00', contribution: money('800.000'), label: 'A', label_ar: 'أ' };
+    const text = await textOf('/abc', {
+        '/analytics/abc/options': { data: { metrics: [{ id: 'revenue', label: 'Revenue', label_ar: 'الإيراد', dimensions: ['customer'] }], entities: [{ id: 'customer', label: 'Customer', label_ar: 'العميل' }] }, meta: {} },
+        '/analytics/abc': {
+            data: {
+                available: true, ranked_entities: 2, entities: 2, net_total: because('the whole'),
+                classes: { a: known, b: { ...known, share: '20.00', label: 'B', contribution: because('the second class') } }, class_catalogue: [], thresholds: {},
+                entries: [{ id: 1, label: 'Northline', rank: 1, class: 'a', share: '80.00', contribution: because('the sales of the first') }],
+            },
+            meta: {},
+        },
+    });
+
+    for (const what of ['the whole', 'the second class', 'the sales of the first']) assert.equal(times(text, `Nobody kept ${what}.`), 1, `${what}: ${text}`);
+});
+
+test('a report of a group says why what belongs to other owners is not known', async () => {
+    const named = (code) => ({ code, en: code, ar: code });
+    const total = (code, amount) => ({ what: named(code), all: money(amount), companies: money(amount), adjustments: money('0.000'), eliminations: money('0.000') });
+    const text = await textOf('/finance/consolidation/1/reports/1', {
+        '/finance/consolidation/groups/1/reports/1': {
+            data: {
+                id: 1, kind: named('formal'), reach: named('group'), period: { from: '2026-04-01', to: '2026-06-30' }, currency: 'KWD', state: named('completed'),
+                is_over: true, is_complete: true, is_reconciled: true, asked_by: 'Owner', asked_at: '2026-12-20T09:00:00Z', finished_at: '2026-12-20T09:00:00Z',
+                group: { id: 1, name: 'First group', name_ar: 'المجموعة الأولى' }, chosen: [], chosen_ids: [], failure: null, withheld: [], rests_on: { structure: null, policy: null, chart: null },
+                totals: [total('income', '900.000'), total('gross_profit', '500.000'), total('expenses', '200.000'), total('result', '300.000'), total('net_worth', '700.000')],
+                owners: { result: { group: because('the parts'), outside: because('the parts') }, net_worth: { group: money('600.000'), outside: money('100.000') } },
+                lines: [], reconciliation: null, coverage: { is_complete: true, accounts: null, pairs: 0, notes: [] }, companies: [], rates: [], digest: 'x',
+            },
+            meta: {},
+        },
+    });
+
+    assert.match(text, /Other owners[^:]*: Nobody kept the parts\./i);
+});

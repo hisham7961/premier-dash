@@ -451,6 +451,16 @@ test('what a different figure would do names the charge of this kind, and says i
     assert.match(text, /Country, What is sold: This is one thing or another/);
 });
 
+test('a figure beside the answer that is missing for a reason of its own says it, and one missing for the same reason is not said again', async () => {
+    const because = (what) => unavailable('data_not_available', `Nobody kept ${what}.`, `لم يُحفظ ${what}.`);
+    const beside = (label, figure) => ({ label, label_ar: label, figure });
+    const text = await read(PAGE, answers({ '/legal/simulations/7/outcome': outcome({
+        headline: { ...answer().headline, figure: because('the cost'), beside: [beside('Salaries', because('the salaries')), beside('Paid on top', because('the cost'))] }, outflows: [], employment: [],
+    }) }));
+
+    for (const what of ['the cost', 'the salaries']) assert.equal(text.split(`Nobody kept ${what}.`).length, 2, `${what}: ${text}`);
+});
+
 test('a reader without the amounts is told once why, and never that they would stay the same', async () => {
     const why = 'This amount needs permission to view legal and tax exposure.';
     const hidden = unavailable('not_permitted', why, 'يتطلب هذا المبلغ صلاحية الاطلاع على التعرّض القانوني والضريبي.');
