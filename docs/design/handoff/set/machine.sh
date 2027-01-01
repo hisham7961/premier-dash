@@ -36,7 +36,7 @@ past() {
   git rev-parse -q --verify claude/premier-design-system > /dev/null || git branch claude/premier-design-system "refs/remotes/origin/$REF"
   [ -e $S/wt/design ] || git worktree add -q $S/wt/design claude/premier-design-system
   [ -e $S/wt/before ] || git worktree add -q --detach $S/wt/before "$before"
-  for f in BRIEF COMMON JUDGE LEFT START WAVE; do ln -sfn ../../wt/design/docs/design/handoff/$f.md $S/tmp/design/$f.md; done
+  for f in BRIEF COMMON JUDGE LEFT READING START WAVE; do ln -sfn ../../wt/design/docs/design/handoff/$f.md $S/tmp/design/$f.md; done
   cp $S/wt/design/docs/design/handoff/pieces/*.md $S/tmp/design/pieces/; cp $S/wt/design/docs/design/handoff/notes/*.md $S/tmp/design/notes/
 }
 packages() {
