@@ -215,7 +215,9 @@ class _CompaniesFoundState extends State<CompaniesFound> {
     );
   }
 
-  static int _held(Json company) => ((company['fact_count'] as num?) ?? 0).toInt();
+  /// Null where the server does not say, as to somebody from outside: that is not none.
+  static num? _counted(Json company) => company['fact_count'] as num?;
+  static num _held(Json company) => _counted(company) ?? -1;
 
   /// Those that exist, each on one scale by how much of it is on record.
   Widget _standing(List<Json> some, int systems, [Cuts? grip]) => Tile(
@@ -256,20 +258,30 @@ class _CompaniesFoundState extends State<CompaniesFound> {
               ],
             ),
             const SizedBox(height: Space.four),
-            Text(strings('legal.entities.onRecord'), style: quiet),
-            const SizedBox(height: Space.one),
-            InHue(
-              (hues) => hues.sky,
-              child: Bars([
-                for (final company in some.take(shown))
-                  Bar(
-                    isolated(legalEntityName(strings, company)),
-                    Decimal.tryParse('${_held(company)}'),
-                    about: _about(strings, company, saysAlone: !saysOnce),
-                    onTap: () => _open(company),
-                  ),
-              ], measure: const Measure()),
-            ),
+            if (some.every((company) => _counted(company) == null))
+              for (final company in some.take(shown))
+                EntryRow(
+                  name: isolated(legalEntityName(strings, company)),
+                  about: _about(strings, company, saysAlone: !saysOnce),
+                  goesOn: true,
+                  onTap: () => _open(company),
+                )
+            else ...[
+              Text(strings('legal.entities.onRecord'), style: quiet),
+              const SizedBox(height: Space.one),
+              InHue(
+                (hues) => hues.sky,
+                child: Bars([
+                  for (final company in some.take(shown))
+                    Bar(
+                      isolated(legalEntityName(strings, company)),
+                      Decimal.tryParse('${_counted(company)}'),
+                      about: _about(strings, company, saysAlone: !saysOnce),
+                      onTap: () => _open(company),
+                    ),
+                ], measure: const Measure()),
+              ),
+            ],
             ...more,
             if (systems > 1)
               ProseText(strings.plural('legal.entities.manyConnections', systems), style: quiet),
@@ -304,8 +316,10 @@ class _CompaniesFoundState extends State<CompaniesFound> {
       amidLines([
         if (status != 'active') strings('legal.governance.entityStatus.$status'),
         isolated(whereIn(strings, company)),
-        switch (company['registration_number']) {
+        ?switch (company['registration_number']) {
           final Object number when '$number'.isNotEmpty => named(number),
+          // Kept from somebody from outside, whether there is one or not.
+          null when widget.auth.fromOutside => null,
           _ =>
             '${strings('legal.entities.number')}: ${amidLine(strings('legal.record.notRecorded'))}',
         },

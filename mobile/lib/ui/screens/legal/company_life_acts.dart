@@ -82,6 +82,7 @@ extension StepForms on RecordForms {
     return because(
       context,
       title: strings('legal.lifecycle.giveUp'),
+      about: nameOf(strings, work['kind_name']),
       body: strings('legal.lifecycle.giveUpBody'),
       action: strings('legal.lifecycle.giveUp'),
       send: (said) => desk.record.giveUpCase(idOf(work['id']), said),
@@ -407,6 +408,10 @@ extension PassageForms on RecordForms {
     );
   }
 
-  Future<Object?> takeBackSuccession(BuildContext context, Json row) =>
-      neverTrue(context, (said) => desk.record.takeBackSuccession(idOf(row['id']), said));
+  Future<Object?> takeBackSuccession(BuildContext context, Json row, {required String about}) =>
+      neverTrue(
+        context,
+        (said) => desk.record.takeBackSuccession(idOf(row['id']), said),
+        about: about,
+      );
 }
