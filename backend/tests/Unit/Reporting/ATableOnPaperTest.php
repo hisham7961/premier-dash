@@ -302,4 +302,52 @@ final class ATableOnPaperTest extends TestCase
             self::assertStringContainsString($one, strip_tags(str_replace(['<i>', '</i>'], '', $html)));
         }
     }
+
+    /**
+     * @param  array<string, string>  $columns  the heading of each
+     * @param  list<list<string>>  $rows
+     */
+    private static function ofColumns(array $columns, array $rows): string
+    {
+        $handle = fopen('php://temp', 'w+b');
+        self::assertIsResource($handle);
+        (new PaperTable(new PageWidth, ['columns' => array_keys($columns), 'column_types' => array_fill(0, count($columns), 'text'), 'locale' => 'en']))
+            ->write($handle, array_values($columns), (static fn () => yield from $rows)());
+        rewind($handle);
+
+        return (string) stream_get_contents($handle);
+    }
+
+    #[Test]
+    public function a_code_stands_under_the_name_it_belongs_to_and_is_not_lost(): void
+    {
+        $html = self::ofColumns(['key' => 'Line', 'label' => 'Figure', 'rule' => 'Rule'], [['sales:0', 'All sales', 'vat.standard'], ['output_tax', 'Output tax', 'vat.other'], ['input_tax', 'Input tax', 'vat.third']]);
+
+        foreach (['All sales' => 'sales:0', 'Output tax' => 'output_tax', 'Input tax' => 'input_tax'] as $name => $code) {
+            self::assertMatchesRegularExpression('~<td[^>]*><bdi>'.$name.'</bdi><small class="code"><bdi>'.$code.'</bdi></small></td>~', str_replace(['<wbr>', "\u{200B}"], '', $html));
+        }
+
+        self::assertStringContainsString('col:nth-child(1)', $html);
+    }
+
+    #[Test]
+    public function an_area_heads_its_rows_within_a_company_and_only_where_they_follow_each_other(): void
+    {
+        $columns = ['company' => 'Company', 'module' => 'Area', 'kind' => 'Register', 'label' => 'Entry', 'reference' => 'Reference', 'status' => 'Status'];
+        $row = static fn (string $company, string $area, int $n): array => [$company, $area, 'Contracts', 'Lease '.$n, 'KW-'.$n, 'In use'];
+        $together = self::ofColumns($columns, [$row('One', 'Contracts', 1), $row('One', 'Contracts', 2), $row('One', 'Contracts', 3), $row('One', 'Privacy', 4), $row('Two', 'Privacy', 5), $row('Two', 'Privacy', 6)]);
+
+        self::assertSame(3, substr_count($together, '<tr class="part">'), 'an area is said again where another company begins');
+        self::assertSame(2, substr_count($together, '<bdi>Privacy</bdi>'));
+        self::assertStringContainsString('<small class="code"><bdi>KW-6</bdi></small>', str_replace(['<wbr>', "\u{200B}"], '', $together));
+
+        $apart = self::ofColumns($columns, [$row('One', 'A', 1), $row('One', 'B', 2), $row('One', 'A', 3), $row('One', 'B', 4), $row('Two', 'A', 5), $row('Two', 'B', 6)]);
+        self::assertStringNotContainsString('<tr class="part">', $apart);
+    }
+
+    #[Test]
+    public function how_a_row_stands_keeps_its_two_words_on_one_line(): void
+    {
+        self::assertStringContainsString('<td class="tight"><bdi>Not known</bdi></td>', self::ofColumns(['what' => 'What', 'status' => 'State', 'more' => 'More'], [['Sales', 'Not known', 'a'], ['Costs', 'Measured', 'b'], ['Left', 'Estimate', 'c']]));
+    }
 }

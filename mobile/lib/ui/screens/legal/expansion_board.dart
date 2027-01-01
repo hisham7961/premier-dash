@@ -112,20 +112,29 @@ class PlacesBoard extends StatelessWidget {
     );
   }
 
-  /// That the answers of [subject] hold under different conditions, and of each place the condition its own holds under and
-  /// that no expert has looked at it.
+  /// That the answers of [subject] hold under different conditions, and of each place the condition its own holds under,
+  /// that no expert has looked at it, and what it comes to for each form of company the rules speak of.
   List<String> _under(Strings strings, Json subject) => [
     if (places.length > 1) ?apartFrom(strings, subject),
     for (final place in places)
       if (cellOf(subject, place) case final cell when isAnswered(cell))
-        if ([
-              ...nearOf(strings, cell),
-              if (isFound(cell) && cell['needs_expert_verification'] == true)
-                strings('legal.expansion.unchecked'),
-            ]
-            case final says when says.isNotEmpty)
-          '${isolated(wordsOf(strings, place, 'name') ?? '')}: ${together(strings, [for (final one in says) amidLine(one)])}',
+        ..._underOne(strings, isolated(wordsOf(strings, place, 'name') ?? ''), cell),
   ];
+
+  List<String> _underOne(Strings strings, String name, Json cell) {
+    final says = [
+      ...nearOf(strings, cell),
+      if (isFound(cell) && cell['needs_expert_verification'] == true)
+        strings('legal.expansion.unchecked'),
+    ];
+
+    return [
+      if (says.isNotEmpty) '$name: ${together(strings, [for (final one in says) amidLine(one)])}',
+      for (final form in formsIn(cell))
+        '${together(strings, [name, isolated(wordsOf(strings, form, 'name') ?? '')])}: ${comesTo(strings, form)}',
+      if (contestedForms(strings, cell) case final words?) '$name: $words',
+    ];
+  }
 }
 
 /// [across] of them on a line, equally wide and equally high.

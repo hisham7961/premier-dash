@@ -304,11 +304,11 @@ const Map<String, String> trustAr = {
   'enterprise.trust.wholePercent': 'نسبة الأيام المطلوبة منذ ذلك الحين',
   'enterprise.trust.freshMinutes': 'ألا تتجاوز مدتها، بالدقائق',
   'enterprise.trust.tolerance': 'الفرق المسموح به، بالنسبة المئوية',
-  'enterprise.trust.wholeLine': 'مكتملة منذ {day}، {percent}% من الأيام',
+  'enterprise.trust.wholeLine': 'مكتملة منذ {day}، \u2066{percent}%\u2069 من الأيام',
   'enterprise.trust.freshLineOne': 'لا تتجاوز مدتها دقيقة واحدة',
   'enterprise.trust.freshLineTwo': 'لا تتجاوز مدتها دقيقتين',
   'enterprise.trust.freshLineFew': 'لا تتجاوز مدتها {n} دقائق',
   'enterprise.trust.freshLineMany': 'لا تتجاوز مدتها {n} دقيقة',
   'enterprise.trust.freshLine': 'لا تتجاوز مدتها {n} دقيقة',
-  'enterprise.trust.toleranceLine': 'يُسمح بفرق حتى {percent}%',
+  'enterprise.trust.toleranceLine': 'يُسمح بفرق حتى \u2066{percent}%\u2069',
 };

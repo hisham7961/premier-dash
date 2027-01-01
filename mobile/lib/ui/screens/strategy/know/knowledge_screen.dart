@@ -106,6 +106,7 @@ class _KnownState extends State<_Known> with ReadsUnder {
             (grip) => KnownLead(
               profile,
               desk: desk,
+              isSettled: waits.isEmpty,
               chosen: part,
               onChoose: choose,
               onRead: read,

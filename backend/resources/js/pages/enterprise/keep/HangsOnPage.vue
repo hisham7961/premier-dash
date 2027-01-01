@@ -163,7 +163,7 @@ const actsOf = (one) => (may.value.may_keep ? [
             <Tile v-if="standing.length > 0" rank="lead" :title="word('howLong')" :wide="12" :grips="grips">
               <WithoutIt v-if="bodies.length > 0" v-model:near="near" :things="bodies" @choose="goTo" />
               <p v-else class="says says--lead">{{ word('noTimes') }}</p>
-              <p v-if="bodies.length > 0" class="key"><span class="hue-coral"><i aria-hidden="true" />{{ word('bareKey') }}</span><span class="hue-teal"><i aria-hidden="true" />{{ word('coveredKey') }}</span><span>{{ word('largerKey') }}</span></p>
+              <p v-if="bodies.length > 0" class="key"><span class="hue-coral"><i aria-hidden="true" />{{ word('bareKey') }}</span><span class="hue-teal"><i aria-hidden="true" />{{ word('coveredKey') }}</span><span>{{ word('largerKey') }}</span><span v-if="bodies.some((one) => one.share === null)">{{ word('ringKey') }}</span></p>
               <p v-if="bodies.length > 0 && untimed.length > 0" class="says">{{ word('noTimeFor', { names: lineOf(untimed.map((one) => say(one.name))) }) }}</p>
             </Tile>
             <Tile v-else v-bind="onSignal(may.may_keep === true)" class="waits" :title="word('found')" :wide="12">
@@ -245,11 +245,11 @@ const actsOf = (one) => (may.value.may_keep ? [
 .acts { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin-block-start: auto; padding-block-start: var(--space-4); }
 .under { margin-block-start: var(--space-4); }
 .things, .asked { margin: 0; padding: 0; list-style: none; }
-.heads { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 3fr) minmax(0, 2fr) minmax(0, 3fr); gap: var(--space-5); margin: 0; padding-inline: var(--space-3); font-size: var(--type-1); color: var(--text-2); }
+.heads { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 3fr) minmax(0, 2fr) minmax(0, 3fr); gap: var(--space-5); margin: 0; font-size: var(--type-1); color: var(--text-2); }
 .heads span:first-child { grid-column: 2; }
 .group + .group { margin-block-start: var(--space-5); }
-.group h3 { margin: 0; padding-inline: var(--space-3); font-size: var(--type-1); font-weight: var(--weight-name); color: var(--text-2); }
-@media (max-width: 900px) { .heads { display: none; } .group h3 { padding: 0; } }
+.group h3 { margin: 0; font-size: var(--type-1); font-weight: var(--weight-name); color: var(--text-2); }
+@media (max-width: 900px) { .heads { display: none; } }
 .asked li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-4); padding: var(--space-3); border-block-start: 1px solid var(--border); border-radius: var(--corner-mark); }
 .asked li:first-child { border-block-start-color: transparent; }
 .asked li.is-near { background: var(--up); }

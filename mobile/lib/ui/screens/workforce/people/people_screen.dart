@@ -11,6 +11,7 @@ import '../../../../models/papers.dart';
 import '../../../../state/app_state.dart';
 import '../../../kit/kit.dart' hide openPage;
 import '../../../widgets/primitives.dart' show isolated;
+
 import '../../../widgets/states.dart';
 import '../../legal/act_sheet.dart' show Acts, FormAsk, RefusalNote;
 import '../../legal/compliance_pieces.dart' show PageAct;
@@ -338,6 +339,11 @@ class _Colleague extends StatelessWidget {
           style: context.type.bodySmall,
         ),
         if (place.isNotEmpty) Text(place, style: quiet),
+        if (one['reaches_the_office'] == false)
+          Text(
+            peopleSay(strings, 'person.noReach'),
+            style: context.type.bodySmall?.copyWith(color: PremierColors.of(context).warning),
+          ),
       ],
     );
 

@@ -24,10 +24,13 @@ import 'market_pieces.dart' show Rights;
 import 'paper_pieces.dart';
 
 class ClosingFigures extends StatelessWidget {
-  const ClosingFigures({super.key, required this.desk, required this.one});
+  const ClosingFigures({super.key, required this.desk, required this.one, this.beside = const []});
 
   final Desk desk;
   final Json one;
+
+  /// What the page knows of the period besides, last on a phone and beside the checks in a window.
+  final List<Widget> beside;
 
   int get _id => idOf(one['id']);
 
@@ -35,35 +38,36 @@ class ClosingFigures extends StatelessWidget {
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: Space.two,
-      children: [
-        _Checks(desk: desk, one: one),
-        AsyncSection<Json>(
-          title: strings('legal.closing.bank.title'),
-          load: () => desk.closing.bankAndCash(_id),
-          builder: (context, answer) => Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: Space.two,
-            children: [
-              _BankAndCash(answer),
-              if (mapOrNull(answer['statements']) case final statements?) _Statements(statements),
-            ],
-          ),
+    return Sides([
+      _Checks(desk: desk, one: one),
+      AsyncSection<Json>(
+        title: strings('legal.closing.bank.title'),
+        load: () => desk.closing.bankAndCash(_id),
+        builder: (context, answer) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: Space.two,
+          children: [
+            _BankAndCash(answer),
+            if (mapOrNull(answer['statements']) case final statements?) _Statements(statements),
+          ],
         ),
+      ),
+      Aside(
         AsyncSection<Json>(
           title: strings('legal.closing.tax.title'),
           load: () => desk.closing.tax(_id),
           builder: (context, answer) => _Tax(answer, desk: desk),
         ),
+      ),
+      Aside(
         AsyncSection<Json>(
           title: strings('legal.closing.paper.title'),
           load: () => desk.closing.taxWorkingPaper(_id),
           builder: (context, answer) => _WorkingPaper(answer, desk: desk, one: one),
         ),
-      ],
-    );
+      ),
+      for (final piece in beside) Aside(piece),
+    ]);
   }
 }
 
@@ -96,7 +100,7 @@ Measure _measureOf(Iterable<Metric> metrics) {
 
 /// Why figures of a piece are missing, once for all of them.
 List<String> _whyMissing(BuildContext context, List<(String, Metric)> figures) => [
-  for (final note in figureNotes(figures, Strings.of(context))) note.text,
+  for (final note in figureNotes(figures, Strings.of(context))) note.said(Strings.of(context)),
 ];
 
 /// What each check made of the period's books: every check beside the others, then what was found with who has answered for it. The
@@ -495,7 +499,7 @@ class _Tax extends StatelessWidget {
           strings,
           basis: true,
         ))
-          note.text,
+          note.said(strings),
       if (shutToo == null)
         ..._whyMissing(context, [
           (said('estimate'), estimate),

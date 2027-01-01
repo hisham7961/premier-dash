@@ -130,7 +130,7 @@ class _Source {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            if (!_isWaiting) _changesBefore(),
+            if (!_isWaiting || _isEvidence) _changesBefore(),
             _Copies(key: ValueKey((answer, 'copies')), desk: desk, source: source, done: _brought),
             if (!_isEvidence) _About(this),
             if (!desk.fromOutside)

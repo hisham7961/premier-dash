@@ -258,7 +258,7 @@ class _CompanyState extends State<_Company> {
                   if (_of(name) > 0)
                     EntryRow(
                       lead: HueMark(hue),
-                      name: strings('legal.applies.columns.$name'),
+                      name: strings('legal.applies.counts.$name'),
                       figureText: formats.count(_of(name)),
                       goesOn: true,
                       onTap: () => _show(name),

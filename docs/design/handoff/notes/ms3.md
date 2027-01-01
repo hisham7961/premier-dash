@@ -67,6 +67,26 @@
 
 **Expect in the proof:** "In this view" with the names (head of the page), the sentence under the title of the uses of one company (purpose of the page), its seven tabs (one pick "State"), "Not said" in the rows (said once at the foot), "All" as a tab (the cross of the pick).
 
-**Left: IncidentsScreen and RemediesScreen** (`guard/incidents_screen.dart`), read and not begun. Thought of, after the web (`ds2`):
-- Incidents: on black the open ones by guardian along their days (since when), on lime the gravest nobody has (only for whoever may take one), under it the rows by gravity: gravity is a heading and no word in the row, "open", "nobody has it" and "now" are the usual and said once, a row is the title, its sentence and since when. `CenterList(leads:)`, the state as the opened pick, `hasSides: true`. The count of those withheld stays.
-- Remedies: on lime what waits for a yes or is late, the day large; on black the ways on their way to the day of the measure; then the rows, the day that comes next at their end. `withDaysGone` and `remediesThatWait` of `lib/strategy/incidents.js` say what waits.
+**Stands as well (1 January, sixth hand):** IncidentsScreen and RemediesScreen (`guard/incidents_screen.dart`, drawn in `guard/incidents_drawn.dart`, `guard/remedies_drawn.dart`), and `LawQuestion` (`parts/law_link.dart`). Every page of the piece is thought anew now.
+
+**Settled**
+- On both pages what waits comes first on lime and the black piece grips into it from below, as the web has it at 390. What leads is of the first page of rows and does not change while more are read.
+- `OpenLanes` is built of `bead` and a thin line; a centre paints nothing of its own (`strategy_shared_parts_test`). A touch on a lane narrows to that guardian.
+- The gravest that nobody has is taken on the list as well, **for the report**: same address, empty body and right (`strategy.prepare`) as on its page, after a sheet that names it, says what was found and how sure that is. The page of the incident has it still.
+- Of remedies: one that waits for a yes leads to its request (`/strategy/decisions/requests/N`) for whoever has `strategy.approve`; where none waits, the one that is late leads.
+
+**To look at:** `/strategy/incidents` (`?state=settled`, `?whose=mine`, `?whose=nobody&severity=medium`), `/strategy/remediation` (`?state=all`). `AS=onlooker` at the draw shows them to a reader without rights.
+
+**Expect in the proof:** both subtitles (purpose of the page), "Open" and "Nobody has it" in the rows (usual, said once at the foot), "When: Now" (over the rows of one gravity), "Remedy:" before its name, "No day set" and "Nobody has it" of remedies that were dropped, refused or only suggested, "Due" of one whose day went by before a yes ("Its day, …, has gone by").
+
+**Runs:** 53085657697 holds the three capital pages and these two; 53080473984 the eight before them, its words are fetched, not read.
+
+`sayable.py` stops in this tree with "Extra data": what `mine.mjs --map` prints is followed by more; read with `raw_decode` it runs, and named one line for the whole piece (`models/metric.dart`, no loss looked for yet).
+
+**Judged (1 January, first judge):** MentionScreen, FindingScreen, AdviceScreen, OneAdviceScreen, ForecastsScreen, PortfolioScreen with their parts; the source of each was read beside that of the release before, every `if`. Found and put back: the day, the share known and the partial reason of decisions, capital and incidents in `WaitsInEach` and `WrongInEach`; why a company asks for no capital; what an empty place under business and earnings means; first and last day of the findings an advice was built on; the articles of the advice that is begun with.
+
+**Judged (1 January, second judge):** PortfolioRecordsScreen, PortfolioRecordScreen (all four kinds), CapitalScreen, CapitalOptionsScreen, CapitalOptionScreen, IncidentsScreen, RemediesScreen with their parts and the sheet of the file; the source of each was read beside that of the release before, every `if`. Found and put back: a worst that is no worse than planned (the foot of the list called it unwritten); how the uses of several companies stand where all stand alike; in a what if an account that did not answer beside one that did, the cash where the need is not known, what the figures were worked out from, why a need is not known, and the sum of a use without a plan, whose company stood in the lead with nothing under its name; the way to the companies of a record where its versions fail; guardian and urgency of the incident that leads; how far a late remedy is. The steps of a record and of a use of capital name it under their title, and so does taking a tie back (`untieAct(named:)`). A month nought that comes as an empty word is no month in `ProjectCash`.
+
+**Reasons:** `known/strategy.ms3.json` has those of these seven pages; what is left of them in `still.mjs` is the worst sum of 9,000, which is back. Those of the six pages judged before (167 lines in `still.mjs strategy '^(...)$' --phone --words`, all moved or renamed as said above) still want writing down.
+
+**Not seen:** an order laid on CapitalScreen itself (the app that draws sends no POST; its parts were seen on a record, and a test holds the rest), a reader of several companies who may only read (a test holds it).

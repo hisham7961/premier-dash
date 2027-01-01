@@ -19,10 +19,13 @@ import 'paper_pieces.dart';
 import 'signing_pieces.dart';
 
 class ClosingPapers extends StatelessWidget {
-  const ClosingPapers({super.key, required this.desk, required this.one});
+  const ClosingPapers({super.key, required this.desk, required this.one, this.beside = const []});
 
   final Desk desk;
   final Json one;
+
+  /// What the page knows of the period besides.
+  final List<Widget> beside;
 
   @override
   Widget build(BuildContext context) {
@@ -33,7 +36,7 @@ class ClosingPapers extends StatelessWidget {
     String said(String key, [Json? args]) => strings('legal.closing.documents.$key', args);
     Future<void> changed(Object _) => SectionedPage.refresh(context);
 
-    return AsyncSection<List<Json>>(
+    final list = AsyncSection<List<Json>>(
       load: () => desk.closing.documents(idOf(one['id'])),
       builder: (context, papers) => papers.isEmpty
           ? RowPanel(
@@ -80,15 +83,25 @@ class ClosingPapers extends StatelessWidget {
               ],
             ),
     );
+
+    return Sides([list, for (final piece in beside) Aside(piece)]);
   }
 }
 
 /// Who takes which part, everything that was asked and signed on it, and the package.
 class ClosingSignatures extends StatelessWidget {
-  const ClosingSignatures({super.key, required this.desk, required this.one});
+  const ClosingSignatures({
+    super.key,
+    required this.desk,
+    required this.one,
+    this.beside = const [],
+  });
 
   final Desk desk;
   final Json one;
+
+  /// What the page knows of the period besides.
+  final List<Widget> beside;
 
   @override
   Widget build(BuildContext context) {
@@ -97,25 +110,23 @@ class ClosingSignatures extends StatelessWidget {
     final acts = ClosingActs(context, desk, one);
     String said(String key) => strings('legal.closing.signing.$key');
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: Space.two,
-      children: [
-        if (_Shares.isThere(one)) _Shares(one, acts: acts),
-        Panel(
-          title: said('chain'),
-          rows: [
-            if (chain.isEmpty) NothingYet(said('noChain')),
-            for (final row in chain)
-              SignatureRow(
-                row,
-                words: 'legal.closing.signing',
-                name: inLanguage(strings, row['label'], row['label_ar']) ?? '${row['operation']}',
-                stands: coversTheFigures(row) ? row['binds_current_state'] == true : null,
-                acts: [if (acts.mayTakeBack(row)) acts.takeBack(idOf(row['id']), row['about'])],
-              ),
-          ],
-        ),
+    return Sides([
+      if (_Shares.isThere(one)) _Shares(one, acts: acts),
+      Panel(
+        title: said('chain'),
+        rows: [
+          if (chain.isEmpty) NothingYet(said('noChain')),
+          for (final row in chain)
+            SignatureRow(
+              row,
+              words: 'legal.closing.signing',
+              name: inLanguage(strings, row['label'], row['label_ar']) ?? '${row['operation']}',
+              stands: coversTheFigures(row) ? row['binds_current_state'] == true : null,
+              acts: [if (acts.mayTakeBack(row)) acts.takeBack(idOf(row['id']), row['about'])],
+            ),
+        ],
+      ),
+      Aside(
         AsyncSection<Json>(
           // What can be made, and what still matches, follow from how the period stands.
           key: ValueKey('${one['status']}/${one['source_fingerprint']}/${chain.length}'),
@@ -123,8 +134,9 @@ class ClosingSignatures extends StatelessWidget {
           load: () => desk.closing.packages(idOf(one['id'])),
           builder: (context, answer) => _Packages(answer, desk: desk, one: one),
         ),
-      ],
-    );
+      ),
+      for (final piece in beside) Aside(piece),
+    ]);
   }
 }
 
@@ -164,8 +176,11 @@ class _Shares extends StatelessWidget {
 
     return EntryRow(
       name: said(step),
+      // The way in the lead shows by its hue alone which part it is the turn of: here it is said.
+      state: part['state'] == 'now' ? NewsMark(said('state.now'), news: News.calm) : null,
       about: [
-        if (step == 'approve' && by.isNotEmpty) said('first', {'names': someOf(strings, by)}),
+        if (by.isNotEmpty)
+          said(step == 'approve' ? 'first' : 'done.$step', {'names': someOf(strings, by)}),
         if (((part['takes'] as num?) ?? 1) > 1 && by.isEmpty) said('takesTwo'),
         _whoIsLeft(context, strings, part),
         ?_kept(strings, part),

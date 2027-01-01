@@ -303,6 +303,18 @@ void main() {
       expect(find.text('Open'), findsNothing);
     });
 
+    testWidgets('a list that was cut says how many wait, also where none waits for this reader', (
+      tester,
+    ) async {
+      final queue = _queue([_row(mayDecide: false), _row(id: 42, mayDecide: false)]);
+      (queue['meta'] as Map)
+        ..['pending'] = 130
+        ..['more'] = true;
+      await open(tester, queue);
+
+      expect(hasText(tester, '130 waiting'), isTrue);
+    });
+
     testWidgets('an empty queue is a sentence, not a blank screen', (tester) async {
       await open(tester, _queue(const []));
 

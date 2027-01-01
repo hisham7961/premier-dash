@@ -520,6 +520,13 @@ void main() {
         await tester.tap(find.textContaining('${waiting['name']}').first);
         await screen.settle();
         await _untilDrawn(tester);
+        // A machine with much to do draws the new floor later than that, and only then is there somebody to go to.
+        bool isNear() =>
+            tester.stateList<OfficeStageState>(find.byType(OfficeStage)).any((one) => one.isNear);
+        for (var n = 0; n < 150 && !isNear(); n++) {
+          await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 60)));
+          await tester.pump(const Duration(milliseconds: 50));
+        }
         final chip = find.ancestor(
           of: find.textContaining('First floor'),
           matching: find.byType(ChoiceChip),

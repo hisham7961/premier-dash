@@ -102,16 +102,20 @@ class LoadScreen extends StatelessWidget {
             ),
           ),
         Sides([
-          RowPanel(
-            title: t('next'),
-            about: others.length > 1 ? t('order') : null,
-            children: [
-              if (others.isEmpty)
-                Blank(title: t('noNext'), room: Room.row)
-              else
-                ShortList([for (final one in others) WaitingOrder(one, tap: tap, isStaged: true)]),
-            ],
-          ),
+          // Where all that comes next is late it stands above, and nobody is told that nothing waits.
+          if (others.isNotEmpty || late.isEmpty)
+            RowPanel(
+              title: t('next'),
+              about: others.length > 1 ? t('order') : null,
+              children: [
+                if (others.isEmpty)
+                  Blank(title: t('noNext'), room: Room.row)
+                else
+                  ShortList([
+                    for (final one in others) WaitingOrder(one, tap: tap, isStaged: true),
+                  ]),
+              ],
+            ),
           Aside(
             employees.isEmpty
                 ? Tile(

@@ -93,19 +93,21 @@ class _ReachLanesState extends State<ReachLanes> {
           if (mapOf(one.file['source'])['id'] == source['id']) one,
       ];
       final news = its.where((one) => _stateOf(one.file) != 'taken').firstOrNull;
+      final about = formats.facts([
+        if (source['covered_to'] case final String day)
+          t('source.covered', {'day': isolated(formats.dayInList(day))})
+        else if (source['has_files'] != true)
+          t('source.none')
+        else if (its.any((one) => one.span.isStroke))
+          t('reach.noDays'),
+        if (news != null) amidLine(nameOf(strings, news.file['state']) ?? ''),
+      ]);
 
       return FoldRow(
         key: ValueKey('source.${source['id']}'),
         name: isolated('${source['name']}'),
-        about: formats.facts([
-          if (source['covered_to'] case final String day)
-            t('source.covered', {'day': isolated(formats.dayInList(day))})
-          else if (source['has_files'] != true)
-            t('source.none')
-          else if (its.any((one) => one.span.isStroke))
-            t('reach.noDays'),
-          if (news != null) amidLine(nameOf(strings, news.file['state']) ?? ''),
-        ]),
+        // All of its files are further back than the list was read: what it is, is known without them.
+        about: about.isEmpty ? nameOf(strings, source['kind']) ?? '' : about,
         beneath: ExcludeSemantics(
           child: SizedBox(
             height: Space.four,

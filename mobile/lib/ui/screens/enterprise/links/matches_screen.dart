@@ -214,12 +214,13 @@ class _Register extends StatelessWidget {
   }
 }
 
-/// How sure, and what speaks for it.
-String _why(Strings strings, Json match) => together(
+/// How sure, and what speaks for it, but for what is [held] and written out.
+String _why(Strings strings, Json match, {List<Json> held = const []}) => together(
   strings,
   amidLines([
     saidBy(strings, mapOf(match['sureness'])['title']) ?? '',
-    for (final one in rowsOf(match['for'])) saidBy(strings, one['title']) ?? '',
+    for (final one in rowsOf(match['for']))
+      if (!held.contains(one)) saidBy(strings, one['title']) ?? '',
   ]),
 );
 
@@ -419,7 +420,15 @@ class MatchRow extends StatelessWidget {
     final strings = Strings.of(context);
     final names = namesOf(strings, match);
     final against = rowsOf(match['against']);
-    final why = _why(strings, match);
+    // What both sides say of a reason, where their names do not say it already: an amount, a day, a number. What is said
+    // over all rows is why they are asked, and never that.
+    final named = names.join(' / ').toLowerCase();
+    final held = [
+      for (final one in rowsOf(match['for']))
+        if ([?one['ours'], ?one['theirs']] case final said when said.isNotEmpty)
+          if (!isTold(one, match) && !said.every((its) => named.contains('$its'.toLowerCase())))
+            one,
+    ];
 
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -428,7 +437,11 @@ class MatchRow extends StatelessWidget {
         Expanded(
           child: EntryRow(
             name: names.map(isolated).join(' / '),
-            about: [originsOf(strings, match), if (why != usual) why].join('\n'),
+            about: [
+              originsOf(strings, match),
+              if (_why(strings, match) != usual) _why(strings, match, held: held),
+              for (final one in held) reasonOf(context, one),
+            ].join('\n'),
             figure: match['worth'] == null ? null : Figure(Metric.from(match['worth'])),
             beneath: against.isEmpty ? null : Reasons(against, against: true),
             goesOn: true,

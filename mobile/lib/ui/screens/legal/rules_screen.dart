@@ -73,19 +73,24 @@ class RulesScreen extends StatelessWidget {
     final place = mapOrNull(subject.entity['jurisdiction']);
 
     return [
-      AsyncSection<(Json, Json)>(
+      AsyncSection<(Json, Json?)>(
         rows: 6,
         panel: true,
         load: () => bothOf(
           desk.rules.subjects(subject.view),
-          place == null ? Future.value(const {}) : desk.rules.inForce(idOf(place['id'])),
+          // What governs is asked for again in its own place where it did not come.
+          place == null
+              ? Future<Json?>.value(const {})
+              : desk.rules
+                    .inForce(idOf(place['id']))
+                    .then<Json?>((answer) => mapOf(answer['data']), onError: (Object _) => null),
         ),
         builder: (context, answers) => _Rules(
           desk: desk,
           subjects: rowsOf(answers.$1['data']),
           viewed: subject.viewed,
           theirs: place,
-          inForce: mapOf(answers.$2['data']),
+          inForce: answers.$2,
         ),
       ),
     ];
@@ -113,7 +118,9 @@ class _Rules extends StatefulWidget {
 
   /// The place of whoever engaged an adviser from outside, and the rules that govern it.
   final Json? theirs;
-  final Json inForce;
+
+  /// Null where they did not come.
+  final Json? inForce;
 
   @override
   State<_Rules> createState() => _RulesState();
@@ -127,6 +134,17 @@ class _RulesState extends State<_Rules> {
       : null;
 
   Desk get desk => widget.desk;
+
+  /// What governs, once it came in its own place.
+  Json? _heard;
+  Json? get _law => widget.inForce ?? _heard;
+
+  Future<Json> _askAgain() async {
+    final law = mapOf((await desk.rules.inForce(idOf(widget.theirs!['id'])))['data']);
+    if (mounted) setState(() => _heard = law);
+
+    return law;
+  }
 
   Future<void> _open(Object? subject, {Object? version}) async {
     await openSubject(context, desk, subject, version: version);
@@ -186,7 +204,14 @@ class _RulesState extends State<_Rules> {
         load: ask,
         builder: (context, answer) => waiting(answer, grip),
       ),
-      null => widget.theirs == null ? null : _governing,
+      null when widget.theirs == null => null,
+      null when _law == null => ([Cuts? grip]) => AsyncSection<Json>(
+        called: strings('legal.place.rulesInForce'),
+        grip: grip,
+        load: _askAgain,
+        builder: (context, _) => _governing(grip),
+      ),
+      null => _governing,
     };
     final holds = hasSheet && below != null && Gripping.isFor(context);
 
@@ -236,11 +261,11 @@ class _RulesState extends State<_Rules> {
     );
   }
 
-  List<Json> get _governs => rowsOf(widget.inForce['governing']);
+  List<Json> get _governs => rowsOf(_law?['governing']);
 
   /// Two versions that claim one day: neither is called the law.
   List<Json> get _contested => [
-    for (final group in rowsOf(widget.inForce['ambiguous'])) ...rowsOf(group['versions']),
+    for (final group in rowsOf(_law?['ambiguous'])) ...rowsOf(group['versions']),
   ];
 
   List<Json> _rulesOf(Json pack) => [
