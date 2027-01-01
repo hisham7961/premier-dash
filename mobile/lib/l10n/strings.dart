@@ -28671,6 +28671,7 @@ const Map<String, String> _ar = {
   'quality.touchesTwo': 'تؤثر في رقمين',
   'quality.touchesFew': 'تؤثر في {n} أرقام',
   'quality.touchesMany': 'تؤثر في {n} رقماً',
+  'quality.touchesZero': 'لا تؤثر في أي رقم',
   'quality.touchesNone': 'ولا رقم يعتمد عليها',
   'quality.together.which': 'أيها',
   'quality.together.any': '{n} نتيجة',

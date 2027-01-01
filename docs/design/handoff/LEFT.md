@@ -6,7 +6,6 @@ Every section but the first is one piece of the last round; its designer reads t
 
 ## Of every page
 
-- `layout/Register`: where a list cannot be had and the message is not the whole window, the place of its count stays as if it were still coming. `CenterRegister` of the strategy says it (`lost`); `LegalRegister` and the pages that use `Register` themselves do not yet (the last judge of `rs0`, 1 January).
 - `PresenceList` at 390: the button of the filters stands alone in a row under the heading of the list; it belongs into its head (the last judge of `rs0`, seen on presenceAdvice).
 - The day of a moment: `dayOn` (web, `lib/format.js`) and `Formats.dayOn` (app) read it by the clock in view; a moment is never cut after its tenth letter, and a test on each side holds that (1 January, 01:30).
 - At 390 the bar of the law and of the contracts takes 0.042 to 0.048 of the 0.05 that may move on eight of nine pages measured (the last judge of `rl0`): its pills wrap when the names in them arrive. They keep one line, or the room of two, from the start; any small move of a page's own goes over the limit until then. `rh0`, together with the next line.
@@ -118,6 +117,7 @@ Every section but the first is one piece of the last round; its designer reads t
 ## The workforce (`rw0`)
 
 - At 390 the frame takes four to six rows before a page of the centre begins (title, area and page, office and month, the act, the parts), so its lead starts 230 to 330 px down. Hold it against the same pages in the app and against `docs/design/handoff/pictures`: what can share a row does, and nothing of it goes (`rh0`).
+- The walk of the web presses fewer panels in one window than in the next, so what an office or a list of messages holds is named as gone although it is there (the last judge of `rw0`, 1 January): asked for over all windows, such a page is read window by window.
 - One pass with a short context over the reasons of `workforce.{dw0,dw2,dp0}` in `known/` before the closing: sieved for patterns that take too much, not held against the pages.
 - `LeadTile`, `ResultCard`, `ReviewNote`, `ClosedOffice`, `OfficeSheet`, `ComingLine`, `OpenThreads`, `DivisionPart`, `VersionChanges` and three windows of a project (`ask_for_yes`, `change`, `older`) want a judgement; the invented world has no office that is a group and no version that changes one before it.
 - `ResultCard` and `ReviewNote`, web and app: no page opens them any more, only an example in a test; they go together with it, or a page takes them. The web's example is a named test of its own (a result nobody reviewed says so), and no test is taken out without the lead's word.
@@ -217,8 +217,6 @@ Every section but the first is one piece of the last round; its designer reads t
 - Two drawings of one grid take their order from one list: the grid of a risk was mirrored against the grid of all risks (mended by `ml0`); `hangs_on_screen.dart:589` keeps a list of its own, not looked at.
 - `LegalPage` on a tablet without `hasSides` centres its body while the title and the company stay at the edges of the window (the last judge of `ml4`): the head follows the body, or every page of the law takes `hasSides`. One look at each place of the law on the tablet at the closing.
 - Two saves are sent by no walk and by tests alone: `POST packs/#/versions` (PackScreen) and `PUT research/foreign_ownership` (ExpansionSubjectScreen); by the notes of `ml4` both were pressed by hand.
-- The web, `components/legal/law/Differences.vue`: a cell that begins with "nothing" in English begins with a small letter (`legal.law.saidNothing`); the app writes it as the beginning of a line.
-- The web, `SalesPage.vue:149`: the open quotations are counted with those already sent, and the press leads to the drafts alone (`/orders?state=draft`, the lens "Quotations" of the register). It says so with the words `mb0` gives the same press in the app, once these are joined.
 - A bare `Text` in the head of a page of the app puts the full stop of a Latin name in front in Arabic; `ScreenTitle` keeps its direction (`mw0`).
 
 ## Register
