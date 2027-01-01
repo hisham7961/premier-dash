@@ -2,6 +2,8 @@
 /// steps, what a proposal would change, what the process should come to, and what could be behind it.
 library;
 
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/formats.dart';
@@ -373,13 +375,14 @@ class ProcessTargets extends StatelessWidget {
               },
             ),
       beneath: state == 'approved' && (one['until_day'] != null || excepted.isNotEmpty)
-          ? DaysAsked(one, excepted)
+          ? DaysAsked(one, excepted, says: days(one))
           : null,
       within: (context) => Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: Space.three,
         children: [
-          Text(days(one)),
+          // Its two days stand under the line of them already.
+          if (state != 'approved' || one['until_day'] == null) Text(days(one)),
           for (final its in excepted)
             ProseText(
               t('aim.excepted', {'days': amidLine(days(its)), 'why': isolated('${its['why']}')}),
@@ -404,12 +407,15 @@ class ProcessTargets extends StatelessWidget {
 }
 
 /// The days on which a target is asked, from left to right in both languages: whole as far as they have come, hatched
-/// ahead, and a gap where it is not asked. A line stands at today.
+/// ahead, and a gap where it is not asked. A line stands at today, and the first and the last day under their own end.
 class DaysAsked extends StatelessWidget {
-  const DaysAsked(this.target, this.excepted, {super.key});
+  const DaysAsked(this.target, this.excepted, {super.key, required this.says});
 
   final Json target;
   final List<Json> excepted;
+
+  /// The same days in words, for whoever hears the page.
+  final String says;
 
   @override
   Widget build(BuildContext context) {
@@ -420,8 +426,11 @@ class DaysAsked extends StatelessWidget {
       for (final its in excepted) day(its['until_day']),
       if (target['until_day'] == null) today else day(target['until_day']),
     ]..sort();
-    final wide = ends.last.difference(first).inDays + 1;
-    if (wide < 2) return const SizedBox.shrink();
+    final told = ends.last.difference(first).inDays + 1;
+    // One without a last day goes on behind what is known of it.
+    final wide = target['until_day'] == null ? told + math.max(7, told ~/ 6) : told;
+    final quiet = context.type.bodySmall;
+    if (wide < 2) return Text(says, style: quiet);
     double at(DateTime of, [int more = 0]) =>
         ((of.difference(first).inDays + more) / wide).clamp(0.0, 1.0);
     final now = at(today, 1);
@@ -437,16 +446,39 @@ class DaysAsked extends StatelessWidget {
     if (from < 1) asked.add((from, 1));
     HueStep hue(Spectrum hues) => hues.teal;
 
-    return Stretches(
-      [
-        for (final (a, b) in asked) ...[
-          if (a < now) (from: a, to: b < now ? b : now, look: StretchLook.whole, hue: hue),
-          if (b > now) (from: a > now ? a : now, to: b, look: StretchLook.hatched, hue: hue),
+    final isUnderWay = now > 0 && now < 1;
+
+    return Semantics(
+      label: says,
+      excludeSemantics: true,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: Space.one,
+        children: [
+          Stretches(
+            [
+              for (final (a, b) in asked) ...[
+                if (a < now) (from: a, to: b < now ? b : now, look: StretchLook.whole, hue: hue),
+                if (b > now) (from: a > now ? a : now, to: b, look: StretchLook.hatched, hue: hue),
+              ],
+            ],
+            high: isUnderWay ? 16 : 10,
+            isTime: true,
+            marks: [if (isUnderWay) now],
+          ),
+          Row(
+            textDirection: TextDirection.ltr,
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            spacing: Space.three,
+            children: [
+              Flexible(child: Text(dayTold(context, target['from_day']), style: quiet)),
+              if (target['until_day'] case final last?)
+                Flexible(child: Text(dayTold(context, last), style: quiet)),
+            ],
+          ),
         ],
-      ],
-      high: 16,
-      isTime: true,
-      marks: [if (now > 0 && now < 1) now],
+      ),
     );
   }
 }

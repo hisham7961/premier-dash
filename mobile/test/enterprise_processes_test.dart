@@ -5,6 +5,7 @@ import 'dart:ui' show Locale;
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:premier_dashboard/ui/screens/enterprise/ops/agreed_work.dart';
+import 'package:premier_dashboard/ui/screens/enterprise/ops/process_parts.dart';
 import 'package:premier_dashboard/ui/screens/enterprise/ops/processes_screen.dart';
 import 'package:premier_dashboard/ui/screens/enterprise/ops/way_agreed.dart';
 import 'package:premier_dashboard/l10n/strings.dart';
@@ -139,6 +140,57 @@ void main() {
       expect(screen.says(words), isTrue, reason: words);
     }
   });
+
+  testWidgets(
+    'the days of a target stand under their line, and in words where there is no last one',
+    (tester) async {
+      const waived = {
+        'id': 1,
+        'from_day': '2026-06-01',
+        'until_day': '2026-06-10',
+        'why': 'Invented sale',
+        'is_over': false,
+      };
+      await _open(
+        tester,
+        answers: {
+          '$_at/agreements': _told({
+            'targets': [
+              {
+                ..._target,
+                'until_day': '2026-08-31',
+                'exceptions': [waived],
+              },
+              {
+                ..._target,
+                'id': 10,
+                'measure': 'cost_each',
+                'exceptions': [waived],
+              },
+            ],
+          }),
+        },
+      );
+      expect(find.byType(DaysAsked), findsNWidgets(2));
+      Finder drawn(String day) =>
+          find.descendant(of: find.byType(DaysAsked), matching: find.textContaining(day));
+      final both = RegExp('1 May 2026.* to .*31 Aug 2026');
+      expect(drawn('1 May 2026'), findsNWidgets(2));
+      expect(drawn('31 Aug 2026'), findsOneWidget);
+      expect(find.bySemanticsLabel(both), findsOneWidget);
+
+      await tester.ensureVisible(find.text('Usual hours'));
+      await tester.tap(find.text('Usual hours'));
+      await tester.pumpAndSettle();
+      expect(find.textContaining(both), findsNothing);
+      expect(find.textContaining('Invented sale'), findsOneWidget);
+
+      await tester.ensureVisible(find.text('Cost of one'));
+      await tester.tap(find.text('Cost of one'));
+      await tester.pumpAndSettle();
+      expect(find.textContaining(RegExp('^From .*1 May 2026')), findsOneWidget);
+    },
+  );
 
   testWidgets('it is read in Arabic', (tester) async {
     final screen = await _open(tester, locale: 'ar');
