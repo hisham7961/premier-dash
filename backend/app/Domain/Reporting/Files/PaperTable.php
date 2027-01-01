@@ -117,6 +117,23 @@ final class PaperTable
     /** @var array{figure: string, says: string, about?: string}|null what a view says first at a glance */
     private ?array $atAGlance = null;
 
+    /** A code stands quiet under the name it belongs to, and not before it or in a column of its own: the column of the code, and those that may hold the name. */
+    private const UNDER_THE_NAME = ['key' => ['label'], 'reference' => ['label', 'title']];
+
+    /** The columns that say in a word or two how a row stands, and as many letters as stay on one line there. */
+    private const HOW_IT_STANDS = ['state', 'status', 'quality', 'standing', 'result'];
+
+    private const STANDS = 14;
+
+    /** What divides the rows of one company once more, and heads them then. */
+    private const AREA = 'module';
+
+    /** @var array<int, int>  The column of a code, and the one it stands under. */
+    private array $tucked = [];
+
+    /** The column that heads the rows within a company, where they come one area after the other. */
+    private ?int $area = null;
+
     /** @param  array<string, mixed>  $meta  with the `columns` and `column_types` of this table */
     public function __construct(private readonly PageWidth $width, private readonly array $meta, private readonly bool $isDrawn = true, private readonly bool $leads = false) {}
 
@@ -169,6 +186,8 @@ final class PaperTable
         $isOfFigures = ($this->keys()[0] ?? '') === 'figure' && in_array('value', $this->keys(), true);
         $isInParts = $this->isInParts();
         $isGrouped = $isInParts || (in_array($this->keys()[0] ?? '', self::WHOSE, true) && self::isOfFew($first, $this->isPaper() ? 2 : 3));
+        $this->tucked = ! $isStatement && ! $isInParts ? $this->codes($classes, $first) : [];
+        $this->area = $this->isDrawn && $isGrouped && ! $isInParts ? $this->areaOf($first) : null;
         $this->width->table($headers);
 
         if ($drawn !== null) {
@@ -181,6 +200,7 @@ final class PaperTable
         $count = 0;
         $whose = null;
         $part = null;
+        $area = null;
         $silent = null;
         // A heading waits for what it heads.
         $held = '';
@@ -206,6 +226,14 @@ final class PaperTable
                 $held = '';
                 fwrite($handle, ($count === 1 ? '' : '</tbody></table>').self::head($headers, $classes, $isInParts ? '' : ($isGrouped ? $cells[0] : null), $drawn === null ? null : $headers[$drawn], ! $isStatement && ! $isOfFigures && ! $isInParts, $this->width->place()));
                 $whose = $isInParts ? null : $cells[0];
+                $area = null;
+            }
+
+            if ($this->area !== null && $cells[$this->area] !== $area) {
+                fwrite($handle, $this->silence($silent, count($cells) - 1 + (int) ($drawn !== null)));
+                $silent = null;
+                $area = $cells[$this->area];
+                fwrite($handle, '<tr class="part"><td colspan="'.(count($cells) - 1 + (int) ($drawn !== null)).'"><bdi>'.e($area).'</bdi></td></tr>');
             }
 
             if ($isInParts) {
@@ -493,9 +521,24 @@ final class PaperTable
         $told = [];
         $length = 0;
         $isShown = false;
+        $codes = [];
+
+        foreach ($this->tucked as $at => $name) {
+            if (($cells[$at] ?? '') !== '') {
+                $codes[$name] = '<small class="code"><bdi>'.PageWidth::breakable($cells[$at]).'</bdi></small>';
+                $this->width->cell($name, $cells[$at], false);
+            }
+        }
 
         foreach ($cells as $index => $value) {
             $class = $classes[$index] ?? '';
+
+            if (isset($this->tucked[$index]) || $index === $this->area) {
+                $this->isSaid[$index] = false;
+                $out .= '<td></td>';
+
+                continue;
+            }
 
             // The reason most of the missing figures have stands over the table, and its first words where the figure would.
             if ($class === 'num' && $this->usual !== null && $value === $this->usual[0].': '.$this->usual[1]) {
@@ -528,6 +571,8 @@ final class PaperTable
             $class = match (true) {
                 $class === 'num' && preg_match('/\pL{3}/u', $value) === 1 && ! self::isAFigure($value) => '',
                 $class === '' && preg_match('/^\d{4}-\d\d-\d\d( \d\d:\d\d)?$/', $value) === 1 => 'tight',
+                // How a row stands is a word or two, and they stay beside each other.
+                $class === '' && $value !== '' && mb_strlen($value) <= self::STANDS && in_array($this->keys()[$index] ?? '', self::HOW_IT_STANDS, true) => 'tight',
                 default => $class,
             };
             $isWhy = $isWhy && $class === '';
@@ -543,7 +588,7 @@ final class PaperTable
                 $out .= '<td'.self::classed($mark).'>'.(str_ends_with($mark, 'whole') ? '<bdi>'.e($value).'</bdi>' : self::isolated($value, match ($this->isASum?->__invoke($cells, $index)) {
                     // An estimate, a share and a sum are written alike in a column of every kind.
                     true => 'num', false => '', null => $class === '' && preg_match('/^(about|نحو) |%$|\d [A-Z]{3}$/u', $value) === 1 && self::isAFigure($value) ? 'num' : $class,
-                })).'</td>';
+                })).($codes[$index] ?? '').'</td>';
             }
         }
 
@@ -551,7 +596,7 @@ final class PaperTable
             $this->comeTo($cells, $isGrouped);
         }
 
-        $name = $cells[(int) $isGrouped] ?? '';
+        $name = $cells[array_find_key($cells, fn (string $one, int $at): bool => $at >= (int) $isGrouped && $at !== $this->area && ! isset($this->tucked[$at])) ?? 0] ?? '';
         $this->silent = $told !== [] && ! $isShown && $is === '' && $drawn === null && $name !== '' ? [$name, $told] : null;
 
         return '<tr'.self::classed(trim($is.($told === [] ? '' : ' led'))).'>'.$out.($drawn === null ? '' : $this->bar($cells, $drawn)).'</tr>'
@@ -771,7 +816,7 @@ final class PaperTable
                 $empty[] = '<bdi>'.e($this->headers[$at]).'</bdi>';
             }
 
-            if ($isLeft && ($at > 0 || isset($this->alike[0]))) {
+            if ($isLeft && ($at > 0 || isset($this->alike[0]) || isset($this->tucked[0]))) {
                 $this->width->leave($at);
                 $child = ':nth-child('.($at + 1 - (int) $isGrouped).')';
                 // A cell over several columns is no cell of this one.
@@ -779,7 +824,7 @@ final class PaperTable
             }
         }
 
-        if (isset($this->alike[0])) {
+        if (isset($this->alike[0]) || isset($this->tucked[0])) {
             $next = array_find_key($this->headers, fn (string $header, int $at): bool => ! isset($this->alike[$at]) && ($this->isSaid[$at] ?? false));
             $rules .= $table.' td:nth-child('.($next + 1).'):not([colspan]){font-weight:600}';
         }
@@ -875,6 +920,54 @@ final class PaperTable
         $at = array_search(ValueType::MONEY, array_values((array) ($this->meta['column_types'] ?? [])), true);
 
         return $at === false || $at === 0 ? null : (int) $at;
+    }
+
+    /**
+     * The codes that stand under a name here. One every row leaves out has nothing to stand there, and one that is the only thing
+     * told of a row stays where it is.
+     *
+     * @param  list<string>  $classes
+     * @param  list<list<string|int|null>>  $rows
+     * @return array<int, int>
+     */
+    private function codes(array $classes, array $rows): array
+    {
+        $found = [];
+
+        foreach (self::UNDER_THE_NAME as $code => $names) {
+            $at = array_search($code, $this->keys(), true);
+            $name = array_find(array_map(fn (string $one): int|false => array_search($one, $this->keys(), true), $names), static fn (int|false $one): bool => $one !== false);
+
+            if ($at !== false && $name !== null && ($classes[$at] ?? '') === '' && array_filter($rows, static fn (array $row): bool => trim((string) (array_values($row)[$name] ?? '')) === '') === []) {
+                $found[$at] = $name;
+            }
+        }
+
+        return $found;
+    }
+
+    /** @param  list<list<string|int|null>>  $rows */
+    private function areaOf(array $rows): ?int
+    {
+        $at = array_search(self::AREA, $this->keys(), true);
+
+        if ($at === false || $at === 0 || count($this->keys()) < 5) {
+            return null;
+        }
+
+        $turns = 0;
+
+        foreach ($rows as $n => $row) {
+            [$whose, $area] = [array_values($row)[0], array_values($row)[$at]];
+
+            if (($area ?? '') === '') {
+                return null;
+            }
+
+            $turns += (int) ($n === 0 || [$whose, $area] !== [array_values($rows[$n - 1])[0], array_values($rows[$n - 1])[$at]]);
+        }
+
+        return $turns * 3 <= count($rows) * 2 ? $at : null;
     }
 
     /** What is there at the end of each of several days: a row begins where the one before it ended. */
