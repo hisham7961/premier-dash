@@ -106,26 +106,29 @@ class _Mentions extends StatelessWidget {
               act: reader.mayManage ? ActBar(first: _name(context), firm: waiting == null) : null,
               grip: grip,
             ),
-            waiting == null ? null : (grip) => LookFirst(waiting, reader: reader, grip: grip),
-            recurring.isEmpty ? null : RecurringConcerns(recurring),
+            waiting == null
+                ? null
+                : (grip) =>
+                      LookFirst(waiting, reader: reader, called: about.meta['called'], grip: grip),
+            recurring.isEmpty ? about.line() : RecurringConcerns(recurring),
           ),
-          about.line(),
+          if (recurring.isNotEmpty) about.line(),
           if (rows.isNotEmpty)
-            MentionsByStanding(rows, reader: reader, called: about.meta['called']),
+            MentionsByStanding(rows, reader: reader, called: about.meta['called'], led: waiting),
         ]);
       },
     );
   }
 
-  /// What recurs stands under what waits, in a wide window under whichever of the two ends higher.
+  /// What recurs, or else what narrows the list, stands under what waits, in a wide window under whichever ends higher.
   Widget _leading(
     BuildContext context,
     Widget Function(Cuts? grip) lead,
     Widget Function(Cuts? grip)? waiting,
-    Widget? recurring,
+    Widget beneath,
   ) => Gripping.isFor(context)
-      ? Gripping(above: lead, below: waiting, beneath: [?recurring])
-      : PartsBelow(spacing: Space.two, [lead(null), ?waiting?.call(null), ?recurring]);
+      ? Gripping(above: lead, below: waiting, beneath: [beneath])
+      : PartsBelow(spacing: Space.two, [lead(null), ?waiting?.call(null), beneath]);
 
   PageAct _name(BuildContext context) {
     String t(String key) => presenceSays(context, 'mentions.$key');

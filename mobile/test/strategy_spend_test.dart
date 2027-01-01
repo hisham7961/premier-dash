@@ -372,6 +372,33 @@ void main() {
     expect(_sent(screen).single.body, {'model_id': 2});
   });
 
+  testWidgets('work no model was measured on is named once under its reason', (tester) async {
+    Map<String, dynamic> untold(int id, String purpose) => {
+      'profile': {'id': id, 'name': 'One model', 'name_ar': 'نموذج واحد', 'purpose': purpose},
+      'state': 'cannot_say',
+      'now': null,
+      'proposed': null,
+      'better_in': <String>[],
+      'said': 'No model was measured on this work.',
+      'said_ar': 'لم يُقَس أي نموذج على هذا العمل.',
+    };
+    final screen = await _open(
+      tester,
+      answers: {
+        '/ai/profiles/advice': {
+          'data': [untold(1, 'chat'), untold(2, 'report')],
+        },
+      },
+    );
+
+    // Profiles of one name are told apart by what they are for, without opening anything.
+    expect(screen.says('Conversation and Reports'), isTrue);
+    expect(
+      screen.lines.where((line) => line.contains('No model was measured on this work.')),
+      hasLength(1),
+    );
+  });
+
   testWidgets('what does not answer says so in its place', (tester) async {
     final screen = await _open(tester, answers: {_center: 500});
 

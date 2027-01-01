@@ -10,7 +10,7 @@ Written anew on 1 January 2027, 01:15 UTC. `README.md` says what the redesign is
 
 ## The order from here
 
-1. The pieces to their end, each judged by others: app `ml3` (fourteen parts nobody has built, then its judges), `ms2 ms3 mc0 mc1`, the last judges of `ml1 ml2 ml4 mn0 mn1 mn2 ms1 mw2`; web `rw0`, then `dp0 rh0` and `dn3 rn0`.
+1. The pieces to their end, each judged by others: app `ml3` (fourteen parts nobody has built, then its judges), `ms2 ms3 mc0 mc1`, the last judges of `ml1 ml2 ml4 mn0 mn1 mn2 ms1 mw2`; web `dp0`, then `rh0`; `dn3`, then `rn0`; what is left of the app (`rp0`) last.
 2. `rp0`, what the judges named for every page, last of all: the web, then the app (`LEFT.md`, `rp0`).
 3. The proof of everything, and every line of it read.
 4. The closing, the report, the owner's review. Only then the owner's next task.
@@ -37,6 +37,8 @@ Written anew on 1 January 2027, 01:15 UTC. `README.md` says what the redesign is
 
 ## Settled, and written nowhere else
 
+- In Arabic amounts and points rise with the reading, from the right; only days and hours run from left to right. Three scales of the board had it wrong and were mended by the judge of `ms0`; every other place of the app that sets a mark from the left (19) and every painter that asks for no side (5) were read on 1 January, 02:20: they are days, hours, steps or plans, and right.
+- An amount that was worked out at the rate of a day is shown with the places of its currency; one that somebody wrote down keeps its own (`amountSaid(isWorkedOut: true)` in the app, `amountOf(…, { isWorkedOut: true })` in `lib/strategy/know.js`).
 - A page of a centre that is given a purpose on the web gets the same key in `mobile/lib/ui/screens/center/purposes.dart`; `purposes_test` holds both together.
 - A new `usePanel('x')` or `useQuestion` with metrics wants its line in `lib/figureRights.js`.
 - What all rows of a list have in common is said once under or over it and kept in the rows for a screen reader. The line under a name has the weight of text in every register of the law (`legal/NameCell`).

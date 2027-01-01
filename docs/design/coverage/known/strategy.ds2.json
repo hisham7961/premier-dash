@@ -1074,6 +1074,11 @@
       "page": "strategy\\.portfolioCapital$",
       "what": "^GET /strategy/companies/1/capital-options/1\\?companies\\[\\]=1, by a press$",
       "why": "The name of a use of capital opens its own page, which asks for it by its number; the tour opened the first of the table, another one than before."
+    },
+    {
+      "page": "^strategy\\.expansion$",
+      "what": "^\\d+\\.\\d{4,}",
+      "why": "An amount that was worked out at the rate of a day is shown with the places of its currency (33,505,473.422 KWD), as on the phone; what somebody wrote down keeps its own places. The server's figure is the same."
     }
   ]
 }

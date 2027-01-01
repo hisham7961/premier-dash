@@ -13,10 +13,10 @@ import '../../../../models/papers.dart';
 import '../../../../state/app_state.dart';
 import '../../../kit/kit.dart';
 import '../../../widgets/primitives.dart' show ProseText, isolated;
-import '../../../widgets/states.dart';
 import '../../legal/compliance_pieces.dart';
 import '../../legal/legal_links.dart';
 import '../enterprise_page.dart';
+import '../record_of.dart';
 import 'match_parts.dart';
 import 'match_screen.dart' show PartTile;
 
@@ -37,10 +37,9 @@ class ThingScreen extends StatelessWidget {
       final things = ThingsRepository(subject.desk);
 
       return [
-        AsyncSection<Json>(
-          key: ValueKey('${subject.desk}$thing'),
-          rows: 6,
-          panel: true,
+        RecordSection<Json>(
+          subject,
+          record: thing,
           load: () => things.thing(thing),
           builder: (context, told) => _Thing(
             told,

@@ -62,6 +62,8 @@ test('a department is written in two steps: what it is made of, and then its amo
     await page.fill('How it is spread', 'by_hand');
     says(page, 'Amount, Apr – Jun 2026');
     for (const [at, span] of ['Apr – Jun 2026', 'Jul – Sep 2026', 'Oct – Dec 2026', 'Jan – Mar 2027'].entries()) await page.fill(`Amount, ${span}`, String(at + 1));
+    // What the four come to stands under them before anything is saved.
+    says(page, 'Amount of the year: 10 KWD');
     await page.fill('Why', 'What was agreed');
     await page.click('Save the draft');
     page.close();

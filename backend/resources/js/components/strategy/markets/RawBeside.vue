@@ -28,7 +28,7 @@ const cellOf = (raw) => ({
     each: raw.facts.map((fact) => ({
         key: fact.id, value: numberOf(fact, { t, tn, locale: locale.value }), about: formatFacts([timeOf(fact, locale.value), labelOf(fact.basis, locale.value), fact.source_name ? asWritten(fact.source_name) : null], locale.value), definition: fact.definition,
     })),
-    same: raw.in_one_currency && raw.facts[0]?.currency !== raw.in_one_currency.currency ? word('inOne', { amount: amountOf(raw.in_one_currency.amount, raw.in_one_currency.currency, locale.value), day: formatDate(raw.in_one_currency.on, locale.value) }) : null,
+    same: raw.in_one_currency && raw.facts[0]?.currency !== raw.in_one_currency.currency ? word('inOne', { amount: amountOf(raw.in_one_currency.amount, raw.in_one_currency.currency, locale.value, { isWorkedOut: true }), day: formatDate(raw.in_one_currency.on, locale.value) }) : null,
     // That two sources disagree is said once.
     why: raw.sources_disagree ? null : sentenceOf(raw.why_not, locale.value),
 });
