@@ -16,7 +16,7 @@ A place in a shared part goes from every surface at once.
 - flow, `kit/draw/drawing.dart:530`: a shape with edges that curve (1333 lines)
 - flow, `kit/draw/drawing.dart:531`: a shape with edges that curve (1333 lines)
 - flow, `components/ui/FirstShape.vue:43`: a shape with edges that curve (1050 lines)
-- paper, `kit/rows.dart:254`: a line between one row and the next (478 lines)
+- paper, `kit/rows.dart:267`: a line between one row and the next (478 lines)
 - paper, `components/charts/ChartFrame.vue:152`: .drawn__table :is(th, td) has a line of its own (161 lines)
 - paper, `components/layout/LeadArea.vue:150`: .is-gripping.gripping--bay:not(.area--across) .area__facts > div + div has a line of its own (110 lines)
 - flow, `lib/pieces.js:92`: a shape with edges that curve (53 lines)
@@ -258,17 +258,17 @@ Built of the new parts, and not finished:
 - `phone:DefinitionsScreen`: finding ×1, flow ×2; first screens/definitions_screen.dart:83
 - `phone:ExplorerScreen`: flow ×2; first kit/draw/drawing.dart:530
 - `phone:ExportsScreen`: finding ×1, flow ×3; first screens/exports_screen.dart:302
-- `phone:FinancePage`: paper ×1, flow ×2; first kit/rows.dart:254
+- `phone:FinancePage`: paper ×1, flow ×2; first kit/rows.dart:267
 - `phone:InsightsScreen`: finding ×1, flow ×2; first screens/insights_screen.dart:197
 - `phone:ReauthSheet`: flow ×2; first kit/draw/drawing.dart:530
 - `phone:RecordDetailScreen`: finding ×1, flow ×2; first screens/record_detail_screens.dart:458
 - `phone:ReportsScreen`: finding ×1, paper ×1, flow ×2; first screens/reports_screen.dart:751
-- `phone:SearchScreen`: paper ×1, flow ×2; first kit/rows.dart:254
+- `phone:SearchScreen`: paper ×1, flow ×2; first kit/rows.dart:267
 - `phone:StatisticsScreen`: flow ×2; first kit/draw/drawing.dart:530
 - `phone:PanelScreen`: flow ×2; first kit/draw/drawing.dart:530
 - `phone:SubscriptionsScreen`: finding ×1, flow ×2; first screens/subscriptions_screen.dart:762
 - `phone:TargetsScreen`: finding ×1, flow ×2, paper ×1; first screens/targets_screen.dart:116
-- `phone:_TargetSheet`: paper ×1, flow ×2; first kit/rows.dart:254
+- `phone:_TargetSheet`: paper ×1, flow ×2; first kit/rows.dart:267
 - `phonesheet:sheet`: flow ×2; first kit/draw/drawing.dart:530
 - `phonesheet:kit.day.title`: flow ×2; first kit/draw/drawing.dart:530
 - `phonesheet:SheetFoot.askToLeave`: flow ×2; first kit/draw/drawing.dart:530
@@ -348,13 +348,13 @@ Built of the new parts, and not finished:
 - `phonepart:FindPick`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:MoreRows`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:Statement`: flow ×2; first kit/draw/drawing.dart:530
-- `phonepart:StepForm`: paper ×1, flow ×2; first kit/rows.dart:254
+- `phonepart:StepForm`: paper ×1, flow ×2; first kit/rows.dart:267
 - `phonepart:Panes`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:WaysList`: flow ×6; first kit/draw/pattern.dart:84
 - `phonepart:kit/SignMark`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:AreaSwitch`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:RowLine`: flow ×2; first kit/draw/drawing.dart:530
-- `phonepart:RowPanel`: paper ×1, flow ×2; first kit/rows.dart:254
+- `phonepart:RowPanel`: paper ×1, flow ×2; first kit/rows.dart:267
 - `phonepart:kit/EntryRow`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:Initial`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:StateLine`: flow ×2; first kit/draw/drawing.dart:530
@@ -386,10 +386,10 @@ Built of the new parts, and not finished:
 - `web:budgets`: paper ×2, flow ×1; first components/layout/LeadArea.vue:150
 - `web:what-if`: paper ×3, flow ×3; first components/layout/LeadArea.vue:150
 - `web:reorder`: flow ×1; first components/ui/FirstShape.vue:43
-- `phone:screens/BudgetsScreen`: paper ×1, flow ×2; first kit/rows.dart:254
-- `phone:OutlookScreen`: paper ×1, flow ×2; first kit/rows.dart:254
-- `phone:ReorderScreen`: paper ×1, flow ×2; first kit/rows.dart:254
-- `phone:WhatIfScreen`: paper ×1, flow ×2; first kit/rows.dart:254
+- `phone:screens/BudgetsScreen`: paper ×1, flow ×2; first kit/rows.dart:267
+- `phone:OutlookScreen`: paper ×1, flow ×2; first kit/rows.dart:267
+- `phone:ReorderScreen`: paper ×1, flow ×2; first kit/rows.dart:267
+- `phone:WhatIfScreen`: paper ×1, flow ×2; first kit/rows.dart:267
 
 ## Finance (61 of 78 lines)
 
@@ -475,7 +475,7 @@ Built of the new parts, and not finished:
 - `web:sales`: paper ×3, flow ×1; first components/layout/LeadArea.vue:150
 - `web:orders`: paper ×1, flow ×1; first components/records/Sums.vue:56
 - `part:records/OrderRecord`: paper ×1, flow ×1; first components/records/Sums.vue:56
-- `phone:SalesScreen`: paper ×1, flow ×2; first kit/rows.dart:254
+- `phone:SalesScreen`: paper ×1, flow ×2; first kit/rows.dart:267
 - `phone:OrdersScreen`: flow ×2; first kit/draw/drawing.dart:530
 
 And 1 that wait for their redesign.
@@ -486,9 +486,9 @@ Built of the new parts, and not finished:
 
 - `web:customer`: paper ×1, flow ×1; first components/charts/ChartFrame.vue:152
 - `web:customers`: flow ×2, paper ×2; first components/current/Shoal.vue:93
-- `phone:CustomersScreen`: paper ×1, flow ×2; first kit/rows.dart:254
-- `phone:CustomerDetailScreen`: paper ×1, flow ×2; first kit/rows.dart:254
-- `phonesheet:customers.title`: paper ×1, flow ×2; first kit/rows.dart:254
+- `phone:CustomersScreen`: paper ×1, flow ×2; first kit/rows.dart:267
+- `phone:CustomerDetailScreen`: paper ×1, flow ×2; first kit/rows.dart:267
+- `phonesheet:customers.title`: paper ×1, flow ×2; first kit/rows.dart:267
 
 ## Stock and products (7 of 7 lines)
 
@@ -531,15 +531,15 @@ Built of the new parts, and not finished:
 
 - `web:notifications`: flow ×1; first components/ui/FirstShape.vue:43
 - `phone:screens/_AskSheet`: flow ×2, paper ×1; first kit/draw/drawing.dart:530
-- `phone:AssistantScreen`: paper ×1, flow ×3; first kit/rows.dart:254
+- `phone:AssistantScreen`: paper ×1, flow ×3; first kit/rows.dart:267
 - `phone:ConversationScreen`: flow ×3, paper ×1; first kit/draw/streams.dart:94
 - `phone:NotificationsScreen`: flow ×2; first kit/draw/drawing.dart:530
-- `phonesheet:assistant.fileRemoveAsk`: paper ×1, flow ×3; first kit/rows.dart:254
-- `phonesheet:assistant.filesTitle`: paper ×1, flow ×3; first kit/rows.dart:254
-- `phonesheet:assistant.delete`: paper ×1, flow ×3; first kit/rows.dart:254
-- `phoneform:assistant_screen`: paper ×1, flow ×3; first kit/rows.dart:254
+- `phonesheet:assistant.fileRemoveAsk`: paper ×1, flow ×3; first kit/rows.dart:267
+- `phonesheet:assistant.filesTitle`: paper ×1, flow ×3; first kit/rows.dart:267
+- `phonesheet:assistant.delete`: paper ×1, flow ×3; first kit/rows.dart:267
+- `phoneform:assistant_screen`: paper ×1, flow ×3; first kit/rows.dart:267
 - `phonepart:AnswerTurn`: flow ×2, paper ×1; first kit/draw/drawing.dart:530
-- `phonepart:AnswerBlockView`: paper ×1, flow ×2; first kit/rows.dart:254
+- `phonepart:AnswerBlockView`: paper ×1, flow ×2; first kit/rows.dart:267
 - `phonepart:AskButton`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:RecordingBar`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:NoticeWords`: flow ×2; first kit/draw/drawing.dart:530
@@ -557,28 +557,28 @@ Built of the new parts, and not finished:
 - `web:legal.closing.people`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:legal.closing.period`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:legal.closing`: flow ×1; first components/ui/FirstShape.vue:43
-- `phone:AuditCheckScreen`: paper ×1, flow ×2; first kit/rows.dart:254
+- `phone:AuditCheckScreen`: paper ×1, flow ×2; first kit/rows.dart:267
 - `phone:_StartSheet`: flow ×2; first kit/draw/drawing.dart:530
 - `phone:AuditComparisonScreen`: flow ×2; first kit/draw/drawing.dart:530
-- `phone:AuditDutiesScreen`: paper ×1, flow ×2; first kit/rows.dart:254
-- `phone:AuditFindingScreen`: paper ×1, flow ×2; first kit/rows.dart:254
+- `phone:AuditDutiesScreen`: paper ×1, flow ×2; first kit/rows.dart:267
+- `phone:AuditFindingScreen`: paper ×1, flow ×2; first kit/rows.dart:267
 - `phone:CorrectionSheet`: flow ×2; first kit/draw/drawing.dart:530
 - `phone:_ExplainSheet`: flow ×2; first kit/draw/drawing.dart:530
 - `phone:AuditRecordPage`: flow ×2; first kit/draw/drawing.dart:530
 - `phone:AuditScreen`: finding ×3, flow ×2, paper ×1; first screens/legal/audit_comparison_screen.dart:83
 - `phone:legal/_FileSheet`: flow ×2; first kit/draw/drawing.dart:530
-- `phone:AuditYearScreen`: paper ×1, flow ×2; first kit/rows.dart:254
+- `phone:AuditYearScreen`: paper ×1, flow ×2; first kit/rows.dart:267
 - `phone:_LookBackSheet`: flow ×2; first kit/draw/drawing.dart:530
-- `phone:OwnFindingScreen`: paper ×1, flow ×2; first kit/rows.dart:254
-- `phone:ClosingFindingScreen`: paper ×1, flow ×2; first kit/rows.dart:254
+- `phone:OwnFindingScreen`: paper ×1, flow ×2; first kit/rows.dart:267
+- `phone:ClosingFindingScreen`: paper ×1, flow ×2; first kit/rows.dart:267
 - `phone:ClosingCleanChecksScreen`: flow ×2; first kit/draw/drawing.dart:530
 - `phone:ClosingPeopleScreen`: flow ×2; first kit/draw/drawing.dart:530
-- `phone:ClosingPeriodScreen`: paper ×1, flow ×2; first kit/rows.dart:254
-- `phone:ClosingScreen`: paper ×1, flow ×2; first kit/rows.dart:254
+- `phone:ClosingPeriodScreen`: paper ×1, flow ×2; first kit/rows.dart:267
+- `phone:ClosingScreen`: paper ×1, flow ×2; first kit/rows.dart:267
 - `phonesheet:AuditComparisons._compare`: finding ×1, flow ×2; first screens/legal/audit_comparison_screen.dart:83
 - `phonesheet:AuditStanding.showAct`: flow ×2, paper ×1; first kit/draw/drawing.dart:530
-- `phonetabs:CorrectionSheet.ActSheet`: paper ×1, flow ×2; first kit/rows.dart:254
-- `phoneform:audit_finding_screen`: paper ×1, flow ×2; first kit/rows.dart:254
+- `phonetabs:CorrectionSheet.ActSheet`: paper ×1, flow ×2; first kit/rows.dart:267
+- `phoneform:audit_finding_screen`: paper ×1, flow ×2; first kit/rows.dart:267
 - `phonepart:AuditComparisons`: finding ×1, flow ×2; first screens/legal/audit_comparison_screen.dart:83
 - `phonepart:DutyCells`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:DutyYears`: flow ×2; first kit/draw/drawing.dart:530
@@ -586,14 +586,14 @@ Built of the new parts, and not finished:
 - `phonepart:AuditNotHere`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:HowLookedAt`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:FoundChecks`: flow ×2; first kit/draw/drawing.dart:530
-- `phonepart:AuditOutcomes`: paper ×1, flow ×2; first kit/rows.dart:254
+- `phonepart:AuditOutcomes`: paper ×1, flow ×2; first kit/rows.dart:267
 - `phonepart:RunProgress`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:Following`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:RecordLink`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:RequestList`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:AuditYears`: finding ×1, flow ×2, paper ×1; first screens/legal/audit_year_screen.dart:90
 - `phonepart:FoundLead`: flow ×2; first kit/draw/drawing.dart:530
-- `phonepart:FoundRecords`: paper ×1, flow ×2; first kit/rows.dart:254
+- `phonepart:FoundRecords`: paper ×1, flow ×2; first kit/rows.dart:267
 - `phonepart:HowChecked`: flow ×2; first kit/draw/drawing.dart:530
 
 And 5 that wait for their redesign.
@@ -748,154 +748,154 @@ Built of the new parts, and not finished:
 - `part:legal/products/CaseList`: flow ×1; first components/ui/FirstShape.vue:43
 - `part:legal/products/CaseWork`: flow ×1; first components/ui/FirstShape.vue:43
 - `part:legal/products/SeeToFirst`: flow ×1; first components/ui/FirstShape.vue:43
-- `phone:AccountRolesScreen`: paper ×1, flow ×2; first kit/rows.dart:254
+- `phone:AccountRolesScreen`: paper ×1, flow ×2; first kit/rows.dart:267
 - `phone:FormSheet`: flow ×2; first kit/draw/drawing.dart:530
 - `phone:ActivityScreen`: flow ×2; first kit/draw/drawing.dart:530
 - `phone:legal/ReviewScreen`: flow ×2; first kit/draw/drawing.dart:530
 - `phone:legal/RequestScreen`: flow ×2; first kit/draw/drawing.dart:530
 - `phone:AdviserScreen`: flow ×2; first kit/draw/drawing.dart:530
-- `phone:AdvisersScreen`: paper ×1, flow ×2; first kit/rows.dart:254
-- `phone:legal/AgreementScreen`: paper ×1, flow ×2; first kit/rows.dart:254
-- `phone:legal/AgreementsScreen`: paper ×1, flow ×2; first kit/rows.dart:254
+- `phone:AdvisersScreen`: paper ×1, flow ×2; first kit/rows.dart:267
+- `phone:legal/AgreementScreen`: paper ×1, flow ×2; first kit/rows.dart:267
+- `phone:legal/AgreementsScreen`: paper ×1, flow ×2; first kit/rows.dart:267
 - `phone:AmountPartsScreen`: flow ×2; first kit/draw/drawing.dart:530
 - `phone:ApprovalSheet`: flow ×2; first kit/draw/drawing.dart:530
 - `phone:ApprovalsScreen`: finding ×1, paper ×1, flow ×2; first screens/legal/approvals_screen.dart:158
-- `phone:CalendarScreen`: paper ×1, flow ×2; first kit/rows.dart:254
-- `phone:legal/CaseScreen`: paper ×1, flow ×2; first kit/rows.dart:254
-- `phone:legal/CasesScreen`: paper ×1, flow ×2; first kit/rows.dart:254
-- `phone:CenterSettingsScreen`: paper ×1, flow ×2; first kit/rows.dart:254
-- `phone:ChangeScreen`: paper ×1, flow ×2; first kit/rows.dart:254
+- `phone:CalendarScreen`: paper ×1, flow ×2; first kit/rows.dart:267
+- `phone:legal/CaseScreen`: paper ×1, flow ×2; first kit/rows.dart:267
+- `phone:legal/CasesScreen`: paper ×1, flow ×2; first kit/rows.dart:267
+- `phone:CenterSettingsScreen`: paper ×1, flow ×2; first kit/rows.dart:267
+- `phone:ChangeScreen`: paper ×1, flow ×2; first kit/rows.dart:267
 - `phone:CompaniesScreen`: flow ×2; first kit/draw/drawing.dart:530
 - `phone:BookScreen`: finding ×1, paper ×1, flow ×2; first screens/legal/company_books.dart:553
 - `phone:CompanyDayScreen`: finding ×2, paper ×1, flow ×2; first screens/legal/company_day_screen.dart:124
-- `phone:CompanyLawSearchScreen`: paper ×1, flow ×2; first kit/rows.dart:254
-- `phone:CompanyLifeScreen`: paper ×1, flow ×2; first kit/rows.dart:254
+- `phone:CompanyLawSearchScreen`: paper ×1, flow ×2; first kit/rows.dart:267
+- `phone:CompanyLifeScreen`: paper ×1, flow ×2; first kit/rows.dart:267
 - `phone:MonthScreen`: finding ×1, paper ×1, flow ×2; first screens/legal/company_months.dart:396
 - `phone:EntrySheet`: flow ×2; first kit/draw/drawing.dart:530
-- `phone:CompanyPartScreen`: paper ×1, flow ×2; first kit/rows.dart:254
-- `phone:CompanyPage`: paper ×1, flow ×2; first kit/rows.dart:254
-- `phone:ComplianceAreaScreen`: paper ×1, flow ×2; first kit/rows.dart:254
+- `phone:CompanyPartScreen`: paper ×1, flow ×2; first kit/rows.dart:267
+- `phone:CompanyPage`: paper ×1, flow ×2; first kit/rows.dart:267
+- `phone:ComplianceAreaScreen`: paper ×1, flow ×2; first kit/rows.dart:267
 - `phone:ComplianceRecordPage`: flow ×2; first kit/draw/drawing.dart:530
 - `phone:ComplianceEntryScreen`: finding ×1, paper ×1, flow ×2; first screens/legal/compliance_record_screen.dart:539
-- `phone:ComplianceRequirementScreen`: paper ×1, flow ×2; first kit/rows.dart:254
+- `phone:ComplianceRequirementScreen`: paper ×1, flow ×2; first kit/rows.dart:267
 - `phone:ComplianceRunScreen`: finding ×1, paper ×1, flow ×3; first screens/legal/compliance_run_screen.dart:88
-- `phone:ComplianceScreen`: paper ×1, flow ×2; first kit/rows.dart:254
-- `phone:ContractTextScreen`: paper ×1, flow ×2; first kit/rows.dart:254
-- `phone:ContractTextsScreen`: paper ×1, flow ×2; first kit/rows.dart:254
-- `phone:ContractWritingScreen`: paper ×1, flow ×2; first kit/rows.dart:254
-- `phone:ControlTowerScreen`: paper ×1, flow ×2; first kit/rows.dart:254
-- `phone:CorrespondenceScreen`: paper ×1, flow ×2; first kit/rows.dart:254
-- `phone:CrossBorderScreen`: paper ×1, flow ×2; first kit/rows.dart:254
-- `phone:CrossingScreen`: paper ×1, flow ×2; first kit/rows.dart:254
-- `phone:CustomReportScreen`: paper ×1, flow ×2; first kit/rows.dart:254
-- `phone:DataRoomScreen`: paper ×1, flow ×2; first kit/rows.dart:254
-- `phone:DataRoomsScreen`: paper ×1, flow ×2; first kit/rows.dart:254
-- `phone:DealingRecordsScreen`: paper ×1, flow ×2; first kit/rows.dart:254
-- `phone:DealingsScreen`: paper ×1, flow ×5; first kit/rows.dart:254
-- `phone:legal/DecisionScreen`: paper ×1, flow ×2; first kit/rows.dart:254
+- `phone:ComplianceScreen`: paper ×1, flow ×2; first kit/rows.dart:267
+- `phone:ContractTextScreen`: paper ×1, flow ×2; first kit/rows.dart:267
+- `phone:ContractTextsScreen`: paper ×1, flow ×2; first kit/rows.dart:267
+- `phone:ContractWritingScreen`: paper ×1, flow ×2; first kit/rows.dart:267
+- `phone:ControlTowerScreen`: paper ×1, flow ×2; first kit/rows.dart:267
+- `phone:CorrespondenceScreen`: paper ×1, flow ×2; first kit/rows.dart:267
+- `phone:CrossBorderScreen`: paper ×1, flow ×2; first kit/rows.dart:267
+- `phone:CrossingScreen`: paper ×1, flow ×2; first kit/rows.dart:267
+- `phone:CustomReportScreen`: paper ×1, flow ×2; first kit/rows.dart:267
+- `phone:DataRoomScreen`: paper ×1, flow ×2; first kit/rows.dart:267
+- `phone:DataRoomsScreen`: paper ×1, flow ×2; first kit/rows.dart:267
+- `phone:DealingRecordsScreen`: paper ×1, flow ×2; first kit/rows.dart:267
+- `phone:DealingsScreen`: paper ×1, flow ×5; first kit/rows.dart:267
+- `phone:legal/DecisionScreen`: paper ×1, flow ×2; first kit/rows.dart:267
 - `phone:DiscoveryScreen`: flow ×2; first kit/draw/drawing.dart:530
-- `phone:DocumentScreen`: paper ×1, flow ×2; first kit/rows.dart:254
-- `phone:DocumentsScreen`: paper ×1, flow ×2; first kit/rows.dart:254
+- `phone:DocumentScreen`: paper ×1, flow ×2; first kit/rows.dart:267
+- `phone:DocumentsScreen`: paper ×1, flow ×2; first kit/rows.dart:267
 - `phone:LoadedSheet`: flow ×2; first kit/draw/drawing.dart:530
-- `phone:DutyScreen`: paper ×1, flow ×2; first kit/rows.dart:254
-- `phone:EngagementScreen`: paper ×1, flow ×2; first kit/rows.dart:254
-- `phone:EntitiesComparedScreen`: paper ×1, flow ×2; first kit/rows.dart:254
-- `phone:EntitiesScreen`: paper ×1, flow ×2; first kit/rows.dart:254
-- `phone:EntityAccessScreen`: paper ×1, flow ×2; first kit/rows.dart:254
-- `phone:EntityFileScreen`: paper ×1, flow ×2; first kit/rows.dart:254
+- `phone:DutyScreen`: paper ×1, flow ×2; first kit/rows.dart:267
+- `phone:EngagementScreen`: paper ×1, flow ×2; first kit/rows.dart:267
+- `phone:EntitiesComparedScreen`: paper ×1, flow ×2; first kit/rows.dart:267
+- `phone:EntitiesScreen`: paper ×1, flow ×2; first kit/rows.dart:267
+- `phone:EntityAccessScreen`: paper ×1, flow ×2; first kit/rows.dart:267
+- `phone:EntityFileScreen`: paper ×1, flow ×2; first kit/rows.dart:267
 - `phone:EverybodysWorkScreen`: finding ×1, paper ×1, flow ×2; first screens/legal/everybodys_work_screen.dart:243
-- `phone:ExecutiveReviewScreen`: paper ×1, flow ×2; first kit/rows.dart:254
-- `phone:ExecutiveReviewsScreen`: paper ×1, flow ×2; first kit/rows.dart:254
-- `phone:legal/ExpansionScreen`: paper ×1, flow ×2; first kit/rows.dart:254
-- `phone:ExpansionStudyScreen`: paper ×1, flow ×2; first kit/rows.dart:254
-- `phone:ExpansionSubjectScreen`: paper ×1, flow ×2; first kit/rows.dart:254
-- `phone:FilingAdjustmentsScreen`: paper ×1, flow ×2; first kit/rows.dart:254
-- `phone:FilingReportsScreen`: paper ×1, flow ×2; first kit/rows.dart:254
-- `phone:FilingScreen`: paper ×1, flow ×2; first kit/rows.dart:254
+- `phone:ExecutiveReviewScreen`: paper ×1, flow ×2; first kit/rows.dart:267
+- `phone:ExecutiveReviewsScreen`: paper ×1, flow ×2; first kit/rows.dart:267
+- `phone:legal/ExpansionScreen`: paper ×1, flow ×2; first kit/rows.dart:267
+- `phone:ExpansionStudyScreen`: paper ×1, flow ×2; first kit/rows.dart:267
+- `phone:ExpansionSubjectScreen`: paper ×1, flow ×2; first kit/rows.dart:267
+- `phone:FilingAdjustmentsScreen`: paper ×1, flow ×2; first kit/rows.dart:267
+- `phone:FilingReportsScreen`: paper ×1, flow ×2; first kit/rows.dart:267
+- `phone:FilingScreen`: paper ×1, flow ×2; first kit/rows.dart:267
 - `phone:FilingsScreen`: finding ×1, paper ×1, flow ×2; first screens/legal/searched_list.dart:518
 - `phone:FoundPagesScreen`: flow ×2; first kit/draw/drawing.dart:530
 - `phone:legal/GovernanceScreen`: finding ×1, paper ×1, flow ×2; first screens/legal/governance_screen.dart:333
-- `phone:GuardrailDecisionScreen`: paper ×1, flow ×2; first kit/rows.dart:254
+- `phone:GuardrailDecisionScreen`: paper ×1, flow ×2; first kit/rows.dart:267
 - `phone:AnswerSheet`: flow ×2; first kit/draw/drawing.dart:530
-- `phone:GuardrailPolicyScreen`: paper ×1, flow ×2; first kit/rows.dart:254
-- `phone:WhyScreen`: paper ×1, flow ×2; first kit/rows.dart:254
-- `phone:GuardrailsScreen`: paper ×1, flow ×2; first kit/rows.dart:254
+- `phone:GuardrailPolicyScreen`: paper ×1, flow ×2; first kit/rows.dart:267
+- `phone:WhyScreen`: paper ×1, flow ×2; first kit/rows.dart:267
+- `phone:GuardrailsScreen`: paper ×1, flow ×2; first kit/rows.dart:267
 - `phone:InboxScreen`: finding ×1, paper ×1, flow ×2; first screens/legal/inbox_screen.dart:240
-- `phone:IndustriesScreen`: paper ×1, flow ×2; first kit/rows.dart:254
+- `phone:IndustriesScreen`: paper ×1, flow ×2; first kit/rows.dart:267
 - `phone:IndustryCoverageScreen`: flow ×2; first kit/draw/drawing.dart:530
 - `phone:JurisdictionScreen`: finding ×1, paper ×1, flow ×2; first screens/legal/jurisdiction_screen.dart:213
 - `phone:JurisdictionsScreen`: finding ×2, flow ×2; first screens/legal/jurisdictions_screen.dart:99
-- `phone:LawSearchScreen`: paper ×1, flow ×2; first kit/rows.dart:254
+- `phone:LawSearchScreen`: paper ×1, flow ×2; first kit/rows.dart:267
 - `phone:LegalHistoryScreen`: flow ×2; first kit/draw/drawing.dart:530
 - `phone:LegalPage`: flow ×2; first kit/draw/drawing.dart:530
-- `phone:LetterScreen`: paper ×1, flow ×2; first kit/rows.dart:254
+- `phone:LetterScreen`: paper ×1, flow ×2; first kit/rows.dart:267
 - `phone:WritingScreen`: flow ×2; first kit/draw/drawing.dart:530
 - `phone:SourceSheet`: flow ×2; first kit/draw/drawing.dart:530
-- `phone:PlainPage`: paper ×1, flow ×2; first kit/rows.dart:254
-- `phone:MonitoringScreen`: paper ×1, flow ×2; first kit/rows.dart:254
-- `phone:SubjectScreen`: paper ×1, flow ×2; first kit/rows.dart:254
-- `phone:OfficerRunScreen`: paper ×1, flow ×2; first kit/rows.dart:254
-- `phone:legal/OfficerScreen`: paper ×1, flow ×2; first kit/rows.dart:254
+- `phone:PlainPage`: paper ×1, flow ×2; first kit/rows.dart:267
+- `phone:MonitoringScreen`: paper ×1, flow ×2; first kit/rows.dart:267
+- `phone:SubjectScreen`: paper ×1, flow ×2; first kit/rows.dart:267
+- `phone:OfficerRunScreen`: paper ×1, flow ×2; first kit/rows.dart:267
+- `phone:legal/OfficerScreen`: paper ×1, flow ×2; first kit/rows.dart:267
 - `phone:legal/OnboardingScreen`: flow ×2; first kit/draw/drawing.dart:530
-- `phone:OnboardingStepsScreen`: paper ×1, flow ×2; first kit/rows.dart:254
-- `phone:OtherTaxesScreen`: paper ×1, flow ×2; first kit/rows.dart:254
-- `phone:OutsideScreen`: paper ×1, flow ×2; first kit/rows.dart:254
+- `phone:OnboardingStepsScreen`: paper ×1, flow ×2; first kit/rows.dart:267
+- `phone:OtherTaxesScreen`: paper ×1, flow ×2; first kit/rows.dart:267
+- `phone:OutsideScreen`: paper ×1, flow ×2; first kit/rows.dart:267
 - `phone:_DaysSheet`: flow ×2, finding ×1; first kit/draw/drawing.dart:530
-- `phone:PackScreen`: paper ×1, flow ×2; first kit/rows.dart:254
+- `phone:PackScreen`: paper ×1, flow ×2; first kit/rows.dart:267
 - `phone:RecordPage`: flow ×2; first kit/draw/drawing.dart:530
 - `phone:PortalRoomScreen`: flow ×2; first kit/draw/drawing.dart:530
 - `phone:PortalScreen`: finding ×1, paper ×1, flow ×2; first screens/legal/portal_pieces.dart:248
-- `phone:PortalReportsScreen`: paper ×1, flow ×2; first kit/rows.dart:254
-- `phone:PortalPartScreen`: paper ×1, flow ×2; first kit/rows.dart:254
-- `phone:legal/PresenceScreen`: paper ×1, flow ×2; first kit/rows.dart:254
-- `phone:PricingFileScreen`: paper ×1, flow ×2; first kit/rows.dart:254
+- `phone:PortalReportsScreen`: paper ×1, flow ×2; first kit/rows.dart:267
+- `phone:PortalPartScreen`: paper ×1, flow ×2; first kit/rows.dart:267
+- `phone:legal/PresenceScreen`: paper ×1, flow ×2; first kit/rows.dart:267
+- `phone:PricingFileScreen`: paper ×1, flow ×2; first kit/rows.dart:267
 - `phone:PricingFilesScreen`: finding ×1, paper ×1, flow ×2; first screens/legal/pricing_files_screen.dart:203
-- `phone:ProductRecallsScreen`: paper ×1, flow ×2; first kit/rows.dart:254
-- `phone:ProductReportsScreen`: paper ×1, flow ×2; first kit/rows.dart:254
-- `phone:ProductFileScreen`: paper ×1, flow ×2; first kit/rows.dart:254
-- `phone:ProductMakersScreen`: paper ×1, flow ×2; first kit/rows.dart:254
+- `phone:ProductRecallsScreen`: paper ×1, flow ×2; first kit/rows.dart:267
+- `phone:ProductReportsScreen`: paper ×1, flow ×2; first kit/rows.dart:267
+- `phone:ProductFileScreen`: paper ×1, flow ×2; first kit/rows.dart:267
+- `phone:ProductMakersScreen`: paper ×1, flow ×2; first kit/rows.dart:267
 - `phone:ProductMarketsScreen`: flow ×2; first kit/draw/drawing.dart:530
-- `phone:ProductRecallScreen`: paper ×1, flow ×2; first kit/rows.dart:254
-- `phone:ProductReportScreen`: paper ×1, flow ×2; first kit/rows.dart:254
+- `phone:ProductRecallScreen`: paper ×1, flow ×2; first kit/rows.dart:267
+- `phone:ProductReportScreen`: paper ×1, flow ×2; first kit/rows.dart:267
 - `phone:legal/ProductsScreen`: flow ×2, paper ×1; first kit/draw/drawing.dart:530
 - `phone:RedactedCopyScreen`: flow ×2; first kit/draw/drawing.dart:530
-- `phone:RelatedPartiesScreen`: paper ×1, flow ×2; first kit/rows.dart:254
-- `phone:RelatedPartyScreen`: paper ×1, flow ×2; first kit/rows.dart:254
+- `phone:RelatedPartiesScreen`: paper ×1, flow ×2; first kit/rows.dart:267
+- `phone:RelatedPartyScreen`: paper ×1, flow ×2; first kit/rows.dart:267
 - `phone:RuleSheet`: flow ×2; first kit/draw/drawing.dart:530
-- `phone:RiskScreen`: paper ×1, flow ×2; first kit/rows.dart:254
-- `phone:RisksScreen`: paper ×1, flow ×2; first kit/rows.dart:254
+- `phone:RiskScreen`: paper ×1, flow ×2; first kit/rows.dart:267
+- `phone:RisksScreen`: paper ×1, flow ×2; first kit/rows.dart:267
 - `phone:RuleVersionScreen`: finding ×1, paper ×1, flow ×2; first screens/legal/rule_version_screen.dart:624
-- `phone:RulesScreen`: paper ×1, flow ×2; first kit/rows.dart:254
+- `phone:RulesScreen`: paper ×1, flow ×2; first kit/rows.dart:267
 - `phone:ScenarioCompareScreen`: flow ×2; first kit/draw/drawing.dart:530
 - `phone:ScenarioScreen`: finding ×1, paper ×1, flow ×2; first screens/legal/scenario_screen.dart:445
-- `phone:SimulatorScreen`: paper ×1, flow ×3; first kit/rows.dart:254
+- `phone:SimulatorScreen`: paper ×1, flow ×3; first kit/rows.dart:267
 - `phone:TextScreen`: flow ×2; first kit/draw/drawing.dart:530
-- `phone:legal/SourceScreen`: paper ×1, flow ×2; first kit/rows.dart:254
+- `phone:legal/SourceScreen`: paper ×1, flow ×2; first kit/rows.dart:267
 - `phone:legal/SourcesScreen`: finding ×1, paper ×1, flow ×2; first screens/legal/sources_screen.dart:172
 - `phone:StatusScreen`: finding ×1, paper ×1, flow ×2; first screens/legal/searched_list.dart:518
-- `phone:SupplyKindsScreen`: paper ×1, flow ×2; first kit/rows.dart:254
-- `phone:TaxAlternativesScreen`: paper ×1, flow ×2; first kit/rows.dart:254
-- `phone:TaxLedgerScreen`: paper ×1, flow ×2; first kit/rows.dart:254
-- `phone:TaxMattersScreen`: paper ×1, flow ×2; first kit/rows.dart:254
-- `phone:TaxPositionScreen`: paper ×1, flow ×2; first kit/rows.dart:254
-- `phone:TaxReconciliationScreen`: paper ×1, flow ×2; first kit/rows.dart:254
-- `phone:TaxRegisterScreen`: paper ×1, flow ×2; first kit/rows.dart:254
-- `phone:TaxRegistrationsScreen`: paper ×1, flow ×2; first kit/rows.dart:254
-- `phone:TaxSettingsScreen`: paper ×1, flow ×2; first kit/rows.dart:254
-- `phone:TaxStandingScreen`: paper ×1, flow ×2; first kit/rows.dart:254
-- `phone:TaxWithholdingScreen`: paper ×1, finding ×1, flow ×2; first kit/rows.dart:254
-- `phone:TaxWorkingScreen`: paper ×1, flow ×2; first kit/rows.dart:254
-- `phone:TaxWorkingsScreen`: paper ×1, flow ×2; first kit/rows.dart:254
+- `phone:SupplyKindsScreen`: paper ×1, flow ×2; first kit/rows.dart:267
+- `phone:TaxAlternativesScreen`: paper ×1, flow ×2; first kit/rows.dart:267
+- `phone:TaxLedgerScreen`: paper ×1, flow ×2; first kit/rows.dart:267
+- `phone:TaxMattersScreen`: paper ×1, flow ×2; first kit/rows.dart:267
+- `phone:TaxPositionScreen`: paper ×1, flow ×2; first kit/rows.dart:267
+- `phone:TaxReconciliationScreen`: paper ×1, flow ×2; first kit/rows.dart:267
+- `phone:TaxRegisterScreen`: paper ×1, flow ×2; first kit/rows.dart:267
+- `phone:TaxRegistrationsScreen`: paper ×1, flow ×2; first kit/rows.dart:267
+- `phone:TaxSettingsScreen`: paper ×1, flow ×2; first kit/rows.dart:267
+- `phone:TaxStandingScreen`: paper ×1, flow ×2; first kit/rows.dart:267
+- `phone:TaxWithholdingScreen`: paper ×1, finding ×1, flow ×2; first kit/rows.dart:267
+- `phone:TaxWorkingScreen`: paper ×1, flow ×2; first kit/rows.dart:267
+- `phone:TaxWorkingsScreen`: paper ×1, flow ×2; first kit/rows.dart:267
 - `phone:ThresholdsScreen`: finding ×1, paper ×1, flow ×2; first screens/legal/thresholds_screen.dart:234
-- `phone:TreatiesScreen`: paper ×1, flow ×2; first kit/rows.dart:254
-- `phone:TreatyScreen`: paper ×1, flow ×2; first kit/rows.dart:254
+- `phone:TreatiesScreen`: paper ×1, flow ×2; first kit/rows.dart:267
+- `phone:TreatyScreen`: paper ×1, flow ×2; first kit/rows.dart:267
 - `phone:WhatAppliesScreen`: finding ×1, flow ×2; first screens/legal/searched_list.dart:518
-- `phone:legal/WorkspaceScreen`: paper ×1, flow ×3; first kit/rows.dart:254
+- `phone:legal/WorkspaceScreen`: paper ×1, flow ×3; first kit/rows.dart:267
 - `phone:WriteRuleScreen`: flow ×2; first kit/draw/drawing.dart:530
 - `phonesheet:UnderWay.build`: flow ×2; first kit/draw/drawing.dart:530
 - `phonesheet:DayField._choose`: flow ×2; first kit/draw/drawing.dart:530
 - `phonesheet:DigestFact.showLinkOnce`: flow ×2; first kit/draw/drawing.dart:530
-- `phonesheet:filters.apply@compliance_reports`: paper ×1, flow ×2; first kit/rows.dart:254
+- `phonesheet:filters.apply@compliance_reports`: paper ×1, flow ×2; first kit/rows.dart:267
 - `phonesheet:ItsDraft._begin`: flow ×2; first kit/draw/drawing.dart:530
 - `phonesheet:legal.dividend.payment.add`: flow ×2, paper ×1; first kit/draw/drawing.dart:530
 - `phonesheet:LetterPart.Column`: flow ×2, paper ×1; first kit/draw/drawing.dart:530
@@ -904,7 +904,7 @@ Built of the new parts, and not finished:
 - `phonesheet:filters.title@searched_list`: flow ×2, paper ×1, finding ×1; first kit/draw/drawing.dart:530
 - `phoneform:act_sheet`: flow ×2; first kit/draw/drawing.dart:530
 - `phonetabs:GuardrailPolicyForm.build`: flow ×2; first kit/draw/drawing.dart:530
-- `phonetabs:LookScreen.build`: paper ×1, flow ×2; first kit/rows.dart:254
+- `phonetabs:LookScreen.build`: paper ×1, flow ×2; first kit/rows.dart:267
 - `phonetabs:PortalScreen.ListenableBuilder`: finding ×1, paper ×1, flow ×2; first screens/legal/portal_pieces.dart:248
 - `phonetabs:PortalReportsScreen.build`: finding ×1, paper ×1, flow ×2; first screens/legal/portal_pieces.dart:248
 - `phonetabs:PortalPartScreen.Doing`: finding ×1, paper ×1, flow ×2; first screens/legal/portal_pieces.dart:248
@@ -919,10 +919,10 @@ Built of the new parts, and not finished:
 - `phonepart:AskedPiece`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:SaidPiece`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:AnswerInSight`: flow ×2; first kit/draw/drawing.dart:530
-- `phonepart:AssignedToYou`: paper ×1, flow ×2; first kit/rows.dart:254
+- `phonepart:AssignedToYou`: paper ×1, flow ×2; first kit/rows.dart:267
 - `phonepart:BetweenUs`: flow ×2; first kit/draw/drawing.dart:530
-- `phonepart:CompletePanel`: paper ×1, flow ×2; first kit/rows.dart:254
-- `phonepart:MonthEvidence`: paper ×1, flow ×2; first kit/rows.dart:254
+- `phonepart:CompletePanel`: paper ×1, flow ×2; first kit/rows.dart:267
+- `phonepart:MonthEvidence`: paper ×1, flow ×2; first kit/rows.dart:267
 - `phonepart:WayLine`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:HandPanel`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:BooksRightsPart`: flow ×2; first kit/draw/drawing.dart:530
@@ -931,20 +931,20 @@ Built of the new parts, and not finished:
 - `phonepart:StageOfCase`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:CaseFileRow`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:CompaniesFound`: flow ×2; first kit/draw/drawing.dart:530
-- `phonepart:BehindOwners`: paper ×1, flow ×2; first kit/rows.dart:254
-- `phonepart:BooksPanel`: paper ×1, flow ×2; first kit/rows.dart:254
+- `phonepart:BehindOwners`: paper ×1, flow ×2; first kit/rows.dart:267
+- `phonepart:BooksPanel`: paper ×1, flow ×2; first kit/rows.dart:267
 - `phonepart:BookedLine`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:CompanyGrantRow`: flow ×2; first kit/draw/drawing.dart:530
-- `phonepart:legal/company_life_screen/CaseLead`: paper ×1, flow ×2; first kit/rows.dart:254
-- `phonepart:MonthsPanel`: paper ×1, flow ×2; first kit/rows.dart:254
-- `phonepart:BooksYear`: paper ×1, flow ×2; first kit/rows.dart:254
+- `phonepart:legal/company_life_screen/CaseLead`: paper ×1, flow ×2; first kit/rows.dart:267
+- `phonepart:MonthsPanel`: paper ×1, flow ×2; first kit/rows.dart:267
+- `phonepart:BooksYear`: paper ×1, flow ×2; first kit/rows.dart:267
 - `phonepart:EndsDrawn`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:HoldingsPanel`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:legal/company_part_lead/PartLead`: flow ×2, paper ×1; first kit/draw/drawing.dart:530
 - `phonepart:legal/StandingChip`: flow ×2; first kit/draw/drawing.dart:530
-- `phonepart:RecordPanel`: paper ×1, flow ×2; first kit/rows.dart:254
+- `phonepart:RecordPanel`: paper ×1, flow ×2; first kit/rows.dart:267
 - `phonepart:RecordFold`: flow ×2; first kit/draw/drawing.dart:530
-- `phonepart:CostBudget`: paper ×1, flow ×2; first kit/rows.dart:254
+- `phonepart:CostBudget`: paper ×1, flow ×2; first kit/rows.dart:267
 - `phonepart:DuesDrawn`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:DueCard`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:RequirementsCard`: flow ×2; first kit/draw/drawing.dart:530
@@ -956,21 +956,21 @@ Built of the new parts, and not finished:
 - `phonepart:RowTile`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:FirstFew`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:FewRows`: flow ×2; first kit/draw/drawing.dart:530
-- `phonepart:ReportsPanel`: paper ×1, flow ×2; first kit/rows.dart:254
+- `phonepart:ReportsPanel`: paper ×1, flow ×2; first kit/rows.dart:267
 - `phonepart:RunRow`: flow ×2; first kit/draw/drawing.dart:530
-- `phonepart:RunsAbout`: paper ×1, flow ×2; first kit/rows.dart:254
+- `phonepart:RunsAbout`: paper ×1, flow ×2; first kit/rows.dart:267
 - `phonepart:ContractRow`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:CostParts`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:legal/PaperRow`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:ConfirmedFindings`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:MissingPieces`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:EachCompany`: flow ×2; first kit/draw/drawing.dart:530
-- `phonepart:legal/FileNeeds`: paper ×1, flow ×2; first kit/rows.dart:254
+- `phonepart:legal/FileNeeds`: paper ×1, flow ×2; first kit/rows.dart:267
 - `phonepart:WrongLine`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:LeadWithoutBooks`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:BookChoice`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:FineDecision`: flow ×2; first kit/draw/drawing.dart:530
-- `phonepart:GivenReport`: paper ×1, flow ×2; first kit/rows.dart:254
+- `phonepart:GivenReport`: paper ×1, flow ×2; first kit/rows.dart:267
 - `phonepart:GivenLead`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:TakeAlong`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:GivenLine`: flow ×2; first kit/draw/drawing.dart:530
@@ -979,7 +979,7 @@ Built of the new parts, and not finished:
 - `phonepart:PolicyAbout`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:GuardrailPolicyForm`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:TryPolicy`: flow ×2; first kit/draw/drawing.dart:530
-- `phonepart:HowReached`: paper ×1, flow ×2; first kit/rows.dart:254
+- `phonepart:HowReached`: paper ×1, flow ×2; first kit/rows.dart:267
 - `phonepart:HoldsAlong`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:RuleInForce`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:StepsTaken`: flow ×2; first kit/draw/drawing.dart:530
@@ -994,7 +994,7 @@ Built of the new parts, and not finished:
 - `phonepart:legal/StandingLead`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:ApprovalStep`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:WaysOn`: flow ×2; first kit/draw/drawing.dart:530
-- `phonepart:FindList`: paper ×1, flow ×2; first kit/rows.dart:254
+- `phonepart:FindList`: paper ×1, flow ×2; first kit/rows.dart:267
 - `phonepart:OfficerMark`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:BegunCompanies`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:legal/one_case/CaseLead`: flow ×2; first kit/draw/drawing.dart:530
@@ -1018,12 +1018,12 @@ Built of the new parts, and not finished:
 - `phonepart:PriceInRange`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:CaseWay`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:CaseNext`: flow ×2; first kit/draw/drawing.dart:530
-- `phonepart:CaseFollows`: paper ×1, flow ×2; first kit/rows.dart:254
+- `phonepart:CaseFollows`: paper ×1, flow ×2; first kit/rows.dart:267
 - `phonepart:NoneYet`: flow ×2; first kit/draw/drawing.dart:530
-- `phonepart:CaseWork`: paper ×1, flow ×2; first kit/rows.dart:254
+- `phonepart:CaseWork`: paper ×1, flow ×2; first kit/rows.dart:267
 - `phonepart:PapersAlong`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:BesideAnswers`: flow ×2; first kit/draw/drawing.dart:530
-- `phonepart:ProductsToSeeTo`: paper ×1, flow ×2; first kit/rows.dart:254
+- `phonepart:ProductsToSeeTo`: paper ×1, flow ×2; first kit/rows.dart:267
 - `phonepart:QuestionsComing`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:QuestionBoxComing`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:StreamedQuestions`: flow ×3; first kit/draw/streams.dart:94
@@ -1032,7 +1032,7 @@ Built of the new parts, and not finished:
 - `phonepart:ScenarioPanel`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:legal/WhatDiffers`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:ViewPresses`: flow ×2; first kit/draw/drawing.dart:530
-- `phonepart:SearchedList`: paper ×1, flow ×2; first kit/rows.dart:254
+- `phonepart:SearchedList`: paper ×1, flow ×2; first kit/rows.dart:267
 - `phonepart:NarrowedBy`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:legal/PagedList`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:HiddenByOpening`: flow ×2; first kit/draw/drawing.dart:530
@@ -1041,11 +1041,11 @@ Built of the new parts, and not finished:
 - `phonepart:OptionalPart`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:legal/ChangeRow`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:DocumentHeldBack`: flow ×2; first kit/draw/drawing.dart:530
-- `phonepart:CreditsHeld`: paper ×1, flow ×2; first kit/rows.dart:254
+- `phonepart:CreditsHeld`: paper ×1, flow ×2; first kit/rows.dart:267
 - `phonepart:EarlierRegistration`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:WorkingAnswer`: flow ×2; first kit/draw/drawing.dart:530
-- `phonepart:RulesBehind`: paper ×1, flow ×2; first kit/rows.dart:254
-- `phonepart:WaitingChanges`: paper ×1, flow ×2; first kit/rows.dart:254
+- `phonepart:RulesBehind`: paper ×1, flow ×2; first kit/rows.dart:267
+- `phonepart:WaitingChanges`: paper ×1, flow ×2; first kit/rows.dart:267
 - `phonepart:WorkOn`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:WorkHeld`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:WorkCame`: flow ×2; first kit/draw/drawing.dart:530
@@ -1117,115 +1117,115 @@ Built of the new parts, and not finished:
 - `web:strategy.accountability`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:strategy.office`: flow ×1, paper ×1; first components/ui/FirstShape.vue:43
 - `web:strategy.officer`: flow ×1; first components/ui/FirstShape.vue:43
-- `phone:AccountabilityScreen`: paper ×1, flow ×2; first kit/rows.dart:254
-- `phone:strategy/board/DecisionScreen`: paper ×1, flow ×2; first kit/rows.dart:254
-- `phone:strategy/board/DecisionsScreen`: paper ×1, flow ×2; first kit/rows.dart:254
+- `phone:AccountabilityScreen`: paper ×1, flow ×2; first kit/rows.dart:267
+- `phone:strategy/board/DecisionScreen`: paper ×1, flow ×2; first kit/rows.dart:267
+- `phone:strategy/board/DecisionsScreen`: paper ×1, flow ×2; first kit/rows.dart:267
 - `phone:strategy/board/RequestScreen`: flow ×2; first kit/draw/drawing.dart:530
-- `phone:WarRoomScreen`: paper ×1, finding ×1, flow ×2; first kit/rows.dart:254
-- `phone:SessionScreen`: paper ×1, flow ×2; first kit/rows.dart:254
-- `phone:OpportunityScreen`: paper ×1, flow ×4; first kit/rows.dart:254
+- `phone:WarRoomScreen`: paper ×1, finding ×1, flow ×2; first kit/rows.dart:267
+- `phone:SessionScreen`: paper ×1, flow ×2; first kit/rows.dart:267
+- `phone:OpportunityScreen`: paper ×1, flow ×4; first kit/rows.dart:267
 - `phone:strategy/chances/PapersScreen`: flow ×2; first kit/draw/drawing.dart:530
-- `phone:strategy/chances/PaperScreen`: paper ×1, flow ×2; first kit/rows.dart:254
-- `phone:PipelineScreen`: paper ×1, flow ×2; first kit/rows.dart:254
-- `phone:strategy/cso/OfficerScreen`: paper ×1, flow ×2; first kit/rows.dart:254
-- `phone:strategy/cso/WorkspaceScreen`: paper ×1, flow ×2; first kit/rows.dart:254
-- `phone:strategy/fetch/SiteScreen`: paper ×1, flow ×2; first kit/rows.dart:254
-- `phone:ReadPageScreen`: paper ×1, flow ×2; first kit/rows.dart:254
-- `phone:strategy/fetch/SourcesScreen`: paper ×1, flow ×3; first kit/rows.dart:254
+- `phone:strategy/chances/PaperScreen`: paper ×1, flow ×2; first kit/rows.dart:267
+- `phone:PipelineScreen`: paper ×1, flow ×2; first kit/rows.dart:267
+- `phone:strategy/cso/OfficerScreen`: paper ×1, flow ×2; first kit/rows.dart:267
+- `phone:strategy/cso/WorkspaceScreen`: paper ×1, flow ×2; first kit/rows.dart:267
+- `phone:strategy/fetch/SiteScreen`: paper ×1, flow ×2; first kit/rows.dart:267
+- `phone:ReadPageScreen`: paper ×1, flow ×2; first kit/rows.dart:267
+- `phone:strategy/fetch/SourcesScreen`: paper ×1, flow ×3; first kit/rows.dart:267
 - `phone:CapitalScreen`: flow ×4, paper ×1; first kit/draw/drawing.dart:530
-- `phone:CapitalOptionsScreen`: paper ×1, flow ×2; first kit/rows.dart:254
-- `phone:CapitalOptionScreen`: paper ×1, flow ×2; first kit/rows.dart:254
-- `phone:strategy/group/CompareScreen`: paper ×1, flow ×2; first kit/rows.dart:254
-- `phone:PortfolioScreen`: paper ×1, flow ×2; first kit/rows.dart:254
+- `phone:CapitalOptionsScreen`: paper ×1, flow ×2; first kit/rows.dart:267
+- `phone:CapitalOptionScreen`: paper ×1, flow ×2; first kit/rows.dart:267
+- `phone:strategy/group/CompareScreen`: paper ×1, flow ×2; first kit/rows.dart:267
+- `phone:PortfolioScreen`: paper ×1, flow ×2; first kit/rows.dart:267
 - `phone:strategy/group/_FileSheet`: flow ×2; first kit/draw/drawing.dart:530
-- `phone:PortfolioRecordScreen`: paper ×1, flow ×4; first kit/rows.dart:254
-- `phone:PortfolioRecordsScreen`: paper ×1, flow ×2; first kit/rows.dart:254
-- `phone:ForecastsScreen`: paper ×1, flow ×2; first kit/rows.dart:254
-- `phone:GuardiansScreen`: paper ×1, flow ×2; first kit/rows.dart:254
-- `phone:GuardianScreen`: paper ×1, flow ×2; first kit/rows.dart:254
-- `phone:IncidentScreen`: paper ×1, flow ×2; first kit/rows.dart:254
-- `phone:IncidentsScreen`: paper ×1, flow ×2; first kit/rows.dart:254
-- `phone:RemediesScreen`: paper ×1, flow ×2; first kit/rows.dart:254
-- `phone:FactScreen`: paper ×1, flow ×2; first kit/rows.dart:254
+- `phone:PortfolioRecordScreen`: paper ×1, flow ×4; first kit/rows.dart:267
+- `phone:PortfolioRecordsScreen`: paper ×1, flow ×2; first kit/rows.dart:267
+- `phone:ForecastsScreen`: paper ×1, flow ×2; first kit/rows.dart:267
+- `phone:GuardiansScreen`: paper ×1, flow ×2; first kit/rows.dart:267
+- `phone:GuardianScreen`: paper ×1, flow ×2; first kit/rows.dart:267
+- `phone:IncidentScreen`: paper ×1, flow ×2; first kit/rows.dart:267
+- `phone:IncidentsScreen`: paper ×1, flow ×2; first kit/rows.dart:267
+- `phone:RemediesScreen`: paper ×1, flow ×2; first kit/rows.dart:267
+- `phone:FactScreen`: paper ×1, flow ×2; first kit/rows.dart:267
 - `phone:KnowPage`: flow ×2; first kit/draw/drawing.dart:530
-- `phone:KnowledgeScreen`: paper ×1, flow ×2; first kit/rows.dart:254
-- `phone:strategy/know/VersionScreen`: paper ×1, flow ×2; first kit/rows.dart:254
-- `phone:strategy/know/OnboardingScreen`: paper ×1, flow ×2; first kit/rows.dart:254
+- `phone:KnowledgeScreen`: paper ×1, flow ×2; first kit/rows.dart:267
+- `phone:strategy/know/VersionScreen`: paper ×1, flow ×2; first kit/rows.dart:267
+- `phone:strategy/know/OnboardingScreen`: paper ×1, flow ×2; first kit/rows.dart:267
 - `phone:strategy/know/BrandsScreen`: flow ×2; first kit/draw/drawing.dart:530
-- `phone:BrandScreen`: paper ×1, flow ×2; first kit/rows.dart:254
-- `phone:OfferScreen`: paper ×1, flow ×2; first kit/rows.dart:254
-- `phone:AssetsScreen`: paper ×1, flow ×2; first kit/rows.dart:254
-- `phone:AssetScreen`: paper ×1, flow ×2; first kit/rows.dart:254
-- `phone:FindsScreen`: paper ×1, flow ×2; first kit/rows.dart:254
-- `phone:FindScreen`: paper ×1, flow ×4; first kit/rows.dart:254
-- `phone:ExclusionsScreen`: paper ×1, flow ×2; first kit/rows.dart:254
-- `phone:ResearchScreen`: paper ×1, flow ×2; first kit/rows.dart:254
-- `phone:ResearchRunScreen`: paper ×1, flow ×2; first kit/rows.dart:254
-- `phone:WatchlistsScreen`: paper ×1, flow ×2; first kit/rows.dart:254
-- `phone:WatchlistScreen`: paper ×1, flow ×2; first kit/rows.dart:254
-- `phone:WatchedScreen`: paper ×1, flow ×2; first kit/rows.dart:254
-- `phone:CoverageScreen`: paper ×1, flow ×2; first kit/rows.dart:254
-- `phone:strategy/markets/ExpansionScreen`: paper ×1, flow ×4; first kit/rows.dart:254
-- `phone:EntryScreen`: paper ×1, flow ×2; first kit/rows.dart:254
-- `phone:GapsScreen`: paper ×1, flow ×2; first kit/rows.dart:254
-- `phone:GapScreen`: paper ×1, flow ×2; first kit/rows.dart:254
+- `phone:BrandScreen`: paper ×1, flow ×2; first kit/rows.dart:267
+- `phone:OfferScreen`: paper ×1, flow ×2; first kit/rows.dart:267
+- `phone:AssetsScreen`: paper ×1, flow ×2; first kit/rows.dart:267
+- `phone:AssetScreen`: paper ×1, flow ×2; first kit/rows.dart:267
+- `phone:FindsScreen`: paper ×1, flow ×2; first kit/rows.dart:267
+- `phone:FindScreen`: paper ×1, flow ×4; first kit/rows.dart:267
+- `phone:ExclusionsScreen`: paper ×1, flow ×2; first kit/rows.dart:267
+- `phone:ResearchScreen`: paper ×1, flow ×2; first kit/rows.dart:267
+- `phone:ResearchRunScreen`: paper ×1, flow ×2; first kit/rows.dart:267
+- `phone:WatchlistsScreen`: paper ×1, flow ×2; first kit/rows.dart:267
+- `phone:WatchlistScreen`: paper ×1, flow ×2; first kit/rows.dart:267
+- `phone:WatchedScreen`: paper ×1, flow ×2; first kit/rows.dart:267
+- `phone:CoverageScreen`: paper ×1, flow ×2; first kit/rows.dart:267
+- `phone:strategy/markets/ExpansionScreen`: paper ×1, flow ×4; first kit/rows.dart:267
+- `phone:EntryScreen`: paper ×1, flow ×2; first kit/rows.dart:267
+- `phone:GapsScreen`: paper ×1, flow ×2; first kit/rows.dart:267
+- `phone:GapScreen`: paper ×1, flow ×2; first kit/rows.dart:267
 - `phone:MarketListsPage`: flow ×2; first kit/draw/drawing.dart:530
 - `phone:MarketRecordPage`: flow ×2; first kit/draw/drawing.dart:530
-- `phone:MarketsScreen`: paper ×1, flow ×2; first kit/rows.dart:254
-- `phone:MarketScreen`: paper ×1, flow ×2; first kit/rows.dart:254
-- `phone:PartnersScreen`: paper ×1, flow ×2; first kit/rows.dart:254
-- `phone:PartnerScreen`: paper ×1, flow ×4; first kit/rows.dart:254
-- `phone:BriefingScreen`: paper ×1, flow ×2; first kit/rows.dart:254
-- `phone:BriefingsScreen`: paper ×1, flow ×2; first kit/rows.dart:254
-- `phone:BriefScreen`: paper ×1, flow ×2; first kit/rows.dart:254
-- `phone:strategy/office/OfficeScreen`: paper ×1, flow ×2; first kit/rows.dart:254
+- `phone:MarketsScreen`: paper ×1, flow ×2; first kit/rows.dart:267
+- `phone:MarketScreen`: paper ×1, flow ×2; first kit/rows.dart:267
+- `phone:PartnersScreen`: paper ×1, flow ×2; first kit/rows.dart:267
+- `phone:PartnerScreen`: paper ×1, flow ×4; first kit/rows.dart:267
+- `phone:BriefingScreen`: paper ×1, flow ×2; first kit/rows.dart:267
+- `phone:BriefingsScreen`: paper ×1, flow ×2; first kit/rows.dart:267
+- `phone:BriefScreen`: paper ×1, flow ×2; first kit/rows.dart:267
+- `phone:strategy/office/OfficeScreen`: paper ×1, flow ×2; first kit/rows.dart:267
 - `phone:strategy/office/TowerScreen`: flow ×2; first kit/draw/drawing.dart:530
 - `phone:AnalysesScreen`: flow ×2; first kit/draw/drawing.dart:530
-- `phone:AnalysisScreen`: paper ×1, flow ×2; first kit/rows.dart:254
-- `phone:ObjectivesScreen`: paper ×1, flow ×2; first kit/rows.dart:254
-- `phone:strategy/plans/HealthScreen`: paper ×1, flow ×4; first kit/rows.dart:254
-- `phone:InitiativesScreen`: paper ×1, flow ×2; first kit/rows.dart:254
-- `phone:strategy/plans/PlanScreen`: paper ×1, flow ×2; first kit/rows.dart:254
-- `phone:strategy/plans/PlansScreen`: paper ×1, flow ×2; first kit/rows.dart:254
-- `phone:strategy/presence/AdviceScreen`: paper ×1, flow ×2; first kit/rows.dart:254
-- `phone:OneAdviceScreen`: paper ×1, flow ×2; first kit/rows.dart:254
+- `phone:AnalysisScreen`: paper ×1, flow ×2; first kit/rows.dart:267
+- `phone:ObjectivesScreen`: paper ×1, flow ×2; first kit/rows.dart:267
+- `phone:strategy/plans/HealthScreen`: paper ×1, flow ×4; first kit/rows.dart:267
+- `phone:InitiativesScreen`: paper ×1, flow ×2; first kit/rows.dart:267
+- `phone:strategy/plans/PlanScreen`: paper ×1, flow ×2; first kit/rows.dart:267
+- `phone:strategy/plans/PlansScreen`: paper ×1, flow ×2; first kit/rows.dart:267
+- `phone:strategy/presence/AdviceScreen`: paper ×1, flow ×2; first kit/rows.dart:267
+- `phone:OneAdviceScreen`: paper ×1, flow ×2; first kit/rows.dart:267
 - `phone:ChannelsScreen`: flow ×2; first kit/draw/drawing.dart:530
-- `phone:ChannelScreen`: paper ×1, flow ×2; first kit/rows.dart:254
-- `phone:FindingScreen`: paper ×1, flow ×2; first kit/rows.dart:254
-- `phone:MentionScreen`: paper ×1, flow ×2; first kit/rows.dart:254
-- `phone:ReputationScreen`: paper ×1, flow ×2; first kit/rows.dart:254
-- `phone:BrandScoreScreen`: paper ×1, flow ×4; first kit/rows.dart:254
-- `phone:strategy/presence/PresenceScreen`: paper ×1, flow ×2; first kit/rows.dart:254
-- `phone:strategy/presence/SiteScreen`: paper ×1, flow ×2; first kit/rows.dart:254
-- `phone:RivalChangesScreen`: paper ×1, flow ×2; first kit/rows.dart:254
-- `phone:EffectScreen`: paper ×1, flow ×2; first kit/rows.dart:254
+- `phone:ChannelScreen`: paper ×1, flow ×2; first kit/rows.dart:267
+- `phone:FindingScreen`: paper ×1, flow ×2; first kit/rows.dart:267
+- `phone:MentionScreen`: paper ×1, flow ×2; first kit/rows.dart:267
+- `phone:ReputationScreen`: paper ×1, flow ×2; first kit/rows.dart:267
+- `phone:BrandScoreScreen`: paper ×1, flow ×4; first kit/rows.dart:267
+- `phone:strategy/presence/PresenceScreen`: paper ×1, flow ×2; first kit/rows.dart:267
+- `phone:strategy/presence/SiteScreen`: paper ×1, flow ×2; first kit/rows.dart:267
+- `phone:RivalChangesScreen`: paper ×1, flow ×2; first kit/rows.dart:267
+- `phone:EffectScreen`: paper ×1, flow ×2; first kit/rows.dart:267
 - `phone:RivalAnswerScreen`: flow ×2; first kit/draw/drawing.dart:530
-- `phone:strategy/rivals/CompareScreen`: paper ×1, flow ×2; first kit/rows.dart:254
-- `phone:RivalScreen`: paper ×1, flow ×4; first kit/rows.dart:254
-- `phone:RivalItemScreen`: paper ×1, flow ×2; first kit/rows.dart:254
-- `phone:RivalsScreen`: paper ×1, flow ×2; first kit/rows.dart:254
-- `phone:StrategySettingsScreen`: paper ×1, flow ×2; first kit/rows.dart:254
-- `phone:strategy/spend/BudgetScreen`: paper ×1, flow ×2; first kit/rows.dart:254
+- `phone:strategy/rivals/CompareScreen`: paper ×1, flow ×2; first kit/rows.dart:267
+- `phone:RivalScreen`: paper ×1, flow ×4; first kit/rows.dart:267
+- `phone:RivalItemScreen`: paper ×1, flow ×2; first kit/rows.dart:267
+- `phone:RivalsScreen`: paper ×1, flow ×2; first kit/rows.dart:267
+- `phone:StrategySettingsScreen`: paper ×1, flow ×2; first kit/rows.dart:267
+- `phone:strategy/spend/BudgetScreen`: paper ×1, flow ×2; first kit/rows.dart:267
 - `phonesheet:LookFirst.due`: flow ×2; first kit/draw/drawing.dart:530
 - `phonesheet:requests.title`: flow ×2; first kit/draw/drawing.dart:530
 - `phonesheet:open.title`: flow ×2; first kit/draw/drawing.dart:530
-- `phonesheet:strategy.phone.room.unsettled`: paper ×1, finding ×1, flow ×2; first kit/rows.dart:254
-- `phonesheet:CenterSwitch.t`: paper ×1, flow ×2; first kit/rows.dart:254
-- `phonesheet:PortfolioScreen.told`: paper ×1, flow ×2; first kit/rows.dart:254
-- `phonesheet:makeTitle`: paper ×1, flow ×2; first kit/rows.dart:254
+- `phonesheet:strategy.phone.room.unsettled`: paper ×1, finding ×1, flow ×2; first kit/rows.dart:267
+- `phonesheet:CenterSwitch.t`: paper ×1, flow ×2; first kit/rows.dart:267
+- `phonesheet:PortfolioScreen.told`: paper ×1, flow ×2; first kit/rows.dart:267
+- `phonesheet:makeTitle`: paper ×1, flow ×2; first kit/rows.dart:267
 - `phonesheet:look_words.PageAct`: flow ×2; first kit/draw/drawing.dart:530
-- `phonesheet:choose`: paper ×1, flow ×4; first kit/rows.dart:254
-- `phonesheet:Comparison.why`: paper ×1, flow ×4; first kit/rows.dart:254
+- `phonesheet:choose`: paper ×1, flow ×4; first kit/rows.dart:267
+- `phonesheet:Comparison.why`: paper ×1, flow ×4; first kit/rows.dart:267
 - `phonesheet:form.paper`: flow ×2; first kit/draw/drawing.dart:530
 - `phonesheet:BriefActs.RoundAct`: flow ×2; first kit/draw/drawing.dart:530
 - `phonesheet:write.title`: flow ×2; first kit/draw/drawing.dart:530
 - `phonesheet:write.on`: flow ×2; first kit/draw/drawing.dart:530
 - `phonesheet:filters.title@listing`: flow ×2; first kit/draw/drawing.dart:530
 - `phonesheet:CenterList._choose`: flow ×2; first kit/draw/drawing.dart:530
-- `phonesheet:strategy.parts.evidence.openOf`: paper ×1, flow ×2; first kit/rows.dart:254
-- `phonesheet:phone.case`: paper ×1, flow ×2; first kit/rows.dart:254
-- `phonepart:OptionsPanel`: paper ×1, flow ×2; first kit/rows.dart:254
-- `phonepart:DecisionContent`: paper ×1, flow ×2; first kit/rows.dart:254
+- `phonesheet:strategy.parts.evidence.openOf`: paper ×1, flow ×2; first kit/rows.dart:267
+- `phonesheet:phone.case`: paper ×1, flow ×2; first kit/rows.dart:267
+- `phonepart:OptionsPanel`: paper ×1, flow ×2; first kit/rows.dart:267
+- `phonepart:DecisionContent`: paper ×1, flow ×2; first kit/rows.dart:267
 - `phonepart:WhatWaits`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:strategy/board/LookFirst`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:DaysToSettle`: flow ×2; first kit/draw/drawing.dart:530
@@ -1238,21 +1238,21 @@ Built of the new parts, and not finished:
 - `phonepart:KnownOfOption`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:GapsDeck`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:GapRows`: flow ×2; first kit/draw/drawing.dart:530
-- `phonepart:JudgedBy`: paper ×1, flow ×2; first kit/rows.dart:254
-- `phonepart:MoneyOfEach`: paper ×1, flow ×2; first kit/rows.dart:254
-- `phonepart:MoneyOfOption`: paper ×1, flow ×2; first kit/rows.dart:254
-- `phonepart:VoicesPanel`: paper ×1, flow ×2; first kit/rows.dart:254
-- `phonepart:OpenPoints`: paper ×1, flow ×2; first kit/rows.dart:254
+- `phonepart:JudgedBy`: paper ×1, flow ×2; first kit/rows.dart:267
+- `phonepart:MoneyOfEach`: paper ×1, flow ×2; first kit/rows.dart:267
+- `phonepart:MoneyOfOption`: paper ×1, flow ×2; first kit/rows.dart:267
+- `phonepart:VoicesPanel`: paper ×1, flow ×2; first kit/rows.dart:267
+- `phonepart:OpenPoints`: paper ×1, flow ×2; first kit/rows.dart:267
 - `phonepart:GivenWork`: flow ×2; first kit/draw/drawing.dart:530
-- `phonepart:BeforeIt`: paper ×1, flow ×2; first kit/rows.dart:254
-- `phonepart:AboutSession`: paper ×1, flow ×2; first kit/rows.dart:254
-- `phonepart:CenterSwitch`: paper ×1, flow ×2; first kit/rows.dart:254
+- `phonepart:BeforeIt`: paper ×1, flow ×2; first kit/rows.dart:267
+- `phonepart:AboutSession`: paper ×1, flow ×2; first kit/rows.dart:267
+- `phonepart:CenterSwitch`: paper ×1, flow ×2; first kit/rows.dart:267
 - `phonepart:PaperOutcome`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:PaperStanding`: flow ×2; first kit/draw/drawing.dart:530
-- `phonepart:PaperWays`: paper ×1, flow ×2; first kit/rows.dart:254
-- `phonepart:PaperBehind`: paper ×1, flow ×2; first kit/rows.dart:254
-- `phonepart:PaperTakes`: paper ×1, flow ×2; first kit/rows.dart:254
-- `phonepart:PaperKept`: paper ×1, flow ×2; first kit/rows.dart:254
+- `phonepart:PaperWays`: paper ×1, flow ×2; first kit/rows.dart:267
+- `phonepart:PaperBehind`: paper ×1, flow ×2; first kit/rows.dart:267
+- `phonepart:PaperTakes`: paper ×1, flow ×2; first kit/rows.dart:267
+- `phonepart:PaperKept`: paper ×1, flow ×2; first kit/rows.dart:267
 - `phonepart:PapersInTime`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:PaperToRead`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:strategy/chances/PaperRow`: flow ×2; first kit/draw/drawing.dart:530
@@ -1262,21 +1262,21 @@ Built of the new parts, and not finished:
 - `phonepart:WaitsToDecide`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:NotWorkedOut`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:InViewLine`: flow ×2; first kit/draw/drawing.dart:530
-- `phonepart:LaidOptions`: paper ×1, flow ×4; first kit/rows.dart:254
+- `phonepart:LaidOptions`: paper ×1, flow ×4; first kit/rows.dart:267
 - `phonepart:LaidOrder`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:AmountOfOne`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:HealthOfEach`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:WaitsInEach`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:WrongInEach`: flow ×2; first kit/draw/drawing.dart:530
-- `phonepart:MattersOfAll`: paper ×1, flow ×2; first kit/rows.dart:254
+- `phonepart:MattersOfAll`: paper ×1, flow ×2; first kit/rows.dart:267
 - `phonepart:EachOnItsOwn`: flow ×2; first kit/draw/drawing.dart:530
-- `phonepart:WhereEachWorks`: paper ×1, flow ×2; first kit/rows.dart:254
-- `phonepart:MissingInEach`: paper ×1, flow ×2; first kit/rows.dart:254
-- `phonepart:WhereTheyMeet`: paper ×1, flow ×2; first kit/rows.dart:254
+- `phonepart:WhereEachWorks`: paper ×1, flow ×2; first kit/rows.dart:267
+- `phonepart:MissingInEach`: paper ×1, flow ×2; first kit/rows.dart:267
+- `phonepart:WhereTheyMeet`: paper ×1, flow ×2; first kit/rows.dart:267
 - `phonepart:RunsOut`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:TiedCompanies`: flow ×2; first kit/draw/drawing.dart:530
-- `phonepart:GuardianQuestions`: paper ×1, flow ×2; first kit/rows.dart:254
-- `phonepart:GuardianPast`: paper ×1, flow ×2; first kit/rows.dart:254
+- `phonepart:GuardianQuestions`: paper ×1, flow ×2; first kit/rows.dart:267
+- `phonepart:GuardianPast`: paper ×1, flow ×2; first kit/rows.dart:267
 - `phonepart:strategy/guard/PartTile`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:SourcesFold`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:strategy/guard/ChangeRow`: flow ×2; first kit/draw/drawing.dart:530
@@ -1293,11 +1293,11 @@ Built of the new parts, and not finished:
 - `phonepart:CarriedLead`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:UnprovenRoles`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:FirstAsked`: flow ×2; first kit/draw/drawing.dart:530
-- `phonepart:RestOfRecord`: paper ×1, flow ×2; first kit/rows.dart:254
+- `phonepart:RestOfRecord`: paper ×1, flow ×2; first kit/rows.dart:267
 - `phonepart:RoleLead`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:PriceLead`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:PaidFor`: flow ×2; first kit/draw/drawing.dart:530
-- `phonepart:FactList`: paper ×1, flow ×2; first kit/rows.dart:254
+- `phonepart:FactList`: paper ×1, flow ×2; first kit/rows.dart:267
 - `phonepart:ChangeHistory`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:IsItSo`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:Chosen`: flow ×2; first kit/draw/drawing.dart:530
@@ -1305,22 +1305,22 @@ Built of the new parts, and not finished:
 - `phonepart:PartsDrawn`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:KnownLead`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:KnownWaits`: flow ×2; first kit/draw/drawing.dart:530
-- `phonepart:KnownFor`: paper ×1, flow ×2; first kit/rows.dart:254
-- `phonepart:SectionStatements`: paper ×1, flow ×2; first kit/rows.dart:254
+- `phonepart:KnownFor`: paper ×1, flow ×2; first kit/rows.dart:267
+- `phonepart:SectionStatements`: paper ×1, flow ×2; first kit/rows.dart:267
 - `phonepart:DifferenceRows`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:FoundByFit`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:BestThatWaits`: flow ×2; first kit/draw/drawing.dart:530
-- `phonepart:FoundPlaces`: paper ×1, flow ×2; first kit/rows.dart:254
+- `phonepart:FoundPlaces`: paper ×1, flow ×2; first kit/rows.dart:267
 - `phonepart:strategy/look/ForAndAgainst`: flow ×2; first kit/draw/drawing.dart:530
-- `phonepart:WhatPagesSay`: paper ×1, flow ×2; first kit/rows.dart:254
+- `phonepart:WhatPagesSay`: paper ×1, flow ×2; first kit/rows.dart:267
 - `phonepart:WhileUnderWay`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:LatelyFound`: flow ×2; first kit/draw/drawing.dart:530
-- `phonepart:RunRows`: paper ×1, flow ×2; first kit/rows.dart:254
-- `phonepart:SentWords`: paper ×1, flow ×2; first kit/rows.dart:254
+- `phonepart:RunRows`: paper ×1, flow ×2; first kit/rows.dart:267
+- `phonepart:SentWords`: paper ×1, flow ×2; first kit/rows.dart:267
 - `phonepart:WordsItMayUse`: flow ×2; first kit/draw/drawing.dart:530
-- `phonepart:PlannedWords`: paper ×1, flow ×2; first kit/rows.dart:254
+- `phonepart:PlannedWords`: paper ×1, flow ×2; first kit/rows.dart:267
 - `phonepart:WayOfRun`: flow ×2; first kit/draw/drawing.dart:530
-- `phonepart:StepsOfRun`: paper ×1, flow ×2; first kit/rows.dart:254
+- `phonepart:StepsOfRun`: paper ×1, flow ×2; first kit/rows.dart:267
 - `phonepart:StandLines`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:WatchedRow`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:CannotBeSeen`: flow ×2; first kit/draw/drawing.dart:530
@@ -1332,17 +1332,17 @@ Built of the new parts, and not finished:
 - `phonepart:EntryLead`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:EntryStep`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:EntryWeighs`: flow ×2; first kit/draw/drawing.dart:530
-- `phonepart:PlanLanes`: paper ×1, flow ×2; first kit/rows.dart:254
-- `phonepart:EntryRows`: paper ×1, flow ×2; first kit/rows.dart:254
+- `phonepart:PlanLanes`: paper ×1, flow ×2; first kit/rows.dart:267
+- `phonepart:EntryRows`: paper ×1, flow ×2; first kit/rows.dart:267
 - `phonepart:strategy/markets/EntryRow`: flow ×2; first kit/draw/drawing.dart:530
-- `phonepart:EntryPaper`: paper ×1, flow ×2; first kit/rows.dart:254
+- `phonepart:EntryPaper`: paper ×1, flow ×2; first kit/rows.dart:267
 - `phonepart:PartsLead`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:FrontOne`: flow ×2; first kit/draw/drawing.dart:530
-- `phonepart:NumbersBeside`: paper ×1, flow ×2; first kit/rows.dart:254
+- `phonepart:NumbersBeside`: paper ×1, flow ×2; first kit/rows.dart:267
 - `phonepart:WhyThere`: flow ×4; first screens/strategy/parts/charts.dart:768
 - `phonepart:GapLanes`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:FirstGap`: flow ×2; first kit/draw/drawing.dart:530
-- `phonepart:GapsOfKind`: paper ×1, flow ×2; first kit/rows.dart:254
+- `phonepart:GapsOfKind`: paper ×1, flow ×2; first kit/rows.dart:267
 - `phonepart:GapRow`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:GapSide`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:GapLead`: flow ×2; first kit/draw/drawing.dart:530
@@ -1357,16 +1357,16 @@ Built of the new parts, and not finished:
 - `phonepart:WorthALook`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:PartnersOnTheWay`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:FirstPartner`: flow ×2; first kit/draw/drawing.dart:530
-- `phonepart:PartnersOfOneStanding`: paper ×1, flow ×2; first kit/rows.dart:254
+- `phonepart:PartnersOfOneStanding`: paper ×1, flow ×2; first kit/rows.dart:267
 - `phonepart:PartnerRow`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:FitFields`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:PartnerLead`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:PartnerNext`: flow ×2; first kit/draw/drawing.dart:530
-- `phonepart:PartnerPoints`: paper ×1, flow ×2; first kit/rows.dart:254
+- `phonepart:PartnerPoints`: paper ×1, flow ×2; first kit/rows.dart:267
 - `phonepart:PartnerWhy`: flow ×2; first kit/draw/drawing.dart:530
-- `phonepart:PapersOfTheCompany`: paper ×1, flow ×2; first kit/rows.dart:254
-- `phonepart:BriefWhole`: paper ×1, flow ×2; first kit/rows.dart:254
-- `phonepart:BriefBody`: paper ×1, flow ×2; first kit/rows.dart:254
+- `phonepart:PapersOfTheCompany`: paper ×1, flow ×2; first kit/rows.dart:267
+- `phonepart:BriefWhole`: paper ×1, flow ×2; first kit/rows.dart:267
+- `phonepart:BriefBody`: paper ×1, flow ×2; first kit/rows.dart:267
 - `phonepart:BriefHead`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:BriefFigures`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:BriefActs`: flow ×2; first kit/draw/drawing.dart:530
@@ -1409,50 +1409,50 @@ Built of the new parts, and not finished:
 - `phonepart:MonthLane`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:CompareCards`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:strategy/parts/FactValue`: flow ×2; first kit/draw/drawing.dart:530
-- `phonepart:LawQuestion`: paper ×1, flow ×2; first kit/rows.dart:254
+- `phonepart:LawQuestion`: paper ×1, flow ×2; first kit/rows.dart:267
 - `phonepart:CenterList`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:strategy/parts/NothingYet`: flow ×2; first kit/draw/drawing.dart:530
-- `phonepart:ProjectFigures`: paper ×1, flow ×2; first kit/rows.dart:254
+- `phonepart:ProjectFigures`: paper ×1, flow ×2; first kit/rows.dart:267
 - `phonepart:ProjectLevers`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:ProjectCash`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:Coverage`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:ScoreCard`: flow ×4; first screens/strategy/parts/charts.dart:768
 - `phonepart:LawCard`: flow ×2; first kit/draw/drawing.dart:530
-- `phonepart:EvidenceList`: paper ×1, flow ×2; first kit/rows.dart:254
+- `phonepart:EvidenceList`: paper ×1, flow ×2; first kit/rows.dart:267
 - `phonepart:GapsNote`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:strategy/parts/WaysOut`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:GoalRow`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:NoPlans`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:PlanRow`: flow ×2; first kit/draw/drawing.dart:530
-- `phonepart:WorkRows`: paper ×1, flow ×2; first kit/rows.dart:254
+- `phonepart:WorkRows`: paper ×1, flow ×2; first kit/rows.dart:267
 - `phonepart:AdviceField`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:strategy/presence/BeginWith`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:ChannelRuns`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:ChannelShut`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:ChannelLead`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:LastPost`: flow ×2; first kit/draw/drawing.dart:530
-- `phonepart:WhatItPublishes`: paper ×1, flow ×2; first kit/rows.dart:254
-- `phonepart:ReactionsShown`: paper ×1, flow ×2; first kit/rows.dart:254
-- `phonepart:ChannelBeside`: paper ×1, flow ×2; first kit/rows.dart:254
-- `phonepart:BroughtFigures`: paper ×1, flow ×2; first kit/rows.dart:254
+- `phonepart:WhatItPublishes`: paper ×1, flow ×2; first kit/rows.dart:267
+- `phonepart:ReactionsShown`: paper ×1, flow ×2; first kit/rows.dart:267
+- `phonepart:ChannelBeside`: paper ×1, flow ×2; first kit/rows.dart:267
+- `phonepart:BroughtFigures`: paper ×1, flow ×2; first kit/rows.dart:267
 - `phonepart:WhatPeopleWrite`: flow ×2; first kit/draw/drawing.dart:530
-- `phonepart:FindingList`: paper ×1, flow ×2; first kit/rows.dart:254
+- `phonepart:FindingList`: paper ×1, flow ×2; first kit/rows.dart:267
 - `phonepart:FoundMonths`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:strategy/presence/LookFirst`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:SitesFound`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:MendFirst`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:SeenMark`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:SeenMonths`: flow ×2; first kit/draw/drawing.dart:530
-- `phonepart:RestsOn`: paper ×1, flow ×2; first kit/rows.dart:254
+- `phonepart:RestsOn`: paper ×1, flow ×2; first kit/rows.dart:267
 - `phonepart:SiteLead`: flow ×2; first kit/draw/drawing.dart:530
-- `phonepart:SiteKnown`: paper ×1, flow ×2; first kit/rows.dart:254
-- `phonepart:SiteSpeed`: paper ×1, flow ×2; first kit/rows.dart:254
-- `phonepart:SitePages`: paper ×1, flow ×2; first kit/rows.dart:254
+- `phonepart:SiteKnown`: paper ×1, flow ×2; first kit/rows.dart:267
+- `phonepart:SiteSpeed`: paper ×1, flow ×2; first kit/rows.dart:267
+- `phonepart:SitePages`: paper ×1, flow ×2; first kit/rows.dart:267
 - `phonepart:PageOfSite`: flow ×2; first kit/draw/drawing.dart:530
-- `phonepart:SiteBeside`: paper ×1, flow ×2; first kit/rows.dart:254
+- `phonepart:SiteBeside`: paper ×1, flow ×2; first kit/rows.dart:267
 - `phonepart:OursAmongTheirs`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:ChangeList`: flow ×2; first kit/draw/drawing.dart:530
-- `phonepart:OutlookList`: paper ×1, flow ×2; first kit/rows.dart:254
+- `phonepart:OutlookList`: paper ×1, flow ×2; first kit/rows.dart:267
 - `phonepart:EffectFigures`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:PriceLine`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:MatchTile`: flow ×2; first kit/draw/drawing.dart:530
@@ -1529,102 +1529,102 @@ Built of the new parts, and not finished:
 - `web:workforce.performance`: finding ×1, paper ×1, flow ×1; first pages/workforce/quality/PerformancePage.vue:79
 - `web:workforce.models`: paper ×1, flow ×1; first components/workforce/quality/ModelEvidence.vue:66
 - `phone:PaperSheet`: flow ×2; first kit/draw/drawing.dart:530
-- `phone:AcademyScreen`: paper ×1, flow ×2; first kit/rows.dart:254
+- `phone:AcademyScreen`: paper ×1, flow ×2; first kit/rows.dart:267
 - `phone:AddPaperScreen`: flow ×2; first kit/draw/drawing.dart:530
-- `phone:ExercisesScreen`: paper ×1, flow ×2; first kit/rows.dart:254
-- `phone:FeedbackScreen`: paper ×1, flow ×2; first kit/rows.dart:254
-- `phone:LearnerScreen`: paper ×1, flow ×2; first kit/rows.dart:254
+- `phone:ExercisesScreen`: paper ×1, flow ×2; first kit/rows.dart:267
+- `phone:FeedbackScreen`: paper ×1, flow ×2; first kit/rows.dart:267
+- `phone:LearnerScreen`: paper ×1, flow ×2; first kit/rows.dart:267
 - `phone:LessonScreen`: flow ×2; first kit/draw/drawing.dart:530
-- `phone:LessonsScreen`: paper ×1, flow ×2; first kit/rows.dart:254
+- `phone:LessonsScreen`: paper ×1, flow ×2; first kit/rows.dart:267
 - `phone:workforce/academy/PaperScreen`: flow ×2; first kit/draw/drawing.dart:530
-- `phone:workforce/academy/PapersScreen`: paper ×1, flow ×2; first kit/rows.dart:254
-- `phone:TrialScreen`: paper ×1, flow ×2; first kit/rows.dart:254
-- `phone:workforce/cost/BudgetsScreen`: paper ×1, flow ×2; first kit/rows.dart:254
-- `phone:CostScreen`: paper ×1, flow ×2; first kit/rows.dart:254
-- `phone:CostLinesScreen`: paper ×1, flow ×2; first kit/rows.dart:254
-- `phone:LoadScreen`: paper ×1, flow ×2; first kit/rows.dart:254
+- `phone:workforce/academy/PapersScreen`: paper ×1, flow ×2; first kit/rows.dart:267
+- `phone:TrialScreen`: paper ×1, flow ×2; first kit/rows.dart:267
+- `phone:workforce/cost/BudgetsScreen`: paper ×1, flow ×2; first kit/rows.dart:267
+- `phone:CostScreen`: paper ×1, flow ×2; first kit/rows.dart:267
+- `phone:CostLinesScreen`: paper ×1, flow ×2; first kit/rows.dart:267
+- `phone:LoadScreen`: paper ×1, flow ×2; first kit/rows.dart:267
 - `phone:OfficeApprovalScreen`: flow ×2; first kit/draw/drawing.dart:530
-- `phone:OfficeApprovalsScreen`: paper ×1, flow ×2; first kit/rows.dart:254
-- `phone:EmergencyScreen`: paper ×1, flow ×2; first kit/rows.dart:254
+- `phone:OfficeApprovalsScreen`: paper ×1, flow ×2; first kit/rows.dart:267
+- `phone:EmergencyScreen`: paper ×1, flow ×2; first kit/rows.dart:267
 - `phone:workforce/gov/GovernanceScreen`: flow ×2; first kit/draw/drawing.dart:530
 - `phone:TrailScreen`: flow ×2; first kit/draw/drawing.dart:530
-- `phone:MemoryItemScreen`: paper ×1, flow ×2; first kit/rows.dart:254
-- `phone:MemoryScreen`: paper ×1, flow ×2; first kit/rows.dart:254
+- `phone:MemoryItemScreen`: paper ×1, flow ×2; first kit/rows.dart:267
+- `phone:MemoryScreen`: paper ×1, flow ×2; first kit/rows.dart:267
 - `phone:PreferencesScreen`: flow ×2; first kit/draw/drawing.dart:530
 - `phone:PublicKnowledgeScreen`: flow ×2; first kit/draw/drawing.dart:530
-- `phone:workforce/office/OfficeScreen`: paper ×1, flow ×2; first kit/rows.dart:254
+- `phone:workforce/office/OfficeScreen`: paper ×1, flow ×2; first kit/rows.dart:267
 - `phone:RoomsScreen`: flow ×2; first kit/draw/drawing.dart:530
-- `phone:workforce/office/VersionsScreen`: paper ×1, flow ×2; first kit/rows.dart:254
-- `phone:CountScreen`: paper ×1, flow ×2; first kit/rows.dart:254
-- `phone:DayScreen`: paper ×1, flow ×2; first kit/rows.dart:254
-- `phone:workforce/ops/HealthScreen`: paper ×1, flow ×2; first kit/rows.dart:254
-- `phone:ScheduleScreen`: paper ×1, flow ×2; first kit/rows.dart:254
-- `phone:SchedulesScreen`: paper ×1, flow ×2; first kit/rows.dart:254
-- `phone:SetScheduleScreen`: paper ×1, flow ×2; first kit/rows.dart:254
-- `phone:workforce/ops/TowerScreen`: paper ×2, flow ×2; first kit/rows.dart:254
+- `phone:workforce/office/VersionsScreen`: paper ×1, flow ×2; first kit/rows.dart:267
+- `phone:CountScreen`: paper ×1, flow ×2; first kit/rows.dart:267
+- `phone:DayScreen`: paper ×1, flow ×2; first kit/rows.dart:267
+- `phone:workforce/ops/HealthScreen`: paper ×1, flow ×2; first kit/rows.dart:267
+- `phone:ScheduleScreen`: paper ×1, flow ×2; first kit/rows.dart:267
+- `phone:SchedulesScreen`: paper ×1, flow ×2; first kit/rows.dart:267
+- `phone:SetScheduleScreen`: paper ×1, flow ×2; first kit/rows.dart:267
+- `phone:workforce/ops/TowerScreen`: paper ×2, flow ×2; first kit/rows.dart:267
 - `phone:workforce/parts/QuestionsScreen`: flow ×2; first kit/draw/drawing.dart:530
-- `phone:EmployeeScreen`: paper ×1, finding ×1, flow ×2; first kit/rows.dart:254
+- `phone:EmployeeScreen`: paper ×1, finding ×1, flow ×2; first kit/rows.dart:267
 - `phone:EmployeesScreen`: flow ×2; first kit/draw/drawing.dart:530
-- `phone:OrganisationScreen`: paper ×1, flow ×3; first kit/rows.dart:254
-- `phone:DepartmentScreen`: paper ×1, flow ×2; first kit/rows.dart:254
+- `phone:OrganisationScreen`: paper ×1, flow ×3; first kit/rows.dart:267
+- `phone:DepartmentScreen`: paper ×1, flow ×2; first kit/rows.dart:267
 - `phone:PeopleScreen`: flow ×2; first kit/draw/drawing.dart:530
-- `phone:PersonScreen`: paper ×1, flow ×2; first kit/rows.dart:254
-- `phone:AskScreen`: paper ×1, flow ×2; first kit/rows.dart:254
-- `phone:ProjectScreen`: paper ×1, flow ×2; first kit/rows.dart:254
-- `phone:PlanVersionScreen`: paper ×1, flow ×2; first kit/rows.dart:254
-- `phone:ProjectsScreen`: paper ×1, flow ×2; first kit/rows.dart:254
-- `phone:workforce/quality/AdviceScreen`: paper ×1, flow ×2; first kit/rows.dart:254
+- `phone:PersonScreen`: paper ×1, flow ×2; first kit/rows.dart:267
+- `phone:AskScreen`: paper ×1, flow ×2; first kit/rows.dart:267
+- `phone:ProjectScreen`: paper ×1, flow ×2; first kit/rows.dart:267
+- `phone:PlanVersionScreen`: paper ×1, flow ×2; first kit/rows.dart:267
+- `phone:ProjectsScreen`: paper ×1, flow ×2; first kit/rows.dart:267
+- `phone:workforce/quality/AdviceScreen`: paper ×1, flow ×2; first kit/rows.dart:267
 - `phone:ModelsScreen`: flow ×2; first kit/draw/drawing.dart:530
-- `phone:PerformanceOfScreen`: paper ×1, flow ×2; first kit/rows.dart:254
-- `phone:PerformanceScreen`: paper ×1, flow ×2; first kit/rows.dart:254
-- `phone:QualityScreen`: paper ×1, flow ×2; first kit/rows.dart:254
-- `phone:workforce/quality/ReviewScreen`: paper ×1, flow ×2; first kit/rows.dart:254
-- `phone:ReviewsScreen`: paper ×1, flow ×2; first kit/rows.dart:254
-- `phone:QualityRulesScreen`: paper ×1, flow ×2; first kit/rows.dart:254
-- `phone:OfficeSettingsScreen`: paper ×1, flow ×5; first kit/rows.dart:254
-- `phone:SkillReviewsScreen`: paper ×1, flow ×3; first kit/rows.dart:254
-- `phone:SkillScreen`: paper ×1, flow ×3; first kit/rows.dart:254
-- `phone:SkillsScreen`: paper ×1, flow ×2; first kit/rows.dart:254
+- `phone:PerformanceOfScreen`: paper ×1, flow ×2; first kit/rows.dart:267
+- `phone:PerformanceScreen`: paper ×1, flow ×2; first kit/rows.dart:267
+- `phone:QualityScreen`: paper ×1, flow ×2; first kit/rows.dart:267
+- `phone:workforce/quality/ReviewScreen`: paper ×1, flow ×2; first kit/rows.dart:267
+- `phone:ReviewsScreen`: paper ×1, flow ×2; first kit/rows.dart:267
+- `phone:QualityRulesScreen`: paper ×1, flow ×2; first kit/rows.dart:267
+- `phone:OfficeSettingsScreen`: paper ×1, flow ×5; first kit/rows.dart:267
+- `phone:SkillReviewsScreen`: paper ×1, flow ×3; first kit/rows.dart:267
+- `phone:SkillScreen`: paper ×1, flow ×3; first kit/rows.dart:267
+- `phone:SkillsScreen`: paper ×1, flow ×2; first kit/rows.dart:267
 - `phone:workforce/studio/CompareScreen`: flow ×2; first kit/draw/drawing.dart:530
-- `phone:NewEmployeeScreen`: paper ×1, flow ×2; first kit/rows.dart:254
-- `phone:PreviewScreen`: paper ×1, flow ×2; first kit/rows.dart:254
-- `phone:StepScreen`: paper ×1, flow ×2; first kit/rows.dart:254
-- `phone:StudioScreen`: paper ×1, flow ×2; first kit/rows.dart:254
-- `phone:TemplatesScreen`: paper ×1, flow ×2; first kit/rows.dart:254
-- `phone:TemplateScreen`: paper ×1, flow ×2; first kit/rows.dart:254
-- `phone:workforce/studio/VersionScreen`: paper ×1, flow ×2; first kit/rows.dart:254
+- `phone:NewEmployeeScreen`: paper ×1, flow ×2; first kit/rows.dart:267
+- `phone:PreviewScreen`: paper ×1, flow ×2; first kit/rows.dart:267
+- `phone:StepScreen`: paper ×1, flow ×2; first kit/rows.dart:267
+- `phone:StudioScreen`: paper ×1, flow ×2; first kit/rows.dart:267
+- `phone:TemplatesScreen`: paper ×1, flow ×2; first kit/rows.dart:267
+- `phone:TemplateScreen`: paper ×1, flow ×2; first kit/rows.dart:267
+- `phone:workforce/studio/VersionScreen`: paper ×1, flow ×2; first kit/rows.dart:267
 - `phone:CallMeetingScreen`: flow ×2; first kit/draw/drawing.dart:530
-- `phone:MeetingScreen`: paper ×1, flow ×2; first kit/rows.dart:254
+- `phone:MeetingScreen`: paper ×1, flow ×2; first kit/rows.dart:267
 - `phone:MeetingsScreen`: flow ×2; first kit/draw/drawing.dart:530
 - `phone:MessageScreen`: flow ×2; first kit/draw/drawing.dart:530
 - `phone:workforce/talk/MessagesScreen`: flow ×2; first kit/draw/drawing.dart:530
 - `phone:MyAssistantScreen`: finding ×1, paper ×1, flow ×2; first screens/workforce/talk/talk_with.dart:423
 - `phone:GiveWorkScreen`: flow ×2; first kit/draw/drawing.dart:530
-- `phone:MineScreen`: paper ×1, flow ×2; first kit/rows.dart:254
-- `phone:OrderScreen`: paper ×1, flow ×2; first kit/rows.dart:254
-- `phone:ResultScreen`: paper ×1, flow ×2; first kit/rows.dart:254
+- `phone:MineScreen`: paper ×1, flow ×2; first kit/rows.dart:267
+- `phone:OrderScreen`: paper ×1, flow ×2; first kit/rows.dart:267
+- `phone:ResultScreen`: paper ×1, flow ×2; first kit/rows.dart:267
 - `phone:ResultsScreen`: flow ×2; first kit/draw/drawing.dart:530
 - `phone:WorkScreen`: flow ×2; first kit/draw/drawing.dart:530
 - `phonesheet:workforce.parts.stop.reason`: flow ×2; first kit/draw/drawing.dart:530
 - `phonesheet:leftOver`: flow ×2; first kit/draw/drawing.dart:530
 - `phonesheet:handTitle@hand_over`: flow ×2; first kit/draw/drawing.dart:530
 - `phonesheet:handTitle@hand_over~2`: flow ×2; first kit/draw/drawing.dart:530
-- `phonesheet:new.whose`: paper ×1, flow ×2; first kit/rows.dart:254
+- `phonesheet:new.whose`: paper ×1, flow ×2; first kit/rows.dart:267
 - `phonesheet:title@skills_field`: flow ×2; first kit/draw/drawing.dart:530
 - `phonesheet:give.whoLegend`: flow ×2; first kit/draw/drawing.dart:530
 - `phonesheet:DuePick._other`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:NamesHeld`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:WentStrip`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:HoldsNow`: flow ×2; first kit/draw/drawing.dart:530
-- `phonepart:AddedByOffice`: paper ×1, flow ×2; first kit/rows.dart:254
+- `phonepart:AddedByOffice`: paper ×1, flow ×2; first kit/rows.dart:267
 - `phonepart:Point`: flow ×2; first kit/draw/drawing.dart:530
-- `phonepart:ExerciseForm`: paper ×1, flow ×2; first kit/rows.dart:254
+- `phonepart:ExerciseForm`: paper ×1, flow ×2; first kit/rows.dart:267
 - `phonepart:LedList`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:LedPair`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:LessonFigures`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:LessonThread`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:BetterWay`: flow ×2; first kit/draw/drawing.dart:530
-- `phonepart:BooksCard`: paper ×1, flow ×2; first kit/rows.dart:254
+- `phonepart:BooksCard`: paper ×1, flow ×2; first kit/rows.dart:267
 - `phonepart:WhatCame`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:LimitLines`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:WaitingOrder`: flow ×2; first kit/draw/drawing.dart:530
@@ -1641,17 +1641,17 @@ Built of the new parts, and not finished:
 - `phonepart:EachMinute`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:NextTimes`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:StepsDone`: flow ×2; first kit/draw/drawing.dart:530
-- `phonepart:BehindIt`: paper ×1, flow ×2; first kit/rows.dart:254
+- `phonepart:BehindIt`: paper ×1, flow ×2; first kit/rows.dart:267
 - `phonepart:FacedRow`: flow ×2; first kit/draw/drawing.dart:530
-- `phonepart:PanelOfFew`: paper ×1, flow ×2; first kit/rows.dart:254
-- `phonepart:FurtherPages`: paper ×1, flow ×2; first kit/rows.dart:254
+- `phonepart:PanelOfFew`: paper ×1, flow ×2; first kit/rows.dart:267
+- `phonepart:FurtherPages`: paper ×1, flow ×2; first kit/rows.dart:267
 - `phonepart:Foreseen`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:AskHead`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:DepartmentLead`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:LeadWanted`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:workforce/people/StandingLead`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:HeldLines`: flow ×2; first kit/draw/drawing.dart:530
-- `phonepart:workforce/people/TermsPanel`: paper ×1, flow ×2; first kit/rows.dart:254
+- `phonepart:workforce/people/TermsPanel`: paper ×1, flow ×2; first kit/rows.dart:267
 - `phonepart:EmployeesList`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:HistoryPart`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:WhoWorksForWhom`: flow ×3; first screens/workforce/people/org_tree.dart:396
@@ -1659,23 +1659,23 @@ Built of the new parts, and not finished:
 - `phonepart:FormerOf`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:Portrait`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:Portraits`: flow ×2; first kit/draw/drawing.dart:530
-- `phonepart:PlanShown`: paper ×1, flow ×2; first kit/rows.dart:254
+- `phonepart:PlanShown`: paper ×1, flow ×2; first kit/rows.dart:267
 - `phonepart:PlanSteps`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:QuestionHere`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:WhereItStands`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:DaysPick`: flow ×2; first kit/draw/drawing.dart:530
-- `phonepart:ResultInWhole`: paper ×1, flow ×2; first kit/rows.dart:254
+- `phonepart:ResultInWhole`: paper ×1, flow ×2; first kit/rows.dart:267
 - `phonepart:ReviewRow`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:ReviewSaid`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:CheckRows`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:BookShelf`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:TakesAndGives`: flow ×3; first screens/workforce/skills/skill_drawings.dart:200
 - `phonepart:SkillWay`: flow ×3; first screens/workforce/skills/skill_drawings.dart:200
-- `phonepart:workforce/studio/BeginWith`: paper ×1, flow ×2; first kit/rows.dart:254
+- `phonepart:workforce/studio/BeginWith`: paper ×1, flow ×2; first kit/rows.dart:267
 - `phonepart:LevelField`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:SkillsField`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:OpenDepartment`: flow ×2; first kit/draw/drawing.dart:530
-- `phonepart:StepsCard`: paper ×1, flow ×2; first kit/rows.dart:254
+- `phonepart:StepsCard`: paper ×1, flow ×2; first kit/rows.dart:267
 - `phonepart:ReachField`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:LevelSteps`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:Mould`: flow ×2; first kit/draw/drawing.dart:530
@@ -1690,11 +1690,11 @@ Built of the new parts, and not finished:
 - `phonepart:EarlierTalks`: finding ×1, paper ×1, flow ×2; first screens/workforce/talk/talk_with.dart:423
 - `phonepart:CameOut`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:ResultOpens`: flow ×2; first kit/draw/drawing.dart:530
-- `phonepart:ResultUntold`: paper ×1, flow ×2; first kit/rows.dart:254
+- `phonepart:ResultUntold`: paper ×1, flow ×2; first kit/rows.dart:267
 - `phonepart:ResultSpeaks`: flow ×2; first kit/draw/drawing.dart:530
-- `phonepart:ResultFolds`: paper ×1, flow ×2; first kit/rows.dart:254
-- `phonepart:ResultPart`: paper ×1, flow ×2; first kit/rows.dart:254
-- `phonepart:WorkOfSomebody`: paper ×1, flow ×2; first kit/rows.dart:254
+- `phonepart:ResultFolds`: paper ×1, flow ×2; first kit/rows.dart:267
+- `phonepart:ResultPart`: paper ×1, flow ×2; first kit/rows.dart:267
+- `phonepart:WorkOfSomebody`: paper ×1, flow ×2; first kit/rows.dart:267
 - `phonepart:WorkLine`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:ResultRow`: flow ×2; first kit/draw/drawing.dart:530
 
@@ -1764,74 +1764,74 @@ Built of the new parts, and not finished:
 - `part:enterprise/opening/OpeningDrawing`: paper ×2, flow ×4; first components/enterprise/opening/OpeningDrawing.vue:284
 - `part:enterprise/opening/RegisterOpening`: paper ×2, flow ×4; first components/enterprise/opening/OpeningDrawing.vue:284
 - `part:enterprise/opening/ViewOpening`: paper ×2, flow ×4; first components/enterprise/opening/OpeningDrawing.vue:284
-- `phone:AreaScreen`: paper ×1, flow ×2; first kit/rows.dart:254
-- `phone:BeginImprovementScreen`: paper ×1, flow ×2; first kit/rows.dart:254
-- `phone:ImprovementScreen`: paper ×1, flow ×2; first kit/rows.dart:254
+- `phone:AreaScreen`: paper ×1, flow ×2; first kit/rows.dart:267
+- `phone:BeginImprovementScreen`: paper ×1, flow ×2; first kit/rows.dart:267
+- `phone:ImprovementScreen`: paper ×1, flow ×2; first kit/rows.dart:267
 - `phone:LeakScreen`: flow ×2; first kit/draw/drawing.dart:530
-- `phone:ConnectorsScreen`: paper ×1, flow ×3; first kit/rows.dart:254
+- `phone:ConnectorsScreen`: paper ×1, flow ×3; first kit/rows.dart:267
 - `phone:enterprise/builder/VersionScreen`: flow ×3, paper ×1; first screens/enterprise/builder/builder_parts.dart:230
-- `phone:PriceRulesScreen`: paper ×1, flow ×2; first kit/rows.dart:254
+- `phone:PriceRulesScreen`: paper ×1, flow ×2; first kit/rows.dart:267
 - `phone:AccountScreen`: flow ×4, paper ×1; first screens/enterprise/connect/what_passes.dart:186
-- `phone:CatalogueScreen`: paper ×1, flow ×2; first kit/rows.dart:254
-- `phone:ConnectScreen`: paper ×1, flow ×2; first kit/rows.dart:254
-- `phone:HoldersScreen`: paper ×1, flow ×2; first kit/rows.dart:254
+- `phone:CatalogueScreen`: paper ×1, flow ×2; first kit/rows.dart:267
+- `phone:ConnectScreen`: paper ×1, flow ×2; first kit/rows.dart:267
+- `phone:HoldersScreen`: paper ×1, flow ×2; first kit/rows.dart:267
 - `phone:HostsScreen`: flow ×2; first kit/draw/drawing.dart:530
-- `phone:KeepingScreen`: paper ×1, flow ×2; first kit/rows.dart:254
-- `phone:ProviderScreen`: paper ×1, flow ×2; first kit/rows.dart:254
+- `phone:KeepingScreen`: paper ×1, flow ×2; first kit/rows.dart:267
+- `phone:ProviderScreen`: paper ×1, flow ×2; first kit/rows.dart:267
 - `phone:SeenPage`: flow ×2; first kit/draw/drawing.dart:530
-- `phone:enterprise/connect/SourceScreen`: paper ×1, flow ×2; first kit/rows.dart:254
-- `phone:StopsScreen`: paper ×1, flow ×2; first kit/rows.dart:254
-- `phone:FileScreen`: paper ×1, flow ×2; first kit/rows.dart:254
-- `phone:FilesScreen`: paper ×1, flow ×2; first kit/rows.dart:254
+- `phone:enterprise/connect/SourceScreen`: paper ×1, flow ×2; first kit/rows.dart:267
+- `phone:StopsScreen`: paper ×1, flow ×2; first kit/rows.dart:267
+- `phone:FileScreen`: paper ×1, flow ×2; first kit/rows.dart:267
+- `phone:FilesScreen`: paper ×1, flow ×2; first kit/rows.dart:267
 - `phone:EventScreen`: flow ×3, paper ×1; first screens/enterprise/hub/event_way.dart:135
 - `phone:EventsScreen`: flow ×2; first kit/draw/drawing.dart:530
-- `phone:FollowsScreen`: paper ×1, flow ×2; first kit/rows.dart:254
+- `phone:FollowsScreen`: paper ×1, flow ×2; first kit/rows.dart:267
 - `phone:enterprise/hub/MessagesScreen`: flow ×2; first kit/draw/drawing.dart:530
-- `phone:HangsOnScreen`: paper ×1, flow ×2; first kit/rows.dart:254
-- `phone:enterprise/keep/PlanScreen`: paper ×1, flow ×2; first kit/rows.dart:254
-- `phone:enterprise/keep/PlansScreen`: paper ×1, flow ×2; first kit/rows.dart:254
-- `phone:ProcedureScreen`: paper ×1, flow ×4; first kit/rows.dart:254
-- `phone:WriteProcedureScreen`: paper ×1, flow ×4; first kit/rows.dart:254
-- `phone:MatchScreen`: paper ×1, flow ×2; first kit/rows.dart:254
-- `phone:MatchesScreen`: paper ×1, flow ×2; first kit/rows.dart:254
+- `phone:HangsOnScreen`: paper ×1, flow ×2; first kit/rows.dart:267
+- `phone:enterprise/keep/PlanScreen`: paper ×1, flow ×2; first kit/rows.dart:267
+- `phone:enterprise/keep/PlansScreen`: paper ×1, flow ×2; first kit/rows.dart:267
+- `phone:ProcedureScreen`: paper ×1, flow ×4; first kit/rows.dart:267
+- `phone:WriteProcedureScreen`: paper ×1, flow ×4; first kit/rows.dart:267
+- `phone:MatchScreen`: paper ×1, flow ×2; first kit/rows.dart:267
+- `phone:MatchesScreen`: paper ×1, flow ×2; first kit/rows.dart:267
 - `phone:ThingScreen`: flow ×3, paper ×1; first screens/enterprise/links/thing_screen.dart:350
 - `phone:ExperimentScreen`: flow ×2; first kit/draw/drawing.dart:530
-- `phone:ExperimentsScreen`: paper ×1, flow ×2; first kit/rows.dart:254
-- `phone:ThemesScreen`: paper ×1, flow ×2; first kit/rows.dart:254
-- `phone:ProcessesScreen`: paper ×1, flow ×4; first kit/rows.dart:254
-- `phone:enterprise/plan/BudgetScreen`: paper ×1, flow ×2; first kit/rows.dart:254
-- `phone:BudgetsOfCompanyScreen`: paper ×1, flow ×2; first kit/rows.dart:254
-- `phone:EnterpriseSettingsScreen`: paper ×1, flow ×2; first kit/rows.dart:254
-- `phone:SupplyRulesScreen`: paper ×1, flow ×3; first kit/rows.dart:254
-- `phone:CostRulesScreen`: paper ×1, flow ×3; first kit/rows.dart:254
-- `phone:enterprise/tech/PlanScreen`: paper ×1, flow ×2; first kit/rows.dart:254
-- `phone:enterprise/tech/PlansScreen`: paper ×1, flow ×2; first kit/rows.dart:254
-- `phone:enterprise/terms/AgreementScreen`: paper ×1, flow ×2; first kit/rows.dart:254
-- `phone:enterprise/terms/AgreementsScreen`: paper ×1, flow ×2; first kit/rows.dart:254
-- `phone:enterprise/ties/CaseScreen`: paper ×1, flow ×2; first kit/rows.dart:254
+- `phone:ExperimentsScreen`: paper ×1, flow ×2; first kit/rows.dart:267
+- `phone:ThemesScreen`: paper ×1, flow ×2; first kit/rows.dart:267
+- `phone:ProcessesScreen`: paper ×1, flow ×4; first kit/rows.dart:267
+- `phone:enterprise/plan/BudgetScreen`: paper ×1, flow ×2; first kit/rows.dart:267
+- `phone:BudgetsOfCompanyScreen`: paper ×1, flow ×2; first kit/rows.dart:267
+- `phone:EnterpriseSettingsScreen`: paper ×1, flow ×2; first kit/rows.dart:267
+- `phone:SupplyRulesScreen`: paper ×1, flow ×3; first kit/rows.dart:267
+- `phone:CostRulesScreen`: paper ×1, flow ×3; first kit/rows.dart:267
+- `phone:enterprise/tech/PlanScreen`: paper ×1, flow ×2; first kit/rows.dart:267
+- `phone:enterprise/tech/PlansScreen`: paper ×1, flow ×2; first kit/rows.dart:267
+- `phone:enterprise/terms/AgreementScreen`: paper ×1, flow ×2; first kit/rows.dart:267
+- `phone:enterprise/terms/AgreementsScreen`: paper ×1, flow ×2; first kit/rows.dart:267
+- `phone:enterprise/ties/CaseScreen`: paper ×1, flow ×2; first kit/rows.dart:267
 - `phone:enterprise/ties/CasesScreen`: finding ×1, paper ×1, flow ×2; first screens/enterprise/ties/cases_screen.dart:239
 - `phone:MoneyScreen`: flow ×3; first screens/enterprise/ties/money_way.dart:188
-- `phone:TolerancesScreen`: paper ×1, flow ×2; first kit/rows.dart:254
-- `phone:WayScreen`: paper ×1, flow ×2; first kit/rows.dart:254
-- `phone:AlertScreen`: paper ×1, flow ×4; first kit/rows.dart:254
-- `phone:enterprise/tower/RequestScreen`: paper ×1, flow ×2; first kit/rows.dart:254
+- `phone:TolerancesScreen`: paper ×1, flow ×2; first kit/rows.dart:267
+- `phone:WayScreen`: paper ×1, flow ×2; first kit/rows.dart:267
+- `phone:AlertScreen`: paper ×1, flow ×4; first kit/rows.dart:267
+- `phone:enterprise/tower/RequestScreen`: paper ×1, flow ×2; first kit/rows.dart:267
 - `phone:WeightsScreen`: finding ×1, paper ×1, flow ×2; first screens/enterprise/tower/weights_screen.dart:77
-- `phone:AccountsScreen`: paper ×1, flow ×2; first kit/rows.dart:254
-- `phone:AuthorityScreen`: paper ×1, flow ×2; first kit/rows.dart:254
+- `phone:AccountsScreen`: paper ×1, flow ×2; first kit/rows.dart:267
+- `phone:AuthorityScreen`: paper ×1, flow ×2; first kit/rows.dart:267
 - `phone:ConflictScreen`: flow ×2; first kit/draw/drawing.dart:530
-- `phone:enterprise/trust/QuestionsScreen`: paper ×1, flow ×2; first kit/rows.dart:254
-- `phone:ViewPage`: paper ×1, flow ×2; first kit/rows.dart:254
+- `phone:enterprise/trust/QuestionsScreen`: paper ×1, flow ×2; first kit/rows.dart:267
+- `phone:ViewPage`: paper ×1, flow ×2; first kit/rows.dart:267
 - `phone:KeptScenarioScreen`: flow ×2; first kit/draw/drawing.dart:530
-- `phone:QuestionScreen`: paper ×1, flow ×2; first kit/rows.dart:254
+- `phone:QuestionScreen`: paper ×1, flow ×2; first kit/rows.dart:267
 - `phonesheet:view_file._asking`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:Cable`: flow ×1; first screens/enterprise/builder/builder_parts.dart:230
-- `phonepart:enterprise/builder/WhatDiffers`: paper ×1, flow ×2; first kit/rows.dart:254
-- `phonepart:SourcesFound`: paper ×1, flow ×2; first kit/rows.dart:254
+- `phonepart:enterprise/builder/WhatDiffers`: paper ×1, flow ×2; first kit/rows.dart:267
+- `phonepart:SourcesFound`: paper ×1, flow ×2; first kit/rows.dart:267
 - `phonepart:SourceEntry`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:Ways`: flow ×2; first kit/draw/drawing.dart:530
-- `phonepart:StreamsOf`: paper ×1, flow ×2; first kit/rows.dart:254
-- `phonepart:RunsOf`: paper ×1, flow ×2; first kit/rows.dart:254
-- `phonepart:RefusedOf`: paper ×1, flow ×2; first kit/rows.dart:254
+- `phonepart:StreamsOf`: paper ×1, flow ×2; first kit/rows.dart:267
+- `phonepart:RunsOf`: paper ×1, flow ×2; first kit/rows.dart:267
+- `phonepart:RefusedOf`: paper ×1, flow ×2; first kit/rows.dart:267
 - `phonepart:WayThere`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:WhatItAsks`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:enterprise/connect/WhatPasses`: flow ×4; first screens/enterprise/connect/what_passes.dart:186
@@ -1862,12 +1862,12 @@ Built of the new parts, and not finished:
 - `phonepart:LengthBar`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:SourcesTold`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:TableRowTile`: flow ×2; first kit/draw/drawing.dart:530
-- `phonepart:ViewBlockCard`: paper ×1, flow ×2; first kit/rows.dart:254
+- `phonepart:ViewBlockCard`: paper ×1, flow ×2; first kit/rows.dart:267
 - `phonepart:CaseLane`: flow ×2; first kit/draw/drawing.dart:530
 - `phonepart:CasesLead`: flow ×2; first kit/draw/drawing.dart:530
-- `phonepart:LinesOfCases`: paper ×1, flow ×2; first kit/rows.dart:254
-- `phonepart:WhatMoves`: paper ×1, flow ×2; first kit/rows.dart:254
-- `phonepart:ToldBlocks`: paper ×1, flow ×2; first kit/rows.dart:254
+- `phonepart:LinesOfCases`: paper ×1, flow ×2; first kit/rows.dart:267
+- `phonepart:WhatMoves`: paper ×1, flow ×2; first kit/rows.dart:267
+- `phonepart:ToldBlocks`: paper ×1, flow ×2; first kit/rows.dart:267
 - `phonepart:AgainstIt`: flow ×2; first kit/draw/drawing.dart:530
 
 And 35 that wait for their redesign.
@@ -1896,20 +1896,20 @@ Built of the new parts, and not finished:
 - `web:admin.errors`: paper ×1, finding ×1, flow ×1; first pages/admin/ErrorsPage.vue:425
 - `web:admin.integrations`: flow ×1; first components/ui/FirstShape.vue:43
 - `web:settings`: flow ×1; first components/ui/FirstShape.vue:43
-- `phone:AccountSyncScreen`: paper ×1, flow ×2; first kit/rows.dart:254
-- `phone:AlertRulesScreen`: paper ×1, flow ×2; first kit/rows.dart:254
+- `phone:AccountSyncScreen`: paper ×1, flow ×2; first kit/rows.dart:267
+- `phone:AlertRulesScreen`: paper ×1, flow ×2; first kit/rows.dart:267
 - `phone:screens/BrandsScreen`: flow ×2; first kit/draw/drawing.dart:530
 - `phone:_BrandSheet`: flow ×2; first kit/draw/drawing.dart:530
 - `phone:_RuleSheet`: flow ×2; first kit/draw/drawing.dart:530
 - `phone:ComparisonScreen`: flow ×3, paper ×1; first screens/comparison_screen.dart:753
-- `phone:DataQualityScreen`: paper ×1, flow ×2; first kit/rows.dart:254
-- `phone:ErrorsScreen`: paper ×1, flow ×2; first kit/rows.dart:254
+- `phone:DataQualityScreen`: paper ×1, flow ×2; first kit/rows.dart:267
+- `phone:ErrorsScreen`: paper ×1, flow ×2; first kit/rows.dart:267
 - `phone:FilesSetAsideScreen`: flow ×2; first kit/draw/drawing.dart:530
 - `phone:OdooAccountsScreen`: finding ×1, flow ×3, paper ×1; first screens/odoo_accounts_screen.dart:240
-- `phone:PersonPermissionsScreen`: paper ×1, flow ×2; first kit/rows.dart:254
-- `phone:RecoveriesScreen`: paper ×1, flow ×2; first kit/rows.dart:254
+- `phone:PersonPermissionsScreen`: paper ×1, flow ×2; first kit/rows.dart:267
+- `phone:RecoveriesScreen`: paper ×1, flow ×2; first kit/rows.dart:267
 - `phone:RecoveryScreen`: flow ×2; first kit/draw/drawing.dart:530
-- `phone:SettingsScreen`: paper ×1, flow ×2; first kit/rows.dart:254
+- `phone:SettingsScreen`: paper ×1, flow ×2; first kit/rows.dart:267
 - `phone:UserFormScreen`: flow ×2; first kit/draw/drawing.dart:530
 - `phone:SetPasswordScreen`: flow ×2; first kit/draw/drawing.dart:530
 - `phone:UsersScreen`: flow ×2; first kit/draw/drawing.dart:530
