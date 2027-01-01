@@ -421,8 +421,215 @@
     {
       "page": "^enterprise/keep/PlansScreen$",
       "what": "^\"ما يُفعل، بهذا الترتيب .*\" is \"",
-      "after": "^كتابة خطة ",
+      "after": "^كتابة خطة$",
       "why": "The steps written so far stand under the heading What is done, in this order, each as a line of its own that opens it again."
+    },
+    {
+      "page": "^BeginImprovementScreen$",
+      "what": "^تعذّر تنفيذ هذا\\. حاول مرة أخرى بعد قليل\\.$",
+      "after": "ابدأ به$",
+      "why": "What the walk was told when it sent the whole form at once; now the form is three parts, and what the server refuses stands under the piece with Begin it in the same words."
+    },
+    {
+      "page": "^BeginImprovementScreen$",
+      "what": "^\"ابدأ به\" \\(button\\)$",
+      "after": "^اكتبه$",
+      "why": "Begin it stands on the page, in the piece that says what is still missing, as soon as the three parts are written; each part is kept by the button of its own sheet."
+    },
+    {
+      "page": "^BeginImprovementScreen$",
+      "what": "^\"السبب مدفوع ولا يُستخدم\" is ",
+      "why": "The cause that was chosen stands in the row What lies behind it together with the area; the word Cause names its field in the sheet behind that row."
+    },
+    {
+      "page": "^BeginImprovementScreen$",
+      "what": "^POST /enterprise/companies/\\d+/improvements with|^POST /enterprise/companies/\\d+/improvements\\?",
+      "why": "The walk writes one part and stops before all three are there. The same body goes out at Begin it once they are, which enterprise_assure_test presses through to the end."
+    },
+    {
+      "page": "^HangsOnScreen$",
+      "what": "^ما أكده الأشخاص أو أضافوه\\.$",
+      "why": "What nobody has confirmed yet stands apart in its own piece with Confirm and Exclude, so the list under it is what people confirmed or added."
+    },
+    {
+      "page": "^HangsOnScreen$",
+      "what": "^(تعديل|ربط|فتح خطر بسبب) Tadfuq Pay example",
+      "after": "^إجراءات$",
+      "why": "The same three sheets open from Actions under each thing that is pressed, with the name of that thing in their title; the walk opened them on Marsa Shop, the first row now."
+    },
+    {
+      "page": "^HangsOnScreen$",
+      "what": "^\"حصة من ماذا\" is ",
+      "why": "The field says what was chosen in it beside its name, as every choice in a sheet does."
+    },
+    {
+      "page": "^HangsOnScreen$",
+      "what": "^\"الآخر Marsa Shop example, the shop itself\" is ",
+      "why": "Tied from Marsa Shop itself the other thing is another one; the field The other names whichever was chosen."
+    },
+    {
+      "page": "^HangsOnScreen$",
+      "what": "^12 \"مدة الاستغناء عنه ساعة\"",
+      "why": "How long each thing can be done without is the figure at the end of its row, and is said in words where the row is opened."
+    },
+    {
+      "page": "^HangsOnScreen$",
+      "what": "^PUT /enterprise/companies/\\d+/continuity/things/1",
+      "why": "Change was sent from the row of Marsa Shop (things/2) with the same fields; every confirmed thing has it under Actions, the first of the old list as well."
+    },
+    {
+      "page": "^HangsOnScreen$",
+      "what": "^POST /enterprise/companies/\\d+/continuity/ties",
+      "why": "The same tie with the same fields, begun from the thing that stands first now, so the two ends have changed places."
+    },
+    {
+      "page": "^ImprovementScreen$",
+      "what": "^(ما يعود به|السبب)$",
+      "why": "What it brings and its cause are the line under the name, as More income, a low price; two words that explain themselves need no label before them."
+    },
+    {
+      "page": "^ImprovementScreen$",
+      "what": "^(المال نفسه في تحسين آخر|ما يشترك فيه اثنان يُحسب مرة واحدة في كل مجموع\\.)$",
+      "why": "The piece stands with both sentences as soon as another improvement counts the same money; with none it was a heading over nothing, and the act that names one lies under Actions of what it is tied to."
+    },
+    {
+      "page": "^ImprovementScreen$",
+      "what": "^\"أضف سجلاً\" \\(button\\)$",
+      "why": "It lies under Actions at the foot of What it is tied to, beside the act that names an improvement with the same money."
+    },
+    {
+      "page": "^ImprovementScreen$",
+      "what": "^(حدث خطأ|لم يكتمل الطلب\\. قد ينجح عند إعادة المحاولة\\.|\"إعادة المحاولة\" \\(button\\))$",
+      "after": "^الشركة ",
+      "why": "The improvement of another company is not there: the page says so in the words of the server, and asking again would bring the same answer."
+    },
+    {
+      "page": "^SupplyRulesScreen$",
+      "what": "^POST /enterprise/companies/\\d+/supply-rules.*\"kind\":\"store\"",
+      "why": "The three questions about days of a store lie in the sheet folded as what may wait, and what is written in them is sent under the same names; the walk left the fold shut and sent the rest of the same body."
+    },
+    {
+      "page": "^SupplyRulesScreen$",
+      "what": "^POST /enterprise/companies/\\d+/supply-rules.* and sent .*\"store\":\"odoo:1/1\"",
+      "why": "Two sheets of this page send to one address and were laid beside each other crosswise: how a bill is shared out, and what a store holds. Each goes out with its own fields."
+    },
+    {
+      "page": "^ThemesScreen$",
+      "what": "^لا توجد مادة مطابقة\\.$",
+      "why": "The list says it in the same words when a search finds no text; the walk wrote into the sheet of a theme instead of the search."
+    },
+    {
+      "page": "^WriteProcedureScreen$",
+      "what": "^تعذّر تنفيذ هذا\\. حاول مرة أخرى بعد قليل\\.$",
+      "after": "حفظ المسودة$",
+      "why": "The answer to a form sent whole. What the server refuses of the draft stands now under Save the draft on the page, in the same words."
+    },
+    {
+      "page": "^WriteProcedureScreen$",
+      "what": "^\"حفظ المسودة\" \\(button\\)$",
+      "after": "^ابدأ الكتابة$",
+      "why": "Save the draft stands on the page once nothing is missing in the three parts; each part is kept by Save in its own sheet."
+    },
+    {
+      "page": "^WriteProcedureScreen$",
+      "what": "^\"الرد على الإقرار EX-004417\" \\(button\\)$",
+      "after": "المستند$",
+      "why": "The papers are asked for in the sheet How it is done, which has the same list, this one first in it, and a search over it."
+    },
+    {
+      "page": "^WriteProcedureScreen$",
+      "what": "^\"الخطوات Written by the tour",
+      "why": "The steps written so far stand under the heading Steps, each as a line that opens it again, so their row does not begin with that word."
+    },
+    {
+      "page": "^WriteProcedureScreen$",
+      "what": "^\"مسح\"$",
+      "why": "A field that is empty has nothing to clear; the cross comes in it with the first choice."
+    },
+    {
+      "page": "^WriteProcedureScreen$",
+      "what": "^POST /enterprise/companies/\\d+/procedures\\b",
+      "why": "The walk writes one part and stops before the draft is whole. enterprise_keep_test writes all three, presses Save the draft and holds the body against what was typed."
+    },
+    {
+      "page": "^enterprise/keep/PlansScreen$",
+      "what": "^\"The day the bank answers nothing غير معتمدة",
+      "why": "That it is not approved is the heading of the lime piece that names this plan and leads to the approvals; who answers for most plans is said once under the list."
+    },
+    {
+      "page": "^enterprise/keep/PlansScreen$",
+      "what": "^\"The day (nobody can be billed|the application is taken out of the store) لم تُجرَّب قط .*\" is \"المسؤول\" now$",
+      "after": "^الشركة ",
+      "why": "Both plans stand in the list of this company with the day they are for, what is lost at most and when they are looked at again; that nobody tried them and who answers for them is said once for all rows."
+    },
+    {
+      "page": "^enterprise/keep/PlansScreen$",
+      "what": "^\"ما يُفعل، بهذا الترتيب Written by the tour",
+      "after": "^كتابة خطة$",
+      "why": "A step that was written stands as a line of its own under the heading of the steps, and is opened by it."
+    },
+    {
+      "page": "^enterprise/terms/AgreementsScreen$",
+      "what": "(This Agreement|The Distributor|Liquidated damages|نسخة محجوبة|حُذفت منها كلمات|لا تتضمن هذه النسخة|Redacted copy|Words were removed|The layout, pictures|DISTRIBUTION AGREEMENT|Duties of the Distributor|Damages|^Term$|\"متروكة\"$)",
+      "after": "^filled in$",
+      "why": "The contract sentence by sentence stands in the piece The contract with a search over it; the walk wrote its words into that search, and no sentence has them. Left empty all sentences are there, which enterprise_terms_test holds."
+    },
+    {
+      "page": "^enterprise/terms/AgreementsScreen$",
+      "what": "^سارية$",
+      "why": "What is in force leads the page under What holds, and until when, and its rows stand under the side they are for, with suppliers or in sales; In force over them said the same again."
+    },
+    {
+      "page": "^enterprise/terms/AgreementsScreen$",
+      "what": "^لم يُكتب أي شرط من عقد بعد\\. يجب أن يكون العقد في أرشيف الشركة أولاً\\.$",
+      "why": "Both sentences stand in the black piece, the first as its head and what comes first under it."
+    },
+    {
+      "page": "^AccountsScreen$",
+      "what": "^بطاقة$",
+      "why": "A movement that nobody explained says its kind before the account and the day in the one line under its name: Card, Rimal Bank, 4 December."
+    },
+    {
+      "page": "^enterprise/terms/AgreementsScreen$",
+      "what": "^Liability$",
+      "after": "^filled in$",
+      "why": "A heading of the contract among its sentences; the walk had written into the search over them, and with the search left empty it stands in its place."
+    },
+    {
+      "page": "^enterprise/terms/AgreementsScreen$",
+      "what": "^\"إنشاء مسودة\" \\(button\\)$",
+      "after": "^filled in$",
+      "why": "Each sentence of the contract is pressed itself for it: what the press does stands once over the sentences, and the same sheet asks which kind it is."
+    },
+    {
+      "page": "^enterprise/terms/AgreementsScreen$",
+      "what": "^(3|1|2) \"متروكة\"|^1 \"Redacted copy Distribution agreement|^2 \"Words were removed in places",
+      "why": "Figures out of the sentences of the contract that were read under the heading Left aside before them; the sentences stand in the piece The contract, with their page and line."
+    },
+    {
+      "page": "^enterprise/terms/AgreementsScreen$",
+      "what": "^\"(المجالات|ذكاء المدفوعات والخزينة)\" (is \"|to /AreaScreen)",
+      "why": "The press that opens the areas names the one this page is in, and every area is a row of the sheet behind it with what it is for."
+    },
+    {
+      "page": "^enterprise/terms/AgreementsScreen$",
+      "what": "^\"(مسودات لا تُحتسب في أي مكان\\. مكافأة|مهلة السداد|مهلة التسليم|حق بيع حصري: |عمولة: |قائمة أسعار|خصم كمية|مستوى خدمة موعود: |حد أدنى للشراء|تعويض عند الإخلال).*\" is \"اتفاقية التوزيع، للمؤجر\" now$",
+      "why": "The contract and the first day all rows share are said once under them, and that they are in force by the heading over them; each row keeps its name, what was promised and its last day, and opens the same page."
+    },
+    {
+      "page": "^enterprise/terms/AgreementsScreen$",
+      "what": "^\"متروكة رسم: Qafila Express example مستبعد",
+      "why": "What was left aside lies folded under Left aside with its number; its row says what the fee was and opens its page."
+    },
+    {
+      "page": "^enterprise/terms/AgreementsScreen$",
+      "what": "^\"العقد جملة جملة\" is ",
+      "why": "The line says behind its name what it is for, a clause the rules did not find."
+    },
+    {
+      "page": "^enterprise/terms/AgreementsScreen$",
+      "what": "^2026-11-02 \"إلى\"",
+      "why": "All of them hold from that day on, which is said once under the rows."
     }
   ]
 }

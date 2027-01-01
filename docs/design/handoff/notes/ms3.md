@@ -97,3 +97,11 @@
 - The sheet that lays the order and the one of the file name the companies in view under their title (`namesIn`). The sheet that ties two uses and the one that keeps a choice have them as their fields.
 - PortfolioRecordScreen, a what if: a figure of a use of capital that is not there says why, once for all it holds for.
 - Seen in pictures since: three filter sheets of IncidentsScreen (`TAP='strategy.guard.incidents.severity'`, `.guardian`, `.whose`), the sheet that takes an incident in English and dark, withdrawing under Actions of CapitalOptionScreen.
+
+**Mended (1 January, eighth hand):** PortfolioRecordsScreen, CapitalOptionsScreen, RemediesScreen, each source read beside the release before once more, seen in both languages and grounds, at 360 with letters of 1.5 (the corner `ar-light-360-1.5` draws them) and at 1024; the sheets of the state and the one that keeps a choice opened.
+- `sentenceApart` (`parts/told.dart`) takes the place of `isolated(sentence(…))`: a sentence of ours that begins with a name of the other language is laid from the side of its own language; what somebody typed keeps its direction. In use on every page of the guardians.
+- `CenterList`: where the server narrows an unanswered question by itself (`Opening(all:)` without `value:`), the sheet calls that answer by what it shows and no longer "Show all". This holds for the analyses, the decisions, the rivals and the remedies.
+- Remedies: under the one that leads the head says how many more there are; where those that go on and those that are over stand on one page, the line over them counts all of them together, for their order is one and what is not read yet is not known apart.
+- Records stand in two columns on a tablet. Where a company has no use of capital yet, where one is written is said once.
+- `sayable.py phone ms3` names no sentence and no field of its own for the piece.
+- Run 53091601434 is read: of its nine pages nothing is left without a reason and nothing was lost (`still.mjs … --phone --words`, for its words lie in `tmp/design/words`). Without `--words` two lines of CapitalOptionScreen are still named from an older walk: withdrawing was sent in this one.

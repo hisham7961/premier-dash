@@ -18,6 +18,7 @@ import 'closing_acts.dart';
 import 'closing_advice.dart';
 import 'closing_exceptions.dart';
 import 'common_asks.dart' show today;
+import 'law_pieces.dart' show IfAny;
 import 'paper_pieces.dart';
 import 'work_pieces.dart';
 
@@ -183,73 +184,51 @@ class _Step extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
-    final theme = Theme.of(context);
-    final colors = PremierColors.of(context);
-    final small = theme.textTheme.bodySmall;
     final done = step['complete'] == true;
     final may = listOf(mapOf(acts.one['may'])['steps']).contains(step['key']);
     final held = mapOrNull(step['held_by']);
+    final isPressed = may && (done || held == null);
+    final note = '${step['note'] ?? ''}'.trim();
 
-    return PanelRow(
-      onTap: may && (done || held == null) ? () => _tick(context, done: done) : null,
-      children: [
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Padding(
-              padding: const EdgeInsets.only(top: 1),
-              child: Icon(
-                done ? Signs.checkCircle : Signs.circle,
-                size: 20,
-                color: done ? colors.positive : colors.muted,
-              ),
+    return EntryRow(
+      lead: Icon(
+        done ? Signs.checkCircle : Signs.circle,
+        size: 20,
+        color: done ? context.hues.teal.ink : context.shades.text2,
+      ),
+      name: inLanguage(strings, step['label'], step['label_ar']) ?? '',
+      about: [
+        if (!done)
+          inLanguage(strings, step['evidence'], step['evidence_ar']) ?? ''
+        else if (!isSaidOnce)
+          strings('legal.closing.work.doneBy', {
+            'name': named(step['completed_by']),
+            'date': isolated(formatsOf(context).date('${step['completed_at'] ?? ''}')),
+          }),
+        if (step['evidence_reference'] case final reference?)
+          strings('legal.closing.work.evidence', {'what': named(reference)}),
+        if (!done && step['blocking'] != true) strings('legal.closing.work.optional'),
+      ].where((line) => line.isNotEmpty).join('\n').ifAny,
+      goesOn: isPressed,
+      onTap: isPressed ? () => _tick(context, done: done) : null,
+      beneath: note.isEmpty && held == null
+          ? null
+          : Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: Space.one,
+              children: [
+                if (note.isNotEmpty) QuoteText(note),
+                if (held != null)
+                  SaidText((
+                    text: strings('legal.closing.work.heldBy', {
+                      'what': inLanguage(strings, held['detail'], held['detail_ar']) ?? '',
+                    }),
+                    tone: Urgency.danger,
+                  )),
+                if (may && !done && held != null)
+                  LinkText(strings('legal.closing.work.seeChecks'), onTap: onFigures),
+              ],
             ),
-            const SizedBox(width: 10),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                spacing: 3,
-                children: [
-                  Text(
-                    inLanguage(strings, step['label'], step['label_ar']) ?? '',
-                    style: theme.textTheme.titleMedium?.copyWith(fontSize: TypeStep.two),
-                  ),
-                  if (!done || !isSaidOnce)
-                    ProseText(
-                      done
-                          ? strings('legal.closing.work.doneBy', {
-                              'name': named(step['completed_by']),
-                              'date': isolated(
-                                formatsOf(context).date('${step['completed_at'] ?? ''}'),
-                              ),
-                            })
-                          : inLanguage(strings, step['evidence'], step['evidence_ar']) ?? '',
-                      style: small,
-                    ),
-                  if (step['evidence_reference'] case final reference?)
-                    ProseText(
-                      strings('legal.closing.work.evidence', {'what': named(reference)}),
-                      style: small,
-                    ),
-                  if (step['note'] case final note? when '$note'.trim().isNotEmpty)
-                    QuoteText('$note'),
-                  if (!done && step['blocking'] != true)
-                    ProseText(strings('legal.closing.work.optional'), style: small),
-                  if (held != null)
-                    SaidText((
-                      text: strings('legal.closing.work.heldBy', {
-                        'what': inLanguage(strings, held['detail'], held['detail_ar']) ?? '',
-                      }),
-                      tone: Urgency.danger,
-                    )),
-                  if (may && !done && held != null)
-                    LinkText(strings('legal.closing.work.seeChecks'), onTap: onFigures),
-                ],
-              ),
-            ),
-          ],
-        ),
-      ],
     );
   }
 }
@@ -325,6 +304,8 @@ class _Missing extends StatelessWidget {
     final late = due != null && due.compareTo(today) < 0;
     final title = inLanguage(strings, row['subject'], row['subject_ar']) ?? '';
     final work = mapOf(row['work']);
+    final refusal = saidOf(strings, row['why_not']);
+    final answer = '${row['answer'] ?? ''}'.trim();
     final can = [...acts.settle(row), ?handOn(strings, desk.auth, work['hand_on'], title: title)];
 
     return EntryRow(
@@ -359,17 +340,17 @@ class _Missing extends StatelessWidget {
         if (row['answered_by'] != null)
           said('recordedBy', {'name': named(row['answered_by']), 'date': day(row['answered_at'])}),
       ].join('\n'),
-      beneath: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: Space.two,
-        children: [
-          if (saidOf(strings, row['why_not']) case final why?)
-            SaidText((text: why, tone: Urgency.danger)),
-          if (row['answer'] case final answer? when '$answer'.trim().isNotEmpty)
-            QuoteText('$answer'),
-          if (can.isNotEmpty) ActRow(can, done: (answer) => workDone(context, answer)),
-        ],
-      ),
+      beneath: refusal == null && answer.isEmpty && can.isEmpty
+          ? null
+          : Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: Space.two,
+              children: [
+                if (refusal != null) SaidText((text: refusal, tone: Urgency.danger)),
+                if (answer.isNotEmpty) QuoteText(answer),
+                if (can.isNotEmpty) ActRow(can, done: (answer) => workDone(context, answer)),
+              ],
+            ),
     );
   }
 }

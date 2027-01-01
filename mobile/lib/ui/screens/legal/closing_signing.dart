@@ -14,7 +14,6 @@ import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
 import 'act_sheet.dart';
 import 'closing_acts.dart';
-import 'market_pieces.dart' show NothingYet;
 import 'paper_pieces.dart';
 import 'signing_pieces.dart';
 
@@ -112,10 +111,10 @@ class ClosingSignatures extends StatelessWidget {
 
     return Sides([
       if (_Shares.isThere(one)) _Shares(one, acts: acts),
-      Panel(
+      RowPanel(
         title: said('chain'),
-        rows: [
-          if (chain.isEmpty) NothingYet(said('noChain')),
+        about: chain.isEmpty ? said('noChain') : null,
+        children: [
           for (final row in chain)
             SignatureRow(
               row,

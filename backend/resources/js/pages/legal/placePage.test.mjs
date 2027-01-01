@@ -144,3 +144,15 @@ test('in Arabic no figure of a rate drifts away from its currency', async () => 
         assert.match(page.text(), /أسعار الصرف التي تنشرها/);
     });
 });
+
+test('a place whose law does not answer is corrected and switched off all the same', async () => {
+    const broken = { '/legal/jurisdictions/1/coverage': () => new Response('{}', { status: 500 }) };
+    const acts = (page) => page.all('button').map((piece) => piece.text());
+
+    const text = await visit([], { answers: broken, permissions: KEEPS }, (page) => {
+        for (const act of ['Correct', 'Switch off']) assert.equal(acts(page).filter((one) => one === act).length, 1, act);
+    });
+    assert.match(text, /Try again/);
+    await visit([], { answers: broken }, (page) => assert.ok(!acts(page).includes('Switch off')));
+    await visit([], { permissions: KEEPS }, (page) => assert.equal(acts(page).filter((one) => one === 'Switch off').length, 1, 'and once where the law answers'));
+});

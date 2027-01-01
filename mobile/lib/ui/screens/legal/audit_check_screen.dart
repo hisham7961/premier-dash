@@ -329,6 +329,7 @@ class _FoundState extends State<_Found> {
     final rows = rowsOf(answer['data']);
     final meta = mapOf(answer['meta']);
     final said = noteOfAll(strings, formatsOf(context), rows);
+    final usual = said ?? noteOfMost(strings, formatsOf(context), rows);
     final lookedAt = mapOrNull(meta['looked_at']);
 
     final quiet = context.type.bodyMedium;
@@ -343,7 +344,13 @@ class _FoundState extends State<_Found> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: Space.two,
       children: [
-        if (said != null) ProseText(strings('legal.audit.each', {'said': said}), style: quiet),
+        if (usual != null)
+          ProseText(
+            said != null
+                ? strings('legal.audit.each', {'said': said})
+                : strings('legal.law.mostly', {'what': usual.replaceFirst(RegExp(r'\.$'), '')}),
+            style: quiet,
+          ),
         // An account stands under every year it was found in, and its amount is that of the latest.
         if (_year case final only? when rows.any((row) => _foundAfter(row, only)))
           ProseText(strings('legal.audit.check.foundLater'), style: quiet),
@@ -357,7 +364,7 @@ class _FoundState extends State<_Found> {
                 row: row,
                 most: most,
                 hue: AuditOutcomes.hueOf(_state == _states.first ? widget.severity : ''),
-                saidAbove: said != null,
+                saidAbove: usual,
                 onChanged: () {
                   SectionedPage.refresh(this.context);
                   widget.onChanged?.call();
@@ -437,8 +444,8 @@ class _Finding extends StatelessWidget {
   final double most;
   final HueStep Function(Spectrum hues) hue;
 
-  /// What was found stands over the list, because every row of it says the same.
-  final bool saidAbove;
+  /// What stands over the list, because every row of it or nearly every one says it.
+  final String? saidAbove;
   final VoidCallback onChanged;
 
   @override
@@ -451,7 +458,7 @@ class _Finding extends StatelessWidget {
     final amount = _amountOf(row);
 
     final beside = [
-      if (name != null && note != null && !saidAbove) note,
+      if (name != null && note != null && note != saidAbove) note,
       if (row['date'] != null && row['kind'] != 'month') isolated(formats.date('${row['date']}')),
     ];
 

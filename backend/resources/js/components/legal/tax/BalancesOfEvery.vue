@@ -59,6 +59,8 @@ const isOpen = (row) => owes(row) || !isAvailable(row.outstanding);
 /** Of the rows in sight, the one whose day comes first and of which something may be left. */
 const first = computed(() => rows.value.filter((row) => isOpen(row) && row.due_on).toSorted((a, b) => a.due_on.localeCompare(b.due_on))[0] ?? null);
 const kindsDiffer = computed(() => new Set(rows.value.map(({ kind }) => kind?.key)).size > 1);
+/** What every balance in sight comes from, said once where it is the same. */
+const sameKind = computed(() => (!kindsDiffer.value && rows.value[0]?.kind ? t('legal.frame.everyRow', { state: inLocale(rows.value[0].kind, 'label', locale.value) }) : null));
 /** Of whom it is, and of which books where they have another name. */
 const whose = (row) => [companyOf(row, locale.value), row.company.id !== null && row.company.name !== row.legal_entity && asWritten(row.company.name)].filter(Boolean).join(comma.value);
 /** The company whose day comes first is first. Under each its taxes in the order of their days, and at the end the ones that have neither a day nor an amount. */
@@ -136,7 +138,7 @@ const notes = computed(() => [
       <NothingYet v-else :text="t('legal.taxLedger.each.none')" />
       <TablePager v-if="meta?.last_page > 1" :meta="meta" @page="list.set({ page: $event })" @per-page="list.set({ per_page: $event })" />
     </Sheet>
-    <ListNotes :notes="[...notes, t('legal.taxLedger.each.oneByOne')]" />
+    <ListNotes :notes="[sameKind, ...notes, t('legal.taxLedger.each.oneByOne')]" />
   </ResourceState>
 </template>
 

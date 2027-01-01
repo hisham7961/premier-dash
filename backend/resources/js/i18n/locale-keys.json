@@ -4,9 +4,9 @@
         "resources/js/i18n/en.js",
         "mobile/lib/l10n/strings.dart"
     ],
-    "count": 37864,
+    "count": 37867,
     "web_count": 34307,
-    "handset_count": 24374,
+    "handset_count": 24377,
     "keys": [
         "abc.bandCount",
         "abc.basisMark",
@@ -15487,6 +15487,7 @@
         "legal.frame.noBooks",
         "legal.frame.noEntity",
         "legal.frame.noEntityAsk",
+        "legal.frame.noEntityBegin",
         "legal.frame.noEntityBody",
         "legal.frame.noneIn",
         "legal.frame.notCounted",
@@ -26981,6 +26982,8 @@
         "strategy.guard.remedies.measureOn",
         "strategy.guard.remedies.measured",
         "strategy.guard.remedies.mine",
+        "strategy.guard.remedies.more",
+        "strategy.guard.remedies.moreOne",
         "strategy.guard.remedies.name",
         "strategy.guard.remedies.next",
         "strategy.guard.remedies.noDay",
