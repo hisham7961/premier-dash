@@ -155,7 +155,11 @@ class EmergencyScreen extends StatelessWidget {
               for (final one in switches)
                 Padding(
                   padding: const EdgeInsets.symmetric(vertical: Space.two),
-                  child: TurnRow(one, turn: _turn(context, GovRepository(office.desk), one)),
+                  child: TurnRow(
+                    one,
+                    isAlone: switches.length == 1,
+                    turn: _turn(context, GovRepository(office.desk), one),
+                  ),
                 ),
             ],
           ),

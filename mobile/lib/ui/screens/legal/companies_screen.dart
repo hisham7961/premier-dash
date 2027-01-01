@@ -228,6 +228,8 @@ class _CompaniesFoundState extends State<CompaniesFound> {
         final strings = Strings.of(context);
         final quiet = context.type.bodySmall?.copyWith(color: context.shades.text3);
         final onOdoo = some.where((one) => connectionsOf(one).isNotEmpty).length;
+        final without = some.where(_isAlone).length;
+        final saysOnce = without > 1;
 
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -263,7 +265,7 @@ class _CompaniesFoundState extends State<CompaniesFound> {
                   Bar(
                     isolated(legalEntityName(strings, company)),
                     Decimal.tryParse('${_held(company)}'),
-                    about: _about(strings, company),
+                    about: _about(strings, company, saysAlone: !saysOnce),
                     onTap: () => _open(company),
                   ),
               ], measure: const Measure()),
@@ -271,29 +273,48 @@ class _CompaniesFoundState extends State<CompaniesFound> {
             ...more,
             if (systems > 1)
               ProseText(strings.plural('legal.entities.manyConnections', systems), style: quiet),
-            if (grip != null) const SizedBox(height: 48),
+            if (saysOnce) ...[
+              const SizedBox(height: Space.three),
+              AboveGrip(
+                grip,
+                child: Text(
+                  '${strings('legal.entities.source.standalone')}: ${isolated(formatsOf(context).count(without))}',
+                  style: quiet,
+                ),
+              ),
+            ] else if (grip != null)
+              AboveGrip(grip),
           ],
         );
       },
     ),
   );
 
+  /// Without books on a system of accounts. Where several are, they are counted once under the rows and no row repeats it.
+  static bool _isAlone(Json company) =>
+      company['source'] == 'standalone' && booksOf(company).isEmpty;
+
   /// Where it is registered and under what number, whose books it has, and how it stands where that is not the usual.
-  String _about(Strings strings, Json company) {
+  String _about(Strings strings, Json company, {bool saysAlone = true}) {
     final books = booksOf(company);
     final status = company['status'];
 
-    return together(strings, [
-      if (status != 'active') strings('legal.governance.entityStatus.$status'),
-      isolated(whereIn(strings, company)),
-      switch (company['registration_number']) {
-        final Object number when '$number'.isNotEmpty => named(number),
-        _ => '${strings('legal.entities.number')}: ${strings('legal.record.notRecorded')}',
-      },
-      if (books.isEmpty || const {'multi_source', 'link_proposed'}.contains(company['source']))
-        strings('legal.entities.source.${company['source']}'),
-      if (books.isNotEmpty) formatsOf(context).list([for (final name in books) isolated(name)]),
-    ]);
+    return together(
+      strings,
+      amidLines([
+        if (status != 'active') strings('legal.governance.entityStatus.$status'),
+        isolated(whereIn(strings, company)),
+        switch (company['registration_number']) {
+          final Object number when '$number'.isNotEmpty => named(number),
+          _ =>
+            '${strings('legal.entities.number')}: ${amidLine(strings('legal.record.notRecorded'))}',
+        },
+        if ((books.isEmpty && (saysAlone || !_isAlone(company))) ||
+            const {'multi_source', 'link_proposed'}.contains(company['source']))
+          strings('legal.entities.source.${company['source']}'),
+        if (books.isNotEmpty) formatsOf(context).list([for (final name in books) isolated(name)]),
+      ]),
+    );
   }
 
   /// Those nobody has formed yet: registered nowhere, without a number and without a standing.

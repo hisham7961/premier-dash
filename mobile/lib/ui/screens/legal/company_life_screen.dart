@@ -273,7 +273,8 @@ class CasePanel extends StatelessWidget {
     'awaiting_proof': Mark.warning,
   };
 
-  static RecordRow _step(Strings strings, Json stage) {
+  /// [isPlain]: how it stands is said for several steps together, over them.
+  static RecordRow _step(Strings strings, Json stage, {bool isPlain = false}) {
     final task = mapOf(stage['task']);
     final settled = stage['is_settled'] == true;
     // Late is what matters about a step that is late, unless something holds it up.
@@ -286,13 +287,17 @@ class CasePanel extends StatelessWidget {
     return RecordRow(
       record: stage,
       name: nameOf(strings, stage) ?? '',
-      standing: late
+      standing: isPlain
+          ? null
+          : late
           ? (label: strings('legal.lifecycle.late'), mark: Mark.bad)
           : (
               label: nameOf(strings, stage['status_name']) ?? '',
               mark: _marks[stage['status']] ?? Mark.none,
             ),
-      about: settled
+      about: isPlain
+          ? null
+          : settled
           ? strings('legal.lifecycle.endedOn', {'on': dayIn(strings, stage['settled_on'])})
           : together(strings, [
               task['owner'] == null ? strings('legal.lifecycle.nobody') : named(task['owner']),
@@ -370,6 +375,25 @@ class CasePanel extends StatelessWidget {
     ),
   );
 
+  /// A step nobody has begun, that nobody has and that has no day.
+  static bool _isFree(Json stage) {
+    final task = mapOf(stage['task']);
+
+    return stage['status'] == 'waiting' && task['owner'] == null && task['due_on'] == null;
+  }
+
+  int get _free => rowsOf(one['stages']).where(_isFree).length;
+
+  /// What several steps ahead have in common, said once for all of them.
+  String? ahead(BuildContext context) {
+    if (_free < 2) return null;
+    final strings = Strings.of(context);
+    final first = rowsOf(one['stages']).firstWhere(_isFree);
+
+    return '${together(strings, amidLines([nameOf(strings, first['status_name']) ?? '', strings('legal.lifecycle.nobody')]))}: '
+        '${isolated(formatsOf(context).count(_free))}';
+  }
+
   /// Its steps, each a row that opens on what shows that it was done and what may be done about it.
   List<Widget> steps(BuildContext context, {bool leavesNext = false}) {
     final strings = Strings.of(context);
@@ -377,7 +401,7 @@ class CasePanel extends StatelessWidget {
     return [
       for (final stage in rowsOf(one['stages']))
         RecordFold(
-          _step(strings, stage),
+          _step(strings, stage, isPlain: _free > 1 && _isFree(stage)),
           acts: [
             if (forms.desk.mayWrite)
               for (final act in _acts(context, strings, stage))
@@ -407,14 +431,17 @@ class CasePanel extends StatelessWidget {
 
     return RowPanel(
       title: nameOf(strings, one) ?? '',
-      about: together(strings, [
-        strings('legal.lifecycle.stepsDone', {
-          'n': one['finished'],
-          'all': rowsOf(one['stages']).length,
-        }),
-        strings('legal.lifecycle.since', {'on': dayIn(strings, one['opened_on'])}),
-        if (closed != null) '${nameOf(strings, one['state_name'])} $closed',
-      ]),
+      about: [
+        together(strings, [
+          strings('legal.lifecycle.stepsDone', {
+            'n': one['finished'],
+            'all': rowsOf(one['stages']).length,
+          }),
+          strings('legal.lifecycle.since', {'on': dayIn(strings, one['opened_on'])}),
+          if (closed != null) '${nameOf(strings, one['state_name'])} $closed',
+        ]),
+        ?ahead(context),
+      ].join('\n'),
       foot: giveUp(context),
       children: [
         Padding(
@@ -463,6 +490,7 @@ class CaseLead extends StatelessWidget {
         ],
         RowPanel(
           title: strings('legal.lifecycle.steps'),
+          about: panel.ahead(context),
           foot: panel.giveUp(context),
           children: panel.steps(context, leavesNext: true),
         ),
@@ -479,7 +507,7 @@ class CaseLead extends StatelessWidget {
         final formats = formatsOf(context);
         final quiet = context.type.bodyMedium?.copyWith(color: context.shades.text3);
         final foot = [
-          strings('legal.lifecycle.since', {'on': dayIn(strings, one['opened_on'])}),
+          atStart(strings('legal.lifecycle.since', {'on': dayIn(strings, one['opened_on'])})),
           if (one['note'] case final String note) isolated(note),
         ].join('\n');
 
@@ -788,7 +816,7 @@ RecordPanel _passed(
 
   return RecordPanel(
     title: strings('legal.succession.title'),
-    note: rows.isEmpty ? null : strings('legal.succession.body'),
+    note: strings('legal.succession.body'),
     rows: [
       for (final row in rows)
         if (row['withdrawn_at'] == null) _succession(strings, row),
