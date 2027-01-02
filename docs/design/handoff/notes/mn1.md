@@ -196,3 +196,9 @@ KEPT: SupplyRulesScreen, enterprise/tech/PlansScreen, enterprise/tech/PlanScreen
 - 53096798359 is read: seven of its nine pages are whole in the first window and every save is sent; ProcedureScreen and ExperimentScreen were not reached again, as in 53092715133: find out why. Read 53098680176; then one proof of all pages in every window, and a judge over what changed since the last one.
 - Still without a judge: DaysAsked on ProcessesScreen, `enterprise/connect/WhatPasses` on AccountScreen.
 - The code of both releases was read beside each other for every page but AccountsScreen, BudgetScreen, AgreementsScreen, SupplyRulesScreen, HangsOnScreen, BeginImprovementScreen, ImprovementScreen, ThemesScreen, WriteProcedureScreen and PlansScreen of keep. Of AccountScreen StreamsOf, SourcesFound and the rows of runs and refusals are open.
+
+**Where it stands (2 January 2027, 02:45 UTC).** 53098680176 is read: every save is sent, no fault, CostRulesScreen, PriceRulesScreen and AccountScreen are whole in the first window. Open, and not weighed:
+- `keep/PlanScreen`: after another company is chosen, "Something went wrong", "The request did not finish" and "Try again" are said to be gone. Look at what the page says now where the plan is not of the company chosen; an act to try again may not be lost.
+- `ExperimentsScreen` asks for its first page of experiments once more often than before; `tech/PlansScreen` calls the field of the project by its value as well. Both look harmless and have no reason yet.
+- `LeakScreen` was not reached: the invented world holds no missing money. ProcedureScreen and ExperimentScreen were not reached by two proofs.
+The rest as it stands above: ten pages to be read in both releases, the two parts without a judge, one proof in every window.
