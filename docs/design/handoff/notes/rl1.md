@@ -17,3 +17,5 @@
 - Open: the register of engagements says the day one begins and not in how many days.
 
 **Proof of hand 1 (RUN 53093764135), read by the second machine:** no fault. Six saves no press of the walk sent, since it did not fill what their windows ask for; each was pressed by hand in the browser and sends (an assessment of a requirement, a control changed, a party of a product, a gap in the books, what the books expect, and to expect it no longer). None has a reason in `known/`. Open lines of the pages are not all read.
+
+`set/press-saves.cjs` is what pressed the six saves; `set/wait-proof.sh RUN` ends when a run does.
