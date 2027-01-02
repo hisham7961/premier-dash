@@ -70,6 +70,10 @@ final class ShortFiguresInAnswersTest extends TestCase
         yield 'in the number of a document' => ['{"document": "INV/750"}'];
         yield 'beside the address of a person' => ['{"detail": "test1@premier-dash.test wrote 750 KWD."}'];
         yield 'beside the name of a person' => ['{"detail": "Test User 12 wrote 750 KWD."}'];
+        yield 'behind a hyphen in the number of a document' => ['{"document": "inv-750"}'];
+        yield 'behind a word in an address' => ['{"link": "/enterprise/search?amount-750"}'];
+        yield 'behind the name of a matter' => ['{"detail": "enterprise.account: 750 KWD"}'];
+        yield 'from one figure to another' => ['{"between": "paid:750-900"}'];
         yield 'in text' => ['Amount;750'];
     }
 
@@ -92,6 +96,7 @@ final class ShortFiguresInAnswersTest extends TestCase
             'by_entity' => ['1750' => ['name' => 'Synthetic One'], '1751' => ['name' => 'Synthetic Two']],
             'context' => '{"legal_entity_id": 1750, "governance_act_id": 7503}',
             'actor_label' => 'test1750@premier-dash.test', 'said' => 'Asked by test750@premier-dash.test.',
+            'key' => 'enterprise.account:750-2750', 'opens' => '/enterprise/tower/alerts/enterprise.account-750?entity=1750',
             'requested_by' => 'Test User 1750', 'asked' => 'Asked by Test User 7502 on the first day.',
         ]);
     }

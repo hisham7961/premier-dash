@@ -59,8 +59,11 @@ trait LooksForAFigure
             preg_match('/^[0-9a-f]{32,128}$|^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i', $text) === 1 => null,
             // The seal on an entry of the audit trail: two ids and a fingerprint.
             preg_match('#^\d*/\d*/[^/:\s]+:[0-9a-f]{64}$#', $text) === 1 => null,
-            preg_match('#^(/|https?://)\S*$#', $text) === 1 => preg_replace('#(?<=[/=])\d+(?=[/?&\#]|$)#', '', $text),
+            // A matter of the towers has its kind before its number in its address: `/alerts/enterprise.account-12`.
+            preg_match('#^(/|https?://)\S*$#', $text) === 1 => preg_replace('#(?<=[/=])((?:[a-z_]+\.[a-z_]+-)?)\d+(?=[/?&\#]|$)#', '$1', $text),
             preg_match('/^[a-z_]+[:#]\d+$/', $text) === 1 => preg_replace('/\d+$/', '', $text),
+            // A row of the towers: the kind of what it is about, the number of that and the number of its company.
+            preg_match('/^[a-z_]+\.[a-z_]+:\d+-\d+$/', $text) === 1 => preg_replace('/\d+-\d+$/', '', $text),
             // The people a test makes up are counted on as well, in their address and in their name.
             default => preg_replace(['/[\w.+-]+@[\w-]+(\.[\w-]+)+/', '/\bTest User \d+\b/'], ['', 'Test User'], $text),
         };
