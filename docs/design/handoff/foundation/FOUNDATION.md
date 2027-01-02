@@ -6,7 +6,7 @@ The owner said on 28 December 2026 that the look had not become more beautiful, 
 
 **Look first, with the Read tool, before anything else:**
 - `/tmp/premier-v4/tmp/design/looks/dx4/final/` (home, finance, strategy, customers, phone; light and dark) and `/tmp/premier-v4/tmp/design/looks/dx4/LOOK.md`. That is the language. Its code is in your tree already.
-- The owner's seven pictures: `/tmp/claude-0/s/931990753499/scratchpad/refs/line6203-1.jpeg` … `-7.jpeg`. That is the level. They belong to others: take manners, never a layout, and never copy them into the repository.
+- The owner's seven pictures are not kept, for they belong to others; `docs/design/REFERENCES.md`, section 3, describes each. That is the level: take manners, never a layout.
 - One picture each of the other three looks, for ideas to graft: `looks/dx1/final/strategy.ar-dark-1440.png` (things that need attention as bodies round a gauge; ages as towers of cells), `looks/dx2/final/strategy.ar-light-1440.png` and `finance.ar-dark-1440.png` (a matrix of coloured capsules; two pieces that grip into each other), `looks/dx3/final/strategy.ar-light-1440.png` (a way with stations; a rose with its legend as bars; dots by day and weight).
 
 **What still has to become better than those pictures** (seen by the lead):

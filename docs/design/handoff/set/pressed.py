@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
-"""pressed.py PAGE reader-language-width WORDS [N]   what a press brought, in the release before and now, from what a proof took down (AWAY=FOLDER): each way whose last step has WORDS in it, with what stood there then."""
+"""pressed.py PAGE reader-language-width WORDS [N]   what a press brought, in the release before and now, from what a proof took down (the newest of this page; AWAY=FOLDER names another): each way whose last step has WORDS in it, with what stood there then."""
 import glob, json, os, re, sys
-T = os.environ.get('AWAY', '/tmp/premier-v4/tmp/design/away')
+from walked import folder_of
 page, win, want, most = sys.argv[1], sys.argv[2], sys.argv[3], int(sys.argv[4]) if len(sys.argv) > 4 else 14
+T = folder_of(page)
 clean = lambda s: re.sub(r'[\u2066-\u2069\u200e\u200f\u2060]', '', re.sub(r'\s+', ' ', s or '')).strip()
 for name, at in (('BEFORE', 'before'), ('NOW', 'after-design/*')):
     for p in sorted(glob.glob(f'{T}/{at}/says/*.json')):

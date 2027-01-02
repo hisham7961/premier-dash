@@ -1,4 +1,4 @@
-dashboard: 19 pages, 71 compared, 48 whole
+dashboard: 18 pages, 71 compared, 48 whole
 
 ## AuditFindingScreen: 1, as it was fetched 01-02 02:41
   gone page: /legal/audit/findings/88?entity=1 || owner-ar-large owner-ar-phone owner-ar-tablet

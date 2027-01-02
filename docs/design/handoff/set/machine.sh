@@ -3,7 +3,8 @@
 # the design branch in wt/design, the invented world, the release before on port 8400 (web and app), and a tree for each KEY. About three quarters of an hour, all by itself,
 # most of it the world: everything else stands after five minutes, and the trees can be read and written in meanwhile:
 #   SCRATCH=<the scratchpad of this session> setsid nohup bash docs/design/handoff/set/machine.sh mw0 mb0 > /tmp/machine.log 2>&1 &
-# Safe to run again: what stands is left alone. It writes /tmp/premier-v4/tmp/machine/up.log as it goes, each part its own log in tmp/machine/up/, and READY or NOT READY at the end.
+# After NOT READY it is run again, and what stands is left alone. Once it has said READY it refuses (wake.sh is for a machine that rested): it would lay these scripts over mended ones and make the
+# databases anew under whoever works on them; AGAIN=1 does it all the same. It writes /tmp/premier-v4/tmp/machine/up.log as it goes, each part its own log in tmp/machine/up/, and READY or NOT READY at the end.
 # Two things only whoever leads there can give, and it asks for them at the end where they are missing: attribution.txt (the lines a commit of that session ends with) and
 # private-words.txt (words that must never be in this public repository, one to a line).
 # The world is made on every machine anew. The pipeline keeps one for itself and hands it to nobody: a guard of the repository holds that nothing leaves it but pictures and what was read.
@@ -15,6 +16,7 @@ mkdir -p $S/{wt,tmp,rows,left,reports,world} $S/tmp/design/{pieces,notes,pairs,a
 L=$S/tmp/machine/up; say() { printf '%s  %s\n' "$(date -u +%T)" "$*" | tee -a $S/tmp/machine/up.log; }
 part() { local n=$1; shift; ( "$@" > $L/$n.log 2>&1; e=$?; echo $e > $L/$n.end; [ $e = 0 ] && say "$n: done" || say "$n: ENDED WITH $e, see $L/$n.log" ) & }
 stood() { local n; while :; do for n in "$@"; do [ -f $L/$n.end ] || { sleep 2; continue 2; }; done; break; done; for n in "$@"; do [ "$(cat $L/$n.end)" = 0 ] || return 1; done; }
+if [ -z "${AGAIN:-}" ] && [[ "$(tail -1 $S/tmp/machine/up.log 2> /dev/null)" =~ ^[0-9:]+\ \ READY$ ]]; then echo "This machine has said READY: bash $S/tools/wake.sh starts its programs again. AGAIN=1 makes all of it anew, the databases with it."; exit 1; fi
 rm -f $L/*.end; cd "$REPO"
 KEYS=("$@")
 
@@ -24,9 +26,7 @@ tools() {
   [ -z "${SCRATCH:-}" ] || echo "$SCRATCH" > $S/scratchpad
   git config gc.auto 0; git config maintenance.auto false
   # The scanner of secrets, the one the pipeline uses.
-  [ -x $S/tools/gitleaks ] && return 0
-  local d; d=$(mktemp -d) && cd "$d" && curl -fsSL -o g.tgz https://github.com/gitleaks/gitleaks/releases/download/v8.30.0/gitleaks_8.30.0_linux_x64.tar.gz \
-    && curl -fsSL -o sums.txt https://github.com/gitleaks/gitleaks/releases/download/v8.30.0/gitleaks_8.30.0_checksums.txt && grep linux_x64.tar.gz sums.txt | sed 's/  .*/  g.tgz/' | sha256sum -c && tar -xzf g.tgz gitleaks && install -m 755 gitleaks $S/tools/gitleaks
+  bash $S/tools/gitleaks.sh
 }
 swap() { bash $S/tools/swap.sh; bash $S/tools/swap.sh 6 swap2; true; }
 past() {

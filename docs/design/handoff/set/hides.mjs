@@ -3,22 +3,16 @@
 // hundred and twenty hid a true loss: this is what somebody else reads beside the release before. Run in the root of a tree, over the answers told.sh fetched. --all prints also what left a trace.
 // For each line: `-` nothing like it stands on the page now, `~` it stands on another page of the centre alone, `/` the figure or the day stands there and what it is called does not, `?` a question to the
 // server that is not asked. Under each page the reasons, with what they hide and why.
-import { closeSync, existsSync, openSync, readFileSync, readSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
+import { nothingFetched, read, walked } from './walked.mjs';
 
 const TREE = process.env.TREE ?? process.cwd(), flags = process.argv.slice(2).filter((one) => one.startsWith('--')), [center, pattern = '.'] = process.argv.slice(2).filter((one) => !one.startsWith('--'));
-const phone = flags.includes('--phone') ? '-phone' : '', wanted = new RegExp(pattern);
-// Where the walks lie: AWAY says it; else what away.sh brought, and where that holds nothing of this centre, what unexplained.sh fetched whole (tmp/design/all, a folder for each centre, the small ones in `rest`).
-const D = '/tmp/premier-v4/tmp/design', side = process.argv.includes('--phone') ? 'app' : 'web', walked = (at) => existsSync(join(at, `after-design${phone}/${center}/says`));
-const A = process.env.AWAY ?? [`${D}/${process.argv.includes('--words') ? 'words' : 'away'}`, `${D}/all/${side}-${center}`, `${D}/all/${side}-rest`].find(walked);
-if (!A || !walked(A)) { console.error(`NOTHING WAS FETCHED of ${center}${phone}: unexplained/README.md says how (told.sh, unexplained.sh). This is no "nothing is open".`); process.exit(3); }
+const isPhone = flags.includes('--phone'), phone = isPhone ? '-phone' : '', wanted = new RegExp(pattern);
 const { comparedAll, knownIn } = await import(join(TREE, 'tools/screens/compare.mjs'));
 const { flat, place, poolOf } = await import(join(TREE, 'tools/screens/tour/compared.mjs'));
-const headOf = (path) => { const at = openSync(path, 'r'), some = Buffer.alloc(600); try { return some.toString('utf8', 0, readSync(at, some, 0, 600, 0)); } finally { closeSync(at); } };
-const told = (at, isWanted) => !existsSync(at) ? [] : readdirSync(at).filter((one) => one.endsWith('.json')).filter((one) => { const name = /"name":"([^"]+)"/.exec(headOf(join(at, one)))?.[1]; return name !== undefined && isWanted(name); }).map((one) => JSON.parse(readFileSync(join(at, one), 'utf8')));
-
-const after = told(join(A, `after-design${phone}/${center}/says`), () => true), names = new Set(after.map(({ name }) => name).filter((name) => wanted.test(name)));
-const before = told(join(A, `before${phone}/says`), (name) => names.has(name)).filter(({ name }) => names.has(name));
+const brought = walked({ center, isPhone, isWords: flags.includes('--words') }), names = new Set([...brought.pages.keys()].filter((name) => wanted.test(name)));
+if (names.size === 0) nothingFetched(center, pattern, phone);
+const after = brought.after().map(read), before = brought.before((name) => names.has(name)).map(read);
 
 /** What a page says now over all its windows, by language: its figures, its addresses, its words, and the names of what can be pressed. */
 const now = new Map();

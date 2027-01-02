@@ -1,4 +1,4 @@
-enterprise: 51 pages, 284 compared, 220 whole
+enterprise: 50 pages, 284 compared, 220 whole
 
 ## AccountsScreen: 2, as it was fetched 01-02 02:41
   changed act: "مركز التكاملات" is "مركز التكاملات موصلاتك الخاصة: لنظام لا يوجد له موصل جاهز: يُكتب هنا خطوة بخطوة، ويُجرَّب …" now || owner-ar-tablet
