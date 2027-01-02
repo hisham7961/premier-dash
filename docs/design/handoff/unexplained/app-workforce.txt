@@ -1,4 +1,4 @@
-workforce: 75 pages, 462 compared, 378 whole
+workforce: 74 pages, 462 compared, 378 whole
 
 ## AcademyScreen: 3, as it was fetched 01-02 02:39
   changed act: "الأكاديمية" is "التعلّم والأداء الأكاديمية" now || owner-ar-large owner-ar-phone

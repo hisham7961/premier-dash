@@ -4,8 +4,6 @@ Date: Wed, 30 Dec 2026 22:51:01 +0000
 Subject: [PATCH] Strategy: the growth and share analysis answers with our own
  sales by category
 
-Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
-Claude-Session: https://claude.ai/code/session_01HNJoVj9PRxinDe46hzgeJy
 ---
  .../Strategy/Planning/AnalysisDrawn.php       | 11 +++++-----
  .../Strategy/Planning/AnalysesTest.php        | 21 +++++++++++++++++++

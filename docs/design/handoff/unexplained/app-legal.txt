@@ -1,4 +1,4 @@
-legal: 123 pages, 1011 compared, 904 whole
+legal: 122 pages, 1011 compared, 904 whole
 
 ## AuditScreen: 7, as it was fetched 01-02 02:41
   gone act: "الإقفال المالي" (button) || owner-ar-large owner-ar-tablet reader-ar-phone

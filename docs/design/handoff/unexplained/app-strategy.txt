@@ -1,4 +1,4 @@
-strategy: 84 pages, 358 compared, 317 whole
+strategy: 84 pages, 359 compared, 318 whole
 
 ## BrandScoreScreen: 1, as it was fetched 01-02 02:39
   changed act: "القنوات" is "معرفة السوق القنوات" now || owner-ar-large owner-ar-tablet

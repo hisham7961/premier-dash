@@ -1,4 +1,4 @@
-closing: 11 pages, 87 compared, 82 whole
+closing: 10 pages, 87 compared, 82 whole
 
 ## AuditCheckScreen: 2, as it was fetched 01-02 02:48
   asks more: POST /analytics/query || owner-ar-phone owner-ar-tablet

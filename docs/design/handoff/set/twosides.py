@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
-"""twosides.py PAGE [reader-language-width] [N]   what one page says in the release before and not now, beside what it says now and not before, from what a proof took down (AWAY=FOLDER).
+"""twosides.py PAGE [reader-language-width] [N]   what one page says in the release before and not now, beside what it says now and not before, from what a proof took down (the newest of this page; AWAY=FOLDER names another).
 A sentence put another way stands on both sides; one that only went stands on the left alone."""
 import glob, json, os, re, sys
-T = os.environ.get('AWAY', '/tmp/premier-v4/tmp/design/away')
+from walked import folder_of
 page, win, most = sys.argv[1], (sys.argv[2] if len(sys.argv) > 2 else 'owner-en-desktop'), int(sys.argv[3]) if len(sys.argv) > 3 else 40
+T = folder_of(page)
 clean = lambda s: re.sub(r'[\u2066-\u2069\u200e\u200f\u2060]', '', re.sub(r'\s+', ' ', s)).strip()
 def told(at):
     out = {}

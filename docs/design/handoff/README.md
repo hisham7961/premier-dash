@@ -37,7 +37,7 @@ SCRATCH=<the scratchpad of this session> setsid nohup bash docs/design/handoff/s
 - Two files it cannot make: `/tmp/premier-v4/attribution.txt` (the lines a commit of this session ends with) and `/tmp/premier-v4/private-words.txt` (words that must never be in this public repository, one to a line: the owner's first message names them; where it does not, the owner is asked). Without the second nothing is sent: `dship.sh` refuses.
 - A container that rested keeps its files and none of its programs: `bash /tmp/premier-v4/tools/wake.sh`, and never `machine.sh` once it has said `READY`.
 - **As soon as the trees stand, and in any case before 6 January, 07:00 UTC, fetch what the proofs said**, with the one command in `unexplained/README.md` (1.3 GB without pictures; some ten minutes with the lists). Without it no list can be written anew and no reason tried: GitHub throws the proof of everything away on that day, and a new one takes six hours.
-- The first thing that is joined goes out early and is small (one line in `LEAD.md`, "Where everything rests": who leads since when), so that a right that is missing shows at once and not after a day's work.
+- The first thing that is joined goes out early and is small (one line in `LEAD.md`, "Where everything rests": who leads since when), so that a right that is missing shows at once and not after a day's work. If GitHub refuses it although the line above said `true`, this session stands on another branch: the owner opens it anew on `claude/optimistic-ramanujan-uwm3kg` (or a session opens it, `outcome_branch` in `SECOND.md`). Right after it one short run is asked for (`-f 'inputs[only]=frontend'`), which shows whether this session may start runs.
 - Meanwhile read on. Pictures are not fetched for everything (33 GB): a page is looked at on this machine in both releases, or `set/away.sh 'legal:^legal\.officer$'` asks for it alone and brings them.
 
 **What to do then** stands in `LEAD.md`, "The order from here".
@@ -69,7 +69,7 @@ No calculation, definition, right, company boundary, address or answer of the se
 | `pages=` | What it does | Script |
 |---|---|---|
 | `CENTRE:^(a\|b)$`, `phone/CENTRE:^(…)$` | the proof of these pages: what they say and do before and after, faults, what is left of the old clothes. The name of a page is written whole (`workforce:^workforce\.(day\|ask)$`), or the run ends before it begins | `set/proof.sh KEY 'SPECS'`, `tools/screens/prove.mjs` |
-| `everything phone/everything` | the proof of all, in parts of half an hour; `set/unexplained.sh RUN…` makes the lists of it | `set/away.sh` |
+| `everything phone/everything` | the proof of all, in parts of half an hour, six hours together; `set/unexplained.sh RUN` fetches what it said and makes the lists of it; never `set/away.sh`, which would bring 25 GB of pictures | `ci.yml` |
 | `look/speed` | bytes, first and largest paint, before and after, on a desk and on a slow telephone | `tools/screens/speed.mjs` |
 | `look/access` | axe over every page, in two corners | `tools/screens/access.mjs` |
 | `look/rights` | every page as each of some twenty-six readers, in both releases | `tools/screens/rights.mjs` |

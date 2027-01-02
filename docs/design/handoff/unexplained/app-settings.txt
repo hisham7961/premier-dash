@@ -1,4 +1,4 @@
-settings: 16 pages, 62 compared, 61 whole
+settings: 15 pages, 62 compared, 61 whole
 
 ## AlertRulesScreen: 1, as it was fetched 01-02 02:41
   gone page: /AlertRulesScreen || owner-ar-tablet

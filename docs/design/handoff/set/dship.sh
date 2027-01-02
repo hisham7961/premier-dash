@@ -19,15 +19,20 @@ if [ -n "$(git status --porcelain)" ]; then echo "The tree is not clean:"; git s
 base=$(git merge-base HEAD origin/main 2>/dev/null || git rev-list --max-parents=0 HEAD | tail -1)
 # Nothing leaves here unlooked. Never "| grep -q" in these lines: under pipefail it cuts the search off as soon as it has found something, the line ends with 141 and lets through what it found
 # (so it was until 2 January 2027, wherever a word stood in two files; what had been sent until then was looked through again that day, and nothing was in it).
-pat="$(grep -v '^[[:space:]]*$' "$S/private-words.txt" 2>/dev/null | paste -sd'|')" || true
+pat="$(sed 's/^[[:space:]]*//; s/[[:space:]]*$//; /^$/d' "$S/private-words.txt" 2>/dev/null | paste -sd'|')" || true
 [ -n "$pat" ] || { echo "$S/private-words.txt is not written: the words that must never be in this public repository, one to a line (README.md, the first hour)"; exit 4; }
-[ -x "$S/tools/gitleaks" ] || [ -n "${NO_SCANNER:-}" ] || { echo "$S/tools/gitleaks is not there: nothing looks for secrets. machine.sh fetches it (run it again); NO_SCANNER=1 sends without it"; exit 4; }
-found=$(git grep -lIiE -- "$pat" HEAD -- . ':!*.lock' 2>/dev/null) || true
+[ -x "$S/tools/gitleaks" ] || [ -n "${NO_SCANNER:-}" ] || { echo "$S/tools/gitleaks is not there: nothing looks for secrets. bash $S/tools/gitleaks.sh fetches it; NO_SCANNER=1 sends without it"; exit 4; }
+# Two places name the owner's companies on purpose and were public before: the test that forbids their names everywhere else, and the app's own id, which every shop shows.
+mayStand=':!backend/tests/Architecture/NoLiveOdooHostTest.php'; bare() { sed -E 's#com[./][a-z]+[./]premier_?dashboard##Ig' | grep -aiE -- "$pat"; }
+found=$(git grep -IiE -- "$pat" HEAD -- . ':!*.lock' "$mayStand" 2>/dev/null | bare | cut -c1-160) || true
 if [ -n "$found" ]; then echo "A REAL NAME IS IN THE TREE:"; head -5 <<< "$found"; exit 4; fi
 # What was sent on before was looked through then, and GitHub looks through all of it.
 sent=$(git rev-parse -q --verify refs/remotes/origin/claude/optimistic-ramanujan-uwm3kg || echo "$base")
-said=$(git log -p --no-color --format='+%s%n+%b' "$sent..HEAD" -- . ':!*.lock' | grep -a '^+' | grep -aiE -- "$pat") || true
+said=$({ git log --format=%B "$sent..HEAD"; git log -p --no-color --format= "$sent..HEAD" -- . ':!*.lock' "$mayStand" | grep -a '^+'; } | bare) || true
 if [ -n "$said" ]; then echo "A REAL NAME IS IN WHAT IS TO BE SENT, in a commit or its words:"; head -5 <<< "$said" | cut -c1-160; exit 4; fi
+# What is packed says nothing to a search: it is opened first. `packed.sh` opens all of them at once, for a word that was not in the list when they were sent.
+packed=$(git diff --name-only --diff-filter=d "$sent..HEAD" -- '*.br' '*.gz' | bash "$S/tools/packed.sh" "$pat") || { echo "A PACKED FILE COULD NOT BE OPENED"; exit 4; }
+if [ -n "$packed" ]; then echo "A REAL NAME IS IN A PACKED FILE THAT IS TO BE SENT:"; head -5 <<< "$packed"; exit 4; fi
 if [ -x "$S/tools/gitleaks" ] && ! "$S/tools/gitleaks" git --redact --no-banner --config .gitleaks.toml --log-opts="$sent..HEAD" . > "$S/tmp/gitleaks-design.out" 2>&1; then
     echo "THE SCANNER OF SECRETS STOPPED THIS"; tail -5 "$S/tmp/gitleaks-design.out"; exit 4
 fi
