@@ -1,0 +1,155 @@
+strategy: 84 pages, 358 compared, 317 whole
+
+## BrandScoreScreen: 1, as it was fetched 01-02 02:39
+  changed act: "القنوات" is "معرفة السوق القنوات" now || owner-ar-large owner-ar-tablet
+
+## EffectScreen: 1, as it was fetched 01-02 02:39
+  changed act: "تغيّرات المنافسين" is "معرفة السوق تغيّرات المنافسين" now || owner-ar-phone
+
+## FindingScreen: 1, as it was fetched 01-02 02:39
+  changed act: "القنوات" is "معرفة السوق القنوات" now || owner-ar-large owner-ar-tablet
+
+## ForecastsScreen: 6, as it was fetched 01-02 02:39
+  gone figure: 2026-11-30 "ضمن النطاق" || owner-ar-large
+  gone figure: 2026-10-01 "ضمن النطاق" || owner-ar-large
+  gone figure: 2026-10-31 "ضمن النطاق" || owner-ar-large
+  gone figure: 2026-10-01 "خارج النطاق" || owner-ar-large
+  gone figure: 2026-10-31 "خارج النطاق" || owner-ar-large
+  less figure: 2026-11-01 "ضمن النطاق" || owner-ar-large
+
+## IncidentsScreen: 4, as it was fetched 01-02 02:39
+  changed act: "Halvenda Stores names a new place: A shop in Salmiya, opened this month High Put off Told …" is "Halvenda Stores names a new place: A shop in Salmiya, opened this month Put off Told by an…" now, without "high m" «after folded» || owner-en-phone
+  changed act: "Crescent Hospital has bought nothing High Muted Last known on 14 December 2026: No order i…" is "Crescent Hospital has bought nothing Muted Last known on 14 December 2026: No order in the…" now, without "high t" «after folded» || owner-en-phone
+  changed act: "66.7% of the deliveries due have not left High Not found any more 4 of 6 are still open. I…" is "66.7% of the deliveries due have not left Not found any more 4 of 6 are still open. In the…" now, without "high when now nobody" «after folded» || owner-en-phone
+  changed act: "Expenses grew by 32.0% while income moved by -29.0% High Not found any more From 1 October…" is "Expenses grew by 32.0% while income moved by -29.0% Not found any more From 1 October 2026…" now, without "high" «after folded» || owner-en-phone
+
+## KnowledgeScreen: 1, as it was fetched 01-02 02:39
+  asks changed: POST /strategy/companies/1/views?companies[]=1 sends {"name":"","page":"strategy.coverage","view":{}} and sent {"name":"","page":"strategy.knowledge","view":{}} || owner-ar-phone
+
+## MarketScreen: 33, as it was fetched 01-02 02:39
+  gone figure: 150000 AED "التسجيل في ضريبة المبيعات مثال AED خلال أي اثني عشر شهراً متتالية" «after folded» || owner-ar-large owner-ar-phone owner-ar-tablet
+  gone word: لم يُسجَّل أي رقم عن هذا السوق بعد. || owner-ar-large owner-ar-phone owner-ar-tablet
+  gone word: التصفية: لم يبحثه أحد. «after folded» || owner-ar-large owner-ar-phone owner-ar-tablet
+  gone word: المخاطر: لم يبحثه أحد. «after folded» || owner-ar-large owner-ar-phone owner-ar-tablet
+  gone word: التسجيل في ضريبة المبيعات (مثال): # AED خلال أي اثني عشر شهراً متتالية «after folded» || owner-ar-large owner-ar-phone owner-ar-tablet
+  gone word: السلع: من حيث تُشحن (مثال): حيث تخرج البضائع «after folded» || owner-ar-large owner-ar-phone owner-ar-tablet
+  gone word: شهادة منشأ (مثال): يلزم مستند (EXAMPLE-ORIGIN) «after folded» || owner-ar-large owner-ar-phone owner-ar-tablet
+  gone word: ملف لأسعار الأطراف المرتبطة (مثال): يلزم إعداد ملف «after folded» || owner-ar-large owner-ar-phone owner-ar-tablet
+  gone word: عاملون في البلد (مثال): يشير إلى وجود خاضع للضريبة «after folded» || owner-ar-large owner-ar-phone owner-ar-tablet
+  gone word: الشركات المدارة من الخارج غير مقيمة (مثال): لا يشير إلى الإقامة «after folded» || owner-ar-large owner-ar-phone owner-ar-tablet
+  gone word: وجود أكثر من ثلاثة أشخاص يُنشئ صلة ضريبية (مثال): يشير إلى ضريبة مستحقة هناك «after folded» || owner-ar-large owner-ar-phone owner-ar-tablet
+  gone word: ضريبة تُحصَّل عند الاستيراد (مثال): # «after folded» || owner-ar-large owner-ar-phone owner-ar-tablet
+  gone word: إقرار التاجر السنوي (مثال): EXAMPLE-TRADER-RETURN، مرة كل سنة «after folded» || owner-ar-large owner-ar-phone owner-ar-tablet
+  gone word: إقرار السلع المرسَلة إلى البلد (مثال): EXAMPLE-ARRIVALS، مرة كل ربع سنة «after folded» || owner-ar-large owner-ar-phone owner-ar-tablet
+  gone act: "ملف لأسعار الأطراف المرتبطة (مثال)" (link) «after folded» || owner-ar-large owner-ar-phone owner-ar-tablet
+  gone act: "الشركات المدارة من الخارج غير مقيمة (مثال)" (link) «after folded» || owner-ar-large owner-ar-phone owner-ar-tablet
+  gone act: "وجود أكثر من ثلاثة أشخاص يُنشئ صلة ضريبية (مثال)" (link) «after folded» || owner-ar-large owner-ar-phone owner-ar-tablet
+  gone act: "ضريبة تُحصَّل عند الاستيراد (مثال)" (link) «after folded» || owner-ar-large owner-ar-phone owner-ar-tablet
+  gone act: "إقرار التاجر السنوي (مثال)" (link) «after folded» || owner-ar-large owner-ar-phone owner-ar-tablet
+  gone act: "إقرار السلع المرسَلة إلى البلد (مثال)" (link) «after folded» || owner-ar-large owner-ar-phone owner-ar-tablet
+  changed figure: 5% "ضريبة تُحصَّل عند الاستيراد مثال" stands under another name: "ضريبة المبيعات مثال" «after folded» || owner-ar-large owner-ar-phone owner-ar-tablet
+  changed act: "عاملون في البلد (مثال)" is "الشركات المؤسسة في البلد مقيمة فيه (مثال)" now, without "عاملون" «after folded» || owner-ar-large owner-ar-phone owner-ar-tablet
+  less figure: 5% "رسم جمركي على المستلزمات الطبية مثال" || owner-ar-large owner-ar-phone owner-ar-tablet
+  gone word: إجراءات «after إجراءات» || owner-ar-phone
+  gone word: استبعاد الإمارات العربية المتحدة «after إجراءات > استبعاد» || owner-ar-phone
+  gone word: السبب «after إجراءات > استبعاد» || owner-ar-phone
+  gone word: يُحفظ مع القرار لمن يرجع إليه لاحقاً. «after إجراءات > استبعاد» || owner-ar-phone
+  gone word: هذا مطلوب أولاً. «after إجراءات > استبعاد > استبعاد» || owner-ar-phone
+  gone act: "استبعاد" (button) «after إجراءات» || owner-ar-phone
+  gone field: "السبب" (long text) «after إجراءات > استبعاد» || owner-ar-phone
+  asks gone: POST /strategy/companies/1/markets/4/decision?companies[]=1 with {"decision":"followed"} || owner-ar-phone
+  asks gone: POST /strategy/companies/1/markets/4/decision?companies[]=1 with {"because":"Written by the tour to be compared","decision":"set_aside"} || owner-ar-phone
+  gone figure: 0 "gaps" || owner-en-phone
+
+## MarketsScreen: 6, as it was fetched 01-02 02:39
+  changed act: "نوع السوق" is "نوع السوق: بلد" now «after عوامل التصفية» || owner-ar-phone
+  changed act: "من يشتري" is "من يشتري: الشركات" now «after عوامل التصفية» || owner-ar-phone
+  changed act: "كيف ستبيع الشركة الإعلانات" is "الإعلانات" now «after عوامل التصفية > كيف ستبيع الشركة > الإعلانات» || owner-ar-phone
+  changed act: "كيف ستبيع الشركة الإيجار" is "الإيجار" now «after عوامل التصفية > كيف ستبيع الشركة > الإيجار» || owner-ar-phone
+  changed act: "كيف ستبيع الشركة الاشتراكات" is "الاشتراكات" now «after عوامل التصفية > كيف ستبيع الشركة > الاشتراكات» || owner-ar-phone
+  changed act: "من يشتري الأفراد" is "الأفراد" now «after عوامل التصفية > من يشتري > الأفراد» || owner-ar-phone
+
+## MentionScreen: 1, as it was fetched 01-02 02:39
+  changed act: "القنوات" is "معرفة السوق القنوات" now || owner-ar-large owner-ar-tablet
+
+## OneAdviceScreen: 1, as it was fetched 01-02 02:39
+  changed act: "القنوات" is "معرفة السوق القنوات" now || owner-ar-large owner-ar-tablet
+
+## OpportunityScreen: 1, as it was fetched 01-02 02:39
+  less figure: 2027-01-01 "موعدها" || owner-ar-phone
+
+## PortfolioScreen: 4, as it was fetched 01-02 02:39
+  changed figure: 0 "أين تقف" stands under another name: "الأسواق المتابَعة" || owner-ar-tablet
+  gone word: This is a view for management. It is no consolidated statement and replaces none. || owner-en-phone
+  gone word: How they stand || owner-en-phone
+  gone word: Found in what each company's profile and lists say. Each is a question for you and no result. || owner-en-phone
+
+## ReputationScreen: 1, as it was fetched 01-02 02:39
+  changed act: "القنوات" is "معرفة السوق القنوات" now || owner-ar-tablet
+
+## RivalAnswerScreen: 1, as it was fetched 01-02 02:39
+  changed act: "تغيّرات المنافسين" is "معرفة السوق تغيّرات المنافسين" now || owner-ar-phone
+
+## RivalChangesScreen: 2, as it was fetched 01-02 02:39
+  changed act: "تغيّرات المنافسين" is "معرفة السوق تغيّرات المنافسين" now || owner-ar-phone
+  changed act: "القنوات" is "معرفة السوق القنوات" now || owner-ar-tablet
+
+## RivalItemScreen: 1, as it was fetched 01-02 02:39
+  gone word: القنوات || owner-ar-large
+
+## strategy/board/DecisionsScreen: 1, as it was fetched 01-02 02:39
+  asks gone: POST /strategy/companies/1/guard/incidents/39/take?companies[]=1 with {} || owner-ar-phone
+
+## strategy/board/RequestScreen: 27, as it was fetched 01-02 02:39
+  gone figure: 4 "تفويض مستشار الاستراتيجية الإصدار" || owner-ar-large owner-ar-phone owner-ar-tablet
+  gone figure: 400 "الحد الأعلى للأعمال في اليوم" || owner-ar-large owner-ar-phone owner-ar-tablet
+  gone figure: 600 "الحد الأعلى لدقائق العمل في اليوم" || owner-ar-large owner-ar-phone owner-ar-tablet
+  gone figure: 20 "الحد الأعلى للمهام التي يفتحها وحده في اليوم" || owner-ar-large owner-ar-phone owner-ar-tablet
+  gone figure: 3 "عدد أيام الانتظار قبل التذكير" || owner-ar-large owner-ar-phone owner-ar-tablet
+  gone figure: 22:00 "لا يرسل تذكيراً بين و05" || owner-ar-large owner-ar-phone owner-ar-tablet
+  gone figure: 00 "لا يرسل تذكيراً بين و05" || owner-ar-large owner-ar-phone owner-ar-tablet
+  gone word: تحديد ما يجوز لمستشار الاستراتيجية || owner-ar-large owner-ar-phone owner-ar-tablet
+  gone word: تفويض مستشار الاستراتيجية، الإصدار # || owner-ar-large owner-ar-phone owner-ar-tablet
+  gone word: نطاقه || owner-ar-large owner-ar-phone owner-ar-tablet
+  gone word: ما يقوم به مستشار الاستراتيجية دون أن يُطلب منه، لهذه الشركة وحدها || owner-ar-large owner-ar-phone owner-ar-tablet
+  gone word: الافتراضات || owner-ar-large owner-ar-phone owner-ar-tablet
+  gone word: يقوم وحده بما يلي: تحليل الشركة، فحص البيانات، البحث في المصادر العامة، رصد التغيّرات، متابعة الأعمال، البحث عن الفرص، المسودات، بطاقات الأداء، المهام داخل المن… || owner-ar-large owner-ar-phone owner-ar-tablet
+  gone word: الحد الأعلى للأعمال في اليوم: # || owner-ar-large owner-ar-phone owner-ar-tablet
+  gone word: الحد الأعلى لدقائق العمل في اليوم: # || owner-ar-large owner-ar-phone owner-ar-tablet
+  gone word: الحد الأعلى للمهام التي يفتحها وحده في اليوم: # || owner-ar-large owner-ar-phone owner-ar-tablet
+  gone word: عدد أيام الانتظار قبل التذكير: # || owner-ar-large owner-ar-phone owner-ar-tablet
+  gone word: لا يرسل تذكيراً بين # و05: # || owner-ar-large owner-ar-phone owner-ar-tablet
+  gone word: يذكّر: Owner || owner-ar-large owner-ar-phone owner-ar-tablet
+  gone word: Two weeks of asking have shown that nothing goes wrong. || owner-ar-large owner-ar-phone owner-ar-tablet
+  gone word: d960c1455e3a233470fdc60aa4cd145018f013ae034e6f9bfaadf389635a05cc «after folded» || owner-ar-large owner-ar-phone owner-ar-tablet
+  changed figure: 4 "النسخة" is 1 now || owner-ar-large owner-ar-phone owner-ar-tablet
+  changed figure: 2026-12-28 "Owner" is 2026-11-01 now || owner-ar-large owner-ar-phone owner-ar-tablet
+  changed figure: 23:17 "Owner" is 2026-11-01 now || owner-ar-large owner-ar-phone owner-ar-tablet
+  asks gone: GET /strategy/companies/1/requests?companies[]=1&page=1 || owner-ar-large owner-ar-phone owner-ar-tablet
+  asks gone: GET /strategy/companies/1/requests/332?companies[]=1 || owner-ar-large owner-ar-phone owner-ar-tablet
+  asks gone: POST /strategy/companies/1/requests/332/approve?companies[]=1 with {"seen_digest":"d960c1455e3a233470fdc60aa4cd145018f013ae034e6f9bfaadf389635a05cc"} || owner-ar-phone
+
+## strategy/know/OnboardingScreen: 1, as it was fetched 01-02 02:39
+  asks changed: POST /strategy/companies/1/views?companies[]=1 sends {"name":"","page":"strategy.coverage","view":{}} and sent {"name":"","page":"strategy.onboarding","view":{}} || owner-ar-phone
+
+## strategy/plans/PlanScreen: 1, as it was fetched 01-02 02:39
+  less figure: 9 "عرض الكل" || owner-ar-phone
+
+## strategy/presence/AdviceScreen: 4, as it was fetched 01-02 02:39
+  changed act: "القنوات" is "معرفة السوق القنوات" now || owner-ar-large owner-ar-tablet
+  gone act: "Make old.cedarline.example open for everybody again Done Priority 1. Effort: Little work M…" (button) «after folded» || owner-en-phone
+  changed act: "Repair pages and links on cedarline.example that lead nowhere: 1 Dropped Priority 2. Effor…" is "Dropped" now «after folded» || owner-en-phone
+  changed act: "Show the rules of buying on cedarline.example No longer needed Priority 3. Effort: Some da…" is "No longer needed" now «after folded» || owner-en-phone
+
+## strategy/presence/PresenceScreen: 1, as it was fetched 01-02 02:39
+  changed act: "القنوات" is "معرفة السوق القنوات" now || owner-ar-large owner-ar-tablet
+
+## strategy/presence/SiteScreen: 1, as it was fetched 01-02 02:39
+  changed act: "القنوات" is "معرفة السوق القنوات" now || owner-ar-large owner-ar-tablet
+
+## strategy/rivals/CompareScreen: 2, as it was fetched 01-02 02:39
+  gone word: القنوات || owner-ar-large
+  changed act: "القنوات" is "معرفة السوق القنوات" now || owner-ar-tablet
+
+## strategy/spend/BudgetScreen: 1, as it was fetched 01-02 02:39
+  asks changed: POST /strategy/companies/1/views?companies[]=1 sends {"name":"","page":"strategy.coverage","view":{}} and sent {"name":"","page":"strategy.budget","view":{}} || owner-ar-phone

@@ -1,0 +1,35 @@
+#!/usr/bin/env bash
+# unexplained.sh RUN…    what no reason explains yet, over whole proofs, in one file for every centre: docs/design/handoff/unexplained/{web,app}-CENTRE.txt of the tree it is run in (its root).
+#                        The first RUN is a proof of everything, the others are later proofs of pages, the older first: of every page the newest word stands. What they said is fetched side by side,
+#                        each centre into a folder of its own (some 2 GB in tmp/design/all, five minutes), then still.mjs holds it against the reasons of this tree: most centres within two
+#                        minutes, the law and the connected companies of the web within twenty. In the background, then: it waits for nothing and prints little.
+#                        Of one page it writes at most 120 lines (N=500 for more); the number behind its name counts all of them.
+# unexplained.sh --lists [web-CENTRE|app-CENTRE …]   the lists alone over what was fetched before, when reasons were written or taken out since.
+set -uo pipefail
+S=/tmp/premier-v4; T=$S/tools; D=$S/tmp/design/all; L=$S/tmp/machine/unexplained; OUT=docs/design/handoff/unexplained
+[ -d docs/design/handoff ] || { echo "run it in the root of a tree"; exit 1; }
+REST='assistant closing customers dashboard entrance finance forecasts sales settings stock supply treasury'; BIG='legal strategy workforce enterprise'
+mkdir -p $D $L $OUT
+if [ "${1:-}" = --lists ]; then shift; WANT="$*"; else
+  [ $# -gt 0 ] || { echo "which runs?"; exit 1; }
+  fetch() { local to=$1 of=$2; shift 2; AT=$D/$to bash $T/told.sh "$@" "$of" > $L/$to.log 2>&1; echo "$to: $(grep -c 'whole.md' $L/$to.log) parts"; }
+  for c in $BIG; do fetch web-$c "told-$c-[0-9a-f]+" "$@" & fetch app-$c "told-phone-$c-[0-9a-f]+" "$@" & done
+  fetch web-rest "told-(${REST// /|})-[0-9a-f]+" "$@" & fetch app-rest "told-phone-(${REST// /|})-[0-9a-f]+" "$@" & wait; WANT=
+fi
+list() {
+  local side=$1 centre=$2 n=$3 from like=. phone=; case " $4 " in *" $centre "*) from=$side-$centre;; *) from=$side-rest;; esac
+  case $side-$centre.$n in
+    web-legal.1) like='^legal\.[a-c]';; web-legal.2) like='^(legal$|legal\.[d-o])';; web-legal.3) like='^legal\.[p-z]';;
+    web-enterprise.1) like='^(enterprise|enterprise\.(alert|request|weights|integrations|data|marketing|technology|excellence|treasury|supply))$';; web-enterprise.2) like='^enterprise\.commerce$';;
+    web-enterprise.3) like='^enterprise\.(?!(alert|request|weights|integrations|data|marketing|technology|excellence|treasury|supply|commerce)$)';;
+  esac
+  [ $side = app ] && phone=--phone
+  N=${N:-120} AWAY=$D/$from node $T/still.mjs $centre "$like" $phone > $L/$side-$centre.$n.txt 2> $L/$side-$centre.$n.err || echo "NOT WRITTEN: $side-$centre.$n ($L/$side-$centre.$n.err)"
+}
+export -f list; export D L T TREE=$PWD
+for side in app web; do for c in $REST $BIG; do
+  [ -z "$WANT" ] || [[ " $WANT " == *" $side-$c "* ]] || continue
+  case $side-$c in web-legal|web-enterprise) for n in 1 2 3; do echo "$side $c $n"; done;; *) echo "$side $c 1";; esac
+done; done > $L/jobs.txt
+BIG="$BIG" xargs -P 4 -L 1 bash -c 'list "$1" "$2" "$3" "$BIG"' _ < $L/jobs.txt
+cut -d' ' -f1,2 $L/jobs.txt | sort -u | while read -r side c; do cat $(ls $L/$side-$c.[123].txt | sort) > $OUT/$side-$c.txt; rm -f $L/$side-$c.[123].txt; printf '%-22s %6s lines  %s\n' "$side-$c" "$(grep -c '^  ' $OUT/$side-$c.txt)" "$(grep -hE '^[a-z]+: [0-9]+ pages' $OUT/$side-$c.txt | paste -sd';' | cut -c1-150)"; done

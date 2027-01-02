@@ -1,0 +1,7 @@
+stock: 4 pages, 32 compared, 31 whole
+
+## product: 4, as it was fetched 01-02 02:41
+  asks gone: POST /ai/conversations/ask?companies[]=1 with {"context":{"id":"79","kind":"product","range":{"preset":"last_30_days"},"tax":"excluding"},"intent":"analyse"} || owner-ar-desktop
+  asks gone: POST /ai/conversations/ask?companies[]=1 with {"context":{"id":"79","kind":"product","range":{"preset":"last_30_days"},"tax":"excluding"},"intent":"explain_change"} || owner-ar-desktop
+  asks gone: POST /ai/conversations/ask?companies[]=1 with {"context":{"id":"79","kind":"product","range":{"preset":"last_30_days"},"tax":"excluding"},"intent":"compare_year"} || owner-ar-desktop
+  asks gone: POST /ai/conversations/ask?companies[]=1 with {"context":{"id":"79","kind":"product","range":{"preset":"last_30_days"},"tax":"excluding"},"intent":"risks"} || owner-ar-desktop

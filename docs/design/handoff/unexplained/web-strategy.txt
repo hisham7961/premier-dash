@@ -1,0 +1,387 @@
+strategy: 72 pages, 772 compared, 682 whole
+
+## frame: 1
+  changed act: "القائمة" is "إنشاء القائمة" now || owner-ar-narrow
+
+## strategy.accountability: 1, as it was fetched 01-02 02:41
+  asks changed: POST /strategy/companies/1/views?companies[]=1 sends {"name":"Written by the tour to be compared","page":"strategy.briefings","view":{}} and sent {"name":"Written by the tour to be compared","page":"strategy.accountability","view":{}} || owner-ar-desktop
+
+## strategy.analyses: 1, as it was fetched 01-02 02:41
+  asks changed: POST /strategy/companies/1/views?companies[]=1 sends {"name":"Written by the tour to be compared","page":"strategy.briefings","view":{}} and sent {"name":"Written by the tour to be compared","page":"strategy.analyses","view":{}} || owner-ar-desktop
+
+## strategy.assets: 1, as it was fetched 01-02 02:41
+  less figure: 2026-10-14 "Owner" || owner-ar-desktop
+
+## strategy.boardSession: 10, as it was fetched 01-02 02:41
+  gone word: غير متاح «after folded» || owner-ar-desktop owner-ar-narrow
+  gone word: النقد اللاحق يُحسب أقل، بالنسبة المذكورة أدناه «after folded» || owner-ar-desktop owner-ar-narrow
+  gone word: العائد السنوي «after folded» || owner-ar-desktop owner-ar-narrow
+  gone word: العائد على ما دُفع «after folded» || owner-ar-desktop owner-ar-narrow
+  gone note: محسوب من بنود الخطة (بعرض سعر: # ، مفترض: # ). «after folded» || owner-ar-desktop owner-ar-narrow
+  gone word: Not available «after folded» || owner-en-desktop owner-en-narrow
+  gone word: Later money counts for less, at the rate below «after folded» || owner-en-desktop owner-en-narrow
+  less figure: 1 "Worked out from the lines of the plan quoted assumed" || owner-en-desktop owner-en-narrow
+  changed figure: 1 "محسوب من بنود الخطة بعرض سعر مفترض" stands under another name: "كل رقم هنا تقدير لمدة أشهر من البنود بحسب مدى التأكد منها بعرض سعر ومفترض لم تُذكر نسبة سن…" «after folded» || owner-ar-desktop
+  changed figure: 1 "محسوب من بنود الخطة بعرض سعر مفترض" stands under another name: "البنود بحسب مدى التأكد منها بعرض سعر ومفترض لم تُذكر نسبة سنوية لذلك لم تُحسب القيمة بنقود…" «after folded» || owner-ar-narrow
+
+## strategy.brands: 1, as it was fetched 01-02 02:41
+  less field: "العلامة" || owner-ar-desktop
+
+## strategy.brief: 4, as it was fetched 01-02 02:41
+  changed link: the link to /strategy/pipeline/93?entity=1 was called "فرصة جديدة: جولة توزيع أقل في الأسبوع" and is "إلى الصفحة" || owner-ar-narrow
+  gone act: "As PDF" (button) || owner-en-desktop
+  gone act: "As Excel" (button) || owner-en-desktop
+  gone act: "As CSV" (button) || owner-en-desktop
+
+## strategy.briefing: 3, as it was fetched 01-02 02:41
+  asks changed: POST /strategy/companies/1/views?companies[]=1 sends {"name":"Written by the tour to be compared","page":"strategy.briefings","view":{}} and sent {"name":"Written by the tour to be compared","page":"strategy.briefing","view":{}} || owner-ar-desktop
+  less figure: 2% KWD "النقد والبنوك KWD أعلى بنسبة من اليوم نفسه في الأسبوع السابق" || owner-ar-narrow
+  less figure: 5140500.022 KWD "النقد والبنوك KWD أعلى بنسبة من اليوم نفسه في الأسبوع السابق" || owner-ar-narrow
+
+## strategy.capitalOption: 3, as it was fetched 01-02 02:41
+  asks changed: PUT /strategy/companies/1/capital-options/1?companies[]=1 sends {"act":"start","activity":"trading","because":"Asked for by eleven of thirty pharmacies.","country":"OM","evidence_ids":[],"language":"en","plan":{"cases":{"bes… and sent {"act":"start","activity":"trading","because":"Asked for by eleven of thirty pharmacies.","country":"OM","evidence_ids":[],"language":"en","plan":{"cases":{"bes… || owner-ar-desktop
+  asks changed: PUT /strategy/companies/1/capital-options/3?companies[]=1 sends {"act":"stop","activity":null,"amount":"1500.000","amount_basis":"assumed","amount_high":"2600.000","amount_low":"1200.000","amount_source":"Our own reckoning",… and sent {"act":"stop","activity":"trading","amount":"1500.000","amount_basis":"assumed","amount_high":"2600.000","amount_low":"1200.000","amount_source":"Our own reckon… || owner-ar-desktop
+  asks gone: POST /strategy/companies/1/capital-options/3/state?companies[]=1 with {"because":"Written by the tour to be compared","to":"withdrawn","version":1} || owner-ar-desktop
+
+## strategy.capitalOptions: 2, as it was fetched 01-02 02:41
+  asks gone: GET /strategy/companies/1/capital-options/3?companies[]=1, by a press || owner-ar-desktop
+  asks changed: POST /strategy/companies/1/capital-options?companies[]=1 sends {"act":"start","activity":null,"amount":"7","amount_basis":"verified","amount_high":"7","amount_low":"7","amount_source":"Written by the tour to be compared","b… and sent {"act":"start","activity":"trading","amount":"7","amount_basis":"verified","amount_high":"7","amount_low":"7","amount_source":"Written by the tour to be compare… || owner-ar-desktop
+
+## strategy.channels: 2, as it was fetched 01-02 02:41
+  gone act: "كل الجداول التي أُحضرت" (button) || owner-ar-desktop owner-ar-narrow
+  gone act: "Every table that was brought" (button) || owner-en-desktop owner-en-narrow
+
+## strategy.coverage: 2, as it was fetched 01-02 02:41
+  asks gone: GET /strategy/companies/1/choices?companies[]=1, by a press || owner-ar-desktop
+  asks changed: POST /strategy/companies/1/views?companies[]=1 sends {"name":"Written by the tour to be compared","page":"strategy.briefings","view":{}} and sent {"name":"Written by the tour to be compared","page":"strategy.coverage","view":{}} || owner-ar-desktop
+
+## strategy.decision: 2, as it was fetched 01-02 02:41
+  less figure: 6 "حُسب على أشهر في بنود" || owner-ar-desktop owner-ar-narrow
+  less figure: 2 "حُسب على أشهر في بنود" || owner-ar-desktop owner-ar-narrow
+
+## strategy.decisions: 1, as it was fetched 01-02 02:41
+  changed field: "الحالة" does not offer "ما لم ينتهِ", "الكل مع ما انتهى", "مفتوح", "قيد الكتابة", "أمام المجلس", "ينتظر الاعتماد" and 6 more any more || owner-ar-narrow
+
+## strategy.expansion: 69, as it was fetched 01-02 02:40
+  gone word: دراسة دخول «after كتابة دراسة» || owner-ar-desktop
+  gone word: التكاليف والمبيعات والنقد شهراً بشهر. الضرائب والقانون تأتي من مركز الامتثال ولا تُدخل هنا. «after كتابة دراسة» || owner-ar-desktop
+  gone word: حتى عشر سنوات. «after كتابة دراسة» || owner-ar-desktop
+  gone word: ما يدخل وما يخرج * «after كتابة دراسة» || owner-ar-desktop
+  gone word: كل بند مبلغ لكل شهر من شهر إلى آخر. والشهر الأول رقمه # . «after كتابة دراسة» || owner-ar-desktop
+  gone word: اتركه فارغاً حيث لا يعرفه أحد، فيبقى غير معروف. «after كتابة دراسة» || owner-ar-desktop
+  gone word: الأول رقمه # . «after كتابة دراسة» || owner-ar-desktop
+  gone word: عرض سعر أو عقد أو من يقول ذلك. «after كتابة دراسة» || owner-ar-desktop
+  gone word: فقط حيث تختلف. «after كتابة دراسة» || owner-ar-desktop
+  gone word: ما يطلبه المالك من ماله، أو ما يكلفه القرض. «after كتابة دراسة» || owner-ar-desktop
+  gone word: ما يتطلبه الدخول «after كتابة دراسة» || owner-ar-desktop
+  gone word: اذكر عن كل نقطة هل هي محسومة أو قائمة أو غير مطلوبة. «after كتابة دراسة» || owner-ar-desktop
+  gone word: ما يوقفنا «after كتابة دراسة» || owner-ar-desktop
+  gone word: يوم أو رقم أفضل من انطباع. «after كتابة دراسة» || owner-ar-desktop
+  gone act: "إضافة بند" (button) «after كتابة دراسة» || owner-ar-desktop
+  gone act: "حذف السطر 1" (button) «after كتابة دراسة» || owner-ar-desktop
+  gone act: "حذف السطر 2" (button) «after كتابة دراسة» || owner-ar-desktop
+  gone act: "حذف السطر 3" (button) «after كتابة دراسة» || owner-ar-desktop
+  gone act: "حذف السطر 4" (button) «after كتابة دراسة» || owner-ar-desktop
+  gone act: "حذف السطر 5" (button) «after كتابة دراسة» || owner-ar-desktop
+  gone act: "حذف السطر 6" (button) «after كتابة دراسة» || owner-ar-desktop
+  gone act: "حذف السطر 7" (button) «after كتابة دراسة» || owner-ar-desktop
+  gone act: "حذف السطر 8" (button) «after كتابة دراسة» || owner-ar-desktop
+  gone act: "حذف السطر 9" (button) «after كتابة دراسة» || owner-ar-desktop
+  gone act: "حذف السطر 10" (button) «after كتابة دراسة» || owner-ar-desktop
+  gone act: "إضافة نقطة" (button) «after كتابة دراسة» || owner-ar-desktop
+  gone act: "حفظ الدراسة" (button) «after كتابة دراسة» || owner-ar-desktop
+  gone act: "حذف السطر 11" (button) «after كتابة دراسة > إضافة نقطة» || owner-ar-desktop
+  gone field: "اسم الدراسة *" (text) «after كتابة دراسة» || owner-ar-desktop
+  gone field: "الشهر الأول *" (date) «after كتابة دراسة» || owner-ar-desktop
+  gone field: "عدد الأشهر *" (text) «after كتابة دراسة» || owner-ar-desktop
+  gone field: "طبيعته *" (choice) «after كتابة دراسة» || owner-ar-desktop
+  gone field: "الغرض منه *" (choice) «after كتابة دراسة» || owner-ar-desktop
+  gone field: "المبلغ الشهري" (text) «after كتابة دراسة» || owner-ar-desktop
+  gone field: "من شهر" (text) «after كتابة دراسة» || owner-ar-desktop
+  gone field: "إلى شهر" (text) «after كتابة دراسة» || owner-ar-desktop
+  gone field: "إن سار أفضل: الإيراد" (text) «after كتابة دراسة» || owner-ar-desktop
+  gone field: "إن سار أفضل: التكاليف المرتبطة بالمبيعات" (text) «after كتابة دراسة» || owner-ar-desktop
+  gone field: "إن سار أفضل: التكاليف الثابتة" (text) «after كتابة دراسة» || owner-ar-desktop
+  gone field: "إن سار أفضل: مبلغ البدء" (text) «after كتابة دراسة» || owner-ar-desktop
+  gone field: "إن سار أفضل: تأخر بدء المبيعات بالأشهر" (text) «after كتابة دراسة» || owner-ar-desktop
+  gone field: "لماذا قد يسير أفضل" (text) «after كتابة دراسة» || owner-ar-desktop
+  gone field: "إن سار أسوأ: الإيراد" (text) «after كتابة دراسة» || owner-ar-desktop
+  gone field: "إن سار أسوأ: التكاليف المرتبطة بالمبيعات" (text) «after كتابة دراسة» || owner-ar-desktop
+  gone field: "إن سار أسوأ: التكاليف الثابتة" (text) «after كتابة دراسة» || owner-ar-desktop
+  gone field: "إن سار أسوأ: مبلغ البدء" (text) «after كتابة دراسة» || owner-ar-desktop
+  gone field: "إن سار أسوأ: تأخر بدء المبيعات بالأشهر" (text) «after كتابة دراسة» || owner-ar-desktop
+  gone field: "لماذا قد يسير أسوأ" (text) «after كتابة دراسة» || owner-ar-desktop
+  gone field: "النسبة السنوية للنقد اللاحق" (text) «after كتابة دراسة» || owner-ar-desktop
+  gone field: "من يقول ذلك" (text) «after كتابة دراسة» || owner-ar-desktop
+  gone field: "كما في" (date) «after كتابة دراسة» || owner-ar-desktop
+  gone field: "النقطة *" (choice) «after كتابة دراسة» || owner-ar-desktop
+  gone field: "ملاحظة" (text) «after كتابة دراسة» || owner-ar-desktop
+  gone field: "نتوقف إذا" (text) «after كتابة دراسة» || owner-ar-desktop
+  gone field: "يدوم كم شهراً" (text) «after كتابة دراسة > إضافة بند» || owner-ar-desktop
+  changed figure: 0 "كل بند مبلغ لكل شهر من شهر إلى آخر والشهر الأول رقمه" stands under another name: "الحجم عروضنا المطلوبة هناك" «after كتابة دراسة» || owner-ar-desktop
+  changed figure: 0 "الأول رقمه" stands under another name: "الحجم عروضنا المطلوبة هناك" «after كتابة دراسة» || owner-ar-desktop
+  changed figure: 1 "حذف السطر" stands under another name: "البحرين النسخة" «after كتابة دراسة» || owner-ar-desktop
+  changed figure: 2 "حذف السطر" stands under another name: "عُمان النسخة" «after كتابة دراسة» || owner-ar-desktop
+  changed figure: 3 "حذف السطر" stands under another name: "محسوب من بنود الخطة مؤكد بعرض سعر مفترض" «after كتابة دراسة» || owner-ar-desktop
+  changed figure: 4 "حذف السطر" stands under another name: "مسودات العقود وقوالبها" «after كتابة دراسة» || owner-ar-desktop
+  changed figure: 5 "حذف السطر" stands under another name: "الوزن" «after كتابة دراسة» || owner-ar-desktop
+  changed figure: 6 "حذف السطر" stands under another name: "أيام" «after كتابة دراسة» || owner-ar-desktop
+  changed figure: 7 "حذف السطر" stands under another name: "المخاطر" «after كتابة دراسة» || owner-ar-desktop
+  changed figure: 8 "حذف السطر" stands under another name: "الالتزامات" «after كتابة دراسة» || owner-ar-desktop
+  changed figure: 9 "حذف السطر" stands under another name: "المنافسون المرصودون" «after كتابة دراسة» || owner-ar-desktop
+  changed figure: 10 "حذف السطر" stands under another name: "نقاط" «after كتابة دراسة» || owner-ar-desktop
+  changed figure: 11 "حذف السطر" stands under another name: "العملاء" «after كتابة دراسة > إضافة نقطة» || owner-ar-desktop
+  asks gone: POST /strategy/companies/1/market-entries?companies[]=1 with {"activity":"Written by the tour to be compared","asks":[{"key":"stock","note":"Written by the tour to be compared","state":"open"},{"key":"people","note":"Writ… || owner-ar-desktop
+
+## strategy.find: 1, as it was fetched 01-02 02:41
+  asks gone: POST /strategy/companies/1/finds/22/reject?companies[]=1 with {"because":"Written by the tour to be compared"} || owner-ar-desktop
+
+## strategy.forecasts: 2, as it was fetched 01-02 02:41
+  less figure: 1 "المتوسط المتحرك الإصدار" || owner-ar-narrow
+  less figure: 1 "التنعيم الأسّي الإصدار" || owner-ar-narrow
+
+## strategy.gaps: 3, as it was fetched 01-02 02:41
+  asks changed: POST /strategy/companies/1/market-gaps?companies[]=1 sends {"asked":"Written by the tour to be compared","kind":"asked_for","market_id":"1","offer_key":"offer:1","subject":"Written by the tour to be compared","subject_a… and sent {"against":"Written by the tour to be compared","asked":"Written by the tour to be compared","could":"Written by the tour to be compared","kind":"asked_for","ma… || owner-ar-desktop
+  gone act: "خيارات أخرى" (button) || owner-ar-narrow
+  changed act: "More filters" is "Filters" now || owner-en-narrow
+
+## strategy.guardian: 1, as it was fetched 01-02 02:41
+  asks changed: POST /strategy/companies/1/guard/guardians/cash/proposals?companies[]=1 sends {"because":"Written by the tour to be compared"} and sent {"because":"Written by the tour to be compared","limits":{"commitments_ahead":{"days":"7","share":"7","urgent":"7"},"forecast_cash_shortage":{"days":"7"},"recei… || owner-ar-desktop
+
+## strategy.health: 17, as it was fetched 01-02 02:41
+  changed figure: 62 "القيمة" is 61.87 now || owner-ar-desktop owner-ar-narrow
+  changed figure: 52 "القيمة" is 61.87 now || owner-ar-desktop owner-ar-narrow
+  changed figure: 53 "القيمة" is 61.87 now || owner-ar-desktop owner-ar-narrow
+  changed figure: 54 "القيمة" is 61.87 now || owner-ar-desktop owner-ar-narrow
+  less figure: 56 "القيمة" || owner-ar-desktop owner-ar-narrow
+  changed figure: 62 "Value" is 61.87 now || owner-en-desktop owner-en-narrow
+  changed figure: 65 "Value" stands under another name: "are open of them on this page" || owner-en-desktop owner-en-narrow
+  changed figure: 52 "Value" is 61.87 now || owner-en-desktop owner-en-narrow
+  changed figure: 53 "Value" is 61.87 now || owner-en-desktop owner-en-narrow
+  changed figure: 54 "Value" is 61.87 now || owner-en-desktop owner-en-narrow
+  less figure: 56 "Value" || owner-en-desktop owner-en-narrow
+  changed figure: 65 "القيمة" stands under another name: "حالة مفتوحة منها في هذه الصفحة" || owner-ar-desktop
+  changed figure: 51 "القيمة" stands under another name: "آخر طلب لهم في وعلى مدى طلباً بلغ معدّلهم طلباً كل يوماً" || owner-ar-desktop
+  changed figure: 65 "القيمة" stands under another name: "open" || owner-ar-narrow
+  changed figure: 51 "القيمة" stands under another name: "pages read" || owner-ar-narrow
+  changed figure: 51 "Value" stands under another name: "ما يُسمح باستخدامه" || owner-en-desktop
+  changed figure: 51 "Value" stands under another name: "الصفحات المتوقعة شهرياً" || owner-en-narrow
+
+## strategy.incident: 1, as it was fetched 01-02 02:41
+  asks gone: POST /strategy/companies/1/guard/incidents/50/mute?companies[]=1 with {"note":"Written by the tour to be compared"} || owner-ar-desktop
+
+## strategy.incidents: 26, as it was fetched 01-02 02:41
+  asks gone: GET /strategy/companies/1/plan-material?companies[]=1&only=places, by a press || owner-ar-desktop
+  less figure: 2026-12-14 "مفتوحة منذ" || owner-ar-desktop owner-ar-narrow
+  less figure: 2026-12-14 "Open since" || owner-en-desktop owner-en-narrow
+  asks gone: GET /strategy/companies/1/guard/incidents/39?companies[]=1, by a press || owner-ar-desktop
+  asks gone: GET /strategy/companies/1/guard/incidents/39/people?companies[]=1, by a press || owner-ar-desktop
+  asks gone: GET /strategy/companies/1/guard/incidents/39/course?companies[]=1, by a press || owner-ar-desktop
+  asks gone: GET /strategy/companies/1/guard/incidents/88?companies[]=1, by a press || owner-ar-desktop
+  asks gone: GET /strategy/companies/1/guard/incidents/88/people?companies[]=1, by a press || owner-ar-desktop
+  asks gone: GET /strategy/companies/1/guard/incidents/88/course?companies[]=1, by a press || owner-ar-desktop
+  asks gone: GET /strategy/companies/1/guard/incidents/11?companies[]=1, by a press || owner-ar-desktop
+  asks gone: GET /strategy/companies/1/guard/incidents/11/people?companies[]=1, by a press || owner-ar-desktop
+  asks gone: GET /strategy/companies/1/guard/incidents/11/course?companies[]=1, by a press || owner-ar-desktop
+  asks gone: GET /strategy/companies/1/guard/incidents/90?companies[]=1, by a press || owner-ar-desktop
+  asks gone: GET /strategy/companies/1/guard/incidents/90/people?companies[]=1, by a press || owner-ar-desktop
+  asks gone: GET /strategy/companies/1/guard/incidents/90/course?companies[]=1, by a press || owner-ar-desktop
+  asks gone: GET /strategy/companies/1/guard/incidents/1?companies[]=1, by a press || owner-ar-desktop
+  asks gone: GET /strategy/companies/1/guard/incidents/1/people?companies[]=1, by a press || owner-ar-desktop
+  asks gone: GET /strategy/companies/1/guard/incidents/1/course?companies[]=1, by a press || owner-ar-desktop
+  asks gone: GET /strategy/companies/1/guard/incidents/119?companies[]=1, by a press || owner-ar-desktop
+  asks gone: GET /strategy/companies/1/guard/incidents/119/people?companies[]=1, by a press || owner-ar-desktop
+  asks gone: GET /strategy/companies/1/guard/incidents/119/course?companies[]=1, by a press || owner-ar-desktop
+  asks gone: GET /strategy/companies/1/guard/incidents/93?companies[]=1, by a press || owner-ar-desktop
+  asks gone: GET /strategy/companies/1/guard/incidents/93/people?companies[]=1, by a press || owner-ar-desktop
+  asks gone: GET /strategy/companies/1/guard/incidents/93/course?companies[]=1, by a press || owner-ar-desktop
+  gone word: قريباً || owner-ar-narrow
+  gone field: "الشركة" (choice) || owner-ar-desktop
+
+## strategy.initiatives: 1, as it was fetched 01-02 02:41
+  asks changed: POST /strategy/companies/1/views?companies[]=1 sends {"name":"Written by the tour to be compared","page":"strategy.briefings","view":{}} and sent {"name":"Written by the tour to be compared","page":"strategy.initiatives","view":{}} || owner-ar-desktop
+
+## strategy.market: 24, as it was fetched 01-02 02:41
+  gone word: حجم السوق يحتاج إلى سنته: من # إلى # . «after إضافة معلومة» || owner-ar-desktop
+  changed figure: *-12-31 "حجم السوق يحتاج إلى سنته من إلى" stands under another name: "شركة خط الأرز لتجارة المستلزمات الطبية ذ م م" «after إضافة معلومة» || owner-ar-desktop
+  changed figure: *-01-01 "حجم السوق يحتاج إلى سنته من إلى" stands under another name: "شركة خط الأرز لتجارة المستلزمات الطبية ذ م م" «after إضافة معلومة» || owner-ar-desktop
+  gone word: اكتب كلمة منه: مستند للشركة أو صفحة علنية أو مرجع في مركز الامتثال. «after إضافة معلومة > إضافة» || owner-ar-desktop
+  gone word: ما زال مطلوباً: العملة والمستند الذي يستند إليه. «after إضافة معلومة > إضافة» || owner-ar-desktop
+  asks gone: GET /strategy/companies/1/markets/1/facts?companies[]=1&in_words=1&topic=uncertainty, by a press || owner-ar-desktop
+  gone word: تعديل هذا السوق «after تعديل» || owner-ar-desktop
+  gone word: وما لا يدخل، كي يحسب الجميع الشيء نفسه. «after تعديل» || owner-ar-desktop
+  gone word: كيف ستبيع الشركة «after تعديل» || owner-ar-desktop
+  gone word: عروضنا المعنية «after تعديل» || owner-ar-desktop
+  gone word: اتركه فارغاً لجميعها. «after تعديل» || owner-ar-desktop
+  gone act: "بيع السلع" (checkbox) «after تعديل» || owner-ar-desktop
+  gone act: "الخدمات" (checkbox) «after تعديل» || owner-ar-desktop
+  gone act: "التراخيص" (checkbox) «after تعديل» || owner-ar-desktop
+  gone act: "العمولة" (checkbox) «after تعديل» || owner-ar-desktop
+  gone act: "الإعلانات" (checkbox) «after تعديل» || owner-ar-desktop
+  gone act: "الإيجار" (checkbox) «after تعديل» || owner-ar-desktop
+  gone field: "ما يدخل فيه" (long text) «after تعديل» || owner-ar-desktop
+  gone field: "من يشتري" (choice) «after تعديل» || owner-ar-desktop
+  changed figure: *-01-01 "حجم السوق يحتاج إلى سنته من إلى" stands under another name: "ضريبة القيمة المضافة غير مسددة وفق السجلات من إلى" «after إضافة معلومة» || owner-ar-desktop
+  changed act: "حفظ" is "حفظ الدراسة" now «after تعديل» || owner-ar-desktop
+  asks gone: GET /strategy/companies/1/markets/2/facts?companies[]=1&in_words=1&topic=uncertainty, by a press || owner-ar-desktop
+  asks gone: GET /strategy/companies/1/markets/4/facts?companies[]=1&in_words=1&topic=uncertainty, by a press || owner-ar-desktop
+  asks gone: GET /strategy/companies/1/markets/5/facts?companies[]=1&in_words=1&topic=uncertainty, by a press || owner-ar-desktop
+
+## strategy.opportunity: 1, as it was fetched 01-02 02:41
+  changed act: "What the score is made of" is "What is the full name of the company? To confirm" now, without "score made" || owner-en-desktop
+
+## strategy.papers: 7, as it was fetched 01-02 02:41
+  gone link: "a row" to /strategy/papers/4?back=/strategy/papers?entity=1&entity=1 || owner-ar-desktop
+  asks gone: GET /strategy/companies/1/opportunities/papers?companies[]=1&state=draft, by a press || owner-ar-desktop
+  asks gone: GET /strategy/companies/1/opportunities/papers?companies[]=1&state=waiting, by a press || owner-ar-desktop
+  asks gone: GET /strategy/companies/1/opportunities/papers/4?companies[]=1, by a press || owner-ar-desktop
+  asks gone: GET /strategy/companies/1/opportunities/choices?companies[]=1, by a press || owner-ar-desktop
+  asks gone: GET /strategy/companies/1/opportunities/papers/choices?companies[]=1, by a press || owner-ar-desktop
+  asks changed: POST /strategy/companies/1/views?companies[]=1 sends {"name":"Written by the tour to be compared","page":"strategy.briefings","view":{}} and sent {"name":"Written by the tour to be compared","page":"strategy.papers","view":{}} || owner-ar-desktop
+
+## strategy.partner: 5, as it was fetched 01-02 02:41
+  gone word: غير معروف || owner-ar-desktop owner-ar-narrow
+  gone field: "الإجابة *" (choice) «after إجابة: شركة مسجلة» || owner-ar-desktop
+  gone word: نعم || owner-ar-desktop
+  gone word: Yes || owner-en-narrow
+  asks changed: PATCH /strategy/companies/1/partners/2?companies[]=1 sends {"capacity":"Written by the tour to be compared","channels":["Written by the tour to be compared"],"handles":["Written by the tour to be compared"],"risks":["Wr… and sent {"capacity":"Written by the tour to be compared","channels":["Written by the tour to be compared"],"contact":"Written by the tour to be compared","contact_kind"… || owner-ar-desktop
+
+## strategy.partners: 1, as it was fetched 01-02 02:41
+  asks changed: POST /strategy/companies/1/views?companies[]=1 sends {"name":"Written by the tour to be compared","page":"strategy.briefings","view":{}} and sent {"name":"Written by the tour to be compared","page":"strategy.partners","view":{}} || owner-ar-desktop
+
+## strategy.plan: 92, as it was fetched 01-02 02:41
+  gone word: تحليلات هذه الخطة «after المرتبط بها» || owner-ar-desktop
+  gone word: المهام «after المرتبط بها» || owner-ar-desktop
+  less field: "المصدر" || owner-ar-desktop
+  gone word: ما يطلبه المالك من ماله، أو ما يكلفه القرض. «after الأعمال > حساب الجدوى: New texts on every page of the shop» || owner-ar-desktop
+  gone word: يُكتب الآن حتى لا يُفكَّر فيه يوم وقوعه. «after الافتراضات والمخاطر > إضافة خطر» || owner-ar-desktop
+  gone word: مقارنة ما افترضته الخطة وأرادته بما هو قائم الآن. لا يتغير شيء حتى تُعتمد نسخة جديدة. «after المراجعات» || owner-ar-desktop
+  gone word: بانتظار قرار «after المراجعات» || owner-ar-desktop
+  gone word: يحتاج إلى اعتماد «after المراجعات» || owner-ar-desktop
+  gone word: تغيّر ما يقوله ملف الشركة: الأسواق «after المراجعات» || owner-ar-desktop
+  gone word: كُتبت الخطة بناءً على ما كان في الملف سابقاً. «after المراجعات» || owner-ar-desktop
+  gone word: تغيّر ما يقوله ملف الشركة: الأهداف «after المراجعات» || owner-ar-desktop
+  gone word: الكويت: تغيّرت المتطلبات القانونية عما كانت عليه عند تقديم الخطة. «after المراجعات» || owner-ar-desktop
+  gone word: يجب مراجعة العمل المخطط هناك في ضوء ذلك. «after المراجعات» || owner-ar-desktop
+  gone word: عُمان: تغيّرت المتطلبات القانونية عما كانت عليه عند تقديم الخطة. «after المراجعات» || owner-ar-desktop
+  gone word: إذا استمر الوضع كما كان، فسيبلغ نحو # KWD بحلول # . «after المراجعات» || owner-ar-desktop
+  gone word: الإبقاء على الهدف: يلزم من الآن نحو # KWD إضافية كل شهر. «after المراجعات» || owner-ar-desktop
+  gone word: الإبقاء على الهدف ومنحه وقتاً أطول. «after المراجعات» || owner-ar-desktop
+  gone word: خفض الهدف مع بيان ما يُتنازل عنه. «after المراجعات» || owner-ar-desktop
+  gone word: في الخطة: # . الآن: # . «after المراجعات» || owner-ar-desktop
+  gone word: لا تكفي البيانات لمعرفة إلى أين يتجه. «after المراجعات» || owner-ar-desktop
+  gone word: الإبقاء على الهدف: يلزم من الآن نحو # إضافية كل شهر. «after المراجعات» || owner-ar-desktop
+  gone word: لم تُحصَ منذ # : Complaints about late deliveries in a month «after المراجعات» || owner-ar-desktop
+  gone word: لا يُعرف وضعها حتى يُسجَّل إحصاء جديد. «after المراجعات» || owner-ar-desktop
+  gone word: متعطل: A box for the month that comes by itself, with what a family orders again and again, and a letter in it that asks what was missing «after المراجعات» || owner-ar-desktop
+  gone word: أعمال أخرى تعتمد عليه: # . «after المراجعات» || owner-ar-desktop
+  gone word: حلّت محلها مراجعة أحدث «after المراجعات» || owner-ar-desktop
+  gone word: لم تُحصَ منذ # : Pharmacies there that ordered «after المراجعات» || owner-ar-desktop
+  gone word: وضعها جانباً «after المراجعات > وضعها جانباً» || owner-ar-desktop
+  gone word: تبقى الخطة كما هي، ويُحفظ السبب مع المراجعة. «after المراجعات > وضعها جانباً» || owner-ar-desktop
+  gone word: المرتبط بالخطة «after المرتبط بها» || owner-ar-desktop
+  gone word: الفرص والملاحظات والقرارات، كل منها مع القسم الذي ينتمي إليه من الخطة. «after المرتبط بها» || owner-ar-desktop
+  gone word: لم يُربط شيء بعد. «after المرتبط بها» || owner-ar-desktop
+  gone word: لم يُكلَّف بها أحد بعد «after المرتبط بها» || owner-ar-desktop
+  gone word: ربط عنصر بالخطة «after المرتبط بها > ربط عنصر» || owner-ar-desktop
+  gone word: اكتب جزءاً من اسمه. «after المرتبط بها > ربط عنصر» || owner-ar-desktop
+  gone link: "Where we stand this winter" to /strategy/analyses/1 «after المرتبط بها» || owner-ar-desktop
+  gone act: "مراجعة الآن" (button) «after المراجعات» || owner-ar-desktop
+  gone act: "وضعها جانباً" (button) «after المراجعات» || owner-ar-desktop
+  gone act: "ربط عنصر" (button) «after المرتبط بها» || owner-ar-desktop
+  gone act: "ربط" (button) «after المرتبط بها > ربط عنصر» || owner-ar-desktop
+  gone field: "إن سار أفضل: الإيراد" (text) «after الأعمال > حساب الجدوى: New texts on every page of the shop» || owner-ar-desktop
+  gone field: "إن سار أفضل: التكاليف المرتبطة بالمبيعات" (text) «after الأعمال > حساب الجدوى: New texts on every page of the shop» || owner-ar-desktop
+  gone field: "إن سار أفضل: التكاليف الثابتة" (text) «after الأعمال > حساب الجدوى: New texts on every page of the shop» || owner-ar-desktop
+  gone field: "إن سار أفضل: مبلغ البدء" (text) «after الأعمال > حساب الجدوى: New texts on every page of the shop» || owner-ar-desktop
+  gone field: "إن سار أفضل: تأخر بدء المبيعات بالأشهر" (text) «after الأعمال > حساب الجدوى: New texts on every page of the shop» || owner-ar-desktop
+  gone field: "لماذا قد يسير أفضل" (text) «after الأعمال > حساب الجدوى: New texts on every page of the shop» || owner-ar-desktop
+  gone field: "إن سار أسوأ: الإيراد" (text) «after الأعمال > حساب الجدوى: New texts on every page of the shop» || owner-ar-desktop
+  gone field: "إن سار أسوأ: التكاليف المرتبطة بالمبيعات" (text) «after الأعمال > حساب الجدوى: New texts on every page of the shop» || owner-ar-desktop
+  gone field: "إن سار أسوأ: التكاليف الثابتة" (text) «after الأعمال > حساب الجدوى: New texts on every page of the shop» || owner-ar-desktop
+  gone field: "إن سار أسوأ: مبلغ البدء" (text) «after الأعمال > حساب الجدوى: New texts on every page of the shop» || owner-ar-desktop
+  gone field: "إن سار أسوأ: تأخر بدء المبيعات بالأشهر" (text) «after الأعمال > حساب الجدوى: New texts on every page of the shop» || owner-ar-desktop
+  gone field: "لماذا قد يسير أسوأ" (text) «after الأعمال > حساب الجدوى: New texts on every page of the shop» || owner-ar-desktop
+  gone field: "النسبة السنوية للنقد اللاحق" (text) «after الأعمال > حساب الجدوى: New texts on every page of the shop» || owner-ar-desktop
+  gone field: "من يقول ذلك" (text) «after الأعمال > حساب الجدوى: New texts on every page of the shop» || owner-ar-desktop
+  gone field: "كما في" (date) «after الأعمال > حساب الجدوى: New texts on every page of the shop» || owner-ar-desktop
+  gone field: "ما قد يحدث *" (long text) «after الافتراضات والمخاطر > إضافة خطر» || owner-ar-desktop
+  gone field: "الاحتمال" (choice) «after الافتراضات والمخاطر > إضافة خطر» || owner-ar-desktop
+  gone field: "الأثر" (choice) «after الافتراضات والمخاطر > إضافة خطر» || owner-ar-desktop
+  gone field: "ما يُفعل حينها" (long text) «after الافتراضات والمخاطر > إضافة خطر» || owner-ar-desktop
+  gone field: "العنصر *" (search) «after المرتبط بها > ربط عنصر» || owner-ar-desktop
+  gone field: "أي قسم من الخطة *" (choice) «after المرتبط بها > ربط عنصر» || owner-ar-desktop
+  gone field: "علاقته به *" (choice) «after المرتبط بها > ربط عنصر» || owner-ar-desktop
+  changed figure: 2026-12-28 "النسخة" stands under another name: "مسودة عقد واحد شركة خط الأرز لتجارة المستلزمات الطبية ذ م م" «after المراجعات» || owner-ar-desktop
+  changed figure: 0 "أعمال أخرى تعتمد عليه" stands under another name: "pharmacies" «after المراجعات» || owner-ar-desktop
+  changed figure: 7 "فتح النسخة المقترحة" stands under another name: "المسودة النسخة" «after المراجعات» || owner-ar-desktop
+  changed figure: 2026-11-28 "النسخة" stands under another name: "من إلى Owner عُمان" «after المراجعات» || owner-ar-desktop
+  changed figure: 2026-12-26 "الموعد" stands under another name: "What the guardians found" «after المرتبط بها» || owner-ar-desktop
+  less figure: 2026-12-01 "النسخة" || owner-ar-desktop
+  less figure: 2026-11-01 "النسخة" || owner-ar-desktop
+  less figure: 2026-11-14 "النسخة" || owner-ar-desktop
+  less figure: 1 "النسخة" || owner-ar-desktop
+  less act: "Sell more at home" || owner-ar-desktop
+  less act: "أول طلب من صيدلية في عُمان" || owner-ar-desktop
+  less act: "New texts on every page of the shop" || owner-ar-desktop
+  less act: "A box for the month that comes by itself, with what a family orders again and again, and a…" || owner-ar-desktop
+  less act: "Agree with one distributor" || owner-ar-desktop
+  less act: "تسجيل ستة أصناف في عُمان" || owner-ar-desktop
+  less field: "ما يُنفَّذ" || owner-ar-desktop
+  less field: "البلد" || owner-ar-desktop
+  less field: "التكلفة" || owner-ar-desktop
+  less field: "من الميزانية" || owner-ar-desktop
+  less field: "ما يحتاج إليه غير ذلك" || owner-ar-desktop
+  less field: "اليوم *" || owner-ar-desktop
+  less field: "عملة أخرى" || owner-ar-desktop
+  less field: "يُدفع بعد كم شهراً" || owner-ar-desktop
+  asks gone: GET /strategy/companies/1/plans/1/reviews?companies[]=1, by a press || owner-ar-desktop
+  asks gone: GET /strategy/companies/1/plans/1/links?companies[]=1, by a press || owner-ar-desktop
+  asks gone: GET /strategy/companies/1/analyses?companies[]=1&plan=1, by a press || owner-ar-desktop
+  asks gone: GET /strategy/companies/1/plans/1/tasks?companies[]=1, by a press || owner-ar-desktop
+  asks gone: POST /strategy/companies/1/plans/1/reviews?companies[]=1 with {} || owner-ar-desktop
+  gone act: "إزالة إثيوبيا" (button) «after تعديل > إزالة الكويت > إزالة آيسلندا» || owner-ar-desktop
+  less field: "مدى التأكد *" || owner-ar-desktop
+
+## strategy.portfolio: 1, as it was fetched 01-02 02:41
+  changed act: "Companies by country and kind of business" is "Companies" now || owner-en-narrow
+
+## strategy.portfolioRecords: 4, as it was fetched 01-02 02:41
+  less field: "ملاحظة" || owner-ar-desktop
+  less field: "المبلغ" || owner-ar-desktop
+  changed field: "الشركة" does not offer "شركة خط الأرز لتجارة المستلزمات الطبية ذ…" any more || owner-ar-narrow
+  changed field: "Company" does not offer "Cedarline Medical Supplies Trading Compa…" any more || owner-en-narrow
+
+## strategy.presenceAdvice: 1, as it was fetched 01-02 02:41
+  asks changed: POST /strategy/companies/1/views?companies[]=1 sends {"name":"Written by the tour to be compared","page":"strategy.briefings","view":{}} and sent {"name":"Written by the tour to be compared","page":"strategy.presenceAdvice","view":{}} || owner-ar-desktop
+
+## strategy.presenceSite: 3, as it was fetched 01-02 02:41
+  gone word: صفحة صنف، الإنجليزية || owner-ar-desktop owner-ar-narrow
+  gone word: Article, English || owner-en-desktop owner-en-narrow
+  gone word: صفحة صنف، الإنجليزية «after كل النتائج» || owner-ar-desktop
+
+## strategy.reputation: 2, as it was fetched 01-02 02:41
+  gone word: لا شيء يطابق عوامل التصفية هذه. «after كل الصفحات > ما يستحق السؤال» || owner-ar-desktop
+  asks gone: GET /strategy/companies/1/presence/mentions?companies[]=1&issue=concern, by a press || owner-ar-desktop
+
+## strategy.research: 1, as it was fetched 01-02 02:41
+  changed act: "Arabic" is "Arabic on the label (example) Kuwait" now «after folded» || owner-en-desktop
+
+## strategy.rival: 2, as it was fetched 01-02 02:41
+  asks gone: POST /strategy/companies/1/rivals/8/items?companies[]=1 with {"address":"Written by the tour to be compared","brand":"Written by the tour to be compared","category":"Written by the tour to be compared","features":["Writte… || owner-ar-desktop
+  asks gone: PATCH /strategy/companies/1/rivals/8?companies[]=1 with {"because":"Sells to the same homes, by other ways.","kind":"indirect"} || owner-ar-desktop
+
+## strategy.watchlists: 10, as it was fetched 01-02 02:41
+  gone word: الشركة كلها. # عناصر. المسؤول: Owner || owner-ar-desktop owner-ar-narrow
+  gone word: الشركة كلها. عنصران. المسؤول: Owner || owner-ar-desktop owner-ar-narrow
+  gone word: الشركة كلها. عنصر واحد. المسؤول: Owner || owner-ar-desktop owner-ar-narrow
+  gone word: الشركة كلها. عنصران || owner-ar-desktop owner-ar-narrow
+  less figure: 3 "صفحات قُرئت هذا الشهر والمتوقع شهرياً نحو" || owner-ar-desktop owner-ar-narrow
+  gone word: The whole company. # items. Looked after by Owner || owner-en-desktop owner-en-narrow
+  gone word: The whole company. # item. Looked after by Owner || owner-en-desktop owner-en-narrow
+  gone word: The whole company. # items || owner-en-desktop owner-en-narrow
+  changed figure: 2 "The whole company items" stands under another name: "Cannot be followed" || owner-en-desktop owner-en-narrow
+  less figure: 3 "Pages read this month Expected in a month about" || owner-en-desktop owner-en-narrow
+
+## strategy.workspace: 1, as it was fetched 01-02 02:40
+  asks changed: POST /strategy/companies/1/views?companies[]=1 sends {"name":"Written by the tour to be compared","page":"strategy.briefings","view":{}} and sent {"name":"Written by the tour to be compared","page":"strategy.workspace","view":{}} || owner-ar-desktop

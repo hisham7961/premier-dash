@@ -1,97 +1,75 @@
 # The redesign: where it stands, for whoever goes on
 
-> **للمالك باختصار:** يُعاد تصميم كل صفحة وشاشة من جديد بالشكل الذي اخترته: «أسود وطباشير ولون» مع «المجرى الحي». العمل مقسّم إلى أجزاء، لكل جزء من يبنيه ومن يحكم عليه غيره، ولا تُعد المهمة منتهية قبل أن يثبت السجل أن كل سطح أُعيد التفكير فيه وصُوّر واختُبر وحُكم عليه. لا يُدمج شيء في main قبل مراجعتك وموافقتك.
+> **للمالك باختصار:** أُعيد تصميم كل صفحات الويب (428) وكل شاشات التطبيق (455) بالشكل الذي اخترته: «أسود وطباشير ولون» مع «المجرى الحي»، وحكم عليها من لم يبنها. بقيت قراءة ثانية لبعضها بجانب النسخة السابقة حتى لا يضيع معنى أو زر، ثم الختام والتقرير ومراجعتك. لا يُدمج شيء في main ولا يُنشر قبل موافقتك.
 
-Read `../OWNER_DIRECTIVE.md` (the owner's words, the last ones at its end), then `../SYSTEM.md` (binding) and `../COVERAGE.md` (when a surface is done, and how it is proven). What is done is counted by nobody by hand: `node docs/design/coverage.mjs` writes the register from the source and from `../coverage/done`.
+Written anew on 2 January 2027, when the owner went on with the work in another account. Nothing here needs a conversation, a machine or an account of before: what is known is in this repository, and what is not in it is made anew by one command.
 
-## Where it stands (1 January 2027, 01:15 UTC)
+**Read in this order**
 
-**`LEAD.md` is the newest word: read it right after this page.** It says what is not finished, in which order it goes on, how a proof is read and what the closing asks for. Before it is done, `python3 set/howfar.py` counts what is thought anew and what is judged.
+1. This page.
+2. `LEAD.md`, the newest word: what is left, in which order, how it is led and how a proof is read.
+3. `../OWNER_DIRECTIVE.md`, the owner's words; the last ones, at its end, bind.
+4. `../SYSTEM.md` (the look, binding) and `../COVERAGE.md` (when a surface is done, and how it is proven).
+5. When a question leads there: `LEFT.md` (what is left, piece by piece), `READING.md` (how a page is read state by state), `BRIEF.md` (the one page every builder and judge reads first), `SECOND.md` (several machines, one branch), `FOR_THE_REPORT.md` (what the owner is told at the end), `notes/KEY.md` (what each piece wrote down as it worked), `set/README.md` (which script is for what).
 
-The whole pipeline ran green over `cb296e5b` (run 52623336772, all fifteen jobs) and, as a milestone, over `ef80424a` (run
-52657638921: two small things it named are put right and proven since). Nothing is in `main` and nothing is deployed.
-Every new head has all tests of the web and of the app run over it on GitHub (`set/whole.py`), and no name of a test of the
-release before is gone (`python3 tools/release/tests_gone.py`).
+## Where it stands (2 January 2027)
 
-What has looked at the whole since: every sentence of both dictionaries is still said somewhere or its place is taken by another
-(`set/unsaid.mjs`, `set/unsaid-phone.py`); every page is opened as each of twenty readers in both releases (`look/rights`); 270
-addresses are opened in a house where little is written yet, before and now (`set/empty.mjs`), and in the full one for faults of
-the page itself (`set/raised.mjs`): what each of them named is put right. All four are asked again at the end.
+- All 428 pages of the web and all 455 screens of the app are thought anew. All but one page (`/what-if`) were judged by somebody who did not build them. `python3 /tmp/premier-v4/tools/howfar.py` counts it.
+- Everything is joined on the one branch. No other branch, no patch and no machine holds anything that is not here. Nothing is in `main`, nothing is deployed, and no pull request is open.
+- **The proof of everything** (every page and screen in both releases, in every window, language and reader) was made on 1 January, and the later proofs of pages are laid over it. What no reason explains yet stands in `unexplained/`, one file for each centre of the web and of the app. That is the work list of the next days; `unexplained/README.md` says how such a list is read.
+- **The whole pipeline**: `LEAD.md`, "Where everything rests", says over which commit it passed last.
 
-What was settled since for every page at once, and is told in `../SYSTEM.md` ("Head", the openings of a register, "All there is on
-a page") and `BRIEF.md`:
-- the company, the kept views, the state of the data, what the page is for and its acts have their places in the command bar, so
-  at most one row stands between the bar and the first figure; the way back, what is told of a record and what can be done on it
-  stand on one line;
-- a register with nothing to draw has its count and its filters on one low black piece (`opening="band"`), and the corner of a
-  record's head is as tall as what it says;
-- where nothing is written yet, one sentence and the first act have the window, over an outline of what will stand there;
-- a page lays out its first window first, and asks first for the figure its lead waits for (`layout/Later`, `useResource` with
-  `immediate`, `after` of `usePanel`, `useQuestion`, `useRiver`);
-- a window that ends, removes or settles something says on what (`about`).
-- a page fills from its head down and nothing that can be read moves away: what stands under something that is coming waits for it
-  (`composables/useFillsDown.js`), and what will stand in the command bar has its place there from the first moment (`InBar coming`);
-- the code of a page is fetched beside the question who reads it, and from the press on a link.
+## The first hour on a new machine
 
-| Pieces | Stand |
+The machine of before does not come along. Every account works on one of its own, and one command makes it:
+
+```bash
+cd /home/user/premier-dash && git fetch origin claude/optimistic-ramanujan-uwm3kg && git checkout -B claude/optimistic-ramanujan-uwm3kg FETCH_HEAD
+```
+
+```bash
+SCRATCH=<the scratchpad of this session> setsid nohup bash docs/design/handoff/set/machine.sh qa0 rl0 mn0 > /tmp/machine.log 2>&1 &
+```
+
+- `qa0` is the tree of whoever leads, the other names are the pieces that are taken up first. It runs by itself for about three quarters of an hour; after five minutes the trees can be read and written in. Its last word in `/tmp/premier-v4/tmp/machine/up.log` is `READY`, or `NOT READY` with the part that failed; it is safe to run it again. It wants GitHub, the packages of Ubuntu, PHP, Node and Dart, and `storage.googleapis.com` for Flutter.
+- Two files it cannot make: `/tmp/premier-v4/attribution.txt` (the lines a commit of this session ends with) and `/tmp/premier-v4/private-words.txt` (words that must never be in this public repository, one to a line: the name in the domain of the owner's e-mail address is one).
+- A container that rested keeps its files and none of its programs: `bash /tmp/premier-v4/tools/wake.sh`, and never `machine.sh` over a machine that stands.
+- Meanwhile read on. The proofs of 1 January lie at GitHub until the 6th; what they say about the pages is in `unexplained/` already, so one is fetched only for a page somebody wants to see (`told.sh RUN PART` without its pictures, `away.sh --run RUN` with them, some 30 MB a page), and asked for anew after that day.
+
+**What to do then** stands in `LEAD.md`, "The order from here".
+
+## What does not change
+
+No calculation, definition, right, company boundary, address or answer of the server changes, and no PHP but the templates of papers and letters; every function and every meaning a page has stays, and every button does what it did. No test is weakened, skipped or taken out. The repository is public: invented data only, no names of people or of the owner's companies, no keys. Each piece is judged by somebody who did not build it. Nothing goes into `main`, nothing is deployed and no pull request is opened without the owner's own word. Reports to the owner are in Arabic and short, and routine technical matters are not asked about.
+
+## How it is laid out
+
+**The branch.** `claude/premier-design-system` on the machine, kept on GitHub as `claude/optimistic-ramanujan-uwm3kg`. It holds everything of V7 and goes into `main` only on the owner's own word, after a review. All push to it by `set/proof.sh` and `set/dship.sh`; nobody pushes with force.
+
+**The machine.** `/tmp/premier-v4`: `wt/design` (where everything is joined, always clean), `wt/before` (the release before, `BEFORE` in `ci.yml`), `wt/KEY` (one tree and one database for each piece), `tools/` (what lies in `set/`), `tmp/design/` (what proofs brought). The invented world is made anew on each (`tools/screens/proof/world.sh`). A page is looked at without a build: `dev.sh KEY PORT` serves a tree from its source and `snap.mjs` takes its pictures in seconds, `phone.sh` keeps the app of a tree up and draws any screen in four seconds, `before.sh` keeps the release before on port 8400 beside them.
+
+**The pieces.** `pieces/KEY.md` holds the pages of one piece with what they are asked and what to watch, `../coverage/done/CENTRE.KEY.json` what was written about each, `../coverage/known/CENTRE.KEY.json` the reasons for what moved. `node set/mine.mjs KEY`, in the root of a tree, lists the lines of the register that still want words, a look or a judge.
+
+| Pieces | What |
 |---|---|
-| web `dc0 de0 df0 dg0 dl0 dl1 dl2 dl3 dl4 dn1 dn2 ds0 ds1 ds2 dt0 dw0 dw1 dw2 rl0 rs0 rw0`, app `ma0 mb0 ml0 ml2 mw1` and the foundation (frame, drawings, registers, forms, office, phone kit) | finished, judged by others, closed; what is left of each stands in `LEFT.md` |
-| web `dp0` (what all pages share, papers and letters), `dn3` (what people write about the connected companies) | built, and passed by their judges; three small things and the reading of their proofs are left. After them `rh0` (the home centres) and `rn0` (the connected companies) |
-| app `ml1 ml4 mn0 mn1 mn2 ms0 ms1 ms2 mw0 mw2 mc0` | built, with their judges or closing |
-| app `ml3` | built but for fourteen of its parts; then its judges |
-| app `ms3 mc1` | being built |
-| `rp0` | what the judges named for every page, last of all |
+| `dl0` `ds0` `dw0` `dt0` `de0` `dg0` | web: the front rooms of the law, the strategy and the workforce; settings; the entrance, the assistant and the notices; sales, customers, stock, supply and forecasts |
+| `dl1`–`dl4`, `ds1`–`ds2`, `dw1`–`dw2` | web: the rest of the law, the strategy and the workforce |
+| `dn1`–`dn3`, `df0`, `dc0`, `dp0` | web: the connected companies; finance and treasury; the dashboard and the closing; the shared parts, papers and letters |
+| `rl0` `rl1` `rs0` `rw0` `rn0` `rh0` | web, the last round over each centre: the law in two halves, the strategy, the workforce, the connected companies, home with finance, trade and settings |
+| `ma0` `mb0` `mc0` `mc1` | app: the dashboard, finance and treasury; trade, the assistant and the way in; settings; the closing of the books |
+| `ml0`–`ml4`, `ms0`–`ms3`, `mw0`–`mw2`, `mn0`–`mn2` | app: the law, the strategy, the workforce, the connected companies |
+| `rp0` | app, the last round over the shared parts |
 
-`FOR_THE_REPORT.md` holds what is to go into the last report to the owner, `server-mends/` two mends of the server that wait for the owner's word, `set/owner/` the pages of before and after, `set/look/` small scripts for a look at one page. `notes/KEY.md` is what each of them wrote down as they worked: what stands, what is left, what was settled, and how they look
-at a page quickly. Whoever takes a piece up reads it first, and keeps it current. `node set/mine.mjs KEY` (from the root of a
-tree) lists the lines of the register that are a piece's and still want words, a look or a judge.
-
-**The machine does not come along**, and one command makes a new one ready: `SCRATCH=<scratchpad> bash docs/design/handoff/set/machine.sh KEY…` (three quarters of an hour, by itself; `SECOND.md` says more). Every account works on a machine of its own: `/tmp/premier-v4` with its trees, the
-invented world and the pictures is made anew each time, and the pictures of earlier proofs are fetched from the artifacts of
-the runs on GitHub. `docs/v7/RESUME_HERE.md` says how the folder is laid out, `tools/screens/README.md` how the world is made
-(some forty minutes; `tools/screens/proof/world.sh` wants no Docker if PostgreSQL answers at 127.0.0.1), and `set/` holds the
-scripts as they lie in `/tmp/premier-v4/tools`. The world's database is copied to `pd_dcover`, which every tree's `pd_KEY` is
-made from; `tmp/design/pairs/proof.json` and `tmp/design/away/proof.json` name it with the tokens of its people and the hour
-it is there.
-
-**What to do next, in this order**
-1. Take up what is open in the table above, each in a tree of its own (`set/fresh.sh KEY`), from `notes/KEY.md`; have every piece judged by somebody who did not build it (`JUDGE.md`); then begin the others (`START.md`, `pieces/KEY.md`), the web of a centre before its phone. At most twelve at once over all machines (`SECOND.md`). `set/wave.py` writes the workflow for the pieces and lanes it is given; `set/design-wave.js` is what it writes from: build, judge, mend, judge again, finish, each in a short part with a context of its own.
-2. Run the whole pipeline again after a wave and mend what it names:
-   `gh api -X POST repos/hisham7961/premier-dash/actions/workflows/ci.yml/dispatches -f ref=claude/optimistic-ramanujan-uwm3kg -f 'inputs[only]=everything'`
-3. "After the pieces" below. The owner looks and approves before anything goes into `main`; deploying needs the owner's own word.
-
-**Known and open.** What is left for the last round stands in `LEFT.md`. `EachCompany` on a phone and the two columns on tablets are written into the pieces they belong to (`ml0`, `ms0`, `mw0`, `mn0`), `/admin/integrations` on the phone into `dt0`. The app is walked through on Android's emulator and on Apple's simulator (`only=proof`, `pages=device`); a telephone in the hand is the owner's last step. The blocks that stand half empty are told to each piece by name (`set/rooms.mjs`). `foundation/asks/` holds what the foundation asked for.
-
-**What looks at the whole.** Each is asked on GitHub with `-f 'inputs[only]=proof' -f 'inputs[pages]=…'` and brings its pictures and tables back with `set/told.sh RUN`:
+**What looks at the whole.** Each is asked on GitHub with `gh api -X POST repos/hisham7961/premier-dash/actions/workflows/ci.yml/dispatches -f ref=claude/optimistic-ramanujan-uwm3kg -f 'inputs[only]=proof' -f 'inputs[pages]=…'` and brings its pictures and tables back with `set/told.sh RUN`. The whole pipeline is `-f 'inputs[only]=everything'`.
 
 | `pages=` | What it does | Script |
 |---|---|---|
-| `CENTER:^(a\|b)$`, `phone/CENTER:^(…)$` | the proof of these pages: what they say and do before and after, faults, what is left of the old clothes | `set/proof.sh KEY 'SPECS'`, `tools/screens/prove.mjs` |
-| `everything phone/everything` | the proof of all, in parts of half an hour | `set/away.sh` |
+| `CENTRE:^(a\|b)$`, `phone/CENTRE:^(…)$` | the proof of these pages: what they say and do before and after, faults, what is left of the old clothes. The name of a page is written whole (`workforce:^workforce\.(day\|ask)$`), or the run ends before it begins | `set/proof.sh KEY 'SPECS'`, `tools/screens/prove.mjs` |
+| `everything phone/everything` | the proof of all, in parts of half an hour; `set/unexplained.sh RUN…` makes the lists of it | `set/away.sh` |
 | `look/speed` | bytes, first and largest paint, before and after, on a desk and on a slow telephone | `tools/screens/speed.mjs` |
 | `look/access` | axe over every page, in two corners | `tools/screens/access.mjs` |
+| `look/rights` | every page as each of some twenty-six readers, in both releases | `tools/screens/rights.mjs` |
 | `look/films` | the same way walked before and after, filmed | `tools/screens/film.mjs`, `mobile/test/film.dart` |
 | `look/room` | how much of each block holds nothing, how far down the first figure stands | `tools/screens/room.mjs` |
 | `look/guide` | the pictures of the user's guide | `tools/screens/guide.mjs`, `guide.json` |
 | `device` | the app driven on Android's emulator and Apple's simulator, with its frame times | `tools/screens/device`, `mobile/test/device.dart` |
-
-The machine's paths in these papers (`/tmp/premier-v4`, the invented world, the pictures) do not exist elsewhere: `docs/v7/RESUME_HERE.md` says how the folder is laid out, and `tools/screens/README.md` how the invented world is made.
-
-**The branch.** `claude/premier-design-system`, kept on GitHub as `claude/optimistic-ramanujan-uwm3kg`. It holds everything of V7 and goes into `main` only on the owner's own word, after a review.
-
-**The pieces.** `BRIEF.md` is the one page every builder and judge reads first (`WAVE.md`, `COMMON.md`, `START.md` and `JUDGE.md` tell the same at length), `pieces/KEY.md` holds the pages of one piece with what they are asked and what to watch. A piece is built in a tree of its own, judged by somebody else with the pictures in hand, mended, and judged again.
-
-| Pieces | What | Base |
-|---|---|---|
-| `dl0` `ds0` `dw0` `dt0` `de0` `dg0` | the front rooms of the law, the strategy and the workforce; settings; the entrance, the assistant and the notices; sales, customers, stock, supply and forecasts | the design branch |
-| `dl1`–`dl4`, `ds1`–`ds2`, `dw1`–`dw2` | the rest of the law, the strategy and the workforce | the piece `…0` of the centre, joined |
-| `dn1`–`dn3` | the connected companies | the design branch |
-| `df0`, `dc0`, `dp0` | finance and treasury; the dashboard and the closing; the shared parts, papers and letters | the design branch |
-| `ma0`, `mb0`, `mc0` | the app: the dashboard, finance and treasury; trade, the assistant and the way in; settings and the closing | the design branch, `ma0` first |
-| `ml0`–`ml4`, `ms0`–`ms2`, `mw0`–`mw2`, `mn0`–`mn1` | the app: the law, the strategy, the workforce, the connected companies | the design branch with `ma0` |
-
-`../coverage/done/CENTER.KEY.json` says which pages of a piece have their line, and `judged` in it that another has passed them.
-
-**The machine.** `set/` holds the scripts as they lie in `/tmp/premier-v4/tools`, and `set/README.md` says which one is for what; how that folder is laid out is in `docs/v7/RESUME_HERE.md`. A page is looked at without a build: `dev.sh KEY PORT` serves a tree from its source and `snap.mjs` takes its pictures in seconds, `phone.sh` keeps the app of a tree up and draws any screen in four seconds, `before.sh` keeps the release before on port 8400 beside them. Where there is no Docker, `PATH=…/set/shims:$PATH DATABASE=here` lets `world.sh` speak to the PostgreSQL of the machine.
-
-**After the pieces.** The proof of everything (`away.sh "everything phone/everything"`), every line judged, `node docs/design/coverage.mjs` with nothing open; the pictures of before and after for the owner; the pictures of the user's guide taken anew; the report in Arabic; then the owner's review.

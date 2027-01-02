@@ -1,0 +1,594 @@
+legal: 123 pages, 1011 compared, 904 whole
+
+## AuditScreen: 7, as it was fetched 01-02 02:41
+  gone act: "الإقفال المالي" (button) || owner-ar-large owner-ar-tablet reader-ar-phone
+  gone act: "العرض النتائج المفتوحة" (button) || owner-ar-large owner-ar-tablet reader-ar-phone
+  gone word: What was found || owner-en-phone
+  gone act: "Financial closing" (button) || owner-en-phone
+  gone page: /legal/audit/years/2026 || owner-ar-phone
+  gone page: /legal/audit/years/2027 || owner-ar-phone
+  gone page: /legal/audit || owner-ar-phone
+
+## CalendarScreen: 17, as it was fetched 01-02 02:41
+  changed act: "اعتماد تصنيف للتقارير موافقة، الكويت تنقضي الموافقة بعد 13 يوماً موعد وضعناه نحن" is "اعتماد تصنيف للتقارير موافقة، الكويت، تنقضي الموافقة، موعد وضعناه نحن" now, without "بعد يوما" «after folded» || owner-ar-large owner-ar-phone owner-ar-tablet
+  changed act: "التوقيع على ما هو مسجَّل لنطاق قانوني موافقة، المنطقة الحرة التجريبية تنقضي الموافقة بعد 1…" is "التوقيع على ما هو مسجَّل لنطاق قانوني موافقة، المنطقة الحرة التجريبية، تنقضي الموافقة، موع…" now, without "بعد يوما" «after folded» || owner-ar-large owner-ar-phone owner-ar-tablet
+  changed act: "تجديد الرخصة التجارية (مثال) دليل، شركة خط الأرز لتجارة المستلزمات الطبية ذ.م.م، الكويت تن…" is "تجديد الرخصة التجارية (مثال) دليل، شركة خط الأرز لتجارة المستلزمات الطبية ذ.م.م، الكويت، ت…" now, without "بعد يوما مراجع" «after folded» || owner-ar-large owner-ar-phone owner-ar-tablet
+  changed act: "مراجعة مَن يمكنه فتح ملفات العملاء كل ربع سنة متطلب، شركة خط الأرز لتجارة المستلزمات الطبي…" is "مراجعة مَن يمكنه فتح ملفات العملاء كل ربع سنة متطلب، شركة خط الأرز لتجارة المستلزمات الطبي…" now, without "بعد يوما" «after folded» || owner-ar-large owner-ar-phone owner-ar-tablet
+  changed act: "مطابقة ملصق خصوصية التطبيق للسياسة متطلب، شركة خط الأرز لتجارة المستلزمات الطبية ذ.م.م، ال…" is "مطابقة ملصق خصوصية التطبيق للسياسة متطلب، شركة خط الأرز لتجارة المستلزمات الطبية ذ.م.م، ال…" now, without "بعد يوما" «after folded» || owner-ar-large owner-ar-phone owner-ar-tablet
+  changed act: "عضوية غرفة التجارة تسجيل أو ترخيص، شركة خط الأرز لتجارة المستلزمات الطبية ذ.م.م، الكويت تن…" is "عضوية غرفة التجارة تسجيل أو ترخيص، شركة خط الأرز لتجارة المستلزمات الطبية ذ.م.م، الكويت، ت…" now, without "بعد يوما" «after folded» || owner-ar-large owner-ar-phone owner-ar-tablet
+  changed act: "أيام لا يعمل فيها أحد الأحد، الجمعة والسبت" is "أيام لا يعمل فيها أحد الجمعة والسبت" now, without "الأحد" «after العطل الأسبوعية والرسمية يُشار إلى الموعد إذا وقع في إحداها،… > عدّل العطلة الأسبوعية > أي» || owner-ar-phone
+  changed act: "Set what the strategy adviser may do Approval, Cedarline Medical Supplies Trading Company …" is "Set what the strategy adviser may do Approval, Cedarline Medical Supplies Trading Company …" now, without "in days" «after folded» || owner-en-phone
+  changed act: "Approve the terms of an AI employee Approval, Cedarline Medical Supplies Trading Company W…" is "Approve the terms of an AI employee Approval, Cedarline Medical Supplies Trading Company W…" now, without "in days" «after folded» || owner-en-phone
+  changed act: "Take an opportunity to its next stage Approval, Cedarline Medical Supplies Trading Company…" is "Take an opportunity to its next stage Approval, Cedarline Medical Supplies Trading Company…" now, without "in days off" «after folded» || owner-en-phone
+  changed act: "Approve the terms of an AI employee Approval, Cedarline Levant (planned), United Arab Emir…" is "Approve the terms of an AI employee Approval, Cedarline Levant (planned), United Arab Emir…" now, without "in days" «after folded» || owner-en-phone
+  changed act: "Take a description of an authority’s form into use Approval, Kuwait Approval lapses In 13 …" is "Take a description of an authority’s form into use Approval, Kuwait, approval lapses, our …" now, without "in days" «after folded» || owner-en-phone
+  changed act: "Take a description of an authority’s form into use Approval, United Arab Emirates Approval…" is "Take a description of an authority’s form into use Approval, United Arab Emirates, approva…" now, without "in days" «after folded» || owner-en-phone
+  changed act: "Take a reporting taxonomy into use Approval, Kuwait Approval lapses In 13 days Our own dat…" is "Take a reporting taxonomy into use Approval, Kuwait, approval lapses, our own date" now, without "in days" «after folded» || owner-en-phone
+  changed act: "Sign for what is on record for a jurisdiction Approval, Example Free Zone Approval lapses …" is "Sign for what is on record for a jurisdiction Approval, Example Free Zone, approval lapses…" now, without "in days" «after folded» || owner-en-phone
+  changed act: "Renew the trade licence (example) Evidence, Cedarline Medical Supplies Trading Company W.L…" is "Renew the trade licence (example) Evidence, Cedarline Medical Supplies Trading Company W.L…" now, without "in days checked" «after folded» || owner-en-phone
+  changed act: "Chamber of commerce membership Registration or licence, Cedarline Medical Supplies Trading…" is "Chamber of commerce membership Registration or licence, Cedarline Medical Supplies Trading…" now, without "in days fall" «after folded» || owner-en-phone
+
+## ChangeScreen: 4, as it was fetched 01-02 02:41
+  gone figure: 2025-12-01 "على المبيعات المسجَّلة" «after كم يكلّف» || owner-ar-phone
+  gone figure: 2026-11-30 "على المبيعات المسجَّلة" «after كم يكلّف» || owner-ar-phone
+  gone word: تعذّر تنفيذ هذا. حاول مرة أخرى بعد قليل. «after خذ به > خذ به» || owner-ar-phone
+  asks gone: POST /legal/changes/2/recommendations/6/reject?companies[]=1 with {"note":"Written by the tour to be compared"} || owner-ar-phone
+
+## CompaniesScreen: 1, as it was fetched 01-02 02:41
+  changed act: "الكيانات" is "الشركات والحوكمة الكيانات" now || owner-ar-large reader-ar-phone
+
+## CompanyLawSearchScreen: 3, as it was fetched 01-02 02:40
+  changed act: "اللغات الأردية" is "اللغات" now «after غيّر > اللغات > تطبيق» || owner-ar-phone
+  changed act: "المواضيع ضريبة الأرباح" is "المواضيع" now «after غيّر > المواضيع > تطبيق» || owner-ar-phone
+  less act: "ما تحتاجه هذه الصفحة من خارج المنصة" || owner-ar-phone
+
+## CompanyLifeScreen: 2, as it was fetched 01-02 02:41
+  gone word: # of # steps finished, started on # || owner-en-phone
+  changed act: "What was changed in the record What each entry says now, what it said before, who wrote it…" is "What was changed in the record" now «after folded» || owner-en-phone
+
+## CompanyPartScreen: 55, as it was fetched 01-02 02:41
+  gone word: بند غير مدوَّن، بند ينتظر التحقق و5 بنود مكتملة || owner-ar-phone
+  gone word: العنوان المسجل || owner-ar-phone
+  gone word: رقم السجل || owner-ar-phone
+  gone word: مدوَّن بلا مستند يسنده. || owner-ar-phone
+  gone word: الاسم بالإنجليزية || owner-ar-phone
+  gone word: Cedarline Holding Company K.S.C.C. || owner-ar-phone
+  gone word: الاسم بالعربية || owner-ar-phone
+  gone word: مكان التسجيل || owner-ar-phone
+  gone word: الشكل القانوني || owner-ar-phone
+  gone word: KSCC || owner-ar-phone
+  gone word: الرقم الضريبي || owner-ar-phone
+  gone word: تاريخ التأسيس || owner-ar-phone
+  gone word: عملة الدفاتر || owner-ar-phone
+  gone word: دولة الإقامة الضريبية || owner-ar-phone
+  gone word: ما يطلبه القانون من هذا الشكل || owner-ar-phone
+  gone word: لا تصف أي قاعدة سارية هنا أشكال الشركات، فلا يُعرف ما يطلبه القانون من هذا الشكل. || owner-ar-phone
+  gone word: شركاتها في أودو || owner-ar-phone
+  gone word: لا توجد شركة في أودو تحفظ دفاترها. || owner-ar-phone
+  gone word: استكمال الناقص «after استكمال الناقص» || owner-ar-phone
+  gone word: ما زال مطلوباً: سارٍ منذ. «after استكمال الناقص > حفظ» || owner-ar-phone
+  gone word: تعديل المدوَّن «after تعديل» || owner-ar-phone
+  gone word: ما غيّرته الشركة يحتاج إلى القرار الذي غيّره، أما الخطأ فيكفي أن تذكر ما كان خطأ. «after تعديل» || owner-ar-phone
+  gone word: الإمارة أو المنطقة الحرة أو السجل «after تعديل > الإمارة أو المنطقة الحرة أو السجل ⁨الكويت⁩» || owner-ar-phone
+  gone word: العنوان «after إضافة» || owner-ar-phone
+  gone word: العنوان بالعربية «after إضافة» || owner-ar-phone
+  gone word: ما زال مطلوباً: العنوان وسارٍ منذ. «after إضافة > إضافة» || owner-ar-phone
+  gone word: تحديد شركتها في أودو «after إضافة شركة من أودو» || owner-ar-phone
+  gone word: يُؤكَّد أنهما شركة واحدة في خطوة مستقلة، ويؤكدها شخص آخر إن وُجد. وقبل ذلك لا يُقرأ شيء من أرقامها هنا. «after إضافة شركة من أودو» || owner-ar-phone
+  gone word: ما زال مطلوباً: الشركة في أودو. «after إضافة شركة من أودو > إضافة شركة من أودو» || owner-ar-phone
+  gone word: الشركة في أودو «after إضافة شركة من أودو > الشركة في أودو» || owner-ar-phone
+  gone act: "استكمال الناقص" (button) || owner-ar-phone
+  gone act: "إضافة شركة من أودو" (button) || owner-ar-phone
+  gone act: "تاريخ التأسيس 10 يناير 2012" (button) «after تعديل» || owner-ar-phone
+  gone act: "الإمارة أو المنطقة الحرة أو السجل" (button) «after تعديل > الدولة ⁨الكويت⁩ > ⁨آيسلندا⁩» || owner-ar-phone
+  gone act: "عملة الدفاتر" (button) «after تعديل > filled in > مسح» || owner-ar-phone
+  gone act: "الشركة في أودو" (button) «after إضافة شركة من أودو» || owner-ar-phone
+  gone field: "الرقم الضريبي" (text) «after استكمال الناقص» || owner-ar-phone
+  gone field: "الاسم بالإنجليزية" (text) «after تعديل» || owner-ar-phone
+  gone field: "الاسم بالعربية" (text) «after تعديل» || owner-ar-phone
+  gone field: "الشكل القانوني" (text) «after تعديل» || owner-ar-phone
+  gone field: "رقم السجل" (text) «after تعديل» || owner-ar-phone
+  gone field: "العنوان" (text) «after إضافة» || owner-ar-phone
+  gone field: "العنوان بالعربية" (text) «after إضافة» || owner-ar-phone
+  changed figure: 2012-01-10 "تاريخ التأسيس" stands under another name: "لم يُتحقَّق منه منذ" || owner-ar-phone
+  changed act: "الإمارة أو المنطقة الحرة أو السجل الكويت" is "الكويت" now «after تعديل» || owner-ar-phone
+  changed act: "عملة الدفاتر دينار كويتي (KWD)" is "دينار كويتي (KWD)" now «after تعديل» || owner-ar-phone
+  changed act: "دولة الإقامة الضريبية الكويت" is "الكويت" now «after تعديل» || owner-ar-phone
+  changed act: "عملة الدفاتر دولار أمريكي (USD)" is "دولار أمريكي (USD)" now «after تعديل > عملة الدفاتر ⁨دينار كويتي (KWD)⁩ > ⁨دولار أمريكي (USD)⁩» || owner-ar-phone
+  changed act: "دولة الإقامة الضريبية آيسلندا" is "آيسلندا" now «after تعديل > دولة الإقامة الضريبية ⁨الكويت⁩ > ⁨آيسلندا⁩» || owner-ar-phone
+  asks gone: GET /legal/entities/3/tax-position?companies[]=1&from=2026-10-01&to=2026-12-31 || owner-ar-phone
+  asks gone: GET /legal/entities/3?companies[]=1 || owner-ar-phone
+  asks gone: GET /legal/onboarding?companies[]=1, by a press || owner-ar-phone
+  asks gone: PATCH /legal/entities/3?companies[]=1 with {"effective_on":"2026-12-29","source_note":"Written by the tour to be compared","tax_identification_number":"Written by the tour to be compared"} || owner-ar-phone
+  asks gone: PATCH /legal/entities/3?companies[]=1 with {"country_code":"IS","effective_on":"2026-12-29","entity_form":"KSCC","formation_date":"2012-01-10","functional_currency":"USD","jurisdiction_id":null,"name":"C… || owner-ar-phone
+  asks changed: POST /legal/entities/3/facts?companies[]=1 sends {"effective_from":"2026-12-29","evidence_document_id":34,"fact_key":"bank_account","source_note":"Written by the tour to be compared","value":{"account_label":"… and sent {"effective_from":"2026-12-29","evidence_document_id":34,"fact_key":"registered_address","source_note":"Written by the tour to be compared","value":{"address":"… || owner-ar-phone
+
+## ComplianceEntryScreen: 22, as it was fetched 01-02 02:41
+  less figure: 2027-01-08 "التجديد قبل" || owner-ar-phone reader-ar-phone
+  changed act: "قبل" is "التجديد قبل 8 يناير 2027" now «after إجراءات > طلب مراجعة» || owner-ar-phone
+  asks gone: GET /legal/tasks/people?area=licences_permits&companies[]=1&entity=1&kind=compliance_review, by a press || owner-ar-phone
+  asks gone: PATCH /legal/entities/1/compliance-records/1/status?companies[]=1 with {"status":"retired"} || owner-ar-phone
+  gone act: "إضافة" (button) || owner-ar-large
+  gone word: من يعتمده يعتمد هذه الكلمات لهذا المتلقي. «after طلب الاعتماد» || owner-ar-phone
+  gone word: ما ينبغي أن يعرفه «after طلب الاعتماد» || owner-ar-phone
+  gone word: تعذّر تنفيذ هذا. حاول مرة أخرى بعد قليل. «after طلب الاعتماد > طلب الاعتماد» || owner-ar-phone
+  gone field: "ما ينبغي أن يعرفه" (long text) «after طلب الاعتماد» || owner-ar-phone
+  less act: "طلب الاعتماد" || owner-ar-phone
+  asks gone: POST /legal/entities/1/compliance-notices/1/approval-request?companies[]=1 with {"note":null} || owner-ar-phone
+  gone word: لا تنتهي مدته || reader-ar-phone
+  changed figure: 2025-01-27 "تاريخ التسجيل" stands under another name: "غير مكتمل" || reader-ar-phone
+  less figure: 2027-08-10 "موعد التقييم التالي" || reader-ar-phone
+  gone word: مزوّد التوقيع || reader-ar-phone
+  less figure: 2027-07-16 "المراجعة التالية" || reader-ar-phone
+  gone word: المراجعة التالية || reader-ar-phone
+  gone word: سجل موقع البيانات || reader-ar-phone
+  gone word: تاريخ القبول || reader-ar-phone
+  changed figure: 2026-02-11 "تاريخ القبول" stands under another name: "يوشك على الانتهاء" || reader-ar-phone
+  gone word: الإذن || reader-ar-phone
+  gone word: السبب || reader-ar-phone
+
+## ComplianceRequirementScreen: 52, as it was fetched 01-02 02:40
+  gone word: ما الذي يوقفه «after إجراءات > تسجيل أنه متوقف» || owner-ar-phone
+  gone word: تعديل هذا المتطلب «after إجراءات > تعديل» || owner-ar-phone
+  gone word: المطلوب، بالإنجليزية «after إجراءات > تعديل» || owner-ar-phone
+  gone word: المطلوب، بالعربية «after إجراءات > تعديل» || owner-ar-phone
+  gone word: بتفصيل أكثر «after إجراءات > تعديل» || owner-ar-phone
+  gone word: ما الذي يُراجَع «after إجراءات > طلب مراجعة» || owner-ar-phone
+  gone word: لماذا لا ينطبق «after إجراءات > لا ينطبق» || owner-ar-phone
+  gone word: من يراجعه «after إجراءات > طلب مراجعة > من يراجعه» || owner-ar-phone
+  gone act: "المسؤول Owner" (button) «after إجراءات > تعديل» || owner-ar-phone
+  gone act: "يستحق في 27 يناير 2027" (button) «after إجراءات > تعديل» || owner-ar-phone
+  gone act: "من يراجعه" (button) «after إجراءات > طلب مراجعة» || owner-ar-phone
+  gone act: "قبل" (button) «after إجراءات > طلب مراجعة» || owner-ar-phone
+  gone act: "نهاية الربع، قبل إعداد الإقرار" (button) «after إجراءات > بدء خطوات > أي مسار عمل» || owner-ar-phone
+  gone act: "Dalal Al-Marsa" (button) «after إجراءات > تعديل > المسؤول ⁨⁨Owner⁩⁩» || owner-ar-phone
+  gone act: "Example accountant" (button) «after إجراءات > تعديل > المسؤول ⁨⁨Owner⁩⁩» || owner-ar-phone
+  gone act: "Example adviser from an outside tax office with a long name" (button) «after إجراءات > تعديل > المسؤول ⁨⁨Owner⁩⁩» || owner-ar-phone
+  gone act: "Example analyst who prepares" (button) «after إجراءات > تعديل > المسؤول ⁨⁨Owner⁩⁩» || owner-ar-phone
+  gone act: "Example buyer without the assistant" (button) «after إجراءات > تعديل > المسؤول ⁨⁨Owner⁩⁩» || owner-ar-phone
+  gone act: "Example head of connections" (button) «after إجراءات > تعديل > المسؤول ⁨⁨Owner⁩⁩» || owner-ar-phone
+  gone act: "Example legal officer" (button) «after إجراءات > تعديل > المسؤول ⁨⁨Owner⁩⁩» || owner-ar-phone
+  gone act: "Example office manager" (button) «after إجراءات > تعديل > المسؤول ⁨⁨Owner⁩⁩» || owner-ar-phone
+  gone act: "Example outside accountant" (button) «after إجراءات > تعديل > المسؤول ⁨⁨Owner⁩⁩» || owner-ar-phone
+  gone act: "Example reader without the center" (button) «after إجراءات > تعديل > المسؤول ⁨⁨Owner⁩⁩» || owner-ar-phone
+  gone act: "Example reviewer 1" (button) «after إجراءات > تعديل > المسؤول ⁨⁨Owner⁩⁩» || owner-ar-phone
+  gone act: "Example reviewer 2" (button) «after إجراءات > تعديل > المسؤول ⁨⁨Owner⁩⁩» || owner-ar-phone
+  gone act: "Example tax accountant" (button) «after إجراءات > تعديل > المسؤول ⁨⁨Owner⁩⁩» || owner-ar-phone
+  gone act: "Owner" (button) «after إجراءات > تعديل > المسؤول ⁨⁨Owner⁩⁩» || owner-ar-phone
+  gone act: "Reader" (button) «after إجراءات > تعديل > المسؤول ⁨⁨Owner⁩⁩» || owner-ar-phone
+  gone act: "Ruba Al-Kawthar" (button) «after إجراءات > تعديل > المسؤول ⁨⁨Owner⁩⁩» || owner-ar-phone
+  gone act: "Second approver" (button) «after إجراءات > تعديل > المسؤول ⁨⁨Owner⁩⁩» || owner-ar-phone
+  gone act: "Starter" (button) «after إجراءات > تعديل > المسؤول ⁨⁨Owner⁩⁩» || owner-ar-phone
+  gone act: "طارق السحابي" (button) «after إجراءات > تعديل > المسؤول ⁨⁨Owner⁩⁩» || owner-ar-phone
+  gone act: "المسؤول Dalal Al-Marsa" (button) «after إجراءات > تعديل > المسؤول ⁨⁨Owner⁩⁩ > ⁨⁨Dalal Al-Marsa⁩⁩» || owner-ar-phone
+  gone act: "المسؤول" (button) «after إجراءات > تعديل > مسح» || owner-ar-phone
+  gone act: "من يراجعه Dalal Al-Marsa" (button) «after إجراءات > طلب مراجعة > من يراجعه > ⁨⁨Dalal Al-Marsa⁩⁩» || owner-ar-phone
+  gone act: "قبل 29 ديسمبر 2026" (button) «after إجراءات > طلب مراجعة > filled in > طلب مراجعة» || owner-ar-phone
+  gone field: "ما الذي يوقفه" (long text) «after إجراءات > تسجيل أنه متوقف» || owner-ar-phone
+  gone field: "المطلوب، بالإنجليزية" (text) «after إجراءات > تعديل» || owner-ar-phone
+  gone field: "المطلوب، بالعربية" (text) «after إجراءات > تعديل» || owner-ar-phone
+  gone field: "بتفصيل أكثر" (long text) «after إجراءات > تعديل» || owner-ar-phone
+  gone field: "ما الذي يُراجَع" (long text) «after إجراءات > طلب مراجعة» || owner-ar-phone
+  gone field: "لماذا لا ينطبق" (long text) «after إجراءات > لا ينطبق» || owner-ar-phone
+  changed figure: 1 "Example reviewer" stands under another name: "الثلاثاء" «after إجراءات > تعديل > المسؤول ⁨⁨Owner⁩⁩» || owner-ar-phone
+  changed figure: 2 "Example reviewer" stands under another name: "الأربعاء" «after إجراءات > تعديل > المسؤول ⁨⁨Owner⁩⁩» || owner-ar-phone
+  changed figure: 2026-12-29 "قبل" stands under another name: "الثلاثاء تاريخ اليوم" «after إجراءات > طلب مراجعة > filled in > طلب مراجعة» || owner-ar-phone
+  changed act: "أي مسار عمل نهاية الربع، قبل إعداد الإقرار" is "أي مسار عمل" now «after إجراءات > بدء خطوات > أي مسار عمل > ⁨نهاية الربع، قبل إعداد الإقرار⁩» || owner-ar-phone
+  less figure: 2027-01-27 "يستحق في" || owner-ar-phone
+  less act: "مسح" || owner-ar-phone
+  asks gone: GET /legal/tasks/people?companies[]=1&entity=1&kind=compliance_review, by a press || owner-ar-phone
+  asks gone: GET /legal/tasks/people?area=platform_rules&companies[]=1&entity=1&kind=compliance_review, by a press || owner-ar-phone
+  asks gone: PATCH /legal/entities/1/compliance-requirements/41?companies[]=1 with {"status":"blocked","status_reason":"Written by the tour to be compared"} || owner-ar-phone
+  asks gone: POST /legal/entities/1/compliance-requirements/41/review-task?companies[]=1 with {"assigned_to":36,"detail":"Written by the tour to be compared","target_on":"2026-12-29"} || owner-ar-phone
+
+## ComplianceScreen: 72, as it was fetched 01-02 02:41
+  changed figure: 0 "غير مستوفى" stands under another name: "استُوفي من لم يُقيَّم" «after الكيان القانوني ⁨شركة خط الأرز القابضة ش.م.ك.م⁩ > جميع الشركات المصرَّح لي بها» || owner-ar-phone
+  changed figure: 0 "يحتاج مراجعة" stands under another name: "استُوفي من لم يُقيَّم" «after الكيان القانوني ⁨شركة خط الأرز القابضة ش.م.ك.م⁩ > جميع الشركات المصرَّح لي بها» || owner-ar-phone
+  changed figure: 0 "مستوفى" stands under another name: "استُوفي من لم يُقيَّم" «after الكيان القانوني ⁨شركة خط الأرز القابضة ش.م.ك.م⁩ > جميع الشركات المصرَّح لي بها» || owner-ar-phone
+  changed act: "خط الأرز الأمريكتين ذ.م.م غير مستوفى 0 يحتاج مراجعة 0 لم يُقيَّم 0 مستوفى 0" is "خط الأرز الأمريكتين ذ.م.م" now «after الكيان القانوني ⁨شركة خط الأرز القابضة ش.م.ك.م⁩ > جميع الشركات المصرَّح لي بها» || owner-ar-phone
+  changed act: "شركة خط الأرز القابضة ش.م.ك.م غير مستوفى 0 يحتاج مراجعة 0 لم يُقيَّم 0 مستوفى 0" is "شركة خط الأرز القابضة ش.م.ك.م" now «after الكيان القانوني ⁨شركة خط الأرز القابضة ش.م.ك.م⁩ > جميع الشركات المصرَّح لي بها» || owner-ar-phone
+  changed act: "مختبرات خط الأرز ذ.م.م غير مستوفى 0 يحتاج مراجعة 0 لم يُقيَّم 0 مستوفى 0" is "مختبرات خط الأرز ذ.م.م" now «after الكيان القانوني ⁨شركة خط الأرز القابضة ش.م.ك.م⁩ > جميع الشركات المصرَّح لي بها» || owner-ar-phone
+  changed act: "خط الأرز بلاد الشام (مخطَّط) غير مستوفى 0 يحتاج مراجعة 0 لم يُقيَّم 0 مستوفى 0" is "خط الأرز بلاد الشام (مخطَّط)" now «after الكيان القانوني ⁨شركة خط الأرز القابضة ش.م.ك.م⁩ > جميع الشركات المصرَّح لي بها» || owner-ar-phone
+  changed act: "شركة خط الأرز للخدمات اللوجستية ذ.م.م غير مستوفى 0 يحتاج مراجعة 0 لم يُقيَّم 0 مستوفى 0" is "شركة خط الأرز للخدمات اللوجستية ذ.م.م" now «after الكيان القانوني ⁨شركة خط الأرز القابضة ش.م.ك.م⁩ > جميع الشركات المصرَّح لي بها» || owner-ar-phone
+  changed act: "الحالة الكل" is "الحالة" now «after الكيان القانوني ⁨شركة خط الأرز القابضة ش.م.ك.م⁩ > جميع الشركات المصرَّح لي بها» || owner-ar-phone
+  changed act: "نشر إشعار الخصوصية بالعربية (مثال) شركة خط الأرز لتجارة المستلزمات الطبية ذ.م.م لم يُقيَّم…" is "نشر إشعار الخصوصية بالعربية (مثال) شركة خط الأرز لتجارة المستلزمات الطبية ذ.م.م، الخصوصية …" now, without "لم يقيم fixture authority publication article ا" «after الكيان القانوني ⁨شركة خط الأرز القابضة ش.م.ك.م⁩ > جميع الشركات المصرَّح لي بها» || owner-ar-phone
+  changed act: "الاحتفاظ بسجل المعالجة (مثال) شركة خط الأرز لتجارة المستلزمات الطبية ذ.م.م لم يُقيَّم الخص…" is "الاحتفاظ بسجل المعالجة (مثال) شركة خط الأرز لتجارة المستلزمات الطبية ذ.م.م، الخصوصية وحماي…" now, without "لم يقيم fixture authority publication article" «after الكيان القانوني ⁨شركة خط الأرز القابضة ش.م.ك.م⁩ > جميع الشركات المصرَّح لي بها» || owner-ar-phone
+  changed act: "نشر إشعار الخصوصية بالعربية (مثال) خط الأرز للتجارة م.م.ح لم يُقيَّم الخصوصية وحماية البيا…" is "نشر إشعار الخصوصية بالعربية (مثال) خط الأرز للتجارة م.م.ح، الخصوصية وحماية البيانات، الإما…" now, without "لم يقيم fixture authority publication article المتحد" «after الكيان القانوني ⁨شركة خط الأرز القابضة ش.م.ك.م⁩ > جميع الشركات المصرَّح لي بها» || owner-ar-phone
+  changed act: "الاحتفاظ بسجل المعالجة (مثال) خط الأرز للتجارة م.م.ح لم يُقيَّم الخصوصية وحماية البيانات، …" is "الاحتفاظ بسجل المعالجة (مثال) خط الأرز للتجارة م.م.ح، الخصوصية وحماية البيانات، الإمارات ا…" now, without "لم يقيم fixture authority publication article" «after الكيان القانوني ⁨شركة خط الأرز القابضة ش.م.ك.م⁩ > جميع الشركات المصرَّح لي بها» || owner-ar-phone
+  changed act: "مراجعة مَن يمكنه فتح ملفات العملاء كل ربع سنة شركة خط الأرز لتجارة المستلزمات الطبية ذ.م.م…" is "مراجعة مَن يمكنه فتح ملفات العملاء كل ربع سنة مستوفى شركة خط الأرز لتجارة المستلزمات الطبي…" now, without "أبر" «after الكيان القانوني ⁨شركة خط الأرز القابضة ش.م.ك.م⁩ > جميع الشركات المصرَّح لي بها» || owner-ar-phone
+  less figure: 1 "الخصوصية وحماية البيانات Fixture authority publication Article الإمارات العربية المتحدة" || owner-ar-phone
+  changed act: "نشر طريقة إرجاع المشتريات (مثال) شركة خط الأرز لتجارة المستلزمات الطبية ذ.م.م لم يُقيَّم ا…" is "نشر طريقة إرجاع المشتريات (مثال) شركة خط الأرز لتجارة المستلزمات الطبية ذ.م.م، البيع عبر ا…" now, without "لم يقيم fixture authority publication article" «after الكيان القانوني ⁨شركة خط الأرز القابضة ش.م.ك.م⁩ > جميع الشركات المصرَّح لي بها» || owner-ar-phone
+  gone link: "⁨قاعدة اختبارية 12⁩ ⁨شركة خط الأرز لتجارة المستلزمات الطبية …" to /ComplianceRequirementScreen «after الكيان القانوني ⁨شركة خط الأرز القابضة ش.م.ك.م⁩ > جميع الشركات المصرَّح لي بها» || owner-ar-phone
+  changed act: "شركة خط الأرز لتجارة المستلزمات الطبية ذ.م.م غير مستوفى 0 يحتاج مراجعة 0 لم يُقيَّم 16 مست…" is "شركة خط الأرز لتجارة المستلزمات الطبية ذ.م.م لم يُقيَّم: 16، مستوفى: 1" now, without "غير يحتاج مراجعة" «after الكيان القانوني ⁨شركة خط الأرز القابضة ش.م.ك.م⁩ > جميع الشركات المصرَّح لي بها» || owner-ar-phone
+  changed act: "شركة خط الأرز للتجزئة ذ.م.م غير مستوفى 0 يحتاج مراجعة 0 لم يُقيَّم 0 مستوفى 0" is "شركة خط الأرز لتجارة المستلزمات الطبية ذ.م.م لم يُقيَّم: 16، مستوفى: 1" now, without "للتجزئة غير يحتاج مراجعة" «after الكيان القانوني ⁨شركة خط الأرز القابضة ش.م.ك.م⁩ > جميع الشركات المصرَّح لي بها» || owner-ar-phone
+  changed act: "خط الأرز للتجارة م.م.ح غير مستوفى 0 يحتاج مراجعة 0 لم يُقيَّم 14 مستوفى 0" is "لم يُقيَّم" now «after الكيان القانوني ⁨شركة خط الأرز القابضة ش.م.ك.م⁩ > جميع الشركات المصرَّح لي بها» || owner-ar-phone
+  changed act: "قاعدة اختبارية 12 شركة خط الأرز لتجارة المستلزمات الطبية ذ.م.م لم يُقيَّم الرخص والتصاريح،…" is "قاعدة اختبارية 12 شركة خط الأرز لتجارة المستلزمات الطبية ذ.م.م، الرخص والتصاريح، الكويت" now, without "لم يقيم fixture authority publication article" «after الكيان القانوني ⁨شركة خط الأرز القابضة ش.م.ك.م⁩ > جميع الشركات المصرَّح لي بها» || owner-ar-phone
+  changed act: "حيازة رخصة تجارية (مثال) شركة خط الأرز لتجارة المستلزمات الطبية ذ.م.م لم يُقيَّم الرخص وال…" is "حيازة رخصة تجارية (مثال) شركة خط الأرز لتجارة المستلزمات الطبية ذ.م.م، الرخص والتصاريح، ال…" now, without "لم يقيم fixture authority publication article" «after الكيان القانوني ⁨شركة خط الأرز القابضة ش.م.ك.م⁩ > جميع الشركات المصرَّح لي بها» || owner-ar-phone
+  changed act: "حيازة شهادة سلامة من الحريق للمستودع (مثال) شركة خط الأرز لتجارة المستلزمات الطبية ذ.م.م ل…" is "حيازة شهادة سلامة من الحريق للمستودع (مثال) شركة خط الأرز لتجارة المستلزمات الطبية ذ.م.م، …" now, without "لم يقيم fixture authority publication article ا" «after الكيان القانوني ⁨شركة خط الأرز القابضة ش.م.ك.م⁩ > جميع الشركات المصرَّح لي بها» || owner-ar-phone
+  changed act: "حيازة تصريح تخزين المستلزمات الطبية (مثال) شركة خط الأرز لتجارة المستلزمات الطبية ذ.م.م لم…" is "حيازة تصريح تخزين المستلزمات الطبية (مثال) شركة خط الأرز لتجارة المستلزمات الطبية ذ.م.م، ا…" now, without "لم يقيم fixture authority publication article ال" «after الكيان القانوني ⁨شركة خط الأرز القابضة ش.م.ك.م⁩ > جميع الشركات المصرَّح لي بها» || owner-ar-phone
+  changed act: "التأمين على المستودع (مثال) شركة خط الأرز لتجارة المستلزمات الطبية ذ.م.م لم يُقيَّم التغطي…" is "التأمين على المستودع (مثال) شركة خط الأرز لتجارة المستلزمات الطبية ذ.م.م، التغطية التأميني…" now, without "لم يقيم fixture authority publication article" «after الكيان القانوني ⁨شركة خط الأرز القابضة ش.م.ك.م⁩ > جميع الشركات المصرَّح لي بها» || owner-ar-phone
+  changed act: "التأمين على العاملين أثناء العمل (مثال) شركة خط الأرز لتجارة المستلزمات الطبية ذ.م.م لم يُ…" is "التأمين على العاملين أثناء العمل (مثال) شركة خط الأرز لتجارة المستلزمات الطبية ذ.م.م، التغ…" now, without "لم يقيم fixture authority publication article الك" «after الكيان القانوني ⁨شركة خط الأرز القابضة ش.م.ك.م⁩ > جميع الشركات المصرَّح لي بها» || owner-ar-phone
+  changed act: "تقييم مخاطر غسل الأموال (مثال) شركة خط الأرز لتجارة المستلزمات الطبية ذ.م.م لم يُقيَّم مكا…" is "تقييم مخاطر غسل الأموال (مثال) شركة خط الأرز لتجارة المستلزمات الطبية ذ.م.م، مكافحة غسل ال…" now, without "لم يقيم fixture authority publication article" «after الكيان القانوني ⁨شركة خط الأرز القابضة ش.م.ك.م⁩ > جميع الشركات المصرَّح لي بها» || owner-ar-phone
+  changed act: "الاحتفاظ بمستند هوية لكل مالك (مثال) شركة خط الأرز لتجارة المستلزمات الطبية ذ.م.م لم يُقيَ…" is "الاحتفاظ بمستند هوية لكل مالك (مثال) شركة خط الأرز لتجارة المستلزمات الطبية ذ.م.م، البنوك …" now, without "لم يقيم fixture authority publication art" «after الكيان القانوني ⁨شركة خط الأرز القابضة ش.م.ك.م⁩ > جميع الشركات المصرَّح لي بها» || owner-ar-phone
+  changed act: "الاحتفاظ بمخطط ملكية المنشأة (مثال) شركة خط الأرز لتجارة المستلزمات الطبية ذ.م.م لم يُقيَّ…" is "الاحتفاظ بمخطط ملكية المنشأة (مثال) شركة خط الأرز لتجارة المستلزمات الطبية ذ.م.م، البنوك و…" now, without "لم يقيم fixture authority publication arti" «after الكيان القانوني ⁨شركة خط الأرز القابضة ش.م.ك.م⁩ > جميع الشركات المصرَّح لي بها» || owner-ar-phone
+  changed act: "إصدار الفواتير بصيغة إلكترونية (مثال) شركة خط الأرز لتجارة المستلزمات الطبية ذ.م.م لم يُقي…" is "إصدار الفواتير بصيغة إلكترونية (مثال) شركة خط الأرز لتجارة المستلزمات الطبية ذ.م.م، جاهزية…" now, without "لم يقيم fixture authority publication article" «after الكيان القانوني ⁨شركة خط الأرز القابضة ش.م.ك.م⁩ > جميع الشركات المصرَّح لي بها» || owner-ar-phone
+  changed act: "إظهار الرقم الضريبي للمشتري في الفاتورة (مثال) شركة خط الأرز لتجارة المستلزمات الطبية ذ.م.…" is "إظهار الرقم الضريبي للمشتري في الفاتورة (مثال) شركة خط الأرز لتجارة المستلزمات الطبية ذ.م.…" now, without "لم يقيم fixture authority publication" «after الكيان القانوني ⁨شركة خط الأرز القابضة ش.م.ك.م⁩ > جميع الشركات المصرَّح لي بها» || owner-ar-phone
+  changed act: "إبقاء كل تصاريح العمل سارية (مثال) شركة خط الأرز لتجارة المستلزمات الطبية ذ.م.م لم يُقيَّم…" is "إبقاء كل تصاريح العمل سارية (مثال) شركة خط الأرز لتجارة المستلزمات الطبية ذ.م.م، العمل وال…" now, without "لم يقيم fixture authority publication article" «after الكيان القانوني ⁨شركة خط الأرز القابضة ش.م.ك.م⁩ > جميع الشركات المصرَّح لي بها» || owner-ar-phone
+  changed act: "قاعدة اختبارية 6 خط الأرز للتجارة م.م.ح لم يُقيَّم الرخص والتصاريح، Fixture authority publ…" is "قاعدة اختبارية 6 خط الأرز للتجارة م.م.ح، الرخص والتصاريح، الإمارات العربية المتحدة" now, without "لم يقيم fixture authority publication article" «after الكيان القانوني ⁨شركة خط الأرز القابضة ش.م.ك.م⁩ > جميع الشركات المصرَّح لي بها» || owner-ar-phone
+  changed act: "حيازة رخصة تجارية (مثال) خط الأرز للتجارة م.م.ح لم يُقيَّم الرخص والتصاريح، Fixture author…" is "حيازة رخصة تجارية (مثال) خط الأرز للتجارة م.م.ح، الرخص والتصاريح، الإمارات العربية المتحدة" now, without "لم يقيم fixture authority publication article" «after الكيان القانوني ⁨شركة خط الأرز القابضة ش.م.ك.م⁩ > جميع الشركات المصرَّح لي بها» || owner-ar-phone
+  changed act: "حيازة شهادة سلامة من الحريق للمستودع (مثال) خط الأرز للتجارة م.م.ح لم يُقيَّم الرخص والتصا…" is "حيازة شهادة سلامة من الحريق للمستودع (مثال) خط الأرز للتجارة م.م.ح، الرخص والتصاريح، الإما…" now, without "لم يقيم fixture authority publication article المتحد" «after الكيان القانوني ⁨شركة خط الأرز القابضة ش.م.ك.م⁩ > جميع الشركات المصرَّح لي بها» || owner-ar-phone
+  changed act: "حيازة تصريح تخزين المستلزمات الطبية (مثال) خط الأرز للتجارة م.م.ح لا يُعرف إن كان ينطبق ال…" is "حيازة تصريح تخزين المستلزمات الطبية (مثال) لا يُعرف إن كان ينطبق خط الأرز للتجارة م.م.ح، ا…" now, without "fixture authority publication article العر" «after الكيان القانوني ⁨شركة خط الأرز القابضة ش.م.ك.م⁩ > جميع الشركات المصرَّح لي بها» || owner-ar-phone
+  changed act: "التأمين على المستودع (مثال) خط الأرز للتجارة م.م.ح لم يُقيَّم التغطية التأمينية، Fixture a…" is "التأمين على المستودع (مثال) خط الأرز للتجارة م.م.ح، التغطية التأمينية، الإمارات العربية ال…" now, without "لم يقيم fixture authority publication article" «after الكيان القانوني ⁨شركة خط الأرز القابضة ش.م.ك.م⁩ > جميع الشركات المصرَّح لي بها» || owner-ar-phone
+  changed act: "التأمين على العاملين أثناء العمل (مثال) خط الأرز للتجارة م.م.ح لم يُقيَّم التغطية التأميني…" is "التأمين على العاملين أثناء العمل (مثال) خط الأرز للتجارة م.م.ح، التغطية التأمينية، الإمارا…" now, without "لم يقيم fixture authority publication article" «after الكيان القانوني ⁨شركة خط الأرز القابضة ش.م.ك.م⁩ > جميع الشركات المصرَّح لي بها» || owner-ar-phone
+  changed act: "تقييم مخاطر غسل الأموال (مثال) خط الأرز للتجارة م.م.ح لم يُقيَّم مكافحة غسل الأموال، Fixtu…" is "تقييم مخاطر غسل الأموال (مثال) خط الأرز للتجارة م.م.ح، مكافحة غسل الأموال، الإمارات العربي…" now, without "لم يقيم fixture authority publication article" «after الكيان القانوني ⁨شركة خط الأرز القابضة ش.م.ك.م⁩ > جميع الشركات المصرَّح لي بها» || owner-ar-phone
+  changed act: "الاحتفاظ بمستند هوية لكل مالك (مثال) خط الأرز للتجارة م.م.ح لم يُقيَّم البنوك واعرف عميلك …" is "الاحتفاظ بمستند هوية لكل مالك (مثال) خط الأرز للتجارة م.م.ح، البنوك واعرف عميلك واعرف منشأ…" now, without "لم يقيم fixture authority publication article العرب" «after الكيان القانوني ⁨شركة خط الأرز القابضة ش.م.ك.م⁩ > جميع الشركات المصرَّح لي بها» || owner-ar-phone
+  changed act: "الاحتفاظ بمخطط ملكية المنشأة (مثال) خط الأرز للتجارة م.م.ح لم يُقيَّم البنوك واعرف عميلك و…" is "الاحتفاظ بمخطط ملكية المنشأة (مثال) خط الأرز للتجارة م.م.ح، البنوك واعرف عميلك واعرف منشأت…" now, without "لم يقيم fixture authority publication article العربي" «after الكيان القانوني ⁨شركة خط الأرز القابضة ش.م.ك.م⁩ > جميع الشركات المصرَّح لي بها» || owner-ar-phone
+  changed act: "إصدار الفواتير بصيغة إلكترونية (مثال) خط الأرز للتجارة م.م.ح لم يُقيَّم جاهزية الفوترة الإ…" is "إصدار الفواتير بصيغة إلكترونية (مثال) خط الأرز للتجارة م.م.ح، جاهزية الفوترة الإلكترونية، …" now, without "لم يقيم fixture authority publication article ا" «after الكيان القانوني ⁨شركة خط الأرز القابضة ش.م.ك.م⁩ > جميع الشركات المصرَّح لي بها» || owner-ar-phone
+  changed act: "إظهار الرقم الضريبي للمشتري في الفاتورة (مثال) خط الأرز للتجارة م.م.ح لم يُقيَّم جاهزية ال…" is "إظهار الرقم الضريبي للمشتري في الفاتورة (مثال) خط الأرز للتجارة م.م.ح، جاهزية الفوترة الإل…" now, without "لم يقيم fixture authority publication article" «after الكيان القانوني ⁨شركة خط الأرز القابضة ش.م.ك.م⁩ > جميع الشركات المصرَّح لي بها» || owner-ar-phone
+  changed act: "إبقاء كل تصاريح العمل سارية (مثال) خط الأرز للتجارة م.م.ح لم يُقيَّم العمل والعمالة، Fixtu…" is "إبقاء كل تصاريح العمل سارية (مثال) خط الأرز للتجارة م.م.ح، العمل والعمالة، الإمارات العربي…" now, without "لم يقيم fixture authority publication article" «after الكيان القانوني ⁨شركة خط الأرز القابضة ش.م.ك.م⁩ > جميع الشركات المصرَّح لي بها» || owner-ar-phone
+  less figure: 1 "البنوك واعرف عميلك واعرف منشأتك Fixture authority publication Article الإمارات العربية الم…" || owner-ar-phone
+  less figure: 1 "الرخص والتصاريح Fixture authority publication Article الإمارات العربية المتحدة" || owner-ar-phone
+  less figure: 1 "التغطية التأمينية Fixture authority publication Article الإمارات العربية المتحدة" || owner-ar-phone
+  less figure: 1 "مكافحة غسل الأموال Fixture authority publication Article الإمارات العربية المتحدة" || owner-ar-phone
+  less figure: 1 "جاهزية الفوترة الإلكترونية Fixture authority publication Article الإمارات العربية المتحدة" || owner-ar-phone
+  less figure: 1 "العمل والعمالة Fixture authority publication Article الإمارات العربية المتحدة" || owner-ar-phone
+  less figure: 1 "الرخص والتصاريح Fixture authority publication Article الكويت" || owner-ar-phone
+  less figure: 1 "الخصوصية وحماية البيانات Fixture authority publication Article الكويت" || owner-ar-phone
+  less figure: 1 "التغطية التأمينية Fixture authority publication Article الكويت" || owner-ar-phone
+  less figure: 1 "مكافحة غسل الأموال Fixture authority publication Article الكويت" || owner-ar-phone
+  less figure: 1 "البنوك واعرف عميلك واعرف منشأتك Fixture authority publication Article الكويت" || owner-ar-phone
+  less figure: 1 "جاهزية الفوترة الإلكترونية Fixture authority publication Article الكويت" || owner-ar-phone
+  less figure: 1 "العمل والعمالة Fixture authority publication Article الكويت" || owner-ar-phone
+  gone link: "المنتجات والأسواق" to /legal/ProductsScreen || owner-ar-phone
+  gone link: "⁨نشر إشعار الخصوصية بالعربية (مثال)⁩ ⁨شركة خط الأرز لتجارة ا…" to /ComplianceRequirementScreen «after الكيان القانوني ⁨شركة خط الأرز القابضة ش.م.ك.م⁩ > جميع الشركات المصرَّح لي بها» || owner-ar-phone
+  changed act: "شركة خط الأرز لتجارة المستلزمات الطبية ذ.م.م غير مستوفى 0 يحتاج مراجعة 0 لم يُقيَّم 11 مست…" is "شركة خط الأرز لتجارة المستلزمات الطبية ذ.م.م لم يُقيَّم: 11، مستوفى: 1" now, without "غير يحتاج مراجعة" «after الكيان القانوني ⁨شركة خط الأرز القابضة ش.م.ك.م⁩ > جميع الشركات المصرَّح لي بها» || owner-ar-phone
+  changed act: "شركة خط الأرز للتجزئة ذ.م.م غير مستوفى 0 يحتاج مراجعة 0 لم يُقيَّم 0 مستوفى 0" is "شركة خط الأرز لتجارة المستلزمات الطبية ذ.م.م لم يُقيَّم: 11، مستوفى: 1" now, without "للتجزئة غير يحتاج مراجعة" «after الكيان القانوني ⁨شركة خط الأرز القابضة ش.م.ك.م⁩ > جميع الشركات المصرَّح لي بها» || owner-ar-phone
+  changed act: "خط الأرز للتجارة م.م.ح غير مستوفى 0 يحتاج مراجعة 0 لم يُقيَّم 5 مستوفى 0" is "لم يُقيَّم" now «after الكيان القانوني ⁨شركة خط الأرز القابضة ش.م.ك.م⁩ > جميع الشركات المصرَّح لي بها» || owner-ar-phone
+  changed act: "إظهار السعر الكامل قبل الشراء (مثال) شركة خط الأرز لتجارة المستلزمات الطبية ذ.م.م لم يُقيَ…" is "إظهار السعر الكامل قبل الشراء (مثال) شركة خط الأرز لتجارة المستلزمات الطبية ذ.م.م، البيع ع…" now, without "لم يقيم fixture authority publication article الكوي" «after الكيان القانوني ⁨شركة خط الأرز القابضة ش.م.ك.م⁩ > جميع الشركات المصرَّح لي بها» || owner-ar-phone
+  changed act: "إبلاغ المشترك قبل تجديد اشتراكه (مثال) شركة خط الأرز لتجارة المستلزمات الطبية ذ.م.م لم يُق…" is "إبلاغ المشترك قبل تجديد اشتراكه (مثال) شركة خط الأرز لتجارة المستلزمات الطبية ذ.م.م، البيع…" now, without "لم يقيم fixture authority publication article الك" «after الكيان القانوني ⁨شركة خط الأرز القابضة ش.م.ك.م⁩ > جميع الشركات المصرَّح لي بها» || owner-ar-phone
+  changed act: "إظهار السعر الكامل قبل الشراء (مثال) شركة خط الأرز لتجارة المستلزمات الطبية ذ.م.م لم يُقيَ…" is "إظهار السعر الكامل قبل الشراء (مثال) شركة خط الأرز لتجارة المستلزمات الطبية ذ.م.م، البيع ع…" now, without "لم يقيم fixture authority publication article الإما" «after الكيان القانوني ⁨شركة خط الأرز القابضة ش.م.ك.م⁩ > جميع الشركات المصرَّح لي بها» || owner-ar-phone
+  changed act: "إبلاغ المشترك قبل تجديد اشتراكه (مثال) شركة خط الأرز لتجارة المستلزمات الطبية ذ.م.م لم يُق…" is "إبلاغ المشترك قبل تجديد اشتراكه (مثال) شركة خط الأرز لتجارة المستلزمات الطبية ذ.م.م، البيع…" now, without "لم يقيم fixture authority publication article الإ" «after الكيان القانوني ⁨شركة خط الأرز القابضة ش.م.ك.م⁩ > جميع الشركات المصرَّح لي بها» || owner-ar-phone
+  changed act: "نشر طريقة إرجاع المشتريات (مثال) خط الأرز للتجارة م.م.ح لم يُقيَّم البيع عبر الإنترنت، Fix…" is "نشر طريقة إرجاع المشتريات (مثال) خط الأرز للتجارة م.م.ح، البيع عبر الإنترنت، الإمارات العر…" now, without "لم يقيم fixture authority publication article" «after الكيان القانوني ⁨شركة خط الأرز القابضة ش.م.ك.م⁩ > جميع الشركات المصرَّح لي بها» || owner-ar-phone
+  changed act: "إظهار السعر الكامل قبل الشراء (مثال) خط الأرز للتجارة م.م.ح لم يُقيَّم البيع عبر الإنترنت،…" is "إظهار السعر الكامل قبل الشراء (مثال) خط الأرز للتجارة م.م.ح، البيع عبر الإنترنت، الإمارات …" now, without "لم يقيم fixture authority publication article" «after الكيان القانوني ⁨شركة خط الأرز القابضة ش.م.ك.م⁩ > جميع الشركات المصرَّح لي بها» || owner-ar-phone
+  changed act: "إبلاغ المشترك قبل تجديد اشتراكه (مثال) خط الأرز للتجارة م.م.ح لم يُقيَّم البيع عبر الإنترن…" is "إبلاغ المشترك قبل تجديد اشتراكه (مثال) خط الأرز للتجارة م.م.ح، البيع عبر الإنترنت، الإمارا…" now, without "لم يقيم fixture authority publication article" «after الكيان القانوني ⁨شركة خط الأرز القابضة ش.م.ك.م⁩ > جميع الشركات المصرَّح لي بها» || owner-ar-phone
+  changed act: "مطابقة ملصق خصوصية التطبيق للسياسة شركة خط الأرز لتجارة المستلزمات الطبية ذ.م.م لم يُقيَّم…" is "مطابقة ملصق خصوصية التطبيق للسياسة لم يُقيَّم شركة خط الأرز لتجارة المستلزمات الطبية ذ.م.م…" now, without "guidelin" «after الكيان القانوني ⁨شركة خط الأرز القابضة ش.م.ك.م⁩ > جميع الشركات المصرَّح لي بها» || owner-ar-phone
+  less figure: 1 "البيع عبر الإنترنت Fixture authority publication Article الكويت" || owner-ar-phone
+  less figure: 1 "البيع عبر الإنترنت Fixture authority publication Article الإمارات العربية المتحدة" || owner-ar-phone
+
+## ContractTextsScreen: 1, as it was fetched 01-02 02:41
+  asks gone: POST /analytics/query, by a press || owner-ar-phone
+
+## ControlTowerScreen: 8, as it was fetched 01-02 02:41
+  changed figure: 38.33% "على مستوى الشركات" stands under another name: "السجلات والجاهزية" || reader-ar-phone
+  changed figure: 38.78% "على مستوى الشركات" stands under another name: "السجلات والجاهزية" || reader-ar-phone
+  less figure: 11 "أمراً تعيقها أمور لا يمكن معرفتها بعد" || reader-ar-phone
+  gone act: "برج التحكم" (button) || reader-ar-phone
+  changed figure: 0% "السجلات والجاهزية" stands under another name: "حسب الشركة" || reader-ar-phone
+  changed figure: 1 "الشركات المعروضة Cedarline Medical Supplies" stands under another name: "مخالَفة" || reader-ar-phone
+  changed act: "الشركات المعروضة: Cedarline Medical Supplies" is "الشركات المعروضة" now || reader-ar-phone
+  less figure: 0 "معرّضة للخطر" || reader-ar-phone
+
+## CorrespondenceScreen: 1, as it was fetched 01-02 02:40
+  less act: "ما تحتاجه هذه الصفحة من خارج المنصة" || owner-ar-phone
+
+## CustomReportScreen: 1, as it was fetched 01-02 02:41
+  changed act: "تقسيمها حسب الشركة واتصال أودو" is "تقسيمها حسب الشركة" now «after تعديل التقرير > تقسيمها حسب ⁨الشركة⁩ > تطبيق» || owner-ar-phone
+
+## DataRoomsScreen: 3, as it was fetched 01-02 02:41
+  gone word: لا شيء هنا || owner-ar-large owner-ar-phone owner-ar-tablet
+  changed figure: 0 "المفتوحة الآن" stands under another name: "بانتظار الموافقة" «after الكيان القانوني ⁨شركة خط الأرز القابضة ش.م.ك.م⁩ هذه الشركة ل… > جميع الشركات المصرَّح لي ب» || owner-ar-phone
+  changed figure: 0 "لم تُفتح بعد" stands under another name: "بانتظار الموافقة" «after الكيان القانوني ⁨شركة خط الأرز القابضة ش.م.ك.م⁩ هذه الشركة ل… > جميع الشركات المصرَّح لي ب» || owner-ar-phone
+
+## DocumentScreen: 9, as it was fetched 01-02 02:41
+  changed act: "نوع السجل تسجيل" is "نوع السجل" now «after ربط بسجل > نوع السجل > تسجيل» || owner-ar-phone
+  changed act: "نوع السجل رسالة" is "نوع السجل" now «after ربط بسجل > نوع السجل > رسالة» || owner-ar-phone
+  less figure: 2027-06-11 "Valid until" || owner-ar-phone
+  asks gone: GET /legal/entities/1/documents/link-targets?companies[]=1&kind=registration, by a press || owner-ar-phone
+  asks gone: GET /legal/entities/1/documents/link-targets?companies[]=1&kind=correspondence, by a press || owner-ar-phone
+  less figure: 2027-06-11 "تاريخ الانتهاء" || reader-ar-phone
+  gone word: النوع || reader-ar-phone
+  gone word: الدولة || reader-ar-phone
+  gone word: الجهة || reader-ar-phone
+
+## EntityFileScreen: 2, as it was fetched 01-02 02:41
+  gone word: المعروض الآن: Cedarline Trading FZ || owner-ar-tablet
+  gone word: Now showing Cedarline Trading FZ || owner-en-phone
+
+## EverybodysWorkScreen: 7, as it was fetched 01-02 02:41
+  changed act: "الموافقات" is "الموافقات ما ينتظر قراراً، وما كان القرار." now || owner-ar-phone owner-ar-tablet
+  gone link: "التقويم" to /CalendarScreen || owner-ar-phone
+  gone link: "الموافقات" to /ApprovalsScreen || owner-ar-phone
+  gone word: # متأخرة || reader-ar-phone
+  changed figure: 9 "متأخرة" stands under another name: "لم يُنجز بعد" || reader-ar-phone
+  changed figure: 2026-11 "تقديم ما ينتظره إقفال لأجل Cedarline Medical Supplies شركة خط الأرز لتجارة المستلزمات الطب…" stands under another name: "لدى Reader تقديم ما ينتظره إقفال لأجل Cedarline Medical Supplies" || reader-ar-phone
+  changed act: "البضائع المرتجعة التي صدر لها إشعار دائن تقديم ما ينتظره إقفال، لأجل نوفمبر 2026، Cedarlin…" is "تقديم ما ينتظره إقفال" now || reader-ar-phone
+
+## ExecutiveReviewsScreen: 1, as it was fetched 01-02 02:41
+  asks gone: POST /analytics/query, by a press || owner-ar-phone
+
+## ExpansionStudyScreen: 264, as it was fetched 01-02 02:41
+  gone act: "أفغانستان" (checkbox) «after تعديل السؤال > جنسيات المُلّاك ⁨⁨لبنان⁩⁩» || owner-ar-phone
+  gone act: "ألبانيا" (checkbox) «after تعديل السؤال > جنسيات المُلّاك ⁨⁨لبنان⁩⁩» || owner-ar-phone
+  gone act: "الجزائر" (checkbox) «after تعديل السؤال > جنسيات المُلّاك ⁨⁨لبنان⁩⁩» || owner-ar-phone
+  gone act: "ساموا الأمريكية" (checkbox) «after تعديل السؤال > جنسيات المُلّاك ⁨⁨لبنان⁩⁩» || owner-ar-phone
+  gone act: "أندورا" (checkbox) «after تعديل السؤال > جنسيات المُلّاك ⁨⁨لبنان⁩⁩» || owner-ar-phone
+  gone act: "أنغولا" (checkbox) «after تعديل السؤال > جنسيات المُلّاك ⁨⁨لبنان⁩⁩» || owner-ar-phone
+  gone act: "أنغويلا" (checkbox) «after تعديل السؤال > جنسيات المُلّاك ⁨⁨لبنان⁩⁩» || owner-ar-phone
+  gone act: "أنتاركتيكا" (checkbox) «after تعديل السؤال > جنسيات المُلّاك ⁨⁨لبنان⁩⁩» || owner-ar-phone
+  gone act: "أنتيغوا وبربودا" (checkbox) «after تعديل السؤال > جنسيات المُلّاك ⁨⁨لبنان⁩⁩» || owner-ar-phone
+  gone act: "الأرجنتين" (checkbox) «after تعديل السؤال > جنسيات المُلّاك ⁨⁨لبنان⁩⁩» || owner-ar-phone
+  gone act: "أرمينيا" (checkbox) «after تعديل السؤال > جنسيات المُلّاك ⁨⁨لبنان⁩⁩» || owner-ar-phone
+  gone act: "أروبا" (checkbox) «after تعديل السؤال > جنسيات المُلّاك ⁨⁨لبنان⁩⁩» || owner-ar-phone
+  gone act: "أستراليا" (checkbox) «after تعديل السؤال > جنسيات المُلّاك ⁨⁨لبنان⁩⁩» || owner-ar-phone
+  gone act: "النمسا" (checkbox) «after تعديل السؤال > جنسيات المُلّاك ⁨⁨لبنان⁩⁩» || owner-ar-phone
+  gone act: "أذربيجان" (checkbox) «after تعديل السؤال > جنسيات المُلّاك ⁨⁨لبنان⁩⁩» || owner-ar-phone
+  gone act: "جزر البهاما" (checkbox) «after تعديل السؤال > جنسيات المُلّاك ⁨⁨لبنان⁩⁩» || owner-ar-phone
+  gone act: "بنغلاديش" (checkbox) «after تعديل السؤال > جنسيات المُلّاك ⁨⁨لبنان⁩⁩» || owner-ar-phone
+  gone act: "بربادوس" (checkbox) «after تعديل السؤال > جنسيات المُلّاك ⁨⁨لبنان⁩⁩» || owner-ar-phone
+  gone act: "بيلاروس" (checkbox) «after تعديل السؤال > جنسيات المُلّاك ⁨⁨لبنان⁩⁩» || owner-ar-phone
+  gone act: "بلجيكا" (checkbox) «after تعديل السؤال > جنسيات المُلّاك ⁨⁨لبنان⁩⁩» || owner-ar-phone
+  gone act: "بليز" (checkbox) «after تعديل السؤال > جنسيات المُلّاك ⁨⁨لبنان⁩⁩» || owner-ar-phone
+  gone act: "بنين" (checkbox) «after تعديل السؤال > جنسيات المُلّاك ⁨⁨لبنان⁩⁩» || owner-ar-phone
+  gone act: "برمودا" (checkbox) «after تعديل السؤال > جنسيات المُلّاك ⁨⁨لبنان⁩⁩» || owner-ar-phone
+  gone act: "بوتان" (checkbox) «after تعديل السؤال > جنسيات المُلّاك ⁨⁨لبنان⁩⁩» || owner-ar-phone
+  gone act: "بوليفيا" (checkbox) «after تعديل السؤال > جنسيات المُلّاك ⁨⁨لبنان⁩⁩» || owner-ar-phone
+  gone act: "البوسنة والهرسك" (checkbox) «after تعديل السؤال > جنسيات المُلّاك ⁨⁨لبنان⁩⁩» || owner-ar-phone
+  gone act: "بوتسوانا" (checkbox) «after تعديل السؤال > جنسيات المُلّاك ⁨⁨لبنان⁩⁩» || owner-ar-phone
+  gone act: "جزيرة بوفيه" (checkbox) «after تعديل السؤال > جنسيات المُلّاك ⁨⁨لبنان⁩⁩» || owner-ar-phone
+  gone act: "البرازيل" (checkbox) «after تعديل السؤال > جنسيات المُلّاك ⁨⁨لبنان⁩⁩» || owner-ar-phone
+  gone act: "الإقليم البريطاني في المحيط الهندي" (checkbox) «after تعديل السؤال > جنسيات المُلّاك ⁨⁨لبنان⁩⁩» || owner-ar-phone
+  gone act: "جزر فيرجن البريطانية" (checkbox) «after تعديل السؤال > جنسيات المُلّاك ⁨⁨لبنان⁩⁩» || owner-ar-phone
+  gone act: "بروناي" (checkbox) «after تعديل السؤال > جنسيات المُلّاك ⁨⁨لبنان⁩⁩» || owner-ar-phone
+  gone act: "بلغاريا" (checkbox) «after تعديل السؤال > جنسيات المُلّاك ⁨⁨لبنان⁩⁩» || owner-ar-phone
+  gone act: "بوركينا فاسو" (checkbox) «after تعديل السؤال > جنسيات المُلّاك ⁨⁨لبنان⁩⁩» || owner-ar-phone
+  gone act: "بوروندي" (checkbox) «after تعديل السؤال > جنسيات المُلّاك ⁨⁨لبنان⁩⁩» || owner-ar-phone
+  gone act: "كمبوديا" (checkbox) «after تعديل السؤال > جنسيات المُلّاك ⁨⁨لبنان⁩⁩» || owner-ar-phone
+  gone act: "الكاميرون" (checkbox) «after تعديل السؤال > جنسيات المُلّاك ⁨⁨لبنان⁩⁩» || owner-ar-phone
+  gone act: "كندا" (checkbox) «after تعديل السؤال > جنسيات المُلّاك ⁨⁨لبنان⁩⁩» || owner-ar-phone
+  gone act: "الرأس الأخضر" (checkbox) «after تعديل السؤال > جنسيات المُلّاك ⁨⁨لبنان⁩⁩» || owner-ar-phone
+  gone act: "هولندا الكاريبية" (checkbox) «after تعديل السؤال > جنسيات المُلّاك ⁨⁨لبنان⁩⁩» || owner-ar-phone
+  gone act: "جزر كايمان" (checkbox) «after تعديل السؤال > جنسيات المُلّاك ⁨⁨لبنان⁩⁩» || owner-ar-phone
+  gone act: "جمهورية أفريقيا الوسطى" (checkbox) «after تعديل السؤال > جنسيات المُلّاك ⁨⁨لبنان⁩⁩» || owner-ar-phone
+  gone act: "تشاد" (checkbox) «after تعديل السؤال > جنسيات المُلّاك ⁨⁨لبنان⁩⁩» || owner-ar-phone
+  gone act: "تشيلي" (checkbox) «after تعديل السؤال > جنسيات المُلّاك ⁨⁨لبنان⁩⁩» || owner-ar-phone
+  gone act: "الصين" (checkbox) «after تعديل السؤال > جنسيات المُلّاك ⁨⁨لبنان⁩⁩» || owner-ar-phone
+  gone act: "جزيرة كريسماس" (checkbox) «after تعديل السؤال > جنسيات المُلّاك ⁨⁨لبنان⁩⁩» || owner-ar-phone
+  gone act: "جزر كوكوس (كيلينغ)" (checkbox) «after تعديل السؤال > جنسيات المُلّاك ⁨⁨لبنان⁩⁩» || owner-ar-phone
+  gone act: "كولومبيا" (checkbox) «after تعديل السؤال > جنسيات المُلّاك ⁨⁨لبنان⁩⁩» || owner-ar-phone
+  gone act: "جزر القمر" (checkbox) «after تعديل السؤال > جنسيات المُلّاك ⁨⁨لبنان⁩⁩» || owner-ar-phone
+  gone act: "الكونغو - برازافيل" (checkbox) «after تعديل السؤال > جنسيات المُلّاك ⁨⁨لبنان⁩⁩» || owner-ar-phone
+  gone act: "الكونغو - كينشاسا" (checkbox) «after تعديل السؤال > جنسيات المُلّاك ⁨⁨لبنان⁩⁩» || owner-ar-phone
+  gone act: "جزر كوك" (checkbox) «after تعديل السؤال > جنسيات المُلّاك ⁨⁨لبنان⁩⁩» || owner-ar-phone
+  gone act: "كوستاريكا" (checkbox) «after تعديل السؤال > جنسيات المُلّاك ⁨⁨لبنان⁩⁩» || owner-ar-phone
+  gone act: "كرواتيا" (checkbox) «after تعديل السؤال > جنسيات المُلّاك ⁨⁨لبنان⁩⁩» || owner-ar-phone
+  gone act: "كوبا" (checkbox) «after تعديل السؤال > جنسيات المُلّاك ⁨⁨لبنان⁩⁩» || owner-ar-phone
+  gone act: "كوراساو" (checkbox) «after تعديل السؤال > جنسيات المُلّاك ⁨⁨لبنان⁩⁩» || owner-ar-phone
+  gone act: "قبرص" (checkbox) «after تعديل السؤال > جنسيات المُلّاك ⁨⁨لبنان⁩⁩» || owner-ar-phone
+  gone act: "التشيك" (checkbox) «after تعديل السؤال > جنسيات المُلّاك ⁨⁨لبنان⁩⁩» || owner-ar-phone
+  gone act: "ساحل العاج" (checkbox) «after تعديل السؤال > جنسيات المُلّاك ⁨⁨لبنان⁩⁩» || owner-ar-phone
+  gone act: "الدانمرك" (checkbox) «after تعديل السؤال > جنسيات المُلّاك ⁨⁨لبنان⁩⁩» || owner-ar-phone
+  gone act: "جيبوتي" (checkbox) «after تعديل السؤال > جنسيات المُلّاك ⁨⁨لبنان⁩⁩» || owner-ar-phone
+  gone act: "دومينيكا" (checkbox) «after تعديل السؤال > جنسيات المُلّاك ⁨⁨لبنان⁩⁩» || owner-ar-phone
+  gone act: "جمهورية الدومينيكان" (checkbox) «after تعديل السؤال > جنسيات المُلّاك ⁨⁨لبنان⁩⁩» || owner-ar-phone
+  gone act: "الإكوادور" (checkbox) «after تعديل السؤال > جنسيات المُلّاك ⁨⁨لبنان⁩⁩» || owner-ar-phone
+  gone act: "مصر" (checkbox) «after تعديل السؤال > جنسيات المُلّاك ⁨⁨لبنان⁩⁩» || owner-ar-phone
+  gone act: "السلفادور" (checkbox) «after تعديل السؤال > جنسيات المُلّاك ⁨⁨لبنان⁩⁩» || owner-ar-phone
+  gone act: "غينيا الاستوائية" (checkbox) «after تعديل السؤال > جنسيات المُلّاك ⁨⁨لبنان⁩⁩» || owner-ar-phone
+  gone act: "إريتريا" (checkbox) «after تعديل السؤال > جنسيات المُلّاك ⁨⁨لبنان⁩⁩» || owner-ar-phone
+  gone act: "إستونيا" (checkbox) «after تعديل السؤال > جنسيات المُلّاك ⁨⁨لبنان⁩⁩» || owner-ar-phone
+  gone act: "إسواتيني" (checkbox) «after تعديل السؤال > جنسيات المُلّاك ⁨⁨لبنان⁩⁩» || owner-ar-phone
+  gone act: "إثيوبيا" (checkbox) «after تعديل السؤال > جنسيات المُلّاك ⁨⁨لبنان⁩⁩» || owner-ar-phone
+  gone act: "جزر فوكلاند" (checkbox) «after تعديل السؤال > جنسيات المُلّاك ⁨⁨لبنان⁩⁩» || owner-ar-phone
+  gone act: "جزر فارو" (checkbox) «after تعديل السؤال > جنسيات المُلّاك ⁨⁨لبنان⁩⁩» || owner-ar-phone
+  gone act: "فيجي" (checkbox) «after تعديل السؤال > جنسيات المُلّاك ⁨⁨لبنان⁩⁩» || owner-ar-phone
+  gone act: "فنلندا" (checkbox) «after تعديل السؤال > جنسيات المُلّاك ⁨⁨لبنان⁩⁩» || owner-ar-phone
+  gone act: "فرنسا" (checkbox) «after تعديل السؤال > جنسيات المُلّاك ⁨⁨لبنان⁩⁩» || owner-ar-phone
+  gone act: "غويانا الفرنسية" (checkbox) «after تعديل السؤال > جنسيات المُلّاك ⁨⁨لبنان⁩⁩» || owner-ar-phone
+  gone act: "بولينيزيا الفرنسية" (checkbox) «after تعديل السؤال > جنسيات المُلّاك ⁨⁨لبنان⁩⁩» || owner-ar-phone
+  gone act: "الأقاليم الجنوبية الفرنسية" (checkbox) «after تعديل السؤال > جنسيات المُلّاك ⁨⁨لبنان⁩⁩» || owner-ar-phone
+  gone act: "الغابون" (checkbox) «after تعديل السؤال > جنسيات المُلّاك ⁨⁨لبنان⁩⁩» || owner-ar-phone
+  gone act: "غامبيا" (checkbox) «after تعديل السؤال > جنسيات المُلّاك ⁨⁨لبنان⁩⁩» || owner-ar-phone
+  gone act: "جورجيا" (checkbox) «after تعديل السؤال > جنسيات المُلّاك ⁨⁨لبنان⁩⁩» || owner-ar-phone
+  gone act: "ألمانيا" (checkbox) «after تعديل السؤال > جنسيات المُلّاك ⁨⁨لبنان⁩⁩» || owner-ar-phone
+  gone act: "غانا" (checkbox) «after تعديل السؤال > جنسيات المُلّاك ⁨⁨لبنان⁩⁩» || owner-ar-phone
+  gone act: "جبل طارق" (checkbox) «after تعديل السؤال > جنسيات المُلّاك ⁨⁨لبنان⁩⁩» || owner-ar-phone
+  gone act: "اليونان" (checkbox) «after تعديل السؤال > جنسيات المُلّاك ⁨⁨لبنان⁩⁩» || owner-ar-phone
+  gone act: "غرينلاند" (checkbox) «after تعديل السؤال > جنسيات المُلّاك ⁨⁨لبنان⁩⁩» || owner-ar-phone
+  gone act: "غرينادا" (checkbox) «after تعديل السؤال > جنسيات المُلّاك ⁨⁨لبنان⁩⁩» || owner-ar-phone
+  gone act: "غوادلوب" (checkbox) «after تعديل السؤال > جنسيات المُلّاك ⁨⁨لبنان⁩⁩» || owner-ar-phone
+  gone act: "غوام" (checkbox) «after تعديل السؤال > جنسيات المُلّاك ⁨⁨لبنان⁩⁩» || owner-ar-phone
+  gone act: "غواتيمالا" (checkbox) «after تعديل السؤال > جنسيات المُلّاك ⁨⁨لبنان⁩⁩» || owner-ar-phone
+  gone act: "غيرنزي" (checkbox) «after تعديل السؤال > جنسيات المُلّاك ⁨⁨لبنان⁩⁩» || owner-ar-phone
+  gone act: "غينيا" (checkbox) «after تعديل السؤال > جنسيات المُلّاك ⁨⁨لبنان⁩⁩» || owner-ar-phone
+  gone act: "غينيا بيساو" (checkbox) «after تعديل السؤال > جنسيات المُلّاك ⁨⁨لبنان⁩⁩» || owner-ar-phone
+  gone act: "غيانا" (checkbox) «after تعديل السؤال > جنسيات المُلّاك ⁨⁨لبنان⁩⁩» || owner-ar-phone
+  gone act: "هايتي" (checkbox) «after تعديل السؤال > جنسيات المُلّاك ⁨⁨لبنان⁩⁩» || owner-ar-phone
+  gone act: "جزيرة هيرد وجزر ماكدونالد" (checkbox) «after تعديل السؤال > جنسيات المُلّاك ⁨⁨لبنان⁩⁩» || owner-ar-phone
+  gone act: "هندوراس" (checkbox) «after تعديل السؤال > جنسيات المُلّاك ⁨⁨لبنان⁩⁩» || owner-ar-phone
+  gone act: "هونغ كونغ الصينية (منطقة إدارية خاصة)" (checkbox) «after تعديل السؤال > جنسيات المُلّاك ⁨⁨لبنان⁩⁩» || owner-ar-phone
+  gone act: "هنغاريا" (checkbox) «after تعديل السؤال > جنسيات المُلّاك ⁨⁨لبنان⁩⁩» || owner-ar-phone
+  gone act: "آيسلندا" (checkbox) «after تعديل السؤال > جنسيات المُلّاك ⁨⁨لبنان⁩⁩» || owner-ar-phone
+  gone act: "الهند" (checkbox) «after تعديل السؤال > جنسيات المُلّاك ⁨⁨لبنان⁩⁩» || owner-ar-phone
+  gone act: "إندونيسيا" (checkbox) «after تعديل السؤال > جنسيات المُلّاك ⁨⁨لبنان⁩⁩» || owner-ar-phone
+  gone act: "إيران" (checkbox) «after تعديل السؤال > جنسيات المُلّاك ⁨⁨لبنان⁩⁩» || owner-ar-phone
+  gone act: "أيرلندا" (checkbox) «after تعديل السؤال > جنسيات المُلّاك ⁨⁨لبنان⁩⁩» || owner-ar-phone
+  gone act: "جزيرة مان" (checkbox) «after تعديل السؤال > جنسيات المُلّاك ⁨⁨لبنان⁩⁩» || owner-ar-phone
+  gone act: "إسرائيل" (checkbox) «after تعديل السؤال > جنسيات المُلّاك ⁨⁨لبنان⁩⁩» || owner-ar-phone
+  gone act: "إيطاليا" (checkbox) «after تعديل السؤال > جنسيات المُلّاك ⁨⁨لبنان⁩⁩» || owner-ar-phone
+  gone act: "جامايكا" (checkbox) «after تعديل السؤال > جنسيات المُلّاك ⁨⁨لبنان⁩⁩» || owner-ar-phone
+  gone act: "اليابان" (checkbox) «after تعديل السؤال > جنسيات المُلّاك ⁨⁨لبنان⁩⁩» || owner-ar-phone
+  gone act: "جيرسي" (checkbox) «after تعديل السؤال > جنسيات المُلّاك ⁨⁨لبنان⁩⁩» || owner-ar-phone
+  gone act: "الأردن" (checkbox) «after تعديل السؤال > جنسيات المُلّاك ⁨⁨لبنان⁩⁩» || owner-ar-phone
+  gone act: "كازاخستان" (checkbox) «after تعديل السؤال > جنسيات المُلّاك ⁨⁨لبنان⁩⁩» || owner-ar-phone
+  gone act: "كينيا" (checkbox) «after تعديل السؤال > جنسيات المُلّاك ⁨⁨لبنان⁩⁩» || owner-ar-phone
+  gone act: "كيريباتي" (checkbox) «after تعديل السؤال > جنسيات المُلّاك ⁨⁨لبنان⁩⁩» || owner-ar-phone
+  gone act: "كوسوفو" (checkbox) «after تعديل السؤال > جنسيات المُلّاك ⁨⁨لبنان⁩⁩» || owner-ar-phone
+  gone act: "قيرغيزستان" (checkbox) «after تعديل السؤال > جنسيات المُلّاك ⁨⁨لبنان⁩⁩» || owner-ar-phone
+  gone act: "لاوس" (checkbox) «after تعديل السؤال > جنسيات المُلّاك ⁨⁨لبنان⁩⁩» || owner-ar-phone
+  gone act: "لاتفيا" (checkbox) «after تعديل السؤال > جنسيات المُلّاك ⁨⁨لبنان⁩⁩» || owner-ar-phone
+  gone act: "ليسوتو" (checkbox) «after تعديل السؤال > جنسيات المُلّاك ⁨⁨لبنان⁩⁩» || owner-ar-phone
+
+## FilingReportsScreen: 3, as it was fetched 01-02 02:41
+  gone link: "إضافة شركة" to /legal/OnboardingScreen «after الضرائب والإقرارات» || owner-ar-phone
+  changed act: "الموافقات" is "الموافقات ما ينتظر قراراً، وما كان القرار." now «after الضرائب والإقرارات» || owner-ar-phone
+  changed act: "Government filings" is "Government filings What is owed to each authority, how far it has come, and what was heard…" now || owner-en-phone
+
+## GuardrailPolicyScreen: 1, as it was fetched 01-02 02:40
+  changed act: "تُطلب موافقة شخص" is "تطلب موافقة شخص تنتظر العملية حتى يسمح بها شخص آخر." now «after اقتراح تعديل > حين ينقص شيء أو يتعطّل > إذا لم يكن في السجلات ما يثبت أداء واجب ⁨تمضي العم» || owner-ar-phone
+
+## InboxScreen: 3, as it was fetched 01-02 02:41
+  gone word: المعروض الآن: Cedarline Trading FZ || owner-ar-large owner-ar-tablet
+  changed link: the link to /ApprovalsScreen was called "الموافقات" and is "فتح السجل" || owner-ar-phone
+  gone word: Now showing Cedarline Trading FZ || owner-en-phone
+
+## JurisdictionsScreen: 2, as it was fetched 01-02 02:41
+  gone word: لا مكان بهذا الاسم. «after filled in > ما تحتاجه هذه الصفحة من خارج المنصة» || owner-ar-phone
+  gone field: "القائمة ابحث عن مكان لا مكان بهذا الاسم." (text) «after filled in > ما تحتاجه هذه الصفحة من خارج المنصة» || owner-ar-phone
+
+## LegalHistoryScreen: 1, as it was fetched 01-02 02:41
+  gone word: الفترة «after ⁨تكليف مستشار خارجي لكيان قانوني واحد⁩ صدر قرار ⁨28 ديسمبر 2…» || owner-ar-phone
+
+## LetterScreen: 20, as it was fetched 01-02 02:40
+  asks gone: GET /legal/document-vocabulary?companies[]=1 || owner-ar-large owner-ar-tablet owner-en-phone
+  asks gone: GET /legal/authorities?companies[]=1 || owner-ar-large owner-ar-tablet owner-en-phone
+  asks gone: GET /legal/jurisdictions?companies[]=1 || owner-ar-large owner-ar-tablet owner-en-phone
+  asks more: POST /analytics/query || owner-ar-phone owner-ar-tablet
+  changed act: "العنوان محجوب" is "العنوان محجوب الرسالة، إثبات" now || reader-ar-phone
+  gone figure: 2026-12-24 "تاريخ الرسالة" || owner-ar-large
+  gone figure: 2026-12-25 "تاريخ الاستلام" || owner-ar-large
+  gone word: رقم رسالتهم || owner-ar-large
+  gone word: EX/FZ/8 || owner-ar-large
+  gone word: الدولة || owner-ar-large
+  gone word: دبي || owner-ar-large
+  gone word: تاريخ الرسالة || owner-ar-large
+  gone word: تاريخ الاستلام || owner-ar-large
+  gone word: المبلغ المذكور فيها || owner-ar-large
+  gone word: غير مدوَّن || owner-ar-large
+  gone word: درجة الأهمية || owner-ar-large
+  gone word: قُدِّرت من نوع الرسالة (مطالبة رخصة أو تجديد)، ومن عدم وجود موعد رد مؤكَّد، ومن عدم تسجيل أي مبلغ منها. || owner-ar-large
+  gone act: "تعديل" (button) || owner-ar-large
+  asks gone: GET /customers/payment-behaviour?companies[]=2 || owner-ar-tablet
+  gone word: # , # , Owner || owner-en-phone
+
+## OutsideScreen: 1, as it was fetched 01-02 02:41
+  asks gone: POST /analytics/query, by a press || owner-ar-phone
+
+## PortalScreen: 2, as it was fetched 01-02 02:41
+  less act: "عرض الكل (11)" || adviser-ar-phone
+  less act: "عرض الكل (9)" || adviser-ar-phone
+
+## RedactedCopyScreen: 1, as it was fetched 01-02 02:41
+  gone page: /RedactedCopyScreen || owner-en-phone
+
+## RelatedPartyScreen: 6, as it was fetched 01-02 02:40
+  asks more: POST /analytics/query || owner-ar-phone owner-ar-tablet
+  asks gone: POST /legal/entities/2/related-parties/2/confirmation?companies[]=2 with {"checked_against":"Written by the tour to be compared"} || owner-ar-phone
+  asks gone: GET /customers/payment-behaviour?companies[]=2 || owner-ar-tablet
+  gone word: Now showing Cedarline Trading FZ || owner-en-phone
+  gone figure: 0 "طرف ذو علاقة" || reader-ar-phone
+  gone word: المعروض الآن: Cedarline Trading FZ || reader-ar-phone
+
+## RisksScreen: 20, as it was fetched 01-02 02:41
+  gone act: "محتملة" (button) «after عوامل التصفية > الثبوت» || owner-ar-phone
+  gone act: "المغلقة" (button) «after عوامل التصفية > عرض» || owner-ar-phone
+  gone act: "عرض المغلقة" (button) «after عوامل التصفية > عرض > المغلقة» || owner-ar-phone
+  changed act: "الاحتمال شبه مؤكّد" is "شبه مؤكّد" now «after عوامل التصفية > الاحتمال > شبه مؤكّد» || owner-ar-phone
+  changed act: "الاحتمال مرجّح" is "مدى الاحتمال مرجّح" now «after عوامل التصفية > الاحتمال > مرجّح» || owner-ar-phone
+  changed act: "الاحتمال مستبعد" is "مستبعد" now «after عوامل التصفية > الاحتمال > مستبعد» || owner-ar-phone
+  changed act: "الاحتمال ممكن" is "مدى الاحتمال ممكن" now «after عوامل التصفية > الاحتمال > ممكن» || owner-ar-phone
+  changed act: "الاحتمال نادر" is "مدى الاحتمال نادر" now «after عوامل التصفية > الاحتمال > نادر» || owner-ar-phone
+  changed act: "مؤكَّدة" is "استمر النشاط شهراً برخصة منتهية خط الأرز للتجارة م.م.ح بالغة، مؤكَّدة الإمارات العربية الم…" now «after عوامل التصفية > الثبوت» || owner-ar-phone
+  changed act: "قرّرتها جهة رسمية" is "قُدِّم إقرار ضريبة المبيعات للربع الثاني بعد موعده القانوني الموعد القانوني: 16 ديسمبر 202…" now «after عوامل التصفية > الثبوت» || owner-ar-phone
+  changed act: "الثبوت قرّرتها جهة رسمية" is "قُدِّم إقرار ضريبة المبيعات للربع الثاني بعد موعده القانوني الموعد القانوني: 16 ديسمبر 202…" now, without "الثبوت" «after عوامل التصفية > الثبوت > قرّرتها جهة رسمية» || owner-ar-phone
+  changed act: "الثبوت مؤكَّدة" is "الثبوت" now «after عوامل التصفية > الثبوت > مؤكَّدة» || owner-ar-phone
+  changed act: "الثبوت محتملة" is "الثبوت" now «after عوامل التصفية > الثبوت > محتملة» || owner-ar-phone
+  changed act: "الخطورة بالغة" is "مدى الخطورة بالغة" now «after عوامل التصفية > الخطورة > بالغة» || owner-ar-phone
+  changed act: "الخطورة لا شيء" is "لا شيء" now «after عوامل التصفية > الخطورة > لا شيء» || owner-ar-phone
+  changed act: "الخطورة متوسطة" is "متوسطة" now «after عوامل التصفية > الخطورة > متوسطة» || owner-ar-phone
+  changed act: "الخطورة مرتفعة" is "مرتفعة" now «after عوامل التصفية > الخطورة > مرتفعة» || owner-ar-phone
+  changed act: "الخطورة منخفضة" is "منخفضة" now «after عوامل التصفية > الخطورة > منخفضة» || owner-ar-phone
+  changed act: "الموعد القانوني ما انقضى موعده فقط" is "قُدِّم إقرار ضريبة المبيعات للربع الثاني بعد موعده القانوني شركة خط الأرز لتجارة المستلزما…" now, without "ما فقط" «after عوامل التصفية > الموعد القانوني > ما انقضى موعده فقط» || owner-ar-phone
+  changed act: "الكل" is "عرض الكل" now «after عوامل التصفية > عرض» || owner-ar-phone
+
+## ScenarioScreen: 1, as it was fetched 01-02 02:40
+  changed act: "AED" is "العملة AED" now «after تعديل السؤال > العملة ⁨AED⁩» || owner-ar-phone
+
+## StatusScreen: 26, as it was fetched 01-02 02:41
+  gone word: أرقامه من دفاتر Cedarline Trading FZ. «after الكيان القانوني ⁨شركة خط الأرز القابضة ش.م.ك.م⁩ > جميع الشركات المصرَّح لي بها > ⁨خط الأرز» || owner-ar-phone
+  gone word: # من أصل # التزامات منطبقة «after الكيان القانوني ⁨شركة خط الأرز القابضة ش.م.ك.م⁩ > جميع الشركات المصرَّح لي بها > ⁨خط الأرز» || owner-ar-phone
+  gone word: ما يُورَّد «after الكيان القانوني ⁨شركة خط الأرز القابضة ش.م.ك.م⁩ > جميع الشركات المصرَّح لي بها > ⁨خط الأرز» || owner-ar-phone
+  gone word: هذا سؤال يُطرح عن سجل بعينه، والقراءة هنا للكيان كله. يلزم تصحيح القاعدة واعتمادها من جديد، ولن يجيب عنها أي تسجيل على الكيان. «after الكيان القانوني ⁨شركة خط الأرز القابضة ش.م.ك.م⁩ > جميع الشركات المصرَّح لي بها > ⁨خط الأرز» || owner-ar-phone
+  gone word: دولة وصول البضاعة «after الكيان القانوني ⁨شركة خط الأرز القابضة ش.م.ك.م⁩ > جميع الشركات المصرَّح لي بها > ⁨خط الأرز» || owner-ar-phone
+  gone word: المعروض الآن: Cedarline Trading FZ «after الكيان القانوني ⁨شركة خط الأرز القابضة ش.م.ك.م⁩ > جميع الشركات المصرَّح لي بها > ⁨خط الأرز» || owner-ar-phone
+  gone note: الشركات المعروضة: Cedarline Trading FZ «after الكيان القانوني ⁨شركة خط الأرز القابضة ش.م.ك.م⁩ > جميع الشركات المصرَّح لي بها > ⁨خط الأرز» || owner-ar-phone
+  gone word: دبي «after الكيان القانوني ⁨شركة خط الأرز القابضة ش.م.ك.م⁩ > جميع الشركات المصرَّح لي بها > ⁨خط الأرز» || owner-ar-phone
+  gone act: "مخالفات مؤكدة تظهر أولاً دائماً، مهما كانت النسبة أدناه. خطر حرج الإمارات العربية المتحدة" (button) «after الكيان القانوني ⁨شركة خط الأرز القابضة ش.م.ك.م⁩ > جميع الشركات المصرَّح لي بها > ⁨خط الأرز» || owner-ar-phone
+  changed figure: 7 "من أصل التزامات منطبقة" stands under another name: "آخر أيام" «after الكيان القانوني ⁨شركة خط الأرز القابضة ش.م.ك.م⁩ > جميع الشركات المصرَّح لي بها > ⁨خط الأرز» || owner-ar-phone
+  changed figure: 13 "موضوعاً بلا قاعدة معتمدة" stands under another name: "الأحد" «after الكيان القانوني ⁨شركة خط الأرز القابضة ش.م.ك.م⁩ > جميع الشركات المصرَّح لي بها > ⁨خط الأرز» || owner-ar-phone
+  changed act: "الكيان القانوني خط الأرز للتجارة م.م.ح" is "الكيان القانوني: شركة خط الأرز القابضة ش.م.ك.م" now, without "للتجارة ح" «after الكيان القانوني ⁨شركة خط الأرز القابضة ش.م.ك.م⁩ > جميع الشركات المصرَّح لي بها > ⁨خط الأرز» || owner-ar-phone
+  changed act: "إقرار السلع المرسَلة إلى البلد (مثال) الإمارات العربية المتحدة، الربع 2 2026 غير معروف بلا…" is "غير معروف 1" now «after الكيان القانوني ⁨شركة خط الأرز القابضة ش.م.ك.م⁩ > جميع الشركات المصرَّح لي بها > ⁨خط الأرز» || owner-ar-phone
+  changed act: "إقرار السلع المرسَلة إلى البلد (مثال) الإمارات العربية المتحدة، الربع 3 2026 غير معروف بلا…" is "غير معروف 1" now «after الكيان القانوني ⁨شركة خط الأرز القابضة ش.م.ك.م⁩ > جميع الشركات المصرَّح لي بها > ⁨خط الأرز» || owner-ar-phone
+  changed act: "إقرار السلع المرسَلة إلى البلد (مثال) الإمارات العربية المتحدة، الربع 4 2026 غير معروف بلا…" is "غير معروف 1" now «after الكيان القانوني ⁨شركة خط الأرز القابضة ش.م.ك.م⁩ > جميع الشركات المصرَّح لي بها > ⁨خط الأرز» || owner-ar-phone
+  changed act: "الشركات المعروضة: Cedarline Trading FZ" is "Cedarline Trading FZ" now «after الكيان القانوني ⁨شركة خط الأرز القابضة ش.م.ك.م⁩ > جميع الشركات المصرَّح لي بها > ⁨خط الأرز» || owner-ar-phone
+  less figure: 0% "ما لم يسجّله أحد" || owner-ar-phone
+  less act: "مسح" || owner-ar-phone
+  asks gone: GET /analytics/metrics?companies[]=2, by a press || owner-ar-phone
+  asks gone: GET /dashboard?companies[]=2&range=last_30_days&tax_basis=excluding_tax, by a press || owner-ar-phone
+  asks gone: GET /sales?companies[]=2&range=last_30_days&tax_basis=excluding_tax, by a press || owner-ar-phone
+  asks gone: GET /finance?companies[]=2&range=last_30_days&tax_basis=excluding_tax, by a press || owner-ar-phone
+  asks gone: GET /inventory?companies[]=2&range=last_30_days&tax_basis=excluding_tax, by a press || owner-ar-phone
+  asks gone: POST /analytics/query, by a press || owner-ar-phone
+  asks gone: GET /legal/status/2?companies[]=2, by a press || owner-ar-phone
+  asks gone: GET /legal/modules?companies[]=2, by a press || owner-ar-phone
+
+## SubjectScreen: 5, as it was fetched 01-02 02:41
+  gone figure: 2026-12-30 "كل يوم والقادم في" || owner-ar-large owner-ar-phone owner-ar-tablet
+  gone word: تغييرات القانون || owner-ar-large owner-ar-phone owner-ar-tablet
+  gone word: كل يوم، والقادم في # || owner-ar-large owner-ar-phone owner-ar-tablet
+  asks changed: GET /legal/monitoring/runs?companies[]=1&entity=3&subject=regulatory_changes is GET /legal/monitoring/runs?companies[]=1&entity=3&subject=re_evaluation now || owner-ar-large owner-ar-phone owner-ar-tablet
+  gone word: Changes in the law || owner-en-phone
+
+## TaxRegistrationsScreen: 1, as it was fetched 01-02 02:40
+  changed figure: 0 "الدول والولايات" stands under another name: "بانتظار الموافقة" || owner-ar-large
+
+## TaxWithholdingScreen: 1, as it was fetched 01-02 02:40
+  asks gone: POST /analytics/query, by a press || owner-ar-phone
+
+## legal/AgreementScreen: 4, as it was fetched 01-02 02:40
+  gone act: "يُقرض أو يقدّم" (button) «after تصحيح الشروط > دور هذا الكيان يقترض أو يدفع» || owner-ar-phone
+  changed act: "يقترض أو يدفع" is "دور هذا الكيان يقترض أو يدفع" now «after تصحيح الشروط > دور هذا الكيان يقترض أو يدفع» || owner-ar-phone
+  changed act: "دور هذا الكيان يُقرض أو يقدّم" is "دور هذا الكيان يقترض أو يدفع" now, without "يقرض يقدم" «after تصحيح الشروط > دور هذا الكيان يقترض أو يدفع > يُقرض أو يقدّم» || owner-ar-phone
+  changed act: "الفاتورة أو الدفعة" is "الفاتورة" now «after إرفاق إثبات > المُرفَق مستند في الأرشيف > فاتورة أو دفعة» || owner-ar-phone
+
+## legal/AgreementsScreen: 4, as it was fetched 01-02 02:41
+  gone word: Out of # agreements on record. || owner-en-phone
+  changed act: "Legal entity Cedarline Holding Company K.S.C.C. This company is not on Odoo. Its figures c…" is "Cedarline Holding Company K.S.C.C. This company is not on Odoo. Its figures come from the …" now, without "legal entity" || owner-en-phone
+  gone word: الاتفاقات المسجَّلة || reader-ar-phone
+  changed act: "عبر الحدود والتوسّع" is "عبر الحدود والتوسّع عبر الحدود" now || reader-ar-phone
+
+## legal/CaseScreen: 4, as it was fetched 01-02 02:41
+  changed act: "مخالفة" is "إشعار غرامة التأخر في إقرار الربع الثاني مخالفة" now «after تصحيح المسودة > نوع القضية منازعة» || owner-ar-phone
+  changed act: "مطالبة" is "مطالبة مقاول بمستحقات أعمال تجهيز مطالبة" now «after تصحيح المسودة > نوع القضية منازعة» || owner-ar-phone
+  changed act: "اعتراض" is "اعتراض على مقدار الغرامة اعتراض" now «after تصحيح المسودة > نوع القضية منازعة» || owner-ar-phone
+  changed act: "استئناف" is "استئناف قرار رفض الاعتراض استئناف" now «after تصحيح المسودة > نوع القضية منازعة» || owner-ar-phone
+
+## legal/DecisionScreen: 1, as it was fetched 01-02 02:40
+  gone act: "ما يتصل به اتُّخذ بموجب صلاحية توقيع" (button) || reader-ar-phone
+
+## legal/ExpansionScreen: 2, as it was fetched 01-02 02:41
+  changed act: "جنسيات المُلّاك أفغانستان" is "جنسيات المُلّاك" now «after دراسة جديدة > جنسيات المُلّاك > تطبيق» || owner-ar-phone
+  changed act: "ما تحتاجه هناك إقامة" is "ما تحتاجه هناك" now «after دراسة جديدة > ما تحتاجه هناك > تطبيق» || owner-ar-phone
+
+## legal/GovernanceScreen: 1, as it was fetched 01-02 02:41
+  changed act: "الكيانات" is "الكيانات ما هو مدوَّن عن كل شركة، ومن أين تأتي أرقامها." now || owner-ar-large
+
+## legal/OfficerScreen: 4, as it was fetched 01-02 02:41
+  gone act: "هاشم موظف ذكاء اصطناعي، مدير الشؤون القانونية والامتثال" (link) || owner-ar-large owner-ar-phone owner-ar-tablet
+  less figure: 202 "قرأ" || owner-ar-phone
+  less figure: 35 "أنشأ" || owner-ar-phone
+  less figure: 4 "نقل" || owner-ar-phone
+
+## legal/OnboardingScreen: 3, as it was fetched 01-02 02:41
+  changed act: "الشركات والحوكمة" is "الشركات والحوكمة إضافة شركة" now || owner-ar-large owner-ar-phone owner-ar-tablet
+  changed act: "الكيانات" is "الكيانات ما هو مدوَّن عن كل شركة، ومن أين تأتي أرقامها." now || owner-ar-large
+  gone link: "الحوكمة" to /legal/GovernanceScreen || owner-ar-phone

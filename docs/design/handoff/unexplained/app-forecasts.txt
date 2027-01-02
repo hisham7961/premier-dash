@@ -1,0 +1,7 @@
+forecasts: 4 pages, 22 compared, 20 whole
+
+## ReorderScreen: 1, as it was fetched 01-02 02:41
+  asks gone: POST /analytics/query, by a press || owner-ar-phone
+
+## WhatIfScreen: 1, as it was fetched 01-02 02:41
+  gone page: /WhatIfScreen || enterprise_without-ar-phone

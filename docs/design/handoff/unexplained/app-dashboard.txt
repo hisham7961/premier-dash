@@ -1,0 +1,219 @@
+dashboard: 19 pages, 71 compared, 48 whole
+
+## AuditFindingScreen: 1, as it was fetched 01-02 02:41
+  gone page: /legal/audit/findings/88?entity=1 || owner-ar-large owner-ar-phone owner-ar-tablet
+
+## ConcentrationScreen: 37, as it was fetched 01-02 02:41
+  gone act: "تكلفة استلام المدفوعات" (button) «after المقياس الإيراد (حسب أوامر البيع)» || owner-ar-phone
+  gone act: "ما احتجزته الأسواق" (button) «after المقياس الإيراد (حسب أوامر البيع)» || owner-ar-phone
+  gone act: "تكلفة إرسال الطلبات" (button) «after المقياس الإيراد (حسب أوامر البيع)» || owner-ar-phone
+  gone act: "تكلفة ما عاد" (button) «after المقياس الإيراد (حسب أوامر البيع)» || owner-ar-phone
+  gone act: "مبيعات الأصناف المعروفة تكلفتها" (button) «after المقياس الإيراد (حسب أوامر البيع)» || owner-ar-phone
+  gone act: "تكلفة الأصناف المباعة" (button) «after المقياس الإيراد (حسب أوامر البيع)» || owner-ar-phone
+  gone act: "مجمل ربح الأصناف" (button) «after المقياس الإيراد (حسب أوامر البيع)» || owner-ar-phone
+  gone act: "القطع المباعة من الأصناف" (button) «after المقياس الإيراد (حسب أوامر البيع)» || owner-ar-phone
+  gone act: "القطع العائدة من هذه الطلبات" (button) «after المقياس الإيراد (حسب أوامر البيع)» || owner-ar-phone
+  gone act: "القطع التي أُعيد ثمنها من هذه الطلبات" (button) «after المقياس الإيراد (حسب أوامر البيع)» || owner-ar-phone
+  changed figure: 1 "دانة الشمري" stands under another name: "الترتيب" «after المقياس الإيراد (حسب أوامر البيع) > الرصيد المستحق» || owner-ar-phone
+  changed figure: 3 "Pearl Bay Polyclinic" stands under another name: "الترتيب" «after المقياس الإيراد (حسب أوامر البيع) > الرصيد المستحق» || owner-ar-phone
+  changed figure: 4 "مريم القحطاني" stands under another name: "الترتيب" «after المقياس الإيراد (حسب أوامر البيع) > الرصيد المستحق» || owner-ar-phone
+  changed figure: 5 "لطيفة السالم" stands under another name: "الترتيب" «after المقياس الإيراد (حسب أوامر البيع) > الرصيد المستحق» || owner-ar-phone
+  changed figure: 11 "AlNahda Polyclinic" stands under another name: "الترتيب" «after المقياس الإيراد (حسب أوامر البيع) > الرصيد المستحق» || owner-ar-phone
+  changed figure: 13 "فهد الشمري" stands under another name: "الترتيب" «after المقياس الإيراد (حسب أوامر البيع) > الرصيد المستحق» || owner-ar-phone
+  changed figure: 15 "لطيفة الشمري" stands under another name: "الترتيب" «after المقياس الإيراد (حسب أوامر البيع) > الرصيد المستحق» || owner-ar-phone
+  changed figure: 16 "فاطمة الدوسري" stands under another name: "الترتيب" «after المقياس الإيراد (حسب أوامر البيع) > الرصيد المستحق» || owner-ar-phone
+  changed figure: 18 "هدى العجمي" stands under another name: "من" «after المقياس الإيراد (حسب أوامر البيع) > الرصيد المستحق» || owner-ar-phone
+  changed figure: 19 "مريم العنزي" stands under another name: "الترتيب" «after المقياس الإيراد (حسب أوامر البيع) > الرصيد المستحق» || owner-ar-phone
+  changed figure: 20 "خالد السالم" stands under another name: "الترتيب" «after المقياس الإيراد (حسب أوامر البيع) > الرصيد المستحق» || owner-ar-phone
+  changed figure: 21 "Gulfline Pharmacy" stands under another name: "الترتيب" «after المقياس الإيراد (حسب أوامر البيع) > الرصيد المستحق» || owner-ar-phone
+  changed figure: 22 "Delta Care Pharmacy" stands under another name: "الترتيب" «after المقياس الإيراد (حسب أوامر البيع) > الرصيد المستحق» || owner-ar-phone
+  changed figure: 23 "Delta Care Distribution" stands under another name: "الترتيب" «after المقياس الإيراد (حسب أوامر البيع) > الرصيد المستحق» || owner-ar-phone
+  changed figure: 4 "لطيفة السالم" stands under another name: "الترتيب" «after التجميع حسب المنتج > العميل» || owner-ar-phone
+  changed figure: 5 "مريم القحطاني" stands under another name: "الترتيب" «after التجميع حسب المنتج > العميل» || owner-ar-phone
+  changed figure: 9 "AlNahda Polyclinic" stands under another name: "الترتيب" «after التجميع حسب المنتج > العميل» || owner-ar-phone
+  changed figure: 12 "فهد الشمري" stands under another name: "الترتيب" «after التجميع حسب المنتج > العميل» || owner-ar-phone
+  changed figure: 14 "لطيفة الشمري" stands under another name: "الترتيب" «after التجميع حسب المنتج > العميل» || owner-ar-phone
+  changed figure: 15 "فاطمة الدوسري" stands under another name: "الترتيب" «after التجميع حسب المنتج > العميل» || owner-ar-phone
+  changed figure: 16 "مريم السالم" stands under another name: "الترتيب" «after التجميع حسب المنتج > العميل» || owner-ar-phone
+  changed figure: 22 "Gulfline Pharmacy" stands under another name: "الترتيب" «after التجميع حسب المنتج > العميل» || owner-ar-phone
+  changed figure: 23 "Delta Care Pharmacy" stands under another name: "الترتيب" «after التجميع حسب المنتج > العميل» || owner-ar-phone
+  changed figure: 24 "Delta Care Distribution" stands under another name: "الترتيب" «after التجميع حسب المنتج > العميل» || owner-ar-phone
+  changed act: "خسائر الاعتراضات على هذه الطلبات" is "خسائر الاعتراضات" now «after المقياس الإيراد (حسب أوامر البيع)» || owner-ar-phone
+  changed act: "مبيعات الأصناف بعد المرتجع" is "مبيعات المتاجر بعد المرتجع" now, without "الأصناف" «after المقياس الإيراد (حسب أوامر البيع)» || owner-ar-phone
+  less figure: 25 "أعلى من مرتبة" || owner-ar-phone
+
+## ControlTowerScreen: 9, as it was fetched 01-02 02:41
+  gone page: /legal || owner-ar-phone
+  gone act: "برج التحكم" (button) || reader-ar-phone
+  changed figure: 38.33% "على مستوى الشركات" stands under another name: "السجلات والجاهزية" || reader-ar-phone
+  changed figure: 38.78% "على مستوى الشركات" stands under another name: "السجلات والجاهزية" || reader-ar-phone
+  changed figure: 0% "السجلات والجاهزية" stands under another name: "حسب الشركة" || reader-ar-phone
+  changed figure: 1 "الشركات المعروضة Cedarline Medical Supplies" stands under another name: "مخالَفة" || reader-ar-phone
+  changed act: "الشركات المعروضة: Cedarline Medical Supplies" is "الشركات المعروضة" now || reader-ar-phone
+  less figure: 11 "أمراً تعيقها أمور لا يمكن معرفتها بعد" || reader-ar-phone
+  less figure: 0 "معرّضة للخطر" || reader-ar-phone
+
+## EverybodysWorkScreen: 20, as it was fetched 01-02 02:41
+  gone word: لم يبدأ || owner-ar-large owner-ar-tablet reader-ar-phone
+  gone act: "أعمالي" (button) || owner-ar-large owner-ar-tablet reader-ar-phone
+  gone act: "الموافقات" (button) || owner-ar-large owner-ar-tablet reader-ar-phone
+  gone act: "إقرار ضريبة المبيعات (مثال)، 2026-Q1 (الكويت) تجهيز إقرار، لأجل إقرار ضريبة المبيعات (مثال…" (button) || owner-ar-large owner-ar-tablet reader-ar-phone
+  gone act: "إقرار ضريبة المبيعات (مثال)، 2026-Q2 (الكويت) تجهيز إقرار، لأجل إقرار ضريبة المبيعات (مثال…" (button) || owner-ar-large owner-ar-tablet reader-ar-phone
+  gone act: "إقرار ضريبة المبيعات (مثال)، 2026-Q3 (الكويت) تجهيز إقرار، لأجل إقرار ضريبة المبيعات (مثال…" (button) || owner-ar-large owner-ar-tablet reader-ar-phone
+  gone act: "تجديد تصريح المستودع (مثال)، 2026 (المنطقة الحرة التجريبية) تجهيز إقرار، لأجل تجديد تصريح …" (button) || owner-ar-large owner-ar-tablet reader-ar-phone
+  changed act: "التقويم" is "التقويم والموافقات" now || owner-ar-large owner-ar-tablet reader-ar-phone
+  gone act: "المتابعة" (button) || owner-ar-large owner-ar-tablet
+  gone act: "Order the shelf عمل يخص قراراً، شركة خط الأرز لتجارة المستلزمات الطبية ذ.م.م لدى Owner منذ…" (button) || owner-ar-large owner-ar-tablet
+  gone act: "Answer the penalty notice before the appeal window closes معالجة خطر، شركة خط الأرز لتجارة…" (button) || owner-ar-large owner-ar-tablet
+  gone word: Monitoring || owner-en-phone
+  gone word: Not started || owner-en-phone
+  changed act: "Approvals" is "Calendar & approvals" now || owner-en-phone
+  gone word: المتابعة || reader-ar-phone
+  gone word: # متأخرة || reader-ar-phone
+  gone act: "Hold the remaining stock of the batch إجراء في استرداد منتج، شركة خط الأرز لتجارة المستلزم…" (button) || reader-ar-phone
+  gone act: "البضائع المرتجعة التي صدر لها إشعار دائن تقديم ما ينتظره إقفال، لأجل نوفمبر 2026، Cedarlin…" (button) || reader-ar-phone
+  changed figure: 9 "متأخرة" stands under another name: "لم يُنجز بعد" || reader-ar-phone
+  changed figure: 2026-11 "تقديم ما ينتظره إقفال لأجل Cedarline Medical Supplies شركة خط الأرز لتجارة المستلزمات الطب…" stands under another name: "لدى Reader تقديم ما ينتظره إقفال لأجل Cedarline Medical Supplies" || reader-ar-phone
+
+## ExportsScreen: 1, as it was fetched 01-02 02:41
+  gone word: المعروض الآن: Cedarline Trading FZ || owner-ar-large owner-ar-tablet
+
+## InsightsScreen: 1, as it was fetched 01-02 02:41
+  gone word: النطاق || owner-ar-large owner-ar-phone owner-ar-tablet
+
+## PanelScreen: 307, as it was fetched 01-02 02:41
+  gone figure: 60 "NordMed Thermometer Caps" || owner-ar-large owner-ar-phone
+  gone figure: 231352.032 "NordMed Thermometer Caps" || owner-ar-large owner-ar-phone
+  gone figure: 930 "الكمية المطلوبة" || owner-ar-large owner-ar-phone
+  gone figure: 112288.782 "إجمالي الربح حسب أوامر البيع" || owner-ar-large owner-ar-phone
+  gone figure: 48.54% "هامش الربح حسب أوامر البيع" || owner-ar-large owner-ar-phone
+  gone figure: 149973.895 "Vitalis Multivitamin Large" || owner-ar-large owner-ar-phone
+  gone figure: 598 "الكمية المطلوبة" || owner-ar-large owner-ar-phone
+  gone figure: 40715.885 "إجمالي الربح حسب أوامر البيع" || owner-ar-large owner-ar-phone
+  gone figure: 27.15% "هامش الربح حسب أوامر البيع" || owner-ar-large owner-ar-phone
+  gone figure: 84194.293 "Vitalis Surgical Mask 100ct" || owner-ar-large owner-ar-phone
+  gone figure: 264 "الكمية المطلوبة" || owner-ar-large owner-ar-phone
+  gone figure: 16663.478 "إجمالي الربح حسب أوامر البيع" || owner-ar-large owner-ar-phone
+  gone figure: 19.79% "هامش الربح حسب أوامر البيع" || owner-ar-large owner-ar-phone
+  gone figure: 76473.088 "NordMed Collagen Sachet 250ml" || owner-ar-large owner-ar-phone
+  gone figure: 302 "الكمية المطلوبة" || owner-ar-large owner-ar-phone
+  gone figure: 37103.566 "إجمالي الربح حسب أوامر البيع" || owner-ar-large owner-ar-phone
+  gone figure: 48.52% "هامش الربح حسب أوامر البيع" || owner-ar-large owner-ar-phone
+  gone figure: 42526.75 "NordMed Surgical Mask Medium" || owner-ar-large owner-ar-phone
+  gone figure: 228 "الكمية المطلوبة" || owner-ar-large owner-ar-phone
+  gone figure: 14632.865 "إجمالي الربح حسب أوامر البيع" || owner-ar-large owner-ar-phone
+  gone figure: 34.41% "هامش الربح حسب أوامر البيع" || owner-ar-large owner-ar-phone
+  gone figure: 31370.69 "Crescent Saline Spray Sachets" || owner-ar-large owner-ar-phone
+  gone figure: 156 "الكمية المطلوبة" || owner-ar-large owner-ar-phone
+  gone figure: 17020.266 "إجمالي الربح حسب أوامر البيع" || owner-ar-large owner-ar-phone
+  gone figure: 54.26% "هامش الربح حسب أوامر البيع" || owner-ar-large owner-ar-phone
+  gone figure: 28474.424 "Medora Vitamin D3 Sachets" || owner-ar-large owner-ar-phone
+  gone figure: 82 "الكمية المطلوبة" || owner-ar-large owner-ar-phone
+  gone figure: 6771.174 "إجمالي الربح حسب أوامر البيع" || owner-ar-large owner-ar-phone
+  gone figure: 23.78% "هامش الربح حسب أوامر البيع" || owner-ar-large owner-ar-phone
+  gone figure: 27076.025 "NordMed Pulse Oximeter Medium" || owner-ar-large owner-ar-phone
+  gone figure: 86 "الكمية المطلوبة" || owner-ar-large owner-ar-phone
+  gone figure: 14243.879 "إجمالي الربح حسب أوامر البيع" || owner-ar-large owner-ar-phone
+  gone figure: 52.61% "هامش الربح حسب أوامر البيع" || owner-ar-large owner-ar-phone
+  gone figure: 19282.32 "NordMed Pulse Oximeter 50ct" || owner-ar-large owner-ar-phone
+  gone figure: 70 "الكمية المطلوبة" || owner-ar-large owner-ar-phone
+  gone figure: 8532 "إجمالي الربح حسب أوامر البيع" || owner-ar-large owner-ar-phone
+  gone figure: 44.25% "هامش الربح حسب أوامر البيع" || owner-ar-large owner-ar-phone
+  gone figure: 17915.487 "Medora Collagen Sachet Sachets" || owner-ar-large owner-ar-phone
+  gone figure: 51 "الكمية المطلوبة" || owner-ar-large owner-ar-phone
+  gone figure: 5689.225 "إجمالي الربح حسب أوامر البيع" || owner-ar-large owner-ar-phone
+  gone figure: 31.76% "هامش الربح حسب أوامر البيع" || owner-ar-large owner-ar-phone
+  gone figure: 15265.388 "Crescent Vitamin D3 250ml" || owner-ar-large owner-ar-phone
+  gone figure: 43 "الكمية المطلوبة" || owner-ar-large owner-ar-phone
+  gone figure: 7989.147 "إجمالي الربح حسب أوامر البيع" || owner-ar-large owner-ar-phone
+  gone figure: 52.34% "هامش الربح حسب أوامر البيع" || owner-ar-large owner-ar-phone
+  gone figure: 14743.088 "Medora Gauze Roll Paediatric" || owner-ar-large owner-ar-phone
+  gone figure: 57 "الكمية المطلوبة" || owner-ar-large owner-ar-phone
+  gone figure: 5604.484 "إجمالي الربح حسب أوامر البيع" || owner-ar-large owner-ar-phone
+  gone figure: 38.01% "هامش الربح حسب أوامر البيع" || owner-ar-large owner-ar-phone
+  gone figure: 14540.419 "Vitalis Omega 3 50ct" || owner-ar-large owner-ar-phone
+  gone figure: 39 "الكمية المطلوبة" || owner-ar-large owner-ar-phone
+  gone figure: 4105.482 "إجمالي الربح حسب أوامر البيع" || owner-ar-large owner-ar-phone
+  gone figure: 28.23% "هامش الربح حسب أوامر البيع" || owner-ar-large owner-ar-phone
+  gone figure: 13915.255 "Zenith Multivitamin 250ml" || owner-ar-large owner-ar-phone
+  gone figure: 53 "الكمية المطلوبة" || owner-ar-large owner-ar-phone
+  gone figure: 13534.815 "Orion Collagen Sachet Adult" || owner-ar-large owner-ar-phone
+  gone figure: 35 "الكمية المطلوبة" || owner-ar-large owner-ar-phone
+  gone figure: 4852.099 "إجمالي الربح حسب أوامر البيع" || owner-ar-large owner-ar-phone
+  gone figure: 35.85% "هامش الربح حسب أوامر البيع" || owner-ar-large owner-ar-phone
+  gone figure: 13071.279 "NordMed Gauze Roll Adult" || owner-ar-large owner-ar-phone
+  gone figure: 12570.884 "Crescent Gauze Roll 50ct" || owner-ar-large owner-ar-phone
+  gone figure: 32 "الكمية المطلوبة" || owner-ar-large owner-ar-phone
+  gone figure: 6849.62 "إجمالي الربح حسب أوامر البيع" || owner-ar-large owner-ar-phone
+  gone figure: 54.49% "هامش الربح حسب أوامر البيع" || owner-ar-large owner-ar-phone
+  gone figure: 12419.003 "Crescent Multivitamin Adult" || owner-ar-large owner-ar-phone
+  gone figure: 6523.107 "إجمالي الربح حسب أوامر البيع" || owner-ar-large owner-ar-phone
+  gone figure: 52.53% "هامش الربح حسب أوامر البيع" || owner-ar-large owner-ar-phone
+  gone figure: 11179.245 "Crescent Iron Tonic Adult" || owner-ar-large owner-ar-phone
+  gone figure: 67 "الكمية المطلوبة" || owner-ar-large owner-ar-phone
+  gone figure: 3260.095 "إجمالي الربح حسب أوامر البيع" || owner-ar-large owner-ar-phone
+  gone figure: 29.16% "هامش الربح حسب أوامر البيع" || owner-ar-large owner-ar-phone
+  gone figure: 10677.182 "NordMed Nitrile Glove Medium" || owner-ar-large owner-ar-phone
+  gone figure: 352 "الكمية المطلوبة" || owner-ar-large owner-ar-phone
+  gone figure: 9591.456 "Orion Nitrile Glove Sachets" || owner-ar-large owner-ar-phone
+  gone figure: 4567.36 "إجمالي الربح حسب أوامر البيع" || owner-ar-large owner-ar-phone
+  gone figure: 47.62% "هامش الربح حسب أوامر البيع" || owner-ar-large owner-ar-phone
+  gone figure: 2125.862 "إجمالي الربح حسب أوامر البيع" || owner-ar-large owner-ar-phone
+  gone figure: 25.53% "هامش الربح حسب أوامر البيع" || owner-ar-large owner-ar-phone
+  gone figure: 8260.854 "Orion Hand Sanitiser Adult" || owner-ar-large owner-ar-phone
+  gone figure: 4173.011 "إجمالي الربح حسب أوامر البيع" || owner-ar-large owner-ar-phone
+  gone figure: 50.52% "هامش الربح حسب أوامر البيع" || owner-ar-large owner-ar-phone
+  gone figure: 60 "Vitalis Surgical Mask Caps" || owner-ar-large owner-ar-phone
+  gone figure: 8257.536 "Vitalis Surgical Mask Caps" || owner-ar-large owner-ar-phone
+  gone figure: 8150.834 "Orion Iron Tonic 100ct" || owner-ar-large owner-ar-phone
+  gone figure: 34 "الكمية المطلوبة" || owner-ar-large owner-ar-phone
+  gone figure: 4634.79 "إجمالي الربح حسب أوامر البيع" || owner-ar-large owner-ar-phone
+  gone figure: 56.86% "هامش الربح حسب أوامر البيع" || owner-ar-large owner-ar-phone
+  gone figure: 7753.081 "Orion Wound Dressing 100ct" || owner-ar-large owner-ar-phone
+  gone figure: 66 "الكمية المطلوبة" || owner-ar-large owner-ar-phone
+  gone figure: 2634.444 "إجمالي الربح حسب أوامر البيع" || owner-ar-large owner-ar-phone
+  gone figure: 33.98% "هامش الربح حسب أوامر البيع" || owner-ar-large owner-ar-phone
+  gone figure: 7746.988 "Medora Electrolyte Mix Sachets" || owner-ar-large owner-ar-phone
+  gone figure: 3054.097 "إجمالي الربح حسب أوامر البيع" || owner-ar-large owner-ar-phone
+  gone figure: 39.42% "هامش الربح حسب أوامر البيع" || owner-ar-large owner-ar-phone
+  gone figure: 7724.04 "Zenith Nitrile Glove Medium" || owner-ar-large owner-ar-phone
+  gone figure: 3256.217 "إجمالي الربح حسب أوامر البيع" || owner-ar-large owner-ar-phone
+  gone figure: 42.16% "هامش الربح حسب أوامر البيع" || owner-ar-large owner-ar-phone
+  gone figure: 7106.957 "Zenith Multivitamin 500ml" || owner-ar-large owner-ar-phone
+  gone figure: 36 "الكمية المطلوبة" || owner-ar-large owner-ar-phone
+  gone figure: 6869.46 "Zenith Electrolyte Mix 500ml" || owner-ar-large owner-ar-phone
+  gone figure: 4198.008 "إجمالي الربح حسب أوامر البيع" || owner-ar-large owner-ar-phone
+  gone figure: 61.11% "هامش الربح حسب أوامر البيع" || owner-ar-large owner-ar-phone
+  gone figure: 6837.33 "Orion Omega 3 Medium" || owner-ar-large owner-ar-phone
+  gone figure: 3760.532 "إجمالي الربح حسب أوامر البيع" || owner-ar-large owner-ar-phone
+  gone figure: 55% "هامش الربح حسب أوامر البيع" || owner-ar-large owner-ar-phone
+  gone figure: 6115.754 "Orion Glucose Strip Paediatric" || owner-ar-large owner-ar-phone
+  gone figure: 2774.738 "إجمالي الربح حسب أوامر البيع" || owner-ar-large owner-ar-phone
+  gone figure: 45.37% "هامش الربح حسب أوامر البيع" || owner-ar-large owner-ar-phone
+  gone figure: 5841.774 "Crescent Hand Sanitiser Paediatric" || owner-ar-large owner-ar-phone
+  gone figure: 1388.14 "إجمالي الربح حسب أوامر البيع" || owner-ar-large owner-ar-phone
+  gone figure: 23.76% "هامش الربح حسب أوامر البيع" || owner-ar-large owner-ar-phone
+  gone figure: 5660.878 "NordMed Electrolyte Mix 250ml" || owner-ar-large owner-ar-phone
+  gone figure: 2644.148 "إجمالي الربح حسب أوامر البيع" || owner-ar-large owner-ar-phone
+  gone figure: 46.71% "هامش الربح حسب أوامر البيع" || owner-ar-large owner-ar-phone
+  gone figure: 1066.468 "إجمالي الربح حسب أوامر البيع" || owner-ar-large owner-ar-phone
+  gone figure: 21.65% "هامش الربح حسب أوامر البيع" || owner-ar-large owner-ar-phone
+  gone figure: 4697.683 "NordMed Omega 3 50ct" || owner-ar-large owner-ar-phone
+  gone figure: 1641.909 "إجمالي الربح حسب أوامر البيع" || owner-ar-large owner-ar-phone
+  gone figure: 34.95% "هامش الربح حسب أوامر البيع" || owner-ar-large owner-ar-phone
+  gone figure: 4591.33 "Orion Saline Spray Medium" || owner-ar-large owner-ar-phone
+
+## ReportsScreen: 1, as it was fetched 01-02 02:41
+  gone page: /ReportsScreen || owner-ar-tablet
+
+## SearchScreen: 5, as it was fetched 01-02 02:41
+  gone word: ابحث عن صفحة أو سجل || owner-ar-phone
+  gone field: "ابحث عن صفحة أو سجل" (text) || owner-ar-phone
+  asks gone: GET /legal/entities?companies[]=1 || owner-ar-phone
+  asks gone: GET /legal/entities/3/crossings?companies[]=1&from=2026-10-01&per_page=1&to=2026-12-31 || owner-ar-phone
+  asks gone: GET /legal/entities/3/crossings?companies[]=1&from=2026-10-01&page=1&to=2026-12-31 || owner-ar-phone
+
+## StatisticsScreen: 3, as it was fetched 01-02 02:41
+  gone act: "اعرض الكل (63)" (button) «after المنتجات» || owner-ar-phone
+  changed figure: 63 "اعرض الكل" stands under another name: "عرض الكل" «after المنتجات» || owner-ar-phone
+  changed link: the link to /PanelScreen was called "اعرض الكل (⁨63⁩)" and is "عرض الكل (⁨30⁩)" «after المنتجات» || owner-ar-phone

@@ -1,0 +1,384 @@
+workforce: 72 pages, 977 compared, 630 whole
+
+## frame: 1
+  gone link: "الملاحظاتالأكاديمية" to /workforce/academy/feedback?back=/workforce/office?office=1%26view=office&office=1 «after المقر الافتراضي > البحث في هذا المكتب» || workforce_colleague-ar-desktop
+
+## workforce: 173, as it was fetched 01-02 02:40
+  gone act: "المقر كله 0 من 25" (button) || enterprise_chief-ar-desktop enterprise_without-ar-desktop owner-ar-desktop
+  changed act: "الطابق 1 0 من 8" is "الطابق 1, 0 من 8 يعملون الآن" now «after folded» || enterprise_chief-ar-desktop enterprise_without-ar-desktop owner-ar-desktop
+  changed act: "الطابق الأرضي 0 من 17" is "الطابق الأرضي, 0 من 17 يعملون الآن" now «after folded» || enterprise_chief-ar-desktop enterprise_without-ar-desktop owner-ar-desktop
+  changed act: "مسح الكل" cannot be pressed now «after المكتب كله» || enterprise_chief-ar-desktop enterprise_without-ar-desktop owner-ar-desktop
+  gone link: "المصاريف التي ارتفعت" to /workforce/work/29?office=1 «after عرض الإدارة > طارقمراقب المصاريف» || enterprise_chief-ar-desktop enterprise_without-ar-desktop owner-ar-desktop
+  gone link: "Which expenses grew" to /workforce/work/24?office=1 «after عرض الإدارة > طارقمراقب المصاريف» || enterprise_chief-ar-desktop enterprise_without-ar-desktop owner-ar-desktop
+  asks gone: GET /workforce/offices/1/figures/d14?companies[]=1, by a press || enterprise_chief-ar-desktop enterprise_without-ar-desktop owner-ar-desktop
+  gone word: المصاريف التي ارتفعت «after عرض الإدارة > طارقمراقب المصاريف» || enterprise_chief-ar-desktop enterprise_without-ar-desktop preparer-ar-desktop
+  gone word: Which expenses grew «after عرض الإدارة > طارقمراقب المصاريف» || enterprise_chief-ar-desktop enterprise_without-ar-desktop preparer-ar-desktop
+  gone link: "طارق" to /workforce/employees/14?office=1 «after عرض الإدارة > طارقمراقب المصاريف» || enterprise_chief-ar-desktop enterprise_without-ar-desktop preparer-ar-desktop
+  gone act: "الطابق الأرضي المالية، التجارة، الاستراتيجية، الشؤون القانونية والامتثال، العمليات 0 من 17" (button) || enterprise_chief-ar-desktop enterprise_without-ar-desktop owner-ar-desktop
+  gone act: "الطابق 1 المكتب التنفيذي، التدقيق، سلسلة التبريد، غرفة الإدارة التنفيذية، المنتجات والمشتر…" (button) || enterprise_chief-ar-desktop enterprise_without-ar-desktop owner-ar-desktop
+  less figure: 2026-12-18 "ما حدث" || enterprise_chief-ar-desktop enterprise_without-ar-desktop owner-ar-desktop
+  gone word: لا اجتماع هنا الآن. «after الطابق 1, 0 من 8 يعملون الآن > غرفة اجتماعات, لا مكتب لأحد هنا» || enterprise_chief-ar-desktop enterprise_without-ar-desktop owner-ar-desktop
+  gone act: "هلا موظف ذكاء اصطناعي متاح" (button) «after الطابق 1, 0 من 8 يعملون الآن > المكتب التنفيذي, 0 من 2 يعملون الآن» || enterprise_chief-ar-desktop enterprise_without-ar-desktop owner-ar-desktop
+  gone act: "لمى موظف ذكاء اصطناعي متاح" (button) «after الطابق 1, 0 من 8 يعملون الآن > التدقيق, 0 من 2 يعملون الآن» || enterprise_chief-ar-desktop enterprise_without-ar-desktop owner-ar-desktop
+  gone act: "وليد موظف ذكاء اصطناعي متاح" (button) «after الطابق 1, 0 من 8 يعملون الآن > سلسلة التبريد, 0 من 1 يعملون الآن» || enterprise_chief-ar-desktop enterprise_without-ar-desktop owner-ar-desktop
+  gone act: "فرح موظف ذكاء اصطناعي موقوف مؤقتاً أُوقف عمل هذا القسم." (button) «after الطابق 1, 0 من 8 يعملون الآن > المنتجات والمشتريات, 0 من 1 يعملون الآن» || enterprise_chief-ar-desktop enterprise_without-ar-desktop owner-ar-desktop
+  changed act: "طارق السحابي زميل غير معروف لم يحدد حالته بعد." is "غير معروف 4" now «after الطابق 1, 0 من 8 يعملون الآن > المكتب التنفيذي, 0 من 2 يعملون الآن» || enterprise_chief-ar-desktop enterprise_without-ar-desktop owner-ar-desktop
+  changed act: "جابر موظف ذكاء اصطناعي في الانتظار نظرة ثانية على الأرقام" is "جابر، في الانتظار، نظرة ثانية على الأرقام" now, without "موظف ذكاء اصطناعي" «after الطابق 1, 0 من 8 يعملون الآن > التدقيق, 0 من 2 يعملون الآن» || enterprise_chief-ar-desktop enterprise_without-ar-desktop owner-ar-desktop
+  changed act: "المالية, 0 من 6 يعملون الآن" is "الطابق 1, 0 من 8 يعملون الآن" now, without "المالية" «after الطابق الأرضي, 0 من 17 يعملون الآن» || enterprise_chief-ar-desktop enterprise_without-ar-desktop owner-ar-desktop
+  changed act: "التجارة, 0 من 4 يعملون الآن" is "الطابق 1, 0 من 8 يعملون الآن" now, without "التجارة" «after الطابق الأرضي, 0 من 17 يعملون الآن» || enterprise_chief-ar-desktop enterprise_without-ar-desktop owner-ar-desktop
+  changed act: "الاستراتيجية, 0 من 1 يعملون الآن" is "الطابق 1, 0 من 8 يعملون الآن" now, without "الاستراتيجية" «after الطابق الأرضي, 0 من 17 يعملون الآن» || enterprise_chief-ar-desktop enterprise_without-ar-desktop owner-ar-desktop
+  changed act: "الشؤون القانونية والامتثال, 0 من 2 يعملون الآن" is "يعملون 0" now «after الطابق الأرضي, 0 من 17 يعملون الآن» || enterprise_chief-ar-desktop enterprise_without-ar-desktop owner-ar-desktop
+  changed act: "العمليات, 0 من 3 يعملون الآن" is "الطابق 1, 0 من 8 يعملون الآن" now, without "العمليات" «after الطابق الأرضي, 0 من 17 يعملون الآن» || enterprise_chief-ar-desktop enterprise_without-ar-desktop owner-ar-desktop
+  changed act: "وفاء موظف ذكاء اصطناعي قيد المراجعة مقارنة نماذج الذكاء الاصطناعي" is "وفاء، قيد المراجعة، مقارنة نماذج الذكاء الاصطناعي" now, without "موظف ذكاء اصطناعي" «after الطابق الأرضي, 0 من 17 يعملون الآن > المكتب المشترك, 0 من 1 يعملون الآن» || enterprise_chief-ar-desktop enterprise_without-ar-desktop owner-ar-desktop
+  changed act: "هدى النخيل زميل غير معروف لم يحدد حالته بعد." is "غير معروف 4" now «after الطابق الأرضي, 0 من 17 يعملون الآن > المالية, 0 من 6 يعملون الآن» || enterprise_chief-ar-desktop enterprise_without-ar-desktop owner-ar-desktop
+  changed act: "ريم موظف ذكاء اصطناعي قيد المراجعة نتائج الشهر" is "نتائج الشهر" now «after الطابق الأرضي, 0 من 17 يعملون الآن > المالية, 0 من 6 يعملون الآن» || enterprise_chief-ar-desktop enterprise_without-ar-desktop owner-ar-desktop
+  changed act: "نورة موظف ذكاء اصطناعي قيد المراجعة السيولة بكلمات قليلة" is "نورة، قيد المراجعة، السيولة بكلمات قليلة" now, without "موظف ذكاء اصطناعي" «after الطابق الأرضي, 0 من 17 يعملون الآن > المالية, 0 من 6 يعملون الآن» || enterprise_chief-ar-desktop enterprise_without-ar-desktop owner-ar-desktop
+  changed act: "ناصر الواحة زميل غير معروف لم يحدد حالته بعد." is "غير معروف 4" now «after الطابق الأرضي, 0 من 17 يعملون الآن > التجارة, 0 من 4 يعملون الآن» || enterprise_chief-ar-desktop enterprise_without-ar-desktop owner-ar-desktop
+  changed act: "غادة موظف ذكاء اصطناعي قيد المراجعة Sales of the week" is "غادة، قيد المراجعة، Sales of the week" now, without "موظف ذكاء اصطناعي" «after الطابق الأرضي, 0 من 17 يعملون الآن > التجارة, 0 من 4 يعملون الآن» || enterprise_chief-ar-desktop enterprise_without-ar-desktop owner-ar-desktop
+  changed act: "رنا موظف ذكاء اصطناعي قيد المراجعة العملاء الذين قلّ شراؤهم" is "رنا، قيد المراجعة، العملاء الذين قلّ شراؤهم" now, without "موظف ذكاء اصطناعي" «after الطابق الأرضي, 0 من 17 يعملون الآن > التجارة, 0 من 4 يعملون الآن» || enterprise_chief-ar-desktop enterprise_without-ar-desktop owner-ar-desktop
+  less figure: 6 "يراجعون" || enterprise_chief-ar-desktop enterprise_without-ar-desktop owner-ar-desktop
+  less figure: 2 "لديهم عمل لم يبدأ" || enterprise_chief-ar-desktop enterprise_without-ar-desktop owner-ar-desktop
+  less figure: 7 "بانتظار أحد" || enterprise_chief-ar-desktop enterprise_without-ar-desktop owner-ar-desktop
+  less figure: 4 "متاحون" || enterprise_chief-ar-desktop enterprise_without-ar-desktop owner-ar-desktop
+  less figure: 4 "غير معروف" || enterprise_chief-ar-desktop enterprise_without-ar-desktop owner-ar-desktop
+  less figure: 1 "متوقفون" || enterprise_chief-ar-desktop enterprise_without-ar-desktop owner-ar-desktop
+  less figure: 1 "خارج العمل" || enterprise_chief-ar-desktop enterprise_without-ar-desktop owner-ar-desktop
+  less figure: 0 "يعملون" || enterprise_chief-ar-desktop enterprise_without-ar-desktop owner-ar-desktop
+  less figure: 1 "الطابق" || enterprise_chief-ar-desktop enterprise_without-ar-desktop owner-ar-desktop
+  less figure: 0 "من" || enterprise_chief-ar-desktop enterprise_without-ar-desktop owner-ar-desktop
+  less act: "خالد، ينتظر إجابة، أثر خصم على الأدوات المنزلية" || enterprise_chief-ar-desktop enterprise_without-ar-desktop owner-ar-desktop
+  less act: "سلطان، ينتظر إجابة، Count the spare parts in the second store" || enterprise_chief-ar-desktop enterprise_without-ar-desktop owner-ar-desktop
+  less act: "غادة، قيد المراجعة، Sales of the week" || enterprise_chief-ar-desktop enterprise_without-ar-desktop owner-ar-desktop
+  less act: "ريم، قيد المراجعة، نتائج الشهر" || enterprise_chief-ar-desktop enterprise_without-ar-desktop owner-ar-desktop
+  less act: "نورة، قيد المراجعة، السيولة بكلمات قليلة" || enterprise_chief-ar-desktop enterprise_without-ar-desktop owner-ar-desktop
+  less act: "عمر، ينتظر إجابة، قبل إقفال السنة" || enterprise_chief-ar-desktop enterprise_without-ar-desktop owner-ar-desktop
+  less act: "سعد، قيد المراجعة، أحتاج قائمة بما سينفد من المخزون قبل نهاية الشهر." || enterprise_chief-ar-desktop enterprise_without-ar-desktop owner-ar-desktop
+  less act: "فهد، ينتظر اعتماداً، مبيعات الشهر الماضي كملف" || enterprise_chief-ar-desktop enterprise_without-ar-desktop owner-ar-desktop
+  less act: "رنا، قيد المراجعة، العملاء الذين قلّ شراؤهم" || enterprise_chief-ar-desktop enterprise_without-ar-desktop owner-ar-desktop
+  less act: "ليان، ينتظر اعتماداً، What is written about wound care in the Emirates?" || enterprise_chief-ar-desktop enterprise_without-ar-desktop owner-ar-desktop
+  less act: "سارة، متاح" || enterprise_chief-ar-desktop enterprise_without-ar-desktop owner-ar-desktop
+  less act: "وفاء، قيد المراجعة، مقارنة نماذج الذكاء الاصطناعي" || enterprise_chief-ar-desktop enterprise_without-ar-desktop owner-ar-desktop
+  less act: "لينا، ينتظر إجابة، توقع الطلب" || enterprise_chief-ar-desktop enterprise_without-ar-desktop owner-ar-desktop
+  less act: "فهد موظف ذكاء اصطناعي ينتظر اعتماداً مبيعات الشهر الماضي كملف" || enterprise_chief-ar-desktop enterprise_without-ar-desktop owner-ar-desktop
+  less act: "خالد موظف ذكاء اصطناعي ينتظر إجابة أثر خصم على الأدوات المنزلية" || enterprise_chief-ar-desktop enterprise_without-ar-desktop owner-ar-desktop
+  less act: "عمر موظف ذكاء اصطناعي ينتظر إجابة قبل إقفال السنة" || enterprise_chief-ar-desktop enterprise_without-ar-desktop owner-ar-desktop
+  less act: "يعملون 0" || enterprise_chief-ar-desktop enterprise_without-ar-desktop owner-ar-desktop
+  less act: "يراجعون 6" || enterprise_chief-ar-desktop enterprise_without-ar-desktop owner-ar-desktop
+  less act: "متوقفون 1" || enterprise_chief-ar-desktop enterprise_without-ar-desktop owner-ar-desktop
+  less act: "غير معروف 4" || enterprise_chief-ar-desktop enterprise_without-ar-desktop owner-ar-desktop
+  less act: "خارج العمل 1" || enterprise_chief-ar-desktop enterprise_without-ar-desktop owner-ar-desktop
+  less act: "مفتاح العلامات" || enterprise_chief-ar-desktop enterprise_without-ar-desktop owner-ar-desktop
+  less act: "طارق موظف ذكاء اصطناعي ليس في المكتب أُوقف هذا الموظف مؤقتاً." || enterprise_chief-ar-desktop enterprise_without-ar-desktop owner-ar-desktop
+  gone page: /workforce || enterprise_chief-en-desktop enterprise_without-en-desktop newcomer-en-desktop
+  gone page: /workforce?office=1 || enterprise_chief-en-desktop enterprise_without-en-desktop owner-en-desktop
+  gone word: غرفة اجتماعات «after الطابق 1, 0 من 8 يعملون الآن > غرفة اجتماعات, لا مكتب لأحد هنا» || enterprise_chief-ar-desktop enterprise_without-ar-desktop owner-ar-desktop
+  gone link: "ناصر الواحة" to /workforce/people/37?office=1 «after الطابق الأرضي, 0 من 17 يعملون الآن > التجارة, 0 من 4 يعملون الآن > ن‌وناصر الواحةزميلغير م» || enterprise_chief-ar-desktop enterprise_without-ar-desktop owner-ar-desktop
+  gone act: "غرفة اجتماعات, لا مكتب لأحد هنا" (button) «after الطابق 1, 0 من 8 يعملون الآن» || enterprise_chief-ar-desktop enterprise_without-ar-desktop owner-ar-desktop
+  gone act: "الاستقبال, لا مكتب لأحد هنا" (button) «after الطابق الأرضي, 0 من 17 يعملون الآن» || enterprise_chief-ar-desktop enterprise_without-ar-desktop owner-ar-desktop
+  changed act: "المكتب التنفيذي, 0 من 2 يعملون الآن" is "يعملون 0" now «after الطابق 1, 0 من 8 يعملون الآن» || enterprise_chief-ar-desktop enterprise_without-ar-desktop owner-ar-desktop
+  changed act: "التدقيق, 0 من 2 يعملون الآن" is "الطابق 1, 0 من 8 يعملون الآن" now, without "التدقيق" «after الطابق 1, 0 من 8 يعملون الآن» || enterprise_chief-ar-desktop enterprise_without-ar-desktop owner-ar-desktop
+  changed act: "سلسلة التبريد, 0 من 1 يعملون الآن" is "يعملون 0" now «after الطابق 1, 0 من 8 يعملون الآن» || enterprise_chief-ar-desktop enterprise_without-ar-desktop owner-ar-desktop
+  changed act: "غرفة الإدارة التنفيذية, 0 من 1 يعملون الآن" is "يعملون 0" now «after الطابق 1, 0 من 8 يعملون الآن» || enterprise_chief-ar-desktop enterprise_without-ar-desktop owner-ar-desktop
+  changed act: "المنتجات والمشتريات, 0 من 1 يعملون الآن" is "يعملون 0" now «after الطابق 1, 0 من 8 يعملون الآن» || enterprise_chief-ar-desktop enterprise_without-ar-desktop owner-ar-desktop
+  changed act: "البيانات والذكاء الاصطناعي, 0 من 1 يعملون الآن" is "يعملون 0" now «after الطابق 1, 0 من 8 يعملون الآن» || enterprise_chief-ar-desktop enterprise_without-ar-desktop owner-ar-desktop
+  changed act: "المكتب المشترك, 0 من 1 يعملون الآن" is "يعملون 0" now «after الطابق الأرضي, 0 من 17 يعملون الآن» || enterprise_chief-ar-desktop enterprise_without-ar-desktop owner-ar-desktop
+  less figure: 0 "من يعملون الآن" || enterprise_chief-ar-desktop enterprise_without-ar-desktop owner-ar-desktop
+  less act: "يوسف، في الانتظار، المراجعة المالية للشهر الماضي" || enterprise_chief-ar-desktop enterprise_without-ar-desktop owner-ar-desktop
+  less act: "هلا، متاح" || enterprise_chief-ar-desktop enterprise_without-ar-desktop owner-ar-desktop
+  less act: "جابر، في الانتظار، نظرة ثانية على الأرقام" || enterprise_chief-ar-desktop enterprise_without-ar-desktop owner-ar-desktop
+  less act: "لمى، متاح" || enterprise_chief-ar-desktop enterprise_without-ar-desktop owner-ar-desktop
+  less act: "وليد، متاح" || enterprise_chief-ar-desktop enterprise_without-ar-desktop owner-ar-desktop
+  less act: "سمر، ينتظر إجابة، Translate the catalogue into Turkish" || enterprise_chief-ar-desktop enterprise_without-ar-desktop owner-ar-desktop
+  less act: "فرح، موقوف مؤقتاً" || enterprise_chief-ar-desktop enterprise_without-ar-desktop owner-ar-desktop
+  less act: "تقريب" || enterprise_chief-ar-desktop enterprise_without-ar-desktop owner-ar-desktop
+  less act: "إبعاد" || enterprise_chief-ar-desktop enterprise_without-ar-desktop owner-ar-desktop
+  less act: "رؤية الكل" || enterprise_chief-ar-desktop enterprise_without-ar-desktop owner-ar-desktop
+  less act: "إظهار كل الأسماء" || enterprise_chief-ar-desktop enterprise_without-ar-desktop owner-ar-desktop
+  less act: "كل المقرات" || enterprise_chief-ar-desktop enterprise_without-ar-desktop owner-ar-desktop
+  less act: "ملء الشاشة" || enterprise_chief-ar-desktop enterprise_without-ar-desktop owner-ar-desktop
+  less act: "مجسم" || enterprise_chief-ar-desktop enterprise_without-ar-desktop owner-ar-desktop
+  less act: "مخطط" || enterprise_chief-ar-desktop enterprise_without-ar-desktop owner-ar-desktop
+  asks gone: GET /workforce/offices/1/figures/u35?companies[]=1, by a press || enterprise_chief-ar-desktop enterprise_without-ar-desktop owner-ar-desktop
+  asks gone: GET /workforce/offices/1/figures/u37?companies[]=1, by a press || enterprise_chief-ar-desktop enterprise_without-ar-desktop owner-ar-desktop
+  less figure: 8 "من يعملون الآن" || enterprise_chief-ar-desktop enterprise_without-ar-desktop owner-ar-desktop
+  less figure: 1 "من يعملون الآن" || enterprise_chief-ar-desktop enterprise_without-ar-desktop owner-ar-desktop
+  less act: "إغلاق" || enterprise_chief-ar-desktop enterprise_without-ar-desktop preparer-ar-desktop
+  gone word: المدير العام «after الطابق 1, 0 من 8 يعملون الآن > المكتب التنفيذي, 0 من 2 يعملون الآن > ط‌سطارق السحابيزميلغي» || enterprise_chief-ar-desktop enterprise_without-ar-desktop preparer-ar-desktop
+  gone word: لم يحدد حالته بعد. «after الطابق 1, 0 من 8 يعملون الآن > المكتب التنفيذي, 0 من 2 يعملون الآن > ط‌سطارق السحابيزميلغي» || enterprise_chief-ar-desktop enterprise_without-ar-desktop preparer-ar-desktop
+  gone word: مديرة المالية «after الطابق الأرضي, 0 من 17 يعملون الآن > المالية, 0 من 6 يعملون الآن > ه‌نهدى النخيلزميلغير مع» || enterprise_chief-ar-desktop enterprise_without-ar-desktop preparer-ar-desktop
+  gone word: منسق المبيعات «after الطابق الأرضي, 0 من 17 يعملون الآن > التجارة, 0 من 4 يعملون الآن > ن‌وناصر الواحةزميلغير م» || enterprise_chief-ar-desktop enterprise_without-ar-desktop preparer-ar-desktop
+  gone link: "طارق السحابي" to /workforce/people/34?office=1 «after الطابق 1, 0 من 8 يعملون الآن > المكتب التنفيذي, 0 من 2 يعملون الآن > ط‌سطارق السحابيزميلغي» || enterprise_chief-ar-desktop enterprise_without-ar-desktop preparer-ar-desktop
+  asks gone: GET /workforce/offices/1/figures/u34?companies[]=1, by a press || enterprise_chief-ar-desktop enterprise_without-ar-desktop preparer-ar-desktop
+  changed act: "الطابق الأرضي المالية، التجارة، الاستراتيجية، الشؤون القانونية والامتثال، العمليات 0 من 17" is "المالية" now || enterprise_chief-ar-desktop enterprise_without-ar-desktop preparer-ar-desktop
+  gone link: "هدى النخيل" to /workforce/people/35?office=1 «after الطابق الأرضي, 0 من 17 يعملون الآن > المالية, 0 من 6 يعملون الآن > ه‌نهدى النخيلزميلغير مع» || enterprise_chief-ar-desktop enterprise_without-ar-desktop preparer-ar-desktop
+  less figure: 0 "بانتظار أحد" || enterprise_chief-ar-desktop enterprise_without-ar-desktop owner-ar-desktop
+  less figure: 1 "لديهم عمل لم يبدأ" || enterprise_chief-ar-desktop enterprise_without-ar-desktop owner-ar-desktop
+  less figure: 1 "البيانات والذكاء الاصطناعي من" || enterprise_chief-ar-desktop enterprise_without-ar-desktop owner-ar-desktop
+  less act: "يوسف موظف ذكاء اصطناعي في الانتظار المراجعة المالية للشهر الماضي" || enterprise_chief-ar-desktop enterprise_without-ar-desktop owner-ar-desktop
+  less act: "إسناد عمل" || enterprise_chief-ar-desktop enterprise_without-ar-desktop preparer-ar-desktop
+  changed act: "الطابق 1 المكتب التنفيذي، التدقيق، سلسلة التبريد، غرفة الإدارة التنفيذية، المنتجات والمشتر…" is "الإدارة" now || enterprise_chief-ar-desktop enterprise_without-ar-desktop preparer-ar-desktop
+  gone act: "سارة موظف ذكاء اصطناعي متاح" (button) «after الطابق الأرضي, 0 من 17 يعملون الآن > الشؤون القانونية والامتثال, 0 من 2 يعملون الآن» || owner-ar-desktop preparer-ar-desktop workforce_chief-ar-desktop
+  changed act: "Dalal Al-Marsa زميل غير معروف لم يحدد حالته بعد." is "غير معروف 4" now «after الطابق الأرضي, 0 من 17 يعملون الآن > الشؤون القانونية والامتثال, 0 من 2 يعملون الآن» || owner-ar-desktop preparer-ar-desktop workforce_chief-ar-desktop
+  less act: "ليان موظف ذكاء اصطناعي ينتظر اعتماداً What is written about wound care in the Emirates?" || owner-ar-desktop preparer-ar-desktop workforce_chief-ar-desktop
+  gone figure: 0.024648 "تقديراً" «after الطابق 1, 0 من 8 يعملون الآن > المنتجات والمشتريات, 0 من 1 يعملون الآن > فرحموظف ذكاء اصطن» || enterprise_chief-ar-desktop enterprise_without-ar-desktop preparer-ar-desktop
+  gone word: أُوقف عمل هذا القسم. «after الطابق 1, 0 من 8 يعملون الآن > المنتجات والمشتريات, 0 من 1 يعملون الآن > فرحموظف ذكاء اصطن» || enterprise_chief-ar-desktop enterprise_without-ar-desktop preparer-ar-desktop
+  gone word: موقوف مؤقتاً، أوقفه شخص مؤقتاً. «after الطابق 1, 0 من 8 يعملون الآن > المنتجات والمشتريات, 0 من 1 يعملون الآن > فرحموظف ذكاء اصطن» || enterprise_chief-ar-desktop enterprise_without-ar-desktop preparer-ar-desktop
+  gone word: لم ينجح، رفضت المراجعة النتيجة. «after الطابق 1, 0 من 8 يعملون الآن > المنتجات والمشتريات, 0 من 1 يعملون الآن > فرحموظف ذكاء اصطن» || enterprise_chief-ar-desktop enterprise_without-ar-desktop preparer-ar-desktop
+
+## workforce.approvals: 8, as it was fetched 01-02 02:41
+  gone figure: 200 "in total" || owner-en-desktop
+  gone word: Waits for a decision || owner-en-desktop
+  gone word: # in total || owner-en-desktop
+  gone note: Every state || owner-en-desktop
+  gone act: "Previous" (button) || owner-en-desktop
+  gone field: "State" (choice) || owner-en-desktop
+  changed figure: 8 "Page of" stands under another name: "Obligations" || owner-en-desktop
+  changed act: "Next" is "Open its page : Take an opportunity to its next stage" now || owner-en-desktop
+
+## workforce.approvals.one: 3, as it was fetched 01-02 02:41
+  gone act: "العروض المحفوظة" (button) || owner-ar-desktop
+  gone field: "المكتب" (choice) || owner-ar-desktop
+  asks gone: POST /workforce/offices/1/approvals/401/approve?companies[]=1 with {"digest":"50085f19afe4caf76807e42ca9aba89f1483883e856022ed6b277fbc42474c1a","note":"Written by the tour to be compared"} || owner-ar-desktop
+
+## workforce.costs: 1, as it was fetched 01-02 02:41
+  asks changed: POST /workforce/offices/1/views?companies[]=1 sends {"name":"Written by the tour to be compared","page":"workforce.materials","view":{}} and sent {"name":"Written by the tour to be compared","page":"workforce.costs","view":{}} || owner-ar-desktop
+
+## workforce.costs.lines: 1, as it was fetched 01-02 02:41
+  asks changed: POST /workforce/offices/1/views?companies[]=1 sends {"name":"Written by the tour to be compared","page":"workforce.materials","view":{}} and sent {"name":"Written by the tour to be compared","page":"workforce.costs.lines","view":{}} || owner-ar-desktop
+
+## workforce.day: 1, as it was fetched 01-02 02:41
+  less figure: *-12-28 "الاثنين" || owner-ar-desktop
+
+## workforce.emergency: 1, as it was fetched 01-02 02:41
+  asks gone: POST /workforce/offices/1/emergency?companies[]=1 with {"confirmed":[],"kind":"stop","scope":"office","why":"Written by the tour to be compared"} || owner-ar-desktop
+
+## workforce.employee: 15, as it was fetched 01-02 02:41
+  gone note: نقرأ الأرقام… «after محادثة > إسناد عمل» || owner-ar-desktop
+  changed act: "بدء محادثة أخرى" is "محادثة" now «after محادثة > إسناد عمل» || owner-ar-desktop
+  gone word: تقديري «after المهارات والحدود» || owner-ar-desktop
+  gone word: محجوز لطلبات جارية «after المهارات والحدود» || owner-ar-desktop
+  gone word: مستحقات العملاء: # KWD، حتى # ، وكان # KWD في الفترة السابقة. «after محادثة» || owner-ar-desktop
+  changed figure: 0 "تقديري" stands under another name: "من" «after المهارات والحدود» || owner-ar-desktop
+  changed figure: 0 "محجوز لطلبات جارية" stands under another name: "من" «after المهارات والحدود» || owner-ar-desktop
+  changed figure: 5210482.425 KWD "مستحقات العملاء KWD حتى وكان KWD في الفترة السابقة" stands under another name: "Money customers owe" «after محادثة» || owner-ar-desktop
+  changed figure: 5087065.797 KWD "مستحقات العملاء KWD حتى وكان KWD في الفترة السابقة" stands under another name: "Before KWD" «after محادثة» || owner-ar-desktop
+  changed figure: 2026-12-07 KWD "مستحقات العملاء KWD حتى وكان KWD في الفترة السابقة" stands under another name: "ما حدث" «after محادثة» || owner-ar-desktop
+  changed figure: 4528415.442 KWD "مستحقات العملاء KWD حتى وكان KWD في الفترة السابقة" stands under another name: "Money customers owe KWD as of and KWD the period before" «after محادثة» || owner-ar-desktop
+  changed figure: 4986018.177 KWD "مستحقات العملاء KWD حتى وكان KWD في الفترة السابقة" stands under another name: "Money customers owe KWD as of and KWD the period before" «after محادثة» || owner-ar-desktop
+  less figure: 0.015 "محاسَب عليه" || owner-ar-desktop
+  less figure: 2026-12-18 KWD "النقد في البداية KWD حتى" || owner-ar-desktop
+  gone word: ما سينفد ومتى وما ينبغي طلبه «after إسناد عمل > اختيار شخص آخر > اختيار لاحق» || owner-ar-desktop
+
+## workforce.employees: 1, as it was fetched 01-02 02:41
+  changed act: "مسح الكل" cannot be pressed now «after المكتب كله» || owner-ar-desktop
+
+## workforce.meetings: 2, as it was fetched 01-02 02:41
+  gone act: "العروض المحفوظة" (button) || owner-ar-desktop
+  gone field: "المكتب" (choice) || owner-ar-desktop
+
+## workforce.memory: 1, as it was fetched 01-02 02:41
+  asks changed: POST /workforce/offices/1/views?companies[]=1 sends {"name":"Written by the tour to be compared","page":"workforce.materials","view":{}} and sent {"name":"Written by the tour to be compared","page":"workforce.memory","view":{}} || owner-ar-desktop
+
+## workforce.messages: 1, as it was fetched 01-02 02:41
+  changed act: "ناصر الواحة" is "مراجعة من ناصر الواحة إلى طارق السحابي 28 ديسمبر 2026، 23:32 Looked at once more: the thir…" now «after كتابة رسالة» || owner-ar-desktop
+
+## workforce.messages.one: 2, as it was fetched 01-02 02:41
+  changed act: "ناصر الواحة" is "جواب من ناصر الواحة إلى طارق السحابي 14 ديسمبر 2026، 09:04 واضح، سأبدأ بها صباح الغد. عن: …" now «after الرد» || owner-ar-desktop
+  changed act: "ناصر الواحة" is "مراجعة من ناصر الواحة إلى طارق السحابي 28 ديسمبر 2026، 23:32 Looked at once more: the thir…" now «after الرد» || owner-ar-desktop
+
+## workforce.office: 1, as it was fetched 01-02 02:41
+  gone word: لا أحد على هذه الحالة الآن. «after المكتب كله > عرض» || owner-ar-desktop
+
+## workforce.organisation: 12, as it was fetched 01-02 02:41
+  gone word: Reviewed by Lama || owner-en-desktop owner-en-narrow
+  gone word: مكان آخر لـغادة «after إخفاء فريق هدى النخيل > إخفاء فريق Dalal Al-Marsa > إخفاء فريق يوسف > نقل غادة» || owner-ar-desktop
+  gone word: مكان آخر لـهلا «after إخفاء فريق هدى النخيل > إخفاء فريق Dalal Al-Marsa > نقل هلا» || owner-ar-desktop
+  gone word: مكان آخر لـسعد «after إخفاء فريق هدى النخيل > إخفاء فريق Dalal Al-Marsa > نقل سعد» || owner-ar-desktop
+  gone word: مكان آخر لـسارة «after إخفاء فريق هدى النخيل > نقل سارة» || owner-ar-desktop
+  gone word: مكان آخر لـزياد «after إخفاء فريق هدى النخيل > نقل زياد» || owner-ar-desktop
+  gone word: مكان آخر لـسلطان «after إخفاء فريق هدى النخيل > نقل سلطان» || owner-ar-desktop
+  gone word: مكان آخر لـخالد «after نقل خالد» || owner-ar-desktop
+  gone word: مكان آخر لـريم «after نقل ريم» || owner-ar-desktop
+  gone word: مكان آخر لـنورة «after نقل نورة» || owner-ar-desktop
+  gone word: مكان آخر لـيوسف «after نقل يوسف» || owner-ar-desktop
+  asks changed: POST /workforce/offices/1/views?companies[]=1 sends {"name":"Written by the tour to be compared","page":"workforce.materials","view":{}} and sent {"name":"Written by the tour to be compared","page":"workforce.organisation","view":{}} || owner-ar-desktop
+
+## workforce.performance.advice: 1, as it was fetched 01-02 02:41
+  asks changed: POST /workforce/offices/1/views?companies[]=1 sends {"name":"Written by the tour to be compared","page":"workforce.materials","view":{}} and sent {"name":"Written by the tour to be compared","page":"workforce.performance.advice","view":{}} || owner-ar-desktop
+
+## workforce.person: 6, as it was fetched 01-02 02:41
+  asks gone: GET /workforce/offices/1/orders?companies[]=1&per_page=6&stage=open&who=u36 || owner-ar-desktop owner-ar-narrow owner-en-desktop
+  gone word: العمل الذي بين يديه || owner-ar-desktop owner-ar-narrow workforce_half-ar-desktop
+  gone word: Work in hand || owner-en-desktop owner-en-narrow
+  gone word: لم يُسند إلى أحد بعد، وينتظر حتى يُختار من يقوم به. «after إسناد عمل > اختيار شخص آخر > اختيار لاحق» || owner-ar-desktop
+  gone act: "من يقوم به" (button) «after إسناد عمل > اختيار شخص آخر > اختيار لاحق» || owner-ar-desktop
+  changed field: "نوع العمل" does not offer "موجز وضع الشركة", "البحث في السجلات", "ضم نتائج الآخرين", "مراجعة فترة مالية", "تحليل مالي", "قائمة مالية" and 50 more any more «after إسناد عمل > اختيار شخص آخر > اختيار لاحق» || owner-ar-desktop
+
+## workforce.projects.item: 28, as it was fetched 01-02 02:41
+  gone word: الإصدار # من الخطة «after قراءته» || owner-ar-desktop
+  gone word: ما فُهم من الطلب «after قراءته» || owner-ar-desktop
+  gone word: ضغط على السيولة «after قراءته» || owner-ar-desktop
+  gone word: من # إلى # ، المعتاد «after قراءته» || owner-ar-desktop
+  gone word: كيف خُطط له «after قراءته» || owner-ar-desktop
+  gone word: من دليل عمل «after قراءته» || owner-ar-desktop
+  gone word: التكلفة المتوقعة «after قراءته» || owner-ar-desktop
+  gone word: بلا تكلفة: تعمل المحركات المدمجة فقط «after قراءته» || owner-ar-desktop
+  gone word: عدد الأجزاء # كحد أقصى، و4 في الوقت نفسه، و3 محاولات لكل جزء. تنتهي المحاولة بعد # دقيقة على الأكثر. «after قراءته» || owner-ar-desktop
+  gone word: ما لن تفعله «after قراءته» || owner-ar-desktop
+  gone word: لا يتواصل مع أي جهة خارج الشركة. «after قراءته» || owner-ar-desktop
+  gone word: لا ينشر شيئاً. «after قراءته» || owner-ar-desktop
+  gone word: لا يطلب شراء أي شيء. «after قراءته» || owner-ar-desktop
+  gone word: لا يدفع أي مبلغ. «after قراءته» || owner-ar-desktop
+  gone word: لا يوقّع شيئاً. «after قراءته» || owner-ar-desktop
+  gone word: لا يغيّر شيئاً في أودو. «after قراءته» || owner-ar-desktop
+  gone word: # أجزاء، # يعملون عليها «after قراءته» || owner-ar-desktop
+  gone word: ما ينقص «after قراءته» || owner-ar-desktop
+  gone word: لا أحد في هذا المكتب يشغل هذا الدور. (مخطط المشتريات) «after قراءته» || owner-ar-desktop
+  gone word: تستمر الخطة بدون هذا الجزء، وتذكر النتيجة ذلك. «after قراءته» || owner-ar-desktop
+  changed figure: 2026-09-20 "من إلى المعتاد" stands under another name: "Pearl Bay Imports" «after قراءته» || owner-ar-desktop
+  changed figure: 2026-12-18 "من إلى المعتاد" stands under another name: "حتى تاريخ" «after قراءته» || owner-ar-desktop
+  changed figure: 12 "عدد الأجزاء كحد أقصى و4 في الوقت نفسه و3 محاولات لكل جزء تنتهي المحاولة بعد دقيقة على الأك…" stands under another name: "قيود السجلات" «after قراءته» || owner-ar-desktop
+  changed figure: 15 "عدد الأجزاء كحد أقصى و4 في الوقت نفسه و3 محاولات لكل جزء تنتهي المحاولة بعد دقيقة على الأك…" stands under another name: "Tue" «after قراءته» || owner-ar-desktop
+  less figure: 1 "الإصدار من الخطة" || owner-ar-desktop
+  less figure: 5 "أجزاء يعملون عليها" || owner-ar-desktop
+  asks gone: GET /workforce/offices/1/projects/3/plans/1?companies[]=1, by a press || owner-ar-desktop
+  gone word: غيّر شيئاً أولاً. «after تغيير الخطة > تغيير الخطة» || owner-ar-desktop
+
+## workforce.quality.reviews: 2, as it was fetched 01-02 02:41
+  gone act: "العروض المحفوظة" (button) || owner-ar-desktop
+  gone field: "المكتب" (choice) || owner-ar-desktop
+
+## workforce.results: 2, as it was fetched 01-02 02:40
+  gone act: "العروض المحفوظة" (button) || owner-ar-desktop
+  gone field: "المكتب" (choice) || owner-ar-desktop
+
+## workforce.results.item: 3, as it was fetched 01-02 02:41
+  changed figure: 53 "الكمية المطلوبة" stands under another name: "Show all" || owner-ar-narrow
+  less act: "عرض الكل (43)" || owner-ar-narrow
+  less act: "Show all 43" || owner-en-desktop
+
+## workforce.rooms.arrange: 4, as it was fetched 01-02 02:40
+  gone word: باب «after المختار > المكتب المشترك > الباب 1، الأمامي» || owner-ar-desktop
+  changed field: "النوع" does not offer "غرفة عمل", "قاعة مجلس الإدارة", "الاستراحة", "غرفة التدقيق", "الممر" any more «after المختار > المكتب المشترك» || owner-ar-desktop
+  changed field: "القسم" does not offer "بلا قسم" any more «after المختار > المكتب المشترك» || owner-ar-desktop
+  changed field: "النوع" does not offer "باب بدرفة", "ممر مفتوح" any more «after المختار > المكتب المشترك > الباب 1، الأمامي» || owner-ar-desktop
+
+## workforce.schedules.item: 1, as it was fetched 01-02 02:41
+  asks gone: POST /workforce/offices/1/schedules/17/end?companies[]=1 with {"seen":1} || owner-ar-desktop
+
+## workforce.skill: 75, as it was fetched 01-02 02:40
+  gone word: جاهزة || owner-ar-desktop owner-ar-narrow workforce_half-ar-desktop
+  gone word: نشط || owner-ar-desktop owner-ar-narrow workforce_half-ar-desktop
+  gone word: Ready || owner-en-desktop owner-en-narrow
+  gone word: الفترة وشركة واحدة إن كان للمكتب عدة شركات || owner-ar-desktop owner-ar-narrow workforce_half-ar-desktop
+  changed link: the link to /workforce/work was called "افتح المهام" and is "العمل" || owner-ar-desktop owner-ar-narrow workforce_half-ar-desktop
+  gone table: the column "كيف انتهى" of the table "آخر استخدام" || owner-ar-desktop owner-ar-narrow workforce_half-ar-desktop
+  less figure: 1 "الإصدار" || owner-ar-desktop owner-ar-narrow workforce_half-ar-desktop
+  gone word: Active || owner-en-desktop owner-en-narrow
+  gone table: the column "How it ended" of the table "Used lately" || owner-en-desktop owner-en-narrow
+  changed link: the link to /workforce/work was called "Open tasks" and is "Work" || owner-en-desktop owner-en-narrow
+  less figure: 1 "Version" || owner-en-desktop owner-en-narrow
+  gone table: the column "متى" of the table "آخر استخدام" || owner-ar-narrow
+  gone table: the column "When" of the table "Used lately" || owner-en-narrow
+  gone word: Period, One company, where the office has several || owner-en-desktop owner-en-narrow
+  less figure: 2 "الإصدار" || owner-ar-desktop owner-ar-narrow workforce_half-ar-desktop
+  gone word: اكتمل || owner-ar-narrow
+  less figure: 2 "Version" || owner-en-desktop owner-en-narrow
+  gone word: صافي المبيعات المفوترة، والمصروفات التشغيلية، والربح التشغيلي، وصافي الربح، والنقد والملخص المالي || owner-ar-desktop owner-ar-narrow workforce_half-ar-desktop
+  gone word: أي نوع (دائماً)، وكلمات البحث، والدول، واللغات، وشركة واحدة إن كان للمكتب عدة شركات || owner-ar-desktop owner-ar-narrow workforce_half-ar-desktop
+  gone word: Net invoiced sales, Operating expenses, Operating profit, Net profit, Cash, Financial summary || owner-en-desktop owner-en-narrow
+  gone word: What kind (always), Words to look for, Countries, Languages, One company, where the office has several || owner-en-desktop owner-en-narrow
+  gone word: الفترة، والرقم الذي تُرتب به، وما يُقسم عليه، وشركة واحدة إن كان للمكتب عدة شركات || owner-ar-desktop owner-ar-narrow workforce_half-ar-desktop
+  gone word: عدد الأيام القادمة، والمبالغ المؤكدة وحدها أو المتوقعة معها، ونظرة حذرة أو معتادة أو متفائلة، وشركة واحدة إن كان للمكتب عدة شركات || owner-ar-desktop owner-ar-narrow workforce_half-ar-desktop
+  gone word: عدد الأيام القادمة وشركة واحدة إن كان للمكتب عدة شركات || owner-ar-desktop owner-ar-narrow workforce_half-ar-desktop
+  gone word: الفترة، وأي رقم (دائماً)، وحسب اليوم أو الأسبوع أو الشهر، وإلى أي مدى قادم، وشركة واحدة إن كان للمكتب عدة شركات || owner-ar-desktop owner-ar-narrow workforce_half-ar-desktop
+  gone word: الملخص المالي، والأرباح والخسائر، والميزانية العمومية، وقائمة التدفقات النقدية، وميزان المراجعة، والموازنة مقابل الفعلي || owner-ar-desktop owner-ar-narrow workforce_half-ar-desktop
+  gone word: الفترة، وأي تقرير (دائماً)، وشركة واحدة إن كان للمكتب عدة شركات || owner-ar-desktop owner-ar-narrow workforce_half-ar-desktop
+  gone word: كلمات البحث (دائماً) وشركة واحدة إن كان للمكتب عدة شركات || owner-ar-desktop owner-ar-narrow workforce_half-ar-desktop
+  gone word: الدولة أو الولاية (دائماً)، وموضوع القانون (دائماً)، وشركة واحدة إن كان للمكتب عدة شركات || owner-ar-desktop owner-ar-narrow workforce_half-ar-desktop
+  less figure: 3 "الإصدار" || owner-ar-desktop owner-ar-narrow workforce_half-ar-desktop
+  gone word: الدولة أو الولاية (دائماً)، وكما في أي يوم (دائماً)، وما يُسأل عنه في القاعدة (دائماً)، وشركة واحدة إن كان للمكتب عدة شركات || owner-ar-desktop owner-ar-narrow workforce_half-ar-desktop
+  gone word: أي مستند، وأي جزء من المستند، وشركة واحدة إن كان للمكتب عدة شركات || owner-ar-desktop owner-ar-narrow workforce_half-ar-desktop
+  gone word: الدولة أو الولاية (دائماً)، وكما في أي يوم (دائماً)، وموضوع القانون، وما يُسأل عنه في القاعدة، وشركة واحدة إن كان للمكتب عدة شركات || owner-ar-desktop owner-ar-narrow workforce_half-ar-desktop
+  gone word: أي منتجات، والعدد الأقصى، والفترة، وشركة واحدة إن كان للمكتب عدة شركات || owner-ar-desktop owner-ar-narrow workforce_half-ar-desktop
+  gone word: الفترة (دائماً) وشركة واحدة إن كان للمكتب عدة شركات || owner-ar-desktop owner-ar-narrow workforce_half-ar-desktop
+  gone word: Period, Which figure they are ranked by, What it is broken down by, One company, where the office has several || owner-en-desktop owner-en-narrow
+  gone word: How many days ahead, Confirmed amounts only, or expected ones too, A cautious, usual or hopeful view, One company, where the office has several || owner-en-desktop owner-en-narrow
+  gone word: Period, Which figure (always), By day, week or month, How far ahead, One company, where the office has several || owner-en-desktop owner-en-narrow
+  gone table: the column "كيف انتهى" of the table "آخر استخدام" «after عرض الكل (18)» || owner-ar-desktop
+  gone word: Financial summary, Profit and loss, Balance sheet, Cash flow statement, Trial balance, Budget against actual || owner-en-desktop owner-en-narrow
+  gone word: Period, Which report (always), One company, where the office has several || owner-en-desktop owner-en-narrow
+  gone word: Words to look for (always), One company, where the office has several || owner-en-desktop owner-en-narrow
+  less figure: 3 "Version" || owner-en-desktop owner-en-narrow
+  gone word: Country or state (always), As of which day (always), What is asked of the rule (always), One company, where the office has several || owner-en-desktop owner-en-narrow
+  gone word: Which document, Which part of the document, One company, where the office has several || owner-en-desktop owner-en-narrow
+  gone word: Which products, How many at most, Period, One company, where the office has several || owner-en-desktop owner-en-narrow
+  gone word: ما المطلوب اعتماده (دائماً)، والسبب، وشركة واحدة إن كان للمكتب عدة شركات || owner-ar-desktop
+  gone word: ما موضوعه (دائماً)، وما الغرض منه (دائماً)، وشركة واحدة إن كان للمكتب عدة شركات || owner-ar-desktop
+  gone table: the column "كيف انتهى" of the table "آخر استخدام" «after عرض الكل (16)» || owner-ar-desktop
+  gone word: الفترة، وأي سؤال (دائماً)، وما يُفترض أن يختلف، والعملة، وشركة واحدة إن كان للمكتب عدة شركات || owner-ar-desktop
+  gone word: نوع العقد، وأي عقد من المسجل، واللغة، وشركة واحدة إن كان للمكتب عدة شركات || owner-ar-desktop
+  gone word: أي مستند (دائماً) وشركة واحدة إن كان للمكتب عدة شركات || owner-ar-desktop
+  gone table: the column "كيف انتهى" of the table "آخر استخدام" «after عرض الكل (14)» || owner-ar-desktop
+  gone word: أي قرار، وحالتها، وشركة واحدة إن كان للمكتب عدة شركات || owner-ar-desktop
+  gone word: السؤال (دائماً)، وأي نوع (دائماً)، والسبب، وموعد القرار، وشركة واحدة إن كان للمكتب عدة شركات || owner-ar-desktop
+  gone word: موجز يومي أو أسبوعي أو غيره، وأي موجز، وشركة واحدة إن كان للمكتب عدة شركات || owner-ar-desktop
+  gone word: الفترة، وأي رقم من أرقام المركز (دائماً)، وشركة واحدة إن كان للمكتب عدة شركات || owner-ar-desktop
+  gone word: الغرض من الأوراق (دائماً)، والفترة (دائماً)، وشركة واحدة إن كان للمكتب عدة شركات || owner-ar-desktop
+  gone word: أي تسجيل (دائماً) وشركة واحدة إن كان للمكتب عدة شركات || owner-ar-desktop
+  gone word: إلى أي زميل (دائماً)، والرسالة (دائماً)، وشركة واحدة إن كان للمكتب عدة شركات || owner-ar-desktop
+  gone word: الدول، وأي دراسة، وشركة واحدة إن كان للمكتب عدة شركات || owner-ar-desktop
+  gone word: الإشعار (دائماً) وشركة واحدة إن كان للمكتب عدة شركات || owner-ar-desktop
+  gone word: العنوان (دائماً)، وما المطلوب عمله، وموعد الاستحقاق، وشركة واحدة إن كان للمكتب عدة شركات || owner-ar-desktop
+  gone word: في أي مرحلة، والفترة، وشركة واحدة إن كان للمكتب عدة شركات || owner-ar-desktop
+  gone word: نوع الفرصة (دائماً)، وما تتعلق به، والعنوان (دائماً)، والسبب (دائماً)، والدولة، وشركة واحدة إن كان للمكتب عدة شركات || owner-ar-desktop
+  gone word: السؤال (دائماً)، والاسم، والرقم الذي هو الهدف (دائماً)، وتُقاس على أي فترة (دائماً)، وأضعاف أو نسبة أو قيمة (دائماً)، وبأي مقدار (دائماً)، وحتى متى (دائماً)، وش… || owner-ar-desktop
+  gone word: الفترة، وأي نوع من الشروط، وشركة واحدة إن كان للمكتب عدة شركات || owner-ar-desktop
+  gone word: أي مستند (دائماً)، وأي جزء من المستند، وشركة واحدة إن كان للمكتب عدة شركات || owner-ar-desktop
+  gone table: the column "كيف انتهى" of the table "آخر استخدام" «after عرض الكل (20)» || owner-ar-desktop
+  gone word: أي تقرير (دائماً)، وإكسل أو CSV، والفترة (دائماً)، وشركة واحدة إن كان للمكتب عدة شركات || owner-ar-desktop
+  gone word: أي عمل (دائماً) وشركة واحدة إن كان للمكتب عدة شركات || owner-ar-desktop
+  gone word: ما المطلوب عمله (دائماً)، وكم مرة (دائماً)، والفترة، وشركة واحدة إن كان للمكتب عدة شركات || owner-ar-desktop
+  gone word: ما يُقرأ بصوت (دائماً)، واللغة، وشركة واحدة إن كان للمكتب عدة شركات || owner-ar-desktop
+  gone word: الفترة، وأي جانب منها، وعدد الأيام القادمة، وعدد الأشهر القادمة، وشركة واحدة إن كان للمكتب عدة شركات || owner-ar-desktop
+  gone word: الفترة، وما يُفترض أن يتغير (دائماً)، وشركة واحدة إن كان للمكتب عدة شركات || owner-ar-desktop
+
+## workforce.studio.template: 26, as it was fetched 01-02 02:40
+  gone word: أين يعمل ومن المسؤول عنه؟ «after تغيير: مُعدّ لـ» || owner-ar-desktop
+  gone word: المسؤول عنه هو من يُسأل عند الصعوبات. «after تغيير: مُعدّ لـ» || owner-ar-desktop
+  gone word: إن لم تختر شيئاً فلكل أنشطة الشركة. «after تغيير: مُعدّ لـ» || owner-ar-desktop
+  gone word: لهذه العلامات «after تغيير: مُعدّ لـ» || owner-ar-desktop
+  gone word: إن لم تختر شيئاً فلكل العلامات. «after تغيير: مُعدّ لـ» || owner-ar-desktop
+  gone word: القسم ليس في القائمة؟ «after تغيير: مُعدّ لـ» || owner-ar-desktop
+  gone word: من يراجع عمله؟ «after تغيير: مُعدّ لـ > الخطوات» || owner-ar-desktop
+  gone word: كلما زاد أثر الخطأ زادت دقة المراجعة. «after تغيير: مُعدّ لـ > الخطوات» || owner-ar-desktop
+  gone word: تجارة وتوزيع المنتجات «after تغيير: مُعدّ لـ > افتح قسماً» || owner-ar-desktop
+  gone word: فتح قسم «after تغيير: مُعدّ لـ > افتح قسماً» || owner-ar-desktop
+  gone word: يحصل القسم على غرفة في المكتب. «after تغيير: مُعدّ لـ > افتح قسماً» || owner-ar-desktop
+  gone act: "لومينارا" (checkbox) «after تغيير: مُعدّ لـ» || owner-ar-desktop
+  gone act: "ميرزالون" (checkbox) «after تغيير: مُعدّ لـ» || owner-ar-desktop
+  gone act: "Orvanta" (checkbox) «after تغيير: مُعدّ لـ» || owner-ar-desktop
+  gone act: "صحبارا" (checkbox) «after تغيير: مُعدّ لـ» || owner-ar-desktop
+  gone act: "نديمار للعناية بالشعر" (checkbox) «after تغيير: مُعدّ لـ» || owner-ar-desktop
+  gone act: "افتح قسماً" (button) «after تغيير: مُعدّ لـ» || owner-ar-desktop
+  gone act: "إزالة تجارة وتوزيع المنتجات" (button) «after تغيير: مُعدّ لـ > افتح قسماً» || owner-ar-desktop
+  gone field: "لهذه الأنشطة" (choice) «after تغيير: مُعدّ لـ» || owner-ar-desktop
+  gone field: "العمل المعتاد" (choice) «after تغيير: مُعدّ لـ > الخطوات» || owner-ar-desktop
+  gone field: "العمل متوسط الأهمية" (choice) «after تغيير: مُعدّ لـ > الخطوات» || owner-ar-desktop
+  gone field: "العمل الحساس" (choice) «after تغيير: مُعدّ لـ > الخطوات» || owner-ar-desktop
+  gone field: "لهذه الأنشطة" (choice) «after تغيير: مُعدّ لـ > افتح قسماً» || owner-ar-desktop
+  changed act: "احفظ" is "احفظ وتابع" now «after تغيير: مُعدّ لـ > الخطوات» || owner-ar-desktop
+  changed field: "القسم *" does not offer "اختر", "التسويق" any more «after تغيير: مُعدّ لـ > افتح قسماً» || owner-ar-desktop
+  asks gone: POST /workforce/offices/1/departments?companies[]=1 with {"keys":["marketing"]} || owner-ar-desktop
+
+## workforce.studio.version: 1, as it was fetched 01-02 02:41
+  gone word: Customer analysis, Orders and delivery, Find evidence, Report as a file || owner-en-desktop
+
+## workforce.tower.count: 7, as it was fetched 01-02 02:41
+  gone word: واحد الآن || owner-ar-desktop owner-ar-narrow workforce_half-ar-desktop
+  changed figure: 2026-12-29 "التالي" stands under another name: "الآن كما في" || owner-ar-desktop owner-ar-narrow workforce_half-ar-desktop
+  changed figure: 2026-12-29 "Next" stands under another name: "At the moment As of" || owner-en-desktop owner-en-narrow
+  gone word: اثنان الآن || owner-ar-desktop owner-ar-narrow workforce_half-ar-desktop
+  gone word: بانتظار القرار || owner-ar-desktop owner-ar-narrow workforce_half-ar-desktop
+  gone word: Waits for a decision || owner-en-desktop owner-en-narrow
+  gone word: لا شيء الآن || owner-ar-desktop

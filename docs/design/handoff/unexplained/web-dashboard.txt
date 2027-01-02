@@ -1,0 +1,7 @@
+dashboard: 12 pages, 78 compared, 77 whole
+
+## reports: 4, as it was fetched 01-02 02:41
+  less figure: 2026-12-19 "التاريخ" || owner-ar-desktop
+  less figure: 2026-12-06 "التاريخ" || owner-ar-desktop
+  less figure: 2026-12-08 "التاريخ" || owner-ar-desktop
+  less act: "الضريبة" || owner-ar-desktop

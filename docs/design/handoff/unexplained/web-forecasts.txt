@@ -1,0 +1,10 @@
+forecasts: 4 pages, 36 compared, 33 whole
+
+## outlook: 1, as it was fetched 01-02 02:40
+  gone page: /outlook || owner-en-desktop
+
+## reorder: 1, as it was fetched 01-02 02:41
+  asks gone: GET /analytics/reorder?companies[]=1, by a press || owner-ar-desktop
+
+## what-if: 1, as it was fetched 01-02 02:41
+  changed act: "الشركات المعروضة: كل الشركات" is "الشركات" now «after 📅آخر 30 يوماً» || owner-ar-desktop

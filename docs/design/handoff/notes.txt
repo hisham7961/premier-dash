@@ -3,4 +3,4 @@
   bash /tmp/premier-v4/tools/guards.sh KEY 200
 - What they found: signs like ▲▼ typed as characters (use UiIcon or ChangeBadge); a tile grid of equal cards or a page the "generated dashboard" guard names (compose it anew, no exception); `left`/`right` instead of start/end; tokens that do not exist; links that do not ask whether their reader may follow; charts and states drawn beside the house's own parts; words joined without `{{ ' ' }}`.
 - Sizes: `node design/rewrite.mjs PATH` for your own files only, then look at the picture: a mark that is laid by half its own size must stay where it is. What is measured on a drawing gets a line with its reason in EXCEPTIONS, naming the folder, and the new count goes into "said" of design/literals.json.
-- Scratch files live in /tmp/claude-0/s/082243650152/scratchpad/pieces/KEY/ and nowhere else; a helper that commits checks first that it stands in wt/KEY.
+- Scratch files live in pieces/KEY/ of the scratchpad (cat /tmp/premier-v4/scratchpad) and nowhere else; a helper that commits checks first that it stands in wt/KEY.

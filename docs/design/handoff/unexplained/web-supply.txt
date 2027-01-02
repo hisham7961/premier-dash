@@ -1,0 +1,15 @@
+supply: 6 pages, 36 compared, 35 whole
+
+## suppliers: 12, as it was fetched 01-02 02:41
+  gone word: تُجمع أرقام هذه الشركات كما هي، ويبقى فيها ما باعته بعضها لبعض. «after 🏢الشركات المعروضة: Cedarline Medical Supplies > كل الشركات» || owner-ar-desktop
+  gone field: "من" (date) «after 🏢الشركات المعروضة: Cedarline Medical Supplies > مخصص» || owner-ar-desktop
+  gone field: "إلى" (date) «after 🏢الشركات المعروضة: Cedarline Medical Supplies > مخصص» || owner-ar-desktop
+  changed link: the link to /suppliers/1:1062 was called "a row" and is "إلى الصفحة" || owner-ar-desktop
+  asks gone: GET /suppliers?companies[]=1&direction=desc&page=1&per_page=25&range=last_30_days&sort=name&tax_basis=excluding_tax, by a press || owner-ar-desktop
+  asks gone: GET /suppliers?companies[]=1&direction=desc&page=1&per_page=25&range=last_30_days&sort=orders&tax_basis=excluding_tax, by a press || owner-ar-desktop
+  asks gone: GET /suppliers?companies[]=1&direction=asc&page=1&per_page=25&range=last_30_days&sort=committed&tax_basis=excluding_tax, by a press || owner-ar-desktop
+  asks gone: GET /suppliers?companies[]=1&direction=desc&page=1&per_page=25&range=last_30_days&sort=payable&tax_basis=excluding_tax, by a press || owner-ar-desktop
+  asks gone: GET /suppliers?companies[]=1&direction=desc&page=1&per_page=25&range=last_30_days&sort=last_order&tax_basis=excluding_tax, by a press || owner-ar-desktop
+  asks gone: GET /suppliers/1:1062?companies[]=1&range=last_30_days&tax_basis=excluding_tax, by a press || owner-ar-desktop
+  asks gone: GET /suppliers?companies[]=1&direction=desc&page=1&per_page=100&range=last_30_days&sort=committed&tax_basis=excluding_tax, by a press || owner-ar-desktop
+  asks gone: PUT /companies/selection with the companies that were pressed || owner-ar-desktop

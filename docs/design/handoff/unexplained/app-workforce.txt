@@ -1,0 +1,180 @@
+workforce: 75 pages, 462 compared, 378 whole
+
+## AcademyScreen: 3, as it was fetched 01-02 02:39
+  changed act: "الأكاديمية" is "التعلّم والأداء الأكاديمية" now || owner-ar-large owner-ar-phone
+  changed link: the link to /FeedbackScreen was called "ملاحظتان على النتائج تنتظران الرد" and is "الملاحظات" || owner-ar-phone
+  changed act: "الأكاديمية" is "الأكاديمية الأوراق: إجراءات وسياسات ومعايير وأمثلة. تُستخدم الورقة من اليوم الذي قرأها فيه…" now || workforce_half-ar-phone
+
+## CostLinesScreen: 2, as it was fetched 01-02 02:39
+  gone word: الأكاديمية || owner-ar-large owner-ar-phone workforce_half-ar-phone
+  changed act: "الأكاديمية" is "الأكاديمية الأوراق: إجراءات وسياسات ومعايير وأمثلة. تُستخدم الورقة من اليوم الذي قرأها فيه…" now || owner-ar-tablet
+
+## CostScreen: 1, as it was fetched 01-02 02:39
+  changed act: "الأكاديمية" is "الأكاديمية الأوراق: إجراءات وسياسات ومعايير وأمثلة. تُستخدم الورقة من اليوم الذي قرأها فيه…" now || owner-ar-tablet
+
+## EmployeeLookScreen: 8, as it was fetched 01-02 02:39
+  gone act: "الملابس أسود" (button) «after الملابس فحمي > أسود» || owner-ar-phone
+  gone act: "الملابس رملي" (button) «after الملابس فحمي > رملي» || owner-ar-phone
+  gone act: "القميص أو الوشاح رملي" (button) «after القميص أو الوشاح أبيض > رملي» || owner-ar-phone
+  gone act: "القميص أو الوشاح سماوي" (button) «after القميص أو الوشاح أبيض > سماوي» || owner-ar-phone
+  gone act: "القميص أو الوشاح فضي" (button) «after القميص أو الوشاح أبيض > فضي» || owner-ar-phone
+  gone act: "القميص أو الوشاح وردي" (button) «after القميص أو الوشاح أبيض > وردي» || owner-ar-phone
+  changed act: "الملابس رمادي مزرق" is "رمادي مزرق" now «after الملابس فحمي > رمادي مزرق» || owner-ar-phone
+  changed act: "القميص أو الوشاح أخضر مزرق" is "أخضر مزرق" now «after القميص أو الوشاح أبيض > أخضر مزرق» || owner-ar-phone
+
+## EmployeeScreen: 9, as it was fetched 01-02 02:39
+  gone word: متابعة عمل طارق؟ «after إجراءات > متابعة عمله» || owner-ar-phone
+  gone word: يتلقى العمل من جديد كما كان قبل تعليقه. «after إجراءات > متابعة عمله» || owner-ar-phone
+  gone word: يظهر في السجل مع اسمك. «after إجراءات > متابعة عمله» || owner-ar-phone
+  changed act: "طارق موظف ذكاء اصطناعي، مراقب المصاريف" is "عمر موظف ذكاء اصطناعي، مراقب التحصيل، المالية" now, without "طارق المصاريف" «after ⁨خالد⁩، موظف ذكاء اصطناعي» || owner-ar-phone
+  changed act: "القسم المالية" is "المالية" now «after ⁨خالد⁩، موظف ذكاء اصطناعي > ⁨ريم⁩ موظف ذكاء اصطناعي، ⁨محللة مالية⁩ > إجراءات > تغيير مكانه» || owner-ar-phone
+  changed act: "المدير خالد" is "المدير خالد موظف ذكاء اصطناعي، المدير المالي" now «after ⁨خالد⁩، موظف ذكاء اصطناعي > ⁨ريم⁩ موظف ذكاء اصطناعي، ⁨محللة مالية⁩ > إجراءات > تغيير مكانه» || owner-ar-phone
+  changed act: "المراجع جابر" is "المراجع جابر موظف ذكاء اصطناعي، مدقق مالي" now «after ⁨خالد⁩، موظف ذكاء اصطناعي > ⁨ريم⁩ موظف ذكاء اصطناعي، ⁨محللة مالية⁩ > إجراءات > تغيير مكانه» || owner-ar-phone
+  less act: "متابعة عمله" || owner-ar-phone
+  asks gone: GET /workforce/offices/1/deployments/14/moves?companies[]=1&to=active, by a press || owner-ar-phone
+
+## ExercisesScreen: 1, as it was fetched 01-02 02:39
+  changed act: "الأكاديمية" is "التعلّم والأداء الأكاديمية" now || owner-ar-large owner-ar-phone owner-ar-tablet
+
+## FeedbackScreen: 1, as it was fetched 01-02 02:39
+  changed act: "الأكاديمية" is "التعلّم والأداء الأكاديمية" now || owner-ar-large owner-ar-phone owner-ar-tablet
+
+## LearnerScreen: 1, as it was fetched 01-02 02:39
+  changed act: "الأكاديمية" is "التعلّم والأداء الأكاديمية" now || owner-ar-large owner-ar-phone owner-ar-tablet
+
+## LessonScreen: 2, as it was fetched 01-02 02:39
+  changed act: "الأكاديمية" is "الأكاديمية الأوراق: إجراءات وسياسات ومعايير وأمثلة. تُستخدم الورقة من اليوم الذي قرأها فيه…" now || owner-ar-large owner-ar-tablet
+  gone word: الأكاديمية || owner-ar-phone workforce_half-ar-phone
+
+## LessonsScreen: 2, as it was fetched 01-02 02:39
+  gone word: الأكاديمية || owner-ar-phone workforce_half-ar-phone
+  changed act: "الأكاديمية" is "الأكاديمية الأوراق: إجراءات وسياسات ومعايير وأمثلة. تُستخدم الورقة من اليوم الذي قرأها فيه…" now || owner-ar-large
+
+## LoadScreen: 1, as it was fetched 01-02 02:39
+  changed figure: 20 "عرض الكل" is 7 now || owner-ar-large owner-ar-phone owner-ar-tablet
+
+## NewEmployeeScreen: 41, as it was fetched 01-02 02:39
+  gone word: لا يستطيع أن يفعل لك شيئاً. «after عرض الكل (53) > مساعد شخصي تساعد شخصاً واحداً في عمله: ما ينتظره وما طلبه وم… > filled in » || owner-ar-phone
+  gone act: "القميص أو الوشاح فضي" (button) «after عرض الكل (53) > مدير المكتب التنفيذي يستقبل الطلبات ويخطط لها ويسندها إلى ال…» || owner-ar-phone
+  gone act: "الملابس عاجي" (button) «after مثل موظف هنا > ⁨جابر⁩ موظف ذكاء اصطناعي، ⁨مدقق مالي⁩، ⁨التدقيق⁩» || owner-ar-phone
+  gone act: "الملابس أسود" (button) «after محاسب التقارير والإقفال يُعدّ ما تحتاجه الفترة قبل إقفالها و… > الملابس فحمي > أسود» || owner-ar-phone
+  gone act: "الملابس رملي" (button) «after محاسب التقارير والإقفال يُعدّ ما تحتاجه الفترة قبل إقفالها و… > الملابس فحمي > رملي» || owner-ar-phone
+  gone act: "القميص أو الوشاح رملي" (button) «after محاسب التقارير والإقفال يُعدّ ما تحتاجه الفترة قبل إقفالها و… > القميص أو الوشاح أبيض > رم» || owner-ar-phone
+  gone act: "القميص أو الوشاح سماوي" (button) «after محاسب التقارير والإقفال يُعدّ ما تحتاجه الفترة قبل إقفالها و… > القميص أو الوشاح أبيض > سم» || owner-ar-phone
+  gone act: "القميص أو الوشاح وردي" (button) «after محاسب التقارير والإقفال يُعدّ ما تحتاجه الفترة قبل إقفالها و… > القميص أو الوشاح أبيض > ور» || owner-ar-phone
+  changed act: "قالب من المكتب نموذج كتبه هذا المكتب لنفسه. محلل ذمم لشركة تجارية يعرف من عليه ماذا ومنذ م…" is "محلل ذمم لشركة تجارية يعرف من عليه ماذا ومنذ متى، وبأي ترتيب يُطالَب به." now, without "قالب المكتب نموذج كتبه هذا لنفسه" «after قالب من المكتب» || owner-ar-phone
+  changed act: "جابر موظف ذكاء اصطناعي، مدقق مالي، التدقيق" is "التدقيق" now «after مثل موظف هنا» || owner-ar-phone
+  changed act: "جود موظف ذكاء اصطناعي، محللة العلامة، الاستراتيجية" is "الاستراتيجية" now «after مثل موظف هنا» || owner-ar-phone
+  changed act: "حسن موظف ذكاء اصطناعي، محلل الأسعار، المنتجات والمشتريات" is "المنتجات والمشتريات" now «after مثل موظف هنا» || owner-ar-phone
+  changed act: "خالد موظف ذكاء اصطناعي، المدير المالي، المالية" is "المالية" now «after مثل موظف هنا» || owner-ar-phone
+  changed act: "رنا موظف ذكاء اصطناعي، محللة العملاء، التجارة" is "التجارة" now «after مثل موظف هنا» || owner-ar-phone
+  changed act: "ريم موظف ذكاء اصطناعي، محللة مالية، المالية" is "المالية" now «after مثل موظف هنا» || owner-ar-phone
+  changed act: "زياد موظف ذكاء اصطناعي، مراجع العقود، الشؤون القانونية والامتثال" is "زياد مراجع العقود، الشؤون القانونية والامتثال" now, without "موظف ذكاء اصطناعي" «after مثل موظف هنا» || owner-ar-phone
+  changed act: "سارة موظف ذكاء اصطناعي، محللة قانونية، الشؤون القانونية والامتثال" is "سارة محللة قانونية، الشؤون القانونية والامتثال" now, without "موظف ذكاء اصطناعي" «after مثل موظف هنا» || owner-ar-phone
+  changed act: "سعد موظف ذكاء اصطناعي، مراقب المخزون، العمليات" is "العمليات" now «after مثل موظف هنا» || owner-ar-phone
+  changed act: "سلطان موظف ذكاء اصطناعي، مدير العمليات، العمليات" is "سلطان موظف ذكاء اصطناعي" now, without "مدير العمليات" «after مثل موظف هنا» || owner-ar-phone
+  changed act: "سمر موظف ذكاء اصطناعي، مراقبة جودة البيانات، البيانات والذكاء الاصطناعي" is "سمر مراقبة جودة البيانات، البيانات والذكاء الاصطناعي" now, without "موظف ذكاء اصطناعي" «after مثل موظف هنا» || owner-ar-phone
+  changed act: "شهد موظف ذكاء اصطناعي، محللة الاشتراكات، التجارة" is "التجارة" now «after مثل موظف هنا» || owner-ar-phone
+  changed act: "طارق موظف ذكاء اصطناعي، مراقب المصاريف، المالية" is "المالية" now «after مثل موظف هنا» || owner-ar-phone
+  changed act: "عمر موظف ذكاء اصطناعي، مراقب التحصيل، المالية" is "المالية" now «after مثل موظف هنا» || owner-ar-phone
+  changed act: "غادة موظف ذكاء اصطناعي، المديرة التجارية، التجارة" is "التجارة" now «after مثل موظف هنا» || owner-ar-phone
+  changed act: "فرح موظف ذكاء اصطناعي، محللة المنتجات، المنتجات والمشتريات" is "المنتجات والمشتريات" now «after مثل موظف هنا» || owner-ar-phone
+  changed act: "فهد موظف ذكاء اصطناعي، كبير محللي المبيعات، التجارة" is "التجارة" now «after مثل موظف هنا» || owner-ar-phone
+  changed act: "فيصل موظف ذكاء اصطناعي، مدير الاستراتيجية" is "فيصل موظف ذكاء اصطناعي" now, without "مدير الاستراتيجية" «after مثل موظف هنا» || owner-ar-phone
+  changed act: "لمى موظف ذكاء اصطناعي، مدققة توصيات الذكاء الاصطناعي، التدقيق" is "لمى مدققة توصيات الذكاء الاصطناعي، التدقيق" now, without "موظف ذكاء اصطناعي" «after مثل موظف هنا» || owner-ar-phone
+  changed act: "ليان موظف ذكاء اصطناعي، باحثة أسواق، الاستراتيجية" is "الاستراتيجية" now «after مثل موظف هنا» || owner-ar-phone
+  changed act: "لينا موظف ذكاء اصطناعي، محللة الطلب، العمليات" is "العمليات" now «after مثل موظف هنا» || owner-ar-phone
+  changed act: "نجلاء موظف ذكاء اصطناعي، مراقبة الموردين، المنتجات والمشتريات" is "المنتجات والمشتريات" now «after مثل موظف هنا» || owner-ar-phone
+  changed act: "نورة موظف ذكاء اصطناعي، محللة السيولة، المالية" is "المالية" now «after مثل موظف هنا» || owner-ar-phone
+  changed act: "هاشم موظف ذكاء اصطناعي، مدير الشؤون القانونية والامتثال" is "الشؤون القانونية والامتثال" now «after مثل موظف هنا» || owner-ar-phone
+  changed act: "وفاء موظف ذكاء اصطناعي، مراقبة تكاليف الذكاء الاصطناعي، البيانات والذكاء الاصطناعي" is "وفاء مراقبة تكاليف الذكاء الاصطناعي، البيانات والذكاء الاصطناعي" now, without "موظف ذكاء اصطناعي" «after مثل موظف هنا» || owner-ar-phone
+  changed act: "وليد موظف ذكاء اصطناعي، مراقب الشحن والتوريد، سلسلة التبريد" is "وليد مراقب الشحن والتوريد، سلسلة التبريد" now, without "موظف ذكاء اصطناعي" «after مثل موظف هنا» || owner-ar-phone
+  changed act: "يوسف موظف ذكاء اصطناعي، مدير المكتب التنفيذي، المكتب التنفيذي" is "مدير المكتب التنفيذي" now «after مثل موظف هنا» || owner-ar-phone
+  changed act: "القميص أو الوشاح أخضر مزرق" is "أخضر مزرق" now «after قالب من المكتب > قالب من المكتب نموذج كتبه هذا المكتب لنفسه. محلل ذمم لشركة ت…» || owner-ar-phone
+  changed act: "الملابس رمادي مزرق" is "رمادي مزرق" now «after محاسب التقارير والإقفال يُعدّ ما تحتاجه الفترة قبل إقفالها و… > الملابس فحمي > رمادي مزرق» || owner-ar-phone
+  changed act: "يوسف موظف ذكاء اصطناعي" is "جابر موظف ذكاء اصطناعي" now, without "يوسف" «after محاسب التقارير والإقفال يُعدّ ما تحتاجه الفترة قبل إقفالها و… > التالي > من يراجع عمله» || owner-ar-phone
+  changed act: "لهذه العلامات Orvanta" is "لهذه العلامات" now «after محاسب التقارير والإقفال يُعدّ ما تحتاجه الفترة قبل إقفالها و… > التالي > لهذه العلامات > ت» || owner-ar-phone
+  asks changed: POST /workforce/offices/1/views?companies[]=1 sends {"name":"","page":"workforce.feedback","view":{}} and sent {"name":"","page":"workforce.studio.new","view":{}} || owner-ar-phone
+
+## OrderScreen: 1, as it was fetched 01-02 02:39
+  changed act: "المراجعة المالية للشهر الماضي المراجعة المالية الشهرية يوسف موظف ذكاء اصطناعي، مدير المكتب…" is "المراجعة المالية للشهر الماضي" now || owner-ar-tablet
+
+## PerformanceOfScreen: 1, as it was fetched 01-02 02:39
+  gone word: Academy || owner-en-phone
+
+## PerformanceScreen: 1, as it was fetched 01-02 02:39
+  gone word: Academy || owner-en-phone
+
+## PersonScreen: 1, as it was fetched 01-02 02:39
+  gone act: "الدور خبير" (button) «after إجراءات > تغيير الدور والمكان > الدور مدير > خبير» || owner-ar-phone
+
+## PreferencesScreen: 1, as it was fetched 01-02 02:39
+  changed act: "الذاكرة" is "التعلّم والأداء الذاكرة" now || workforce_half-ar-phone
+
+## ProjectScreen: 2, as it was fetched 01-02 02:39
+  changed figure: 2026-12-18 "تقديري حتى تاريخ" stands under another name: "النقد في البداية KWD حتى" || owner-ar-tablet
+  changed act: "النتيجة 1 النقد في البداية: 5,038,707.284 KWD، حتى 18 ديسمبر 2026. نهائية ورقة قرار في 25 …" is "ورقة قرار" now || workforce_half-ar-phone
+
+## ResultScreen: 1, as it was fetched 01-02 02:39
+  asks gone: POST /workforce/offices/1/orders/17/feedback?companies[]=1 with {"deliverable":11,"reason":"Written by the tour to be compared","right_answer":"Written by the tour to be compared","verdict":"wrong"} || owner-ar-phone
+
+## RoomsScreen: 3, as it was fetched 01-02 02:39
+  gone word: لا أحد بهذا الاسم. «after filled in > الغرف والمقاعد» || owner-ar-phone
+  gone link: "الاجتماعات" to /MeetingsScreen || owner-ar-phone
+  gone act: "مسح" (button) «after filled in > الغرف والمقاعد» || owner-ar-phone
+
+## SchedulesScreen: 9, as it was fetched 01-02 02:39
+  gone word: اختيار الوقت «after تعديل ساعات الهدوء > حتى ⁨06:30⁩» || owner-ar-phone
+  gone word: إدخال الوقت «after تعديل ساعات الهدوء > حتى ⁨06:30⁩ > التبديل إلى وضع "إدخال النص"» || owner-ar-phone
+  gone word: ساعة «after تعديل ساعات الهدوء > حتى ⁨06:30⁩ > التبديل إلى وضع "إدخال النص"» || owner-ar-phone
+  gone word: دقيقة «after تعديل ساعات الهدوء > حتى ⁨06:30⁩ > التبديل إلى وضع "إدخال النص"» || owner-ar-phone
+  gone field: "ساعة" (long text) «after تعديل ساعات الهدوء > حتى ⁨06:30⁩ > التبديل إلى وضع "إدخال النص"» || owner-ar-phone
+  gone field: "دقيقة" (long text) «after تعديل ساعات الهدوء > حتى ⁨06:30⁩ > التبديل إلى وضع "إدخال النص"» || owner-ar-phone
+  changed figure: 06 "اختيار الوقت" stands under another name: "حتى" «after تعديل ساعات الهدوء > حتى ⁨06:30⁩» || owner-ar-phone
+  changed figure: 30 "اختيار الوقت" stands under another name: "الأيام القادمة" «after تعديل ساعات الهدوء > حتى ⁨06:30⁩» || owner-ar-phone
+  changed figure: 06:30 "اختيار الوقت" stands under another name: "ساعات هدوء من حتى لا يبدأ فيها إلا الأحداث العاجلة المواعيد بحسب توقيت الكويت" «after تعديل ساعات الهدوء > حتى ⁨06:30⁩» || owner-ar-phone
+
+## SkillReviewsScreen: 5, as it was fetched 01-02 02:39
+  gone word: ما يُقرأ بصوت (دائماً)، اللغة، شركة واحدة إن كان للمكتب عدة شركات «after folded» || owner-ar-large owner-ar-phone owner-ar-tablet
+  less figure: 2026-12-04 "فُحصت في ولم تُراجع بعد" || owner-ar-large owner-ar-phone owner-ar-tablet
+  less figure: 09:00 "فُحصت في ولم تُراجع بعد" || owner-ar-large owner-ar-phone owner-ar-tablet
+  less act: "قرأتها" || owner-ar-large owner-ar-phone owner-ar-tablet
+  less figure: 1 "الإصدار غير مشغّل" || workforce_half-ar-phone
+
+## SkillsScreen: 4, as it was fetched 01-02 02:39
+  gone act: "تقرأ فقط" (button) «after عوامل التصفية > تترك» || owner-ar-phone
+  gone act: "تترك تقرأ فقط" (button) «after عوامل التصفية > تترك > تقرأ فقط» || owner-ar-phone
+  changed act: "مسودة" is "مسودة عقد صياغة أولى من قوالب المركز القانوني، يقرؤها مختص قبل استخدامها. تنتظر المراجعة ي…" now «after عوامل التصفية > تترك» || owner-ar-phone
+  changed act: "تترك مسودة" is "البحث عن القانون موظف واحد يطلب من المركز القانوني البحث عن موضع نشر قانون بلد ما. ويراجع …" now «after عوامل التصفية > تترك > مسودة» || owner-ar-phone
+
+## StudioScreen: 3, as it was fetched 01-02 02:39
+  changed act: "إجراءات" is "الأكاديمية الأوراق: إجراءات وسياسات ومعايير وأمثلة. تُستخدم الورقة من اليوم الذي قرأها فيه…" now || owner-ar-large owner-ar-phone owner-ar-tablet
+  changed act: "شهد موظف ذكاء اصطناعي، محللة الاشتراكات، التجارة لم يُختبر هذا الإصدار بعد. وأمر آخر. الإص…" is "شهد محللة الاشتراكات، الإصدار 1 لم يُختبر هذا الإصدار بعد. وأمر آخر. منذ 21 ديسمبر 2026" now, without "موظف ذكاء اصطناعي التجارة" «after filled in > مسودة (⁦4⁩) > معتمد (⁦1⁩)» || owner-ar-phone
+  less figure: 1 "الإصدار منذ" || owner-ar-phone
+
+## TemplatesScreen: 2, as it was fetched 01-02 02:39
+  asks changed: POST /workforce/offices/1/views?companies[]=1 sends {"name":"","page":"workforce.feedback","view":{}} and sent {"name":"","page":"workforce.studio.templates","view":{}} || owner-ar-phone
+  changed act: "القوالب" is "القوالب نماذج هذا المكتب لبدء موظفين جدد. تحفظ ما يُعمل وكيف يُعمل، دون أشخاص أو مال أو ذا…" now || workforce_half-ar-phone
+
+## TrialScreen: 1, as it was fetched 01-02 02:39
+  changed act: "الأكاديمية" is "التعلّم والأداء الأكاديمية" now || owner-ar-large owner-ar-phone owner-ar-tablet
+
+## WorkScreen: 1, as it was fetched 01-02 02:39
+  changed act: "العمل" is "موظف ذكاء اصطناعي Translate the catalogue into Turkish يحتاج أن يعرف أي نوع من العمل هو ال…" now || workforce_half-ar-phone
+
+## workforce/cost/BudgetsScreen: 1, as it was fetched 01-02 02:39
+  asks changed: POST /workforce/offices/1/views?companies[]=1 sends {"name":"","page":"workforce.feedback","view":{}} and sent {"name":"","page":"workforce.costs.budgets","view":{}} || owner-ar-phone
+
+## workforce/office/VersionsScreen: 2, as it was fetched 01-02 02:39
+  gone link: "الاجتماعات" to /MeetingsScreen || owner-ar-phone
+  less act: "المقر الافتراضي" || owner-ar-tablet
+
+## workforce/ops/TowerScreen: 2, as it was fetched 01-02 02:39
+  less figure: 6 "مواعيد دورية فاتت" || owner-ar-phone
+  changed figure: 2026-12-28 "ناصر الواحة منذ ساعات" stands under another name: "بحسب أقدم المصادر قراءةً" «after folded» || workforce_half-ar-phone
+
+## workforce/parts/QuestionsScreen: 1, as it was fetched 01-02 02:39
+  gone page: /AddPaperScreen workforce/parts/QuestionsScreen || owner-ar-large owner-ar-phone owner-ar-tablet
+
+## workforce/quality/AdviceScreen: 1, as it was fetched 01-02 02:39
+  gone word: Academy || owner-en-phone

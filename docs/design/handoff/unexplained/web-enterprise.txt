@@ -1,0 +1,389 @@
+enterprise: 10 pages, 519 compared, 485 whole
+
+## enterprise: 52, as it was fetched 01-02 02:41
+  gone figure: 90.44 "التوريد والتوصيل: نسبة الطرود المسلّمة" || owner-ar-desktop owner-ar-narrow
+  changed act: "أمس" is "لم يُنفَّذ، وهو مؤكد: إقرار ضريبة المبيعات (مثال) أمس حرجة" now «after 🏢الشركات المعروضة: Cedarline Medical Supplies» || owner-ar-desktop
+  changed act: "تطبيق" is "تطبيق: متبقٍ 80 يوماً متوسطة 28 ديسمبر 2026" now «after 🏢الشركات المعروضة: Cedarline Medical Supplies» || owner-ar-desktop
+  gone figure: 2026-11-20 "درجة خطورته عالية انقضى يومه هو مرجَّح" «after a row» || owner-ar-desktop
+  gone figure: 2026-11-21 "درجة خطورته عالية انقضى يومه هو مرجَّح" «after a row» || owner-ar-desktop
+  gone figure: 2026-11-24 "درجة خطورته عالية انقضى يومه هو مرجَّح" «after a row» || owner-ar-desktop
+  gone figure: 2026 "الدفعة والتحويل day ⁠ ⁠" «after a row» || owner-ar-desktop
+  gone figure: 2.9 "هامش الربح حسب أوامر البيع انخفض نقطة" «after a row» || owner-ar-desktop
+  gone figure: 1.7 "مالت المبيعات إلى ما ربحه أقل فذهب نقطة من الهامش" «after a row» || owner-ar-desktop
+  gone figure: 62 INV "الفاتورة INV 2026 90465 متأخرة يوماً" «after a row» || owner-ar-desktop
+  gone figure: 16.3% "الذمم المدينة نمت" «after a row» || owner-ar-desktop
+  gone word: بالأرقام «after a row» || owner-ar-desktop
+  gone word: عدد المصادر التي ذكرتها: # «after a row» || owner-ar-desktop
+  gone word: لا يتابعه أحد «after a row» || owner-ar-desktop
+  gone word: مؤجَّل «after a row» || owner-ar-desktop
+  gone word: نسخة الأوزان: # . وما لم يذكره أحد يُترك من الدرجة ويُسمّى. «after a row» || owner-ar-desktop
+  gone word: يتابعه شخص «after a row» || owner-ar-desktop
+  gone word: درجة خطورته: حرجة، يحتاج عملاً قليلاً، هو غير مؤكد «after a row» || owner-ar-desktop
+  gone word: الأيام المتبقية «after a row» || owner-ar-desktop
+  gone word: التحويل والبنك: po-pay-7 «after a row» || owner-ar-desktop
+  gone word: درجة خطورته: عالية، انقضى يومه: # ، هو مرجَّح «after a row» || owner-ar-desktop
+  gone word: قلّة العمل الذي يحتاجه «after a row» || owner-ar-desktop
+  gone word: الدفعة والتحويل: day: # -⁠ # -⁠ # «after a row» || owner-ar-desktop
+  gone word: هامش الربح (حسب أوامر البيع) انخفض # نقطة «after a row» || owner-ar-desktop
+  gone word: درجة خطورته: عالية، يحتاج بعض العمل، عدد من يذكره: # «after a row» || owner-ar-desktop
+  gone word: المال، الاستراتيجية «after a row» || owner-ar-desktop
+  gone word: يستحق المتابعة «after a row» || owner-ar-desktop
+  gone word: مالت المبيعات إلى ما ربحه أقل، فذهب # نقطة من الهامش «after a row» || owner-ar-desktop
+  gone word: درجة خطورته: متوسطة، يحتاج عملاً قليلاً، هو مرجَّح «after a row» || owner-ar-desktop
+  gone word: الفاتورة INV/2026/90465 متأخرة # يوماً «after a row» || owner-ar-desktop
+  gone word: درجة خطورته: عالية «after a row» || owner-ar-desktop
+  gone word: الأيام المتبقية، مدى التأكد منه، قلّة العمل الذي يحتاجه «after a row» || owner-ar-desktop
+  gone word: الإشعارات «after a row» || owner-ar-desktop
+  gone word: انتهت أول فحوص على الدفاتر «after a row» || owner-ar-desktop
+  gone word: الذمم المدينة نمت # «after a row» || owner-ar-desktop
+  gone word: درجة خطورته: متوسطة، يحتاج عملاً قليلاً، هو غير مؤكد «after a row» || owner-ar-desktop
+  gone word: الدفعة والتحويل: po-pay-26 «after a row» || owner-ar-desktop
+  gone word: درجة خطورته: متوسطة، هو مرجَّح «after a row» || owner-ar-desktop
+  gone word: الأيام المتبقية، قلّة العمل الذي يحتاجه «after a row» || owner-ar-desktop
+  gone word: الدفعة والتحويل: po-market-2 «after a row» || owner-ar-desktop
+  gone word: درجة خطورته: متوسطة «after a row» || owner-ar-desktop
+  gone note: الكل «after a row» || owner-ar-desktop
+  gone word: Nakhla Marketplace example: الصلاحية لا تصل إلى هذا الحد. «after a row > الحالة» || owner-ar-desktop
+  gone word: درجة خطورته: متوسطة، هو مؤكد «after a row > الحالة» || owner-ar-desktop
+  gone word: الأنظمة المربوطة «after a row > الحالة» || owner-ar-desktop
+  gone word: Primary: لم تُقرأ بعض سجلاته منذ مدة أطول من المعتاد. «after a row > الحالة» || owner-ar-desktop
+  gone word: Souq Al-Khair example, the shop itself: موصوف ولم يُمنح حق القراءة بعد «after a row > الحالة» || owner-ar-desktop
+  gone word: Makhzan Al-Noor example, the store room: موصوف ولم يُمنح حق القراءة بعد «after a row > الحالة» || owner-ar-desktop
+  changed field: "الحالة" does not offer "الكل", "مفتوح", "يتابعه شخص", "مؤجَّل", "حرجة", "عالية" and 3 more any more «after a row» || owner-ar-desktop
+  gone figure: 98.1 "سابقاً" || owner-ar-desktop owner-ar-narrow
+  gone figure: 90.44 "Supply and delivery: Share of parcels delivered" || owner-en-desktop owner-en-narrow
+  gone figure: 98.1 "Before" || owner-en-desktop owner-en-narrow
+
+## enterprise.alert: 2, as it was fetched 01-02 02:40
+  gone act: "كل الأقسام" (button) || owner-ar-narrow
+  gone act: "All sections" (button) || owner-en-narrow
+
+## enterprise.integrations: 1, as it was fetched 01-02 02:41
+  asks gone: PUT /companies/selection with the companies that were pressed || owner-ar-desktop
+
+## enterprise.marketing: 31, as it was fetched 01-02 02:41
+  gone figure: 5445285 "مرات الظهور" «after a row» || owner-ar-desktop
+  gone figure: 03:00 "ما تغيّر فيها" «after a row» || owner-ar-desktop
+  gone figure: 75227 "مرات الظهور" «after a row > الحملة» || owner-ar-desktop
+  gone word: كل حملة وصولاً إلى إعلاناتها، مع حالتها لدى منصتها وما تغيّر فيها. «after a row» || owner-ar-desktop
+  gone word: هذه الحملة «after a row» || owner-ar-desktop
+  gone word: مرات الظهور «after a row» || owner-ar-desktop
+  gone word: مرات رؤية الشخص للإعلان في اليوم «after a row» || owner-ar-desktop
+  gone word: تكلفة النقرة «after a row» || owner-ar-desktop
+  gone word: الإنفاق والمبيعات المنسوبة عبر الزمن «after a row» || owner-ar-desktop
+  gone word: ما تنسبه المنصة يوضع إلى جانب ما أُنفق، وليس بيعاً. «after a row» || owner-ar-desktop
+  gone word: # # New people: الميزانية من # إلى # «after a row» || owner-ar-desktop
+  gone word: ما تقول المتاجر إنه جاء منها «after a row» || owner-ar-desktop
+  gone word: الطلبات التي تذكر هذه الحملة بنفسها، كل طلب مرة واحدة. والطلب الذي لا يذكر حملة لا يدخل، فقد يكون العدد أكبر. «after a row» || owner-ar-desktop
+  gone word: مبيعات المتاجر المطلوبة «after a row» || owner-ar-desktop
+  gone word: لا يذكر أي طلب هذه الحملة، أو لم يؤكد أحد بعد أن الاسم المذكور يعود إليها. «after a row» || owner-ar-desktop
+  gone word: مجموعاتها الإعلانية «after a row» || owner-ar-desktop
+  gone word: تعمل «after a row» || owner-ar-desktop
+  gone word: إعلاناتها «after a row» || owner-ar-desktop
+  gone word: ما تغيّر فيها «after a row» || owner-ar-desktop
+  gone word: كما ذكرته المنصة، وباليوم حسب المنطقة الزمنية للحساب. «after a row» || owner-ar-desktop
+  gone word: قبل: ما زالت تتعلّم. بعد: أنهت التعلّم. «after a row» || owner-ar-desktop
+  gone word: قبل: أنهت التعلّم. بعد: ما زالت تتعلّم. «after a row» || owner-ar-desktop
+  gone word: New people: الميزانية اليومية «after a row» || owner-ar-desktop
+  gone word: قبل: # . بعد: # . «after a row» || owner-ar-desktop
+  gone word: انتهت «after a row > الحملة» || owner-ar-desktop
+  gone word: White Friday # وWhite Friday # ذكر Majlis Social example يوم # عدداً بعيداً جداً عن المعتاد، ولم يراجعه أحد بعد. ذكر Majlis Social example يوم # مبلغاً بعيداً ج… «after a row > الحملة» || owner-ar-desktop
+  gone word: White Friday # لا يوجد هنا ما يُقاس عليه. مقام هذه النسبة صفر في هذه المجموعة. «after a row > الحملة» || owner-ar-desktop
+  gone word: White Friday: الحالة «after a row > الحملة» || owner-ar-desktop
+  gone word: قبل: تعمل. بعد: انتهت. «after a row > الحملة» || owner-ar-desktop
+  gone word: المتبقي || enterprise_marketing-ar-desktop
+  asks gone: POST /reports/schedules with {"cadence":"monthly","companies":[1],"day_of_month":1,"enabled":true,"format":"pdf","hour":7,"name":"ماذا جلب الإعلان","question":{"range":"last_30_days","tax_b… || owner-ar-desktop
+
+## enterprise.supply: 9, as it was fetched 01-02 02:41
+  less figure: 0 "شحنات في الطريق" || owner-ar-desktop
+  gone word: Dressing pack, large example، وCrescent Pulse Oximeter Large، وMedora Iron Tonic Large واثنان آخران يحتاج هذا الرقم إلى بيانات غير متوفرة في قاعدة بيانات أودو ل… «after بحث» || owner-ar-desktop
+  gone word: غير متاح || owner-ar-desktop
+  gone word: أيام، وهو الوسط. || owner-ar-desktop
+  gone word: من # تذكر اليومين. || owner-ar-desktop
+  less figure: 0 "جاءت فاتورة رسوم على من شحنة وما جاء في الفاتورة هو المحسوب هنا" || owner-ar-desktop
+  gone word: Days, the middle one. || owner-en-desktop
+  gone word: Of # that say both days. || owner-en-desktop
+  less figure: 0 "Duty was billed on of consignments What was billed is what counts here" || owner-en-desktop
+
+## enterprise.weights: 2, as it was fetched 01-02 02:41
+  gone act: "كل الأقسام" (button) || owner-ar-narrow
+  gone act: "All sections" (button) || owner-en-narrow
+enterprise: 1 pages, 152 compared, 130 whole
+
+## enterprise.commerce: 536, as it was fetched 01-02 02:41
+  gone word: ما طُلب «after a row» || owner-ar-desktop
+  gone figure: 22.86 "الإجمالي" «after a row» || owner-ar-desktop
+  gone figure: -16.231 "تكلفة البضاعة" «after a row» || owner-ar-desktop
+  gone figure: -0.77 "رسوم الدفع" «after a row» || owner-ar-desktop
+  gone figure: -8.725 "من البيع إلى المتبقي" «after a row» || owner-ar-desktop
+  gone figure: 2026 "الإعلان حصة متساوية مما أنفقته حملة «Those who looked already» في ⁠ على الطلبات التي تذكره…" «after a row» || owner-ar-desktop
+  gone figure: 109 "الإعلان حصة متساوية مما أنفقته حملة «Those who looked already» في ⁠ على الطلبات التي تذكره…" «after a row» || owner-ar-desktop
+  gone figure: 109 "حصة متساوية مما أنفقته حملة «Those who looked already» في 2026 12 على الطلبات التي تذكرها …" «after a row» || owner-ar-desktop
+  gone word: الرقم ord-3382 «after a row» || owner-ar-desktop
+  gone word: app «after a row» || owner-ar-desktop
+  gone word: Vitalis Vitamin D3 250ml «after a row» || owner-ar-desktop
+  gone word: chg-3382 «after a row» || owner-ar-desktop
+  gone word: الإعلان حصة متساوية مما أنفقته حملة «Those who looked already» في # -⁠ # على الطلبات التي تذكرها، وعددها # . «after a row» || owner-ar-desktop
+  gone note: حصة متساوية مما أنفقته حملة «Those who looked already» في 2026-12 على الطلبات التي تذكرها، وعددها # . «after a row» || owner-ar-desktop
+  gone word: النوع var-23 «after a row» || owner-ar-desktop
+  gone figure: 1328.432 "المتبقي" «after a row» || owner-ar-desktop
+  gone figure: 8358.025 "المبيعات بعد المرتجع" «after a row» || owner-ar-desktop
+  gone figure: 23.59 "ما أُعيد من هذه الطلبات" «after a row» || owner-ar-desktop
+  gone figure: 4817.831 KWD "المبيعات بعد المرتجع ودون الضريبة" «after a row» || owner-ar-desktop
+  gone figure: 4817.831 "من البيع إلى المتبقي" «after a row» || owner-ar-desktop
+  gone figure: -2982.962 "من البيع إلى المتبقي" «after a row» || owner-ar-desktop
+  gone figure: -160.737 "من البيع إلى المتبقي" «after a row» || owner-ar-desktop
+  gone figure: -341.7 "من البيع إلى المتبقي" «after a row» || owner-ar-desktop
+  gone figure: -4 "من البيع إلى المتبقي" «after a row» || owner-ar-desktop
+  gone figure: 1328.432 "من البيع إلى المتبقي" «after a row» || owner-ar-desktop
+  gone figure: 120.33 "المطلوب شاملاً الضريبة" «after a row» || owner-ar-desktop
+  gone figure: 120.33 "المبيعات بعد المرتجع" «after a row» || owner-ar-desktop
+  gone figure: 45.135 "المتبقي" «after a row» || owner-ar-desktop
+  gone figure: 188.29 "المطلوب شاملاً الضريبة" «after a row» || owner-ar-desktop
+  gone figure: 188.29 "المبيعات بعد المرتجع" «after a row» || owner-ar-desktop
+  gone figure: 39.379 "المتبقي" «after a row» || owner-ar-desktop
+  gone figure: 40.172 "المتبقي" «after a row» || owner-ar-desktop
+  gone figure: 127.4 "المطلوب شاملاً الضريبة" «after a row» || owner-ar-desktop
+  gone figure: 127.4 "المبيعات بعد المرتجع" «after a row» || owner-ar-desktop
+  gone figure: 89.59 "المطلوب شاملاً الضريبة" «after a row» || owner-ar-desktop
+  gone figure: 89.59 "المبيعات بعد المرتجع" «after a row» || owner-ar-desktop
+  gone figure: 21.901 "المتبقي" «after a row» || owner-ar-desktop
+  gone figure: 58.752 "المطلوب شاملاً الضريبة" «after a row» || owner-ar-desktop
+  gone figure: 58.752 "المبيعات بعد المرتجع" «after a row» || owner-ar-desktop
+  gone figure: -7.91 "المتبقي" «after a row» || owner-ar-desktop
+  gone figure: 101.77 "المطلوب شاملاً الضريبة" «after a row» || owner-ar-desktop
+  gone figure: 101.77 "المبيعات بعد المرتجع" «after a row» || owner-ar-desktop
+  gone figure: 43.49 "المطلوب شاملاً الضريبة" «after a row» || owner-ar-desktop
+  gone figure: 43.49 "المبيعات بعد المرتجع" «after a row» || owner-ar-desktop
+  gone figure: -0.595 "المتبقي" «after a row» || owner-ar-desktop
+  gone figure: 212.83 "المطلوب شاملاً الضريبة" «after a row» || owner-ar-desktop
+  gone figure: 212.83 "المبيعات بعد المرتجع" «after a row» || owner-ar-desktop
+  gone figure: 47.774 "المتبقي" «after a row» || owner-ar-desktop
+  gone figure: 13.63 "المطلوب شاملاً الضريبة" «after a row» || owner-ar-desktop
+  gone figure: 13.63 "المبيعات بعد المرتجع" «after a row» || owner-ar-desktop
+  gone figure: -20.114 "المتبقي" «after a row» || owner-ar-desktop
+  gone figure: 200.06 "المطلوب شاملاً الضريبة" «after a row» || owner-ar-desktop
+  gone figure: 200.06 "المبيعات بعد المرتجع" «after a row» || owner-ar-desktop
+  gone figure: 46.916 "المتبقي" «after a row» || owner-ar-desktop
+  gone figure: 41.1 "المطلوب شاملاً الضريبة" «after a row» || owner-ar-desktop
+  gone figure: 41.1 "المبيعات بعد المرتجع" «after a row» || owner-ar-desktop
+  gone figure: -2.992 "المتبقي" «after a row» || owner-ar-desktop
+  gone figure: 340.98 "المطلوب شاملاً الضريبة" «after a row» || owner-ar-desktop
+  gone figure: 340.98 "المبيعات بعد المرتجع" «after a row» || owner-ar-desktop
+  gone figure: 139.174 "المتبقي" «after a row» || owner-ar-desktop
+  gone figure: 277.96 "المطلوب شاملاً الضريبة" «after a row» || owner-ar-desktop
+  gone figure: 277.96 "المبيعات بعد المرتجع" «after a row» || owner-ar-desktop
+  gone figure: 243.02 "المطلوب شاملاً الضريبة" «after a row» || owner-ar-desktop
+  gone figure: 243.02 "المبيعات بعد المرتجع" «after a row» || owner-ar-desktop
+  gone figure: 10.98 "المطلوب شاملاً الضريبة" «after a row» || owner-ar-desktop
+  gone figure: 10.98 "المبيعات بعد المرتجع" «after a row» || owner-ar-desktop
+  gone figure: -8.872 "المتبقي" «after a row» || owner-ar-desktop
+  gone figure: 17.53 "المطلوب شاملاً الضريبة" «after a row» || owner-ar-desktop
+  gone figure: 17.53 "المبيعات بعد المرتجع" «after a row» || owner-ar-desktop
+  gone figure: 124.53 "المطلوب شاملاً الضريبة" «after a row» || owner-ar-desktop
+  gone figure: 124.53 "المبيعات بعد المرتجع" «after a row» || owner-ar-desktop
+  gone figure: 160.61 "المطلوب شاملاً الضريبة" «after a row» || owner-ar-desktop
+  gone figure: 160.61 "المبيعات بعد المرتجع" «after a row» || owner-ar-desktop
+  gone figure: 51.997 "المتبقي" «after a row» || owner-ar-desktop
+  gone figure: 0.4 "المتبقي" «after a row» || owner-ar-desktop
+  gone figure: 85.75 "المطلوب شاملاً الضريبة" «after a row» || owner-ar-desktop
+  gone figure: 85.75 "المبيعات بعد المرتجع" «after a row» || owner-ar-desktop
+  gone figure: 33.544 "المتبقي" «after a row» || owner-ar-desktop
+  gone figure: 140.71 "المطلوب شاملاً الضريبة" «after a row» || owner-ar-desktop
+  gone figure: 140.71 "المبيعات بعد المرتجع" «after a row» || owner-ar-desktop
+  gone figure: 22.686 "المتبقي" «after a row» || owner-ar-desktop
+  gone figure: 375.723 "المطلوب شاملاً الضريبة" «after a row» || owner-ar-desktop
+  gone figure: 375.723 "المبيعات بعد المرتجع" «after a row» || owner-ar-desktop
+  gone figure: 24.36 "المطلوب شاملاً الضريبة" «after a row > الدولة» || owner-ar-desktop
+  gone figure: 24.36 "المبيعات بعد المرتجع" «after a row > الدولة» || owner-ar-desktop
+  gone figure: -1.366 "المتبقي" «after a row > الدولة» || owner-ar-desktop
+  gone figure: 59.53 "المطلوب شاملاً الضريبة" «after a row > الدولة» || owner-ar-desktop
+  gone figure: 59.53 "المبيعات بعد المرتجع" «after a row > الدولة» || owner-ar-desktop
+  gone figure: 14.338 "المتبقي" «after a row > الدولة» || owner-ar-desktop
+  gone figure: 101.07 "المطلوب شاملاً الضريبة" «after a row > الدولة» || owner-ar-desktop
+  gone figure: 101.07 "المبيعات بعد المرتجع" «after a row > الدولة» || owner-ar-desktop
+  gone figure: 48.514 "المتبقي" «after a row > الدولة» || owner-ar-desktop
+  gone figure: 11.13 "المطلوب شاملاً الضريبة" «after a row > الدولة» || owner-ar-desktop
+  gone figure: 11.13 "المبيعات بعد المرتجع" «after a row > الدولة» || owner-ar-desktop
+  gone figure: -2.586 "المتبقي" «after a row > الدولة» || owner-ar-desktop
+  gone figure: 15.46 "المطلوب شاملاً الضريبة" «after a row > الدولة» || owner-ar-desktop
+  gone figure: 15.46 "المبيعات بعد المرتجع" «after a row > الدولة» || owner-ar-desktop
+  gone figure: 7.084 "المتبقي" «after a row > الدولة» || owner-ar-desktop
+  gone figure: 61.04 "المطلوب شاملاً الضريبة" «after a row > الدولة» || owner-ar-desktop
+  gone figure: 61.04 "المبيعات بعد المرتجع" «after a row > الدولة» || owner-ar-desktop
+  gone figure: 22.346 "المتبقي" «after a row > الدولة» || owner-ar-desktop
+  gone figure: 22.44 "المطلوب شاملاً الضريبة" «after a row > الدولة» || owner-ar-desktop
+  gone figure: 22.44 "المبيعات بعد المرتجع" «after a row > الدولة» || owner-ar-desktop
+  gone figure: 3.05 "المتبقي" «after a row > الدولة» || owner-ar-desktop
+  gone figure: 22.074 "المطلوب شاملاً الضريبة" «after a row > الدولة» || owner-ar-desktop
+  gone figure: 22.074 "المبيعات بعد المرتجع" «after a row > الدولة» || owner-ar-desktop
+  gone figure: -16.365 "المتبقي" «after a row > الدولة» || owner-ar-desktop
+  gone figure: 135.32 "المطلوب شاملاً الضريبة" «after a row > الدولة» || owner-ar-desktop
+  gone figure: 135.32 "المبيعات بعد المرتجع" «after a row > الدولة» || owner-ar-desktop
+  gone figure: 48.044 "المتبقي" «after a row > الدولة» || owner-ar-desktop
+  gone figure: -3.766 "المتبقي" «after a row > الدولة» || owner-ar-desktop
+  gone figure: 160.758 "المطلوب شاملاً الضريبة" «after a row > الدولة» || owner-ar-desktop
+  gone figure: 160.758 "المبيعات بعد المرتجع" «after a row > الدولة» || owner-ar-desktop
+  gone figure: 50.013 "المتبقي" «after a row > الدولة» || owner-ar-desktop
+  gone figure: 34.27 "المطلوب شاملاً الضريبة" «after a row > الدولة» || owner-ar-desktop
+  gone figure: 34.27 "المبيعات بعد المرتجع" «after a row > الدولة» || owner-ar-desktop
+  gone figure: 19.523 "المتبقي" «after a row > الدولة» || owner-ar-desktop
+  gone figure: 116.91 "المطلوب شاملاً الضريبة" «after a row > الدولة» || owner-ar-desktop
+  gone figure: 116.91 "المبيعات بعد المرتجع" «after a row > الدولة» || owner-ar-desktop
+  gone figure: 33.42 "المطلوب شاملاً الضريبة" «after a row > الدولة» || owner-ar-desktop
+enterprise: 47 pages, 951 compared, 443 whole
+
+## enterprise.agreement: 1, as it was fetched 01-02 02:41
+  asks gone: POST /enterprise/companies/1/terms/10/end?companies[]=1 with {"last_day":"2027-09-24"} || owner-ar-desktop
+
+## enterprise.agreements: 2, as it was fetched 01-02 02:41
+  gone act: "كل الأقسام" (button) || owner-ar-narrow
+  gone act: "All sections" (button) || owner-en-narrow
+
+## enterprise.authority: 2, as it was fetched 01-02 02:41
+  gone act: "كل الأقسام" (button) || owner-ar-narrow
+  gone act: "All sections" (button) || owner-en-narrow
+
+## enterprise.budget: 2, as it was fetched 01-02 02:41
+  gone act: "كل الأقسام" (button) || owner-ar-narrow
+  gone act: "All sections" (button) || owner-en-narrow
+
+## enterprise.budgets: 2, as it was fetched 01-02 02:41
+  gone act: "كل الأقسام" (button) || owner-ar-narrow
+  gone act: "All sections" (button) || owner-en-narrow
+
+## enterprise.case: 4, as it was fetched 01-02 02:41
+  gone act: "كل الأقسام" (button) || owner-ar-narrow
+  gone act: "All sections" (button) || owner-en-narrow
+  asks gone: POST /enterprise/companies/5/cases/67/accept?companies[]=3 with {"lock_version":1,"why":"Written by the tour to be compared"} || owner-ar-desktop
+  asks gone: POST /enterprise/companies/5/leaks/follow?companies[]=3 with {"area":"treasury","id":67,"kind":"case"} || owner-ar-desktop
+
+## enterprise.cases: 2, as it was fetched 01-02 02:41
+  gone act: "كل الأقسام" (button) || owner-ar-narrow
+  gone act: "All sections" (button) || owner-en-narrow
+
+## enterprise.connector.version: 3, as it was fetched 01-02 02:41
+  gone act: "كل الأقسام" (button) || owner-ar-narrow
+  gone act: "All sections" (button) || owner-en-narrow
+  asks gone: PUT /companies/selection with the companies that were pressed || owner-ar-desktop
+
+## enterprise.connectors: 2, as it was fetched 01-02 02:41
+  gone act: "كل الأقسام" (button) || owner-ar-narrow
+  gone act: "All sections" (button) || owner-en-narrow
+
+## enterprise.cost_rules: 2, as it was fetched 01-02 02:40
+  changed field: "المشروع *" does not offer "shop-site", "shop-site", "shop-site" any more «after حدّد صاحب تكلفة» || owner-ar-desktop
+  asks gone: PUT /companies/selection with the companies that were pressed || owner-ar-desktop
+
+## enterprise.event: 2, as it was fetched 01-02 02:41
+  gone act: "كل الأقسام" (button) || owner-ar-narrow
+  gone act: "All sections" (button) || owner-en-narrow
+
+## enterprise.events: 2, as it was fetched 01-02 02:41
+  gone act: "كل الأقسام" (button) || owner-ar-narrow
+  gone act: "All sections" (button) || owner-en-narrow
+
+## enterprise.files: 37, as it was fetched 01-02 02:41
+  gone word: { "read": # "fresh": # "changed": # "same": # "older": # "refused": # "gone": # } || owner-ar-desktop owner-ar-narrow owner-en-desktop
+  gone word: on_day، وproduct_key، وsku، وname، وon_hand، وplace_key، وplace_name || owner-ar-desktop owner-ar-narrow
+  gone word: number، وordered_on، وsupplier_name، وstate، وpromised_on، وreceived_on، وcurrency، وtotal، وterms_days || owner-ar-desktop owner-ar-narrow
+  gone word: product_key، وsku، وname، وprice، وcurrency، وstock || owner-ar-desktop owner-ar-narrow
+  gone word: booked_on، وvalue_on، وabout، وreference، وamount، وcurrency، وbalance_after، وstate || owner-ar-desktop owner-ar-narrow
+  gone field: "نوع الجدول" (choice) || owner-ar-desktop owner-ar-narrow
+  gone table: the column "يحتوي" of the table "الملفات" || owner-ar-desktop owner-ar-narrow
+  gone table: the column "اسم لهذا الجدول" of the table "جداول معروفة" || owner-ar-desktop owner-ar-narrow
+  gone table: the column "ما يمثله السطر" of the table "جداول معروفة" || owner-ar-desktop owner-ar-narrow
+  changed figure: 1 "النسخة" stands under another name: "بانتظار قرارك" || owner-ar-desktop owner-ar-narrow
+  changed act: "تنزيل" is "تنزيل: كشف حساب بنكي" now || owner-ar-desktop owner-ar-narrow
+  changed table: "يخص" is no column of the table "الملفات" any more, and is still said || owner-ar-desktop owner-ar-narrow
+  changed table: "الاسم" is no column of the table "ما تخصه الملفات" any more, and is still said || owner-ar-desktop owner-ar-narrow
+  changed table: "النوع" is no column of the table "ما تخصه الملفات" any more, and is still said || owner-ar-desktop owner-ar-narrow
+  changed table: "العملة" is no column of the table "ما تخصه الملفات" any more, and is still said || owner-ar-desktop owner-ar-narrow
+  changed table: the table "ما تخصه الملفات" had 6 rows and has 5 || owner-ar-desktop owner-ar-narrow
+  changed table: "معنى الأعمدة" is no column of the table "جداول معروفة" any more, and is still said || owner-ar-desktop owner-ar-narrow
+  gone field: "Kind of table" (choice) || owner-en-desktop owner-en-narrow
+  gone table: the column "Name for this table" of the table "Tables that are understood" || owner-en-desktop owner-en-narrow
+  gone table: the column "What a line is" of the table "Tables that are understood" || owner-en-desktop owner-en-narrow
+  changed act: "Download" is "Download: Statement of a bank account" now || owner-en-desktop owner-en-narrow
+  changed table: "About" is no column of the table "Files" any more, and is still said || owner-en-desktop owner-en-narrow
+  changed table: "Holds" is no column of the table "Files" any more, and is still said || owner-en-desktop owner-en-narrow
+  changed table: "Name" is no column of the table "What files are about" any more, and is still said || owner-en-desktop owner-en-narrow
+  changed table: "Kind" is no column of the table "What files are about" any more, and is still said || owner-en-desktop owner-en-narrow
+  changed table: "Currency" is no column of the table "What files are about" any more, and is still said || owner-en-desktop owner-en-narrow
+  changed table: the table "What files are about" had 6 rows and has 5 || owner-en-desktop owner-en-narrow
+  changed table: "What the columns mean" is no column of the table "Tables that are understood" any more, and is still said || owner-en-desktop owner-en-narrow
+  less figure: 1 "Version" || owner-en-desktop owner-en-narrow
+  less act: "Ask again next time" || owner-en-desktop owner-en-narrow
+  gone note: التعرّف عليه تلقائياً «after إحضار ملف» || owner-ar-desktop
+  gone field: "ما يحتويه" (choice) «after إحضار ملف» || owner-ar-desktop
+  gone field: "ترميز الحروف" (choice) «after إحضار ملف» || owner-ar-desktop
+  changed figure: 0 "{ "read" "fresh" "changed" "same" "older" "refused" "gone" }" stands under another name: "Short films" || owner-ar-desktop
+  changed figure: 0 "{ "read" "fresh" "changed" "same" "older" "refused" "gone" }" stands under another name: "Cash to collect" || owner-ar-narrow
+  changed figure: 0 "{ "read" "fresh" "changed" "same" "older" "refused" "gone" }" stands under another name: "من أصل من الطلبات" || owner-en-desktop
+  changed figure: 0 "{ "read" "fresh" "changed" "same" "older" "refused" "gone" }" stands under another name: "الفرق" || owner-en-narrow
+
+## enterprise.follows: 4, as it was fetched 01-02 02:41
+  gone word: ما يترتب على: طلب جديد «after تغيير: طلب جديد» || owner-ar-desktop
+  gone word: ما يترتب على: طلب أُلغي «after تغيير: طلب أُلغي» || owner-ar-desktop
+  gone act: "كل الأقسام" (button) || owner-ar-narrow
+  gone act: "All sections" (button) || owner-en-narrow
+
+## enterprise.holders: 2, as it was fetched 01-02 02:41
+  changed link: the link to /admin/permissions was called "امنح صلاحية أو اسحبها" and is "الصلاحيات" || owner-ar-narrow
+  changed link: the link to /admin/permissions was called "Give or take a right" and is "Permissions" || owner-en-narrow
+
+## enterprise.improvement: 2, as it was fetched 01-02 02:41
+  changed table: "Amount" is no column of the table "What it is worth" any more, and is still said || owner-en-desktop owner-en-narrow
+  changed table: "المبلغ" is no column of the table "قيمته" any more, and is still said || owner-ar-desktop
+
+## enterprise.match: 2, as it was fetched 01-02 02:41
+  gone act: "كل الأقسام" (button) || owner-ar-narrow
+  gone act: "All sections" (button) || owner-en-narrow
+
+## enterprise.matches: 3, as it was fetched 01-02 02:41
+  gone act: "اعرض الكل" (button) «after درجة التأكد» || owner-ar-desktop
+  gone act: "كل الأقسام" (button) || owner-ar-narrow
+  gone act: "All sections" (button) || owner-en-narrow
+
+## enterprise.messages: 2, as it was fetched 01-02 02:41
+  gone act: "كل الأقسام" (button) || owner-ar-narrow
+  gone act: "All sections" (button) || owner-en-narrow
+
+## enterprise.money: 2, as it was fetched 01-02 02:41
+  gone act: "كل الأقسام" (button) || owner-ar-narrow
+  gone act: "All sections" (button) || owner-en-narrow
+
+## enterprise.money.way: 8, as it was fetched 01-02 02:41
+  gone act: "كل الأقسام" (button) || owner-ar-narrow
+  gone word: مفتوحة || owner-ar-desktop owner-ar-narrow
+  gone word: # days || owner-en-desktop owner-en-narrow
+  gone act: "All sections" (button) || owner-en-narrow
+  gone word: # يوماً || owner-ar-desktop owner-ar-narrow
+  gone word: # أيام || owner-ar-desktop owner-ar-narrow
+  changed figure: 2026-12-07 "Nakhla Marketplace example" stands under another name: "Majlis Social example told far more or far fewer records than usual on Nobody has looked a…" «after الشركة» || owner-ar-desktop
+  changed figure: 116 "NK 20266" stands under another name: "في من أصل من الطلبات أُخذت التكلفة من الدفاتر اليوم أو لم تصل البضاعة إلى العميل فعُدّت عا…" «after الشركة» || owner-ar-desktop
+
+## enterprise.processes: 11, as it was fetched 01-02 02:41
+  gone word: هدف لـ: من الطلب إلى التحصيل «after اقتراح هدف» || owner-ar-desktop
+  gone word: ينتظر موافقة شخص ثانٍ، وتُحفظ بجانبه نتيجة العملية في التسعين يوماً السابقة. «after اقتراح هدف» || owner-ar-desktop
+  gone word: ساعات للمدة، ونسبة مئوية للحصة. «after اقتراح هدف» || owner-ar-desktop
+  gone word: اتركه فارغاً إن لم يكن معروفاً. «after اقتراح هدف» || owner-ar-desktop
+  gone field: "ما يُقاس *" (choice) «after اقتراح هدف» || owner-ar-desktop
+  gone field: "النتيجة المطلوبة *" (text) «after اقتراح هدف» || owner-ar-desktop
+  gone field: "أول يوم *" (date) «after اقتراح هدف» || owner-ar-desktop
+  gone field: "آخر يوم" (date) «after اقتراح هدف» || owner-ar-desktop
+  less act: "اقتراح هدف" || owner-ar-desktop
+  less field: "السبب *" || owner-ar-desktop
+  asks gone: POST /enterprise/companies/1/operations/targets?companies[]=1 with {"from_day":"2026-12-29","measure":"hours","owner":31,"process":"order_to_cash","until_day":"2026-12-29","value":"7","why":"Written by the tour to be compared"} || owner-ar-desktop
+
+## enterprise.questions: 2, as it was fetched 01-02 02:41
+  gone act: "كل الأقسام" (button) || owner-ar-narrow
+  gone act: "All sections" (button) || owner-en-narrow
+
+## enterprise.thing: 2, as it was fetched 01-02 02:40
+  gone act: "كل الأقسام" (button) || owner-ar-narrow
+  gone act: "All sections" (button) || owner-en-narrow
+
+## enterprise.tolerances: 2, as it was fetched 01-02 02:41
+  gone act: "كل الأقسام" (button) || owner-ar-narrow
+  gone act: "All sections" (button) || owner-en-narrow
