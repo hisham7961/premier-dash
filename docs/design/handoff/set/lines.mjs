@@ -4,7 +4,7 @@
 // where else a thing is said) is taken from ALL pages of the centre, also with a PATTERN, so nothing is named that only the pattern left out.
 import { readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-const TREE = process.env.TREE ?? process.cwd(), A = '/tmp/premier-v4/tmp/design/away';
+const TREE = process.env.TREE ?? process.cwd(), A = process.env.AWAY ?? '/tmp/premier-v4/tmp/design/away';
 const { explainedHere, knownIn } = await import(join(TREE, 'tools/screens/compare.mjs'));
 const { asFirstScoped = (one) => one, compared, flat, formsOf, lost, place, poolOf } = await import(join(TREE, 'tools/screens/tour/compared.mjs'));
 const flags = Object.fromEntries(process.argv.slice(2).filter((one) => one.startsWith('--')).map((one) => one.slice(2).split('=')));

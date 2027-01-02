@@ -32,6 +32,6 @@ than working round it.
 
 ## The look, settled by the owner on 28 December, 21:43 UTC (binding, above everything written before it)
 
-"الاثنين بالوسط مع المجرى الحي / خذ من كل تصميم مزايا واشكال وطبقها لتكون اكثر توسعا / انطلق وانجز التصميم". `docs/design/SYSTEM.md` holds the language, `/tmp/premier-v4/tmp/design/foundation/FUSION.md` the owner's choice in one page: black and chalk grounds, whole blocks of colour, pieces that grip into each other, cut corners, one block of lime, and the great drawings of the living current.
+"الاثنين بالوسط مع المجرى الحي / خذ من كل تصميم مزايا واشكال وطبقها لتكون اكثر توسعا / انطلق وانجز التصميم". `docs/design/SYSTEM.md` holds the language, `docs/design/handoff/foundation/FUSION.md` the owner's choice in one page: black and chalk grounds, whole blocks of colour, pieces that grip into each other, cut corners, one block of lime, and the great drawings of the living current.
 
 What was struck out before is **allowed again where it serves the page**: the drawing of a flow, a statement ruled like a ledger, a heading that says the finding. Never forced on a page that has no question for it. Wherever an older page of these documents speaks of "the Control Room alone", of the signal in citron or of bone, this holds instead: lime is what is now, chosen or needs you.

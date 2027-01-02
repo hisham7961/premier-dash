@@ -2,7 +2,7 @@
 """rests.py [FOLDER]   what an estimate rests on, said in the release before and said no more: page by page, over what a proof took down (told.sh; FOLDER is where it lies).
 A word that stands only in the title of a hover is not said: no finger reaches it. The sentences are those the server gives with an estimate, and `metric.basis.*` of the web."""
 import glob, json, os, re, sys
-T = sys.argv[1] if len(sys.argv) > 1 else os.environ.get('AWAY', '/tmp/premier-v4/tmp/design/whole')
+T = sys.argv[1] if len(sys.argv) > 1 else os.environ.get('AWAY', '/tmp/premier-v4/tmp/design/away')
 ROOT = os.environ.get('TREE', '/tmp/premier-v4/wt/qa0')
 text = lambda s: re.sub(r'[\u2066-\u2069\u200e\u200f\u2060]', '', re.sub(r'\s+', ' ', s)).strip()
 STRING = re.compile(r"'((?:[^'\\]|\\.)*)'|\"((?:[^\"\\]|\\.)*)\"")
@@ -41,6 +41,7 @@ for k in shared:
         if len(w) < 18 or w in now: continue
         for b in known:
             if b in w and b not in now: lost.setdefault(k[0], {}).setdefault(w[:200], set()).add('-'.join(k[1:])); break
+if not shared: sys.exit(f'nothing was fetched in {T}: say AWAY=FOLDER (unexplained/README.md says where what was fetched lies)')
 print(f'{len(known)} sentences of the server with an estimate near them; {len(shared)} tellings of {len({k[0] for k in shared})} pages in both releases; {len(lost)} pages with one said no more')
 for page, ws in sorted(lost.items()):
     print('\n##', page)

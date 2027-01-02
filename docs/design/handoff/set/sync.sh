@@ -21,7 +21,7 @@ git merge --abort 2>/dev/null
 # What stands only here is the joining of a piece whose commits its own tree still has. Anything else is the lead's, and nothing is taken away from him.
 for c in $(git rev-list --no-merges $O..$was); do
   case $(git log -1 --format=%s $c) in 'Design: the register and the list of words after the joining') continue;; esac
-  git branch --contains $c --format='%(refname:short)' | grep -q '^wt/' || { echo "$(git log -1 --format='%h %s' $c) stands only in wt/design, and another machine has changed the same place: the lead joins it by hand (join.sh origin, then join.sh --on origin)."; exit 3; }
+  git branch --contains $c --format='%(refname:short)' | grep '^wt/' > /dev/null || { echo "$(git log -1 --format='%h %s' $c) stands only in wt/design, and another machine has changed the same place: the lead joins it by hand (join.sh origin, then join.sh --on origin)."; exit 3; }
 done
 git reset -q --hard $O
 echo "Another machine joined at the same moment and has changed the same place. What was joined here is outside the design branch again; ask proof.sh once more: it takes the other's work into your tree, where you put right what both have changed."

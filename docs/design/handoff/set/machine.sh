@@ -11,7 +11,7 @@ set -uo pipefail
 REPO=$(cd "$(dirname "$0")/../../../.." && pwd); S=/tmp/premier-v4; R=repos/hisham7961/premier-dash; REF=claude/optimistic-ramanujan-uwm3kg; P="psql -U postgres -h 127.0.0.1 -qAt"
 [ "$REPO" = /home/user/premier-dash ] || [ -e /home/user/premier-dash ] || { mkdir -p /home/user && ln -s "$REPO" /home/user/premier-dash; }
 export PATH=/opt/flutter/bin:$PATH DEBIAN_FRONTEND=noninteractive
-mkdir -p $S/{wt,tmp,rows,left,reports,world} $S/tmp/design/{pieces,notes,pairs,away,letters} $S/tmp/machine/{loud,tests/read,notes,told,up} $S/tmp/{wave,word,checks,shots,phone,routes,turns,vite}
+mkdir -p $S/{wt,tmp,rows,left,reports,world} $S/tmp/design/{pieces,notes,pairs,away,letters} $S/tmp/machine/{loud,tests/read,notes,told,up} $S/tmp/{wave,word,checks,shots,phone,routes,turns,vite,left}
 L=$S/tmp/machine/up; say() { printf '%s  %s\n' "$(date -u +%T)" "$*" | tee -a $S/tmp/machine/up.log; }
 part() { local n=$1; shift; ( "$@" > $L/$n.log 2>&1; e=$?; echo $e > $L/$n.end; [ $e = 0 ] && say "$n: done" || say "$n: ENDED WITH $e, see $L/$n.log" ) & }
 stood() { local n; while :; do for n in "$@"; do [ -f $L/$n.end ] || { sleep 2; continue 2; }; done; break; done; for n in "$@"; do [ "$(cat $L/$n.end)" = 0 ] || return 1; done; }
@@ -37,6 +37,7 @@ past() {
   [ -e $S/wt/design ] || git worktree add -q $S/wt/design claude/premier-design-system
   [ -e $S/wt/before ] || git worktree add -q --detach $S/wt/before "$before"
   for f in BRIEF COMMON JUDGE LEFT READING START WAVE; do ln -sfn ../../wt/design/docs/design/handoff/$f.md $S/tmp/design/$f.md; done
+  cp $S/wt/design/docs/design/handoff/set/lead/addresses-all.txt $S/tmp/design/addresses.txt
   cp $S/wt/design/docs/design/handoff/pieces/*.md $S/tmp/design/pieces/; cp $S/wt/design/docs/design/handoff/notes/*.md $S/tmp/design/notes/
 }
 packages() {
@@ -80,7 +81,12 @@ part last bash $S/tools/before.sh
 # What of a tree waits for the world: its database and the files beside it.
 for k in "$@"; do $P -d pd_$k -c 'select 1 from users limit 1' 2>/dev/null | grep -q 1 && continue; $P -c "drop database if exists pd_$k with (force)" -c "create database pd_$k template pd_dcover owner premier" && mkdir -p $S/wt/$k/backend/storage/app && tar -xzf $S/world/files.tgz -C $S/wt/$k/backend/storage/app && say "wt/$k: has its world" || say "wt/$k: HAS NO WORLD"; done
 stood last; tail -3 $L/last.log
+# near.mjs runs the tests that take in what was changed: which these are it knows from one run of all of them (some minutes, and what fails there fails on the branch as well).
+(cd $S/wt/design/backend && node --test --test-concurrency=4 --import $S/tools/near-read.mjs "resources/js/**/*.test.mjs") > $L/near.log 2>&1; say "near.mjs knows $(ls $S/tmp/machine/tests/read | wc -l) tests of the web, $(grep -E '^(# |ℹ )fail ' $L/near.log | tail -1 | tr -dc 0-9) failed ($L/near.log)"
+python3 -c 'import PIL' 2> /dev/null || apt-get install -y -qq python3-pil > /dev/null 2>&1 || say "STILL WANTED: python3-pil, for the sheets of pictures"
+[ -d /opt/node22/lib/node_modules/playwright ] || say "STILL WANTED: playwright in /opt/node22/lib/node_modules, every picture of the web needs it"
 [ -s $S/attribution.txt ] || say "STILL WANTED: $S/attribution.txt, the lines a commit of this session ends with"
 [ -s $S/private-words.txt ] || say "STILL WANTED: $S/private-words.txt, the words that must never be in the public repository, one to a line"
+[ -x $S/tools/gitleaks ] || say "STILL WANTED: $S/tools/gitleaks, the scanner of secrets: dship.sh sends nothing without it ($L/tools.log says why it did not come)"
 [ -s $S/scratchpad ] || say "STILL WANTED: $S/scratchpad, the name of the folder the lanes are written into"
 say READY

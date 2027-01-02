@@ -2,7 +2,7 @@
 
 > **للمالك باختصار:** أُعيد تصميم كل صفحات الويب (428) وكل شاشات التطبيق (455) بالشكل الذي اخترته: «أسود وطباشير ولون» مع «المجرى الحي»، وحكم عليها من لم يبنها. بقيت قراءة ثانية لبعضها بجانب النسخة السابقة حتى لا يضيع معنى أو زر، ثم الختام والتقرير ومراجعتك. لا يُدمج شيء في main ولا يُنشر قبل موافقتك.
 
-Written anew on 2 January 2027, when the owner went on with the work in another account. Nothing here needs a conversation, a machine or an account of before: what is known is in this repository, and what is not in it is made anew by one command.
+Written anew on 2 January 2027, when the work went over to new machines. Nothing here needs a conversation or a machine of before: what is known is in this repository, and what is not in it is made anew by one command.
 
 **Read in this order**
 
@@ -14,14 +14,16 @@ Written anew on 2 January 2027, when the owner went on with the work in another 
 
 ## Where it stands (2 January 2027)
 
-- All 428 pages of the web and all 455 screens of the app are thought anew. All but one page (`/what-if`) were judged by somebody who did not build them. `python3 /tmp/premier-v4/tools/howfar.py` counts it.
+- All 428 pages of the web and all 455 screens of the app are thought anew. All but one were judged by somebody who did not build them: `/what-if` was sent back twice by its judge and is still to be mended. `python3 /tmp/premier-v4/tools/howfar.py` counts it.
 - Everything is joined on the one branch. No other branch, no patch and no machine holds anything that is not here. Nothing is in `main`, nothing is deployed, and no pull request is open.
 - **The proof of everything** (every page and screen in both releases, in every window, language and reader) was made on 1 January, and the later proofs of pages are laid over it. What no reason explains yet stands in `unexplained/`, one file for each centre of the web and of the app. That is the work list of the next days; `unexplained/README.md` says how such a list is read.
 - **The whole pipeline**: `LEAD.md`, "Where everything rests", says over which commit it passed last.
 
 ## The first hour on a new machine
 
-The machine of before does not come along. Every account works on one of its own, and one command makes it:
+**First, whether this session may write:** `gh api repos/hisham7961/premier-dash --jq .permissions.push` says `true`. If it does not, nothing else is begun, and the owner is told that the GitHub account behind this session needs the right to write to this repository, and the Claude app its place on it.
+
+The machines of before do not come along. Whoever goes on makes one of their own with one command:
 
 ```bash
 cd /home/user/premier-dash && git fetch origin claude/optimistic-ramanujan-uwm3kg && git checkout -B claude/optimistic-ramanujan-uwm3kg FETCH_HEAD
@@ -31,10 +33,12 @@ cd /home/user/premier-dash && git fetch origin claude/optimistic-ramanujan-uwm3k
 SCRATCH=<the scratchpad of this session> setsid nohup bash docs/design/handoff/set/machine.sh qa0 rl0 mn0 > /tmp/machine.log 2>&1 &
 ```
 
-- `qa0` is the tree of whoever leads, the other names are the pieces that are taken up first. It runs by itself for about three quarters of an hour; after five minutes the trees can be read and written in. Its last word in `/tmp/premier-v4/tmp/machine/up.log` is `READY`, or `NOT READY` with the part that failed; it is safe to run it again. It wants GitHub, the packages of Ubuntu, PHP, Node and Dart, and `storage.googleapis.com` for Flutter.
-- Two files it cannot make: `/tmp/premier-v4/attribution.txt` (the lines a commit of this session ends with) and `/tmp/premier-v4/private-words.txt` (words that must never be in this public repository, one to a line: the name in the domain of the owner's e-mail address is one).
-- A container that rested keeps its files and none of its programs: `bash /tmp/premier-v4/tools/wake.sh`, and never `machine.sh` over a machine that stands.
-- Meanwhile read on. The proofs of 1 January lie at GitHub until the 6th; what they say about the pages is in `unexplained/` already, so one is fetched only for a page somebody wants to see (`told.sh RUN PART` without its pictures, `away.sh --run RUN` with them, some 30 MB a page), and asked for anew after that day.
+- `qa0` is the tree of whoever leads, the other names are the pieces that are taken up first. It runs by itself for about three quarters of an hour; after five minutes the trees can be read and written in. Its last word in `/tmp/premier-v4/tmp/machine/up.log` is `READY`, or `NOT READY` with the part that failed; after `NOT READY` it is run again and leaves alone what stands. It wants GitHub, the packages of Ubuntu, PHP, Node and Dart, and `storage.googleapis.com` for Flutter.
+- Two files it cannot make: `/tmp/premier-v4/attribution.txt` (the lines a commit of this session ends with) and `/tmp/premier-v4/private-words.txt` (words that must never be in this public repository, one to a line: the owner's first message names them; where it does not, the owner is asked). Without the second nothing is sent: `dship.sh` refuses.
+- A container that rested keeps its files and none of its programs: `bash /tmp/premier-v4/tools/wake.sh`, and never `machine.sh` once it has said `READY`.
+- **As soon as the trees stand, and in any case before 6 January, 07:00 UTC, fetch what the proofs said**, with the one command in `unexplained/README.md` (1.3 GB without pictures; some ten minutes with the lists). Without it no list can be written anew and no reason tried: GitHub throws the proof of everything away on that day, and a new one takes six hours.
+- The first thing that is joined goes out early and is small (one line in `LEAD.md`, "Where everything rests": who leads since when), so that a right that is missing shows at once and not after a day's work.
+- Meanwhile read on. Pictures are not fetched for everything (33 GB): a page is looked at on this machine in both releases, or `set/away.sh 'legal:^legal\.officer$'` asks for it alone and brings them.
 
 **What to do then** stands in `LEAD.md`, "The order from here".
 
@@ -60,7 +64,7 @@ No calculation, definition, right, company boundary, address or answer of the se
 | `ml0`–`ml4`, `ms0`–`ms3`, `mw0`–`mw2`, `mn0`–`mn2` | app: the law, the strategy, the workforce, the connected companies |
 | `rp0` | app, the last round over the shared parts |
 
-**What looks at the whole.** Each is asked on GitHub with `gh api -X POST repos/hisham7961/premier-dash/actions/workflows/ci.yml/dispatches -f ref=claude/optimistic-ramanujan-uwm3kg -f 'inputs[only]=proof' -f 'inputs[pages]=…'` and brings its pictures and tables back with `set/told.sh RUN`. The whole pipeline is `-f 'inputs[only]=everything'`.
+**What looks at the whole.** Each is asked on GitHub with `gh api -X POST repos/hisham7961/premier-dash/actions/workflows/ci.yml/dispatches -f ref=claude/optimistic-ramanujan-uwm3kg -f 'inputs[only]=proof' -f 'inputs[pages]=…'` What a proof says comes back with `set/told.sh RUN`, its pictures with `set/away.sh --run RUN` (only for a proof of few pages); what a look or the telephones left, with `set/bring.sh RUN` (the names of all pieces) and `set/bring.sh RUN 'look-access'` (these pieces). GitHub keeps all of it for five days. The whole pipeline is `-f 'inputs[only]=everything'`.
 
 | `pages=` | What it does | Script |
 |---|---|---|

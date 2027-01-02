@@ -1,12 +1,16 @@
 #!/usr/bin/env node
 // still.mjs CENTER [PAGES] [--phone] : what no reason of the tree it is run in explains, over the pages fetched for a centre (told.sh), so that no proof is asked again only to try a reason.
 // PAGES is a pattern for the names ("^strategy\.(brands|research)$"). Without it all of them, and the frame around them. TREE names another tree. AWAY another folder of answers (both.sh); --words is short for the one where the proofs of the first window alone lie.
-import { closeSync, openSync, readFileSync, readSync, readdirSync, statSync } from 'node:fs';
+import { closeSync, existsSync, openSync, readFileSync, readSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
-const TREE = process.env.TREE ?? process.cwd(), A = process.env.AWAY ?? `/tmp/premier-v4/tmp/design/${process.argv.includes('--words') ? 'words' : 'away'}`;
+const TREE = process.env.TREE ?? process.cwd();
 const { comparedAll, knownIn } = await import(join(TREE, 'tools/screens/compare.mjs'));
 const phone = process.argv.includes('--phone') ? '-phone' : '';
 const [center, pattern = '.'] = process.argv.slice(2).filter((one) => !one.startsWith('--')), wanted = new RegExp(pattern);
+// Where the walks lie: AWAY says it; else what away.sh brought, and where that holds nothing of this centre, what unexplained.sh fetched whole (tmp/design/all, a folder for each centre, the small ones in `rest`).
+const D = '/tmp/premier-v4/tmp/design', side = process.argv.includes('--phone') ? 'app' : 'web', walked = (at) => existsSync(join(at, `after-design${phone}/${center}/says`));
+const A = process.env.AWAY ?? [`${D}/${process.argv.includes('--words') ? 'words' : 'away'}`, `${D}/all/${side}-${center}`, `${D}/all/${side}-rest`].find(walked);
+if (!A || !walked(A)) { console.error(`NOTHING WAS FETCHED of ${center}${phone}: unexplained/README.md says how (told.sh, unexplained.sh). This is no "nothing is open".`); process.exit(3); }
 // The name of a page stands in the first line of what was taken down: of the release before only the files of the pages asked for are read whole.
 const headOf = (path) => { const at = openSync(path, 'r'), some = Buffer.alloc(600); try { return some.toString('utf8', 0, readSync(at, some, 0, 600, 0)); } finally { closeSync(at); } };
 const told = (at, isWanted) => readdirSync(at).filter((one) => one.endsWith('.json')).sort().filter((one) => { const name = /"name":"([^"]+)"/.exec(headOf(join(at, one)))?.[1]; return name === undefined || isWanted(name); }).map((one) => JSON.parse(readFileSync(join(at, one), 'utf8')));

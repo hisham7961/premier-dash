@@ -12,7 +12,7 @@ The owner's binding order of 28 December 2026 (end of `docs/design/OWNER_DIRECTI
 
 ## How a page is thought anew
 
-1. **Its question**, in a few words, as the person who opens it would ask it. Look at the page as it was: `/tmp/premier-v4/tmp/design/pairs/before/pictures/owner.NAME.ar.light.desktop*` (`before-phone` for the app; `ls` with the name of the page), and read its `.vue` and what the server answers.
+1. **Its question**, in a few words, as the person who opens it would ask it. Look at the page as it was, on port 8400 (`before.sh` keeps it there): `node /tmp/premier-v4/tools/snap.mjs --port=8400 --out=FOLDER 'NAME|/address|ar-light-1440'`, a screen of the app with `phone.sh before draw '/address' ar-light-390`; and read its `.vue` and what the server answers.
 2. **What leads.** One thing in the first screen answers the question: a figure, a date, a state that differs, the matter that waits. Then what the reader needs to decide. Then the rows. What is needed once a year is folded, and says what lies in it.
 3. **The rows**: naming column, what differs, the figure; what all rows agree on is said once (`lib/sameForAll`); the usual state has no word and no colour; a sentence goes under the name and not into a column; a row opens where that saves the reader a page.
 4. **The way through**: what was a page behind a page and holds three lines becomes a part or a side panel, and its address still works; what is done together stands together; the one act of the page is on the signal, the others are quiet; tabs only where the parts are read one at a time.

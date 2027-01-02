@@ -8,6 +8,7 @@ export const meta = {
     { title: 'Judge again', detail: 'only what was sent back, and the reasons written since' },
   ],
 }
+// Not started by hand: lane.sh writes the pieces of waves.py into a copy of it in the scratchpad (w-NAME.js), and that copy is what Workflow runs.
 const { lanes, pieces } = __DATA__
 const line = (what, n) => ({ type: 'array', items: { type: 'string' }, maxItems: n, description: what })
 const BUILT = {

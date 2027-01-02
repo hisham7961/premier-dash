@@ -5,7 +5,7 @@
 bash /tmp/premier-v4/tools/again.sh --asked $PPID && exec bash /tmp/premier-v4/tools/again.sh bash "$0" "$@"   # it answers within four minutes, done or not
 S=/tmp/premier-v4/tmp/machine; mkdir -p $S/loud
 # Whoever builds a piece of the redesign is told here what the lead has to say, once: BRIEF.md names the file as part of the task.
-key=$(printf '%s %s' "$PWD" "$*" | grep -oE '(wt|scratchpad)/[dm][a-z][0-9]' | head -1 | cut -d/ -f2)
+key=$(printf '%s %s' "$PWD" "$*" | grep -oE '(wt|scratchpad)/[dmqr][a-z][0-9]' | head -1 | cut -d/ -f2)
 [ -n "$key" ] && for note in $S/notes/design.txt $S/notes/$key.txt; do
   [ -f "$note" ] || continue
   told=$S/told/$key.$(md5sum < "$note" | cut -c1-8); mkdir -p $S/told
