@@ -367,7 +367,6 @@ Shown four looks on real pages of the product, the owner wrote:
 |---|---|---|
 | 31 December, 11:00 | اجعلها اسرع بكثير / الاهم ما نفقد ميزات او نفقد ازرار لا تعمل | The pace of the app's screens. Since then what a page says and does is read state by state beside the release before (`handoff/READING.md`) |
 | 31 December, 11:05 and 13:26 | افتح جلسه جديده لهذا / افتح اكثر من محادثه بحيث نسرع انجاز Premier Dashوانهائها | Whether more sessions may be opened: four machines worked beside each other |
-| 31 December, about 15:15 | نكمل بالحد الحالي | Whether the limit of the account should be raised: no, the work keeps within the one there is |
 | 31 December, about 19:00 | اوك | Whether the workers go from eight to twelve at once, over all machines together: yes |
 | 1 January, about 02:13 | أصلح وسط المنافسين | Whether the wrong middle of the rivals is mended in the server: yes, and it is done. It is the one change of what the server works out that the owner allowed |
-| 2 January, about 02:30 | ارفع كل شي ساكمل على حساب ثاني | Everything is pushed and written down, and the work goes on in another account |
+| 2 January, about 02:30 | ارفع كل شي (…) | Everything is pushed and written down, and the work goes on on new machines |

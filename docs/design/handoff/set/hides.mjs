@@ -7,7 +7,11 @@ import { closeSync, existsSync, openSync, readFileSync, readSync, readdirSync } 
 import { join } from 'node:path';
 
 const TREE = process.env.TREE ?? process.cwd(), flags = process.argv.slice(2).filter((one) => one.startsWith('--')), [center, pattern = '.'] = process.argv.slice(2).filter((one) => !one.startsWith('--'));
-const A = process.env.AWAY ?? `/tmp/premier-v4/tmp/design/${flags.includes('--words') ? 'words' : 'away'}`, phone = flags.includes('--phone') ? '-phone' : '', wanted = new RegExp(pattern);
+const phone = flags.includes('--phone') ? '-phone' : '', wanted = new RegExp(pattern);
+// Where the walks lie: AWAY says it; else what away.sh brought, and where that holds nothing of this centre, what unexplained.sh fetched whole (tmp/design/all, a folder for each centre, the small ones in `rest`).
+const D = '/tmp/premier-v4/tmp/design', side = process.argv.includes('--phone') ? 'app' : 'web', walked = (at) => existsSync(join(at, `after-design${phone}/${center}/says`));
+const A = process.env.AWAY ?? [`${D}/${process.argv.includes('--words') ? 'words' : 'away'}`, `${D}/all/${side}-${center}`, `${D}/all/${side}-rest`].find(walked);
+if (!A || !walked(A)) { console.error(`NOTHING WAS FETCHED of ${center}${phone}: unexplained/README.md says how (told.sh, unexplained.sh). This is no "nothing is open".`); process.exit(3); }
 const { comparedAll, knownIn } = await import(join(TREE, 'tools/screens/compare.mjs'));
 const { flat, place, poolOf } = await import(join(TREE, 'tools/screens/tour/compared.mjs'));
 const headOf = (path) => { const at = openSync(path, 'r'), some = Buffer.alloc(600); try { return some.toString('utf8', 0, readSync(at, some, 0, 600, 0)); } finally { closeSync(at); } };

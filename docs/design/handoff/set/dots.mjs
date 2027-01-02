@@ -1,7 +1,7 @@
 // dots.mjs CENTER FILE… : what each reason that matches everything still hides over the newest answers, and how many lines there are without any reason (the control)
 import { closeSync, openSync, readFileSync, readSync, readdirSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
-const TREE = process.cwd(), A = '/tmp/premier-v4/tmp/design/away', K = join(TREE, 'docs/design/coverage/known');
+const TREE = process.cwd(), A = process.env.AWAY ?? '/tmp/premier-v4/tmp/design/away', K = join(TREE, 'docs/design/coverage/known');
 const { comparedAll, knownIn } = await import(join(TREE, 'tools/screens/compare.mjs'));
 const [center, ...files] = process.argv.slice(2);
 const any = (r) => ['.', '.*', '^'].includes(r.what), same = (a, b) => JSON.stringify(a) === JSON.stringify(b);

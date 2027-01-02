@@ -237,7 +237,7 @@ void main() {
     test('a brand with an Arabic name uses it for an Arabic reader', () {
       final book = BrandBook.from(_fixture('admin-brands'));
 
-      expect(book.brands.first.label('ar'), 'بريمير كير للمستحضرات الصيدلانية');
+      expect(book.brands.first.label('ar'), 'خط الأرز للمستحضرات الصيدلانية');
       expect(book.brands.first.label('en'), 'Cedarline Pharmaceuticals');
     });
   });
@@ -730,7 +730,7 @@ void main() {
       await open(tester, locale: 'ar');
 
       expect(find.text('العلامات التجارية'), findsOneWidget);
-      expect(find.text('بريمير كير للمستحضرات الصيدلانية'), findsOneWidget);
+      expect(find.text('خط الأرز للمستحضرات الصيدلانية'), findsOneWidget);
       // No Arabic name on the third brand, so the Latin one stands in rather than a blank —
       // and it is isolated, so it is shaped left-to-right while the column stays ragged-right.
       expect(find.text('Unbranded'), findsOneWidget);

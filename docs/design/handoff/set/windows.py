@@ -1,3 +1,4 @@
+"""windows.py OUT COLS WIDTH PICTURE…   the first window (1440 by 900) of many pictures on one sheet, each with its name"""
 import sys
 from PIL import Image, ImageDraw
 out, cols, width, *files = sys.argv[1:]

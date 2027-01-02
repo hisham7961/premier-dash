@@ -8,6 +8,7 @@ export const meta = {
     { title: 'Judge again', detail: 'only what was sent back, and the reasons written since' },
   ],
 }
+// The last lane of building, as lane.sh wrote it on 31 December and as it ran to its end: kept to see what such a file looks like, not to be started again.
 const { lanes, pieces } = {
  "lanes": [
   [

@@ -1,5 +1,5 @@
 import re,glob,os
-root='/tmp/premier-v4/wt/lead/mobile/'
+root='/tmp/premier-v4/wt/qa0/mobile/'
 STR=r"""'(?:[^'\\]|\\.)*'|"(?:[^"\\]|\\.)*\""""
 words={}
 for f in glob.glob(root+'lib/l10n/**/*.dart',recursive=True):

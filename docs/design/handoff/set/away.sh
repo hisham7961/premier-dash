@@ -45,5 +45,5 @@ done <<<"$names"
 A=/tmp/premier-v4/tmp/design/away
 [ -f $A/at.txt ] && tac $A/at.txt | awk '!seen[$1]++' | sort > $A/at.new && mv $A/at.new $A/at.txt
 [ -f $A/proof.json ] || echo '{"world": "pd_dcover", "tokens": "/tmp/premier-v4/tmp/design/tokens.json", "playwright": "/opt/node22/lib/node_modules/playwright"}' > $A/proof.json
-for w in /tmp/premier-v4/wt/[dm][a-z][0-9]; do k=$(basename $w); for f in '' -phone; do ln -sfn after-design$f $A/after-$k$f; done; done
+for w in /tmp/premier-v4/wt/[dmqr][a-z][0-9]; do k=$(basename $w); for f in '' -phone; do ln -sfn after-design$f $A/after-$k$f; done; done
 du -sh $A

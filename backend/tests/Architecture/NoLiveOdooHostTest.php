@@ -220,6 +220,9 @@ final class NoLiveOdooHostTest extends TestCase
              */
             'برمير',
 
+            // The first company in Arabic. It stood in the fixture of the brands until 2 January 2027, beside a Latin name that had been invented long before.
+            'بريمير كير',
+
             /*
              * The brand stem of the production API host, which survived in a test as
              * `erp.premiercare.example`. The reserved `.example` suffix made it a synthetic HOST

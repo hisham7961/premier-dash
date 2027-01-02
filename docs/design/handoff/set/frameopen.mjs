@@ -1,6 +1,6 @@
 // frameopen.mjs CENTER…   what of the frame no reason explains, with the reasons of the tree it stands in (TREE), over the pages fetched for a center (told.sh)
 import { join } from 'node:path';
-const TREE = process.env.TREE ?? '/tmp/premier-v4/wt/lead', A = '/tmp/premier-v4/tmp/design/away';
+const TREE = process.env.TREE ?? process.cwd(), A = process.env.AWAY ?? '/tmp/premier-v4/tmp/design/away';
 const { comparedAll, knownIn } = await import(join(TREE, 'tools/screens/compare.mjs'));
 const { toldIn } = await import(join(TREE, 'tools/screens/tour/kept.mjs'));
 const phone = process.argv.includes('--phone') ? '-phone' : '';

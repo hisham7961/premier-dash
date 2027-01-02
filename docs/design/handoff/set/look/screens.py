@@ -1,6 +1,6 @@
 # how many pages of the web and screens of the app are thought anew (their line has words of their own) and how many not, by the register
 import json,glob,re,collections,subprocess
-T='/tmp/premier-v4/wt/lead/'
+T='/tmp/premier-v4/wt/qa0/'
 words={}
 for f in glob.glob(T+'docs/design/coverage/done/*.json'):
     d=json.load(open(f)); 
