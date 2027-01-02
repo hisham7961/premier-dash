@@ -1,0 +1,7 @@
+finance: 18 pages, 129 compared, 127 whole
+
+## consolidation.entries: 1, as it was fetched 01-02 02:40
+  asks changed: POST /finance/consolidation/groups/1/entries?companies[]=1 sends {"effective_on":"2026-12-29","evidence":"Written by the tour to be compared","kind":"investment_elimination","lines":[{"account_code":"1010","company_id":1,"cre… and sent {"effective_on":"2026-12-29","evidence":"Written by the tour to be compared","kind":"investment_elimination","lines":[{"account_code":"1010","company_id":1,"cre… || owner-ar-desktop
+
+## consolidation.policy: 1, as it was fetched 01-02 02:41
+  asks gone: PUT /finance/consolidation/groups/1/policies/2?companies[]=1 with {"currency_code":"KWD","effective_from":"2027-01-01","equity_rate":"transaction_date","flows_rate":"transaction_date","minority_method":"share_of_net_assets","n… || owner-ar-desktop

@@ -1,0 +1,255 @@
+legal: 21 pages, 382 compared, 378 whole
+
+## legal.advisors: 4, as it was fetched 01-02 02:41
+  changed figure: 2027-02-26 "Audit until" stands under another name: "days" || owner-en-desktop owner-en-narrow
+  changed figure: 2027-04-07 "Law until" stands under another name: "Not begun" || owner-en-desktop owner-en-narrow
+  changed figure: 2027-01-09 "Law until" stands under another name: "days" || owner-en-desktop owner-en-narrow
+  changed figure: 2027-02-07 "Tax until" stands under another name: "days" || owner-en-desktop owner-en-narrow
+
+## legal.controls.requirement: 1, as it was fetched 01-02 02:41
+  asks gone: GET /legal/entities/2/compliance-workflows?companies[]=2, by a press || owner-ar-desktop
+legal: 50 pages, 745 compared, 733 whole
+
+## legal.entity: 7, as it was fetched 01-02 02:41
+  changed link: the link to /legal/governance/4?entity=1 was called "العنوان محجوب توزيع أرباح، 26 أبريل 2026 مدوَّن هنا" and is "توزيع أرباح العنوان محجوب، 26 أبريل 2026 مدوَّن هنا" || reader-ar-desktop
+  changed link: the link to /legal/governance/7?entity=1 was called "العنوان محجوب تغيير مدير، 14 ديسمبر 2026 بانتظار شخص ثان" and is "تغيير مدير العنوان محجوب، 14 ديسمبر 2026 بانتظار شخص ثان" || reader-ar-desktop
+  changed link: the link to /legal/governance/6?entity=1 was called "العنوان محجوب تغيير رأس المال، 20 نوفمبر 2026 لم يُسجَّل بعد" and is "تغيير رأس المال العنوان محجوب، 20 نوفمبر 2026 لم يُسجَّل بعد" || reader-ar-desktop
+  changed link: the link to /legal/governance/5?entity=1 was called "العنوان محجوب تعديل عقد التأسيس، 1 يونيو 2026 مسجَّل لدى الج…" and is "تعديل عقد التأسيس العنوان محجوب، 1 يونيو 2026 مسجَّل لدى الج…" || reader-ar-desktop
+  changed link: the link to /legal/governance/3?entity=1 was called "العنوان محجوب اجتماع المساهمين، 26 أبريل 2026 مدوَّن هنا" and is "اجتماع المساهمين العنوان محجوب، 26 أبريل 2026 مدوَّن هنا" || reader-ar-desktop
+  changed link: the link to /legal/governance/2?entity=1 was called "العنوان محجوب تفويض، 10 مارس 2025 مدوَّن هنا" and is "تفويض العنوان محجوب، 10 مارس 2025 مدوَّن هنا" || reader-ar-desktop
+  changed link: the link to /legal/governance/1?entity=1 was called "العنوان محجوب صلاحية توقيع، 15 يناير 2024 مدوَّن هنا" and is "صلاحية توقيع العنوان محجوب، 15 يناير 2024 مدوَّن هنا" || reader-ar-desktop
+
+## legal.expansion: 1, as it was fetched 01-02 02:41
+  changed field: "الأسواق التي ستبيع فيها" does not offer "اختر", "العراق", "الكويت" any more «after دراسة جديدة» || owner-ar-desktop
+
+## legal.guardrail-decision: 1, as it was fetched 01-02 02:41
+  changed table: "Severity" is no column of the table "Records that were read" any more, and is still said || owner-en-narrow
+
+## legal.guardrail-policy: 1, as it was fetched 01-02 02:41
+  changed act: "الشركات المعروضة: كل الشركات" is "كل الشركات" now «after 30 يوماً» || owner-ar-desktop
+
+## legal.guardrails: 6, as it was fetched 01-02 02:41
+  gone act: "السماح بها مرة واحدةهذا الطلب وحده. وإذا جُرّبت مرة أخرى لاحقاً عُلّقت من جديد." (radio) «after الرد» || owner-ar-desktop
+  gone act: "السماح لهذا الشخص مدة محددةالسياسة صحيحة، ولهذا الشخص أن يكرر العملية نفسها حتى النهاية ال…" (radio) «after الرد» || owner-ar-desktop
+  gone act: "القرار خاطئلا يُوقَف أحد بسبب هذا حتى النهاية التي تختارها، وتُفتح مهمة لتصويب السجل. ويبق…" (radio) «after الرد» || owner-ar-desktop
+  gone act: "عدم السماح بهايُغلق الطلب، ويُبلَّغ صاحبه بأن شخصاً نظر فيه ولم يسمح به." (radio) «after الرد» || owner-ar-desktop
+  gone act: "خيارات أخرى" (button) || owner-ar-narrow
+  changed act: "More filters" is "Filters" now || owner-en-narrow
+
+## legal.inbox: 6, as it was fetched 01-02 02:40
+  less field: "ما المطلوب عمله *" || owner-ar-desktop
+  less field: "كيف يُعمل" || owner-ar-desktop
+  less field: "من يعمله *" || owner-ar-desktop
+  less field: "كم مرة *" || owner-ar-desktop
+  less field: "الساعة *" || owner-ar-desktop
+  less field: "مهلة الإنجاز بالأيام" || owner-ar-desktop
+
+## legal.officer: 13, as it was fetched 01-02 02:41
+  gone word: اليوم الذي يحدّده القانون، إن وُجد. «after عرض الكل (27) > خذ به، مقترح لسجل المخاطر: متأخر: تجديد تصريح المستودع (مثال)، 2026 (المنط» || owner-ar-desktop
+  gone word: المستندات اللازمة لإغلاقها «after عرض الكل (27) > خذ به، مقترح لسجل المخاطر: متأخر: تجديد تصريح المستودع (مثال)، 2026 (المنط» || owner-ar-desktop
+  gone link: "a row" to /legal/officer/runs/1?entity=1&back=/legal/officer?suggestion=27%26entity=1 || owner-ar-desktop
+  gone act: "مستند" (checkbox) «after عرض الكل (27) > خذ به، مقترح لسجل المخاطر: متأخر: تجديد تصريح المستودع (مثال)، 2026 (المنط» || owner-ar-desktop
+  gone act: "حركة" (checkbox) «after عرض الكل (27) > خذ به، مقترح لسجل المخاطر: متأخر: تجديد تصريح المستودع (مثال)، 2026 (المنط» || owner-ar-desktop
+  gone act: "إيصال تقديم" (checkbox) «after عرض الكل (27) > خذ به، مقترح لسجل المخاطر: متأخر: تجديد تصريح المستودع (مثال)، 2026 (المنط» || owner-ar-desktop
+  gone act: "مراسلة" (checkbox) «after عرض الكل (27) > خذ به، مقترح لسجل المخاطر: متأخر: تجديد تصريح المستودع (مثال)، 2026 (المنط» || owner-ar-desktop
+  gone act: "احتساب" (checkbox) «after عرض الكل (27) > خذ به، مقترح لسجل المخاطر: متأخر: تجديد تصريح المستودع (مثال)، 2026 (المنط» || owner-ar-desktop
+  gone act: "مرجع خارجي" (checkbox) «after عرض الكل (27) > خذ به، مقترح لسجل المخاطر: متأخر: تجديد تصريح المستودع (مثال)، 2026 (المنط» || owner-ar-desktop
+  gone field: "الموعد القانوني" (date) «after عرض الكل (27) > خذ به، مقترح لسجل المخاطر: متأخر: تجديد تصريح المستودع (مثال)، 2026 (المنط» || owner-ar-desktop
+  gone field: "ما ننوي فعله" (long text) «after عرض الكل (27) > خذ به، مقترح لسجل المخاطر: متأخر: تجديد تصريح المستودع (مثال)، 2026 (المنط» || owner-ar-desktop
+  changed field: "من سيتولّاها" does not offer "Dalal Al-Marsa", "Example accountant", "Example adviser from an outside tax offi…", "Example analyst who prepares", "Example buyer without the assistant", "Example head of connections" and 8 more any more «after عرض الكل (27) > خذ به، مقترح لسجل المخاطر: متأخر: تجديد تصريح المستودع (مثال)، 2026 (المنط» || owner-ar-desktop
+  asks gone: GET /legal/officer/runs/1?companies[]=1, by a press || owner-ar-desktop
+
+## legal.onboarding.steps: 4, as it was fetched 01-02 02:41
+  asks gone: GET /legal/jurisdictions?companies[]=2, by a press || owner-ar-desktop
+  asks gone: GET /legal/entities/7/governance-acts?companies[]=2&record_state=recorded, by a press || owner-ar-desktop
+  asks gone: GET /legal/tasks/people?companies[]=2&entity=7&kind=lifecycle_stage, by a press || owner-ar-desktop
+  asks gone: POST /legal/entities/7/facts/70/end?companies[]=1 with {"effective_to":"2026-12-29","source_note":"Written by the tour to be compared"} || owner-ar-desktop
+legal: 58 pages, 694 compared, 654 whole
+
+## legal.portal.reports: 1, as it was fetched 01-02 02:40
+  gone page: /legal/portal/reports || owner-en-desktop
+
+## legal.product-file: 1, as it was fetched 01-02 02:41
+  asks gone: POST /legal/product-files/1/classifications?companies[]=1 with {"code":"EX-3808","effective_from":"2026-12-29","effective_to":"2026-12-29","replaces":1,"scheme":"EXAMPLE","source_version_id":1} || owner-ar-desktop
+
+## legal.related-parties: 1, as it was fetched 01-02 02:41
+  asks changed: POST /legal/entities/3/related-parties?companies[]=1 sends {"basis":"common_ownership","counterparty_legal_entity_id":"1","effective_from":"2026-12-29","name":"Written by the tour to be compared"} and sent {"basis":"common_ownership","basis_note":"Written by the tour to be compared","checked_against":"Written by the tour to be compared","counterparty_legal_entity_… || owner-ar-desktop
+
+## legal.related-party: 1, as it was fetched 01-02 02:41
+  asks gone: POST /legal/entities/1/related-parties/3/end?companies[]=1 with {"last_day":"2026-12-29"} || owner-ar-desktop
+
+## legal.review: 2, as it was fetched 01-02 02:41
+  changed figure: *-12-28 "يقلّ النقد عن المطلوب في الأيام التي تبدأ من 2026Cedarline Medical Supplies" stands under another name: "Duty on medical supplies example" || owner-ar-desktop
+  changed act: "الشركات المعروضة: كل الشركات" is "كل الشركات" now «after عرض أقل» || owner-ar-desktop
+
+## legal.reviews: 1, as it was fetched 01-02 02:40
+  asks gone: POST /legal/entities/3/executive-reviews?companies[]=1 with {"days_ahead":"90","from":"2026-12-29","to":"2026-12-29","with_words":false} || owner-ar-desktop
+
+## legal.risks: 7, as it was fetched 01-02 02:40
+  gone figure: 2026-10-21 "الكويت اكتُشفت في" «after فتح شركة خط الأرز لتجارة المستلزمات الطبية ذ.م.م» || owner-ar-desktop
+  gone word: الكويت، اكتُشفت في # «after فتح شركة خط الأرز لتجارة المستلزمات الطبية ذ.م.م» || owner-ar-desktop
+  gone word: قيد المعالجة «after فتح شركة خط الأرز لتجارة المستلزمات الطبية ذ.م.م» || owner-ar-desktop
+  gone table: the column "الخطورة والثبوت" of the table "السجل" «after فتح شركة خط الأرز لتجارة المستلزمات الطبية ذ.م.م» || owner-ar-desktop
+  less figure: 1 "شبه مؤكّد" || owner-ar-desktop
+  less figure: 1 "مرجّح" || owner-ar-desktop
+  less figure: 1 "ممكن" || owner-ar-desktop
+
+## legal.rule.write: 3, as it was fetched 01-02 02:40
+  gone word: Tax on profits, United Arab Emirates || enterprise_chief-en-desktop enterprise_without-en-desktop newcomer-en-desktop
+  gone page: /legal/rules/packs/146/write || owner-en-desktop
+  gone page: /legal/rules/packs/147/write || owner-en-desktop
+
+## legal.scenario: 335, as it was fetched 01-02 02:41
+  gone word: محاكاة || owner-ar-desktop owner-ar-narrow
+  gone word: محسوب مما افتُرض. لا شيء هنا مقدَّم أو مستحق أو مسجَّل. || owner-ar-desktop owner-ar-narrow
+  gone word: قُرئت القواعد في || owner-ar-desktop owner-ar-narrow
+  gone word: الضريبة على الربح || owner-ar-desktop owner-ar-narrow
+  gone word: ما يبقى بعد الضريبة || owner-ar-desktop owner-ar-narrow
+  gone word: ما لا تزال القواعد تسأل عنه || owner-ar-desktop owner-ar-narrow
+  gone word: تبقى الواجبات المتوقفة على هذه الأسئلة غير محسومة إلى أن تُجاب. || owner-ar-desktop owner-ar-narrow
+  gone word: تسأل عنه: التسجيل في ضريبة المبيعات (مثال) || owner-ar-desktop owner-ar-narrow
+  gone word: ما الذي تطلبه القواعد || owner-ar-desktop owner-ar-narrow
+  gone word: EXAMPLE-VAT-RETURN، كل ربع سنة || owner-ar-desktop owner-ar-narrow
+  gone word: من نص صادر عن مكتب الضرائب (مثال) || owner-ar-desktop owner-ar-narrow
+  gone word: الإقرارات والتقديمات || owner-ar-desktop owner-ar-narrow
+  gone word: EXAMPLE-LICENCE-RENEWAL، كل سنة || owner-ar-desktop owner-ar-narrow
+  gone word: من نص صادر عن مكتب الترخيص (مثال) || owner-ar-desktop owner-ar-narrow
+  gone word: يتوقف على: المبيعات الخاضعة للضريبة || owner-ar-desktop owner-ar-narrow
+  gone word: لم يُحسم || owner-ar-desktop owner-ar-narrow
+  gone word: يُحسب موعد الإقرار من مدة بدأت، فلا موعد هنا لأي إقرار. || owner-ar-desktop owner-ar-narrow
+  gone word: كم يكلّف ومتى || owner-ar-desktop owner-ar-narrow
+  gone word: لو كانت الأرقام مختلفة || owner-ar-desktop owner-ar-narrow
+  gone word: محاكاة: أرقام هذه المدة المقاسة بعد تطبيق الافتراضات المذكورة. ليست رقماً محاسبياً ولا توقّعاً لمدة قادمة. مفترَض لا مقرَّر: لا التزام هنا واجب، ولا تسجيل هنا ق… «after folded» || owner-ar-desktop owner-ar-narrow
+  gone word: سيناريو التخطيط المعتمَد قرارٌ بما يُفعَل، لا بيانٌ بما يقتضيه القانون ولا حالة امتثال. ولا يدخل في أي عدّ للامتثال. «after folded» || owner-ar-desktop owner-ar-narrow
+  gone word: يُجاب عن كل نوع من قواعد معتمدة. وحيث لا تشمل مكاناً قاعدة معتمدة، يقول الجواب إن ذلك غير معروف. «after folded» || owner-ar-desktop owner-ar-narrow
+  gone table: the column "حدّ التسجيل" of the table "حدود التسجيل" || owner-ar-desktop owner-ar-narrow
+  gone table: the column "الحدّ" of the table "حدود التسجيل" || owner-ar-desktop owner-ar-narrow
+  changed table: "الموضوع" is no column of the table "ما الذي تطلبه القواعد" any more, and is still said || owner-ar-desktop
+  gone figure: 156408.843 "التغيّر في ما يبقى بعد الضريبة" || owner-ar-desktop owner-ar-narrow
+  gone figure: 200446.808 "التغيّر في المبيعات" || owner-ar-desktop owner-ar-narrow
+  gone figure: 171877.85 "التغيّر في الربح" || owner-ar-desktop owner-ar-narrow
+  gone figure: 15469.006 "التغيّر في ضريبته" || owner-ar-desktop owner-ar-narrow
+  gone figure: 2204914.885 "في هذا السيناريو" || owner-ar-desktop owner-ar-narrow
+  gone figure: 200446.808 "التغيير" || owner-ar-desktop owner-ar-narrow
+  gone figure: 314258.541 "في هذا السيناريو" || owner-ar-desktop owner-ar-narrow
+  gone figure: 28568.958 "التغيير" || owner-ar-desktop owner-ar-narrow
+  gone figure: 1890656.345 "في هذا السيناريو" || owner-ar-desktop owner-ar-narrow
+  gone figure: 171877.85 "التغيير" || owner-ar-desktop owner-ar-narrow
+  gone figure: 6492 "اليوم" || owner-ar-desktop owner-ar-narrow
+  gone figure: 6492 "في هذا السيناريو" || owner-ar-desktop owner-ar-narrow
+  gone figure: 1618408.495 "اليوم" || owner-ar-desktop owner-ar-narrow
+  gone figure: 1790286.345 "في هذا السيناريو" || owner-ar-desktop owner-ar-narrow
+  gone figure: 1790286.345 KWD "من KWD ضريبة أرباح الشركات مثال" || owner-ar-desktop owner-ar-narrow
+  gone figure: 145656.765 "اليوم" || owner-ar-desktop owner-ar-narrow
+  gone figure: 161125.771 "في هذا السيناريو" || owner-ar-desktop owner-ar-narrow
+  gone figure: 15469.006 "التغيير" || owner-ar-desktop owner-ar-narrow
+  gone figure: 1472751.731 "اليوم" || owner-ar-desktop owner-ar-narrow
+  gone figure: 1629160.574 "في هذا السيناريو" || owner-ar-desktop owner-ar-narrow
+  gone figure: 156408.843 "التغيير" || owner-ar-desktop owner-ar-narrow
+  gone figure: 117053.164 KWD "تتعادل المنشأة عند مبيعات قدرها KWD خلال المدة نفسها" || owner-ar-desktop owner-ar-narrow
+  gone figure: 2104691.482 "الإيراد" || owner-ar-desktop owner-ar-narrow
+  gone figure: 1704347.42 "صافي الربح" || owner-ar-desktop owner-ar-narrow
+  gone figure: 1550956.152 "ما يبقى بعد الضريبة" || owner-ar-desktop owner-ar-narrow
+  gone figure: 2204914.885 "الإيراد" || owner-ar-desktop owner-ar-narrow
+  gone figure: 1790286.345 "صافي الربح" || owner-ar-desktop owner-ar-narrow
+  gone figure: 1629160.574 "ما يبقى بعد الضريبة" || owner-ar-desktop owner-ar-narrow
+  gone figure: 15% "التغيير" || owner-ar-desktop owner-ar-narrow
+  gone figure: 2305138.289 "الإيراد" || owner-ar-desktop owner-ar-narrow
+  gone figure: 1876225.269 "صافي الربح" || owner-ar-desktop owner-ar-narrow
+  gone figure: 1707364.995 "ما يبقى بعد الضريبة" || owner-ar-desktop owner-ar-narrow
+  gone word: التغيّر في ما يبقى بعد الضريبة || owner-ar-desktop owner-ar-narrow
+  gone word: ما قد يخفّض هذا مذكور أدناه، ولم يُخصم منه شيء هنا. || owner-ar-desktop owner-ar-narrow
+  gone word: ما الذي يتغيّر || owner-ar-desktop owner-ar-narrow
+  gone word: زيادة حجم المبيعات بنسبة # || owner-ar-desktop owner-ar-narrow
+  gone word: من أرقام المدة || owner-ar-desktop owner-ar-narrow
+  gone word: التغيّر في المبيعات || owner-ar-desktop owner-ar-narrow
+  gone word: التغيّر في الربح || owner-ar-desktop owner-ar-narrow
+  gone word: التغيّر في ضريبته || owner-ar-desktop owner-ar-narrow
+  gone word: ما تفعله المبيعات بالربح || owner-ar-desktop owner-ar-narrow
+  gone word: الإيراد || owner-ar-desktop owner-ar-narrow
+  gone word: تكلفة المبيعات || owner-ar-desktop owner-ar-narrow
+  gone word: إجمالي الربح || owner-ar-desktop owner-ar-narrow
+  gone word: هامش الربح الإجمالي || owner-ar-desktop owner-ar-narrow
+  gone word: المصروفات التشغيلية || owner-ar-desktop owner-ar-narrow
+  gone word: مصروفات غير معروفة الصنف || owner-ar-desktop owner-ar-narrow
+  gone word: صافي الربح || owner-ar-desktop owner-ar-narrow
+  gone word: # من # KWD: ضريبة أرباح الشركات (مثال) || owner-ar-desktop owner-ar-narrow
+  gone word: تتعادل المنشأة عند مبيعات قدرها # KWD خلال المدة نفسها. || owner-ar-desktop owner-ar-narrow
+  gone word: هذه الشركة وحدها معروضة، فلا يظهر أثره على المجموعة. اختر شركات المجموعة الأخرى أيضاً لتراه. || owner-ar-desktop owner-ar-narrow
+  gone word: تُحتسب كل ضريبة على الربح كما هو هنا. والإقرار الضريبي يعدّل هذا الربح، وتلك التعديلات ليست فيه. || owner-ar-desktop owner-ar-narrow
+  gone word: أرقام اليوم هي ما في الدفاتر للمدة # – # . || owner-ar-desktop owner-ar-narrow
+  gone word: يحتاج هذا الرقم إلى بيانات غير متوفرة في قاعدة بيانات أودو لديك. إشعارات دائنة في هذه الفترة ليس هنا أيٌّ من سطورها: # . ولا يُعرف ما تبلغه المستندات من دونها. || owner-ar-desktop owner-ar-narrow
+  gone word: المبيعات الخاضعة للضريبة، بعملة KWD || owner-ar-desktop owner-ar-narrow
+  gone word: EXAMPLE-IMPORTER-RETURN، كل ربع سنة || owner-ar-desktop owner-ar-narrow
+  gone word: EXAMPLE-STOCK، كل سنة || owner-ar-desktop owner-ar-narrow
+  gone word: زيادة الضريبة على ربح المدة: تُستحق بعد المدة التي تُفرض عليها، ولا شيء هنا يحدّد في أي يوم. || owner-ar-desktop owner-ar-narrow
+  gone word: حجم المبيعات || owner-ar-desktop owner-ar-narrow
+  gone word: # ، كما افتُرض || owner-ar-desktop owner-ar-narrow
+  gone word: ما قد يخفّضه || owner-ar-desktop owner-ar-narrow
+  gone word: لا يُبَتّ هنا في استحقاق هذه المنشأة. فكل شرط مذكور هو ما تقرؤه القاعدة لا إثباتاً لتحققه، والاستحقاق يحتاج مستشاراً مؤهَّلاً يؤكّده بحسب الوقائع. ولا شيء هنا م… || owner-ar-desktop owner-ar-narrow
+  gone word: يُسقطه بالكامل. || owner-ar-desktop owner-ar-narrow
+  gone word: يلزم إثبات: الأنشطة المُمارَسة. || owner-ar-desktop owner-ar-narrow
+  gone word: يلزم إثبات: عدد الموظفين. || owner-ar-desktop owner-ar-narrow
+  gone word: يلزم إثبات: دولة العميل. || owner-ar-desktop owner-ar-narrow
+  gone word: يلزم إثبات: فئة المنتج والمعاملة الضريبية المسجَّلة على الفاتورة. || owner-ar-desktop owner-ar-narrow
+  gone act: "كيف تُحسب هذه الأرقام" (button) || owner-ar-desktop
+  gone table: the column "البند" of the table "ما تفعله المبيعات بالربح" || owner-ar-desktop owner-ar-narrow
+  gone table: the column "في هذا السيناريو" of the table "ما تفعله المبيعات بالربح" || owner-ar-desktop owner-ar-narrow
+  gone table: the column "التغيير" of the table "ما تفعله المبيعات بالربح" || owner-ar-desktop owner-ar-narrow
+  gone table: the column "المبيعات المقارَنة به" of the table "حدود التسجيل" || owner-ar-desktop owner-ar-narrow
+  gone table: the column "التغيير" of the table "حجم المبيعات" || owner-ar-desktop owner-ar-narrow
+  gone table: the column "الإيراد" of the table "حجم المبيعات" || owner-ar-desktop owner-ar-narrow
+  gone table: the column "صافي الربح" of the table "حجم المبيعات" || owner-ar-desktop owner-ar-narrow
+  gone table: the column "ما يبقى بعد الضريبة" of the table "حجم المبيعات" || owner-ar-desktop owner-ar-narrow
+  changed figure: 2026-09-30 "من أرقام المدة" stands under another name: "شركة خط الأرز لتجارة المستلزمات الطبية ذ م م" || owner-ar-desktop owner-ar-narrow
+  changed figure: 0% "التغيير" stands under another name: "Dividend" || owner-ar-desktop owner-ar-narrow
+  changed figure: 0 "التغيير" stands under another name: "No approved rule covers this in Kuwait yet Drafts waiting for approval" || owner-ar-desktop owner-ar-narrow
+  changed figure: 2026-09-30 "أرقام اليوم هي ما في الدفاتر للمدة" stands under another name: "شركة خط الأرز لتجارة المستلزمات الطبية ذ م م" || owner-ar-desktop owner-ar-narrow
+  changed figure: 1 "يحتاج هذا الرقم إلى بيانات غير متوفرة في قاعدة بيانات أودو لديك إشعارات دائنة في هذه الفتر…" stands under another name: "مجموعات الشركات" || owner-ar-desktop owner-ar-narrow
+  changed figure: 5% "التغيير" stands under another name: "Royalty" || owner-ar-desktop owner-ar-narrow
+  gone figure: 156408.843 "Change in what is left after tax" || owner-en-desktop owner-en-narrow
+  gone figure: *-07-01 "From the figures of" || owner-en-desktop owner-en-narrow
+  gone figure: 200446.808 "Change in sales" || owner-en-desktop owner-en-narrow
+  gone figure: 171877.85 "Change in profit" || owner-en-desktop owner-en-narrow
+  gone figure: 15469.006 "Change in the tax on it" || owner-en-desktop owner-en-narrow
+  gone figure: 2004468.078 "Today" || owner-en-desktop owner-en-narrow
+  gone figure: 2204914.885 "In this scenario" || owner-en-desktop owner-en-narrow
+  gone figure: 200446.808 "Change" || owner-en-desktop owner-en-narrow
+  gone figure: 285689.583 "Today" || owner-en-desktop owner-en-narrow
+  gone figure: 314258.541 "In this scenario" || owner-en-desktop owner-en-narrow
+  gone figure: 28568.958 "Change" || owner-en-desktop owner-en-narrow
+  gone figure: 1718778.495 "Today" || owner-en-desktop owner-en-narrow
+  gone figure: 1890656.345 "In this scenario" || owner-en-desktop owner-en-narrow
+
+## legal.settings: 1, as it was fetched 01-02 02:41
+  changed act: "الشركات المعروضة: كل الشركات" is "كل الشركات" now «after عرض الكل (37)» || owner-ar-desktop
+
+## legal.source: 9, as it was fetched 01-02 02:41
+  less figure: 1 "Article A person who sells goods in the State charges sales tax on the price Article The r…" || owner-ar-desktop
+  less figure: 2 "Article A person who sells goods in the State charges sales tax on the price Article The r…" || owner-ar-desktop
+  less figure: 3 "Article A person who sells goods in the State charges sales tax on the price Article The r…" || owner-ar-desktop
+  less figure: 4 "Article A person who sells goods in the State charges sales tax on the price Article The r…" || owner-ar-desktop
+  less figure: 20000 "Article A person who sells goods in the State charges sales tax on the price Article The r…" || owner-ar-desktop
+  less figure: 5 "Article A person who sells goods in the State charges sales tax on the price Article The r…" || owner-ar-desktop
+  less figure: 30 "Article A person who sells goods in the State charges sales tax on the price Article The r…" || owner-ar-desktop
+  less figure: 7 "Example law of" || owner-ar-desktop
+  less figure: 2025 "Example law of" || owner-ar-desktop
+
+## legal.technology.module: 3, as it was fetched 01-02 02:41
+  changed field: "المسؤول" does not offer "Example Bookkeeper", "Example Chief Accountant", "Example Finance Director" any more «after إضافة» || owner-ar-desktop
+  asks changed: POST /legal/entities/3/compliance-records?companies[]=1 sends {"fields":{"approved_by":"Written by the tour to be compared","ends_on":null,"jurisdictions":[],"locale":"ar","location":"https://example.test/","policy_type":"… and sent {"fields":{"approved_by":"Written by the tour to be compared","ends_on":"2026-12-29","jurisdictions":[2],"locale":"ar","location":"https://example.test/","polic… || owner-ar-desktop
+  changed field: "المسؤول" does not offer "Example Bookkeeper", "Example Chief Accountant", "Example Finance Director" any more «after تسجيل الجواب» || owner-ar-desktop
+
+## legal.technology.requirement: 2, as it was fetched 01-02 02:40
+  asks gone: GET /legal/tasks/people?area=e_commerce&companies[]=2&entity=2&kind=compliance_review, by a press || owner-ar-desktop
+  asks gone: GET /legal/entities/2/compliance-workflows?companies[]=2, by a press || owner-ar-desktop
+
+## legal.transfer-pricing: 1, as it was fetched 01-02 02:41
+  gone word: ما زال مطلوباً: الطرف ذو العلاقة. «after إعداد ملف > حفظ» || owner-ar-desktop
+
+## legal.treaties: 2, as it was fetched 01-02 02:40
+  asks gone: POST /legal/treaties/1/versions/1/withdrawal?companies[]=1 with {"because":"Written by the tour to be compared"} || owner-ar-desktop
+  changed act: "الشركات المعروضة: كل الشركات" is "الشركات" now «after من منظور» || owner-ar-desktop
+
+## legal.workspace: 1, as it was fetched 01-02 02:41
+  changed act: "What tax is due?" is "What is due and where it stands" now, without "tax" || owner-en-desktop

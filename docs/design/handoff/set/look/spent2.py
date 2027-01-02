@@ -2,7 +2,7 @@
 import json,sys,glob,os,datetime as d
 def t(x): return d.datetime.fromisoformat(x.replace('Z','+00:00')).timestamp()
 for run in sys.argv[1:]:
-    F=f'/root/.claude/projects/-home-user-premier-dash/9260d402-6aa5-5179-8ec6-adfe7bce6d7f/subagents/workflows/{run}'
+    F=max(__import__('glob').glob(f'/root/.claude/projects/*/*/subagents/workflows/{run}'),key=__import__('os').path.getmtime)
     for f in sorted(glob.glob(F+'/agent-*.jsonl'),key=os.path.getmtime)[-4:]:
         open_={}; wait=0; first=last=None; n=0; slow=[]
         spans=[]

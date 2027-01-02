@@ -1,0 +1,11 @@
+finance: 13 pages, 75 compared, 74 whole
+
+## GroupEntriesScreen: 8, as it was fetched 01-02 02:41
+  gone word: مدين «after قيد جديد للمجموعة > إضافة سطر» || owner-ar-phone
+  gone word: دائن «after قيد جديد للمجموعة > إضافة سطر» || owner-ar-phone
+  gone word: البيان «after قيد جديد للمجموعة > إضافة سطر» || owner-ar-phone
+  gone act: "مسح" (button) «after قيد جديد للمجموعة > إضافة سطر > يخص شركة > ⁨Cedarline Medical Supplies⁩» || owner-ar-phone
+  gone field: "مدين" (number) «after قيد جديد للمجموعة > إضافة سطر» || owner-ar-phone
+  gone field: "دائن" (number) «after قيد جديد للمجموعة > إضافة سطر» || owner-ar-phone
+  gone field: "البيان" (text) «after قيد جديد للمجموعة > إضافة سطر» || owner-ar-phone
+  changed act: "يخص شركة" is "يخص شركة Cedarline Medical Supplies" now «after قيد جديد للمجموعة > إضافة سطر» || owner-ar-phone

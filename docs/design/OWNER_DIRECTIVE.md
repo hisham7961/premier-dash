@@ -346,3 +346,28 @@ Shown four looks on real pages of the product, the owner wrote:
 > انطلق وانجز التصميم
 
 "The two in the middle" are the home page and the finance page of the look in black, chalk and blocks of colour. It is joined with "the living current" (المجرى الحي), and the best shapes of the other two looks are taken in. The word is also the go-ahead to carry the look through the whole product. Nothing was said about merging the design into `main` or deploying it.
+
+---
+
+# What the owner said since, 31 December 2026 to 2 January 2027, word for word
+
+**The standing order of the last part of the work, 31 December 2026** (what it says of a run and of open work is done; the rest holds):
+
+> أكمل إعادة تصميم Premier Dash من المستودع https://github.com/hisham7961/premier-dash على الفرع claude/optimistic-ramanujan-uwm3kg.
+>
+> اقرأ بهذا الترتيب: docs/design/handoff/README.md، ثم docs/design/handoff/LEAD.md (أحدث ما كُتب)، ثم docs/design/OWNER_DIRECTIVE.md (آخره هو المُلزِم)، ثم docs/design/SYSTEM.md وdocs/design/COVERAGE.md.
+>
+> ابدأ بنتيجة الفحص الكامل 52927283015 وأصلح ما يسمّيه، ثم العمل المفتوح في docs/design/handoff/open كما يشرحه LEAD.md، ثم القطع الباقية، ثم الختام. كل قطعة يحكم عليها من لم يبنها. ثمانية عاملين على الأكثر في آن واحد، وكلاء مصمّمين (web-designer وmobile-designer).
+>
+> ما لا يتغيّر: الحسابات والتعاريف والصلاحيات والفصل بين الشركات وOdoo وعناوين الخادم وإجاباته وكل وظيفة وكل معنى تقوله الصفحة. ولا اختبار يُضعَّف أو يُتخطّى أو يُحذف. المستودع عام: بيانات مختلقة فقط. تقاريرك لي بالعربية ومختصرة، ولا تسألني في الأمور التقنية المعتادة. لا تدمج في main ولا تنشر ولا تفتح طلب دمج دون إذني.
+>
+> بعد إنهاء إعادة التصميم كلها ابدأ Nexora من الملفين المرفقين، على الفرع المستقل nexora في هذا المستودع العام نفسه، دون المساس بـPremier Dash، ودون نشر أو تفعيل أي خدمة تجارية حية دون إذني.
+
+| When (UTC) | The owner's words | What they answer, and what was done |
+|---|---|---|
+| 31 December, 11:00 | اجعلها اسرع بكثير / الاهم ما نفقد ميزات او نفقد ازرار لا تعمل | The pace of the app's screens. Since then what a page says and does is read state by state beside the release before (`handoff/READING.md`) |
+| 31 December, 11:05 and 13:26 | افتح جلسه جديده لهذا / افتح اكثر من محادثه بحيث نسرع انجاز Premier Dashوانهائها | Whether more sessions may be opened: four machines worked beside each other |
+| 31 December, about 15:15 | نكمل بالحد الحالي | Whether the limit of the account should be raised: no, the work keeps within the one there is |
+| 31 December, about 19:00 | اوك | Whether the workers go from eight to twelve at once, over all machines together: yes |
+| 1 January, about 02:13 | أصلح وسط المنافسين | Whether the wrong middle of the rivals is mended in the server: yes, and it is done. It is the one change of what the server works out that the owner allowed |
+| 2 January, about 02:30 | ارفع كل شي ساكمل على حساب ثاني | Everything is pushed and written down, and the work goes on in another account |

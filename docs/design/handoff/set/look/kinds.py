@@ -4,7 +4,7 @@ K=[('flutter test',r'flutter test'),('flutter analyze',r'flutter analyze|dart an
 tot=collections.Counter(); cnt=collections.Counter()
 hours=float(sys.argv[1]); import time
 for run in sys.argv[2:]:
-    F=f'/root/.claude/projects/-home-user-premier-dash/9260d402-6aa5-5179-8ec6-adfe7bce6d7f/subagents/workflows/{run}'
+    F=max(__import__('glob').glob(f'/root/.claude/projects/*/*/subagents/workflows/{run}'),key=__import__('os').path.getmtime)
     for f in glob.glob(F+'/agent-*.jsonl'):
         if os.path.getmtime(f)<time.time()-hours*3600: continue
         open_={}

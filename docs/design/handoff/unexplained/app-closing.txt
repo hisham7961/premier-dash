@@ -1,0 +1,13 @@
+closing: 11 pages, 87 compared, 82 whole
+
+## AuditCheckScreen: 2, as it was fetched 01-02 02:48
+  asks more: POST /analytics/query || owner-ar-phone owner-ar-tablet
+  asks gone: GET /customers/payment-behaviour?companies[]=2 || owner-ar-tablet
+
+## ClosingCleanChecksScreen: 1, as it was fetched 01-02 02:48
+  gone word: Now showing Cedarline Trading FZ || owner-en-phone
+
+## ClosingPeriodScreen: 3, as it was fetched 01-02 02:48
+  changed act: "من يتولاه Dalal Al-Marsa" is "اطلبه من زميل Dalal Al-Marsa" now, without "يتولاه" «after إسناده إلى شخص آخر > من يتولاه > ⁨Dalal Al-Marsa⁩» || owner-ar-phone
+  asks gone: POST /legal/tasks/2/assignment?companies[]=1 with {"assigned_to":36} || owner-ar-phone
+  changed act: "Part of the closing Checklist" is "Checklist" now || owner-en-phone

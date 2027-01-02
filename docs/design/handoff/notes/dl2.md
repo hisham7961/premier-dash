@@ -1,6 +1,6 @@
 # dl2: Legal — rules, what keeps them, what would happen if (32 pages)
 
-Tree `/tmp/premier-v4/wt/dl2`, branch `wt/dl2`, port 8501. Scratch: `/tmp/claude-0/s/082243650152/scratchpad/pieces/dl2/`.
+Tree `/tmp/premier-v4/wt/dl2`, branch `wt/dl2`, port 8501. Scratch: `pieces/dl2/` of the scratchpad.
 
 ## How I look (faster than prove.mjs --quick, which takes four minutes for two pages)
 - `bash /tmp/premier-v4/tools/xserve.sh dl2 8501` after `npm run build` (four minutes through loud.sh).

@@ -1,0 +1,253 @@
+enterprise: 51 pages, 284 compared, 220 whole
+
+## AccountsScreen: 2, as it was fetched 01-02 02:41
+  changed act: "مركز التكاملات" is "مركز التكاملات موصلاتك الخاصة: لنظام لا يوجد له موصل جاهز: يُكتب هنا خطوة بخطوة، ويُجرَّب …" now || owner-ar-tablet
+  gone word: Since # , No last day || owner-en-phone
+
+## AlertScreen: 2, as it was fetched 01-02 02:41
+  changed act: "مركز التكاملات" is "مركز التكاملات موصلاتك الخاصة: لنظام لا يوجد له موصل جاهز: يُكتب هنا خطوة بخطوة، ويُجرَّب …" now || owner-ar-large owner-ar-phone owner-ar-tablet
+  gone page: /AlertScreen || enterprise_marketing-ar-phone
+
+## AreaScreen: 189, as it was fetched 01-02 02:41
+  gone note: ينتظرك Primary يستحق المتابعة || enterprise_marketing-ar-phone
+  gone act: "الأنظمة المربوطة يستحق المتابعة الأنظمة المربوطة التي تحتاج إلى تدخّل: 4 من 19" (button) || enterprise_marketing-ar-phone
+  less figure: 4 "الأنظمة المربوطة التي تحتاج إلى تدخّل من" || enterprise_marketing-ar-phone
+  gone word: الطرود المرسلة «after ذكاء التسويق > يحتاج إلى تدخل استُهلكت ميزانية الشهر: ⁦9109.881 KWD⁩ من ⁦18… > ذكاء البيان» || owner-ar-phone
+  gone word: نسبة التسليم من المحاولة الأولى «after ذكاء التسويق > يحتاج إلى تدخل استُهلكت ميزانية الشهر: ⁦9109.881 KWD⁩ من ⁦18… > ذكاء البيان» || owner-ar-phone
+  gone word: متوسط أيام التوصيل «after ذكاء التسويق > يحتاج إلى تدخل استُهلكت ميزانية الشهر: ⁦9109.881 KWD⁩ من ⁦18… > ذكاء البيان» || owner-ar-phone
+  gone word: نسبة الطرود العائدة «after ذكاء التسويق > يحتاج إلى تدخل استُهلكت ميزانية الشهر: ⁦9109.881 KWD⁩ من ⁦18… > ذكاء البيان» || owner-ar-phone
+  gone word: تكلفة الطرد «after ذكاء التسويق > يحتاج إلى تدخل استُهلكت ميزانية الشهر: ⁦9109.881 KWD⁩ من ⁦18… > ذكاء البيان» || owner-ar-phone
+  gone word: نقد ما زال لدى شركات التوصيل «after ذكاء التسويق > يحتاج إلى تدخل استُهلكت ميزانية الشهر: ⁦9109.881 KWD⁩ من ⁦18… > ذكاء البيان» || owner-ar-phone
+  gone word: شركات التوصيل «after ذكاء التسويق > يحتاج إلى تدخل استُهلكت ميزانية الشهر: ⁦9109.881 KWD⁩ من ⁦18… > ذكاء البيان» || owner-ar-phone
+  gone word: الطرود «after ذكاء التسويق > يحتاج إلى تدخل استُهلكت ميزانية الشهر: ⁦9109.881 KWD⁩ من ⁦18… > ذكاء البيان» || owner-ar-phone
+  gone word: اسم أو رقم أو رمز «after ذكاء التسويق > يحتاج إلى تدخل استُهلكت ميزانية الشهر: ⁦9109.881 KWD⁩ من ⁦18… > ذكاء البيان» || owner-ar-phone
+  changed figure: 17077587.617 KWD "قيمة الطلبات" is 4373.25 now «after ذكاء التسويق > يحتاج إلى تدخل استُهلكت ميزانية الشهر: ⁦9109.881 KWD⁩ من ⁦18… > ذكاء البيان» || owner-ar-phone
+  less figure: 14.747 KWD "السعر" || owner-ar-phone
+  less figure: 30 "Medora Probiotic Sachets" || owner-ar-phone
+  less figure: 30 "Crescent Saline Spray Sachets" || owner-ar-phone
+  less figure: 30 "Medora Antigen Kit Sachets" || owner-ar-phone
+  less figure: 0 "مسودات للمراجعة" || owner-ar-phone
+  less figure: 60 "Vitalis Nitrile Glove Caps" || owner-ar-phone
+  less figure: 60 "Medora Iron Tonic Caps" || owner-ar-phone
+  less figure: 60 "NordMed Thermometer Caps" || owner-ar-phone
+  gone figure: *-11-26 "غير متاح" «after ذكاء التسويق > الحملات كل حملة وصولاً إلى إعلاناتها، مع حالتها لدى منصتها و… > ذكاء البيان» || owner-ar-phone
+  gone figure: *-10-27 "المتوقع بلوغه" «after ذكاء التسويق > الحملات كل حملة وصولاً إلى إعلاناتها، مع حالتها لدى منصتها و… > ذكاء البيان» || owner-ar-phone
+  gone figure: 2027-10 "المتوقع بلوغه" «after ذكاء التسويق > الحملات كل حملة وصولاً إلى إعلاناتها، مع حالتها لدى منصتها و… > ذكاء البيان» || owner-ar-phone
+  gone figure: 2026-12 "و8 أخرى" «after ذكاء التسويق > الحملات كل حملة وصولاً إلى إعلاناتها، مع حالتها لدى منصتها و… > ذكاء البيان» || owner-ar-phone
+  gone figure: 2027-01 "و8 أخرى" «after ذكاء التسويق > الحملات كل حملة وصولاً إلى إعلاناتها، مع حالتها لدى منصتها و… > ذكاء البيان» || owner-ar-phone
+  gone figure: 2027-02 "و8 أخرى" «after ذكاء التسويق > الحملات كل حملة وصولاً إلى إعلاناتها، مع حالتها لدى منصتها و… > ذكاء البيان» || owner-ar-phone
+  gone figure: 2027-10 "إلى أين تتجه الميزانيات" «after ذكاء التسويق > الحملات كل حملة وصولاً إلى إعلاناتها، مع حالتها لدى منصتها و… > ذكاء البيان» || owner-ar-phone
+  gone figure: 2027-09 "إلى أين تتجه الميزانيات" «after ذكاء التسويق > الحملات كل حملة وصولاً إلى إعلاناتها، مع حالتها لدى منصتها و… > ذكاء البيان» || owner-ar-phone
+  gone figure: 2027-08 "إلى أين تتجه الميزانيات" «after ذكاء التسويق > الحملات كل حملة وصولاً إلى إعلاناتها، مع حالتها لدى منصتها و… > ذكاء البيان» || owner-ar-phone
+  gone figure: 2027-07 "إلى أين تتجه الميزانيات" «after ذكاء التسويق > الحملات كل حملة وصولاً إلى إعلاناتها، مع حالتها لدى منصتها و… > ذكاء البيان» || owner-ar-phone
+  gone figure: 2027-06 "إلى أين تتجه الميزانيات" «after ذكاء التسويق > الحملات كل حملة وصولاً إلى إعلاناتها، مع حالتها لدى منصتها و… > ذكاء البيان» || owner-ar-phone
+  gone figure: 2027-05 "إلى أين تتجه الميزانيات" «after ذكاء التسويق > الحملات كل حملة وصولاً إلى إعلاناتها، مع حالتها لدى منصتها و… > ذكاء البيان» || owner-ar-phone
+  gone figure: 2027-04 "إلى أين تتجه الميزانيات" «after ذكاء التسويق > الحملات كل حملة وصولاً إلى إعلاناتها، مع حالتها لدى منصتها و… > ذكاء البيان» || owner-ar-phone
+  gone figure: 2027-03 "إلى أين تتجه الميزانيات" «after ذكاء التسويق > الحملات كل حملة وصولاً إلى إعلاناتها، مع حالتها لدى منصتها و… > ذكاء البيان» || owner-ar-phone
+  gone figure: 2027-02 "إلى أين تتجه الميزانيات" «after ذكاء التسويق > الحملات كل حملة وصولاً إلى إعلاناتها، مع حالتها لدى منصتها و… > ذكاء البيان» || owner-ar-phone
+  gone figure: 2027-01 "إلى أين تتجه الميزانيات" «after ذكاء التسويق > الحملات كل حملة وصولاً إلى إعلاناتها، مع حالتها لدى منصتها و… > ذكاء البيان» || owner-ar-phone
+  gone figure: 2026-12 "إلى أين تتجه الميزانيات" «after ذكاء التسويق > الحملات كل حملة وصولاً إلى إعلاناتها، مع حالتها لدى منصتها و… > ذكاء البيان» || owner-ar-phone
+  gone figure: 2026-11 "إلى أين تتجه الميزانيات" «after ذكاء التسويق > الحملات كل حملة وصولاً إلى إعلاناتها، مع حالتها لدى منصتها و… > ذكاء البيان» || owner-ar-phone
+  gone figure: 8878.318 KWD "المتوقع بلوغه KWD" «after ذكاء التسويق > الحملات كل حملة وصولاً إلى إعلاناتها، مع حالتها لدى منصتها و… > ذكاء البيان» || owner-ar-phone
+  gone figure: 2026-12-24 "لا يذكر البنك المتاح في ذلك اليوم ولم تُخصم حجوزات لم يذكرها الرصيد ليوم ولا يُعرف ما في ا…" «after ذكاء التسويق > الحملات كل حملة وصولاً إلى إعلاناتها، مع حالتها لدى منصتها و… > ذكاء البيان» || owner-ar-phone
+  gone figure: 2026-12-08 "حسب العملة" «after ذكاء التسويق > الحملات كل حملة وصولاً إلى إعلاناتها، مع حالتها لدى منصتها و… > ذكاء البيان» || owner-ar-phone
+  gone figure: 2026-12-04 "حسب العملة" «after ذكاء التسويق > الحملات كل حملة وصولاً إلى إعلاناتها، مع حالتها لدى منصتها و… > ذكاء البيان» || owner-ar-phone
+  gone figure: 2026-12-03 "حسب العملة" «after ذكاء التسويق > الحملات كل حملة وصولاً إلى إعلاناتها، مع حالتها لدى منصتها و… > ذكاء البيان» || owner-ar-phone
+  gone figure: 365568.689 KWD "قديم" «after ذكاء التسويق > الحملات كل حملة وصولاً إلى إعلاناتها، مع حالتها لدى منصتها و… > ذكاء البيان» || owner-ar-phone
+  gone figure: 282885.45 AED "قديم" «after ذكاء التسويق > الحملات كل حملة وصولاً إلى إعلاناتها، مع حالتها لدى منصتها و… > ذكاء البيان» || owner-ar-phone
+  gone figure: 11418262.9 AED "المستحق بعملة AED" «after ذكاء التسويق > الحملات كل حملة وصولاً إلى إعلاناتها، مع حالتها لدى منصتها و… > ذكاء البيان» || owner-ar-phone
+  gone figure: 2024-10-22 "اليوم" «after ذكاء التسويق > الحملات كل حملة وصولاً إلى إعلاناتها، مع حالتها لدى منصتها و… > ذكاء البيان» || owner-ar-phone
+  gone figure: 2024-11-09 "اليوم" «after ذكاء التسويق > الحملات كل حملة وصولاً إلى إعلاناتها، مع حالتها لدى منصتها و… > ذكاء البيان» || owner-ar-phone
+  gone figure: 2024-11-11 "اليوم" «after ذكاء التسويق > الحملات كل حملة وصولاً إلى إعلاناتها، مع حالتها لدى منصتها و… > ذكاء البيان» || owner-ar-phone
+  gone figure: 2024-11-12 "اليوم" «after ذكاء التسويق > الحملات كل حملة وصولاً إلى إعلاناتها، مع حالتها لدى منصتها و… > ذكاء البيان» || owner-ar-phone
+  gone figure: 2024-11-19 "اليوم" «after ذكاء التسويق > الحملات كل حملة وصولاً إلى إعلاناتها، مع حالتها لدى منصتها و… > ذكاء البيان» || owner-ar-phone
+  gone figure: 2024-12-15 "اليوم" «after ذكاء التسويق > الحملات كل حملة وصولاً إلى إعلاناتها، مع حالتها لدى منصتها و… > ذكاء البيان» || owner-ar-phone
+  gone figure: 2025-01-02 "اليوم" «after ذكاء التسويق > الحملات كل حملة وصولاً إلى إعلاناتها، مع حالتها لدى منصتها و… > ذكاء البيان» || owner-ar-phone
+  gone figure: 2025-01-08 "اليوم" «after ذكاء التسويق > الحملات كل حملة وصولاً إلى إعلاناتها، مع حالتها لدى منصتها و… > ذكاء البيان» || owner-ar-phone
+  gone figure: 2025-01-12 "اليوم" «after ذكاء التسويق > الحملات كل حملة وصولاً إلى إعلاناتها، مع حالتها لدى منصتها و… > ذكاء البيان» || owner-ar-phone
+  gone figure: 2025-01-15 "اليوم" «after ذكاء التسويق > الحملات كل حملة وصولاً إلى إعلاناتها، مع حالتها لدى منصتها و… > ذكاء البيان» || owner-ar-phone
+  gone figure: 2025-02-18 "اليوم" «after ذكاء التسويق > الحملات كل حملة وصولاً إلى إعلاناتها، مع حالتها لدى منصتها و… > ذكاء البيان» || owner-ar-phone
+  gone figure: 2025-03-02 "اليوم" «after ذكاء التسويق > الحملات كل حملة وصولاً إلى إعلاناتها، مع حالتها لدى منصتها و… > ذكاء البيان» || owner-ar-phone
+  gone figure: 2025-03-10 "اليوم" «after ذكاء التسويق > الحملات كل حملة وصولاً إلى إعلاناتها، مع حالتها لدى منصتها و… > ذكاء البيان» || owner-ar-phone
+  gone figure: 2025-03-21 "اليوم" «after ذكاء التسويق > الحملات كل حملة وصولاً إلى إعلاناتها، مع حالتها لدى منصتها و… > ذكاء البيان» || owner-ar-phone
+  gone figure: 2025-04-01 "اليوم" «after ذكاء التسويق > الحملات كل حملة وصولاً إلى إعلاناتها، مع حالتها لدى منصتها و… > ذكاء البيان» || owner-ar-phone
+  gone figure: 2025-04-04 "اليوم" «after ذكاء التسويق > الحملات كل حملة وصولاً إلى إعلاناتها، مع حالتها لدى منصتها و… > ذكاء البيان» || owner-ar-phone
+  gone figure: 2025-04-18 "اليوم" «after ذكاء التسويق > الحملات كل حملة وصولاً إلى إعلاناتها، مع حالتها لدى منصتها و… > ذكاء البيان» || owner-ar-phone
+  gone figure: 2025-05-08 "اليوم" «after ذكاء التسويق > الحملات كل حملة وصولاً إلى إعلاناتها، مع حالتها لدى منصتها و… > ذكاء البيان» || owner-ar-phone
+  gone figure: 2025-05-11 "اليوم" «after ذكاء التسويق > الحملات كل حملة وصولاً إلى إعلاناتها، مع حالتها لدى منصتها و… > ذكاء البيان» || owner-ar-phone
+  gone figure: 2025-05-22 "اليوم" «after ذكاء التسويق > الحملات كل حملة وصولاً إلى إعلاناتها، مع حالتها لدى منصتها و… > ذكاء البيان» || owner-ar-phone
+  gone figure: 2025-05-27 "اليوم" «after ذكاء التسويق > الحملات كل حملة وصولاً إلى إعلاناتها، مع حالتها لدى منصتها و… > ذكاء البيان» || owner-ar-phone
+  gone figure: 2025-05-28 "اليوم" «after ذكاء التسويق > الحملات كل حملة وصولاً إلى إعلاناتها، مع حالتها لدى منصتها و… > ذكاء البيان» || owner-ar-phone
+  gone figure: 30 "كل ما تأخر والأيام القادمة من الطلبات والفواتير والخدمات والإيجارات ومواعيد الضرائب والتكا…" «after ذكاء التسويق > الحملات كل حملة وصولاً إلى إعلاناتها، مع حالتها لدى منصتها و… > ذكاء البيان» || owner-ar-phone
+  gone word: ما حدث حتى الآن وما قد تأتي به الأشهر القادمة، بجانب الميزانية المعتمدة. «after ذكاء التسويق > الحملات كل حملة وصولاً إلى إعلاناتها، مع حالتها لدى منصتها و… > ذكاء البيان» || owner-ar-phone
+  gone word: إلى أين تتجه الميزانيات «after ذكاء التسويق > الحملات كل حملة وصولاً إلى إعلاناتها، مع حالتها لدى منصتها و… > ذكاء البيان» || owner-ar-phone
+  gone word: العمودان الأخيران هما آخر توقع حُفظ كما كان حينها. افتح ميزانية لتكتب شهراً باليد وتحفظ توقعاً. «after ذكاء التسويق > الحملات كل حملة وصولاً إلى إعلاناتها، مع حالتها لدى منصتها و… > ذكاء البيان» || owner-ar-phone
+  gone word: الإنفاق على الإعلانات، شركة خط الأرز لتجارة المستلزمات الطبية ذ.م.م، النسخة # «after ذكاء التسويق > الحملات كل حملة وصولاً إلى إعلاناتها، مع حالتها لدى منصتها و… > ذكاء البيان» || owner-ar-phone
+  gone word: لا يمكن حساب شيء مقدماً لبعض فتراتها. اكتبها باليد لترى إلى أين يتجه العام. «after ذكاء التسويق > الحملات كل حملة وصولاً إلى إعلاناتها، مع حالتها لدى منصتها و… > ذكاء البيان» || owner-ar-phone
+  gone word: المصروفات التشغيلية، شركة خط الأرز لتجارة المستلزمات الطبية ذ.م.م، النسخة # ، تكلفة المشتريات، شركة خط الأرز لتجارة المستلزمات الطبية ذ.م.م، النسخة # والإيراد (… «after ذكاء التسويق > الحملات كل حملة وصولاً إلى إعلاناتها، مع حالتها لدى منصتها و… > ذكاء البيان» || owner-ar-phone
+  gone word: ما حدث حتى الآن وما يُتوقع أن يأتي. ليس وعداً ولا يغيّر الميزانية. «after ذكاء التسويق > الحملات كل حملة وصولاً إلى إعلاناتها، مع حالتها لدى منصتها و… > ذكاء البيان» || owner-ar-phone
+  gone word: الفترات المنتهية يُذكر فيها ما حدث. والقادمة تُحسب من الأشهر المسجلة كأنها تمضي على حالها، مع المدى الذي يتركه ذلك. ولا يغيّر ذلك الميزانية المعتمدة أبداً. «after ذكاء التسويق > الحملات كل حملة وصولاً إلى إعلاناتها، مع حالتها لدى منصتها و… > ذكاء البيان» || owner-ar-phone
+  gone word: ما يوجد وما يُنتظر وما يُستحق بكل عملة، وتكلفة صرفها. «after ذكاء التسويق > الحملات كل حملة وصولاً إلى إعلاناتها، مع حالتها لدى منصتها و… > ذكاء البيان» || owner-ar-phone
+  gone word: حسب العملة «after ذكاء التسويق > الحملات كل حملة وصولاً إلى إعلاناتها، مع حالتها لدى منصتها و… > ذكاء البيان» || owner-ar-phone
+  gone word: المستحق هو المفتوح في الدفاتر الآن. «after ذكاء التسويق > الحملات كل حملة وصولاً إلى إعلاناتها، مع حالتها لدى منصتها و… > ذكاء البيان» || owner-ar-phone
+  gone word: المتاح للاستخدام «after ذكاء التسويق > الحملات كل حملة وصولاً إلى إعلاناتها، مع حالتها لدى منصتها و… > ذكاء البيان» || owner-ar-phone
+  gone word: يوم الرصيد «after ذكاء التسويق > الحملات كل حملة وصولاً إلى إعلاناتها، مع حالتها لدى منصتها و… > ذكاء البيان» || owner-ar-phone
+  gone word: لا يذكر البنك المتاح في ذلك اليوم، ولم تُخصم حجوزات لم يذكرها. الرصيد ليوم # ، ولا يُعرف ما في الحساب اليوم. «after ذكاء التسويق > الحملات كل حملة وصولاً إلى إعلاناتها، مع حالتها لدى منصتها و… > ذكاء البيان» || owner-ar-phone
+  gone word: لا يذكر البنك المتاح في ذلك اليوم، ولم تُخصم حجوزات لم يذكرها. «after ذكاء التسويق > الحملات كل حملة وصولاً إلى إعلاناتها، مع حالتها لدى منصتها و… > ذكاء البيان» || owner-ar-phone
+  gone word: أموال جرى صرفها «after ذكاء التسويق > الحملات كل حملة وصولاً إلى إعلاناتها، مع حالتها لدى منصتها و… > ذكاء البيان» || owner-ar-phone
+  gone word: التكلفة هي الفرق بين قيمة المبلغ بسعر ذلك اليوم وما أعطاه البنك أو أخذه. «after ذكاء التسويق > الحملات كل حملة وصولاً إلى إعلاناتها، مع حالتها لدى منصتها و… > ذكاء البيان» || owner-ar-phone
+  gone word: Rimal Bank, dirham account example «after ذكاء التسويق > الحملات كل حملة وصولاً إلى إعلاناتها، مع حالتها لدى منصتها و… > ذكاء البيان» || owner-ar-phone
+  gone word: Rimal Bank example, the second account, by statement «after ذكاء التسويق > الحملات كل حملة وصولاً إلى إعلاناتها، مع حالتها لدى منصتها و… > ذكاء البيان» || owner-ar-phone
+  gone word: لم يُذكر شيء أحدث. «after ذكاء التسويق > الحملات كل حملة وصولاً إلى إعلاناتها، مع حالتها لدى منصتها و… > ذكاء البيان» || owner-ar-phone
+  gone word: يبقى كل مبلغ بعملته. والسعر هو سعر دفاتر الشركة في اليوم المذكور بجانبه، ولا يقول شيء هنا إلى أين سيتجه السعر. «after ذكاء التسويق > الحملات كل حملة وصولاً إلى إعلاناتها، مع حالتها لدى منصتها و… > ذكاء البيان» || owner-ar-phone
+  gone word: قائمة واحدة بما يجب دفعه تالياً، لكل منه مستنده ويومه. «after ذكاء التسويق > الحملات كل حملة وصولاً إلى إعلاناتها، مع حالتها لدى منصتها و… > ذكاء البيان» || owner-ar-phone
+  gone word: المستحق بعملة AED «after ذكاء التسويق > الحملات كل حملة وصولاً إلى إعلاناتها، مع حالتها لدى منصتها و… > ذكاء البيان» || owner-ar-phone
+  gone word: المتأخر وما يستحق خلال # يوماً. «after ذكاء التسويق > الحملات كل حملة وصولاً إلى إعلاناتها، مع حالتها لدى منصتها و… > ذكاء البيان» || owner-ar-phone
+  gone word: المتأخر بعملة AED «after ذكاء التسويق > الحملات كل حملة وصولاً إلى إعلاناتها، مع حالتها لدى منصتها و… > ذكاء البيان» || owner-ar-phone
+  gone word: مضى موعده. «after ذكاء التسويق > الحملات كل حملة وصولاً إلى إعلاناتها، مع حالتها لدى منصتها و… > ذكاء البيان» || owner-ar-phone
+  gone word: المستحق بعملة EUR «after ذكاء التسويق > الحملات كل حملة وصولاً إلى إعلاناتها، مع حالتها لدى منصتها و… > ذكاء البيان» || owner-ar-phone
+  gone word: المتأخر بعملة EUR «after ذكاء التسويق > الحملات كل حملة وصولاً إلى إعلاناتها، مع حالتها لدى منصتها و… > ذكاء البيان» || owner-ar-phone
+  gone word: المستحق بعملة KWD «after ذكاء التسويق > الحملات كل حملة وصولاً إلى إعلاناتها، مع حالتها لدى منصتها و… > ذكاء البيان» || owner-ar-phone
+  gone word: المتأخر بعملة KWD «after ذكاء التسويق > الحملات كل حملة وصولاً إلى إعلاناتها، مع حالتها لدى منصتها و… > ذكاء البيان» || owner-ar-phone
+  gone word: الأقرب أولاً. «after ذكاء التسويق > الحملات كل حملة وصولاً إلى إعلاناتها، مع حالتها لدى منصتها و… > ذكاء البيان» || owner-ar-phone
+  gone word: طلب الشراء P0100063 «after ذكاء التسويق > الحملات كل حملة وصولاً إلى إعلاناتها، مع حالتها لدى منصتها و… > ذكاء البيان» || owner-ar-phone
+  gone word: الطرف الآخر «after ذكاء التسويق > الحملات كل حملة وصولاً إلى إعلاناتها، مع حالتها لدى منصتها و… > ذكاء البيان» || owner-ar-phone
+  gone word: AlNahda Supplies «after ذكاء التسويق > الحملات كل حملة وصولاً إلى إعلاناتها، مع حالتها لدى منصتها و… > ذكاء البيان» || owner-ar-phone
+  gone word: Gulfline Manufacturing «after ذكاء التسويق > الحملات كل حملة وصولاً إلى إعلاناتها، مع حالتها لدى منصتها و… > ذكاء البيان» || owner-ar-phone
+  gone word: NordMed Labs «after ذكاء التسويق > الحملات كل حملة وصولاً إلى إعلاناتها، مع حالتها لدى منصتها و… > ذكاء البيان» || owner-ar-phone
+  gone note: المستحق الأقرب أولاً. طلب الشراء P0100063 يستحق المتابعة طلب الشراء P0100043 يستحق المتابعة طلب الشراء P0100102 يستحق المتابعة طلب الشراء P0100143 يستحق المتابع… «after ذكاء التسويق > الحملات كل حملة وصولاً إلى إعلاناتها، مع حالتها لدى منصتها و… > ذكاء البيان» || owner-ar-phone
+  gone word: كل ما تأخر والأيام # القادمة من الطلبات والفواتير والخدمات والإيجارات ومواعيد الضرائب والتكاليف القانونية. ولا يُدفع شيء من هنا. «after ذكاء التسويق > الحملات كل حملة وصولاً إلى إعلاناتها، مع حالتها لدى منصتها و… > ذكاء البيان» || owner-ar-phone
+  gone act: "الأموال الناقصة ما الذي لم يُفوتر أو لم يُحصَّل أو لم يُسلَّم إلينا أو أُخذ زيادة، وماذا ي…" (button) «after ذكاء التسويق > الحملات كل حملة وصولاً إلى إعلاناتها، مع حالتها لدى منصتها و… > ذكاء البيان» || owner-ar-phone
+  gone act: "دفعة واحدة دفعة واحدة: ما حُصّل منها وكلفتها وما أُعيد منها وتحويلها وطلبها." (button) «after ذكاء التسويق > الحملات كل حملة وصولاً إلى إعلاناتها، مع حالتها لدى منصتها و… > ذكاء البيان» || owner-ar-phone
+  gone act: "الميزانية وما حدث كل ميزانية بجانب ما حدث وما التُزم به سلفاً وما بقي متاحاً." (button) «after ذكاء التسويق > الحملات كل حملة وصولاً إلى إعلاناتها، مع حالتها لدى منصتها و… > ذكاء البيان» || owner-ar-phone
+  gone act: "إلى أين تتجه الميزانيات ما حدث حتى الآن وما قد تأتي به الأشهر القادمة، بجانب الميزانية الم…" (button) «after ذكاء التسويق > الحملات كل حملة وصولاً إلى إعلاناتها، مع حالتها لدى منصتها و… > ذكاء البيان» || owner-ar-phone
+  gone act: "ما التُزم به سلفاً الطلبات والفواتير والإيجارات والخدمات ومواعيد الضرائب والتكاليف القانون…" (button) «after ذكاء التسويق > الحملات كل حملة وصولاً إلى إعلاناتها، مع حالتها لدى منصتها و… > ذكاء البيان» || owner-ar-phone
+  gone act: "المستحق قائمة واحدة بما يجب دفعه تالياً، لكل منه مستنده ويومه." (button) «after ذكاء التسويق > الحملات كل حملة وصولاً إلى إعلاناتها، مع حالتها لدى منصتها و… > ذكاء البيان» || owner-ar-phone
+  gone act: "الأموال الموجودة ما لدى كل بنك، وما يمكن استخدامه منه، ولماذا لا يمكن استخدام الباقي." (button) «after ذكاء التسويق > الحملات كل حملة وصولاً إلى إعلاناتها، مع حالتها لدى منصتها و… > ذكاء البيان» || owner-ar-phone
+  gone act: "حركات البنك ما دخل وما خرج، وما هي كل حركة، وما يلفت النظر." (button) «after ذكاء التسويق > الحملات كل حملة وصولاً إلى إعلاناتها، مع حالتها لدى منصتها و… > ذكاء البيان» || owner-ar-phone
+  gone act: "المدفوعات عبر المزوّدين ما آلت إليه كل دفعة: سُحبت أو حُجزت أو فشلت ولماذا، وما أُعيد، وال…" (button) «after ذكاء التسويق > الحملات كل حملة وصولاً إلى إعلاناتها، مع حالتها لدى منصتها و… > ذكاء البيان» || owner-ar-phone
+  gone act: "الدفع عند التسليم ما ستحصّله شركات التوصيل وما حصّلته وسلّمته وما تأخر منه." (button) «after ذكاء التسويق > الحملات كل حملة وصولاً إلى إعلاناتها، مع حالتها لدى منصتها و… > ذكاء البيان» || owner-ar-phone
+  gone act: "المبالغ المعادة والاعتراضات ما أُعيد، وما يعترض عليه العملاء، وما استُرد، وما كلّف ذلك." (button) «after ذكاء التسويق > الحملات كل حملة وصولاً إلى إعلاناتها، مع حالتها لدى منصتها و… > ذكاء البيان» || owner-ar-phone
+  gone act: "تكلفة الأموال رسوم شركات الدفع والبنوك وتكلفة صرف العملات، تُحسب كل منها مرة واحدة." (button) «after ذكاء التسويق > الحملات كل حملة وصولاً إلى إعلاناتها، مع حالتها لدى منصتها و… > ذكاء البيان» || owner-ar-phone
+
+## AuthorityScreen: 1, as it was fetched 01-02 02:41
+  changed act: "مركز التكاملات" is "مركز التكاملات موصلاتك الخاصة: لنظام لا يوجد له موصل جاهز: يُكتب هنا خطوة بخطوة، ويُجرَّب …" now || owner-ar-large owner-ar-phone owner-ar-tablet
+
+## BudgetsOfCompanyScreen: 3, as it was fetched 01-02 02:41
+  changed act: "مركز التكاملات" is "مركز التكاملات موصلاتك الخاصة: لنظام لا يوجد له موصل جاهز: يُكتب هنا خطوة بخطوة، ويُجرَّب …" now || owner-ar-tablet
+  less figure: 2026-11 "النسخة" || owner-ar-tablet
+  less figure: 2027-10 "النسخة" || owner-ar-tablet
+
+## ExperimentsScreen: 2, as it was fetched 01-02 02:41
+  asks more: GET /enterprise/companies/1/experiments?companies[]=1&page=1 || enterprise_marketing-ar-phone owner-ar-large owner-ar-phone
+  changed act: "مركز التكاملات" is "مركز التكاملات موصلاتك الخاصة: لنظام لا يوجد له موصل جاهز: يُكتب هنا خطوة بخطوة، ويُجرَّب …" now || owner-ar-tablet
+
+## ImprovementScreen: 4, as it was fetched 01-02 02:41
+  gone word: Measured || owner-en-phone
+  gone word: Verified || owner-en-phone
+  gone word: Cause || owner-en-phone
+  gone word: Approved || owner-en-phone
+
+## MatchScreen: 1, as it was fetched 01-02 02:41
+  changed act: "مركز التكاملات" is "مركز التكاملات موصلاتك الخاصة: لنظام لا يوجد له موصل جاهز: يُكتب هنا خطوة بخطوة، ويُجرَّب …" now || owner-ar-large owner-ar-phone owner-ar-tablet
+
+## MatchesScreen: 1, as it was fetched 01-02 02:41
+  changed act: "مركز التكاملات" is "مركز التكاملات موصلاتك الخاصة: لنظام لا يوجد له موصل جاهز: يُكتب هنا خطوة بخطوة، ويُجرَّب …" now || owner-ar-large owner-ar-phone owner-ar-tablet
+
+## MoneyScreen: 1, as it was fetched 01-02 02:41
+  asks more: GET /enterprise/companies/1/money/agreed?companies[]=1 || owner-ar-tablet
+
+## PriceRulesScreen: 1, as it was fetched 01-02 02:41
+  changed act: "مركز التكاملات" is "مركز التكاملات موصلاتك الخاصة: لنظام لا يوجد له موصل جاهز: يُكتب هنا خطوة بخطوة، ويُجرَّب …" now || owner-ar-tablet
+
+## QuestionScreen: 3, as it was fetched 01-02 02:41
+  asks gone: GET /analytics/metrics?companies[]=1&range=last_30_days&tax_basis=excluding_tax || owner-ar-large
+  asks gone: GET /analytics/dimensions?companies[]=1&range=last_30_days&tax_basis=excluding_tax || owner-ar-large
+  gone page: /QuestionScreen || owner-ar-tablet
+
+## ThemesScreen: 1, as it was fetched 01-02 02:40
+  changed act: "مركز التكاملات" is "مركز التكاملات موصلاتك الخاصة: لنظام لا يوجد له موصل جاهز: يُكتب هنا خطوة بخطوة، ويُجرَّب …" now || owner-ar-tablet
+
+## ThingScreen: 1, as it was fetched 01-02 02:41
+  changed act: "مركز التكاملات" is "مركز التكاملات موصلاتك الخاصة: لنظام لا يوجد له موصل جاهز: يُكتب هنا خطوة بخطوة، ويُجرَّب …" now || owner-ar-phone
+
+## TolerancesScreen: 1, as it was fetched 01-02 02:41
+  changed act: "مركز التكاملات" is "مركز التكاملات موصلاتك الخاصة: لنظام لا يوجد له موصل جاهز: يُكتب هنا خطوة بخطوة، ويُجرَّب …" now || owner-ar-tablet
+
+## WayScreen: 22, as it was fetched 01-02 02:41
+  gone act: "تحويل po-market-4 −79.20 AED مرتبطان Nakhla Marketplace example، 21 ديسمبر 2026 طلب NK-202…" (button) || owner-ar-large
+  less figure: 3 "مدرج في التحويل" || owner-ar-large owner-ar-tablet
+  gone act: "حركة بنكية mov-5 99,533.36 AED مرتبطان Rimal Bank, dirham account example، 23 ديسمبر 2026 …" (button) || owner-ar-large
+  gone act: "تحويل po-market-4 −237.60 AED مرتبطان Nakhla Marketplace example، 21 ديسمبر 2026 طلب NK-20…" (button) || owner-ar-large
+  gone act: "تحويل po-market-4 −308.00 AED مرتبطان Nakhla Marketplace example، 21 ديسمبر 2026 طلب NK-20…" (button) || owner-ar-large
+  gone act: "تحويل po-market-4 −260.48 AED مرتبطان Nakhla Marketplace example، 21 ديسمبر 2026 طلب NK-20…" (button) || owner-ar-large
+  gone act: "تحويل po-market-4 −16.71 AED مرتبطان Nakhla Marketplace example، 21 ديسمبر 2026 طلب NK-202…" (button) || owner-ar-large
+  gone act: "تحويل po-market-4 88.23 AED مرتبطان Nakhla Marketplace example، 21 ديسمبر 2026 طلب NK-2026…" (button) || owner-ar-large
+  gone act: "تحويل po-market-4 960.17 AED مرتبطان Nakhla Marketplace example، 21 ديسمبر 2026 طلب NK-202…" (button) || owner-ar-large
+  gone act: "تحويل po-market-4 1,061.51 AED مرتبطان Nakhla Marketplace example، 21 ديسمبر 2026 طلب NK-2…" (button) || owner-ar-large
+  gone act: "تحويل po-market-4 62.86 AED مرتبطان Nakhla Marketplace example، 21 ديسمبر 2026 طلب NK-2026…" (button) || owner-ar-large
+  gone act: "تحويل po-market-4 366.93 AED مرتبطان Nakhla Marketplace example، 21 ديسمبر 2026 طلب NK-202…" (button) || owner-ar-large
+  gone act: "تحويل po-market-4 667.59 AED مرتبطان Nakhla Marketplace example، 21 ديسمبر 2026 طلب NK-202…" (button) || owner-ar-large
+  gone act: "تحويل po-market-4 132.30 AED مرتبطان Nakhla Marketplace example، 21 ديسمبر 2026 طلب NK-202…" (button) || owner-ar-large
+  gone act: "تحويل po-market-4 −16.37 AED مرتبطان Nakhla Marketplace example، 21 ديسمبر 2026 طلب NK-202…" (button) || owner-ar-large
+  gone act: "تحويل po-market-4 1,347.43 AED مرتبطان Nakhla Marketplace example، 21 ديسمبر 2026 طلب NK-2…" (button) || owner-ar-large
+  gone act: "تحويل po-market-4 142.08 AED مرتبطان Nakhla Marketplace example، 21 ديسمبر 2026 طلب NK-202…" (button) || owner-ar-large
+  gone act: "تحويل po-market-4 1,876.84 AED مرتبطان Nakhla Marketplace example، 21 ديسمبر 2026 طلب NK-2…" (button) || owner-ar-large
+  gone act: "تحويل po-market-4 4,224.79 AED مرتبطان Nakhla Marketplace example، 21 ديسمبر 2026 طلب NK-2…" (button) || owner-ar-large
+  gone act: "تحويل po-market-4 60.95 AED مرتبطان Nakhla Marketplace example، 21 ديسمبر 2026 طلب NK-2027…" (button) || owner-ar-large
+  gone act: "تحويل po-market-4 64.26 AED مرتبطان Nakhla Marketplace example، 21 ديسمبر 2026 طلب NK-2027…" (button) || owner-ar-large
+  changed act: "مركز التكاملات" is "مركز التكاملات موصلاتك الخاصة: لنظام لا يوجد له موصل جاهز: يُكتب هنا خطوة بخطوة، ويُجرَّب …" now || owner-ar-tablet
+
+## WeightsScreen: 2, as it was fetched 01-02 02:41
+  changed act: "مركز التكاملات" is "مركز التكاملات موصلاتك الخاصة: لنظام لا يوجد له موصل جاهز: يُكتب هنا خطوة بخطوة، ويُجرَّب …" now || owner-ar-large owner-ar-phone owner-ar-tablet
+  gone link: "مركز التكاملات" to /AreaScreen || owner-ar-phone
+
+## WhatIfScreen: 1, as it was fetched 01-02 02:41
+  gone figure: 30 "آخر يوماً" || owner-ar-large
+
+## enterprise/keep/PlanScreen: 3, as it was fetched 01-02 02:41
+  gone word: حدث خطأ «after الشركة ⁨شركة خط الأرز لتجارة المستلزمات الطبية ذ.م.م⁩ > ⁨خط الأرز الأمريكتين ذ.م.م⁩» || owner-ar-phone
+  gone word: لم يكتمل الطلب. قد ينجح عند إعادة المحاولة. «after الشركة ⁨شركة خط الأرز لتجارة المستلزمات الطبية ذ.م.م⁩ > ⁨خط الأرز الأمريكتين ذ.م.م⁩» || owner-ar-phone
+  gone act: "إعادة المحاولة" (button) «after الشركة ⁨شركة خط الأرز لتجارة المستلزمات الطبية ذ.م.م⁩ > ⁨خط الأرز الأمريكتين ذ.م.م⁩» || owner-ar-phone
+
+## enterprise/keep/PlansScreen: 1, as it was fetched 01-02 02:41
+  changed figure: 1 "Back within hours Loses at most hour" stands under another name: "For the day Tadfuq Pay example the gateway every card of the shop goes through is gone Los…" || owner-en-phone
+
+## enterprise/plan/BudgetScreen: 4, as it was fetched 01-02 02:40
+  changed act: "مركز التكاملات" is "مركز التكاملات موصلاتك الخاصة: لنظام لا يوجد له موصل جاهز: يُكتب هنا خطوة بخطوة، ويُجرَّب …" now || owner-ar-tablet
+  changed figure: 2026-11 "Everything that is bought is bought in dollars so it is planned in dollars and turned at t…" stands under another name: "السنة" || owner-ar-tablet
+  changed figure: 2027-10 "Everything that is bought is bought in dollars so it is planned in dollars and turned at t…" stands under another name: "السنة" || owner-ar-tablet
+  less figure: 2480000 USD "النسخة" || owner-ar-tablet
+
+## enterprise/tech/PlanScreen: 14, as it was fetched 01-02 02:41
+  gone figure: 2 "البنود" || owner-ar-large owner-ar-phone owner-ar-tablet
+  gone word: Yaqiz Monitoring example || owner-ar-large owner-ar-phone owner-ar-tablet
+  gone word: What is asked of the reading of the bank before it is believed || owner-ar-large owner-ar-phone owner-ar-tablet
+  gone word: ينتظر شخصاً ثانياً || owner-ar-large owner-ar-phone owner-ar-tablet
+  gone word: A reading was believed for three days after it had stopped telling anything new. || owner-ar-large owner-ar-phone owner-ar-tablet
+  gone word: READ-1 A reading says the hour it last answered || owner-ar-large owner-ar-phone owner-ar-tablet
+  gone word: GAP-2 A day with no movement at all is told apart from a day that was not read || owner-ar-large owner-ar-phone owner-ar-tablet
+  changed figure: 60 "من إلى" is 60% now || owner-ar-large owner-ar-phone owner-ar-tablet
+  changed figure: 40 "يُنجز عند شوهد يعمل الوزن" stands under another name: "PAY 2 · الوزن" || owner-ar-large owner-ar-phone owner-ar-tablet
+  asks gone: GET /enterprise/companies/1/project-plans/2?companies[]=1 || owner-ar-large owner-ar-phone owner-ar-tablet
+  gone word: حدث خطأ «after الشركة ⁨شركة خط الأرز لتجارة المستلزمات الطبية ذ.م.م⁩ > ⁨خط الأرز الأمريكتين ذ.م.م⁩» || owner-ar-phone
+  gone word: لم يكتمل الطلب. قد ينجح عند إعادة المحاولة. «after الشركة ⁨شركة خط الأرز لتجارة المستلزمات الطبية ذ.م.م⁩ > ⁨خط الأرز الأمريكتين ذ.م.م⁩» || owner-ar-phone
+  gone act: "إعادة المحاولة" (button) «after الشركة ⁨شركة خط الأرز لتجارة المستلزمات الطبية ذ.م.م⁩ > ⁨خط الأرز الأمريكتين ذ.م.م⁩» || owner-ar-phone
+  gone word: Waits for a second person || owner-en-phone
+
+## enterprise/tech/PlansScreen: 1, as it was fetched 01-02 02:41
+  changed act: "المشروع" is "المشروع shop-site" now «after اكتب خطة» || owner-ar-phone
+
+## enterprise/terms/AgreementScreen: 3, as it was fetched 01-02 02:41
+  gone word: حدث خطأ || enterprise_marketing-ar-phone
+  gone word: لم يكتمل الطلب. قد ينجح عند إعادة المحاولة. || enterprise_marketing-ar-phone
+  gone act: "إعادة المحاولة" (button) || enterprise_marketing-ar-phone
+
+## enterprise/ties/CaseScreen: 1, as it was fetched 01-02 02:41
+  changed act: "مركز التكاملات" is "مركز التكاملات موصلاتك الخاصة: لنظام لا يوجد له موصل جاهز: يُكتب هنا خطوة بخطوة، ويُجرَّب …" now || owner-ar-tablet
+
+## enterprise/ties/CasesScreen: 1, as it was fetched 01-02 02:40
+  changed act: "مركز التكاملات" is "مركز التكاملات موصلاتك الخاصة: لنظام لا يوجد له موصل جاهز: يُكتب هنا خطوة بخطوة، ويُجرَّب …" now || owner-ar-tablet
+
+## enterprise/trust/QuestionsScreen: 1, as it was fetched 01-02 02:41
+  changed act: "مركز التكاملات" is "مركز التكاملات موصلاتك الخاصة: لنظام لا يوجد له موصل جاهز: يُكتب هنا خطوة بخطوة، ويُجرَّب …" now || owner-ar-large owner-ar-phone owner-ar-tablet
