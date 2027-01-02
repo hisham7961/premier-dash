@@ -635,6 +635,7 @@ export default {
                 never: 'This check has not been made on these books yet.',
                 leftOut: 'What it did not judge',
                 largest: 'The largest amount',
+                largestHere: 'The largest on this page of the list',
                 how: 'How it is checked',
                 another: 'The same check over another period',
                 from: 'From',
@@ -13474,6 +13475,7 @@ export default {
         inPeriod: 'From order to payment',
         owed: 'Owed to them,',
         nothingWaits: 'No order waits to arrive, and none of their bills is late.',
+        nothingToArrive: 'No order waits to arrive.',
         lateIn: 'Late to arrive',
         title: 'Suppliers',
         name: 'Supplier',
@@ -13622,6 +13624,7 @@ export default {
             blocked: 'Blocked',
             invoicing_legacy: 'Legacy',
         },
+        paymentUnknown: 'Payment not known',
         // What the register leads with, and the narrowings behind it. Each is a filter the endpoint already takes.
         overdue: 'Overdue',
         // Odoo's own word for where the document itself stands, which is not where its money stands.
@@ -15402,6 +15405,7 @@ export default {
             changeBody: 'Only how it looks in Premier changes. Nothing is sent to Odoo.',
             nameHint: 'Leave it empty to use its name in Odoo: {name}.',
             readOn: 'Read on {on}',
+            neverRead: 'Not read yet',
             outOf: { one: '1 company is taken out of Premier.', other: '{n} companies are taken out of Premier.' },
             accountUnknown: 'No Odoo account',
             inAccount: {
@@ -19290,6 +19294,8 @@ export default {
             versionWord: 'Version',
             twiceIs: 'One business or two',
             nothingWaits: 'Nothing waits for anybody',
+            waitsForWhole: 'What waits is shown to whoever holds every company.',
+            waitsWithAmounts: 'No version of a paper waits. Dealings and group entries that wait are shown with the amounts alone.',
             openReport: 'Open the report',
         },
         ask: {

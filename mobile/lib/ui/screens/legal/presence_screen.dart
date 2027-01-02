@@ -282,9 +282,11 @@ class _Abroad extends StatelessWidget {
         for (final one in rowsOf(country['presences']))
           _Presence(one, [
             if (_mayWrite) ...[
-              if (one['is_confirmed'] != true) acts.confirm(one),
+              if (one['is_confirmed'] != true)
+                acts.confirm(one, there: nameOf(strings, country['jurisdiction'])),
               acts.record(one),
-              if (one['effective_to'] == null) acts.end(one),
+              if (one['effective_to'] == null)
+                acts.end(one, there: nameOf(strings, country['jurisdiction'])),
             ],
           ]),
         if (onFile.isNotEmpty)
@@ -444,14 +446,28 @@ class _Acts {
     quiet: held != null,
   );
 
-  RecordAct confirm(Json presence, {bool proposed = false}) => RecordActs(
-    strings,
-  ).confirm((body) => _read(api.confirmPresence(idOf(presence['id']), body)), proposed: proposed);
-  RecordAct end(Json presence) =>
-      RecordActs(strings).end((body) => _read(api.endPresence(idOf(presence['id']), body)));
-  RecordAct refuse(Json presence) =>
-      RecordActs(strings)
-          .refuse(presence, (body) => _read(api.endPresence(idOf(presence['id']), body)));
+  /// What is there and in which country, for a page may hold the same kind in several.
+  String _called(Json presence, String? there) => together(strings, [
+    strings('legal.crossBorder.presence.kind.${presence['kind']}'),
+    if (presence['description'] case final said?) named(said),
+    ?there,
+  ]);
+
+  RecordAct confirm(Json presence, {bool proposed = false, String? there}) =>
+      RecordActs(strings).confirm(
+        (body) => _read(api.confirmPresence(idOf(presence['id']), body)),
+        proposed: proposed,
+        about: _called(presence, there),
+      );
+  RecordAct end(Json presence, {String? there}) => RecordActs(strings).end(
+    (body) => _read(api.endPresence(idOf(presence['id']), body)),
+    about: _called(presence, there),
+  );
+  RecordAct refuse(Json presence, {String? there}) => RecordActs(strings).refuse(
+    presence,
+    (body) => _read(api.endPresence(idOf(presence['id']), body)),
+    about: _called(presence, there),
+  );
 
   RecordAct askConclusion(Json answer) => RecordAct.asking(
     strings('legal.shared.askApproval'),

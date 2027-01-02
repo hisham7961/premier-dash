@@ -669,8 +669,8 @@ void main() {
       await start();
       client.failing = 500;
       await open(tester);
-      // Nothing to add to a book nobody has seen.
-      expect(find.text('New brand'), findsNothing);
+      // A list that could not be read keeps nobody from beginning a brand.
+      expect(find.text('New brand'), findsOneWidget);
 
       client.failing = null;
       await tester.tap(find.text('Try again'));

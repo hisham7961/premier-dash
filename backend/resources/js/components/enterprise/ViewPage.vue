@@ -31,7 +31,7 @@ import ViewOpening from './opening/ViewOpening.vue';
 import WaitingOpening from './opening/WaitingOpening.vue';
 import { OPENINGS } from '../../lib/enterprise/matters.js';
 import { asSaid } from '../../lib/enterprise/asSaid.js';
-import { composed, inRows } from '../../lib/enterprise/composition.js';
+import { composed, inRows, isKnown } from '../../lib/enterprise/composition.js';
 import { isolateFigures } from '../figureText.js';
 import { formatNumber } from '../../lib/format.js';
 import { holdsNothing } from '../../lib/enterprise/blocks.js';
@@ -101,8 +101,10 @@ const under = computed(() => (split.value === null ? blocks.value.filter((block)
 /** The first that waits is told whole on the lime: its table begins after it, and is not there where nothing else waits. */
 const afterFirst = (block) => (block.rows.length < 2 ? [] : [{ ...block, title: { text: t('enterprise.ground.waitsToo') }, says: null, rows: block.rows.slice(1), all: block.rows.length - 1 }]);
 /** What leads the view, and what follows it. */
-const set = computed(() => (split.value === null && only.value === null ? composed(under.value, props.view) : { opening: null, rest: under.value }));
+const set = computed(() => (split.value === null && lone.value === null ? composed(under.value, props.view) : { opening: null, rest: under.value }));
 const rows = computed(() => inRows(set.value.rest));
+/** None of it is there only where every one of the figures is known. */
+const isNoughtKnown = computed(() => set.value.opening.figures.tiles.every(({ value }) => isKnown(value)));
 /** The figures the opening tells, for the parts under it; and whose view it is, where it is one company's. */
 provide('enterprise.above', computed(() => set.value.opening?.figures?.tiles ?? []));
 provide('enterprise.whose', computed(() => (told.value?.asked.companies?.length === 1 ? told.value.asked.companies[0] : null)));
@@ -113,16 +115,18 @@ const isFirst = (block) => split.value === null && !isSilent.value && set.value.
 const full = computed(() => blocks.value.filter((block) => !holdsNothing(block)));
 const isBare = computed(() => split.value === null && full.value.every(({ kind }) => kind === 'leads'));
 /** A sentence or two in the place of an answer: what is so is then said large, and not in a line at the head of an empty page. */
-const only = computed(() => {
+const lone = computed(() => {
     const said = full.value.filter(({ kind }) => kind === 'said');
     const spoken = said.find(({ key }) => key === OPENINGS[props.view]?.isSaidFirst);
     if (split.value !== null || spoken) return spoken ?? null;
 
     return said.length === 1 && full.value.every(({ kind }) => ['said', 'leads'].includes(kind)) ? said[0] : null;
 });
+/** Where the page says that there is nothing, that it is withheld or that nothing is connected, the sentence follows under that and is not lost with it. */
+const only = computed(() => (['empty', 'unavailable', 'withheld'].includes(told.value.state) ? null : lone.value));
 /** Nothing is connected besides the books, and yet the view tells something of what there is: that answer leads, and what is not there stands under it on one quiet piece. */
 const answers = computed(() => {
-    if (told.value.state !== 'unavailable' || question.isNarrowed.value || split.value !== null || only.value !== null || isBare.value) return false;
+    if (told.value.state !== 'unavailable' || question.isNarrowed.value || split.value !== null || lone.value !== null || isBare.value) return false;
     const { opening } = composed(blocks.value.filter(({ kind }) => kind !== 'leads'), props.view);
 
     return opening !== null && !opening.isUnknown && !opening.isNought;
@@ -187,8 +191,8 @@ const hasFile = computed(() => told.value.view.is_exported && !['empty', 'unavai
         <NoAnswer v-else-if="only" state="unknown" :ways="ways" :title="sentenceOf(only.title, locale)" :body="said(only.says) ?? (begins ? said(told.method) : null) ?? ''"><SaidBlock :block="only" /><CompareHere v-if="COMPARES.includes(view)" /><UiButton v-if="begins && opens(begins.to)" size="sm" variant="primary" @click="toBegin()">{{ t(begins.act) }}</UiButton></NoAnswer>
         <SplitView v-if="split" v-bind="split" :tight="isTight" />
         <UnknownOpening v-if="set.opening?.isUnknown" :quiet="isSilent" :opening="set.opening" />
-        <NoAnswer v-else-if="set.opening?.isNought" state="empty" :title="t(told.view.is_of_days ? 'enterprise.ground.noughtInDays' : 'enterprise.ground.noughtNow')" :body="''">
-          <NoughtsBlock :block="set.opening.figures" :says="set.opening.says" />
+        <NoAnswer v-else-if="set.opening?.isNought" state="empty" :title="t(isNoughtKnown ? (told.view.is_of_days ? 'enterprise.ground.noughtInDays' : 'enterprise.ground.noughtNow') : 'enterprise.ground.noughtKnown')" :body="''">
+          <NoughtsBlock :block="set.opening.figures" :says="[set.opening.figures.says, ...set.opening.says]" />
         </NoAnswer>
         <CurrenciesOpening v-else-if="set.opening?.currencies" :opening="set.opening" />
         <IdeasOpening v-else-if="set.opening?.ideas" :opening="set.opening" />

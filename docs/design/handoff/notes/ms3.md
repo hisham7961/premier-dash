@@ -125,3 +125,5 @@
 - A judge over the eleven pages changed since the last one.
 - The code of both releases was read beside each other, state by state, for GuardianScreen and `strategy/group/CompareScreen` by their hand; what the hands before wrote of the others stands above. GuardiansScreen and every page not named there as read are open.
 - ForecastsScreen: a reader without the right is told that no forecast was made yet; the server sends no reason, before as well. Told to the lead for the report.
+
+**Where it stands (2 January 2027, 02:45 UTC).** 53098165776 is read: GuardianScreen, GuardiansScreen and CompareScreen are whole in the first window and every save is sent; with 53096466422 eleven of the 17 pages are. What is left is the judge over these eleven, the reading in both releases, and one proof of all pages in every window.

@@ -570,6 +570,27 @@ void main() {
   });
 
   group('A fact that no longer stands', () {
+    testWidgets('is named in the window that checks, ends or sets it aside', (tester) async {
+      for (final (act, title) in const [
+        ('Mark as checked', 'Mark as checked'),
+        ('End this', 'End this'),
+        ('Set aside', 'This was never true'),
+      ]) {
+        final page = await open(tester, 'ownership', facts: [owner], then: ['Owner One', act]);
+
+        // The title stands again on the button, where a window does what it is called.
+        expect(
+          page.lines[page.lines.indexWhere(
+                (line) => line == title,
+                page.lines.lastIndexWhere((line) => line.contains('Owner One')) - 1,
+              ) +
+              1],
+          contains('Owner One'),
+          reason: act,
+        );
+      }
+    });
+
     testWidgets('ends on its last day, which has to be said', (tester) async {
       final page = await open(
         tester,

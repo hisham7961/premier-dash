@@ -12,7 +12,7 @@ import { formatDateTime, formatNumber } from '../../../lib/format.js';
 import { inLocale, saidIn } from '../../../lib/bilingual.js';
 import { isolateFigures } from '../../figureText.js';
 import { named } from '../../../lib/legalWords.js';
-import { openPlaces, toneOf } from '../../../lib/contractTexts.js';
+import { openPlaces } from '../../../lib/contractTexts.js';
 import { useI18n } from '../../../i18n/index.js';
 
 const props = defineProps({ text: { type: Object, required: true } });

@@ -102,14 +102,14 @@ const grid = computed(() => sameForAll(props.block.columns, props.block.rows, {
     // The column the rows are in the order of stays, so that whoever set it sees where it acts.
     keep: (column) => column.key === sorted.value.key,
 }));
-/** A column nobody knows a single value of says so once, by its name, and leaves the width to what is known. */
+/** A column nobody knows a single value of says so once, by its name, and leaves the width to what is known; and so does a place of a single row. */
 const isMissing = (value) => value === null || value === undefined || (typeof value === 'object' && 'state' in value && !isAvailable(value) && !isRange(value));
-const unknown = computed(() => (props.block.rows.length < 2 ? [] : grid.value.columns.slice(1).filter(({ key }) => key !== sorted.value.key && props.block.rows.every(({ cells }) => isMissing(cells[key])) && !props.block.sums?.[key])));
+const unknown = computed(() => (props.block.rows.length < 2 ? (isOne.value && !isWorked.value ? props.block.columns.slice(1).filter(({ key }) => props.block.rows[0].cells[key] === null) : []) : grid.value.columns.slice(1).filter(({ key }) => key !== sorted.value.key && props.block.rows.every(({ cells }) => isMissing(cells[key])) && !props.block.sums?.[key])));
 const forAll = computed(() => [
     ...grid.value.forAll.map((one) => isolateFigures(one)),
     ...(nothings.value.length > 0 ? [isolateFigures(t('enterprise.ground.noneOf', { names: formatList(nothings.value.map(({ cells }) => nameOf(cells)), locale.value) }))] : []),
     ...(silent.value.length > 0 ? [isolateFigures(silentSays.value ? t('enterprise.ground.theySay', { names: formatList(silent.value.map(({ cells }) => nameOf(cells)), locale.value), says: silentSays.value }) : t('enterprise.ground.notKnownOf', { names: formatList(silent.value.map(({ cells }) => nameOf(cells)), locale.value) }))] : []),
-    ...(unknown.value.length > 0 ? [isolateFigures(t('enterprise.ground.unknownHere', { names: formatList(unknown.value.map(({ title }) => sentenceOf(title, locale.value)), locale.value) }))] : []),
+    ...(unknown.value.length > 0 ? [isolateFigures(t(isOne.value ? 'enterprise.ground.notKnownOf' : 'enterprise.ground.unknownHere', { names: formatList(unknown.value.map(({ title }) => sentenceOf(title, locale.value)), locale.value) }))] : []),
     ...(estimates.value.length > 0 ? [isolateFigures(t('enterprise.ground.estimatedHere', { names: formatList(estimates.value.map(({ title }) => sentenceOf(title, locale.value)), locale.value) }))] : []),
 ]);
 /** A cell that says no more than the usual value of its column is not printed again; it is still there to be heard. */

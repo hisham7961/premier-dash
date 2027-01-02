@@ -206,6 +206,9 @@ final class PageWidth
         $narrow = preg_match_all('/[.,:;|\'!\s]/u', $value) ?: 0;
         $wide = preg_match_all('/[A-Z%@&]/', $value) ?: 0;
 
-        return $narrow * 0.34 + $wide * 0.8 + (mb_strlen($value) - $narrow - $wide) * 0.65;
+        // A vowel mark stands over its letter and takes no room beside it.
+        $over = preg_match_all('/\p{Mn}/u', $value) ?: 0;
+
+        return $narrow * 0.34 + $wide * 0.8 + (mb_strlen($value) - $narrow - $wide - $over) * 0.65;
     }
 }

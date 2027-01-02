@@ -71,7 +71,7 @@ const grid = useTellApart(columns, rows, { keep: ['what', 'severity'] });
         <template #cell-taken="{ row }"><bdi :class="{ 'sr-only': grid.isQuiet(row, 'taken') }">{{ row.taken }}</bdi></template>
       </DataTable>
     </CenterRegister>
-    <SentToMe v-if="!list.isFirst.value" />
+    <SentToMe :if-any="list.isFirst.value" />
   </StrategyPage>
 </template>
 

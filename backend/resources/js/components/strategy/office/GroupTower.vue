@@ -5,6 +5,7 @@
  * they are read; those that stand alike everywhere are one line that opens. Nothing is added up over them and no company is put in order.
  */
 import { computed, ref, watch } from 'vue';
+import FactValue from '../FactValue.vue';
 import FoldedPart from '../../legal/FoldedPart.vue';
 import NothingYet from '../../legal/NothingYet.vue';
 import OpenableLink from '../../legal/OpenableLink.vue';
@@ -48,16 +49,25 @@ const companies = computed(() => (answer.value?.data.companies ?? []).map(({ com
     }),
 })));
 
+/** One that could not be asked stands like nobody, and neither do those of another page: only of these may it be said that they stand alike. */
+const answered = computed(() => companies.value.filter(({ hasFailed }) => !hasFailed));
+const isEvery = computed(() => isOne.value && answered.value.length === companies.value.length);
+
+/** What a matter came to, where its sentence does not say it already: three in order, one late and one not known are five goals. */
+const heldBeside = (card, says) => (card?.figure ? { figure: card.figure } : card?.count && !says.match(/\d[\d,.]*/g)?.some((one) => Number(one.replace(/[,.]$|,/g, '')) === card.count) ? { count: card.count } : null);
+
 /** Every matter with what each company says to it. They part where one stands otherwise than another, or has nothing of it at all. */
 const matters = computed(() => asked.value.flatMap((question) => linesOfTheGroup(question.key, answer.value.data.companies, (card) => sentenceOf(card.title, locale.value)).map((line) => {
     const cells = companies.value.map((company) => {
         const card = line.facts[company.key];
 
-        return { company, card, state: card ? standOf(card) : null, says: card ? sentenceOf(card.said, locale.value) ?? line.label : word('noCard') };
+        const says = card ? sentenceOf(card.said, locale.value) ?? line.label : word(company.hasFailed ? 'failed' : 'noCard');
+
+        return { company, card, state: card ? standOf(card) : null, says, held: heldBeside(card, says) };
     });
     const stands = new Set(cells.filter(({ company }) => !company.hasFailed).map(({ state }) => state));
 
-    return { key: line.key, label: line.label, question: question.key, cells, alike: companies.value.length > 1 && stands.size === 1 ? [...stands][0] : null };
+    return { key: line.key, label: line.label, question: question.key, cells, alike: answered.value.length > 1 && stands.size === 1 ? [...stands][0] : null };
 })));
 const apart = computed(() => asked.value.map((question) => ({ ...question, matters: matters.value.filter((one) => one.question === question.key && one.alike === null) })).filter(({ matters: own }) => own.length > 0));
 const alike = computed(() => STATES.map((state) => ({ state, matters: matters.value.filter((one) => one.alike === state) })).filter(({ matters: own }) => own.length > 0)
@@ -94,7 +104,7 @@ const alike = computed(() => STATES.map((state) => ({ state, matters: matters.va
               <h3>{{ matter.label }}</h3>
               <p v-for="cell in matter.cells" :key="cell.company.key" class="cell" :class="{ 'is-nothing': !cell.card }">
                 <b class="letter" aria-hidden="true">{{ cell.company.letter }}</b><span class="sr-only">{{ cell.company.name }}</span>
-                <StandMark v-if="cell.card" :state="cell.state" />
+                <StandMark v-if="cell.card" :state="cell.state" :named="cell.state !== 'plain'" /><span v-if="cell.card && cell.state !== 'plain'" class="cell__stands">{{ t(`current.states.${cell.state}`) }}</span><FactValue v-if="cell.held" class="cell__held" :fact="cell.held" />
                 <OpenableLink v-if="cell.card?.link" :to="cell.card.link" :aria-label="`${matter.label}: ${cell.company.name}`"><bdi :dir="directionOf(cell.says, locale)">{{ isolateFigures(cell.says) }}</bdi></OpenableLink>
                 <span v-else>{{ isolateFigures(cell.says) }}</span>
               </p>
@@ -102,12 +112,12 @@ const alike = computed(() => STATES.map((state) => ({ state, matters: matters.va
           </ul>
         </section>
         <section v-if="alike.length > 0" class="ask ask--alike">
-          <h2>{{ word('alikeTitle') }}</h2>
+          <h2>{{ word(isEvery ? 'alikeTitle' : 'alikeAnswered') }}</h2>
           <FoldedPart v-for="one in alike" :key="one.state" :label="one.label">
             <ul>
               <li v-for="matter in one.matters" :key="matter.key" class="matter">
                 <h3>{{ matter.label }}</h3>
-                <p v-for="cell in matter.cells" :key="cell.company.key" class="cell"><b class="letter" aria-hidden="true">{{ cell.company.letter }}</b><span class="sr-only">{{ cell.company.name }}</span><OpenableLink v-if="cell.card?.link" :to="cell.card.link" :aria-label="`${matter.label}: ${cell.company.name}`">{{ isolateFigures(cell.says) }}</OpenableLink><span v-else>{{ isolateFigures(cell.says) }}</span></p>
+                <p v-for="cell in matter.cells" :key="cell.company.key" class="cell"><b class="letter" aria-hidden="true">{{ cell.company.letter }}</b><span class="sr-only">{{ cell.company.name }}</span><FactValue v-if="cell.held" class="cell__held" :fact="cell.held" /><OpenableLink v-if="cell.card?.link" :to="cell.card.link" :aria-label="`${matter.label}: ${cell.company.name}`">{{ isolateFigures(cell.says) }}</OpenableLink><span v-else>{{ isolateFigures(cell.says) }}</span></p>
               </li>
             </ul>
           </FoldedPart>
@@ -155,6 +165,8 @@ const alike = computed(() => STATES.map((state) => ({ state, matters: matters.va
 .matter h3 { margin: 0; font-size: var(--type-2); line-height: var(--leading-head); font-weight: var(--weight-word); }
 .cell { display: flex; align-items: flex-start; gap: var(--space-2); margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-2); }
 .cell > :deep(.stand) { margin-block-start: var(--space-1); }
+.cell__stands { flex: none; color: var(--text); font-weight: var(--weight-word); }
+.cell__held { flex: none; font-weight: var(--weight-name); color: var(--text); }
 .cell :deep(a) { color: inherit; text-decoration: none; }
 .cell :deep(a:hover) { color: var(--text); text-decoration: underline; }
 .is-nothing { color: var(--text-3); }

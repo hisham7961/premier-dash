@@ -34,6 +34,7 @@ const all = computed(() => props.healths.map((one) => ({
     to: one.fact?.link ? pageOf(one.fact.link, one.id) : null,
     why: one.isKnown ? null : sentenceOf(one.why, locale.value) ?? t('strategy.parts.notKnown'),
     about: one.isKnown ? [
+        sentenceOf(one.fact.why_none, locale.value),
         one.fact.coverage !== null && Number(one.fact.coverage) < 100 ? t('strategy.parts.coverage.says', { share: shareOf(one.fact.coverage, locale.value) }) : null,
         one.fact.as_of ? t('strategy.group.lines.asOf', { day: formatDate(one.fact.as_of, locale.value) }) : null,
     ].filter(Boolean) : [],

@@ -177,3 +177,18 @@ test('with no term at all a reader is told what is so for them, and whoever writ
     assert.doesNotMatch(read(reader), /was written down yet|archive/);
     reader.close();
 });
+
+test('a term that waits for a second person is told as that, with its contract and its days, where none holds yet', async () => {
+    const page = await list({ [at]: { data: [short(2, { state: word('asked', 'Waits for a second person'), approval_id: 4 })], meta } });
+    const text = read(page);
+    page.close();
+    for (const words of ['Waits for a second person', 'Invented supply agreement, 4.1', 'Jan 1, 2026 to Dec 31, 2026']) assert.ok(text.includes(words), words);
+    assert.ok(!text.includes('ask somebody else for a second look'), text);
+});
+
+test('a draft that lacks something and whose words are gone says both', async () => {
+    const page = await one(draft({ lacks: [{ key: 'owes', title: said('Which side owes it') }], not_in_passage: null }));
+    const text = read(page);
+    page.close();
+    for (const words of ['Still open: Which side owes it', 'The words of the contract are not kept any more']) assert.ok(text.includes(words), words);
+});

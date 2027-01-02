@@ -91,7 +91,7 @@ mark { padding-block-end: var(--space-1); color: var(--warning-text); font-weigh
 .clause__old { color: var(--warning-text); }
 .clause__acts { display: flex; flex-wrap: wrap; gap: var(--space-1); margin-inline-start: auto; margin-block: calc(-1 * var(--space-1)); }
 .clause__acts:empty { display: none; }
-@container (min-width: 44rem) {
+@container (min-width: 40rem) {
     .clause__sides:has(> :nth-child(2)) { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
 }
 </style>

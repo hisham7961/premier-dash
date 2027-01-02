@@ -14,6 +14,8 @@ const props = defineProps({
     processes: { type: Array, required: true },
     targets: { type: Array, required: true },
     thoughts: { type: Array, required: true },
+    /** Whether the thoughts have come: without them nobody can say that nothing was written. */
+    isKnown: { type: Boolean, default: true },
     /** The one that stands over it. */
     chosen: { type: String, default: null },
 });
@@ -39,7 +41,7 @@ const unwritten = computed(() => told.value.filter(({ says }) => says.length ===
       <template #acts="{ row }"><UiButton v-if="row.key !== chosen" size="sm" variant="secondary" :aria-label="word('openIt', { name: row.name })" @click="$emit('open', row.key)">{{ word('open') }}</UiButton></template>
     </RowList>
     <template v-if="unwritten.length > 0">
-      <p class="none">{{ word('unwrittenOnes') }}</p>
+      <p v-if="isKnown" class="none">{{ word('unwrittenOnes') }}</p>
       <ul>
         <li v-for="one in unwritten" :key="one.key"><UiButton size="sm" variant="secondary" :aria-current="one.key === chosen ? 'true' : null" :class="{ 'is-open': one.key === chosen }" @click="$emit('open', one.key)">{{ one.name }}</UiButton></li>
       </ul>

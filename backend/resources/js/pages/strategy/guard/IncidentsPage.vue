@@ -38,10 +38,13 @@ const whose = computed(() => every(choicesOf(['mine', 'nobody'], word)));
 const waits = computed(() => nobodyHas(found.value));
 const first = computed(() => waits.value[0] ?? null);
 const near = ref(null);
+const isHere = computed(() => resource.data.value !== null && ['ready', 'loading'].includes(resource.state.value));
 /** The drawing is of the rows of this page of the list, and says so where there are more. */
 const drawn = computed(() => (meta.value?.last_page > 1 ? word('drawnOf', { n: formatNumber(found.value.length, { locale: locale.value }) }) : null));
 const laneTo = (guardian) => ({ path: '/strategy/incidents', query: { ...Object.fromEntries(Object.entries(filters.value).filter(([, value]) => value)), guardian } });
-const lead = computed(() => ({ title: tn(`strategy.guard.incidents.${filters.value.state ? 'counted' : 'openNow'}`, meta.value?.total ?? 0), period: drawn.value, wide: 12, rank: 'lead' }));
+/** That so many are open holds for all of them, and for a part of them it is a count. */
+const narrowed = computed(() => ['state', 'guardian', 'severity', 'whose'].some((one) => filters.value[one]));
+const lead = computed(() => ({ title: tn(`strategy.guard.incidents.${narrowed.value ? 'counted' : 'openNow'}`, meta.value?.total ?? 0), period: drawn.value, wide: 12, rank: 'lead' }));
 </script>
 
 <template>
@@ -54,18 +57,21 @@ const lead = computed(() => ({ title: tn(`strategy.guard.incidents.${filters.val
         <template #beside="{ grips }"><IncidentFirst :key="first.id" :incident="first" :others="waits.slice(1, 4)" :grips="grips" @done="resource.load()" /></template>
       </Gripping>
       <Tile v-else-if="found.length > 0" v-bind="lead"><IncidentDays :incidents="found" :near="near" :lane-to="laneTo" /></Tile>
-      <Tile v-if="!list.isFirst.value && (found.length > 0 || filters.guardian || filters.severity || filters.whose)" :title="word('byGravity')" :wide="12">
-        <FilterBar class="narrow">
-          <UiField :label="word('guardian')" for-id="incidents-guardian"><UiSelect id="incidents-guardian" :options="guardians" :model-value="filters.guardian" @update:model-value="set({ guardian: $event })" /></UiField>
-          <UiField :label="word('severity')" for-id="incidents-severity"><UiSelect id="incidents-severity" :options="severities" :model-value="filters.severity" @update:model-value="set({ severity: $event })" /></UiField>
-          <UiField :label="word('whose')" for-id="incidents-whose"><UiSelect id="incidents-whose" :options="whose" :model-value="filters.whose" @update:model-value="set({ whose: $event })" /></UiField>
-        </FilterBar>
-        <IncidentRows v-if="found.length > 0" :incidents="found" @near="near = $event" />
-      </Tile>
+    </ResourceState>
+    <!-- What the list is narrowed by stays while it does not come, so that it can be taken away. -->
+    <Tile v-if="!list.isFirst.value && (found.length > 0 || filters.guardian || filters.severity || filters.whose)" :title="word('byGravity')" :wide="12">
+      <FilterBar class="narrow">
+        <UiField :label="word('guardian')" for-id="incidents-guardian"><UiSelect id="incidents-guardian" :options="guardians" :model-value="filters.guardian" @update:model-value="set({ guardian: $event })" /></UiField>
+        <UiField :label="word('severity')" for-id="incidents-severity"><UiSelect id="incidents-severity" :options="severities" :model-value="filters.severity" @update:model-value="set({ severity: $event })" /></UiField>
+        <UiField :label="word('whose')" for-id="incidents-whose"><UiSelect id="incidents-whose" :options="whose" :model-value="filters.whose" @update:model-value="set({ whose: $event })" /></UiField>
+      </FilterBar>
+      <IncidentRows v-if="found.length > 0" :incidents="found" @near="near = $event" />
+    </Tile>
+    <template v-if="isHere">
       <NothingHere v-if="found.length === 0" :list="list" :none="word('none')" :opens-with="word('live')"><OpenableLink class="way" to="/strategy/guardians">{{ word('toGuardians') }}</OpenableLink></NothingHere>
       <TablePager v-if="meta && meta.last_page > 1" :meta="meta" @page="set({ page: $event })" @per-page="set({ per_page: $event })" />
       <p v-if="meta?.withheld > 0" class="withheld">{{ tn('strategy.guard.incidents.withheld', meta.withheld) }}</p>
-    </ResourceState>
+    </template>
   </StrategyPage>
 </template>
 

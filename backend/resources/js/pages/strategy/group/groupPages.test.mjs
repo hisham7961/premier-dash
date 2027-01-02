@@ -245,3 +245,99 @@ test('days hold no day of this month, an order survives its address, and a page 
     assert.deepEqual(pageOf('/strategy/plans/3?tab=goals', 9), { path: '/strategy/plans/3', query: { tab: 'goals', entity: '9' } });
     assert.notEqual(newKey(), newKey());
 });
+
+test('an order that does not come, or has nothing in it, can still be closed or weighed again', async () => {
+    const laid = fixture('group-capital-laid');
+    const failed = await open(LAID, { answers: { [`POST ${GROUP}/capital/laid`]: refusal(500, { message: 'x' }) } });
+    has(failed.text(), ['Try again', 'Weigh differently', 'Close the order']);
+    await failed.click('Close the order');
+    assert.equal(failed.where().query.laid, undefined);
+    has((await open(LAID, { answers: { [`POST ${GROUP}/capital/laid`]: { ...laid, data: { ...laid.data, rows: [] } } } })).text(), ['There is nothing to lay in an order yet.', 'Weigh differently', 'Close the order']);
+});
+
+test('who was left out is named where no line came, where the first half fails and where the days are refused', async () => {
+    const told = fixture('group-overview');
+    const left = told.scope.left_out[0].said.text;
+    has((await open('portfolio', { answers: { [`${GROUP}/overview`]: { ...told, data: { ...told.data, lines: [] } } } })).text(), [left]);
+    has((await open('portfolio', { answers: { [`${GROUP}/overview`]: refusal(500, { message: 'x' }), [`${GROUP}/ground`]: { ...fixture('group-ground'), scope: told.scope } } })).text(), ['Try again', left]);
+    const no = refusal(422, { message: 'These days are not over yet.', message_ar: 'x', problems: ['days_not_over'] });
+    has((await open('portfolio/compare', { answers: { [`${GROUP}/performance`]: no, [`${GROUP}/regions`]: no, [`${GROUP}/ahead`]: { ...fixture('group-ahead'), scope: told.scope } } })).text(), ['These days are not over yet.', left]);
+});
+
+test('a company whose capital is not told says why beside the others, and each figure its day and what has to be known with it', async () => {
+    const told = fixture('group-overview');
+    const line = (key) => told.data.lines.find((one) => one.key === key);
+    const say = (text) => ({ key: 'x', text, text_ar: text });
+    Object.assign(line('group.capital_asked').of[1].fact, { figure: null, why_none: say('It asks in several currencies.') });
+    line('group.capital_asked').of[0].fact.why_none = say('One investment is counted once.');
+    Object.assign(line('guard.incidents').of[1], { why_none: null, fact: { ...line('guard.incidents').of[0].fact, value: '1', why_none: null, as_of: '2026-06-30' } });
+    Object.assign(line('look.changes_30').of[1].fact, { why_none: say('It was turned off.') });
+    const text = (await open('portfolio', { answers: { [`${GROUP}/overview`]: told } })).text();
+    has(text, ['Harbour Distribution: It asks in several currencies.', 'One investment is counted once.', 'as of Jun 30, 2026', 'as of Jul 10, 2026', 'Harbour Distribution: It was turned off.']);
+});
+
+test('what is kept from a reader of a profile is not known, and a plan nobody looked at is not ready', async () => {
+    const told = fixture('group-overview');
+    const [first] = told.data.companies;
+    Object.assign(first.places, { activities: [], models: [], withheld: ['business'] });
+    const text = (await open('portfolio', { answers: { [`${GROUP}/overview`]: told } })).text();
+    assert.equal(text.match(/Not known here/g)?.length, 3);
+    told.data.companies.find((one) => one.is_planned).planning = null;
+    assert.ok(!(await open('portfolio', { answers: { [`${GROUP}/overview`]: told } })).text().includes('Everything planning needs is written down.'));
+});
+
+test('of a country outside the largest of a book it is not said that nothing was sold there', async () => {
+    const told = fixture('group-regions');
+    const books = told.data.flatMap((one) => one.books ?? []);
+    assert.ok(books.length > 0);
+    const [book] = books;
+    const other = { ...structuredClone(book), name: 'Second book', rows: [{ ...structuredClone(book.rows[0]), keys: { country: 'JP' } }], countries_in_all: 1 };
+    told.data.find((one) => one.books?.length > 0).books = [{ ...book, countries_in_all: 40 }, other];
+    const text = (await open('portfolio/compare', { answers: { [`${GROUP}/regions`]: told } })).text();
+    has(text, ['Not among its largest.', 'No sales in these days.']);
+});
+
+test('why a company has no figures names the figures where the reasons differ', async () => {
+    const told = fixture('group-performance');
+    const one = told.data.find(({ state }) => state === 'told');
+    const none = (detail) => ({ state: 'unavailable', value: null, reason: 'data_not_available', detail, detail_ar: detail });
+    for (const key of Object.keys(one.figures)) one.figures[key] = { figure: { ...one.figures[key].figure, parts: [], metric: none(key === 'cash' ? 'No bank was read.' : 'No entry was read.') }, before: null, change: null };
+    one.net_margin = none('No entry was read.');
+    has((await open('portfolio/compare', { answers: { [`${GROUP}/performance`]: told } })).text(), ['Cash: No bank was read.', 'Revenue, Profit, Owed to them']);
+});
+
+test('that nothing waits for a decision is said of a whole list and of no part of it', async () => {
+    const told = fixture('capital-options');
+    const settled = { ...told, data: told.data.map((one) => ({ ...one, state: 'turned_down' })) };
+    const text = async (path, meta = {}) => (await open(path, { answers: { [`${ONE}/capital-options`]: { ...settled, meta: { ...told.meta, ...meta } } } })).text();
+    assert.ok(!(await text('capital-options?state=turned_down')).includes('Nothing here waits for a decision.'));
+    assert.ok(!(await text('capital-options', { last_page: 2, total: 90 })).includes('Nothing here waits for a decision.'));
+    has(await text('capital-options'), ['Nothing here waits for a decision.']);
+});
+
+test('a use of capital whose plan no longer holds says that, and not that nobody said what it takes', async () => {
+    const need = { state: 'unavailable', value: null, reason: 'worked_out_from_an_unknown', detail: 'The plan begins before it ends.', detail_ar: 'x' };
+    const told = fixture('capital-options-1');
+    const text = (await open('capital-options/1', { answers: { [`${ONE}/capital-options/1`]: { ...told, data: { ...told.data, need, need_at_worst: null, stated: null, worked_out: null } } } })).text();
+    has(text, ['The plan begins before it ends.']);
+    assert.ok(!text.includes('Nobody has said yet what it takes'));
+    const list = fixture('capital-options');
+    list.data[0].need = need;
+    has((await open('capital-options', { answers: { [`${ONE}/capital-options`]: list } })).text(), ['The plan begins before it ends.']);
+});
+
+test('the order as it comes out now says the day of its rates, and a book without a sum stands with its reason', async () => {
+    const told = fixture('group-records-2');
+    has((await open('portfolio/records/2')).text(), ['Rates of', new Date(`${told.data.worked.rates_on.slice(0, 10)}T12:00:00Z`).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric', timeZone: 'UTC' })]);
+    const then = fixture('group-records-3');
+    const { figure } = then.data.companies_then[0].cash_now;
+    figure.parts = [{ name: 'First book', metric: figure.metric }, { name: 'Second book', metric: { state: 'unavailable', value: null, reason: 'data_not_available', detail: 'This book was not read.', detail_ar: 'x' } }];
+    has((await open('portfolio/records/3', { answers: { [`${GROUP}/records/3`]: then } })).text(), ['First book', 'Second book', 'This book was not read.']);
+});
+
+test('only the first page of the records is called what changed last', async () => {
+    const told = fixture('group-records');
+    const many = [...Array(6)].map((_, index) => ({ ...told.data[0], id: 100 + index }));
+    const text = async (page) => (await open(`portfolio/records?page=${page}`, { answers: { [`${GROUP}/records`]: { ...told, data: many, meta: { ...told.meta, current_page: page, last_page: 2, per_page: 6, total: 12 } } } })).text();
+    assert.notEqual((await text(1)).includes('Changed last'), (await text(2)).includes('Changed last'));
+});

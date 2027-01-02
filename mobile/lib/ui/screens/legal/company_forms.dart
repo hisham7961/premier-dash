@@ -919,12 +919,17 @@ class RecordForms {
   ];
 
   /// Puts aside what never held. [send] is the request it is told with.
-  Future<Object?> neverTrue(BuildContext context, Future<Object?> Function(Json said) send) {
+  Future<Object?> neverTrue(
+    BuildContext context,
+    Future<Object?> Function(Json said) send, {
+    required String about,
+  }) {
     final strings = Strings.of(context);
 
     return because(
       context,
       title: strings('legal.record.never.title'),
+      about: about,
       body: strings('legal.record.never.body'),
       action: strings('legal.record.never.action'),
       send: send,
@@ -981,12 +986,17 @@ class RecordForms {
   );
 
   /// Somebody has held the record against its document. [send] is the request it is told with.
-  Future<Object?> check(BuildContext context, Future<Object?> Function() send) {
+  Future<Object?> check(
+    BuildContext context,
+    Future<Object?> Function() send, {
+    required String about,
+  }) {
     final strings = Strings.of(context);
 
     return sure(
       context,
       title: strings('legal.record.check.title'),
+      about: about,
       body: strings('legal.record.check.body'),
       action: strings('legal.record.check.action'),
       send: send,
@@ -1042,13 +1052,14 @@ extension FactForms on RecordForms {
         );
       });
 
-  Future<Object?> endFact(BuildContext context, Json fact) {
+  Future<Object?> endFact(BuildContext context, Json fact, {required String about}) {
     final strings = Strings.of(context);
 
     return showSheet<Object>(
       context,
       BoxSheet(
         title: strings('legal.record.end.title'),
+        about: about,
         body: strings('legal.record.end.body'),
         action: strings('legal.record.end.action'),
         boxes: [
@@ -1060,8 +1071,8 @@ extension FactForms on RecordForms {
     );
   }
 
-  Future<Object?> setFactAside(BuildContext context, Json fact) =>
-      neverTrue(context, (said) => desk.record.setFactAside(idOf(fact['id']), said));
+  Future<Object?> setFactAside(BuildContext context, Json fact, {required String about}) =>
+      neverTrue(context, (said) => desk.record.setFactAside(idOf(fact['id']), said), about: about);
 }
 
 /// Where it is.
@@ -1130,6 +1141,7 @@ extension PlaceForms on RecordForms {
     context,
     (strings, offered) => BoxSheet(
       title: strings('legal.record.place.close'),
+      about: nameOf(strings, place),
       body: strings('legal.record.place.closeBody'),
       action: strings('legal.record.place.close'),
       boxes: [

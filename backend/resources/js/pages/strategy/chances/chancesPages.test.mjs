@@ -132,6 +132,16 @@ test('a new version is tried on the server part by part and kept only when someb
     page.close();
 });
 
+test('while a version is written it says who answers for it and until when it holds, and that the paper no longer holds', async () => {
+    const paper = fixture('-papers-one');
+    const shown = { ...paper.data.shown, people: [{ id: 5, name: 'Sara' }], content: { ...paper.data.shown.content, responsible_id: 5, until: '2027-03-31' } };
+    const page = await open('papers/1', { answers: { '/papers/1': { ...paper, data: { ...paper.data, shown, out_of_date: { text: 'Its figures ended in November.', text_ar: 'انتهت أرقامها في نوفمبر.' }, opportunity: { ...paper.data.opportunity, stage: { value: 'simulate', label: 'Simulate', label_ar: 'المحاكاة' } } } } } });
+    await page.click('Write a new version');
+    const text = page.text();
+    for (const words of ['Nothing is kept yet.', 'Its figures ended in November.', 'Answers for it', 'Sara', 'Holds until', 'Mar 31, 2027']) assert.ok(text.includes(words), `${words} in ${text}`);
+    page.close();
+});
+
 test('a part the server refuses stays open with the reason at its field, and the draft is as it was', async () => {
     const page = await open('papers/3', { answers: { 'POST /7/papers/try': refused(422, 'invalid', 'No.', { 'content.tax.text': ['Say it in short.'] }) } });
     await page.click('Write a new version');
@@ -213,5 +223,59 @@ test('a line tells how it changes and which months nobody knows, and the ways sa
     assert.match(text, /70(\.0+)?\s*KWD a month, months 1 to 3(?! It)|KWD\s*70(\.0+)? a month, months 1 to 3/);
     assert.match(text, /12 months from Sep 1, 2026, in KWD/);
     assert.match(text, /No money is ever out/);
+    page.close();
+});
+
+const board = (change) => { const its = fixture('-board'); change(its); return { '/board': its }; };
+const stageOf = (its, value) => its.data.find(({ stage }) => stage.value === value);
+
+test('a board on which nothing is on its way still says what is left out, which stages are empty and when the center looked', async () => {
+    const none = await open('pipeline', { answers: board((its) => { its.data.forEach((one) => Object.assign(one, { total: 0, rows: [] })); its.meta.withheld = true; }) });
+    assert.match(none.text(), /not open to you/i);
+    assert.ok(buttons(none).includes('Look now'));
+    none.close();
+    const over = await open('pipeline', { answers: board((its) => {
+        const [row] = its.data.flatMap(({ rows }) => rows);
+        its.data.forEach((one) => Object.assign(one, { total: 0, rows: [] }));
+        Object.assign(stageOf(its, 'rejected') ?? its.data.at(-1), { total: 1, rows: [row] });
+        its.meta.withheld = true;
+    }) });
+    assert.match(over.text(), /Nothing is at: /);
+    assert.match(over.text(), /not open to you/i);
+    assert.ok(buttons(over).includes('Look now'));
+    over.close();
+});
+
+test('the opportunity that comes first says who has it and what stands in its way, and so does each on the thread', async () => {
+    const page = await open('pipeline', { answers: board((its) => {
+        const [row] = its.data.flatMap(({ rows }) => rows);
+        its.data.forEach((one) => Object.assign(one, { total: 0, rows: [] }));
+        const one = (id, over) => ({ ...row, id, owner: { id: 4, name: `Owner ${id}` }, blockers: [{ text: `Stop ${id}.`, text_ar: `Stop ${id}.` }], reopened: id === 91, ...over });
+        Object.assign(stageOf(its, 'qualify'), { total: 2, rows: [one(91, { next_step: 'Ask', next_step_on: '2026-01-02' }), one(92, { next_step: null, next_step_on: null })] });
+    }) });
+    const text = page.text();
+    for (const said of ['Owner 91', 'Owner 92', 'Stop 91.', 'Stop 92.', 'Opened again']) assert.ok(text.includes(said), `${said}: ${text}`);
+    page.close();
+});
+
+test('one put off says until when in the list, though nothing is planned and nobody has it', async () => {
+    const its = fixture('');
+    Object.assign(its.data[0], { next_step: null, next_step_on: null, owner: null, deferred_until: '2027-03-04' });
+    const page = await open('pipeline?view=list', { answers: { '/': its } });
+    assert.match(page.text(), /Put off until [^.]*2027/);
+    page.close();
+});
+
+test('a list of papers from which some are left out says so where none is in view', async () => {
+    const page = await open('papers', { answers: { '/papers': { data: [], meta: { withheld: true, current_page: 1, last_page: 1, total: 0 } } } });
+    assert.match(page.text(), /not open to you/i);
+    page.close();
+});
+
+test('the paper that was agreed is one press away before anything of it is measured', async () => {
+    const its = fixture('-one-follow-up');
+    Object.assign(its.data, { measures: [], paper_version: { paper_id: 1, version: 2 } });
+    const page = await open('pipeline/1?tab=work', { answers: { '/1/follow-up': its } });
+    assert.ok(page.all('a').some((one) => one.attributes?.href === '/strategy/papers/1?version=2' || one.getAttribute?.('href') === '/strategy/papers/1?version=2'));
     page.close();
 });

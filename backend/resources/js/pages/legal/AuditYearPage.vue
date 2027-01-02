@@ -38,6 +38,8 @@ const title = computed(() => {
 });
 
 const checkPage = (check) => ({ name: 'legal.audit.check', params: { check: check.check }, query: { ...address.value, company: run.value.company.id, year: year.value } });
+/** `300 or more`: a check stops naming records at a limit. */
+const affected = (check) => { const n = formatNumber(check.affected, { locale: locale.value }); return check.capped ? t('legal.audit.atLeast', { n }) : n; };
 const outcomes = computed(() => (stretch.value === null ? null : outcomesOf(stretch.value.checks)));
 /** Those that should not wait stand beside the lead. Where there are none, the lead has the row and the list under it begins with the largest. */
 const worst = computed(() => (outcomes.value?.found ?? []).filter(({ severity }) => severity === 'urgent'));
@@ -59,14 +61,16 @@ const looked = computed(() => [subtitle.value, run.value.finished_at ? isolateFi
         <Gripping form="step" :wide="8" :reach="120" :rows="worst.length > 0 ? [170, 170] : [250]">
           <template #lead="{ grips }">
             <Tile rank="lead" :wide="worst.length > 0 ? 8 : 12" :grips="worst.length > 0 ? grips : {}" :title="t('legal.audit.col.found')">
-              <p class="lead big">{{ formatNumber(outcomes.found.length, { locale }) }}</p>
-              <ChecksSkyline class="push" :low="worst.length === 0" :checks="stretch.checks" :of="(check) => check.affected" :to="checkPage" />
+              <!-- Where no check could be made nobody counted anything, and there is no nought. -->
+              <p v-if="madeCount(stretch.checks) > 0" class="lead big">{{ formatNumber(outcomes.found.length, { locale }) }}</p>
+              <p v-else class="lead lead--words big">{{ t('legal.audit.years.notHere') }}</p>
+              <ChecksSkyline class="push" :low="worst.length === 0" :checks="stretch.checks" :of="(check) => check.affected" :say="affected" :to="checkPage" />
             </Tile>
           </template>
           <template v-if="worst.length > 0" #beside="{ grips }">
             <!-- What should not wait. -->
             <Tile hue="coral" :grips="grips" :title="t('legal.audit.severity.urgent')">
-              <WorstChecks class="push" :checks="worst" :of="(check) => check.affected" :to="checkPage" />
+              <WorstChecks class="push" :checks="worst" :of="(check) => check.affected" :say="affected" :to="checkPage" />
             </Tile>
           </template>
           <!-- How much of the year was looked at, and when. Without a matter that waits it stands under the name of the page. -->
@@ -93,6 +97,7 @@ const looked = computed(() => [subtitle.value, run.value.finished_at ? isolateFi
 
 <style scoped>
 .lead { margin: 0; font-size: var(--type-7); line-height: var(--leading-tight); }
+.lead--words { font-size: var(--type-5); line-height: var(--leading-head); }
 .push { margin-block-start: auto; padding-block-start: var(--space-4); }
 .lines { display: grid; gap: var(--space-1); margin: 0; padding: 0; list-style: none; font-size: var(--type-2); line-height: var(--leading-body); }
 .standing { margin: 0; font-size: var(--type-1); line-height: var(--leading-body); color: var(--text-muted); }

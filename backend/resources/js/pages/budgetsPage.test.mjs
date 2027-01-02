@@ -73,3 +73,45 @@ test('each period says how much of its plan is reached, and one that is still to
     assert.doesNotMatch(said, /of 31 days/);
     page.close();
 });
+
+test('the company of a plan is named where several are chosen at the top, though one alone has a plan', async () => {
+    const textFor = async (companies) => {
+        const page = await openPage('/budgets', { companies, answers: { '/budgets': { data: [under('total_sales', 'earn', false)], meta: {} }, '/budgets/measures': { data: [], meta: {} } } });
+        const said = page.text();
+        page.close();
+
+        return said;
+    };
+
+    assert.match(await textFor([{ id: 1, name: 'First Trading' }, { id: 2, name: 'Second Trading' }]), /total_sales, First Trading/);
+});
+
+test('nobody is told that no budget is past its plan where one of them could not be judged', async () => {
+    const textFor = async (over) => {
+        const plan = under('total_sales', 'earn', false);
+        plan.periods[0] = { ...plan.periods[0], ...over };
+        const page = await openPage('/budgets', { answers: { '/budgets': { data: [plan], meta: {} }, '/budgets/measures': { data: [], meta: {} } } });
+        const said = page.text();
+        page.close();
+
+        return said;
+    };
+
+    assert.match(await textFor({}), /No budget is past its plan/);
+    assert.doesNotMatch(await textFor({ status: 'unknown', actual: unknown, variance: unknown }), /No budget is past its plan/);
+});
+
+test('the sign of something done stands only before a sentence that says nothing waits', async () => {
+    const signOf = async (over) => {
+        const plan = under('total_sales', 'earn', false);
+        plan.periods[0] = { ...plan.periods[0], ...over };
+        const page = await openPage('/budgets', { answers: { '/budgets': { data: [plan], meta: {} }, '/budgets/measures': { data: [], meta: {} } } });
+        const line = page.all('p').find((one) => /needs__nothing|needs__rests/.test(String(one.props.class)));
+        const drawn = JSON.stringify((/rests/.test(String(line.props.class)) ? page.all('h2').find((one) => /needs__name/.test(String(one.props.class))) : line).all('path').map(({ props }) => props.d));
+        page.close();
+
+        return drawn;
+    };
+
+    assert.notEqual(await signOf({ status: 'unknown', actual: unknown, variance: unknown }), await signOf({}));
+});

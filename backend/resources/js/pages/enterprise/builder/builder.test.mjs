@@ -185,3 +185,15 @@ test('a version says what of it was not tried, what is shown in part and that ot
     page.close();
     for (const words of [/Not tried: Asked in parts\./, /only the part that differs is shown/, /not listed here: 7/, /Still shared, and no longer in force\./]) assert.match(text, words);
 });
+
+test('of several versions that wait each says why, by whom and whose it is', async () => {
+    const page = await open('/enterprise/connectors/written?entity=7', { [`${at}/versions`]: { data: [version({ is_own: false }), version({ id: 4, version: 5, because: 'The bank moved its answers', written_by: 'Salem' })], meta: { may_write: false, sees_writing: false } } });
+    for (const words of [/The shop asks by another word now/, /The bank moved its answers/, /Salem/, /another company/i]) assert.match(read(page), words);
+    page.close();
+});
+
+test('a version whose differences are not all shown is not called the same as before', async () => {
+    const page = await open('/enterprise/connectors/written/3?entity=7', { [`${at}/versions/3`]: { data: whole2({ difference: [], not_shown: 2 }) } });
+    assert.doesNotMatch(read(page), /Nothing differs|nothing is different/i);
+    page.close();
+});

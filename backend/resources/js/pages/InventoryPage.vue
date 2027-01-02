@@ -45,7 +45,8 @@ import { useFilterStore } from '../stores/filters.js';
 import { useAuthStore } from '../stores/auth.js';
 import { useCompanyChips } from '../composables/companyChips.js';
 import { useI18n } from '../i18n/index.js';
-import { formatNumber, formatDay } from '../lib/format.js';
+import { formatDay, formatList, formatNumber } from '../lib/format.js';
+import { basesOf } from '../lib/untold.js';
 import { emptyText, isAvailable, unavailableText } from '../lib/metric.js';
 
 const filters = useFilterStore();
@@ -106,6 +107,11 @@ const notes = computed(() => {
     const [onHand, estimate] = [position.value.quantity_on_hand, position.value.estimated_stock_value];
 
     return [
+        // What is not in them comes first, for a small window folds the rest: whose stock was not read, or not all of it.
+        ...basesOf([
+            { name: t('inventory.stock_value'), metric: position.value.stock_value }, { name: t('inventory.estimated_stock_value'), metric: estimate?.basis === 'current_standard_cost' ? null : estimate },
+            { name: t('inventory.quantity_on_hand'), metric: onHand }, { name: t('inventory.products_in_stock'), metric: position.value.products_in_stock },
+        ], { t, locale: locale.value }).map(({ why, names }) => `${formatList(names, locale.value)}: ${why}`),
         t('inventory.onHandNote'),
         onHand && !isAvailable(onHand) ? unavailableText(onHand, t, locale.value) : null,
         estimate?.state === 'estimated' ? t('inventory.estimateNote') : null,

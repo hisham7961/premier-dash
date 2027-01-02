@@ -1,5 +1,5 @@
 <script setup>
-/* The exercises of one skill: the question with the mark of its last answer, and opened what has to come and how that was worked out. */
+/* The exercises of one skill: the question with the mark of its last answer, in words and with its reason where that was not right, and opened what has to come and how that was worked out. */
 import UiIcon from '../../UiIcon.vue';
 import WhatStands from './WhatStands.vue';
 import { isolateFigures } from '../../figureText.js';
@@ -17,12 +17,12 @@ const ICONS = { right: 'check', wrong: 'close', not_run: 'unknown' };
     <li v-for="one in exercises" :id="`ex-${one.key}`" :key="one.key">
       <details>
         <summary>
-          <span class="tasks__mark" :class="`tasks__mark--${one.last?.state.key ?? 'none'}`"><UiIcon v-if="ICONS[one.last?.state.key]" :name="ICONS[one.last.state.key]" :size="12" /><span class="sr-only">{{ one.last?.state[locale] ?? word('last.none') }}</span></span>
-          <span class="tasks__is"><span class="tasks__title" dir="auto">{{ isolateFigures(one.title[locale]) }}</span><span class="tasks__about">{{ one.kind[locale] }}<template v-if="one.is_of_the_office">{{ t('workforce.academy.list.sep') }}{{ word('ofOffice') }}</template></span></span>
+          <span class="tasks__mark" :class="`tasks__mark--${one.last?.state.key ?? 'none'}`"><UiIcon v-if="ICONS[one.last?.state.key]" :name="ICONS[one.last.state.key]" :size="12" /><span v-if="!one.last || one.last.state.key === 'right'" class="sr-only">{{ one.last?.state[locale] ?? word('last.none') }}</span></span>
+          <span class="tasks__is"><span class="tasks__title" dir="auto">{{ isolateFigures(one.title[locale]) }}</span><span class="tasks__about">{{ one.kind[locale] }}<template v-if="one.is_of_the_office">{{ t('workforce.academy.list.sep') }}{{ word('ofOffice') }}</template></span><span v-if="one.last && one.last.state.key !== 'right'" class="tasks__fell">{{ one.last.state[locale] }}<template v-if="one.last.why">: {{ isolateFigures(one.last.why[locale]) }}</template></span></span>
           <UiIcon name="down" :size="16" class="tasks__open" />
         </summary>
         <div class="tasks__in">
-          <p v-if="one.last?.why">{{ one.last.why[locale] }}</p>
+          <p v-if="one.last?.why && one.last.state.key === 'right'">{{ one.last.why[locale] }}</p>
           <p class="tasks__label">{{ word('expects') }}</p>
           <dl><div v-for="point in one.expects" :key="point.at"><dt>{{ point.what[locale] }}</dt><dd><WhatStands :is="point.is" :said="point.said" /></dd></div></dl>
           <p class="tasks__label">{{ word('reckoning') }}</p>
@@ -43,6 +43,7 @@ const ICONS = { right: 'check', wrong: 'close', not_run: 'unknown' };
 .tasks__is { display: grid; min-width: 0; line-height: var(--leading-body); }
 .tasks__title { font-size: var(--type-2); }
 .tasks__about { font-size: var(--type-0); color: var(--text-3); }
+.tasks__fell { font-size: var(--type-1); color: var(--text-2); }
 .tasks__open { margin-block-start: var(--space-1); color: var(--text-3); transition: rotate var(--time-quick) var(--spring); }
 .tasks details[open] .tasks__open { rotate: 180deg; }
 .tasks summary:hover .tasks__title { text-decoration: underline; }

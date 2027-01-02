@@ -13,6 +13,7 @@ import PageComing from '../../../components/layout/PageComing.vue';
 import ResourceState from '../../../components/ResourceState.vue';
 import SegmentedTabs from '../../../components/SegmentedTabs.vue';
 import TablePager from '../../../components/TablePager.vue';
+import StateBlock from '../../../components/StateBlock.vue';
 import UiButton from '../../../components/UiButton.vue';
 import UiField from '../../../components/UiField.vue';
 import UiSelect from '../../../components/UiSelect.vue';
@@ -99,6 +100,8 @@ const since = useWorkforceResource((ask) => ask('/layout/compare', last.value), 
 const its = computed(() => (last.value && since.data.value?.data.to.version.number === newest.value ? since.data.value.data : null));
 /** The house stands on the floor that changed from the first moment, so what changed is waited for. */
 const isKnown = computed(() => both.value !== null || ((stands.value !== null || house.error.value) && (last.value === null || its.value !== null || Boolean(since.error.value))));
+/** An office without a house has nothing in force, and nothing is waited for. */
+const isComing = computed(() => !house.error.value && (inForce.value !== null || stands.value === null));
 const itsLines = computed(() => linesOf(its.value));
 const itsRooms = computed(() => roomsOf(its.value));
 const near = ref(null);
@@ -154,8 +157,9 @@ const added = (one) => { const before = list.rows.value.find(({ number }) => num
         </div>
       </div>
     </section>
-    <PageComing v-else-if="!house.error.value" state="loading" form="lead" :rows="[620]" />
-    <WorkforceRegion v-if="!isOnlyOne && inForce" ref="shown" class="shown" :title="word('compare')" :subtitle="both ? null : word('compareHow')">
+    <PageComing v-else-if="isComing" state="loading" form="lead" :rows="[620]" />
+    <StateBlock v-if="stands === null && ['error', 'offline'].includes(house.state.value)" :state="house.state.value" :over="t('workforce.arrange.rooms.stands')" @retry="house.load()" />
+    <WorkforceRegion v-if="!isOnlyOne && (inForce || house.error.value)" ref="shown" class="shown" :title="word('compare')" :subtitle="both ? null : word('compareHow')">
       <template #actions>
         <div class="pick">
           <UiField :label="word('from')" for-id="v-from"><UiSelect id="v-from" :model-value="list.filters.value.older" :options="numbers" :placeholder="word('choose')" @update:model-value="(older) => list.set({ older })" /></UiField>

@@ -106,7 +106,14 @@ function say(text) {
 <template>
   <EnterprisePage :title="t('enterprise.marketing.pages.themes')" :purpose="word('subtitle')">
     <ResourceState :resource="list.resource" page>
-      <template #coming="{ state, again }"><PageComing :state="state" form="step" :wide="8" :rows="[260]" @retry="again" /></template>
+      <template #coming="{ state, closed, again }">
+        <!-- Where it fails narrowed, what it is narrowed by stays, so that it can be taken away. -->
+        <Register v-if="list.isNarrowed.value && !['loading', 'forbidden'].includes(state)" opening="line" lost :label="word('noun')" :noun="word('noun')" :lenses="lenses" :on="on" @lens="choose">
+          <template #bar><FilterBar><SearchField id="themes-search" :label="word('search')" :model-value="filters.search" @update:model-value="set({ search: $event })" /></FilterBar></template>
+          <StateBlock :state="state" :rows="6" v-bind="closed" @retry="again" />
+        </Register>
+        <PageComing v-else :state="state" form="step" :wide="8" :rows="[260]" @retry="again" />
+      </template>
       <NothingYet v-if="rows.length === 0 && !list.isNarrowed.value" :text="word('nothing')" :means="word('subtitle')"><OpenableLink to="/enterprise/integrations/catalogue">{{ t('enterprise.center.pages.catalogue') }}</OpenableLink></NothingYet>
       <template v-else>
         <PageComing v-if="isComing" state="loading" form="step" :wide="8" :rows="[260]" />

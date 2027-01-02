@@ -67,7 +67,10 @@ const hasTomorrow = computed(() => day.value.tomorrow !== null && day.value.tomo
       </div>
     </template>
     <ResourceState :resource="read" :rows="8">
-      <NothingYet v-if="day && isBare" shape="days" :text="saidIn(day.sentence, locale)"><OpenableLink to="/workforce/work">{{ t('workforce.work.result.toWork') }}</OpenableLink></NothingYet>
+      <template v-if="day && isBare">
+        <NothingYet shape="days" :text="saidIn(day.sentence, locale)"><OpenableLink to="/workforce/work">{{ t('workforce.work.result.toWork') }}</OpenableLink></NothingYet>
+        <p v-if="day.why_no_tomorrow" class="note day__none"><strong>{{ word(isToday ? 'tomorrow' : 'next') }}</strong> {{ saidIn(day.why_no_tomorrow, locale) }}</p>
+      </template>
       <div v-else-if="day" class="day">
         <LeadArea form="step" :rows="[250, 200]" :label="name" :period="word(day.is_over ? 'over' : 'soFar')" :metric="many(day.counts.finished).metric" kind="count" :finding="isolateFigures(saidIn(day.sentence, locale))">
           <DueDays :open="day.open" :today="today" />

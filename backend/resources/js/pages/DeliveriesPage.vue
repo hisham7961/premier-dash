@@ -64,6 +64,8 @@ const { data, state, load, blocked } = useResource((signal) => {
 });
 
 const rows = computed(() => data.value?.data ?? []);
+/* A list that did not come leaves what it is narrowed by where it stands: the narrowing may be what it failed over. */
+const isShut = computed(() => ['forbidden', 'off'].includes(state.value));
 const meta = computed(() => data.value?.meta ?? null);
 
 /* How many are late: the same address under the filter it already takes, asked for one row so only its count comes back. */
@@ -178,7 +180,7 @@ onMounted(() => {
     <PageBody>
         <PageHeader :title="t('deliveries.title')" />
 
-        <StateBlock v-if="blocked" :state="state" page @retry="load" />
+        <StateBlock v-if="isShut" :state="state" page @retry="load" />
 
         <Register
             v-else
@@ -214,7 +216,7 @@ onMounted(() => {
 
             <ListAndReading
                 v-model:chosen="opened.open.value"
-                :items="rows"
+                :items="blocked ? [] : rows"
                 :label="t('deliveries.title')"
                 :name-of="(row) => row.number"
                 @reading="opened.reads"
@@ -240,6 +242,7 @@ onMounted(() => {
 
                 <template #nothing>
                     <StateBlock v-if="state === 'loading'" state="loading" :rows="6" />
+                    <StateBlock v-else-if="blocked" :state="state" @retry="load" />
                     <NothingFound v-else :narrowed="isNarrowed" :nothing="t('deliveries.empty')" @all="letAll" />
                 </template>
 

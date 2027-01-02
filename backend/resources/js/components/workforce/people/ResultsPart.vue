@@ -35,6 +35,7 @@ const total = computed(() => read.data.value?.meta?.total ?? 0);
       </OneLine>
     </LineRows>
     <OpenableLink class="way" :to="{ path: '/workforce/results', query: { who } }">{{ word('resultsAll') }}<template v-if="total > rows.length"> ({{ formatNumber(total) }})</template></OpenableLink>
+    <slot />
   </WorkforceRegion>
 </template>
 

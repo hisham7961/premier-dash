@@ -55,7 +55,7 @@ const groups = computed(() => [{ key: 'countries', hue: 'violet', lines: [...cou
       <template #cell="{ line, column }">
         <strong v-if="line.isTotal"><FigureValue :metric="column.book.total" /></strong>
         <FigureValue v-else-if="column.of[line.key]" class="regions__sum" :metric="metricOf(column.of[line.key])" />
-        <span v-else class="regions__none"><span aria-hidden="true">–</span><span class="sr-only">{{ word('noSales') }}</span></span>
+        <span v-else class="regions__none"><span aria-hidden="true">–</span><span class="sr-only">{{ word(column.book.countries_in_all > column.book.rows.length ? 'notAmongFirst' : 'noSales') }}</span></span>
       </template>
     </LinesBeside>
     <NothingYet v-else-if="said.length === 0" :text="word('noSales')" />

@@ -112,7 +112,7 @@ function show(key) {
               <ProcessTargets :targets="targets" :may="may" @stop="stopAim" @except="except" @resume="exceptNoMore" />
             </Tile>
             <Tile v-if="!hasNoThought" :title="word('thoughtsTitle')" :wide="12">
-              <template v-if="may && hasOpen" #acts><UiButton size="sm" variant="secondary" @click="think(its)">{{ word('think.act') }}</UiButton></template>
+              <template v-if="may && (hasOpen || !thought.data.value)" #acts><UiButton size="sm" variant="secondary" @click="think(its)">{{ word('think.act') }}</UiButton></template>
               <p class="means">{{ word('thoughtsSay') }}</p>
               <ResourceState :resource="thought" :rows="2"><ThoughtRows :thoughts="thoughts" :may="may" @evidence="evidence" @tested="tested" @drop="drop" /></ResourceState>
             </Tile>
@@ -124,7 +124,7 @@ function show(key) {
           </ul>
           <FoldedPart v-if="its.before.length > 0" class="under" :label="tn('enterprise.ops.before', its.before.length)"><AgreedVersion v-for="one in its.before" :key="one.id" class="earlier" :version="one" :title="tn('enterprise.ops.versionOf', one.version)" :level="3" /></FoldedPart>
         </template>
-        <EveryProcess v-if="processes.length > 1" class="under" :processes="processes" :targets="data.targets ?? []" :thoughts="everyThought" :chosen="its?.key" @open="show" />
+        <EveryProcess v-if="processes.length > 1" class="under" :processes="processes" :targets="data.targets ?? []" :thoughts="everyThought" :is-known="thought.data.value !== null" :chosen="its?.key" @open="show" />
         <p v-if="data.closed > 0" class="means under">{{ tn('enterprise.ops.closed', data.closed) }}</p>
       </template>
     </ResourceState>

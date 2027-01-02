@@ -10,6 +10,7 @@ import '../../../l10n/strings.dart';
 import '../../../models/json.dart';
 import '../../../models/papers.dart';
 import '../../kit/kit.dart';
+import '../../widgets/primitives.dart' show isolated;
 import '../../widgets/states.dart';
 import 'act_sheet.dart';
 import 'bank_requests.dart';
@@ -242,7 +243,7 @@ class PartRecords {
         final mark? => ListedMark(mark, entity: desk.id, auth: desk.auth, filters: desk.filters),
         null => null,
       },
-      acts: (row) => _mayWrite && row.record['masked'] != true ? _factActs(kind, row.record) : [],
+      acts: (row) => _mayWrite && row.record['masked'] != true ? _factActs(kind, row) : [],
       foot: _mayWrite && takesAnother
           ? RecordAct(strings('legal.record.add'), () => forms.addFact(context, kind))
           : null,
@@ -260,21 +261,32 @@ class PartRecords {
     );
   }
 
-  List<RecordAct?> _factActs(Json kind, Json fact) => [
-    if (fact['verified_at'] == null && fact['state'] != 'not_yet')
+  List<RecordAct?> _factActs(Json kind, RecordRow row) {
+    final fact = row.record;
+    final about = _asked(kind, row);
+    return [
+      if (fact['verified_at'] == null && fact['state'] != 'not_yet')
+        RecordAct(
+          strings('legal.record.check.action'),
+          () => forms.check(context, () => desk.record.checkFact(row.id), about: about),
+          primary: true,
+        ),
+      RecordAct(strings('legal.record.change'), () => forms.changeFact(context, kind, fact)),
       RecordAct(
-        strings('legal.record.check.action'),
-        () => forms.check(context, () => desk.record.checkFact(idOf(fact['id']))),
-        primary: true,
+        strings('legal.record.end.title'),
+        () => forms.endFact(context, fact, about: about),
       ),
-    RecordAct(strings('legal.record.change'), () => forms.changeFact(context, kind, fact)),
-    RecordAct(strings('legal.record.end.title'), () => forms.endFact(context, fact)),
-    RecordAct(
-      strings('legal.record.never.action'),
-      () => forms.setFactAside(context, fact),
-      quiet: true,
-    ),
-  ];
+      RecordAct(
+        strings('legal.record.never.action'),
+        () => forms.setFactAside(context, fact, about: about),
+        quiet: true,
+      ),
+    ];
+  }
+
+  /// The record a window is about: what kind of thing it is, and what it says.
+  String _asked(Json kind, RecordRow row) =>
+      together(strings, [?nameOf(strings, kind), isolated(row.name), ?row.aside]);
 
   /// What a reader has to know about a kind of record before its rows.
   String? _about(Json kind) => switch (kind['key']) {
@@ -413,7 +425,11 @@ class PartRecords {
           if (row.record['verified_at'] == null)
             RecordAct(
               strings('legal.record.check.action'),
-              () => forms.check(context, () => desk.record.checkPlace(row.id)),
+              () => forms.check(
+                context,
+                () => desk.record.checkPlace(row.id),
+                about: isolated(row.name),
+              ),
               primary: true,
             ),
           RecordAct(
@@ -453,7 +469,11 @@ class PartRecords {
           if (row.record['verified_at'] == null)
             RecordAct(
               strings('legal.record.check.action'),
-              () => forms.check(context, () => desk.record.checkRegistration(row.id)),
+              () => forms.check(
+                context,
+                () => desk.record.checkRegistration(row.id),
+                about: isolated(row.name),
+              ),
               primary: true,
             ),
           RecordAct(

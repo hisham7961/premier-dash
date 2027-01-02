@@ -6,8 +6,11 @@
 import { computed } from 'vue';
 import OpenableName from '../../OpenableName.vue';
 import Stretch from '../../marks/Stretch.vue';
+import StateMark from '../shared/StateMark.vue';
 import { dayOn, formatDate, formatDateTime, formatNumber } from '../../../lib/format.js';
+import { inOneLine } from '../../../lib/bilingual.js';
 import { isolateFigures } from '../../figureText.js';
+import { wordOf } from '../../../lib/workforce/memory.js';
 import { useI18n } from '../../../i18n/index.js';
 
 const props = defineProps({
@@ -46,6 +49,11 @@ const lanes = computed(() => lives.value.map((life) => ({
 const told = computed(() => [...Map.groupBy(props.item.use?.last ?? [], (one) => dayOn(one.at))].map(([on, some]) => ({ on, n: some.length, at: place(at(some[0].at)) })));
 const now = computed(() => place(today));
 const its = computed(() => lives.value.find(({ isThis }) => isThis));
+/** What is so of another version, for its band is only for the eye. */
+const aboutOf = (one) => inOneLine([
+    t('workforce.memory.list.seen', { day: day(one.observed_on) }), one.valid_until && t('workforce.memory.list.until', { day: day(one.valid_until) }),
+    one.out_of_date && wordOf(t, 'outOfDate', one.out_of_date), one.flags?.length > 0 && !one.withheld && t('workforce.memory.flagged'), one.hold && t('workforce.memory.list.held'),
+].filter(Boolean), locale.value);
 /** Where its band ends, and what that day is called. */
 const end = computed(() => (its.value.wasEnded ? { label: word('endedOn'), day: formatDateTime(props.item.ended.at, locale.value) } : { label: word('validUntil'), day: props.item.valid_until ? day(props.item.valid_until) : word('noEnd') }));
 const edges = computed(() => ({ marginInlineStart: `${Math.min(50, place(its.value.from))}%`, marginInlineEnd: `${its.value.isOver ? Math.max(0, Math.min(100 - place(its.value.to), 50 - Math.min(50, place(its.value.from)))) : 0}%` }));
@@ -56,6 +64,7 @@ const edges = computed(() => ({ marginInlineStart: `${Math.min(50, place(its.val
     <ol class="life__lanes">
       <li v-for="lane in lanes" :key="lane.one.id" :class="{ 'is-this': lane.isThis, 'is-over': lane.isOver }">
         <p v-if="!lane.isThis" class="life__words"><OpenableName :to="`/workforce/memory/${lane.one.id}`"><bdi>{{ lane.one.withheld ? t(`workforce.memory.withheld.${lane.one.withheld}`) : lane.one.text }}</bdi></OpenableName></p>
+        <p v-if="!lane.isThis" class="life__of"><StateMark of="knowledge" :state="lane.one.state" /><span>{{ isolateFigures(aboutOf(lane.one)) }}</span></p>
         <p v-else-if="lanes.length > 1" class="life__words">{{ word('now') }}</p>
         <div class="life__line" aria-hidden="true">
           <span :class="{ 'goes-on': !lane.isOver && !lane.waits && !lane.one.valid_until }" :style="lane.held"><Stretch :look="lane.waits ? 'open' : 'full'" :hue="lane.isThis ? hue : 'graphite'" :round="lane.isThis ? 16 : 8" /></span>
@@ -74,6 +83,7 @@ const edges = computed(() => ({ marginInlineStart: `${Math.min(50, place(its.val
 </template>
 
 <style scoped>
+.life__of { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-1) var(--space-3); margin: 0 0 var(--space-1); font-size: var(--type-2); line-height: var(--leading-head); color: var(--text-2); }
 /* Time runs from left to right in both languages; what is written keeps the way it is read. */
 .life__lanes { display: grid; gap: var(--space-3); margin: 0; padding: 0; list-style: none; }
 .life p { margin: 0; }

@@ -108,7 +108,7 @@ function act(what) {
             <RequestSummary :lines="request.asked" />
             <p v-if="request.note" class="note"><bdi>{{ request.note }}</bdi></p>
           </template>
-          <div class="asked__who"><WhoLine :who="whoOf(request.asked_by)" /><span v-if="about?.employee" class="asked__of"><span class="for">{{ word('about') }}</span><WhoLine :who="whoOf(about.employee)" /></span></div>
+          <div class="asked__who"><span class="asked__of"><span class="for">{{ word('who') }}</span><WhoLine :who="whoOf(request.asked_by)" /></span><span v-if="about?.employee" class="asked__of"><span class="for">{{ word('about') }}</span><WhoLine :who="whoOf(about.employee)" /></span></div>
         </Tile>
       </template>
       <template #beside="{ grips }">

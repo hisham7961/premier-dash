@@ -45,6 +45,9 @@ final class PaperTable
     /** A name up to this long stands on one line, for it is what a row is found by. */
     private const NAME = 36;
 
+    /** What every row says alike may be as long as the registered name of a company: said once, it takes one line over the table and no column. */
+    private const SAID_ONCE = 60;
+
     /** A column that says something of a row only where there is something to say. */
     private const REMARK = '/(^|_)(note|reason|remark)s?(_|$)/';
 
@@ -599,7 +602,7 @@ final class PaperTable
 
             // The headings of a statement name no currency, and that is no other one.
             if (($index > 0 || ! $isGrouped) && ! ($isStatement && $value === '')) {
-                $this->alike[$index] = $class !== 'num' && mb_strlen($value) <= self::NAME && ($this->alike[$index] ?? $value) === $value ? $value : false;
+                $this->alike[$index] = $class !== 'num' && mb_strlen($value) <= self::SAID_ONCE && ($this->alike[$index] ?? $value) === $value ? $value : false;
             }
 
             // Why there is no figure is a sentence, and may take a second line. It stands where the figure would.

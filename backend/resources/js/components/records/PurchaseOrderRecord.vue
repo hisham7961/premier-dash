@@ -85,8 +85,8 @@ const steps = computed(() => {
 
     return [
         { key: 'state', icon: 'purchases', label: t(`purchases.states.${order.state}`, {}, order.state), at: ['purchase', 'done'].includes(order.state) ? 'done' : (order.state === 'cancel' ? 'off' : 'none') },
-        { key: 'receipt', icon: 'deliveries', label: t(`purchases.receiptStates.${order.receipt_status}`, {}, order.receipt_status ?? '—'), at: RECEIPT_AT[order.receipt_status] ?? 'none' },
-        { key: 'billing', icon: 'invoices', label: t(`purchases.invoiceStates.${order.invoice_status}`, {}, order.invoice_status ?? '—'), at: BILLING_AT[order.invoice_status] ?? 'none' },
+        { key: 'receipt', icon: 'deliveries', label: t(`purchases.receiptStates.${order.receipt_status}`, {}, order.receipt_status ?? `${t('purchases.receiptStatus')} —`), at: RECEIPT_AT[order.receipt_status] ?? 'none' },
+        { key: 'billing', icon: 'invoices', label: t(`purchases.invoiceStates.${order.invoice_status}`, {}, order.invoice_status ?? `${t('purchases.invoiceStatus')} —`), at: BILLING_AT[order.invoice_status] ?? 'none' },
     ];
 });
 
@@ -94,8 +94,10 @@ const steps = computed(() => {
  * What arrived and what was billed stand on the line only while they are still moving. Once everything has arrived
  * and been billed, both columns repeat the ordered quantity on every line and are noise where figures should be few.
  */
-const showsReceived = computed(() => props.order.receipt_status !== 'full');
-const showsBilled = computed(() => props.order.invoice_status === 'to invoice');
+/* Whether any line stands elsewhere than what was ordered of it: then the word of the whole order does not speak for it. */
+const isApart = (key) => items.value.some((item) => Number(item[key] ?? 0) !== Number(item.quantity ?? 0));
+const showsReceived = computed(() => props.order.receipt_status !== 'full' || isApart('received'));
+const showsBilled = computed(() => props.order.invoice_status !== 'no' && (props.order.invoice_status !== 'invoiced' || isApart('billed')));
 
 const columns = computed(() => {
     const list = [{ key: 'description', label: t('purchases.product'), primary: true, prose: true }];

@@ -176,7 +176,8 @@ onMounted(load);
     <PageBody>
         <PageHeader :title="t('admin.brands.title')" />
 
-        <StateBlock v-if="blocked" :state="state" page @retry="load" />
+        <!-- A brand can be written while the list of them does not answer. -->
+        <StateBlock v-if="blocked" :state="state" page @retry="load"><UiButton v-if="state !== 'forbidden'" variant="secondary" @click="startCreate">{{ t('admin.brands.create') }}</UiButton></StateBlock>
         <PageComing v-else-if="!data" state="loading" :wide="8" :rows="[230, 150]" />
         <template v-else>
             <Gripping form="step" :wide="8" :rows="[230, 150]" stacked>
@@ -206,9 +207,9 @@ onMounted(load);
                                     <UiButton v-if="!brand.product_count" size="sm" variant="danger-quiet" :aria-label="`${t('app.delete')}: ${named(brand)}`" @click="remove(brand)">{{ t('app.delete') }}</UiButton>
                                 </div>
                             </li>
-                            <li v-if="unassigned > 0" class="shelf shelf--none">
+                            <li v-if="unassigned > 0 || brands.length > 0" class="shelf shelf--none">
                                 <p class="shelf__is shelf__held"><b class="num">{{ formatNumber(unassigned, { locale }) }}</b> {{ t('admin.brands.unassigned') }}</p>
-                                <WhatBelongs class="shelf__what" :held="unassigned" :each="each" open />
+                                <WhatBelongs v-if="unassigned > 0" class="shelf__what" :held="unassigned" :each="each" open />
                             </li>
                         </ul>
                         <p v-if="each > 1 || brands.length" class="quiet">{{ [each > 1 ? t('admin.brands.eachPoint', { n: formatNumber(each, { locale }) }) : null, brands.length ? t('admin.brands.keptWithProducts') : null].filter(Boolean).join(' ') }}</p>

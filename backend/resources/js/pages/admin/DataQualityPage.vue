@@ -143,6 +143,8 @@ const purpose = computed(() => [t('quality.subtitle'), text(method.value?.why_no
 const nameOf = (row) => (row.members
     ? [tn(`quality.together.${TOGETHER.has(row.check) ? row.check : 'any'}`, row.members.length), row.says].filter(Boolean).join(': ')
     : text(row.title));
+/** Whether what the row says holds for every finding that stands in it. Where it does not, each says its own. */
+const ofAll = (row, field) => (row.members ?? []).every((one) => one[field] === row[field]);
 const TOGETHER = new Set(['stale_records', 'missing_optional_fields', 'missing_fields']);
 const chosen = ref(null);
 watch([group, figure], () => { chosen.value = null; });
@@ -245,7 +247,10 @@ function evidence(row) {
                             <UiButton class="at-foot" variant="primary" @click="read(gravest)">{{ t('quality.readIt') }}</UiButton>
                         </div>
                     </Tile>
-                    <Tile v-else hue="teal" :title="t('quality.group.confirmed')" :wide="12" :grips="grips"><p class="first__name">{{ t('quality.empty.confirmed') }}</p></Tile>
+                    <Tile v-else :hue="held('unknowns') ? 'graphite' : 'teal'" :title="t('quality.group.confirmed')" :wide="12" :grips="grips">
+                        <p class="first__name">{{ t('quality.empty.confirmed') }}</p>
+                        <p v-if="held('unknowns') && method?.unknown_coverage">{{ text(method.unknown_coverage) }}</p>
+                    </Tile>
                 </template>
                 <Tile hue="petrol" :title="t('quality.checksRun')" :wide="12">
                     <div class="run">
@@ -284,7 +289,7 @@ function evidence(row) {
                             <h3>{{ t('quality.remediation') }}</h3>
                             <p class="detail">{{ text(row.remediation) }}</p>
                         </template>
-                        <p v-if="row.link" class="detail"><OpenableLink :to="row.link">{{ t('quality.open') }}</OpenableLink></p>
+                        <p v-if="row.link && ofAll(row, 'link')" class="detail"><OpenableLink :to="row.link">{{ t('quality.open') }}</OpenableLink></p>
                         <!-- Of one cause found many times, each opens to what is true of it alone. -->
                         <template v-if="row.members">
                             <h3>{{ t('quality.together.which') }}</h3>
@@ -292,13 +297,15 @@ function evidence(row) {
                                 <summary><bdi>{{ one.name }}</bdi></summary>
                                 <p class="detail">{{ text(one.detail) }}</p>
                                 <FactList :facts="evidence(one)" />
+                                <p v-if="one.link && !ofAll(row, 'link')" class="detail"><OpenableLink :to="one.link">{{ t('quality.open') }}</OpenableLink></p>
+                                <p v-if="one.last_verified_at && !ofAll(row, 'last_verified_at')" class="quiet last">{{ t('quality.lastVerified', { at: formatDateTime(one.last_verified_at, locale) }) }}</p>
                             </details>
                         </template>
                         <template v-else-if="evidence(row).length">
                             <h3>{{ t('quality.seenBy') }}</h3>
                             <FactList :facts="evidence(row)" />
                         </template>
-                        <p v-if="row.last_verified_at" class="quiet last">{{ t('quality.lastVerified', { at: formatDateTime(row.last_verified_at, locale) }) }}</p>
+                        <p v-if="row.last_verified_at && ofAll(row, 'last_verified_at')" class="quiet last">{{ t('quality.lastVerified', { at: formatDateTime(row.last_verified_at, locale) }) }}</p>
                     </template>
                 </ListAndReading>
                 </InSheet>

@@ -15,6 +15,7 @@ import OpenableName from '../../OpenableName.vue';
 import OpeningDrawing from './OpeningDrawing.vue';
 import OpeningNeeds from './OpeningNeeds.vue';
 import Tile from '../../layout/Tile.vue';
+import Tiny from '../../marks/Tiny.vue';
 import TurnBands from './TurnBands.vue';
 import WhyMissing from '../WhyMissing.vue';
 import { isolateFigures } from '../../figureText.js';
@@ -92,7 +93,7 @@ const form = computed(() => (stands.value ? 'step' : 'plain'));
               <p v-if="lead.note || says" class="opening__note">{{ isolateFigures(notes) }}</p>
             </div>
             <dl v-if="facts.length > 0" class="opening__facts">
-              <div v-for="one in facts" :key="one.key"><dt><OpenableName :to="one.link">{{ one.label }}</OpenableName></dt><dd class="big"><BigFigure :metric="one.value" /></dd><dd v-if="one.moved || one.before || one.note" class="opening__small"><ChangeBadge v-if="one.moved" :percent="one.change" :said="one.moved" :favourable="one.welcome" :unjudged="one.welcome === null" />{{ [one.before, one.note].filter(Boolean).join(' ') }}</dd></div>
+              <div v-for="one in facts" :key="one.key"><dt><OpenableName :to="one.link">{{ one.label }}</OpenableName></dt><dd class="big"><BigFigure :metric="one.value" /></dd><dd v-if="one.moved || one.before || one.note" class="opening__small"><ChangeBadge v-if="one.moved" :percent="one.change" :said="one.moved" :favourable="one.welcome" :unjudged="one.welcome === null" />{{ [one.before, one.note].filter(Boolean).join(' ') }}</dd><dd v-if="one.hasCourse" class="opening__course"><Tiny :values="one.course" hue="teal" :height="28" :label="t('enterprise.ground.course', { title: one.label })" /></dd></div>
             </dl>
           </div>
           <OpeningDrawing v-if="opening.drawing" class="opening__drawing area__drawing" :drawing="opening.drawing" :lead="lead" :hue="hue" :is-tall="(opening.needs?.sentences ?? opening.needs?.rows ?? []).length > 3" />
@@ -152,6 +153,7 @@ const form = computed(() => (stands.value ? 'step' : 'plain'));
 .opening__facts > div { max-inline-size: 220px; }
 .opening__facts dt { color: var(--text-2); font-size: var(--type-1); }
 .opening__facts dd { margin: var(--space-1) 0 0; font-size: var(--type-4); }
+.opening__facts .opening__course { inline-size: 160px; max-inline-size: 100%; margin-block-start: var(--space-3); }
 .opening__facts .opening__small, .opening__small { margin: var(--space-1) 0 0; color: var(--text-3); font-size: var(--type-0); line-height: var(--leading-body); }
 .opening__drawing { margin-block-start: auto; padding-block-start: var(--space-5); }
 .opening__drawing:has(.long, .drawn__each--tall, .grows, .standing) { flex: 1 1 auto; }

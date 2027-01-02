@@ -24,7 +24,8 @@ import { asWritten, inLocale } from '../../../lib/bilingual.js';
 import { countryName } from '../../../lib/countries.js';
 import { decimalsOf, formatDecimal } from '../../../lib/money.js';
 import { formatDate, formatDateTime, formatFacts } from '../../../lib/format.js';
-import { isAvailable } from '../../../lib/metric.js';
+import { isolateFigures } from '../../../components/figureText.js';
+import { emptyText, isAvailable } from '../../../lib/metric.js';
 import { monthOf } from '../../../lib/strategy/group.js';
 import { sayFiguresAreSupposed } from '../../../composables/useEstimates.js';
 import { useAuthStore } from '../../../stores/auth.js';
@@ -69,6 +70,8 @@ const ends = computed(() => {
 });
 const isWorse = computed(() => isAvailable(one.value.need_at_worst) && one.value.need_at_worst.value !== one.value.need.value);
 const hasEvidence = computed(() => one.value.evidence.rows.length > 0 || one.value.evidence.withheld);
+/** A plan that can no longer be worked out has its own reason: somebody did say what it takes. */
+const none = computed(() => (one.value.stated || isAvailable(one.value.need) || one.value.need?.reason === 'nobody_recorded_it' ? null : emptyText(one.value.need, null, t, locale.value)));
 const facts = computed(() => [
     { key: 'begins', label: word('begins'), value: monthOf(one.value.begins_in, locale.value) },
     ...(one.value.stated ? [
@@ -88,7 +91,7 @@ const facts = computed(() => [
       <Gripping form="step" :wide="8" :rows="one.worked_out ? [320, 150] : [320, 0]" :stacked="Boolean(one.worked_out)">
         <template #lead="{ grips }">
           <Tile rank="lead" :title="word('need')" :wide="12" :grips="grips">
-            <EntryCash v-if="one.worked_out" :figures="one.worked_out" :takes="one.need"><template #takes><span>{{ basisOf(one.need) }}</span><span v-if="isWorse">{{ word('needAtWorst') }} <FigureText :metric="one.need_at_worst" tone="neutral" /></span></template></EntryCash>
+            <EntryCash v-if="one.worked_out" :figures="one.worked_out" :takes="one.need"><template #takes><span v-if="isAvailable(one.need)">{{ basisOf(one.need) }}</span><span v-else>{{ isolateFigures(emptyText(one.need, t('strategy.parts.notKnown'), t, locale)) }}</span><span v-if="isWorse">{{ word('needAtWorst') }} <FigureText :metric="one.need_at_worst" tone="neutral" /></span></template></EntryCash>
             <div v-else class="takes">
               <template v-if="isAvailable(one.need)">
                 <p class="takes__figure"><FigureText :metric="one.need" tone="neutral" /></p>
@@ -97,7 +100,7 @@ const facts = computed(() => [
                   <dl><div v-for="end in ends.said" :key="end.key"><dt>{{ end.label }}</dt><dd><bdi dir="ltr">{{ end.value }}</bdi></dd></div></dl>
                 </div>
               </template>
-              <p class="takes__says">{{ word(one.stated ? 'onlyAmount' : 'notSaid') }}</p>
+              <p class="takes__says">{{ isolateFigures(none ?? word(one.stated ? 'onlyAmount' : 'notSaid')) }}</p>
               <p v-if="writes && one.may_be_written"><UiButton :loading="forms.dialog.opening.value !== null" @click="forms.write(one)">{{ word(one.stated ? 'addPlan' : 'sayIt') }}</UiButton></p>
             </div>
           </Tile>

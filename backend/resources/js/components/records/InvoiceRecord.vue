@@ -115,7 +115,7 @@ const steps = computed(() => {
             label: invoice.days_overdue ? tn('invoices.daysOverdue', invoice.days_overdue) : t('invoices.dueOn', { when: formatDate(invoice.due_date, locale.value) }),
             at: invoice.days_overdue ? 'late' : isOwed.value ? 'none' : 'done',
         },
-        { key: 'settled', icon: 'payments', label: t(`invoices.paymentStates.${invoice.payment_state}`, {}, invoice.payment_state ?? '—'), at: SETTLED_AT[invoice.payment_state] ?? 'none' },
+        { key: 'settled', icon: 'payments', label: invoice.payment_state ? t(`invoices.paymentStates.${invoice.payment_state}`, {}, invoice.payment_state) : t('invoices.paymentUnknown'), at: SETTLED_AT[invoice.payment_state] ?? 'none' },
     ];
 });
 
@@ -340,9 +340,9 @@ const none = computed(() => papers.value.filter(({ isNone }) => isNone).map(({ n
       <template v-else>
         <NoteLine v-if="ledger.partial" :notes="[t('ledger.partial', { shown: ledger.lines_shown, total: ledger.lines_in_entry }), saidIn(ledger.incomplete, locale)]" />
         <JournalSides v-if="ledger.lines.length" :lines="ledger.lines" :decimals="places" :level="inList ? 4 : 3" />
-        <dl v-if="ledger.lines.length && ledger.balance_shown !== null" class="inv__ledgerFoot">
+        <dl v-if="ledger.lines.length" class="inv__ledgerFoot">
           <div><dt>{{ t('ledger.inCompanyCurrency') }}</dt><dd>{{ ledger.currency }}</dd></div>
-          <div>
+          <div v-if="ledger.balance_shown !== null">
             <dt>{{ t('ledger.balanceShown') }}</dt>
             <dd class="figure-column"><FigureText :value="ledger.balance_shown" :currency="ledger.currency" :decimals="companyPlaces" /></dd>
           </div>

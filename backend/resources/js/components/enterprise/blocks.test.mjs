@@ -435,3 +435,73 @@ test('where the books alone are connected and the view tells something of them, 
     assert.ok(page.all('.on-signal').length <= 1);
     page.close();
 });
+
+test('a sentence that stands alone is said where the page has nothing, is withheld or is not connected as well', async () => {
+    for (const name of ['state_unavailable', 'state_empty', 'state_withheld']) {
+        const answer = answerOf('said');
+        const { state, coverage, gaps } = answerOf(name).data;
+        Object.assign(answer.data, { state, coverage, gaps });
+        answer.data.blocks = answer.data.blocks.filter(({ kind }) => kind === 'said').slice(0, 1);
+        const page = await open(answer);
+        const text = page.read();
+        page.close();
+        for (const { said } of answer.data.blocks[0].sentences) assert.ok(text.includes(plain(said.text)), `${state}: ${said.text}`);
+    }
+});
+
+test('what one row does not know is named under it', async () => {
+    const answer = answerOf('table');
+    const block = answer.data.blocks[0];
+    Object.assign(block, { rows: [structuredClone(block.rows[0])], all: 1, page: 1, pages: 1, sums: {} });
+    const column = block.columns.slice(1).find(({ type }) => type !== 'figure');
+    block.rows[0].cells[column.key] = null;
+    const page = await open(answer);
+    const text = page.read();
+    page.close();
+    assert.match(text, new RegExp(`Not known:[^.]*${column.title.text}`));
+});
+
+test('the lime says what each way is for, and why a figure of a table it tells whole is missing or what it rests on', async () => {
+    const Needs = (await import('./opening/OpeningNeeds.vue')).default;
+    const { show } = await import('../../testing/drawings.mjs');
+    const say = (text) => ({ key: 'invented', text, text_ar: text });
+    const row = (key, metric) => ({ key, link: null, tone: null, cells: { name: say(key), amount: metric } });
+    const columns = [{ key: 'name', type: 'words', title: say('What') }, { key: 'amount', type: 'figure', title: say('Amount') }];
+    const rows = [row('Invented bill', { state: 'unavailable', value: null, reason: 'x', detail: 'Nobody told the rate.', detail_ar: 'لم يذكر أحد السعر.' }), row('Other bill', { state: 'ok', value: '3', unit: 'count' })];
+    const text = plain((await show(Needs, { block: { key: 'asks', kind: 'rows', title: say('Waits'), name: 'name', columns, says: null, beside: null, rows, isWhole: true } })).text());
+    assert.match(text, /Nobody told the rate/);
+    const leads = ['First way', 'Second way'].map((title) => ({ key: title, title: say(title), says: say(`${title} brings the days.`), link: '/strategy' }));
+    const ways = plain((await show(Needs, { block: { key: 'begin', kind: 'leads', title: say('Begin'), says: null, leads } })).text());
+    assert.match(ways, /First way brings the days/);
+    assert.match(ways, /Second way brings the days/);
+});
+
+test('a part that is drawn whole at the head says why a figure of it is missing and what an estimate rests on', async () => {
+    const Drawing = (await import('./opening/OpeningDrawing.vue')).default;
+    const { show } = await import('../../testing/drawings.mjs');
+    const say = (text) => ({ key: 'invented', text, text_ar: text });
+    const stage = (key, value) => ({ key, title: say(key), value, share: null, link: null });
+    const block = { key: 'way', kind: 'funnel', title: say('The way'), says: null, stages: [stage('Seen', { state: 'ok', value: '9', unit: 'count' }), stage('Asked', { state: 'unavailable', value: null, reason: 'x', detail: 'Nobody counts who asked.' }), stage('Bought', { state: 'ok', value: '2', unit: 'count' })] };
+    const text = plain((await show(Drawing, { drawing: { kind: 'funnel', block, isWhole: true }, lead: { key: 'seen', value: null }, hue: 'teal' })).text());
+    assert.match(text, /Nobody counts who asked/);
+});
+
+test('where figures are nought and one is not known, the page does not say that none of it is there, and says what is said of them', async () => {
+    const answer = (last) => {
+        const given = answerOf('figures');
+        const block = given.data.blocks.find(({ kind }) => kind === 'figures');
+        const nought = { state: 'ok', value: '0', unit: 'count' };
+        block.tiles = block.tiles.slice(0, 3).map((tile, at) => ({ ...tile, value: at === 2 ? last : nought, before: null, change: null, course: [], says: null }));
+        block.says = { key: 'invented', text: 'Only the paid orders are in it.', text_ar: 'فيها الطلبات المدفوعة وحدها.' };
+        given.data.blocks = [block];
+
+        return given;
+    };
+    const read = async (last) => { const page = await open(answer(last), { locale: 'en' }); const text = page.read(); page.close(); return text; };
+    const [partly, whole] = [await read({ state: 'unavailable', value: null, reason: 'x', detail: 'Nobody counts them.', detail_ar: 'لا يعدّها أحد.' }), await read({ state: 'ok', value: '0', unit: 'count' })];
+
+    assert.match(partly, /None of this, as far as it is known/);
+    assert.match(partly, /Nobody counts them/);
+    assert.match(whole, /None of this (?:now|in these days)/);
+    for (const text of [partly, whole]) assert.match(text, /Only the paid orders are in it/);
+});

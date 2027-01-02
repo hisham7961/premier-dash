@@ -99,3 +99,13 @@ test('whoever only reads is offered nothing to press, and both pages speak Arabi
         page.close();
     }
 });
+
+test('a plan that holds is ended by whoever proposes them, and the request goes to that plan', async () => {
+    let asked = 0;
+    const page = await open('plans/2', { [`${plans}/2`]: { data: plan(2, { items }), meta: { may_propose: true } }, [`POST ${plans}/2/end`]: () => { asked += 1; return { data: plan(2) }; } });
+    await page.click('More: Second generation');
+    await page.click('End it');
+    await page.click('End it');
+    page.close();
+    assert.equal(asked, 1);
+});

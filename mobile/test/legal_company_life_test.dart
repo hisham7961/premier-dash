@@ -703,6 +703,28 @@ void main() {
       expect(page.says('This is our own record of a decision'), isTrue);
     });
 
+    testWidgets('one event alone still says what is left out beside it', (tester) async {
+      final page = await open(
+        tester,
+        more: {
+          '/legal/entities/1/timeline': {
+            'data': {
+              'events': [_event('2026-05-12', 'A place opened', 'Main store')],
+              'undated': <Json>[],
+            },
+            'meta': {
+              'shown': 1,
+              'total': 1,
+              'taxes_withheld_because': {'en': 'You may not see taxes.', 'ar': 'لا ترى الضرائب.'},
+            },
+          },
+        },
+      );
+      expect(page.says('Main store'), isTrue);
+      expect(page.says('Tax registrations are left out here. You may not see taxes.'), isTrue);
+      expect(page.says('Nothing is on record yet.'), isFalse);
+    });
+
     testWidgets('nothing on record is said, and not drawn as an empty list', (tester) async {
       expect((await open(tester)).says('Nothing is on record yet.'), isTrue);
     });

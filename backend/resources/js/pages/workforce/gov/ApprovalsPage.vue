@@ -52,11 +52,13 @@ const isBare = computed(() => mine.data.value !== null && waits.value.length ===
 const inTurn = computed(() => waits.value.slice(0, 5).map((one) => {
     const row = asRow(one, t, locale.value);
 
-    return { key: row.id, kind: row.kind ?? word('mine'), title: inLocale(row, 'title', locale.value), note: row.by && `${t('workforce.gov.approval.who')}: ${inLocale(row.by, 'name', locale.value)}`, when: row.expires_at && t('workforce.parts.approval.until', { when: formatDateTime(row.expires_at, locale.value) }), to: one.answered_here ? `/workforce/approvals/${row.id}` : row.to, row };
+    return { key: row.id, kind: row.kind ?? word('mine'), title: inLocale(row, 'title', locale.value), note: row.by && `${t('workforce.gov.approval.who')}: ${inLocale(row.by, 'name', locale.value)}`, when: row.expires_at && t('workforce.parts.approval.until', { when: formatDateTime(row.expires_at, locale.value) }), to: row.to ?? `/workforce/approvals/${row.id}`, row };
 }));
 const first = computed(() => inTurn.value.slice(0, 1));
 /** Whoever has answered the first goes on with these; the list under them begins with the newest. */
 const after = computed(() => inTurn.value.slice(1));
+/** More than were fetched wait as well, and nobody is told that these are all. */
+const beyond = computed(() => Math.max(0, (mine.data.value?.meta.total ?? 0) - waits.value.length));
 /** All that wait behind those: the list opens on them, and on every request where none is left or the address narrows it. */
 const later = computed(() => waits.value.slice(5));
 const chosen = ref(null);
@@ -96,7 +98,7 @@ const centers = computed(() => choices(['workforce', 'law', 'strategy', 'enterpr
               <template #acts="{ item }"><UiButton v-if="item.to" variant="primary" :aria-label="`${t('workforce.parts.approval.decide')}: ${item.title}`" @click="router.push(item.to)">{{ t('workforce.parts.approval.decide') }}</UiButton></template>
             </NeedsYou>
           </template>
-          <Tile :title="word('next')"><LineRows :label="word('next')"><OneLine v-for="{ row, to, title } in after" :key="row.id" :name="title" :to="to"><template #under><span v-for="one in [row.kind, row.by && asWritten(inLocale(row.by, 'name', locale)), ...known(row)].filter(Boolean)" :key="one">{{ isolateFigures(one) }}</span></template></OneLine></LineRows></Tile>
+          <Tile :title="word('next')"><LineRows :label="word('next')"><OneLine v-for="{ row, to, title, when } in after" :key="row.id" :name="title" :to="to"><template #under><span v-for="one in [row.kind, row.by && asWritten(inLocale(row.by, 'name', locale)), ...known(row), when].filter(Boolean)" :key="one">{{ isolateFigures(one) }}</span></template></OneLine></LineRows></Tile>
         </Gripping>
       </template>
       <!-- With nothing to stand beside it, that nothing waits is a line and no piece. -->
@@ -112,7 +114,7 @@ const centers = computed(() => choices(['workforce', 'law', 'strategy', 'enterpr
       </template>
     </WorkforceRegion>
 
-    <Register v-if="!isBare" opening="line" :label="word(noun)" :noun="word(noun)" :held="view === 'mine' ? own.length : list.meta.value?.total ?? null">
+    <Register v-if="!isBare" opening="line" :label="word(noun)" :noun="word(noun)" :held="view === 'mine' ? own.length + (list.filters.value.of ? 0 : beyond) : list.meta.value?.total ?? null">
       <template v-if="later.length > 0" #views><SegmentedTabs :model-value="view" :options="views" :aria-label="word('others')" @update:model-value="chosen = $event" /></template>
       <template #bar>
         <FilterBar>
@@ -124,6 +126,7 @@ const centers = computed(() => choices(['workforce', 'law', 'strategy', 'enterpr
         <NothingYet v-if="own.length === 0" class="none" :text="word('noneOfThese')" />
         <LineRows v-else :label="word('rest')"><ApprovalRow v-for="one in shown" :key="one.id" :approval="asRow(one, t, locale)" @open="open" /></LineRows>
         <UiButton v-if="shown.length < own.length" class="all" variant="ghost" @click="isWhole = true">{{ t('legal.closing.showAll', { n: formatNumber(own.length, { locale }) }) }}</UiButton>
+        <p v-if="beyond > 0" class="order">{{ tn('workforce.gov.approvals.beyond', beyond) }}</p>
       </template>
       <template v-else>
         <p v-if="everything.length > 0 && !list.filters.value.status" class="order">{{ word('othersNote') }}</p>

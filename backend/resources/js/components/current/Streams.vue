@@ -10,6 +10,8 @@
  * fall under nought belong into `Stacks`. `totals` is written only as it was sent.
  */
 import { computed, ref, useId } from 'vue';
+import { comma } from '../../lib/bilingual.js';
+import { useI18n } from '../../i18n/index.js';
 import { fillOf, hueAt, nameOf } from '../charts/looks.js';
 import { usePointer } from '../charts/pointer.js';
 import { asStep, reach, thinned } from '../charts/scale.js';
@@ -48,7 +50,8 @@ const gaps = computed(() => { const half = Math.min(26, (width.value - SIDE) / M
 const shown = computed(() => at.value ?? props.steps.length - 1);
 const written = computed(() => thinned(props.steps.map((one) => one.short ?? one.name), width.value - SIDE));
 const rows = computed(() => [...parts.value].map((one) => ({ key: one.key, name: one.name, hue: one.hue, say: one.values[shown.value] })));
-const said = computed(() => `${props.label}: ${props.steps.map((step, i) => `${step.name} ${parts.value.map((one) => `${one.name} ${full(one.values[i])}`).join('، ')}`).join('. ')}`);
+const { locale } = useI18n();
+const said = computed(() => `${props.label}: ${props.steps.map((step, i) => `${step.name} ${parts.value.map((one) => `${one.name} ${full(one.values[i])}`).join(comma(locale.value))}`).join('. ')}`);
 </script>
 
 <template>

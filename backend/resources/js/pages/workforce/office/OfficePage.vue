@@ -158,7 +158,7 @@ watch([house, side, dock, isStreet, chosen, list, showsHouses, isRtl, covers], (
       <header ref="head" class="hq__head">
         <h1 :class="{ 'sr-only': !isDrawn }"><bdi>{{ isAll ? word('houses.title') : word('title', { name }) }}</bdi></h1>
         <p v-if="now && isDrawn" class="hq__now">{{ now }}</p>
-        <nav v-if="links.length > 0 && isDrawn && !isAll" class="hq__links"><OpenableLink v-for="[key, to] in links" :key="key" :to="to">{{ word(key) }}</OpenableLink></nav>
+        <nav v-if="links.length > 0 && (isDrawn || isEmpty) && !isAll" class="hq__links"><OpenableLink v-for="[key, to] in links" :key="key" :to="to">{{ word(key) }}</OpenableLink></nav>
         <p v-if="isOld" class="hq__old" role="status">{{ word('old') }} <SinceWhen :as-of="picture.as_of" :zone="picture.office.zone" stale /> <button type="button" class="hq__again" @click="again">{{ word('again') }}</button></p>
       </header>
 

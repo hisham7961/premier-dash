@@ -7,7 +7,7 @@ import { computed } from 'vue';
 import OpenableLink from '../../legal/OpenableLink.vue';
 import Tile from '../../layout/Tile.vue';
 import UiButton from '../../UiButton.vue';
-import { awaits, besideNext, nextOf } from '../../../lib/enterprise/improvements.js';
+import { awaits, besideNext, isOver, nextOf } from '../../../lib/enterprise/improvements.js';
 import { formatDate } from '../../../lib/format.js';
 import { onSignal } from '../../../lib/signal.js';
 import { sentenceOf } from '../../../lib/strategy/words.js';
@@ -22,7 +22,7 @@ const others = computed(() => besideNext(props.one));
 const ended = computed(() => {
     if (props.one.joined_to) return { hue: 'graphite', title: word('stages.dropped') };
     if (props.one.stage === 'dropped') return { hue: 'graphite', title: word('stages.dropped') };
-    if (props.one.ended_at || (props.one.outcome && !next.value && !props.one.asked)) return { hue: { won: 'violet', lost: 'coral' }[props.one.outcome] ?? 'graphite', title: word('outcome') };
+    if (isOver(props.one)) return { hue: { won: 'violet', lost: 'coral' }[props.one.outcome] ?? 'graphite', title: word('outcome') };
 
     return null;
 });

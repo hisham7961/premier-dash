@@ -35,6 +35,7 @@ const countries = computed(() => {
 const names = (list) => (list?.length > 0 ? formatList(list.map((one) => inLocale(one, 'name', locale.value)), locale.value) : null);
 /** The section a gap is about, where all the server says of it is that nothing stands there. */
 const sectionOf = (gap) => (gap.kind === 'missing' ? /[«“"]([^»”"]+)[»”"]/.exec(sentenceOf(gap.said, locale.value) ?? '')?.[1] ?? null : null);
+const unseen = (one) => (one.places?.withheld?.length > 0 ? word('notKnown') : null);
 const rows = computed(() => props.companies.map((one) => {
     const gaps = one.planning?.state !== 'ready' ? one.planning?.gaps ?? [] : [];
     const isSilent = !(one.places?.countries?.length > 0) && !(one.places?.planned_countries?.length > 0);
@@ -44,11 +45,15 @@ const rows = computed(() => props.companies.map((one) => {
         id: one.id, name: props.called(one.id), isPlanned: one.is_planned, isSilent,
         /** Without a profile nobody can say that a company has no market, only that none is written down. */
         silent: isSilent ? stand(isWhole ? 'noPlaceWritten' : 'noPlaceKnown') : null,
-        is: [['activities', names(one.places?.activities)], ['models', names(one.places?.models)]].filter(([, said]) => said).map(([key, said]) => ({ key, label: word(key), said })),
+        /** Where part of the profile is kept from this reader, what is not there is not known and not none. */
+        is: [
+            ['activities', names(one.places?.activities) ?? unseen(one)], ['models', names(one.places?.models) ?? unseen(one)],
+            ['planned', !isSilent && !(one.places?.planned_countries?.length > 0) ? unseen(one) : null],
+        ].filter(([, said]) => said).map(([key, said]) => ({ key, label: word(key), said })),
         books: one.books ? sentenceOf(one.books.why_not_read, locale.value) ?? sentenceOf(one.books.why_not_added, locale.value) ?? word('booksIn', { currency: one.books.currency }) : null,
         places: countries.value.map((country) => ({ ...country, as: inPlace(one, country.code) })),
         missing: gaps.map(sectionOf).filter(Boolean), gaps: gaps.filter((gap) => sectionOf(gap) === null).map(({ said }) => said),
-        isReady: one.is_planned && gaps.length === 0,
+        isReady: one.is_planned && one.planning?.state === 'ready',
         notes: [sentenceOf(one.standing, locale.value), one.withheld ? word('withheld', { company: asWritten(props.called(one.id)) }) : null, one.parts_that_failed > 0 ? tn('strategy.group.lines.failed', one.parts_that_failed, { company: asWritten(props.called(one.id)) }) : null].filter(Boolean),
     };
 }));

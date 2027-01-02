@@ -41,7 +41,7 @@ const scales = computed(() => [...new Set(props.drawn.options.map(({ currency })
         currency, ceiling: ceiling ? { value: ceiling.amount, name: formatFacts([word('ceiling', { amount: amountOf(ceiling.amount, ceiling, locale.value) }), asWritten(ceiling.text)], locale.value) } : null,
         rows: props.drawn.options.filter((one) => one.currency === currency).map((one) => ({
             key: String(one.item_id), one, opens: props.opens, name: one.name, look: 'open', hue: 'azure', metric: { state: 'ok', value: one.amount, currency: one.currency, decimals: quantityDecimals(one.amount) },
-            notes: [formatFacts([sentenceOf(one.use.label, locale.value), one.basis ? sentenceOf(one.basis.label, locale.value) : null, one.source ? asWritten(one.source) : null], locale.value), ...besideOf(one), ...sentencesOf([one.said, one.feasibility], locale.value)],
+            notes: [formatFacts([sentenceOf(one.use.label, locale.value), one.basis ? sentenceOf(one.basis.label, locale.value) : null, one.source ? asWritten(one.source) : null], locale.value), ...besideOf(one), ...(one.figures ? [] : [word('notWorkedOut')]), ...sentencesOf([one.said, one.feasibility], locale.value)],
         })),
     };
 }));

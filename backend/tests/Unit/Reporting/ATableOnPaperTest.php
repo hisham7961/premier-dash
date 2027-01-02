@@ -83,6 +83,15 @@ final class ATableOnPaperTest extends TestCase
     }
 
     #[Test]
+    public function the_registered_name_every_row_says_is_said_once_however_long_it_is(): void
+    {
+        $name = 'Example Medical Supplies Trading Company W.L.L.';
+        $html = self::ofFindings([['A', 'Short', $name, 'KWD', '5.000'], ['A', 'Other', $name, 'USD', '5.000'], ['A', 'Third', $name, 'KWD', '5.000']]);
+
+        self::assertMatchesRegularExpression('~^<p class="note">On every row: <bdi>Record</bdi>: <b><bdi>'.preg_quote($name, '~').'</bdi></b>\.</p>\s*<table~', $html);
+    }
+
+    #[Test]
     public function the_rows_of_one_check_stand_under_its_name_and_a_column_of_sentences_under_its_rows(): void
     {
         $long = 'At the end of this month the books and the bank do not show the same balance.';

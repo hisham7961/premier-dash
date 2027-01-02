@@ -45,6 +45,20 @@ final class PageWidthTest extends TestCase
     }
 
     #[Test]
+    public function a_vowel_mark_takes_no_room_beside_its_letter(): void
+    {
+        $sheets = array_map(static function (string $word): string {
+            $width = new PageWidth;
+            $width->table(array_fill(0, 10, 'من'));
+            array_map(static fn (int $column) => $width->cell($column, $word, false), range(0, 9));
+
+            return $width->style('ar');
+        }, ['المتحققمنهم', 'المُتَحَقَّقُمِنْهُم']);
+
+        self::assertSame(['', ''], $sheets);
+    }
+
+    #[Test]
     public function the_widest_of_several_tables_decides(): void
     {
         $width = new PageWidth;

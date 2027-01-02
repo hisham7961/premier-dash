@@ -340,6 +340,9 @@ async function run() {
     await answer.load();
 }
 
+/** What did not come is asked again: the question as it stands, or the panel that was on its way before there was one. */
+const askAgain = () => (canRun.value ? run() : answer.again());
+
 function onSort(event) {
     question.sort = event.sort;
     question.direction = event.direction;
@@ -522,7 +525,7 @@ watch(viewOptions, (options) => {
                 <AnalysisView
                     :result="result" :meta="meta" :view="question.visualisation" :sort="sortInForce" :direction="question.direction"
                     :loading="answer.isLoading.value" :error="answer.blocked.value" :chart-height="380"
-                    @sort="onSort" @retry="run"
+                    @sort="onSort" @retry="askAgain"
                 />
             </Tile>
 

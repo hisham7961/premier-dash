@@ -111,3 +111,29 @@ test('a model the benchmark proposes is shown with its figures, and nothing is s
     assert.equal(sent(view, '/advice').length, 0, 'the first press only asks');
     view.close();
 });
+
+test('a figure of the month that is not known says why', async () => {
+    const view = await open({ '/strategy/companies/7/budget': page((data) => ({ ...data, money: { ...data.money, expected: { state: 'unavailable', reason: 'x', detail: 'Too few days of the month have passed to say.', detail_ar: 'x' } } })) });
+
+    assert.match(view.text(), /Too few days of the month have passed to say/);
+    view.close();
+});
+
+test('a work without a proposal still says which model it asks now, how often that was right and since when that is known', async () => {
+    const view = await open({
+        '/ai/profiles/advice': { data: [{ profile: { id: 3, name: 'Chat', name_ar: 'Chat' }, state: 'keeps', now: { id: 1, name: 'Model One', name_ar: 'Model One', answers: 40, quality: { share: '72.5' }, measured_on: '2027-01-12' }, proposed: null, better_in: [], said: 'Nothing better was measured.', said_ar: 'x' }] },
+    });
+
+    assert.match(view.text(), /Nothing better was measured/);
+    assert.match(view.text(), /Model One/);
+    assert.match(view.text(), /72\.5/);
+    assert.match(view.text(), /Measured on .*12/);
+    view.close();
+});
+
+test('what was taken today is said of a unit without a limit for the day as well', async () => {
+    const opened = await open({ '/strategy/companies/7/budget': page((data) => ({ ...data, units: data.units.map((one, n) => (n === 0 ? { ...one, day: { taken: one.day.taken, most: null } } : one)) })) });
+    if (!/with no limit for the day/.test(opened.text())) await opened.click('By the day and by the run');
+    assert.match(opened.text().replace(/[\u2066-\u2069]/g, ''), /Today .*, with no limit for the day\./);
+    opened.close();
+});

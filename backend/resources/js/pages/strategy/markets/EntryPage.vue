@@ -116,7 +116,15 @@ const versionsSay = computed(() => formatFacts([versions.value[0]?.name, version
         </EntryPaper>
         <CenterRegion :title="word('asks')" :subtitle="word('asksNote')"><EntryAsks :entry="one" :may-prepare="mayPrepare" @done="entry.load()" /></CenterRegion>
       </template>
-      <ResourceState v-else :resource="past" :rows="8">
+      <!-- What other numbers come to, kept nowhere, beside whichever version is read. -->
+      <CenterRegion v-if="earlier !== null && tried" :title="word('tried')" :subtitle="word('triedNote')">
+        <template #actions><UiButton size="sm" variant="ghost" @click="tried = null">{{ word('forget') }}</UiButton></template>
+        <ProjectFigures :figures="tried" :name="one.name" />
+      </CenterRegion>
+      <!-- A version that does not come leaves the way to the newest one, and how the paper stands. -->
+      <p v-if="earlier !== null && past.data.value === null"><UiButton size="sm" @click="open(undefined)">{{ word('toNewest') }}</UiButton></p>
+      <EntryNext v-if="earlier !== null && past.data.value === null" brief :entry="one" :acts="onward" :act="act" :may-prepare="mayPrepare" @done="entry.load()" />
+      <ResourceState v-if="earlier !== null" :resource="past" :rows="8">
         <div v-if="past.data.value?.data" class="past">
           <Gripping form="step" stacked :wide="8" :rows="[170, 200]">
             <template #lead="{ grips }">
@@ -129,6 +137,7 @@ const versionsSay = computed(() => formatFacts([versions.value[0]?.name, version
               </Tile>
             </template>
             <Tile :title="word('stops')" :wide="12"><EntryStops :version="past.data.value.data" :offer-name="choices.offerName" /></Tile>
+            <EntryNext brief :entry="one" :acts="onward" :act="act" :may-prepare="mayPrepare" @done="entry.load()" />
           </Gripping>
           <EntryPaper :version="past.data.value.data" :name="one.name" :offer-name="choices.offerName" />
         </div>

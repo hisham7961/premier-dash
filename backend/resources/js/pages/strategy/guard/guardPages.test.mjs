@@ -257,3 +257,58 @@ test('an incident says how far the work of its plan is, that this does not end i
     assert.deepEqual([asked.body.kind, asked.body.record_id, asked.body.item, asked.body.item_key, asked.body.role], ['guard.incident', 7, 'objective', 'more', 'led_to']);
     view.close();
 });
+
+test('the remedies under way are told where nothing is named to begin with', async () => {
+    const { data } = fixture('guard');
+    const text = async (going) => (await open('/strategy/guardians?entity=7', { [AT]: { data: { ...data, begin_with: [], remedies_going: going } } })).text();
+    assert.match(await text(4), /Remedies under way\s*4/);
+    assert.doesNotMatch(await text(0), /Remedies under way/);
+});
+
+test('a guardian that is off still says what its last look came of', async () => {
+    const { data } = fixture('guard-guardians-revenue');
+    const view = await open('/strategy/guardians/revenue?entity=7', { [`${AT}/guardians/revenue`]: { data: { ...data, is_on: false, latest: { ...data.latest, state: 'failed', state_said: { key: 'x', text: 'It broke off.', text_ar: 'x' } } } } });
+    assert.match(view.text(), /It broke off\./);
+    view.close();
+});
+
+test('the incidents keep what they are narrowed by while they do not come, and a part of them is not called all that are open', async () => {
+    const wrong = () => { throw new Error('the list does not answer'); };
+    const view = await open('/strategy/incidents?entity=7&severity=critical', { [`${AT}/incidents`]: wrong });
+    assert.match(view.text(), /Try again/);
+    assert.match(view.text(), /How grave/);
+    view.close();
+    assert.doesNotMatch((await open('/strategy/incidents?entity=7&severity=critical')).text(), /(?:is|are) open/);
+    assert.match((await open('/strategy/incidents?entity=7')).text(), /(?:is|are) open/);
+});
+
+test('who has an incident that was put off or is over stands beside its state', async () => {
+    const told = fixture('guard-incidents');
+    Object.assign(told.data[0], { state: 'snoozed', state_said: { key: 'x', text: 'Put off', text_ar: 'x' }, holder: { id: 4, name: 'Salem Darwish' } });
+    assert.match((await open('/strategy/incidents?entity=7&state=all', { [`${AT}/incidents`]: told })).text(), /Put off, Salem Darwish/);
+});
+
+test('an incident somebody has still says when to act, that it was raised and what was said of it before', async () => {
+    const view = await open('/strategy/incidents/7?entity=7', { [`${AT}/incidents/7`]: incident({ id: 7, state: 'taken', verdict: 'known' }) });
+    assert.match(view.text(), /When to act: Now/);
+    assert.match(view.text(), /It was raised on Aug 5, 2026 because nobody took it/);
+    assert.match(view.text(), /What people said of it/);
+    view.close();
+});
+
+test('a way that was approved can be begun while its incident is put off', async () => {
+    const { remedies } = fixture('guard-incidents-one').data;
+    const approved = remedies.map((one, index) => (index === 1 ? { ...one, state: 'approved' } : one));
+    const text = async (state) => (await open('/strategy/incidents/7?entity=7', { [`${AT}/incidents/7`]: incident({ id: 7, state, remedies: approved }) })).text();
+    const begin = (await text('taken')).match(/^Begin$/m);
+    assert.ok(begin);
+    assert.match(await text('snoozed'), /^Begin$/m);
+});
+
+test('where every forecast is over the lead says that nothing is forecast ahead, and how a range is made is told before one is over', async () => {
+    const { data } = fixture('guard-forecasts');
+    const over = data.forecasts.filter(({ state }) => state !== 'waiting');
+    assert.match((await open('/strategy/forecasts?entity=7', { [`${AT}/forecasts`]: { data: { ...data, forecasts: over } } })).text(), /Nothing is forecast ahead now/);
+    const ahead = data.forecasts.filter(({ state }) => state === 'waiting');
+    assert.match((await open('/strategy/forecasts?entity=7', { [`${AT}/forecasts`]: { data: { ...data, forecasts: ahead } } })).text(), /How these figures are worked out/);
+});

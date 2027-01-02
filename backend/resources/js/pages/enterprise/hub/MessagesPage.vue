@@ -12,9 +12,9 @@ import DoorList from '../../../components/enterprise/hub/DoorList.vue';
 import EnterThere from '../../../components/enterprise/hub/EnterThere.vue';
 import EnterprisePage from '../../../components/enterprise/EnterprisePage.vue';
 import FigureText from '../../../components/ui/FigureText.vue';
-import FilterBar from '../../../components/legal/FilterBar.vue';
 import Gripping from '../../../components/layout/Gripping.vue';
 import LegalDialog from '../../../components/legal/LegalDialog.vue';
+import MessageFilters from '../../../components/enterprise/hub/MessageFilters.vue';
 import NextAtDoors from '../../../components/enterprise/hub/NextAtDoors.vue';
 import Register from '../../../components/layout/Register.vue';
 import ResourceState from '../../../components/ResourceState.vue';
@@ -23,8 +23,6 @@ import StatusChip from '../../../components/StatusChip.vue';
 import TablePager from '../../../components/TablePager.vue';
 import Tile from '../../../components/layout/Tile.vue';
 import UiButton from '../../../components/UiButton.vue';
-import UiField from '../../../components/UiField.vue';
-import UiSelect from '../../../components/UiSelect.vue';
 import { MESSAGE_HUE, STATE, aboutOf, isNothingInTheWay, isUnsettled, say } from '../../../lib/enterprise/hub.js';
 import { formatDateTime, formatNumber } from '../../../lib/format.js';
 import { asTyped, inOneLine } from '../../../lib/bilingual.js';
@@ -133,6 +131,7 @@ watch(stillOut, (now) => { if (now === null) hasStood.value = true; }, { immedia
               <div class="told">
                 <p v-if="inAll" class="told__n"><FigureText :value="inAll" kind="count" /><span>{{ tn('enterprise.hub.messages.arrived', inAll) }}</span></p>
                 <p v-else-if="isListKnown && !list.isNarrowed.value" class="told__none">{{ word('none') }}</p>
+                <p v-if="all.length === 0" class="told__none">{{ word('doorsNone') }}</p>
                 <ul v-if="key.length > 0" class="told__key">
                   <li v-for="one in key" :key="one.code"><button type="button" :aria-pressed="filters.state === one.code" @click="set({ state: filters.state === one.code ? '' : one.code })"><i :class="[`hue-${MESSAGE_HUE[one.code] ?? 'graphite'}`, { 'is-ring': one.isOpen }]" aria-hidden="true" />{{ say(one, locale) }}{{ ' ' }}<b class="num">{{ one.n }}</b></button></li>
                 </ul>
@@ -144,17 +143,16 @@ watch(stillOut, (now) => { if (now === null) hasStood.value = true; }, { immedia
           <template #beside="{ grips }"><NextAtDoors :doors="all" :days="refusedDays" :aside="aside.length" :may-again="aside.some(({ may }) => may.includes('again'))" :acts-of="actsOf" :grips="grips" @aside="set({ state: 'set_aside' })" /></template>
         </Gripping>
       </ResourceState>
-      <ResourceState v-if="drawn.length > 0 || list.isNarrowed.value || !isListKnown" :resource="list.resource" :rows="6">
-        <template #coming="{ state, closed, again: retry }"><Tile :title="word('list')" :wide="12"><StateBlock :state="state" :rows="6" v-bind="closed" @retry="retry" /></Tile></template>
+      <ResourceState v-if="drawn.length > 0 || list.isNarrowed.value || !isListKnown || hasFailed(doors)" :resource="list.resource" :rows="6">
+        <template #coming="{ state, closed, again: retry }"><Tile :title="word('list')" :wide="12"><MessageFilters v-if="list.isNarrowed.value && !['loading', 'forbidden'].includes(state)" :filters="filters" :states="states" :sources="sources" @set="set" /><StateBlock :state="state" :rows="6" v-bind="closed" @retry="retry" /></Tile></template>
         <div v-on="pointedAt">
           <Register :label="word('list')" :noun="word('list')" :held="list.isNarrowed.value ? meta?.total ?? null : null" opening="line" :notes="forAll">
             <template #bar>
-              <FilterBar>
-                <UiField :label="word('state')" for-id="messages-state"><UiSelect id="messages-state" :model-value="filters.state" :options="states" @update:model-value="set({ state: $event })" /></UiField>
-                <UiField :label="t('enterprise.hub.source')" for-id="messages-source"><UiSelect id="messages-source" :model-value="filters.source" :options="sources" @update:model-value="set({ source: $event })" /></UiField>
-              </FilterBar>
+              <MessageFilters :filters="filters" :states="states" :sources="sources" @set="set" />
             </template>
-            <StateBlock v-if="rows.length === 0" state="empty" :title="t('enterprise.hub.noneFits')" stays><UiButton size="sm" @click="list.clear()">{{ t('enterprise.hub.showAll') }}</UiButton></StateBlock>
+            <!-- Without the addresses nothing above says that none came. -->
+            <StateBlock v-if="rows.length === 0 && !list.isNarrowed.value" state="empty" :title="word('none')" :retryable="false" stays />
+            <StateBlock v-else-if="rows.length === 0" state="empty" :title="t('enterprise.hub.noneFits')" stays><UiButton size="sm" @click="list.clear()">{{ t('enterprise.hub.showAll') }}</UiButton></StateBlock>
             <DataTable v-else :columns="columns" :rows="rows" framed>
               <template #cell-about="{ row }">
                 <span class="name">{{ isolateFigures(about(row) ?? row.kind) }}</span>

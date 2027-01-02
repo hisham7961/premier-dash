@@ -47,6 +47,8 @@ const isFew = computed(() => chosen.value.times.length <= 3);
 <template>
   <WorkforceRegion :title="word('title')" plain quiet :resource="coming" :rows="7" :is-empty="({ data }) => data.length === 0" :empty="word('nothing')">
     <template #coming="{ state, closed, again }"><PageComing :state="state" :told="closed" form="step" :wide="8" :rows="[220, 220]" @retry="again" /></template>
+    <!-- Where nothing comes within a week, what comes once a month is found by looking further. -->
+    <template #empty><SegmentedTabs v-model="days" :options="lengths" :aria-label="word('howLong')" /></template>
     <Gripping v-if="chosen" form="step" :wide="8" :rows="[220, 220]">
       <template #lead="{ grips }">
         <Tile rank="lead" class="ahead" :title="word('title')" :grips="grips">

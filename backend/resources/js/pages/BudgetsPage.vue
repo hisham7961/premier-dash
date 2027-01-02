@@ -42,6 +42,7 @@ import TileGrid from '../components/layout/TileGrid.vue';
 import NoteLine from '../components/ui/NoteLine.vue';
 import OpenableLink from '../components/legal/OpenableLink.vue';
 import { budgets as api } from '../api/endpoints.js';
+import { useCompanyChips } from '../composables/companyChips.js';
 import { useResource } from '../composables/useResource.js';
 import { useFilterStore } from '../stores/filters.js';
 import { useOpenable } from '../composables/useOpenable.js';
@@ -68,6 +69,7 @@ function subjectLabel(subject) {
 }
 
 /** Where every plan is of one company, the bar names it already. */
+const { showCompanyChips } = useCompanyChips();
 const isOneCompany = computed(() => new Set(subjects.value.map(({ subject }) => subject.company_id)).size === 1);
 
 /** What the budget is for within the figure, where it does not cover all of it. */
@@ -79,7 +81,7 @@ const memberLabel = ({ scope, member_label: en, member_label_ar: ar, company }) 
 };
 
 /** Several budgets of the same figure are told apart by what they are for, so it stands in the name and not under it. */
-const calledOf = (subject) => inOneLine([subjectLabel(subject), memberLabel(subject), isOneCompany.value ? null : subject.company], locale.value);
+const calledOf = (subject) => inOneLine([subjectLabel(subject), memberLabel(subject), isOneCompany.value && !showCompanyChips.value ? null : subject.company], locale.value);
 
 /** The page on which the budget for legal and compliance costs is set and changed. */
 const opens = useOpenable();
@@ -125,6 +127,8 @@ function readingOf(entry) {
 
 /** The plan that is behind comes first; among the others the order of the server holds. */
 const isBehind = ({ status }) => status === 'over' || status === 'at_risk';
+/** Of a period nobody could judge it is not known whether it is past its plan, so nobody is told that none is. */
+const isUncertain = computed(() => subjects.value.some(({ periods }) => periods.some(({ status, period }) => status === 'unknown' && !period?.is_future)));
 const plans = computed(() => [...subjects.value]
     .sort((a, b) => Number(b.periods.some(isBehind)) - Number(a.periods.some(isBehind)))
     .map((entry) => ({ entry, name: calledOf(entry.subject), alone: alone(entry), ...readingOf(entry) })));
@@ -191,7 +195,7 @@ watch(() => filters.analyticsQuery, () => list.load(), { deep: true });
                     <template #change><span class="far">{{ t('budgets.yearForecastVariance') }}</span> <VarianceText :metric="plans[0].far" :favourable="plans[0].isWelcome" /></template>
                     <PlanPeriods :entry="plans[0].entry" :label="plans[0].name" :more="[plans[0].alone, inOneLine(plans[0].whose, locale), plans[0].said]" :decimals="meta?.currency_decimals ?? 3" />
                     <template #beside="{ grips }">
-                        <NeedsYou :grips="behind.length > 1 ? null : grips" :title="t('budgets.behind')" :items="behind" :nothing="t('budgets.nothingBehind')" />
+                        <NeedsYou :grips="behind.length > 1 ? null : grips" :title="t('budgets.behind')" :items="behind" :nothing="t(isUncertain ? 'budgets.status.unknown' : 'budgets.nothingBehind')" :unsure="isUncertain" />
                     </template>
                 </LeadArea>
 

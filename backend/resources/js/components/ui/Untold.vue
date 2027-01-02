@@ -11,7 +11,7 @@ defineProps({ groups: { type: Array, required: true } });
 
 <template>
   <dl v-if="groups.length" class="untold">
-    <div v-for="one in groups" :key="one.why"><dt>{{ one.why }}</dt><dd><span v-for="name in one.names" :key="name"><bdi>{{ name }}</bdi></span><span v-if="one.when">{{ isolateFigures(one.when) }}</span></dd></div>
+    <div v-for="one in groups" :key="one.why"><dt>{{ isolateFigures(one.why) }}</dt><dd><span v-for="name in one.names" :key="name"><bdi>{{ name }}</bdi></span><span v-if="one.when">{{ isolateFigures(one.when) }}</span></dd></div>
   </dl>
 </template>
 

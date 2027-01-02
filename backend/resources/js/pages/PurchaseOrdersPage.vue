@@ -61,6 +61,8 @@ const { data, state, load, blocked } = useResource((signal) => {
 });
 
 const rows = computed(() => data.value?.data ?? []);
+/* A list that did not come leaves what it is narrowed by where it stands: the narrowing may be what it failed over. */
+const isShut = computed(() => ['forbidden', 'off'].includes(state.value));
 const meta = computed(() => data.value?.meta ?? null);
 
 /*
@@ -142,6 +144,8 @@ const notes = computed(() => [
         ? t('purchases.included', { states: formatList((meta.value.states_included ?? []).map((one) => t(`purchases.states.${one}`, {}, one)), locale.value) })
         : null,
     meta.value?.amounts ? t('purchases.ownCurrency') : null,
+    // Beside the list the open order says it; in a hand there is no order beside it.
+    isNarrow.value ? t('purchases.basisNote') : null,
 ]);
 
 /*
@@ -179,7 +183,7 @@ onMounted(() => {
     <PageBody>
         <PageHeader :title="t('purchases.title')" />
 
-        <StateBlock v-if="blocked" :state="state" page @retry="load" />
+        <StateBlock v-if="isShut" :state="state" page @retry="load" />
 
         <Register
             v-else
@@ -214,7 +218,7 @@ onMounted(() => {
 
             <ListAndReading
                 v-model:chosen="opened.open.value"
-                :items="rows"
+                :items="blocked ? [] : rows"
                 :label="t('purchases.title')"
                 :name-of="(row) => row.number"
                 @reading="opened.reads"
@@ -241,6 +245,7 @@ onMounted(() => {
 
                 <template #nothing>
                     <StateBlock v-if="state === 'loading'" state="loading" :rows="6" />
+                    <StateBlock v-else-if="blocked" :state="state" @retry="load" />
                     <NothingFound v-else :narrowed="isNarrowed" :nothing="t('purchases.empty')" @all="letAll" />
                 </template>
 

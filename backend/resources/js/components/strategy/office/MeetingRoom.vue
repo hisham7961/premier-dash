@@ -71,6 +71,8 @@ function ended() {
       <LegalDialog :dialog="work.dialog" />
     </div>
   </ResourceState>
+  <!-- A meeting that does not come takes the earlier ones with it no more than the list of them would. -->
+  <slot v-if="!meeting && read.error.value" />
 </template>
 
 <style scoped>

@@ -9,7 +9,7 @@ import { formatDate, formatDateTime } from '../../../lib/format.js';
 import { isolateFigures } from '../../figureText.js';
 import { useI18n } from '../../../i18n/index.js';
 
-const props = defineProps({ order: { type: Object, required: true } });
+const props = defineProps({ order: { type: Object, required: true }, /** What was asked stands nowhere else on the page. */ whole: { type: Boolean, default: false } });
 
 const { t, tn, locale } = useI18n();
 const word = (key, values) => t(`workforce.work.aim.${key}`, values);
@@ -30,6 +30,7 @@ const facts = computed(() => {
     const it = props.order;
 
     return [
+        ...(props.whole ? [{ key: 'purpose', label: word('purpose'), value: it.purpose }, { key: 'result', label: word('result'), value: it.expects?.result }] : []),
         { key: 'question', label: word('question'), value: it.input?.question }, { key: 'instructions', label: word('instructions'), value: it.input?.instructions },
         { key: 'detail', label: word('detail'), value: it.detail }, { key: 'period', label: word('period'), value: spanOf(it.input?.period), sentence: true },
         { key: 'due', label: word('due'), value: it.due ? word('dueZone', { day: day(it.due), clock: clockOf(it.due_zone, locale.value) }) : null, sentence: true },

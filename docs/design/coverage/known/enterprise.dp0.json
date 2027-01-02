@@ -210,6 +210,23 @@
       "page": "^enterprise\\.excellence$",
       "what": "^(تكلفتها|What they cost)$",
       "why": "It was the heading of a table with the same five names. Cost and After its cost stand as bars with their names and amounts on the scale of the estimate they are taken from, and the table opens under Show the figures as a table. Seen in both releases for one company."
+    },
+    {
+      "page": "^enterprise\\.money\\.way$",
+      "what": "^(90|162|180) \"NK 20(016|019|131|239|275)\" stands under another name",
+      "after": "^(الشركة|Company)$",
+      "why": "The amount of an order stands at its station under its own number. The first three orders are open and the others unfold at the same station, each with its amount and its day; the twenty orders of each of the four payouts and of their bank movements were held against the release before, and every number, amount and day is there."
+    },
+    {
+      "page": "^enterprise\\.money\\.way$",
+      "what": "^2026-(11-02|12-(03|04|08|10)) \"Nakhla Marketplace example\" stands under another name",
+      "after": "^(الشركة|Company)$",
+      "why": "The day of an order stands under its number and its shop at the station of the orders; past the third they unfold there, each with its own day."
+    },
+    {
+      "page": "^enterprise\\.consent$",
+      "what": "^\"(?:كل الأقسام|All sections)\" \\(button\\)$",
+      "why": "In a hand the areas of the center open from the pill \"Areas\" at the head of this page, and the pages of the area it belongs to from the one beside it."
     }
   ]
 }

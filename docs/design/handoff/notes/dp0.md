@@ -215,3 +215,14 @@ Fifty-four parts, dialogs and drawings were looked at by somebody who had not bu
 - `legal.filing.form`: both titles were counted in the two windows that hold them, the same in both releases; its reason is written and nothing is left. `legal.filing.form` and `legal.letter` have the words why no figure leads on a phone.
 - Lines written anew: `strategy.tower`, `legal.overview`, `enterprise.excellence`, `legal.contractText`. What was said of them by a judge is gone with the old words: they wait for one.
 - 53096929343 is read to its end: all five pages are whole with the reasons of this tree, and no fault is named. To read next: 53093530312, the connected companies alone (`enterprise.money.way`, `enterprise.case`, `enterprise.project_plans`); ten lines of `enterprise.money.way` come out of answers of 31 December.
+
+**The judge of the four, and the papers** (1 January, 07:45 UTC).
+
+- Judged beside the release before: `strategy.tower`, `legal.overview`, `legal.contractText`, `enterprise.excellence`; the words stand in `coverage/done`. `enterprise.money.way` of 53093530312 is whole with two narrow reasons: every amount, count and day of the release before is there once its folds are open.
+- The tower of companies beside each other: a count stands by its sentence where the sentence does not say it (`heldBeside`). A goal says its state in a word, not by its colour alone.
+- The drawings of `components/marks` join what is heard in a row with `comma(locale)` of `lib/bilingual.js`. A new one does the same.
+- A reader of fewer rights on a first day is not in `pd_first` or `pd_second`: one was made for the look and taken out again. Made anew, it wants a role, the companies and the rights of `reader` and `onlooker`.
+- Width of a paper: a vowel mark takes no room (`PageWidth::ems`). The registers of all eight companies in Arabic are A4 lying. What every row says alike goes over the table up to 60 letters, so a budget of one company is A4 in both languages.
+- A heading with a table under it asks for 30 mm by its own padding, taken back by its margin. `h2::after` and a room on the first row do nothing in this printer; the padding of the heading does.
+- Drawn in both languages and read: the VAT working, the budget of one company and of three, balance sheet, trial balance, profit and loss of an entity. In Arabic alone: the registers of eight companies and the first two sheets of their requirements.
+- A budget of a year over several companies stays wider than A4 and says so at its head: sixteen columns differ from row to row. In its Arabic the longest months (August, December) take a second line.

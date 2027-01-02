@@ -49,6 +49,7 @@ export default {
         close: 'في اليوم وفي المرة الواحدة',
         ofMost: 'من {most}، والمتبقي {left}.',
         today: 'اليوم {taken} من {most}.',
+        todayOpen: 'اليوم {taken}، بلا حد لليوم.',
         oneRun: 'بحد أقصى {most} في المرة الواحدة.',
         due: 'المتوقع حتى نهاية الشهر: {amount}.',
         title: 'ما يُسمح باستخدامه',

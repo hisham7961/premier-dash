@@ -50,6 +50,7 @@ import { useI18n } from '../i18n/index.js';
 import { formatDay } from '../lib/format.js';
 import { agesOf } from '../lib/owedByAge.js';
 import { documentAmount, formatDecimal, moneyDecimals } from '../lib/money.js';
+import { basesOf } from '../lib/untold.js';
 
 const auth = useAuthStore();
 const { t, tn, locale } = useI18n();
@@ -146,6 +147,7 @@ const sorts = computed(() => [
 const notes = computed(() => [
     meta.value?.state ? t('invoices.included', { states: t(`invoices.states.${meta.value.state}`, {}, meta.value.state) }) : null,
     t('invoices.ownCurrency'),
+    ...basesOf([{ name: t('records.owedInAll'), metric: capital.value?.receivables }], { t, locale: locale.value }).map(({ why, names }) => `${names[0]}: ${why}`),
 ]);
 
 /*
@@ -157,9 +159,9 @@ const standingOf = (row) => [
     row.is_credit_note ? { word: t('invoices.creditNote'), rests: true } : (row.days_overdue ? { word: tn('invoices.daysOverdue', row.days_overdue), hue: 'coral' } : (row.payment_state === 'not_paid' && !row.due_date ? { word: t('invoices.paymentStates.not_paid'), rests: true } : null)),
 ].filter(Boolean);
 
-/** How far it is settled: Odoo's own word, with a short bar before it. Nothing settled is the usual state and has no word: the day it is due says it, and of what is overdue the days. */
+/** How far it is settled: Odoo's own word, with a short bar before it. Nothing settled is the usual state and has no word: the day it is due says it, and of what is overdue the days. That nobody knows is none of these, and is said. */
 const SETTLED_AT = { paid: 'done', in_payment: 'part', partial: 'part', reversed: 'off', invoicing_legacy: 'off' };
-const goneOf = (row) => (row.payment_state && (row.payment_state !== 'not_paid' || row.is_credit_note) ? [{ word: t(`invoices.paymentStates.${row.payment_state}`, {}, row.payment_state), at: SETTLED_AT[row.payment_state] ?? 'none' }] : []);
+const goneOf = (row) => (!row.payment_state ? [{ word: t('invoices.paymentUnknown'), at: 'none' }] : row.payment_state !== 'not_paid' || row.is_credit_note ? [{ word: t(`invoices.paymentStates.${row.payment_state}`, {}, row.payment_state), at: SETTLED_AT[row.payment_state] ?? 'none' }] : []);
 
 /*
  * The leaf of a row is the day the list is sorted by, and the other of its two days stands in words: the day it is due where the list goes by
@@ -188,10 +190,8 @@ watch(() => filters.query, () => owed.load(), { deep: true });
     <PageBody>
         <PageHeader :title="t('invoices.title')" />
 
-        <StateBlock v-if="blocked" :state="state" page @retry="load" />
 
         <Register
-            v-else
             :label="t('invoices.title')"
             :noun="t('invoices.title')"
             :held="meta?.total ?? null"
@@ -224,7 +224,7 @@ watch(() => filters.query, () => owed.load(), { deep: true });
 
             <ListAndReading
                 v-model:chosen="opened.open.value"
-                :items="rows"
+                :items="blocked ? [] : rows"
                 :label="t('invoices.title')"
                 :name-of="(row) => row.number"
                 @reading="opened.reads"
@@ -251,7 +251,8 @@ watch(() => filters.query, () => owed.load(), { deep: true });
                 </template>
 
                 <template #nothing>
-                    <StateBlock v-if="state === 'loading'" state="loading" :rows="6" />
+                    <StateBlock v-if="blocked" :state="state" @retry="load" />
+                    <StateBlock v-else-if="state === 'loading'" state="loading" :rows="6" />
                     <NothingFound v-else :narrowed="isNarrowed" :nothing="t('invoices.empty')" @all="letAll" />
                 </template>
 

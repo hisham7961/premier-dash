@@ -108,6 +108,7 @@ const takeFile = () => {
         <OpenableLink to="/workforce/costs/budgets">{{ say(now.may.includes('ask') ? 'off.set' : 'off.see') }}</OpenableLink>
         <MonthPicker :period="now.period" @choose="(chosen) => set({ month: chosen })" />
       </StateBlock><TileGrid><Tile :wide="12" :title="say('outlook.title')"><OutlookPart named :outlook="now.outlook" /></Tile></TileGrid>
+        <p v-if="now.may_be_more" class="more">{{ say('load.more') }}</p>
         <SavingsPart v-if="now.savings.orders_done > 0" :savings="now.savings" />
         <DivisionPart v-if="now.division" :division="now.division" :may-divide="now.may.includes('divide')" @changed="costs.load()" />
       </div>

@@ -8,6 +8,7 @@ import { computed } from 'vue';
 import FactCell from './FactCell.vue';
 import LinesBeside from './LinesBeside.vue';
 import Untold from '../../ui/Untold.vue';
+import { asWritten } from '../../../lib/bilingual.js';
 import { formatDate, formatList } from '../../../lib/format.js';
 import { pageOf } from '../../../lib/strategy/group.js';
 import { sentenceOf } from '../../../lib/strategy/words.js';
@@ -27,11 +28,14 @@ const groups = computed(() => props.laid.matters.map((matter) => ({
     lines: matter.lines.map((line) => ({ ...line, label: sentenceOf(line.title, locale.value), note: line.asOf ? t('strategy.group.lines.asOf', { day: formatDate(line.asOf, locale.value) }) : null })),
 })));
 const nought = computed(() => (props.laid.nought.length > 0 ? word('noughtOfAll', { what: formatList(props.laid.nought.map((title) => sentenceOf(title, locale.value)), locale.value) }) : null));
+const nameOf = (id) => props.companies.find((one) => one.id === id)?.name ?? '';
 /** Why a line is known of nobody, and the lines it holds for. */
 const unknown = computed(() => {
     const by = new Map();
     for (const line of props.laid.unknown) {
-        const why = [...new Set(line.of.map((of) => sentenceOf(of.fact?.why_none ?? of.why_none, locale.value)).filter(Boolean))].join(' ') || t('strategy.parts.notKnown');
+        const whys = Map.groupBy(line.of, (of) => sentenceOf(of.fact?.why_none ?? of.why_none, locale.value) ?? t('strategy.parts.notKnown'));
+        // Two companies may have nothing for two reasons: each reason then names whose it is.
+        const why = whys.size < 2 ? [...whys.keys()][0] ?? t('strategy.parts.notKnown') : [...whys].map(([said, of]) => `${formatList(of.map(({ company_id: id }) => asWritten(nameOf(id))), locale.value)}: ${said}`).join(' ');
         by.set(why, [...(by.get(why) ?? []), sentenceOf(line.title, locale.value)]);
     }
 

@@ -58,7 +58,7 @@ import { useAuthStore } from '../../stores/auth.js';
 import { useUiStore } from '../../stores/ui.js';
 import { formatNumber } from '../../lib/format.js';
 import { useI18n } from '../../i18n/index.js';
-import { asWritten } from '../../lib/bilingual.js';
+import { asWritten, inOneLine } from '../../lib/bilingual.js';
 import { formatList } from '../../lib/format.js';
 import { glide } from '../../lib/motion.js';
 import { linesOf } from '../../lib/refusals.js';
@@ -130,7 +130,8 @@ const usualRole = computed(() => theUsual(rows.value.map(roleOf)));
 /** What is not ordinary about an account, in one word. One that is simply open says nothing. */
 function standingOf(one) {
     if (one.is_deactivated) return { tone: 'neutral', label: t('admin.users.removed') };
-    if (isLocked(one)) return { tone: 'danger', label: t('admin.users.lockedOne') };
+    // Two things keep somebody out who was closed before they were locked, and letting the lock run out opens nothing for them.
+    if (isLocked(one)) return { tone: 'danger', label: one.is_active ? t('admin.users.lockedOne') : inOneLine([t('admin.users.lockedOne'), t('admin.users.paused')], locale.value) };
     if (!one.is_active) return { tone: 'warning', label: t('admin.users.paused') };
 
     return null;

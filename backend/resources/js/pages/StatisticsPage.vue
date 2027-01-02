@@ -143,11 +143,11 @@ watch(() => filters.analyticsQuery, () => load(), { deep: true });
                     />
                 </template>
             </Wall>
-            <dl v-if="shared.length > 0" class="rests">
+            <dl class="rests">
                 <div><dt>{{ t('statistics.coverage') }}</dt><dd><bdi v-if="coverage?.earliest">{{ formatDate(coverage.earliest, locale) }} – {{ formatDate(coverage.latest, locale) }}</bdi><template v-else>{{ t('statistics.noCoverage') }}</template></dd></div>
-                <div><dt>{{ t('explorer.period') }}</dt><dd><bdi>{{ formatDate(shared[0].range?.start, locale) }} – {{ formatDate(shared[0].range?.end, locale) }}</bdi></dd></div>
-                <div v-if="shared[0].currency"><dt>{{ t('explorer.currency') }}</dt><dd><bdi>{{ shared[0].currency }}</bdi></dd></div>
-                <div v-if="shared[0].tax"><dt>{{ t('explorer.tax') }}</dt><dd>{{ t(`taxPresentation.${shared[0].tax}`) }}</dd></div>
+                <div v-if="shared.length"><dt>{{ t('explorer.period') }}</dt><dd><bdi>{{ formatDate(shared[0].range?.start, locale) }} – {{ formatDate(shared[0].range?.end, locale) }}</bdi></dd></div>
+                <div v-if="shared[0]?.currency"><dt>{{ t('explorer.currency') }}</dt><dd><bdi>{{ shared[0].currency }}</bdi></dd></div>
+                <div v-if="shared[0]?.tax"><dt>{{ t('explorer.tax') }}</dt><dd>{{ t(`taxPresentation.${shared[0].tax}`) }}</dd></div>
                 <div v-for="way in ways" :key="way.says"><dt>{{ t('explorer.source') }}</dt><dd>{{ way.says }}<span v-if="way.of"> ({{ way.of }})</span></dd></div>
             </dl>
         </template>

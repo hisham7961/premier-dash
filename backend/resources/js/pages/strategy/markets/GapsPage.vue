@@ -13,6 +13,7 @@ import GapShelves from '../../../components/strategy/markets/GapShelves.vue';
 import Gripping from '../../../components/layout/Gripping.vue';
 import LegalDialog from '../../../components/legal/LegalDialog.vue';
 import NeedsYou from '../../../components/layout/NeedsYou.vue';
+import NoteLine from '../../../components/ui/NoteLine.vue';
 import NothingYet from '../../../components/legal/NothingYet.vue';
 import OpenedRecord from '../../../components/strategy/know/OpenedRecord.vue';
 import ResourceState from '../../../components/ResourceState.vue';
@@ -92,7 +93,7 @@ const kinds = computed(() => byKind.value.map((gaps) => {
 const SURE = { high: 0, medium: 1, low: 2 };
 const waiting = computed(() => rows.value.filter(({ state }) => state.value === 'suggested').sort((one, other) => other.last_seen_on.localeCompare(one.last_seen_on) || (SURE[one.confidence?.level] ?? 3) - (SURE[other.confidence?.level] ?? 3) || one.first_seen_on.localeCompare(other.first_seen_on)));
 const asks = computed(() => waiting.value.slice(0, 1).map((one) => ({
-    key: one.id, kind: word('waits'), figure: { metric: { state: 'ok', value: String(waiting.value.length) }, kind: 'count' }, title: nameOf(one), to: at(one),
+    key: one.id, kind: word('waits'), figure: pager.value ? null : { metric: { state: 'ok', value: String(waiting.value.length) }, kind: 'count' }, title: nameOf(one), to: at(one),
     note: isolateFigures([all(one.asked), word('since', { day: day(one.first_seen_on) })].join(' ')),
 })));
 /** What could be done, each said once with how many it would answer. */
@@ -107,6 +108,8 @@ const could = computed(() => {
 });
 const any = computed(() => ({ value: '', label: t('strategy.markets.any') }));
 const pager = computed(() => pagerOf(meta.value, 50));
+/** Every gap is in view: only then may it be said that none of them waits. */
+const isWhole = computed(() => pager.value === null && !isNarrowed.value && !meta.value?.withheld);
 const enter = () => dialog.ask(forms.enterGap((body) => center.post('/market-gaps', body), filters.value.of ? { market_id: Number(filters.value.of) } : {}));
 </script>
 
@@ -134,13 +137,14 @@ const enter = () => dialog.ask(forms.enterGap((body) => center.post('/market-gap
           </template>
           <template #beside="{ grips }"><CouldOffer v-if="asks.length === 0" :ways="could" :grips="grips" /><NeedsYou v-else :title="word('waits')" :items="asks" :nothing="word('noneWaits')" :grips="grips" /></template>
           <CouldOffer v-if="asks.length > 0" :ways="could" />
-          <NeedsYou v-else :title="word('waits')" :nothing="word('noneWaits')" />
+          <NeedsYou v-else-if="isWhole" :title="word('waits')" :nothing="word('noneWaits')" />
         </Gripping>
         <CenterRegion v-if="rows.length > 0" :title="word('title')">
           <GapNames :kinds="kinds" />
           <TablePager v-if="pager" :meta="pager" :per-page-options="[50]" @page="set({ page: $event })" />
         </CenterRegion>
         <NothingYet v-else :text="isNarrowed ? t('strategy.parts.region.narrowed') : word('none')"><UiButton v-if="isNarrowed" size="sm" @click="clear()">{{ t('strategy.markets.showAll') }}</UiButton></NothingYet>
+        <NoteLine v-if="rows.length === 0 && meta?.withheld" :notes="[t('strategy.parts.region.withheld')]" />
       </ResourceState>
     </template>
     <LegalDialog :dialog="dialog" />

@@ -1443,6 +1443,86 @@ void main() {
     );
   });
 
+  testWidgets('a party is ended on its last day, and what is learnt of it is sent', (tester) async {
+    final page = await _open(tester, _partyPage, {
+      ..._compared(
+        null,
+        _register([
+          _party({'facts': <Json>[]}),
+        ]),
+      ),
+      'POST $_parties/6/end': {'data': _party()},
+      'POST $_parties/6/facts': {'data': _party()},
+    });
+
+    await page.tap('End');
+    await page.tap('End');
+    await page.tap('Record a fact');
+    await page.tap('Kind');
+    await page.tap('Whether income is its own');
+    await page.tap('Income paid to it is its own');
+    await page.tap('Yes');
+    await page.tap('Save');
+
+    final day = matches(r'^\d{4}-\d\d-\d\d$');
+    expect(_written(page), [
+      [
+        'POST $_parties/6/end',
+        {'last_day': day},
+      ],
+      [
+        'POST $_parties/6/facts',
+        {'kind': 'beneficial_owner', 'holds': true, 'effective_from': day},
+      ],
+    ]);
+  });
+
+  testWidgets('a window about one record of several says which one it is', (tester) async {
+    Future<void> asks(LegalScreen page, String act, String title, String about) async {
+      await page.tap(act);
+      expect(page.lines[page.lines.lastIndexOf(title) + 1], about);
+    }
+
+    for (final (act, title) in const [
+      ('Confirm', 'Confirm what was recorded'),
+      ('End', 'End this record'),
+    ]) {
+      await asks(
+        await _open(tester, _presencePage, {_presence: _presences(null)}),
+        act,
+        title,
+        'People working there, Sales team, United Arab Emirates',
+      );
+      await asks(
+        await _open(
+          tester,
+          _partyPage,
+          _compared(
+            null,
+            _register([
+              _party({
+                'facts': [
+                  {
+                    'id': 4,
+                    'kind': 'tax_residency',
+                    'country_code': 'AE',
+                    'holds': null,
+                    'withheld': false,
+                    'legal_document_id': null,
+                    ..._stamp({'provenance': 'asserted', 'is_confirmed': false}),
+                  },
+                ],
+              }),
+            ]),
+          ),
+        ),
+        act,
+        title,
+        'Resident for tax in United Arab Emirates',
+      );
+    }
+  });
+
   testWidgets('a country nobody asked the rules about is not one with no exposure', (tester) async {
     final page = await _open(tester, _presencePage, {_presence: _presences(null)});
 

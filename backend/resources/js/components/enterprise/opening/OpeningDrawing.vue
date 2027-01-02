@@ -10,6 +10,9 @@ import DayLine from '../../DayLine.vue';
 import DotCount from '../../layout/DotCount.vue';
 import FunnelBlock from '../blocks/FunnelBlock.vue';
 import LongBars from './LongBars.vue';
+import WhyMissing from '../WhyMissing.vue';
+import { figuresOf } from '../../../lib/enterprise/blocks.js';
+import NoteLine from '../../ui/NoteLine.vue';
 import OpenableName from '../../OpenableName.vue';
 import PartBands from './PartBands.vue';
 import Posts from '../../marks/Posts.vue';
@@ -127,8 +130,10 @@ const along = computed(() => (props.drawing.kind === 'along' ? props.drawing.day
 const GROWS = 264;
 const HUNDRED = { state: 'ok', value: 100 };
 const parted = computed(() => (props.drawing.kind === 'parts' ? props.drawing.tiles.map((tile) => ({ key: tile.key, name: words(tile.title), value: tile.value.value, hue: PARTS[tile.key] ?? hueOfFigure(tile.key) })) : []));
-/** What is said of a part that is drawn is said under the picture; the figure that leads says its own. */
-const partNotes = computed(() => (props.drawing.kind === 'parts' ? props.drawing.tiles.filter(({ key, says }) => key !== props.lead.key && says).map(({ title: name, says }) => `${words(name)}: ${words(says)}`) : []));
+/** What is said of a part that is drawn, and what it was before, is said under the picture (`also`: figures of the view that stand nowhere else); the figure that leads says its own. */
+const partNotes = computed(() => (props.drawing.kind === 'parts' ? props.drawing.tiles : props.drawing.also ?? []).filter(({ key }) => key !== props.lead.key).map(read)
+    .map(({ title: name, before, moved, note }) => [words(name), [[before, moved].filter(Boolean).join(t('enterprise.ground.apart')), note].filter(Boolean)]).filter(([, all]) => all.length > 0)
+    .map(([name, all]) => `${name}: ${all.map((one, at) => (at < all.length - 1 || !/[.!?؟]$/.test(one) ? `${one}.` : one)).join(' ')}`));
 const bandHues = computed(() => (props.drawing.kind === 'bands' ? props.drawing.rows[0].parts.map(({ key }) => BANDS[key] ?? 'teal') : []));
 
 const targets = computed(() => (props.drawing.kind === 'targets' ? props.drawing.rows.map((one, at) => ({ key: one.key, title: words(one.title), link: one.link, value: one.now, of: one.goal, isPast: props.drawing.isPast, beyond: one.tone === 'watch' || one.tone === 'act' ? 'coral' : 'teal', from: one.from, soon: one.soon, hue: hueOf(at) })) : []));
@@ -162,6 +167,8 @@ const isMany = computed(() => beside.value.length > 6 && props.drawing.kind !== 
 const besideUnit = computed(() => (block.value?.whole ?? ofBars.value?.bars.find(({ value }) => placeOf(value) !== null)?.value ?? (props.drawing.title ? props.drawing.tiles[0].value : props.lead.value)));
 
 /** To the last digit, for whoever reads a figure out of the picture. */
+/** What is drawn here whole has no part of its own under it: why a figure of it is missing, and what an estimate of it rests on, is said under the drawing. Long bars say it themselves. */
+const resting = computed(() => (props.drawing.isWhole && !liesDown.value && !lies.value ? figuresOf(block.value).map(({ title, metric }) => ({ label: words(title) ?? t('enterprise.ground.unnamed'), metric })) : []));
 const table = computed(() => {
     if (props.drawing.kind === 'course') return {
         columns: [{ key: 'step', label: t(`enterprise.ground.every.${block.value.every}`) }, ...lines.value.map(({ key, name }) => ({ key, label: name }))],
@@ -203,9 +210,9 @@ const table = computed(() => {
 
 <template>
   <div class="drawn">
-    <div v-if="title && title !== lead.label" class="drawn__head">
-      <h3 class="drawn__title">{{ title }}<span v-if="drawing.kind === 'steps' && money" class="drawn__unit">{{ ' ' }}{{ money }}</span></h3>
-      <ul v-if="lines.length > 1" class="drawn__keys"><li v-for="(line, at) in lines" :key="line.key"><i :style="{ background: hueOf(at) }" aria-hidden="true" />{{ line.name }}</li></ul>
+    <div v-if="(title && title !== lead.label) || lines.length > 1 || hasBand" class="drawn__head">
+      <h3 v-if="title && title !== lead.label" class="drawn__title">{{ title }}<span v-if="drawing.kind === 'steps' && money" class="drawn__unit">{{ ' ' }}{{ money }}</span></h3>
+      <ul v-if="lines.length > 1 || hasBand" class="drawn__keys"><li v-for="(line, at) in lines" :key="line.key"><i :style="{ background: lines.length > 1 ? hueOf(at) : 'var(--text)' }" aria-hidden="true" />{{ line.name }}</li><li v-if="hasBand"><i :style="{ background: 'repeating-linear-gradient(135deg, var(--edge) 0 1.5px, transparent 1.5px 4.5px)' }" aria-hidden="true" />{{ t('enterprise.ground.expected') }}</li></ul>
     </div>
     <template v-if="drawing.kind === 'steps'">
       <Falls v-if="way === 'falls'" v-bind="falls" :label="label" :height="330" :most="150" :start="128" />
@@ -246,7 +253,6 @@ const table = computed(() => {
     </figure>
     <template v-else-if="drawing.kind === 'parts'">
       <Split :parts="parted" :label="label" :height="112" :most="GROWS" />
-      <p v-if="partNotes.length > 0" class="drawn__says">{{ isolateFigures(partNotes.join(' ')) }}</p>
     </template>
     <LongBars v-else-if="liesDown" :bars="figureBars" :of="drawing.of ?? null" bare />
     <template v-else-if="drawing.kind === 'shares'"><Split :parts="inHues.filter(({ value }) => Number(value) > 0)" :label="label" :height="112" :most="GROWS" /></template>
@@ -255,7 +261,9 @@ const table = computed(() => {
     <Blocks v-else-if="['figures', 'table', 'bars', 'paths'].includes(drawing.kind)" :items="inHues" :label="label" :currency="besideUnit?.currency ?? ''" :decimals="placesOf(besideUnit)" :height="250" :most="420" />
     <span v-else-if="drawing.kind === 'percent'" class="drawn__reach" :class="`hue-${hue}`" aria-hidden="true"><i :style="{ inlineSize: `${Math.max(0.5, placeOf(lead.value))}%` }" /></span>
     <DotCount v-else-if="drawing.kind === 'dots'" :count="placeOf(lead.value)" :lines="8" />
+    <NoteLine v-if="partNotes.length > 0" class="drawn__says" :notes="partNotes.map(isolateFigures)" />
     <p v-if="block?.says && drawing.isWhole" class="drawn__says">{{ isolateFigures(words(block.says)) }}</p>
+    <WhyMissing v-if="resting.length > 0" :figures="resting" />
     <AsTable v-if="table" v-bind="table" />
   </div>
 </template>

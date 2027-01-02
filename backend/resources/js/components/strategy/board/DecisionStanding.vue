@@ -64,7 +64,7 @@ const facts = computed(() => [
 ]);
 
 /** What the reader came for: what was chosen, or why the question is asked at all. */
-const lead = computed(() => (chosen.value ? { label: t('strategy.board.options.chosen'), says: chosen.value } : props.one.why ? { label: word('why'), says: props.one.why } : { label: word('standing'), says: props.mayPrepare && !props.one.version ? word('writeFirst') : t('strategy.board.version.notChosen') }));
+const lead = computed(() => (chosen.value ? { label: t('strategy.board.options.chosen'), says: chosen.value } : props.one.why ? { label: word('why'), says: props.one.why } : { label: word('standing'), says: props.mayPrepare && mayBeWritten(props.one) && !props.one.version ? word('writeFirst') : t('strategy.board.version.notChosen') }));
 
 /** What there is to choose from, while nothing is chosen. */
 const between = computed(() => (chosen.value ? [] : (props.one.version?.options ?? []).map(({ key, name }) => ({ key, name }))));

@@ -50,6 +50,8 @@ const waiting = computed(() => list.rows.value.filter((one) => one.state.value =
     key: one.id, kind: labelOf(one.issue, locale.value), to: opened.at(one.id), said: one.title ?? one.host,
     line: [labelOf(one.nature, locale.value), labelOf(one.strength, locale.value), one.title ? one.host : null].filter(Boolean).join('. '),
 })));
+/** What waits stands first in the whole list: that nothing does is said of its first page, and never of what a filter or a later page shows. */
+const noneWaits = computed(() => (list.isNarrowed.value || (list.meta.value?.page ?? 1) > 1 ? t('strategy.presence.notAmongThese') : word('noneWaits')));
 const name = () => dialog.ask({
     title: word('addTitle'), body: word('addBody'), action: word('read'), said: word('added'),
     fields: [{ key: 'address', type: 'text', label: word('address'), hint: word('addressHint'), required: true, wide: true }],
@@ -70,7 +72,7 @@ const name = () => dialog.ask({
               <div class="months__says">
                 <p class="asks" :class="{ 'asks--some': asks > 0 }"><b class="num">{{ count(asks) }}</b> <span>{{ word('toAsk') }}</span></p>
                 <!-- That nothing waits, and that nothing recurs, is a line each and no panel. -->
-                <p v-if="waiting.length === 0" class="calm"><UiIcon name="done" :size="16" />{{ word('noneWaits') }}</p>
+                <p v-if="waiting.length === 0" class="calm"><UiIcon v-if="noneWaits === word('noneWaits')" name="done" :size="16" />{{ noneWaits }}</p>
                 <p v-if="concerns.length === 0" class="calm">{{ word('noneRecurs') }}</p>
                 <p class="note">{{ word('monthsNote') }}</p>
               </div>
@@ -82,6 +84,8 @@ const name = () => dialog.ask({
         </template>
         <template v-if="concerns.length > 0" #default><Tile :title="word('recurring')" :wide="12"><ul class="concerns"><li v-for="one in concerns" :key="one">{{ isolateFigures(one) }}</li></ul></Tile></template>
       </Gripping>
+      <!-- A concern recurs also where no month of the last year has a page to draw. -->
+      <Tile v-if="months.length === 0 && concerns.length > 0" :title="word('recurring')" :wide="12"><ul class="concerns"><li v-for="one in concerns" :key="one">{{ isolateFigures(one) }}</li></ul></Tile>
       <MentionList :list="list" :to="opened.at" />
     </ResourceState>
     <LegalDialog :dialog="dialog" />

@@ -106,14 +106,15 @@ const more = computed(() => [
     <ResourceState :resource="resource" :rows="8">
       <Gripping v-if="rows.length > 0" :form="first ? 'step' : 'plain'" :wide="8" :rows="[230, 150]">
         <template #lead="{ grips }">
-          <Tile rank="lead" :title="word('followed')" :period="followed.length > 0 ? tn('strategy.markets.list.count', followed.length) : null" :wide="12" :grips="grips">
+          <Tile rank="lead" :title="word('followed')" :period="followed.length > 0 && !pager ? tn('strategy.markets.list.count', followed.length) : null" :wide="12" :grips="grips">
             <MarketLanes v-if="groups.length > 0" :groups="groups" />
             <p v-else class="quiet">{{ isNarrowed ? t('strategy.parts.region.narrowed') : word('none') }}</p>
+            <UiButton v-if="groups.length === 0 && isNarrowed" class="quiet__all" size="sm" @click="clear()">{{ t('strategy.markets.showAll') }}</UiButton>
             <template v-if="meta?.official_is_off_because || meta?.withheld" #foot><p class="quiet">{{ [meta.official_is_off_because ? word('officialOff') : null, meta.withheld ? t('strategy.parts.region.withheld') : null].filter(Boolean).join(' ') }}</p></template>
           </Tile>
         </template>
         <template v-if="first" #beside="{ grips }">
-          <Tile v-bind="onSignal(mayFollow)" :title="word('suggested')" :period="count(suggested.length)" :wide="12" :grips="grips">
+          <Tile v-bind="onSignal(mayFollow)" :title="word('suggested')" :period="pager ? null : count(suggested.length)" :wide="12" :grips="grips">
             <div class="first">
               <p class="first__name"><OpenableLink :to="first.to"><bdi>{{ first.name }}</bdi></OpenableLink></p>
               <p v-for="line in first.about" :key="line">{{ isolateFigures(line) }}</p>
@@ -137,6 +138,7 @@ const more = computed(() => [
       <CenterRegion v-else :title="word('followed')">
         <NothingYet :text="isNarrowed ? t('strategy.parts.region.narrowed') : word('none')"><UiButton v-if="isNarrowed" size="sm" @click="clear()">{{ t('strategy.markets.showAll') }}</UiButton></NothingYet>
         <p v-if="meta?.official_is_off_because" class="quiet">{{ word('officialOff') }}</p>
+      <p v-if="meta?.withheld" class="quiet">{{ t('strategy.parts.region.withheld') }}</p>
       </CenterRegion>
       <div v-if="setAside.length + gone.length > 0 || pager" class="after">
         <FoldedPart v-if="setAside.length > 0" :label="tn('strategy.markets.list.setAside', setAside.length)"><RowList :rows="setAside" /></FoldedPart>

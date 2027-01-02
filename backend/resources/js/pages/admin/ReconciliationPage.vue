@@ -299,14 +299,21 @@ const donePercent = computed(() => {
 /** Why the last one asked for did not begin, in the server's words, until another is asked for. */
 const refusal = ref(null);
 
+/** The account that is compared: as the answer names it, and while there is none as this page asks for it. The server takes its own where nobody named one. */
+const compared = computed(() => account.value ?? auth.companies.map(({ odoo_connection: one }) => one).find((one) => one?.id != null && one.id === accountId.value) ?? null);
+
 async function start() {
-    const name = asWritten(account.value?.name);
-    if (!await ask({ title: `${t('reconciliation.run')}: ${name}`, body: t('reconciliation.runConfirm', { name }), action: t('reconciliation.run') })) return;
+    const name = asWritten(compared.value?.name ?? '');
+    if (!await ask({
+        title: name ? `${t('reconciliation.run')}: ${name}` : t('reconciliation.run'),
+        body: name ? t('reconciliation.runConfirm', { name }) : t('reconciliation.runSays'),
+        action: t('reconciliation.run'),
+    })) return;
 
     starting.value = true;
     refusal.value = null;
     try {
-        await reconciliation.run({ connection_id: account.value?.id });
+        await reconciliation.run({ connection_id: compared.value?.id ?? accountId.value ?? undefined });
         ui.toast(t('reconciliation.queued'), 'success');
         await latest.load();
     } catch (cause) {
@@ -365,7 +372,13 @@ onBeforeUnmount(() => {
         </BarField>
 
         <PageComing v-if="['idle', 'loading'].includes(latest.state.value)" state="loading" :wide="8" :rows="[260, 200]" />
-        <StateBlock v-else-if="latest.state.value !== 'ready'" :state="latest.state.value" page @retry="latest.load()" />
+        <template v-else-if="latest.state.value !== 'ready'">
+            <Tile v-if="refusal" rank="signal" :title="t('reconciliation.notStarted')" :wide="12"><p class="tells" role="alert">{{ refusal }}</p></Tile>
+            <!-- What was compared does not come, and a comparison can be asked for all the same. -->
+            <StateBlock :state="latest.state.value" page @retry="latest.load()">
+                <UiButton v-if="canRun && ['error', 'offline'].includes(latest.state.value)" :loading="starting" @click="start">{{ t('reconciliation.run') }}</UiButton>
+            </StateBlock>
+        </template>
 
         <template v-else>
             <Tile v-if="refusal" rank="signal" :title="t('reconciliation.notStarted')" :wide="12"><p class="tells" role="alert">{{ refusal }}</p></Tile>
@@ -415,7 +428,7 @@ onBeforeUnmount(() => {
                 </template>
                 <template #beside="{ grips }">
                     <!-- The measure that is pressed: the period in which the two sides are furthest apart, with what each of them said. -->
-                    <Tile v-if="reading?.worst" hue="coral" :title="measureName(reading.measure)" :wide="12" :grips="grips">
+                    <Tile v-if="reading?.worst" hue="coral" :title="measureName(reading.measure)" :period="several ? reading.company_name : null" :wide="12" :grips="grips">
                         <p v-if="reading.withheld" class="tells">{{ t('reconciliation.withheld', { why: saidIn(reading.withheld, locale) }) }}</p>
                         <template v-else>
                             <p class="apart"><MoneyText v-if="measureUnit(reading.measure) === 'money'" :value="reading.worst.difference" :currency="reading.worst.currency" :decimals="reading.worst.currency_decimals" signed /><span v-else dir="ltr">{{ quantity(reading.worst.difference) }}</span></p>
@@ -425,15 +438,17 @@ onBeforeUnmount(() => {
                             </dl>
                         </template>
                     </Tile>
-                    <Tile v-else-if="reading" :hue="reading.agrees ? 'teal' : 'graphite'" :title="measureName(reading.measure)" :wide="12" :grips="grips">
+                    <Tile v-else-if="reading" :hue="reading.agrees ? 'teal' : 'graphite'" :title="measureName(reading.measure)" :period="several ? reading.company_name : null" :wide="12" :grips="grips">
                         <p class="never">{{ tn('reconciliation.agreeIn', reading.agrees) }}</p>
                         <p v-if="reading.unverified" class="tells">{{ tn('reconciliation.notCompared', reading.unverified) }}</p>
+                        <p v-if="reading.withheld" class="tells">{{ t('reconciliation.withheld', { why: saidIn(reading.withheld, locale) }) }}</p>
                     </Tile>
                     <Tile v-else hue="graphite" :title="t('reconciliation.emptyTitle')" :wide="12" :grips="grips"><p class="tells">{{ emptyBecause }}</p></Tile>
                 </template>
                 <!-- Whose books: a second account looks exactly like the first without this. -->
                 <Tile :title="t('reconciliation.thisRun')" :wide="12">
                     <FactList :facts="about" />
+                    <template v-if="!reading"><p v-for="note in notes.filter(Boolean)" :key="note" class="tells">{{ note }}</p></template>
                     <p v-if="!canRun" class="tells quiet">{{ t('reconciliation.needsPermission') }}</p>
                     <div class="acts at-foot">
                         <UiButton v-if="canRun" :loading="starting" @click="start">{{ t('reconciliation.run') }}</UiButton>

@@ -19,9 +19,10 @@ const props = defineProps({
     order: { type: Object, required: true },
     /** The newest line of its results, or null where nothing came of it yet. */
     result: { type: Object, default: null },
+    withheld: { type: Number, default: 0 },
     grips: { type: Object, default: () => ({}) },
 });
-const { t, locale } = useI18n();
+const { t, tn, locale } = useI18n();
 const word = (key, values) => t(`workforce.work.${key}`, values);
 const says = computed(() => (props.result?.is_closed_to_you ? word('results.closed') : inLocale(props.result?.first_line, 'text', locale.value)));
 const asked = computed(() => [{ label: word('aim.purpose'), value: props.order.purpose }, { label: word('aim.result'), value: props.order.expects?.result }].filter(({ value }) => value));
@@ -32,7 +33,7 @@ const asked = computed(() => [{ label: word('aim.purpose'), value: props.order.p
     <div class="came">
       <dl v-if="asked.length > 0" class="came__asked"><div v-for="one in asked" :key="one.label"><dt>{{ one.label }}</dt><dd dir="auto">{{ isolateFigures(one.value) }}</dd></div></dl>
       <template v-if="!result">
-        <p class="came__none">{{ word('order.noResults') }}</p>
+        <p class="came__none">{{ withheld > 0 ? isolateFigures(tn('workforce.work.results.withheld', withheld)) : word('order.noResults') }}</p>
         <section v-if="!order.is_closed_to_you" class="came__given"><h3>{{ word('order.stated') }}</h3><AimPart :order="order" /></section>
       </template>
       <div v-else class="came__of">

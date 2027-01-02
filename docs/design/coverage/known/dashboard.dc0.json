@@ -73,11 +73,6 @@
     },
     {
       "page": "^dashboard$",
-      "what": "(لا يُعرف ما نوع المصروف|It is not known what kind of expense)",
-      "why": "What a figure does not hold is said once where it stands with its drawing and in the notes of the page, not beside each figure it touches."
-    },
-    {
-      "page": "^dashboard$",
       "what": "(\"عروض الأسعار المفتوحة\"|\"المبيعات\"|\"مقارنة بالفترة السابقة\"|\"vs previous period\") stands under another name",
       "why": "The same figure with its name in the lead of the page: the value of the orders and its change against the period before."
     },

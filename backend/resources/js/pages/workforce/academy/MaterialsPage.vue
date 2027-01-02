@@ -4,6 +4,7 @@
  * paper that is read, so that one after another is confirmed without going back and forth.
  */
 import { computed, ref } from 'vue';
+import { useRouter } from 'vue-router';
 import AcademyTabs from '../../../components/workforce/academy/AcademyTabs.vue';
 import LegalDialog from '../../../components/legal/LegalDialog.vue';
 import ListAndReading from '../../../components/layout/ListAndReading.vue';
@@ -17,6 +18,7 @@ import WorkforcePage from '../../../components/workforce/WorkforcePage.vue';
 import WorkforceRegion from '../../../components/workforce/WorkforceRegion.vue';
 import { useAcademyChoices } from '../../../composables/useAcademyChoices.js';
 import { useI18n } from '../../../i18n/index.js';
+import { useOpenable } from '../../../composables/useOpenable.js';
 import { useMayHere } from '../../../composables/useMayHere.js';
 import { usePaperActs } from '../../../composables/usePaperActs.js';
 import { useInAddress } from '../../../composables/useInAddress.js';
@@ -25,8 +27,11 @@ import { useWorkforceResource } from '../../../composables/useWorkforceView.js';
 import { useWorkforceList } from '../../../composables/useWorkforceList.js';
 
 const { t } = useI18n();
+const router = useRouter();
+const opens = useOpenable();
 const open = useInAddress('open');
 const list = useWorkforceList((ask, params) => ask('/academy/materials', params), ['state', 'kind']);
+const isLeftOut = () => list.isNarrowed.value || list.meta.value?.current_page > 1;
 const { may, waits } = useMayHere(list.resource, () => list.meta.value?.may?.teach, 'workforce.train');
 const { dialog, add } = usePaperActs(({ data }) => changed(data));
 /** The paper beside the list is asked for by itself: the list holds no words of it. */
@@ -38,6 +43,8 @@ useWhileUnderWay(() => ['being_read', 'awaits_a_scan'].includes(paper.value?.pro
 function changed(now) {
     list.resource.load();
     if (String(now.id) === String(shown.value)) read.load();
+    // A filter or a later page would leave it out of the list: then it opens on its own page.
+    else if (isLeftOut() && opens(`/workforce/academy/materials/${now.id}`)) router.push(`/workforce/academy/materials/${now.id}`);
     else open.value = now.id;
 }
 const { choicesOf } = useAcademyChoices();

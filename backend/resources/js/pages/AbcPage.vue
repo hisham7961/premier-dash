@@ -223,7 +223,7 @@ watch(() => filters.analyticsQuery, reload, { deep: true });
         <PageComing v-if="ranking.blocked.value || (ranking.state.value === 'loading' && !data)" :state="ranking.state.value" :rows="[150, 300]" @retry="ranking.load()" />
 
         <template v-else-if="data && data.available === false">
-            <Tile rank="lead" :title="t('abc.leadLabel')"><p class="said said--big">{{ t('abc.unavailableTitle') }}</p><p v-if="said(data, 'reason')" class="said">{{ said(data, 'reason') }}</p></Tile>
+            <Tile rank="lead" :title="t('abc.leadLabel')"><p class="said said--big">{{ t('abc.unavailableTitle') }}</p><p v-if="said(data, 'reason')" class="said">{{ said(data, 'reason') }}</p><p v-if="options.data.value?.meta" class="said">{{ said(options.data.value.meta, 'eligibility') }}</p></Tile>
         </template>
 
         <template v-else-if="data">

@@ -32,6 +32,8 @@ const props = defineProps({
     /** The newest of its results, or null. */
     result: { type: Object, default: null },
     /** The fields its question asks for, or null where it is answered in words. */
+    /** How many results of it are closed to this reader. */
+    withheld: { type: Number, default: 0 },
     asks: { type: Object, default: null },
     /** What `useOrderActs` gave. */
     acts: { type: Object, required: true },
@@ -104,7 +106,7 @@ const isCounted = computed(() => isRunning.value || steps.value.known !== null);
       <Tile v-if="order.waits_for?.what === 'answer'" class="now__asks" v-bind="onSignal(mayAnswer)" :title="t('workforce.parts.states.order.needs_answer')" :grips="grips">
         <AnswerForm :question="noteOf({ ...order, note: order.waits_for.asked }, locale)" :asks="asks" :may="mayAnswer" :acts="acts" @answered="$emit('answered')" />
       </Tile>
-      <ResultNow v-else :order="order" :result="result" :grips="grips" />
+      <ResultNow v-else :order="order" :result="result" :withheld="withheld" :grips="grips" />
     </template>
   </Gripping>
 </template>
