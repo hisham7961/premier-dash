@@ -1,4 +1,4 @@
-workforce: 72 pages, 977 compared, 630 whole
+workforce: 72 pages, 982 compared, 636 whole
 
 ## frame: 1
   gone link: "الملاحظاتالأكاديمية" to /workforce/academy/feedback?back=/workforce/office?office=1%26view=office&office=1 «after المقر الافتراضي > البحث في هذا المكتب» || workforce_colleague-ar-desktop
@@ -11,12 +11,12 @@ workforce: 72 pages, 977 compared, 630 whole
   gone link: "المصاريف التي ارتفعت" to /workforce/work/29?office=1 «after عرض الإدارة > طارقمراقب المصاريف» || enterprise_chief-ar-desktop enterprise_without-ar-desktop owner-ar-desktop
   gone link: "Which expenses grew" to /workforce/work/24?office=1 «after عرض الإدارة > طارقمراقب المصاريف» || enterprise_chief-ar-desktop enterprise_without-ar-desktop owner-ar-desktop
   asks gone: GET /workforce/offices/1/figures/d14?companies[]=1, by a press || enterprise_chief-ar-desktop enterprise_without-ar-desktop owner-ar-desktop
+  gone word: Which expenses grew «after عرض الإدارة > طارقمراقب المصاريف» || enterprise_chief-ar-desktop enterprise_without-ar-desktop owner-ar-desktop
   gone word: المصاريف التي ارتفعت «after عرض الإدارة > طارقمراقب المصاريف» || enterprise_chief-ar-desktop enterprise_without-ar-desktop preparer-ar-desktop
-  gone word: Which expenses grew «after عرض الإدارة > طارقمراقب المصاريف» || enterprise_chief-ar-desktop enterprise_without-ar-desktop preparer-ar-desktop
   gone link: "طارق" to /workforce/employees/14?office=1 «after عرض الإدارة > طارقمراقب المصاريف» || enterprise_chief-ar-desktop enterprise_without-ar-desktop preparer-ar-desktop
   gone act: "الطابق الأرضي المالية، التجارة، الاستراتيجية، الشؤون القانونية والامتثال، العمليات 0 من 17" (button) || enterprise_chief-ar-desktop enterprise_without-ar-desktop owner-ar-desktop
-  gone act: "الطابق 1 المكتب التنفيذي، التدقيق، سلسلة التبريد، غرفة الإدارة التنفيذية، المنتجات والمشتر…" (button) || enterprise_chief-ar-desktop enterprise_without-ar-desktop owner-ar-desktop
   less figure: 2026-12-18 "ما حدث" || enterprise_chief-ar-desktop enterprise_without-ar-desktop owner-ar-desktop
+  gone act: "الطابق 1 المكتب التنفيذي، التدقيق، سلسلة التبريد، غرفة الإدارة التنفيذية، المنتجات والمشتر…" (button) || enterprise_chief-ar-desktop enterprise_without-ar-desktop owner-ar-desktop
   gone word: لا اجتماع هنا الآن. «after الطابق 1, 0 من 8 يعملون الآن > غرفة اجتماعات, لا مكتب لأحد هنا» || enterprise_chief-ar-desktop enterprise_without-ar-desktop owner-ar-desktop
   gone act: "هلا موظف ذكاء اصطناعي متاح" (button) «after الطابق 1, 0 من 8 يعملون الآن > المكتب التنفيذي, 0 من 2 يعملون الآن» || enterprise_chief-ar-desktop enterprise_without-ar-desktop owner-ar-desktop
   gone act: "لمى موظف ذكاء اصطناعي متاح" (button) «after الطابق 1, 0 من 8 يعملون الآن > التدقيق, 0 من 2 يعملون الآن» || enterprise_chief-ar-desktop enterprise_without-ar-desktop owner-ar-desktop
@@ -71,7 +71,12 @@ workforce: 72 pages, 977 compared, 630 whole
   less act: "طارق موظف ذكاء اصطناعي ليس في المكتب أُوقف هذا الموظف مؤقتاً." || enterprise_chief-ar-desktop enterprise_without-ar-desktop owner-ar-desktop
   gone page: /workforce || enterprise_chief-en-desktop enterprise_without-en-desktop newcomer-en-desktop
   gone page: /workforce?office=1 || enterprise_chief-en-desktop enterprise_without-en-desktop owner-en-desktop
+  gone word: المدير العام «after الطابق 1, 0 من 8 يعملون الآن > المكتب التنفيذي, 0 من 2 يعملون الآن > ط‌سطارق السحابيزميلغي» || enterprise_chief-ar-desktop enterprise_without-ar-desktop owner-ar-desktop
+  gone word: لم يحدد حالته بعد. «after الطابق 1, 0 من 8 يعملون الآن > المكتب التنفيذي, 0 من 2 يعملون الآن > ط‌سطارق السحابيزميلغي» || enterprise_chief-ar-desktop enterprise_without-ar-desktop owner-ar-desktop
   gone word: غرفة اجتماعات «after الطابق 1, 0 من 8 يعملون الآن > غرفة اجتماعات, لا مكتب لأحد هنا» || enterprise_chief-ar-desktop enterprise_without-ar-desktop owner-ar-desktop
+  gone word: مديرة المالية «after الطابق الأرضي, 0 من 17 يعملون الآن > المالية, 0 من 6 يعملون الآن > ه‌نهدى النخيلزميلغير مع» || enterprise_chief-ar-desktop enterprise_without-ar-desktop owner-ar-desktop
+  gone word: منسق المبيعات «after الطابق الأرضي, 0 من 17 يعملون الآن > التجارة, 0 من 4 يعملون الآن > ن‌وناصر الواحةزميلغير م» || enterprise_chief-ar-desktop enterprise_without-ar-desktop owner-ar-desktop
+  gone link: "طارق السحابي" to /workforce/people/34?office=1 «after الطابق 1, 0 من 8 يعملون الآن > المكتب التنفيذي, 0 من 2 يعملون الآن > ط‌سطارق السحابيزميلغي» || enterprise_chief-ar-desktop enterprise_without-ar-desktop owner-ar-desktop
   gone link: "ناصر الواحة" to /workforce/people/37?office=1 «after الطابق الأرضي, 0 من 17 يعملون الآن > التجارة, 0 من 4 يعملون الآن > ن‌وناصر الواحةزميلغير م» || enterprise_chief-ar-desktop enterprise_without-ar-desktop owner-ar-desktop
   gone act: "غرفة اجتماعات, لا مكتب لأحد هنا" (button) «after الطابق 1, 0 من 8 يعملون الآن» || enterprise_chief-ar-desktop enterprise_without-ar-desktop owner-ar-desktop
   gone act: "الاستقبال, لا مكتب لأحد هنا" (button) «after الطابق الأرضي, 0 من 17 يعملون الآن» || enterprise_chief-ar-desktop enterprise_without-ar-desktop owner-ar-desktop
@@ -98,17 +103,12 @@ workforce: 72 pages, 977 compared, 630 whole
   less act: "ملء الشاشة" || enterprise_chief-ar-desktop enterprise_without-ar-desktop owner-ar-desktop
   less act: "مجسم" || enterprise_chief-ar-desktop enterprise_without-ar-desktop owner-ar-desktop
   less act: "مخطط" || enterprise_chief-ar-desktop enterprise_without-ar-desktop owner-ar-desktop
+  asks gone: GET /workforce/offices/1/figures/u34?companies[]=1, by a press || enterprise_chief-ar-desktop enterprise_without-ar-desktop owner-ar-desktop
   asks gone: GET /workforce/offices/1/figures/u35?companies[]=1, by a press || enterprise_chief-ar-desktop enterprise_without-ar-desktop owner-ar-desktop
   asks gone: GET /workforce/offices/1/figures/u37?companies[]=1, by a press || enterprise_chief-ar-desktop enterprise_without-ar-desktop owner-ar-desktop
   less figure: 8 "من يعملون الآن" || enterprise_chief-ar-desktop enterprise_without-ar-desktop owner-ar-desktop
   less figure: 1 "من يعملون الآن" || enterprise_chief-ar-desktop enterprise_without-ar-desktop owner-ar-desktop
   less act: "إغلاق" || enterprise_chief-ar-desktop enterprise_without-ar-desktop preparer-ar-desktop
-  gone word: المدير العام «after الطابق 1, 0 من 8 يعملون الآن > المكتب التنفيذي, 0 من 2 يعملون الآن > ط‌سطارق السحابيزميلغي» || enterprise_chief-ar-desktop enterprise_without-ar-desktop preparer-ar-desktop
-  gone word: لم يحدد حالته بعد. «after الطابق 1, 0 من 8 يعملون الآن > المكتب التنفيذي, 0 من 2 يعملون الآن > ط‌سطارق السحابيزميلغي» || enterprise_chief-ar-desktop enterprise_without-ar-desktop preparer-ar-desktop
-  gone word: مديرة المالية «after الطابق الأرضي, 0 من 17 يعملون الآن > المالية, 0 من 6 يعملون الآن > ه‌نهدى النخيلزميلغير مع» || enterprise_chief-ar-desktop enterprise_without-ar-desktop preparer-ar-desktop
-  gone word: منسق المبيعات «after الطابق الأرضي, 0 من 17 يعملون الآن > التجارة, 0 من 4 يعملون الآن > ن‌وناصر الواحةزميلغير م» || enterprise_chief-ar-desktop enterprise_without-ar-desktop preparer-ar-desktop
-  gone link: "طارق السحابي" to /workforce/people/34?office=1 «after الطابق 1, 0 من 8 يعملون الآن > المكتب التنفيذي, 0 من 2 يعملون الآن > ط‌سطارق السحابيزميلغي» || enterprise_chief-ar-desktop enterprise_without-ar-desktop preparer-ar-desktop
-  asks gone: GET /workforce/offices/1/figures/u34?companies[]=1, by a press || enterprise_chief-ar-desktop enterprise_without-ar-desktop preparer-ar-desktop
   changed act: "الطابق الأرضي المالية، التجارة، الاستراتيجية، الشؤون القانونية والامتثال، العمليات 0 من 17" is "المالية" now || enterprise_chief-ar-desktop enterprise_without-ar-desktop preparer-ar-desktop
   gone link: "هدى النخيل" to /workforce/people/35?office=1 «after الطابق الأرضي, 0 من 17 يعملون الآن > المالية, 0 من 6 يعملون الآن > ه‌نهدى النخيلزميلغير مع» || enterprise_chief-ar-desktop enterprise_without-ar-desktop preparer-ar-desktop
   less figure: 0 "بانتظار أحد" || enterprise_chief-ar-desktop enterprise_without-ar-desktop owner-ar-desktop
@@ -125,7 +125,7 @@ workforce: 72 pages, 977 compared, 630 whole
   gone word: موقوف مؤقتاً، أوقفه شخص مؤقتاً. «after الطابق 1, 0 من 8 يعملون الآن > المنتجات والمشتريات, 0 من 1 يعملون الآن > فرحموظف ذكاء اصطن» || enterprise_chief-ar-desktop enterprise_without-ar-desktop preparer-ar-desktop
   gone word: لم ينجح، رفضت المراجعة النتيجة. «after الطابق 1, 0 من 8 يعملون الآن > المنتجات والمشتريات, 0 من 1 يعملون الآن > فرحموظف ذكاء اصطن» || enterprise_chief-ar-desktop enterprise_without-ar-desktop preparer-ar-desktop
 
-## workforce.approvals: 8, as it was fetched 01-02 02:41
+## workforce.approvals: 7, as it was fetched 01-02 02:41
   gone figure: 200 "in total" || owner-en-desktop
   gone word: Waits for a decision || owner-en-desktop
   gone word: # in total || owner-en-desktop
@@ -133,20 +133,19 @@ workforce: 72 pages, 977 compared, 630 whole
   gone act: "Previous" (button) || owner-en-desktop
   gone field: "State" (choice) || owner-en-desktop
   changed figure: 8 "Page of" stands under another name: "Obligations" || owner-en-desktop
-  changed act: "Next" is "Open its page : Take an opportunity to its next stage" now || owner-en-desktop
 
 ## workforce.approvals.one: 3, as it was fetched 01-02 02:41
   gone act: "العروض المحفوظة" (button) || owner-ar-desktop
   gone field: "المكتب" (choice) || owner-ar-desktop
   asks gone: POST /workforce/offices/1/approvals/401/approve?companies[]=1 with {"digest":"50085f19afe4caf76807e42ca9aba89f1483883e856022ed6b277fbc42474c1a","note":"Written by the tour to be compared"} || owner-ar-desktop
 
+## workforce.ask: 1, as it was fetched 01-02 03:25
+  asks changed: POST /workforce/offices/1/views?companies[]=1 sends {"name":"Written by the tour to be compared","page":"workforce.exercises","view":{}} and sent {"name":"Written by the tour to be compared","page":"workforce.ask","view":{}} || owner-ar-desktop
+
 ## workforce.costs: 1, as it was fetched 01-02 02:41
-  asks changed: POST /workforce/offices/1/views?companies[]=1 sends {"name":"Written by the tour to be compared","page":"workforce.materials","view":{}} and sent {"name":"Written by the tour to be compared","page":"workforce.costs","view":{}} || owner-ar-desktop
+  asks changed: POST /workforce/offices/1/views?companies[]=1 sends {"name":"Written by the tour to be compared","page":"workforce.exercises","view":{}} and sent {"name":"Written by the tour to be compared","page":"workforce.costs","view":{}} || owner-ar-desktop
 
-## workforce.costs.lines: 1, as it was fetched 01-02 02:41
-  asks changed: POST /workforce/offices/1/views?companies[]=1 sends {"name":"Written by the tour to be compared","page":"workforce.materials","view":{}} and sent {"name":"Written by the tour to be compared","page":"workforce.costs.lines","view":{}} || owner-ar-desktop
-
-## workforce.day: 1, as it was fetched 01-02 02:41
+## workforce.day: 1, as it was fetched 01-02 03:25
   less figure: *-12-28 "الاثنين" || owner-ar-desktop
 
 ## workforce.emergency: 1, as it was fetched 01-02 02:41
@@ -155,16 +154,16 @@ workforce: 72 pages, 977 compared, 630 whole
 ## workforce.employee: 15, as it was fetched 01-02 02:41
   gone note: نقرأ الأرقام… «after محادثة > إسناد عمل» || owner-ar-desktop
   changed act: "بدء محادثة أخرى" is "محادثة" now «after محادثة > إسناد عمل» || owner-ar-desktop
+  gone figure: 5210482.425 KWD "مستحقات العملاء KWD حتى وكان KWD في الفترة السابقة" «after محادثة» || owner-ar-desktop
+  gone figure: 5087065.797 KWD "مستحقات العملاء KWD حتى وكان KWD في الفترة السابقة" «after محادثة» || owner-ar-desktop
+  gone figure: 4528415.442 KWD "مستحقات العملاء KWD حتى وكان KWD في الفترة السابقة" «after محادثة» || owner-ar-desktop
+  gone figure: 4986018.177 KWD "مستحقات العملاء KWD حتى وكان KWD في الفترة السابقة" «after محادثة» || owner-ar-desktop
   gone word: تقديري «after المهارات والحدود» || owner-ar-desktop
   gone word: محجوز لطلبات جارية «after المهارات والحدود» || owner-ar-desktop
   gone word: مستحقات العملاء: # KWD، حتى # ، وكان # KWD في الفترة السابقة. «after محادثة» || owner-ar-desktop
   changed figure: 0 "تقديري" stands under another name: "من" «after المهارات والحدود» || owner-ar-desktop
   changed figure: 0 "محجوز لطلبات جارية" stands under another name: "من" «after المهارات والحدود» || owner-ar-desktop
-  changed figure: 5210482.425 KWD "مستحقات العملاء KWD حتى وكان KWD في الفترة السابقة" stands under another name: "Money customers owe" «after محادثة» || owner-ar-desktop
-  changed figure: 5087065.797 KWD "مستحقات العملاء KWD حتى وكان KWD في الفترة السابقة" stands under another name: "Before KWD" «after محادثة» || owner-ar-desktop
   changed figure: 2026-12-07 KWD "مستحقات العملاء KWD حتى وكان KWD في الفترة السابقة" stands under another name: "ما حدث" «after محادثة» || owner-ar-desktop
-  changed figure: 4528415.442 KWD "مستحقات العملاء KWD حتى وكان KWD في الفترة السابقة" stands under another name: "Money customers owe KWD as of and KWD the period before" «after محادثة» || owner-ar-desktop
-  changed figure: 4986018.177 KWD "مستحقات العملاء KWD حتى وكان KWD في الفترة السابقة" stands under another name: "Money customers owe KWD as of and KWD the period before" «after محادثة» || owner-ar-desktop
   less figure: 0.015 "محاسَب عليه" || owner-ar-desktop
   less figure: 2026-12-18 KWD "النقد في البداية KWD حتى" || owner-ar-desktop
   gone word: ما سينفد ومتى وما ينبغي طلبه «after إسناد عمل > اختيار شخص آخر > اختيار لاحق» || owner-ar-desktop
@@ -177,7 +176,7 @@ workforce: 72 pages, 977 compared, 630 whole
   gone field: "المكتب" (choice) || owner-ar-desktop
 
 ## workforce.memory: 1, as it was fetched 01-02 02:41
-  asks changed: POST /workforce/offices/1/views?companies[]=1 sends {"name":"Written by the tour to be compared","page":"workforce.materials","view":{}} and sent {"name":"Written by the tour to be compared","page":"workforce.memory","view":{}} || owner-ar-desktop
+  asks changed: POST /workforce/offices/1/views?companies[]=1 sends {"name":"Written by the tour to be compared","page":"workforce.exercises","view":{}} and sent {"name":"Written by the tour to be compared","page":"workforce.memory","view":{}} || owner-ar-desktop
 
 ## workforce.messages: 1, as it was fetched 01-02 02:41
   changed act: "ناصر الواحة" is "مراجعة من ناصر الواحة إلى طارق السحابي 28 ديسمبر 2026، 23:32 Looked at once more: the thir…" now «after كتابة رسالة» || owner-ar-desktop
@@ -185,9 +184,6 @@ workforce: 72 pages, 977 compared, 630 whole
 ## workforce.messages.one: 2, as it was fetched 01-02 02:41
   changed act: "ناصر الواحة" is "جواب من ناصر الواحة إلى طارق السحابي 14 ديسمبر 2026، 09:04 واضح، سأبدأ بها صباح الغد. عن: …" now «after الرد» || owner-ar-desktop
   changed act: "ناصر الواحة" is "مراجعة من ناصر الواحة إلى طارق السحابي 28 ديسمبر 2026، 23:32 Looked at once more: the thir…" now «after الرد» || owner-ar-desktop
-
-## workforce.office: 1, as it was fetched 01-02 02:41
-  gone word: لا أحد على هذه الحالة الآن. «after المكتب كله > عرض» || owner-ar-desktop
 
 ## workforce.organisation: 12, as it was fetched 01-02 02:41
   gone word: Reviewed by Lama || owner-en-desktop owner-en-narrow
@@ -201,10 +197,10 @@ workforce: 72 pages, 977 compared, 630 whole
   gone word: مكان آخر لـريم «after نقل ريم» || owner-ar-desktop
   gone word: مكان آخر لـنورة «after نقل نورة» || owner-ar-desktop
   gone word: مكان آخر لـيوسف «after نقل يوسف» || owner-ar-desktop
-  asks changed: POST /workforce/offices/1/views?companies[]=1 sends {"name":"Written by the tour to be compared","page":"workforce.materials","view":{}} and sent {"name":"Written by the tour to be compared","page":"workforce.organisation","view":{}} || owner-ar-desktop
+  asks changed: POST /workforce/offices/1/views?companies[]=1 sends {"name":"Written by the tour to be compared","page":"workforce.exercises","view":{}} and sent {"name":"Written by the tour to be compared","page":"workforce.organisation","view":{}} || owner-ar-desktop
 
 ## workforce.performance.advice: 1, as it was fetched 01-02 02:41
-  asks changed: POST /workforce/offices/1/views?companies[]=1 sends {"name":"Written by the tour to be compared","page":"workforce.materials","view":{}} and sent {"name":"Written by the tour to be compared","page":"workforce.performance.advice","view":{}} || owner-ar-desktop
+  asks changed: POST /workforce/offices/1/views?companies[]=1 sends {"name":"Written by the tour to be compared","page":"workforce.exercises","view":{}} and sent {"name":"Written by the tour to be compared","page":"workforce.performance.advice","view":{}} || owner-ar-desktop
 
 ## workforce.person: 6, as it was fetched 01-02 02:41
   asks gone: GET /workforce/offices/1/orders?companies[]=1&per_page=6&stage=open&who=u36 || owner-ar-desktop owner-ar-narrow owner-en-desktop
@@ -214,7 +210,10 @@ workforce: 72 pages, 977 compared, 630 whole
   gone act: "من يقوم به" (button) «after إسناد عمل > اختيار شخص آخر > اختيار لاحق» || owner-ar-desktop
   changed field: "نوع العمل" does not offer "موجز وضع الشركة", "البحث في السجلات", "ضم نتائج الآخرين", "مراجعة فترة مالية", "تحليل مالي", "قائمة مالية" and 50 more any more «after إسناد عمل > اختيار شخص آخر > اختيار لاحق» || owner-ar-desktop
 
-## workforce.projects.item: 28, as it was fetched 01-02 02:41
+## workforce.projects: 1, as it was fetched 01-02 03:25
+  less act: "المفتوحة (0)" || owner-ar-desktop
+
+## workforce.projects.item: 27, as it was fetched 01-02 03:25
   gone word: الإصدار # من الخطة «after قراءته» || owner-ar-desktop
   gone word: ما فُهم من الطلب «after قراءته» || owner-ar-desktop
   gone word: ضغط على السيولة «after قراءته» || owner-ar-desktop
@@ -242,17 +241,15 @@ workforce: 72 pages, 977 compared, 630 whole
   less figure: 1 "الإصدار من الخطة" || owner-ar-desktop
   less figure: 5 "أجزاء يعملون عليها" || owner-ar-desktop
   asks gone: GET /workforce/offices/1/projects/3/plans/1?companies[]=1, by a press || owner-ar-desktop
-  gone word: غيّر شيئاً أولاً. «after تغيير الخطة > تغيير الخطة» || owner-ar-desktop
+
+## workforce.publicKnowledge: 1, as it was fetched 01-02 03:06
+  asks gone: POST /workforce/center/public-knowledge/2/decision?companies[]=1 with {"agrees":true} || owner-ar-desktop
 
 ## workforce.quality.reviews: 2, as it was fetched 01-02 02:41
   gone act: "العروض المحفوظة" (button) || owner-ar-desktop
   gone field: "المكتب" (choice) || owner-ar-desktop
 
-## workforce.results: 2, as it was fetched 01-02 02:40
-  gone act: "العروض المحفوظة" (button) || owner-ar-desktop
-  gone field: "المكتب" (choice) || owner-ar-desktop
-
-## workforce.results.item: 3, as it was fetched 01-02 02:41
+## workforce.results.item: 3, as it was fetched 01-02 03:25
   changed figure: 53 "الكمية المطلوبة" stands under another name: "Show all" || owner-ar-narrow
   less act: "عرض الكل (43)" || owner-ar-narrow
   less act: "Show all 43" || owner-en-desktop
